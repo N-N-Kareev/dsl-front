@@ -1,0 +1,13 @@
+.openedSideBar {
+  display: flex;
+  flex-direction: column;
+  width: 310px;
+  height: 100vh;
+}
+
+.closedSideBar {
+  display: flex;
+  flex-direction: column;
+  width: 120px;
+  height: 100vh;
+}
