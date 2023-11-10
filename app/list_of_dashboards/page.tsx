@@ -1,25 +1,39 @@
 'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-import { Box, Button, IconButton, Link, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, ThemeProvider, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  IconButton,
+  Link,
+  Pagination,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  ThemeProvider,
+  Typography,
+} from '@mui/material';
 
-import { Data } from "./interfaces";
-import { data, theme } from "./constants";
+import { Data } from './interfaces';
+import { data, theme } from './constants';
 
-import { PlusIcon } from "@/public/icons/Plus.icon";
-import { TextIcon } from "@/public/icons/Text.icon";
-import { FilterIcon } from "@/public/icons/Filter.icon";
-import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
-import { QuestionIcon } from "@/public/icons/Question.icon";
+import { PlusIcon } from '@/public/icons/Plus.icon';
+import { TextIcon } from '@/public/icons/Text.icon';
+import { FilterIcon } from '@/public/icons/Filter.icon';
+import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
+import { QuestionIcon } from '@/public/icons/Question.icon';
 
-import { GridModal } from "@/src/components/GridModal/GridModal";
-import { FilterModal } from "@/src/components/FilterModal/FilterModal";
-import { HeaderDashboard } from "@/src/components/HeaderDashboard/HeaderDashboard";
-import { SideBarDashboard } from "@/src/components/SideBarDashboard/SideBarDashboard"
-import { DescriptionModal } from "@/src/components/DescriptionModal/DescriptionModal";
+import { GridModal } from '@/src/components/GridModal/GridModal';
+import { FilterModal } from '@/src/components/FilterModal/FilterModal';
+import { HeaderDashboard } from '@/src/components/HeaderDashboard/HeaderDashboard';
+import { SideBarDashboard } from '@/src/components/SideBarDashboard/SideBarDashboard';
+import { DescriptionModal } from '@/src/components/DescriptionModal/DescriptionModal';
 
-import { style } from "./style"
+import { style } from './style';
 
 export default function ListOfDashboards(): JSX.Element {
   const [page, setPage] = useState(1);
@@ -28,20 +42,29 @@ export default function ListOfDashboards(): JSX.Element {
   const [dataPage, setDataPage] = useState<Data[] | null>(null);
   const [filteredData, setFilteredData] = useState<Data[] | []>([]);
   const [openedGridIndex, setOpenedGridIndex] = useState<number | null>(null);
-  const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<number | null>(null);
+  const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
+    number | null
+  >(null);
 
   useEffect(() => {
     setFilteredData(data.filter((item) => item.group === filter));
   }, [filter]);
 
   useEffect(() => {
-    setDataPage(page === 1 ? filteredData.slice(page - 1, page + 9) : filteredData.slice((page - 1) * 10, page + 9));
+    setDataPage(
+      page === 1
+        ? filteredData.slice(page - 1, page + 9)
+        : filteredData.slice((page - 1) * 10, page + 9),
+    );
   }, [filteredData]);
-
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
-    setDataPage(value === 1 ? filteredData.slice(value - 1, value + 9) : filteredData.slice((value - 1) * 10, value * 10));
+    setDataPage(
+      value === 1
+        ? filteredData.slice(value - 1, value + 9)
+        : filteredData.slice((value - 1) * 10, value * 10),
+    );
   };
 
   const handleOpen = () => setOpen(true);
@@ -56,11 +79,11 @@ export default function ListOfDashboards(): JSX.Element {
 
   const handleDescriptionOpen = (index: number) => {
     setOpenedDescriptionIndex(index);
-  }
+  };
 
   const handleDescriptionClose = () => {
     setOpenedDescriptionIndex(null);
-  }
+  };
 
   return (
     <Box sx={style.wrapper}>
@@ -68,9 +91,7 @@ export default function ListOfDashboards(): JSX.Element {
       <Box sx={style.contentWrapper}>
         <HeaderDashboard />
         <Box sx={style.wrapperHead}>
-          <Typography sx={style.title}>
-            Dashboard
-          </Typography>
+          <Typography sx={style.title}>Dashboard</Typography>
           <Box sx={style.buttonsWrapper}>
             <Button
               onClick={handleOpen}
@@ -82,10 +103,7 @@ export default function ListOfDashboards(): JSX.Element {
                 <ArrowUpIcon />
               </Box>
             </Button>
-            <IconButton
-              sx={style.plusButton}
-              disableTouchRipple={true}
-            >
+            <IconButton sx={style.plusButton} disableTouchRipple={true}>
               <PlusIcon />
             </IconButton>
           </Box>
@@ -101,9 +119,7 @@ export default function ListOfDashboards(): JSX.Element {
             <Table sx={style.table}>
               <TableHead>
                 <TableRow sx={style.tableRow}>
-                  <TableCell
-                    sx={{ ...style.tableCellLeft, ...style.text }}
-                  >
+                  <TableCell sx={{ ...style.tableCellLeft, ...style.text }}>
                     Name
                   </TableCell>
                   <TableCell
@@ -146,114 +162,95 @@ export default function ListOfDashboards(): JSX.Element {
                     sx={{ ...style.tableCellRight, ...style.text }}
                     align="center"
                   >
-                    Number of  widgets
+                    Number of widgets
                   </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {
-                  dataPage?.map((row: any, index: number) => (
-                    <TableRow
-                      key={index}
-                      sx={style.tableRow}
+                {dataPage?.map((row: any, index: number) => (
+                  <TableRow key={index} sx={style.tableRow}>
+                    <TableCell sx={style.tableCell}>
+                      <Link sx={style.name}>{row.name}</Link>
+                    </TableCell>
+                    <TableCell align="center" sx={style.tableCell}>
+                      <IconButton
+                        disableTouchRipple={true}
+                        sx={style.descriptionButton}
+                        onClick={() => {
+                          handleDescriptionOpen(index);
+                        }}
+                      >
+                        <TextIcon />
+                      </IconButton>
+                      {openedDescriptionIndex === index && (
+                        <DescriptionModal
+                          openDescriptionModal={true}
+                          handleDescriptionModal={handleDescriptionClose}
+                        />
+                      )}
+                    </TableCell>
+                    <TableCell
+                      align="center"
+                      sx={{ ...style.tableCell, ...style.text }}
                     >
-                      <TableCell sx={style.tableCell}>
-                        <Link sx={style.name}>
-                          {row.name}
-                        </Link>
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={style.tableCell}
-                      >
+                      {row.createdDate}
+                    </TableCell>
+                    <TableCell
+                      align="center"
+                      sx={{ ...style.tableCell, ...style.text }}
+                    >
+                      {row.modifiedDate}
+                    </TableCell>
+                    <TableCell
+                      align="center"
+                      sx={{ ...style.tableCell, ...style.text }}
+                    >
+                      {row.modifiedBy}
+                    </TableCell>
+                    <TableCell
+                      align="center"
+                      sx={{ ...style.tableCell, ...style.text }}
+                    >
+                      {row.group}
+                    </TableCell>
+                    <TableCell
+                      align="center"
+                      sx={{ ...style.tableCell, ...style.text }}
+                    >
+                      <Box sx={style.grid}>
+                        <Box sx={style.number}>{row.grid.x}</Box>x
+                        <Box sx={style.number}>{row.grid.y}</Box>
                         <IconButton
-                          disableTouchRipple={true}
-                          sx={style.descriptionButton}
                           onClick={() => {
-                            handleDescriptionOpen(index);
+                            handleGridOpen(index);
                           }}
+                          sx={style.questionButton}
+                          disableTouchRipple={true}
                         >
-                          <TextIcon />
+                          <QuestionIcon />
                         </IconButton>
-                        {
-                          openedDescriptionIndex === index && (
-                            <DescriptionModal
-                              openDescriptionModal={true}
-                              handleDescriptionModal={handleDescriptionClose}
-                            />
-                          )
-                        }
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ ...style.tableCell, ...style.text }}
-                      >
-                        {row.createdDate}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ ...style.tableCell, ...style.text }}
-                      >
-                        {row.modifiedDate}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ ...style.tableCell, ...style.text }}
-                      >
-                        {row.modifiedBy}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ ...style.tableCell, ...style.text }}
-                      >
-                        {row.group}
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ ...style.tableCell, ...style.text }}
-                      >
-                        <Box sx={style.grid}>
-                          <Box sx={style.number}>
-                            {row.grid.x}
-                          </Box>
-                          x
-                          <Box sx={style.number}>
-                            {row.grid.y}
-                          </Box>
-                          <IconButton
-                            onClick={() => {
-                              handleGridOpen(index);
-                            }}
-                            sx={style.questionButton}
-                            disableTouchRipple={true}
-                          >
-                            <QuestionIcon />
-                          </IconButton>
-                          {
-                            openedGridIndex === index && (
-                              <GridModal
-                                x={row.grid.x}
-                                y={row.grid.y}
-                                openGridModal={true}
-                                handleGridModal={handleGridClose}
-                              />
-                            )
-                          }
+                        {openedGridIndex === index && (
+                          <GridModal
+                            x={row.grid.x}
+                            y={row.grid.y}
+                            openGridModal={true}
+                            handleGridModal={handleGridClose}
+                          />
+                        )}
+                      </Box>
+                    </TableCell>
+                    <TableCell
+                      align="center"
+                      sx={{ ...style.tableCell, ...style.text }}
+                    >
+                      <Box sx={style.grid}>
+                        <Box sx={{ ...style.number }}>
+                          {row.numberOfWidgets}
                         </Box>
-                      </TableCell>
-                      <TableCell
-                        align="center"
-                        sx={{ ...style.tableCell, ...style.text }}
-                      >
-                        <Box sx={style.grid}>
-                          <Box sx={{ ...style.number }}>
-                            {row.numberOfWidgets}
-                          </Box>
-                        </Box>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                }
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
           </TableContainer>
@@ -271,5 +268,5 @@ export default function ListOfDashboards(): JSX.Element {
         </Box>
       </Box>
     </Box>
-  )
+  );
 }
