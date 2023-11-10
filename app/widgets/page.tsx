@@ -27,9 +27,8 @@ const Widgets = () => {
           filter={filter}
           setFilter={setFilter}
         />
-        <TableWrapperBox>
-          <DataTable pageData={widgetsData} />
-        </TableWrapperBox>
+
+        <DataTable pageData={widgetsData} />
       </ContentWrapper>
     </WrapperBox>
   );

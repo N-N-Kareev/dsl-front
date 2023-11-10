@@ -1,57 +1,64 @@
 import { Widget } from '@/app/widgets/interfaces';
 import {
+  TableCellStyled,
+  TableRowStyled,
+  TableStyled,
+  TableWrapperBox,
+} from '@/src/styles/muiStyledGlobal';
+import {
   Table,
+  TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
 } from '@mui/material';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { fieldsTest } from './const';
 
 const DataTable = ({ pageData }: { pageData: Widget[] }) => {
   // pageData.map((widget, key) => {
   //   console.log(Object.keys(widget));
   // });
 
-  let fieldsNames: string[] = [];
+  const [fieldsName, setFieldsName] = useState<string[]>([]);
+
   const getAvaliableFields = () => {
+    let namesCalc: string[] = [];
+
     pageData.map((widget, key) => {
       Object.keys(widget).map((fieldKeyName, key) => {
-        if (!fieldsNames.includes(fieldKeyName)) {
-          fieldsNames.push(fieldKeyName);
+        if (!namesCalc.includes(fieldKeyName)) {
+          namesCalc.push(fieldKeyName);
         }
       });
     });
+
+    setFieldsName(namesCalc);
   };
 
   useEffect(() => {
     getAvaliableFields();
-    console.log(fieldsNames);
+    console.log(fieldsName);
   }, []);
 
   return (
-    <TableContainer>
-      <Table
-        sx={{
-          borderCollapse: 'separate',
-          borderSpacing: '0 4px',
-        }}
-      >
-        <TableHead>
-          <TableRow
-            sx={{
-              backgroundColor: 'rgba(16, 22, 28, 0.5)',
-              borderRadius: '6px',
-              '&:last-child': { td: { borderBottom: 'none' } },
-            }}
-          >
-            {fieldsNames.map((field, key) => (
-              <TableCell sx={{}}></TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-      </Table>
-    </TableContainer>
+    <TableWrapperBox>
+      <TableContainer>
+        <TableStyled>
+          <TableHead>
+            <TableRowStyled>
+              {fieldsName.map((field, key) => (
+                <TableCellStyled key={key} align="center">
+                  {field}
+                </TableCellStyled>
+              ))}
+            </TableRowStyled>
+          </TableHead>
+          {/* <TableBody></TableBody> */}
+        </TableStyled>
+      </TableContainer>
+    </TableWrapperBox>
   );
 };
 
