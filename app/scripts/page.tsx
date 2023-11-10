@@ -1,10 +1,10 @@
 "use client";
 
-import { HeaderDashboard } from "@/src/components/HeaderDashboard/HeaderDashboard";
 import PageSubHeader from "@/src/components/PageSubHeader/PageSubHeader";
 import { useState } from "react";
 import { SideBar } from "@/src/components/SideBar/SideBar";
 import { ContentWrapper, WrapperBox } from "@/src/styles/muiStyledGlobal";
+import { Header } from "@/src/components/Header/Header";
 
 export default function Scripts(): JSX.Element {
 	const [filter, setFilter] = useState<string>("Deals");
@@ -12,7 +12,7 @@ export default function Scripts(): JSX.Element {
 		<WrapperBox>
 			<SideBar />
 			<ContentWrapper>
-				<HeaderDashboard openSearch={true} />
+				<Header openSearch={true} />
 				<PageSubHeader
 					pageName="Scripts"
 					filter={filter}

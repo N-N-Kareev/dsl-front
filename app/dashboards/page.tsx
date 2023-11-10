@@ -7,8 +7,6 @@ import { ThemeProvider } from "@mui/material";
 import { Data } from "./interfaces";
 import { data, theme } from "./constants";
 
-import { HeaderDashboard } from "@/src/components/HeaderDashboard/HeaderDashboard";
-
 import PageSubHeader from "@/src/components/PageSubHeader/PageSubHeader";
 import {
 	CenterBox,
@@ -18,6 +16,7 @@ import {
 } from "@/src/styles/muiStyledGlobal";
 import { DashboardsTable } from "@/src/components/DashboardsTable/DashboardsTable";
 import { SideBar } from "@/src/components/SideBar/SideBar";
+import { Header } from "@/src/components/Header/Header";
 
 export default function ListOfDashboards(): JSX.Element {
 	const [page, setPage] = useState(1);
@@ -70,7 +69,7 @@ export default function ListOfDashboards(): JSX.Element {
 		<WrapperBox>
 			<SideBar />
 			<ContentWrapper>
-				<HeaderDashboard openSearch={false} />
+				<Header openSearch={false} />
 				<PageSubHeader
 					pageName="Dashboards"
 					filter={filter}

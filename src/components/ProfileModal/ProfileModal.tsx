@@ -1,36 +1,36 @@
-import { Box, Modal } from "@mui/material";
+import { Box } from "@mui/material";
 
 import { data } from "./constants";
 import { Props } from "./interfaces";
 
-import { style } from "./style";
+import { ModalItem, ModalStyled } from "./style";
 import { StyledBackdrop } from "@/public/style";
 
-export const ProfileModal = ({
-  open,
-  setOpen
-}: Props): JSX.Element => {
-  const handleClose = () => setOpen(false);
+export const ProfileModal = ({ open, setOpen }: Props): JSX.Element => {
+	const handleClose = () => setOpen(false);
 
-  return (
-    <Modal
-      open={open}
-      onClose={handleClose}
-      sx={style.modal}
-      BackdropComponent={StyledBackdrop}
-    >
-      <Box sx={style.wrapper}>
-        {
-          data.map((item, index) => (
-            <Box
-              key={index}
-              sx={index === 0 ? style.activeItem : style.item}
-            >
-              {item}
-            </Box>
-          ))
-        }
-      </Box>
-    </Modal>
-  )
-}
+	return (
+		<ModalStyled
+			open={open}
+			onClose={handleClose}
+			BackdropComponent={StyledBackdrop}
+		>
+			<Box
+				sx={{
+					display: "flex",
+					flexDirection: "column",
+					padding: "12px 6px",
+					backgroundColor: "rgba(16, 22, 28)",
+					border: "1px solid rgba(255, 255, 255, 0.15)",
+					borderRadius: "10px",
+				}}
+			>
+				{data.map((item, index) => (
+					<ModalItem key={index} index={index}>
+						{item}
+					</ModalItem>
+				))}
+			</Box>
+		</ModalStyled>
+	);
+};
