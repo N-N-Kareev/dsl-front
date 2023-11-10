@@ -1,0 +1,22 @@
+.openedSideBar {
+  display: flex;
+  flex-direction: column;
+  width: 310px;
+  height: 100vh;
+  /* overflow-y: scroll;
+  overflow-x: hidden; */
+}
+
+.closedSideBar {
+  display: flex;
+  flex-direction: column;
+  width: 120px;
+  height: 100vh;
+  /* overflow-y: scroll;
+  overflow-x: hidden; */
+}
+
+/* .openedSideBar::-webkit-scrollbar,
+.closedSideBar::-webkit-scrollbar {
+  display: none;
+} */

@@ -1,6 +1,6 @@
 'use client';
 
-import { SideBarDashboard } from '@/src/components/SideBarDashboard/SideBarDashboard';
+import { SideBar } from '@/src/components/SideBar/SideBar';
 import {
   ContentWrapper,
   TableWrapperBox,
@@ -19,9 +19,9 @@ const Widgets = () => {
 
   return (
     <WrapperBox>
-      <SideBarDashboard />
+      <SideBar />
       <ContentWrapper>
-        <HeaderDashboard />
+        <HeaderDashboard openSearch={false} />
         <PageSubHeader
           pageName="Widgets"
           filter={filter}

@@ -1,251 +1,101 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
+import { ThemeProvider } from "@mui/material";
+
+import { Data } from "./interfaces";
+import { data, theme } from "./constants";
+
+import { HeaderDashboard } from "@/src/components/HeaderDashboard/HeaderDashboard";
+
+import PageSubHeader from "@/src/components/PageSubHeader/PageSubHeader";
 import {
-  Box,
-  Button,
-  IconButton,
-  Link,
-  Pagination,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  ThemeProvider,
-  Typography,
-} from '@mui/material';
-
-import { Data } from './interfaces';
-import { data, theme } from './constants';
-
-import { PlusIcon } from '@/public/icons/Plus.icon';
-import { TextIcon } from '@/public/icons/Text.icon';
-import { FilterIcon } from '@/public/icons/Filter.icon';
-import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
-import { QuestionIcon } from '@/public/icons/Question.icon';
-
-import { GridModal } from '@/src/components/GridModal/GridModal';
-import { FilterModal } from '@/src/components/FilterModal/FilterModal';
-import { HeaderDashboard } from '@/src/components/HeaderDashboard/HeaderDashboard';
-import { SideBarDashboard } from '@/src/components/SideBarDashboard/SideBarDashboard';
-import { DescriptionModal } from '@/src/components/DescriptionModal/DescriptionModal';
-
-import { style } from './style';
-import PageSubHeader from '@/src/components/PageSubHeader/PageSubHeader';
+	CenterBox,
+	ContentWrapper,
+	PaginationStyled,
+	WrapperBox,
+} from "@/src/styles/muiStyledGlobal";
+import { DashboardsTable } from "@/src/components/DashboardsTable/DashboardsTable";
+import { SideBar } from "@/src/components/SideBar/SideBar";
 
 export default function ListOfDashboards(): JSX.Element {
-  const [page, setPage] = useState(1);
-  const [filter, setFilter] = useState<string>('Deals');
-  const [dataPage, setDataPage] = useState<Data[] | null>(null);
-  const [filteredData, setFilteredData] = useState<Data[] | []>([]);
-  const [openedGridIndex, setOpenedGridIndex] = useState<number | null>(null);
-  const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
-    number | null
-  >(null);
+	const [page, setPage] = useState(1);
+	const [filter, setFilter] = useState<string>("Deals");
+	const [dataPage, setDataPage] = useState<Data[] | null>(null);
+	const [filteredData, setFilteredData] = useState<Data[] | []>([]);
+	const [openedGridIndex, setOpenedGridIndex] = useState<number | null>(null);
+	const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
+		number | null
+	>(null);
 
-  useEffect(() => {
-    setFilteredData(data.filter((item) => item.group === filter));
-  }, [filter]);
+	useEffect(() => {
+		setFilteredData(data.filter((item) => item.group === filter));
+	}, [filter]);
 
-  useEffect(() => {
-    setDataPage(
-      page === 1
-        ? filteredData.slice(page - 1, page + 9)
-        : filteredData.slice((page - 1) * 10, page + 9),
-    );
-  }, [filteredData]);
+	useEffect(() => {
+		setDataPage(
+			page === 1
+				? filteredData.slice(page - 1, page + 9)
+				: filteredData.slice((page - 1) * 10, page + 9)
+		);
+	}, [filteredData]);
 
-  const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
-    setDataPage(
-      value === 1
-        ? filteredData.slice(value - 1, value + 9)
-        : filteredData.slice((value - 1) * 10, value * 10),
-    );
-  };
+	const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
+		setPage(value);
+		setDataPage(
+			value === 1
+				? filteredData.slice(value - 1, value + 9)
+				: filteredData.slice((value - 1) * 10, value * 10)
+		);
+	};
 
-  const handleGridOpen = (index: number) => {
-    setOpenedGridIndex(index);
-  };
+	const handleGridOpen = (index: number) => {
+		setOpenedGridIndex(index);
+	};
 
-  const handleGridClose = () => {
-    setOpenedGridIndex(null);
-  };
+	const handleGridClose = () => {
+		setOpenedGridIndex(null);
+	};
 
-  const handleDescriptionOpen = (index: number) => {
-    setOpenedDescriptionIndex(index);
-  };
+	const handleDescriptionOpen = (index: number) => {
+		setOpenedDescriptionIndex(index);
+	};
 
-  const handleDescriptionClose = () => {
-    setOpenedDescriptionIndex(null);
-  };
+	const handleDescriptionClose = () => {
+		setOpenedDescriptionIndex(null);
+	};
 
-  return (
-    <Box sx={style.wrapper}>
-      <SideBarDashboard />
-      <Box sx={style.contentWrapper}>
-        <HeaderDashboard />
-        <PageSubHeader
-          pageName="Dashboards"
-          filter={filter}
-          setFilter={setFilter}
-        />
-        <Box sx={style.wrapperTable}>
-          <TableContainer>
-            <Table sx={style.table}>
-              <TableHead>
-                <TableRow sx={style.tableRow}>
-                  <TableCell sx={{ ...style.tableCellLeft, ...style.text }}>
-                    Name
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{ ...style.tableCell, ...style.text }}
-                  >
-                    Description
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{ ...style.tableCell, ...style.text }}
-                  >
-                    Created date
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{ ...style.tableCell, ...style.text }}
-                  >
-                    Modified date
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{ ...style.tableCell, ...style.text }}
-                  >
-                    Modified by
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{ ...style.tableCell, ...style.text }}
-                  >
-                    Group
-                  </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{ ...style.tableCell, ...style.text }}
-                  >
-                    Grid
-                  </TableCell>
-                  <TableCell
-                    sx={{ ...style.tableCellRight, ...style.text }}
-                    align="center"
-                  >
-                    Number of widgets
-                  </TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {dataPage?.map((row: any, index: number) => (
-                  <TableRow key={index} sx={style.tableRow}>
-                    <TableCell sx={style.tableCell}>
-                      <Link sx={style.name}>{row.name}</Link>
-                    </TableCell>
-                    <TableCell align="center" sx={style.tableCell}>
-                      <IconButton
-                        disableTouchRipple={true}
-                        sx={style.descriptionButton}
-                        onClick={() => {
-                          handleDescriptionOpen(index);
-                        }}
-                      >
-                        <TextIcon />
-                      </IconButton>
-                      {openedDescriptionIndex === index && (
-                        <DescriptionModal
-                          openDescriptionModal={true}
-                          handleDescriptionModal={handleDescriptionClose}
-                        />
-                      )}
-                    </TableCell>
-                    <TableCell
-                      align="center"
-                      sx={{ ...style.tableCell, ...style.text }}
-                    >
-                      {row.createdDate}
-                    </TableCell>
-                    <TableCell
-                      align="center"
-                      sx={{ ...style.tableCell, ...style.text }}
-                    >
-                      {row.modifiedDate}
-                    </TableCell>
-                    <TableCell
-                      align="center"
-                      sx={{ ...style.tableCell, ...style.text }}
-                    >
-                      {row.modifiedBy}
-                    </TableCell>
-                    <TableCell
-                      align="center"
-                      sx={{ ...style.tableCell, ...style.text }}
-                    >
-                      {row.group}
-                    </TableCell>
-                    <TableCell
-                      align="center"
-                      sx={{ ...style.tableCell, ...style.text }}
-                    >
-                      <Box sx={style.grid}>
-                        <Box sx={style.number}>{row.grid.x}</Box>x
-                        <Box sx={style.number}>{row.grid.y}</Box>
-                        <IconButton
-                          onClick={() => {
-                            handleGridOpen(index);
-                          }}
-                          sx={style.questionButton}
-                          disableTouchRipple={true}
-                        >
-                          <QuestionIcon />
-                        </IconButton>
-                        {openedGridIndex === index && (
-                          <GridModal
-                            x={row.grid.x}
-                            y={row.grid.y}
-                            openGridModal={true}
-                            handleGridModal={handleGridClose}
-                          />
-                        )}
-                      </Box>
-                    </TableCell>
-                    <TableCell
-                      align="center"
-                      sx={{ ...style.tableCell, ...style.text }}
-                    >
-                      <Box sx={style.grid}>
-                        <Box sx={{ ...style.number }}>
-                          {row.numberOfWidgets}
-                        </Box>
-                      </Box>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Box>
-        <Box sx={style.paginationWrapper}>
-          <ThemeProvider theme={theme}>
-            <Pagination
-              count={Math.ceil(filteredData.length / 10)}
-              variant="outlined"
-              shape="rounded"
-              sx={style.pagination}
-              onChange={handleChange}
-            />
-          </ThemeProvider>
-        </Box>
-      </Box>
-    </Box>
-  );
+	return (
+		<WrapperBox>
+			<SideBar />
+			<ContentWrapper>
+				<HeaderDashboard openSearch={false} />
+				<PageSubHeader
+					pageName="Dashboards"
+					filter={filter}
+					setFilter={setFilter}
+				/>
+				<DashboardsTable
+					dataPage={dataPage}
+					handleDescriptionClose={handleDescriptionClose}
+					handleDescriptionOpen={handleDescriptionOpen}
+					openedDescriptionIndex={openedDescriptionIndex}
+					handleGridOpen={handleGridOpen}
+					openedGridIndex={openedGridIndex}
+					handleGridClose={handleGridClose}
+				/>
+				<CenterBox>
+					<ThemeProvider theme={theme}>
+						<PaginationStyled
+							count={Math.ceil(filteredData.length / 10)}
+							variant="outlined"
+							shape="rounded"
+							onChange={handleChange}
+						/>
+					</ThemeProvider>
+				</CenterBox>
+			</ContentWrapper>
+		</WrapperBox>
+	);
 }
