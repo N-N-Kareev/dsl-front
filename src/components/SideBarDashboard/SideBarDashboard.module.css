@@ -3,6 +3,8 @@
   flex-direction: column;
   width: 310px;
   height: 100vh;
+  /* overflow-y: scroll;
+  overflow-x: hidden; */
 }
 
 .closedSideBar {
@@ -10,4 +12,11 @@
   flex-direction: column;
   width: 120px;
   height: 100vh;
+  /* overflow-y: scroll;
+  overflow-x: hidden; */
 }
+
+/* .openedSideBar::-webkit-scrollbar,
+.closedSideBar::-webkit-scrollbar {
+  display: none;
+} */

@@ -46,7 +46,11 @@ export const style = {
   'linksWrapper': {
     'display': 'flex',
     'flexDirection': 'column',
-    // 'gap': '5px'
+    'overflowX': 'hidden',
+    'overflowY': 'auto',
+    '&::-webkit-scrollbar': {
+      'display': 'none',
+    },
   },
   'closedLink': {
     'display': 'flex',

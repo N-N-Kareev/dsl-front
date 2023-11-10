@@ -168,20 +168,92 @@ export const SideBarDashboard = (): JSX.Element => {
               </Box>
             </Box>
           ) : (
-            <Box
-              key={index}
-              sx={style.closedLink}
-            >
-              <IconButton
-                sx={style.button}
-                onClick={() => {
-                  setOpenBar(!openBar);
-                }}
-                disableTouchRipple={true}
+            <Box>
+              <Box
+                key={index}
+                sx={style.closedLink}
               >
-                {item.icon}
-              </IconButton>
-              {item.subMenu && <ArrowUpIcon />}
+                <IconButton
+                  sx={style.button}
+                  onClick={() => {
+                    setOpenBar(!openBar);
+                  }}
+                  disableTouchRipple={true}
+                >
+                  {item.icon}
+                </IconButton>
+                {item.subMenu && (
+                  <IconButton
+                    sx={style.button}
+                    onClick={toggleSubMenu}
+                    disableTouchRipple={true}
+                  >
+                    {subMenuOpen ? <ArrowUpIcon /> : <ArrowRightIcon />}
+                  </IconButton>
+                )}
+              </Box>
+              <Box>
+                {item.subMenu && subMenuOpen && (
+                  <Box>
+                    {item.subMenu.map((subItem, subIndex) => {
+                      return (
+                        <Box>
+                          <Box
+                            key={subIndex}
+                            sx={style.closedLink}
+                          >
+                            <IconButton
+                              sx={style.button}
+                              onClick={() => {
+                                setOpenBar(!openBar);
+                              }}
+                              disableTouchRipple={true}
+                            >
+                              {subItem.icon}
+                            </IconButton>
+                            {subItem.subMenu && (
+                              <IconButton
+                                sx={style.button}
+                                onClick={() => {
+                                  toggleSubSubMenu(subIndex);
+                                }}
+                                disableTouchRipple={true}
+                              >
+                                {subSubMenuOpen?.find((elm) => elm === subIndex) ? <ArrowUpIcon /> : <ArrowRightIcon />}
+                              </IconButton>
+                            )}
+                          </Box>
+                          {
+                            subItem.subMenu && subSubMenuOpen?.find((elm) => elm === subIndex) && (
+                              <Box>
+                                {
+                                  subItem.subMenu.map((subSubItem, subSubUndex) => {
+                                    return (
+                                      <Box
+                                        sx={style.closedLink}
+                                      >
+                                        <IconButton
+                                          sx={style.button}
+                                          onClick={() => {
+                                            setOpenBar(!openBar);
+                                          }}
+                                          disableTouchRipple={true}
+                                        >
+                                          {subSubItem.icon}
+                                        </IconButton>
+                                      </Box>
+                                    )
+                                  })
+                                }
+                              </Box>
+                            )
+                          }
+                        </Box>
+                      )
+                    })}
+                  </Box>
+                )}
+              </Box>
             </Box>
           );
         })}

@@ -156,7 +156,7 @@ export const openSideBar = [
           },
           {
             'position': 3,
-            'path': '/',
+            'path': '/scripts',
             'icon': <DatabaseIcon />,
             'title': 'List of scripts',
             'subMenu': null
@@ -170,7 +170,7 @@ export const openSideBar = [
           },
           {
             'position': 3,
-            'path': '/list_of_dashboards',
+            'path': '/dashboards',
             'icon': <WidgetsIcon />,
             'title': 'List of dashboards',
             'subMenu': null
@@ -241,7 +241,7 @@ export const openSideBar = [
           },
           {
             'position': 3,
-            'path': '/list_of_dashboards',
+            'path': '/dashboards',
             'icon': <WidgetsIcon />,
             'title': 'List of dashboards',
             'subMenu': null
