@@ -1,17 +1,24 @@
-import { Box } from "@mui/material";
-import { style } from "./style";
-import { SideBarDashboard } from "@/src/components/SideBarDashboard/SideBarDashboard";
+"use client";
+
 import { HeaderDashboard } from "@/src/components/HeaderDashboard/HeaderDashboard";
 import PageSubHeader from "@/src/components/PageSubHeader/PageSubHeader";
+import { useState } from "react";
+import { SideBar } from "@/src/components/SideBar/SideBar";
+import { ContentWrapper, WrapperBox } from "@/src/styles/muiStyledGlobal";
 
 export default function Scripts(): JSX.Element {
+	const [filter, setFilter] = useState<string>("Deals");
 	return (
-		<Box sx={style.wrapper}>
-			<SideBarDashboard />
-			<Box sx={style.contentWrapper}>
+		<WrapperBox>
+			<SideBar />
+			<ContentWrapper>
 				<HeaderDashboard openSearch={true} />
-				<PageSubHeader pageName="Scripts" />
-			</Box>
-		</Box>
+				<PageSubHeader
+					pageName="Scripts"
+					filter={filter}
+					setFilter={setFilter}
+				/>
+			</ContentWrapper>
+		</WrapperBox>
 	);
 }
