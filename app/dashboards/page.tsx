@@ -34,10 +34,10 @@ import { SideBarDashboard } from '@/src/components/SideBarDashboard/SideBarDashb
 import { DescriptionModal } from '@/src/components/DescriptionModal/DescriptionModal';
 
 import { style } from './style';
+import PageSubHeader from '@/src/components/PageSubHeader/PageSubHeader';
 
 export default function ListOfDashboards(): JSX.Element {
   const [page, setPage] = useState(1);
-  const [open, setOpen] = useState<boolean>(false);
   const [filter, setFilter] = useState<string>('Deals');
   const [dataPage, setDataPage] = useState<Data[] | null>(null);
   const [filteredData, setFilteredData] = useState<Data[] | []>([]);
@@ -67,8 +67,6 @@ export default function ListOfDashboards(): JSX.Element {
     );
   };
 
-  const handleOpen = () => setOpen(true);
-
   const handleGridOpen = (index: number) => {
     setOpenedGridIndex(index);
   };
@@ -90,30 +88,11 @@ export default function ListOfDashboards(): JSX.Element {
       <SideBarDashboard />
       <Box sx={style.contentWrapper}>
         <HeaderDashboard />
-        <Box sx={style.wrapperHead}>
-          <Typography sx={style.title}>Dashboard</Typography>
-          <Box sx={style.buttonsWrapper}>
-            <Button
-              onClick={handleOpen}
-              disableTouchRipple={true}
-              sx={style.filterButton}
-            >
-              <Box sx={style.iconWrapper}>
-                <FilterIcon />
-                <ArrowUpIcon />
-              </Box>
-            </Button>
-            <IconButton sx={style.plusButton} disableTouchRipple={true}>
-              <PlusIcon />
-            </IconButton>
-          </Box>
-          <FilterModal
-            open={open}
-            filter={filter}
-            setOpen={setOpen}
-            setFilter={setFilter}
-          />
-        </Box>
+        <PageSubHeader
+          pageName="Dashboards"
+          filter={filter}
+          setFilter={setFilter}
+        />
         <Box sx={style.wrapperTable}>
           <TableContainer>
             <Table sx={style.table}>

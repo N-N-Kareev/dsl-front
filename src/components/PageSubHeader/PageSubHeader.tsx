@@ -5,9 +5,16 @@ import { useState } from 'react';
 import HeaderAddBtn from '../Header/Buttons/AddBtn/HeaderAddBtn';
 import { FilterModal } from '../FilterModal/FilterModal';
 
-const PageSubHeader = ({ pageName }: { pageName: string }) => {
+const PageSubHeader = ({
+  pageName,
+  filter,
+  setFilter,
+}: {
+  pageName: string;
+  filter: string;
+  setFilter: React.Dispatch<React.SetStateAction<string>>;
+}) => {
   const [filterModalOpen, setFilterModalOpen] = useState<boolean>(false);
-  const [filter, setFilter] = useState<string>('Deals');
 
   const handleFilterModalOpen = () => setFilterModalOpen(true);
 
