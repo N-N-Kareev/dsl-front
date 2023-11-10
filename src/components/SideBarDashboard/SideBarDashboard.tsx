@@ -1,17 +1,17 @@
 'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-import { Box, IconButton, Typography } from "@mui/material";
+import { Box, IconButton, Typography } from '@mui/material';
 
-import { openSideBar } from "./constants";
+import { openSideBar } from './constants';
 
-import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
-import { MenuOpenIcon } from "@/public/icons/MenuOpen.icon";
-import { ArrowRightIcon } from "@/public/icons/ArrowRight.icon";
+import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
+import { MenuOpenIcon } from '@/public/icons/MenuOpen.icon';
+import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 
-import { style } from "./style";
-import css from "./SideBarDashboard.module.css";
+import { style } from './style';
+import css from './SideBarDashboard.module.css';
 
 export const SideBarDashboard = (): JSX.Element => {
   const [url, setUrl] = useState<string>('');
@@ -30,7 +30,10 @@ export const SideBarDashboard = (): JSX.Element => {
 
   const toggleSubSubMenu = (index: number) => {
     setSubSubMenuOpen((prevSubSubMenuOpen) => {
-      if (prevSubSubMenuOpen && prevSubSubMenuOpen.find((item) => item === index)) {
+      if (
+        prevSubSubMenuOpen &&
+        prevSubSubMenuOpen.find((item) => item === index)
+      ) {
         return prevSubSubMenuOpen.filter((item) => item !== index);
       } else if (prevSubSubMenuOpen) {
         return [...prevSubSubMenuOpen, index];
@@ -38,19 +41,15 @@ export const SideBarDashboard = (): JSX.Element => {
         return [index];
       }
     });
-  }
+  };
 
   return (
     <Box className={openBar ? css.openedSideBar : css.closedSideBar}>
       <Box sx={style.header}>
         <Box sx={openBar ? style.wrapperTitle : style.closedWrapperTitle}>
-          <Typography sx={style.dsl}>
-            DSL
-          </Typography>
+          <Typography sx={style.dsl}>DSL</Typography>
           <Box sx={style.panelWrapper}>
-            <Typography sx={style.panel}>
-              PANEL
-            </Typography>
+            <Typography sx={style.panel}>PANEL</Typography>
           </Box>
         </Box>
         {openBar && (
@@ -63,8 +62,7 @@ export const SideBarDashboard = (): JSX.Element => {
           >
             <MenuOpenIcon />
           </IconButton>
-        )
-        }
+        )}
       </Box>
       <Box sx={style.linksWrapper}>
         {openSideBar.map((item, index) => {
@@ -72,23 +70,21 @@ export const SideBarDashboard = (): JSX.Element => {
           const isPosition1 = item.position === 1;
           const isPosition2 = item.position === 2;
           const isPosition3 = item.position === 3;
-          const shouldRender = openBar && (isPosition1 || isPosition2 || isPosition3);
+          const shouldRender =
+            openBar && (isPosition1 || isPosition2 || isPosition3);
 
           return shouldRender ? (
-            <Box>
+            <Box key={index}>
               <Box
-                key={index}
                 sx={{
                   ...(isPosition1 && style.link),
                   ...(isPosition2 && style.link2),
-                  ...(isLinkActive && style.linkActive)
+                  ...(isLinkActive && style.linkActive),
                 }}
               >
                 <Box sx={style.titleWrapper}>
                   {item.icon}
-                  <Typography sx={style.title}>
-                    {item.title}
-                  </Typography>
+                  <Typography sx={style.title}>{item.title}</Typography>
                 </Box>
                 {item.subMenu && (
                   <IconButton
@@ -129,22 +125,31 @@ export const SideBarDashboard = (): JSX.Element => {
                                 }}
                                 disableTouchRipple={true}
                               >
-                                {subSubMenuOpen?.find((elm) => elm === subIndex) ? <ArrowUpIcon /> : <ArrowRightIcon />}
+                                {subSubMenuOpen?.find(
+                                  (elm) => elm === subIndex,
+                                ) ? (
+                                  <ArrowUpIcon />
+                                ) : (
+                                  <ArrowRightIcon />
+                                )}
                               </IconButton>
                             )}
                           </Box>
-                          {
-                            subItem.subMenu && subSubMenuOpen?.find((elm) => elm === subIndex) && (
+                          {subItem.subMenu &&
+                            subSubMenuOpen?.find((elm) => elm === subIndex) && (
                               <Box>
-                                {
-                                  subItem.subMenu.map((subSubItem, subSubUndex) => {
-                                    const isLinkActive3 = subSubItem.path === url;
-                                    const isPosition32 = subSubItem.position === 3;
+                                {subItem.subMenu.map(
+                                  (subSubItem, subSubUndex) => {
+                                    const isLinkActive3 =
+                                      subSubItem.path === url;
+                                    const isPosition32 =
+                                      subSubItem.position === 3;
                                     return (
                                       <Box
                                         sx={{
                                           ...(isPosition32 && style.link3),
-                                          ...(isLinkActive3 && style.linkActive),
+                                          ...(isLinkActive3 &&
+                                            style.linkActive),
                                         }}
                                       >
                                         <Box sx={style.titleWrapper}>
@@ -154,24 +159,20 @@ export const SideBarDashboard = (): JSX.Element => {
                                           </Typography>
                                         </Box>
                                       </Box>
-                                    )
-                                  })
-                                }
+                                    );
+                                  },
+                                )}
                               </Box>
-                            )
-                          }
+                            )}
                         </Box>
-                      )
+                      );
                     })}
                   </Box>
                 )}
               </Box>
             </Box>
           ) : (
-            <Box
-              key={index}
-              sx={style.closedLink}
-            >
+            <Box key={index} sx={style.closedLink}>
               <IconButton
                 sx={style.button}
                 onClick={() => {
@@ -188,4 +189,4 @@ export const SideBarDashboard = (): JSX.Element => {
       </Box>
     </Box>
   );
-}
+};
