@@ -43,7 +43,7 @@ export const DashboardsTable = ({
               <TableCellRight align="center">Number of widgets</TableCellRight>
             </TableRowStyled>
           </TableHead>
-          {/* <TableBody>
+          <TableBody>
             {dataPage?.map((row: any, index: number) => (
               <TableRowStyled key={index}>
                 <TableCellStyled>
@@ -104,7 +104,7 @@ export const DashboardsTable = ({
                 </TableCellStyled>
               </TableRowStyled>
             ))}
-          </TableBody> */}
+          </TableBody>
         </TableStyled>
       </TableContainer>
     </TableWrapperBox>
