@@ -22,10 +22,10 @@ import {
 } from "./style";
 import css from "./SideBar.module.css";
 import { useRouter } from "next/navigation";
+import { PropsTwo } from "./interface";
 
-export const SideBar = (): JSX.Element => {
+export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
 	const [url, setUrl] = useState<string>("");
-	const [openBar, setOpenBar] = useState<boolean>(true);
 	const [subMenuOpen, setSubMenuOpen] = useState<boolean>(true);
 	const [subSubMenuOpen, setSubSubMenuOpen] = useState<number[] | null>([1]);
 
