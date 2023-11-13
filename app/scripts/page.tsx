@@ -13,6 +13,7 @@ import { data } from "@/src/components/ScriptsTable/constants";
 import { Pagination } from "@/src/components/Pagination/Pagination";
 
 export default function Scripts(): JSX.Element {
+	const [openBar, setOpenBar] = useState<boolean>(true);
 	const [page, setPage] = useState(1);
 	const [dataPage, setDataPage] = useState<Data[] | null>(null);
 	const [filter, setFilter] = useState<string>("Deals");
@@ -34,9 +35,9 @@ export default function Scripts(): JSX.Element {
 
 	return (
 		<WrapperBox>
-			<SideBar />
+			<SideBar openBar={openBar} setOpenBar={setOpenBar} />
 			<ContentWrapper>
-				<Header openSearch={true} />
+				<Header openSearch={true} setOpenBar={setOpenBar} />
 				<PageSubHeader
 					pageName="Scripts"
 					filter={filter}

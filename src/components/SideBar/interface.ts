@@ -2,6 +2,11 @@ export interface Props {
 	openBar: boolean;
 }
 
+export interface PropsTwo {
+	openBar: boolean;
+	setOpenBar: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
 export interface ItemWrapperProps {
 	isPosition1: boolean;
 	isPosition2: boolean;
