@@ -3,20 +3,14 @@
 import PageSubHeader from "@/src/components/PageSubHeader/PageSubHeader";
 import { useEffect, useState } from "react";
 import { SideBar } from "@/src/components/SideBar/SideBar";
-import {
-	CenterBox,
-	ContentWrapper,
-	PaginationStyled,
-	WrapperBox,
-	theme,
-} from "@/src/styles/muiStyledGlobal";
+import { ContentWrapper, WrapperBox } from "@/src/styles/muiStyledGlobal";
 import { Header } from "@/src/components/Header/Header";
 import { Box } from "@mui/system";
 import { Text } from "./style";
 import { ScriptsTable } from "@/src/components/ScriptsTable/ScriptsTable";
 import { Data } from "./interfaces";
-import { ThemeProvider } from "@mui/material";
 import { data } from "@/src/components/ScriptsTable/constants";
+import { Pagination } from "@/src/components/Pagination/Pagination";
 
 export default function Scripts(): JSX.Element {
 	const [page, setPage] = useState(1);
@@ -66,16 +60,7 @@ export default function Scripts(): JSX.Element {
 					<Text>{`Updated at: ${"16:20:29"}`}</Text>
 				</Box>
 				<ScriptsTable dataPage={dataPage} />
-				<CenterBox>
-					<ThemeProvider theme={theme}>
-						<PaginationStyled
-							count={Math.ceil(filteredData.length / 9)}
-							variant="outlined"
-							shape="rounded"
-							onChange={handleChange}
-						/>
-					</ThemeProvider>
-				</CenterBox>
+				<Pagination filteredData={filteredData} handleChange={handleChange} />
 			</ContentWrapper>
 		</WrapperBox>
 	);

@@ -2,28 +2,21 @@
 
 import { useEffect, useState } from "react";
 
-import { ThemeProvider } from "@mui/material";
-
 import { Data } from "./interfaces";
 import { data } from "./constants";
 
 import PageSubHeader from "@/src/components/PageSubHeader/PageSubHeader";
-import {
-	CenterBox,
-	ContentWrapper,
-	PaginationStyled,
-	WrapperBox,
-	theme,
-} from "@/src/styles/muiStyledGlobal";
+import { ContentWrapper, WrapperBox } from "@/src/styles/muiStyledGlobal";
 import { DashboardsTable } from "@/src/components/DashboardsTable/DashboardsTable";
 import { SideBar } from "@/src/components/SideBar/SideBar";
 import { Header } from "@/src/components/Header/Header";
+import { Pagination } from "@/src/components/Pagination/Pagination";
 
 export default function ListOfDashboards(): JSX.Element {
 	const [page, setPage] = useState(1);
 	const [filter, setFilter] = useState<string>("Deals");
 	const [dataPage, setDataPage] = useState<Data[] | null>(null);
-	const [filteredData, setFilteredData] = useState<Data[] | []>([]);
+	const [filteredData, setFilteredData] = useState<any[] | []>([]);
 
 	useEffect(() => {
 		setFilteredData(data.filter((item) => item.group === filter));
@@ -57,16 +50,7 @@ export default function ListOfDashboards(): JSX.Element {
 					setFilter={setFilter}
 				/>
 				<DashboardsTable dataPage={dataPage} />
-				<CenterBox>
-					<ThemeProvider theme={theme}>
-						<PaginationStyled
-							count={Math.ceil(filteredData.length / 10)}
-							variant="outlined"
-							shape="rounded"
-							onChange={handleChange}
-						/>
-					</ThemeProvider>
-				</CenterBox>
+				<Pagination filteredData={filteredData} handleChange={handleChange} />
 			</ContentWrapper>
 		</WrapperBox>
 	);
