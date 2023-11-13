@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ThemeProvider } from "@mui/material";
 
 import { Data } from "./interfaces";
-import { data, theme } from "./constants";
+import { data } from "./constants";
 
 import PageSubHeader from "@/src/components/PageSubHeader/PageSubHeader";
 import {
@@ -13,6 +13,7 @@ import {
 	ContentWrapper,
 	PaginationStyled,
 	WrapperBox,
+	theme,
 } from "@/src/styles/muiStyledGlobal";
 import { DashboardsTable } from "@/src/components/DashboardsTable/DashboardsTable";
 import { SideBar } from "@/src/components/SideBar/SideBar";
@@ -23,10 +24,6 @@ export default function ListOfDashboards(): JSX.Element {
 	const [filter, setFilter] = useState<string>("Deals");
 	const [dataPage, setDataPage] = useState<Data[] | null>(null);
 	const [filteredData, setFilteredData] = useState<Data[] | []>([]);
-	const [openedGridIndex, setOpenedGridIndex] = useState<number | null>(null);
-	const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
-		number | null
-	>(null);
 
 	useEffect(() => {
 		setFilteredData(data.filter((item) => item.group === filter));
@@ -49,22 +46,6 @@ export default function ListOfDashboards(): JSX.Element {
 		);
 	};
 
-	const handleGridOpen = (index: number) => {
-		setOpenedGridIndex(index);
-	};
-
-	const handleGridClose = () => {
-		setOpenedGridIndex(null);
-	};
-
-	const handleDescriptionOpen = (index: number) => {
-		setOpenedDescriptionIndex(index);
-	};
-
-	const handleDescriptionClose = () => {
-		setOpenedDescriptionIndex(null);
-	};
-
 	return (
 		<WrapperBox>
 			<SideBar />
@@ -75,15 +56,7 @@ export default function ListOfDashboards(): JSX.Element {
 					filter={filter}
 					setFilter={setFilter}
 				/>
-				<DashboardsTable
-					dataPage={dataPage}
-					handleDescriptionClose={handleDescriptionClose}
-					handleDescriptionOpen={handleDescriptionOpen}
-					openedDescriptionIndex={openedDescriptionIndex}
-					handleGridOpen={handleGridOpen}
-					openedGridIndex={openedGridIndex}
-					handleGridClose={handleGridClose}
-				/>
+				<DashboardsTable dataPage={dataPage} />
 				<CenterBox>
 					<ThemeProvider theme={theme}>
 						<PaginationStyled

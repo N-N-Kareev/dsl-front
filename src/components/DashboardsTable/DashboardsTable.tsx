@@ -1,3 +1,5 @@
+"use client";
+
 import {
 	BlueLink,
 	GridBox,
@@ -12,22 +14,36 @@ import {
 	TableWrapperBox,
 } from "@/src/styles/muiStyledGlobal";
 import { Props } from "./interfaces";
-import { Table, TableBody, TableContainer, TableHead } from "@mui/material";
+import { TableBody, TableContainer, TableHead } from "@mui/material";
 import { TextIcon } from "@/public/icons/Text.icon";
 import { DescriptionModal } from "../DescriptionModal/DescriptionModal";
 import { QuestionIcon } from "@/public/icons/Question.icon";
 import { GridModal } from "../GridModal/GridModal";
 import { titles } from "./constants";
+import { useState } from "react";
 
-export const DashboardsTable = ({
-	dataPage,
-	handleDescriptionOpen,
-	openedDescriptionIndex,
-	handleDescriptionClose,
-	handleGridOpen,
-	openedGridIndex,
-	handleGridClose,
-}: Props): JSX.Element => {
+export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
+	const [openedGridIndex, setOpenedGridIndex] = useState<number | null>(null);
+	const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
+		number | null
+	>(null);
+
+	const handleGridOpen = (index: number) => {
+		setOpenedGridIndex(index);
+	};
+
+	const handleGridClose = () => {
+		setOpenedGridIndex(null);
+	};
+
+	const handleDescriptionOpen = (index: number) => {
+		setOpenedDescriptionIndex(index);
+	};
+
+	const handleDescriptionClose = () => {
+		setOpenedDescriptionIndex(null);
+	};
+
 	return (
 		<TableWrapperBox>
 			<TableContainer>
@@ -47,7 +63,7 @@ export const DashboardsTable = ({
 						{dataPage?.map((row: any, index: number) => (
 							<TableRowStyled key={index}>
 								<TableCellStyled>
-									<BlueLink>{row.name}</BlueLink>
+									<BlueLink padding="24px">{row.name}</BlueLink>
 								</TableCellStyled>
 								<TableCellStyled align="center">
 									<SmallIconButton

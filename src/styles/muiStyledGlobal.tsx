@@ -1,5 +1,6 @@
 import {
 	Box,
+	Button,
 	IconButton,
 	Link,
 	Pagination,
@@ -7,7 +8,7 @@ import {
 	TableCell,
 	TableRow,
 } from "@mui/material";
-import { styled } from "@mui/material/styles";
+import { createTheme, styled } from "@mui/material/styles";
 
 const WrapperBox = styled(Box)(({}) => ({
 	display: "flex",
@@ -22,6 +23,7 @@ const ContentWrapper = styled(Box)(({}) => ({
 
 const TableWrapperBox = styled(Box)(({}) => ({
 	padding: "0 40px 24px 40px",
+	overflow: "hidden",
 }));
 
 const TableRowStyled = styled(TableRow)(({}) => ({
@@ -80,6 +82,10 @@ const NumberBox = styled(Box)(({}) => ({
 	border: "2px solid #3D3AB8",
 	textAlign: "center",
 	paddingTop: "2px",
+	fontFamily: "Montserrat",
+	fontSize: "16px",
+	fontWeight: "600",
+	color: "#FFF",
 }));
 
 const IconButtonWithoutBackground = styled(IconButton)(({}) => ({
@@ -118,18 +124,93 @@ const SmallIconButton = styled(IconButton)(({}) => ({
 	padding: 0,
 }));
 
-const BlueLink = styled(Link)(({}) => ({
+const BlueLink = styled(Link)(({ padding }: { padding: string }) => ({
 	fontFamily: "Montserrat",
 	fontSize: "16px",
 	fontWeight: "500",
 	color: "#4170FF",
-	paddingLeft: "23px",
+	paddingLeft: padding,
 	textDecoration: "none",
 }));
 
 const TableStyled = styled(Table)(({}) => ({
 	borderCollapse: "separate",
 	borderSpacing: "0 4px",
+	overflow: "hidden",
+}));
+
+const GreenButton = styled(IconButton)(({}) => ({
+	width: "24px",
+	height: "24px",
+	borderRadius: "3px",
+	backgroundColor: "#727170",
+	padding: "0",
+	"&:hover": {
+		backgroundColor: "#898887",
+	},
+	"&:active": {
+		backgroundColor: "#959595",
+	},
+}));
+
+const BlueButton = styled(IconButton)(({}) => ({
+	width: "24px",
+	height: "24px",
+	backgroundColor: "#3D3AB8",
+	borderRadius: "3px",
+	padding: "0",
+	"&:hover": {
+		backgroundColor: "#4441CC",
+	},
+	"&:active": {
+		backgroundColor: "#504DE3",
+	},
+}));
+
+const BigGreenButton = styled(Button)(({}) => ({
+	display: "flex",
+	justifyContent: "center",
+	alignItems: "center",
+	width: "140px",
+	height: "44px",
+	borderRadius: "6px",
+	textTransform: "capitalize",
+	fontFamily: "Montserrat",
+	fontSize: "16px",
+	fontWeight: "600",
+	color: "#FFF",
+	backgroundColor: "#727170",
+	"&.MuiButton-root": {
+		"&:hover": {
+			backgroundColor: "#898887",
+		},
+		"&:active": {
+			backgroundColor: "#959595",
+		},
+	},
+}));
+
+const BigBlueButton = styled(Button)(({}) => ({
+	display: "flex",
+	justifyContent: "center",
+	alignItems: "center",
+	width: "140px",
+	height: "44px",
+	borderRadius: "6px",
+	textTransform: "capitalize",
+	fontFamily: "Montserrat",
+	fontSize: "16px",
+	fontWeight: "600",
+	color: "#FFF",
+	backgroundColor: "#3D3AB8",
+	"&.MuiButton-root": {
+		"&:hover": {
+			backgroundColor: "#4441CC",
+		},
+		"&:active": {
+			backgroundColor: "#504DE3",
+		},
+	},
 }));
 
 export {
@@ -148,4 +229,61 @@ export {
 	SmallIconButton,
 	BlueLink,
 	TableStyled,
+	GreenButton,
+	BlueButton,
+	BigBlueButton,
+	BigGreenButton,
 };
+
+export const theme = createTheme({
+	components: {
+		MuiPaginationItem: {
+			styleOverrides: {
+				root: {
+					lineHeight: "48px",
+					color: "#D3D6E7",
+					fontFamily: "Montserrat",
+					fontSize: "16px",
+					fontWeight: "500",
+					borderColor: "#D3D6E7",
+					margin: "0 4px",
+					borderRadius: "3px",
+					"&.Mui-selected": {
+						backgroundColor: "#4170FF",
+						color: "#FFF",
+						border: "none",
+						"&:hover": {
+							backgroundColor: "#547FFF",
+							color: "#FFF",
+							border: "none",
+						},
+						"&:active": {
+							backgroundColor: "#6188FF",
+							color: "#FFF",
+							border: "none",
+							transition: "none",
+						},
+					},
+					"&:hover": {
+						backgroundColor: "#547FFF",
+						color: "#FFF",
+						border: "none",
+					},
+					"&:active": {
+						backgroundColor: "#6188FF",
+						color: "#FFF",
+						border: "none",
+						transition: "none",
+					},
+				},
+			},
+		},
+		MuiTouchRipple: {
+			styleOverrides: {
+				ripple: {
+					display: "none",
+				},
+			},
+		},
+	},
+});
