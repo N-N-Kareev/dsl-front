@@ -2,9 +2,9 @@
 
 import { Button, Typography } from "@mui/material";
 import { Box } from "@mui/system";
-import HeaderFilterBtn from "../Header/Buttons/FilterBtn/HeaderFilterBtn";
+import HeaderFilterBtn from "./Buttons/FilterBtn/HeaderFilterBtn";
 import { useState } from "react";
-import HeaderAddBtn from "../Header/Buttons/AddBtn/HeaderAddBtn";
+import HeaderAddBtn from "./Buttons/AddBtn/HeaderAddBtn";
 import { FilterModal } from "../FilterModal/FilterModal";
 
 const PageSubHeader = ({
@@ -27,7 +27,6 @@ const PageSubHeader = ({
 				justifyContent: "space-between",
 				alignItems: "center",
 				padding: "42px 40px 43px 40px",
-				// width: "100%",
 			}}
 		>
 			<Typography

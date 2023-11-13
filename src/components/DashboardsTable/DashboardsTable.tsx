@@ -1,3 +1,5 @@
+'use client';
+
 import {
   BlueLink,
   GridBox,
@@ -12,12 +14,13 @@ import {
   TableWrapperBox,
 } from '@/src/styles/muiStyledGlobal';
 import { Props } from './interfaces';
-import { Table, TableBody, TableContainer, TableHead } from '@mui/material';
+import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { TextIcon } from '@/public/icons/Text.icon';
 import { DescriptionModal } from '../DescriptionModal/DescriptionModal';
 import { QuestionIcon } from '@/public/icons/Question.icon';
 import { GridModal } from '../GridModal/GridModal';
 import { titles } from './constants';
+import { useState } from 'react';
 
 export const DashboardsTable = ({
   dataPage,

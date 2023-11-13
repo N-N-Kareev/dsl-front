@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Box, Button, IconButton, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 
 import { openSideBar } from "./constants";
 
@@ -10,15 +10,24 @@ import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
 import { MenuOpenIcon } from "@/public/icons/MenuOpen.icon";
 import { ArrowRightIcon } from "@/public/icons/ArrowRight.icon";
 
-import { style } from "./style";
+import {
+	ClosedLink,
+	IconButtonStyled,
+	ItemWrapper,
+	SubItemWrapper,
+	SubSubItemWrapper,
+	Title,
+	TitleWrapper,
+	TitleWrapperTwo,
+} from "./style";
 import css from "./SideBar.module.css";
 import { useRouter } from "next/navigation";
 
 export const SideBar = (): JSX.Element => {
 	const [url, setUrl] = useState<string>("");
 	const [openBar, setOpenBar] = useState<boolean>(true);
-	const [subMenuOpen, setSubMenuOpen] = useState<boolean>(false);
-	const [subSubMenuOpen, setSubSubMenuOpen] = useState<number[] | null>(null);
+	const [subMenuOpen, setSubMenuOpen] = useState<boolean>(true);
+	const [subSubMenuOpen, setSubSubMenuOpen] = useState<number[] | null>([1]);
 
 	const router = useRouter();
 
@@ -48,26 +57,69 @@ export const SideBar = (): JSX.Element => {
 
 	return (
 		<Box className={openBar ? css.openedSideBar : css.closedSideBar}>
-			<Box sx={style.header}>
-				<Box sx={openBar ? style.wrapperTitle : style.closedWrapperTitle}>
-					<Typography sx={style.dsl}>DSL</Typography>
-					<Box sx={style.panelWrapper}>
-						<Typography sx={style.panel}>PANEL</Typography>
+			<Box
+				sx={{
+					display: "flex",
+					justifyContent: "space-between",
+					alignItems: "center",
+					padding: "40.52px 5px 47.16px 30px",
+					width: "271px",
+				}}
+			>
+				<TitleWrapper openBar={openBar}>
+					<Typography
+						sx={{
+							fontFamily: "Montserrat",
+							fontSize: "16px",
+							fontWeght: "500",
+							color: "#FFF",
+						}}
+					>
+						DSL
+					</Typography>
+					<Box
+						sx={{
+							display: "flex",
+							justifyContent: "center",
+							alignItems: "center",
+							width: "67px",
+							height: "19.122px",
+							backgroundColor: "#4170FF",
+						}}
+					>
+						<Typography
+							sx={{
+								fontFamily: "Montserrat",
+								fontSize: "16px",
+								fontWeight: "400",
+							}}
+						>
+							PANEL
+						</Typography>
 					</Box>
-				</Box>
+				</TitleWrapper>
 				{openBar && (
-					<IconButton
-						sx={style.button}
+					<IconButtonStyled
 						onClick={() => {
 							setOpenBar(!openBar);
 						}}
 						disableTouchRipple={true}
 					>
 						<MenuOpenIcon />
-					</IconButton>
+					</IconButtonStyled>
 				)}
 			</Box>
-			<Box sx={style.linksWrapper}>
+			<Box
+				sx={{
+					display: "flex",
+					flexDirection: "column",
+					overflowX: "hidden",
+					overflowY: "auto",
+					"&::-webkit-scrollbar": {
+						display: "none",
+					},
+				}}
+			>
 				{openSideBar.map((item, index) => {
 					const isLinkActive = item.path === url;
 					const isPosition1 = item.position === 1;
@@ -78,27 +130,24 @@ export const SideBar = (): JSX.Element => {
 
 					return shouldRender ? (
 						<Box key={index}>
-							<Box
-								sx={{
-									...(isPosition1 && style.link),
-									...(isPosition2 && style.link2),
-									...(isLinkActive && style.linkActive),
-								}}
+							<ItemWrapper
+								isPosition1={isPosition1}
+								isPosition2={isPosition2}
+								isLinkActive={isLinkActive}
 							>
-								<Box sx={style.titleWrapper}>
+								<TitleWrapperTwo>
 									{item.icon}
-									<Typography sx={style.title}>{item.title}</Typography>
-								</Box>
+									<Title>{item.title}</Title>
+								</TitleWrapperTwo>
 								{item.subMenu && (
-									<IconButton
-										sx={style.button}
+									<IconButtonStyled
 										onClick={toggleSubMenu}
 										disableTouchRipple={true}
 									>
 										{subMenuOpen ? <ArrowUpIcon /> : <ArrowRightIcon />}
-									</IconButton>
+									</IconButtonStyled>
 								)}
-							</Box>
+							</ItemWrapper>
 							<Box>
 								{item.subMenu && subMenuOpen && (
 									<Box>
@@ -107,21 +156,16 @@ export const SideBar = (): JSX.Element => {
 											const isPosition22 = subItem.position === 2;
 											return (
 												<Box key={subIndex}>
-													<Box
-														sx={{
-															...(isPosition22 && style.link2),
-															...(isLinkActive2 && style.linkActive),
-														}}
+													<SubItemWrapper
+														isLinkActive2={isLinkActive2}
+														isPosition22={isPosition22}
 													>
-														<Box sx={style.titleWrapper}>
+														<TitleWrapperTwo>
 															{subItem.icon}
-															<Typography sx={style.title}>
-																{subItem.title}
-															</Typography>
-														</Box>
+															<Title>{subItem.title}</Title>
+														</TitleWrapperTwo>
 														{subItem.subMenu && (
-															<IconButton
-																sx={style.button}
+															<IconButtonStyled
 																onClick={() => {
 																	toggleSubSubMenu(subIndex);
 																}}
@@ -134,9 +178,9 @@ export const SideBar = (): JSX.Element => {
 																) : (
 																	<ArrowRightIcon />
 																)}
-															</IconButton>
+															</IconButtonStyled>
 														)}
-													</Box>
+													</SubItemWrapper>
 													{subItem.subMenu &&
 														subSubMenuOpen?.find((elm) => elm === subIndex) && (
 															<Box>
@@ -157,6 +201,7 @@ export const SideBar = (): JSX.Element => {
 																						backgroundColor: "transparent",
 																					},
 																					textTransform: "capitalize",
+																					width: "100%",
 																				}}
 																				key={subSubIndex}
 																				disableTouchRipple={true}
@@ -164,20 +209,15 @@ export const SideBar = (): JSX.Element => {
 																					router.push(subSubItem.path);
 																				}}
 																			>
-																				<Box
-																					sx={{
-																						...(isPosition32 && style.link3),
-																						...(isLinkActive3 &&
-																							style.linkActive),
-																					}}
+																				<SubSubItemWrapper
+																					isLinkActive3={isLinkActive3}
+																					isPosition32={isPosition32}
 																				>
-																					<Box sx={style.titleWrapper}>
+																					<TitleWrapperTwo>
 																						{subSubItem.icon}
-																						<Typography sx={style.title}>
-																							{subSubItem.title}
-																						</Typography>
-																					</Box>
-																				</Box>
+																						<Title>{subSubItem.title}</Title>
+																					</TitleWrapperTwo>
+																				</SubSubItemWrapper>
 																			</Button>
 																		);
 																	}
@@ -193,45 +233,41 @@ export const SideBar = (): JSX.Element => {
 						</Box>
 					) : (
 						<Box>
-							<Box key={index} sx={style.closedLink}>
-								<IconButton
-									sx={style.button}
+							<ClosedLink key={index}>
+								<IconButtonStyled
 									onClick={() => {
 										setOpenBar(!openBar);
 									}}
 									disableTouchRipple={true}
 								>
 									{item.icon}
-								</IconButton>
+								</IconButtonStyled>
 								{item.subMenu && (
-									<IconButton
-										sx={style.button}
+									<IconButtonStyled
 										onClick={toggleSubMenu}
 										disableTouchRipple={true}
 									>
 										{subMenuOpen ? <ArrowUpIcon /> : <ArrowRightIcon />}
-									</IconButton>
+									</IconButtonStyled>
 								)}
-							</Box>
+							</ClosedLink>
 							<Box>
 								{item.subMenu && subMenuOpen && (
 									<Box>
 										{item.subMenu.map((subItem, subIndex) => {
 											return (
 												<Box>
-													<Box key={subIndex} sx={style.closedLink}>
-														<IconButton
-															sx={style.button}
+													<ClosedLink key={subIndex}>
+														<IconButtonStyled
 															onClick={() => {
 																setOpenBar(!openBar);
 															}}
 															disableTouchRipple={true}
 														>
 															{subItem.icon}
-														</IconButton>
+														</IconButtonStyled>
 														{subItem.subMenu && (
-															<IconButton
-																sx={style.button}
+															<IconButtonStyled
 																onClick={() => {
 																	toggleSubSubMenu(subIndex);
 																}}
@@ -244,26 +280,25 @@ export const SideBar = (): JSX.Element => {
 																) : (
 																	<ArrowRightIcon />
 																)}
-															</IconButton>
+															</IconButtonStyled>
 														)}
-													</Box>
+													</ClosedLink>
 													{subItem.subMenu &&
 														subSubMenuOpen?.find((elm) => elm === subIndex) && (
 															<Box>
 																{subItem.subMenu.map(
-																	(subSubItem, subSubUndex) => {
+																	(subSubItem, subSubIndex) => {
 																		return (
-																			<Box sx={style.closedLink}>
-																				<IconButton
-																					sx={style.button}
+																			<ClosedLink key={subSubIndex}>
+																				<IconButtonStyled
 																					onClick={() => {
 																						setOpenBar(!openBar);
 																					}}
 																					disableTouchRipple={true}
 																				>
 																					{subSubItem.icon}
-																				</IconButton>
-																			</Box>
+																				</IconButtonStyled>
+																			</ClosedLink>
 																		);
 																	}
 																)}
