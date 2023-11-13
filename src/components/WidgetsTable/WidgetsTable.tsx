@@ -87,7 +87,7 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
             {pageData?.map((row, key) => (
               <TableRowStyled key={key}>
                 <TableCellStyled>
-                  <BlueLink>{row.name}</BlueLink>
+                  <BlueLink padding="24px">{row.name}</BlueLink>
                 </TableCellStyled>
                 <TableCellStyled align="center">
                   {row.createdDate}

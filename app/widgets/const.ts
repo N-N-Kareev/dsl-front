@@ -109,6 +109,33 @@ const widgetsData: Widget[] = [
     group: 'Client',
     components: [],
   },
+  {
+    name: 'SomeTable (Copy)',
+    createdDate: '12/09/2023',
+    modifiedDate: '14/09/2023',
+    modifiedBy: 'John Smith',
+    description: '',
+    group: 'Contracts',
+    components: [],
+  },
+  {
+    name: 'SomeTable (CopyCopy)',
+    createdDate: '12/09/2023',
+    modifiedDate: '14/09/2023',
+    modifiedBy: 'John Smith',
+    description: '',
+    group: 'Contracts',
+    components: [],
+  },
+  {
+    name: 'SomeTable (CopyCopyCopy)',
+    createdDate: '12/09/2023',
+    modifiedDate: '14/09/2023',
+    modifiedBy: 'John Smith',
+    description: '',
+    group: 'Contracts',
+    components: [],
+  },
 ];
 
 export { widgetsData };

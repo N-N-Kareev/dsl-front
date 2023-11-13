@@ -10,12 +10,13 @@ import {
 } from '../../src/styles/muiStyledGlobal';
 
 import { Box, ThemeProvider } from '@mui/material';
-import { HeaderDashboard } from '@/src/components/HeaderDashboard/HeaderDashboard';
+import { Header } from '@/src/components/Header/Header';
 import PageSubHeader from '@/src/components/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
 import { widgetsData } from './const';
 import WidgetsTable from '@/src/components/WidgetsTable/WidgetsTable';
 import { Widget } from './interfaces';
+import { Pagination } from '@/src/components/Pagination/Pagination';
 
 const Widgets = () => {
   const [filter, setFilter] = useState<string>('Deals');
@@ -48,23 +49,14 @@ const Widgets = () => {
     <WrapperBox>
       <SideBar />
       <ContentWrapper>
-        <HeaderDashboard openSearch={false} />
+        <Header openSearch={false} />
         <PageSubHeader
           pageName="Widgets"
           filter={filter}
           setFilter={setFilter}
         />
         <WidgetsTable pageData={pageData} />
-        <CenterBox>
-          <ThemeProvider theme={theme}>
-            <PaginationStyled
-              count={Math.ceil(filteredData.length / 10)}
-              variant="outlined"
-              shape="rounded"
-              onChange={handleChange}
-            />
-          </ThemeProvider>
-        </CenterBox>
+        <Pagination filteredData={filteredData} handleChange={handleChange} />
       </ContentWrapper>
     </WrapperBox>
   );
