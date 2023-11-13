@@ -1,192 +1,319 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, Button, Typography } from "@mui/material";
 
-import { openSideBar } from './constants';
+import { openSideBar } from "./constants";
 
-import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
-import { MenuOpenIcon } from '@/public/icons/MenuOpen.icon';
-import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
+import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
+import { MenuOpenIcon } from "@/public/icons/MenuOpen.icon";
+import { ArrowRightIcon } from "@/public/icons/ArrowRight.icon";
 
-import { style } from './style';
-import css from './SideBar.module.css';
+import {
+	ClosedLink,
+	IconButtonStyled,
+	ItemWrapper,
+	SubItemWrapper,
+	SubSubItemWrapper,
+	Title,
+	TitleWrapper,
+	TitleWrapperTwo,
+} from "./style";
+import css from "./SideBar.module.css";
+import { useRouter } from "next/navigation";
+import { PropsTwo } from "./interface";
 
-export const SideBar = (): JSX.Element => {
-  const [url, setUrl] = useState<string>('');
-  const [openBar, setOpenBar] = useState<boolean>(true);
-  const [subMenuOpen, setSubMenuOpen] = useState<boolean>(false);
-  const [subSubMenuOpen, setSubSubMenuOpen] = useState<number[] | null>(null);
+export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
+	const [url, setUrl] = useState<string>("");
+	const [subMenuOpen, setSubMenuOpen] = useState<boolean>(true);
+	const [subSubMenuOpen, setSubSubMenuOpen] = useState<number[] | null>([1]);
 
-  useEffect(() => {
-    const link = window.location.pathname;
-    setUrl(link);
-  }, []);
+	const router = useRouter();
 
-  const toggleSubMenu = () => {
-    setSubMenuOpen(!subMenuOpen);
-  };
+	useEffect(() => {
+		const link = window.location.pathname;
+		setUrl(link);
+	}, []);
 
-  const toggleSubSubMenu = (index: number) => {
-    setSubSubMenuOpen((prevSubSubMenuOpen) => {
-      if (
-        prevSubSubMenuOpen &&
-        prevSubSubMenuOpen.find((item) => item === index)
-      ) {
-        return prevSubSubMenuOpen.filter((item) => item !== index);
-      } else if (prevSubSubMenuOpen) {
-        return [...prevSubSubMenuOpen, index];
-      } else {
-        return [index];
-      }
-    });
-  };
+	const toggleSubMenu = () => {
+		setSubMenuOpen(!subMenuOpen);
+	};
 
-  return (
-    <Box className={openBar ? css.openedSideBar : css.closedSideBar}>
-      <Box sx={style.header}>
-        <Box sx={openBar ? style.wrapperTitle : style.closedWrapperTitle}>
-          <Typography sx={style.dsl}>DSL</Typography>
-          <Box sx={style.panelWrapper}>
-            <Typography sx={style.panel}>PANEL</Typography>
-          </Box>
-        </Box>
-        {openBar && (
-          <IconButton
-            sx={style.button}
-            onClick={() => {
-              setOpenBar(!openBar);
-            }}
-            disableTouchRipple={true}
-          >
-            <MenuOpenIcon />
-          </IconButton>
-        )}
-      </Box>
-      <Box sx={style.linksWrapper}>
-        {openSideBar.map((item, index) => {
-          const isLinkActive = item.path === url;
-          const isPosition1 = item.position === 1;
-          const isPosition2 = item.position === 2;
-          const isPosition3 = item.position === 3;
-          const shouldRender =
-            openBar && (isPosition1 || isPosition2 || isPosition3);
+	const toggleSubSubMenu = (index: number) => {
+		setSubSubMenuOpen((prevSubSubMenuOpen) => {
+			if (
+				prevSubSubMenuOpen &&
+				prevSubSubMenuOpen.find((item) => item === index)
+			) {
+				return prevSubSubMenuOpen.filter((item) => item !== index);
+			} else if (prevSubSubMenuOpen) {
+				return [...prevSubSubMenuOpen, index];
+			} else {
+				return [index];
+			}
+		});
+	};
 
-          return shouldRender ? (
-            <Box key={index}>
-              <Box
-                sx={{
-                  ...(isPosition1 && style.link),
-                  ...(isPosition2 && style.link2),
-                  ...(isLinkActive && style.linkActive),
-                }}
-              >
-                <Box sx={style.titleWrapper}>
-                  {item.icon}
-                  <Typography sx={style.title}>{item.title}</Typography>
-                </Box>
-                {item.subMenu && (
-                  <IconButton
-                    sx={style.button}
-                    onClick={toggleSubMenu}
-                    disableTouchRipple={true}
-                  >
-                    {subMenuOpen ? <ArrowUpIcon /> : <ArrowRightIcon />}
-                  </IconButton>
-                )}
-              </Box>
-              <Box>
-                {item.subMenu && subMenuOpen && (
-                  <Box>
-                    {item.subMenu.map((subItem, subIndex) => {
-                      const isLinkActive2 = subItem.path === url;
-                      const isPosition22 = subItem.position === 2;
-                      return (
-                        <Box>
-                          <Box
-                            key={subIndex}
-                            sx={{
-                              ...(isPosition22 && style.link2),
-                              ...(isLinkActive2 && style.linkActive),
-                            }}
-                          >
-                            <Box sx={style.titleWrapper}>
-                              {subItem.icon}
-                              <Typography sx={style.title}>
-                                {subItem.title}
-                              </Typography>
-                            </Box>
-                            {subItem.subMenu && (
-                              <IconButton
-                                sx={style.button}
-                                onClick={() => {
-                                  toggleSubSubMenu(subIndex);
-                                }}
-                                disableTouchRipple={true}
-                              >
-                                {subSubMenuOpen?.find(
-                                  (elm) => elm === subIndex,
-                                ) ? (
-                                  <ArrowUpIcon />
-                                ) : (
-                                  <ArrowRightIcon />
-                                )}
-                              </IconButton>
-                            )}
-                          </Box>
-                          {subItem.subMenu &&
-                            subSubMenuOpen?.find((elm) => elm === subIndex) && (
-                              <Box>
-                                {subItem.subMenu.map(
-                                  (subSubItem, subSubUndex) => {
-                                    const isLinkActive3 =
-                                      subSubItem.path === url;
-                                    const isPosition32 =
-                                      subSubItem.position === 3;
-                                    return (
-                                      <Box
-                                        sx={{
-                                          ...(isPosition32 && style.link3),
-                                          ...(isLinkActive3 &&
-                                            style.linkActive),
-                                        }}
-                                      >
-                                        <Box sx={style.titleWrapper}>
-                                          {subSubItem.icon}
-                                          <Typography sx={style.title}>
-                                            {subSubItem.title}
-                                          </Typography>
-                                        </Box>
-                                      </Box>
-                                    );
-                                  },
-                                )}
-                              </Box>
-                            )}
-                        </Box>
-                      );
-                    })}
-                  </Box>
-                )}
-              </Box>
-            </Box>
-          ) : (
-            <Box key={index} sx={style.closedLink}>
-              <IconButton
-                sx={style.button}
-                onClick={() => {
-                  setOpenBar(!openBar);
-                }}
-                disableTouchRipple={true}
-              >
-                {item.icon}
-              </IconButton>
-              {item.subMenu && <ArrowUpIcon />}
-            </Box>
-          );
-        })}
-      </Box>
-    </Box>
-  );
+	return (
+		<Box className={openBar ? css.openedSideBar : css.closedSideBar}>
+			<Box
+				sx={{
+					display: "flex",
+					justifyContent: "space-between",
+					alignItems: "center",
+					padding: "40.52px 5px 47.16px 30px",
+					width: "271px",
+				}}
+			>
+				<TitleWrapper openBar={openBar}>
+					<Typography
+						sx={{
+							fontFamily: "Montserrat",
+							fontSize: "16px",
+							fontWeght: "500",
+							color: "#FFF",
+						}}
+					>
+						DSL
+					</Typography>
+					<Box
+						sx={{
+							display: "flex",
+							justifyContent: "center",
+							alignItems: "center",
+							width: "67px",
+							height: "19.122px",
+							backgroundColor: "#4170FF",
+						}}
+					>
+						<Typography
+							sx={{
+								fontFamily: "Montserrat",
+								fontSize: "16px",
+								fontWeight: "400",
+							}}
+						>
+							PANEL
+						</Typography>
+					</Box>
+				</TitleWrapper>
+				{openBar && (
+					<IconButtonStyled
+						onClick={() => {
+							setOpenBar(!openBar);
+						}}
+						disableTouchRipple={true}
+					>
+						<MenuOpenIcon />
+					</IconButtonStyled>
+				)}
+			</Box>
+			<Box
+				sx={{
+					display: "flex",
+					flexDirection: "column",
+					overflowX: "hidden",
+					overflowY: "auto",
+					"&::-webkit-scrollbar": {
+						display: "none",
+					},
+				}}
+			>
+				{openSideBar.map((item, index) => {
+					const isLinkActive = item.path === url;
+					const isPosition1 = item.position === 1;
+					const isPosition2 = item.position === 2;
+					const isPosition3 = item.position === 3;
+					const shouldRender =
+						openBar && (isPosition1 || isPosition2 || isPosition3);
+
+					return shouldRender ? (
+						<Box key={index}>
+							<ItemWrapper
+								isPosition1={isPosition1}
+								isPosition2={isPosition2}
+								isLinkActive={isLinkActive}
+							>
+								<TitleWrapperTwo>
+									{item.icon}
+									<Title>{item.title}</Title>
+								</TitleWrapperTwo>
+								{item.subMenu && (
+									<IconButtonStyled
+										onClick={toggleSubMenu}
+										disableTouchRipple={true}
+									>
+										{subMenuOpen ? <ArrowUpIcon /> : <ArrowRightIcon />}
+									</IconButtonStyled>
+								)}
+							</ItemWrapper>
+							<Box>
+								{item.subMenu && subMenuOpen && (
+									<Box>
+										{item.subMenu.map((subItem, subIndex) => {
+											const isLinkActive2 = subItem.path === url;
+											const isPosition22 = subItem.position === 2;
+											return (
+												<Box key={subIndex}>
+													<SubItemWrapper
+														isLinkActive2={isLinkActive2}
+														isPosition22={isPosition22}
+													>
+														<TitleWrapperTwo>
+															{subItem.icon}
+															<Title>{subItem.title}</Title>
+														</TitleWrapperTwo>
+														{subItem.subMenu && (
+															<IconButtonStyled
+																onClick={() => {
+																	toggleSubSubMenu(subIndex);
+																}}
+																disableTouchRipple={true}
+															>
+																{subSubMenuOpen?.find(
+																	(elm) => elm === subIndex
+																) ? (
+																	<ArrowUpIcon />
+																) : (
+																	<ArrowRightIcon />
+																)}
+															</IconButtonStyled>
+														)}
+													</SubItemWrapper>
+													{subItem.subMenu &&
+														subSubMenuOpen?.find((elm) => elm === subIndex) && (
+															<Box>
+																{subItem.subMenu.map(
+																	(subSubItem, subSubIndex) => {
+																		const isLinkActive3 =
+																			subSubItem.path === url;
+																		const isPosition32 =
+																			subSubItem.position === 3;
+																		return (
+																			<Button
+																				sx={{
+																					padding: "0",
+																					"&:hover": {
+																						backgroundColor: "transparent",
+																					},
+																					"&:active": {
+																						backgroundColor: "transparent",
+																					},
+																					textTransform: "capitalize",
+																					width: "100%",
+																				}}
+																				key={subSubIndex}
+																				disableTouchRipple={true}
+																				onClick={() => {
+																					router.push(subSubItem.path);
+																				}}
+																			>
+																				<SubSubItemWrapper
+																					isLinkActive3={isLinkActive3}
+																					isPosition32={isPosition32}
+																				>
+																					<TitleWrapperTwo>
+																						{subSubItem.icon}
+																						<Title>{subSubItem.title}</Title>
+																					</TitleWrapperTwo>
+																				</SubSubItemWrapper>
+																			</Button>
+																		);
+																	}
+																)}
+															</Box>
+														)}
+												</Box>
+											);
+										})}
+									</Box>
+								)}
+							</Box>
+						</Box>
+					) : (
+						<Box>
+							<ClosedLink key={index}>
+								<IconButtonStyled
+									onClick={() => {
+										setOpenBar(!openBar);
+									}}
+									disableTouchRipple={true}
+								>
+									{item.icon}
+								</IconButtonStyled>
+								{item.subMenu && (
+									<IconButtonStyled
+										onClick={toggleSubMenu}
+										disableTouchRipple={true}
+									>
+										{subMenuOpen ? <ArrowUpIcon /> : <ArrowRightIcon />}
+									</IconButtonStyled>
+								)}
+							</ClosedLink>
+							<Box>
+								{item.subMenu && subMenuOpen && (
+									<Box>
+										{item.subMenu.map((subItem, subIndex) => {
+											return (
+												<Box>
+													<ClosedLink key={subIndex}>
+														<IconButtonStyled
+															onClick={() => {
+																setOpenBar(!openBar);
+															}}
+															disableTouchRipple={true}
+														>
+															{subItem.icon}
+														</IconButtonStyled>
+														{subItem.subMenu && (
+															<IconButtonStyled
+																onClick={() => {
+																	toggleSubSubMenu(subIndex);
+																}}
+																disableTouchRipple={true}
+															>
+																{subSubMenuOpen?.find(
+																	(elm) => elm === subIndex
+																) ? (
+																	<ArrowUpIcon />
+																) : (
+																	<ArrowRightIcon />
+																)}
+															</IconButtonStyled>
+														)}
+													</ClosedLink>
+													{subItem.subMenu &&
+														subSubMenuOpen?.find((elm) => elm === subIndex) && (
+															<Box>
+																{subItem.subMenu.map(
+																	(subSubItem, subSubIndex) => {
+																		return (
+																			<ClosedLink key={subSubIndex}>
+																				<IconButtonStyled
+																					onClick={() => {
+																						setOpenBar(!openBar);
+																					}}
+																					disableTouchRipple={true}
+																				>
+																					{subSubItem.icon}
+																				</IconButtonStyled>
+																			</ClosedLink>
+																		);
+																	}
+																)}
+															</Box>
+														)}
+												</Box>
+											);
+										})}
+									</Box>
+								)}
+							</Box>
+						</Box>
+					);
+				})}
+			</Box>
+		</Box>
+	);
 };
