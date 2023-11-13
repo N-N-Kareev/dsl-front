@@ -31,6 +31,7 @@ const ScriptEditorSubHeader = ({
       >
         {pageName}
       </Typography>
+      <Typography></Typography>
       <ScriptEditorSelect />
       <Box
         sx={{
