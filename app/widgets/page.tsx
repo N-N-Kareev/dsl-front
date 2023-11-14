@@ -50,7 +50,7 @@ const Widgets = () => {
 		<WrapperBox>
 			<SideBar openBar={openBar} setOpenBar={setOpenBar} />
 			<ContentWrapper>
-				<Header openSearch={false} openBar={openBar} setOpenBar={setOpenBar} />
+				<Header openSearch={false} setOpenBar={setOpenBar} />
 				<PageSubHeader
 					pageName="Widgets"
 					filter={filter}
