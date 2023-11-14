@@ -49,7 +49,7 @@ const Widgets = () => {
     <WrapperBox>
       <SideBar />
       <ContentWrapper>
-        <Header openSearch={false} />
+        <Header opensearch={false} />
         <PageSubHeader
           pageName="Widgets"
           filter={filter}

@@ -1,3 +1,3 @@
 export interface Props {
-  openSearch: boolean;
+  opensearch: boolean;
 }

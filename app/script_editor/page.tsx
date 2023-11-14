@@ -10,7 +10,7 @@ const ScriptEditor = () => {
     <WrapperBox>
       <SideBar />
       <ContentWrapper>
-        <Header openSearch={true} />
+        <Header />
         <ScriptEditorSubHeader pageName="Create new script" />
       </ContentWrapper>
     </WrapperBox>

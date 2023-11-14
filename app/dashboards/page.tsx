@@ -43,7 +43,7 @@ export default function ListOfDashboards(): JSX.Element {
     <WrapperBox>
       <SideBar />
       <ContentWrapper>
-        <Header openSearch={false} />
+        <Header opensearch={false} />
         <PageSubHeader
           pageName="Dashboards"
           filter={filter}

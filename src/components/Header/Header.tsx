@@ -1,83 +1,37 @@
-"use client";
+import { Box, IconButton } from '@mui/material';
 
-import { useState } from "react";
+import { ExitIcon } from '@/public/icons/Exit.icon';
+import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
+import { SunOrMoonIcon } from '@/public/icons/SunOrMoon.icon';
+import { NotificationsIcon } from '@/public/icons/Notifications.icon';
 
-import { Box, TextField } from "@mui/material";
+import { ProfileModal } from '../ProfileModal/ProfileModal';
 
-import { ExitIcon } from "@/public/icons/Exit.icon";
-import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
-import { SunOrMoonIcon } from "@/public/icons/SunOrMoon.icon";
-import { NotificationsIcon } from "@/public/icons/Notifications.icon";
+import { style } from './style';
+import { useState } from 'react';
 
-import { ProfileModal } from "../ProfileModal/ProfileModal";
+export const Header = (): JSX.Element => {
+  const [open, setOpen] = useState<boolean>(false);
 
-import { FilterButton, FullScreenButton, HeaderBox, input } from "./style";
-import { Props } from "./interfaces";
-import { FilterTwoIcon } from "@/public/icons/FilterTwo.icon";
-import { FullScreenIcon } from "@/public/icons/FullScreen.icon";
-import { IconButtonWithoutBackground } from "@/src/styles/muiStyledGlobal";
+  const handleOpen = () => setOpen(true);
 
-export const Header = ({ openSearch }: Props): JSX.Element => {
-	const [open, setOpen] = useState<boolean>(false);
-
-	const handleOpen = () => setOpen(true);
-
-	return (
-		<HeaderBox openSearch={openSearch}>
-			{openSearch && (
-				<Box
-					sx={{
-						display: "flex",
-						justifyContent: "center",
-						alignItems: "center",
-						gap: "14px",
-						marginRight: "auto",
-					}}
-				>
-					<TextField
-						placeholder="Search"
-						InputProps={input}
-						name="xyz123"
-						id="xyz123"
-						autoComplete="xyz123"
-					/>
-					<FilterButton>
-						<FilterTwoIcon />
-					</FilterButton>
-					<FullScreenButton>
-						<FullScreenIcon />
-					</FullScreenButton>
-				</Box>
-			)}
-			<Box
-				sx={{
-					display: "flex",
-					justifyContent: "center",
-					alignItems: "center",
-					gap: "24px",
-					marginRight: "69px",
-				}}
-			>
-				<Box
-					sx={{
-						display: "flex",
-						justifyContent: "center",
-						alignItems: "center",
-						gap: "10px",
-					}}
-				>
-					<SunOrMoonIcon />
-					<ArrowUpIcon />
-				</Box>
-				<NotificationsIcon />
-				<IconButtonWithoutBackground
-					onClick={handleOpen}
-					disableTouchRipple={true}
-				>
-					<ExitIcon />
-				</IconButtonWithoutBackground>
-			</Box>
-			<ProfileModal open={open} setOpen={setOpen} />
-		</HeaderBox>
-	);
+  return (
+    <Box sx={style.header}>
+      <Box sx={style.iconsWrapper}>
+        <Box sx={style.wrapper}>
+          <SunOrMoonIcon />
+          <ArrowUpIcon />
+        </Box>
+        <NotificationsIcon />
+        <IconButton
+          onClick={handleOpen}
+          sx={style.iconButton}
+          disableTouchRipple={true}
+        >
+          <ExitIcon />
+        </IconButton>
+      </Box>
+      <ProfileModal open={open} setOpen={setOpen} />
+    </Box>
+  );
 };
