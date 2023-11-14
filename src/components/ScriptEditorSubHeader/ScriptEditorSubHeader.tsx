@@ -2,7 +2,7 @@
 
 import { Typography } from '@mui/material';
 import { Box } from '@mui/system';
-import ScriptEditorSelect from './Buttons/ScriptEditorSelect/ScriptEditorSelect';
+import ScriptEditorSelect from './Buttons/ScriptEditorOptions/ScriptEditorOptions';
 
 const ScriptEditorSubHeader = ({
   pageName,
