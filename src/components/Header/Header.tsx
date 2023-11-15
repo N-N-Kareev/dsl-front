@@ -11,13 +11,12 @@ import { NotificationsIcon } from "@/public/icons/Notifications.icon";
 
 import { ProfileModal } from "../ProfileModal/ProfileModal";
 
-import { FilterButton, FullScreenButton, HeaderBox, input } from "./style";
-import { Props, PropsTwo } from "./interfaces";
+import { FilterButton, input } from "./style";
+import { PropsTwo } from "./interfaces";
 import { FilterTwoIcon } from "@/public/icons/FilterTwo.icon";
-import { FullScreenIcon } from "@/public/icons/FullScreen.icon";
 import { IconButtonWithoutBackground } from "@/src/styles/muiStyledGlobal";
-import { InfoIcon } from "@/public/icons/Info.icon";
 import { SearchModal } from "../SearchModal/SearchModal";
+import { SearchIcon } from "@/public/icons/Search.icon";
 
 export const Header = ({ openSearch, setOpenBar }: PropsTwo): JSX.Element => {
 	const [open, setOpen] = useState<boolean>(false);
@@ -31,8 +30,24 @@ export const Header = ({ openSearch, setOpenBar }: PropsTwo): JSX.Element => {
 	};
 
 	return (
-		<HeaderBox openSearch={openSearch}>
-			{openSearch && (
+		<Box
+			sx={{
+				display: "flex",
+				justifyContent: openSearch ? "center" : "end",
+				alignItems: "center",
+				width: "100%",
+				height: "80px",
+				borderBottom: "1px solid rgba(255, 255, 255, 0.15)",
+				borderLeft: "1px solid rgba(255, 255, 255, 0.15)",
+				paddingRight: "69px",
+				...(openSearch
+					? {
+							paddingLeft: "40px",
+					  }
+					: {}),
+			}}
+		>
+			{openSearch && !search && (
 				<Box
 					sx={{
 						display: "flex",
@@ -42,25 +57,38 @@ export const Header = ({ openSearch, setOpenBar }: PropsTwo): JSX.Element => {
 						marginRight: "auto",
 					}}
 				>
-					<TextField
-						placeholder="Search"
-						InputProps={input}
-						name="xyz123"
-						id="xyz123"
-						autoComplete="xyz123"
-					/>
+					<Box
+						sx={{
+							display: "flex",
+							justifyContent: "center",
+							alignItems: "center",
+							gap: "8px",
+							"&:hover": {
+								border: "1px solid #4170FF",
+								backgroundColor: "rgba(255, 255, 255, 0.15)",
+							},
+							"&:active": {
+								border: "1px solid #4170FF",
+								backgroundColor: "rgba(255, 255, 255, 0.15)",
+							},
+							borderRadius: "4px",
+							background: "rgba(255, 255, 255, 0.10)",
+							paddingLeft: "18px",
+						}}
+					>
+						<SearchIcon />
+						<TextField
+							variant="standard"
+							placeholder="Search"
+							InputProps={input}
+							name="xyz123"
+							id="xyz123"
+							autoComplete="xyz123"
+						/>
+					</Box>
 					<FilterButton onClick={handleSearchOpen}>
 						<FilterTwoIcon />
 					</FilterButton>
-					<SearchModal search={search} setSearch={setSearch} />
-					<FullScreenButton>
-						<FullScreenIcon />
-					</FullScreenButton>
-					{search && (
-						<IconButtonWithoutBackground>
-							<InfoIcon />
-						</IconButtonWithoutBackground>
-					)}
 				</Box>
 			)}
 			<Box
@@ -91,7 +119,8 @@ export const Header = ({ openSearch, setOpenBar }: PropsTwo): JSX.Element => {
 					<ExitIcon />
 				</IconButtonWithoutBackground>
 			</Box>
+			<SearchModal search={search} setSearch={setSearch} />
 			<ProfileModal open={open} setOpen={setOpen} />
-		</HeaderBox>
+		</Box>
 	);
 };

@@ -66,7 +66,8 @@ export const ScriptsTable = ({ dataPage }: Props): JSX.Element => {
 											justifyContent: "center",
 											alignItems: "center",
 											gap: "4px",
-											marginRight: "30px",
+											marginRight: "10px",
+											marginLeft: "100px",
 										}}
 									>
 										<GreenButton>

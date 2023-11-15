@@ -1,68 +1,64 @@
-import { Box, IconButton, Typography } from "@mui/material";
-import { styled } from "@mui/system";
-import {
-	ItemWrapperProps,
-	Props,
-	SubItemWrapperProps,
-	SubSubItemWrapperProps,
-} from "./interface";
+// import { Box, IconButton, Typography } from "@mui/material";
+// import { styled } from "@mui/material/styles";
 
-export const TitleWrapper = styled(Box)(({ openBar }: Props) =>
-	openBar
-		? {
-				display: "flex",
-				justifyContent: "center",
-				alignItems: "center",
-				gap: "15px",
-		  }
-		: {
-				display: "flex",
-				flexDirection: "column",
-				justifyContent: "center",
-				alignItems: "start",
-				gap: "8px",
-		  }
-);
+import { Box, IconButton, Typography, styled } from "@mui/material";
 
-export const ItemWrapper = styled(Box)(
-	({ isPosition1, isPosition2, isLinkActive }: ItemWrapperProps) => ({
-		...(isPosition1 && {
-			display: "flex",
-			justifyContent: "space-between",
-			alignItems: "center",
-			height: "34px",
-			paddingLeft: "40px",
-		}),
-		...(isPosition2 && {
-			display: "flex",
-			justifyContent: "space-between",
-			alignItems: "center",
-			height: "34px",
-			paddingLeft: "70px",
-		}),
-		...(isLinkActive && {
-			position: "relative",
-			background: "rgba(42, 43, 107, 0.3)",
-			backdropFilter: "blur(2px)",
-			"&::before": {
-				content: '""',
-				position: "absolute",
-				top: 0,
-				left: 0,
-				width: "8px",
-				height: "100%",
-				background: "rgba(42, 43, 107, 0.6)",
-			},
-		}),
-	})
-);
+// import {
+// 	ItemWrapperProps,
+// 	Props,
+// 	SubItemWrapperProps,
+// 	SubSubItemWrapperProps,
+// } from "./interface";
 
-export const TitleWrapperTwo = styled(Box)(({}) => ({
-	display: "flex",
-	justifyContent: "center",
-	alignItems: "center",
-	gap: "10px",
-}));
+// export const TitleWrapper = styled(Box)(
+// 	({ openBar }: { openBar: boolean }) => ({
+// 		display: "flex",
+// 		flexDirection: openBar ? "row" : "column",
+// 		justifyContent: openBar ? "center" : "start",
+// 		alignItems: openBar ? "center" : "start",
+// 		gap: openBar ? "15px" : "8px",
+// 	})
+// );
+
+// export const ItemWrapper = styled(Box)(
+// 	({ isPosition1, isPosition2, isLinkActive }: ItemWrapperProps) => ({
+// 		...(isPosition1 && {
+// 			display: "flex",
+// 			justifyContent: "space-between",
+// 			alignItems: "center",
+// 			height: "34px",
+// 			paddingLeft: "40px",
+// 		}),
+// 		...(isPosition2 && {
+// 			display: "flex",
+// 			justifyContent: "space-between",
+// 			alignItems: "center",
+// 			height: "34px",
+// 			paddingLeft: "70px",
+// 		}),
+// 		...(isLinkActive && {
+// 			position: "relative",
+// 			background: "rgba(42, 43, 107, 0.3)",
+// 			backdropFilter: "blur(2px)",
+// 			"&::before": {
+// 				content: '""',
+// 				position: "absolute",
+// 				top: 0,
+// 				left: 0,
+// 				width: "8px",
+// 				height: "100%",
+// 				background: "rgba(42, 43, 107, 0.6)",
+// 			},
+// 		}),
+// 	})
+// );
+
+// export const TitleWrapperTwo = styled(Box)(({}) => ({
+// 	display: "flex",
+// 	justifyContent: "center",
+// 	alignItems: "center",
+// 	gap: "10px",
+// }));
 
 export const IconButtonStyled = styled(IconButton)(({}) => ({
 	width: "30px",
@@ -70,58 +66,58 @@ export const IconButtonStyled = styled(IconButton)(({}) => ({
 	padding: "0px",
 }));
 
-export const SubItemWrapper = styled(Box)(
-	({ isPosition22, isLinkActive2 }: SubItemWrapperProps) => ({
-		...(isPosition22 && {
-			display: "flex",
-			justifyContent: "space-between",
-			alignItems: "center",
-			height: "34px",
-			paddingLeft: "70px",
-		}),
-		...(isLinkActive2 && {
-			position: "relative",
-			background: "rgba(42, 43, 107, 0.3)",
-			backdropFilter: "blur(2px)",
-			"&::before": {
-				content: '""',
-				position: "absolute",
-				top: 0,
-				left: 0,
-				width: "8px",
-				height: "100%",
-				background: "rgba(42, 43, 107, 0.6)",
-			},
-		}),
-	})
-);
+// export const SubItemWrapper = styled(Box)(
+// 	({ isPosition22, isLinkActive2 }: SubItemWrapperProps) => ({
+// 		...(isPosition22 && {
+// 			display: "flex",
+// 			justifyContent: "space-between",
+// 			alignItems: "center",
+// 			height: "34px",
+// 			paddingLeft: "70px",
+// 		}),
+// 		...(isLinkActive2 && {
+// 			position: "relative",
+// 			background: "rgba(42, 43, 107, 0.3)",
+// 			backdropFilter: "blur(2px)",
+// 			"&::before": {
+// 				content: '""',
+// 				position: "absolute",
+// 				top: 0,
+// 				left: 0,
+// 				width: "8px",
+// 				height: "100%",
+// 				background: "rgba(42, 43, 107, 0.6)",
+// 			},
+// 		}),
+// 	})
+// );
 
-export const SubSubItemWrapper = styled(Box)(
-	({ isPosition32, isLinkActive3 }: SubSubItemWrapperProps) => ({
-		width: "100%",
-		...(isPosition32 && {
-			display: "flex",
-			justifyContent: "space-between",
-			alignItems: "center",
-			height: "34px",
-			paddingLeft: "98px",
-		}),
-		...(isLinkActive3 && {
-			position: "relative",
-			background: "rgba(42, 43, 107, 0.3)",
-			backdropFilter: "blur(2px)",
-			"&::before": {
-				content: '""',
-				position: "absolute",
-				top: 0,
-				left: 0,
-				width: "8px",
-				height: "100%",
-				background: "rgba(42, 43, 107, 0.6)",
-			},
-		}),
-	})
-);
+// export const SubSubItemWrapper = styled(Box)(
+// 	({ isPosition32, isLinkActive3 }: SubSubItemWrapperProps) => ({
+// 		width: "100%",
+// 		...(isPosition32 && {
+// 			display: "flex",
+// 			justifyContent: "space-between",
+// 			alignItems: "center",
+// 			height: "34px",
+// 			paddingLeft: "98px",
+// 		}),
+// 		...(isLinkActive3 && {
+// 			position: "relative",
+// 			background: "rgba(42, 43, 107, 0.3)",
+// 			backdropFilter: "blur(2px)",
+// 			"&::before": {
+// 				content: '""',
+// 				position: "absolute",
+// 				top: 0,
+// 				left: 0,
+// 				width: "8px",
+// 				height: "100%",
+// 				background: "rgba(42, 43, 107, 0.6)",
+// 			},
+// 		}),
+// 	})
+// );
 
 export const ClosedLink = styled(Box)(({}) => ({
 	display: "flex",

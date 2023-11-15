@@ -1,27 +1,175 @@
-import { Box, Modal } from "@mui/material";
+"use client";
+
+import { Box, Button, Modal, TextField, Typography } from "@mui/material";
 import { Props } from "./interface";
 import { StyledBackdrop } from "@/public/style";
+import { FilterButton, FullScreenButton, input } from "../Header/style";
+import { FullScreenIcon } from "@/public/icons/FullScreen.icon";
+import { IconButtonWithoutBackground } from "@/src/styles/muiStyledGlobal";
+import { InfoIcon } from "@/public/icons/Info.icon";
+import { scripts } from "./constants";
+import { FilterTwoIcon } from "@/public/icons/FilterTwo.icon";
+import { CodeEditor } from "../CodeEditor/CodeEditor";
+import { SearchIcon } from "@/public/icons/Search.icon";
 
 export const SearchModal = ({ search, setSearch }: Props): JSX.Element => {
-	const handleSearchClose = () => setSearch(false);
+	const handleSearchClose = (event: React.MouseEvent) => {
+		event.stopPropagation();
+		setSearch(false);
+	};
 	return (
 		<Modal
 			open={search}
 			onClose={handleSearchClose}
 			BackdropComponent={StyledBackdrop}
+			disableAutoFocus
+			disableEnforceFocus
 		>
-			<Box
-				sx={{
-					width: "900px",
-					height: "564px",
-					borderRadius: "20px",
-					border: "1px solid rgba(255, 255, 255, 0.15)",
-					background: "linear-gradient(72deg, #0A0F18 0%, #373B44 100%)",
-					position: "fixed",
-					top: "71px",
-					left: "160px",
-				}}
-			></Box>
+			<Box>
+				<Box
+					sx={{
+						display: "flex",
+						justifyContent: "center",
+						alignItems: "center",
+						gap: "14px",
+						marginRight: "auto",
+						position: "fixed",
+						top: "23px",
+						left: "160px",
+					}}
+				>
+					<Box
+						sx={{
+							display: "flex",
+							justifyContent: "center",
+							alignItems: "center",
+							gap: "8px",
+							"&:hover": {
+								border: "1px solid #4170FF",
+								backgroundColor: "rgba(255, 255, 255, 0.15)",
+							},
+							"&:active": {
+								border: "1px solid #4170FF",
+								backgroundColor: "rgba(255, 255, 255, 0.15)",
+							},
+							borderRadius: "4px",
+							background: "rgba(255, 255, 255, 0.10)",
+							paddingLeft: "18px",
+						}}
+					>
+						<SearchIcon />
+						<TextField
+							variant="standard"
+							placeholder="Search"
+							InputProps={input}
+							name="xyz123"
+							id="xyz123"
+							autoComplete="xyz123"
+						/>
+					</Box>
+					<FilterButton>
+						<FilterTwoIcon />
+					</FilterButton>
+
+					<IconButtonWithoutBackground>
+						<InfoIcon />
+					</IconButtonWithoutBackground>
+				</Box>
+				<Box
+					sx={{
+						width: "900px",
+						height: "564px",
+						borderRadius: "20px",
+						border: "1px solid rgba(255, 255, 255, 0.15)",
+						background: "linear-gradient(72deg, #0A0F18 0%, #373B44 100%)",
+						position: "fixed",
+						top: "71px",
+						left: "160px",
+						display: "flex",
+						flexDirection: "column",
+					}}
+				>
+					<Box
+						sx={{ position: "absolute", top: "16px", right: "14px", zIndex: 5 }}
+					>
+						<FullScreenButton>
+							<FullScreenIcon />
+						</FullScreenButton>
+					</Box>
+					<Box
+						sx={{
+							display: "flex",
+							justifyContent: "center",
+							alignItems: "start",
+							flexDirection: "column",
+							gap: "24px",
+							overflowY: "auto",
+							padding: "31px 24px",
+							"::-webkit-scrollbar": {
+								display: "none",
+							},
+							scrollbarWidth: "none",
+							msOverflowStyle: "none",
+						}}
+					>
+						{scripts.map((item, index) => (
+							<Box
+								sx={{
+									display: "flex",
+									flexDirection: "column",
+									alignItems: "start",
+									justifyContent: "center",
+									gap: "10px",
+									marginTop: index === 0 ? "2210px" : "0",
+								}}
+								key={index}
+							>
+								<Box
+									sx={{
+										display: "flex",
+										justifyContent: "center",
+										alignItems: "center",
+										gap: "20px",
+									}}
+								>
+									<Typography
+										sx={{
+											fontFamily: "Montserrat",
+											fontSize: "16px",
+											fontWeight: "500",
+											color: "#FFF",
+										}}
+									>
+										Default processing for Infogreffe (Opendata)
+									</Typography>
+									<Button
+										sx={{
+											width: "150px",
+											height: "34px",
+											borderRadius: "4px",
+											backgroundColor: "#4170FF",
+											fontFamily: "Montserrat",
+											fontSize: "14px",
+											fontWeight: 500,
+											color: "#FFF",
+											"&:hover": {
+												backgroundColor: "#547FFF",
+											},
+											"&:active": {
+												backgroundColor: "#6188FF",
+											},
+											textTransform: "capitalize",
+										}}
+									>
+										Open Full Script
+									</Button>
+								</Box>
+								<CodeEditor defaultValue={item.script} />
+							</Box>
+						))}
+					</Box>
+				</Box>
+			</Box>
 		</Modal>
 	);
 };

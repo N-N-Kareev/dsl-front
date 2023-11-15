@@ -1,20 +1,20 @@
-import './globals.css'
+import "./globals.css";
 
 export default function RootLayout({
-  children,
+	children,
 }: {
-  children: React.ReactNode
+	children: React.ReactNode;
 }) {
-  return (
-    <html lang="en">
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Montserrat"
-        />
-        <title>DSL</title>
-      </head>
-      <body>{children}</body>
-    </html>
-  )
+	return (
+		<html lang="en">
+			<head>
+				<link
+					rel="stylesheet"
+					href="https://fonts.googleapis.com/css2?family=Montserrat"
+				/>
+				<title>DSL</title>
+			</head>
+			<body>{children}</body>
+		</html>
+	);
 }
