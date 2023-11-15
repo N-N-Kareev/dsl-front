@@ -1,12 +1,27 @@
-import { Typography } from '@mui/material';
-import { createTheme, styled } from '@mui/material/styles';
+import { Button, IconButton, Typography } from '@mui/material';
+import { styled } from '@mui/material/styles';
 
-const MenuItemTypography = styled(Typography)(({}) => ({
+const TypographyMontserrat500 = styled(Typography)(({}) => ({
   color: '#FFFFFF',
   fontFamily: 'Montserrat',
-  fontSize: '14px',
   fontStyle: 'normal',
   fontWeight: '500',
 }));
 
-export { MenuItemTypography };
+const ButtonMediumRounded = styled(Button, {
+  shouldForwardProp: (prop) => prop !== 'primary',
+})<{ primary?: boolean }>(({ primary }) => ({
+  backgroundColor: primary === true ? '#4170FF' : '#727170',
+  width: '140px',
+  height: '44px',
+  borderRadius: '6px',
+  textTransform: 'capitalize',
+  '&:hover': {
+    backgroundColor: primary === true ? '#547FFF' : '#7d7c7b',
+  },
+  '&:active': {
+    backgroundColor: primary ? '#6188FF' : '#878685',
+  },
+}));
+
+export { ButtonMediumRounded, TypographyMontserrat500 };
