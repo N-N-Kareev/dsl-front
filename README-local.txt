@@ -22,3 +22,5 @@
 
     8. Сделал компонент <DataTable />, можно переиспользовать.
 Стиль table предварительно(?) более не требуется.
+
+reverted to Header and SideBar with no errors: 473d7c8d4f85a113ff4770ae398ef25f4d7907bf
