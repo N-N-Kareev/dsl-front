@@ -609,7 +609,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
 																								content: '""',
 																								position: "absolute",
 																								top: 0,
-																								left: "8px",
+																								left: "0",
 																								width: "8px",
 																								height: "100%",
 																								background:
