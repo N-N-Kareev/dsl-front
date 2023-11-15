@@ -445,6 +445,11 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
 				sx={{
 					display: "flex",
 					flexDirection: "column",
+					overflowX: "hidden",
+					overflowY: "auto",
+					"&::-webkit-scrollbar": {
+						display: "none",
+					},
 				}}
 			>
 				{openSideBar.map((item, index) => {
@@ -646,17 +651,85 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
 							</Box>
 						</Box>
 					) : (
-						<ClosedLink key={index}>
-							<IconButtonStyled
-								onClick={() => {
-									setOpenBar(!openBar);
-								}}
-								disableTouchRipple={true}
-							>
-								{item.icon}
-							</IconButtonStyled>
-							{item.subMenu && <ArrowUpIcon />}
-						</ClosedLink>
+						<Box key={index}>
+							<ClosedLink>
+								<IconButtonStyled
+									onClick={() => {
+										setOpenBar(!openBar);
+									}}
+									disableTouchRipple={true}
+								>
+									{item.icon}
+								</IconButtonStyled>
+								{item.subMenu && (
+									<IconButtonStyled
+										onClick={toggleSubMenu}
+										disableTouchRipple={true}
+									>
+										{subMenuOpen ? <ArrowUpIcon /> : <ArrowRightIcon />}
+									</IconButtonStyled>
+								)}
+							</ClosedLink>
+							<Box>
+								{item.subMenu && subMenuOpen && (
+									<Box>
+										{item.subMenu.map((subItem, subIndex) => {
+											return (
+												<Box key={subIndex}>
+													<ClosedLink key={subIndex}>
+														<IconButtonStyled
+															onClick={() => {
+																setOpenBar(!openBar);
+															}}
+															disableTouchRipple={true}
+														>
+															{subItem.icon}
+														</IconButtonStyled>
+														{subItem.subMenu && (
+															<IconButtonStyled
+																onClick={() => {
+																	toggleSubSubMenu(subIndex);
+																}}
+																disableTouchRipple={true}
+															>
+																{subSubMenuOpen?.find(
+																	(elm) => elm === subIndex
+																) ? (
+																	<ArrowUpIcon />
+																) : (
+																	<ArrowRightIcon />
+																)}
+															</IconButtonStyled>
+														)}
+													</ClosedLink>
+													{subItem.subMenu &&
+														subSubMenuOpen?.find((elm) => elm === subIndex) && (
+															<Box>
+																{subItem.subMenu.map(
+																	(subSubItem, subSubIndex) => {
+																		return (
+																			<ClosedLink key={subSubIndex}>
+																				<IconButtonStyled
+																					onClick={() => {
+																						setOpenBar(!openBar);
+																					}}
+																					disableTouchRipple={true}
+																				>
+																					{subSubItem.icon}
+																				</IconButtonStyled>
+																			</ClosedLink>
+																		);
+																	}
+																)}
+															</Box>
+														)}
+												</Box>
+											);
+										})}
+									</Box>
+								)}
+							</Box>
+						</Box>
 					);
 				})}
 			</Box>
