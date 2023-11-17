@@ -1,4 +1,4 @@
-import { Button, IconButton, Typography } from '@mui/material';
+import { Box, Button, IconButton, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 const TypographyMontserrat500 = styled(Typography)(({}) => ({
@@ -24,4 +24,9 @@ const ButtonMediumRounded = styled(Button, {
   },
 }));
 
-export { ButtonMediumRounded, TypographyMontserrat500 };
+const EditorWrapper = styled(Box)(({}) => ({
+  backgroundColor: 'red',
+  margin: '40px',
+}));
+
+export { ButtonMediumRounded, TypographyMontserrat500, EditorWrapper };
