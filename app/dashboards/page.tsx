@@ -40,26 +40,22 @@ export default function ListOfDashboards(): JSX.Element {
 		);
 	};
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-  return (
-    <WrapperBox>
-      <SideBar />
-      <ContentWrapper>
-        <Header opensearch={false} />
-        <PageSubHeader
-          pageName="Dashboards"
-          filter={filter}
-          setFilter={setFilter}
-        />
-        <DashboardsTable dataPage={dataPage} />
-        <Pagination filteredData={filteredData} handleChange={handleChange} />
-      </ContentWrapper>
-    </WrapperBox>
-  );
-=======
->>>>>>> S1T4
+  // return (
+  //   <WrapperBox>
+  //     <SideBar />
+  //     <ContentWrapper>
+  //       <Header opensearch={false} />
+  //       <PageSubHeader
+  //         pageName="Dashboards"
+  //         filter={filter}
+  //         setFilter={setFilter}
+  //       />
+  //       <DashboardsTable dataPage={dataPage} />
+  //       <Pagination filteredData={filteredData} handleChange={handleChange} />
+  //     </ContentWrapper>
+  //   </WrapperBox>
+  // );
+
 	return (
 		<WrapperBox>
 			<SideBar openBar={openBar} setOpenBar={setOpenBar} />
@@ -75,8 +71,4 @@ export default function ListOfDashboards(): JSX.Element {
 			</ContentWrapper>
 		</WrapperBox>
 	);
-<<<<<<< HEAD
-=======
->>>>>>> 2bfe75b (add any attribute for all pages)
->>>>>>> S1T4
 }

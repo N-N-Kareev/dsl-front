@@ -1,0 +1,24 @@
+'use client';
+
+import { Header } from '@/src/components/Header/Header';
+import ScriptLogsBody from '@/src/components/ScriptLogsBody/ScriptLogsBody';
+import ScriptLogsSubHeader from '@/src/components/ScriptLogsSubHeader/ScriptLogsSubHeader';
+import { SideBar } from '@/src/components/SideBar/SideBar';
+import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
+import { useState } from 'react';
+
+const ScriptLogs = () => {
+  const [fileName, setFileName] = useState('Script “Finanaz putFintable test”')
+  return (
+    <WrapperBox>
+      <SideBar />
+      <ContentWrapper sx={{paddingLeft: '30px',paddingRight: '30px',}}>
+        <Header />
+        <ScriptLogsSubHeader pageName={fileName} />
+        <ScriptLogsBody/>
+      </ContentWrapper>
+    </WrapperBox>
+  );
+};
+
+export default ScriptLogs;
