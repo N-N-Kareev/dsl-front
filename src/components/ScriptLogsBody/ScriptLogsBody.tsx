@@ -35,7 +35,7 @@ const ScriptLogsBody = (props:any): JSX.Element => {
         {
           state === 'Action' ? tableData.map((table: any, index) => (
             <ScriptActionTable key={index} state= {state} tableName={table.name} data={table.array} subName={table.name}/>
-          )) : <ScriptTerminal/>
+          )) : state === 'Logs' ? <ScriptTerminal /> : <ScriptTerminal state={true} /> 
         }
       </Box>
     </Box>
