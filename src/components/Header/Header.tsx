@@ -91,13 +91,12 @@ export const Header = ({ openSearch, setOpenBar }: PropsTwo): JSX.Element => {
 							justifyContent: "center",
 							alignItems: "center",
 							gap: "8px",
+							boxSizing: "border-box",
 							"&:hover": {
-								width: "298.5px",
 								border: "1px solid #4170FF",
 								backgroundColor: "rgba(255, 255, 255, 0.15)",
 							},
 							"&:active": {
-								width: "298.5px",
 								border: "1px solid #4170FF",
 								backgroundColor: "rgba(255, 255, 255, 0.15)",
 							},

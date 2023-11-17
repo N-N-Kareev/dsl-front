@@ -41,7 +41,6 @@ export const SearchModal = ({
 						justifyContent: "center",
 						alignItems: "center",
 						gap: "14px",
-						marginRight: "auto",
 						position: "fixed",
 						top: "23px",
 						left: "160px",
@@ -54,13 +53,13 @@ export const SearchModal = ({
 							justifyContent: "center",
 							alignItems: "center",
 							gap: "8px",
+							boxSizing: "border-box",
 							"&:hover": {
-								width: "298.5px",
+								height: "32px",
 								border: "1px solid #4170FF",
 								backgroundColor: "rgba(255, 255, 255, 0.15)",
 							},
 							"&:active": {
-								width: "298.5px",
 								border: "1px solid #4170FF",
 								backgroundColor: "rgba(255, 255, 255, 0.15)",
 							},
@@ -79,7 +78,6 @@ export const SearchModal = ({
 							autoComplete="xyz123"
 							value={searchValue}
 							onChange={handleInputChange}
-							autoFocus={true}
 						/>
 					</Box>
 					<FilterButton>
@@ -183,7 +181,11 @@ export const SearchModal = ({
 										Open Full Script
 									</Button>
 								</Box>
-								<CodeEditor defaultValue={item.script} fullPage={false} />
+								<CodeEditor
+									defaultValue={item.script}
+									fullPage={false}
+									openBar={false}
+								/>
 							</Box>
 						))}
 					</Box>

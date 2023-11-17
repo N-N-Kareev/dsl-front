@@ -8,7 +8,7 @@ export const titles = [
 
 export const data = [
 	{
-		name: "Finanaz putReports test",
+		name: "Finanaz putReports test 1",
 		state: "COMPLETED",
 		startedDate: "18.08.2023 15:45",
 		completedDate: "18.08.2023 15:45",

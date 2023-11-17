@@ -83,15 +83,14 @@ export default function SearchScript(): JSX.Element {
 								display: "flex",
 								justifyContent: "start",
 								alignItems: "center",
+								boxSizing: "border-box",
 								gap: "8px",
 								"&:hover": {
-									width: "548.5px",
 									height: "32px",
 									border: "1px solid #4170FF",
 									backgroundColor: "rgba(255, 255, 255, 0.15)",
 								},
 								"&:active": {
-									width: "548.5px",
 									height: "32px",
 									border: "1px solid #4170FF",
 									backgroundColor: "rgba(255, 255, 255, 0.15)",
