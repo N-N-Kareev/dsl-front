@@ -74,7 +74,6 @@ export default function SearchScript(): JSX.Element {
 							justifyContent: "center",
 							alignItems: "center",
 							gap: "14px",
-							marginRight: "auto",
 						}}
 					>
 						<Box
@@ -126,7 +125,6 @@ export default function SearchScript(): JSX.Element {
 							flexDirection: "column",
 							gap: "24px",
 							overflowY: "auto",
-							// padding: "0 24px",
 							"::-webkit-scrollbar": {
 								display: "none",
 							},
@@ -143,7 +141,8 @@ export default function SearchScript(): JSX.Element {
 									flexDirection: "column",
 									alignItems: "start",
 									justifyContent: "center",
-									gap: "10px",
+									width: "100%",
+									gap: "4px",
 								}}
 								key={index}
 							>
@@ -187,7 +186,11 @@ export default function SearchScript(): JSX.Element {
 										Open Full Script
 									</Button>
 								</Box>
-								<CodeEditor defaultValue={item.script} fullPage={true} />
+								<CodeEditor
+									defaultValue={item.script}
+									fullPage={true}
+									openBar={openBar}
+								/>
 							</Box>
 						))}
 					</Box>

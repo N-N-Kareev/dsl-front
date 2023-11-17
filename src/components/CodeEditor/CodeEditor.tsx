@@ -9,9 +9,11 @@ import { Box } from "@mui/material";
 export const CodeEditor = ({
 	defaultValue,
 	fullPage,
+	openBar,
 }: {
 	defaultValue: string;
 	fullPage: boolean;
+	openBar: boolean;
 }) => {
 	const monaco = useMonaco();
 
@@ -40,7 +42,13 @@ export const CodeEditor = ({
 	return (
 		<Box
 			sx={{
-				width: fullPage ? "90vw" : "852px",
+				width: openBar
+					? fullPage
+						? "calc(100vw - 350px)"
+						: "852px"
+					: fullPage
+					? "100%"
+					: "852px",
 				height: "200px",
 				display: "flex",
 				justifyContent: "center",
@@ -50,7 +58,6 @@ export const CodeEditor = ({
 			}}
 		>
 			<Editor
-				width={fullPage ? "100%" : "852px"}
 				height="176px"
 				defaultValue={defaultValue}
 				defaultLanguage="javascript"
