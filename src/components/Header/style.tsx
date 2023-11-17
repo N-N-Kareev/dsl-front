@@ -35,6 +35,9 @@ export const FilterButton = styled(IconButton)(({}) => ({
 	"&:active": {
 		backgroundColor: "#4170FF",
 	},
+	"&:disabled": {
+		backgroundColor: "#3D3AB8",
+	},
 	padding: 0,
 }));
 

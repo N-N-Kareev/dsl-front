@@ -7,3 +7,8 @@ body {
 	background: linear-gradient(72deg, #0a0f18 0%, #373b44 100%);
 	overflow: hidden;
 }
+
+.monaco-editor .focused .selected-text {
+  background-color: transparent !important;
+  outline: none !important;
+}

@@ -52,8 +52,6 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
 		getAvaliableFields();
 	}, []);
 
-	console.log(fieldsName.length);
-
 	return (
 		<TableWrapperBox>
 			<TableContainer>

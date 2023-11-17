@@ -1,9 +1,18 @@
 "use client";
 
-import Editor, { useMonaco } from "@monaco-editor/react";
+import { Editor, useMonaco } from "@monaco-editor/react";
 import { useEffect } from "react";
 
-export const CodeEditor = ({ defaultValue }: { defaultValue: string }) => {
+import "../../../app/globals.css";
+import { Box } from "@mui/material";
+
+export const CodeEditor = ({
+	defaultValue,
+	fullPage,
+}: {
+	defaultValue: string;
+	fullPage: boolean;
+}) => {
 	const monaco = useMonaco();
 
 	useEffect(() => {
@@ -12,12 +21,15 @@ export const CodeEditor = ({ defaultValue }: { defaultValue: string }) => {
 				base: "vs-dark",
 				inherit: true,
 				rules: [
-					{ background: "#10161C", token: "" },
-					// Другие пользовательские правила стиля...
+					{ token: "keyword", foreground: "#4170FF" },
+					{ token: "string", foreground: "#FF6A3E" },
+					{ token: "comment", foreground: "#828282" },
+					{ token: "annotation", foreground: "#FF0000" },
+					{ token: "number", foreground: "#FABF52" },
 				],
 				colors: {
 					"editor.background": "#10161C",
-					// Другие пользовательские цвета...
+					"editor.foreground": "#FFFFFF",
 				},
 			});
 
@@ -25,5 +37,49 @@ export const CodeEditor = ({ defaultValue }: { defaultValue: string }) => {
 		}
 	}, [monaco]);
 
-	return <Editor width="852px" height="208px" defaultValue={defaultValue} />;
+	return (
+		<Box
+			sx={{
+				width: fullPage ? "90vw" : "852px",
+				height: "200px",
+				display: "flex",
+				justifyContent: "center",
+				alignItems: "center",
+				borderRadius: "6px",
+				backgroundColor: "#10161C",
+			}}
+		>
+			<Editor
+				width={fullPage ? "100%" : "852px"}
+				height="176px"
+				defaultValue={defaultValue}
+				defaultLanguage="javascript"
+				theme="myCustomTheme"
+				options={{
+					fontSize: 14,
+					fontWeight: "500",
+					fontFamily: "Montserrat",
+					lineHeight: 30,
+					contextmenu: false,
+					readOnly: true,
+					matchBrackets: "never",
+					renderLineHighlight: "none",
+					selectOnLineNumbers: false,
+					showFoldingControls: "never",
+					tabSize: 12,
+					colorDecorators: true,
+					glyphMargin: false,
+					minimap: { enabled: false },
+					selectionHighlight: false,
+					overviewRulerLanes: 0,
+					hideCursorInOverviewRuler: true,
+					scrollbar: {
+						vertical: "hidden",
+						handleMouseWheel: false,
+					},
+					overviewRulerBorder: false,
+				}}
+			/>
+		</Box>
+	);
 };

@@ -7,16 +7,25 @@ import { FilterButton, FullScreenButton, input } from "../Header/style";
 import { FullScreenIcon } from "@/public/icons/FullScreen.icon";
 import { IconButtonWithoutBackground } from "@/src/styles/muiStyledGlobal";
 import { InfoIcon } from "@/public/icons/Info.icon";
-import { scripts } from "./constants";
 import { FilterTwoIcon } from "@/public/icons/FilterTwo.icon";
 import { CodeEditor } from "../CodeEditor/CodeEditor";
 import { SearchIcon } from "@/public/icons/Search.icon";
+import { useRouter } from "next/navigation";
 
-export const SearchModal = ({ search, setSearch }: Props): JSX.Element => {
+export const SearchModal = ({
+	search,
+	setSearch,
+	filter,
+	searchValue,
+	handleInputChange,
+}: Props): JSX.Element => {
+	const router = useRouter();
+
 	const handleSearchClose = (event: React.MouseEvent) => {
 		event.stopPropagation();
 		setSearch(false);
 	};
+
 	return (
 		<Modal
 			open={search}
@@ -40,15 +49,18 @@ export const SearchModal = ({ search, setSearch }: Props): JSX.Element => {
 				>
 					<Box
 						sx={{
+							width: "300px",
 							display: "flex",
 							justifyContent: "center",
 							alignItems: "center",
 							gap: "8px",
 							"&:hover": {
+								width: "298.5px",
 								border: "1px solid #4170FF",
 								backgroundColor: "rgba(255, 255, 255, 0.15)",
 							},
 							"&:active": {
+								width: "298.5px",
 								border: "1px solid #4170FF",
 								backgroundColor: "rgba(255, 255, 255, 0.15)",
 							},
@@ -65,6 +77,9 @@ export const SearchModal = ({ search, setSearch }: Props): JSX.Element => {
 							name="xyz123"
 							id="xyz123"
 							autoComplete="xyz123"
+							value={searchValue}
+							onChange={handleInputChange}
+							autoFocus={true}
 						/>
 					</Box>
 					<FilterButton>
@@ -92,14 +107,18 @@ export const SearchModal = ({ search, setSearch }: Props): JSX.Element => {
 					<Box
 						sx={{ position: "absolute", top: "16px", right: "14px", zIndex: 5 }}
 					>
-						<FullScreenButton>
+						<FullScreenButton
+							onClick={() => {
+								router.push("/search_scripts");
+							}}
+						>
 							<FullScreenIcon />
 						</FullScreenButton>
 					</Box>
 					<Box
 						sx={{
 							display: "flex",
-							justifyContent: "center",
+							justifyContent: "start",
 							alignItems: "start",
 							flexDirection: "column",
 							gap: "24px",
@@ -112,7 +131,7 @@ export const SearchModal = ({ search, setSearch }: Props): JSX.Element => {
 							msOverflowStyle: "none",
 						}}
 					>
-						{scripts.map((item, index) => (
+						{filter?.map((item, index) => (
 							<Box
 								sx={{
 									display: "flex",
@@ -120,16 +139,16 @@ export const SearchModal = ({ search, setSearch }: Props): JSX.Element => {
 									alignItems: "start",
 									justifyContent: "center",
 									gap: "10px",
-									marginTop: index === 0 ? "2210px" : "0",
 								}}
 								key={index}
 							>
 								<Box
 									sx={{
 										display: "flex",
-										justifyContent: "center",
+										justifyContent: "start",
 										alignItems: "center",
 										gap: "20px",
+										width: "80vw",
 									}}
 								>
 									<Typography
@@ -164,7 +183,7 @@ export const SearchModal = ({ search, setSearch }: Props): JSX.Element => {
 										Open Full Script
 									</Button>
 								</Box>
-								<CodeEditor defaultValue={item.script} />
+								<CodeEditor defaultValue={item.script} fullPage={false} />
 							</Box>
 						))}
 					</Box>

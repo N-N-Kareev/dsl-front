@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Box, TextField } from "@mui/material";
 
@@ -12,15 +12,42 @@ import { NotificationsIcon } from "@/public/icons/Notifications.icon";
 import { ProfileModal } from "../ProfileModal/ProfileModal";
 
 import { FilterButton, input } from "./style";
-import { PropsTwo } from "./interfaces";
+import { Filter, PropsTwo } from "./interfaces";
 import { FilterTwoIcon } from "@/public/icons/FilterTwo.icon";
 import { IconButtonWithoutBackground } from "@/src/styles/muiStyledGlobal";
 import { SearchModal } from "../SearchModal/SearchModal";
 import { SearchIcon } from "@/public/icons/Search.icon";
+import { scripts } from "../SearchModal/constants";
 
 export const Header = ({ openSearch, setOpenBar }: PropsTwo): JSX.Element => {
 	const [open, setOpen] = useState<boolean>(false);
 	const [search, setSearch] = useState<boolean>(false);
+	const [searchValue, setSearchValue] = useState("");
+	const [filter, setFilter] = useState<Filter[] | null>(null);
+
+	const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+		const value = event.target.value.toLowerCase();
+		setSearchValue(value);
+		const filteredByName = scripts.filter((item) => {
+			return item.name.toLowerCase().includes(value);
+		});
+
+		if (filteredByName.length > 0) {
+			setFilter(filteredByName);
+		} else {
+			const filteredByScript = scripts.filter((item) => {
+				return item.script.toLowerCase().includes(value);
+			});
+			setFilter(filteredByScript);
+		}
+	};
+
+	useEffect(() => {
+		if (filter && filter.length > 0) {
+			setSearch(true);
+			setOpenBar(false);
+		}
+	}, [filter]);
 
 	const handleOpen = () => setOpen(true);
 
@@ -59,15 +86,18 @@ export const Header = ({ openSearch, setOpenBar }: PropsTwo): JSX.Element => {
 				>
 					<Box
 						sx={{
+							width: "300px",
 							display: "flex",
 							justifyContent: "center",
 							alignItems: "center",
 							gap: "8px",
 							"&:hover": {
+								width: "298.5px",
 								border: "1px solid #4170FF",
 								backgroundColor: "rgba(255, 255, 255, 0.15)",
 							},
 							"&:active": {
+								width: "298.5px",
 								border: "1px solid #4170FF",
 								backgroundColor: "rgba(255, 255, 255, 0.15)",
 							},
@@ -84,6 +114,8 @@ export const Header = ({ openSearch, setOpenBar }: PropsTwo): JSX.Element => {
 							name="xyz123"
 							id="xyz123"
 							autoComplete="xyz123"
+							value={searchValue}
+							onChange={handleInputChange}
 						/>
 					</Box>
 					<FilterButton onClick={handleSearchOpen}>
@@ -119,7 +151,13 @@ export const Header = ({ openSearch, setOpenBar }: PropsTwo): JSX.Element => {
 					<ExitIcon />
 				</IconButtonWithoutBackground>
 			</Box>
-			<SearchModal search={search} setSearch={setSearch} />
+			<SearchModal
+				search={search}
+				setSearch={setSearch}
+				filter={filter}
+				searchValue={searchValue}
+				handleInputChange={handleInputChange}
+			/>
 			<ProfileModal open={open} setOpen={setOpen} />
 		</Box>
 	);
