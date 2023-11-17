@@ -10,6 +10,7 @@ import { PauseBuildIcon } from '@/public/icons/PauseBuild.icon';
 import { DropBuildIcon } from '@/public/icons/DropBuild.icon';
 
 import { 
+  ButtonWrapper,
   FieldOfButtons, 
   MainWrapperStyle, 
   SetupFieldStyle, 
@@ -42,19 +43,18 @@ const [dateByUpdate, setDateByUpdate] = useState( new Date().toLocaleDateString(
 }))
 
   return (
-    <Box
-      sx={MainWrapperStyle}
-    >
+    <Box sx={MainWrapperStyle}>
    <Box sx={SubWrapperStyle}>
     <Typography
       sx={TitleStyle}
       >
       {pageName}
     </Typography>
-    <Box sx={{display:'flex', gap:'14px',}}>
+    <Box sx={ButtonWrapper}>
       {
-        subButtons.map((button) => {
+        subButtons.map((button, index) => {
           return <ScriptSetupButton 
+                    key={index}
                     children={
                     <Typography sx={StyleTextButton}>
                         {button}
@@ -64,7 +64,7 @@ const [dateByUpdate, setDateByUpdate] = useState( new Date().toLocaleDateString(
                     styles={button !== 'Edit' ? StyleBackButton : StyleEditButton}
                   />
                 })
-        }
+      }
     </Box>
    </Box>
       <Typography></Typography>

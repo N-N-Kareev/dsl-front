@@ -1,36 +1,42 @@
 import { Box } from "@mui/system";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Typography } from "@mui/material";
 
 import ScriptSetupButton from "../ScriptSetupButton/ScriptSetupButton";
 
 import { ActiveStyleButton, BodyWrapper, DataWrapper, DisableStyleButton, StyleTextButton, WrapperOfButtons } from "./Styles/Styles";
+import ScriptActionTable from "./ScriptActionTable/ScriptActionTable";
+import ScriptTerminal from "./ScriptTerminal/ScriptTerminal";
+import { tableData } from "./Constants/Constants";
 
 const ScriptLogsBody = (props:any): JSX.Element => {
 
   const {} = props
   const [state, setState] = useState('Logs')
   const [buttons, setButtons] = useState(['Logs','Action','Errors',])
+ useEffect(() => {
+  console.log('data', tableData);
+ }, [])
 
   return (
     <Box sx={BodyWrapper}>
       <Box sx={WrapperOfButtons}>
-        {
-          buttons.map((button) => {
-            return <ScriptSetupButton 
-            children={<Typography sx={StyleTextButton}>{button}</Typography>}
-            action={() => setState(button)} 
-            styles={state !== button ? DisableStyleButton : ActiveStyleButton}
-          />
-          })
+        {buttons.map((button, index) => {
+          return <ScriptSetupButton 
+                    key={index}
+                    children={<Typography sx={StyleTextButton}>{button}</Typography>}
+                    action={() => setState(button)} 
+                    styles={state !== button ? DisableStyleButton : ActiveStyleButton}
+                  />
+                })
         }
       </Box>
       <Box sx={DataWrapper}>
-        <Box>
-          <Typography>
-            {/* {sectionName} */}
-          </Typography>
-        </Box>
+        {
+          state === 'Action' ? tableData.map((table: any, index) => (
+            <ScriptActionTable key={index} state= {state} tableName={table.name} data={table.array} subName={table.name}/>
+          )) : <ScriptTerminal/>
+        }
       </Box>
     </Box>
   )

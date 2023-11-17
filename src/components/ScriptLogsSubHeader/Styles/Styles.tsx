@@ -11,6 +11,11 @@ export const SubWrapperStyle = {
   marginTop:'40px',
 }
 
+export const ButtonWrapper = {
+  display:'flex',
+  gap:'14px',
+}
+
 export const TitleStyle = {
   fontFamily: 'Montserrat',
   fontSize: '32px',
@@ -68,8 +73,8 @@ export const StyleBackButton = {
 }
 
 export const StyleEditButton = {
-...StyleBackButton,
-background:'#4170FF',
+  ...StyleBackButton,
+  background:'#4170FF',
 }
 
 export const StyleTextButton = {

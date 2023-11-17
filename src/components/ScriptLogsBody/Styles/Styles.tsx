@@ -2,7 +2,8 @@ export const BodyWrapper = {
   display:'flexbox',
   height: '700px',
   marginTop:'4px',
-  // background:'rgba(16, 22, 28, 0.50)',
+  border:'1px',
+  borderRadius: '6px',
 }
 
 export const WrapperOfButtons = {
@@ -11,12 +12,17 @@ export const WrapperOfButtons = {
   paddingBottom:'4px',
   background:'rgba(16, 22, 28, 0.50)',
   gap:'4px',
+  borderRadius:'6px 6px 0px 0px',
 }
 
 export const DataWrapper = {
+  width:'auto',
   height: '100%',
+  padding:'14px',
   marginTop:'2px',
   background:'rgba(16, 22, 28, 0.50)',
+  borderRadius:'0px 0px 6px 6px',
+  overflowY:'auto'
 }
 
 export const DisableStyleButton = {
