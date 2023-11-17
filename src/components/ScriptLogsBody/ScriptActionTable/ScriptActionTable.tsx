@@ -27,7 +27,7 @@ useEffect(() => {
 <Box sx={{marginBottom: '34px'}}>
   <Box sx={{display: 'flex', marginBottom:'16px', gap:'6px'}}>
     <Typography sx={TableNameStyle}>
-      {tableName}
+      {tableName + 's'}
     </Typography>
     <ScriptSetupButton 
       children={vue ? ArrowUpIcon() : ArrowRightIcon()} 
