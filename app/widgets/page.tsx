@@ -1,15 +1,8 @@
 'use client';
 
 import { SideBar } from '@/src/components/SideBar/SideBar';
-import {
-  CenterBox,
-  ContentWrapper,
-  PaginationStyled,
-  TableWrapperBox,
-  WrapperBox,
-} from '../../src/styles/muiStyledGlobal';
+import { ContentWrapper, WrapperBox } from '../../src/styles/muiStyledGlobal';
 
-import { Box, ThemeProvider } from '@mui/material';
 import { Header } from '@/src/components/Header/Header';
 import PageSubHeader from '@/src/components/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
