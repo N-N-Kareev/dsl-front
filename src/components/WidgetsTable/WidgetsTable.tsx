@@ -48,9 +48,10 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
 
   useEffect(() => {
     getAvaliableFields();
-  }, []);
+    // console.log(fieldsName.length);
+  }, [pageData]);
 
-  console.log(fieldsName.length);
+  // console.log(pageData);
 
   return (
     <TableWrapperBox>
