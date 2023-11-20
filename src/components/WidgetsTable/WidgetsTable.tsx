@@ -1,3 +1,5 @@
+'use client';
+
 import { Widget } from '@/app/widgets/interfaces';
 import { TextIcon } from '@/public/icons/Text.icon';
 import {

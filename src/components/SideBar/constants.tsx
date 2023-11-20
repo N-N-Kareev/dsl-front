@@ -128,7 +128,7 @@ export const openSideBar = [
 				subMenu: [
 					{
 						position: 3,
-						path: "/",
+						path: "/script_editor",
 						icon: <AddDatabaseIcon />,
 						title: "Create a script",
 						subMenu: null,
