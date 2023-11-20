@@ -8,13 +8,18 @@ import { useState } from 'react';
 
 const WidgetEditor = () => {
   const [openBar, setOpenBar] = useState<boolean>(true);
+  const [displaysOption, setDisplaysOption] = useState<boolean>(false);
 
   return (
     <WrapperBox>
       <SideBar openBar={openBar} setOpenBar={setOpenBar} />
       <ContentWrapper>
         <Header openSearch={true} setOpenBar={setOpenBar} />
-        <WidgetEditorSubHeader pageName="Create new widget" />
+        <WidgetEditorSubHeader
+          pageName="Widgets"
+          displaysOption={displaysOption}
+          setDisplaysOption={setDisplaysOption}
+        />
       </ContentWrapper>
     </WrapperBox>
   );

@@ -7,7 +7,7 @@ import ScriptEditorCollaboration from './Buttons/ScriptEditorCollaboration/Scrip
 import {
   ButtonMediumRounded,
   TypographyMontserrat500,
-} from '@/src/styles/scriptEditorStyles';
+} from '@/src/styles/muiEditorStyles';
 import ScriptEditorCopyBtn from './Buttons/ScriptEditorCopyBtn/ScriptEditorCopyBtn';
 
 const ScriptEditorSubHeader = ({ pageName }: { pageName: string }) => {
