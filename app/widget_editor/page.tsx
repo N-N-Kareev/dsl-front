@@ -4,13 +4,14 @@ import { Header } from '@/src/components/Header/Header';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import WidgetEditorSubHeader from '@/src/components/WidgetEditorSubHeader/WidgetEditorSubHeader';
 import {
+  ButtonStyled,
   ContentWrapper,
   IconButtonWithoutBackground,
+  TitleStyled,
   WrapperBox,
 } from '@/src/styles/muiStyledGlobal';
 import { Box } from '@mui/system';
 import { useState } from 'react';
-import { ButtonStyled, TitleStyled } from '../script_editor/style';
 import { CloudIcon } from '@/public/icons/Cloud.icon';
 import { HousesIcon } from '@/public/icons/Houses.icon';
 import { FileIcon } from '@/public/icons/File.icon';
