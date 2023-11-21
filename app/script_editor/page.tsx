@@ -12,7 +12,7 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { Box, Typography } from '@mui/material';
 import { useState } from 'react';
-import { ButtonStyled, TitleStyled } from './style';
+import { ButtonStyled, TitleStyled } from './style.module';
 import { FileIcon } from '@/public/icons/File.icon';
 import { FolderIcon } from '@/public/icons/Folder.icon';
 import { PlusIcon } from '@/public/icons/Plus.icon';

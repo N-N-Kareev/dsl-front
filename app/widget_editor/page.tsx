@@ -10,7 +10,7 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { Box } from '@mui/system';
 import { useState } from 'react';
-import { ButtonStyled, TitleStyled } from '../script_editor/style';
+import { ButtonStyled, TitleStyled } from '../script_editor/style.module';
 import { CloudIcon } from '@/public/icons/Cloud.icon';
 import { HousesIcon } from '@/public/icons/Houses.icon';
 import { FileIcon } from '@/public/icons/File.icon';
