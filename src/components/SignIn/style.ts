@@ -39,7 +39,7 @@ export const style = {
 		color: "#FFF",
 	},
 	input: {
-		disableUnderline: true,
+		disableunderline: "true",
 		sx: {
 			width: "400px",
 			height: "34px",

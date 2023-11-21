@@ -7,18 +7,22 @@ import { ButtonStyled, TitleStyled } from "@/src/styles/muiStyledGlobal";
 import { Box } from "@mui/material";
 import { useState } from "react";
 import { RedactorWidgets } from "../RedactorWidgets/RedactorWidgets";
+import { Props } from "./interface";
 
-export const TileWidgets = (): JSX.Element => {
+export const TileWidgets = ({
+	jsContent,
+	cssContent,
+	htmlContent,
+	setJsContent,
+	setCssContent,
+	setHtmlContent,
+}: Props): JSX.Element => {
 	const [script, setScript] = useState<string>("HTML");
-	const [htmlContent, setHtmlContent] = useState<string>("");
-	const [cssContent, setCssContent] = useState<string>("");
-	const [jsContent, setJsContent] = useState<string>("");
 
 	return (
 		<Box
 			sx={{
 				width: "100%",
-				height: "100%",
 				display: "flex",
 				justifyContent: "center",
 				alignItems: "center",
@@ -69,7 +73,13 @@ export const TileWidgets = (): JSX.Element => {
 						backgroundColor: "rgba(16, 22, 28, 1)",
 					}}
 				>
-					<RedactorWidgets setContent={setHtmlContent} language="html" />
+					<RedactorWidgets
+						tile={true}
+						value={htmlContent}
+						openBar={false}
+						language="html"
+						setContent={setHtmlContent}
+					/>
 				</Box>
 			</Box>
 			{/* fkf */}
@@ -116,7 +126,13 @@ export const TileWidgets = (): JSX.Element => {
 						backgroundColor: "rgba(16, 22, 28, 1)",
 					}}
 				>
-					<RedactorWidgets setContent={setJsContent} language="javascript" />
+					<RedactorWidgets
+						tile={true}
+						openBar={false}
+						value={jsContent}
+						language="javascript"
+						setContent={setJsContent}
+					/>
 				</Box>
 			</Box>
 			{/* fkf */}
@@ -163,7 +179,13 @@ export const TileWidgets = (): JSX.Element => {
 						backgroundColor: "rgba(16, 22, 28, 1)",
 					}}
 				>
-					<RedactorWidgets setContent={setCssContent} language="css" />
+					<RedactorWidgets
+						tile={true}
+						language="css"
+						openBar={false}
+						value={cssContent}
+						setContent={setCssContent}
+					/>
 				</Box>
 			</Box>
 			{/* fkf */}

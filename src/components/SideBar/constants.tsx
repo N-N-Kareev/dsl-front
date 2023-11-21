@@ -135,7 +135,7 @@ export const openSideBar = [
 					},
 					{
 						position: 3,
-						path: "/",
+						path: "/widget_editor",
 						icon: <AddChartIcon />,
 						title: "Create a widget",
 						subMenu: null,
