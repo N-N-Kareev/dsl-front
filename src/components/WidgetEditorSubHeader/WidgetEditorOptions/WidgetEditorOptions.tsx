@@ -3,10 +3,11 @@ import {
   OptionsMenuItem,
   TypographyMontserrat500,
 } from '@/src/styles/muiEditorStyles';
-import { Button, Menu } from '@mui/material';
+import { Button, Menu, Modal } from '@mui/material';
 import { Box } from '@mui/system';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import DisplaysOption from './DisplaysOption/DisplaysOption';
+import WidgetConfigurationModal from './WidgetConfigurationModal/WidgetConfigurationModal';
 
 const WidgetEditorOptions = ({
   marginRight,
@@ -24,6 +25,13 @@ const WidgetEditorOptions = ({
   };
   const handleClose = () => {
     setAnchorEl(null);
+  };
+
+  const [openedOption, setOpenedOption] = useState<string | null>(null);
+
+  const handleOptionClose = () => {
+    console.log('chick');
+    setOpenedOption(null);
   };
 
   return (
@@ -89,9 +97,23 @@ const WidgetEditorOptions = ({
           </TypographyMontserrat500>
         </OptionsMenuItem>
         <OptionsMenuItem>
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            Configuration
-          </TypographyMontserrat500>
+          <Box
+            sx={{ justifyContent: 'start' }}
+            onClick={() => {
+              setOpenedOption('Configuration');
+            }}
+          >
+            <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+              Configuration
+            </TypographyMontserrat500>
+          </Box>
+
+          {openedOption === 'Configuration' ? (
+            <WidgetConfigurationModal
+              openModal={true}
+              handleCloseModal={handleOptionClose}
+            />
+          ) : null}
         </OptionsMenuItem>
         <OptionsMenuItem>
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>

@@ -20,7 +20,7 @@ import { DescriptionModal } from '../DescriptionModal/DescriptionModal';
 import { QuestionIcon } from '@/public/icons/Question.icon';
 import { GridModal } from '../GridModal/GridModal';
 import { titles } from './constants';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
   const [openedGridIndex, setOpenedGridIndex] = useState<number | null>(null);
@@ -43,6 +43,10 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
   const handleDescriptionClose = () => {
     setOpenedDescriptionIndex(null);
   };
+
+  useEffect(() => {
+    console.log('STATE', openedDescriptionIndex);
+  }, [openedDescriptionIndex]);
 
   return (
     <TableWrapperBox>
