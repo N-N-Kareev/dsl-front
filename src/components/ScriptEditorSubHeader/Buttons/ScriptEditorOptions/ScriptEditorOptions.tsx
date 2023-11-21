@@ -1,7 +1,7 @@
 import { MenuOpenIcon } from "@/public/icons/MenuOpen.icon";
 import InfoIcon from "@/public/icons/scriptEditor/Info.icon";
 import OptionsOpenIcon from "@/public/icons/scriptEditor/OptionsOpen.icon";
-import { TypographyMontserrat500 } from "@/src/styles/scriptEditorStyles";
+import { TypographyMontserrat500 } from "@/src/styles/muiEditorStyles";
 import { MenuOpen } from "@mui/icons-material";
 import {
 	Button,

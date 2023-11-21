@@ -4,11 +4,12 @@ import { Button, Stack, Typography } from "@mui/material";
 import { Box } from "@mui/system";
 import ScriptEditorOptions from "./Buttons/ScriptEditorOptions/ScriptEditorOptions";
 import ScriptEditorCollaboration from "./Buttons/ScriptEditorCollaboration/ScriptEditorCollaboration";
+
+import ScriptEditorCopyBtn from "./Buttons/ScriptEditorCopyBtn/ScriptEditorCopyBtn";
 import {
 	ButtonMediumRounded,
 	TypographyMontserrat500,
-} from "@/src/styles/scriptEditorStyles";
-import ScriptEditorCopyBtn from "./Buttons/ScriptEditorCopyBtn/ScriptEditorCopyBtn";
+} from "@/src/styles/muiEditorStyles";
 
 const ScriptEditorSubHeader = ({
 	pageName,
