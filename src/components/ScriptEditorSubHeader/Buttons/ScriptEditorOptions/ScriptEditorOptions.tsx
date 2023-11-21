@@ -1,7 +1,10 @@
 import { MenuOpenIcon } from "@/public/icons/MenuOpen.icon";
 import InfoIcon from "@/public/icons/scriptEditor/Info.icon";
 import OptionsOpenIcon from "@/public/icons/scriptEditor/OptionsOpen.icon";
-import { TypographyMontserrat500 } from "@/src/styles/muiEditorStyles";
+import {
+	OptionsMenuItem,
+	TypographyMontserrat500,
+} from "@/src/styles/muiEditorStyles";
 import { MenuOpen } from "@mui/icons-material";
 import {
 	Button,
@@ -84,165 +87,29 @@ const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
 				}}
 				elevation={0}
 			>
-				<MenuItem
-					onClick={handleClose}
-					sx={{
-						justifyContent: "start",
-						alignItems: "center",
-						gap: "14px",
-						padding: "8px 16px",
-						"&:hover": {
-							background: "#2A2B6B",
-							backdropFilter: "blur(2px)",
-							"&::before": {
-								content: '""',
-								position: "absolute",
-								top: 0,
-								left: 0,
-								width: "8px",
-								height: "100%",
-								background: "#3D3AB8",
-							},
-						},
-						"&:active": {
-							background: "#2A2B6B",
-							backdropFilter: "blur(2px)",
-							"&::before": {
-								content: '""',
-								position: "absolute",
-								top: 0,
-								left: 0,
-								width: "8px",
-								height: "100%",
-								background: "#3D3AB8",
-							},
-						},
-					}}
-				>
+				<OptionsMenuItem onClick={handleClose}>
 					<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
 						Info
 					</TypographyMontserrat500>
-
 					<InfoIcon />
-				</MenuItem>
-				<MenuItem
-					onClick={handleClose}
-					sx={{
-						justifyContent: "start",
-						alignItems: "center",
-						gap: "14px",
-						padding: "8px 16px",
-						"&:hover": {
-							background: "#2A2B6B",
-							backdropFilter: "blur(2px)",
-							"&::before": {
-								content: '""',
-								position: "absolute",
-								top: 0,
-								left: 0,
-								width: "8px",
-								height: "100%",
-								background: "#3D3AB8",
-							},
-						},
-						"&:active": {
-							background: "#2A2B6B",
-							backdropFilter: "blur(2px)",
-							"&::before": {
-								content: '""',
-								position: "absolute",
-								top: 0,
-								left: 0,
-								width: "8px",
-								height: "100%",
-								background: "#3D3AB8",
-							},
-						},
-					}}
-				>
+				</OptionsMenuItem>
+				<OptionsMenuItem onClick={handleClose}>
 					<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
 						Configuration
 					</TypographyMontserrat500>
 					<InfoIcon />
-				</MenuItem>
-				<MenuItem
-					onClick={handleClose}
-					sx={{
-						justifyContent: "start",
-						alignItems: "center",
-						gap: "14px",
-						padding: "8px 16px",
-						"&:hover": {
-							background: "#2A2B6B",
-							backdropFilter: "blur(2px)",
-							"&::before": {
-								content: '""',
-								position: "absolute",
-								top: 0,
-								left: 0,
-								width: "8px",
-								height: "100%",
-								background: "#3D3AB8",
-							},
-						},
-						"&:active": {
-							background: "#2A2B6B",
-							backdropFilter: "blur(2px)",
-							"&::before": {
-								content: '""',
-								position: "absolute",
-								top: 0,
-								left: 0,
-								width: "8px",
-								height: "100%",
-								background: "#3D3AB8",
-							},
-						},
-					}}
-				>
+				</OptionsMenuItem>
+				<OptionsMenuItem onClick={handleClose}>
 					<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
 						Versions
 					</TypographyMontserrat500>
 					<InfoIcon />
-				</MenuItem>
-				<MenuItem
-					onClick={handleClose}
-					sx={{
-						justifyContent: "start",
-						gap: "14px",
-						padding: "8px 16px",
-						"&:hover": {
-							background: "#2A2B6B",
-							backdropFilter: "blur(2px)",
-							"&::before": {
-								content: '""',
-								position: "absolute",
-								top: 0,
-								left: 0,
-								width: "8px",
-								height: "100%",
-								background: "#3D3AB8",
-							},
-						},
-						"&:active": {
-							background: "#2A2B6B",
-							backdropFilter: "blur(2px)",
-							"&::before": {
-								content: '""',
-								position: "absolute",
-								top: 0,
-								left: 0,
-								width: "8px",
-								height: "100%",
-								background: "#3D3AB8",
-							},
-						},
-					}}
-				>
+				</OptionsMenuItem>
+				<OptionsMenuItem onClick={handleClose}>
 					<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
 						Remove
 					</TypographyMontserrat500>
-				</MenuItem>
+				</OptionsMenuItem>
 			</Menu>
 		</Box>
 	);
