@@ -1,56 +1,56 @@
-"use client";
+'use client';
 
-import { Editor, useMonaco } from "@monaco-editor/react";
-import { useEffect } from "react";
+import { Editor, useMonaco } from '@monaco-editor/react';
+import { useEffect } from 'react';
 
-import "../../../app/globals.css";
-import { Box } from "@mui/material";
-import { options, themeRedactor } from "@/public/redactorStyle";
+import '../../../app/globals.css';
+import { Box } from '@mui/material';
+import { options, themeRedactor } from '@/public/redactorStyle';
 
 export const CodeEditor = ({
-	defaultValue,
-	fullPage,
-	openBar,
+  defaultValue,
+  fullPage,
+  openBar,
 }: {
-	defaultValue: string;
-	fullPage: boolean;
-	openBar: boolean;
+  defaultValue: string;
+  fullPage: boolean;
+  openBar: boolean;
 }) => {
-	const monaco = useMonaco();
+  // const monaco = useMonaco();
 
-	useEffect(() => {
-		if (monaco) {
-			monaco.editor.defineTheme("myCustomTheme", themeRedactor);
+  // useEffect(() => {
+  // 	if (monaco) {
+  // 		monaco.editor.defineTheme("myCustomTheme", themeRedactor);
 
-			monaco.editor.setTheme("myCustomTheme");
-		}
-	}, [monaco]);
+  // 		monaco.editor.setTheme("myCustomTheme");
+  // 	}
+  // }, [monaco]);
 
-	return (
-		<Box
-			sx={{
-				width: openBar
-					? fullPage
-						? "calc(100vw - 350px)"
-						: "852px"
-					: fullPage
-					? "100%"
-					: "852px",
-				height: "200px",
-				display: "flex",
-				justifyContent: "center",
-				alignItems: "center",
-				borderRadius: "6px",
-				backgroundColor: "#10161C",
-			}}
-		>
-			<Editor
-				height="176px"
-				defaultValue={defaultValue}
-				defaultLanguage="javascript"
-				theme="myCustomTheme"
-				options={options}
-			/>
-		</Box>
-	);
+  return (
+    <Box
+      sx={{
+        width: openBar
+          ? fullPage
+            ? 'calc(100vw - 350px)'
+            : '852px'
+          : fullPage
+          ? '100%'
+          : '852px',
+        height: '200px',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: '6px',
+        backgroundColor: '#10161C',
+      }}
+    >
+      <Editor
+        height="176px"
+        defaultValue={defaultValue}
+        defaultLanguage="javascript"
+        options={options}
+        theme="vs-dark"
+      />
+    </Box>
+  );
 };

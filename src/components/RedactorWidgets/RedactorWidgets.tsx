@@ -1,40 +1,40 @@
-"use client";
+'use client';
 
-import { options, themeRedactor } from "@/public/redactorStyle";
-import { Editor, useMonaco } from "@monaco-editor/react";
-import { useEffect, useState } from "react";
+import { options, themeRedactor } from '@/public/redactorStyle';
+import { Editor, useMonaco } from '@monaco-editor/react';
+import { useEffect, useState } from 'react';
 
 export const RedactorWidgets = ({
-	language,
-	setContent,
+  language,
+  setContent,
 }: {
-	language: string;
-	setContent: React.Dispatch<React.SetStateAction<string>>;
+  language: string;
+  setContent: React.Dispatch<React.SetStateAction<string>>;
 }): JSX.Element => {
-	const monaco = useMonaco();
+  // const monaco = useMonaco();
 
-	useEffect(() => {
-		if (monaco) {
-			monaco.editor.defineTheme("myCustomTheme", themeRedactor);
+  // useEffect(() => {
+  // 	if (monaco) {
+  // 		monaco.editor.defineTheme("myCustomTheme", themeRedactor);
 
-			monaco.editor.setTheme("myCustomTheme");
-		}
-	}, [monaco]);
+  // 		monaco.editor.setTheme("myCustomTheme");
+  // 	}
+  // }, [monaco]);
 
-	const handleEditorChange = (value: string | undefined, _: any) => {
-		if (value !== undefined) {
-			setContent(value);
-		}
-	};
+  const handleEditorChange = (value: string | undefined, _: any) => {
+    if (value !== undefined) {
+      setContent(value);
+    }
+  };
 
-	return (
-		<Editor
-			width="100%"
-			height="96%"
-			defaultLanguage={language}
-			theme="myCustomTheme"
-			onChange={handleEditorChange}
-			options={options}
-		/>
-	);
+  return (
+    <Editor
+      width="100%"
+      height="96%"
+      defaultLanguage={language}
+      theme="vs-dark"
+      onChange={handleEditorChange}
+      options={options}
+    />
+  );
 };
