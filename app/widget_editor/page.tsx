@@ -200,6 +200,7 @@ const WidgetEditor = () => {
                     backgroundColor:
                       editorMode === 'HTML' ? '#547FFF' : 'rgba(16, 22, 28, 1)',
                   }}
+                  onClick={() => setEditorMode('HTML')}
                 >
                   <HtmlIcon />
                   <TitleStyled>HTML</TitleStyled>
@@ -212,6 +213,7 @@ const WidgetEditor = () => {
                         ? '#547FFF'
                         : 'rgba(16, 22, 28, 1)',
                   }}
+                  onClick={() => setEditorMode('JavaScript')}
                 >
                   <JavascriptIcon />
                   <TitleStyled>JavaScript</TitleStyled>
@@ -222,6 +224,7 @@ const WidgetEditor = () => {
                     backgroundColor:
                       editorMode === 'CSS' ? '#547FFF' : 'rgba(16, 22, 28, 1)',
                   }}
+                  onClick={() => setEditorMode('CSS')}
                 >
                   <CssIcon />
                   <TitleStyled>CSS</TitleStyled>
@@ -234,6 +237,7 @@ const WidgetEditor = () => {
                         ? '#547FFF'
                         : 'rgba(16, 22, 28, 1)',
                   }}
+                  onClick={() => setEditorMode('Visualization')}
                 >
                   <TitleStyled>Visualization</TitleStyled>
                 </ButtonStyled>
