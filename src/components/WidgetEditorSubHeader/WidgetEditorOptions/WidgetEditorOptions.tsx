@@ -30,12 +30,18 @@ const WidgetEditorOptions = ({
   const [openedOption, setOpenedOption] = useState<string | null>(null);
 
   const handleOptionClose = () => {
-    console.log('chick');
+    // console.log('chick');
     setOpenedOption(null);
   };
 
   return (
     <Box sx={{ marginRight: `${marginRight}` }}>
+      {openedOption === 'Configuration' ? (
+        <WidgetConfigurationModal
+          openModal={true}
+          handleCloseModal={handleOptionClose}
+        />
+      ) : null}
       <Button
         id="widgetEditorOptions-btn"
         onClick={handleClick}
@@ -96,24 +102,21 @@ const WidgetEditorOptions = ({
             Info
           </TypographyMontserrat500>
         </OptionsMenuItem>
-        <OptionsMenuItem>
+        <OptionsMenuItem
+          onClick={() => {
+            setOpenedOption('Configuration');
+          }}
+        >
           <Box
-            sx={{ justifyContent: 'start' }}
-            onClick={() => {
-              setOpenedOption('Configuration');
+            sx={{
+              justifyContent: 'start',
+              width: '100%',
             }}
           >
             <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
               Configuration
             </TypographyMontserrat500>
           </Box>
-
-          {openedOption === 'Configuration' ? (
-            <WidgetConfigurationModal
-              openModal={true}
-              handleCloseModal={handleOptionClose}
-            />
-          ) : null}
         </OptionsMenuItem>
         <OptionsMenuItem>
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
