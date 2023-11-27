@@ -1,6 +1,6 @@
 import { Data } from "./interfaces";
 
-export const data: Data[] = [
+export const dashboards: Data[] = [
 	{
 		name: "Dashboard 1",
 		description: "",

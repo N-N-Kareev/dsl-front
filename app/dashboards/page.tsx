@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 
+import { useSession } from "next-auth/react";
+
 import { Data } from "./interfaces";
-import { data } from "./constants";
+import { dashboards } from "./constants";
 
 import PageSubHeader from "@/src/components/PageSubHeader/PageSubHeader";
 import { ContentWrapper, WrapperBox } from "@/src/styles/muiStyledGlobal";
@@ -11,6 +13,8 @@ import { DashboardsTable } from "@/src/components/DashboardsTable/DashboardsTabl
 import { SideBar } from "@/src/components/SideBar/SideBar";
 import { Header } from "@/src/components/Header/Header";
 import { Pagination } from "@/src/components/Pagination/Pagination";
+import { useKeycloak } from "@react-keycloak/web";
+// import { modal } from "@/src/components/FilterModal/constants";
 
 export default function ListOfDashboards(): JSX.Element {
 	const [openBar, setOpenBar] = useState<boolean>(true);
@@ -18,9 +22,11 @@ export default function ListOfDashboards(): JSX.Element {
 	const [filter, setFilter] = useState<string>("Deals");
 	const [dataPage, setDataPage] = useState<Data[] | null>(null);
 	const [filteredData, setFilteredData] = useState<any[] | []>([]);
+	const { data: session, status } = useSession();
+	console.log(session, status);
 
 	useEffect(() => {
-		setFilteredData(data.filter((item) => item.group === filter));
+		setFilteredData(dashboards.filter((item) => item.group === filter));
 	}, [filter]);
 
 	useEffect(() => {
@@ -39,6 +45,12 @@ export default function ListOfDashboards(): JSX.Element {
 				: filteredData.slice((value - 1) * 10, value * 10)
 		);
 	};
+
+	// const { keycloak } = useKeycloak();
+
+	// if (keycloak.authenticated && keycloak.token) {
+	// 	console.log(keycloak.token);
+	// }
 
 	return (
 		<WrapperBox>

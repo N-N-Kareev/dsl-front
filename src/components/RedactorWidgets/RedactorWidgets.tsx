@@ -37,8 +37,8 @@ export const RedactorWidgets = ({
 	return (
 		<Editor
 			className="monaco-editor"
-			width={tile ? "100%" : openBar ? "calc(100vw - 930px" : "990px"}
-			height={tile ? "96%" : "655px"}
+			width={tile ? "100%" : openBar ? "calc(100vw - 930px)" : "990px"}
+			height={tile ? "96%" : "660px"}
 			defaultLanguage={language}
 			theme="myCustomTheme"
 			onChange={handleEditorChange}

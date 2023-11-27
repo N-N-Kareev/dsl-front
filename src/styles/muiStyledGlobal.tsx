@@ -37,7 +37,6 @@ const TableRowStyled = styled(TableRow)(({}) => ({
 	},
 }));
 
-//верхняя левая ячейка в заголовке таблицы
 const TableCellLeft = styled(TableCell)(({}) => ({
 	borderRadius: "6px 0 0 0",
 	borderColor: "transparent",
@@ -48,7 +47,6 @@ const TableCellLeft = styled(TableCell)(({}) => ({
 	color: "#FFF",
 }));
 
-//верхняя правая ячейка в заголовке таблицы
 const TableCellRight = styled(TableCell)(({}) => ({
 	borderRadius: "0 6px 0 0",
 	borderColor: "transparent",
@@ -68,7 +66,6 @@ const TableCellStyled = styled(TableCell)(({}) => ({
 	color: "#FFF",
 }));
 
-//согласен, название хуйня, просто не знал как назвать)
 const GridBox = styled(Box)(({}) => ({
 	display: "flex",
 	justifyContent: "center",

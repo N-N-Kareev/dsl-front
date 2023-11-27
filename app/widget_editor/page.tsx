@@ -6,38 +6,26 @@ import WidgetEditorSubHeader from "@/src/components/WidgetEditorSubHeader/Widget
 import {
 	ButtonStyled,
 	ContentWrapper,
-	IconButtonWithoutBackground,
 	TitleStyled,
 	WrapperBox,
 } from "@/src/styles/muiStyledGlobal";
 import { Box } from "@mui/system";
 import { useState } from "react";
-import { CloudIcon } from "@/public/icons/Cloud.icon";
-import { HousesIcon } from "@/public/icons/Houses.icon";
-import { FileIcon } from "@/public/icons/File.icon";
-import { FolderIcon } from "@/public/icons/Folder.icon";
-import { PlusIcon } from "@/public/icons/Plus.icon";
-import { Typography } from "@mui/material";
-import { Redactor } from "@/src/components/Redactor/Redactor";
 import HtmlIcon from "@/public/icons/widgetEditor/Html.icon";
 import JavascriptIcon from "@/public/icons/widgetEditor/Javascript.icon";
 import CssIcon from "@/public/icons/widgetEditor/Css.icon";
 import { TileWidgets } from "@/src/components/TileWidgets/TileWidgets";
 import { RedactorWidgets } from "@/src/components/RedactorWidgets/RedactorWidgets";
+import { SideBarRedactor } from "@/src/components/SideBarRedactor/SideBarRedactor";
 
 const WidgetEditor = () => {
 	const [openBar, setOpenBar] = useState<boolean>(true);
-	const [displaysOption, setDisplaysOption] = useState<boolean>(false);
-	const [activeButton, setActiveButton] = useState<string>("Current Script");
-	const [editorMode, setEditorMode] = useState<string>("HTML");
 	const [jsContent, setJsContent] = useState<string>("");
 	const [cssContent, setCssContent] = useState<string>("");
 	const [htmlContent, setHtmlContent] = useState<string>("");
-
-	console.log(editorMode);
-	console.log("js content", jsContent);
-	console.log("css content", cssContent);
-	console.log("html content", htmlContent);
+	const [editorMode, setEditorMode] = useState<string>("HTML");
+	const [displaysOption, setDisplaysOption] = useState<boolean>(false);
+	const [activeButton, setActiveButton] = useState<string>("Current Script");
 
 	return (
 		<WrapperBox>
@@ -78,122 +66,12 @@ const WidgetEditor = () => {
 								alignItems: "center",
 								width: "100%",
 								height: "100%",
-								paddingTop: "14px",
 							}}
 						>
-							<Box
-								sx={{
-									display: "flex",
-									flexDirection: "column",
-									alignItems: "start",
-									justifyContent: "center",
-									gap: "4px",
-								}}
-							>
-								<Box
-									sx={{
-										display: "flex",
-										justifyContent: "center",
-										alignItems: "start",
-										gap: "4px",
-									}}
-								>
-									<ButtonStyled
-										onClick={() => {
-											setActiveButton("Current Script");
-										}}
-										sx={{
-											backgroundColor:
-												activeButton === "Current Script"
-													? "#547FFF"
-													: "rgba(16, 22, 28, 1)",
-										}}
-									>
-										<TitleStyled>Current Script</TitleStyled>
-									</ButtonStyled>
-									<ButtonStyled
-										onClick={() => {
-											setActiveButton("Library");
-										}}
-										sx={{
-											backgroundColor:
-												activeButton === "Library"
-													? "#547FFF"
-													: "rgba(16, 22, 28, 1)",
-										}}
-									>
-										<CloudIcon />
-										<TitleStyled>Library</TitleStyled>
-									</ButtonStyled>
-									<ButtonStyled
-										onClick={() => {
-											setActiveButton("Other");
-										}}
-										sx={{
-											backgroundColor:
-												activeButton === "Other"
-													? "#547FFF"
-													: "rgba(16, 22, 28, 1)",
-										}}
-									>
-										<HousesIcon />
-										<TitleStyled>Other</TitleStyled>
-									</ButtonStyled>
-								</Box>
-								<Box
-									sx={{
-										width: "460px",
-										height: "703px",
-										display: "flex",
-										flexDirection: "column",
-										gap: "12px",
-										borderTop: "1px solid rgba(255, 255, 255, 0.15)",
-										borderRight: "1px solid rgba(255, 255, 255, 0.15)",
-										marginBottom: "-10px",
-										padding: "14px 22px",
-									}}
-								>
-									{activeButton === "Curren Script" && (
-										<Box
-											sx={{
-												display: "flex",
-												flexDirection: "column",
-												gap: "12px",
-											}}
-										>
-											<Box
-												sx={{
-													display: "flex",
-													justifyContent: "start",
-													alignItems: "center",
-													gap: "14px",
-												}}
-											>
-												<IconButtonWithoutBackground>
-													<FileIcon />
-												</IconButtonWithoutBackground>
-												<IconButtonWithoutBackground>
-													<FolderIcon />
-												</IconButtonWithoutBackground>
-												<IconButtonWithoutBackground>
-													<PlusIcon />
-												</IconButtonWithoutBackground>
-											</Box>
-											<Typography
-												sx={{
-													fontFamily: "Montserrat",
-													fontSize: "14px",
-													fontWeight: "500",
-													color: "rgba(255, 255, 255, 0.15)",
-												}}
-											>
-												All unchecked elements will be skipped from loading into
-												script runtime.
-											</Typography>
-										</Box>
-									)}
-								</Box>
-							</Box>
+							<SideBarRedactor
+								activeButton={activeButton}
+								setActiveButton={setActiveButton}
+							/>
 							<Box
 								sx={{
 									display: "flex",
@@ -285,10 +163,9 @@ const WidgetEditor = () => {
 											display: "flex",
 											justifyContent: "center",
 											alignItems: "center",
-											padding: "5px 0",
+											padding: "-10px 0",
 										}}
 									>
-										{/* <Redactor openBar={openBar} /> */}
 										{editorMode === "Visualization" && (
 											<Box
 												sx={{
