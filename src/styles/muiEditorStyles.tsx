@@ -104,6 +104,14 @@ const ConfigurationInnerButton = styled(Button, {
   },
 }));
 
+const SingleElementRounded = styled(Button)(({}) => ({
+  padding: '6px 22px',
+  border: '1px solid #D3D6E7',
+  borderRadius: '20px',
+}));
+
+// const FilterListItem = styled(Button)
+
 export {
   ButtonMediumRounded,
   TypographyMontserrat500,
@@ -112,4 +120,5 @@ export {
   OptionsMenuItem,
   ConfigurationInnerButton,
   TextFieldConfCustom,
+  SingleElementRounded,
 };
