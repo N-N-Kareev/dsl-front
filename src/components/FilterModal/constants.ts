@@ -1,1 +1,1 @@
-export const data = ['Deals', 'Contracts', 'Client', 'Mail', 'Analytics'];
+export const data = ["Deals", "Contracts", "Client", "Mail", "Analytics"];

@@ -48,8 +48,8 @@ export const CodeEditor = ({
         height="176px"
         defaultValue={defaultValue}
         defaultLanguage="javascript"
-        options={options}
         theme="vs-dark"
+        options={options}
       />
     </Box>
   );

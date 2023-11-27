@@ -8,7 +8,6 @@ body {
 	overflow: hidden;
 }
 
-.monaco-editor .focused .selected-text {
-  background-color: transparent !important;
-  outline: none !important;
+.monaco-editor {
+	user-select: text;
 }

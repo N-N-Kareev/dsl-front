@@ -3,7 +3,7 @@
 import { styled } from "@mui/system";
 import { IconButton } from "@mui/material";
 export const input = {
-	disableUnderline: true,
+	disableunderline: "true",
 	autoComplete: "off",
 	sx: {
 		width: "264px",
