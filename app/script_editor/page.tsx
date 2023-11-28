@@ -12,19 +12,25 @@ import {
   TitleStyled,
   WrapperBox,
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Typography } from '@mui/material';
+import { Box, Grid, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { FileIcon } from '@/public/icons/File.icon';
 import { FolderIcon } from '@/public/icons/Folder.icon';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
 import { Redactor } from '@/src/components/Redactor/Redactor';
+import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
+import TabButton from '@/src/components/CodeEditorLayout/TabButton';
+import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 
 const ScriptEditor = () => {
   const [openBar, setOpenBar] = useState<boolean>(true);
   const [activeButton, setActiveButton] = useState<string>('Curren Script');
   const [activeButtonTwo, setActiveButtonTwo] =
     useState<string>('Startup Script');
+
+  const [editorMode, setEditorMode] = useState<string>('HTML');
   return (
     <WrapperBox>
       <SideBar openBar={openBar} setOpenBar={setOpenBar} />
@@ -34,202 +40,101 @@ const ScriptEditor = () => {
         <Box
           sx={{
             display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
+            justifyContent: 'left',
             margin: '0 40px 40px 40px',
-            backgroundColor: 'rgba(16, 22, 28, 0.5)',
+            backgroundColor: '#10161C80',
             borderRadius: '6px',
             width: 'calc(100% - 80px)',
             height: '100%',
+
+            overflow: 'hidden',
           }}
         >
-          <Box
+          <Grid
             sx={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
+              display: 'inline-grid',
               width: '100%',
-              height: '100%',
-              paddingTop: '14px',
+              gridTemplateColumns: '1fr 2fr',
             }}
           >
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'start',
-                justifyContent: 'center',
-                gap: '4px',
-              }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'start',
-                  gap: '4px',
-                }}
-              >
-                <ButtonStyled
-                  onClick={() => {
-                    setActiveButton('Curren Script');
-                  }}
-                  sx={{
-                    backgroundColor:
-                      activeButton === 'Curren Script'
-                        ? '#547FFF'
-                        : 'rgba(16, 22, 28, 1)',
-                  }}
-                >
-                  <TitleStyled>Curren Script</TitleStyled>
-                </ButtonStyled>
-                <ButtonStyled
-                  onClick={() => {
-                    setActiveButton('Library');
-                  }}
-                  sx={{
-                    backgroundColor:
-                      activeButton === 'Library'
-                        ? '#547FFF'
-                        : 'rgba(16, 22, 28, 1)',
-                  }}
-                >
-                  <CloudIcon />
-                  <TitleStyled>Library</TitleStyled>
-                </ButtonStyled>
-                <ButtonStyled
-                  onClick={() => {
-                    setActiveButton('Other');
-                  }}
-                  sx={{
-                    backgroundColor:
-                      activeButton === 'Other'
-                        ? '#547FFF'
-                        : 'rgba(16, 22, 28, 1)',
-                  }}
-                >
-                  <HousesIcon />
-                  <TitleStyled>Other</TitleStyled>
-                </ButtonStyled>
-              </Box>
-              <Box
-                sx={{
-                  width: '460px',
-                  height: '703px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '12px',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.15)',
-                  borderRight: '1px solid rgba(255, 255, 255, 0.15)',
-                  marginBottom: '-10px',
-                  padding: '14px 22px',
-                }}
-              >
-                {activeButton === 'Curren Script' && (
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '12px',
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        justifyContent: 'start',
-                        alignItems: 'center',
-                        gap: '14px',
-                      }}
-                    >
-                      <IconButtonWithoutBackground>
-                        <FileIcon />
-                      </IconButtonWithoutBackground>
-                      <IconButtonWithoutBackground>
-                        <FolderIcon />
-                      </IconButtonWithoutBackground>
-                      <IconButtonWithoutBackground>
-                        <PlusIcon />
-                      </IconButtonWithoutBackground>
-                    </Box>
-                    <Typography
-                      sx={{
-                        fontFamily: 'Montserrat',
-                        fontSize: '14px',
-                        fontWeight: '500',
-                        color: 'rgba(255, 255, 255, 0.15)',
-                      }}
-                    >
-                      All unchecked elements will be skipped from loading into
-                      script runtime.
-                    </Typography>
-                  </Box>
-                )}
-              </Box>
+            <Box>
+              <SideBarRedactor
+                activeButton={activeButton}
+                setActiveButton={setActiveButton}
+              />
             </Box>
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: '5px',
-                width: '100%',
-                marginTop: '0px',
-              }}
-            >
-              <Box
+            <Box sx={{ height: '100%' }}>
+              <Grid
                 sx={{
-                  display: 'flex',
-                  justifyContent: 'start',
-                  alignItems: 'center',
-                  gap: '4px',
-                  paddingLeft: '10px',
-                  width: '100%',
+                  height: '100%',
+                  gridTemplateRows: '52px 38px 1fr',
+                  display: 'grid',
                 }}
               >
-                <ButtonStyled
+                <Stack
+                  flexDirection={'row'}
                   sx={{
-                    backgroundColor:
-                      activeButtonTwo === 'Startup Script'
-                        ? '#547FFF'
-                        : 'rgba(16, 22, 28, 1)',
-                  }}
-                >
-                  <DocumentRegularIcon />
-                  <TitleStyled>Startup Script</TitleStyled>
-                </ButtonStyled>
-                <ButtonStyled
-                  sx={{ backgroundColor: 'rgba(16, 22, 28, 1)' }}
-                  disabled
-                >
-                  <TitleStyled sx={{ color: '#4170FF' }}>No errors</TitleStyled>
-                </ButtonStyled>
-              </Box>
-              <Box
-                sx={{
-                  width: 'calc(100% - 29px)',
-                  height: 'calc(100% - 29px)',
-                  borderTop: '1px solid rgba(255, 255, 255, 0.15)',
-                  padding: '14px',
-                }}
-              >
-                <Box
-                  sx={{
-                    width: '100%',
-                    height: '100%',
-                    backgroundColor: '#10161C',
-                    borderRadius: '6px',
-                    marginBottom: '-50px',
-                    display: 'flex',
-                    justifyContent: 'center',
+                    padding: '0 12px',
                     alignItems: 'center',
                   }}
                 >
-                  <Redactor openBar={openBar} />
-                </Box>
-              </Box>
+                  {/* <TypographyMontserrat500 fontSize={'16px'}>
+                    {'Widget code'}
+                  </TypographyMontserrat500> */}
+                </Stack>
+                <Stack
+                  flexDirection={'row'}
+                  sx={{
+                    height: '34px',
+                    padding: '4px 4px 0px 4px',
+                    gap: '4px',
+                  }}
+                >
+                  <TabButton
+                    IconName="html"
+                    TabName="HTML"
+                    selected={editorMode === 'HTML' ? true : false}
+                    setEditorMode={setEditorMode}
+                  />
+                  <TabButton
+                    IconName="javascript"
+                    TabName="JavaScript"
+                    selected={editorMode === 'JavaScript' ? true : false}
+                    setEditorMode={setEditorMode}
+                  />
+                  <TabButton
+                    IconName="css"
+                    TabName="CSS"
+                    selected={editorMode === 'CSS' ? true : false}
+                    setEditorMode={setEditorMode}
+                  />
+                  <TabButton
+                    TabName="Visualization"
+                    selected={editorMode === 'Visualization' ? true : false}
+                    setEditorMode={setEditorMode}
+                  />
+                </Stack>
+                <Stack
+                  sx={{
+                    borderTop: '1px solid #FFFFFF26',
+                    width: 'calc(100% - 40px)',
+                    padding: '20px',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: '100%',
+                      height: '100%',
+                      backgroundColor: '#10161C',
+                      borderRadius: '6px',
+                    }}
+                  >
+                    <CodeMirrorComponent language={editorMode} tiled={false} />
+                  </Box>
+                </Stack>
+              </Grid>
             </Box>
-          </Box>
+          </Grid>
         </Box>
       </ContentWrapper>
     </WrapperBox>

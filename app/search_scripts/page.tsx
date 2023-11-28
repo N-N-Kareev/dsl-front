@@ -3,6 +3,7 @@
 import { FilterTwoIcon } from '@/public/icons/FilterTwo.icon';
 import { SearchIcon } from '@/public/icons/Search.icon';
 import { CodeEditor } from '@/src/components/CodeEditor/CodeEditor';
+import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
 import { Header } from '@/src/components/Header/Header';
 import { Filter } from '@/src/components/Header/interfaces';
 import { FilterButton, input } from '@/src/components/Header/style';
@@ -185,10 +186,15 @@ export default function SearchScript(): JSX.Element {
                     Open Full Script
                   </Button>
                 </Box>
-                <CodeEditor
+                {/* <CodeEditor
                   defaultValue={item.script}
                   fullPage={true}
                   openBar={openBar}
+                /> */}
+                <CodeMirrorComponent
+                  language="JavaScript"
+                  tiled={false}
+                  fixedHeight={'250px'}
                 />
               </Box>
             ))}
