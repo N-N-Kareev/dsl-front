@@ -122,7 +122,7 @@ const SmallIconButton = styled(IconButton)(({}) => ({
 	padding: 0,
 }));
 
-const BlueLink = styled(Link)(({ padding }: { padding: string }) => ({
+const BlueLink = styled(Link)(({ padding }: { padding?: string }) => ({
 	fontFamily: "Montserrat",
 	fontSize: "16px",
 	fontWeight: "500",
