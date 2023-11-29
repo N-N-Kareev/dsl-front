@@ -7,7 +7,6 @@ import { ContentWrapper, WrapperBox } from "@/src/styles/muiStyledGlobal";
 import { Box, Stack } from "@mui/system";
 import { useState } from "react";
 import { Grid } from "@mui/material";
-import { TypographyMontserrat500 } from "@/src/styles/muiEditorStyles";
 import TabButton from "@/src/components/CodeEditorLayout/TabButton";
 import CodeMirrorComponent from "@/src/components/CodeMirror/CodeMirrorComponent";
 import { SideBarRedactor } from "@/src/components/SideBarRedactor/SideBarRedactor";
@@ -15,11 +14,6 @@ import CodeMirrorComponentTiled from "@/src/components/CodeMirror/CodeMirrorComp
 
 const WidgetEditor = () => {
 	const [openBar, setOpenBar] = useState<boolean>(true);
-	// const [jsContent, setJsContent] = useState<string>('');
-	// const [cssContent, setCssContent] = useState<string>('');
-	// const [htmlContent, setHtmlContent] = useState<string>('');
-
-	const [activeButton, setActiveButton] = useState<string>("Current Script");
 	const [displaysOption, setDisplaysOption] = useState<boolean>(false);
 	const [editorMode, setEditorMode] = useState<string>("HTML");
 
@@ -29,21 +23,13 @@ const WidgetEditor = () => {
 		<WrapperBox>
 			<SideBar openBar={openBar} setOpenBar={setOpenBar} />
 			<ContentWrapper>
-				<Header openSearch={true} setOpenBar={setOpenBar} />
+				<Header openSearch={false} setOpenBar={setOpenBar} />
 				<WidgetEditorSubHeader
 					pageName="Widgets"
 					displaysOption={displaysOption}
 					setDisplaysOption={setDisplaysOption}
 				/>
 				{displaysOption ? (
-					// <TileWidgets
-					//   jsContent={jsContent}
-					//   cssContent={cssContent}
-					//   htmlContent={htmlContent}
-					//   setJsContent={setJsContent}
-					//   setCssContent={setCssContent}
-					//   setHtmlContent={setHtmlContent}
-					// />
 					<Box
 						sx={{
 							display: "flex",

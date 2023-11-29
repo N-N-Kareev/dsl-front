@@ -31,8 +31,7 @@ const ConfigurationFilterMode = () => {
 				width: "80%",
 				height: "100%",
 				borderRadius: "12px",
-				border: "1px solid rgba(255, 255, 255, 0.15)",
-				background: "linear-gradient(72deg, #0A0F18 0%, #373B44 100%))",
+				background: "#10161C80",
 				padding: "16px 0",
 				overflowY: "auto",
 				"&::-webkit-scrollbar": {
