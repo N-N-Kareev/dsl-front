@@ -1,0 +1,115 @@
+import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
+import {
+  OptionsMenuItem,
+  TypographyMontserrat500,
+} from '@/src/styles/muiEditorStyles';
+import { Button, Menu, Stack } from '@mui/material';
+import { Box } from '@mui/system';
+import { useState } from 'react';
+
+const WidgetsMenu = () => {
+  const [anchorElMenu, setAnchorElMenu] = useState<null | HTMLElement>(null);
+  const openMenu = Boolean(anchorElMenu);
+
+  const [menuOption, setMenuOption] = useState<string>('Department');
+
+  const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setAnchorElMenu(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorElMenu(null);
+  };
+
+  return (
+    <Stack sx={{ height: '44px' }}>
+      <Button
+        id="optionsWidgetsMenu-btn"
+        onClick={handleMenuOpen}
+        aria-controls={openMenu ? 'optionsWidgetsMenu-menu' : undefined}
+        aria-haspopup="true"
+        aria-expanded={openMenu ? 'true' : undefined}
+        disableTouchRipple={true}
+        sx={{
+          height: '100%',
+          width: '250px',
+          backgroundColor: '#10161C66',
+          borderRadius: '4px',
+          alignItems: 'center',
+          padding: '0 18px',
+          justifyContent: 'space-between',
+          '&:hover': { cursor: 'pointer' },
+          marginRight: '5px',
+        }}
+      >
+        <Stack flexDirection={'row'} sx={{ gap: '8px' }}>
+          <Box
+            sx={{
+              height: '18px',
+              width: '18px',
+              backgroundColor: '#D9D9D9',
+              borderRadius: '9px',
+            }}
+          />
+          <TypographyMontserrat500
+            sx={{ fontSize: '14px', textTransform: 'capitalize' }}
+          >
+            {menuOption}
+          </TypographyMontserrat500>
+        </Stack>
+
+        <Box sx={{ display: 'flex' }}>
+          <OptionsOpenIcon />
+        </Box>
+      </Button>
+      <Menu
+        id="optionsWidgetsMenu-menu"
+        anchorEl={anchorElMenu}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'center',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'center',
+        }}
+        open={openMenu}
+        onClose={handleMenuClose}
+        MenuListProps={{ 'aria-labelledby': 'optionsWidgetsMenu-btn' }}
+        sx={{
+          '& .MuiPaper-root': {
+            backgroundColor: '#2c3138',
+            width: '250px',
+            borderRadius: '4px',
+            border: '1px solid rgba(255, 255, 255, 0.15)',
+          },
+          fontStyle: '',
+        }}
+        elevation={0}
+      >
+        <OptionsMenuItem
+          sx={{ height: '34px' }}
+          onClick={() => {
+            setMenuOption('Department');
+          }}
+        >
+          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+            {'Department'}
+          </TypographyMontserrat500>
+        </OptionsMenuItem>
+        <OptionsMenuItem
+          sx={{ height: '34px' }}
+          onClick={() => {
+            setMenuOption('OPTIONS ?!');
+          }}
+        >
+          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+            {'OPTIONS ?!'}
+          </TypographyMontserrat500>
+        </OptionsMenuItem>
+      </Menu>
+    </Stack>
+  );
+};
+
+export default WidgetsMenu;
