@@ -1,8 +1,6 @@
 import { Grid, Modal } from "@mui/material";
 import { StyledBackdrop } from "@/public/style";
 import { Box } from "@mui/system";
-import { BlueButton } from "@/src/styles/muiStyledGlobal";
-import { CrossIcon } from "@/public/icons/Cross.icon";
 import {
 	ConfigurationInnerButton,
 	TypographyMontserrat500,
@@ -14,7 +12,8 @@ import ConfigurationCssUiMode from "./ConfigurationCssUiMode";
 import ConfigurationFilterMode from "./ConfigurationFilterMode";
 import ConfigurationComponentsMode from "./ConfigurationComponentsMode";
 import ConfigurationUiMode from "./ConfigurationUiMode";
-import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
+import { BlueButton } from "@/src/styles/muiStyledGlobal";
+import { CrossIcon } from "@/public/icons/Cross.icon";
 
 const WidgetConfigurationModal = ({
 	openModal,
@@ -55,22 +54,21 @@ const WidgetConfigurationModal = ({
 						marginBottom: "14px",
 					}}
 				>
-					{/* {" "}
-					<BlueButton disableTouchRipple={true} onClick={handleCloseModal}>
-						<CrossIcon />
-					</BlueButton> */}
 					<Box
 						sx={{
+							width: "100%",
 							display: "flex",
-							justifyContent: "center",
+							justifyContent: "space-between",
 							alignItems: "center",
 							gap: "4px",
 						}}
 					>
-						<ArrowUpIcon />
 						<TypographyMontserrat500 sx={{ fontSize: "16px" }}>
 							Widget
 						</TypographyMontserrat500>
+						<BlueButton disableTouchRipple={true} onClick={handleCloseModal}>
+							<CrossIcon />
+						</BlueButton>
 					</Box>
 				</Box>
 				<Box

@@ -36,14 +36,6 @@ const WidgetEditor = () => {
           setDisplaysOption={setDisplaysOption}
         />
         {displaysOption ? (
-          // <TileWidgets
-          //   jsContent={jsContent}
-          //   cssContent={cssContent}
-          //   htmlContent={htmlContent}
-          //   setJsContent={setJsContent}
-          //   setCssContent={setCssContent}
-          //   setHtmlContent={setHtmlContent}
-          // />
           <Box
             sx={{
               display: 'flex',
