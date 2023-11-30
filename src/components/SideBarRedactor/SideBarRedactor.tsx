@@ -17,11 +17,7 @@ import { hrtime } from 'process';
 export const SideBarRedactor = ({ title }: { title?: string }) => {
   const [sidebarMode, setSidebarMode] = useState<string>('Current Script');
   const [width, setWidth] = useState(502);
-  const [height, setHeight] = useState(0);
-
-  useEffect(() => {
-    setHeight(window.innerWidth);
-  }, []);
+  const height = window.innerWidth;
 
   return (
     <Grid
