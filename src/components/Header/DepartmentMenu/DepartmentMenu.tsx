@@ -7,7 +7,7 @@ import { Button, Menu, Stack } from '@mui/material';
 import { Box } from '@mui/system';
 import { useState } from 'react';
 
-const WidgetsMenu = () => {
+const DepartmentMenu = () => {
   const [anchorElMenu, setAnchorElMenu] = useState<null | HTMLElement>(null);
   const openMenu = Boolean(anchorElMenu);
 
@@ -112,4 +112,4 @@ const WidgetsMenu = () => {
   );
 };
 
-export default WidgetsMenu;
+export default DepartmentMenu;

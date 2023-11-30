@@ -43,7 +43,7 @@ const Widgets = () => {
     <WrapperBox>
       <SideBar openBar={openBar} setOpenBar={setOpenBar} />
       <ContentWrapper>
-        <Header openSearch={false} setOpenBar={setOpenBar} useWidgetsMenu />
+        <Header openSearch={false} setOpenBar={setOpenBar} useDepartmentMenu />
         <PageSubHeader
           pageName="Widgets"
           filter={filter}
