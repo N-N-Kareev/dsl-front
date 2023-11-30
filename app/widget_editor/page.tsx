@@ -12,18 +12,24 @@ import TabButton from '@/src/components/CodeEditorLayout/TabButton';
 import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
 import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 import CodeMirrorComponentTiled from '@/src/components/CodeMirror/CodeMirrorComponentTiled';
+import TabSign from '@/src/components/CodeEditorLayout/TabSign';
 
 const WidgetEditor = () => {
   const [openBar, setOpenBar] = useState<boolean>(true);
-  // const [jsContent, setJsContent] = useState<string>('');
-  // const [cssContent, setCssContent] = useState<string>('');
-  // const [htmlContent, setHtmlContent] = useState<string>('');
+  const [jsContent, setJsContent] = useState<string>('');
+  const [cssContent, setCssContent] = useState<string>(`.testClass {
+    color: white;
+    padding: 10px;
+    border: 1px solid white;
+    border-radius: 10px;
+  }`);
+  const [htmlContent, setHtmlContent] = useState<string>(
+    `<div class='testClass'>Test and Test!</div>`,
+  );
 
   const [activeButton, setActiveButton] = useState<string>('Current Script');
   const [displaysOption, setDisplaysOption] = useState<boolean>(false);
   const [editorMode, setEditorMode] = useState<string>('HTML');
-
-  const [nothing, setNothing] = useState<string>('nothing');
 
   return (
     <WrapperBox>
@@ -66,32 +72,74 @@ const WidgetEditor = () => {
                   sx={{
                     display: 'grid',
                     gridTemplateRows: '34px 1fr',
-                    backgroundColor: '#10161C80',
                     width: '100%',
                     height: '100%',
-                    borderRadius: '6px',
-                    overflow: 'hidden',
+
                     gap: '4px',
                   }}
                 >
+                  <Stack flexDirection={'row'} gap={'2px'}>
+                    <TabButton
+                      IconName={'html'}
+                      TabName="File"
+                      selected={false}
+                      fileMode
+                      useInTile
+                    />
+                    <TabButton
+                      IconName={'html'}
+                      TabName="File"
+                      selected={false}
+                      fileMode
+                      useInTile
+                    />
+                  </Stack>
+
                   <CodeMirrorComponentTiled
-                    setNothing={setNothing}
                     language={'HTML'}
-                    IconName={'html'}
+                    setJsContent={setJsContent}
+                    setCssContent={setCssContent}
+                    setHtmlContent={setHtmlContent}
+                    jsContent={jsContent}
+                    cssContent={cssContent}
+                    htmlContent={htmlContent}
                   />
                 </Grid>
                 <Grid
                   sx={{
-                    backgroundColor: '#10161C80',
+                    display: 'grid',
+                    gridTemplateRows: '34px 1fr',
                     width: '100%',
                     height: '100%',
-                    borderRadius: '6px',
+
+                    gap: '4px',
                   }}
                 >
+                  <Stack flexDirection={'row'} gap={'2px'}>
+                    <TabButton
+                      IconName={'css'}
+                      TabName="File"
+                      selected={false}
+                      fileMode
+                      useInTile
+                    />
+                    <TabButton
+                      IconName={'css'}
+                      TabName="File"
+                      selected={false}
+                      fileMode
+                      useInTile
+                    />
+                  </Stack>
+
                   <CodeMirrorComponentTiled
-                    setNothing={setNothing}
                     language={'CSS'}
-                    IconName={'css'}
+                    setJsContent={setJsContent}
+                    setCssContent={setCssContent}
+                    setHtmlContent={setHtmlContent}
+                    jsContent={jsContent}
+                    cssContent={cssContent}
+                    htmlContent={htmlContent}
                   />
                 </Grid>
               </Grid>
@@ -104,26 +152,72 @@ const WidgetEditor = () => {
               >
                 <Grid
                   sx={{
-                    backgroundColor: '#10161C80',
+                    display: 'grid',
+                    gridTemplateRows: '34px 1fr',
                     width: '100%',
                     height: '100%',
-                    borderRadius: '6px',
+
+                    gap: '4px',
                   }}
                 >
+                  <Stack flexDirection={'row'} gap={'2px'}>
+                    <TabButton
+                      IconName={'javascript'}
+                      TabName="File"
+                      selected={false}
+                      fileMode
+                      useInTile
+                    />
+                    <TabButton
+                      IconName={'javascript'}
+                      TabName="File"
+                      selected={false}
+                      fileMode
+                      useInTile
+                    />
+                  </Stack>
+
                   <CodeMirrorComponentTiled
-                    setNothing={setNothing}
                     language={'JavaScript'}
-                    IconName={'javascript'}
+                    setJsContent={setJsContent}
+                    setCssContent={setCssContent}
+                    setHtmlContent={setHtmlContent}
+                    jsContent={jsContent}
+                    cssContent={cssContent}
+                    htmlContent={htmlContent}
                   />
                 </Grid>
                 <Grid
                   sx={{
-                    backgroundColor: '#10161C80',
+                    display: 'grid',
+                    gridTemplateRows: '34px 1fr',
                     width: '100%',
                     height: '100%',
-                    borderRadius: '6px',
+
+                    gap: '4px',
                   }}
-                ></Grid>
+                >
+                  <Stack flexDirection={'row'}>
+                    {' '}
+                    <TabSign TabName="Visualization" useInTile />
+                  </Stack>
+                  <Stack
+                    flexDirection={'row'}
+                    sx={{
+                      backgroundColor: '#10161C80',
+                      borderRadius: '6px',
+                      overflow: 'hidden',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Box
+                      dangerouslySetInnerHTML={{
+                        __html: `<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`,
+                      }}
+                    />
+                  </Stack>
+                </Grid>
               </Grid>
             </Grid>
           </Box>
@@ -216,6 +310,12 @@ const WidgetEditor = () => {
                       <CodeMirrorComponent
                         language={editorMode}
                         tiled={false}
+                        setJsContent={setJsContent}
+                        setCssContent={setCssContent}
+                        setHtmlContent={setHtmlContent}
+                        jsContent={jsContent}
+                        cssContent={cssContent}
+                        htmlContent={htmlContent}
                       />
                     </Box>
                   </Stack>
