@@ -14,12 +14,19 @@ import {
   TableStyled,
   TableWrapperBox,
 } from '@/src/styles/muiStyledGlobal';
-import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
+import {
+  Box,
+  Stack,
+  TableBody,
+  TableContainer,
+  TableHead,
+} from '@mui/material';
 import { useEffect, useState } from 'react';
 import { DescriptionModal } from '../DescriptionModal/DescriptionModal';
 import { useRouter } from 'next/navigation';
 import { ChartIcon } from '@/public/icons/Chart.icon';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
+import { QuestionIcon } from '@/public/icons/Question.icon';
 
 const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
   const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
@@ -114,6 +121,9 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                     >
                       {row.name}
                     </BlueLink>
+                    <Stack sx={{ '&:hover': { cursor: 'pointer' } }}>
+                      <QuestionIcon />
+                    </Stack>
                   </Stack>
                 </TableCellStyled>
                 <TableCellStyled align="center">

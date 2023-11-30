@@ -59,7 +59,9 @@ const TableCellRight = styled(TableCell)(({}) => ({
 
 const TableCellStyled = styled(TableCell)(({}) => ({
   borderColor: 'transparent',
-  padding: '14px',
+  minHeight: '64px',
+  height: '64px',
+  padding: '0 6px',
   fontFamily: 'Montserrat',
   fontSize: '16px',
   fontWeight: 500,

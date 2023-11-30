@@ -18,17 +18,17 @@ import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { SearchModal } from '../SearchModal/SearchModal';
 import { SearchIcon } from '@/public/icons/Search.icon';
 import { scripts } from '../SearchModal/constants';
-import WidgetsMenu from './WidgetsMenu/WidgetsMenu';
+import WidgetsMenu from './DepartmentMenu/DepartmentMenu';
 import HeaderAddBtn from '../PageSubHeader/Buttons/AddBtn/HeaderAddBtn';
 
 export const Header = ({
   openSearch,
   setOpenBar,
-  useWidgetsMenu,
+  useDepartmentMenu,
 }: {
   openSearch: boolean;
   setOpenBar: React.Dispatch<React.SetStateAction<boolean>>;
-  useWidgetsMenu?: boolean;
+  useDepartmentMenu?: boolean;
 }) => {
   const [open, setOpen] = useState<boolean>(false);
   const [search, setSearch] = useState<boolean>(false);
@@ -150,7 +150,7 @@ export const Header = ({
             gap: '10px',
           }}
         >
-          {useWidgetsMenu && (
+          {useDepartmentMenu && (
             <Stack flexDirection={'row'} gap={'14px'}>
               <HeaderAddBtn isAvaliable={false} />
               <WidgetsMenu />

@@ -30,7 +30,7 @@ const WidgetEditor = () => {
     <WrapperBox>
       <SideBar openBar={openBar} setOpenBar={setOpenBar} />
       <ContentWrapper>
-        <Header openSearch={true} setOpenBar={setOpenBar} />
+        <Header openSearch={false} setOpenBar={setOpenBar} />
         <WidgetEditorSubHeader
           pageName="Widgets"
           displaysOption={displaysOption}
