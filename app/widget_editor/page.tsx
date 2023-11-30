@@ -11,7 +11,6 @@ import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import TabButton from '@/src/components/CodeEditorLayout/TabButton';
 import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
 import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
-import { TileWidgets } from '@/src/components/TileWidgets/TileWidgets';
 import CodeMirrorComponentTiled from '@/src/components/CodeMirror/CodeMirrorComponentTiled';
 
 const WidgetEditor = () => {
@@ -154,14 +153,11 @@ const WidgetEditor = () => {
               sx={{
                 display: 'inline-grid',
                 width: '100%',
-                gridTemplateColumns: '1fr 2fr',
+                gridTemplateColumns: '1fr 4fr',
               }}
             >
               <Box>
-                <SideBarRedactor
-                  activeButton={activeButton}
-                  setActiveButton={setActiveButton}
-                />
+                <SideBarRedactor title="Widget code" />
               </Box>
               <Box sx={{ height: '100%' }}>
                 <Grid
@@ -177,11 +173,7 @@ const WidgetEditor = () => {
                       padding: '0 12px',
                       alignItems: 'center',
                     }}
-                  >
-                    <TypographyMontserrat500 fontSize={'16px'}>
-                      {'Widget code'}
-                    </TypographyMontserrat500>
-                  </Stack>
+                  ></Stack>
                   <Stack
                     flexDirection={'row'}
                     sx={{

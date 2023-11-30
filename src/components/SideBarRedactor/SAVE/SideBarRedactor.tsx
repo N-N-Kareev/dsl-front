@@ -34,7 +34,6 @@
 //         height: height + 'px',
 //         zIndex: 5,
 //         backgroundColor: 'transparent',
-//         // marginBottom: "-45px",
 //         marginTop: '0px',
 //       }}
 //       size={{ width, height }}
