@@ -12,11 +12,12 @@ import { Stack } from "@mui/system";
 import TabButton from "../CodeEditorLayout/TabButton";
 import { Resizable } from "re-resizable";
 import { TypographyMontserrat500 } from "@/src/styles/muiEditorStyles";
+import { hrtime } from "process";
 
 export const SideBarRedactor = ({ title }: { title?: string }) => {
 	const [sidebarMode, setSidebarMode] = useState<string>("Current Script");
 	const [width, setWidth] = useState(502);
-	const [height, setHeight] = useState(732);
+	const height = window.innerWidth;
 
 	return (
 		<Grid
@@ -56,21 +57,19 @@ export const SideBarRedactor = ({ title }: { title?: string }) => {
 				style={{
 					border: "1px solid transparent",
 					width: width + "px",
-					height: height + "px",
+					height: height,
 					zIndex: 5,
 					backgroundColor: "transparent",
 					marginTop: "50px",
-					// marginBottom: "-30px",
 				}}
 				size={{ width, height }}
 				onResize={(event, direction, ref, d) => {
 					setWidth(width + d.width);
-					setHeight(height + d.height);
 				}}
 				minWidth={342}
-				minHeight={732}
+				minHeight={height}
 				maxWidth={502}
-				maxHeight={732}
+				maxHeight={height}
 			>
 				<Stack
 					sx={{

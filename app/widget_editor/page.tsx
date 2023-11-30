@@ -137,7 +137,6 @@ const WidgetEditor = () => {
               borderRadius: '6px',
               width: 'calc(100% - 80px)',
               height: '100%',
-
               overflow: 'hidden',
             }}
           >
@@ -145,7 +144,7 @@ const WidgetEditor = () => {
               sx={{
                 display: 'inline-grid',
                 width: '100%',
-                gridTemplateColumns: '1fr 4fr',
+                gridTemplateColumns: '1fr 5fr',
               }}
             >
               <Box>
