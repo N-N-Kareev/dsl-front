@@ -1,30 +1,44 @@
 import { Box, Stack } from '@mui/material';
 import TabButton from '../CodeEditorLayout/TabButton';
 import CodeMirrorComponent from './CodeMirrorComponent';
+import { SetStateAction } from 'react';
 
 const CodeMirrorComponentTiled = ({
-  setNothing,
   language,
-  IconName,
+  setJsContent,
+  setCssContent,
+  setHtmlContent,
+  jsContent,
+  cssContent,
+  htmlContent,
 }: {
-  setNothing: React.Dispatch<React.SetStateAction<string>>;
   language: string;
-  IconName: string;
+  setJsContent: React.Dispatch<SetStateAction<string>>;
+  setCssContent: React.Dispatch<SetStateAction<string>>;
+  setHtmlContent: React.Dispatch<SetStateAction<string>>;
+  jsContent: string;
+  cssContent: string;
+  htmlContent: string;
 }) => {
   return (
-    <Box>
-      <Stack>
-        <TabButton
-          IconName={IconName}
-          TabName="File"
-          selected={false}
-          setEditorMode={setNothing}
-        />
-      </Stack>
-      <Stack sx={{ backgroundColor: 'blue' }}>
-        <CodeMirrorComponent language={language} tiled />
-      </Stack>
-    </Box>
+    <Stack
+      sx={{
+        backgroundColor: '#10161C80',
+        borderRadius: '6px',
+        overflow: 'hidden',
+      }}
+    >
+      <CodeMirrorComponent
+        language={language}
+        tiled
+        setJsContent={setJsContent}
+        setCssContent={setCssContent}
+        setHtmlContent={setHtmlContent}
+        jsContent={jsContent}
+        cssContent={cssContent}
+        htmlContent={htmlContent}
+      />
+    </Stack>
   );
 };
 
