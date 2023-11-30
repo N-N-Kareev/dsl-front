@@ -7,7 +7,7 @@ import { IconButtonWithoutBackground } from "@/src/styles/muiStyledGlobal";
 import { Grid, Typography } from "@mui/material";
 import { LibraryList } from "../LibraryList/LibraryList";
 import { library, otherList } from "@/app/widget_editor/constant";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Stack } from "@mui/system";
 import TabButton from "../CodeEditorLayout/TabButton";
 import { Resizable } from "re-resizable";
@@ -17,7 +17,11 @@ import { hrtime } from "process";
 export const SideBarRedactor = ({ title }: { title?: string }) => {
 	const [sidebarMode, setSidebarMode] = useState<string>("Current Script");
 	const [width, setWidth] = useState(502);
-	const height = window.innerWidth;
+	const [height, setHeight] = useState(0);
+
+	useEffect(() => {
+		setHeight(window.innerWidth);
+	}, []);
 
 	return (
 		<Grid
