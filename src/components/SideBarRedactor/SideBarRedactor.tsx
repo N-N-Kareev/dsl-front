@@ -12,7 +12,6 @@ import { Stack } from "@mui/system";
 import TabButton from "../CodeEditorLayout/TabButton";
 import { Resizable } from "re-resizable";
 import { TypographyMontserrat500 } from "@/src/styles/muiEditorStyles";
-import { hrtime } from "process";
 
 export const SideBarRedactor = ({ title }: { title?: string }) => {
 	const [sidebarMode, setSidebarMode] = useState<string>("Current Script");
