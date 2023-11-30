@@ -234,6 +234,18 @@ const TitleStyled = styled(Typography)(({}) => ({
   textTransform: 'capitalize',
 }));
 
+const BigBlueIconButton = styled(IconButton)(({}) => ({
+  width: '34px',
+  height: '34px',
+  borderRadius: '6px',
+  backgroundColor: '#4170FF',
+  '&:hover': {
+    backgroundColor: '#547FFF',
+  },
+  '&:active': {
+    backgroundColor: '#4170FF',
+  },
+}));
 export {
   WrapperBox,
   ContentWrapper,
@@ -256,6 +268,7 @@ export {
   BigGreenButton,
   ButtonStyled,
   TitleStyled,
+  BigBlueIconButton,
 };
 
 export const theme = createTheme({
