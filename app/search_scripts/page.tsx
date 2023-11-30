@@ -4,19 +4,22 @@ import { FilterTwoIcon } from '@/public/icons/FilterTwo.icon';
 import { SearchIcon } from '@/public/icons/Search.icon';
 import { CodeEditor } from '@/src/components/CodeEditor/CodeEditor';
 import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
+import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { Header } from '@/src/components/Header/Header';
 import { Filter } from '@/src/components/Header/interfaces';
 import { FilterButton, input } from '@/src/components/Header/style';
 import { scripts } from '@/src/components/SearchModal/constants';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { Box, Button, TextField, Typography } from '@mui/material';
+import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 
 export default function SearchScript(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(false);
   const [searchValue, setSearchValue] = useState('');
   const [filter, setFilter] = useState<Filter[]>(scripts);
+
+  const [jsContent, setJsContent] = useState<string>('');
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value.toLowerCase();
@@ -191,11 +194,26 @@ export default function SearchScript(): JSX.Element {
                   fullPage={true}
                   openBar={openBar}
                 /> */}
-                <CodeMirrorComponent
+                {/* <CodeMirrorComponent
                   language="JavaScript"
                   tiled={false}
                   fixedHeight={'250px'}
-                />
+                /> */}
+                <Stack
+                  sx={{
+                    width: '100%',
+                    height: '300px',
+                    backgroundColor: '#10161C80',
+                    borderRadius: '6px',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <CodeMirrorScriptComponent
+                    jsContent={jsContent}
+                    setJsContent={setJsContent}
+                    usingInSearchScripts
+                  />
+                </Stack>
               </Box>
             ))}
           </Box>
