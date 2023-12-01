@@ -11,7 +11,6 @@ import { DashboardsTable } from "@/src/components/DashboardsTable/DashboardsTabl
 import { SideBar } from "@/src/components/SideBar/SideBar";
 import { Header } from "@/src/components/Header/Header";
 import { Pagination } from "@/src/components/Pagination/Pagination";
-import { signIn, useSession } from "next-auth/react";
 
 export default function ListOfDashboards(): JSX.Element {
 	const [openBar, setOpenBar] = useState<boolean>(true);
@@ -19,15 +18,6 @@ export default function ListOfDashboards(): JSX.Element {
 	const [filter, setFilter] = useState<string>("Deals");
 	const [dataPage, setDataPage] = useState<Data[] | null>(null);
 	const [filteredData, setFilteredData] = useState<any[] | []>([]);
-
-	const { data, status } = useSession();
-	// useEffect(() => {
-	// 	if (status === "authenticated" && data) {
-	// 		signIn("keycloak", {
-	// 			callbackUrl: `${process.env.NEXT_PUBLIC_BASE_URL}/application`,
-	// 		});
-	// 	}
-	// }, [data]);
 
 	useEffect(() => {
 		setFilteredData(dashboards.filter((item) => item.group === filter));

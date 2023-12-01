@@ -1,7 +1,6 @@
 "use client";
 
 import "./globals.css";
-import { SessionProvider } from "next-auth/react";
 
 export default function RootLayout({
 	children,
@@ -21,9 +20,7 @@ export default function RootLayout({
 					content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
 				/>
 			</head>
-			<body>
-				<SessionProvider>{children}</SessionProvider>
-			</body>
+			<body>{children}</body>
 		</html>
 	);
 }
