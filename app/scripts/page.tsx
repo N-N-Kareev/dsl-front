@@ -1,6 +1,6 @@
 'use client';
 
-import PageSubHeader from '@/src/components/PageSubHeader/PageSubHeader';
+import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';

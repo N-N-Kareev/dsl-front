@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Data } from './interfaces';
 import { dashboards } from './constants';
 
-import PageSubHeader from '@/src/components/PageSubHeader/PageSubHeader';
+import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { DashboardsTable } from '@/src/components/DashboardsTable/DashboardsTable';
 import { SideBar } from '@/src/components/SideBar/SideBar';
