@@ -167,6 +167,20 @@ const BlueButton = styled(IconButton)(({}) => ({
 	},
 }));
 
+const GrayButton = styled(IconButton)(({}) => ({
+	width: "24px",
+	height: "24px",
+	backgroundColor: "#727170",
+	borderRadius: "3px",
+	padding: "0",
+	"&:hover": {
+		backgroundColor: "#898887",
+	},
+	"&:active": {
+		backgroundColor: "#959595",
+	},
+}));
+
 const BigGreenButton = styled(Button)(({}) => ({
 	display: "flex",
 	justifyContent: "center",
@@ -246,6 +260,21 @@ const BigBlueIconButton = styled(IconButton)(({}) => ({
 		backgroundColor: "#4170FF",
 	},
 }));
+
+const ModaLBox = styled(Box)(({}) => ({
+	position: "absolute" as "absolute",
+	top: "50%",
+	left: "50%",
+	transform: "translate(-50%, -50%)",
+	display: "flex",
+	flexDirection: "column",
+	justifyContent: "center",
+	alignItems: "center",
+	padding: "24px",
+	border: "1px solid rgba(255, 255, 255, 0.15)",
+	background: "linear-gradient(72deg, #0A0F18 0%, #373B44 100%)",
+	borderRadius: "12px",
+}));
 export {
 	WrapperBox,
 	ContentWrapper,
@@ -269,6 +298,8 @@ export {
 	ButtonStyled,
 	TitleStyled,
 	BigBlueIconButton,
+	ModaLBox,
+	GrayButton,
 };
 
 export const theme = createTheme({

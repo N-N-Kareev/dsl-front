@@ -10,8 +10,10 @@ import {
 	BigBlueButton,
 	BigGreenButton,
 	BlueButton,
+	ModaLBox,
 	NumberBox,
 } from "@/src/styles/muiStyledGlobal";
+import { TypographyMontserrat600 } from "@/src/styles/muiEditorStyles";
 
 export const GridModal = ({
 	x,
@@ -25,22 +27,10 @@ export const GridModal = ({
 			onClose={handleGridModal}
 			BackdropComponent={StyledBackdrop}
 		>
-			<Box
+			<ModaLBox
 				sx={{
-					position: "absolute" as "absolute",
-					top: "50%",
-					left: "50%",
-					transform: "translate(-50%, -50%)",
 					width: "480px",
 					height: "501px",
-					display: "flex",
-					flexDirection: "column",
-					justifyContent: "center",
-					alignItems: "center",
-					padding: "24px",
-					border: "1px solid rgba(255, 255, 255, 0.15)",
-					background: "linear-gradient(72deg, #0A0F18 0%, #373B44 100%)",
-					borderRadius: "12px",
 				}}
 			>
 				<Box
@@ -51,16 +41,13 @@ export const GridModal = ({
 						width: "100%",
 					}}
 				>
-					<Typography
+					<TypographyMontserrat600
 						sx={{
-							fontFamily: "Montserrat",
 							fontSize: "16px",
-							fontWeight: "600",
-							color: "#FFF",
 						}}
 					>
 						Grid
-					</Typography>
+					</TypographyMontserrat600>
 					<BlueButton disableTouchRipple={true} onClick={handleGridModal}>
 						<CrossIcon />
 					</BlueButton>
@@ -111,7 +98,7 @@ export const GridModal = ({
 						Save
 					</BigBlueButton>
 				</Box>
-			</Box>
+			</ModaLBox>
 		</Modal>
 	);
 };

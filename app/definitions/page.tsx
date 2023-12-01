@@ -1,10 +1,64 @@
 "use client";
 
-import { WrapperBox } from "@/src/styles/muiStyledGlobal";
-import { useState } from "react";
+import { DefinitionsTable } from "@/src/components/DefinitionsTable/DefinitionsTable";
+import { Header } from "@/src/components/Header/Header";
+import PageSubHeader from "@/src/components/PageSubHeader/PageSubHeader";
+import { SideBar } from "@/src/components/SideBar/SideBar";
+import { ContentWrapper, WrapperBox } from "@/src/styles/muiStyledGlobal";
+import { useEffect, useState } from "react";
+import { Definitions } from "./interfaces";
+import { definitions } from "./constants";
+import { Pagination } from "@/src/components/Pagination/Pagination";
+import { DefinitionsModal } from "@/src/components/DefinitionsModal/DefinitionsModal";
 
 export default function DefinitionsPage(): JSX.Element {
+	const [page, setPage] = useState<number>(1);
+	const [openModal, setOpenModal] = useState<boolean>(false);
 	const [openBar, setOpenBar] = useState<boolean>(true);
+	const [filter, setFilter] = useState<string>("Deals");
+	const [dataPage, setDataPage] = useState<Definitions[]>(definitions);
+	const [filteredData, setFilteredData] = useState<any[] | []>([]);
 
-	return <WrapperBox></WrapperBox>;
+	useEffect(() => {
+		setFilteredData(definitions);
+	}, [filter]);
+
+	useEffect(() => {
+		setDataPage(
+			page === 1
+				? filteredData.slice(page - 1, page + 9)
+				: filteredData.slice((page - 1) * 10, page + 9)
+		);
+	}, [filteredData]);
+
+	const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
+		setPage(value);
+		setDataPage(
+			value === 1
+				? filteredData.slice(value - 1, value + 9)
+				: filteredData.slice((value - 1) * 10, value * 10)
+		);
+	};
+
+	const handleCloseModal = () => {
+		setOpenModal(false);
+	};
+
+	return (
+		<WrapperBox>
+			<DefinitionsModal open={openModal} closeModal={handleCloseModal} />
+			<SideBar openBar={openBar} setOpenBar={setOpenBar} />
+			<ContentWrapper>
+				<Header openSearch={false} setOpenBar={setOpenBar} />
+				<PageSubHeader
+					pageName="Definitions"
+					filter={filter}
+					setFilter={setFilter}
+					setOpenModal={setOpenModal}
+				/>
+				<DefinitionsTable dataPage={dataPage} />
+				<Pagination filteredData={filteredData} handleChange={handleChange} />
+			</ContentWrapper>
+		</WrapperBox>
+	);
 }

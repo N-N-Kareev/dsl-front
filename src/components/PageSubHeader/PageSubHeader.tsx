@@ -11,10 +11,12 @@ const PageSubHeader = ({
 	pageName,
 	filter,
 	setFilter,
+	setOpenModal,
 }: {
 	pageName: string;
 	filter: string;
 	setFilter: React.Dispatch<React.SetStateAction<string>>;
+	setOpenModal?: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
 	const [filterModalOpen, setFilterModalOpen] = useState<boolean>(false);
 
@@ -48,7 +50,7 @@ const PageSubHeader = ({
 				}}
 			>
 				<HeaderFilterBtn isAvaliable onClick={handleFilterModalOpen} />
-				<HeaderAddBtn isAvaliable={false} />
+				<HeaderAddBtn isAvaliable={false} setOpenModal={setOpenModal} />
 			</Box>
 			<FilterModal
 				open={filterModalOpen}
