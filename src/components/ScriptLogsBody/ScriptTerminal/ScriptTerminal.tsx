@@ -27,3 +27,4 @@ const ScriptTerminal = ({ type }: { type: string }) => {
 };
 
 export default ScriptTerminal;
+///

@@ -232,3 +232,4 @@ export default function GeneralPage(): JSX.Element {
 		</WrapperBox>
 	);
 }
+///

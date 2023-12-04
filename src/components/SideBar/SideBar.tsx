@@ -415,3 +415,4 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
 		</Box>
 	);
 };
+////

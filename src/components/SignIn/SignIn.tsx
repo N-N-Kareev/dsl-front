@@ -3,21 +3,9 @@
 import { Box, Button, Link, TextField, Typography } from "@mui/material";
 
 import { style } from "./style";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export const SignIn = (): JSX.Element => {
-	// useEffect()
-	// get CODE from URL query params
-	// make POST request
-	// https://app.wizquant.com/auth/realms/wizquant/protocol/openid-connect/token
-	// {
-	// 	code:
-	// 	grant_type:
-	// 	client_id:
-	// 	redirect_uri:
-	// }
-	// await response and write response to localStorage
 	const [codeInUrl, setCodeInUrl] = useState<string | null>(null);
 
 	console.log(codeInUrl);
@@ -95,10 +83,6 @@ export const SignIn = (): JSX.Element => {
 					Forgot password?
 				</Link>
 			</Box>
-
-			{/* // onCLick = open new tab with:
-			// GET = https://app.wizquant.com/auth/realms/wizquant/protocol/openid-connect/auth?client_id=wz-web-dev&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2F&response_mode=fragment&response_type=code&scope=openid */}
-
 			<Button
 				sx={style.button}
 				variant="contained"

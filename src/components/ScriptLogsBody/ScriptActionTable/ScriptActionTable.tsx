@@ -1,26 +1,12 @@
 import {
-	Box,
 	Button,
 	IconButton,
 	Stack,
-	Table,
 	TableBody,
-	TableCell,
 	TableContainer,
 	TableHead,
-	TableRow,
-	Typography,
 } from "@mui/material";
-import {
-	BodyCellStyle,
-	CancelButtonStyle,
-	TableCellStyle,
-	TableHeadStyle,
-	TableNameStyle,
-	TextButtonStyle,
-} from "./Styles/Styles";
-import { useEffect, useState } from "react";
-import ScriptSetupButton from "../../ScriptSetupButton/ScriptSetupButton";
+import { useState } from "react";
 import { EyeButtonIcon } from "@/public/icons/EyeButton.icon";
 import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
 import { ArrowRightIcon } from "@/public/icons/ArrowRight.icon";

@@ -1,4 +1,3 @@
-import { Box } from "@mui/system";
 import { useState } from "react";
 import { Stack, Typography } from "@mui/material";
 
@@ -6,7 +5,6 @@ import ScriptSetupButton from "../ScriptSetupButton/ScriptSetupButton";
 
 import ScriptActionTable from "./ScriptActionTable/ScriptActionTable";
 import ScriptTerminal from "./ScriptTerminal/ScriptTerminal";
-import { tableData } from "./Constants/Constants";
 
 const ScriptLogsBody = (props: any): JSX.Element => {
 	const {} = props;
