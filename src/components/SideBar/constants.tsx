@@ -177,7 +177,7 @@ export const openSideBar = [
           },
           {
             position: 3,
-            path: '/',
+            path: '/scripts_library',
             icon: <LibraryIcon />,
             title: 'Library',
             subMenu: null,
