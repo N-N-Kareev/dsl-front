@@ -1,17 +1,9 @@
 import { Box } from "@mui/system";
-import { useEffect, useState } from "react";
-import { Typography } from "@mui/material";
+import { useState } from "react";
+import { Stack, Typography } from "@mui/material";
 
 import ScriptSetupButton from "../ScriptSetupButton/ScriptSetupButton";
 
-import {
-	ActiveStyleButton,
-	BodyWrapper,
-	DataWrapper,
-	DisableStyleButton,
-	StyleTextButton,
-	WrapperOfButtons,
-} from "./Styles/Styles";
 import ScriptActionTable from "./ScriptActionTable/ScriptActionTable";
 import ScriptTerminal from "./ScriptTerminal/ScriptTerminal";
 import { tableData } from "./Constants/Constants";
@@ -22,37 +14,92 @@ const ScriptLogsBody = (props: any): JSX.Element => {
 	const [buttons, setButtons] = useState(["Logs", "Action", "Errors"]);
 
 	return (
-		<Box sx={BodyWrapper}>
-			<Box sx={WrapperOfButtons}>
+		<Stack
+			direction={"column"}
+			sx={{
+				margin: "4px 40px 100px 40px",
+				borderRadius: "6px",
+				height: "100%",
+			}}
+		>
+			<Stack
+				direction={"row"}
+				sx={{
+					paddingTop: "14px",
+					paddingBottom: "4px",
+					background: "rgba(16, 22, 28, 0.50)",
+					gap: "4px",
+					borderRadius: "6px 6px 0px 0px",
+				}}
+			>
 				{buttons.map((button, index) => {
 					return (
 						<ScriptSetupButton
 							key={index}
-							children={<Typography sx={StyleTextButton}>{button}</Typography>}
+							children={
+								<Typography
+									sx={{
+										fontFamily: "Montserrat",
+										fontSize: "14px",
+										fontStyle: "normal",
+										fontWeight: "500",
+										textTransform: "none",
+									}}
+								>
+									{button}
+								</Typography>
+							}
 							action={() => setState(button)}
-							styles={state !== button ? DisableStyleButton : ActiveStyleButton}
+							styles={
+								state !== button
+									? {
+											borderRadius: "6px 6px 0px 0px",
+											maxWidth: "200px",
+											maxHeight: "34px",
+											minWidth: "200px",
+											minHeight: "34px",
+											background: "#10161C",
+									  }
+									: {
+											borderRadius: "6px 6px 0px 0px",
+											maxWidth: "200px",
+											maxHeight: "34px",
+											minWidth: "200px",
+											minHeight: "34px",
+											background: "#4170FF",
+									  }
+							}
 						/>
 					);
 				})}
-			</Box>
-			<Box sx={DataWrapper}>
+			</Stack>
+			<Stack
+				direction={"row"}
+				sx={{
+					justifyContent: "center",
+					alignItems: "center",
+					marginTop: "2px",
+					background: "rgba(16, 22, 28, 0.50)",
+					borderRadius: "0px 0px 6px 6px",
+					padding: "14px",
+					overflowY: "auto",
+					overflowX: "hidden",
+					height: "100%",
+					scrollbarWidth: "none",
+					"&::-webkit-scrollbar": {
+						display: "none",
+					},
+				}}
+			>
 				{state === "Action" ? (
-					tableData.map((table: any, index) => (
-						<ScriptActionTable
-							key={index}
-							state={state}
-							tableName={table.name}
-							data={table.array}
-							subName={table.name}
-						/>
-					))
+					<ScriptActionTable />
 				) : state === "Logs" ? (
-					<ScriptTerminal />
+					<ScriptTerminal type="logs" />
 				) : (
-					<ScriptTerminal state={true} />
+					<ScriptTerminal type="errors" />
 				)}
-			</Box>
-		</Box>
+			</Stack>
+		</Stack>
 	);
 };
 

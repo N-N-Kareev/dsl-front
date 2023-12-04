@@ -14,7 +14,7 @@ const ScriptLogs = () => {
 	return (
 		<WrapperBox>
 			<SideBar openBar={openBar} setOpenBar={setOpenBar} />
-			<ContentWrapper sx={{ paddingLeft: "30px", paddingRight: "30px" }}>
+			<ContentWrapper>
 				<Header openSearch={true} setOpenBar={setOpenBar} />
 				<ScriptLogsSubHeader pageName={fileName} />
 				<ScriptLogsBody />

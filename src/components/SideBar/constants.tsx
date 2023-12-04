@@ -46,14 +46,14 @@ export const openSideBar = [
 	},
 	{
 		position: 1,
-		path: "/",
+		path: "/general",
 		icon: <HomeIcon />,
 		title: "General page",
 		subMenu: null,
 	},
 	{
 		position: 1,
-		path: "/",
+		path: "/definitions",
 		icon: <LanguageIcon />,
 		title: "Definitions",
 		subMenu: null,

@@ -7,7 +7,7 @@ import {
 	IconButtonWithoutBackground,
 	TitleStyled,
 } from "@/src/styles/muiStyledGlobal";
-import { Box } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { useState } from "react";
 
 export const LibraryList = ({ data }: { data: Arr[] }): JSX.Element => {
@@ -15,10 +15,9 @@ export const LibraryList = ({ data }: { data: Arr[] }): JSX.Element => {
 	const [openSubItems, setOpenSubItems] = useState<number[]>([]);
 
 	return (
-		<Box
+		<Stack
+			direction={"column"}
 			sx={{
-				display: "flex",
-				flexDirection: "column",
 				alignItems: "center",
 				justifyContent: "center",
 				width: "100%",
@@ -161,6 +160,6 @@ export const LibraryList = ({ data }: { data: Arr[] }): JSX.Element => {
 						))}
 				</Box>
 			))}
-		</Box>
+		</Stack>
 	);
 };
