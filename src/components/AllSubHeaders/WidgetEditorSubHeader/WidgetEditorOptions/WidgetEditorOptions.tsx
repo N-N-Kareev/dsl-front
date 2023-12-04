@@ -8,6 +8,7 @@ import { Box } from '@mui/system';
 import { useEffect, useState } from 'react';
 import DisplaysOption from './DisplaysOption/DisplaysOption';
 import WidgetConfigurationModal from './WidgetConfigurationModal/WidgetConfigurationModal';
+import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
 
 const WidgetEditorOptions = ({
   marginRight,
@@ -42,6 +43,12 @@ const WidgetEditorOptions = ({
           handleCloseModal={handleOptionClose}
         />
       ) : null}
+      {openedOption === 'Info' && (
+        <WidgetInfoModal
+          openModal={true}
+          handleCloseModal={handleOptionClose}
+        />
+      )}
       <Button
         id="widgetEditorOptions-btn"
         onClick={handleClick}
@@ -98,7 +105,11 @@ const WidgetEditorOptions = ({
         }}
         elevation={0}
       >
-        <OptionsMenuItem>
+        <OptionsMenuItem
+          onClick={() => {
+            setOpenedOption('Info');
+          }}
+        >
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             Info
           </TypographyMontserrat500>
