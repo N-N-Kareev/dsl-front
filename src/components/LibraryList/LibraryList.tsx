@@ -1,166 +1,113 @@
-"use client";
+'use client';
 
-import { Arr } from "@/app/widget_editor/interface";
-import { ArrowRightIcon } from "@/public/icons/ArrowRight.icon";
-import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
+import { LibraryFakeInterface } from '@/app/scripts_library/const';
+import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
+import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
+import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import {
-	IconButtonWithoutBackground,
-	TitleStyled,
-} from "@/src/styles/muiStyledGlobal";
-import { Box, Stack } from "@mui/material";
-import { useState } from "react";
+  IconButtonWithoutBackground,
+  TitleStyled,
+} from '@/src/styles/muiStyledGlobal';
+import { Box, Stack } from '@mui/material';
+import { useMemo, useState } from 'react';
+import LibraryItem from './LibraryItem';
 
-export const LibraryList = ({ data }: { data: Arr[] }): JSX.Element => {
-	const [openItems, setOpenItems] = useState<number[]>([]);
-	const [openSubItems, setOpenSubItems] = useState<number[]>([]);
+export const LibraryList = ({
+  libraryList,
+}: {
+  libraryList: LibraryFakeInterface[];
+}): JSX.Element => {
+  const [openItems, setOpenItems] = useState<number[]>([]);
+  const [openSubItems, setOpenSubItems] = useState<number[]>([]);
 
-	return (
-		<Stack
-			direction={"column"}
-			sx={{
-				alignItems: "center",
-				justifyContent: "center",
-				width: "100%",
-				padding: "14px 22px",
-				gap: "10px",
-			}}
-		>
-			{data.map((item, index) => (
-				<Box
-					sx={{
-						display: "flex",
-						flexDirection: "column",
-						justifyContent: "center",
-						alignItems: "center",
-						width: "100%",
-						gap: "10px",
-					}}
-					key={index}
-				>
-					<Box
-						sx={{
-							display: "flex",
-							justifyContent: "start",
-							alignItems: "center",
-							width: "100%",
-						}}
-					>
-						<IconButtonWithoutBackground
-							onClick={() => {
-								if (openItems.includes(index)) {
-									const open = openItems.filter((i) => i !== index);
-									setOpenItems(open);
-								} else {
-									const open = [...openItems, index];
-									setOpenItems(open);
-								}
-							}}
-						>
-							{openItems.includes(index) ? <ArrowUpIcon /> : <ArrowRightIcon />}
-						</IconButtonWithoutBackground>
-						<Box
-							sx={{
-								display: "flex",
-								justifyContent: "center",
-								alignItems: "center",
-								gap: "4px",
-								marginLeft: "34px",
-							}}
-						>
-							{item.icon}
-							<TitleStyled>{item.title}</TitleStyled>
-						</Box>
-					</Box>
-					{item.childrens &&
-						openItems.includes(index) &&
-						item.childrens.map((subItem, subIndex) => (
-							<Box
-								sx={{
-									width: "100%",
-									display: "flex",
-									flexDirection: "column",
-									justifyContent: "center",
-									alignItems: "center",
-									gap: "10px",
-								}}
-								key={subIndex}
-							>
-								<Box
-									sx={{
-										width: "100%",
-										display: "flex",
-										justifyContent: "start",
-										alignItems: "center",
-									}}
-								>
-									<Box
-										sx={{
-											display: "flex",
-											justifyContent: "center",
-											alignItems: "center",
-											gap: "4px",
-											marginLeft:
-												subItem.childrens.length > 0 ? "32px" : "88px",
-										}}
-									>
-										{subItem.childrens.length > 0 && (
-											<IconButtonWithoutBackground
-												sx={{ marginRight: "28px" }}
-												onClick={() => {
-													if (openSubItems.includes(subIndex)) {
-														const open = openSubItems.filter(
-															(i) => i !== subIndex
-														);
-														setOpenSubItems(open);
-													} else {
-														const open = [...openSubItems, subIndex];
-														setOpenSubItems(open);
-													}
-												}}
-											>
-												{openSubItems.includes(subIndex) ? (
-													<ArrowUpIcon />
-												) : (
-													<ArrowRightIcon />
-												)}
-											</IconButtonWithoutBackground>
-										)}
-										{subItem.icon}
-										<TitleStyled>{subItem.title}</TitleStyled>
-									</Box>
-								</Box>
-								{subItem.childrens.length > 0 &&
-									openSubItems.includes(subIndex) &&
-									subItem.childrens.map((subSubItem, subSubIndex) => (
-										<Box
-											key={subSubIndex}
-											sx={{
-												width: "100%",
-												display: "flex",
-												justifyContent: "center",
-												alignItems: "center",
-											}}
-										>
-											<Box
-												sx={{
-													display: "flex",
-													justifyContent: "start",
-													alignItems: "center",
-													gap: "4px",
-													width: "100%",
-													marginLeft: "108px",
-												}}
-											>
-												{subSubItem.icon}
-												<TitleStyled>{subSubItem.title}</TitleStyled>
-											</Box>
-										</Box>
-									))}
-							</Box>
-						))}
-				</Box>
-			))}
-		</Stack>
-	);
+  return (
+    <Stack
+      flexDirection={'column'}
+      sx={{
+        alignItems: 'center',
+        justifyContent: 'left	',
+        width: '100%',
+        padding: '14px 22px',
+        gap: '10px',
+      }}
+    >
+      {libraryList.map((libraryItem, index) => (
+        <Stack
+          flexDirection={'column'}
+          sx={{
+            justifyContent: 'left',
+            alignItems: 'center',
+            width: '100%',
+            gap: '10px',
+            // backgroundColor: 'violet',
+          }}
+          key={index}
+        >
+          {libraryItem.children.length === 0 ? (
+            <Stack
+              flexDirection={'row'}
+              gap={'4px'}
+              sx={{
+                marginLeft: '10px',
+                width: '100%',
+                alignItems: 'center',
+                justifyContent: 'start',
+                // backgroundColor: 'red',
+              }}
+            >
+              {libraryItem.icon}
+              <TypographyMontserrat500 fontSize={'14px'}>
+                {libraryItem.title}
+              </TypographyMontserrat500>
+            </Stack>
+          ) : (
+            <Stack flexDirection={'column'} sx={{ width: '100%' }} gap={'10px'}>
+              <Stack
+                flexDirection={'row'}
+                gap={'4px'}
+                sx={{
+                  width: '100%',
+                  alignItems: 'center',
+                  justifyContent: 'start',
+                  //   backgroundColor: 'red',
+                }}
+              >
+                <IconButtonWithoutBackground
+                  onClick={() => {
+                    if (openItems.includes(index)) {
+                      const open = openItems.filter((i) => i !== index);
+                      setOpenItems(open);
+                    } else {
+                      const open = [...openItems, index];
+                      setOpenItems(open);
+                    }
+                  }}
+                >
+                  {openItems.includes(index) ? (
+                    <Box>
+                      <ArrowUpIcon />
+                    </Box>
+                  ) : (
+                    <ArrowRightIcon />
+                  )}
+                </IconButtonWithoutBackground>
+                {libraryItem.icon}
+                <TypographyMontserrat500 fontSize={'14px'}>
+                  {libraryItem.title}
+                </TypographyMontserrat500>
+              </Stack>
+              {openItems.includes(index) ? (
+                <Stack flexDirection={'column'} sx={{ marginLeft: '25px' }}>
+                  {libraryItem.children.map((subItem, subIndex) => (
+                    <LibraryItem {...subItem} key={subIndex} />
+                  ))}
+                </Stack>
+              ) : null}
+            </Stack>
+          )}
+        </Stack>
+      ))}
+    </Stack>
+  );
 };
 /////
