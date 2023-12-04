@@ -4,14 +4,14 @@ import { tags as t } from '@lezer/highlight';
 export const cssCodeTheme = createTheme({
   theme: 'dark',
   settings: {
-    background: 'rgba(0, 0, 0, 0)',
+    background: 'transparent',
     backgroundImage: '',
     foreground: '#75baff',
     caret: '#5d00ff',
     selection: '#036dd626',
     selectionMatch: '#036dd626',
     lineHighlight: '#8a91991a',
-    gutterBackground: 'rgba(0, 0, 0, 0)',
+    gutterBackground: 'transparent',
     gutterForeground: '#FFFFFF26',
   },
   styles: [],

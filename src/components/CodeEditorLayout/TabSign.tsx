@@ -5,21 +5,26 @@ import CssIcon from '@/public/icons/widgetEditor/Css.icon';
 import HtmlIcon from '@/public/icons/widgetEditor/Html.icon';
 import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import { Button } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 
 const TabSign = ({
   IconName,
   TabName,
   useInTile,
+  width,
 }: {
   IconName?: string;
   TabName: string;
   useInTile?: boolean;
+  width?: string;
 }) => {
   return (
-    <Button
+    <Stack
+      flexDirection={'row'}
       sx={{
-        width: '150px',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: width ? width : '150px',
         borderRadius: '6px 6px 0 0',
         gap: '4px',
         backgroundColor: useInTile ? '#10161C80' : 'rgba(16, 22, 28, 1)',
@@ -39,7 +44,7 @@ const TabSign = ({
       >
         {TabName}
       </TypographyMontserrat500>
-    </Button>
+    </Stack>
   );
 };
 
