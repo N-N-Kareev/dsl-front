@@ -6,7 +6,7 @@ import { PlusIcon } from '@/public/icons/Plus.icon';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Grid, Typography } from '@mui/material';
 import { LibraryList } from '../LibraryList/LibraryList';
-import { library, otherList } from '@/app/widget_editor/constant';
+import { library, otherList } from '@/app/widget_editor/const';
 import { useEffect, useState } from 'react';
 import { Stack } from '@mui/system';
 import TabButton from '../CodeEditorLayout/TabButton';
@@ -126,8 +126,8 @@ export const SideBarRedactor = ({ title }: { title?: string }) => {
               </Typography>
             </Stack>
           )}
-          {sidebarMode === 'Library' && <LibraryList data={library} />}
-          {sidebarMode === 'Other' && <LibraryList data={otherList} />}
+          {sidebarMode === 'Library' && <LibraryList libraryList={library} />}
+          {sidebarMode === 'Other' && <LibraryList libraryList={otherList} />}
         </Stack>
       </Resizable>
     </Grid>

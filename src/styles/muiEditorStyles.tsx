@@ -24,9 +24,10 @@ const TypographyMontserrat600 = styled(Typography)(({}) => ({
 }));
 
 const ButtonMediumRounded = styled(Button, {
-  shouldForwardProp: (prop) => prop !== 'primary',
-})<{ primary?: boolean }>(({ primary }) => ({
-  backgroundColor: primary === true ? '#4170FF' : '#727170',
+  shouldForwardProp: (prop) => prop !== 'primary' && prop !== 'enabled',
+})<{ primary?: boolean; enabled?: boolean }>(({ primary, enabled }) => ({
+  backgroundColor:
+    primary === true ? (enabled ? '#4170FF' : '#3D3AB8') : '#727170',
   width: '140px',
   height: '44px',
   borderRadius: '6px',
@@ -120,7 +121,7 @@ const ConfigurationInnerButton = styled(Button, {
 })<{ selected?: boolean }>(({ selected }) => ({
   //   width: '108px',
   height: '34px',
-  backgroundColor: selected ? '#4170FF' : 'rgba(0, 0, 0, 0)',
+  backgroundColor: selected ? '#4170FF' : 'transparent',
   borderRadius: '6px',
   '&:hover': {
     backgroundColor: selected ? '#6188FF' : '10161C80',
