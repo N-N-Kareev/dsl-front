@@ -96,8 +96,8 @@ const TabButton = styled(Button)<{selected?: boolean}>(({selected}) => ({
         },
     },
 }));
-export const TabMUIButton = (props:TabButtonProps) => { console.log({props}) 
-return <TabButton disableTouchRipple {...props}/>}
+export const TabMUIButton = (props:TabButtonProps) =>
+ <TabButton disableTouchRipple {...props}/>
 
 const SmallBlueButton = styled(Button)(() => ({
     display: "flex",

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { Header } from "@/src/components/Header/Header";
 import { SideBar } from "@/src/components/SideBar/SideBar";
@@ -18,17 +18,17 @@ import HtmlIcon from "@/public/icons/widgetEditor/Html.icon";
 import JavascriptIcon from "@/public/icons/widgetEditor/Javascript.icon";
 import { TabMUIButton } from "@/src/styles/muiButtonStyles";
 const WidgetEditor = () => {
-	const [openBar, setOpenBar] = useState<boolean>(true);
-	const [jsContent, setJsContent] = useState<string>("");
-	const [cssContent, setCssContent] = useState<string>(`.testClass {
+  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [jsContent, setJsContent] = useState<string>('');
+  const [cssContent, setCssContent] = useState<string>(`.testClass {
     color: white;
     padding: 10px;
     border: 1px solid white;
     border-radius: 10px;
   }`);
-	const [htmlContent, setHtmlContent] = useState<string>(
-		`<div class='testClass'>Test and Test!</div>`
-	);
+  const [htmlContent, setHtmlContent] = useState<string>(
+    `<div class='testClass'>Test and Test!</div>`,
+  );
 
 	const [displaysOption, setDisplaysOption] = useState<boolean>(false);
 	const [editorMode, setEditorMode] = useState<string>("HTML");

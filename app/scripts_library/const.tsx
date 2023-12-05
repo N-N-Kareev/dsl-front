@@ -49,25 +49,25 @@ export const scriptsLibrary: LibraryFakeInterface[] = [
         children: [
           {
             icon: <YellowFolderIcon />,
-            title: 'здаров',
+            title: 'folder',
             children: [
               {
                 icon: <YellowFolderIcon />,
-                title: 'че здесь делаем!?',
+                title: 'folder',
                 children: [
                   {
                     icon: <PythonFileIcon />,
-                    title: 'работаем',
+                    title: 'file',
                     children: [],
                   },
                   {
                     icon: <PythonFileIcon />,
-                    title: 'брат',
+                    title: 'file1',
                     children: [],
                   },
                   {
                     icon: <PythonFileIcon />,
-                    title: 'работаем',
+                    title: 'file2',
                     children: [],
                   },
                 ],

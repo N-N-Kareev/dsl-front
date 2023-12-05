@@ -1,4 +1,4 @@
-import { Grid, Modal } from '@mui/material';
+import { Grid, Modal, Stack } from '@mui/material';
 import { StyledBackdrop } from '@/public/style';
 import { Box } from '@mui/system';
 import {
@@ -46,18 +46,18 @@ const WidgetConfigurationModal = ({
           borderRadius: '12px',
         }}
       >
-        <Box
+        <Stack
+          flexDirection={'column'}
           sx={{
-            display: 'flex',
             width: '100%',
             justifyContent: 'left',
             marginBottom: '14px',
           }}
         >
-          <Box
+          <Stack
+            flexDirection={'row'}
             sx={{
               width: '100%',
-              display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
               gap: '4px',
@@ -69,8 +69,8 @@ const WidgetConfigurationModal = ({
             <BlueButton disableTouchRipple={true} onClick={handleCloseModal}>
               <CrossIcon />
             </BlueButton>
-          </Box>
-        </Box>
+          </Stack>
+        </Stack>
         <Box
           sx={{
             width: '100%',

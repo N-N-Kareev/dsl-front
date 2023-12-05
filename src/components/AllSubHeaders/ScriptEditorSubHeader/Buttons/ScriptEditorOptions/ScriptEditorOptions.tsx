@@ -19,6 +19,7 @@ import {
 } from '@mui/material';
 import { width } from '@mui/system';
 import { useState } from 'react';
+import ScriptConfigurationModal from '../../ScriptConfigurationModal/ScriptConfigurationModal';
 
 const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -30,8 +31,20 @@ const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
     setAnchorEl(null);
   };
 
+  const [openedOption, setOpenedOption] = useState<string | null>(null);
+
+  const handleOptionClose = () => {
+    setOpenedOption(null);
+  };
+
   return (
     <Box sx={{ marginRight: `${marginRight}` }}>
+      {openedOption === 'Configuration' && (
+        <ScriptConfigurationModal
+          openModal={true}
+          handleCloseModal={handleOptionClose}
+        />
+      )}
       <Button
         id="scriptEditorOptions-btn"
         onClick={handleClick}
@@ -93,7 +106,11 @@ const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
           </TypographyMontserrat500>
           <InfoIcon />
         </OptionsMenuItem>
-        <OptionsMenuItem onClick={handleClose}>
+        <OptionsMenuItem
+          onClick={() => {
+            setOpenedOption('Configuration');
+          }}
+        >
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             Configuration
           </TypographyMontserrat500>
