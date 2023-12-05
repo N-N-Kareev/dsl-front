@@ -25,6 +25,7 @@ export const InfoCustomInput = ({label,description,id} : InfoCustomInputProps) =
 				multiline={id === 1 ? true: false}
 				inputProps={{ style: { minHeight: "34px", padding: id === 1 ? 0: "0 14px" } }}
                 value={description}
+				size="small"
 			/>
 		</Box>
 	);

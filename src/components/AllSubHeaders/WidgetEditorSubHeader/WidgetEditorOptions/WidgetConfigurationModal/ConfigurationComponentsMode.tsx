@@ -368,10 +368,11 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   placeholder="Enter data"
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
                   variant="outlined"
+                  size="small"
                   inputProps={{
                     style: {
                       height: '100px',
-                      padding: '0 14px',
+                      // padding: '0 14px',
                       scrollbarWidth: 'none',
                     },
                   }}
@@ -417,10 +418,11 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   placeholder="Enter dara"
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
                   variant="outlined"
+                  size="small"
                   inputProps={{
                     style: {
                       height: '100px',
-                      padding: '0 14px',
+                      // padding: '0 14px',
                       scrollbarWidth: 'none',
                     },
                   }}
@@ -576,11 +578,12 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                           shrink: false,
                           style: { height: '34px' },
                         }}
+                        size="small"
                         variant="outlined"
                         inputProps={{
                           style: {
                             height: '100px',
-                            padding: '0 14px',
+                            // padding: '0 14px',
                             scrollbarWidth: 'none',
                           },
                         }}
@@ -694,10 +697,11 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                           style: { height: '34px' },
                         }}
                         variant="outlined"
+                        size="small"
                         inputProps={{
                           style: {
                             height: '100px',
-                            padding: '0 14px',
+                            // padding: '0 14px',
                             scrollbarWidth: 'none',
                           },
                         }}
