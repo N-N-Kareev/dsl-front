@@ -181,7 +181,7 @@ const GrayButton = styled(IconButton)(({}) => ({
 	},
 }));
 
-const BigGreenButton = styled(Button)(({}) => ({
+const BigGreyButton = styled(Button)(({}) => ({
 	display: "flex",
 	justifyContent: "center",
 	alignItems: "center",
@@ -294,7 +294,7 @@ export {
 	GreenButton,
 	BlueButton,
 	BigBlueButton,
-	BigGreenButton,
+	BigGreyButton,
 	ButtonStyled,
 	TitleStyled,
 	BigBlueIconButton,

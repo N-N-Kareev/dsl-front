@@ -13,7 +13,10 @@ import CodeMirrorComponent from "@/src/components/CodeMirror/CodeMirrorComponent
 import { SideBarRedactor } from "@/src/components/SideBarRedactor/SideBarRedactor";
 import CodeMirrorComponentTiled from "@/src/components/CodeMirror/CodeMirrorComponentTiled";
 import TabSign from "@/src/components/CodeEditorLayout/TabSign";
-
+import CssIcon from "@/public/icons/widgetEditor/Css.icon";
+import HtmlIcon from "@/public/icons/widgetEditor/Html.icon";
+import JavascriptIcon from "@/public/icons/widgetEditor/Javascript.icon";
+import { TabMUIButton } from "@/src/styles/muiButtonStyles";
 const WidgetEditor = () => {
 	const [openBar, setOpenBar] = useState<boolean>(true);
 	const [jsContent, setJsContent] = useState<string>("");
@@ -29,7 +32,14 @@ const WidgetEditor = () => {
 
 	const [displaysOption, setDisplaysOption] = useState<boolean>(false);
 	const [editorMode, setEditorMode] = useState<string>("HTML");
-
+	// const [selected, setSelected] = useState({
+	// 	html: 1,
+	// 	css: 1,
+	// 	js:1
+	// })
+	const [html, setHtml] = useState(1)
+	const [css, setCss] = useState(1)
+	const [js, setJs] = useState(1)
 	return (
 		<WrapperBox>
 			<SideBar openBar={openBar} setOpenBar={setOpenBar} />
@@ -77,20 +87,25 @@ const WidgetEditor = () => {
 									}}
 								>
 									<Stack flexDirection={"row"} gap={"2px"}>
-										<TabButton
-											IconName={"html"}
-											TabName="File"
-											selected={false}
-											fileMode
-											useInTile
-										/>
-										<TabButton
-											IconName={"html"}
-											TabName="File"
-											selected={false}
-											fileMode
-											useInTile
-										/>
+									<TabMUIButton
+											selected={html === 1}
+											onClick={() => setHtml(1)}
+										>
+											<HtmlIcon />
+											<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+												File
+											</TypographyMontserrat500>
+										</TabMUIButton>
+										<TabMUIButton
+											selected={html === 2}
+											onClick={() => setHtml(2)}
+										>
+											<HtmlIcon />
+											<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+												File
+											</TypographyMontserrat500>
+										</TabMUIButton>
+									
 									</Stack>
 									<CodeMirrorComponentTiled
 										language={"HTML"}
@@ -112,20 +127,25 @@ const WidgetEditor = () => {
 									}}
 								>
 									<Stack flexDirection={"row"} gap={"2px"}>
-										<TabButton
-											IconName={"css"}
-											TabName="File"
-											selected={false}
-											fileMode
-											useInTile
-										/>
-										<TabButton
-											IconName={"css"}
-											TabName="File"
-											selected={false}
-											fileMode
-											useInTile
-										/>
+									<TabMUIButton
+											selected={css === 1}
+											onClick={() => setCss(1)}
+										>
+											<CssIcon />
+											<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+												File
+											</TypographyMontserrat500>
+										</TabMUIButton>
+										<TabMUIButton
+											selected={css === 2}
+											onClick={() => setCss(2)}
+										>
+											<CssIcon />
+											<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+											File
+											</TypographyMontserrat500>
+										</TabMUIButton>
+							
 									</Stack>
 
 									<CodeMirrorComponentTiled
@@ -156,20 +176,25 @@ const WidgetEditor = () => {
 									}}
 								>
 									<Stack flexDirection={"row"} gap={"2px"}>
-										<TabButton
-											IconName={"javascript"}
-											TabName="File"
-											selected={false}
-											fileMode
-											useInTile
-										/>
-										<TabButton
-											IconName={"javascript"}
-											TabName="File"
-											selected={false}
-											fileMode
-											useInTile
-										/>
+									<TabMUIButton
+											selected={js === 1}
+											onClick={() => setJs(1)}
+										>
+											<CssIcon />
+											<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+												File
+											</TypographyMontserrat500>
+										</TabMUIButton>
+										<TabMUIButton
+											selected={js === 2}
+											onClick={() => setJs(2)}
+										>
+											<CssIcon />
+											<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+											File
+											</TypographyMontserrat500>
+										</TabMUIButton>
+										
 									</Stack>
 
 									<CodeMirrorComponentTiled
@@ -192,7 +217,6 @@ const WidgetEditor = () => {
 									}}
 								>
 									<Stack flexDirection={"row"}>
-										{" "}
 										<TabSign TabName="Visualization" useInTile />
 									</Stack>
 									<Stack
@@ -261,29 +285,43 @@ const WidgetEditor = () => {
 											gap: "4px",
 										}}
 									>
-										<TabButton
-											IconName="html"
-											TabName="HTML"
-											selected={editorMode === "HTML" ? true : false}
-											setEditorMode={setEditorMode}
-										/>
-										<TabButton
-											IconName="javascript"
-											TabName="JavaScript"
-											selected={editorMode === "JavaScript" ? true : false}
-											setEditorMode={setEditorMode}
-										/>
-										<TabButton
-											IconName="css"
-											TabName="CSS"
-											selected={editorMode === "CSS" ? true : false}
-											setEditorMode={setEditorMode}
-										/>
-										<TabButton
-											TabName="Visualization"
-											selected={editorMode === "Visualization" ? true : false}
-											setEditorMode={setEditorMode}
-										/>
+										<TabMUIButton
+											selected={editorMode === "HTML"}
+											onClick={() => setEditorMode("HTML")}
+										>
+											<HtmlIcon />
+											<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+												HTML
+											</TypographyMontserrat500>
+										</TabMUIButton>
+									
+										<TabMUIButton
+											selected={editorMode === "JavaScript"}
+											onClick={() => setEditorMode("JavaScript")}
+										>
+											<JavascriptIcon />
+											<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+											JavaScript
+											</TypographyMontserrat500>
+										</TabMUIButton>
+										<TabMUIButton
+											selected={editorMode === "CSS"}
+											onClick={() => setEditorMode("CSS")}
+										>
+											<CssIcon />
+											<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+											CSS
+											</TypographyMontserrat500>
+										</TabMUIButton>
+											<TabMUIButton
+											selected={editorMode === "Visualization"}
+											onClick={() => setEditorMode("Visualization")}
+										>
+								
+											<TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+											Visualization
+											</TypographyMontserrat500>
+										</TabMUIButton>
 									</Stack>
 									<Stack
 										sx={{
