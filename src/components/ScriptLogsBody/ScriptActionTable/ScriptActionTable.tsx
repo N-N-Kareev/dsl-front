@@ -1,80 +1,136 @@
-import { Box, Table, TableBody, TableCell, TableHead, TableRow, Typography } from "@mui/material"
-import { BodyCellStyle, CancelButtonStyle, TableCellStyle, TableHeadStyle, TableNameStyle, TextButtonStyle } from "./Styles/Styles";
-import { useEffect, useState } from "react";
-import ScriptSetupButton from "../../ScriptSetupButton/ScriptSetupButton";
+import {
+	Button,
+	IconButton,
+	Stack,
+	TableBody,
+	TableContainer,
+	TableHead,
+} from "@mui/material";
+import { useState } from "react";
 import { EyeButtonIcon } from "@/public/icons/EyeButton.icon";
 import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
 import { ArrowRightIcon } from "@/public/icons/ArrowRight.icon";
+import { actions, tableBody, tableHeaders } from "./constants";
+import { TypographyMontserrat500 } from "@/src/styles/muiEditorStyles";
+import {
+	IconButtonWithoutBackground,
+	TableCellLeft,
+	TableCellRight,
+	TableCellStyled,
+	TableRowStyled,
+	TableStyled,
+} from "@/src/styles/muiStyledGlobal";
 
-const ScriptActionTable = ({tableName, subName, data, state}: {tableName: string, subName: string, data: any[], state: any}) => {
-const [content, setContent] = useState(data)
-const [vue, setVue] = useState(true)
-const [activateButton, setActivateButton] = useState(false)
-
-const removeItem = (deleteItem: any) => {
-  setContent(content.filter((item) => {return item !== deleteItem}))
-}
-
-useEffect(() => {
-  if( content.length > 0 ) {
-    return;
-  }
-  setVue(false)  
-  setActivateButton(true)
-},[content])
-
-  return (
-<Box sx={{marginBottom: '34px'}}>
-  <Box sx={{display: 'flex', marginBottom:'16px', gap:'6px'}}>
-    <Typography sx={TableNameStyle}>
-      {tableName + 's'}
-    </Typography>
-    <ScriptSetupButton 
-      children={vue ? ArrowUpIcon() : ArrowRightIcon()} 
-      action={() => setVue(!vue)} 
-      styles={{background:'none'}}
-      disabled={activateButton}
-    />
-  </Box>
-  {vue && content.length > 0 ? 
-  <Table>
-    <TableHead sx={{marginBottom: '4px'}}>
-      <TableRow sx={TableHeadStyle}>
-        <TableCell align="center" sx={TableCellStyle}>{subName} Name </TableCell>
-        <TableCell align="center" sx={TableCellStyle}>Methods</TableCell>
-        <TableCell align="center" sx={TableCellStyle}>Parameters</TableCell>
-        <TableCell align="center" sx={TableCellStyle}>Credentials</TableCell>
-        <TableCell align="center" sx={TableCellStyle}></TableCell>
-      </TableRow>
-    </TableHead>
-      <TableBody>
-        { content?.map((tableItem: any, index) => (
-            <TableRow sx={TableHeadStyle} key={index}>
-            <TableCell align="center" sx={BodyCellStyle}>{tableItem.name}</TableCell>
-            <TableCell align="center" sx={BodyCellStyle}>{tableItem.method}</TableCell>
-            <TableCell align="center"  sx={BodyCellStyle}>{tableItem.parameter}</TableCell>
-            <TableCell align="center"  sx={BodyCellStyle}>{tableItem.credential}</TableCell>
-            <TableCell sx={BodyCellStyle}>
-              <Box sx={{display:'flex', gap: '6px',}}>
-                <ScriptSetupButton 
-                  action={() => console.log('item', tableItem)} 
-                  children={EyeButtonIcon()}/>
-                <ScriptSetupButton 
-                  styles={CancelButtonStyle}
-                    action={() => removeItem(tableItem)} 
-                    children={
-                    <Typography sx={TextButtonStyle}>
-                      Cancel action
-                    </Typography>}/>
-              </Box>
-            </TableCell>
-          </TableRow>
-          ))
-        }
-      </TableBody>
-    </Table> : null}
-  </Box>
-  )
-}
+const ScriptActionTable = () => {
+	const [openActions, setOpenActions] = useState<number[]>([0, 1, 2]);
+	return (
+		<Stack
+			direction={"column"}
+			sx={{
+				alignItems: "start",
+				gap: "19px",
+				width: "100%",
+				height: "100%",
+				marginBottom: "-20px",
+				paddingBottom: "14px",
+			}}
+		>
+			{actions.map((item, index) => (
+				<Stack
+					key={index}
+					direction={"column"}
+					sx={{ width: "100%", gap: "14px" }}
+				>
+					<Stack direction={"row"} sx={{ gap: "6px", width: "100%" }}>
+						<TypographyMontserrat500 sx={{ fontSize: "16px" }}>
+							{item}
+						</TypographyMontserrat500>
+						<IconButtonWithoutBackground
+							disableTouchRipple={true}
+							onClick={() => {
+								if (openActions.includes(index)) {
+									setOpenActions(
+										openActions.filter((element) => element !== index)
+									);
+								} else {
+									setOpenActions([...openActions, index]);
+								}
+							}}
+						>
+							{openActions.includes(index) ? (
+								<ArrowUpIcon />
+							) : (
+								<ArrowRightIcon />
+							)}
+						</IconButtonWithoutBackground>
+					</Stack>
+					{openActions.includes(index) && (
+						<TableContainer>
+							<TableStyled>
+								<TableHead>
+									<TableRowStyled>
+										<TableCellLeft sx={{ width: "200px" }}>{`${item.slice(
+											0,
+											-1
+										)} Name`}</TableCellLeft>
+										{tableHeaders.map((item, index) => (
+											<TableCellStyled align="center">{item}</TableCellStyled>
+										))}
+										<TableCellRight></TableCellRight>
+									</TableRowStyled>
+								</TableHead>
+								<TableBody>
+									<TableRowStyled>
+										<TableCellStyled>
+											{`${item.slice(0, -1)}${tableBody.name}`}
+										</TableCellStyled>
+										<TableCellStyled align="center">
+											{tableBody.method}
+										</TableCellStyled>
+										<TableCellStyled align="center">
+											{tableBody.parameters}
+										</TableCellStyled>
+										<TableCellStyled
+											align="center"
+											sx={{ whiteSpace: "pre", textAlign: "center" }}
+										>
+											{tableBody.credentials}
+										</TableCellStyled>
+										<TableCellStyled align="center">
+											<Stack
+												direction={"row"}
+												sx={{ gap: "6px", alignItems: "center" }}
+											>
+												<IconButton disableTouchRipple={true}>
+													<EyeButtonIcon />
+												</IconButton>
+												<Button
+													sx={{
+														width: "128px",
+														height: "24px",
+														borderRadius: "3px",
+														backgroundColor: "#4170FF",
+														textTransform: "capitalize",
+														"&:active": { backgroundColor: "#6188FF" },
+														"&:hover": { backgroundColor: "#547FFF" },
+													}}
+													disableTouchRipple={true}
+												>
+													<TypographyMontserrat500 sx={{ fontSize: "12px" }}>
+														Cancel action
+													</TypographyMontserrat500>
+												</Button>
+											</Stack>
+										</TableCellStyled>
+									</TableRowStyled>
+								</TableBody>
+							</TableStyled>
+						</TableContainer>
+					)}
+				</Stack>
+			))}
+		</Stack>
+	);
+};
 
 export default ScriptActionTable;

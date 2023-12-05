@@ -1,57 +1,30 @@
 import { Box } from "@mui/system";
-// import {render, Text} from 'ink';
-import { useEffect, useState } from "react";
-import Terminal from "terminal-in-react";
 import { logs } from "./Constants/Constants";
+import { TypographyMontserrat500 } from "@/src/styles/muiEditorStyles";
 
-const ScriptTerminal = (props: any) => {
-	const { state } = props;
-	const [counter, setCounter] = useState(0);
-	const showMsg = () => "Hello World";
-
-	useEffect(() => {
-		const timer = setInterval(() => {
-			setCounter((previousCounter) => previousCounter + 1);
-		}, 100);
-
-		return () => {
-			clearInterval(timer);
-		};
-	}, []);
-
+const ScriptTerminal = ({ type }: { type: string }) => {
 	return (
 		<Box
 			sx={{
 				width: "100%",
-				height: "100%",
 				background: "#10161C",
+				padding: "20px",
+				borderRadius: "6px",
+				overflowY: "auto",
 			}}
 		>
-			<Terminal
-				color={!state ? "rgba(255, 255, 255, 0.15)" : "#BA584F"}
-				backgroundColor="#10161C"
-				barColor="#10161C"
-				style={{
-					fontWeight: "500",
+			<TypographyMontserrat500
+				sx={{
 					fontSize: "14px",
-					fontFamily: "Montserrat",
+					color: type === "logs" ? "#FFFFFF26" : "#BA584F",
+					whiteSpace: "pre",
 				}}
-				commands={{
-					"open-google": () => window.open("google.com", "_blank"),
-					showmsg: showMsg,
-					popup: () => alert("Terminal in React"),
-				}}
-				description={{
-					"open-google": "opens google.com",
-					showmsg: "shows a message",
-					alert: "alert",
-					popup: "alert",
-				}}
-				msg={logs.join("\n")}
-			/>
+			>
+				{logs}
+			</TypographyMontserrat500>
 		</Box>
 	);
 };
-// render(<ScriptTerminal/>)
 
 export default ScriptTerminal;
+///

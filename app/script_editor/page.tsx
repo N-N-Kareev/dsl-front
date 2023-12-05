@@ -1,7 +1,7 @@
 'use client';
 
 import { Header } from '@/src/components/Header/Header';
-import ScriptEditorSubHeader from '@/src/components/ScriptEditorSubHeader/ScriptEditorSubHeader';
+import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Box, Grid, Stack } from '@mui/material';

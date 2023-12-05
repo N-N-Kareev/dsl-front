@@ -19,7 +19,7 @@ import { SearchModal } from '../SearchModal/SearchModal';
 import { SearchIcon } from '@/public/icons/Search.icon';
 import { scripts } from '../SearchModal/constants';
 import WidgetsMenu from './DepartmentMenu/DepartmentMenu';
-import HeaderAddBtn from '../PageSubHeader/Buttons/AddBtn/HeaderAddBtn';
+import HeaderAddBtn from '../AllSubHeaders/PageSubHeader/Buttons/AddBtn/HeaderAddBtn';
 
 export const Header = ({
   openSearch,
@@ -181,3 +181,4 @@ export const Header = ({
     </Stack>
   );
 };
+////

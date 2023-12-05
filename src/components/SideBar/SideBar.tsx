@@ -167,17 +167,23 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                   }),
                 }}
               >
-                <Box
+                <Button
                   sx={{
                     display: 'flex',
-                    justifyContent: 'center',
+                    justifyContent: 'start',
                     alignItems: 'center',
                     gap: '10px',
+                    textTransform: 'capitalize',
+                    width: '100%',
+                    whiteSpace: 'nowrap',
+                  }}
+                  onClick={() => {
+                    router.push(item.path);
                   }}
                 >
                   {item.icon}
                   <Title>{item.title}</Title>
-                </Box>
+                </Button>
                 {item.subMenu && (
                   <IconButtonStyled
                     onClick={toggleSubMenu}
@@ -409,3 +415,4 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
     </Box>
   );
 };
+////

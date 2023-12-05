@@ -1,9 +1,21 @@
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { IconButton } from '@mui/material';
 
-const HeaderAddBtn = ({ isAvaliable }: { isAvaliable: boolean }) => {
+const HeaderAddBtn = ({
+  isAvaliable,
+  setOpenModal,
+}: {
+  isAvaliable: boolean;
+  setOpenModal?: React.Dispatch<React.SetStateAction<boolean>>;
+}) => {
   return (
     <IconButton
+      onClick={() => {
+        if (setOpenModal) {
+          setOpenModal(true);
+        }
+      }}
+      disableTouchRipple={true}
       sx={{
         width: '44px',
         height: '44px',
@@ -26,3 +38,4 @@ const HeaderAddBtn = ({ isAvaliable }: { isAvaliable: boolean }) => {
 };
 
 export default HeaderAddBtn;
+///
