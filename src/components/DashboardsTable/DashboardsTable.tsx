@@ -21,8 +21,11 @@ import { QuestionIcon } from "@/public/icons/Question.icon";
 import { GridModal } from "../GridModal/GridModal";
 import { titles } from "./constants";
 import { useEffect, useState } from "react";
+import { TypographyMontserrat500 } from "@/src/styles/muiEditorStyles";
+import WidgetConfigurationModal from "../AllSubHeaders/WidgetEditorSubHeader/WidgetEditorOptions/WidgetConfigurationModal/WidgetConfigurationModal";
 
 export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
+	const [openModal, setOpenModal] = useState<number | null>(null);
 	const [openedGridIndex, setOpenedGridIndex] = useState<number | null>(null);
 	const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
 		number | null
@@ -42,6 +45,10 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
 
 	const handleDescriptionClose = () => {
 		setOpenedDescriptionIndex(null);
+	};
+
+	const handleModalClose = () => {
+		setOpenModal(null);
 	};
 
 	useEffect(() => {
@@ -67,7 +74,7 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
 						{dataPage?.map((row: any, index: number) => (
 							<TableRowStyled key={index}>
 								<TableCellStyled>
-									<BlueLink padding="24px" href="/404">
+									<BlueLink padding="24px" href="/viewing_dashboard/1">
 										{row.name}
 									</BlueLink>
 								</TableCellStyled>
@@ -121,9 +128,26 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
 								</TableCellStyled>
 								<TableCellStyled align="center">
 									<GridBox>
-										<NumberBox>{row.numberOfWidgets}</NumberBox>
+										<NumberBox>
+											<IconButtonWithoutBackground
+												disableTouchRipple={true}
+												onClick={() => {
+													setOpenModal(index);
+												}}
+											>
+												<TypographyMontserrat500 sx={{ fontSize: "16px" }}>
+													{row.numberOfWidgets}
+												</TypographyMontserrat500>
+											</IconButtonWithoutBackground>
+										</NumberBox>
 									</GridBox>
 								</TableCellStyled>
+								{openModal === index && (
+									<WidgetConfigurationModal
+										openModal={true}
+										handleCloseModal={handleModalClose}
+									/>
+								)}
 							</TableRowStyled>
 						))}
 					</TableBody>
