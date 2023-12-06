@@ -1,263 +1,263 @@
-import { TagsIcon } from '@/public/icons/Tags.icon';
-import { HomeIcon } from '@/public/icons/Home.icon';
-import { DataIcon } from '@/public/icons/Data.icon';
-import { DocsIcon } from '@/public/icons/Docs.icon';
-import { TwoDocs } from '@/public/icons/TwoDocs.icon';
-import { ChartIcon } from '@/public/icons/Chart.icon';
-import { CreateIcon } from '@/public/icons/Create.icon';
-import { PeopleIcon } from '@/public/icons/People.icon';
-import { WidgetsIcon } from '@/public/icons/Widgets.icon';
-import { LibraryIcon } from '@/public/icons/Library.icon';
-import { PeoplesIcon } from '@/public/icons/Peoples.icon';
-import { AddChartIcon } from '@/public/icons/AddChart.icon';
-import { DataPlusIcon } from '@/public/icons/DataPlus.icon';
-import { DatabaseIcon } from '@/public/icons/Database.icon';
-import { LanguageIcon } from '@/public/icons/Language.icon';
-import { SettingsIcon } from '@/public/icons/Settings.icon';
-import { TaskListIcon } from '@/public/icons/TaskList.icon';
-import { AddWidgetIcon } from '@/public/icons/AddWidget.icon';
-import { TemplatesIcon } from '@/public/icons/Templates.icon';
-import { AgreementIcon } from '@/public/icons/Agreement.icon';
-import { DepartmentIcon } from '@/public/icons/Department.icon';
-import { ShakeHandsIcon } from '@/public/icons/ShakeHands.icon';
-import { AddDatabaseIcon } from '@/public/icons/AddDatabase.icon';
+import { TagsIcon } from "@/public/icons/Tags.icon";
+import { HomeIcon } from "@/public/icons/Home.icon";
+import { DataIcon } from "@/public/icons/Data.icon";
+import { DocsIcon } from "@/public/icons/Docs.icon";
+import { TwoDocs } from "@/public/icons/TwoDocs.icon";
+import { ChartIcon } from "@/public/icons/Chart.icon";
+import { CreateIcon } from "@/public/icons/Create.icon";
+import { PeopleIcon } from "@/public/icons/People.icon";
+import { WidgetsIcon } from "@/public/icons/Widgets.icon";
+import { LibraryIcon } from "@/public/icons/Library.icon";
+import { PeoplesIcon } from "@/public/icons/Peoples.icon";
+import { AddChartIcon } from "@/public/icons/AddChart.icon";
+import { DataPlusIcon } from "@/public/icons/DataPlus.icon";
+import { DatabaseIcon } from "@/public/icons/Database.icon";
+import { LanguageIcon } from "@/public/icons/Language.icon";
+import { SettingsIcon } from "@/public/icons/Settings.icon";
+import { TaskListIcon } from "@/public/icons/TaskList.icon";
+import { AddWidgetIcon } from "@/public/icons/AddWidget.icon";
+import { TemplatesIcon } from "@/public/icons/Templates.icon";
+import { AgreementIcon } from "@/public/icons/Agreement.icon";
+import { DepartmentIcon } from "@/public/icons/Department.icon";
+import { ShakeHandsIcon } from "@/public/icons/ShakeHands.icon";
+import { AddDatabaseIcon } from "@/public/icons/AddDatabase.icon";
 
 export const openSideBar = [
   {
     position: 1,
-    path: '/',
+    path: "/my_profile",
     icon: <PeopleIcon />,
-    title: 'My profile',
+    title: "My profile",
     subMenu: null,
   },
   {
     position: 1,
-    path: '/',
+    path: "/",
     icon: <PeoplesIcon />,
-    title: 'Employee',
+    title: "Employee",
     subMenu: null,
   },
   {
     position: 1,
-    path: '/',
+    path: "/",
     icon: <SettingsIcon />,
-    title: 'Access settings',
+    title: "Access settings",
     subMenu: null,
   },
   {
     position: 1,
-    path: '/general',
+    path: "/general",
     icon: <HomeIcon />,
-    title: 'General page',
+    title: "General page",
     subMenu: null,
   },
   {
     position: 1,
-    path: '/definitions',
+    path: "/definitions",
     icon: <LanguageIcon />,
-    title: 'Definitions',
+    title: "Definitions",
     subMenu: null,
   },
   {
     position: 1,
-    path: '/',
+    path: "/",
     icon: <AgreementIcon />,
-    title: 'Dashboard 1 (Agreements)',
+    title: "Dashboard 1 (Agreements)",
     subMenu: null,
   },
   {
     position: 1,
-    path: '/',
+    path: "/",
     icon: <ShakeHandsIcon />,
-    title: 'Dashboard 2 (Transacrion)',
+    title: "Dashboard 2 (Transacrion)",
     subMenu: null,
   },
   {
     position: 1,
-    path: '/',
+    path: "/",
     icon: <DocsIcon />,
-    title: 'Document flow',
+    title: "Document flow",
     subMenu: null,
   },
   {
     position: 2,
-    path: '/',
+    path: "/",
     icon: <TaskListIcon />,
-    title: 'Tasks',
+    title: "Tasks",
     subMenu: null,
   },
   {
     position: 2,
-    path: '/',
+    path: "/",
     icon: <TwoDocs />,
-    title: 'Documents',
+    title: "Documents",
     subMenu: null,
   },
   {
     position: 2,
-    path: '/',
+    path: "/",
     icon: <TagsIcon />,
-    title: 'Tags',
+    title: "Tags",
     subMenu: null,
   },
   {
     position: 2,
-    path: '/',
+    path: "/",
     icon: <TemplatesIcon />,
-    title: 'Templates',
+    title: "Templates",
     subMenu: null,
   },
   {
     position: 1,
-    path: '/',
+    path: "/",
     icon: <DepartmentIcon />,
-    title: 'Department',
+    title: "Department",
     subMenu: [
       {
         position: 2,
-        path: '/',
+        path: "/",
         icon: <CreateIcon />,
-        title: 'Create a department ',
+        title: "Create a department ",
         subMenu: null,
       },
       {
         position: 2,
-        path: '/',
+        path: "/",
         icon: <DepartmentIcon />,
-        title: 'Department 1',
+        title: "Department 1",
         subMenu: [
           {
             position: 3,
-            path: '/script_editor',
+            path: "/script_editor",
             icon: <AddDatabaseIcon />,
-            title: 'Create a script',
+            title: "Create a script",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/widget_editor',
+            path: "/widget_editor",
             icon: <AddChartIcon />,
-            title: 'Create a widget',
+            title: "Create a widget",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/',
+            path: "/",
             icon: <AddWidgetIcon />,
-            title: 'Create a dashboard',
+            title: "Create a dashboard",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/',
+            path: "/",
             icon: <DataPlusIcon />,
-            title: 'Create data',
+            title: "Create data",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/scripts',
+            path: "/scripts",
             icon: <DatabaseIcon />,
-            title: 'List of scripts',
+            title: "List of scripts",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/widgets',
+            path: "/widgets",
             icon: <ChartIcon />,
-            title: 'List of widgets',
+            title: "List of widgets",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/dashboards',
+            path: "/dashboards",
             icon: <WidgetsIcon />,
-            title: 'List of dashboards',
+            title: "List of dashboards",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/scripts_library',
+            path: "/scripts_library",
             icon: <LibraryIcon />,
-            title: 'Library',
+            title: "Library",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/',
+            path: "/",
             icon: <DataIcon />,
-            title: 'Data',
+            title: "Data",
             subMenu: null,
           },
         ],
       },
       {
         position: 2,
-        path: '/',
+        path: "/",
         icon: <DepartmentIcon />,
-        title: 'Department 2',
+        title: "Department 2",
         subMenu: [
           {
             position: 3,
-            path: '/',
+            path: "/",
             icon: <AddDatabaseIcon />,
-            title: 'Create a script',
+            title: "Create a script",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/',
+            path: "/",
             icon: <AddChartIcon />,
-            title: 'Create a widget',
+            title: "Create a widget",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/',
+            path: "/",
             icon: <AddWidgetIcon />,
-            title: 'Create a dashboard',
+            title: "Create a dashboard",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/',
+            path: "/",
             icon: <DataPlusIcon />,
-            title: 'Create data',
+            title: "Create data",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/',
+            path: "/",
             icon: <DatabaseIcon />,
-            title: 'List of scripts',
+            title: "List of scripts",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/widgets',
+            path: "/widgets",
             icon: <ChartIcon />,
-            title: 'List of widgets',
+            title: "List of widgets",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/dashboards',
+            path: "/dashboards",
             icon: <WidgetsIcon />,
-            title: 'List of dashboards',
+            title: "List of dashboards",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/',
+            path: "/",
             icon: <LibraryIcon />,
-            title: 'Library',
+            title: "Library",
             subMenu: null,
           },
           {
             position: 3,
-            path: '/',
+            path: "/",
             icon: <DataIcon />,
-            title: 'Data',
+            title: "Data",
             subMenu: null,
           },
         ],
