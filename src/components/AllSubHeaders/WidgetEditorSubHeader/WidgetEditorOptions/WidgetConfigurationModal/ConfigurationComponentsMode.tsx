@@ -21,6 +21,7 @@ import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { MoreMenuIcon } from '@/public/icons/MoreMenu.icon';
 import { CalendarIcon } from '@/public/icons/Calendar.icon';
 import { ModalItem } from '@/src/components/ProfileModal/style';
+import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 
 const ConfigurationComponentsMode = (): JSX.Element => {
   const [openList, setOpenList] = useState<boolean>(true);
@@ -308,13 +309,13 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   </TypographyMontserrat500>
                   <ArrowUpIcon />
                 </ConfigurationInnerButton>
-                <BigBlueIconButton
+                <SimpleMUIButton isicon
                   onClick={() => {
                     setOpenComponentModalTwo(!openComponentModalTwo);
                   }}
                 >
                   <MoreMenuIcon />
-                </BigBlueIconButton>
+                </SimpleMUIButton>
               </Stack>
               {openComponentModalTwo && (
                 <Stack
@@ -455,9 +456,9 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                       <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                         events
                       </TypographyMontserrat500>
-                      <BigBlueIconButton>
+                      <SimpleMUIButton isicon>
                         <MoreMenuIcon />
-                      </BigBlueIconButton>
+                      </SimpleMUIButton>
                     </Stack>
                     <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
                       <TypographyMontserrat500 fontSize={'14px'}>
@@ -520,13 +521,13 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                     Input #1
                   </TypographyMontserrat500>
-                  <BigBlueIconButton
+                  <SimpleMUIButton isicon
                     onClick={() => {
                       setOpenComponentModalThree(!openComponentModalThree);
                     }}
                   >
                     <MoreMenuIcon />
-                  </BigBlueIconButton>
+                  </SimpleMUIButton>
                 </Stack>
                 {openComponentModalThree && (
                   <Stack
@@ -636,13 +637,13 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                     Output #1
                   </TypographyMontserrat500>
-                  <BigBlueIconButton
+                  <SimpleMUIButton isicon
                     onClick={() => {
                       setOpenComponentModalFour(!openComponentModalFour);
                     }}
                   >
                     <MoreMenuIcon />
-                  </BigBlueIconButton>
+                  </SimpleMUIButton>
                 </Stack>
                 {openComponentModalFour && (
                   <Stack
