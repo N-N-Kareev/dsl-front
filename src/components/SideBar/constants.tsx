@@ -25,14 +25,14 @@ import { AddDatabaseIcon } from '@/public/icons/AddDatabase.icon';
 export const openSideBar = [
   {
     position: 1,
-    path: '/404',
+    path: '/my_profile',
     icon: <PeopleIcon />,
     title: 'My profile',
     subMenu: null
   },
   {
     position: 1,
-    path: '/404',
+    path: '/employee',
     icon: <PeoplesIcon />,
     title: 'Employee',
     subMenu: null
