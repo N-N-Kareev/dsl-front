@@ -5,7 +5,7 @@ import {
   OptionsMenuItem,
   SingleElementRounded,
   TypographyMontserrat500,
-  TypographyMontserrat600,
+  TypographyMontserrat600
 } from '@/src/styles/muiEditorStyles';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 
@@ -15,13 +15,13 @@ const SingleSelect = ({
   singleSelectKey,
   handleSingleSelectOpen,
   handleSingleSelectNull,
-  openedSelect,
+  openedSelect
 }: {
   singleSelect: SingleFilterSelect;
   opened: boolean;
   singleSelectKey: number;
   handleSingleSelectOpen: ({
-    singleSelectKey,
+    singleSelectKey
   }: {
     singleSelectKey: number;
   }) => void;
@@ -42,17 +42,20 @@ const SingleSelect = ({
           cursor: 'pointer',
           height: '44px',
           alignItems: 'center',
-          gap: '0',
+          gap: '0'
         }}
       >
         <Image
           src={singleSelect.icon}
           width={24}
           height={24}
-          alt="img"
+          alt='img'
           style={{ marginRight: '12px', marginLeft: '30px' }}
         />
-        <TypographyMontserrat600 sx={{ marginRight: '4px' }} fontSize={'14px'}>
+        <TypographyMontserrat600
+          sx={{ marginRight: '4px' }}
+          fontSize={'14px'}
+        >
           {singleSelect.name}
         </TypographyMontserrat600>
         <Stack sx={{ transform: opened ? 'rotate(0deg)' : 'rotate(-90deg)' }}>
@@ -69,7 +72,10 @@ const SingleSelect = ({
         >
           {singleSelect.containing.map((singleElement, singleElementKey) => (
             <SingleElementRounded key={singleElementKey}>
-              <TypographyMontserrat500 fontSize={'14px'} textTransform={'none'}>
+              <TypographyMontserrat500
+                fontSize={'14px'}
+                textTransform={'none'}
+              >
                 {singleElement}
               </TypographyMontserrat500>
             </SingleElementRounded>

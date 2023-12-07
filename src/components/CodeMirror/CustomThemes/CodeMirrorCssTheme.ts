@@ -12,7 +12,7 @@ export const cssCodeTheme = createTheme({
     selectionMatch: '#036dd626',
     lineHighlight: '#8a91991a',
     gutterBackground: 'transparent',
-    gutterForeground: '#FFFFFF26',
+    gutterForeground: '#FFFFFF26'
   },
-  styles: [],
+  styles: []
 });

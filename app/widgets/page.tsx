@@ -26,7 +26,7 @@ const Widgets = () => {
     setPageData(
       page === 1
         ? filteredData.slice(page - 1, page + 9)
-        : filteredData.slice((page - 1) * 10, page + 9),
+        : filteredData.slice((page - 1) * 10, page + 9)
     );
   }, [filteredData]);
 
@@ -35,22 +35,32 @@ const Widgets = () => {
     setPageData(
       value === 1
         ? filteredData.slice(value - 1, value + 9)
-        : filteredData.slice((value - 1) * 10, value * 10),
+        : filteredData.slice((value - 1) * 10, value * 10)
     );
   };
 
   return (
     <WrapperBox>
-      <SideBar openBar={openBar} setOpenBar={setOpenBar} />
+      <SideBar
+        openBar={openBar}
+        setOpenBar={setOpenBar}
+      />
       <ContentWrapper>
-        <Header openSearch={false} setOpenBar={setOpenBar} useDepartmentMenu />
+        <Header
+          openSearch={false}
+          setOpenBar={setOpenBar}
+          useDepartmentMenu
+        />
         <PageSubHeader
-          pageName="Widgets"
+          pageName='Widgets'
           filter={filter}
           setFilter={setFilter}
         />
         <WidgetsTable pageData={pageData} />
-        <Pagination filteredData={filteredData} handleChange={handleChange} />
+        <Pagination
+          filteredData={filteredData}
+          handleChange={handleChange}
+        />
       </ContentWrapper>
     </WrapperBox>
   );

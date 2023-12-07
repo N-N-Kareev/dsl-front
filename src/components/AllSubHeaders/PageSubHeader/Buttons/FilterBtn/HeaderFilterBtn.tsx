@@ -4,7 +4,7 @@ import { Button, Icon, IconButton } from '@mui/material';
 
 const HeaderFilterBtn = ({
   isAvaliable,
-  onClick,
+  onClick
 }: {
   isAvaliable: boolean;
   onClick: () => void;
@@ -19,12 +19,12 @@ const HeaderFilterBtn = ({
         borderRadius: '4px',
         backgroundColor: isAvaliable ? '#4170FF' : '#3D3AB8',
         '&:hover': {
-          backgroundColor: isAvaliable ? '#547FFF' : '#4441CC',
+          backgroundColor: isAvaliable ? '#547FFF' : '#4441CC'
         },
         '&:active': {
-          backgroundColor: isAvaliable ? '#6188FF' : '#504DE3',
+          backgroundColor: isAvaliable ? '#6188FF' : '#504DE3'
         },
-        gap: '8px',
+        gap: '8px'
       }}
     >
       <FilterIcon />

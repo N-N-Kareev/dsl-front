@@ -22,11 +22,14 @@ export const ProfileModal = ({ open, setOpen }: Props): JSX.Element => {
           padding: '12px 6px',
           backgroundColor: 'rgba(16, 22, 28)',
           border: '1px solid rgba(255, 255, 255, 0.15)',
-          borderRadius: '10px',
+          borderRadius: '10px'
         }}
       >
         {data.map((item, index) => (
-          <ModalItem key={index} index={index}>
+          <ModalItem
+            key={index}
+            index={index}
+          >
             {item}
           </ModalItem>
         ))}

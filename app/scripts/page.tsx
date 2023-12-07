@@ -11,7 +11,7 @@ import { ScriptsTable } from '@/src/components/ScriptsTable/ScriptsTable';
 import { Data } from './interfaces';
 import {
   ScriptTableRowInterface,
-  data,
+  data
 } from '@/src/components/ScriptsTable/constants';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 
@@ -19,7 +19,7 @@ export default function Scripts(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
   const [page, setPage] = useState(1);
   const [dataPage, setDataPage] = useState<ScriptTableRowInterface[] | null>(
-    null,
+    null
   );
   const [filter, setFilter] = useState<string>('Deals');
   const [filteredData, setFilteredData] = useState<
@@ -42,11 +42,18 @@ export default function Scripts(): JSX.Element {
 
   return (
     <WrapperBox>
-      <SideBar openBar={openBar} setOpenBar={setOpenBar} />
+      <SideBar
+        openBar={openBar}
+        setOpenBar={setOpenBar}
+      />
       <ContentWrapper>
-        <Header openSearch={true} setOpenBar={setOpenBar} useDepartmentMenu />
+        <Header
+          openSearch={true}
+          setOpenBar={setOpenBar}
+          useDepartmentMenu
+        />
         <PageSubHeader
-          pageName="Scripts"
+          pageName='Scripts'
           filter={filter}
           setFilter={setFilter}
         />
@@ -58,7 +65,7 @@ export default function Scripts(): JSX.Element {
             gap: '4px',
             marginLeft: '40px',
             marginTop: '-36px',
-            marginBottom: '24px',
+            marginBottom: '24px'
           }}
         >
           <Text>
@@ -68,7 +75,10 @@ export default function Scripts(): JSX.Element {
           <Text>{`Updated at: ${'16:20:29'}`}</Text>
         </Box>
         <ScriptsTable dataPage={dataPage} />
-        <Pagination filteredData={filteredData} handleChange={handleChange} />
+        <Pagination
+          filteredData={filteredData}
+          handleChange={handleChange}
+        />
       </ContentWrapper>
     </WrapperBox>
   );

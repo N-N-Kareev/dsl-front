@@ -4,5 +4,5 @@ export const titles: string[] = [
   'Modified date',
   'Modified by',
   'Group',
-  'Grid',
+  'Grid'
 ];

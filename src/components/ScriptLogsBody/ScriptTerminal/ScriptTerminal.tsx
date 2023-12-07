@@ -10,14 +10,14 @@ const ScriptTerminal = ({ type }: { type: string }) => {
         background: '#10161C',
         padding: '20px',
         borderRadius: '6px',
-        overflowY: 'auto',
+        overflowY: 'auto'
       }}
     >
       <TypographyMontserrat500
         sx={{
           fontSize: '14px',
           color: type === 'logs' ? '#FFFFFF26' : '#BA584F',
-          whiteSpace: 'pre',
+          whiteSpace: 'pre'
         }}
       >
         {logs}

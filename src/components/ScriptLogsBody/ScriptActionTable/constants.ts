@@ -13,5 +13,5 @@ export const tableBody = {
   method: 'set_size()',
   parameters: '(200px, 200px)',
   credentials: `{“Max Putibtsev”:”Read”, 
-“Alex Petrov”: “Write”}`,
+“Alex Petrov”: “Write”}`
 };

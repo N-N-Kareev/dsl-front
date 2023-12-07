@@ -8,7 +8,7 @@ import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import {
   ContentWrapper,
   TableStyled,
-  WrapperBox,
+  WrapperBox
 } from '@/src/styles/muiStyledGlobal';
 import {
   Box,
@@ -19,7 +19,7 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TableRow,
+  TableRow
 } from '@mui/material';
 import { useState } from 'react';
 import { tableData } from './constants';
@@ -31,14 +31,20 @@ export default function GeneralPage(): JSX.Element {
 
   return (
     <WrapperBox>
-      <SideBar openBar={openBar} setOpenBar={setOpenBar} />
+      <SideBar
+        openBar={openBar}
+        setOpenBar={setOpenBar}
+      />
       <ContentWrapper>
         <Header
           openSearch={false}
           setOpenBar={setOpenBar}
           useDepartmentMenu={true}
         />
-        <GeneralSubHeader name="Nikita" companyName="RedLight" />
+        <GeneralSubHeader
+          name='Nikita'
+          companyName='RedLight'
+        />
         <Grid
           sx={{
             display: 'grid',
@@ -47,7 +53,7 @@ export default function GeneralPage(): JSX.Element {
             height: '100%',
             padding: '0 40px',
             paddingBottom: '53px',
-            gap: '7px',
+            gap: '7px'
           }}
         >
           <Grid
@@ -56,7 +62,7 @@ export default function GeneralPage(): JSX.Element {
               gridTemplateRows: '1fr 1fr',
               width: '100%',
               height: '100%',
-              gap: '4px',
+              gap: '4px'
             }}
           >
             <Box
@@ -64,7 +70,7 @@ export default function GeneralPage(): JSX.Element {
                 // width: "100%",
                 height: '100%',
                 backgroundColor: '#10161C80',
-                borderRadius: '12px',
+                borderRadius: '12px'
               }}
             ></Box>
             <Stack
@@ -74,7 +80,7 @@ export default function GeneralPage(): JSX.Element {
                 // height: "100%",
                 backgroundColor: '#10161C80',
                 borderRadius: '12px',
-                alignItems: 'center',
+                alignItems: 'center'
               }}
             >
               <Stack
@@ -82,7 +88,7 @@ export default function GeneralPage(): JSX.Element {
                 sx={{
                   width: '100%',
                   padding: '14px 0 6px 0',
-                  justifyContent: 'center',
+                  justifyContent: 'center'
                 }}
               >
                 <TypographyMontserrat500 sx={{ fontSize: '20px' }}>
@@ -94,13 +100,16 @@ export default function GeneralPage(): JSX.Element {
                   <TableHead>
                     <TableRow>
                       <Cell
-                        align="left"
+                        align='left'
                         sx={{
                           backgroundColor: '#10161C80',
-                          borderLeft: 'none',
+                          borderLeft: 'none'
                         }}
                       >
-                        <Stack direction={'row'} sx={{ gap: '14px' }}>
+                        <Stack
+                          direction={'row'}
+                          sx={{ gap: '14px' }}
+                        >
                           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                             Language
                           </TypographyMontserrat500>
@@ -108,9 +117,9 @@ export default function GeneralPage(): JSX.Element {
                         </Stack>
                       </Cell>
                       <Cell
-                        align="left"
+                        align='left'
                         sx={{
-                          backgroundColor: '#10161C80',
+                          backgroundColor: '#10161C80'
                         }}
                       >
                         <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
@@ -118,9 +127,9 @@ export default function GeneralPage(): JSX.Element {
                         </TypographyMontserrat500>
                       </Cell>
                       <Cell
-                        align="right"
+                        align='right'
                         sx={{
-                          backgroundColor: '#10161C80',
+                          backgroundColor: '#10161C80'
                         }}
                       >
                         <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
@@ -128,9 +137,9 @@ export default function GeneralPage(): JSX.Element {
                         </TypographyMontserrat500>
                       </Cell>
                       <Cell
-                        align="right"
+                        align='right'
                         sx={{
-                          backgroundColor: '#10161C80',
+                          backgroundColor: '#10161C80'
                         }}
                       >
                         <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
@@ -138,10 +147,10 @@ export default function GeneralPage(): JSX.Element {
                         </TypographyMontserrat500>
                       </Cell>
                       <Cell
-                        align="right"
+                        align='right'
                         sx={{
                           backgroundColor: '#10161C80',
-                          borderRight: 'none',
+                          borderRight: 'none'
                         }}
                       >
                         <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
@@ -153,30 +162,39 @@ export default function GeneralPage(): JSX.Element {
                   <TableBody>
                     {tableData?.map((item, index) => (
                       <TableRow key={index}>
-                        <Cell align="left" sx={{ borderLeft: 'none' }}>
+                        <Cell
+                          align='left'
+                          sx={{ borderLeft: 'none' }}
+                        >
                           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                             {item.language}
                           </TypographyMontserrat500>
                         </Cell>
-                        <Cell align="left">
-                          <Stack direction={'row'} sx={{ gap: '4px' }}>
+                        <Cell align='left'>
+                          <Stack
+                            direction={'row'}
+                            sx={{ gap: '4px' }}
+                          >
                             <IrelandIcon />
                             <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                               {item.country}
                             </TypographyMontserrat500>
                           </Stack>
                         </Cell>
-                        <Cell align="right">
+                        <Cell align='right'>
                           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                             {item.jan}
                           </TypographyMontserrat500>
                         </Cell>
-                        <Cell align="right">
+                        <Cell align='right'>
                           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                             {item.feb}
                           </TypographyMontserrat500>
                         </Cell>
-                        <Cell align="right" sx={{ borderRight: 'none' }}>
+                        <Cell
+                          align='right'
+                          sx={{ borderRight: 'none' }}
+                        >
                           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                             {item.mar}
                           </TypographyMontserrat500>
@@ -194,7 +212,7 @@ export default function GeneralPage(): JSX.Element {
               gridTemplateRows: '1fr 1fr',
               width: '100%',
               height: '100%',
-              gap: '4px',
+              gap: '4px'
             }}
           >
             <Stack
@@ -204,7 +222,7 @@ export default function GeneralPage(): JSX.Element {
                 // height: "100%",
                 backgroundColor: '#10161C80',
                 borderRadius: '12px',
-                alignItems: 'center',
+                alignItems: 'center'
               }}
             >
               {/* <Stack
@@ -222,7 +240,7 @@ export default function GeneralPage(): JSX.Element {
             </Stack>
             <Box
               sx={{
-                width: '100%',
+                width: '100%'
                 //  height: "100%"
               }}
             ></Box>

@@ -14,7 +14,7 @@ const TabButton = ({
   selected,
   setEditorMode,
   fileMode,
-  useInTile,
+  useInTile
 }: {
   IconName?: string;
   TabName: string;
@@ -37,7 +37,7 @@ const TabButton = ({
               : 'rgba(16, 22, 28, 1)',
           width: '150px',
           borderRadius: '6px 6px 0 0',
-          gap: '4px',
+          gap: '4px'
         }}
         // onClick={() => null}
       >
@@ -64,7 +64,7 @@ const TabButton = ({
           backgroundColor: selected ? '#6188FF' : 'rgba(16, 22, 28, 0.50)',
           width: '150px',
           borderRadius: '6px 6px 0 0',
-          gap: '4px',
+          gap: '4px'
         }}
         onClick={() => setEditorMode(TabName)}
       >

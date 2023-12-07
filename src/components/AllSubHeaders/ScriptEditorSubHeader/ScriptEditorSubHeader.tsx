@@ -6,7 +6,7 @@ import ScriptEditorOptions from './Buttons/ScriptEditorOptions/ScriptEditorOptio
 import ScriptEditorCollaboration from './Buttons/ScriptEditorCollaboration/ScriptEditorCollaboration';
 import {
   ButtonMediumRounded,
-  TypographyMontserrat500,
+  TypographyMontserrat500
 } from '@/src/styles/muiEditorStyles';
 import ScriptEditorCopyBtn from './Buttons/ScriptEditorCopyBtn/ScriptEditorCopyBtn';
 
@@ -17,7 +17,7 @@ const ScriptEditorSubHeader = ({ pageName }: { pageName: string }) => {
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '42px 40px 43px 40px',
+        padding: '42px 40px 43px 40px'
       }}
     >
       <Stack sx={{ flexDirection: 'row' }}>
@@ -27,7 +27,7 @@ const ScriptEditorSubHeader = ({ pageName }: { pageName: string }) => {
             fontSize: '32px',
             fontWeight: '500',
             color: '#FFFFFF',
-            marginRight: '42px',
+            marginRight: '42px'
           }}
         >
           {pageName}
@@ -39,18 +39,27 @@ const ScriptEditorSubHeader = ({ pageName }: { pageName: string }) => {
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            gap: '14px',
+            gap: '14px'
           }}
         ></Box>
       </Stack>
-      <Stack flexDirection={'row'} gap={'14px'}>
+      <Stack
+        flexDirection={'row'}
+        gap={'14px'}
+      >
         <ScriptEditorCopyBtn isAvaliable={false} />
-        <ButtonMediumRounded disableTouchRipple={true} primary={false}>
+        <ButtonMediumRounded
+          disableTouchRipple={true}
+          primary={false}
+        >
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Back
           </TypographyMontserrat500>
         </ButtonMediumRounded>
-        <ButtonMediumRounded disableTouchRipple={true} primary>
+        <ButtonMediumRounded
+          disableTouchRipple={true}
+          primary
+        >
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Save
           </TypographyMontserrat500>

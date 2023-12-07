@@ -8,12 +8,12 @@ export const themeRedactor: editor.IStandaloneThemeData = {
     { token: 'string', foreground: '#FF6A3E' },
     { token: 'comment', foreground: '#828282' },
     { token: 'annotation', foreground: '#FF0000' },
-    { token: 'number', foreground: '#FABF52' },
+    { token: 'number', foreground: '#FABF52' }
   ],
   colors: {
     'editor.background': '#10161C',
-    'editor.foreground': '#FFFFFF',
-  },
+    'editor.foreground': '#FFFFFF'
+  }
 };
 
 export const options: editor.IStandaloneEditorConstructionOptions | undefined =
@@ -31,8 +31,8 @@ export const options: editor.IStandaloneEditorConstructionOptions | undefined =
     overviewRulerLanes: 0,
     hideCursorInOverviewRuler: true,
     scrollbar: {
-      vertical: 'hidden',
+      vertical: 'hidden'
     },
     padding: { bottom: 16, top: 16 },
-    overviewRulerBorder: false,
+    overviewRulerBorder: false
   };

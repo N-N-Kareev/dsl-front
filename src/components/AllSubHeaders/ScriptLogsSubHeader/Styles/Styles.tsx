@@ -1,26 +1,26 @@
 export const MainWrapperStyle = {
   display: 'flexbox',
   justifyContent: 'start',
-  gap: '42px',
+  gap: '42px'
 };
 
 export const SubWrapperStyle = {
   display: 'flex',
   width: '100%',
   justifyContent: 'space-between',
-  marginTop: '40px',
+  marginTop: '40px'
 };
 
 export const ButtonWrapper = {
   display: 'flex',
-  gap: '14px',
+  gap: '14px'
 };
 
 export const TitleStyle = {
   fontFamily: 'Montserrat',
   fontSize: '32px',
   fontWeight: '500',
-  color: '#FFFFFF',
+  color: '#FFFFFF'
 };
 
 export const SetupFieldStyle = {
@@ -30,18 +30,18 @@ export const SetupFieldStyle = {
   paddingTop: '30px',
   paddingLeft: '30px',
   background: 'rgba(16, 22, 28, 0.50)',
-  borderRadius: '6px',
+  borderRadius: '6px'
 };
 
 export const SubTitleStyle = {
   fontFamily: 'Montserrat',
   fontSize: '14px',
   fontWeight: '500',
-  color: '#FFFFFF',
+  color: '#FFFFFF'
 };
 
 export const FieldOfButtons = {
-  display: 'flex',
+  display: 'flex'
 };
 
 export const SetupButtonStyle = {
@@ -55,7 +55,7 @@ export const SetupButtonStyle = {
   maxWidth: '24px',
   maxHeight: '24px',
   minWidth: '24px',
-  minHeight: '24px',
+  minHeight: '24px'
 };
 
 export const StyleBackButton = {
@@ -69,12 +69,12 @@ export const StyleBackButton = {
   maxWidth: '140px',
   maxHeight: '44px',
   minWidth: '140px',
-  minHeight: '44px',
+  minHeight: '44px'
 };
 
 export const StyleEditButton = {
   ...StyleBackButton,
-  background: '#4170FF',
+  background: '#4170FF'
 };
 
 export const StyleTextButton = {
@@ -82,7 +82,7 @@ export const StyleTextButton = {
   fontSize: '16px',
   fontStyle: 'normal',
   fontWeight: '500',
-  textTransform: 'none',
+  textTransform: 'none'
 };
 
 export const StyleFieldOfDate = {
@@ -90,5 +90,5 @@ export const StyleFieldOfDate = {
   fontFamily: 'Montserrat',
   fontSize: '14px',
   fontWeight: '500',
-  color: 'rgba(255, 255, 255, 0.15)',
+  color: 'rgba(255, 255, 255, 0.15)'
 };

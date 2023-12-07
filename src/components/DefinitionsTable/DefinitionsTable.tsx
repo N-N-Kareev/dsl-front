@@ -5,14 +5,14 @@ import {
   TableCellStyled,
   TableRowStyled,
   TableStyled,
-  TableWrapperBox,
+  TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
 import { Box, TableBody, TableContainer, TableHead } from '@mui/material';
 import { headerTitles } from './constants';
 import { Definitions } from '@/app/definitions/interfaces';
 
 export const DefinitionsTable = ({
-  dataPage,
+  dataPage
 }: {
   dataPage: Definitions[];
 }): JSX.Element => {
@@ -24,7 +24,10 @@ export const DefinitionsTable = ({
             <TableRowStyled>
               <TableCellLeft>Name</TableCellLeft>
               {headerTitles.map((item, index) => (
-                <TableCellStyled key={index} align="center">
+                <TableCellStyled
+                  key={index}
+                  align='center'
+                >
                   {item}
                 </TableCellStyled>
               ))}
@@ -35,16 +38,19 @@ export const DefinitionsTable = ({
             {dataPage?.map((row, index) => (
               <TableRowStyled key={index}>
                 <TableCellStyled>
-                  <BlueLink paddingLeft={'24px'} href="/404">
+                  <BlueLink
+                    paddingLeft={'24px'}
+                    href='/404'
+                  >
                     {row.name}
                   </BlueLink>
                 </TableCellStyled>
-                <TableCellStyled align="center">{row.type}</TableCellStyled>
-                <TableCellStyled align="center">{row.language}</TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>{row.type}</TableCellStyled>
+                <TableCellStyled align='center'>{row.language}</TableCellStyled>
+                <TableCellStyled align='center'>
                   {row.createdDate}
                 </TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>
                   {row.modifiedDate}
                 </TableCellStyled>
                 <TableCellStyled>

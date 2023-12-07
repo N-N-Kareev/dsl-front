@@ -14,11 +14,11 @@ const ScriptEditorCopyBtn = ({ isAvaliable }: { isAvaliable: boolean }) => {
 
         backgroundColor: isAvaliable ? '#4170FF' : '#3D3AB8',
         '&:hover': {
-          backgroundColor: isAvaliable ? '#547FFF' : '#4441CC',
+          backgroundColor: isAvaliable ? '#547FFF' : '#4441CC'
         },
         '&:active': {
-          backgroundColor: isAvaliable ? '#6188FF' : '#504DE3',
-        },
+          backgroundColor: isAvaliable ? '#6188FF' : '#504DE3'
+        }
       }}
     >
       <CopyIcon />

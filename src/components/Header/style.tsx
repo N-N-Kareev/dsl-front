@@ -19,9 +19,9 @@ export const input = {
       fontFamily: 'Montserrat',
       fontSize: '13px',
       fontWeight: '500',
-      color: '#FFF',
-    },
-  },
+      color: '#FFF'
+    }
+  }
 };
 
 export const FilterButton = styled(IconButton)(({}) => ({
@@ -30,15 +30,15 @@ export const FilterButton = styled(IconButton)(({}) => ({
   borderRadius: '4px',
   backgroundColor: '#4170FF',
   '&:hover': {
-    backgroundColor: '#547FFF',
+    backgroundColor: '#547FFF'
   },
   '&:active': {
-    backgroundColor: '#4170FF',
+    backgroundColor: '#4170FF'
   },
   '&:disabled': {
-    backgroundColor: '#3D3AB8',
+    backgroundColor: '#3D3AB8'
   },
-  padding: 0,
+  padding: 0
 }));
 
 export const FullScreenButton = styled(IconButton)(({}) => ({
@@ -47,10 +47,10 @@ export const FullScreenButton = styled(IconButton)(({}) => ({
   borderRadius: '4px',
   backgroundColor: '#727170',
   '&:hover': {
-    backgroundColor: '#898887',
+    backgroundColor: '#898887'
   },
   '&:active': {
-    backgroundColor: '#959595',
+    backgroundColor: '#959595'
   },
-  padding: 0,
+  padding: 0
 }));

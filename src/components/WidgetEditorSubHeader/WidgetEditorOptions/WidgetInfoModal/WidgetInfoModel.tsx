@@ -4,7 +4,7 @@ import { Box } from '@mui/system';
 import { FilterButton, input } from '@/src/components/Header/style';
 import {
   TextFieldConfCustom,
-  TypographyMontserrat500,
+  TypographyMontserrat500
 } from '@/src/styles/muiEditorStyles';
 import { InfoCustomInput } from './InfoCustomInput';
 import { widgetInfoFakeData } from './fakeData';
@@ -17,7 +17,7 @@ interface ModalProps {
 
 export const WidgetInfoModal = ({
   openModal,
-  handleCloseModal,
+  handleCloseModal
 }: ModalProps) => {
   return (
     <Modal
@@ -38,7 +38,7 @@ export const WidgetInfoModal = ({
           padding: '24px',
           border: '1px solid rgba(255, 255, 255, 0.15)',
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
-          borderRadius: '12px',
+          borderRadius: '12px'
         }}
       >
         <Box
@@ -47,13 +47,16 @@ export const WidgetInfoModal = ({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: '4px',
+            gap: '4px'
           }}
         >
           <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
             Widget
           </TypographyMontserrat500>
-          <BlueButton disableTouchRipple={true} onClick={handleCloseModal}>
+          <BlueButton
+            disableTouchRipple={true}
+            onClick={handleCloseModal}
+          >
             <CrossIcon />
           </BlueButton>
         </Box>

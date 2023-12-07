@@ -1,7 +1,7 @@
 export const TableHeadStyle = {
   height: '44px',
   borderRadius: '6px 6px 0px 0px',
-  background: 'rgba(16, 22, 28, 0.50)',
+  background: 'rgba(16, 22, 28, 0.50)'
 };
 
 export const TableNameStyle = {
@@ -10,21 +10,21 @@ export const TableNameStyle = {
   fontStyle: 'normal',
   fontWeight: '500',
   color: '#FFF',
-  textTransform: 'none',
+  textTransform: 'none'
 };
 
 export const TableCellStyle = {
   fontSize: '16px',
   color: '#FFF',
   borderBottom: '5px solid',
-  borderColor: 'rgba(16, 22, 28, 0.50)',
+  borderColor: 'rgba(16, 22, 28, 0.50)'
 };
 
 export const BodyCellStyle = {
   ...TableCellStyle,
   height: '64px',
   borderRadius: '0',
-  borderBottom: '4px solid',
+  borderBottom: '4px solid'
 };
 
 export const CancelButtonStyle = {
@@ -37,7 +37,7 @@ export const CancelButtonStyle = {
   maxHeight: '24px',
   borderRadius: '3px',
   background: '#4170FF',
-  backdropFilter: 'blur(2px)',
+  backdropFilter: 'blur(2px)'
 };
 
 export const TextButtonStyle = {
@@ -46,5 +46,5 @@ export const TextButtonStyle = {
   fontStyle: 'normal',
   fontWeight: '500',
   color: '#FFF',
-  textTransform: 'none',
+  textTransform: 'none'
 };

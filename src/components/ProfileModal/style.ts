@@ -5,7 +5,7 @@ export const ModalStyled = styled(Modal)(({}) => ({
   width: '150px',
   position: 'fixed',
   top: '6.5vh',
-  left: '90vw',
+  left: '90vw'
 }));
 
 export const ModalItem = styled(Box)(({ index }: ModalItemProps) =>
@@ -28,8 +28,8 @@ export const ModalItem = styled(Box)(({ index }: ModalItemProps) =>
           left: 0,
           width: '8px',
           height: '100%',
-          background: '#3D3AB8',
-        },
+          background: '#3D3AB8'
+        }
       }
     : {
         display: 'flex',
@@ -50,8 +50,8 @@ export const ModalItem = styled(Box)(({ index }: ModalItemProps) =>
             left: 0,
             width: '8px',
             height: '100%',
-            background: '#3D3AB8',
-          },
+            background: '#3D3AB8'
+          }
         },
         '&:active': {
           background: '#2A2B6B',
@@ -63,8 +63,8 @@ export const ModalItem = styled(Box)(({ index }: ModalItemProps) =>
             left: 0,
             width: '8px',
             height: '100%',
-            background: '#3D3AB8',
-          },
-        },
-      },
+            background: '#3D3AB8'
+          }
+        }
+      }
 );

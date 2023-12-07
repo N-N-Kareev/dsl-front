@@ -7,7 +7,7 @@ export const definitions: Definitions[] = [
     language: 'JavaScript',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -15,7 +15,7 @@ export const definitions: Definitions[] = [
     language: 'JavaScript',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -23,7 +23,7 @@ export const definitions: Definitions[] = [
     language: 'JavaScript',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -31,7 +31,7 @@ export const definitions: Definitions[] = [
     language: 'JavaScript',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -39,7 +39,7 @@ export const definitions: Definitions[] = [
     language: 'JavaScript',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -47,7 +47,7 @@ export const definitions: Definitions[] = [
     language: 'JavaScript',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -55,7 +55,7 @@ export const definitions: Definitions[] = [
     language: 'JavaScript',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -63,7 +63,7 @@ export const definitions: Definitions[] = [
     language: 'JavaScript',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -71,7 +71,7 @@ export const definitions: Definitions[] = [
     language: 'JavaScript',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -79,7 +79,7 @@ export const definitions: Definitions[] = [
     language: 'JavaScript',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -87,7 +87,7 @@ export const definitions: Definitions[] = [
     language: 'Python',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -95,7 +95,7 @@ export const definitions: Definitions[] = [
     language: 'Python',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -103,7 +103,7 @@ export const definitions: Definitions[] = [
     language: 'Python',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -111,7 +111,7 @@ export const definitions: Definitions[] = [
     language: 'Python',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -119,7 +119,7 @@ export const definitions: Definitions[] = [
     language: 'Python',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -127,7 +127,7 @@ export const definitions: Definitions[] = [
     language: 'Python',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -135,7 +135,7 @@ export const definitions: Definitions[] = [
     language: 'Python',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -143,7 +143,7 @@ export const definitions: Definitions[] = [
     language: 'Python',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -151,7 +151,7 @@ export const definitions: Definitions[] = [
     language: 'Python',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
+    modifiedBy: 'John Smith'
   },
   {
     name: 'ticker',
@@ -159,6 +159,6 @@ export const definitions: Definitions[] = [
     language: 'Python',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
-    modifiedBy: 'John Smith',
-  },
+    modifiedBy: 'John Smith'
+  }
 ];

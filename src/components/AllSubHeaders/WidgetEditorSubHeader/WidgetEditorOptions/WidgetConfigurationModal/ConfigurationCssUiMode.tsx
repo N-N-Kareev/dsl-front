@@ -5,7 +5,7 @@ import { UnderlineIcon } from '@/public/icons/widgetEditor/configurationOption/U
 import {
   OptionsMenuItem,
   TypographyMontserrat500,
-  TypographyMontserrat600,
+  TypographyMontserrat600
 } from '@/src/styles/muiEditorStyles';
 import { Box, Button, Menu, Stack } from '@mui/material';
 import { useState } from 'react';
@@ -47,7 +47,7 @@ const ConfigurationCssUiMode = () => {
         height: '100%',
         borderRadius: '6px',
         background: '#10161C80',
-        padding: '16px 20px',
+        padding: '16px 20px'
       }}
     >
       <Stack flexDirection={'column'}>
@@ -55,7 +55,7 @@ const ConfigurationCssUiMode = () => {
           flexDirection={'row'}
           sx={{
             justifyContent: 'space-between',
-            marginBottom: '3px',
+            marginBottom: '3px'
           }}
         >
           <TypographyMontserrat600 sx={{ fontSize: '16px' }}>
@@ -70,10 +70,13 @@ const ConfigurationCssUiMode = () => {
             width: '100%',
             height: '1px',
             background: 'rgba(255, 255, 255, 0.15)',
-            marginBottom: '14px',
+            marginBottom: '14px'
           }}
         />
-        <Stack flexDirection={'row'} sx={{ gap: '12px', marginBottom: '14px' }}>
+        <Stack
+          flexDirection={'row'}
+          sx={{ gap: '12px', marginBottom: '14px' }}
+        >
           <TypographyMontserrat600 sx={{ fontSize: '14px' }}>
             {'Font:'}
           </TypographyMontserrat600>
@@ -89,7 +92,7 @@ const ConfigurationCssUiMode = () => {
             height: '34px',
             // backgroundColor: 'red',
             alignItems: 'center',
-            marginBottom: '14px',
+            marginBottom: '14px'
           }}
         >
           <TypographyMontserrat600
@@ -98,10 +101,10 @@ const ConfigurationCssUiMode = () => {
             {'Style:'}
           </TypographyMontserrat600>
           <Button
-            id="optionsCssUiStyle-btn"
+            id='optionsCssUiStyle-btn'
             onClick={handleStyleOpen}
             aria-controls={openStyle ? 'optionsCssUiStyle-menu' : undefined}
-            aria-haspopup="true"
+            aria-haspopup='true'
             aria-expanded={openStyle ? 'true' : undefined}
             disableTouchRipple={true}
             sx={{
@@ -113,7 +116,7 @@ const ConfigurationCssUiMode = () => {
               padding: '0 18px',
               justifyContent: 'space-between',
               '&:hover': { cursor: 'pointer' },
-              marginRight: '5px',
+              marginRight: '5px'
             }}
           >
             <TypographyMontserrat500
@@ -126,15 +129,15 @@ const ConfigurationCssUiMode = () => {
             </Box>
           </Button>
           <Menu
-            id="optionsCssUiStyle-menu"
+            id='optionsCssUiStyle-menu'
             anchorEl={anchorElStyle}
             anchorOrigin={{
               vertical: 'bottom',
-              horizontal: 'center',
+              horizontal: 'center'
             }}
             transformOrigin={{
               vertical: 'top',
-              horizontal: 'center',
+              horizontal: 'center'
             }}
             open={openStyle}
             onClose={handleStyleClose}
@@ -144,9 +147,9 @@ const ConfigurationCssUiMode = () => {
                 backgroundColor: '#2c3138',
                 width: '144px',
                 borderRadius: '4px',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
+                border: '1px solid rgba(255, 255, 255, 0.15)'
               },
-              fontStyle: '',
+              fontStyle: ''
             }}
             elevation={0}
           >
@@ -178,7 +181,7 @@ const ConfigurationCssUiMode = () => {
               maxHeight: '100%',
               minWidth: '34px',
               maxWidth: '34px',
-              marginRight: '5px',
+              marginRight: '5px'
             }}
           >
             <ItalicIcon />
@@ -189,14 +192,20 @@ const ConfigurationCssUiMode = () => {
               minHeight: '100%',
               maxHeight: '100%',
               minWidth: '34px',
-              maxWidth: '34px',
+              maxWidth: '34px'
             }}
           >
             <UnderlineIcon />
           </Button>
         </Stack>
-        <Stack flexDirection={'row'} sx={{ marginBottom: '26px' }}>
-          <Stack flexDirection={'column'} sx={{ marginRight: '20px' }}>
+        <Stack
+          flexDirection={'row'}
+          sx={{ marginBottom: '26px' }}
+        >
+          <Stack
+            flexDirection={'column'}
+            sx={{ marginRight: '20px' }}
+          >
             <TypographyMontserrat600
               sx={{ fontSize: '14px', marginBottom: '4px' }}
             >
@@ -210,7 +219,7 @@ const ConfigurationCssUiMode = () => {
                 backgroundColor: '#FFFFFF1A',
                 borderRadius: '4px',
                 alignItems: 'center',
-                overflow: 'hidden',
+                overflow: 'hidden'
                 // padding: '0 18px',
                 // justifyContent: 'space-between',
                 // '&:hover': { cursor: 'pointer' },
@@ -225,7 +234,7 @@ const ConfigurationCssUiMode = () => {
                   height: '100%',
                   paddingLeft: '18px',
                   alignItems: 'center',
-                  marginRight: '8px',
+                  marginRight: '8px'
                   //   '&:hover': { cursor: 'pointer' },
                 }}
               >
@@ -236,12 +245,15 @@ const ConfigurationCssUiMode = () => {
                 </TypographyMontserrat500>
               </Stack>
 
-              <Stack flexDirection={'column'} sx={{ paddingRight: '18px' }}>
+              <Stack
+                flexDirection={'column'}
+                sx={{ paddingRight: '18px' }}
+              >
                 <Stack
                   sx={{
                     transform: 'rotate(180deg)',
                     '&:hover': { cursor: 'pointer' },
-                    userSelect: 'none',
+                    userSelect: 'none'
                   }}
                   onClick={handleFontSizeIncrease}
                 >
@@ -268,14 +280,14 @@ const ConfigurationCssUiMode = () => {
                 height: '34px',
                 overflow: 'hidden',
                 borderRadius: '4px',
-                border: '1px solid #D3D6E7',
+                border: '1px solid #D3D6E7'
               }}
             >
               <Box
                 sx={{
                   backgroundColor: '#1E1E1E',
                   width: '100%',
-                  height: '100%',
+                  height: '100%'
                 }}
               />
             </Box>
@@ -295,7 +307,7 @@ const ConfigurationCssUiMode = () => {
             width: '100%',
             height: '1px',
             background: 'rgba(255, 255, 255, 0.15)',
-            marginBottom: '15px',
+            marginBottom: '15px'
           }}
         />
         <Stack
@@ -303,7 +315,7 @@ const ConfigurationCssUiMode = () => {
           sx={{
             height: '34px',
             alignItems: 'center',
-            marginBottom: '14px',
+            marginBottom: '14px'
           }}
         >
           <TypographyMontserrat600
@@ -322,13 +334,13 @@ const ConfigurationCssUiMode = () => {
               padding: '0 18px',
               justifyContent: 'space-between',
               '&:hover': { cursor: 'pointer' },
-              marginRight: '5px',
+              marginRight: '5px'
             }}
           >
             <TypographyMontserrat500
               sx={{
                 fontSize: '14px',
-                textTransform: 'capitalize',
+                textTransform: 'capitalize'
               }}
             >
               {'Solid'}
@@ -354,14 +366,14 @@ const ConfigurationCssUiMode = () => {
               height: '34px',
               overflow: 'hidden',
               borderRadius: '4px',
-              border: '1px solid #D3D6E7',
+              border: '1px solid #D3D6E7'
             }}
           >
             <Box
               sx={{
                 backgroundColor: '#1E1E1E',
                 width: '100%',
-                height: '100%',
+                height: '100%'
               }}
             />
           </Box>

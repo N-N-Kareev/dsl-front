@@ -9,7 +9,7 @@ import { PauseBuildIcon } from '@/public/icons/PauseBuild.icon';
 import { DropBuildIcon } from '@/public/icons/DropBuild.icon';
 import {
   ButtonMediumRounded,
-  TypographyMontserrat500,
+  TypographyMontserrat500
 } from '@/src/styles/muiEditorStyles';
 
 const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
@@ -19,22 +19,22 @@ const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
     new Date().toLocaleDateString('en-US', {
       day: 'numeric',
       month: 'short',
-      year: 'numeric',
-    }),
+      year: 'numeric'
+    })
   );
   const [dateByUpdate, setDateByUpdate] = useState(
     new Date().toLocaleDateString('en-US', {
       day: 'numeric',
       month: 'short',
-      year: 'numeric',
-    }),
+      year: 'numeric'
+    })
   );
 
   return (
     <Stack
       direction={'column'}
       sx={{
-        padding: '0 40px',
+        padding: '0 40px'
       }}
     >
       <Stack
@@ -42,12 +42,12 @@ const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
         sx={{
           width: '100%',
           justifyContent: 'space-between',
-          marginTop: '40px',
+          marginTop: '40px'
         }}
       >
         <TypographyMontserrat500
           sx={{
-            fontSize: '32px',
+            fontSize: '32px'
           }}
         >
           {pageName}
@@ -55,15 +55,21 @@ const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
         <Stack
           direction={'row'}
           sx={{
-            gap: '14px',
+            gap: '14px'
           }}
         >
-          <ButtonMediumRounded disableTouchRipple={true} primary={false}>
+          <ButtonMediumRounded
+            disableTouchRipple={true}
+            primary={false}
+          >
             <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
               Back
             </TypographyMontserrat500>
           </ButtonMediumRounded>
-          <ButtonMediumRounded disableTouchRipple={true} primary>
+          <ButtonMediumRounded
+            disableTouchRipple={true}
+            primary
+          >
             <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
               Save
             </TypographyMontserrat500>
@@ -78,13 +84,13 @@ const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
           paddingTop: '30px',
           paddingLeft: '30px',
           background: 'rgba(16, 22, 28, 0.50)',
-          borderRadius: '6px',
+          borderRadius: '6px'
         }}
       >
         <Stack direction={'row'}>
           <TypographyMontserrat500
             sx={{
-              fontSize: '14px',
+              fontSize: '14px'
             }}
           >
             {status}
@@ -94,7 +100,7 @@ const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
               children={RunBuildIcon()}
               action={() => setState(1)}
               styles={{
-                marginLeft: '43px',
+                marginLeft: '43px'
               }}
             />
           ) : state === 1 ? (
@@ -129,7 +135,7 @@ const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
           sx={{
             marginTop: '14px',
             fontSize: '14px',
-            color: 'rgba(255, 255, 255, 0.15)',
+            color: 'rgba(255, 255, 255, 0.15)'
           }}
         >
           Create at {dateByBuild} by wzadmin. Last updated at {dateByUpdate} by

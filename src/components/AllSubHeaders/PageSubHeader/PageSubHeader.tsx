@@ -10,7 +10,7 @@ import { FilterModal } from '../../FilterModal/FilterModal';
 const PageSubHeader = ({
   pageName,
   filter,
-  setFilter,
+  setFilter
 }: {
   pageName: string;
   filter: string;
@@ -26,7 +26,7 @@ const PageSubHeader = ({
       sx={{
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '42px 40px 43px 40px',
+        padding: '42px 40px 43px 40px'
       }}
     >
       <Typography
@@ -34,7 +34,7 @@ const PageSubHeader = ({
           fontFamily: 'Montserrat',
           fontSize: '32px',
           fontWeight: '500',
-          color: '#FFFFFF',
+          color: '#FFFFFF'
         }}
       >
         {pageName}
@@ -44,10 +44,13 @@ const PageSubHeader = ({
         sx={{
           justifyContent: 'center',
           alignItems: 'center',
-          gap: '14px',
+          gap: '14px'
         }}
       >
-        <HeaderFilterBtn isAvaliable onClick={handleFilterModalOpen} />
+        <HeaderFilterBtn
+          isAvaliable
+          onClick={handleFilterModalOpen}
+        />
         <HeaderAddBtn isAvaliable={false} />
       </Stack>
       <FilterModal

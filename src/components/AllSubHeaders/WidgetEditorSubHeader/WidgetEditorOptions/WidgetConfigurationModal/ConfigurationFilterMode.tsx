@@ -3,7 +3,7 @@ import { filtersSelect } from './ fakeData';
 import Image from 'next/image';
 import {
   TypographyMontserrat500,
-  TypographyMontserrat600,
+  TypographyMontserrat600
 } from '@/src/styles/muiEditorStyles';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import SingleSelect from './SingleSelect';
@@ -13,7 +13,7 @@ const ConfigurationFilterMode = () => {
   const [openedSelect, setOpenedSelect] = useState<number | null>(null);
 
   const handleSingleSelectOpen = ({
-    singleSelectKey,
+    singleSelectKey
   }: {
     singleSelectKey: number;
   }) => {
@@ -35,19 +35,19 @@ const ConfigurationFilterMode = () => {
         padding: '16px 0',
         overflowY: 'auto',
         '&::-webkit-scrollbar': {
-          width: '1px',
+          width: '1px'
         },
         '&::-webkit-scrollbar-thumb': {
           width: '1px',
           height: '38px',
-          background: '#FFF',
+          background: '#FFF'
         },
         '&::-webkit-scrollbar-track': {
-          backgroundColor: '#23272B',
+          backgroundColor: '#23272B'
         },
         '&::-webkit-scrollbar-button': {
-          backgroundColor: 'transparent',
-        },
+          backgroundColor: 'transparent'
+        }
       }}
     >
       <Stack

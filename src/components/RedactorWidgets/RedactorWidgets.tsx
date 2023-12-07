@@ -10,7 +10,7 @@ export const RedactorWidgets = ({
   value,
   openBar,
   language,
-  setContent,
+  setContent
 }: {
   tile: boolean;
   value: string;
@@ -36,11 +36,11 @@ export const RedactorWidgets = ({
 
   return (
     <Editor
-      className="monaco-editor"
+      className='monaco-editor'
       width={tile ? '100%' : openBar ? 'calc(100vw - 930px)' : '990px'}
       height={tile ? '96%' : '660px'}
       defaultLanguage={language}
-      theme="vs-dark"
+      theme='vs-dark'
       onChange={handleEditorChange}
       options={options}
       defaultValue={value}

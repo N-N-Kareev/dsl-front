@@ -8,7 +8,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -17,7 +17,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -26,7 +26,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -35,7 +35,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -44,7 +44,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -53,7 +53,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -62,7 +62,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -71,7 +71,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -80,7 +80,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -89,7 +89,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -98,7 +98,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -107,7 +107,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -116,7 +116,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopy)',
@@ -125,7 +125,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopyCopy)',
@@ -134,7 +134,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -143,7 +143,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -152,7 +152,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -161,7 +161,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -170,7 +170,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -179,7 +179,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -188,7 +188,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -197,7 +197,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -206,7 +206,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -215,7 +215,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -224,7 +224,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -233,7 +233,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -242,7 +242,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -251,7 +251,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopy)',
@@ -260,7 +260,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopyCopy)',
@@ -269,7 +269,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -278,7 +278,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -287,7 +287,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -296,7 +296,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -305,7 +305,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -314,7 +314,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -323,7 +323,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -332,7 +332,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -341,7 +341,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -350,7 +350,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -359,7 +359,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -368,7 +368,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -377,7 +377,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -386,7 +386,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopy)',
@@ -395,7 +395,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopyCopy)',
@@ -404,7 +404,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -413,7 +413,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -422,7 +422,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -431,7 +431,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -440,7 +440,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -449,7 +449,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -458,7 +458,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -467,7 +467,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -476,7 +476,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -485,7 +485,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -494,7 +494,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -503,7 +503,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -512,7 +512,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -521,7 +521,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopy)',
@@ -530,7 +530,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopyCopy)',
@@ -539,7 +539,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -548,7 +548,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -557,7 +557,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -566,7 +566,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -575,7 +575,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -584,7 +584,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -593,7 +593,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -602,7 +602,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -611,7 +611,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -620,7 +620,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -629,7 +629,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -638,7 +638,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -647,7 +647,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -656,7 +656,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopy)',
@@ -665,7 +665,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopyCopy)',
@@ -674,7 +674,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -683,7 +683,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -692,7 +692,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -701,7 +701,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -710,7 +710,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -719,7 +719,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -728,7 +728,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -737,7 +737,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -746,7 +746,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'ComplexTable',
@@ -755,7 +755,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Deals',
-    components: [],
+    components: []
   },
   {
     name: 'MoreComplexTable',
@@ -764,7 +764,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Analytics',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable',
@@ -773,7 +773,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Mail',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -782,7 +782,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Client',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (Copy)',
@@ -791,7 +791,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopy)',
@@ -800,7 +800,7 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
+    components: []
   },
   {
     name: 'SomeTable (CopyCopyCopy)',
@@ -809,8 +809,8 @@ const widgetsData: Widget[] = [
     modifiedBy: 'John Smith',
     description: '',
     group: 'Contracts',
-    components: [],
-  },
+    components: []
+  }
 ];
 
 export { widgetsData };

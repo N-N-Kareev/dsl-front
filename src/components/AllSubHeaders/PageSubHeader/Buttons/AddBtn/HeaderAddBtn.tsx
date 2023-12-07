@@ -3,7 +3,7 @@ import { IconButton } from '@mui/material';
 
 const HeaderAddBtn = ({
   isAvaliable,
-  setOpenModal,
+  setOpenModal
 }: {
   isAvaliable: boolean;
   setOpenModal?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -25,11 +25,11 @@ const HeaderAddBtn = ({
 
         backgroundColor: isAvaliable ? '#4170FF' : '#3D3AB8',
         '&:hover': {
-          backgroundColor: isAvaliable ? '#547FFF' : '#4441CC',
+          backgroundColor: isAvaliable ? '#547FFF' : '#4441CC'
         },
         '&:active': {
-          backgroundColor: isAvaliable ? '#6188FF' : '#504DE3',
-        },
+          backgroundColor: isAvaliable ? '#6188FF' : '#504DE3'
+        }
       }}
     >
       <PlusIcon />

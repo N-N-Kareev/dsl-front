@@ -4,7 +4,7 @@ export const scripts = [
     script: `function calculateRectangleArea(length, width) {
 		let num = 10; // Variable declaration for area
 		return num; // Returning the area value
-	}`,
+	}`
   },
   {
     name: 'script 2',
@@ -14,7 +14,7 @@ export const scripts = [
 			console.log(2);
 			((((()))))
 		}
-		`,
+		`
   },
   {
     name: 'script 3',
@@ -23,7 +23,7 @@ export const scripts = [
 await stripe.paymentInterest.create({ 
 
 	currency: "usd",
-});`,
+});`
   },
   {
     name: 'script 4',
@@ -32,7 +32,7 @@ await stripe.paymentInterest.create({
 await stripe.paymentInterest.create({ 
 
 	currency: "usd",
-});`,
+});`
   },
   {
     name: 'script 5',
@@ -41,7 +41,7 @@ await stripe.paymentInterest.create({
 await stripe.paymentInterest.create({ 
 
 	currency: "usd",
-});`,
+});`
   },
   {
     name: 'script 6',
@@ -50,7 +50,7 @@ await stripe.paymentInterest.create({
 await stripe.paymentInterest.create({ 
 
 	currency: "usd",
-});`,
+});`
   },
   {
     name: 'script 7',
@@ -59,7 +59,7 @@ await stripe.paymentInterest.create({
 await stripe.paymentInterest.create({ 
 
 	currency: "usd",
-});`,
+});`
   },
   {
     name: 'script 8',
@@ -68,7 +68,7 @@ await stripe.paymentInterest.create({
 await stripe.paymentInterest.create({ 
 
 	currency: "usd",
-});`,
+});`
   },
   {
     name: 'script 9',
@@ -77,7 +77,7 @@ await stripe.paymentInterest.create({
 await stripe.paymentInterest.create({ 
 
 	currency: "usd",
-});`,
+});`
   },
   {
     name: 'script 10',
@@ -86,6 +86,6 @@ await stripe.paymentInterest.create({
 await stripe.paymentInterest.create({ 
 
 	currency: "usd",
-});`,
-  },
+});`
+  }
 ];

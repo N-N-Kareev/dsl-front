@@ -21,9 +21,9 @@ export const Item = styled(Box)(
             left: 0,
             width: '8px',
             height: '100%',
-            background: '#3D3AB8',
+            background: '#3D3AB8'
           },
-          cursor: 'pointer',
+          cursor: 'pointer'
         }
       : {
           display: 'flex',
@@ -45,8 +45,8 @@ export const Item = styled(Box)(
               left: 0,
               width: '8px',
               height: '100%',
-              background: '#3D3AB8',
-            },
+              background: '#3D3AB8'
+            }
           },
           '&:active': {
             background: '#2A2B6B',
@@ -58,9 +58,9 @@ export const Item = styled(Box)(
               left: 0,
               width: '8px',
               height: '100%',
-              background: '#3D3AB8',
-            },
-          },
-        }),
-  }),
+              background: '#3D3AB8'
+            }
+          }
+        })
+  })
 );

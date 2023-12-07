@@ -11,7 +11,7 @@ const TabSign = ({
   IconName,
   TabName,
   useInTile,
-  width,
+  width
 }: {
   IconName?: string;
   TabName: string;
@@ -27,7 +27,7 @@ const TabSign = ({
         width: width ? width : '150px',
         borderRadius: '6px 6px 0 0',
         gap: '4px',
-        backgroundColor: useInTile ? '#10161C80' : 'rgba(16, 22, 28, 1)',
+        backgroundColor: useInTile ? '#10161C80' : 'rgba(16, 22, 28, 1)'
       }}
     >
       {IconName === 'html' && <HtmlIcon />}

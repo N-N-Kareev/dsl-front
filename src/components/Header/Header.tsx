@@ -24,7 +24,7 @@ import HeaderAddBtn from '../AllSubHeaders/PageSubHeader/Buttons/AddBtn/HeaderAd
 export const Header = ({
   openSearch,
   setOpenBar,
-  useDepartmentMenu,
+  useDepartmentMenu
 }: {
   openSearch: boolean;
   setOpenBar: React.Dispatch<React.SetStateAction<boolean>>;
@@ -79,9 +79,9 @@ export const Header = ({
         paddingRight: '69px',
         ...(openSearch
           ? {
-              paddingLeft: '40px',
+              paddingLeft: '40px'
             }
-          : {}),
+          : {})
       }}
     >
       {openSearch && !search && (
@@ -91,7 +91,7 @@ export const Header = ({
             justifyContent: 'center',
             alignItems: 'center',
             gap: '14px',
-            marginRight: 'auto',
+            marginRight: 'auto'
           }}
         >
           <Box
@@ -104,26 +104,26 @@ export const Header = ({
               '&:hover': {
                 width: '298.5px',
                 border: '1px solid #4170FF',
-                backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                backgroundColor: 'rgba(255, 255, 255, 0.15)'
               },
               '&:active': {
                 width: '298.5px',
                 border: '1px solid #4170FF',
-                backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                backgroundColor: 'rgba(255, 255, 255, 0.15)'
               },
               borderRadius: '4px',
               background: 'rgba(255, 255, 255, 0.10)',
-              paddingLeft: '18px',
+              paddingLeft: '18px'
             }}
           >
             <SearchIcon />
             <TextField
-              variant="standard"
-              placeholder="Search"
+              variant='standard'
+              placeholder='Search'
               InputProps={input}
-              name="xyz123"
-              id="xyz123"
-              autoComplete="xyz123"
+              name='xyz123'
+              id='xyz123'
+              autoComplete='xyz123'
               value={searchValue}
               onChange={handleInputChange}
             />
@@ -139,7 +139,7 @@ export const Header = ({
           justifyContent: 'center',
           alignItems: 'center',
           gap: '24px',
-          marginRight: '69px',
+          marginRight: '69px'
         }}
       >
         <Stack
@@ -147,11 +147,14 @@ export const Header = ({
           sx={{
             justifyContent: 'center',
             alignItems: 'center',
-            gap: '10px',
+            gap: '10px'
           }}
         >
           {useDepartmentMenu && (
-            <Stack flexDirection={'row'} gap={'14px'}>
+            <Stack
+              flexDirection={'row'}
+              gap={'14px'}
+            >
               <HeaderAddBtn isAvaliable={false} />
               <WidgetsMenu />
             </Stack>
@@ -177,7 +180,10 @@ export const Header = ({
         />
       ) : null}
 
-      <ProfileModal open={open} setOpen={setOpen} />
+      <ProfileModal
+        open={open}
+        setOpen={setOpen}
+      />
     </Stack>
   );
 };

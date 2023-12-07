@@ -1,22 +1,22 @@
 import {
   CenterBox,
   PaginationStyled,
-  theme,
+  theme
 } from '@/src/styles/muiStyledGlobal';
 import { ThemeProvider } from '@mui/system';
 import { Props } from './interfaces';
 
 export const Pagination = ({
   filteredData,
-  handleChange,
+  handleChange
 }: Props): JSX.Element => {
   return (
     <CenterBox>
       <ThemeProvider theme={theme}>
         <PaginationStyled
           count={Math.ceil(filteredData.length / 10)}
-          variant="outlined"
-          shape="rounded"
+          variant='outlined'
+          shape='rounded'
           onChange={handleChange}
         />
       </ThemeProvider>

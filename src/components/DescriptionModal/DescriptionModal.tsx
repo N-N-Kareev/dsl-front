@@ -10,7 +10,7 @@ import { BlueButton } from '@/src/styles/muiStyledGlobal';
 
 export const DescriptionModal = ({
   openDescriptionModal,
-  handleDescriptionModal,
+  handleDescriptionModal
 }: Props): JSX.Element => {
   return (
     <Modal
@@ -33,7 +33,7 @@ export const DescriptionModal = ({
           padding: '24px',
           border: '1px solid rgba(255, 255, 255, 0.15)',
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
-          borderRadius: '12px',
+          borderRadius: '12px'
         }}
       >
         <Box
@@ -41,7 +41,7 @@ export const DescriptionModal = ({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            width: '100%',
+            width: '100%'
           }}
         >
           <Typography
@@ -49,7 +49,7 @@ export const DescriptionModal = ({
               fontFamily: 'Montserrat',
               fontSize: '16px',
               fontWeight: '600',
-              color: '#FFF',
+              color: '#FFF'
             }}
           >
             Description
@@ -70,7 +70,7 @@ export const DescriptionModal = ({
             height: '183px',
             borderRadius: '6px',
             backgroundColor: 'rgba(255, 255, 255, 0.15)',
-            margin: '34px 0 28px 0',
+            margin: '34px 0 28px 0'
           }}
         >
           <PictureIcon />
@@ -82,7 +82,7 @@ export const DescriptionModal = ({
             alignItems: 'center',
             padding: '14px',
             borderRadius: '12px',
-            backgroundColor: 'rgba(255, 255, 255, 0.15)',
+            backgroundColor: 'rgba(255, 255, 255, 0.15)'
           }}
         >
           <Typography
@@ -90,7 +90,7 @@ export const DescriptionModal = ({
               fontFamily: 'Montserrat',
               fontSize: '12px',
               fontWeight: '500',
-              color: '#FFF',
+              color: '#FFF'
             }}
           >
             Porem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu

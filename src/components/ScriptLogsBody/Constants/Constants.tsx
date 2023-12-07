@@ -6,15 +6,15 @@ export const tableData = [
         name: 'Dashboard_name12',
         method: 'set_size()',
         parameter: '(200px, 200px)',
-        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}',
+        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}'
       },
       {
         name: 'Dashboard_name12',
         method: 'set_size()',
         parameter: '(200px, 200px)',
-        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}',
-      },
-    ],
+        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}'
+      }
+    ]
   },
   {
     name: 'Widget',
@@ -23,15 +23,15 @@ export const tableData = [
         name: 'Widget_name12',
         method: 'set_size()',
         parameter: '(200px, 200px)',
-        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}',
+        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}'
       },
       {
         name: 'Widget_name12',
         method: 'set_size()',
         parameter: '(200px, 200px)',
-        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}',
-      },
-    ],
+        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}'
+      }
+    ]
   },
   {
     name: 'Component',
@@ -40,14 +40,14 @@ export const tableData = [
         name: 'Component_name12',
         method: 'set_size()',
         parameter: '(200px, 200px)',
-        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}',
+        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}'
       },
       {
         name: 'Component_name12',
         method: 'set_size()',
         parameter: '(200px, 200px)',
-        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}',
-      },
-    ],
-  },
+        credential: '{“Max Putibtsev”:”Read”, “Alex Petrov”: “Write”}'
+      }
+    ]
+  }
 ];

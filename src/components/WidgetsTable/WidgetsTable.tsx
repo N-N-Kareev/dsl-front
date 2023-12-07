@@ -12,14 +12,14 @@ import {
   TableCellStyled,
   TableRowStyled,
   TableStyled,
-  TableWrapperBox,
+  TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
 import {
   Box,
   Stack,
   TableBody,
   TableContainer,
-  TableHead,
+  TableHead
 } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { DescriptionModal } from '../DescriptionModal/DescriptionModal';
@@ -75,7 +75,7 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                   <TableCellLeft
                     key={key}
                     sx={{
-                      textTransform: 'capitalize',
+                      textTransform: 'capitalize'
                     }}
                   >
                     {fieldName}
@@ -83,7 +83,7 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                 ) : key === fieldsName.length - 1 ? (
                   <TableCellRight
                     key={key}
-                    align="center"
+                    align='center'
                     sx={{ textTransform: 'capitalize' }}
                   >
                     {fieldName}
@@ -91,12 +91,12 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                 ) : (
                   <TableCellStyled
                     key={key}
-                    align="center"
+                    align='center'
                     sx={{ textTransform: 'capitalize' }}
                   >
                     {fieldName}
                   </TableCellStyled>
-                ),
+                )
               )}
             </TableRowStyled>
           </TableHead>
@@ -109,7 +109,7 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                     sx={{
                       alignItems: 'center',
                       gap: '12px',
-                      marginLeft: '25px',
+                      marginLeft: '25px'
                     }}
                   >
                     <ChartOutlinedIcon />
@@ -126,16 +126,16 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                     </Stack>
                   </Stack>
                 </TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>
                   {row.createdDate}
                 </TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>
                   {row.modifiedDate}
                 </TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>
                   {row.modifiedBy}
                 </TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>
                   <SmallIconButton
                     disableTouchRipple={true}
                     onClick={() => {
@@ -151,8 +151,8 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                     />
                   )}
                 </TableCellStyled>
-                <TableCellStyled align="center">{row.group}</TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>{row.group}</TableCellStyled>
+                <TableCellStyled align='center'>
                   <GridBox>
                     <NumberBox>{row.components.length}</NumberBox>
                   </GridBox>

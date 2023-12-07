@@ -20,7 +20,7 @@ const CodeMirrorComponent = ({
   setHtmlContent,
   jsContent,
   cssContent,
-  htmlContent,
+  htmlContent
 }: {
   language: string;
   tiled: boolean;
@@ -48,7 +48,7 @@ const CodeMirrorComponent = ({
     <Box
       sx={{
         padding: tiled || language === 'Visualization' ? '0' : '20px 0 0 0 ',
-        height: '100%',
+        height: '100%'
       }}
     >
       {language === 'JavaScript' && (
@@ -102,12 +102,12 @@ const CodeMirrorComponent = ({
           sx={{
             width: '100%',
             height: '100%',
-            overflow: 'hidden',
+            overflow: 'hidden'
           }}
         >
           <Box
             dangerouslySetInnerHTML={{
-              __html: `<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`,
+              __html: `<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`
             }}
           />
         </Stack>

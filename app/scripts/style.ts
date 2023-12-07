@@ -7,5 +7,5 @@ export const Text = styled(Typography)(({}) => ({
   fontFamily: 'Montserrat',
   fontSize: '16px',
   fontWeight: '500',
-  color: '#D3D6E7',
+  color: '#D3D6E7'
 }));

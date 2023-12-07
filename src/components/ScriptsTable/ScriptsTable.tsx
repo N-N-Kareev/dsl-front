@@ -10,7 +10,7 @@ import {
   TableCellStyled,
   TableRowStyled,
   TableStyled,
-  TableWrapperBox,
+  TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
 import {
   Box,
@@ -18,7 +18,7 @@ import {
   Stack,
   TableBody,
   TableContainer,
-  TableHead,
+  TableHead
 } from '@mui/material';
 import { ScriptTableRowInterface, titles } from './constants';
 import { GroupIcon } from '@/public/icons/Group.icon';
@@ -27,7 +27,7 @@ import { PauseIcon } from '@/public/icons/Puse.icon';
 import { StopIcon } from '@/public/icons/Stop.icon';
 
 export const ScriptsTable = ({
-  dataPage,
+  dataPage
 }: {
   dataPage: ScriptTableRowInterface[] | null;
 }): JSX.Element => {
@@ -42,7 +42,7 @@ export const ScriptsTable = ({
       const updatedScripts = [...scripts];
       updatedScripts[index] = {
         ...updatedScripts[index],
-        started: !updatedScripts[index].started,
+        started: !updatedScripts[index].started
       };
       setScripts(updatedScripts);
     }
@@ -56,64 +56,73 @@ export const ScriptsTable = ({
             <TableRowStyled>
               <TableCellLeft>Name</TableCellLeft>
               {titles.map((item, index) => (
-                <TableCellStyled key={index} align="center">
+                <TableCellStyled
+                  key={index}
+                  align='center'
+                >
                   {item}
                 </TableCellStyled>
               ))}
-              <TableCellRight align="right"></TableCellRight>
+              <TableCellRight align='right'></TableCellRight>
             </TableRowStyled>
           </TableHead>
           <TableBody>
             {scripts?.map((row, index) => {
               return (
                 <TableRowStyled key={index}>
-                  <TableCellStyled align="left">
+                  <TableCellStyled align='left'>
                     <Stack
                       flexDirection={'row'}
                       sx={{
                         justifyContent: 'start',
                         alignItems: 'center',
                         marginLeft: '25px',
-                        gap: '8px',
+                        gap: '8px'
                       }}
                     >
                       <GroupIcon />
-                      <BlueLink padding="4px" href="/script_editor/logs">
+                      <BlueLink
+                        padding='4px'
+                        href='/script_editor/logs'
+                      >
                         {row.name}
                       </BlueLink>
                     </Stack>
                   </TableCellStyled>
-                  <TableCellStyled align="center">{row.state}</TableCellStyled>
-                  <TableCellStyled align="center">
+                  <TableCellStyled align='center'>{row.state}</TableCellStyled>
+                  <TableCellStyled align='center'>
                     {row.startedDate}
                   </TableCellStyled>
-                  <TableCellStyled align="center">
+                  <TableCellStyled align='center'>
                     {row.completedDate}
                   </TableCellStyled>
-                  <TableCellStyled align="center">
+                  <TableCellStyled align='center'>
                     {row.modifiedDate}
                   </TableCellStyled>
-                  <TableCellStyled align="center">
+                  <TableCellStyled align='center'>
                     {row.modifiedBy}
                   </TableCellStyled>
-                  <TableCellStyled align="center">
+                  <TableCellStyled align='center'>
                     <Checkbox
                       checked={row.started ? true : false}
                       inputProps={{ 'aria-label': 'controlled' }}
                       sx={{
                         color: '#FFF',
-                        cursor: 'default',
+                        cursor: 'default'
                       }}
                     />
                   </TableCellStyled>
-                  <TableCellStyled align="center" sx={{ width: '100px' }}>
+                  <TableCellStyled
+                    align='center'
+                    sx={{ width: '100px' }}
+                  >
                     {row.started ? (
                       <Box
                         sx={{
                           display: 'flex',
                           justifyContent: 'center',
                           alignItems: 'center',
-                          gap: '4px',
+                          gap: '4px'
                         }}
                       >
                         <GreenButton disableTouchRipple={true}>

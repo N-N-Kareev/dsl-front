@@ -1,6 +1,6 @@
 import {
   TypographyMontserrat500,
-  TextFieldConfCustom,
+  TextFieldConfCustom
 } from '@/src/styles/muiEditorStyles';
 import { Box } from '@mui/system';
 
@@ -12,7 +12,7 @@ interface InfoCustomInputProps {
 export const InfoCustomInput = ({
   label,
   description,
-  id,
+  id
 }: InfoCustomInputProps) => {
   console.log(id);
   return (
@@ -22,13 +22,13 @@ export const InfoCustomInput = ({
       </TypographyMontserrat500>
       <TextFieldConfCustom
         sx={{ mt: '6px' }}
-        variant="outlined"
+        variant='outlined'
         multiline={id === 1 ? true : false}
         inputProps={{
-          style: { minHeight: '34px', padding: id === 1 ? 0 : '0 14px' },
+          style: { minHeight: '34px', padding: id === 1 ? 0 : '0 14px' }
         }}
         value={description}
-        size="small"
+        size='small'
       />
     </Box>
   );

@@ -10,7 +10,7 @@ export const FilterModal = ({
   open,
   filter,
   setOpen,
-  setFilter,
+  setFilter
 }: Props): JSX.Element => {
   const handleClose = () => setOpen(false);
 
@@ -28,7 +28,7 @@ export const FilterModal = ({
         height: '224px',
         position: 'fixed',
         top: '17.5vh',
-        left: '87.5vw',
+        left: '87.5vw'
       }}
       BackdropComponent={StyledBackdrop}
     >
@@ -39,7 +39,7 @@ export const FilterModal = ({
           padding: '12px 0',
           backgroundColor: 'rgba(16, 22, 28)',
           border: '1px solid rgba(255, 255, 255, 0.15)',
-          borderRadius: '10px',
+          borderRadius: '10px'
         }}
       >
         {data.map((item, index) => (

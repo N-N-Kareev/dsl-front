@@ -17,7 +17,7 @@ export const SearchModal = ({
   setSearch,
   filter,
   searchValue,
-  handleInputChange,
+  handleInputChange
 }: Props): JSX.Element => {
   const router = useRouter();
 
@@ -43,7 +43,7 @@ export const SearchModal = ({
             gap: '14px',
             position: 'fixed',
             top: '23px',
-            left: '160px',
+            left: '160px'
           }}
         >
           <Box
@@ -57,25 +57,25 @@ export const SearchModal = ({
               '&:hover': {
                 height: '32px',
                 border: '1px solid #4170FF',
-                backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                backgroundColor: 'rgba(255, 255, 255, 0.15)'
               },
               '&:active': {
                 border: '1px solid #4170FF',
-                backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                backgroundColor: 'rgba(255, 255, 255, 0.15)'
               },
               borderRadius: '4px',
               background: 'rgba(255, 255, 255, 0.10)',
-              paddingLeft: '18px',
+              paddingLeft: '18px'
             }}
           >
             <SearchIcon />
             <TextField
-              variant="standard"
-              placeholder="Search"
+              variant='standard'
+              placeholder='Search'
               InputProps={input}
-              name="xyz123"
-              id="xyz123"
-              autoComplete="xyz123"
+              name='xyz123'
+              id='xyz123'
+              autoComplete='xyz123'
               value={searchValue}
               onChange={handleInputChange}
             />
@@ -99,7 +99,7 @@ export const SearchModal = ({
             top: '71px',
             left: '160px',
             display: 'flex',
-            flexDirection: 'column',
+            flexDirection: 'column'
           }}
         >
           <Box
@@ -123,10 +123,10 @@ export const SearchModal = ({
               overflowY: 'auto',
               padding: '31px 24px',
               '::-webkit-scrollbar': {
-                display: 'none',
+                display: 'none'
               },
               scrollbarWidth: 'none',
-              msOverflowStyle: 'none',
+              msOverflowStyle: 'none'
             }}
           >
             {filter?.map((item, index) => (
@@ -136,7 +136,7 @@ export const SearchModal = ({
                   flexDirection: 'column',
                   alignItems: 'start',
                   justifyContent: 'center',
-                  gap: '10px',
+                  gap: '10px'
                 }}
                 key={index}
               >
@@ -146,7 +146,7 @@ export const SearchModal = ({
                     justifyContent: 'start',
                     alignItems: 'center',
                     gap: '20px',
-                    width: '80vw',
+                    width: '80vw'
                   }}
                 >
                   <Typography
@@ -154,7 +154,7 @@ export const SearchModal = ({
                       fontFamily: 'Montserrat',
                       fontSize: '16px',
                       fontWeight: '500',
-                      color: '#FFF',
+                      color: '#FFF'
                     }}
                   >
                     Default processing for Infogreffe (Opendata)
@@ -170,12 +170,12 @@ export const SearchModal = ({
                       fontWeight: 500,
                       color: '#FFF',
                       '&:hover': {
-                        backgroundColor: '#547FFF',
+                        backgroundColor: '#547FFF'
                       },
                       '&:active': {
-                        backgroundColor: '#6188FF',
+                        backgroundColor: '#6188FF'
                       },
-                      textTransform: 'capitalize',
+                      textTransform: 'capitalize'
                     }}
                   >
                     Open Full Script

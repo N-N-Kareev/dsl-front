@@ -3,7 +3,7 @@ export const BodyWrapper = {
   height: '700px',
   marginTop: '4px',
   border: '1px',
-  borderRadius: '6px',
+  borderRadius: '6px'
 };
 
 export const WrapperOfButtons = {
@@ -12,7 +12,7 @@ export const WrapperOfButtons = {
   paddingBottom: '4px',
   background: 'rgba(16, 22, 28, 0.50)',
   gap: '4px',
-  borderRadius: '6px 6px 0px 0px',
+  borderRadius: '6px 6px 0px 0px'
 };
 
 export const DataWrapper = {
@@ -25,8 +25,8 @@ export const DataWrapper = {
   overflowY: 'auto',
   scrollbarWidth: 'none',
   '&::-webkit-scrollbar': {
-    display: 'none',
-  },
+    display: 'none'
+  }
 };
 
 export const DisableStyleButton = {
@@ -35,12 +35,12 @@ export const DisableStyleButton = {
   maxHeight: '34px',
   minWidth: '200px',
   minHeight: '34px',
-  background: '#10161C',
+  background: '#10161C'
 };
 
 export const ActiveStyleButton = {
   ...DisableStyleButton,
-  background: '#4170FF',
+  background: '#4170FF'
 };
 
 export const StyleTextButton = {
@@ -48,5 +48,5 @@ export const StyleTextButton = {
   fontSize: '14px',
   fontStyle: 'normal',
   fontWeight: '500',
-  textTransform: 'none',
+  textTransform: 'none'
 };

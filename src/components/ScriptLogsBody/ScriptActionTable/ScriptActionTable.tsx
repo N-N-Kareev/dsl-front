@@ -4,7 +4,7 @@ import {
   Stack,
   TableBody,
   TableContainer,
-  TableHead,
+  TableHead
 } from '@mui/material';
 import { useState } from 'react';
 import { EyeButtonIcon } from '@/public/icons/EyeButton.icon';
@@ -18,7 +18,7 @@ import {
   TableCellRight,
   TableCellStyled,
   TableRowStyled,
-  TableStyled,
+  TableStyled
 } from '@/src/styles/muiStyledGlobal';
 
 const ScriptActionTable = () => {
@@ -32,7 +32,7 @@ const ScriptActionTable = () => {
         width: '100%',
         height: '100%',
         marginBottom: '-20px',
-        paddingBottom: '14px',
+        paddingBottom: '14px'
       }}
     >
       {actions.map((item, index) => (
@@ -41,7 +41,10 @@ const ScriptActionTable = () => {
           direction={'column'}
           sx={{ width: '100%', gap: '14px' }}
         >
-          <Stack direction={'row'} sx={{ gap: '6px', width: '100%' }}>
+          <Stack
+            direction={'row'}
+            sx={{ gap: '6px', width: '100%' }}
+          >
             <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
               {item}
             </TypographyMontserrat500>
@@ -50,7 +53,7 @@ const ScriptActionTable = () => {
               onClick={() => {
                 if (openActions.includes(index)) {
                   setOpenActions(
-                    openActions.filter((element) => element !== index),
+                    openActions.filter((element) => element !== index)
                   );
                 } else {
                   setOpenActions([...openActions, index]);
@@ -71,10 +74,10 @@ const ScriptActionTable = () => {
                   <TableRowStyled>
                     <TableCellLeft sx={{ width: '200px' }}>{`${item.slice(
                       0,
-                      -1,
+                      -1
                     )} Name`}</TableCellLeft>
                     {tableHeaders.map((item, index) => (
-                      <TableCellStyled align="center">{item}</TableCellStyled>
+                      <TableCellStyled align='center'>{item}</TableCellStyled>
                     ))}
                     <TableCellRight></TableCellRight>
                   </TableRowStyled>
@@ -84,19 +87,19 @@ const ScriptActionTable = () => {
                     <TableCellStyled>
                       {`${item.slice(0, -1)}${tableBody.name}`}
                     </TableCellStyled>
-                    <TableCellStyled align="center">
+                    <TableCellStyled align='center'>
                       {tableBody.method}
                     </TableCellStyled>
-                    <TableCellStyled align="center">
+                    <TableCellStyled align='center'>
                       {tableBody.parameters}
                     </TableCellStyled>
                     <TableCellStyled
-                      align="center"
+                      align='center'
                       sx={{ whiteSpace: 'pre', textAlign: 'center' }}
                     >
                       {tableBody.credentials}
                     </TableCellStyled>
-                    <TableCellStyled align="center">
+                    <TableCellStyled align='center'>
                       <Stack
                         direction={'row'}
                         sx={{ gap: '6px', alignItems: 'center' }}
@@ -112,7 +115,7 @@ const ScriptActionTable = () => {
                             backgroundColor: '#4170FF',
                             textTransform: 'capitalize',
                             '&:active': { backgroundColor: '#6188FF' },
-                            '&:hover': { backgroundColor: '#547FFF' },
+                            '&:hover': { backgroundColor: '#547FFF' }
                           }}
                           disableTouchRipple={true}
                         >

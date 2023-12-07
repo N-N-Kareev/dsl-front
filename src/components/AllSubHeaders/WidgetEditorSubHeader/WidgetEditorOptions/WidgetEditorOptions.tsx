@@ -1,7 +1,7 @@
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import {
   OptionsMenuItem,
-  TypographyMontserrat500,
+  TypographyMontserrat500
 } from '@/src/styles/muiEditorStyles';
 import { Button, Menu, Modal } from '@mui/material';
 import { Box } from '@mui/system';
@@ -13,7 +13,7 @@ import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEd
 const WidgetEditorOptions = ({
   marginRight,
   displaysOption,
-  setDisplaysOption,
+  setDisplaysOption
 }: {
   marginRight: string;
   displaysOption: boolean;
@@ -50,10 +50,10 @@ const WidgetEditorOptions = ({
         />
       )}
       <Button
-        id="widgetEditorOptions-btn"
+        id='widgetEditorOptions-btn'
         onClick={handleClick}
         aria-controls={open ? 'widgetEditorOptions-menu' : undefined}
-        aria-haspopup="true"
+        aria-haspopup='true'
         aria-expanded={open ? 'true' : undefined}
         disableTouchRipple={true}
         sx={{
@@ -65,11 +65,11 @@ const WidgetEditorOptions = ({
           padding: '0 16px',
           borderRadius: '6px',
           '&:hover': {
-            backgroundColor: 'rgba(16, 22, 28)',
+            backgroundColor: 'rgba(16, 22, 28)'
           },
           '&:active': {
-            backgroundColor: 'rgba(16, 22, 28)',
-          },
+            backgroundColor: 'rgba(16, 22, 28)'
+          }
         }}
       >
         <TypographyMontserrat500
@@ -80,15 +80,15 @@ const WidgetEditorOptions = ({
         <OptionsOpenIcon />
       </Button>
       <Menu
-        id="widgetEditorOptions-menu"
+        id='widgetEditorOptions-menu'
         anchorEl={anchorEl}
         anchorOrigin={{
           vertical: 'bottom',
-          horizontal: 'center',
+          horizontal: 'center'
         }}
         transformOrigin={{
           vertical: 'top',
-          horizontal: 'center',
+          horizontal: 'center'
         }}
         open={open}
         onClose={handleClose}
@@ -99,9 +99,9 @@ const WidgetEditorOptions = ({
             width: '190px',
             borderRadius: '10px',
             border: '1px solid rgba(255, 255, 255, 0.15)',
-            padding: '6px 6px',
+            padding: '6px 6px'
           },
-          fontStyle: '',
+          fontStyle: ''
         }}
         elevation={0}
       >
@@ -122,7 +122,7 @@ const WidgetEditorOptions = ({
           <Box
             sx={{
               justifyContent: 'start',
-              width: '100%',
+              width: '100%'
             }}
           >
             <TypographyMontserrat500 sx={{ fontSize: '14px' }}>

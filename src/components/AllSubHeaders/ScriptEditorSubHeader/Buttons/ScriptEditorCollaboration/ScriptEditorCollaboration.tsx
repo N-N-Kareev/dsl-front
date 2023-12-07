@@ -8,7 +8,7 @@ const ScriptEditorCollaboration = ({ checked }: { checked?: boolean }) => {
     <Stack sx={{ flexDirection: 'row', alignItems: 'center' }}>
       <Checkbox
         sx={{ color: '#41454c' }}
-        size="medium"
+        size='medium'
         disableTouchRipple={true}
       />
       <Typography
@@ -18,7 +18,7 @@ const ScriptEditorCollaboration = ({ checked }: { checked?: boolean }) => {
           fontSize: '16px',
           fontStyle: 'normal',
           fontWeight: '500',
-          marginRight: '8px',
+          marginRight: '8px'
         }}
       >
         Collaboration

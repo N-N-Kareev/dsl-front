@@ -8,7 +8,7 @@ import { jsCodeTheme } from './CustomThemes/CodeMirrorJsTheme';
 const CodeMirrorScriptComponent = ({
   setJsContent,
   jsContent,
-  usingInSearchScripts,
+  usingInSearchScripts
 }: {
   setJsContent: React.Dispatch<SetStateAction<string>>;
   jsContent: string;

@@ -27,15 +27,15 @@ export const SignIn = (): JSX.Element => {
               method: 'POST',
               headers: {
                 'Content-Type':
-                  'application/x-www-form-urlencoded;charset=UTF-8',
+                  'application/x-www-form-urlencoded;charset=UTF-8'
               },
               body: new URLSearchParams({
                 code: codeInUrl,
                 grant_type: 'authorization_code',
                 client_id: 'wz-web-dev',
-                redirect_uri: 'http://localhost:8080/',
-              }),
-            },
+                redirect_uri: 'http://localhost:8080/'
+              })
+            }
           );
           if (response.ok) {
             const data = await response.json();
@@ -57,14 +57,17 @@ export const SignIn = (): JSX.Element => {
 
   return (
     <Box sx={style.signIn}>
-      <Typography variant="h1" sx={style.h1}>
+      <Typography
+        variant='h1'
+        sx={style.h1}
+      >
         Sign in to your account
       </Typography>
       <Box sx={style.inputsWrapper}>
         <Box sx={style.inputContainer}>
           <Typography sx={style.lable}>E-mail</Typography>
           <TextField
-            placeholder="Enter e-mail"
+            placeholder='Enter e-mail'
             fullWidth={true}
             InputProps={style.input}
           />
@@ -72,20 +75,23 @@ export const SignIn = (): JSX.Element => {
         <Box sx={style.inputContainer}>
           <Typography sx={style.lable}>Password</Typography>
           <TextField
-            placeholder="Enter password"
+            placeholder='Enter password'
             fullWidth={true}
             InputProps={style.input}
           />
         </Box>
       </Box>
       <Box sx={style.wrapperForgotPassword}>
-        <Link href="/" sx={style.linkForgotPassword}>
+        <Link
+          href='/'
+          sx={style.linkForgotPassword}
+        >
           Forgot password?
         </Link>
       </Box>
       <Button
         sx={style.button}
-        variant="contained"
+        variant='contained'
         disableTouchRipple={true}
         onClick={() => {
           window.location.href =
