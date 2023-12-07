@@ -2,24 +2,27 @@
 
 import { FilterTwoIcon } from '@/public/icons/FilterTwo.icon';
 import { SearchIcon } from '@/public/icons/Search.icon';
-import { CodeEditor } from '@/src/components/CodeEditor/CodeEditor';
-import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
+import { scripts } from '@/src/components/AllModals/SearchModal/constants';
+import { SearchScriptFilterModal } from '@/src/components/AllModals/SearchScriptFilterModal/SearchScriptFilterModal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { Header } from '@/src/components/Header/Header';
 import { Filter } from '@/src/components/Header/interfaces';
 import { FilterButton, input } from '@/src/components/Header/style';
-import { scripts } from '@/src/components/SearchModal/constants';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { Box, Button, Stack, TextField, Typography } from '@mui/material';
+import { Button, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 
 export default function SearchScript(): JSX.Element {
+  const [openModal, setOpenModal] = useState<boolean>(false);
   const [openBar, setOpenBar] = useState<boolean>(false);
   const [searchValue, setSearchValue] = useState('');
   const [filter, setFilter] = useState<Filter[]>(scripts);
-
   const [jsContent, setJsContent] = useState<string>('');
+
+  const handleClose = () => {
+    setOpenModal(false);
+  };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value.toLowerCase();
@@ -40,6 +43,10 @@ export default function SearchScript(): JSX.Element {
 
   return (
     <WrapperBox>
+      <SearchScriptFilterModal
+        open={openModal}
+        handleClose={handleClose}
+      />
       <SideBar
         openBar={openBar}
         setOpenBar={setOpenBar}
@@ -49,9 +56,9 @@ export default function SearchScript(): JSX.Element {
           openSearch={false}
           setOpenBar={setOpenBar}
         />
-        <Box
+        <Stack
+          direction={'row'}
           sx={{
-            display: 'flex',
             justifyContent: 'start',
             alignItems: 'center',
             padding: '42px 0 40px 24px'
@@ -67,30 +74,29 @@ export default function SearchScript(): JSX.Element {
           >
             Search
           </Typography>
-        </Box>
-        <Box
+        </Stack>
+        <Stack
+          direction={'column'}
           sx={{
-            display: 'flex',
-            flexDirection: 'column',
             padding: '0 24px',
             alignItems: 'start',
             justifyContent: 'start',
             gap: '24px'
           }}
         >
-          <Box
+          <Stack
+            direction={'row'}
             sx={{
-              display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
               gap: '14px'
             }}
           >
-            <Box
+            <Stack
+              direction={'row'}
               sx={{
                 width: '550px',
                 height: '34px',
-                display: 'flex',
                 justifyContent: 'start',
                 alignItems: 'center',
                 boxSizing: 'border-box',
@@ -121,17 +127,21 @@ export default function SearchScript(): JSX.Element {
                 value={searchValue}
                 onChange={handleInputChange}
               />
-            </Box>
-            <FilterButton disabled>
+            </Stack>
+            <FilterButton
+              disableTouchRipple={true}
+              onClick={() => {
+                setOpenModal(true);
+              }}
+            >
               <FilterTwoIcon />
             </FilterButton>
-          </Box>
-          <Box
+          </Stack>
+          <Stack
+            direction={'column'}
             sx={{
-              display: 'flex',
               justifyContent: 'start',
               alignItems: 'start',
-              flexDirection: 'column',
               gap: '24px',
               overflowY: 'auto',
               '::-webkit-scrollbar': {
@@ -144,10 +154,9 @@ export default function SearchScript(): JSX.Element {
             }}
           >
             {filter?.map((item, index) => (
-              <Box
+              <Stack
+                direction={'column'}
                 sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
                   alignItems: 'start',
                   justifyContent: 'center',
                   width: '100%',
@@ -155,9 +164,9 @@ export default function SearchScript(): JSX.Element {
                 }}
                 key={index}
               >
-                <Box
+                <Stack
+                  direction={'row'}
                   sx={{
-                    display: 'flex',
                     justifyContent: 'center',
                     alignItems: 'center',
                     gap: '20px'
@@ -189,22 +198,12 @@ export default function SearchScript(): JSX.Element {
                       '&:active': {
                         backgroundColor: '#6188FF'
                       },
-                      textTransform: 'capitalize'
+                      textTransform: 'initial'
                     }}
                   >
                     Open Full Script
                   </Button>
-                </Box>
-                {/* <CodeEditor
-                  defaultValue={item.script}
-                  fullPage={true}
-                  openBar={openBar}
-                /> */}
-                {/* <CodeMirrorComponent
-                  language="JavaScript"
-                  tiled={false}
-                  fixedHeight={'250px'}
-                /> */}
+                </Stack>
                 <Stack
                   sx={{
                     width: '100%',
@@ -220,10 +219,10 @@ export default function SearchScript(): JSX.Element {
                     usingInSearchScripts
                   />
                 </Stack>
-              </Box>
+              </Stack>
             ))}
-          </Box>
-        </Box>
+          </Stack>
+        </Stack>
       </ContentWrapper>
     </WrapperBox>
   );

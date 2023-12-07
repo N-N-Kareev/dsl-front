@@ -1,20 +1,9 @@
 'use client';
 
-import { options, themeRedactor } from '@/public/redactorStyle';
-import { Editor, useMonaco } from '@monaco-editor/react';
-import { useEffect } from 'react';
+import { options } from '@/public/redactorStyle';
+import { Editor } from '@monaco-editor/react';
 
 export const Redactor = ({ openBar }: { openBar: boolean }) => {
-  // const monaco = useMonaco();
-
-  // useEffect(() => {
-  // 	if (monaco) {
-  // 		monaco.editor.defineTheme("myCustomTheme", themeRedactor);
-
-  // 		monaco.editor.setTheme("myCustomTheme");
-  // 	}
-  // }, [monaco]);
-
   return (
     <Editor
       width={openBar ? 'calc(100vw - 930px' : '990px'}

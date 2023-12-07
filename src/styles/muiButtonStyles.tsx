@@ -27,35 +27,33 @@ const tabButtonColor = {
 };
 
 const MyButton = styled(Button, {
-	shouldForwardProp: (prop) =>
-		prop !== "isicon" &&
-		prop !== "verysmall" &&
-		prop !== "selected",
-})<OtherProps>(({ isicon,  verysmall, selected }) => ({
-	display: "flex",
-	justifyContent: "center",
-	alignItems: "center",
-	width: isicon ? (verysmall ? "24px" : "44px") : "140px",
-	height: isicon ? (verysmall ? "24px" : "44px") : "64px",
-	minWidth: 0,
-	padding: 0,
-	textTransform: "capitalize",
-	backgroundColor: selected
-		? simpleButtonColor.active
-		: simpleButtonColor.normal,
-	"&.MuiButton-root": {
-		"&:hover": {
-			backgroundColor: simpleButtonColor.hover,
-		},
-		"&:active": {
-			backgroundColor:simpleButtonColor.active
-		},
-	},
+  shouldForwardProp: (prop) =>
+    prop !== 'isicon' && prop !== 'verysmall' && prop !== 'selected'
+})<OtherProps>(({ isicon, verysmall, selected }) => ({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  width: isicon ? (verysmall ? '24px' : '44px') : '140px',
+  height: isicon ? (verysmall ? '24px' : '44px') : '64px',
+  minWidth: 0,
+  padding: 0,
+  textTransform: 'capitalize',
+  backgroundColor: selected
+    ? simpleButtonColor.active
+    : simpleButtonColor.normal,
+  '&.MuiButton-root': {
+    '&:hover': {
+      backgroundColor: simpleButtonColor.hover
+    },
+    '&:active': {
+      backgroundColor: simpleButtonColor.active
+    }
+  }
 }));
 interface OtherProps {
-	isicon?: boolean;
-	verysmall?: boolean;
-	selected?: boolean;
+  isicon?: boolean;
+  verysmall?: boolean;
+  selected?: boolean;
 }
 type BigBlueButtonProps = OtherProps & ButtonProps;
 export const SimpleMUIButton = (props: BigBlueButtonProps) => (
@@ -66,53 +64,54 @@ export const SimpleMUIButton = (props: BigBlueButtonProps) => (
 );
 
 const GrayButton = styled(Button, {
-	shouldForwardProp: (prop) =>
-		prop !== "selected",
+  shouldForwardProp: (prop) => prop !== 'selected'
 })<OtherProps>(({ selected }) => ({
-	display: "flex",
-	justifyContent: "center",
-	alignItems: "center",
-	width:  "140px",
-	height:"44px",
-	minWidth: 0,
-	padding: 0,
-	textTransform: "capitalize",
-	backgroundColor: selected ? backButtonColor.active : backButtonColor.normal,
-	
-	"&.MuiButton-root": {
-		"&:hover": {
-			backgroundColor:backButtonColor.hover 
-		},
-		"&:active": {
-			backgroundColor:backButtonColor.active
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  width: '140px',
+  height: '44px',
+  minWidth: 0,
+  padding: 0,
+  textTransform: 'capitalize',
+  backgroundColor: selected ? backButtonColor.active : backButtonColor.normal,
 
-		},
-	},
+  '&.MuiButton-root': {
+    '&:hover': {
+      backgroundColor: backButtonColor.hover
+    },
+    '&:active': {
+      backgroundColor: backButtonColor.active
+    }
+  }
 }));
 
-
 export const BackMUIButton = (props: { selected?: boolean } & ButtonProps) => (
-	<GrayButton disableTouchRipple {...props} />
+  <GrayButton
+    disableTouchRipple
+    {...props}
+  />
 );
 
-
-const MediumButton = styled(Button, {shouldForwardProp: (prop) => prop !== "isgray",})<{ selected?: boolean }>(({selected}) => ({
-	display: "flex",
-	width: "140px",
-	height: "44px",
-	justifyContent: "center",
-	alignItems: "center",
-	flexShrink: "0",
-	textTransform: "capitalize",
-	backgroundColor: selected ? lightButtonColor.active : lightButtonColor.normal,
-	"&.MuiButton-root": {
-		"&:hover": {
-			backgroundColor: lightButtonColor.hover,
-		},
-		"&:active": {
-			backgroundColor: lightButtonColor.active,
-		},
-	},
+const MediumButton = styled(Button, {
+  shouldForwardProp: (prop) => prop !== 'isgray'
+})<{ selected?: boolean }>(({ selected }) => ({
+  display: 'flex',
+  width: '140px',
+  height: '44px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  flexShrink: '0',
+  textTransform: 'capitalize',
+  backgroundColor: selected ? lightButtonColor.active : lightButtonColor.normal,
+  '&.MuiButton-root': {
+    '&:hover': {
+      backgroundColor: lightButtonColor.hover
+    },
+    '&:active': {
+      backgroundColor: lightButtonColor.active
+    }
+  }
 }));
 
 export const MediumMUIButton = (
@@ -132,7 +131,7 @@ const TabButton = styled(Button)<{ selected?: boolean }>(({ selected }) => ({
   borderRadius: '6px 6px 0px 0px',
   justifyContent: 'center',
   alignItems: 'center',
-  textTransform: 'capitalize',
+  textTransform: 'initial',
   gap: '4px',
   backgroundColor: selected ? tabButtonColor.active : tabButtonColor.normal,
   '&.MuiButton-root': {
@@ -165,7 +164,7 @@ const SmallBlueButton = styled(Button, {
   fontStyle: 'normal',
   fontWeight: '500',
   lineHeight: 'normal',
-  textTransform: 'capitalize',
+  textTransform: 'initial',
   backgroundColor: selected
     ? simpleButtonColor.active
     : simpleButtonColor.normal,

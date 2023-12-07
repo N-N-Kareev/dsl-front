@@ -9,17 +9,17 @@ import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { SunOrMoonIcon } from '@/public/icons/SunOrMoon.icon';
 import { NotificationsIcon } from '@/public/icons/Notifications.icon';
 
-import { ProfileModal } from '../ProfileModal/ProfileModal';
+import { ProfileModal } from '../AllModals/ProfileModal/ProfileModal';
 
 import { FilterButton, input } from './style';
 import { Filter } from './interfaces';
 import { FilterTwoIcon } from '@/public/icons/FilterTwo.icon';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
-import { SearchModal } from '../SearchModal/SearchModal';
 import { SearchIcon } from '@/public/icons/Search.icon';
-import { scripts } from '../SearchModal/constants';
 import WidgetsMenu from './DepartmentMenu/DepartmentMenu';
 import HeaderAddBtn from '../AllSubHeaders/PageSubHeader/Buttons/AddBtn/HeaderAddBtn';
+import { scripts } from '../AllModals/SearchModal/constants';
+import { SearchModal } from '../AllModals/SearchModal/SearchModal';
 
 export const Header = ({
   openSearch,

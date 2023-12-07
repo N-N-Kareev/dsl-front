@@ -6,8 +6,6 @@ import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Box, Grid, Stack } from '@mui/material';
 import { useState } from 'react';
-import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
-import TabButton from '@/src/components/CodeEditorLayout/TabButton';
 import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';

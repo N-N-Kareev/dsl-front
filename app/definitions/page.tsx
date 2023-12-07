@@ -1,6 +1,6 @@
 'use client';
 
-import { DefinitionsTable } from '@/src/components/DefinitionsTable/DefinitionsTable';
+import { DefinitionsTable } from '@/src/components/AllTables/DefinitionsTable/DefinitionsTable';
 import { Header } from '@/src/components/Header/Header';
 import PageSubHeader from '@/src/components/PageSubHeader/PageSubHeader';
 import { SideBar } from '@/src/components/SideBar/SideBar';
@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { Definitions } from './interfaces';
 import { definitions } from './constants';
 import { Pagination } from '@/src/components/Pagination/Pagination';
-import { DefinitionsModal } from '@/src/components/DefinitionsModal/DefinitionsModal';
+import { DefinitionsModal } from '@/src/components/AllModals/DefinitionsModal/DefinitionsModal';
 
 export default function DefinitionsPage(): JSX.Element {
   const [page, setPage] = useState<number>(1);

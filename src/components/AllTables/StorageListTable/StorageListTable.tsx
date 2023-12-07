@@ -1,0 +1,86 @@
+import { StorageList } from '@/app/storage_list/interface';
+import {
+  BlueLink,
+  IconButtonWithoutBackground,
+  TableCellLeft,
+  TableCellRight,
+  TableCellStyled,
+  TableRowStyled,
+  TableStyled,
+  TableWrapperBox
+} from '@/src/styles/muiStyledGlobal';
+import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
+import { headerTitles } from './constants';
+import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
+
+export const StorageListTable = ({
+  dataPage
+}: {
+  dataPage: StorageList[];
+}): JSX.Element => {
+  return (
+    <TableWrapperBox>
+      <TableContainer>
+        <TableStyled>
+          <TableHead>
+            <TableRowStyled>
+              <TableCellLeft
+                sx={{ height: '44px', paddingTop: '0', paddingBottom: '0' }}
+              >
+                Name
+              </TableCellLeft>
+              {headerTitles.map((item, index) => (
+                <TableCellStyled
+                  key={index}
+                  align='center'
+                  sx={{ height: '44px', paddingTop: '0', paddingBottom: '0' }}
+                >
+                  {item}
+                </TableCellStyled>
+              ))}
+              <TableCellRight
+                sx={{ height: '44px', paddingTop: '0', paddingBottom: '0' }}
+              >
+                Group
+              </TableCellRight>
+            </TableRowStyled>
+          </TableHead>
+          <TableBody>
+            {dataPage?.map((row, index) => (
+              <TableRowStyled key={index}>
+                <TableCellStyled>
+                  <Stack
+                    direction={'row'}
+                    sx={{
+                      alignItems: 'center',
+                      gap: '6px',
+                      marginLeft: '30px'
+                    }}
+                  >
+                    <ChartOutlinedIcon />
+                    <BlueLink href='/viewing_dashboard_page/1'>
+                      {row.name}
+                    </BlueLink>
+                  </Stack>
+                </TableCellStyled>
+                <TableCellStyled align='center'>
+                  {row.createdDate}
+                </TableCellStyled>
+                <TableCellStyled align='center'>
+                  {row.modifiedDate}
+                </TableCellStyled>
+                <TableCellStyled align='center'>
+                  {row.modifiedBy}
+                </TableCellStyled>
+                <TableCellStyled align='center'>{row.type}</TableCellStyled>
+                <TableCellStyled sx={{ paddingLeft: '40px' }}>
+                  {row.group}
+                </TableCellStyled>
+              </TableRowStyled>
+            ))}
+          </TableBody>
+        </TableStyled>
+      </TableContainer>
+    </TableWrapperBox>
+  );
+};

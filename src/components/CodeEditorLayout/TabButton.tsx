@@ -5,7 +5,7 @@ import CssIcon from '@/public/icons/widgetEditor/Css.icon';
 import HtmlIcon from '@/public/icons/widgetEditor/Html.icon';
 import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import { Box, Button } from '@mui/material';
+import { Button } from '@mui/material';
 import { Stack } from '@mui/system';
 
 const TabButton = ({
@@ -27,7 +27,6 @@ const TabButton = ({
     return (
       <Button
         sx={{
-          //   backgroundColor: selected ? '#547FFF' : 'rgba(16, 22, 28, 1)',
           backgroundColor: useInTile
             ? selected
               ? '#4170FF'
@@ -39,7 +38,6 @@ const TabButton = ({
           borderRadius: '6px 6px 0 0',
           gap: '4px'
         }}
-        // onClick={() => null}
       >
         {IconName === 'html' && <HtmlIcon />}
         {IconName === 'javascript' && <JavascriptIcon />}

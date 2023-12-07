@@ -1,11 +1,10 @@
 import { TypographyMontserrat600 } from '@/src/styles/muiEditorStyles';
-import { Box, Button, Stack } from '@mui/material';
+import { Button } from '@mui/material';
 
 const ConfigurationUiMode = () => {
   return (
     <Button
       sx={{
-        // backgroundColor: 'red',
         width: '250px',
         height: '100px',
         borderRadius: '5px',

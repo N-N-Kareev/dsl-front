@@ -1,8 +1,7 @@
 'use client';
 
-import { options, themeRedactor } from '@/public/redactorStyle';
-import { Editor, useMonaco } from '@monaco-editor/react';
-import { useEffect, useState } from 'react';
+import { options } from '@/public/redactorStyle';
+import { Editor } from '@monaco-editor/react';
 import '../../../app/globals.css';
 
 export const RedactorWidgets = ({
@@ -18,16 +17,6 @@ export const RedactorWidgets = ({
   language: string;
   setContent: null | React.Dispatch<React.SetStateAction<string>>;
 }): JSX.Element => {
-  // const monaco = useMonaco();
-
-  // useEffect(() => {
-  // 	if (monaco) {
-  // 		monaco.editor.defineTheme("myCustomTheme", themeRedactor);
-
-  // 		monaco.editor.setTheme("myCustomTheme");
-  // 	}
-  // }, [monaco]);
-
   const handleEditorChange = (value: string | undefined, _: any) => {
     if (value !== undefined && setContent) {
       setContent(value);

@@ -2,7 +2,7 @@ import {
   ButtonMediumRounded,
   TypographyMontserrat500
 } from '@/src/styles/muiEditorStyles';
-import { Button, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 
 const ScriptsLibrarySubHeader = ({ pageName }: { pageName: string }) => {
   return (

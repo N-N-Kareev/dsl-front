@@ -1,4 +1,4 @@
-import { Filter } from '../Header/interfaces';
+import { Filter } from '../../Header/interfaces';
 
 export interface Props {
   search: boolean;

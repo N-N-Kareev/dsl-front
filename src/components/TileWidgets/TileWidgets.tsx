@@ -82,7 +82,6 @@ export const TileWidgets = ({
           />
         </Box>
       </Box>
-      {/* fkf */}
       <Box
         sx={{
           display: 'flex',
@@ -135,7 +134,6 @@ export const TileWidgets = ({
           />
         </Box>
       </Box>
-      {/* fkf */}
       <Box
         sx={{
           display: 'flex',
@@ -188,7 +186,6 @@ export const TileWidgets = ({
           />
         </Box>
       </Box>
-      {/* fkf */}
       <Box
         sx={{
           display: 'flex',

@@ -7,9 +7,9 @@ import { Header } from '@/src/components/Header/Header';
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
 import { widgetsData } from './const';
-import WidgetsTable from '@/src/components/WidgetsTable/WidgetsTable';
 import { Widget } from './interfaces';
 import { Pagination } from '@/src/components/Pagination/Pagination';
+import WidgetsTable from '@/src/components/AllTables/WidgetsTable/WidgetsTable';
 
 const Widgets = () => {
   const [openBar, setOpenBar] = useState<boolean>(true);

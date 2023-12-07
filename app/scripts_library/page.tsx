@@ -1,7 +1,6 @@
 'use client';
 
 import { Header } from '@/src/components/Header/Header';
-import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import ScriptsLibrarySubHeader from '@/src/components/AllSubHeaders/ScriptsLibrarySubHeader/ScriptsLibrarySubHeader';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';

@@ -1,23 +1,10 @@
-import { MenuOpenIcon } from '@/public/icons/MenuOpen.icon';
 import InfoIcon from '@/public/icons/scriptEditor/Info.icon';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import {
   OptionsMenuItem,
   TypographyMontserrat500
 } from '@/src/styles/muiEditorStyles';
-import { MenuOpen } from '@mui/icons-material';
-import {
-  Button,
-  Box,
-  FormControl,
-  FormHelperText,
-  Menu,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-  Icon
-} from '@mui/material';
-import { width } from '@mui/system';
+import { Button, Box, Menu } from '@mui/material';
 import { useState } from 'react';
 import ScriptConfigurationModal from '../../ScriptConfigurationModal/ScriptConfigurationModal';
 
@@ -69,7 +56,7 @@ const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
         }}
       >
         <TypographyMontserrat500
-          sx={{ textTransform: 'capitalize', fontSize: '14px' }}
+          sx={{ textTransform: 'initial', fontSize: '14px' }}
         >
           Info
         </TypographyMontserrat500>

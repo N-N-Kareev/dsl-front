@@ -51,7 +51,7 @@ const ScheduleMenu = ({
           sx={{ gap: '8px' }}
         >
           <TypographyMontserrat500
-            sx={{ fontSize: '14px', textTransform: 'capitalize' }}
+            sx={{ fontSize: '14px', textTransform: 'initial' }}
           >
             {menuOption}
           </TypographyMontserrat500>

@@ -15,7 +15,6 @@ const CodeMirrorScriptComponent = ({
   usingInSearchScripts?: boolean;
 }) => {
   const onChangeJs = useCallback((val: string, viewUpdate: ViewUpdate) => {
-    // console.log('val:', val);
     setJsContent(val);
   }, []);
 
@@ -25,8 +24,6 @@ const CodeMirrorScriptComponent = ({
       extensions={[javascript({ jsx: true })]}
       theme={jsCodeTheme}
       onChange={onChangeJs}
-      //посчитать нереально, ставить на глаз
-      //imposible to calc in fact, use eye method to get corrent view
       height={
         usingInSearchScripts ? 'calc(100vh - 670px)' : 'calc(100vh - 405px)'
       }

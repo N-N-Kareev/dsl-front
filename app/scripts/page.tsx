@@ -7,12 +7,11 @@ import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Header } from '@/src/components/Header/Header';
 import { Box } from '@mui/system';
 import { Text } from './style';
-import { ScriptsTable } from '@/src/components/ScriptsTable/ScriptsTable';
-import { Data } from './interfaces';
+import { ScriptsTable } from '@/src/components/AllTables/ScriptsTable/ScriptsTable';
 import {
   ScriptTableRowInterface,
   data
-} from '@/src/components/ScriptsTable/constants';
+} from '@/src/components/AllTables/ScriptsTable/constants';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 
 export default function Scripts(): JSX.Element {

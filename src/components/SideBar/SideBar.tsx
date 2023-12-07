@@ -52,7 +52,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
         flexDirection: 'column',
         width: openBar ? '310px' : '120px',
         height: '100vh',
-        borderRight: '1px solid rgba(255, 255, 255, 0.15)'
+        borderRight: openBar ? 'none' : '1px solid rgba(255, 255, 255, 0.15)'
       }}
     >
       <Box
@@ -174,7 +174,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                     justifyContent: 'start',
                     alignItems: 'center',
                     gap: '10px',
-                    textTransform: 'capitalize',
+                    textTransform: 'initial',
                     width: '100%',
                     whiteSpace: 'nowrap'
                   }}
@@ -267,7 +267,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                           '&:active': {
                                             backgroundColor: 'transparent'
                                           },
-                                          textTransform: 'capitalize',
+                                          textTransform: 'initial',
                                           width: '100%'
                                         }}
                                         key={subSubIndex}
@@ -416,4 +416,3 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
     </Box>
   );
 };
-////
