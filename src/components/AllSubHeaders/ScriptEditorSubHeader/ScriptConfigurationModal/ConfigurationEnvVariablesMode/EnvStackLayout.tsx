@@ -1,3 +1,5 @@
+import { CrossIcon } from '@/public/icons/Cross.icon';
+import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import {
   TextFieldConfCustom,
   TypographyMontserrat500
@@ -107,18 +109,12 @@ const EnvStackLayout = ({ id }: { id: number }) => {
                 }
               }}
             />
-            {/* {envVar.paramValue} */}
           </Stack>
         </Stack>
       </Stack>
-      <Stack
-        sx={{
-          width: '34px',
-          height: '34px',
-          backgroundColor: 'red',
-          borderRadius: '3px'
-        }}
-      ></Stack>
+      <SimpleMUIButton sx={{width: '34px', height: '34px'}}>
+        <CrossIcon/>
+      </SimpleMUIButton>
     </Stack>
   );
 };

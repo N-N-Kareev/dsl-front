@@ -8,6 +8,8 @@ import { useState } from 'react';
 import { EnvVarsMocked } from './const';
 import { EnvironmentVariableInterface } from './interfaces';
 import EnvStackLayout from './EnvStackLayout';
+import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
+import { PlusIcon } from '@/public/icons/Plus.icon';
 
 const ConfigurationEnvVariablesMode = () => {
   const [envVars, setEnvVars] =
@@ -26,23 +28,16 @@ const ConfigurationEnvVariablesMode = () => {
           marginTop: '24px'
         }}
       >
-        <Box
-          sx={{
-            width: '44px',
-            height: '44px',
-            backgroundColor: 'red',
-            borderRadius: '4px'
-          }}
-        >
-          {/*REPLACE WITH A NORMAL BTN!!!!*/}
-        </Box>
+       <SimpleMUIButton isicon >
+        <PlusIcon/>
+      </SimpleMUIButton> 
         <Stack
           flexDirection={'column'}
           gap={'4px'}
         >
           {envVars.length !== 0 &&
             envVars.map((envVar, key) => (
-              <EnvStackLayout
+               <EnvStackLayout
                 key={key}
                 id={key}
               />
