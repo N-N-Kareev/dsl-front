@@ -8,7 +8,7 @@ import { ContainerData, Title } from "./style";
 import { StyledBackdrop } from "@/public/style";
 import {
 	BigBlueButton,
-	BigGreenButton,
+	BigGreyButton,
 	BlueButton,
 	ModaLBox,
 	NumberBox,
@@ -91,9 +91,9 @@ export const GridModal = ({
 						gap: "4px",
 					}}
 				>
-					<BigGreenButton onClick={handleGridModal} disableTouchRipple={true}>
+					<BigGreyButton onClick={handleGridModal} disableTouchRipple={true}>
 						Back
-					</BigGreenButton>
+					</BigGreyButton>
 					<BigBlueButton onClick={handleGridModal} disableTouchRipple={true}>
 						Save
 					</BigBlueButton>

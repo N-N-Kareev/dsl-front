@@ -181,7 +181,7 @@ const GrayButton = styled(IconButton)(({}) => ({
 	},
 }));
 
-const BigGreenButton = styled(Button)(({}) => ({
+const BigGreyButton = styled(Button)(({}) => ({
 	display: "flex",
 	justifyContent: "center",
 	alignItems: "center",
@@ -261,6 +261,29 @@ const BigBlueIconButton = styled(IconButton)(({}) => ({
 	},
 }));
 
+const BigLightBlueButton = styled(Button)(({}) => ({
+	display: "flex",
+	justifyContent: "center",
+	alignItems: "center",
+	width: "140px",
+	height: "44px",
+	borderRadius: "6px",
+	textTransform: "capitalize",
+	fontFamily: "Montserrat",
+	fontSize: "16px",
+	fontWeight: "600",
+	color: "#FFF",
+	backgroundColor: "#4170FF",
+	"&.MuiButton-root": {
+		"&:hover": {
+			backgroundColor: "#547FFF",
+		},
+		"&:active": {
+			backgroundColor: "#6188FF",
+		},
+	},
+}));
+
 const ModaLBox = styled(Box)(({}) => ({
 	position: "absolute" as "absolute",
 	top: "50%",
@@ -275,6 +298,20 @@ const ModaLBox = styled(Box)(({}) => ({
 	background: "linear-gradient(72deg, #0A0F18 0%, #373B44 100%)",
 	borderRadius: "12px",
 }));
+
+const WhiteIconButton = styled(IconButton)(({}) => ({
+	width: "40px",
+	height: "40px",
+	borderRadius: "6px",
+	backgroundColor: "#D3D6E7",
+	"&:hover": {
+		backgroundColor: "#D3D6E7",
+	},
+	"&:active": {
+		backgroundColor: "#D3D6E7",
+	},
+}));
+
 export {
 	WrapperBox,
 	ContentWrapper,
@@ -294,12 +331,14 @@ export {
 	GreenButton,
 	BlueButton,
 	BigBlueButton,
-	BigGreenButton,
+	BigGreyButton,
 	ButtonStyled,
 	TitleStyled,
 	BigBlueIconButton,
 	ModaLBox,
 	GrayButton,
+	BigLightBlueButton,
+	WhiteIconButton,
 };
 
 export const theme = createTheme({

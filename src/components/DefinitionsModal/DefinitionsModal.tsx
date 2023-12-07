@@ -11,7 +11,7 @@ import {
 } from "@/src/styles/muiEditorStyles";
 import {
 	BigBlueButton,
-	BigGreenButton,
+	BigGreyButton,
 	GrayButton,
 	ModaLBox,
 } from "@/src/styles/muiStyledGlobal";
@@ -266,9 +266,9 @@ export const DefinitionsModal = ({
 						gap: "14px",
 					}}
 				>
-					<BigGreenButton onClick={closeModal} disableTouchRipple={true}>
+					<BigGreyButton onClick={closeModal} disableTouchRipple={true}>
 						Back
-					</BigGreenButton>
+					</BigGreyButton>
 					<BigBlueButton onClick={closeModal} disableTouchRipple={true}>
 						Save
 					</BigBlueButton>
