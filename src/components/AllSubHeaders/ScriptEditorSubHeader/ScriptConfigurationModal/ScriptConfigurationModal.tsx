@@ -123,16 +123,6 @@ const ScriptConfigurationModal = ({
                 Environment Variables
               </TypographyMontserrat600>
             </ConfigurationInnerButton>
-            <ConfigurationInnerButton
-              selected={selectedMode === 'Attached Files' ? true : false}
-              sx={{ justifyItems: 'center', gap: '8px' }}
-              onClick={() => setSelectedMode('Attached Files')}
-              disableTouchRipple
-            >
-              <TypographyMontserrat600 sx={{ fontSize: '12px' }}>
-                Attached Files
-              </TypographyMontserrat600>
-            </ConfigurationInnerButton>
           </Grid>
         </Box>
         {selectedMode === 'Task Details' && <ConfigurationTaskDetailsMode />}
