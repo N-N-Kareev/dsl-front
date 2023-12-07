@@ -61,7 +61,7 @@ const TabButton = ({
     return (
       <Button
         sx={{
-          backgroundColor: selected ? '#547FFF' : 'rgba(16, 22, 28, 1)',
+          backgroundColor: selected ? '#6188FF' : 'rgba(16, 22, 28, 0.50)',
           width: '150px',
           borderRadius: '6px 6px 0 0',
           gap: '4px',

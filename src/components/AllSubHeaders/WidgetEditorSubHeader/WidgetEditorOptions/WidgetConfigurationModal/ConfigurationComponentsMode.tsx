@@ -8,19 +8,20 @@ import {
   ConfigurationInnerButton,
   TextFieldConfCustom,
   TypographyMontserrat500,
-  TypographyMontserrat600,
+  TypographyMontserrat600
 } from '@/src/styles/muiEditorStyles';
 import { Box, Button, Stack } from '@mui/material';
 import { IconButtonStyled } from '@/src/components/SideBar/style';
 import {
   BigBlueIconButton,
   BlueButton,
-  IconButtonWithoutBackground,
+  IconButtonWithoutBackground
 } from '@/src/styles/muiStyledGlobal';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { MoreMenuIcon } from '@/public/icons/MoreMenu.icon';
 import { CalendarIcon } from '@/public/icons/Calendar.icon';
 import { ModalItem } from '@/src/components/ProfileModal/style';
+import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 
 const ConfigurationComponentsMode = (): JSX.Element => {
   const [openList, setOpenList] = useState<boolean>(true);
@@ -48,19 +49,19 @@ const ConfigurationComponentsMode = (): JSX.Element => {
         overflowX: 'hidden',
         overflowY: openList ? 'scroll' : 'hidden',
         '&::-webkit-scrollbar': {
-          width: '1px',
+          width: '1px'
         },
         '&::-webkit-scrollbar-thumb': {
           width: '1px',
           height: '38px',
-          background: '#FFF',
+          background: '#FFF'
         },
         '&::-webkit-scrollbar-track': {
-          backgroundColor: '#23272B',
+          backgroundColor: '#23272B'
         },
         '&::-webkit-scrollbar-button': {
-          backgroundColor: 'transparent',
-        },
+          backgroundColor: 'transparent'
+        }
       }}
     >
       <Stack flexDirection={'column'}>
@@ -83,7 +84,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
             justifyContent: 'center',
             alignItems: 'center',
             height: '30px',
-            marginBottom: '15px',
+            marginBottom: '15px'
           }}
         >
           <TypographyMontserrat600 fontSize={'12px'}>
@@ -106,7 +107,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
               alignItems: 'center',
               padding: '0 18px',
               justifyContent: 'space-between',
-              '&:hover': { cursor: 'pointer' },
+              '&:hover': { cursor: 'pointer' }
             }}
           >
             <TypographyMontserrat500
@@ -130,11 +131,14 @@ const ConfigurationComponentsMode = (): JSX.Element => {
               borderRadius: '10px',
               backgroundColor: 'rgba(16, 22, 28)',
               border: '1px solid rgba(255, 255, 255, 0.15)',
-              zIndex: '1',
+              zIndex: '1'
             }}
           >
             {componentList.map((item, index) => (
-              <ModalItem key={index} index={index}>
+              <ModalItem
+                key={index}
+                index={index}
+              >
                 {item}
               </ModalItem>
             ))}
@@ -146,16 +150,16 @@ const ConfigurationComponentsMode = (): JSX.Element => {
             width: '100%',
             borderRadius: '6px',
             gap: '6px',
-            marginBottom: '14px',
+            marginBottom: '14px'
           }}
         >
           <TypographyMontserrat500 fontSize={'14px'}>
             Widget name
           </TypographyMontserrat500>
           <TextFieldConfCustom
-            placeholder="Enter widget name"
+            placeholder='Enter widget name'
             InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-            variant="outlined"
+            variant='outlined'
             inputProps={{ style: { height: '34px', padding: '0 14px' } }}
           />
         </Stack>
@@ -165,16 +169,16 @@ const ConfigurationComponentsMode = (): JSX.Element => {
             width: '100%',
             borderRadius: '6px',
             gap: '6px',
-            marginBottom: '14px',
+            marginBottom: '14px'
           }}
         >
           <TypographyMontserrat500 fontSize={'14px'}>
             Group
           </TypographyMontserrat500>
           <TextFieldConfCustom
-            placeholder="Enter group"
+            placeholder='Enter group'
             InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-            variant="outlined"
+            variant='outlined'
             inputProps={{ style: { height: '34px', padding: '0 14px' } }}
           />
         </Stack>
@@ -184,16 +188,16 @@ const ConfigurationComponentsMode = (): JSX.Element => {
             width: '100%',
             borderRadius: '6px',
             gap: '6px',
-            marginBottom: '14px',
+            marginBottom: '14px'
           }}
         >
           <TypographyMontserrat500 fontSize={'14px'}>
             ID
           </TypographyMontserrat500>
           <TextFieldConfCustom
-            placeholder="Enter ID"
+            placeholder='Enter ID'
             InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-            variant="outlined"
+            variant='outlined'
             inputProps={{ style: { height: '34px', padding: '0 14px' } }}
           />
         </Stack>
@@ -203,7 +207,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
             width: '100%',
             borderRadius: '6px',
             gap: '6px',
-            marginBottom: '14px',
+            marginBottom: '14px'
           }}
         >
           {' '}
@@ -216,77 +220,101 @@ const ConfigurationComponentsMode = (): JSX.Element => {
               borderRadius: '6px',
               padding: '14px',
               backgroundColor: '#FFFFFF26',
-              marginBottom: '14px',
+              marginBottom: '14px'
             }}
           >
-            <Stack flexDirection={'column'} sx={{ gap: '14px' }}>
-              <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+            <Stack
+              flexDirection={'column'}
+              sx={{ gap: '14px' }}
+            >
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <TypographyMontserrat500 fontSize={'14px'}>
                   {'SVG'}
                 </TypographyMontserrat500>
                 <TextFieldConfCustom
-                  placeholder="Enter SVG"
+                  placeholder='Enter SVG'
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant="outlined"
+                  variant='outlined'
                   inputProps={{ style: { height: '34px', padding: '0 14px' } }}
                 />
               </Stack>
-              <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <TypographyMontserrat500 fontSize={'14px'}>
                   {'Header'}
                 </TypographyMontserrat500>
                 <TextFieldConfCustom
-                  placeholder="Enter header"
+                  placeholder='Enter header'
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant="outlined"
+                  variant='outlined'
                   inputProps={{ style: { height: '34px', padding: '0 14px' } }}
                 />
               </Stack>
-              <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <TypographyMontserrat500 fontSize={'14px'}>
                   {'Picture'}
                 </TypographyMontserrat500>
                 <TextFieldConfCustom
-                  placeholder="Enter picture"
+                  placeholder='Enter picture'
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant="outlined"
+                  variant='outlined'
                   inputProps={{ style: { height: '34px', padding: '0 14px' } }}
                 />
               </Stack>
-              <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <TypographyMontserrat500 fontSize={'14px'}>
                   {'Description'}
                 </TypographyMontserrat500>
                 <TextFieldConfCustom
-                  placeholder="Enter description"
+                  placeholder='Enter description'
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant="outlined"
+                  variant='outlined'
                   inputProps={{ style: { height: '34px', padding: '0 14px' } }}
                 />
               </Stack>
             </Stack>
           </Box>
-          <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+          <Stack
+            flexDirection={'column'}
+            sx={{ gap: '6px' }}
+          >
             <TypographyMontserrat500 fontSize={'14px'}>
               {'CSS UI widgets'}
             </TypographyMontserrat500>
             <TextFieldConfCustom
-              placeholder="Enter css ui widgets"
+              placeholder='Enter css ui widgets'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-              variant="outlined"
+              variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
             />
           </Stack>
           {openList && (
-            <Stack flexDirection={'column'} sx={{ gap: '14px' }}>
-              <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+            <Stack
+              flexDirection={'column'}
+              sx={{ gap: '14px' }}
+            >
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <TypographyMontserrat500 fontSize={'14px'}>
                   {'Filter'}
                 </TypographyMontserrat500>
                 <TextFieldConfCustom
-                  placeholder="Enter filter"
+                  placeholder='Enter filter'
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant="outlined"
+                  variant='outlined'
                   inputProps={{ style: { height: '34px', padding: '0 14px' } }}
                 />
               </Stack>
@@ -300,7 +328,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                     height: '34px',
                     backgroundColor: '#4170FF',
                     textTransform: 'capitalize',
-                    gap: '14px',
+                    gap: '14px'
                   }}
                 >
                   <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
@@ -308,13 +336,14 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   </TypographyMontserrat500>
                   <ArrowUpIcon />
                 </ConfigurationInnerButton>
-                <BigBlueIconButton
+                <SimpleMUIButton
+                  isicon
                   onClick={() => {
                     setOpenComponentModalTwo(!openComponentModalTwo);
                   }}
                 >
                   <MoreMenuIcon />
-                </BigBlueIconButton>
+                </SimpleMUIButton>
               </Stack>
               {openComponentModalTwo && (
                 <Stack
@@ -328,33 +357,45 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                     borderRadius: '10px',
                     backgroundColor: 'rgba(16, 22, 28)',
                     border: '1px solid rgba(255, 255, 255, 0.15)',
-                    zIndex: '1',
+                    zIndex: '1'
                   }}
                 >
                   {componentListTwo.map((item, index) => (
-                    <ModalItem key={index} index={index}>
+                    <ModalItem
+                      key={index}
+                      index={index}
+                    >
                       {item}
                     </ModalItem>
                   ))}
                 </Stack>
               )}
-              <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <TypographyMontserrat500 fontSize={'14px'}>
                   {'Name'}
                 </TypographyMontserrat500>
                 <TextFieldConfCustom
-                  placeholder="Enter name"
+                  placeholder='Enter name'
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant="outlined"
+                  variant='outlined'
                   inputProps={{ style: { height: '34px', padding: '0 14px' } }}
                 />
               </Stack>
-              <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <Stack
                   flexDirection={'row'}
                   sx={{ justifyContent: 'space-between' }}
                 >
-                  <Stack flexDirection={'row'} sx={{ gap: '6px' }}>
+                  <Stack
+                    flexDirection={'row'}
+                    sx={{ gap: '6px' }}
+                  >
                     <TypographyMontserrat500 fontSize={'14px'}>
                       {'Data'}
                     </TypographyMontserrat500>
@@ -365,44 +406,53 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   </IconButtonWithoutBackground>
                 </Stack>
                 <TextFieldConfCustom
-                  placeholder="Enter data"
+                  placeholder='Enter data'
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant="outlined"
-                  size="small"
+                  variant='outlined'
+                  size='small'
                   inputProps={{
                     style: {
                       height: '100px',
                       // padding: '0 14px',
-                      scrollbarWidth: 'none',
-                    },
+                      scrollbarWidth: 'none'
+                    }
                   }}
                   multiline
                   rows={6}
                 />
               </Stack>
-              <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <TypographyMontserrat500 fontSize={'14px'}>
                   {'Selector'}
                 </TypographyMontserrat500>
                 <TextFieldConfCustom
-                  placeholder="Enter selector"
+                  placeholder='Enter selector'
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant="outlined"
+                  variant='outlined'
                   inputProps={{ style: { height: '34px', padding: '0 14px' } }}
                 />
               </Stack>
-              <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <TypographyMontserrat500 fontSize={'14px'}>
                   {'Handler'}
                 </TypographyMontserrat500>
                 <TextFieldConfCustom
-                  placeholder="Enter handler"
+                  placeholder='Enter handler'
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant="outlined"
+                  variant='outlined'
                   inputProps={{ style: { height: '34px', padding: '0 14px' } }}
                 />
               </Stack>
-              <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <Stack
                   flexDirection={'row'}
                   sx={{ justifyContent: 'space-between' }}
@@ -415,22 +465,25 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   </IconButtonWithoutBackground>
                 </Stack>
                 <TextFieldConfCustom
-                  placeholder="Enter dara"
+                  placeholder='Enter dara'
                   InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant="outlined"
-                  size="small"
+                  variant='outlined'
+                  size='small'
                   inputProps={{
                     style: {
                       height: '100px',
                       // padding: '0 14px',
-                      scrollbarWidth: 'none',
-                    },
+                      scrollbarWidth: 'none'
+                    }
                   }}
                   multiline
                   rows={6}
                 />
               </Stack>
-              <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <TypographyMontserrat500 fontSize={'14px'}>
                   {'Generators '}
                 </TypographyMontserrat500>
@@ -440,70 +493,82 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                     borderRadius: '6px',
                     padding: '14px',
                     backgroundColor: '#FFFFFF26',
-                    marginBottom: '14px',
+                    marginBottom: '14px'
                   }}
                 >
-                  <Stack flexDirection={'column'} sx={{ gap: '14px' }}>
+                  <Stack
+                    flexDirection={'column'}
+                    sx={{ gap: '14px' }}
+                  >
                     <Stack
                       flexDirection={'row'}
                       sx={{
                         justifyContent: 'space-between',
                         marginBottom: '10px',
-                        alignItems: 'center',
+                        alignItems: 'center'
                       }}
                     >
                       <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                         events
                       </TypographyMontserrat500>
-                      <BigBlueIconButton>
+                      <SimpleMUIButton isicon>
                         <MoreMenuIcon />
-                      </BigBlueIconButton>
+                      </SimpleMUIButton>
                     </Stack>
-                    <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+                    <Stack
+                      flexDirection={'column'}
+                      sx={{ gap: '6px' }}
+                    >
                       <TypographyMontserrat500 fontSize={'14px'}>
                         {'event_type'}
                       </TypographyMontserrat500>
                       <TextFieldConfCustom
-                        placeholder="Enter event_type"
+                        placeholder='Enter event_type'
                         InputLabelProps={{
                           shrink: false,
-                          style: { height: '34px' },
+                          style: { height: '34px' }
                         }}
-                        variant="outlined"
+                        variant='outlined'
                         inputProps={{
-                          style: { height: '34px', padding: '0 14px' },
+                          style: { height: '34px', padding: '0 14px' }
                         }}
                       />
                     </Stack>
-                    <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+                    <Stack
+                      flexDirection={'column'}
+                      sx={{ gap: '6px' }}
+                    >
                       <TypographyMontserrat500 fontSize={'14px'}>
                         {'action'}
                       </TypographyMontserrat500>
                       <TextFieldConfCustom
-                        placeholder="Enter action"
+                        placeholder='Enter action'
                         InputLabelProps={{
                           shrink: false,
-                          style: { height: '34px' },
+                          style: { height: '34px' }
                         }}
-                        variant="outlined"
+                        variant='outlined'
                         inputProps={{
-                          style: { height: '34px', padding: '0 14px' },
+                          style: { height: '34px', padding: '0 14px' }
                         }}
                       />
                     </Stack>
-                    <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+                    <Stack
+                      flexDirection={'column'}
+                      sx={{ gap: '6px' }}
+                    >
                       <TypographyMontserrat500 fontSize={'14px'}>
                         {'selector'}
                       </TypographyMontserrat500>
                       <TextFieldConfCustom
-                        placeholder="Enter selector"
+                        placeholder='Enter selector'
                         InputLabelProps={{
                           shrink: false,
-                          style: { height: '34px' },
+                          style: { height: '34px' }
                         }}
-                        variant="outlined"
+                        variant='outlined'
                         inputProps={{
-                          style: { height: '34px', padding: '0 14px' },
+                          style: { height: '34px', padding: '0 14px' }
                         }}
                       />
                     </Stack>
@@ -514,19 +579,20 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   sx={{
                     justifyContent: 'space-between',
                     marginBottom: '10px',
-                    alignItems: 'center',
+                    alignItems: 'center'
                   }}
                 >
                   <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                     Input #1
                   </TypographyMontserrat500>
-                  <BigBlueIconButton
+                  <SimpleMUIButton
+                    isicon
                     onClick={() => {
                       setOpenComponentModalThree(!openComponentModalThree);
                     }}
                   >
                     <MoreMenuIcon />
-                  </BigBlueIconButton>
+                  </SimpleMUIButton>
                 </Stack>
                 {openComponentModalThree && (
                   <Stack
@@ -540,11 +606,14 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                       borderRadius: '10px',
                       backgroundColor: 'rgba(16, 22, 28)',
                       border: '1px solid rgba(255, 255, 255, 0.15)',
-                      zIndex: '1',
+                      zIndex: '1'
                     }}
                   >
                     {componentListThree.map((item, index) => (
-                      <ModalItem key={index} index={index}>
+                      <ModalItem
+                        key={index}
+                        index={index}
+                      >
                         {item}
                       </ModalItem>
                     ))}
@@ -556,11 +625,17 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                     borderRadius: '6px',
                     padding: '14px',
                     backgroundColor: '#FFFFFF26',
-                    marginBottom: '14px',
+                    marginBottom: '14px'
                   }}
                 >
-                  <Stack flexDirection={'column'} sx={{ gap: '14px' }}>
-                    <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+                  <Stack
+                    flexDirection={'column'}
+                    sx={{ gap: '14px' }}
+                  >
+                    <Stack
+                      flexDirection={'column'}
+                      sx={{ gap: '6px' }}
+                    >
                       <Stack
                         flexDirection={'row'}
                         sx={{ justifyContent: 'space-between' }}
@@ -573,53 +648,59 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                         </IconButtonWithoutBackground>
                       </Stack>
                       <TextFieldConfCustom
-                        placeholder="Enter data"
+                        placeholder='Enter data'
                         InputLabelProps={{
                           shrink: false,
-                          style: { height: '34px' },
+                          style: { height: '34px' }
                         }}
-                        size="small"
-                        variant="outlined"
+                        size='small'
+                        variant='outlined'
                         inputProps={{
                           style: {
                             height: '100px',
                             // padding: '0 14px',
-                            scrollbarWidth: 'none',
-                          },
+                            scrollbarWidth: 'none'
+                          }
                         }}
                         multiline
                         rows={6}
                       />
                     </Stack>
-                    <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+                    <Stack
+                      flexDirection={'column'}
+                      sx={{ gap: '6px' }}
+                    >
                       <TypographyMontserrat500 fontSize={'14px'}>
                         {'Type'}
                       </TypographyMontserrat500>
                       <TextFieldConfCustom
-                        placeholder="Enter type"
+                        placeholder='Enter type'
                         InputLabelProps={{
                           shrink: false,
-                          style: { height: '34px' },
+                          style: { height: '34px' }
                         }}
-                        variant="outlined"
+                        variant='outlined'
                         inputProps={{
-                          style: { height: '34px', padding: '0 14px' },
+                          style: { height: '34px', padding: '0 14px' }
                         }}
                       />
                     </Stack>
-                    <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+                    <Stack
+                      flexDirection={'column'}
+                      sx={{ gap: '6px' }}
+                    >
                       <TypographyMontserrat500 fontSize={'14px'}>
                         {'Color'}
                       </TypographyMontserrat500>
                       <TextFieldConfCustom
-                        placeholder="Enter color"
+                        placeholder='Enter color'
                         InputLabelProps={{
                           shrink: false,
-                          style: { height: '34px' },
+                          style: { height: '34px' }
                         }}
-                        variant="outlined"
+                        variant='outlined'
                         inputProps={{
-                          style: { height: '34px', padding: '0 14px' },
+                          style: { height: '34px', padding: '0 14px' }
                         }}
                       />
                     </Stack>
@@ -630,19 +711,20 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   sx={{
                     justifyContent: 'space-between',
                     marginBottom: '10px',
-                    alignItems: 'center',
+                    alignItems: 'center'
                   }}
                 >
                   <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                     Output #1
                   </TypographyMontserrat500>
-                  <BigBlueIconButton
+                  <SimpleMUIButton
+                    isicon
                     onClick={() => {
                       setOpenComponentModalFour(!openComponentModalFour);
                     }}
                   >
                     <MoreMenuIcon />
-                  </BigBlueIconButton>
+                  </SimpleMUIButton>
                 </Stack>
                 {openComponentModalFour && (
                   <Stack
@@ -656,11 +738,14 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                       borderRadius: '10px',
                       backgroundColor: 'rgba(16, 22, 28)',
                       border: '1px solid rgba(255, 255, 255, 0.15)',
-                      zIndex: '1',
+                      zIndex: '1'
                     }}
                   >
                     {componentListThree.map((item, index) => (
-                      <ModalItem key={index} index={index}>
+                      <ModalItem
+                        key={index}
+                        index={index}
+                      >
                         {item}
                       </ModalItem>
                     ))}
@@ -672,15 +757,21 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                     borderRadius: '6px',
                     padding: '14px',
                     backgroundColor: '#FFFFFF26',
-                    marginBottom: '14px',
+                    marginBottom: '14px'
                   }}
                 >
-                  <Stack flexDirection={'column'} sx={{ gap: '14px' }}>
-                    <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+                  <Stack
+                    flexDirection={'column'}
+                    sx={{ gap: '14px' }}
+                  >
+                    <Stack
+                      flexDirection={'column'}
+                      sx={{ gap: '6px' }}
+                    >
                       <Stack
                         flexDirection={'row'}
                         sx={{
-                          justifyContent: 'space-between',
+                          justifyContent: 'space-between'
                         }}
                       >
                         <TypographyMontserrat500 fontSize={'14px'}>
@@ -691,53 +782,59 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                         </IconButtonWithoutBackground>
                       </Stack>
                       <TextFieldConfCustom
-                        placeholder="Enter data"
+                        placeholder='Enter data'
                         InputLabelProps={{
                           shrink: false,
-                          style: { height: '34px' },
+                          style: { height: '34px' }
                         }}
-                        variant="outlined"
-                        size="small"
+                        variant='outlined'
+                        size='small'
                         inputProps={{
                           style: {
                             height: '100px',
                             // padding: '0 14px',
-                            scrollbarWidth: 'none',
-                          },
+                            scrollbarWidth: 'none'
+                          }
                         }}
                         multiline
                         rows={6}
                       />
                     </Stack>
-                    <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+                    <Stack
+                      flexDirection={'column'}
+                      sx={{ gap: '6px' }}
+                    >
                       <TypographyMontserrat500 fontSize={'14px'}>
                         {'Type'}
                       </TypographyMontserrat500>
                       <TextFieldConfCustom
-                        placeholder="Enter type"
+                        placeholder='Enter type'
                         InputLabelProps={{
                           shrink: false,
-                          style: { height: '34px' },
+                          style: { height: '34px' }
                         }}
-                        variant="outlined"
+                        variant='outlined'
                         inputProps={{
-                          style: { height: '34px', padding: '0 14px' },
+                          style: { height: '34px', padding: '0 14px' }
                         }}
                       />
                     </Stack>
-                    <Stack flexDirection={'column'} sx={{ gap: '6px' }}>
+                    <Stack
+                      flexDirection={'column'}
+                      sx={{ gap: '6px' }}
+                    >
                       <TypographyMontserrat500 fontSize={'14px'}>
                         {'Color'}
                       </TypographyMontserrat500>
                       <TextFieldConfCustom
-                        placeholder="Enter color"
+                        placeholder='Enter color'
                         InputLabelProps={{
                           shrink: false,
-                          style: { height: '34px' },
+                          style: { height: '34px' }
                         }}
-                        variant="outlined"
+                        variant='outlined'
                         inputProps={{
-                          style: { height: '34px', padding: '0 14px' },
+                          style: { height: '34px', padding: '0 14px' }
                         }}
                       />
                     </Stack>

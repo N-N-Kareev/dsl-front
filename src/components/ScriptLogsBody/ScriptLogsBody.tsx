@@ -15,9 +15,12 @@ const ScriptLogsBody = (props: any): JSX.Element => {
     <Stack
       direction={'column'}
       sx={{
-        margin: '4px 40px 100px 40px',
+        // margin: "4px 40px 100px 40px",
         borderRadius: '6px',
+        width: '100%',
         height: '100%',
+        marginTop: '4px',
+        marginBottom: '100px'
       }}
     >
       <Stack
@@ -27,7 +30,7 @@ const ScriptLogsBody = (props: any): JSX.Element => {
           paddingBottom: '4px',
           background: 'rgba(16, 22, 28, 0.50)',
           gap: '4px',
-          borderRadius: '6px 6px 0px 0px',
+          borderRadius: '6px 6px 0px 0px'
         }}
       >
         {buttons.map((button, index) => {
@@ -41,7 +44,7 @@ const ScriptLogsBody = (props: any): JSX.Element => {
                     fontSize: '14px',
                     fontStyle: 'normal',
                     fontWeight: '500',
-                    textTransform: 'none',
+                    textTransform: 'none'
                   }}
                 >
                   {button}
@@ -56,7 +59,7 @@ const ScriptLogsBody = (props: any): JSX.Element => {
                       maxHeight: '34px',
                       minWidth: '200px',
                       minHeight: '34px',
-                      background: '#10161C',
+                      background: '#10161C'
                     }
                   : {
                       borderRadius: '6px 6px 0px 0px',
@@ -64,7 +67,7 @@ const ScriptLogsBody = (props: any): JSX.Element => {
                       maxHeight: '34px',
                       minWidth: '200px',
                       minHeight: '34px',
-                      background: '#4170FF',
+                      background: '#4170FF'
                     }
               }
             />
@@ -85,16 +88,16 @@ const ScriptLogsBody = (props: any): JSX.Element => {
           height: '100%',
           scrollbarWidth: 'none',
           '&::-webkit-scrollbar': {
-            display: 'none',
-          },
+            display: 'none'
+          }
         }}
       >
         {state === 'Action' ? (
           <ScriptActionTable />
         ) : state === 'Logs' ? (
-          <ScriptTerminal type="logs" />
+          <ScriptTerminal type='logs' />
         ) : (
-          <ScriptTerminal type="errors" />
+          <ScriptTerminal type='errors' />
         )}
       </Stack>
     </Stack>

@@ -7,13 +7,13 @@ import { StyledBackdrop } from '@/public/style';
 import {
   TextFieldConfCustom,
   TypographyMontserrat500,
-  TypographyMontserrat600,
+  TypographyMontserrat600
 } from '@/src/styles/muiEditorStyles';
 import {
   BigBlueButton,
-  BigGreenButton,
+  BigGreyButton,
   GrayButton,
-  ModaLBox,
+  ModaLBox
 } from '@/src/styles/muiStyledGlobal';
 import { Box, Button, Modal, Stack } from '@mui/material';
 import { useState } from 'react';
@@ -22,7 +22,7 @@ import { ModalItem } from '../ProfileModal/style';
 
 export const DefinitionsModal = ({
   open,
-  closeModal,
+  closeModal
 }: {
   open: boolean;
   closeModal: () => void;
@@ -30,23 +30,30 @@ export const DefinitionsModal = ({
   const [openLanguageModal, setOpenLaguageModal] = useState<boolean>(false);
   const [openTypeModal, setOpenTypeModal] = useState<boolean>(false);
   return (
-    <Modal open={open} BackdropComponent={StyledBackdrop} onClose={closeModal}>
+    <Modal
+      open={open}
+      BackdropComponent={StyledBackdrop}
+      onClose={closeModal}
+    >
       <ModaLBox sx={{ width: '480px', gap: '24px' }}>
         <Stack
           direction={'row'}
           sx={{
             width: '100%',
-            justifyContent: 'space-between',
+            justifyContent: 'space-between'
           }}
         >
           <TypographyMontserrat600
             sx={{
-              fontSize: '16px',
+              fontSize: '16px'
             }}
           >
             Definitions
           </TypographyMontserrat600>
-          <GrayButton disableTouchRipple={true} onClick={closeModal}>
+          <GrayButton
+            disableTouchRipple={true}
+            onClick={closeModal}
+          >
             <PictureSmallIcon />
           </GrayButton>
         </Stack>
@@ -56,20 +63,23 @@ export const DefinitionsModal = ({
             justifyContent: 'center',
             alignItems: 'center',
             gap: '14px',
-            width: '100%',
+            width: '100%'
           }}
         >
           <Stack
             flexDirection={'column'}
             sx={{
               width: '100%',
-              gap: '6px',
+              gap: '6px'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
               Language
             </TypographyMontserrat500>
-            <Stack flexDirection={'row'} sx={{ height: '34px', width: '100%' }}>
+            <Stack
+              flexDirection={'row'}
+              sx={{ height: '34px', width: '100%' }}
+            >
               <Button
                 disableTouchRipple={true}
                 onClick={() => {
@@ -84,11 +94,11 @@ export const DefinitionsModal = ({
                   padding: '0 18px',
                   justifyContent: 'space-between',
                   '&:hover': {
-                    backgroundColor: '#FFFFFF26',
+                    backgroundColor: '#FFFFFF26'
                   },
                   '&:active': {
-                    backgroundColor: '#FFFFFF26',
-                  },
+                    backgroundColor: '#FFFFFF26'
+                  }
                 }}
               >
                 <TypographyMontserrat500
@@ -113,11 +123,14 @@ export const DefinitionsModal = ({
                 borderRadius: '10px',
                 backgroundColor: 'rgba(16, 22, 28)',
                 border: '1px solid rgba(255, 255, 255, 0.15)',
-                zIndex: '1',
+                zIndex: '1'
               }}
             >
               {laguages.map((item, index) => (
-                <ModalItem key={index} index={index}>
+                <ModalItem
+                  key={index}
+                  index={index}
+                >
                   {item}
                 </ModalItem>
               ))}
@@ -127,13 +140,16 @@ export const DefinitionsModal = ({
             flexDirection={'column'}
             sx={{
               width: '100%',
-              gap: '6px',
+              gap: '6px'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
               Type
             </TypographyMontserrat500>
-            <Stack flexDirection={'row'} sx={{ height: '34px', width: '100%' }}>
+            <Stack
+              flexDirection={'row'}
+              sx={{ height: '34px', width: '100%' }}
+            >
               <Button
                 disableTouchRipple={true}
                 onClick={() => {
@@ -148,11 +164,11 @@ export const DefinitionsModal = ({
                   padding: '0 18px',
                   justifyContent: 'space-between',
                   '&:hover': {
-                    backgroundColor: '#FFFFFF26',
+                    backgroundColor: '#FFFFFF26'
                   },
                   '&:active': {
-                    backgroundColor: '#FFFFFF26',
-                  },
+                    backgroundColor: '#FFFFFF26'
+                  }
                 }}
               >
                 <TypographyMontserrat500
@@ -176,11 +192,14 @@ export const DefinitionsModal = ({
                   borderRadius: '10px',
                   backgroundColor: 'rgba(16, 22, 28)',
                   border: '1px solid rgba(255, 255, 255, 0.15)',
-                  zIndex: '1',
+                  zIndex: '1'
                 }}
               >
                 {types.map((item, index) => (
-                  <ModalItem key={index} index={index}>
+                  <ModalItem
+                    key={index}
+                    index={index}
+                  >
                     {item}
                   </ModalItem>
                 ))}
@@ -193,16 +212,16 @@ export const DefinitionsModal = ({
               width: '100%',
               borderRadius: '6px',
               gap: '6px',
-              marginBottom: '14px',
+              marginBottom: '14px'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
               Name
             </TypographyMontserrat500>
             <TextFieldConfCustom
-              placeholder="Enter name"
+              placeholder='Enter name'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-              variant="outlined"
+              variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
             />
           </Stack>
@@ -211,24 +230,24 @@ export const DefinitionsModal = ({
             sx={{
               width: '100%',
               borderRadius: '6px',
-              gap: '6px',
+              gap: '6px'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
               Description
             </TypographyMontserrat500>
             <TextFieldConfCustom
-              placeholder="Enter..."
+              placeholder='Enter...'
               InputLabelProps={{
                 shrink: false,
-                style: { height: '34px' },
+                style: { height: '34px' }
               }}
-              variant="outlined"
+              variant='outlined'
               inputProps={{
                 style: {
                   height: '100px',
-                  scrollbarWidth: 'none',
-                },
+                  scrollbarWidth: 'none'
+                }
               }}
               multiline
               rows={6}
@@ -244,14 +263,17 @@ export const DefinitionsModal = ({
             border: '1px dashed #4170FF',
             backgroundColor: '#4170FF33',
             '&: hover': {
-              backgroundColor: '#4170FF33',
+              backgroundColor: '#4170FF33'
             },
             '&:active': {
-              backgroundColor: '#4170FF33',
-            },
+              backgroundColor: '#4170FF33'
+            }
           }}
         >
-          <Stack direction={'row'} sx={{ gap: '8px' }}>
+          <Stack
+            direction={'row'}
+            sx={{ gap: '8px' }}
+          >
             <FolderOutlinedIcon />
             <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
               Сhoose file
@@ -263,13 +285,19 @@ export const DefinitionsModal = ({
           sx={{
             justifyContent: 'end',
             width: '100%',
-            gap: '14px',
+            gap: '14px'
           }}
         >
-          <BigGreenButton onClick={closeModal} disableTouchRipple={true}>
+          <BigGreyButton
+            onClick={closeModal}
+            disableTouchRipple={true}
+          >
             Back
-          </BigGreenButton>
-          <BigBlueButton onClick={closeModal} disableTouchRipple={true}>
+          </BigGreyButton>
+          <BigBlueButton
+            onClick={closeModal}
+            disableTouchRipple={true}
+          >
             Save
           </BigBlueButton>
         </Stack>

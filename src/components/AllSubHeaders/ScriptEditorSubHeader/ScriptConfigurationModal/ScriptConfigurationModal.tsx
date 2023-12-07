@@ -4,19 +4,18 @@ import { StyledBackdrop } from '@/public/style';
 import {
   ConfigurationInnerButton,
   TypographyMontserrat500,
-  TypographyMontserrat600,
+  TypographyMontserrat600
 } from '@/src/styles/muiEditorStyles';
 import { BlueButton } from '@/src/styles/muiStyledGlobal';
 import { Box, Grid, Modal, Stack } from '@mui/material';
 import { useState } from 'react';
 import ConfigurationTaskDetailsMode from './ConfigurationTaskDetailsMode';
-import ConfigurationScheduleMode from './ConfigurationScheduleMode';
-import ConfigurationEnvVariablesMode from './ConfigurationEnvVariablesMode';
-import ConfigurationAttachedFilesMode from './ConfigurationAttachedFilesMode';
+import ConfigurationScheduleMode from './ConfigurationScheduleMode/ConfigurationScheduleMode';
+import ConfigurationEnvVariablesMode from './ConfigurationEnvVariablesMode/ConfigurationEnvVariablesMode';
 
 const ScriptConfigurationModal = ({
   openModal,
-  handleCloseModal,
+  handleCloseModal
 }: {
   openModal: boolean;
   handleCloseModal: () => void;
@@ -35,14 +34,14 @@ const ScriptConfigurationModal = ({
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: '750px',
+          width: '759px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           padding: '24px',
           border: '1px solid rgba(255, 255, 255, 0.15)',
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
-          borderRadius: '12px',
+          borderRadius: '12px'
         }}
       >
         <Stack
@@ -54,7 +53,7 @@ const ScriptConfigurationModal = ({
             sx={{
               width: '100%',
               justifyContent: 'space-between',
-              alignItems: 'center',
+              alignItems: 'center'
             }}
           >
             <Stack
@@ -67,7 +66,10 @@ const ScriptConfigurationModal = ({
               </TypographyMontserrat500>
               <InfoIcon />
             </Stack>
-            <BlueButton disableTouchRipple={true} onClick={handleCloseModal}>
+            <BlueButton
+              disableTouchRipple={true}
+              onClick={handleCloseModal}
+            >
               <CrossIcon />
             </BlueButton>
           </Stack>
@@ -78,23 +80,24 @@ const ScriptConfigurationModal = ({
             padding: '5px',
             borderRadius: '6px',
             backgroundColor: '#10161C80',
-            marginBottom: '14px',
+            marginBottom: '14px'
           }}
         >
           <Grid
             gridTemplateColumns={
-              '[start] 25% [taskDetailsLine] 25% [scheduleLine] 25% [environmentVariablesLine] 25% [attachedFilesLine]'
+              '[start] 33% [taskDetailsLine] 33% [scheduleLine] 33% [environmentVariablesLine]'
             }
             sx={{
               display: 'inline-grid',
               width: '100%',
-              gap: '5px',
+              gap: '5px'
             }}
           >
             <ConfigurationInnerButton
               selected={selectedMode === 'Task Details' ? true : false}
               sx={{ justifyItems: 'center', gap: '8px' }}
               onClick={() => setSelectedMode('Task Details')}
+              disableTouchRipple
             >
               <TypographyMontserrat600 sx={{ fontSize: '12px' }}>
                 Task Details
@@ -104,6 +107,7 @@ const ScriptConfigurationModal = ({
               selected={selectedMode === 'Schedule' ? true : false}
               sx={{ justifyItems: 'center', gap: '8px' }}
               onClick={() => setSelectedMode('Schedule')}
+              disableTouchRipple
             >
               <TypographyMontserrat600 sx={{ fontSize: '12px' }}>
                 Schedule
@@ -113,6 +117,7 @@ const ScriptConfigurationModal = ({
               selected={selectedMode === 'Environment Variables' ? true : false}
               sx={{ justifyItems: 'center', gap: '8px' }}
               onClick={() => setSelectedMode('Environment Variables')}
+              disableTouchRipple
             >
               <TypographyMontserrat600 sx={{ fontSize: '12px' }}>
                 Environment Variables
@@ -122,6 +127,7 @@ const ScriptConfigurationModal = ({
               selected={selectedMode === 'Attached Files' ? true : false}
               sx={{ justifyItems: 'center', gap: '8px' }}
               onClick={() => setSelectedMode('Attached Files')}
+              disableTouchRipple
             >
               <TypographyMontserrat600 sx={{ fontSize: '12px' }}>
                 Attached Files
@@ -130,12 +136,13 @@ const ScriptConfigurationModal = ({
           </Grid>
         </Box>
         {selectedMode === 'Task Details' && <ConfigurationTaskDetailsMode />}
-        {selectedMode === 'Schedule' && <ConfigurationScheduleMode />}
+        {selectedMode === 'Schedule' && (
+          <Stack sx={{ width: '100%' }}>
+            <ConfigurationScheduleMode />
+          </Stack>
+        )}
         {selectedMode === 'Environment Variables' && (
           <ConfigurationEnvVariablesMode />
-        )}
-        {selectedMode === 'Attached Files' && (
-          <ConfigurationAttachedFilesMode />
         )}
       </Box>
     </Modal>

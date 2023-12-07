@@ -8,10 +8,10 @@ import { ContainerData, Title } from './style';
 import { StyledBackdrop } from '@/public/style';
 import {
   BigBlueButton,
-  BigGreenButton,
+  BigGreyButton,
   BlueButton,
   ModaLBox,
-  NumberBox,
+  NumberBox
 } from '@/src/styles/muiStyledGlobal';
 import { TypographyMontserrat600 } from '@/src/styles/muiEditorStyles';
 
@@ -19,7 +19,7 @@ export const GridModal = ({
   x,
   y,
   openGridModal,
-  handleGridModal,
+  handleGridModal
 }: Props): JSX.Element => {
   return (
     <Modal
@@ -30,7 +30,7 @@ export const GridModal = ({
       <ModaLBox
         sx={{
           width: '480px',
-          height: '501px',
+          height: '501px'
         }}
       >
         <Box
@@ -38,17 +38,20 @@ export const GridModal = ({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            width: '100%',
+            width: '100%'
           }}
         >
           <TypographyMontserrat600
             sx={{
-              fontSize: '16px',
+              fontSize: '16px'
             }}
           >
             Grid
           </TypographyMontserrat600>
-          <BlueButton disableTouchRipple={true} onClick={handleGridModal}>
+          <BlueButton
+            disableTouchRipple={true}
+            onClick={handleGridModal}
+          >
             <CrossIcon />
           </BlueButton>
         </Box>
@@ -59,7 +62,7 @@ export const GridModal = ({
             alignItems: 'center',
             gap: '24px',
             width: '100%',
-            marginTop: '26px',
+            marginTop: '26px'
           }}
         >
           <ContainerData>
@@ -79,7 +82,7 @@ export const GridModal = ({
             height: '339px',
             backgroundColor: '#10161C',
             borderRadius: '12px',
-            margin: '14px 0',
+            margin: '14px 0'
           }}
         />
         <Box
@@ -88,13 +91,19 @@ export const GridModal = ({
             justifyContent: 'end',
             alignItems: 'center',
             width: '100%',
-            gap: '4px',
+            gap: '4px'
           }}
         >
-          <BigGreenButton onClick={handleGridModal} disableTouchRipple={true}>
+          <BigGreyButton
+            onClick={handleGridModal}
+            disableTouchRipple={true}
+          >
             Back
-          </BigGreenButton>
-          <BigBlueButton onClick={handleGridModal} disableTouchRipple={true}>
+          </BigGreyButton>
+          <BigBlueButton
+            onClick={handleGridModal}
+            disableTouchRipple={true}
+          >
             Save
           </BigBlueButton>
         </Box>

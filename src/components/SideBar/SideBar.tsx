@@ -52,6 +52,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
         flexDirection: 'column',
         width: openBar ? '310px' : '120px',
         height: '100vh',
+        borderRight: '1px solid rgba(255, 255, 255, 0.15)'
       }}
     >
       <Box
@@ -60,7 +61,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
           justifyContent: 'space-between',
           alignItems: 'center',
           padding: '40.52px 5px 47.16px 30px',
-          width: '271px',
+          width: '271px'
         }}
       >
         <Box
@@ -69,7 +70,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
             flexDirection: openBar ? 'row' : 'column',
             justifyContent: 'center',
             alignItems: openBar ? 'center' : 'start',
-            gap: openBar ? '15px' : '8px',
+            gap: openBar ? '15px' : '8px'
           }}
         >
           <Typography
@@ -77,7 +78,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
               fontFamily: 'Montserrat',
               fontSize: '16px',
               fontWeght: '500',
-              color: '#FFF',
+              color: '#FFF'
             }}
           >
             DSL
@@ -89,14 +90,14 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
               alignItems: 'center',
               width: '67px',
               height: '19.122px',
-              backgroundColor: '#4170FF',
+              backgroundColor: '#4170FF'
             }}
           >
             <Typography
               sx={{
                 fontFamily: 'Montserrat',
                 fontSize: '16px',
-                fontWeight: '400',
+                fontWeight: '400'
               }}
             >
               PANEL
@@ -121,8 +122,8 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
           overflowX: 'hidden',
           overflowY: 'auto',
           '&::-webkit-scrollbar': {
-            display: 'none',
-          },
+            display: 'none'
+          }
         }}
       >
         {openSideBar.map((item, index) => {
@@ -142,14 +143,14 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     height: '34px',
-                    paddingLeft: '40px',
+                    paddingLeft: '40px'
                   }),
                   ...(isPosition2 && {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     height: '34px',
-                    paddingLeft: '70px',
+                    paddingLeft: '70px'
                   }),
                   ...(isLinkActive && {
                     position: 'relative',
@@ -162,9 +163,9 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                       left: 0,
                       width: '8px',
                       height: '100%',
-                      background: 'rgba(42, 43, 107, 0.6)',
-                    },
-                  }),
+                      background: 'rgba(42, 43, 107, 0.6)'
+                    }
+                  })
                 }}
               >
                 <Button
@@ -175,7 +176,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                     gap: '10px',
                     textTransform: 'capitalize',
                     width: '100%',
-                    whiteSpace: 'nowrap',
+                    whiteSpace: 'nowrap'
                   }}
                   onClick={() => {
                     router.push(item.path);
@@ -208,15 +209,15 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
                                 height: '34px',
-                                paddingLeft: '70px',
+                                paddingLeft: '70px'
                               }),
                               ...(isLinkActive2 && {
                                 display: 'flex',
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
                                 height: '34px',
-                                paddingLeft: '98px',
-                              }),
+                                paddingLeft: '98px'
+                              })
                             }}
                           >
                             <Box
@@ -224,7 +225,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                 display: 'flex',
                                 justifyContent: 'center',
                                 alignItems: 'center',
-                                gap: '10px',
+                                gap: '10px'
                               }}
                             >
                               {subItem.icon}
@@ -238,7 +239,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                 disableTouchRipple={true}
                               >
                                 {subSubMenuOpen?.find(
-                                  (elm) => elm === subIndex,
+                                  (elm) => elm === subIndex
                                 ) ? (
                                   <ArrowUpIcon />
                                 ) : (
@@ -261,13 +262,13 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                         sx={{
                                           padding: '0',
                                           '&:hover': {
-                                            backgroundColor: 'transparent',
+                                            backgroundColor: 'transparent'
                                           },
                                           '&:active': {
-                                            backgroundColor: 'transparent',
+                                            backgroundColor: 'transparent'
                                           },
                                           textTransform: 'capitalize',
-                                          width: '100%',
+                                          width: '100%'
                                         }}
                                         key={subSubIndex}
                                         disableTouchRipple={true}
@@ -282,7 +283,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                               justifyContent: 'space-between',
                                               alignItems: 'center',
                                               height: '34px',
-                                              paddingLeft: '98px',
+                                              paddingLeft: '98px'
                                             }),
                                             ...(isLinkActive3 && {
                                               position: 'relative',
@@ -297,10 +298,10 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                                 width: '8px',
                                                 height: '100%',
                                                 background:
-                                                  'rgba(42, 43, 107, 0.6)',
-                                              },
+                                                  'rgba(42, 43, 107, 0.6)'
+                                              }
                                             }),
-                                            width: '100%',
+                                            width: '100%'
                                           }}
                                           key={subSubIndex}
                                         >
@@ -309,7 +310,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                               display: 'flex',
                                               justifyContent: 'center',
                                               alignItems: 'center',
-                                              gap: '10px',
+                                              gap: '10px'
                                             }}
                                           >
                                             {subSubItem.icon}
@@ -318,7 +319,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                         </Box>
                                       </Button>
                                     );
-                                  },
+                                  }
                                 )}
                               </Box>
                             )}
@@ -372,7 +373,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                 disableTouchRipple={true}
                               >
                                 {subSubMenuOpen?.find(
-                                  (elm) => elm === subIndex,
+                                  (elm) => elm === subIndex
                                 ) ? (
                                   <ArrowUpIcon />
                                 ) : (
@@ -398,7 +399,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                         </IconButtonStyled>
                                       </ClosedLink>
                                     );
-                                  },
+                                  }
                                 )}
                               </Box>
                             )}

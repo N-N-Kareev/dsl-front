@@ -27,7 +27,7 @@ export default function DefinitionsPage(): JSX.Element {
     setDataPage(
       page === 1
         ? filteredData.slice(page - 1, page + 9)
-        : filteredData.slice((page - 1) * 10, page + 9),
+        : filteredData.slice((page - 1) * 10, page + 9)
     );
   }, [filteredData]);
 
@@ -36,7 +36,7 @@ export default function DefinitionsPage(): JSX.Element {
     setDataPage(
       value === 1
         ? filteredData.slice(value - 1, value + 9)
-        : filteredData.slice((value - 1) * 10, value * 10),
+        : filteredData.slice((value - 1) * 10, value * 10)
     );
   };
 
@@ -46,18 +46,30 @@ export default function DefinitionsPage(): JSX.Element {
 
   return (
     <WrapperBox>
-      <DefinitionsModal open={openModal} closeModal={handleCloseModal} />
-      <SideBar openBar={openBar} setOpenBar={setOpenBar} />
+      <DefinitionsModal
+        open={openModal}
+        closeModal={handleCloseModal}
+      />
+      <SideBar
+        openBar={openBar}
+        setOpenBar={setOpenBar}
+      />
       <ContentWrapper>
-        <Header openSearch={false} setOpenBar={setOpenBar} />
+        <Header
+          openSearch={false}
+          setOpenBar={setOpenBar}
+        />
         <PageSubHeader
-          pageName="Definitions"
+          pageName='Definitions'
           filter={filter}
           setFilter={setFilter}
           setOpenModal={setOpenModal}
         />
         <DefinitionsTable dataPage={dataPage} />
-        <Pagination filteredData={filteredData} handleChange={handleChange} />
+        <Pagination
+          filteredData={filteredData}
+          handleChange={handleChange}
+        />
       </ContentWrapper>
     </WrapperBox>
   );

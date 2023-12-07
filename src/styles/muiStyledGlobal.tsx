@@ -7,24 +7,24 @@ import {
   Table,
   TableCell,
   TableRow,
-  Typography,
+  Typography
 } from '@mui/material';
 import { createTheme, styled } from '@mui/material/styles';
 
 const WrapperBox = styled(Box)(({}) => ({
   display: 'flex',
-  width: '100vw',
+  width: '100vw'
 }));
 
 const ContentWrapper = styled(Box)(({}) => ({
   width: '100vw',
   display: 'flex',
-  flexDirection: 'column',
+  flexDirection: 'column'
 }));
 
 const TableWrapperBox = styled(Box)(({}) => ({
   padding: '0 40px 24px 40px',
-  overflow: 'hidden',
+  overflow: 'hidden'
 }));
 
 const TableRowStyled = styled(TableRow)(({}) => ({
@@ -32,9 +32,9 @@ const TableRowStyled = styled(TableRow)(({}) => ({
   borderRadius: '6px',
   '&:last-child': {
     td: {
-      borderBottom: 'none',
-    },
-  },
+      borderBottom: 'none'
+    }
+  }
 }));
 
 const TableCellLeft = styled(TableCell)(({}) => ({
@@ -44,7 +44,7 @@ const TableCellLeft = styled(TableCell)(({}) => ({
   fontFamily: 'Montserrat',
   fontSize: '16px',
   fontWeight: 500,
-  color: '#FFF',
+  color: '#FFF'
 }));
 
 const TableCellRight = styled(TableCell)(({}) => ({
@@ -54,25 +54,25 @@ const TableCellRight = styled(TableCell)(({}) => ({
   fontFamily: 'Montserrat',
   fontSize: '16px',
   fontWeight: 500,
-  color: '#FFF',
+  color: '#FFF'
 }));
 
 const TableCellStyled = styled(TableCell)(({}) => ({
   borderColor: 'transparent',
-  minHeight: '60px',
+  // minHeight: "60px",
   height: '60px',
   padding: '0 6px',
   fontFamily: 'Montserrat',
   fontSize: '16px',
   fontWeight: 500,
-  color: '#FFF',
+  color: '#FFF'
 }));
 
 const GridBox = styled(Box)(({}) => ({
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
-  gap: '5px',
+  gap: '5px'
 }));
 
 const NumberBox = styled(Box)(({}) => ({
@@ -85,19 +85,19 @@ const NumberBox = styled(Box)(({}) => ({
   fontFamily: 'Montserrat',
   fontSize: '16px',
   fontWeight: '600',
-  color: '#FFF',
+  color: '#FFF'
 }));
 
 const IconButtonWithoutBackground = styled(IconButton)(({}) => ({
   width: '24px',
   height: '24px',
-  padding: '0',
+  padding: '0'
 }));
 
 const CenterBox = styled(Box)(({}) => ({
   display: 'flex',
   justifyContent: 'center',
-  alignItems: 'center',
+  alignItems: 'center'
 }));
 
 const PaginationStyled = styled(Pagination)(({}) => ({
@@ -105,9 +105,9 @@ const PaginationStyled = styled(Pagination)(({}) => ({
     fontFamily: 'Montserrat',
     fontSize: '16px',
     fontWeight: '500',
-    color: '#FFF',
+    color: '#FFF'
   },
-  borderColor: '#FFF',
+  borderColor: '#FFF'
 }));
 
 const SmallIconButton = styled(IconButton)(({}) => ({
@@ -116,12 +116,12 @@ const SmallIconButton = styled(IconButton)(({}) => ({
   borderRadius: '4px',
   backgroundColor: '#4170FF',
   '&:hover': {
-    backgroundColor: '#547FFF',
+    backgroundColor: '#547FFF'
   },
   '&:active': {
-    backgroundColor: '#4170FF',
+    backgroundColor: '#4170FF'
   },
-  padding: 0,
+  padding: 0
 }));
 
 const BlueLink = styled(Link)(({ padding }: { padding?: string }) => ({
@@ -130,13 +130,13 @@ const BlueLink = styled(Link)(({ padding }: { padding?: string }) => ({
   fontWeight: '500',
   color: '#4170FF',
   paddingLeft: padding,
-  textDecoration: 'none',
+  textDecoration: 'none'
 }));
 
 const TableStyled = styled(Table)(({}) => ({
   borderCollapse: 'separate',
   borderSpacing: '0 4px',
-  overflow: 'hidden',
+  overflow: 'hidden'
 }));
 
 const GreenButton = styled(IconButton)(({}) => ({
@@ -146,11 +146,11 @@ const GreenButton = styled(IconButton)(({}) => ({
   backgroundColor: '#727170',
   padding: '0',
   '&:hover': {
-    backgroundColor: '#898887',
+    backgroundColor: '#898887'
   },
   '&:active': {
-    backgroundColor: '#959595',
-  },
+    backgroundColor: '#959595'
+  }
 }));
 
 const BlueButton = styled(IconButton)(({}) => ({
@@ -160,11 +160,11 @@ const BlueButton = styled(IconButton)(({}) => ({
   borderRadius: '3px',
   padding: '0',
   '&:hover': {
-    backgroundColor: '#4441CC',
+    backgroundColor: '#4441CC'
   },
   '&:active': {
-    backgroundColor: '#504DE3',
-  },
+    backgroundColor: '#504DE3'
+  }
 }));
 
 const GrayButton = styled(IconButton)(({}) => ({
@@ -174,14 +174,14 @@ const GrayButton = styled(IconButton)(({}) => ({
   borderRadius: '3px',
   padding: '0',
   '&:hover': {
-    backgroundColor: '#898887',
+    backgroundColor: '#898887'
   },
   '&:active': {
-    backgroundColor: '#959595',
-  },
+    backgroundColor: '#959595'
+  }
 }));
 
-const BigGreenButton = styled(Button)(({}) => ({
+const BigGreyButton = styled(Button)(({}) => ({
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
@@ -196,12 +196,12 @@ const BigGreenButton = styled(Button)(({}) => ({
   backgroundColor: '#727170',
   '&.MuiButton-root': {
     '&:hover': {
-      backgroundColor: '#898887',
+      backgroundColor: '#898887'
     },
     '&:active': {
-      backgroundColor: '#959595',
-    },
-  },
+      backgroundColor: '#959595'
+    }
+  }
 }));
 
 const BigBlueButton = styled(Button)(({}) => ({
@@ -219,12 +219,12 @@ const BigBlueButton = styled(Button)(({}) => ({
   backgroundColor: '#3D3AB8',
   '&.MuiButton-root': {
     '&:hover': {
-      backgroundColor: '#4441CC',
+      backgroundColor: '#4441CC'
     },
     '&:active': {
-      backgroundColor: '#504DE3',
-    },
-  },
+      backgroundColor: '#504DE3'
+    }
+  }
 }));
 
 const ButtonStyled = styled(Button)(({}) => ({
@@ -233,11 +233,11 @@ const ButtonStyled = styled(Button)(({}) => ({
   height: '34px',
   borderRadius: '6px 6px 0px 0px',
   '&:hover': {
-    backgroundColor: '#547FFF',
+    backgroundColor: '#547FFF'
   },
   '&:active': {
-    backgroundColor: '#547FFF',
-  },
+    backgroundColor: '#547FFF'
+  }
 }));
 
 const TitleStyled = styled(Typography)(({}) => ({
@@ -245,7 +245,7 @@ const TitleStyled = styled(Typography)(({}) => ({
   fontSize: '14px',
   fontWeight: '500',
   color: 'white',
-  textTransform: 'capitalize',
+  textTransform: 'capitalize'
 }));
 
 const BigBlueIconButton = styled(IconButton)(({}) => ({
@@ -254,11 +254,34 @@ const BigBlueIconButton = styled(IconButton)(({}) => ({
   borderRadius: '6px',
   backgroundColor: '#4170FF',
   '&:hover': {
-    backgroundColor: '#547FFF',
+    backgroundColor: '#547FFF'
   },
   '&:active': {
-    backgroundColor: '#4170FF',
-  },
+    backgroundColor: '#4170FF'
+  }
+}));
+
+const BigLightBlueButton = styled(Button)(({}) => ({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  width: '140px',
+  height: '44px',
+  borderRadius: '6px',
+  textTransform: 'capitalize',
+  fontFamily: 'Montserrat',
+  fontSize: '16px',
+  fontWeight: '600',
+  color: '#FFF',
+  backgroundColor: '#4170FF',
+  '&.MuiButton-root': {
+    '&:hover': {
+      backgroundColor: '#547FFF'
+    },
+    '&:active': {
+      backgroundColor: '#6188FF'
+    }
+  }
 }));
 
 const ModaLBox = styled(Box)(({}) => ({
@@ -273,8 +296,22 @@ const ModaLBox = styled(Box)(({}) => ({
   padding: '24px',
   border: '1px solid rgba(255, 255, 255, 0.15)',
   background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
-  borderRadius: '12px',
+  borderRadius: '12px'
 }));
+
+const WhiteIconButton = styled(IconButton)(({}) => ({
+  width: '40px',
+  height: '40px',
+  borderRadius: '6px',
+  backgroundColor: '#D3D6E7',
+  '&:hover': {
+    backgroundColor: '#D3D6E7'
+  },
+  '&:active': {
+    backgroundColor: '#D3D6E7'
+  }
+}));
+
 export {
   WrapperBox,
   ContentWrapper,
@@ -294,12 +331,14 @@ export {
   GreenButton,
   BlueButton,
   BigBlueButton,
-  BigGreenButton,
+  BigGreyButton,
   ButtonStyled,
   TitleStyled,
   BigBlueIconButton,
   ModaLBox,
   GrayButton,
+  BigLightBlueButton,
+  WhiteIconButton
 };
 
 export const theme = createTheme({
@@ -322,36 +361,36 @@ export const theme = createTheme({
             '&:hover': {
               backgroundColor: '#547FFF',
               color: '#FFF',
-              border: 'none',
+              border: 'none'
             },
             '&:active': {
               backgroundColor: '#6188FF',
               color: '#FFF',
               border: 'none',
-              transition: 'none',
-            },
+              transition: 'none'
+            }
           },
           '&:hover': {
             backgroundColor: '#547FFF',
             color: '#FFF',
-            border: 'none',
+            border: 'none'
           },
           '&:active': {
             backgroundColor: '#6188FF',
             color: '#FFF',
             border: 'none',
-            transition: 'none',
-          },
-        },
-      },
+            transition: 'none'
+          }
+        }
+      }
     },
     MuiTouchRipple: {
       styleOverrides: {
         ripple: {
-          display: 'none',
-        },
-      },
-    },
-  },
+          display: 'none'
+        }
+      }
+    }
+  }
 });
 ///

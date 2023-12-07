@@ -11,7 +11,7 @@ import {
   TableCellStyled,
   TableRowStyled,
   TableStyled,
-  TableWrapperBox,
+  TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
 import { Props } from './interfaces';
 import { TableBody, TableContainer, TableHead } from '@mui/material';
@@ -21,8 +21,11 @@ import { QuestionIcon } from '@/public/icons/Question.icon';
 import { GridModal } from '../GridModal/GridModal';
 import { titles } from './constants';
 import { useEffect, useState } from 'react';
+import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import WidgetConfigurationModal from '../AllSubHeaders/WidgetEditorSubHeader/WidgetEditorOptions/WidgetConfigurationModal/WidgetConfigurationModal';
 
 export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
+  const [openModal, setOpenModal] = useState<number | null>(null);
   const [openedGridIndex, setOpenedGridIndex] = useState<number | null>(null);
   const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
     number | null
@@ -44,6 +47,10 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
     setOpenedDescriptionIndex(null);
   };
 
+  const handleModalClose = () => {
+    setOpenModal(null);
+  };
+
   useEffect(() => {
     console.log('STATE', openedDescriptionIndex);
   }, [openedDescriptionIndex]);
@@ -56,22 +63,28 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
             <TableRowStyled>
               <TableCellLeft>Name</TableCellLeft>
               {titles.map((item, index) => (
-                <TableCellStyled key={index} align="center">
+                <TableCellStyled
+                  key={index}
+                  align='center'
+                >
                   {item}
                 </TableCellStyled>
               ))}
-              <TableCellRight align="center">Number of widgets</TableCellRight>
+              <TableCellRight align='center'>Number of widgets</TableCellRight>
             </TableRowStyled>
           </TableHead>
           <TableBody>
             {dataPage?.map((row: any, index: number) => (
               <TableRowStyled key={index}>
                 <TableCellStyled>
-                  <BlueLink padding="24px" href="/404">
+                  <BlueLink
+                    padding='24px'
+                    href='/viewing_dashboard/1'
+                  >
                     {row.name}
                   </BlueLink>
                 </TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>
                   <SmallIconButton
                     disableTouchRipple={true}
                     onClick={() => {
@@ -87,17 +100,17 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
                     />
                   )}
                 </TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>
                   {row.createdDate}
                 </TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>
                   {row.modifiedDate}
                 </TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>
                   {row.modifiedBy}
                 </TableCellStyled>
-                <TableCellStyled align="center">{row.group}</TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>{row.group}</TableCellStyled>
+                <TableCellStyled align='center'>
                   <GridBox>
                     <NumberBox>{row.grid.x}</NumberBox>x
                     <NumberBox>{row.grid.y}</NumberBox>
@@ -119,11 +132,28 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
                     )}
                   </GridBox>
                 </TableCellStyled>
-                <TableCellStyled align="center">
+                <TableCellStyled align='center'>
                   <GridBox>
-                    <NumberBox>{row.numberOfWidgets}</NumberBox>
+                    <NumberBox>
+                      <IconButtonWithoutBackground
+                        disableTouchRipple={true}
+                        onClick={() => {
+                          setOpenModal(index);
+                        }}
+                      >
+                        <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                          {row.numberOfWidgets}
+                        </TypographyMontserrat500>
+                      </IconButtonWithoutBackground>
+                    </NumberBox>
                   </GridBox>
                 </TableCellStyled>
+                {openModal === index && (
+                  <WidgetConfigurationModal
+                    openModal={true}
+                    handleCloseModal={handleModalClose}
+                  />
+                )}
               </TableRowStyled>
             ))}
           </TableBody>
