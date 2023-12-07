@@ -97,6 +97,7 @@ const ScriptConfigurationModal = ({
               selected={selectedMode === 'Task Details' ? true : false}
               sx={{ justifyItems: 'center', gap: '8px' }}
               onClick={() => setSelectedMode('Task Details')}
+              disableTouchRipple
             >
               <TypographyMontserrat600 sx={{ fontSize: '12px' }}>
                 Task Details
@@ -106,6 +107,7 @@ const ScriptConfigurationModal = ({
               selected={selectedMode === 'Schedule' ? true : false}
               sx={{ justifyItems: 'center', gap: '8px' }}
               onClick={() => setSelectedMode('Schedule')}
+              disableTouchRipple
             >
               <TypographyMontserrat600 sx={{ fontSize: '12px' }}>
                 Schedule
@@ -115,9 +117,20 @@ const ScriptConfigurationModal = ({
               selected={selectedMode === 'Environment Variables' ? true : false}
               sx={{ justifyItems: 'center', gap: '8px' }}
               onClick={() => setSelectedMode('Environment Variables')}
+              disableTouchRipple
             >
               <TypographyMontserrat600 sx={{ fontSize: '12px' }}>
                 Environment Variables
+              </TypographyMontserrat600>
+            </ConfigurationInnerButton>
+            <ConfigurationInnerButton
+              selected={selectedMode === 'Attached Files' ? true : false}
+              sx={{ justifyItems: 'center', gap: '8px' }}
+              onClick={() => setSelectedMode('Attached Files')}
+              disableTouchRipple
+            >
+              <TypographyMontserrat600 sx={{ fontSize: '12px' }}>
+                Attached Files
               </TypographyMontserrat600>
             </ConfigurationInnerButton>
           </Grid>
