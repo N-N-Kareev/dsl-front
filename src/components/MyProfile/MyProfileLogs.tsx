@@ -1,31 +1,24 @@
 import { TypographyMontserrat500 } from "@/src/styles/muiEditorStyles";
 import {
   BlueLink,
-  TableCellLeft,
-  TableCellRight,
   TableCellStyled,
   TableRowStyled,
   TableStyled,
   TableWrapperBox,
 } from "@/src/styles/muiStyledGlobal";
-import { Button, TableBody, TableContainer, TableHead } from "@mui/material";
-import { Box } from "@mui/system";
-import router from "next/router";
+import { TableBody, TableContainer, TableHead } from "@mui/material";
+import { Box, Stack } from "@mui/system";
 import { MyProfileLogsList } from "./Common/MyProfileLogsList";
 import { fakeProfileData } from "./fakeData";
-import { NotificationList } from "./Common/NotificationList";
 
 export const MyProfileLogs = () => {
   return (
     <TableWrapperBox>
       <Box sx={{ mt: "12px" }}>
-        <Box
-          sx={{
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
+        <Stack
+          alignItems={"center"}
+          justifyContent={"space-between"}
+          direction={"row"}
         >
           <TypographyMontserrat500 sx={{ fontSize: "20px" }}>
             Activities
@@ -37,7 +30,8 @@ export const MyProfileLogs = () => {
               View all
             </TypographyMontserrat500>
           </BlueLink>
-        </Box>
+        </Stack>
+
         <Box sx={{ mt: "24px" }}>
           <TableContainer>
             <TableStyled sx={{ tableLayout: "fixed" }}>
@@ -48,8 +42,6 @@ export const MyProfileLogs = () => {
                       height: "44px",
                       pl: "34px",
                       width: "20%",
-                      // display: "flex",
-                      // flexDirection: "row",
                     }}
                   >
                     Name
@@ -82,12 +74,6 @@ export const MyProfileLogs = () => {
                     blueAction={item.blueAction}
                   />
                 ))}
-                {/* <MyProfileLogsList
-                  name={"Name"}
-                  date={"111"}
-                  action={"adsasd"}
-                  blueAction={"#123123123"}
-                /> */}
               </TableBody>
             </TableStyled>
           </TableContainer>

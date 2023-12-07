@@ -4,7 +4,6 @@ import {
   TableCellStyled,
   TableRowStyled,
 } from "@/src/styles/muiStyledGlobal";
-import { Box } from "@mui/system";
 
 interface MyProfileLogsListProps {
   name: string;
@@ -30,8 +29,6 @@ export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
       <TableCellStyled
         sx={{
           height: "64px",
-
-          // width: "50%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

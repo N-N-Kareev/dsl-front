@@ -9,6 +9,7 @@ import PageSubHeader from "@/src/components/PageSubHeader/PageSubHeader";
 import { ScriptsTable } from "@/src/components/ScriptsTable/ScriptsTable";
 import { ScriptTableRowInterface } from "@/src/components/ScriptsTable/constants";
 import { SideBar } from "@/src/components/SideBar/SideBar";
+import { TypographyMontserrat500 } from "@/src/styles/muiEditorStyles";
 import { WrapperBox, ContentWrapper } from "@/src/styles/muiStyledGlobal";
 import { Pagination, Typography } from "@mui/material";
 import { Box } from "@mui/system";
@@ -49,16 +50,9 @@ export default function MyProfile(): JSX.Element {
               padding: "42px 40px 43px 40px",
             }}
           >
-            <Typography
-              sx={{
-                fontFamily: "Montserrat",
-                fontSize: "32px",
-                fontWeight: "500",
-                color: "#FFFFFF",
-              }}
-            >
+            <TypographyMontserrat500 sx={{ fontSize: "32px" }}>
               My profile
-            </Typography>
+            </TypographyMontserrat500>
           </Box>
           <MyProfileCard />
           <MyProfileLogs />

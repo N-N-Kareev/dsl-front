@@ -5,17 +5,17 @@ import {
 } from "@/src/styles/muiEditorStyles";
 import { TableWrapperBox } from "@/src/styles/muiStyledGlobal";
 import { Avatar, Divider, IconButton } from "@mui/material";
-import { Box } from "@mui/system";
+import { Stack } from "@mui/system";
 
 export const MyProfileCard = () => {
   return (
     <TableWrapperBox>
-      <Box
+      <Stack
+        alignItems={"center"}
+        flexDirection={"row"}
         sx={{
           background: "rgba(16, 22, 28, 0.50)",
           padding: "40px 40px 40px 91px",
-          display: "flex",
-          alignItems: "center",
           gap: "83px",
         }}
       >
@@ -24,28 +24,17 @@ export const MyProfileCard = () => {
           src="/static/images/avatar/1.jpg"
           sx={{ width: 180, height: 180 }}
         />
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "15px",
-            width: "100%",
-          }}
-        >
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
+        <Stack sx={{ gap: "15px", width: "100%" }}>
+          <Stack
+            justifyContent={"space-between"}
+            alignItems={"center"}
+            direction={"row"}
           >
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                width: "235px",
-                justifyContent: "space-between",
-              }}
+            <Stack
+              alignItems={"center"}
+              justifyContent={"space-between"}
+              sx={{ width: "235px" }}
+              direction={"row"}
             >
               <TypographyMontserrat600 sx={{ fontSize: "20px" }}>
                 Ivan Petrov
@@ -53,16 +42,15 @@ export const MyProfileCard = () => {
               <Divider
                 sx={{ width: "32px", background: "rgba(255, 255, 255, 0.15)" }}
               />
-
               <TypographyMontserrat500 sx={{ fontSize: "16px" }}>
                 Next
               </TypographyMontserrat500>
-            </Box>
+            </Stack>
+
             <IconButton disableTouchRipple>
               <Pen />
             </IconButton>
-          </Box>
-
+          </Stack>
           <Divider sx={{ background: "rgba(255, 255, 255, 0.15)" }} />
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Post: Administrator
@@ -76,8 +64,8 @@ export const MyProfileCard = () => {
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Role: Administrator
           </TypographyMontserrat500>
-        </Box>
-      </Box>
+        </Stack>
+      </Stack>
     </TableWrapperBox>
   );
 };
