@@ -4,7 +4,7 @@ import {
   IconButton,
   MenuItem,
   TextField,
-  Typography,
+  Typography
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
@@ -12,7 +12,7 @@ const TypographyMontserrat500 = styled(Typography)(({}) => ({
   color: '#FFFFFF',
   fontFamily: 'Montserrat',
   fontStyle: 'normal',
-  fontWeight: '500',
+  fontWeight: '500'
 }));
 
 const TypographyMontserrat600 = styled(Typography)(({}) => ({
@@ -20,11 +20,11 @@ const TypographyMontserrat600 = styled(Typography)(({}) => ({
   fontFamily: 'Montserrat',
   fontStyle: 'normal',
   fontWeight: '600',
-  textTransform: 'capitalize',
+  textTransform: 'capitalize'
 }));
 
 const ButtonMediumRounded = styled(Button, {
-  shouldForwardProp: (prop) => prop !== 'primary' && prop !== 'enabled',
+  shouldForwardProp: (prop) => prop !== 'primary' && prop !== 'enabled'
 })<{ primary?: boolean; enabled?: boolean }>(({ primary, enabled }) => ({
   backgroundColor:
     primary === true ? (enabled ? '#4170FF' : '#3D3AB8') : '#727170',
@@ -33,16 +33,16 @@ const ButtonMediumRounded = styled(Button, {
   borderRadius: '6px',
   textTransform: 'capitalize',
   '&:hover': {
-    backgroundColor: primary === true ? '#547FFF' : '#7d7c7b',
+    backgroundColor: primary === true ? '#547FFF' : '#7d7c7b'
   },
   '&:active': {
-    backgroundColor: primary ? '#6188FF' : '#878685',
-  },
+    backgroundColor: primary ? '#6188FF' : '#878685'
+  }
 }));
 
 const EditorWrapper = styled(Box)(({}) => ({
   backgroundColor: 'red',
-  margin: '40px',
+  margin: '40px'
 }));
 
 const OptionsMenuItem = styled(MenuItem)(({}) => ({
@@ -61,8 +61,8 @@ const OptionsMenuItem = styled(MenuItem)(({}) => ({
       left: 0,
       width: '8px',
       height: '100%',
-      background: '#3D3AB8',
-    },
+      background: '#3D3AB8'
+    }
   },
   '&:active': {
     background: '#2A2B6B',
@@ -74,9 +74,9 @@ const OptionsMenuItem = styled(MenuItem)(({}) => ({
       left: 0,
       width: '8px',
       height: '100%',
-      background: '#3D3AB8',
-    },
-  },
+      background: '#3D3AB8'
+    }
+  }
 }));
 
 const TextFieldConfCustom = styled(TextField)(({}) => ({
@@ -89,7 +89,7 @@ const TextFieldConfCustom = styled(TextField)(({}) => ({
     fontFamily: 'Montserrat',
     fontStyle: 'normal',
     fontWeight: '500',
-    fontSize: '13px',
+    fontSize: '13px'
   },
   '& .MuiInputBase-input': {
     color: 'white',
@@ -104,34 +104,34 @@ const TextFieldConfCustom = styled(TextField)(({}) => ({
       scrollbarColor: 'transparent',
       '&::-webkit-scrollbar': {
         width: '0px',
-        height: ' 0px',
-      },
-    },
+        height: ' 0px'
+      }
+    }
   },
   '& .MuiInputBase-root': {
     backgroundColor: '#FFFFFF1A',
     borderRadius: '6px',
     textAlign: 'center',
-    width: '100%',
-  },
+    width: '100%'
+  }
 }));
 
 const ConfigurationInnerButton = styled(Button, {
-  shouldForwardProp: (prop) => prop !== 'selected',
+  shouldForwardProp: (prop) => prop !== 'selected'
 })<{ selected?: boolean }>(({ selected }) => ({
   //   width: '108px',
   height: '34px',
   backgroundColor: selected ? '#4170FF' : 'transparent',
   borderRadius: '6px',
   '&:hover': {
-    backgroundColor: selected ? '#6188FF' : '10161C80',
-  },
+    backgroundColor: selected ? '#6188FF' : '10161C80'
+  }
 }));
 
 const SingleElementRounded = styled(Button)(({}) => ({
   padding: '6px 22px',
   border: '1px solid #D3D6E7',
-  borderRadius: '20px',
+  borderRadius: '20px'
 }));
 
 // const FilterListItem = styled(Button)
@@ -144,5 +144,5 @@ export {
   OptionsMenuItem,
   ConfigurationInnerButton,
   TextFieldConfCustom,
-  SingleElementRounded,
+  SingleElementRounded
 };

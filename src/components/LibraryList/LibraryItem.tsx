@@ -10,7 +10,10 @@ const LibraryItem = ({ icon, title, children }: LibraryFakeInterface) => {
   const [isChilderOpened, setIsChildrenOpened] = useState<boolean>(false);
 
   return (
-    <Stack flexDirection={'row'} sx={{ marginBottom: '10px' }}>
+    <Stack
+      flexDirection={'row'}
+      sx={{ marginBottom: '10px' }}
+    >
       {children.length === 0 ? (
         <Stack
           flexDirection={'row'}
@@ -19,7 +22,7 @@ const LibraryItem = ({ icon, title, children }: LibraryFakeInterface) => {
             marginLeft: '5px',
             width: '100%',
             alignItems: 'center',
-            justifyContent: 'start',
+            justifyContent: 'start'
             // backgroundColor: 'red',
           }}
         >
@@ -35,7 +38,7 @@ const LibraryItem = ({ icon, title, children }: LibraryFakeInterface) => {
           sx={{
             width: '100%',
             alignItems: 'start',
-            justifyContent: 'start',
+            justifyContent: 'start'
             // backgroundColor: 'blue',
           }}
         >
@@ -45,7 +48,7 @@ const LibraryItem = ({ icon, title, children }: LibraryFakeInterface) => {
               justifyContent: 'start',
               //   backgroundColor: 'orange',
               width: '100%',
-              gap: '10px',
+              gap: '10px'
             }}
           >
             <IconButtonWithoutBackground
@@ -74,13 +77,17 @@ const LibraryItem = ({ icon, title, children }: LibraryFakeInterface) => {
           </Stack>
         </Stack>
       ) : (
-        <Stack flexDirection={'column'} sx={{ width: '100%' }} gap={'10px'}>
+        <Stack
+          flexDirection={'column'}
+          sx={{ width: '100%' }}
+          gap={'10px'}
+        >
           <Stack
             flexDirection={'row'}
             sx={{
               justifyContent: 'start',
               //   backgroundColor: 'yellow',
-              width: '100%',
+              width: '100%'
             }}
             gap={'4px'}
           >

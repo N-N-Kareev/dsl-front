@@ -15,7 +15,7 @@ export const TileWidgets = ({
   htmlContent,
   setJsContent,
   setCssContent,
-  setHtmlContent,
+  setHtmlContent
 }: Props): JSX.Element => {
   const [script, setScript] = useState<string>('HTML');
 
@@ -27,7 +27,7 @@ export const TileWidgets = ({
         justifyContent: 'center',
         alignItems: 'center',
         flexWrap: 'wrap',
-        gap: '14px',
+        gap: '14px'
       }}
     >
       <Box
@@ -37,7 +37,7 @@ export const TileWidgets = ({
           justifyContent: 'center',
           alignItems: 'center',
           gap: '4px',
-          width: '48%',
+          width: '48%'
         }}
       >
         <Box
@@ -46,7 +46,7 @@ export const TileWidgets = ({
             justifyContent: 'start',
             alignItems: 'center',
             gap: '4px',
-            width: '100%',
+            width: '100%'
           }}
         >
           <ButtonStyled
@@ -55,7 +55,7 @@ export const TileWidgets = ({
             }}
             sx={{
               backgroundColor:
-                script === 'Script1' ? '#547FFF' : 'rgba(16, 22, 28, 1)',
+                script === 'Script1' ? '#547FFF' : 'rgba(16, 22, 28, 1)'
             }}
           >
             <GreenFileIcon />
@@ -70,14 +70,14 @@ export const TileWidgets = ({
             width: '100%',
             height: '340px',
             borderRadius: '6px',
-            backgroundColor: 'rgba(16, 22, 28, 1)',
+            backgroundColor: 'rgba(16, 22, 28, 1)'
           }}
         >
           <RedactorWidgets
             tile={true}
             value={htmlContent}
             openBar={false}
-            language="html"
+            language='html'
             setContent={setHtmlContent}
           />
         </Box>
@@ -90,7 +90,7 @@ export const TileWidgets = ({
           justifyContent: 'center',
           alignItems: 'center',
           gap: '4px',
-          width: '48%',
+          width: '48%'
         }}
       >
         <Box
@@ -99,7 +99,7 @@ export const TileWidgets = ({
             justifyContent: 'start',
             alignItems: 'center',
             gap: '4px',
-            width: '100%',
+            width: '100%'
           }}
         >
           <ButtonStyled
@@ -108,7 +108,7 @@ export const TileWidgets = ({
             }}
             sx={{
               backgroundColor:
-                script === 'Script1' ? '#547FFF' : 'rgba(16, 22, 28, 1)',
+                script === 'Script1' ? '#547FFF' : 'rgba(16, 22, 28, 1)'
             }}
           >
             <OrangeFileIcon />
@@ -123,14 +123,14 @@ export const TileWidgets = ({
             width: '100%',
             height: '340px',
             borderRadius: '6px',
-            backgroundColor: 'rgba(16, 22, 28, 1)',
+            backgroundColor: 'rgba(16, 22, 28, 1)'
           }}
         >
           <RedactorWidgets
             tile={true}
             openBar={false}
             value={jsContent}
-            language="javascript"
+            language='javascript'
             setContent={setJsContent}
           />
         </Box>
@@ -143,7 +143,7 @@ export const TileWidgets = ({
           justifyContent: 'center',
           alignItems: 'center',
           gap: '4px',
-          width: '48%',
+          width: '48%'
         }}
       >
         <Box
@@ -152,7 +152,7 @@ export const TileWidgets = ({
             justifyContent: 'start',
             alignItems: 'center',
             gap: '4px',
-            width: '100%',
+            width: '100%'
           }}
         >
           <ButtonStyled
@@ -161,7 +161,7 @@ export const TileWidgets = ({
             }}
             sx={{
               backgroundColor:
-                script === 'Script1' ? '#547FFF' : 'rgba(16, 22, 28, 1)',
+                script === 'Script1' ? '#547FFF' : 'rgba(16, 22, 28, 1)'
             }}
           >
             <RedFileIcon />
@@ -176,12 +176,12 @@ export const TileWidgets = ({
             width: '100%',
             height: '340px',
             borderRadius: '6px',
-            backgroundColor: 'rgba(16, 22, 28, 1)',
+            backgroundColor: 'rgba(16, 22, 28, 1)'
           }}
         >
           <RedactorWidgets
             tile={true}
-            language="css"
+            language='css'
             openBar={false}
             value={cssContent}
             setContent={setCssContent}
@@ -196,7 +196,7 @@ export const TileWidgets = ({
           justifyContent: 'center',
           alignItems: 'center',
           gap: '4px',
-          width: '48%',
+          width: '48%'
         }}
       >
         <Box
@@ -205,12 +205,12 @@ export const TileWidgets = ({
             justifyContent: 'start',
             alignItems: 'center',
             gap: '4px',
-            width: '100%',
+            width: '100%'
           }}
         >
           <ButtonStyled
             sx={{
-              backgroundColor: 'rgba(16, 22, 28, 1)',
+              backgroundColor: 'rgba(16, 22, 28, 1)'
             }}
           >
             <TitleStyled>Visualization</TitleStyled>
@@ -224,12 +224,12 @@ export const TileWidgets = ({
             width: '100%',
             height: '340px',
             borderRadius: '6px',
-            backgroundColor: 'rgba(16, 22, 28, 1)',
+            backgroundColor: 'rgba(16, 22, 28, 1)'
           }}
         >
           <Box
             dangerouslySetInnerHTML={{
-              __html: `<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`,
+              __html: `<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`
             }}
           />
         </Box>

@@ -4,7 +4,7 @@ export const titles = [
   'Completed Date',
   'Modified Date',
   'Modified by',
-  'Enabled',
+  'Enabled'
 ];
 
 export interface ScriptTableRowInterface {
@@ -25,7 +25,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test',
@@ -34,7 +34,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test',
@@ -43,7 +43,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test',
@@ -52,7 +52,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test',
@@ -61,7 +61,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test',
@@ -70,7 +70,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test',
@@ -79,7 +79,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test',
@@ -88,7 +88,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test',
@@ -97,7 +97,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test 2',
@@ -106,7 +106,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test 2',
@@ -115,7 +115,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test 2',
@@ -124,7 +124,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test 2',
@@ -133,7 +133,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test 2',
@@ -142,7 +142,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test 2',
@@ -151,7 +151,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test 2',
@@ -160,7 +160,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test 2',
@@ -169,7 +169,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test 2',
@@ -178,7 +178,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test 2',
@@ -187,7 +187,7 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
+    started: false
   },
   {
     name: 'Finanaz putReports test',
@@ -196,6 +196,6 @@ export const data: ScriptTableRowInterface[] = [
     completedDate: '18.08.2023 15:45',
     modifiedDate: '23.08.2023 15:45',
     modifiedBy: 'wzadmin',
-    started: false,
-  },
+    started: false
+  }
 ];

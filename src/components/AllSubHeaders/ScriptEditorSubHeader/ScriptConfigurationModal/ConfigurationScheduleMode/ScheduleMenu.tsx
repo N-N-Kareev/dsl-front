@@ -2,14 +2,14 @@ import { InfoIcon } from '@/public/icons/Info.icon';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import {
   OptionsMenuItem,
-  TypographyMontserrat500,
+  TypographyMontserrat500
 } from '@/src/styles/muiEditorStyles';
 import { Box, Button, Menu, Stack } from '@mui/material';
 import { SetStateAction, useState } from 'react';
 
 const ScheduleMenu = ({
   menuOption,
-  setMenuOption,
+  setMenuOption
 }: {
   menuOption: string;
   setMenuOption: React.Dispatch<SetStateAction<string>>;
@@ -28,10 +28,10 @@ const ScheduleMenu = ({
   return (
     <Stack sx={{ height: '44px' }}>
       <Button
-        id="optionsWidgetsMenu-btn"
+        id='optionsWidgetsMenu-btn'
         onClick={handleMenuOpen}
         aria-controls={openMenu ? 'optionsWidgetsMenu-menu' : undefined}
-        aria-haspopup="true"
+        aria-haspopup='true'
         aria-expanded={openMenu ? 'true' : undefined}
         disableTouchRipple={true}
         sx={{
@@ -43,10 +43,13 @@ const ScheduleMenu = ({
           padding: '0 18px',
           justifyContent: 'space-between',
           '&:hover': { cursor: 'pointer' },
-          marginRight: '5px',
+          marginRight: '5px'
         }}
       >
-        <Stack flexDirection={'row'} sx={{ gap: '8px' }}>
+        <Stack
+          flexDirection={'row'}
+          sx={{ gap: '8px' }}
+        >
           <TypographyMontserrat500
             sx={{ fontSize: '14px', textTransform: 'capitalize' }}
           >
@@ -59,15 +62,15 @@ const ScheduleMenu = ({
         </Box>
       </Button>
       <Menu
-        id="optionsWidgetsMenu-menu"
+        id='optionsWidgetsMenu-menu'
         anchorEl={anchorElMenu}
         anchorOrigin={{
           vertical: 'bottom',
-          horizontal: 'center',
+          horizontal: 'center'
         }}
         transformOrigin={{
           vertical: 'top',
-          horizontal: 'center',
+          horizontal: 'center'
         }}
         open={openMenu}
         onClose={handleMenuClose}
@@ -77,9 +80,9 @@ const ScheduleMenu = ({
             backgroundColor: '#2c3138',
             width: '250px',
             borderRadius: '4px',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
+            border: '1px solid rgba(255, 255, 255, 0.15)'
           },
-          fontStyle: '',
+          fontStyle: ''
         }}
         elevation={0}
       >

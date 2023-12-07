@@ -6,14 +6,14 @@ import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import {
   IconButtonWithoutBackground,
-  TitleStyled,
+  TitleStyled
 } from '@/src/styles/muiStyledGlobal';
 import { Box, Stack } from '@mui/material';
 import { useMemo, useState } from 'react';
 import LibraryItem from './LibraryItem';
 
 export const LibraryList = ({
-  libraryList,
+  libraryList
 }: {
   libraryList: LibraryFakeInterface[];
 }): JSX.Element => {
@@ -28,7 +28,7 @@ export const LibraryList = ({
         justifyContent: 'left	',
         width: '100%',
         padding: '14px 22px',
-        gap: '10px',
+        gap: '10px'
       }}
     >
       {libraryList.map((libraryItem, index) => (
@@ -38,7 +38,7 @@ export const LibraryList = ({
             justifyContent: 'left',
             alignItems: 'center',
             width: '100%',
-            gap: '10px',
+            gap: '10px'
             // backgroundColor: 'violet',
           }}
           key={index}
@@ -51,7 +51,7 @@ export const LibraryList = ({
                 marginLeft: '10px',
                 width: '100%',
                 alignItems: 'center',
-                justifyContent: 'start',
+                justifyContent: 'start'
                 // backgroundColor: 'red',
               }}
             >
@@ -61,14 +61,18 @@ export const LibraryList = ({
               </TypographyMontserrat500>
             </Stack>
           ) : (
-            <Stack flexDirection={'column'} sx={{ width: '100%' }} gap={'10px'}>
+            <Stack
+              flexDirection={'column'}
+              sx={{ width: '100%' }}
+              gap={'10px'}
+            >
               <Stack
                 flexDirection={'row'}
                 gap={'4px'}
                 sx={{
                   width: '100%',
                   alignItems: 'center',
-                  justifyContent: 'start',
+                  justifyContent: 'start'
                   //   backgroundColor: 'red',
                 }}
               >
@@ -97,9 +101,15 @@ export const LibraryList = ({
                 </TypographyMontserrat500>
               </Stack>
               {openItems.includes(index) ? (
-                <Stack flexDirection={'column'} sx={{ marginLeft: '25px' }}>
+                <Stack
+                  flexDirection={'column'}
+                  sx={{ marginLeft: '25px' }}
+                >
                   {libraryItem.children.map((subItem, subIndex) => (
-                    <LibraryItem {...subItem} key={subIndex} />
+                    <LibraryItem
+                      {...subItem}
+                      key={subIndex}
+                    />
                   ))}
                 </Stack>
               ) : null}

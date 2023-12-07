@@ -1,5 +1,5 @@
-import { Data } from "@/app/scripts/interfaces";
+import { Data } from '@/app/scripts/interfaces';
 
 export interface Props {
-	dataPage: Data[] | null;
+  dataPage: Data[] | null;
 }

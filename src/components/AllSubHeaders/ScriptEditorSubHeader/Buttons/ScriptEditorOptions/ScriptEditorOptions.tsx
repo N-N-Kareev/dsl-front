@@ -3,7 +3,7 @@ import InfoIcon from '@/public/icons/scriptEditor/Info.icon';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import {
   OptionsMenuItem,
-  TypographyMontserrat500,
+  TypographyMontserrat500
 } from '@/src/styles/muiEditorStyles';
 import { MenuOpen } from '@mui/icons-material';
 import {
@@ -15,7 +15,7 @@ import {
   MenuItem,
   Select,
   SelectChangeEvent,
-  Icon,
+  Icon
 } from '@mui/material';
 import { width } from '@mui/system';
 import { useState } from 'react';
@@ -46,10 +46,10 @@ const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
         />
       )}
       <Button
-        id="scriptEditorOptions-btn"
+        id='scriptEditorOptions-btn'
         onClick={handleClick}
         aria-controls={open ? 'scriptEditorOptions-menu' : undefined}
-        aria-haspopup="true"
+        aria-haspopup='true'
         aria-expanded={open ? 'true' : undefined}
         disableTouchRipple={true}
         sx={{
@@ -61,11 +61,11 @@ const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
           padding: '0 16px',
           borderRadius: '6px',
           '&:hover': {
-            backgroundColor: 'rgba(16, 22, 28)',
+            backgroundColor: 'rgba(16, 22, 28)'
           },
           '&:active': {
-            backgroundColor: 'rgba(16, 22, 28)',
-          },
+            backgroundColor: 'rgba(16, 22, 28)'
+          }
         }}
       >
         <TypographyMontserrat500
@@ -76,15 +76,15 @@ const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
         <OptionsOpenIcon />
       </Button>
       <Menu
-        id="scriptEditorOptions-menu"
+        id='scriptEditorOptions-menu'
         anchorEl={anchorEl}
         anchorOrigin={{
           vertical: 'bottom',
-          horizontal: 'center',
+          horizontal: 'center'
         }}
         transformOrigin={{
           vertical: 'top',
-          horizontal: 'center',
+          horizontal: 'center'
         }}
         open={open}
         onClose={handleClose}
@@ -95,8 +95,8 @@ const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
             width: '190px',
             borderRadius: '10px',
             border: '1px solid rgba(255, 255, 255, 0.15)',
-            padding: '6px 6px',
-          },
+            padding: '6px 6px'
+          }
         }}
         elevation={0}
       >

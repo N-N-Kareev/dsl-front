@@ -15,7 +15,7 @@ const ConfigurationUiMode = () => {
         alignItems: 'center',
         marginTop: '105px',
         marginBottom: '205px',
-        '&:hover': { cursor: 'pointer' },
+        '&:hover': { cursor: 'pointer' }
       }}
     >
       <TypographyMontserrat600 fontSize={'16px'}>

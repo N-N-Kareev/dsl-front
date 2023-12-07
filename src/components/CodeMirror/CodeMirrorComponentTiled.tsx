@@ -10,7 +10,7 @@ const CodeMirrorComponentTiled = ({
   setHtmlContent,
   jsContent,
   cssContent,
-  htmlContent,
+  htmlContent
 }: {
   language: string;
   setJsContent: React.Dispatch<SetStateAction<string>>;
@@ -25,7 +25,7 @@ const CodeMirrorComponentTiled = ({
       sx={{
         backgroundColor: '#10161C80',
         borderRadius: '6px',
-        overflow: 'hidden',
+        overflow: 'hidden'
       }}
     >
       <CodeMirrorComponent

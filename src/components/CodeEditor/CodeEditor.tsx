@@ -10,7 +10,7 @@ import { options, themeRedactor } from '@/public/redactorStyle';
 export const CodeEditor = ({
   defaultValue,
   fullPage,
-  openBar,
+  openBar
 }: {
   defaultValue: string;
   fullPage: boolean;
@@ -34,21 +34,21 @@ export const CodeEditor = ({
             ? 'calc(100vw - 350px)'
             : '852px'
           : fullPage
-          ? '100%'
-          : '852px',
+            ? '100%'
+            : '852px',
         height: '200px',
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: '6px',
-        backgroundColor: '#10161C',
+        backgroundColor: '#10161C'
       }}
     >
       <Editor
-        height="176px"
+        height='176px'
         defaultValue={defaultValue}
-        defaultLanguage="javascript"
-        theme="vs-dark"
+        defaultLanguage='javascript'
+        theme='vs-dark'
         options={options}
       />
     </Box>

@@ -40,15 +40,21 @@ export default function SearchScript(): JSX.Element {
 
   return (
     <WrapperBox>
-      <SideBar openBar={openBar} setOpenBar={setOpenBar} />
+      <SideBar
+        openBar={openBar}
+        setOpenBar={setOpenBar}
+      />
       <ContentWrapper>
-        <Header openSearch={false} setOpenBar={setOpenBar} />
+        <Header
+          openSearch={false}
+          setOpenBar={setOpenBar}
+        />
         <Box
           sx={{
             display: 'flex',
             justifyContent: 'start',
             alignItems: 'center',
-            padding: '42px 0 40px 24px',
+            padding: '42px 0 40px 24px'
           }}
         >
           <Typography
@@ -56,7 +62,7 @@ export default function SearchScript(): JSX.Element {
               fontFamily: 'Montserrat',
               fontSize: '32px',
               fontWeight: '500',
-              color: '#FFF',
+              color: '#FFF'
             }}
           >
             Search
@@ -69,7 +75,7 @@ export default function SearchScript(): JSX.Element {
             padding: '0 24px',
             alignItems: 'start',
             justifyContent: 'start',
-            gap: '24px',
+            gap: '24px'
           }}
         >
           <Box
@@ -77,7 +83,7 @@ export default function SearchScript(): JSX.Element {
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
-              gap: '14px',
+              gap: '14px'
             }}
           >
             <Box
@@ -92,26 +98,26 @@ export default function SearchScript(): JSX.Element {
                 '&:hover': {
                   height: '32px',
                   border: '1px solid #4170FF',
-                  backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                  backgroundColor: 'rgba(255, 255, 255, 0.15)'
                 },
                 '&:active': {
                   height: '32px',
                   border: '1px solid #4170FF',
-                  backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                  backgroundColor: 'rgba(255, 255, 255, 0.15)'
                 },
                 borderRadius: '4px',
                 background: 'rgba(255, 255, 255, 0.10)',
-                paddingLeft: '18px',
+                paddingLeft: '18px'
               }}
             >
               <SearchIcon />
               <TextField
-                variant="standard"
-                placeholder="Search"
+                variant='standard'
+                placeholder='Search'
                 InputProps={input}
-                name="xyz123"
-                id="xyz123"
-                autoComplete="xyz123"
+                name='xyz123'
+                id='xyz123'
+                autoComplete='xyz123'
                 value={searchValue}
                 onChange={handleInputChange}
               />
@@ -129,12 +135,12 @@ export default function SearchScript(): JSX.Element {
               gap: '24px',
               overflowY: 'auto',
               '::-webkit-scrollbar': {
-                display: 'none',
+                display: 'none'
               },
               scrollbarWidth: 'none',
               msOverflowStyle: 'none',
               width: '100%',
-              maxHeight: 'calc(100vh - 294px)',
+              maxHeight: 'calc(100vh - 294px)'
             }}
           >
             {filter?.map((item, index) => (
@@ -145,7 +151,7 @@ export default function SearchScript(): JSX.Element {
                   alignItems: 'start',
                   justifyContent: 'center',
                   width: '100%',
-                  gap: '4px',
+                  gap: '4px'
                 }}
                 key={index}
               >
@@ -154,7 +160,7 @@ export default function SearchScript(): JSX.Element {
                     display: 'flex',
                     justifyContent: 'center',
                     alignItems: 'center',
-                    gap: '20px',
+                    gap: '20px'
                   }}
                 >
                   <Typography
@@ -162,7 +168,7 @@ export default function SearchScript(): JSX.Element {
                       fontFamily: 'Montserrat',
                       fontSize: '16px',
                       fontWeight: '500',
-                      color: '#FFF',
+                      color: '#FFF'
                     }}
                   >
                     Default processing for Infogreffe (Opendata)
@@ -178,12 +184,12 @@ export default function SearchScript(): JSX.Element {
                       fontWeight: 500,
                       color: '#FFF',
                       '&:hover': {
-                        backgroundColor: '#547FFF',
+                        backgroundColor: '#547FFF'
                       },
                       '&:active': {
-                        backgroundColor: '#6188FF',
+                        backgroundColor: '#6188FF'
                       },
-                      textTransform: 'capitalize',
+                      textTransform: 'capitalize'
                     }}
                   >
                     Open Full Script
@@ -205,7 +211,7 @@ export default function SearchScript(): JSX.Element {
                     height: '300px',
                     backgroundColor: '#10161C80',
                     borderRadius: '6px',
-                    overflow: 'hidden',
+                    overflow: 'hidden'
                   }}
                 >
                   <CodeMirrorScriptComponent

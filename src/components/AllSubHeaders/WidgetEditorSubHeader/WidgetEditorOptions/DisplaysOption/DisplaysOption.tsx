@@ -7,7 +7,7 @@ import { Box, Stack } from '@mui/system';
 
 const DisplaysOption = ({
   displaysOption,
-  setDisplaysOption,
+  setDisplaysOption
 }: {
   displaysOption: boolean;
   setDisplaysOption: React.Dispatch<React.SetStateAction<boolean>>;
@@ -26,8 +26,8 @@ const DisplaysOption = ({
             maxHeight: '30px',
             backgroundColor: displaysOption === false ? '#4170FF' : '#262626',
             '&:hover': {
-              backgroundColor: displaysOption === false ? '#6188FF' : '262626',
-            },
+              backgroundColor: displaysOption === false ? '#6188FF' : '262626'
+            }
           }}
           onClick={() => setDisplaysOption(false)}
         >
@@ -45,8 +45,8 @@ const DisplaysOption = ({
             maxHeight: '30px',
             backgroundColor: displaysOption === true ? '#4170FF' : '#262626',
             '&:hover': {
-              backgroundColor: displaysOption === true ? '#6188FF' : '262626',
-            },
+              backgroundColor: displaysOption === true ? '#6188FF' : '262626'
+            }
           }}
           onClick={() => setDisplaysOption(true)}
         >

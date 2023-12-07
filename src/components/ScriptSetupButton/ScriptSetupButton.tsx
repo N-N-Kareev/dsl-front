@@ -8,7 +8,7 @@ const ScriptSetupButton = (props: SetupButtonProps): JSX.Element => {
     <Button
       sx={{
         ...SetupButtonStyle,
-        ...styles,
+        ...styles
       }}
       onClick={() => action()}
       disabled={disabled}

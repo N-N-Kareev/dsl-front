@@ -1,8 +1,8 @@
 export const titles: string[] = [
-	"Description",
-	"Created date",
-	"Modified date",
-	"Modified by",
-	"Group",
-	"Grid",
+  'Description',
+  'Created date',
+  'Modified date',
+  'Modified by',
+  'Group',
+  'Grid'
 ];

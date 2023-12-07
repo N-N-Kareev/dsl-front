@@ -20,7 +20,7 @@ import {
   StyleTextButton,
   SubTitleStyle,
   SubWrapperStyle,
-  TitleStyle,
+  TitleStyle
 } from './Styles/Styles';
 
 const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
@@ -32,15 +32,15 @@ const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
     new Date().toLocaleDateString('en-US', {
       day: 'numeric',
       month: 'short',
-      year: 'numeric',
-    }),
+      year: 'numeric'
+    })
   );
   const [dateByUpdate, setDateByUpdate] = useState(
     new Date().toLocaleDateString('en-US', {
       day: 'numeric',
       month: 'short',
-      year: 'numeric',
-    }),
+      year: 'numeric'
+    })
   );
 
   return (
@@ -71,7 +71,7 @@ const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
               children={RunBuildIcon()}
               action={() => setState(1)}
               styles={{
-                marginLeft: '43px',
+                marginLeft: '43px'
               }}
             />
           ) : state === 1 ? (

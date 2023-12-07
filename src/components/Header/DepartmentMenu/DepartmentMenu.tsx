@@ -1,7 +1,7 @@
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import {
   OptionsMenuItem,
-  TypographyMontserrat500,
+  TypographyMontserrat500
 } from '@/src/styles/muiEditorStyles';
 import { Button, Menu, Stack } from '@mui/material';
 import { Box } from '@mui/system';
@@ -24,10 +24,10 @@ const DepartmentMenu = () => {
   return (
     <Stack sx={{ height: '44px' }}>
       <Button
-        id="optionsWidgetsMenu-btn"
+        id='optionsWidgetsMenu-btn'
         onClick={handleMenuOpen}
         aria-controls={openMenu ? 'optionsWidgetsMenu-menu' : undefined}
-        aria-haspopup="true"
+        aria-haspopup='true'
         aria-expanded={openMenu ? 'true' : undefined}
         disableTouchRipple={true}
         sx={{
@@ -39,16 +39,19 @@ const DepartmentMenu = () => {
           padding: '0 18px',
           justifyContent: 'space-between',
           '&:hover': { cursor: 'pointer' },
-          marginRight: '5px',
+          marginRight: '5px'
         }}
       >
-        <Stack flexDirection={'row'} sx={{ gap: '8px' }}>
+        <Stack
+          flexDirection={'row'}
+          sx={{ gap: '8px' }}
+        >
           <Box
             sx={{
               height: '18px',
               width: '18px',
               backgroundColor: '#D9D9D9',
-              borderRadius: '9px',
+              borderRadius: '9px'
             }}
           />
           <TypographyMontserrat500
@@ -63,15 +66,15 @@ const DepartmentMenu = () => {
         </Box>
       </Button>
       <Menu
-        id="optionsWidgetsMenu-menu"
+        id='optionsWidgetsMenu-menu'
         anchorEl={anchorElMenu}
         anchorOrigin={{
           vertical: 'bottom',
-          horizontal: 'center',
+          horizontal: 'center'
         }}
         transformOrigin={{
           vertical: 'top',
-          horizontal: 'center',
+          horizontal: 'center'
         }}
         open={openMenu}
         onClose={handleMenuClose}
@@ -81,9 +84,9 @@ const DepartmentMenu = () => {
             backgroundColor: '#2c3138',
             width: '250px',
             borderRadius: '4px',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
+            border: '1px solid rgba(255, 255, 255, 0.15)'
           },
-          fontStyle: '',
+          fontStyle: ''
         }}
         elevation={0}
       >

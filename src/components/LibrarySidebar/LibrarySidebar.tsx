@@ -52,7 +52,7 @@ const LibrarySidebar = () => {
           borderRight: '1px solid rgba(255, 255, 255, 0.15)',
           marginBottom: '-10px',
           padding: '14px 22px',
-          boxSizing: 'border-box',
+          boxSizing: 'border-box'
         }}
       >
         <Stack
@@ -60,7 +60,7 @@ const LibrarySidebar = () => {
           sx={{
             justifyContent: 'start',
             alignItems: 'center',
-            gap: '14px',
+            gap: '14px'
           }}
         >
           <IconButtonWithoutBackground>
@@ -76,7 +76,7 @@ const LibrarySidebar = () => {
         <TypographyMontserrat500
           sx={{
             fontSize: '14px',
-            color: 'rgba(255, 255, 255, 0.15)',
+            color: 'rgba(255, 255, 255, 0.15)'
           }}
         >
           All unchecked elements will be skipped from loading into script

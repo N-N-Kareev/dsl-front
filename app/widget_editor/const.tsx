@@ -8,7 +8,7 @@ export const library: LibraryFakeInterface[] = [
   {
     icon: <YellowFolderIcon />,
     title: 'RSS',
-    children: [{ icon: <RedFileIcon />, title: 'RSS Defaults', children: [] }],
+    children: [{ icon: <RedFileIcon />, title: 'RSS Defaults', children: [] }]
   },
   {
     icon: <YellowFolderIcon />,
@@ -17,14 +17,14 @@ export const library: LibraryFakeInterface[] = [
       {
         icon: <GreenFileIcon />,
         title: 'Check Add Company',
-        children: [],
+        children: []
       },
       {
         icon: <OrangeFileIcon />,
         title: 'Documents ID',
-        children: [],
-      },
-    ],
+        children: []
+      }
+    ]
   },
   {
     icon: <YellowFolderIcon />,
@@ -37,14 +37,14 @@ export const library: LibraryFakeInterface[] = [
           {
             icon: <OrangeFileIcon />,
             title: 'Form 23C',
-            children: [],
+            children: []
           },
           {
             icon: <GreenFileIcon />,
             title: 'Form 17C',
-            children: [],
-          },
-        ],
+            children: []
+          }
+        ]
       },
       {
         icon: <YellowFolderIcon />,
@@ -53,9 +53,9 @@ export const library: LibraryFakeInterface[] = [
           {
             icon: <GreenFileIcon />,
             title: 'Annexure 1',
-            children: [],
-          },
-        ],
+            children: []
+          }
+        ]
       },
       {
         icon: <YellowFolderIcon />,
@@ -64,12 +64,12 @@ export const library: LibraryFakeInterface[] = [
           {
             icon: <RedFileIcon />,
             title: 'library',
-            children: [],
-          },
-        ],
-      },
-    ],
-  },
+            children: []
+          }
+        ]
+      }
+    ]
+  }
 ];
 
 export const otherList: LibraryFakeInterface[] = [
@@ -81,44 +81,44 @@ export const otherList: LibraryFakeInterface[] = [
         icon: <YellowFolderIcon />,
         title: 'QuerySample',
         children: [
-          { icon: <RedFileIcon />, title: 'Main script', children: [] },
-        ],
+          { icon: <RedFileIcon />, title: 'Main script', children: [] }
+        ]
       },
       {
         icon: <YellowFolderIcon />,
         title: 'Save doc test',
         children: [
-          { icon: <RedFileIcon />, title: 'Main script', children: [] },
-        ],
+          { icon: <RedFileIcon />, title: 'Main script', children: [] }
+        ]
       },
       {
         icon: <YellowFolderIcon />,
         title: 'DB query1',
         children: [
-          { icon: <RedFileIcon />, title: 'Main script', children: [] },
-        ],
+          { icon: <RedFileIcon />, title: 'Main script', children: [] }
+        ]
       },
       {
         icon: <YellowFolderIcon />,
         title: 'dad',
         children: [
-          { icon: <RedFileIcon />, title: 'Main script', children: [] },
-        ],
+          { icon: <RedFileIcon />, title: 'Main script', children: [] }
+        ]
       },
       {
         icon: <YellowFolderIcon />,
         title: 'Многомерный массив',
         children: [
-          { icon: <RedFileIcon />, title: 'Main script', children: [] },
-        ],
+          { icon: <RedFileIcon />, title: 'Main script', children: [] }
+        ]
       },
       {
         icon: <YellowFolderIcon />,
         title: 'case test',
         children: [
-          { icon: <RedFileIcon />, title: 'Main script', children: [] },
-        ],
-      },
-    ],
-  },
+          { icon: <RedFileIcon />, title: 'Main script', children: [] }
+        ]
+      }
+    ]
+  }
 ];

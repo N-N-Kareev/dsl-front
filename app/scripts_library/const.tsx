@@ -11,7 +11,7 @@ export const scriptsLibrary: LibraryFakeInterface[] = [
   {
     icon: <PythonFileIcon />,
     title: 'New Script',
-    children: [],
+    children: []
   },
   {
     icon: <YellowFolderIcon />,
@@ -20,19 +20,19 @@ export const scriptsLibrary: LibraryFakeInterface[] = [
       {
         icon: <PythonFileIcon />,
         title: 'New Script11111',
-        children: [],
+        children: []
       },
       {
         icon: <PythonFileIcon />,
         title: 'Outdated Script',
-        children: [],
-      },
-    ],
+        children: []
+      }
+    ]
   },
   {
     icon: <PythonFileIcon />,
     title: 'Resource Providers',
-    children: [],
+    children: []
   },
   {
     icon: <YellowFolderIcon />,
@@ -41,7 +41,7 @@ export const scriptsLibrary: LibraryFakeInterface[] = [
       {
         icon: <PythonFileIcon />,
         title: 'ghgt',
-        children: [],
+        children: []
       },
       {
         icon: <YellowFolderIcon />,
@@ -58,24 +58,24 @@ export const scriptsLibrary: LibraryFakeInterface[] = [
                   {
                     icon: <PythonFileIcon />,
                     title: 'file',
-                    children: [],
+                    children: []
                   },
                   {
                     icon: <PythonFileIcon />,
                     title: 'file1',
-                    children: [],
+                    children: []
                   },
                   {
                     icon: <PythonFileIcon />,
                     title: 'file2',
-                    children: [],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
+                    children: []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
 ];

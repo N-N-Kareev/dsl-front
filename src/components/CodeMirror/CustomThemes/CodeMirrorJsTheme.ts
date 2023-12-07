@@ -12,7 +12,7 @@ export const jsCodeTheme = createTheme({
     selectionMatch: '#036dd626',
     lineHighlight: '#8a91991a',
     gutterBackground: 'transparent',
-    gutterForeground: '#FFFFFF26',
+    gutterForeground: '#FFFFFF26'
   },
   styles: [
     { tag: t.comment, color: '#787b8099' },
@@ -20,7 +20,7 @@ export const jsCodeTheme = createTheme({
     { tag: [t.string, t.special(t.brace)], color: '#FF6A3E' },
     { tag: t.keyword, color: '#4170FF' },
     { tag: t.operator, color: '#FFF' },
-    { tag: t.propertyName, color: '#FFF' },
+    { tag: t.propertyName, color: '#FFF' }
     // { tag: t.number, color: 'red' },
     // { tag: t.bool, color: 'red' },
     // { tag: t.null, color: 'red' },
@@ -33,5 +33,5 @@ export const jsCodeTheme = createTheme({
     // { tag: t.labelName, color: 'red' },
     // { tag: t.macroName, color: 'red' },
     // { tag: t.operatorKeyword, color: 'red' },
-  ],
+  ]
 });

@@ -16,15 +16,21 @@ const ScriptsLibrary = () => {
 
   return (
     <WrapperBox>
-      <SideBar openBar={openBar} setOpenBar={setOpenBar} />
+      <SideBar
+        openBar={openBar}
+        setOpenBar={setOpenBar}
+      />
       <ContentWrapper>
-        <Header openSearch={true} setOpenBar={setOpenBar} />
+        <Header
+          openSearch={true}
+          setOpenBar={setOpenBar}
+        />
         <ScriptsLibrarySubHeader pageName={'Scripts Library'} />
         <Stack
           flexDirection={'column'}
           sx={{
             padding: '0 40px 40px 40px',
-            height: '100%',
+            height: '100%'
           }}
         >
           <Grid
@@ -34,7 +40,7 @@ const ScriptsLibrary = () => {
               height: '100%',
               backgroundColor: '#10161C80',
               borderRadius: '6px',
-              overflow: 'hidden',
+              overflow: 'hidden'
             }}
           >
             <Stack
@@ -51,12 +57,15 @@ const ScriptsLibrary = () => {
                 {'Last updated at 06/11/21 15:29 by admin'}
               </TypographyMontserrat500>
             </Stack>
-            <Stack flexDirection={'row'} sx={{ height: '100%' }}>
+            <Stack
+              flexDirection={'row'}
+              sx={{ height: '100%' }}
+            >
               <Grid
                 sx={{
                   display: 'grid',
                   gridTemplateColumns: '2fr 5fr',
-                  width: '100%',
+                  width: '100%'
                 }}
               >
                 <Box>
@@ -66,19 +75,25 @@ const ScriptsLibrary = () => {
                   sx={{
                     gridTemplateRows: '52px 34px 1fr',
                     display: 'grid',
-                    height: '100%',
+                    height: '100%'
                   }}
                 >
-                  <Stack flexDirection={'row'} sx={{ alignItems: 'center' }}>
+                  <Stack
+                    flexDirection={'row'}
+                    sx={{ alignItems: 'center' }}
+                  >
                     <TypographyMontserrat500 fontSize={'16px'}>
                       {'Script source code'}
                     </TypographyMontserrat500>
                   </Stack>
-                  <Stack flexDirection={'row'} sx={{ margin: '4px 4px 0 4px' }}>
+                  <Stack
+                    flexDirection={'row'}
+                    sx={{ margin: '4px 4px 0 4px' }}
+                  >
                     <TabSign
-                      TabName="Common Parsing"
-                      IconName="file"
-                      width="200px"
+                      TabName='Common Parsing'
+                      IconName='file'
+                      width='200px'
                       useInTile
                     />
                   </Stack>
@@ -88,7 +103,7 @@ const ScriptsLibrary = () => {
                       padding: '20px',
                       borderTop: '1px solid #FFFFFF26',
                       height: 'calc(100% - 40px)',
-                      width: 'calc(100% - 40px)',
+                      width: 'calc(100% - 40px)'
                     }}
 
                     // sx={{ backgroundColor: 'red' }}
@@ -98,7 +113,7 @@ const ScriptsLibrary = () => {
                         height: '100%',
                         width: '100%',
                         backgroundColor: '#10161C',
-                        borderRadius: '6px',
+                        borderRadius: '6px'
                       }}
                     ></Box>
                   </Stack>

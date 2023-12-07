@@ -9,6 +9,8 @@ const nextConfig = {
   },
   transpilePackages: ['@company/ui', 'ui', 'mui-one-time-password-input'],
   // webpack: (config, { buildId, dev, isServer, defaultLoaders, webpack }) => {
+  transpilePackages: ['@company/ui', 'ui', 'mui-one-time-password-input'],
+  // webpack: (config, { buildId, dev, isServer, defaultLoaders, webpack }) => {
   //   // Note: we provide webpack above so you should not `require` it
   //   // Perform customizations to webpack config
   //   config.plugins.push(new MonacoWebpackPlugin());
