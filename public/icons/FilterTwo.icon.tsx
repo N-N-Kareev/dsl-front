@@ -13,4 +13,4 @@ export const FilterTwoIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

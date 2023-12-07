@@ -28,5 +28,5 @@ export const AgreementIcon = (): JSX.Element => {
         strokeLinecap="round"
       />
     </svg>
-  )
-}
+  );
+};

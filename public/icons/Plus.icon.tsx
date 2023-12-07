@@ -15,5 +15,5 @@ export const PlusIcon = (): JSX.Element => {
         d="M12 4.5V19.5M19.5 12H4.5"
       />
     </svg>
-  )
-}
+  );
+};

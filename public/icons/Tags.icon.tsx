@@ -13,4 +13,4 @@ export const TagsIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

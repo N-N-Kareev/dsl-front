@@ -16,4 +16,4 @@ export const DocsIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

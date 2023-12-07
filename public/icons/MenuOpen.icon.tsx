@@ -13,4 +13,4 @@ export const MenuOpenIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

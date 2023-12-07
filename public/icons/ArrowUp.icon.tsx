@@ -15,5 +15,5 @@ export const ArrowUpIcon = (): JSX.Element => {
         strokeLinejoin="round"
       />
     </svg>
-  )
-}
+  );
+};

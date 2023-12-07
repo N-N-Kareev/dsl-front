@@ -1,6 +1,6 @@
 export interface SetupButtonProps {
   children: JSX.Element | string;
   styles?: any;
-  disabled?: boolean; 
+  disabled?: boolean;
   action: () => void;
 }

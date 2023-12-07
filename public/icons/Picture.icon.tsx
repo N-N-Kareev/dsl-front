@@ -23,13 +23,9 @@ export const PictureIcon = (): JSX.Element => {
       </g>
       <defs>
         <clipPath id="clip0_384_15082">
-          <rect
-            width="60"
-            height="60"
-            fill="white"
-          />
+          <rect width="60" height="60" fill="white" />
         </clipPath>
       </defs>
     </svg>
-  )
-}
+  );
+};

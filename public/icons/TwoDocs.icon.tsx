@@ -15,13 +15,9 @@ export const TwoDocs = (): JSX.Element => {
       </g>
       <defs>
         <clipPath id="clip0_1002_6692">
-          <rect
-            width="24"
-            height="24"
-            fill="white"
-          />
+          <rect width="24" height="24" fill="white" />
         </clipPath>
       </defs>
     </svg>
   );
-}
+};

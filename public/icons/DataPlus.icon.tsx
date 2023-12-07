@@ -16,4 +16,4 @@ export const DataPlusIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

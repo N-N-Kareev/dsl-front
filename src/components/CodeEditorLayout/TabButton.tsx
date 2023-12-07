@@ -33,8 +33,8 @@ const TabButton = ({
               ? '#4170FF'
               : '#10161C80'
             : selected
-            ? '#547FFF'
-            : 'rgba(16, 22, 28, 1)',
+              ? '#547FFF'
+              : 'rgba(16, 22, 28, 1)',
           width: '150px',
           borderRadius: '6px 6px 0 0',
           gap: '4px',

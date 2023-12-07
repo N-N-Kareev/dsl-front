@@ -16,4 +16,4 @@ export const AddDatabaseIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

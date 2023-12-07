@@ -34,8 +34,8 @@ export const CodeEditor = ({
             ? 'calc(100vw - 350px)'
             : '852px'
           : fullPage
-          ? '100%'
-          : '852px',
+            ? '100%'
+            : '852px',
         height: '200px',
         display: 'flex',
         justifyContent: 'center',

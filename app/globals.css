@@ -1,13 +1,13 @@
 body {
-	margin: 0;
-	padding: 0;
-	width: 100vw;
-	height: 100vh;
-	background-size: cover;
-	background: linear-gradient(72deg, #0a0f18 0%, #373b44 100%);
-	overflow: hidden;
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  background-size: cover;
+  background: linear-gradient(72deg, #0a0f18 0%, #373b44 100%);
+  overflow: hidden;
 }
 
 .monaco-editor {
-	user-select: text;
+  user-select: text;
 }

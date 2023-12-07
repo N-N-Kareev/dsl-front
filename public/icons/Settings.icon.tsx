@@ -21,4 +21,4 @@ export const SettingsIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

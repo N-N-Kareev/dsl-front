@@ -15,4 +15,4 @@ export const CrossIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

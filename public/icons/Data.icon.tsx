@@ -16,4 +16,4 @@ export const DataIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

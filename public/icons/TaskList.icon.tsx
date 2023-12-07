@@ -13,4 +13,4 @@ export const TaskListIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

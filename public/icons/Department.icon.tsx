@@ -17,13 +17,9 @@ export const DepartmentIcon = (): JSX.Element => {
       </g>
       <defs>
         <clipPath id="clip0_1002_6700">
-          <rect
-            width="24"
-            height="24"
-            fill="white"
-          />
+          <rect width="24" height="24" fill="white" />
         </clipPath>
       </defs>
     </svg>
   );
-}
+};

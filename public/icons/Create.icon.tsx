@@ -20,4 +20,4 @@ export const CreateIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

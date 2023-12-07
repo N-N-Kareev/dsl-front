@@ -1,6 +1,6 @@
 export const headerTitles = [
-	"Type",
-	"Language",
-	"Created date",
-	"Modified Date",
+  'Type',
+  'Language',
+  'Created date',
+  'Modified Date',
 ];

@@ -13,4 +13,4 @@ export const LibraryIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

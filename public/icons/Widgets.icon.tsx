@@ -14,4 +14,4 @@ export const WidgetsIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

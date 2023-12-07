@@ -12,8 +12,8 @@ export const ArrowRightIcon = (): JSX.Element => {
         stroke="white"
         strokeWidth="2"
         strokeLinecap="round"
-        strokeLinejoin="round" 
+        strokeLinejoin="round"
       />
     </svg>
   );
-}
+};

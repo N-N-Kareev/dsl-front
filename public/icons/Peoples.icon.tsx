@@ -13,4 +13,4 @@ export const PeoplesIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

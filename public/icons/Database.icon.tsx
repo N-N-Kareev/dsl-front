@@ -23,4 +23,4 @@ export const DatabaseIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

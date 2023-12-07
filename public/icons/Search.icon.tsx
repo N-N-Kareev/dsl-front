@@ -15,4 +15,4 @@ export const SearchIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};

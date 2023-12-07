@@ -13,4 +13,4 @@ export const ShakeHandsIcon = (): JSX.Element => {
       />
     </svg>
   );
-}
+};
