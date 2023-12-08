@@ -6,7 +6,7 @@ import {
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiEditorStyles';
-import { BlueButton } from '@/src/styles/muiStyledGlobal';
+import { BigLightBlueButton, BlueButton } from '@/src/styles/muiStyledGlobal';
 import { Box, Grid, Modal, Stack } from '@mui/material';
 import { useState } from 'react';
 import ConfigurationTaskDetailsMode from './ConfigurationTaskDetailsMode';
@@ -134,6 +134,17 @@ const ScriptConfigurationModal = ({
         {selectedMode === 'Environment Variables' && (
           <ConfigurationEnvVariablesMode />
         )}
+        <Stack
+          direction={'row'}
+          sx={{ width: '100%', justifyContent: 'end', marginTop: '24px' }}
+        >
+          <BigLightBlueButton
+            onClick={handleCloseModal}
+            disableTouchRipple={true}
+          >
+            Save
+          </BigLightBlueButton>
+        </Stack>
       </Box>
     </Modal>
   );
