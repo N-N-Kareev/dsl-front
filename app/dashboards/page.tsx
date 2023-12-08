@@ -7,10 +7,10 @@ import { dashboards } from './constants';
 
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { DashboardsTable } from '@/src/components/DashboardsTable/DashboardsTable';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { Header } from '@/src/components/Header/Header';
 import { Pagination } from '@/src/components/Pagination/Pagination';
+import { DashboardsTable } from '@/src/components/AllTables/DashboardsTable/DashboardsTable';
 
 export default function ListOfDashboards(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);

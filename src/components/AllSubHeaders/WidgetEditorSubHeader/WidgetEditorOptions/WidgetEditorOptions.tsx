@@ -3,9 +3,9 @@ import {
   OptionsMenuItem,
   TypographyMontserrat500
 } from '@/src/styles/muiEditorStyles';
-import { Button, Menu, Modal } from '@mui/material';
+import { Button, Menu } from '@mui/material';
 import { Box } from '@mui/system';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import DisplaysOption from './DisplaysOption/DisplaysOption';
 import WidgetConfigurationModal from './WidgetConfigurationModal/WidgetConfigurationModal';
 import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
@@ -31,7 +31,6 @@ const WidgetEditorOptions = ({
   const [openedOption, setOpenedOption] = useState<string | null>(null);
 
   const handleOptionClose = () => {
-    // console.log('chick');
     setOpenedOption(null);
   };
 
@@ -73,7 +72,7 @@ const WidgetEditorOptions = ({
         }}
       >
         <TypographyMontserrat500
-          sx={{ textTransform: 'capitalize', fontSize: '14px' }}
+          sx={{ textTransform: 'initial', fontSize: '14px' }}
         >
           Info
         </TypographyMontserrat500>

@@ -102,7 +102,7 @@ export const DefinitionsModal = ({
                 }}
               >
                 <TypographyMontserrat500
-                  sx={{ fontSize: '14px', textTransform: 'capitalize' }}
+                  sx={{ fontSize: '14px', textTransform: 'initial' }}
                 >
                   {'Choose language'}
                 </TypographyMontserrat500>
@@ -172,7 +172,7 @@ export const DefinitionsModal = ({
                 }}
               >
                 <TypographyMontserrat500
-                  sx={{ fontSize: '14px', textTransform: 'capitalize' }}
+                  sx={{ fontSize: '14px', textTransform: 'initial' }}
                 >
                   {'Choose type'}
                 </TypographyMontserrat500>
@@ -257,7 +257,7 @@ export const DefinitionsModal = ({
         <Button
           disableTouchRipple={true}
           sx={{
-            textTransform: 'capitalize',
+            textTransform: 'initial',
             width: '100%',
             height: '64px',
             border: '1px dashed #4170FF',

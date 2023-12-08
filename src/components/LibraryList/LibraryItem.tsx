@@ -3,8 +3,8 @@ import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
-import { Box, Stack } from '@mui/material';
-import { useMemo, useState } from 'react';
+import { Stack } from '@mui/material';
+import { useState } from 'react';
 
 const LibraryItem = ({ icon, title, children }: LibraryFakeInterface) => {
   const [isChilderOpened, setIsChildrenOpened] = useState<boolean>(false);
@@ -23,7 +23,6 @@ const LibraryItem = ({ icon, title, children }: LibraryFakeInterface) => {
             width: '100%',
             alignItems: 'center',
             justifyContent: 'start'
-            // backgroundColor: 'red',
           }}
         >
           {icon}
@@ -39,14 +38,12 @@ const LibraryItem = ({ icon, title, children }: LibraryFakeInterface) => {
             width: '100%',
             alignItems: 'start',
             justifyContent: 'start'
-            // backgroundColor: 'blue',
           }}
         >
           <Stack
             flexDirection={'row'}
             sx={{
               justifyContent: 'start',
-              //   backgroundColor: 'orange',
               width: '100%',
               gap: '10px'
             }}
@@ -86,7 +83,6 @@ const LibraryItem = ({ icon, title, children }: LibraryFakeInterface) => {
             flexDirection={'row'}
             sx={{
               justifyContent: 'start',
-              //   backgroundColor: 'yellow',
               width: '100%'
             }}
             gap={'4px'}

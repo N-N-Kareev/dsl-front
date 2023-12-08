@@ -53,7 +53,7 @@ export const GeneralSubHeader = ({
           height: '44px',
           borderRadius: '6px',
           backgroundColor: '#4170FF',
-          textTransform: 'capitalize'
+          textTransform: 'initial'
         }}
       >
         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>

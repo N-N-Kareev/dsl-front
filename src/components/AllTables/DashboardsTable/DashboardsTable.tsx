@@ -16,13 +16,13 @@ import {
 import { Props } from './interfaces';
 import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { TextIcon } from '@/public/icons/Text.icon';
-import { DescriptionModal } from '../DescriptionModal/DescriptionModal';
 import { QuestionIcon } from '@/public/icons/Question.icon';
-import { GridModal } from '../GridModal/GridModal';
 import { titles } from './constants';
 import { useEffect, useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import WidgetConfigurationModal from '../AllSubHeaders/WidgetEditorSubHeader/WidgetEditorOptions/WidgetConfigurationModal/WidgetConfigurationModal';
+import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
+import WidgetConfigurationModal from '../../AllSubHeaders/WidgetEditorSubHeader/WidgetEditorOptions/WidgetConfigurationModal/WidgetConfigurationModal';
+import { GridModal } from '../../AllModals/GridModal/GridModal';
 
 export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
   const [openModal, setOpenModal] = useState<number | null>(null);

@@ -1,9 +1,5 @@
-import {
-  TextFieldConfCustom,
-  TypographyMontserrat500
-} from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import { Grid, Stack } from '@mui/material';
-import { Box } from '@mui/system';
 import { useState } from 'react';
 import { EnvVarsMocked } from './const';
 import { EnvironmentVariableInterface } from './interfaces';
@@ -28,16 +24,16 @@ const ConfigurationEnvVariablesMode = () => {
           marginTop: '24px'
         }}
       >
-       <SimpleMUIButton isicon >
-        <PlusIcon/>
-      </SimpleMUIButton> 
+        <SimpleMUIButton isicon>
+          <PlusIcon />
+        </SimpleMUIButton>
         <Stack
           flexDirection={'column'}
           gap={'4px'}
         >
           {envVars.length !== 0 &&
             envVars.map((envVar, key) => (
-               <EnvStackLayout
+              <EnvStackLayout
                 key={key}
                 id={key}
               />

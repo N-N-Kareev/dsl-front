@@ -3,14 +3,14 @@
 import { Box, Button, Modal, TextField, Typography } from '@mui/material';
 import { Props } from './interface';
 import { StyledBackdrop } from '@/public/style';
-import { FilterButton, FullScreenButton, input } from '../Header/style';
 import { FullScreenIcon } from '@/public/icons/FullScreen.icon';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { InfoIcon } from '@/public/icons/Info.icon';
 import { FilterTwoIcon } from '@/public/icons/FilterTwo.icon';
-import { CodeEditor } from '../CodeEditor/CodeEditor';
 import { SearchIcon } from '@/public/icons/Search.icon';
 import { useRouter } from 'next/navigation';
+import { FilterButton, FullScreenButton, input } from '../../Header/style';
+import { CodeEditor } from '../../CodeEditor/CodeEditor';
 
 export const SearchModal = ({
   search,
@@ -175,7 +175,7 @@ export const SearchModal = ({
                       '&:active': {
                         backgroundColor: '#6188FF'
                       },
-                      textTransform: 'capitalize'
+                      textTransform: 'initial'
                     }}
                   >
                     Open Full Script

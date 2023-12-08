@@ -8,7 +8,6 @@ import { Box, Stack } from '@mui/system';
 import { useState } from 'react';
 import { Grid } from '@mui/material';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import TabButton from '@/src/components/CodeEditorLayout/TabButton';
 import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
 import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 import CodeMirrorComponentTiled from '@/src/components/CodeMirror/CodeMirrorComponentTiled';
@@ -17,6 +16,7 @@ import CssIcon from '@/public/icons/widgetEditor/Css.icon';
 import HtmlIcon from '@/public/icons/widgetEditor/Html.icon';
 import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
+
 const WidgetEditor = () => {
   const [openBar, setOpenBar] = useState<boolean>(true);
   const [jsContent, setJsContent] = useState<string>('');
@@ -32,11 +32,6 @@ const WidgetEditor = () => {
 
   const [displaysOption, setDisplaysOption] = useState<boolean>(false);
   const [editorMode, setEditorMode] = useState<string>('HTML');
-  // const [selected, setSelected] = useState({
-  // 	html: 1,
-  // 	css: 1,
-  // 	js:1
-  // })
   const [html, setHtml] = useState(1);
   const [css, setCss] = useState(1);
   const [js, setJs] = useState(1);
@@ -240,8 +235,6 @@ const WidgetEditor = () => {
                       backgroundColor: '#10161C80',
                       borderRadius: '6px',
                       overflow: 'hidden'
-                      // alignItems: "center",
-                      // justifyContent: "center",
                     }}
                   >
                     <Box

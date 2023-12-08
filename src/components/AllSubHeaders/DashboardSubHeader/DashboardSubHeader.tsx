@@ -1,8 +1,7 @@
 import {
   BigBlueButton,
   BigGreyButton,
-  BigLightBlueButton,
-  BlueButton
+  BigLightBlueButton
 } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 

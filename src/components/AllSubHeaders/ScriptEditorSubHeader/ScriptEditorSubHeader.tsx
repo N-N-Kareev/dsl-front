@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import { Box } from '@mui/system';
 import ScriptEditorOptions from './Buttons/ScriptEditorOptions/ScriptEditorOptions';
 import ScriptEditorCollaboration from './Buttons/ScriptEditorCollaboration/ScriptEditorCollaboration';

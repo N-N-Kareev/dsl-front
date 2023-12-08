@@ -1,17 +1,13 @@
 'use client';
 
-import { data } from '@/src/components/FilterModal/constants';
 import { Header } from '@/src/components/Header/Header';
 import { MyProfileCard } from '@/src/components/MyProfile/MyProfileCard';
 import { MyProfileLogs } from '@/src/components/MyProfile/MyProfileLogs';
 import { MyProfileNotification } from '@/src/components/MyProfile/MyProfileNotification';
-import PageSubHeader from '@/src/components/PageSubHeader/PageSubHeader';
-import { ScriptsTable } from '@/src/components/ScriptsTable/ScriptsTable';
-import { ScriptTableRowInterface } from '@/src/components/ScriptsTable/constants';
+import { ScriptTableRowInterface } from '@/src/components/AllTables/ScriptsTable/constants';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
-import { Pagination, Typography } from '@mui/material';
 import { Box } from '@mui/system';
 import { useEffect, useState } from 'react';
 
@@ -21,7 +17,6 @@ export default function MyProfile(): JSX.Element {
   const [dataPage, setDataPage] = useState<ScriptTableRowInterface[] | null>(
     null
   );
-  const [filter, setFilter] = useState<string>('Deals');
   const [filteredData, setFilteredData] = useState<
     ScriptTableRowInterface[] | []
   >([]);
@@ -48,7 +43,15 @@ export default function MyProfile(): JSX.Element {
           setOpenBar={setOpenBar}
           useDepartmentMenu
         />
-        <Box sx={{ height: '90vh', overflowY: 'scroll' }}>
+        <Box
+          sx={{
+            height: '90vh',
+            overflowY: 'scroll',
+            '&::-webkit-scrollbar': {
+              display: 'none'
+            }
+          }}
+        >
           <Box
             sx={{
               display: 'flex',

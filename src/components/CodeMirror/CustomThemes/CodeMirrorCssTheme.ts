@@ -1,5 +1,4 @@
 import { createTheme } from '@uiw/codemirror-themes';
-import { tags as t } from '@lezer/highlight';
 
 export const cssCodeTheme = createTheme({
   theme: 'dark',

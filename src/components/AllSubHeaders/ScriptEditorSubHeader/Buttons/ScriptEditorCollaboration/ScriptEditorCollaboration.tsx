@@ -1,6 +1,5 @@
 import InfoIcon from '@/public/icons/scriptEditor/Info.icon';
-import { CheckBox } from '@mui/icons-material';
-import { Box, Checkbox, Typography } from '@mui/material';
+import { Checkbox, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 
 const ScriptEditorCollaboration = ({ checked }: { checked?: boolean }) => {

@@ -188,7 +188,7 @@ const BigGreyButton = styled(Button)(({}) => ({
   width: '140px',
   height: '44px',
   borderRadius: '6px',
-  textTransform: 'capitalize',
+  textTransform: 'initial',
   fontFamily: 'Montserrat',
   fontSize: '16px',
   fontWeight: '600',
@@ -211,7 +211,7 @@ const BigBlueButton = styled(Button)(({}) => ({
   width: '140px',
   height: '44px',
   borderRadius: '6px',
-  textTransform: 'capitalize',
+  textTransform: 'initial',
   fontFamily: 'Montserrat',
   fontSize: '16px',
   fontWeight: '600',
@@ -245,7 +245,7 @@ const TitleStyled = styled(Typography)(({}) => ({
   fontSize: '14px',
   fontWeight: '500',
   color: 'white',
-  textTransform: 'capitalize'
+  textTransform: 'initial'
 }));
 
 const BigBlueIconButton = styled(IconButton)(({}) => ({
@@ -268,7 +268,7 @@ const BigLightBlueButton = styled(Button)(({}) => ({
   width: '140px',
   height: '44px',
   borderRadius: '6px',
-  textTransform: 'capitalize',
+  textTransform: 'initial',
   fontFamily: 'Montserrat',
   fontSize: '16px',
   fontWeight: '600',

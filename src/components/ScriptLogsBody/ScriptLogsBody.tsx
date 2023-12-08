@@ -15,7 +15,6 @@ const ScriptLogsBody = (props: any): JSX.Element => {
     <Stack
       direction={'column'}
       sx={{
-        // margin: "4px 40px 100px 40px",
         borderRadius: '6px',
         width: '100%',
         height: '100%',

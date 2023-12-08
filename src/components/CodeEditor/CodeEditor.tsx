@@ -1,11 +1,10 @@
 'use client';
 
-import { Editor, useMonaco } from '@monaco-editor/react';
-import { useEffect } from 'react';
+import { Editor } from '@monaco-editor/react';
 
 import '../../../app/globals.css';
 import { Box } from '@mui/material';
-import { options, themeRedactor } from '@/public/redactorStyle';
+import { options } from '@/public/redactorStyle';
 
 export const CodeEditor = ({
   defaultValue,
@@ -16,16 +15,6 @@ export const CodeEditor = ({
   fullPage: boolean;
   openBar: boolean;
 }) => {
-  // const monaco = useMonaco();
-
-  // useEffect(() => {
-  // 	if (monaco) {
-  // 		monaco.editor.defineTheme("myCustomTheme", themeRedactor);
-
-  // 		monaco.editor.setTheme("myCustomTheme");
-  // 	}
-  // }, [monaco]);
-
   return (
     <Box
       sx={{
