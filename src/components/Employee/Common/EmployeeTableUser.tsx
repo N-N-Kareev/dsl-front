@@ -21,16 +21,15 @@ export const EmployeeTable = ({
   searchValue
 }: EmployeeTableProps) => {
   return (
-    <TableContainer
-      sx={{ minWidth: '1046px', borderRadius: '5px', pr: '14px' }}
-    >
+    <TableContainer sx={{ minWidth: '65%', borderRadius: '5px', pr: '14px' }}>
       <TableStyled sx={{ tableLayout: 'fixed' }}>
         <TableHead>
           <TableRowStyled sx={{ width: '100%' }}>
             <TableCellStyled
               sx={{
                 height: '44px',
-                pl: '34px'
+                pl: '34px',
+                borderRadius: '6px 0 0 0'
               }}
             >
               Name
@@ -51,7 +50,8 @@ export const EmployeeTable = ({
             </TableCellStyled>
             <TableCellStyled
               sx={{
-                height: '44px'
+                height: '44px',
+                borderRadius: '0 6px 0 0'
               }}
             >
               Role
@@ -75,7 +75,7 @@ export const EmployeeTable = ({
       </TableStyled>
 
       <SimpleMUIButton
-        sx={{ width: '100%', height: '44px', borderRadius: '0' }}
+        sx={{ width: '100%', height: '44px', borderRadius: '0 0 6px 6px' }}
         onClick={() => openModal(!value)}
       >
         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
