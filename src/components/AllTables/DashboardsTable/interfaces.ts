@@ -1,5 +1,5 @@
-import { Data } from '@/app/dashboards/interfaces';
+import { DashboardRowInterface } from '@/app/dashboards/interfaces';
 
 export interface Props {
-  dataPage: Data[] | null;
+  dataPage: DashboardRowInterface[] | null;
 }
