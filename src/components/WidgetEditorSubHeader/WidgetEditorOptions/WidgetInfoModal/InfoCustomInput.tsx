@@ -1,7 +1,5 @@
-import {
-  TypographyMontserrat500,
-  TextFieldConfCustom
-} from '@/src/styles/muiEditorStyles';
+import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Box } from '@mui/system';
 
 interface InfoCustomInputProps {

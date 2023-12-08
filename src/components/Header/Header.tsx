@@ -20,15 +20,19 @@ import WidgetsMenu from './DepartmentMenu/DepartmentMenu';
 import HeaderAddBtn from '../AllSubHeaders/PageSubHeader/Buttons/AddBtn/HeaderAddBtn';
 import { scripts } from '../AllModals/SearchModal/constants';
 import { SearchModal } from '../AllModals/SearchModal/SearchModal';
+import AddDepartmentModal from '../AllModals/AddDepartmentModal/AddDepartmentModal';
+import DepartmentAddButton from './DepartmentMenu/DepartmentAddButton';
 
 export const Header = ({
   openSearch,
   setOpenBar,
-  useDepartmentMenu
+  useDepartmentMenu,
+  addDepartmentButton
 }: {
   openSearch: boolean;
   setOpenBar: React.Dispatch<React.SetStateAction<boolean>>;
   useDepartmentMenu?: boolean;
+  addDepartmentButton?: boolean;
 }) => {
   const [open, setOpen] = useState<boolean>(false);
   const [search, setSearch] = useState<boolean>(false);
@@ -155,7 +159,8 @@ export const Header = ({
               flexDirection={'row'}
               gap={'14px'}
             >
-              <HeaderAddBtn isAvaliable={false} />
+              {addDepartmentButton && <DepartmentAddButton isAvaliable />}
+
               <WidgetsMenu />
             </Stack>
           )}

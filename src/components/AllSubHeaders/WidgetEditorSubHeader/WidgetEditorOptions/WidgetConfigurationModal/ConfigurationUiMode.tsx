@@ -1,4 +1,4 @@
-import { TypographyMontserrat600 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat600 } from '@/src/styles/muiStyledGlobal';
 import { Button } from '@mui/material';
 
 const ConfigurationUiMode = () => {

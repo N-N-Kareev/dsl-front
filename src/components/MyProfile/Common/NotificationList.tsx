@@ -1,5 +1,5 @@
 import { DotIcon } from '@/public/icons/DotIcon';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { BlueLink } from '@/src/styles/muiStyledGlobal';
 import { Avatar, Stack } from '@mui/material';
 

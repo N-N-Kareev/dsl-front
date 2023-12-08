@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Chart from 'chart.js/auto';
 import { Box, Stack } from '@mui/material';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 let selectedPoints = [];
 
 export const LineChart = () => {

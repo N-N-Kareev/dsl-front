@@ -1,4 +1,4 @@
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   TableCellStyled,
   TableRowStyled,

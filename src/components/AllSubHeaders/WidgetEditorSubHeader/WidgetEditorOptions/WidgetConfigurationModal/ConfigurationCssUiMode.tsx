@@ -2,15 +2,15 @@ import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { ItalicIcon } from '@/public/icons/widgetEditor/configurationOption/Italic.icon';
 import { OpChickSmallIcon } from '@/public/icons/widgetEditor/configurationOption/OpChickSmall.icon';
 import { UnderlineIcon } from '@/public/icons/widgetEditor/configurationOption/Underline.icon';
-import {
-  OptionsMenuItem,
-  TypographyMontserrat500,
-  TypographyMontserrat600
-} from '@/src/styles/muiEditorStyles';
+import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { Box, Button, Menu, Stack } from '@mui/material';
 import { useState } from 'react';
 
 import { fontSizes } from './ fakeData';
+import {
+  TypographyMontserrat500,
+  TypographyMontserrat600
+} from '@/src/styles/muiStyledGlobal';
 
 const ConfigurationCssUiMode = () => {
   const [fontSizeIndex, setFontSizeIndex] = useState<number>(6);

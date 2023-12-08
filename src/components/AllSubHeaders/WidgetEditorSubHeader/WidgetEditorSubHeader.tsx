@@ -2,10 +2,8 @@ import { Typography } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import WidgetEditorOptions from './WidgetEditorOptions/WidgetEditorOptions';
 import ScriptEditorCopyBtn from '../ScriptEditorSubHeader/Buttons/ScriptEditorCopyBtn/ScriptEditorCopyBtn';
-import {
-  ButtonMediumRounded,
-  TypographyMontserrat500
-} from '@/src/styles/muiEditorStyles';
+import { ButtonMediumRounded } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 const WidgetEditorSubHeader = ({
   pageName,

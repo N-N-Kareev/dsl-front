@@ -13,7 +13,7 @@ import {
   ModaLBox,
   NumberBox
 } from '@/src/styles/muiStyledGlobal';
-import { TypographyMontserrat600 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat600 } from '@/src/styles/muiStyledGlobal';
 
 export const GridModal = ({
   x,

@@ -8,7 +8,7 @@ import { SortIcon } from '@/public/icons/Sort.icon';
 import {
   TypographyMontserrat500,
   TypographyMontserrat600
-} from '@/src/styles/muiEditorStyles';
+} from '@/src/styles/muiStyledGlobal';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 import { files } from './constants';

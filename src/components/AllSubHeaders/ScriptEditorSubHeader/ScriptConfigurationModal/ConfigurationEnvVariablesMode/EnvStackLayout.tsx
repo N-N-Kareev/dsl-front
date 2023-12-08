@@ -1,9 +1,7 @@
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
-import {
-  TextFieldConfCustom,
-  TypographyMontserrat500
-} from '@/src/styles/muiEditorStyles';
+import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 
 const EnvStackLayout = ({ id }: { id: number }) => {
