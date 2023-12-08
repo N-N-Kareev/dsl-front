@@ -1,7 +1,7 @@
 import { StyledBackdrop } from '@/public/style';
 import { Modal } from '@mui/material';
 import { Box } from '@mui/system';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { InfoCustomInput } from './InfoCustomInput';
 import { widgetInfoFakeData } from './fakeData';
 import { CrossIcon } from '@/public/icons/Cross.icon';

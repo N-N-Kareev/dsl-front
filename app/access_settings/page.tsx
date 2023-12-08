@@ -12,7 +12,7 @@ import { IconButton, Stack } from '@mui/material';
 import { useState } from 'react';
 import { buttons } from './constants';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { FullScreenGreyIcon } from '@/public/icons/FullScreenGrey.icon';
 import { DataAccessTable } from '@/src/components/AllTables/DataAccessTable/DataAccessTable';

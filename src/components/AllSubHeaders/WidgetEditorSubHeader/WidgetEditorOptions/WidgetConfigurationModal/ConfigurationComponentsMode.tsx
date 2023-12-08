@@ -5,12 +5,14 @@ import { useState } from 'react';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import {
   ConfigurationInnerButton,
-  TextFieldConfCustom,
-  TypographyMontserrat500,
-  TypographyMontserrat600
+  TextFieldConfCustom
 } from '@/src/styles/muiEditorStyles';
 import { Box, Button, Stack } from '@mui/material';
-import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
+import {
+  IconButtonWithoutBackground,
+  TypographyMontserrat500,
+  TypographyMontserrat600
+} from '@/src/styles/muiStyledGlobal';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { MoreMenuIcon } from '@/public/icons/MoreMenu.icon';
 import { CalendarIcon } from '@/public/icons/Calendar.icon';

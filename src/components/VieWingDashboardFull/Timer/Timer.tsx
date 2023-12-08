@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 import { TimerIcon } from '@/public/icons/Timer.icon';

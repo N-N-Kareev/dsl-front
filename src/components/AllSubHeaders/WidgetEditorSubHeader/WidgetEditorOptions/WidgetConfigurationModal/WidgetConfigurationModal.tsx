@@ -1,18 +1,18 @@
 import { Grid, Modal, Stack } from '@mui/material';
 import { StyledBackdrop } from '@/public/style';
 import { Box } from '@mui/system';
-import {
-  ConfigurationInnerButton,
-  TypographyMontserrat500,
-  TypographyMontserrat600
-} from '@/src/styles/muiEditorStyles';
+import { ConfigurationInnerButton } from '@/src/styles/muiEditorStyles';
 import { InfoIcon } from '@/public/icons/Info.icon';
 import { useState } from 'react';
 import ConfigurationCssUiMode from './ConfigurationCssUiMode';
 import ConfigurationFilterMode from './ConfigurationFilterMode';
 import ConfigurationComponentsMode from './ConfigurationComponentsMode';
 import ConfigurationUiMode from './ConfigurationUiMode';
-import { BlueButton } from '@/src/styles/muiStyledGlobal';
+import {
+  BlueButton,
+  TypographyMontserrat500,
+  TypographyMontserrat600
+} from '@/src/styles/muiStyledGlobal';
 import { CrossIcon } from '@/public/icons/Cross.icon';
 
 const WidgetConfigurationModal = ({

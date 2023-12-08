@@ -2,10 +2,10 @@ import { CrossIcon } from '@/public/icons/Cross.icon';
 import { InfoIcon } from '@/public/icons/Info.icon';
 import { StyledBackdrop } from '@/public/style';
 import {
-  ConfigurationInnerButton,
   TypographyMontserrat500,
   TypographyMontserrat600
-} from '@/src/styles/muiEditorStyles';
+} from '@/src/styles/muiStyledGlobal';
+import { ConfigurationInnerButton } from '@/src/styles/muiEditorStyles';
 import { BlueButton } from '@/src/styles/muiStyledGlobal';
 import { Box, Grid, Modal, Stack } from '@mui/material';
 import { useState } from 'react';

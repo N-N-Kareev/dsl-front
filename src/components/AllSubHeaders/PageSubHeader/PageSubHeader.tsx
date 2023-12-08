@@ -5,7 +5,7 @@ import HeaderFilterBtn from './Buttons/FilterBtn/HeaderFilterBtn';
 import { useState } from 'react';
 import HeaderAddBtn from './Buttons/AddBtn/HeaderAddBtn';
 import { FilterModal } from '../../AllModals/FilterModal/FilterModal';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 const PageSubHeader = ({
   pageName,
