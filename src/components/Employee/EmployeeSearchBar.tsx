@@ -5,7 +5,7 @@ import { Box, Stack } from '@mui/system';
 import { FilterButton } from '../Header/style';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 
-const seacrProps = {
+const searchProps = {
   width: '550px',
   height: '38px',
   background: 'rgba(255, 255, 255, 0.15)',
@@ -55,7 +55,7 @@ export const EmployeeSearchBar = ({
           placeholder='Search'
           value={value}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleChange(e)}
-          sx={seacrProps}
+          sx={searchProps}
           inputProps={{
             style: {
               padding: '8px 0'
