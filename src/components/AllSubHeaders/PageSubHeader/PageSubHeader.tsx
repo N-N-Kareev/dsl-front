@@ -5,6 +5,7 @@ import HeaderFilterBtn from './Buttons/FilterBtn/HeaderFilterBtn';
 import { useState } from 'react';
 import HeaderAddBtn from './Buttons/AddBtn/HeaderAddBtn';
 import { FilterModal } from '../../AllModals/FilterModal/FilterModal';
+import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 
 const PageSubHeader = ({
   pageName,
@@ -28,16 +29,13 @@ const PageSubHeader = ({
         padding: '42px 40px 43px 40px'
       }}
     >
-      <Typography
+      <TypographyMontserrat500
         sx={{
-          fontFamily: 'Montserrat',
-          fontSize: '32px',
-          fontWeight: '500',
-          color: '#FFFFFF'
+          fontSize: '32px'
         }}
       >
         {pageName}
-      </Typography>
+      </TypographyMontserrat500>
       <Stack
         flexDirection={'row'}
         sx={{

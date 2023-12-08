@@ -39,7 +39,7 @@ export const openSideBar = [
   },
   {
     position: 1,
-    path: '/404',
+    path: '/access_settings',
     icon: <SettingsIcon />,
     title: 'Access settings',
     subMenu: null
