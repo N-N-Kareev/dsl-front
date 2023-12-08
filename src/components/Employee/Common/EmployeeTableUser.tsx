@@ -1,11 +1,11 @@
 import {
   TableStyled,
   TableRowStyled,
-  TableCellStyled
+  TableCellStyled,
+  TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody } from '@mui/material';
 import { EmployeeRowUser } from './EmployeeRowUser';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import { employeerFakeUsers } from '../FakeData';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 

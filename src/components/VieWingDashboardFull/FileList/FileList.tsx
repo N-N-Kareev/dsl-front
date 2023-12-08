@@ -8,7 +8,7 @@ import { SortIcon } from '@/public/icons/Sort.icon';
 import {
   TypographyMontserrat500,
   TypographyMontserrat600
-} from '@/src/styles/muiEditorStyles';
+} from '@/src/styles/muiStyledGlobal';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 import { files } from './constants';
@@ -38,7 +38,6 @@ export const FileList = (): JSX.Element => {
             justifyContent: 'start',
             alignItems: 'center',
             width: '100%',
-            // height: '64px',
             gap: '12px',
             marginLeft: '30px'
           }}
@@ -52,7 +51,6 @@ export const FileList = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
@@ -67,7 +65,6 @@ export const FileList = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
@@ -82,7 +79,6 @@ export const FileList = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
@@ -107,8 +103,6 @@ export const FileList = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '100%',
-            // height: '64px',
-            // padding: '10px 0',
             borderBottom: '1px solid #FFFFFF26'
           }}
         >

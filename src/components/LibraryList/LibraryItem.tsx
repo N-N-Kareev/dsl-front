@@ -1,7 +1,7 @@
 import { LibraryFakeInterface } from '@/app/scripts_library/const';
 import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 import { useState } from 'react';

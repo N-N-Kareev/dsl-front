@@ -1,4 +1,4 @@
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { TableWrapperBox } from '@/src/styles/muiStyledGlobal';
 import { NotificationList } from './Common/NotificationList';
 import { Box } from '@mui/system';

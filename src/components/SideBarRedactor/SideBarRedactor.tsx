@@ -10,7 +10,7 @@ import { library, otherList } from '@/app/widget_editor/const';
 import { useEffect, useState } from 'react';
 import { Stack } from '@mui/system';
 import { Resizable } from 're-resizable';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { CloudIcon } from '@/public/icons/Cloud.icon';
 import { HousesIcon } from '@/public/icons/Houses.icon';

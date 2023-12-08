@@ -1,7 +1,7 @@
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { StyledBackdrop } from '@/public/style';
-import { TypographyMontserrat600 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat600 } from '@/src/styles/muiStyledGlobal';
 import {
   BlueButton,
   IconButtonWithoutBackground,

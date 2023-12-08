@@ -7,10 +7,8 @@ import ScriptSetupButton from '../ScriptSetupButton/ScriptSetupButton';
 import { RunBuildIcon } from '@/public/icons/RunBuild.icon';
 import { PauseBuildIcon } from '@/public/icons/PauseBuild.icon';
 import { DropBuildIcon } from '@/public/icons/DropBuild.icon';
-import {
-  ButtonMediumRounded,
-  TypographyMontserrat500
-} from '@/src/styles/muiEditorStyles';
+import { ButtonMediumRounded } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
   const [status, setStatus] = useState('COMPLETED');

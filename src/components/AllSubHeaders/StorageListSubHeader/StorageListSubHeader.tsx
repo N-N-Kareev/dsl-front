@@ -1,6 +1,6 @@
 'use client';
 
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { IconButton, Stack } from '@mui/material';
 import HeaderFilterBtn from '../PageSubHeader/Buttons/FilterBtn/HeaderFilterBtn';
 import { useState } from 'react';

@@ -2,7 +2,7 @@ import { ArrowPatchIcon } from '@/public/icons/ArrowPath.icon';
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { EditIcon } from '@/public/icons/Edit.icon';
 import { PieChartIcon } from '@/public/icons/PieChart.icon';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 import { PieChart } from '../../Charts/PieChart/PieChart';

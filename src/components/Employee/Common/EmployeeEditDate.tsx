@@ -1,7 +1,7 @@
 import { DataCalendar } from '@/public/icons/DataCalendar.icon';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import { Box, Button, Popover, Popper, TextField } from '@mui/material';
-import { CalendarIcon, DateCalendar } from '@mui/x-date-pickers';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { Box, Button, Popover, TextField } from '@mui/material';
+import { DateCalendar } from '@mui/x-date-pickers';
 import { useState } from 'react';
 
 interface Props {

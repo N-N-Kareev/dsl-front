@@ -9,7 +9,7 @@ import { Statistics } from '@/src/components/VieWingDashboardFull/Statistics/Sta
 import { Status } from '@/src/components/VieWingDashboardFull/Status/Status';
 import { Timer } from '@/src/components/VieWingDashboardFull/Timer/Timer';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { Box, Grid, Stack } from '@mui/material';
+import { Grid, Stack } from '@mui/material';
 import { useState } from 'react';
 
 export default function ViewingDashboardPage(): JSX.Element {
