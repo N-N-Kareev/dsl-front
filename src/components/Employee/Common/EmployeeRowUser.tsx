@@ -6,21 +6,10 @@ import {
   TableCellStyled,
   BlueLink
 } from '@/src/styles/muiStyledGlobal';
-import {
-  Button,
-  InputAdornment,
-  Modal,
-  Popper,
-  Stack,
-  TextField
-} from '@mui/material';
+import { Popover, Stack } from '@mui/material';
 import { useState } from 'react';
-import { DateCalendar } from '@mui/x-date-pickers';
-import { ModalItem } from '../../ProfileModal/style';
-import { Box } from '@mui/system';
-import { SearchIcon } from '@/public/icons/Search.icon';
 import { EmployeeEditDate } from './EmployeeEditDate';
-import { EmployeeEditRole } from './EmployeeEditRole';
+import { ModalItem } from '../../AllModals/ProfileModal/style';
 
 interface EmployeeRowUserProps {
   name: string;
@@ -39,9 +28,11 @@ export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };
-
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
   const open = Boolean(anchorEl);
-  const id = open ? 'simple-popper' : undefined;
+  const id = open ? 'simple-popover' : undefined;
   return (
     <TableRowStyled sx={{ width: '100%', mt: '4px', position: 'relative' }}>
       <TableCellStyled sx={{ pl: '34px', height: '64px' }}>
@@ -84,19 +75,28 @@ export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
           >
             <ThreeDots />
           </SimpleMUIButton>
-          <Popper
+
+          <Popover
             id={id}
             open={open}
             anchorEl={anchorEl}
-            placement='bottom-start'
+            onClose={handleClose}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'left'
+            }}
+            PaperProps={{
+              sx: {
+                backgroundColor: 'transparent'
+              }
+            }}
           >
             <Stack
               flexDirection={'column'}
               sx={{
                 width: '150px',
-                height: '186px',
+                height: '160px',
                 padding: '12px 0',
-                position: 'absolute',
                 borderRadius: '10px',
                 backgroundColor: 'rgba(16, 22, 28)',
                 border: '1px solid rgba(255, 255, 255, 0.15)'
@@ -116,7 +116,7 @@ export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
                 </ModalItem>
               ))}
             </Stack>
-          </Popper>
+          </Popover>
         </Stack>
       </TableCellStyled>
     </TableRowStyled>

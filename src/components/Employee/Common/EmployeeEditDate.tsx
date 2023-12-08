@@ -1,8 +1,10 @@
 import { DataCalendar } from '@/public/icons/DataCalendar.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import { Button, Popper } from '@mui/material';
+import { Box, Button, Popover, Popper, TextField } from '@mui/material';
 import { CalendarIcon, DateCalendar } from '@mui/x-date-pickers';
 import { useState } from 'react';
+import { TimeInput } from './CustomInput';
+// import { CustomInputWithMask } from './CustomInput';
 
 interface Props {
   date: string;
@@ -16,6 +18,11 @@ export const EmployeeEditDate = ({ date }: Props) => {
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const [time, setTime] = useState('12:12:12');
 
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popper' : undefined;
@@ -36,22 +43,87 @@ export const EmployeeEditDate = ({ date }: Props) => {
         </TypographyMontserrat500>
         <DataCalendar />
       </Button>
-      <Popper
+      <Popover
         id={id}
         open={open}
         anchorEl={anchorEl}
-        placement='bottom-start'
-        sx={{ background: 'rgba(16, 22, 28, 1)' }}
+        onClose={handleClose}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'left'
+        }}
+        PaperProps={{
+          sx: {
+            backgroundColor: 'transparent'
+          }
+        }}
       >
-        <DateCalendar
-          sx={{
-            color: '#FFF',
-            '& button, & span': {
-              color: '#FFF'
-            }
-          }}
-        />
-      </Popper>
+        <Box sx={{ position: 'relative' }}>
+          <DateCalendar
+            shouldDisableYear
+            sx={{
+              color: '#FFF',
+              background: 'rgba(16, 22, 28, 1)',
+              width: '356px',
+              height: '335px',
+              '& div': {
+                overflow: 'hidden'
+              },
+              '& button': {
+                color: '#FFF'
+              },
+              '& button:hover, & .Mui-selected': {
+                borderRadius: '10px'
+              },
+              '&.MuiDayCalendar-weekDayLabel ': {
+                fontSize: '12px'
+              },
+              '& .MuiPickersDay-dayWithMargin, & span ': {
+                color: '#FFF',
+                width: '44px',
+                height: '44px'
+              },
+              '& .MuiPickersDay-dayWithMargin': {
+                fontSize: '16px'
+              }
+            }}
+          />
+          <Box
+            sx={{
+              position: 'absolute',
+              left: '175px',
+              top: '13px',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              borderRadius: '4px'
+            }}
+          >
+            <TextField
+              type='time'
+              variant='standard'
+              sx={{
+                'input[type="time"]::-webkit-calendar-picker-indicator': {
+                  display: 'none'
+                },
+                input: {
+                  color: '#FFF'
+                  // borderColor: 'rgba(255, 255, 255, 0.15)'
+                }
+              }}
+              inputProps={{
+                style: {
+                  padding: '4px 10px 4px 10px'
+                  // borderColor: 'rgba(255, 255, 255, 0.15)'
+                }
+              }}
+              InputProps={{
+                disableUnderline: true
+              }}
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+            />
+          </Box>
+        </Box>
+      </Popover>
     </>
   );
 };

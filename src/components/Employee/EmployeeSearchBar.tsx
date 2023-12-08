@@ -10,7 +10,7 @@ import {
 
 const seacrProps = {
   width: '550px',
-  height: '34px',
+  height: '38px',
   background: 'rgba(255, 255, 255, 0.15)',
   borderRadius: '5px',
   color: ' #D3D6E7',
@@ -49,6 +49,11 @@ export const EmployeeSearchBar = () => {
           variant='standard'
           placeholder='Search'
           sx={seacrProps}
+          inputProps={{
+            style: {
+              padding: '8px 0'
+            }
+          }}
           InputProps={{
             startAdornment: (
               <InputAdornment

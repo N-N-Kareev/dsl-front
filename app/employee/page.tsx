@@ -36,6 +36,8 @@ const seacrProps = {
     lineHeight: '8px'
   }
 };
+import dayjs from 'dayjs';
+import updateLocale from 'dayjs/plugin/updateLocale';
 
 export default function Employee(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
@@ -47,7 +49,10 @@ export default function Employee(): JSX.Element {
     const value = event.target.value.toLowerCase();
     setSearchValue(value);
   };
-
+  dayjs.extend(updateLocale);
+  dayjs.updateLocale('en', {
+    weekStart: 1
+  });
   return (
     <WrapperBox>
       <SideBar
