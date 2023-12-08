@@ -5,18 +5,13 @@ import { GeneralSubHeader } from '@/src/components/GeneralSubHeader/GeneralSubHe
 import { Header } from '@/src/components/Header/Header';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import {
-  ContentWrapper,
-  TableStyled,
-  WrapperBox
-} from '@/src/styles/muiStyledGlobal';
+import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import {
   Box,
   Grid,
   Stack,
   Table,
   TableBody,
-  TableCell,
   TableContainer,
   TableHead,
   TableRow
