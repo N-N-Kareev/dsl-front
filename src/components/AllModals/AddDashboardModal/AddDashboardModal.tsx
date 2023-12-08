@@ -1,4 +1,5 @@
 import { Box, Modal } from '@mui/material';
+import { ModalDashboard } from './ModalDashboard';
 
 const AddDashboardModal = ({
   openModal,
@@ -26,7 +27,9 @@ const AddDashboardModal = ({
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
           borderRadius: '12px'
         }}
-      ></Box>
+      >
+        <ModalDashboard handleCloseModal={handleCloseModal} />
+      </Box>
     </Modal>
   );
 };

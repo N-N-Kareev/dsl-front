@@ -1,6 +1,6 @@
-import { Data } from './interfaces';
+import { DashboardRowInterface } from './interfaces';
 
-export const dashboards: Data[] = [
+export const dashboardsFakeData: DashboardRowInterface[] = [
   {
     name: 'Dashboard 1',
     description: '',
