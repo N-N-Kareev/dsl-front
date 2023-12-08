@@ -1,7 +1,7 @@
 import { FileIcon } from '@/public/icons/File.icon';
 import { FolderIcon } from '@/public/icons/Folder.icon';
 import { PlusIcon } from '@/public/icons/Plus.icon';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Grid, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
@@ -17,25 +17,6 @@ const LibrarySidebar = () => {
   }, []);
 
   return (
-    // <Resizable
-    //   style={{
-    //     width: width + 'px',
-    //     height: height,
-    //     zIndex: 5,
-    //     backgroundColor: 'transparent',
-    //   }}
-    //   size={{ width, height }}
-    //   onResize={(event, direction, ref, d) => {
-    //     setWidth(width + d.width);
-    //   }}
-    //   minWidth={342}
-    //   minHeight={height}
-    //   maxWidth={502}
-    //   maxHeight={height}
-    // >
-
-    // </Resizable>
-
     <Grid
       sx={{ gridTemplateRows: '52px 1fr', display: 'grid', height: '100%' }}
     >

@@ -6,7 +6,7 @@ import { MyProfileLogs } from '@/src/components/MyProfile/MyProfileLogs';
 import { MyProfileNotification } from '@/src/components/MyProfile/MyProfileNotification';
 import { ScriptTableRowInterface } from '@/src/components/AllTables/ScriptsTable/constants';
 import { SideBar } from '@/src/components/SideBar/SideBar';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { Box } from '@mui/system';
 import { useEffect, useState } from 'react';

@@ -6,7 +6,7 @@ import { StyledBackdrop } from '@/public/style';
 import {
   TypographyMontserrat500,
   TypographyMontserrat600
-} from '@/src/styles/muiEditorStyles';
+} from '@/src/styles/muiStyledGlobal';
 import {
   BlueButton,
   IconButtonWithoutBackground,

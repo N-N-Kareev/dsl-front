@@ -3,11 +3,13 @@ import Image from 'next/image';
 import { SingleFilterSelect } from './ fakeData';
 import {
   OptionsMenuItem,
-  SingleElementRounded,
-  TypographyMontserrat500,
-  TypographyMontserrat600
+  SingleElementRounded
 } from '@/src/styles/muiEditorStyles';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
+import {
+  TypographyMontserrat500,
+  TypographyMontserrat600
+} from '@/src/styles/muiStyledGlobal';
 
 const SingleSelect = ({
   singleSelect,

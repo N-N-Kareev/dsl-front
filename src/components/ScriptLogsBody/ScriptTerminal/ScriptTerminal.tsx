@@ -1,6 +1,6 @@
 import { Box } from '@mui/system';
 import { logs } from './Constants/Constants';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 const ScriptTerminal = ({ type }: { type: string }) => {
   return (

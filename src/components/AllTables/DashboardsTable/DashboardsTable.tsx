@@ -19,7 +19,7 @@ import { TextIcon } from '@/public/icons/Text.icon';
 import { QuestionIcon } from '@/public/icons/Question.icon';
 import { titles } from './constants';
 import { useEffect, useState } from 'react';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
 import WidgetConfigurationModal from '../../AllSubHeaders/WidgetEditorSubHeader/WidgetEditorOptions/WidgetConfigurationModal/WidgetConfigurationModal';
 import { GridModal } from '../../AllModals/GridModal/GridModal';

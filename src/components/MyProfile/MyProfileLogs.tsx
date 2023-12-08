@@ -1,4 +1,4 @@
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   BlueLink,
   TableCellStyled,
@@ -68,6 +68,7 @@ export const MyProfileLogs = () => {
                 {fakeProfileData.map((item, index) => (
                   <MyProfileLogsList
                     key={index}
+                    path={item.path}
                     name={item.name}
                     date={item.date}
                     action={item.action}

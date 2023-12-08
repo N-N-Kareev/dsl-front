@@ -11,7 +11,7 @@ import { EyeButtonIcon } from '@/public/icons/EyeButton.icon';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 import { actions, tableBody, tableHeaders } from './constants';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   IconButtonWithoutBackground,
   TableCellLeft,

@@ -1,33 +1,23 @@
 'use client';
 
-import { FilterIcon } from '@/public/icons/Filter.icon';
-import { GeneralSubHeader } from '@/src/components/GeneralSubHeader/GeneralSubHeader';
+import { GeneralSubHeader } from '@/src/components/GeneralPageComponents/GeneralSubHeader/GeneralSubHeader';
 import { Header } from '@/src/components/Header/Header';
 import { SideBar } from '@/src/components/SideBar/SideBar';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import {
-  ContentWrapper,
-  TableStyled,
-  WrapperBox
-} from '@/src/styles/muiStyledGlobal';
-import {
-  Box,
-  Grid,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow
-} from '@mui/material';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
+import { Grid, Stack } from '@mui/material';
 import { useState } from 'react';
-import { tableData } from './constants';
-import { IrelandIcon } from '@/public/icons/Ireland.icon';
-import { Cell } from './style';
+
+import GeneralPageTable from '@/src/components/GeneralPageComponents/GeneralPageTable/GeneralPageTable';
+import { generalTableData } from './const';
+
+import GeneralPagePieChart from '@/src/components/GeneralPageComponents/GeneralPagePieChart/GeneralPagePieChart';
+import GeneralPageBarChart from '@/src/components/GeneralPageComponents/GeneralPageBarChart/GeneralPageBarChart';
 
 export default function GeneralPage(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
+
+  const tileHeight: string = 'calc((100vh - 300px) / 2)';
 
   return (
     <WrapperBox>
@@ -39,215 +29,145 @@ export default function GeneralPage(): JSX.Element {
         <Header
           openSearch={false}
           setOpenBar={setOpenBar}
-          useDepartmentMenu={true}
-        />
-        <GeneralSubHeader
-          name='Nikita'
-          companyName='RedLight'
+          useDepartmentMenu
+          addDepartmentButton
         />
         <Grid
+          display={'grid'}
+          gridTemplateRows={'auto 1fr'}
           sx={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
             width: '100%',
-            height: '100%',
-            padding: '0 40px',
-            paddingBottom: '53px',
-            gap: '7px'
+            height: '100%'
           }}
         >
+          {' '}
+          <GeneralSubHeader
+            name='Nikita'
+            companyName='RedLight'
+            subHeaderPadding='42px 40px 43px 40px'
+          />
           <Grid
+            gridTemplateRows={`${tileHeight} ${tileHeight}`}
             sx={{
+              // backgroundColor: 'yellow',
               display: 'grid',
-              gridTemplateRows: '1fr 1fr',
-              width: '100%',
-              height: '100%',
-              gap: '4px'
+              width: 'calc(100%)',
+              height: 'calc(100%)',
+              padding: '0 40px 40px 40px',
+              gap: '7px'
             }}
           >
-            <Box
-              sx={{
-                // width: "100%",
-                height: '100%',
-                backgroundColor: '#10161C80',
-                borderRadius: '12px'
-              }}
-            ></Box>
-            <Stack
-              direction={'column'}
-              sx={{
-                width: '100%',
-                // height: "100%",
-                backgroundColor: '#10161C80',
-                borderRadius: '12px',
-                alignItems: 'center'
-              }}
+            <Grid
+              display={'grid'}
+              gridTemplateColumns={'1fr 1fr'}
+              gap={'7px'}
+              sx={{ width: '100%', height: '100%' }}
             >
+              {/*ДИАГРАММА ПИРОГ ЗДЕСЬ*/}
               <Stack
-                direction={'row'}
                 sx={{
+                  height: '100%',
                   width: '100%',
-                  padding: '14px 0 6px 0',
-                  justifyContent: 'center'
+                  backgroundColor: '#10161C80',
+                  borderRadius: '14px',
+                  overflow: 'hidden'
                 }}
               >
-                <TypographyMontserrat500 sx={{ fontSize: '20px' }}>
-                  Table
-                </TypographyMontserrat500>
+                <Grid
+                  display={'grid'}
+                  gridTemplateRows={'44px 1fr'}
+                  sx={{
+                    overflow: 'hidden'
+                  }}
+                >
+                  <Stack
+                    flexDirection={'row'}
+                    sx={{
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    <TypographyMontserrat500 fontSize={'20px'}>
+                      {'Chart'}
+                    </TypographyMontserrat500>
+                  </Stack>
+                  <GeneralPagePieChart height={`calc(${tileHeight} - 44px)`} />
+                </Grid>
               </Stack>
-              <TableContainer>
-                <Table>
-                  <TableHead>
-                    <TableRow>
-                      <Cell
-                        align='left'
-                        sx={{
-                          backgroundColor: '#10161C80',
-                          borderLeft: 'none'
-                        }}
-                      >
-                        <Stack
-                          direction={'row'}
-                          sx={{ gap: '14px' }}
-                        >
-                          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                            Language
-                          </TypographyMontserrat500>
-                          <FilterIcon />
-                        </Stack>
-                      </Cell>
-                      <Cell
-                        align='left'
-                        sx={{
-                          backgroundColor: '#10161C80'
-                        }}
-                      >
-                        <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                          Country
-                        </TypographyMontserrat500>
-                      </Cell>
-                      <Cell
-                        align='right'
-                        sx={{
-                          backgroundColor: '#10161C80'
-                        }}
-                      >
-                        <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                          Jan
-                        </TypographyMontserrat500>
-                      </Cell>
-                      <Cell
-                        align='right'
-                        sx={{
-                          backgroundColor: '#10161C80'
-                        }}
-                      >
-                        <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                          Feb
-                        </TypographyMontserrat500>
-                      </Cell>
-                      <Cell
-                        align='right'
-                        sx={{
-                          backgroundColor: '#10161C80',
-                          borderRight: 'none'
-                        }}
-                      >
-                        <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                          Mar
-                        </TypographyMontserrat500>
-                      </Cell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {tableData?.map((item, index) => (
-                      <TableRow key={index}>
-                        <Cell
-                          align='left'
-                          sx={{ borderLeft: 'none' }}
-                        >
-                          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                            {item.language}
-                          </TypographyMontserrat500>
-                        </Cell>
-                        <Cell align='left'>
-                          <Stack
-                            direction={'row'}
-                            sx={{ gap: '4px' }}
-                          >
-                            <IrelandIcon />
-                            <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                              {item.country}
-                            </TypographyMontserrat500>
-                          </Stack>
-                        </Cell>
-                        <Cell align='right'>
-                          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                            {item.jan}
-                          </TypographyMontserrat500>
-                        </Cell>
-                        <Cell align='right'>
-                          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                            {item.feb}
-                          </TypographyMontserrat500>
-                        </Cell>
-                        <Cell
-                          align='right'
-                          sx={{ borderRight: 'none' }}
-                        >
-                          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                            {item.mar}
-                          </TypographyMontserrat500>
-                        </Cell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </Stack>
-          </Grid>
-          <Grid
-            sx={{
-              display: 'grid',
-              gridTemplateRows: '1fr 1fr',
-              width: '100%',
-              height: '100%',
-              gap: '4px'
-            }}
-          >
-            <Stack
-              direction={'column'}
-              sx={{
-                width: '100%',
-                // height: "100%",
-                backgroundColor: '#10161C80',
-                borderRadius: '12px',
-                alignItems: 'center'
-              }}
+              <Stack
+                sx={{
+                  height: '100%',
+                  width: '100%',
+                  backgroundColor: '#10161C80',
+                  borderRadius: '14px',
+                  overflow: 'hidden'
+                }}
+              >
+                <Grid
+                  display={'grid'}
+                  gridTemplateRows={'44px 1fr'}
+                  sx={{
+                    overflow: 'hidden'
+                  }}
+                >
+                  <Stack
+                    flexDirection={'row'}
+                    sx={{
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    <TypographyMontserrat500 fontSize={'20px'}>
+                      {'Chart'}
+                    </TypographyMontserrat500>
+                  </Stack>
+                  <GeneralPageBarChart height={`calc(${tileHeight} - 44px)`} />
+                </Grid>
+              </Stack>
+            </Grid>
+            <Grid
+              display={'grid'}
+              gridTemplateColumns={'1fr 1fr'}
+              gap={'7px'}
+              sx={{ width: '100%', height: '100%' }}
             >
-              {/* <Stack
-								direction={"row"}
-								sx={{
-									width: "100%",
-									padding: "14px 0 6px 0",
-									justifyContent: "center",
-								}}
-							>
-								<TypographyMontserrat500 sx={{ fontSize: "20px" }}>
-									Table
-								</TypographyMontserrat500>
-							</Stack> */}
-            </Stack>
-            <Box
-              sx={{
-                width: '100%'
-                //  height: "100%"
-              }}
-            ></Box>
+              <Grid
+                display={'grid'}
+                gridTemplateRows={'44px 1fr'}
+                sx={{
+                  backgroundColor: '#10161C80',
+                  borderRadius: '14px',
+                  overflow: 'hidden'
+                }}
+              >
+                <Stack
+                  flexDirection={'row'}
+                  sx={{
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <TypographyMontserrat500 fontSize={'20px'}>
+                    {'Table'}
+                  </TypographyMontserrat500>
+                </Stack>
+                <Stack
+                  flexDirection={'row'}
+                  sx={{ overflowY: 'auto' }}
+                >
+                  <GeneralPageTable generalTableData={generalTableData} />
+                </Stack>
+              </Grid>
+              <Stack
+                sx={{
+                  height: '100%',
+                  width: '100%'
+                }}
+              ></Stack>
+            </Grid>
           </Grid>
         </Grid>
       </ContentWrapper>
     </WrapperBox>
   );
 }
-///

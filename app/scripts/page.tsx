@@ -30,9 +30,11 @@ export default function Scripts(): JSX.Element {
   }, [filter]);
 
   useEffect(() => {
-    const startIndex = (page - 1) * 8;
-    const endIndex = startIndex + 8;
-    setDataPage(filteredData.slice(startIndex, endIndex));
+    setDataPage(
+      page === 1
+        ? filteredData.slice(page, page + 9)
+        : filteredData.slice(page * 10, page + 9)
+    );
   }, [filteredData, page]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {

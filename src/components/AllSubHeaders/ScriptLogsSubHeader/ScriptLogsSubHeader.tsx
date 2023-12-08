@@ -26,7 +26,6 @@ import {
 const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
   const [status, setStatus] = useState('COMPLETED');
   const [state, setState] = useState(0);
-  const [mainAction, setMainAction] = useState('Back');
   const [subButtons, setSubByttons] = useState(['Back', 'Edit']);
   const [dateByBuild, setDateByBuild] = useState(
     new Date().toLocaleDateString('en-US', {

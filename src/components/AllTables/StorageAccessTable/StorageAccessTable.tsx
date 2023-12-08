@@ -1,5 +1,5 @@
 import { InfoIcon } from '@/public/icons/Info.icon';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   TableCellStyled,
   TableRowStyled,

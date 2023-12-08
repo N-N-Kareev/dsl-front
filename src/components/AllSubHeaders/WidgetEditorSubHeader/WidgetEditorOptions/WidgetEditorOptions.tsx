@@ -1,14 +1,12 @@
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
-import {
-  OptionsMenuItem,
-  TypographyMontserrat500
-} from '@/src/styles/muiEditorStyles';
+import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { Button, Menu } from '@mui/material';
 import { Box } from '@mui/system';
 import { useState } from 'react';
 import DisplaysOption from './DisplaysOption/DisplaysOption';
 import WidgetConfigurationModal from './WidgetConfigurationModal/WidgetConfigurationModal';
 import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 const WidgetEditorOptions = ({
   marginRight,

@@ -1,4 +1,4 @@
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   BlueLink,
   TableCellStyled,
@@ -10,28 +10,33 @@ interface MyProfileLogsListProps {
   date: string;
   action: string;
   blueAction?: string;
+  path: string;
 }
 export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
-  const { name, date, action, blueAction } = props;
+  const { name, date, action, blueAction, path } = props;
 
   return (
-    <TableRowStyled sx={{ width: '100%' }}>
-      <TableCellStyled sx={{ height: '64px', pl: '34px', width: '33%' }}>
-        <BlueLink sx={{ '&:hover': { cursor: 'pointer' } }}>
+    <TableRowStyled sx={{ width: '100%', height: '100%' }}>
+      <TableCellStyled
+        sx={{
+          pl: '34px',
+          width: '33%'
+        }}
+      >
+        <BlueLink href={path}>
           <TypographyMontserrat500 sx={{ fontSize: '14px', color: '#4170FF' }}>
             {name}
           </TypographyMontserrat500>
         </BlueLink>
       </TableCellStyled>
       <TableCellStyled
-        sx={{ height: '64px', width: '33%' }}
+        sx={{ width: '33%' }}
         align='center'
       >
         {date}
       </TableCellStyled>
       <TableCellStyled
         sx={{
-          height: '64px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center'

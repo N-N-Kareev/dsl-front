@@ -2,7 +2,7 @@ import { ArrowPatchIcon } from '@/public/icons/ArrowPath.icon';
 import { ChartLineIcon } from '@/public/icons/ChartLine.icon';
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { EditIcon } from '@/public/icons/Edit.icon';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Box, Stack } from '@mui/material';
 import { steps } from './constants';
@@ -33,7 +33,6 @@ export const Status = (): JSX.Element => {
             justifyContent: 'start',
             alignItems: 'center',
             width: '100%',
-            // height: '64px',
             gap: '12px',
             marginLeft: '30px'
           }}
@@ -47,7 +46,6 @@ export const Status = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
@@ -62,7 +60,6 @@ export const Status = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
@@ -77,7 +74,6 @@ export const Status = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            // height: '100%',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',

@@ -11,6 +11,28 @@ import {
 } from '@mui/material';
 import { createTheme, styled } from '@mui/material/styles';
 
+const TypographyMontserrat400 = styled(Typography)(({}) => ({
+  color: '#FFFFFF',
+  fontFamily: 'Montserrat',
+  fontStyle: 'normal',
+  fontWeight: '400'
+}));
+
+const TypographyMontserrat500 = styled(Typography)(({}) => ({
+  color: '#FFFFFF',
+  fontFamily: 'Montserrat',
+  fontStyle: 'normal',
+  fontWeight: '500'
+}));
+
+const TypographyMontserrat600 = styled(Typography)(({}) => ({
+  color: '#FFFFFF',
+  fontFamily: 'Montserrat',
+  fontStyle: 'normal',
+  fontWeight: '600',
+  textTransform: 'initial'
+}));
+
 const WrapperBox = styled(Box)(({}) => ({
   display: 'flex',
   width: '100vw'
@@ -40,27 +62,30 @@ const TableRowStyled = styled(TableRow)(({}) => ({
 const TableCellLeft = styled(TableCell)(({}) => ({
   borderRadius: '6px 0 0 0',
   borderColor: 'transparent',
+  padding: '0 6px',
   paddingLeft: '37px',
   fontFamily: 'Montserrat',
   fontSize: '16px',
   fontWeight: 500,
-  color: '#FFF'
+  color: '#FFF',
+  height: 'calc(4.9vh)'
 }));
 
 const TableCellRight = styled(TableCell)(({}) => ({
   borderRadius: '0 6px 0 0',
   borderColor: 'transparent',
+  padding: '0 6px',
   paddingLeft: '37px',
   fontFamily: 'Montserrat',
   fontSize: '16px',
   fontWeight: 500,
-  color: '#FFF'
+  color: '#FFF',
+  height: 'calc(4.9vh)'
 }));
 
 const TableCellStyled = styled(TableCell)(({}) => ({
   borderColor: 'transparent',
-  // minHeight: "60px",
-  height: '60px',
+  height: 'calc(4.9vh)',
   padding: '0 6px',
   fontFamily: 'Montserrat',
   fontSize: '16px',
@@ -313,6 +338,9 @@ const WhiteIconButton = styled(IconButton)(({}) => ({
 }));
 
 export {
+  TypographyMontserrat400,
+  TypographyMontserrat500,
+  TypographyMontserrat600,
   WrapperBox,
   ContentWrapper,
   TableWrapperBox,
@@ -393,4 +421,3 @@ export const theme = createTheme({
     }
   }
 });
-///

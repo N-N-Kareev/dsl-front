@@ -1,7 +1,6 @@
 import { StorageList } from '@/app/storage_list/interface';
 import {
   BlueLink,
-  IconButtonWithoutBackground,
   TableCellLeft,
   TableCellRight,
   TableCellStyled,

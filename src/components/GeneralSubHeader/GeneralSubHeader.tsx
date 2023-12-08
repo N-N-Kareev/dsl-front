@@ -1,6 +1,6 @@
 'use client';
 
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Box, Button, Stack } from '@mui/material';
 
 export const GeneralSubHeader = ({
@@ -63,4 +63,3 @@ export const GeneralSubHeader = ({
     </Stack>
   );
 };
-////

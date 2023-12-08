@@ -1,10 +1,11 @@
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { StyledBackdrop } from '@/public/style';
 import {
-  TextFieldConfCustom,
   TypographyMontserrat500,
   TypographyMontserrat600
-} from '@/src/styles/muiEditorStyles';
+} from '@/src/styles/muiStyledGlobal';
+
+import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
   BigBlueButton,
   BigGreyButton,

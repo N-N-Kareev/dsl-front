@@ -3,7 +3,7 @@
 import {
   TypographyMontserrat500,
   TypographyMontserrat600
-} from '@/src/styles/muiEditorStyles';
+} from '@/src/styles/muiStyledGlobal';
 import { BigLightBlueButton } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 import { CreateRoleModal } from '../../AllModals/CreateRoleModal/CreateRoleModal';

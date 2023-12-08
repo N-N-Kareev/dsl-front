@@ -1,7 +1,10 @@
 import { ThreeDots } from '@/public/icons/ThreeDots';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import { TableRowStyled, TableCellStyled } from '@/src/styles/muiStyledGlobal';
+import {
+  TableRowStyled,
+  TableCellStyled,
+  TypographyMontserrat500
+} from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/system';
 
 interface EmployeeRoleRowProps {

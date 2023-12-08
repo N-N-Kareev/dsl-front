@@ -1,9 +1,8 @@
 import InfoIcon from '@/public/icons/scriptEditor/Info.icon';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
-import {
-  OptionsMenuItem,
-  TypographyMontserrat500
-} from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+
+import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { Button, Box, Menu } from '@mui/material';
 import { useState } from 'react';
 import ScriptConfigurationModal from '../../ScriptConfigurationModal/ScriptConfigurationModal';

@@ -2,7 +2,7 @@ import { Pen } from '@/public/icons/Pen.icon';
 import {
   TypographyMontserrat500,
   TypographyMontserrat600
-} from '@/src/styles/muiEditorStyles';
+} from '@/src/styles/muiStyledGlobal';
 import { TableWrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Avatar, Divider, IconButton } from '@mui/material';
 import { Stack } from '@mui/system';

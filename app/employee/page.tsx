@@ -39,7 +39,6 @@ export default function Employee(): JSX.Element {
         />
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <EmployeeHeader companyName='next' />
-
           <EmployeeSearchBar
             value={searchValue}
             handleChange={handleInputChange}

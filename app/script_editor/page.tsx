@@ -7,7 +7,7 @@ import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Box, Grid, Stack } from '@mui/material';
 import { useState } from 'react';
 import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';

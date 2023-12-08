@@ -1,6 +1,6 @@
 import { FullScreenGreyIcon } from '@/public/icons/FullScreenGrey.icon';
 import { InfoIcon } from '@/public/icons/Info.icon';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   IconButtonWithoutBackground,
   TableCellStyled,
@@ -8,14 +8,7 @@ import {
   TableStyled,
   WhiteIconButton
 } from '@/src/styles/muiStyledGlobal';
-import {
-  Box,
-  Checkbox,
-  Stack,
-  TableBody,
-  TableContainer,
-  TableHead
-} from '@mui/material';
+import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { dataBody } from './constants';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';

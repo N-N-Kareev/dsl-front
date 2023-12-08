@@ -23,7 +23,6 @@ import {
 } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChartIcon } from '@/public/icons/Chart.icon';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { QuestionIcon } from '@/public/icons/Question.icon';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
