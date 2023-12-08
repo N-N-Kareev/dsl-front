@@ -49,6 +49,7 @@ export default function GeneralPage(): JSX.Element {
           <Grid
             gridTemplateRows={`${tileHeight} ${tileHeight}`}
             sx={{
+              // backgroundColor: 'yellow',
               display: 'grid',
               width: 'calc(100%)',
               height: 'calc(100%)',
@@ -62,6 +63,7 @@ export default function GeneralPage(): JSX.Element {
               gap={'7px'}
               sx={{ width: '100%', height: '100%' }}
             >
+              {/*ДИАГРАММА ПИРОГ ЗДЕСЬ*/}
               <Stack
                 sx={{
                   height: '100%',
