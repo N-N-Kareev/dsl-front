@@ -3,7 +3,7 @@ interface Grid {
   y: number;
 }
 
-export interface Data {
+export interface DashboardRowInterface {
   name: string;
   description: string;
   createdDate: string;

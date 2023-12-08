@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { Data } from './interfaces';
-import { dashboards } from './constants';
+import { dashboardsFakeData } from './constants';
 
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
@@ -11,16 +10,19 @@ import { SideBar } from '@/src/components/SideBar/SideBar';
 import { Header } from '@/src/components/Header/Header';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { DashboardsTable } from '@/src/components/AllTables/DashboardsTable/DashboardsTable';
+import { DashboardRowInterface } from './interfaces';
 
 export default function ListOfDashboards(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<string>('Deals');
-  const [dataPage, setDataPage] = useState<Data[] | null>(null);
+  const [dataPage, setDataPage] = useState<DashboardRowInterface[] | null>(
+    null
+  );
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
 
   useEffect(() => {
-    setFilteredData(dashboards.filter((item) => item.group === filter));
+    setFilteredData(dashboardsFakeData.filter((item) => item.group === filter));
   }, [filter]);
 
   useEffect(() => {
