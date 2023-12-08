@@ -25,7 +25,7 @@ export const EmployeeBody = ({ searchValue }: SearchValue) => {
       direction={'row'}
       sx={{
         justifyContent: 'space-between',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         padding: '42px 40px 43px 40px'
       }}
     >
