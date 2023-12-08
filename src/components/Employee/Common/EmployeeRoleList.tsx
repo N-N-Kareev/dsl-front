@@ -17,15 +17,23 @@ interface EmployeeRowProps {
 export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
   return (
     <TableContainer
-      sx={{ minWidth: '470px', maxWidth: '35%', borderRadius: '5px' }}
+      sx={{
+        minWidth: '35%'
+      }}
     >
-      <TableStyled sx={{ tableLayout: 'fixed' }}>
+      <TableStyled
+        sx={{
+          tableLayout: 'fixed',
+          borderRadius: '6px 6px 0px 0px'
+        }}
+      >
         <TableHead>
-          <TableRowStyled sx={{ width: '100%' }}>
+          <TableRowStyled>
             <TableCellStyled
               sx={{
                 height: '44px',
-                pl: '34px'
+                pl: '34px',
+                borderRadius: '6px 6px 0 0'
               }}
             >
               Role
@@ -42,7 +50,7 @@ export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
         </TableBody>
       </TableStyled>
       <SimpleMUIButton
-        sx={{ width: '100%', height: '44px', borderRadius: '0' }}
+        sx={{ width: '100%', height: '44px', borderRadius: '0 0 6px 6px' }}
         onClick={() => openModal(!value)}
       >
         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
