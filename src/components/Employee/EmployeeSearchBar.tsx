@@ -3,10 +3,7 @@ import { SearchIcon } from '@/public/icons/Search.icon';
 import { TextField, InputAdornment } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import { FilterButton } from '../Header/style';
-import {
-  TypographyMontserrat500,
-  TypographyMontserrat600
-} from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 
 const seacrProps = {
   width: '550px',
@@ -29,7 +26,15 @@ const seacrProps = {
   }
 };
 
-export const EmployeeSearchBar = () => {
+interface EmployeeSearchBarProps {
+  value: string;
+  handleChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+}
+
+export const EmployeeSearchBar = ({
+  value,
+  handleChange
+}: EmployeeSearchBarProps) => {
   return (
     <Stack sx={{ pl: '40px', gap: '12px' }}>
       <TypographyMontserrat500 fontSize={'20px'}>
@@ -48,6 +53,8 @@ export const EmployeeSearchBar = () => {
           id='input-with-icon-textfield'
           variant='standard'
           placeholder='Search'
+          value={value}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleChange(e)}
           sx={seacrProps}
           inputProps={{
             style: {

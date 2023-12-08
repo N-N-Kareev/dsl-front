@@ -1,20 +1,14 @@
 'use client';
 
-import { FilterTwoIcon } from '@/public/icons/FilterTwo.icon';
-import { SearchIcon } from '@/public/icons/Search.icon';
 import { EmployeeBody } from '@/src/components/Employee/EmployeeBody';
 import { EmployeeHeader } from '@/src/components/Employee/EmployeeHeader';
 import { EmployeeSearchBar } from '@/src/components/Employee/EmployeeSearchBar';
 import { Header } from '@/src/components/Header/Header';
-import { input, FilterButton } from '@/src/components/Header/style';
-import { ScriptTableRowInterface } from '@/src/components/ScriptsTable/constants';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
-import { InputAdornment, TextField } from '@mui/material';
-import { Box } from '@mui/system';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const seacrProps = {
   width: '550px',
@@ -42,17 +36,15 @@ import updateLocale from 'dayjs/plugin/updateLocale';
 export default function Employee(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
   const [searchValue, setSearchValue] = useState('');
-  const handleSearchOpen = () => {
-    setOpenBar(false);
-  };
+
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value.toLowerCase();
-    setSearchValue(value);
+    setSearchValue(event.target.value);
   };
   dayjs.extend(updateLocale);
   dayjs.updateLocale('en', {
     weekStart: 1
   });
+
   return (
     <WrapperBox>
       <SideBar
@@ -66,13 +58,13 @@ export default function Employee(): JSX.Element {
           useDepartmentMenu
         />
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <EmployeeHeader
-            name={'asd'}
-            companyName='next'
-          />
+          <EmployeeHeader companyName='next' />
 
-          <EmployeeSearchBar />
-          <EmployeeBody />
+          <EmployeeSearchBar
+            value={searchValue}
+            handleChange={handleInputChange}
+          />
+          <EmployeeBody searchValue={searchValue} />
         </LocalizationProvider>
       </ContentWrapper>
     </WrapperBox>

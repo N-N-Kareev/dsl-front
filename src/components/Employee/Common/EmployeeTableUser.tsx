@@ -3,21 +3,27 @@ import {
   TableRowStyled,
   TableCellStyled
 } from '@/src/styles/muiStyledGlobal';
-import {
-  TableContainer,
-  TableHead,
-  TableBody,
-  Box,
-  Stack
-} from '@mui/material';
+import { TableContainer, TableHead, TableBody } from '@mui/material';
 import { EmployeeRowUser } from './EmployeeRowUser';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import { employeerFakeUsers } from '../FakeData';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 
-export const EmployeeTable = () => {
+interface EmployeeTableProps {
+  openModal: (value: boolean) => void;
+  value: boolean;
+  searchValue: string;
+}
+
+export const EmployeeTable = ({
+  openModal,
+  value,
+  searchValue
+}: EmployeeTableProps) => {
   return (
-    <TableContainer sx={{ width: '1046px', borderRadius: '5px' }}>
+    <TableContainer
+      sx={{ minWidth: '1046px', borderRadius: '5px', pr: '14px' }}
+    >
       <TableStyled sx={{ tableLayout: 'fixed' }}>
         <TableHead>
           <TableRowStyled sx={{ width: '100%' }}>
@@ -53,48 +59,24 @@ export const EmployeeTable = () => {
           </TableRowStyled>
         </TableHead>
         <TableBody>
-          {employeerFakeUsers.map((item, index) => (
-            <EmployeeRowUser
-              key={index}
-              {...item}
-            />
-          ))}
+          {employeerFakeUsers
+            .filter((item) => {
+              const lowerCase = item.name.toLowerCase();
+              const search = searchValue.toLowerCase();
+              return lowerCase.includes(search);
+            })
+            .map((item, index) => (
+              <EmployeeRowUser
+                key={index}
+                {...item}
+              />
+            ))}
         </TableBody>
       </TableStyled>
-      {/* <Stack
-        direction={'row'}
-        sx={{ width: '100%', mt: '4px', background: 'rgba(16, 22, 28, 0.50))' }}
-      >
-        <Box>
-          <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-            name
-          </TypographyMontserrat500>
-        </Box>
-        <Box>
-          <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-            creationDate
-          </TypographyMontserrat500>
-        </Box>
-        <Box>
-          <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-            expiredDate
-          </TypographyMontserrat500>
-        </Box>
-        <Box>
-          <Stack
-            direction={'row'}
-            alignItems={'center'}
-            justifyContent={'space-between'}
-            sx={{ width: '80%' }}
-          >
-            <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-              Role
-            </TypographyMontserrat500>
-          </Stack>
-        </Box>
-      </Stack> */}
+
       <SimpleMUIButton
-        sx={{ width: '1046px', height: '44px', borderRadius: '0' }}
+        sx={{ width: '100%', height: '44px', borderRadius: '0' }}
+        onClick={() => openModal(!value)}
       >
         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
           Add an employee

@@ -1,15 +1,12 @@
 import { ThreeDots } from '@/public/icons/ThreeDots';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import {
-  TableRowStyled,
-  TableCellStyled,
-  BlueLink
-} from '@/src/styles/muiStyledGlobal';
-import { Popover, Stack } from '@mui/material';
+import { TableRowStyled, TableCellStyled } from '@/src/styles/muiStyledGlobal';
+import { Button, Popover, Stack } from '@mui/material';
 import { useState } from 'react';
 import { EmployeeEditDate } from './EmployeeEditDate';
 import { ModalItem } from '../../AllModals/ProfileModal/style';
+import { EmployeeEditRole } from './EmployeeEditRole';
 
 interface EmployeeRowUserProps {
   name: string;
@@ -19,7 +16,6 @@ interface EmployeeRowUserProps {
 }
 
 export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
-  const [openComponentModal, setOpenComponentModal] = useState(false);
   const [select, setSelect] = useState('');
   const { name, creationDate, expiredDate, role } = props;
   const componentList = ['Edit', 'Profile', 'Activities', 'Remove'];
@@ -37,10 +33,48 @@ export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
     <TableRowStyled sx={{ width: '100%', mt: '4px', position: 'relative' }}>
       <TableCellStyled sx={{ pl: '34px', height: '64px' }}>
         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-          {name}
+          {select === 'Edit' ? (
+            <>
+              <Button
+                sx={{
+                  border: '1px solid rgba(255, 255, 255, 0.15)',
+                  height: '36px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  textTransform: 'capitalize'
+                }}
+              >
+                <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                  {name}
+                </TypographyMontserrat500>
+              </Button>
+            </>
+          ) : (
+            name
+          )}
         </TypographyMontserrat500>
       </TableCellStyled>
-      <TableCellStyled sx={{ height: '64px' }}>{creationDate}</TableCellStyled>
+      <TableCellStyled sx={{ height: '64px' }}>
+        {select === 'Edit' ? (
+          <>
+            <Button
+              sx={{
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                height: '36px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                textTransform: 'capitalize'
+              }}
+            >
+              <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                {creationDate}
+              </TypographyMontserrat500>
+            </Button>
+          </>
+        ) : (
+          creationDate
+        )}
+      </TableCellStyled>
       <TableCellStyled sx={{ height: '64px' }}>
         {select === 'Edit' ? (
           <>
@@ -57,7 +91,7 @@ export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
           justifyContent={'space-between'}
           sx={{ width: '80%' }}
         >
-          {/* {select === 'Edit' ? (
+          {select === 'Edit' ? (
             <>
               <EmployeeEditRole role={role} />
             </>
@@ -65,9 +99,8 @@ export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
             <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
               {role}
             </TypographyMontserrat500>
-          )} */}
+          )}
 
-          {role}
           <SimpleMUIButton
             isicon
             verysmall

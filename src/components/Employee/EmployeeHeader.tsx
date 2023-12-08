@@ -1,14 +1,11 @@
 'use client';
 
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import { Box, Button, Stack } from '@mui/material';
-import { DateCalendar } from '@mui/x-date-pickers';
+import { Stack } from '@mui/material';
 
 export const EmployeeHeader = ({
-  name,
   companyName
 }: {
-  name: string;
   companyName: string;
 }): JSX.Element => {
   return (

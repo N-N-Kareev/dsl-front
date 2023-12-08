@@ -1,4 +1,3 @@
-import { ThreeDots } from '@/public/icons/ThreeDots';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import {
@@ -7,13 +6,19 @@ import {
   TableStyled
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody } from '@mui/material';
-import { employeerFakeRoles, employeerFakeUsers } from '../FakeData';
-import { EmployeeRowUser } from './EmployeeRowUser';
+import { employeerFakeRoles } from '../FakeData';
 import { EmployeeRoleRow } from './EmployeeRoleRow';
 
-export const EmployeeRoleList = () => {
+interface EmployeeRowProps {
+  openModal: (value: boolean) => void;
+  value: boolean;
+}
+
+export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
   return (
-    <TableContainer sx={{ width: '470px', borderRadius: '5px' }}>
+    <TableContainer
+      sx={{ minWidth: '470px', maxWidth: '35%', borderRadius: '5px' }}
+    >
       <TableStyled sx={{ tableLayout: 'fixed' }}>
         <TableHead>
           <TableRowStyled sx={{ width: '100%' }}>
@@ -37,7 +42,8 @@ export const EmployeeRoleList = () => {
         </TableBody>
       </TableStyled>
       <SimpleMUIButton
-        sx={{ width: '470px', height: '44px', borderRadius: '0' }}
+        sx={{ width: '100%', height: '44px', borderRadius: '0' }}
+        onClick={() => openModal(!value)}
       >
         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
           Add an employee

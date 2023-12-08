@@ -3,16 +3,12 @@ import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import { Box, Button, Popover, Popper, TextField } from '@mui/material';
 import { CalendarIcon, DateCalendar } from '@mui/x-date-pickers';
 import { useState } from 'react';
-import { TimeInput } from './CustomInput';
-// import { CustomInputWithMask } from './CustomInput';
 
 interface Props {
   date: string;
 }
 export const EmployeeEditDate = ({ date }: Props) => {
-  const [openComponentModal, setOpenComponentModal] = useState(false);
   const [select, setSelect] = useState('');
-  const componentList = ['Edit', 'Profile', 'Activities', 'Remove'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -60,7 +56,6 @@ export const EmployeeEditDate = ({ date }: Props) => {
       >
         <Box sx={{ position: 'relative' }}>
           <DateCalendar
-            shouldDisableYear
             sx={{
               color: '#FFF',
               background: 'rgba(16, 22, 28, 1)',
@@ -75,6 +70,9 @@ export const EmployeeEditDate = ({ date }: Props) => {
               '& button:hover, & .Mui-selected': {
                 borderRadius: '10px'
               },
+              '& MuiPickersDay-today': {
+                borderRadius: '0'
+              },
               '&.MuiDayCalendar-weekDayLabel ': {
                 fontSize: '12px'
               },
@@ -86,6 +84,23 @@ export const EmployeeEditDate = ({ date }: Props) => {
               '& .MuiPickersDay-dayWithMargin': {
                 fontSize: '16px'
               }
+            }}
+            slotProps={{
+              day: () =>
+                ({
+                  disableTouchRipple: true,
+                  sx: {
+                    borderRadius: '10px'
+                  }
+                }) as any,
+              calendarHeader: () =>
+                ({
+                  sx: {
+                    '& span': {
+                      display: 'none'
+                    }
+                  }
+                }) as any
             }}
           />
           <Box
@@ -106,13 +121,11 @@ export const EmployeeEditDate = ({ date }: Props) => {
                 },
                 input: {
                   color: '#FFF'
-                  // borderColor: 'rgba(255, 255, 255, 0.15)'
                 }
               }}
               inputProps={{
                 style: {
                   padding: '4px 10px 4px 10px'
-                  // borderColor: 'rgba(255, 255, 255, 0.15)'
                 }
               }}
               InputProps={{
