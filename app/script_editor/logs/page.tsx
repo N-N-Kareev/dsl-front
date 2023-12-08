@@ -30,4 +30,3 @@ const ScriptLogs = () => {
 };
 
 export default ScriptLogs;
-////

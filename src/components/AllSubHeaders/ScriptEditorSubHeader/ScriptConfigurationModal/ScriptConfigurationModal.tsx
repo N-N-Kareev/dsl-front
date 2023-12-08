@@ -2,6 +2,7 @@ import { CrossIcon } from '@/public/icons/Cross.icon';
 import { InfoIcon } from '@/public/icons/Info.icon';
 import { StyledBackdrop } from '@/public/style';
 import {
+  BigLightBlueButton,
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
@@ -134,6 +135,17 @@ const ScriptConfigurationModal = ({
         {selectedMode === 'Environment Variables' && (
           <ConfigurationEnvVariablesMode />
         )}
+        <Stack
+          direction={'row'}
+          sx={{ width: '100%', justifyContent: 'end', marginTop: '24px' }}
+        >
+          <BigLightBlueButton
+            onClick={handleCloseModal}
+            disableTouchRipple={true}
+          >
+            Save
+          </BigLightBlueButton>
+        </Stack>
       </Box>
     </Modal>
   );

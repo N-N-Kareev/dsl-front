@@ -32,7 +32,7 @@ export const openSideBar = [
   },
   {
     position: 1,
-    path: '/404',
+    path: '/employee',
     icon: <PeoplesIcon />,
     title: 'Employee',
     subMenu: null

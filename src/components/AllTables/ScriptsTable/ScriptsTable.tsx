@@ -25,6 +25,7 @@ import { GroupIcon } from '@/public/icons/Group.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
 import { PauseIcon } from '@/public/icons/Puse.icon';
 import { StopIcon } from '@/public/icons/Stop.icon';
+import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 
 export const ScriptsTable = ({
   dataPage
@@ -103,14 +104,7 @@ export const ScriptsTable = ({
                     {row.modifiedBy}
                   </TableCellStyled>
                   <TableCellStyled align='center'>
-                    <Checkbox
-                      checked={row.started ? true : false}
-                      inputProps={{ 'aria-label': 'controlled' }}
-                      sx={{
-                        color: '#FFF',
-                        cursor: 'default'
-                      }}
-                    />
+                    <CustomCheckbox />
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'
