@@ -14,7 +14,6 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import {
   Box,
-  Checkbox,
   Stack,
   TableBody,
   TableContainer,
@@ -147,4 +146,3 @@ export const ScriptsTable = ({
     </TableWrapperBox>
   );
 };
-////

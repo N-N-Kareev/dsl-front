@@ -168,7 +168,6 @@ const WidgetEditor = () => {
                 sx={{
                   display: 'grid',
                   gridTemplateRows: '1fr 1fr'
-                  // gap: "14px",
                 }}
               >
                 <Grid

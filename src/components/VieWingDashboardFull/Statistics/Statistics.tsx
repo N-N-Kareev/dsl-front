@@ -4,7 +4,7 @@ import { CrossIcon } from '@/public/icons/Cross.icon';
 import { EditIcon } from '@/public/icons/Edit.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
-import { Box, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import { LineChart } from '../../Charts/LineChart/LineChart';
 
 export const Statistics = (): JSX.Element => {

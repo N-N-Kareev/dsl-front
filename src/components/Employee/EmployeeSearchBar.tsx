@@ -3,7 +3,7 @@ import { SearchIcon } from '@/public/icons/Search.icon';
 import { TextField, InputAdornment } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import { FilterButton } from '../Header/style';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 const seacrProps = {
   width: '550px',

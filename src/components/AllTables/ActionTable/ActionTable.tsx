@@ -1,19 +1,11 @@
 import { DataTable } from '@/app/widget_action/interface';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import {
-  BlueLink,
   TableCellStyled,
   TableRowStyled,
   TableStyled,
   TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
-import {
-  Box,
-  Stack,
-  TableBody,
-  TableContainer,
-  TableHead
-} from '@mui/material';
+import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { MyProfileLogsList } from '../../MyProfile/Common/MyProfileLogsList';
 
 export const ActionTable = ({

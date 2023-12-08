@@ -1,18 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Chart from 'chart.js/auto';
-import { Box, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-let selectedPoints = [];
 
 export const LineChart = () => {
   useEffect(() => {
     const ctx = document.getElementById('line') as HTMLCanvasElement;
     if (ctx) {
-      const width = window.innerWidth;
       const height = window.innerHeight;
-      // ctx.width = width / 2;
       ctx.height = height / 3.95;
       const myLineChart = new Chart(ctx, {
         type: 'line',

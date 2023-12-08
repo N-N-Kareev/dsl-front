@@ -68,7 +68,6 @@ const AddDepartmentModal = ({
             gap={'12px'}
             sx={{
               width: '100%',
-              // backgroundColor: 'orange',
               alignItems: 'center',
               marginBottom: '24px'
             }}

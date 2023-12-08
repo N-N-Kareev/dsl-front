@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import AddDepartmentModal from '../../AllModals/AddDepartmentModal/AddDepartmentModal';
 import { IconButton } from '@mui/material';
 import { PlusIcon } from '@/public/icons/Plus.icon';
@@ -14,11 +14,6 @@ const DepartmentAddButton = ({ isAvaliable }: { isAvaliable: boolean }) => {
   const handleCloseDepartmentModal = () => {
     setOpenDepartmentModal(false);
   };
-
-  //DEBUG!!!!!! TURN OFF BRO!!!!!
-  // useEffect(() => {
-  //   handleOpenDepartmentModal();
-  // }, []);
 
   return (
     <>

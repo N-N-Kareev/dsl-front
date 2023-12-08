@@ -3,18 +3,13 @@
 import { AccessSettingsSubHeader } from '@/src/components/AllSubHeaders/AccessSettingsSubHeader/AccessSettingsSubHeader';
 import { Header } from '@/src/components/Header/Header';
 import { SideBar } from '@/src/components/SideBar/SideBar';
-import {
-  ContentWrapper,
-  WhiteIconButton,
-  WrapperBox
-} from '@/src/styles/muiStyledGlobal';
+import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { IconButton, Stack } from '@mui/material';
 import { useState } from 'react';
 import { buttons } from './constants';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { PlusIcon } from '@/public/icons/Plus.icon';
-import { FullScreenGreyIcon } from '@/public/icons/FullScreenGrey.icon';
 import { DataAccessTable } from '@/src/components/AllTables/DataAccessTable/DataAccessTable';
 import { ComponentAccessTable } from '@/src/components/AllTables/ComponentAccessTable/ComponentAccessTable';
 import { StorageAccessTable } from '@/src/components/AllTables/StorageAccessTable/StorageAccessTable';

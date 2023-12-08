@@ -1,6 +1,6 @@
 'use client';
 
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 
 export const EmployeeHeader = ({

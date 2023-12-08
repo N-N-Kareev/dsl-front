@@ -17,8 +17,6 @@ const getSuitableY = (y, yArray = [], direction) => {
 
 // @ts-ignore
 const getOriginPoints = (source, center, l) => {
-  // console.log(source, center, l)
-
   let a = { x: 0, y: 0 };
   var dx = (center.x - source.x) / l;
   var dy = (center.y - source.y) / l;
@@ -28,19 +26,6 @@ const getOriginPoints = (source, center, l) => {
 };
 
 export const chartPiePlugins = [
-  // {
-  //   beforeInit: (chart: Chart) => {
-  //     const originalFit = chart?.legend?.fit;
-
-  //     // Override the fit function
-  //     chart.legend.fit = function fit() {
-  //       // Call the original function and bind scope in order to use `this` correctly inside it
-  //       originalFit.bind(chart.legend)();
-  //       // Change the height as suggested in other answers
-  //       this.height += 15;
-  //     };
-  //   }
-  // },
   {
     afterDraw: (chart: Chart) => {
       const ctx = chart.ctx;
@@ -57,15 +42,11 @@ export const chartPiePlugins = [
           chart.chartArea.top
       };
 
-      // console.log('chart.config?.data', chart.config?.data);
       chart.config?.data?.labels?.forEach((label, i) => {
         const meta = chart.getDatasetMeta(0);
         const arc = meta.data[i];
-        // console.log('ARC', arc);
         const dataset = chart.config.data.datasets[0];
 
-        // Prepare data to draw
-        // important point 1
         // @ts-ignore
         const centerPoint = arc.getCenterPoint();
         // @ts-ignore
@@ -79,9 +60,6 @@ export const chartPiePlugins = [
           centerPoint.x - chartCenterPoint.x
         );
 
-        // important point 2, this point overlapsed with existed points
-        // so we will reduce y by 14 if it's on the right
-        // or add by 14 if it's on the left
         let originPoint = getOriginPoints(
           chartCenterPoint,
           centerPoint,
@@ -107,11 +85,9 @@ export const chartPiePlugins = [
 
         let suitableY;
         if (point2X < chartCenterPoint.x) {
-          // on the left
           // @ts-ignore
           suitableY = getSuitableY(point2Y, leftLabelCoordinates, 'left');
         } else {
-          // on the right
           // @ts-ignore
           suitableY = getSuitableY(point2Y, rightLabelCoordinates, 'right');
         }
@@ -119,9 +95,7 @@ export const chartPiePlugins = [
         point2Y = suitableY;
 
         let value = dataset.data[i];
-        // if (dataset.polyline && dataset.polyline.formatter) {
-        //   value = dataset.polyline.formatter(value);
-        // }
+
         let edgePointX =
           point2X < chartCenterPoint.x
             ? // @ts-ignore
@@ -135,20 +109,16 @@ export const chartPiePlugins = [
           rightLabelCoordinates.push(point2Y);
         }
 
-        //DRAW CODE
-        // first line: connect between arc's center point and outside point
         ctx.lineWidth = 2;
         ctx.strokeStyle = color;
         ctx.beginPath();
         ctx.moveTo(originPoint.x, originPoint.y);
         ctx.lineTo(point2X, point2Y);
         ctx.stroke();
-        // second line: connect between outside point and chart's edge
         ctx.beginPath();
         ctx.moveTo(point2X, point2Y);
         ctx.lineTo(edgePointX, point2Y);
         ctx.stroke();
-        //fill custom label
         const labelAlignStyle =
           edgePointX < chartCenterPoint.x ? 'right' : 'left';
         const labelX =
@@ -158,8 +128,6 @@ export const chartPiePlugins = [
         ctx.textBaseline = 'bottom';
         ctx.font = 'bold 12px Montserrat';
         ctx.fillStyle = 'white';
-        // ctx.fillStyle = labelColor;
-        // console.log('CTX value', value);
         // @ts-ignore
         ctx.fillText(value, labelX, labelY);
       });

@@ -33,7 +33,6 @@ export const Status = (): JSX.Element => {
             justifyContent: 'start',
             alignItems: 'center',
             width: '100%',
-            // height: '64px',
             gap: '12px',
             marginLeft: '30px'
           }}
@@ -47,7 +46,6 @@ export const Status = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
@@ -62,7 +60,6 @@ export const Status = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
@@ -77,7 +74,6 @@ export const Status = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            // height: '100%',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',

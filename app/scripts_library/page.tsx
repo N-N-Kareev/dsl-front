@@ -5,7 +5,7 @@ import ScriptsLibrarySubHeader from '@/src/components/AllSubHeaders/ScriptsLibra
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { useState } from 'react';
-import { Box, Grid, Stack, Typography } from '@mui/material';
+import { Box, Grid, Stack } from '@mui/material';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import LibrarySidebar from '@/src/components/LibrarySidebar/LibrarySidebar';
 import TabSign from '@/src/components/CodeEditorLayout/TabSign';
@@ -104,8 +104,6 @@ const ScriptsLibrary = () => {
                       height: 'calc(100% - 40px)',
                       width: 'calc(100% - 40px)'
                     }}
-
-                    // sx={{ backgroundColor: 'red' }}
                   >
                     <Box
                       sx={{

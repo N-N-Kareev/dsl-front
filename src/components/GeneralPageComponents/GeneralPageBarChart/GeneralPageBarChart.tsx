@@ -65,20 +65,11 @@ const GeneralPageBarChart = ({ height }: { height: string }) => {
           plugins: {
             legend: {
               labels: {
-                // usePointStyle: true,
-                // pointStyle: 'circular',
-                // font: {
-                //   size: 12,
-                //   family: 'Montserrat'
-                // },
-                // textAlign: 'left'
-
                 font: {
                   size: 14,
                   family: 'Montserrat',
                   weight: 500
                 },
-                // usePointStyle: true,
                 boxWidth: 10,
                 boxHeight: 10,
                 useBorderRadius: true,

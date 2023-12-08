@@ -1,6 +1,6 @@
 'use client';
 
-import { Stack, Typography } from '@mui/material';
+import { Stack } from '@mui/material';
 import HeaderFilterBtn from './Buttons/FilterBtn/HeaderFilterBtn';
 import { useState } from 'react';
 import HeaderAddBtn from './Buttons/AddBtn/HeaderAddBtn';

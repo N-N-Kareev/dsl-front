@@ -1,11 +1,10 @@
-import { DataCalendar } from '@/public/icons/DataCalendar.icon';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import { Box, Button, Popover, Stack } from '@mui/material';
+import { Button, Popover, Stack } from '@mui/material';
 import { useState } from 'react';
 import { ModalItem } from '../../AllModals/ProfileModal/style';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { PlusInCircle } from '@/public/icons/PlusInCircle.icon';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 interface EmployeeEditRoleProps {
   role: string;
@@ -80,10 +79,7 @@ export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
               {item}
             </ModalItem>
           ))}
-          <Stack
-            alignItems={'center'}
-            // direction={'row'}
-          >
+          <Stack alignItems={'center'}>
             <SimpleMUIButton
               sx={{
                 width: '250px',

@@ -9,7 +9,6 @@ const GeneralPagePieChart = ({ height }: { height: string }) => {
       'generalPagePie'
     ) as HTMLCanvasElement;
     if (canvas) {
-      // console.log(plugins);
       const generalPagePieChart = new Chart(canvas, {
         type: 'pie',
         data: {
@@ -61,9 +60,6 @@ const GeneralPagePieChart = ({ height }: { height: string }) => {
         // @ts-ignore
         plugins: chartPiePlugins
       });
-
-      const legendLength = generalPagePieChart.data;
-      // console.log(legendLength);
 
       return () => {
         generalPagePieChart.destroy();

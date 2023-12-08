@@ -1,9 +1,9 @@
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import {
   TableRowStyled,
   TableCellStyled,
-  TableStyled
+  TableStyled,
+  TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody } from '@mui/material';
 import { employeerFakeRoles } from '../FakeData';

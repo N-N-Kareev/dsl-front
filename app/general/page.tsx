@@ -38,7 +38,6 @@ export default function GeneralPage(): JSX.Element {
           sx={{
             width: '100%',
             height: '100%'
-            // backgroundColor: 'red'
           }}
         >
           {' '}
@@ -52,7 +51,6 @@ export default function GeneralPage(): JSX.Element {
             sx={{
               // backgroundColor: 'yellow',
               display: 'grid',
-
               width: 'calc(100%)',
               height: 'calc(100%)',
               padding: '0 40px 40px 40px',
@@ -105,7 +103,6 @@ export default function GeneralPage(): JSX.Element {
                   overflow: 'hidden'
                 }}
               >
-                {/*ДИАГРАММА СТОЛБЫ ЗДЕСЬ*/}
                 <Grid
                   display={'grid'}
                   gridTemplateRows={'44px 1fr'}
@@ -134,7 +131,6 @@ export default function GeneralPage(): JSX.Element {
               gap={'7px'}
               sx={{ width: '100%', height: '100%' }}
             >
-              {/*ТАБЛИЦА ЗДЕСЬ*/}
               <Grid
                 display={'grid'}
                 gridTemplateRows={'44px 1fr'}
@@ -167,9 +163,7 @@ export default function GeneralPage(): JSX.Element {
                   height: '100%',
                   width: '100%'
                 }}
-              >
-                {/*EMPTY!!!!!!*/}
-              </Stack>
+              ></Stack>
             </Grid>
           </Grid>
         </Grid>
@@ -177,4 +171,3 @@ export default function GeneralPage(): JSX.Element {
     </WrapperBox>
   );
 }
-///

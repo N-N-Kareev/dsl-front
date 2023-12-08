@@ -17,25 +17,6 @@ const LibrarySidebar = () => {
   }, []);
 
   return (
-    // <Resizable
-    //   style={{
-    //     width: width + 'px',
-    //     height: height,
-    //     zIndex: 5,
-    //     backgroundColor: 'transparent',
-    //   }}
-    //   size={{ width, height }}
-    //   onResize={(event, direction, ref, d) => {
-    //     setWidth(width + d.width);
-    //   }}
-    //   minWidth={342}
-    //   minHeight={height}
-    //   maxWidth={502}
-    //   maxHeight={height}
-    // >
-
-    // </Resizable>
-
     <Grid
       sx={{ gridTemplateRows: '52px 1fr', display: 'grid', height: '100%' }}
     >
