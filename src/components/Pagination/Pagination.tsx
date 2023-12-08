@@ -11,7 +11,7 @@ export const Pagination = ({
   handleChange
 }: Props): JSX.Element => {
   return (
-    <CenterBox>
+    <CenterBox sx={{ height: '5vh' }}>
       <ThemeProvider theme={theme}>
         <PaginationStyled
           count={Math.ceil(filteredData.length / 10)}
