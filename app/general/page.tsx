@@ -79,8 +79,6 @@ export default function GeneralPage(): JSX.Element {
                   display={'grid'}
                   gridTemplateRows={'44px 1fr'}
                   sx={{
-                    // backgroundColor: '#10161C80',
-                    // borderRadius: '14px',
                     overflow: 'hidden'
                   }}
                 >
