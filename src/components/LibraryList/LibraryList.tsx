@@ -4,12 +4,9 @@ import { LibraryFakeInterface } from '@/app/scripts_library/const';
 import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import {
-  IconButtonWithoutBackground,
-  TitleStyled
-} from '@/src/styles/muiStyledGlobal';
+import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Box, Stack } from '@mui/material';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import LibraryItem from './LibraryItem';
 
 export const LibraryList = ({
@@ -18,7 +15,6 @@ export const LibraryList = ({
   libraryList: LibraryFakeInterface[];
 }): JSX.Element => {
   const [openItems, setOpenItems] = useState<number[]>([]);
-  const [openSubItems, setOpenSubItems] = useState<number[]>([]);
 
   return (
     <Stack
@@ -39,7 +35,6 @@ export const LibraryList = ({
             alignItems: 'center',
             width: '100%',
             gap: '10px'
-            // backgroundColor: 'violet',
           }}
           key={index}
         >
@@ -52,7 +47,6 @@ export const LibraryList = ({
                 width: '100%',
                 alignItems: 'center',
                 justifyContent: 'start'
-                // backgroundColor: 'red',
               }}
             >
               {libraryItem.icon}
@@ -73,7 +67,6 @@ export const LibraryList = ({
                   width: '100%',
                   alignItems: 'center',
                   justifyContent: 'start'
-                  //   backgroundColor: 'red',
                 }}
               >
                 <IconButtonWithoutBackground
@@ -120,4 +113,3 @@ export const LibraryList = ({
     </Stack>
   );
 };
-/////

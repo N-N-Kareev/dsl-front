@@ -1,20 +1,13 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import Chart from 'chart.js/auto';
 import { Stack } from '@mui/material';
-import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 
 export const PieChart = () => {
   useEffect(() => {
     const canvas = document.getElementById('pie') as HTMLCanvasElement;
     if (canvas) {
-      // const width = window.innerWidth;
-      // const height = window.innerHeight;
-      // canvas.width = 0;
-      // canvas.height = 0;
-      // canvas.style.width = "400px";
-      // canvas.style.height = "370px";
       const myPieChart = new Chart(canvas, {
         type: 'pie',
         data: {

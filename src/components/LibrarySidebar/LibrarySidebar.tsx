@@ -4,13 +4,11 @@ import { PlusIcon } from '@/public/icons/Plus.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Grid, Stack } from '@mui/material';
-import { Resizable } from 're-resizable';
 import { useEffect, useState } from 'react';
 import { LibraryList } from '../LibraryList/LibraryList';
 import { scriptsLibrary } from '@/app/scripts_library/const';
 
 const LibrarySidebar = () => {
-  const [width, setWidth] = useState(502);
   const [height, setHeight] = useState(0);
 
   console.log(height);

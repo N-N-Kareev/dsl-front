@@ -1,11 +1,5 @@
-import { Box, Icon, Stack } from '@mui/material';
+import { Box, Stack } from '@mui/material';
 import { filtersSelect } from './ fakeData';
-import Image from 'next/image';
-import {
-  TypographyMontserrat500,
-  TypographyMontserrat600
-} from '@/src/styles/muiEditorStyles';
-import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import SingleSelect from './SingleSelect';
 import { useState } from 'react';
 
@@ -27,7 +21,6 @@ const ConfigurationFilterMode = () => {
   return (
     <Box
       sx={{
-        // backgroundColor: 'red',
         width: '80%',
         height: '100%',
         borderRadius: '12px',

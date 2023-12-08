@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 
-import { MenuOpenIcon } from '@/public/icons/MenuOpen.icon';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import {
   ConfigurationInnerButton,
@@ -11,16 +10,11 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiEditorStyles';
 import { Box, Button, Stack } from '@mui/material';
-import { IconButtonStyled } from '@/src/components/SideBar/style';
-import {
-  BigBlueIconButton,
-  BlueButton,
-  IconButtonWithoutBackground
-} from '@/src/styles/muiStyledGlobal';
+import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { MoreMenuIcon } from '@/public/icons/MoreMenu.icon';
 import { CalendarIcon } from '@/public/icons/Calendar.icon';
-import { ModalItem } from '@/src/components/ProfileModal/style';
+import { ModalItem } from '@/src/components/AllModals/ProfileModal/style';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 
 const ConfigurationComponentsMode = (): JSX.Element => {
@@ -65,18 +59,6 @@ const ConfigurationComponentsMode = (): JSX.Element => {
       }}
     >
       <Stack flexDirection={'column'}>
-        {/* <IconButtonStyled
-					sx={{
-						position: "absolute",
-						float: "left",
-						height: "30px",
-					}}
-					onClick={() => {
-						setOpenList(!openList);
-					}}
-				>
-					<MenuOpenIcon />
-				</IconButtonStyled> */}
         <Stack
           flexDirection={'row'}
           sx={{
@@ -111,7 +93,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
             }}
           >
             <TypographyMontserrat500
-              sx={{ fontSize: '14px', textTransform: 'capitalize' }}
+              sx={{ fontSize: '14px', textTransform: 'initial' }}
             >
               {'Components'}
             </TypographyMontserrat500>
@@ -327,7 +309,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                     width: '180px',
                     height: '34px',
                     backgroundColor: '#4170FF',
-                    textTransform: 'capitalize',
+                    textTransform: 'initial',
                     gap: '14px'
                   }}
                 >
@@ -413,7 +395,6 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   inputProps={{
                     style: {
                       height: '100px',
-                      // padding: '0 14px',
                       scrollbarWidth: 'none'
                     }
                   }}
@@ -472,7 +453,6 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   inputProps={{
                     style: {
                       height: '100px',
-                      // padding: '0 14px',
                       scrollbarWidth: 'none'
                     }
                   }}
@@ -658,7 +638,6 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                         inputProps={{
                           style: {
                             height: '100px',
-                            // padding: '0 14px',
                             scrollbarWidth: 'none'
                           }
                         }}
@@ -792,7 +771,6 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                         inputProps={{
                           style: {
                             height: '100px',
-                            // padding: '0 14px',
                             scrollbarWidth: 'none'
                           }
                         }}

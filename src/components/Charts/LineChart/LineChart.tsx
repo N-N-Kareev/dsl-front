@@ -12,8 +12,8 @@ export const LineChart = () => {
     if (ctx) {
       const width = window.innerWidth;
       const height = window.innerHeight;
-      ctx.width = width / 2;
-      ctx.height = height / 4;
+      // ctx.width = width / 2;
+      ctx.height = height / 3.95;
       const myLineChart = new Chart(ctx, {
         type: 'line',
         data: {
@@ -21,26 +21,25 @@ export const LineChart = () => {
           datasets: [
             {
               label: '',
-              data: [20, 60, 40, 80, 60, 100, 60], // Ваши данные для отображения на графике
-              borderColor: '#14AF24', // Цвет линии
-              borderWidth: 3, // Ширина линии
-              fill: false, // Заливка под линией (false для прозрачности)
+              data: [20, 60, 40, 80, 60, 100, 60],
+              borderColor: '#14AF24',
+              borderWidth: 3,
+              fill: false,
               pointRadius: 7,
               pointBorderWidth: 4.5,
               pointHoverBackgroundColor: '#14AF24',
               pointHoverBorderWidth: 10,
               pointHoverBorderColor: '#14AF24',
-              // pointHitRadius: 7,
               pointBackgroundColor: '#394B70',
               tension: 0.3,
               backgroundColor: '#10161C'
             },
             {
               label: '',
-              data: [60, 43, 100, 20, 100, 40, 60], // Ваши данные для отображения на графике
-              borderColor: '#F2AE00', // Цвет линии
-              fill: false, // Заливка под линией (false для прозрачности)
-              borderWidth: 3, // Ширина линии
+              data: [60, 43, 100, 20, 100, 40, 60],
+              borderColor: '#F2AE00',
+              fill: false,
+              borderWidth: 3,
               pointRadius: 7,
               pointBorderWidth: 4.5,
               pointBackgroundColor: '#394B70',

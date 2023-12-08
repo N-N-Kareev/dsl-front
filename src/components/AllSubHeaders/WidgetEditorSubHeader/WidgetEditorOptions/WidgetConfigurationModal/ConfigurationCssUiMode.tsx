@@ -90,7 +90,6 @@ const ConfigurationCssUiMode = () => {
           flexDirection={'row'}
           sx={{
             height: '34px',
-            // backgroundColor: 'red',
             alignItems: 'center',
             marginBottom: '14px'
           }}
@@ -220,22 +219,16 @@ const ConfigurationCssUiMode = () => {
                 borderRadius: '4px',
                 alignItems: 'center',
                 overflow: 'hidden'
-                // padding: '0 18px',
-                // justifyContent: 'space-between',
-                // '&:hover': { cursor: 'pointer' },
               }}
             >
               <Stack
                 flexDirection={'row'}
                 sx={{
-                  //turn on backgroundColor: 'red' to see what this Stack is
-                  // backgroundColor: 'red',
                   width: '100%',
                   height: '100%',
                   paddingLeft: '18px',
                   alignItems: 'center',
                   marginRight: '8px'
-                  //   '&:hover': { cursor: 'pointer' },
                 }}
               >
                 <TypographyMontserrat500
@@ -340,7 +333,7 @@ const ConfigurationCssUiMode = () => {
             <TypographyMontserrat500
               sx={{
                 fontSize: '14px',
-                textTransform: 'capitalize'
+                textTransform: 'initial'
               }}
             >
               {'Solid'}

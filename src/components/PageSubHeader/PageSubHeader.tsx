@@ -1,11 +1,11 @@
 'use client';
 
-import { Typography } from '@mui/material';
-import { Box } from '@mui/system';
+import { Stack, Typography } from '@mui/material';
 import HeaderFilterBtn from '../AllSubHeaders/PageSubHeader/Buttons/FilterBtn/HeaderFilterBtn';
 import { useState } from 'react';
 import HeaderAddBtn from '../AllSubHeaders/PageSubHeader/Buttons/AddBtn/HeaderAddBtn';
-import { FilterModal } from '../FilterModal/FilterModal';
+import { FilterModal } from '../AllModals/FilterModal/FilterModal';
+import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
 
 const PageSubHeader = ({
   pageName,
@@ -23,27 +23,24 @@ const PageSubHeader = ({
   const handleFilterModalOpen = () => setFilterModalOpen(true);
 
   return (
-    <Box
+    <Stack
+      direction={'row'}
       sx={{
-        display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
         padding: '42px 40px 43px 40px'
       }}
     >
-      <Typography
+      <TypographyMontserrat500
         sx={{
-          fontFamily: 'Montserrat',
-          fontSize: '32px',
-          fontWeight: '500',
-          color: '#FFFFFF'
+          fontSize: '32px'
         }}
       >
         {pageName}
-      </Typography>
-      <Box
+      </TypographyMontserrat500>
+      <Stack
+        direction={'row'}
         sx={{
-          display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
           gap: '14px'
@@ -57,14 +54,14 @@ const PageSubHeader = ({
           isAvaliable={false}
           setOpenModal={setOpenModal}
         />
-      </Box>
+      </Stack>
       <FilterModal
         open={filterModalOpen}
         filter={filter}
         setOpen={setFilterModalOpen}
         setFilter={setFilter}
       />
-    </Box>
+    </Stack>
   );
 };
 

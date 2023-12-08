@@ -13,7 +13,7 @@ export const Timer = (): JSX.Element => {
   const [targetTime] = useState(new Date('2023-12-27T00:00:00'));
 
   const calculateTimeLeft = (): number => {
-    const serverTime = new Date(); // Текущее время на сервере
+    const serverTime = new Date();
     const difference = targetTime.getTime() - serverTime.getTime();
     return difference > 0 ? difference : 0;
   };
@@ -44,7 +44,7 @@ export const Timer = (): JSX.Element => {
       direction={'column'}
       sx={{
         width: '100%',
-        height: '47.5%',
+        height: '100%',
         gap: '4px'
       }}
     >
@@ -61,7 +61,7 @@ export const Timer = (): JSX.Element => {
             justifyContent: 'start',
             alignItems: 'center',
             width: '100%',
-            height: '64px',
+            // height: '64px',
             gap: '12px',
             marginLeft: '30px'
           }}
@@ -75,7 +75,7 @@ export const Timer = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            height: '64px',
+            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
@@ -90,7 +90,7 @@ export const Timer = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            height: '64px',
+            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
@@ -105,11 +105,11 @@ export const Timer = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            height: '64px',
+            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
-            padding: '0 20px'
+            padding: '10px 20px'
           }}
         >
           <IconButtonWithoutBackground>

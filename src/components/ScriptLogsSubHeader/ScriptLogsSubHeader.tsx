@@ -147,4 +147,3 @@ const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
 };
 
 export default ScriptLogsSubHeader;
-///

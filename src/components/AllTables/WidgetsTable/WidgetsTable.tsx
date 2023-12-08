@@ -22,11 +22,11 @@ import {
   TableHead
 } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { DescriptionModal } from '../DescriptionModal/DescriptionModal';
 import { useRouter } from 'next/navigation';
 import { ChartIcon } from '@/public/icons/Chart.icon';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { QuestionIcon } from '@/public/icons/Question.icon';
+import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
 
 const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
   const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
@@ -75,7 +75,7 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                   <TableCellLeft
                     key={key}
                     sx={{
-                      textTransform: 'capitalize'
+                      textTransform: 'initial'
                     }}
                   >
                     {fieldName}
@@ -84,7 +84,7 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                   <TableCellRight
                     key={key}
                     align='center'
-                    sx={{ textTransform: 'capitalize' }}
+                    sx={{ textTransform: 'initial' }}
                   >
                     {fieldName}
                   </TableCellRight>
@@ -92,7 +92,7 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                   <TableCellStyled
                     key={key}
                     align='center'
-                    sx={{ textTransform: 'capitalize' }}
+                    sx={{ textTransform: 'initial' }}
                   >
                     {fieldName}
                   </TableCellStyled>

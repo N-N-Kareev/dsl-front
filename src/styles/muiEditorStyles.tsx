@@ -20,7 +20,7 @@ const TypographyMontserrat600 = styled(Typography)(({}) => ({
   fontFamily: 'Montserrat',
   fontStyle: 'normal',
   fontWeight: '600',
-  textTransform: 'capitalize'
+  textTransform: 'initial'
 }));
 
 const ButtonMediumRounded = styled(Button, {
@@ -31,7 +31,7 @@ const ButtonMediumRounded = styled(Button, {
   width: '140px',
   height: '44px',
   borderRadius: '6px',
-  textTransform: 'capitalize',
+  textTransform: 'initial',
   '&:hover': {
     backgroundColor: primary === true ? '#547FFF' : '#7d7c7b'
   },

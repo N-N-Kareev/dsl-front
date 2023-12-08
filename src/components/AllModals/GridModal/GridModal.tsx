@@ -1,4 +1,4 @@
-import { Box, Modal, Typography } from '@mui/material';
+import { Box, Modal, Stack } from '@mui/material';
 
 import { Props } from './interfaces';
 
@@ -33,9 +33,9 @@ export const GridModal = ({
           height: '501px'
         }}
       >
-        <Box
+        <Stack
+          direction={'row'}
           sx={{
-            display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             width: '100%'
@@ -54,10 +54,10 @@ export const GridModal = ({
           >
             <CrossIcon />
           </BlueButton>
-        </Box>
-        <Box
+        </Stack>
+        <Stack
+          direction={'row'}
           sx={{
-            display: 'flex',
             justifyContent: 'flex-start',
             alignItems: 'center',
             gap: '24px',
@@ -75,7 +75,7 @@ export const GridModal = ({
             <Title>-</Title>
             <NumberBox>{y}</NumberBox>
           </ContainerData>
-        </Box>
+        </Stack>
         <Box
           sx={{
             width: '100%',
@@ -85,9 +85,9 @@ export const GridModal = ({
             margin: '14px 0'
           }}
         />
-        <Box
+        <Stack
+          direction={'row'}
           sx={{
-            display: 'flex',
             justifyContent: 'end',
             alignItems: 'center',
             width: '100%',
@@ -106,9 +106,8 @@ export const GridModal = ({
           >
             Save
           </BigBlueButton>
-        </Box>
+        </Stack>
       </ModaLBox>
     </Modal>
   );
 };
-////

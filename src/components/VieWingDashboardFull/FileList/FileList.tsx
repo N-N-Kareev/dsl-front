@@ -10,7 +10,7 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiEditorStyles';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
-import { Button, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import { files } from './constants';
 import { WordIcon } from '@/public/icons/Word.icon';
 import { DownloadIcon } from '@/public/icons/Download.icon';
@@ -38,7 +38,7 @@ export const FileList = (): JSX.Element => {
             justifyContent: 'start',
             alignItems: 'center',
             width: '100%',
-            height: '64px',
+            // height: '64px',
             gap: '12px',
             marginLeft: '30px'
           }}
@@ -52,7 +52,7 @@ export const FileList = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            height: '64px',
+            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
@@ -67,7 +67,7 @@ export const FileList = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            height: '64px',
+            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
@@ -82,11 +82,11 @@ export const FileList = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '84px',
-            height: '64px',
+            // height: '64px',
             borderLeft: '1px solid #FFFFFF26',
             justifyContent: 'center',
             alignItems: 'center',
-            padding: '0 20px'
+            padding: '10px 20px'
           }}
         >
           <IconButtonWithoutBackground>
@@ -107,13 +107,15 @@ export const FileList = (): JSX.Element => {
           direction={'row'}
           sx={{
             width: '100%',
-            height: '64px',
+            // height: '64px',
+            // padding: '10px 0',
             borderBottom: '1px solid #FFFFFF26'
           }}
         >
           <Stack
             direction={'row'}
             sx={{
+              padding: '10px 0',
               paddingLeft: '34px',
               borderRight: '1px solid #FFFFFF26',
               gap: '5px',
@@ -150,7 +152,8 @@ export const FileList = (): JSX.Element => {
           direction={'column'}
           sx={{
             width: '100%',
-            height: '296px',
+            minHeight: '100px',
+            maxHeight: '325px',
             overflowY: 'auto',
             overflowX: 'hidden',
             '&::-webkit-scrollbar': {

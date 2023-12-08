@@ -55,7 +55,7 @@ const DepartmentMenu = () => {
             }}
           />
           <TypographyMontserrat500
-            sx={{ fontSize: '14px', textTransform: 'capitalize' }}
+            sx={{ fontSize: '14px', textTransform: 'initial' }}
           >
             {menuOption}
           </TypographyMontserrat500>

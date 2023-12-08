@@ -16,7 +16,6 @@ const EnvStackLayout = ({ id }: { id: number }) => {
         flexDirection={'row'}
         gap={'10px'}
         sx={{
-          // backgroundColor: 'red',
           height: '44px',
           alignItems: 'center'
         }}
@@ -112,8 +111,8 @@ const EnvStackLayout = ({ id }: { id: number }) => {
           </Stack>
         </Stack>
       </Stack>
-      <SimpleMUIButton sx={{width: '34px', height: '34px'}}>
-        <CrossIcon/>
+      <SimpleMUIButton sx={{ width: '34px', height: '34px' }}>
+        <CrossIcon />
       </SimpleMUIButton>
     </Stack>
   );

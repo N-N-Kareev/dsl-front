@@ -9,13 +9,10 @@ import { LibraryList } from '../LibraryList/LibraryList';
 import { library, otherList } from '@/app/widget_editor/const';
 import { useEffect, useState } from 'react';
 import { Stack } from '@mui/system';
-import TabButton from '../CodeEditorLayout/TabButton';
 import { Resizable } from 're-resizable';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import { hrtime } from 'process';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { CloudIcon } from '@/public/icons/Cloud.icon';
-import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
 import { HousesIcon } from '@/public/icons/Houses.icon';
 export const SideBarRedactor = ({ title }: { title?: string }) => {
   const [sidebarMode, setSidebarMode] = useState<string>('Current Script');

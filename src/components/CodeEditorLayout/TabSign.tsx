@@ -5,7 +5,7 @@ import CssIcon from '@/public/icons/widgetEditor/Css.icon';
 import HtmlIcon from '@/public/icons/widgetEditor/Html.icon';
 import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiEditorStyles';
-import { Button, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 
 const TabSign = ({
   IconName,

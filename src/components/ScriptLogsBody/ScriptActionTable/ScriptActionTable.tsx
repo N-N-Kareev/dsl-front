@@ -113,7 +113,7 @@ const ScriptActionTable = () => {
                             height: '24px',
                             borderRadius: '3px',
                             backgroundColor: '#4170FF',
-                            textTransform: 'capitalize',
+                            textTransform: 'initial',
                             '&:active': { backgroundColor: '#6188FF' },
                             '&:hover': { backgroundColor: '#547FFF' }
                           }}

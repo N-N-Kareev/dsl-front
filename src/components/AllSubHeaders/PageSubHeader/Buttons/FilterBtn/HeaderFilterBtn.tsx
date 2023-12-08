@@ -1,6 +1,6 @@
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { FilterIcon } from '@/public/icons/Filter.icon';
-import { Button, Icon, IconButton } from '@mui/material';
+import { IconButton } from '@mui/material';
 
 const HeaderFilterBtn = ({
   isAvaliable,
