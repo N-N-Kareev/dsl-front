@@ -10,26 +10,6 @@ import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { useState } from 'react';
 
-const seacrProps = {
-  width: '550px',
-  height: '34px',
-  background: 'rgba(255, 255, 255, 0.15)',
-  borderRadius: '5px',
-  color: ' #D3D6E7',
-  fontFamily: 'Montserrat',
-  fontSize: '14px',
-  fontStyle: 'normal',
-  fontWeight: '500',
-  lineHeight: '8px',
-  '& input::placeholder': {
-    color: ' #D3D6E7',
-    fontFamily: 'Montserrat',
-    fontSize: '14px',
-    fontStyle: 'normal',
-    fontWeight: '500',
-    lineHeight: '8px'
-  }
-};
 import dayjs from 'dayjs';
 import updateLocale from 'dayjs/plugin/updateLocale';
 
