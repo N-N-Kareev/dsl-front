@@ -24,8 +24,7 @@ export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
       <TableStyled
         sx={{
           tableLayout: 'fixed',
-          borderRadius: '6px 6px 0px 0px',
-          flexGrow: 1
+          borderRadius: '6px 6px 0px 0px'
         }}
       >
         <TableHead>
