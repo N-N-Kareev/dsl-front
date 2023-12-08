@@ -1,5 +1,6 @@
-import { Button, IconButton } from '@mui/material';
+import { Button, Checkbox, IconButton } from '@mui/material';
 import { ButtonProps } from '@mui/material';
+import { green } from '@mui/material/colors';
 import { styled } from '@mui/material/styles';
 
 const simpleButtonColor = {
@@ -184,3 +185,15 @@ export const SmallMUIButton = (props: { selected?: boolean } & ButtonProps) => (
     {...props}
   />
 );
+
+export const CustomCheckbox = styled(Checkbox)({
+  '&.MuiCheckbox-root': {
+    color: '#FFFFFF26'
+  },
+  '&.Mui-checked': {
+    color: '#4170FF'
+  },
+  '&:hover': {
+    backgroundColor: 'transparent'
+  }
+});
