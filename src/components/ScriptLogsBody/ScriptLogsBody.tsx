@@ -1,14 +1,18 @@
 import { useState } from 'react';
-import { Stack, Typography } from '@mui/material';
+import { Stack } from '@mui/material';
 
 import ScriptSetupButton from '../ScriptSetupButton/ScriptSetupButton';
 
 import ScriptActionTable from './ScriptActionTable/ScriptActionTable';
 import ScriptTerminal from './ScriptTerminal/ScriptTerminal';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
-const ScriptLogsBody = (props: any): JSX.Element => {
-  const {} = props;
-  const [state, setState] = useState('Logs');
+const ScriptLogsBody = (props: {
+  state: number;
+  setState: React.Dispatch<React.SetStateAction<number>>;
+}): JSX.Element => {
+  const { state, setState } = props;
+  const [stateButton, setStateButton] = useState('Logs');
   const [buttons, setButtons] = useState(['Logs', 'Action', 'Errors']);
 
   return (
@@ -37,38 +41,23 @@ const ScriptLogsBody = (props: any): JSX.Element => {
             <ScriptSetupButton
               key={index}
               children={
-                <Typography
+                <TypographyMontserrat500
                   sx={{
-                    fontFamily: 'Montserrat',
-                    fontSize: '14px',
-                    fontStyle: 'normal',
-                    fontWeight: '500',
-                    textTransform: 'none'
+                    fontSize: '14px'
                   }}
                 >
                   {button}
-                </Typography>
+                </TypographyMontserrat500>
               }
-              action={() => setState(button)}
-              styles={
-                state !== button
-                  ? {
-                      borderRadius: '6px 6px 0px 0px',
-                      maxWidth: '200px',
-                      maxHeight: '34px',
-                      minWidth: '200px',
-                      minHeight: '34px',
-                      background: '#10161C'
-                    }
-                  : {
-                      borderRadius: '6px 6px 0px 0px',
-                      maxWidth: '200px',
-                      maxHeight: '34px',
-                      minWidth: '200px',
-                      minHeight: '34px',
-                      background: '#4170FF'
-                    }
-              }
+              action={() => setStateButton(button)}
+              styles={{
+                borderRadius: '6px 6px 0px 0px',
+                maxWidth: '200px',
+                maxHeight: '34px',
+                minWidth: '200px',
+                minHeight: '34px',
+                background: stateButton !== button ? '#10161C' : '#4170FF'
+              }}
             />
           );
         })}
@@ -82,21 +71,29 @@ const ScriptLogsBody = (props: any): JSX.Element => {
           background: 'rgba(16, 22, 28, 0.50)',
           borderRadius: '0px 0px 6px 6px',
           padding: '14px',
-          overflowY: 'auto',
-          overflowX: 'hidden',
-          height: '100%',
-          scrollbarWidth: 'none',
-          '&::-webkit-scrollbar': {
-            display: 'none'
-          }
+          // overflowY: 'auto',
+          // overflowX: 'hidden',
+          height: '60vh'
+          // scrollbarWidth: 'none',
+          // '&::-webkit-scrollbar': {
+          //   display: 'none'
+          // }
         }}
       >
-        {state === 'Action' ? (
+        {stateButton === 'Action' ? (
           <ScriptActionTable />
-        ) : state === 'Logs' ? (
-          <ScriptTerminal type='logs' />
+        ) : stateButton === 'Logs' ? (
+          <ScriptTerminal
+            type='logs'
+            state={state}
+            setState={setState}
+          />
         ) : (
-          <ScriptTerminal type='errors' />
+          <ScriptTerminal
+            type='errors'
+            state={state}
+            setState={setState}
+          />
         )}
       </Stack>
     </Stack>
