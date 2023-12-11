@@ -23,11 +23,20 @@ const ScheduleMenu = ({
     setAnchorElMenu(null);
   };
 
+  const sortedMenu = () => {
+    const filteredOption = options.filter((item) => item !== menuOption);
+    setOptions([menuOption, ...filteredOption]);
+  };
+  const [options, setOptions] = useState(['ONCE', 'CRON', 'RUN_BY_INTERVAL']);
+
   return (
     <Stack sx={{ height: '44px' }}>
       <Button
         id='optionsWidgetsMenu-btn'
-        onClick={handleMenuOpen}
+        onClick={(event) => {
+          handleMenuOpen(event);
+          sortedMenu();
+        }}
         aria-controls={openMenu ? 'optionsWidgetsMenu-menu' : undefined}
         aria-haspopup='true'
         aria-expanded={openMenu ? 'true' : undefined}
@@ -36,7 +45,7 @@ const ScheduleMenu = ({
           height: '100%',
           width: '250px',
           backgroundColor: '#2c3138',
-          borderRadius: '4px',
+          borderRadius: anchorElMenu ? '4px 4px 0 0' : '4px',
           alignItems: 'center',
           padding: '0 18px',
           justifyContent: 'space-between',
@@ -63,7 +72,7 @@ const ScheduleMenu = ({
         id='optionsWidgetsMenu-menu'
         anchorEl={anchorElMenu}
         anchorOrigin={{
-          vertical: 'bottom',
+          vertical: 'top',
           horizontal: 'center'
         }}
         transformOrigin={{
@@ -72,54 +81,49 @@ const ScheduleMenu = ({
         }}
         open={openMenu}
         onClose={handleMenuClose}
-        MenuListProps={{ 'aria-labelledby': 'optionsWidgetsMenu-btn' }}
+        MenuListProps={{
+          'aria-labelledby': 'optionsWidgetsMenu-btn',
+          style: {
+            padding: 0,
+            borderRadius: '4px 4px 0 0'
+          }
+        }}
         sx={{
           '& .MuiPaper-root': {
             backgroundColor: '#2c3138',
             width: '250px',
-            borderRadius: '4px',
-            border: '1px solid rgba(255, 255, 255, 0.15)'
+            pt: '0'
           },
           fontStyle: ''
         }}
         elevation={0}
       >
-        <OptionsMenuItem
-          sx={{ height: '44px' }}
-          onClick={() => {
-            setMenuOption('ONCE');
-            handleMenuClose();
-          }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            {'ONCE'}
-          </TypographyMontserrat500>
-          <InfoIcon />
-        </OptionsMenuItem>
-        <OptionsMenuItem
-          sx={{ height: '44px' }}
-          onClick={() => {
-            setMenuOption('CRON');
-            handleMenuClose();
-          }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            {'CRON'}
-          </TypographyMontserrat500>
-          <InfoIcon />
-        </OptionsMenuItem>
-        <OptionsMenuItem
-          sx={{ height: '44px' }}
-          onClick={() => {
-            setMenuOption('RUN_BY_INTERVAL');
-            handleMenuClose();
-          }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            {'RUN_BY_INTERVAL'}
-          </TypographyMontserrat500>
-          <InfoIcon />
-        </OptionsMenuItem>
+        {options.map((item, index) => (
+          <OptionsMenuItem
+            key={index}
+            sx={{ height: '44px' }}
+            onClick={() => {
+              setMenuOption(item);
+              handleMenuClose();
+            }}
+          >
+            <Stack
+              direction={'row'}
+              justifyContent={'space-between'}
+              sx={{
+                width: '100%'
+              }}
+            >
+              <Stack direction={'row'}>
+                <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                  {item}
+                </TypographyMontserrat500>
+                <InfoIcon />
+              </Stack>
+              {index === 0 && <OptionsOpenIcon />}
+            </Stack>
+          </OptionsMenuItem>
+        ))}
       </Menu>
     </Stack>
   );

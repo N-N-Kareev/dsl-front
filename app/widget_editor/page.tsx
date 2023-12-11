@@ -97,7 +97,7 @@ const WidgetEditor = () => {
                     >
                       <HtmlIcon />
                       <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                        File
+                        Script 1
                       </TypographyMontserrat500>
                     </TabMUIButton>
                     <TabMUIButton
@@ -106,7 +106,16 @@ const WidgetEditor = () => {
                     >
                       <HtmlIcon />
                       <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                        File
+                        Script 2
+                      </TypographyMontserrat500>
+                    </TabMUIButton>
+                    <TabMUIButton
+                      selected={html === 3}
+                      onClick={() => setHtml(3)}
+                    >
+                      <HtmlIcon />
+                      <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                        Script 3
                       </TypographyMontserrat500>
                     </TabMUIButton>
                   </Stack>
@@ -139,7 +148,7 @@ const WidgetEditor = () => {
                     >
                       <CssIcon />
                       <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                        File
+                        Script 1
                       </TypographyMontserrat500>
                     </TabMUIButton>
                     <TabMUIButton
@@ -148,7 +157,7 @@ const WidgetEditor = () => {
                     >
                       <CssIcon />
                       <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                        File
+                        Script 2
                       </TypographyMontserrat500>
                     </TabMUIButton>
                   </Stack>
@@ -189,7 +198,7 @@ const WidgetEditor = () => {
                     >
                       <CssIcon />
                       <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                        File
+                        Script 1
                       </TypographyMontserrat500>
                     </TabMUIButton>
                     <TabMUIButton
@@ -198,7 +207,7 @@ const WidgetEditor = () => {
                     >
                       <CssIcon />
                       <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                        File
+                        Script 2
                       </TypographyMontserrat500>
                     </TabMUIButton>
                   </Stack>

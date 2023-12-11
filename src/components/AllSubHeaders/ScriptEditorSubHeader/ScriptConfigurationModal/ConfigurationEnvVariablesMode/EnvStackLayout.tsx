@@ -4,7 +4,12 @@ import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 
-const EnvStackLayout = ({ id }: { id: number }) => {
+interface EnvStackLayoutProps {
+  id: number;
+  removeField: (id: number) => void;
+}
+
+const EnvStackLayout = ({ id, removeField }: EnvStackLayoutProps) => {
   return (
     <Stack
       flexDirection={'row'}
@@ -109,7 +114,12 @@ const EnvStackLayout = ({ id }: { id: number }) => {
           </Stack>
         </Stack>
       </Stack>
-      <SimpleMUIButton sx={{ width: '34px', height: '34px' }}>
+      <SimpleMUIButton
+        sx={{ width: '34px', height: '34px' }}
+        onClick={() => {
+          removeField(id);
+        }}
+      >
         <CrossIcon />
       </SimpleMUIButton>
     </Stack>
