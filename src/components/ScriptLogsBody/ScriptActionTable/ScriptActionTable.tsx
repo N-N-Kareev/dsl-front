@@ -84,7 +84,7 @@ const ScriptActionTable = () => {
                 </TableHead>
                 <TableBody>
                   <TableRowStyled>
-                    <TableCellStyled>
+                    <TableCellStyled sx={{ paddingLeft: '35px' }}>
                       {`${item.slice(0, -1)}${tableBody.name}`}
                     </TableCellStyled>
                     <TableCellStyled align='center'>
