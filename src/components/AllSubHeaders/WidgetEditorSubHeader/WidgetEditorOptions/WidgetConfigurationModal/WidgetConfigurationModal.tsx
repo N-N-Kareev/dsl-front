@@ -85,7 +85,8 @@ const WidgetConfigurationModal = ({
         >
           <Grid
             gridTemplateColumns={
-              '[start] 30% [componentsLine] auto [cssUiLine] auto [filterLine] auto [uiLine]'
+              '[start] 33% [componentsLine] auto [cssUiLine] auto [filterLine]'
+              // auto [uiLine]
             }
             sx={{
               display: 'inline-grid',
@@ -123,7 +124,7 @@ const WidgetConfigurationModal = ({
               </TypographyMontserrat600>
               <InfoIcon />
             </ConfigurationInnerButton>
-            <ConfigurationInnerButton
+            {/* <ConfigurationInnerButton
               selected={selectedMode === 'UI' ? true : false}
               sx={{ justifyItems: 'center', gap: '8px' }}
               onClick={() => setSelectedMode('UI')}
@@ -132,13 +133,13 @@ const WidgetConfigurationModal = ({
                 UI
               </TypographyMontserrat600>
               <InfoIcon />
-            </ConfigurationInnerButton>
+            </ConfigurationInnerButton> */}
           </Grid>
         </Box>
         {selectedMode === 'Components' && <ConfigurationComponentsMode />}
         {selectedMode === 'CSS UI' && <ConfigurationCssUiMode />}
         {selectedMode === 'Filter' && <ConfigurationFilterMode />}
-        {selectedMode === 'UI' && <ConfigurationUiMode />}
+        {/* {selectedMode === 'UI' && <ConfigurationUiMode />} */}
       </Box>
     </Modal>
   );

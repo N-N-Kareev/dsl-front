@@ -8,9 +8,12 @@ import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 
 const ConfigurationEnvVariablesMode = () => {
-  const [envVars, setEnvVars] =
-    useState<EnvironmentVariableInterface[]>(EnvVarsMocked);
+  const [envVars, setEnvVars] = useState<EnvironmentVariableInterface[]>([]);
 
+  const removeField = (index: number) => {
+    const updatedFields = envVars.filter((_, i) => i !== index);
+    setEnvVars(updatedFields);
+  };
   return (
     <Stack sx={{ width: '100%' }}>
       <TypographyMontserrat500 fontSize={'14px'}>
@@ -24,7 +27,12 @@ const ConfigurationEnvVariablesMode = () => {
           marginTop: '24px'
         }}
       >
-        <SimpleMUIButton isicon>
+        <SimpleMUIButton
+          isicon
+          onClick={() => {
+            setEnvVars([{ paramKey: '', paramValue: '' }, ...envVars]);
+          }}
+        >
           <PlusIcon />
         </SimpleMUIButton>
         <Stack
@@ -36,6 +44,7 @@ const ConfigurationEnvVariablesMode = () => {
               <EnvStackLayout
                 key={key}
                 id={key}
+                removeField={removeField}
               />
             ))}
         </Stack>

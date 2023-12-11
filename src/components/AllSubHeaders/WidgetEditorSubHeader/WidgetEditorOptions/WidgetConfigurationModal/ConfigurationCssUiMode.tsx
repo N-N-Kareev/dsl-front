@@ -43,7 +43,7 @@ const ConfigurationCssUiMode = () => {
   return (
     <Box
       sx={{
-        width: '80%',
+        // width: '80%',
         height: '100%',
         borderRadius: '6px',
         background: '#10161C80',
@@ -108,7 +108,7 @@ const ConfigurationCssUiMode = () => {
             disableTouchRipple={true}
             sx={{
               height: '100%',
-              width: '144px',
+              width: '180px',
               backgroundColor: '#FFFFFF1A',
               borderRadius: '4px',
               alignItems: 'center',
@@ -320,7 +320,7 @@ const ConfigurationCssUiMode = () => {
           <Button
             sx={{
               height: '100%',
-              width: '144px',
+              width: '180px',
               backgroundColor: '#FFFFFF1A',
               borderRadius: '4px',
               alignItems: 'center',
