@@ -8,8 +8,9 @@ import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { useState } from 'react';
 
 const ScriptLogs = () => {
-  const [fileName, setFileName] = useState('Script “Finanaz putFintable test”');
+  const fileName = 'Script “Finanaz putFintable test”';
   const [openBar, setOpenBar] = useState<boolean>(true);
+  const [state, setState] = useState(0);
 
   return (
     <WrapperBox>
@@ -22,8 +23,15 @@ const ScriptLogs = () => {
           openSearch={true}
           setOpenBar={setOpenBar}
         />
-        <ScriptLogsSubHeader pageName={fileName} />
-        <ScriptLogsBody />
+        <ScriptLogsSubHeader
+          pageName={fileName}
+          state={state}
+          setState={setState}
+        />
+        <ScriptLogsBody
+          state={state}
+          setState={setState}
+        />
       </ContentWrapper>
     </WrapperBox>
   );
