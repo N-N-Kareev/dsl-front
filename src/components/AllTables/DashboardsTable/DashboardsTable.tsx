@@ -21,7 +21,7 @@ import { titles } from './constants';
 import { useEffect, useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
-import WidgetConfigurationModal from '../../AllSubHeaders/WidgetEditorSubHeader/WidgetEditorOptions/WidgetConfigurationModal/WidgetConfigurationModal';
+import WidgetConfigurationModal from '../../AllModals/WidgetConfigurationModal/WidgetConfigurationModal';
 import { GridModal } from '../../AllModals/GridModal/GridModal';
 
 export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
