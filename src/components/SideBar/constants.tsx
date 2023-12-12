@@ -21,6 +21,7 @@ import { AgreementIcon } from '@/public/icons/Agreement.icon';
 import { DepartmentIcon } from '@/public/icons/Department.icon';
 import { ShakeHandsIcon } from '@/public/icons/ShakeHands.icon';
 import { AddDatabaseIcon } from '@/public/icons/AddDatabase.icon';
+import { ActivitiesClock } from '@/public/icons/ActivitiesClock.icon';
 
 export const openSideBar = [
   {
@@ -49,6 +50,13 @@ export const openSideBar = [
     path: '/general',
     icon: <HomeIcon />,
     title: 'General page',
+    subMenu: null
+  },
+  {
+    position: 1,
+    path: '/activities',
+    icon: <ActivitiesClock />,
+    title: 'Activities',
     subMenu: null
   },
   {
