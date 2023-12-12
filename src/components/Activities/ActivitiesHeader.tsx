@@ -12,13 +12,17 @@ import { ActivatesButtonList } from './ActivatesButtonList';
 interface ActivitiesHeaderProps {
   name: string;
   subTitle: string;
+  isAllActivities?: boolean;
+  componentList: string[];
   setFilter: (value: string) => void;
 }
 
 export const ActivitiesHeader = ({
+  isAllActivities,
   name,
   subTitle,
-  setFilter
+  setFilter,
+  componentList
 }: ActivitiesHeaderProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -54,11 +58,10 @@ export const ActivitiesHeader = ({
         direction={'row'}
         gap={'24px'}
       >
-        {/* <ActivitiesMenu
-          selected={selected}
-          handleChange={handleChange}
-        /> */}
-        <ActivatesButtonList setFilter={setFilter} />
+        <ActivatesButtonList
+          setFilter={setFilter}
+          componentList={componentList}
+        />
 
         <IconButton
           onClick={(e) => handleClick(e)}
@@ -96,7 +99,11 @@ export const ActivitiesHeader = ({
           }}
         >
           <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <ActivitiesFilterPopover closePopover={handleClose} />
+            <ActivitiesFilterPopover
+              closePopover={handleClose}
+              subTitle={subTitle}
+              isAllActivities={isAllActivities}
+            />
           </LocalizationProvider>
         </Popover>
       </Stack>

@@ -33,15 +33,20 @@ export const searchProps = {
 };
 
 interface ActivitiesFilterPopoverProps {
+  subTitle: string;
+  isAllActivities?: boolean;
   closePopover: () => void;
 }
 
 export const ActivitiesFilterPopover = ({
+  subTitle,
+  isAllActivities,
   closePopover
 }: ActivitiesFilterPopoverProps) => {
   const [search, setSearch] = useState('');
   const [type, setType] = useState('');
   const [action, setAction] = useState('');
+  const [employee, setEmployee] = useState('');
   const exampleType = [
     'exampleType1',
     'exampleType2',
@@ -58,11 +63,23 @@ export const ActivitiesFilterPopover = ({
     'exampleAction5',
     'exampleAction6'
   ];
+
+  const exampleEmployee = [
+    'exampleEmployee1',
+    'exampleEmployee2',
+    'exampleEmployee3',
+    'exampleEmployee4',
+    'exampleEmployee5',
+    'exampleEmployee6'
+  ];
   const handleChangeType = (event: SelectChangeEvent) => {
     setType(event.target.value as string);
   };
   const handleChangeAction = (event: SelectChangeEvent) => {
     setAction(event.target.value as string);
+  };
+  const handleChangeEmployee = (event: SelectChangeEvent) => {
+    setEmployee(event.target.value as string);
   };
   return (
     <Stack
@@ -138,15 +155,18 @@ export const ActivitiesFilterPopover = ({
         <Stack
           direction={'row'}
           justifyContent={'space-between'}
+          flexWrap={'wrap'}
         >
-          <Box>
-            <ActivitiesMenu
-              selected={type}
-              handleChange={handleChangeType}
-              menuItem={exampleType}
-              label='By type'
-            />
-          </Box>
+          {subTitle === 'All' && (
+            <Box>
+              <ActivitiesMenu
+                selected={type}
+                handleChange={handleChangeType}
+                menuItem={exampleType}
+                label='By type'
+              />
+            </Box>
+          )}
 
           <Box>
             <ActivitiesMenu
@@ -156,6 +176,16 @@ export const ActivitiesFilterPopover = ({
               label='By action'
             />
           </Box>
+          {isAllActivities && (
+            <Box>
+              <ActivitiesMenu
+                selected={employee}
+                handleChange={handleChangeEmployee}
+                menuItem={exampleEmployee}
+                label='By employee'
+              />
+            </Box>
+          )}
         </Stack>
       </Stack>
     </Stack>

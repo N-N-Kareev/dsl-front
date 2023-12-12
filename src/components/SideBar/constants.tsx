@@ -54,7 +54,7 @@ export const openSideBar = [
   },
   {
     position: 1,
-    path: '/activities',
+    path: '/all_activities',
     icon: <ActivitiesClock />,
     title: 'Activities',
     subMenu: null

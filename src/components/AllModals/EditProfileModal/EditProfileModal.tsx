@@ -1,0 +1,226 @@
+'use client';
+
+import { UploadPhotoIcon } from '@/public/icons/UploadPhoto.icon';
+import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
+import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
+import {
+  TypographyMontserrat400,
+  TypographyMontserrat500,
+  TypographyMontserrat600
+} from '@/src/styles/muiStyledGlobal';
+import { Box, Modal, Stack } from '@mui/material';
+import { ChangeEvent, useState } from 'react';
+
+export const EditProfileModal = ({
+  open,
+  handleClose
+}: {
+  open: boolean;
+  handleClose: () => void;
+}): JSX.Element => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [role, setRole] = useState('Manager');
+
+  const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
+    setName(e.target.value);
+  };
+
+  const handleChangeEmail = (e: ChangeEvent<HTMLInputElement>) => {
+    setEmail(e.target.value);
+  };
+
+  const handleChangePhone = (e: ChangeEvent<HTMLInputElement>) => {
+    setPhone(e.target.value);
+  };
+
+  const handleLastName = (e: ChangeEvent<HTMLInputElement>) => {
+    setLastName(e.target.value);
+  };
+
+  const handleChangeRole = (e: ChangeEvent<HTMLInputElement>) => {
+    setRole(e.target.value);
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={handleClose}
+    >
+      <Box
+        sx={{
+          position: 'absolute' as 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: '500px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          padding: '24px',
+          border: '1px solid rgba(255, 255, 255, 0.15)',
+          background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
+          borderRadius: '12px'
+        }}
+      >
+        <Stack
+          flexDirection={'column'}
+          gap={'24px'}
+          sx={{ width: '100%' }}
+        >
+          <TypographyMontserrat600 fontSize={'16px'}>
+            {'Profile'}
+          </TypographyMontserrat600>
+          <Stack
+            direction={'row'}
+            sx={{ width: '100%' }}
+            justifyContent={'center'}
+          >
+            <Stack
+              justifyContent={'center'}
+              alignItems={'center'}
+              gap={'12px'}
+              sx={{
+                width: '140px',
+                height: '146px',
+                border: '1px',
+                cursor: 'pointer'
+              }}
+            >
+              <Box>
+                <TypographyMontserrat400 sx={{ fontSize: '14px' }}>
+                  Upload one photo
+                </TypographyMontserrat400>
+              </Box>
+
+              <Box>
+                <Stack
+                  flexDirection={'row'}
+                  sx={{
+                    width: '117px',
+                    height: '117px',
+                    borderRadius: '12px',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '1px dashed #4F5256'
+                  }}
+                >
+                  <UploadPhotoIcon />
+                </Stack>
+              </Box>
+            </Stack>
+          </Stack>
+
+          <Stack
+            flexDirection={'column'}
+            sx={{
+              width: '100%',
+              borderRadius: '6px',
+              gap: '6px'
+            }}
+          >
+            <TypographyMontserrat500 fontSize={'14px'}>
+              Name
+            </TypographyMontserrat500>
+            <TextFieldConfCustom
+              placeholder='Enter name'
+              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
+              variant='outlined'
+              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              onChange={handleChangeName}
+              value={name}
+            />
+          </Stack>
+          <Stack
+            flexDirection={'column'}
+            sx={{
+              width: '100%',
+              borderRadius: '6px',
+              gap: '6px'
+            }}
+          >
+            <TypographyMontserrat500 fontSize={'14px'}>
+              Last name
+            </TypographyMontserrat500>
+            <TextFieldConfCustom
+              placeholder='Enter last name'
+              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
+              variant='outlined'
+              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              onChange={handleChangeEmail}
+              value={email}
+            />
+          </Stack>
+          <Stack
+            flexDirection={'column'}
+            sx={{
+              width: '100%',
+              borderRadius: '6px',
+              gap: '6px'
+            }}
+          >
+            <TypographyMontserrat500 fontSize={'14px'}>
+              E-mail
+            </TypographyMontserrat500>
+            <TextFieldConfCustom
+              placeholder='Enter e-mail'
+              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
+              variant='outlined'
+              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              onChange={handleChangePhone}
+              value={phone}
+            />
+          </Stack>
+          <Stack
+            flexDirection={'column'}
+            sx={{
+              width: '100%',
+              borderRadius: '6px',
+              gap: '6px'
+            }}
+          >
+            <TypographyMontserrat500 fontSize={'14px'}>
+              Phone
+            </TypographyMontserrat500>
+            <TextFieldConfCustom
+              placeholder='Enter phone number'
+              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
+              variant='outlined'
+              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              onChange={handleLastName}
+              value={lastName}
+            />
+          </Stack>
+          <Stack
+            flexDirection={'column'}
+            sx={{
+              width: '100%',
+              borderRadius: '6px',
+              gap: '6px'
+            }}
+          >
+            <TypographyMontserrat500 fontSize={'14px'}>
+              Role
+            </TypographyMontserrat500>
+            <TextFieldConfCustom
+              placeholder='Enter site'
+              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
+              variant='outlined'
+              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              onChange={handleChangeRole}
+              value={role}
+              disabled
+            />
+          </Stack>
+          <SimpleMUIButton sx={{ width: '100%', height: '44px' }}>
+            <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+              {'Save'}
+            </TypographyMontserrat500>
+          </SimpleMUIButton>
+        </Stack>
+      </Box>
+    </Modal>
+  );
+};

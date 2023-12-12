@@ -9,9 +9,11 @@ import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { MyProfileLogsList } from '../../MyProfile/Common/MyProfileLogsList';
 
 export const ActionTable = ({
-  dataPage
+  dataPage,
+  isAllActivities
 }: {
   dataPage: DataTable[];
+  isAllActivities?: boolean;
 }): JSX.Element => {
   return (
     <TableWrapperBox>
@@ -31,16 +33,28 @@ export const ActionTable = ({
               <TableCellStyled
                 sx={{
                   height: '44px',
-                  width: '30%'
+                  width: isAllActivities ? '20%' : '30%'
                 }}
                 align='center'
               >
                 Date
               </TableCellStyled>
+              {isAllActivities && (
+                <TableCellStyled
+                  sx={{
+                    height: '44px',
+                    width: '30%'
+                  }}
+                  align='center'
+                >
+                  Employee
+                </TableCellStyled>
+              )}
+
               <TableCellStyled
                 sx={{
                   height: '44px',
-                  width: '50%'
+                  width: isAllActivities ? '30%' : '50%'
                 }}
                 align='center'
               >
@@ -57,6 +71,8 @@ export const ActionTable = ({
                 date={item.date}
                 action={item.action}
                 blueAction={item.blueAction}
+                employee={item.employee}
+                isAllActivities={isAllActivities}
               />
             ))}
           </TableBody>

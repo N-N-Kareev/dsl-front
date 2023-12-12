@@ -15,6 +15,7 @@ import { getCompany } from '@/src/store/actions/getCompany';
 import { Company } from '@/src/store/counter/companySlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
+import { EditProfileModal } from '@/src/components/AllModals/EditProfileModal/EditProfileModal';
 
 export default function MyProfile(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
