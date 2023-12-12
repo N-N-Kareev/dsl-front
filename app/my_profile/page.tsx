@@ -10,6 +10,11 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { Box } from '@mui/system';
 import { useEffect, useState } from 'react';
+import { store } from '@/src/store/store';
+import { getCompany } from '@/src/store/actions/getCompany';
+import { Company } from '@/src/store/counter/companySlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
 
 export default function MyProfile(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
@@ -30,6 +35,12 @@ export default function MyProfile(): JSX.Element {
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
   };
+
+  useEffect(() => {
+    store.dispatch(getCompany(false));
+  }, []);
+
+  const company: Company = useSelector((state: State) => state.company);
 
   return (
     <WrapperBox>
@@ -64,7 +75,7 @@ export default function MyProfile(): JSX.Element {
               My profile
             </TypographyMontserrat500>
           </Box>
-          <MyProfileCard />
+          <MyProfileCard companyName={company.name} />
           <MyProfileLogs />
           <MyProfileNotification />
         </Box>

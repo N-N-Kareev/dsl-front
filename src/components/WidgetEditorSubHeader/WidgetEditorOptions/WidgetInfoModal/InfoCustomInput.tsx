@@ -12,7 +12,6 @@ export const InfoCustomInput = ({
   description,
   id
 }: InfoCustomInputProps) => {
-  console.log(id);
   return (
     <Box sx={{ mb: '14px', width: '432px' }}>
       <TypographyMontserrat500 fontSize={'14px'}>

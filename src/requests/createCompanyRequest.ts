@@ -1,0 +1,38 @@
+export const createCompanyRequest = async (
+  name: string,
+  email: string,
+  phone: string,
+  address: string,
+  website: string
+) => {
+  const API_URL = process.env.API_URL;
+  const accessToken = localStorage.getItem('accessToken');
+
+  if (!accessToken) {
+    window.open('http://localhost:8080/');
+    return null;
+  } else {
+    const headers = {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    };
+
+    try {
+      const response: Response = await fetch(`${API_URL}/companies/companies`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ name, email, phone, address, website })
+      });
+
+      const data = await response.json();
+
+      if (response.status === 200) {
+        return data;
+      } else {
+        window.location.href = 'http://localhost:8080/create_company';
+      }
+    } catch (e) {
+      return console.log(e);
+    }
+  }
+};

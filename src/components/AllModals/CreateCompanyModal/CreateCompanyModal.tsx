@@ -1,12 +1,17 @@
-import { PictureSmallIcon } from '@/public/icons/PictureSmall.icon';
+'use client';
+
 import { EmptyImageIcon } from '@/public/icons/createCompanyPage/EmptyImage.icon';
+import { createCompany } from '@/src/store/actions/createCompany';
+import { store } from '@/src/store/store';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
+  BigLightBlueButton,
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 import { Box, Modal, Stack } from '@mui/material';
+import { ChangeEvent, useState } from 'react';
 
 export const CreateCompanyModal = ({
   openModal,
@@ -15,6 +20,32 @@ export const CreateCompanyModal = ({
   openModal: boolean;
   singlePage?: boolean;
 }) => {
+  const [name, setName] = useState<string>('');
+  const [email, setEmail] = useState<string>('');
+  const [phone, setPhone] = useState<string>('');
+  const [address, setAddress] = useState('');
+  const [website, setWebsite] = useState('');
+
+  const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
+    setName(e.target.value);
+  };
+
+  const handleChangeEmail = (e: ChangeEvent<HTMLInputElement>) => {
+    setEmail(e.target.value);
+  };
+
+  const handleChangePhone = (e: ChangeEvent<HTMLInputElement>) => {
+    setPhone(e.target.value);
+  };
+
+  const handleChangeAddress = (e: ChangeEvent<HTMLInputElement>) => {
+    setAddress(e.target.value);
+  };
+
+  const handleChangeWebSite = (e: ChangeEvent<HTMLInputElement>) => {
+    setWebsite(e.target.value);
+  };
+
   return (
     <Modal
       open={openModal}
@@ -64,14 +95,17 @@ export const CreateCompanyModal = ({
             >
               <EmptyImageIcon />
             </Stack>
-            <SimpleMUIButton
+            <BigLightBlueButton
               sx={{ width: '170px', height: '44px' }}
-              selected
+              disableTouchRipple={true}
             >
-              <TypographyMontserrat500 textTransform={'initial'}>
+              <TypographyMontserrat500
+                textTransform={'initial'}
+                sx={{ fontSize: '16px' }}
+              >
                 {'Add an emblem'}
               </TypographyMontserrat500>
-            </SimpleMUIButton>
+            </BigLightBlueButton>
           </Stack>
           <Stack
             flexDirection={'column'}
@@ -89,6 +123,7 @@ export const CreateCompanyModal = ({
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              onChange={handleChangeName}
             />
           </Stack>
           <Stack
@@ -107,6 +142,7 @@ export const CreateCompanyModal = ({
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              onChange={handleChangeEmail}
             />
           </Stack>
           <Stack
@@ -125,6 +161,7 @@ export const CreateCompanyModal = ({
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              onChange={handleChangePhone}
             />
           </Stack>
           <Stack
@@ -143,6 +180,7 @@ export const CreateCompanyModal = ({
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              onChange={handleChangeAddress}
             />
           </Stack>
           <Stack
@@ -161,10 +199,22 @@ export const CreateCompanyModal = ({
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              onChange={handleChangeWebSite}
             />
           </Stack>
-          <SimpleMUIButton sx={{ width: '100%', height: '44px' }}>
-            <TypographyMontserrat500>{'Save'}</TypographyMontserrat500>
+          <SimpleMUIButton
+            sx={{ width: '100%', height: '44px' }}
+            onClick={() => {
+              if (name && email && phone && address && website) {
+                store.dispatch(
+                  createCompany(name, email, phone, address, website)
+                );
+              }
+            }}
+          >
+            <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+              {'Save'}
+            </TypographyMontserrat500>
           </SimpleMUIButton>
         </Stack>
       </Box>
