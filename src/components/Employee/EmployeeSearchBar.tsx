@@ -23,6 +23,9 @@ const searchProps = {
     fontStyle: 'normal',
     fontWeight: '500',
     lineHeight: '8px'
+  },
+  '& input': {
+    color: '#D3D6E7'
   }
 };
 
@@ -56,11 +59,6 @@ export const EmployeeSearchBar = ({
           value={value}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleChange(e)}
           sx={searchProps}
-          inputProps={{
-            style: {
-              padding: '8px 0'
-            }
-          }}
           InputProps={{
             startAdornment: (
               <InputAdornment

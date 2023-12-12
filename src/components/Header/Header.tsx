@@ -74,7 +74,7 @@ export const Header = ({
     <Stack
       flexDirection={'row'}
       sx={{
-        justifyContent: openSearch ? 'center' : 'end',
+        justifyContent: 'end',
         alignItems: 'center',
         width: '100%',
         height: '80px',

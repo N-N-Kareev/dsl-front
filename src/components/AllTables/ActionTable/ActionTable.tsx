@@ -30,7 +30,8 @@ export const ActionTable = ({
               </TableCellStyled>
               <TableCellStyled
                 sx={{
-                  height: '44px'
+                  height: '44px',
+                  width: '30%'
                 }}
                 align='center'
               >
@@ -38,7 +39,8 @@ export const ActionTable = ({
               </TableCellStyled>
               <TableCellStyled
                 sx={{
-                  height: '44px'
+                  height: '44px',
+                  width: '50%'
                 }}
                 align='center'
               >

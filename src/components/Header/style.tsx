@@ -5,6 +5,7 @@ import { IconButton } from '@mui/material';
 export const input = {
   disableunderline: 'true',
   autoComplete: 'off',
+  disableUnderline: true,
   sx: {
     width: '264px',
     height: '34px',
