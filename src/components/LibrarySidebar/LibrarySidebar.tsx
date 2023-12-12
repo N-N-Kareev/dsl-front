@@ -4,18 +4,10 @@ import { PlusIcon } from '@/public/icons/Plus.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Grid, Stack } from '@mui/material';
-import { useEffect, useState } from 'react';
 import { LibraryList } from '../LibraryList/LibraryList';
 import { scriptsLibrary } from '@/app/scripts_library/const';
 
 const LibrarySidebar = () => {
-  const [height, setHeight] = useState(0);
-
-  console.log(height);
-  useEffect(() => {
-    setHeight(window.innerWidth);
-  }, []);
-
   return (
     <Grid
       sx={{ gridTemplateRows: '52px 1fr', display: 'grid', height: '100%' }}

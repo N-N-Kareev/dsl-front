@@ -5,7 +5,7 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { Button, Box, Menu } from '@mui/material';
 import { useState } from 'react';
-import ScriptConfigurationModal from '../../ScriptConfigurationModal/ScriptConfigurationModal';
+import ScriptConfigurationModal from '../../../../AllModals/ScriptConfigurationModal/ScriptConfigurationModal';
 
 const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);

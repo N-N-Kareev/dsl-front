@@ -18,7 +18,15 @@ const GeneralPageTable = ({
   generalTableData: GeneralPageRowInterface[];
 }) => {
   return (
-    <TableContainer>
+    <TableContainer
+      sx={{
+        scrollbarWidth: 'none',
+        msOverflowStyle: 'none',
+        '&::-webkit-scrollbar': {
+          display: 'none'
+        }
+      }}
+    >
       <Table>
         <TableHead>
           <TableRow>

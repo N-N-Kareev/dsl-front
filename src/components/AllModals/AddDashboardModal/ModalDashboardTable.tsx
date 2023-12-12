@@ -17,7 +17,7 @@ import {
 import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { DescriptionModal } from '../DescriptionModal/DescriptionModal';
 import { useState } from 'react';
-import WidgetConfigurationModal from '../../AllSubHeaders/WidgetEditorSubHeader/WidgetEditorOptions/WidgetConfigurationModal/WidgetConfigurationModal';
+import WidgetConfigurationModal from '../WidgetConfigurationModal/WidgetConfigurationModal';
 
 export const ModalDashboardTable = ({
   dataPage

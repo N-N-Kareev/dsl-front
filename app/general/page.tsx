@@ -6,18 +6,29 @@ import { SideBar } from '@/src/components/SideBar/SideBar';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Grid, Stack } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import GeneralPageTable from '@/src/components/GeneralPageComponents/GeneralPageTable/GeneralPageTable';
 import { generalTableData } from './const';
 
 import GeneralPagePieChart from '@/src/components/GeneralPageComponents/GeneralPagePieChart/GeneralPagePieChart';
 import GeneralPageBarChart from '@/src/components/GeneralPageComponents/GeneralPageBarChart/GeneralPageBarChart';
+import { store } from '@/src/store/store';
+import { getCompany } from '@/src/store/actions/getCompany';
+import { Company } from '@/src/store/counter/companySlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
 
 export default function GeneralPage(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
 
   const tileHeight: string = 'calc((100vh - 300px) / 2)';
+
+  useEffect(() => {
+    store.dispatch(getCompany(false));
+  }, []);
+
+  const company: Company = useSelector((state: State) => state.company);
 
   return (
     <WrapperBox>
@@ -43,13 +54,12 @@ export default function GeneralPage(): JSX.Element {
           {' '}
           <GeneralSubHeader
             name='Nikita'
-            companyName='RedLight'
+            companyName={company.name}
             subHeaderPadding='42px 40px 43px 40px'
           />
           <Grid
             gridTemplateRows={`${tileHeight} ${tileHeight}`}
             sx={{
-              // backgroundColor: 'yellow',
               display: 'grid',
               width: 'calc(100%)',
               height: 'calc(100%)',
@@ -63,7 +73,6 @@ export default function GeneralPage(): JSX.Element {
               gap={'7px'}
               sx={{ width: '100%', height: '100%' }}
             >
-              {/*ДИАГРАММА ПИРОГ ЗДЕСЬ*/}
               <Stack
                 sx={{
                   height: '100%',
@@ -153,7 +162,14 @@ export default function GeneralPage(): JSX.Element {
                 </Stack>
                 <Stack
                   flexDirection={'row'}
-                  sx={{ overflowY: 'auto' }}
+                  sx={{
+                    overflowY: 'auto',
+                    scrollbarWidth: 'none',
+                    msOverflowStyle: 'none',
+                    '&::-webkit-scrollbar': {
+                      display: 'none'
+                    }
+                  }}
                 >
                   <GeneralPageTable generalTableData={generalTableData} />
                 </Stack>

@@ -7,7 +7,7 @@ import { TableWrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Avatar, Divider, IconButton } from '@mui/material';
 import { Stack } from '@mui/system';
 
-export const MyProfileCard = () => {
+export const MyProfileCard = ({ companyName }: { companyName: string }) => {
   return (
     <TableWrapperBox>
       <Stack
@@ -43,7 +43,7 @@ export const MyProfileCard = () => {
                 sx={{ width: '32px', background: 'rgba(255, 255, 255, 0.15)' }}
               />
               <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                Next
+                {companyName}
               </TypographyMontserrat500>
             </Stack>
 

@@ -102,7 +102,6 @@ export const LineChart = () => {
         }
       });
       const legendLength = myLineChart.data;
-      console.log('line chart', legendLength);
       return () => {
         myLineChart.destroy();
       };

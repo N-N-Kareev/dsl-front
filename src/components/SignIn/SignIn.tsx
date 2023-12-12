@@ -4,55 +4,19 @@ import { Box, Button, Link, TextField, Typography } from '@mui/material';
 
 import { style } from './style';
 import { useEffect, useState } from 'react';
+import { getToken } from '@/src/requests/getToken';
 
 export const SignIn = (): JSX.Element => {
   const [codeInUrl, setCodeInUrl] = useState<string | null>(null);
 
-  console.log(codeInUrl);
-
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href);
-    console.log(urlParams);
     const code = urlParams.get('code');
     setCodeInUrl(code);
   }, []);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        if (codeInUrl) {
-          const response = await fetch(
-            'https://app.wizquant.com/auth/realms/wizquant/protocol/openid-connect/token',
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type':
-                  'application/x-www-form-urlencoded;charset=UTF-8'
-              },
-              body: new URLSearchParams({
-                code: codeInUrl,
-                grant_type: 'authorization_code',
-                client_id: 'wz-web-dev',
-                redirect_uri: 'http://localhost:8080/'
-              })
-            }
-          );
-          if (response.ok) {
-            const data = await response.json();
-            console.log(data);
-
-            localStorage.setItem('accessToken', data.access_token);
-            window.location.href = 'http://localhost:8080';
-          } else {
-            console.error('Failed to fetch data');
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      }
-    };
-
-    fetchData();
+    getToken(codeInUrl);
   }, [codeInUrl]);
 
   return (
