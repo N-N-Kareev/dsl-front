@@ -1,3 +1,4 @@
+import { DataTableActivities } from '@/app/my_profile/activities/interaface';
 import {
   TableWrapperBox,
   TableStyled,
@@ -5,7 +6,6 @@ import {
   TableCellStyled
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody } from '@mui/material';
-import { DataTableActivities } from '@/app/activities/interaface';
 
 export const ActivitiesTableAll = ({
   dataPage

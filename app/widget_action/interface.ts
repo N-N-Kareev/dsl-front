@@ -4,4 +4,5 @@ export interface DataTable {
   action: string;
   blueAction?: string;
   path: string;
+  employee?: string
 }

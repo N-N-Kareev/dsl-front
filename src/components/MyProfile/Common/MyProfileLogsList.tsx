@@ -11,10 +11,13 @@ interface MyProfileLogsListProps {
   action: string;
   blueAction?: string;
   path: string;
+  employee?: string;
+  isAllActivities?: boolean;
 }
 export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
-  const { name, date, action, blueAction, path } = props;
-
+  const { name, date, action, blueAction, path, employee, isAllActivities } =
+    props;
+  console.log(isAllActivities);
   return (
     <TableRowStyled sx={{ width: '100%', height: '100%' }}>
       <TableCellStyled
@@ -35,6 +38,9 @@ export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
       >
         {date}
       </TableCellStyled>
+      {isAllActivities && (
+        <TableCellStyled align='center'>{employee}</TableCellStyled>
+      )}
       <TableCellStyled
         sx={{
           display: 'flex',

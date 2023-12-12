@@ -7,6 +7,7 @@ export interface DataTableActivities {
   blueAction?: string;
   path?: string;
   type?: string;
+  employee?: string;
 }
 
 export interface DataTablePages {

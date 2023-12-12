@@ -6,19 +6,13 @@ import { ThreeDots } from '@/public/icons/ThreeDots';
 
 interface ActivatesButtonListProps {
   setFilter: (value: string) => void;
+  componentList: string[];
 }
 
 export const ActivatesButtonList = ({
-  setFilter
+  setFilter,
+  componentList
 }: ActivatesButtonListProps) => {
-  const componentList = [
-    'widgets',
-    'dashboard',
-    'All',
-    'pages',
-    'scripts',
-    'storage'
-  ];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {

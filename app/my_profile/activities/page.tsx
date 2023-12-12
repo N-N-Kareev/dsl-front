@@ -5,7 +5,7 @@ import { SideBar } from '@/src/components/SideBar/SideBar';
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/system';
 import { useEffect, useState } from 'react';
-import { dataTable } from '../dashboard_action/constants';
+import { dataTable } from '../../dashboard_action/constants';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { ActionTable } from '@/src/components/AllTables/ActionTable/ActionTable';
 import {
@@ -19,6 +19,14 @@ import { FakeDataActivities } from './interaface';
 import { ActivitiesTablePages } from '@/src/components/Activities/common/ActivtiesTablePages';
 import { ActivitiesTableAll } from '@/src/components/Activities/common/ActivitiesTableAll';
 
+const componentList = [
+  'All',
+  'widgets',
+  'dashboard',
+  'pages',
+  'scripts',
+  'storage'
+];
 export default function Activities(): JSX.Element {
   const fakeDataForFilter: FakeDataActivities = {
     widgets: widgetFakeData,
@@ -69,6 +77,7 @@ export default function Activities(): JSX.Element {
             name='Ivan Petrov'
             subTitle={filter}
             setFilter={setFilter}
+            componentList={componentList}
           />
         </Stack>
         {filter === 'pages' && <ActivitiesTablePages dataPage={dataPage} />}
