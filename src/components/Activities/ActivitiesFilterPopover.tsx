@@ -1,12 +1,12 @@
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
-import { TypographyMontserrat600 } from '@/src/styles/muiStyledGlobal';
 import { InputAdornment, SelectChangeEvent, TextField } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import { SearchIcon } from '@/public/icons/Search.icon';
 import { useState } from 'react';
 import { ActivitiesCalendar } from './ActivitiesCalendar';
 import { ActivitiesMenu } from './ActivitiesMenu';
+import { TypographyMontserrat600 } from '@/src/styles/muiStyledGlobal';
 
 export const searchProps = {
   width: '450px',
@@ -32,12 +32,37 @@ export const searchProps = {
   }
 };
 
-export const ActivitiesFilterPopover = () => {
-  const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState('All');
+interface ActivitiesFilterPopoverProps {
+  closePopover: () => void;
+}
 
-  const handleChange = (event: SelectChangeEvent) => {
-    setSelected(event.target.value as string);
+export const ActivitiesFilterPopover = ({
+  closePopover
+}: ActivitiesFilterPopoverProps) => {
+  const [search, setSearch] = useState('');
+  const [type, setType] = useState('');
+  const [action, setAction] = useState('');
+  const exampleType = [
+    'exampleType1',
+    'exampleType2',
+    'exampleType3',
+    'exampleType4',
+    'exampleType5',
+    'exampleType6'
+  ];
+  const exampleAction = [
+    'exampleAction1',
+    'exampleAction2',
+    'exampleAction3',
+    'exampleAction4',
+    'exampleAction5',
+    'exampleAction6'
+  ];
+  const handleChangeType = (event: SelectChangeEvent) => {
+    setType(event.target.value as string);
+  };
+  const handleChangeAction = (event: SelectChangeEvent) => {
+    setAction(event.target.value as string);
   };
   return (
     <Stack
@@ -60,6 +85,7 @@ export const ActivitiesFilterPopover = () => {
           <SimpleMUIButton
             isicon
             verysmall
+            onClick={closePopover}
           >
             <CrossIcon />
           </SimpleMUIButton>
@@ -97,6 +123,7 @@ export const ActivitiesFilterPopover = () => {
                 ),
                 disableUnderline: true
               }}
+              autoComplete='off'
             />
           </Box>
         </Stack>
@@ -110,20 +137,23 @@ export const ActivitiesFilterPopover = () => {
         </Stack>
         <Stack
           direction={'row'}
-          sx={{ mt: '24px' }}
           justifyContent={'space-between'}
         >
           <Box>
             <ActivitiesMenu
-              selected={selected}
-              handleChange={handleChange}
+              selected={type}
+              handleChange={handleChangeType}
+              menuItem={exampleType}
+              label='By type'
             />
           </Box>
 
           <Box>
             <ActivitiesMenu
-              selected={selected}
-              handleChange={handleChange}
+              selected={action}
+              handleChange={handleChangeAction}
+              menuItem={exampleAction}
+              label='By action'
             />
           </Box>
         </Stack>

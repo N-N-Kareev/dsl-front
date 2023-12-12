@@ -1,0 +1,69 @@
+import {
+  TableWrapperBox,
+  TableStyled,
+  TableRowStyled,
+  TableCellStyled
+} from '@/src/styles/muiStyledGlobal';
+import { TableContainer, TableHead, TableBody } from '@mui/material';
+import { DataTableActivities } from '@/app/activities/interaface';
+
+export const ActivitiesTablePages = ({
+  dataPage
+}: {
+  dataPage: DataTableActivities[];
+}) => {
+  return (
+    <TableWrapperBox>
+      <TableContainer>
+        <TableStyled>
+          <TableHead>
+            <TableRowStyled>
+              <TableCellStyled
+                sx={{
+                  height: '44px',
+                  pl: '34px',
+                  width: '20%'
+                }}
+              >
+                Name
+              </TableCellStyled>
+              <TableCellStyled
+                sx={{
+                  height: '44px',
+                  width: '80%'
+                }}
+                align='center'
+              >
+                Date
+              </TableCellStyled>
+            </TableRowStyled>
+          </TableHead>
+          <TableBody>
+            {dataPage.map((item, index) => (
+              <TableRowStyled key={index}>
+                <TableCellStyled
+                  sx={{
+                    height: '64px',
+                    pl: '34px',
+                    width: '20%'
+                  }}
+                >
+                  {item.name}
+                </TableCellStyled>
+                <TableCellStyled
+                  sx={{
+                    height: '64px',
+                    width: '80%'
+                  }}
+                  align='center'
+                >
+                  {item.date}
+                </TableCellStyled>
+              </TableRowStyled>
+            ))}
+          </TableBody>
+        </TableStyled>
+      </TableContainer>
+    </TableWrapperBox>
+  );
+};

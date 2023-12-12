@@ -1,9 +1,12 @@
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
+import { TypographyMontserrat600 } from '@/src/styles/muiStyledGlobal';
+
 import {
   FormControl,
   Select,
   MenuItem,
-  SelectChangeEvent
+  SelectChangeEvent,
+  InputLabel
 } from '@mui/material';
 import { Box } from '@mui/system';
 const MenuProps = {
@@ -16,14 +19,15 @@ const MenuProps = {
 
 const selectStyle = {
   background: 'rgba(16, 22, 28, 0.40)',
-  width: '202px',
+  width: '220px',
   color: '#FFF',
   fontFamily: 'Montserrat',
   fontSize: '14px',
   fontWeight: '500',
   lineHeight: '35px',
   borderRadius: '6px',
-  pl: '15px'
+  pl: '12px',
+  height: '34px'
 };
 
 const menuItemStyle = {
@@ -53,28 +57,29 @@ const menuItemStyle = {
 
 interface ActivitiesMenuProps {
   selected: string;
+  menuItem: string[];
+  label: string;
   handleChange: (event: SelectChangeEvent) => void;
 }
 
 export const ActivitiesMenu = (props: ActivitiesMenuProps) => {
-  const { selected, handleChange } = props;
-  const selectedItem = [
-    'All',
-    'widgets',
-    'dashboard',
-    'pages',
-    'scripts',
-    'storage'
-  ];
+  const { selected, label, menuItem, handleChange } = props;
   return (
     <FormControl
       variant='standard'
       fullWidth
       sx={{ position: 'relative' }}
     >
-      <Box sx={{ position: 'absolute', right: '10px', top: '10px' }}>
+      <Box sx={{ position: 'absolute', right: '10px', top: '20px' }}>
         <OptionsOpenIcon />
       </Box>
+      <InputLabel htmlFor='demo-simple-select'>
+        <TypographyMontserrat600
+          sx={{ fontSize: '12px', ml: '10px', mt: '5px' }}
+        >
+          {label}
+        </TypographyMontserrat600>
+      </InputLabel>
 
       <Select
         id='demo-simple-select'
@@ -85,7 +90,7 @@ export const ActivitiesMenu = (props: ActivitiesMenuProps) => {
         MenuProps={MenuProps}
         disableUnderline
       >
-        {selectedItem.map((item, index) => (
+        {menuItem.map((item, index) => (
           <MenuItem
             value={item}
             key={index}

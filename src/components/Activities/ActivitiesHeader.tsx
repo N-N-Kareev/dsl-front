@@ -1,25 +1,25 @@
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { SelectChangeEvent, Popover, IconButton } from '@mui/material';
+import { Popover, IconButton } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useState } from 'react';
-import { ActivitiesMenu } from './ActivitiesMenu';
 import { ActivitiesFilterPopover } from './ActivitiesFilterPopover';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { FilterIcon } from '@/public/icons/Filter.icon';
+import { ActivatesButtonList } from './ActivatesButtonList';
 
 interface ActivitiesHeaderProps {
   name: string;
+  subTitle: string;
+  setFilter: (value: string) => void;
 }
 
-export const ActivitiesHeader = ({ name }: ActivitiesHeaderProps) => {
-  // const [currentFields, setCurrentFields] = useState(selectedItem);
-  const [selected, setSelected] = useState('All');
-
-  const handleChange = (event: SelectChangeEvent) => {
-    setSelected(event.target.value as string);
-  };
+export const ActivitiesHeader = ({
+  name,
+  subTitle,
+  setFilter
+}: ActivitiesHeaderProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -40,18 +40,25 @@ export const ActivitiesHeader = ({ name }: ActivitiesHeaderProps) => {
         <TypographyMontserrat500 sx={{ fontSize: '32px' }}>
           {name}'s Activities
         </TypographyMontserrat500>
-        <TypographyMontserrat500 sx={{ fontSize: '16px', color: '#D3D6E7' }}>
-          Widget Activities
+        <TypographyMontserrat500
+          sx={{
+            fontSize: '16px',
+            color: '#D3D6E7',
+            textTransform: 'capitalize'
+          }}
+        >
+          {subTitle} Activities
         </TypographyMontserrat500>
       </Stack>
       <Stack
         direction={'row'}
         gap={'24px'}
       >
-        <ActivitiesMenu
+        {/* <ActivitiesMenu
           selected={selected}
           handleChange={handleChange}
-        />
+        /> */}
+        <ActivatesButtonList setFilter={setFilter} />
 
         <IconButton
           onClick={(e) => handleClick(e)}
@@ -89,7 +96,7 @@ export const ActivitiesHeader = ({ name }: ActivitiesHeaderProps) => {
           }}
         >
           <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <ActivitiesFilterPopover />
+            <ActivitiesFilterPopover closePopover={handleClose} />
           </LocalizationProvider>
         </Popover>
       </Stack>
