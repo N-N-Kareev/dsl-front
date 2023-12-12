@@ -17,7 +17,6 @@ interface MyProfileLogsListProps {
 export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
   const { name, date, action, blueAction, path, employee, isAllActivities } =
     props;
-  console.log(isAllActivities);
   return (
     <TableRowStyled sx={{ width: '100%', height: '100%' }}>
       <TableCellStyled

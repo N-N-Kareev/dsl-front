@@ -38,7 +38,6 @@ export default function AllActivities() {
     'Storage/SQL': storageSqlFakeData,
     'Storage/Card': storageCardFakeData
   };
-  console.log(fakeDataForFilter['Storage/SQL']);
   const [openBar, setOpenBar] = useState<boolean>(true);
   const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('All');
