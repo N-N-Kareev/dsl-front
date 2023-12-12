@@ -18,10 +18,10 @@ import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { TextIcon } from '@/public/icons/Text.icon';
 import { QuestionIcon } from '@/public/icons/Question.icon';
 import { titles } from './constants';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
-import WidgetConfigurationModal from '../../AllSubHeaders/WidgetEditorSubHeader/WidgetEditorOptions/WidgetConfigurationModal/WidgetConfigurationModal';
+import WidgetConfigurationModal from '../../AllModals/WidgetConfigurationModal/WidgetConfigurationModal';
 import { GridModal } from '../../AllModals/GridModal/GridModal';
 
 export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
@@ -50,10 +50,6 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
   const handleModalClose = () => {
     setOpenModal(null);
   };
-
-  useEffect(() => {
-    console.log('STATE', openedDescriptionIndex);
-  }, [openedDescriptionIndex]);
 
   return (
     <TableWrapperBox>

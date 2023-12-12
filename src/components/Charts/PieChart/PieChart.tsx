@@ -63,9 +63,6 @@ export const PieChart = () => {
         }
       });
 
-      const legendLength = myPieChart.data;
-      console.log(legendLength);
-
       return () => {
         myPieChart.destroy();
       };

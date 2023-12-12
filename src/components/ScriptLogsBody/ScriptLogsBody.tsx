@@ -71,13 +71,7 @@ const ScriptLogsBody = (props: {
           background: 'rgba(16, 22, 28, 0.50)',
           borderRadius: '0px 0px 6px 6px',
           padding: '14px',
-          // overflowY: 'auto',
-          // overflowX: 'hidden',
           height: '60vh'
-          // scrollbarWidth: 'none',
-          // '&::-webkit-scrollbar': {
-          //   display: 'none'
-          // }
         }}
       >
         {stateButton === 'Action' ? (

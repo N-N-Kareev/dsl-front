@@ -8,11 +8,8 @@ import { useEffect, useState } from 'react';
 export const SignIn = (): JSX.Element => {
   const [codeInUrl, setCodeInUrl] = useState<string | null>(null);
 
-  console.log(codeInUrl);
-
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href);
-    console.log(urlParams);
     const code = urlParams.get('code');
     setCodeInUrl(code);
   }, []);
@@ -39,8 +36,6 @@ export const SignIn = (): JSX.Element => {
           );
           if (response.ok) {
             const data = await response.json();
-            console.log(data);
-
             localStorage.setItem('accessToken', data.access_token);
             window.location.href = 'http://localhost:8080';
           } else {

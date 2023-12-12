@@ -4,7 +4,7 @@ import { Button, Menu } from '@mui/material';
 import { Box } from '@mui/system';
 import { useState } from 'react';
 import DisplaysOption from './DisplaysOption/DisplaysOption';
-import WidgetConfigurationModal from './WidgetConfigurationModal/WidgetConfigurationModal';
+import WidgetConfigurationModal from '../../../AllModals/WidgetConfigurationModal/WidgetConfigurationModal';
 import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
