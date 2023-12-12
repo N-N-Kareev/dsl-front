@@ -18,7 +18,7 @@ export default function StorageList(): JSX.Element {
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
 
   useEffect(() => {
-    setFilteredData(storageList);
+    setFilteredData(storageList.filter((item) => item.group === filter));
   }, [filter]);
 
   useEffect(() => {
@@ -50,7 +50,10 @@ export default function StorageList(): JSX.Element {
           setOpenBar={setOpenBar}
           useDepartmentMenu={true}
         />
-        <StorageListSubHeader />
+        <StorageListSubHeader
+          filter={filter}
+          setFilter={setFilter}
+        />
         <StorageListTable dataPage={dataPage} />
         <Pagination
           filteredData={filteredData}

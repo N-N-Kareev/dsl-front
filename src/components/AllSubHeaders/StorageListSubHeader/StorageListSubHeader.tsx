@@ -6,9 +6,19 @@ import HeaderFilterBtn from '../PageSubHeader/Buttons/FilterBtn/HeaderFilterBtn'
 import { useState } from 'react';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { StorageListModal } from '../../AllModals/StorageListModal/StorageListModal';
+import { FilterModal } from '../../AllModals/FilterModal/FilterModal';
 
-export const StorageListSubHeader = (): JSX.Element => {
+export const StorageListSubHeader = ({
+  filter,
+  setFilter
+}: {
+  filter: string;
+  setFilter: React.Dispatch<React.SetStateAction<string>>;
+}): JSX.Element => {
   const [openModal, setOpenModal] = useState<boolean>(false);
+  const [filterModalOpen, setFilterModalOpen] = useState<boolean>(false);
+
+  const handleFilterModalOpen = () => setFilterModalOpen(true);
 
   const handleClose = () => {
     setOpenModal(false);
@@ -36,7 +46,7 @@ export const StorageListSubHeader = (): JSX.Element => {
       >
         <HeaderFilterBtn
           isAvaliable
-          onClick={() => {}}
+          onClick={handleFilterModalOpen}
         />
         <IconButton
           sx={{
@@ -62,6 +72,12 @@ export const StorageListSubHeader = (): JSX.Element => {
           <PlusIcon />
         </IconButton>
       </Stack>
+      <FilterModal
+        open={filterModalOpen}
+        filter={filter}
+        setOpen={setFilterModalOpen}
+        setFilter={setFilter}
+      />
       <StorageListModal
         open={openModal}
         handleClose={handleClose}

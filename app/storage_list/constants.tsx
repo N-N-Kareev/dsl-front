@@ -160,5 +160,85 @@ export const storageList: StorageList[] = [
     modifiedBy: 'John Smith',
     type: 'Table',
     group: 'Deals'
+  },
+  {
+    name: 'Table 3',
+    createdDate: '12/09/2023',
+    modifiedDate: '17/09/2023',
+    modifiedBy: 'John Smith',
+    type: 'Table',
+    group: 'Contracts'
+  },
+  {
+    name: 'Table 3',
+    createdDate: '12/09/2023',
+    modifiedDate: '17/09/2023',
+    modifiedBy: 'John Smith',
+    type: 'Table',
+    group: 'Contracts'
+  },
+  {
+    name: 'Table 3',
+    createdDate: '12/09/2023',
+    modifiedDate: '17/09/2023',
+    modifiedBy: 'John Smith',
+    type: 'Table',
+    group: 'Contracts'
+  },
+  {
+    name: 'Table 3',
+    createdDate: '12/09/2023',
+    modifiedDate: '17/09/2023',
+    modifiedBy: 'John Smith',
+    type: 'Table',
+    group: 'Contracts'
+  },
+  {
+    name: 'Table 3',
+    createdDate: '12/09/2023',
+    modifiedDate: '17/09/2023',
+    modifiedBy: 'John Smith',
+    type: 'Table',
+    group: 'Contracts'
+  },
+  {
+    name: 'Table 3',
+    createdDate: '12/09/2023',
+    modifiedDate: '17/09/2023',
+    modifiedBy: 'John Smith',
+    type: 'Table',
+    group: 'Contracts'
+  },
+  {
+    name: 'Table 3',
+    createdDate: '12/09/2023',
+    modifiedDate: '17/09/2023',
+    modifiedBy: 'John Smith',
+    type: 'Table',
+    group: 'Contracts'
+  },
+  {
+    name: 'Table 3',
+    createdDate: '12/09/2023',
+    modifiedDate: '17/09/2023',
+    modifiedBy: 'John Smith',
+    type: 'Table',
+    group: 'Contracts'
+  },
+  {
+    name: 'Table 3',
+    createdDate: '12/09/2023',
+    modifiedDate: '17/09/2023',
+    modifiedBy: 'John Smith',
+    type: 'Table',
+    group: 'Contracts'
+  },
+  {
+    name: 'Table 3',
+    createdDate: '12/09/2023',
+    modifiedDate: '17/09/2023',
+    modifiedBy: 'John Smith',
+    type: 'Table',
+    group: 'Contracts'
   }
 ];
