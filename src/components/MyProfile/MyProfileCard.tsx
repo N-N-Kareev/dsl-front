@@ -6,10 +6,17 @@ import {
 import { TableWrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Avatar, Divider, IconButton } from '@mui/material';
 import { Stack } from '@mui/system';
+import { EditProfileModal } from '../AllModals/EditProfileModal/EditProfileModal';
+import { useState } from 'react';
 
 export const MyProfileCard = ({ companyName }: { companyName: string }) => {
+  const [open, setOpen] = useState(false);
   return (
     <TableWrapperBox>
+      <EditProfileModal
+        open={open}
+        handleClose={() => setOpen(false)}
+      />
       <Stack
         alignItems={'center'}
         flexDirection={'row'}
@@ -47,7 +54,10 @@ export const MyProfileCard = ({ companyName }: { companyName: string }) => {
               </TypographyMontserrat500>
             </Stack>
 
-            <IconButton disableTouchRipple>
+            <IconButton
+              disableTouchRipple
+              onClick={() => setOpen(true)}
+            >
               <Pen />
             </IconButton>
           </Stack>
