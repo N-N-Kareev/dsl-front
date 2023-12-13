@@ -5,7 +5,7 @@ export const createCompanyRequest = async (
   address: string,
   website: string
 ) => {
-  const API_URL = process.env.API_URL;
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = localStorage.getItem('accessToken');
 
   if (!accessToken) {
