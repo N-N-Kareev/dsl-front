@@ -19,13 +19,15 @@ import {
   Stack,
   TableBody,
   TableContainer,
-  TableHead
+  TableHead,
+  Tooltip
 } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { QuestionIcon } from '@/public/icons/Question.icon';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
+import { CustomTooltip } from '@/src/styles/muiTooltipStyles';
 
 const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
   const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
@@ -46,16 +48,19 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
 
   const getAvaliableFields = () => {
     let namesCalc: string[] = [];
-
     pageData?.map((widget, key) => {
       Object.keys(widget).map((fieldKeyName, key) => {
-        let transformedName = fieldKeyName.replace(/([A-Z])/g, ' $1').trim();
+        let transformedName = fieldKeyName
+          .replace(/([a-z])([A-Z])/g, '$1 $2')
+          .replace(/.*/, (match) => match.toLowerCase())
+          .trim()
+          .replace(/\b\w/, (match) => match.toUpperCase());
+
         if (!namesCalc.includes(transformedName)) {
           namesCalc.push(transformedName);
         }
       });
     });
-
     setFieldsName(namesCalc);
   };
 
@@ -120,9 +125,14 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                     >
                       {row.name}
                     </BlueLink>
-                    <Stack sx={{ '&:hover': { cursor: 'pointer' } }}>
-                      <QuestionIcon />
-                    </Stack>
+                    <CustomTooltip
+                      title='Виджет с бар-чартами (данные статичны)'
+                      placement='right'
+                    >
+                      <Stack sx={{ '&:hover': { cursor: 'pointer' } }}>
+                        <QuestionIcon />
+                      </Stack>
+                    </CustomTooltip>
                   </Stack>
                 </TableCellStyled>
                 <TableCellStyled align='center'>
