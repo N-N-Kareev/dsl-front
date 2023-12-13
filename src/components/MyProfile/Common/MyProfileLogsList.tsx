@@ -21,8 +21,7 @@ export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
     <TableRowStyled sx={{ width: '100%', height: '100%' }}>
       <TableCellStyled
         sx={{
-          pl: '34px',
-          height: '64px'
+          pl: '34px'
         }}
       >
         <BlueLink href={path}>
@@ -44,8 +43,7 @@ export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
         sx={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          height: '64px'
+          justifyContent: 'center'
         }}
         align='center'
       >
