@@ -53,6 +53,7 @@ export default function ListOfDashboards(): JSX.Element {
           openSearch={false}
           setOpenBar={setOpenBar}
           useDepartmentMenu={true}
+          addDepartmentButton
         />
         <PageSubHeader
           pageName='Dashboards'

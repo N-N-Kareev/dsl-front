@@ -3,7 +3,7 @@ import AddDepartmentModal from '../../AllModals/AddDepartmentModal/AddDepartment
 import { IconButton } from '@mui/material';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 
-const DepartmentAddButton = ({ isAvaliable }: { isAvaliable: boolean }) => {
+const DepartmentAddButton = ({ isAvaliable }: { isAvaliable?: boolean }) => {
   const [openDepartmentModal, setOpenDepartmentModal] =
     useState<boolean>(false);
 

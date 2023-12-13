@@ -159,7 +159,7 @@ export const Header = ({
               flexDirection={'row'}
               gap={'14px'}
             >
-              {addDepartmentButton && <DepartmentAddButton isAvaliable />}
+              {addDepartmentButton && <DepartmentAddButton />}
 
               <WidgetsMenu />
             </Stack>

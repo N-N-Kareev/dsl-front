@@ -1,4 +1,4 @@
-import { Button, Checkbox, IconButton } from '@mui/material';
+import { Button, Checkbox } from '@mui/material';
 import { ButtonProps } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
