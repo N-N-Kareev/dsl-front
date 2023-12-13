@@ -23,7 +23,6 @@ export const ActionTable = ({
             <TableRowStyled>
               <TableCellStyled
                 sx={{
-                  height: '44px',
                   pl: '34px',
                   width: '20%'
                 }}
@@ -32,7 +31,6 @@ export const ActionTable = ({
               </TableCellStyled>
               <TableCellStyled
                 sx={{
-                  height: '44px',
                   width: isAllActivities ? '20%' : '30%'
                 }}
                 align='center'
@@ -42,7 +40,6 @@ export const ActionTable = ({
               {isAllActivities && (
                 <TableCellStyled
                   sx={{
-                    height: '44px',
                     width: '30%'
                   }}
                   align='center'

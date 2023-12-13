@@ -20,16 +20,14 @@ export const ActivitiesTableAll = ({
             <TableRowStyled>
               <TableCellStyled
                 sx={{
-                  height: '44px',
                   pl: '34px',
-                  width: '10%'
+                  width: '15%'
                 }}
               >
                 Name
               </TableCellStyled>
               <TableCellStyled
                 sx={{
-                  height: '44px',
                   width: '20%'
                 }}
                 align='center'
@@ -38,7 +36,6 @@ export const ActivitiesTableAll = ({
               </TableCellStyled>
               <TableCellStyled
                 sx={{
-                  height: '44px',
                   width: '35%'
                 }}
                 align='center'
@@ -61,7 +58,6 @@ export const ActivitiesTableAll = ({
               <TableRowStyled key={index}>
                 <TableCellStyled
                   sx={{
-                    height: '64px',
                     pl: '34px',
                     width: '10%'
                   }}
