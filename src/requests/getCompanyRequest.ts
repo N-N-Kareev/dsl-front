@@ -1,9 +1,10 @@
 export const getCompanyRequest = async (redirect: boolean) => {
-  const API_URL = process.env.API_URL;
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = localStorage.getItem('accessToken');
+  const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   if (!accessToken) {
-    window.open('http://localhost:8080/');
+    window.open(redirectUrl);
     return null;
   } else {
     const headers = {
@@ -20,11 +21,11 @@ export const getCompanyRequest = async (redirect: boolean) => {
 
       if (response.status === 200) {
         if (redirect) {
-          window.location.href = 'http://localhost:8080/general';
+          window.location.href = `${redirectUrl}/general`;
         }
         return data;
       } else {
-        window.location.href = 'http://localhost:8080/create_company';
+        window.location.href = `${redirectUrl}/create_company`;
       }
     } catch (e) {
       return console.log(e);
