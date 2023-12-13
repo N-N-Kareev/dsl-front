@@ -39,12 +39,12 @@ export const EmployeeBody = ({ searchValue }: SearchValue) => {
       />
       <EmployeeTable
         searchValue={searchValue}
-        value={createRole}
-        openModal={setCreateRole}
-      />
-      <EmployeeRoleList
         value={createEmployee}
         openModal={setCreateEmployee}
+      />
+      <EmployeeRoleList
+        value={createRole}
+        openModal={setCreateRole}
       />
     </Stack>
   );
