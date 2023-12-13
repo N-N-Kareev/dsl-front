@@ -75,7 +75,7 @@ export default function Activities(): JSX.Element {
         <Stack sx={{ p: '40px 40px 24px 40px' }}>
           <ActivitiesHeader
             name='Ivan Petrov'
-            subTitle={filter}
+            filter={filter}
             setFilter={setFilter}
             componentList={componentList}
           />

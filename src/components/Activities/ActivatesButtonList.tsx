@@ -1,20 +1,22 @@
 import { Popover, Stack } from '@mui/material';
 import { useState } from 'react';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
-import { ModalItem } from '../AllModals/ProfileModal/style';
+import { ModalItem, ModalItemWorking } from '../AllModals/ProfileModal/style';
 import { ThreeDots } from '@/public/icons/ThreeDots';
 
 interface ActivatesButtonListProps {
   setFilter: (value: string) => void;
   componentList: string[];
+  filter: string;
 }
 
 export const ActivatesButtonList = ({
   setFilter,
-  componentList
+  componentList,
+  filter
 }: ActivatesButtonListProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-
+  console.log(filter);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };
@@ -58,8 +60,8 @@ export const ActivatesButtonList = ({
           }}
         >
           {componentList.map((item, index) => (
-            <ModalItem
-              index={index}
+            <ModalItemWorking
+              selected={filter === item}
               key={index}
               onClick={(e) => {
                 setFilter(item);
@@ -72,7 +74,7 @@ export const ActivatesButtonList = ({
               }}
             >
               {item}
-            </ModalItem>
+            </ModalItemWorking>
           ))}
         </Stack>
       </Popover>
