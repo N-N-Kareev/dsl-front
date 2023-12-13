@@ -154,7 +154,7 @@ const SmallBlueButton = styled(Button, {
   shouldForwardProp: (prop) => prop !== 'isgray'
 })<{ selected?: boolean }>(({ selected }) => ({
   display: 'flex',
-  width: '124px',
+  width: '24px',
   height: '24px',
   justifyContent: 'center',
   alignItems: 'center',
@@ -165,15 +165,15 @@ const SmallBlueButton = styled(Button, {
   fontWeight: '500',
   lineHeight: 'normal',
   textTransform: 'initial',
-  backgroundColor: selected
-    ? simpleButtonColor.active
-    : simpleButtonColor.normal,
+  minWidth: 0,
+  padding: 0,
+  backgroundColor: selected ? lightButtonColor.active : lightButtonColor.normal,
   '&.MuiButton-root': {
     '&:hover': {
-      backgroundColor: simpleButtonColor.hover
+      backgroundColor: lightButtonColor.hover
     },
     '&:active': {
-      backgroundColor: simpleButtonColor.active
+      backgroundColor: lightButtonColor.active
     }
   }
 }));

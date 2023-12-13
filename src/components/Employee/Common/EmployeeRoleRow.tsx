@@ -1,5 +1,5 @@
 import { ThreeDots } from '@/public/icons/ThreeDots';
-import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
+import { SmallMUIButton } from '@/src/styles/muiButtonStyles';
 import {
   TableRowStyled,
   TableCellStyled,
@@ -23,12 +23,9 @@ export const EmployeeRoleRow = (props: EmployeeRoleRowProps) => {
           <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
             {role}
           </TypographyMontserrat500>
-          <SimpleMUIButton
-            isicon
-            verysmall
-          >
+          <SmallMUIButton>
             <ThreeDots />
-          </SimpleMUIButton>
+          </SmallMUIButton>
         </Stack>
       </TableCellStyled>
     </TableRowStyled>

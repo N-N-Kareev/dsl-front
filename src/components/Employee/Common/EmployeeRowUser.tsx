@@ -1,5 +1,5 @@
 import { ThreeDots } from '@/public/icons/ThreeDots';
-import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
+import { SmallMUIButton } from '@/src/styles/muiButtonStyles';
 import {
   TableRowStyled,
   TableCellStyled,
@@ -104,13 +104,9 @@ export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
             </TypographyMontserrat500>
           )}
 
-          <SimpleMUIButton
-            isicon
-            verysmall
-            onClick={handleClick}
-          >
+          <SmallMUIButton onClick={handleClick}>
             <ThreeDots />
-          </SimpleMUIButton>
+          </SmallMUIButton>
 
           <Popover
             id={id}

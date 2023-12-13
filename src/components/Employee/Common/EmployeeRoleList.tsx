@@ -1,13 +1,20 @@
-import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
+import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
 import {
   TableRowStyled,
   TableCellStyled,
   TableStyled,
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
-import { TableContainer, TableHead, TableBody } from '@mui/material';
+import {
+  TableContainer,
+  TableHead,
+  TableBody,
+  Box,
+  Stack
+} from '@mui/material';
 import { employeerFakeRoles } from '../FakeData';
 import { EmployeeRoleRow } from './EmployeeRoleRow';
+import { PlusIcon } from '@/public/icons/Plus.icon';
 
 interface EmployeeRowProps {
   openModal: (value: boolean) => void;
@@ -49,14 +56,22 @@ export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
           ))}
         </TableBody>
       </TableStyled>
-      <SimpleMUIButton
+      <MediumMUIButton
         sx={{ width: '100%', height: '44px', borderRadius: '0 0 6px 6px' }}
         onClick={() => openModal(!value)}
       >
-        <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-          Add an employee
-        </TypographyMontserrat500>
-      </SimpleMUIButton>
+        <Stack
+          direction={'row'}
+          alignItems={'center'}
+          gap={'8px'}
+        >
+          <PlusIcon />
+
+          <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+            Add a role
+          </TypographyMontserrat500>
+        </Stack>
+      </MediumMUIButton>
     </TableContainer>
   );
 };
