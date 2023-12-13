@@ -33,13 +33,13 @@ export const searchProps = {
 };
 
 interface ActivitiesFilterPopoverProps {
-  subTitle: string;
+  filter: string;
   isAllActivities?: boolean;
   closePopover: () => void;
 }
 
 export const ActivitiesFilterPopover = ({
-  subTitle,
+  filter,
   isAllActivities,
   closePopover
 }: ActivitiesFilterPopoverProps) => {
@@ -157,7 +157,7 @@ export const ActivitiesFilterPopover = ({
           justifyContent={'space-between'}
           flexWrap={'wrap'}
         >
-          {subTitle === 'All' && (
+          {filter === 'All' && (
             <Box>
               <ActivitiesMenu
                 selected={type}

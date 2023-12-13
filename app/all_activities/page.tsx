@@ -78,7 +78,7 @@ export default function AllActivities() {
           <ActivitiesHeader
             isAllActivities
             name='Ivan Petrov'
-            subTitle={filter}
+            filter={filter}
             setFilter={setFilter}
             componentList={componentList}
           />
