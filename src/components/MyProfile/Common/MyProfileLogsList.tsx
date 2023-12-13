@@ -18,7 +18,7 @@ export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
   const { name, date, action, blueAction, path, employee, isAllActivities } =
     props;
   return (
-    <TableRowStyled sx={{ width: '100%', height: '100%' }}>
+    <TableRowStyled sx={{ width: '100%' }}>
       <TableCellStyled
         sx={{
           pl: '34px'

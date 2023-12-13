@@ -11,7 +11,7 @@ import { ActivatesButtonList } from './ActivatesButtonList';
 
 interface ActivitiesHeaderProps {
   name: string;
-  subTitle: string;
+  filter: string;
   isAllActivities?: boolean;
   componentList: string[];
   setFilter: (value: string) => void;
@@ -20,12 +20,12 @@ interface ActivitiesHeaderProps {
 export const ActivitiesHeader = ({
   isAllActivities,
   name,
-  subTitle,
+  filter,
   setFilter,
   componentList
 }: ActivitiesHeaderProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-
+  // console.log(subTitle);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };
@@ -42,7 +42,7 @@ export const ActivitiesHeader = ({
     >
       <Stack>
         <TypographyMontserrat500 sx={{ fontSize: '32px' }}>
-          {name}'s Activities
+          {isAllActivities ? 'All Activities' : `${name} Activities`}
         </TypographyMontserrat500>
         <TypographyMontserrat500
           sx={{
@@ -51,7 +51,9 @@ export const ActivitiesHeader = ({
             textTransform: 'capitalize'
           }}
         >
-          {subTitle} Activities
+          {filter === 'All' || filter === 'pages'
+            ? `${filter} `
+            : `${filter} Activities`}
         </TypographyMontserrat500>
       </Stack>
       <Stack
@@ -61,6 +63,7 @@ export const ActivitiesHeader = ({
         <ActivatesButtonList
           setFilter={setFilter}
           componentList={componentList}
+          filter={filter}
         />
 
         <IconButton
@@ -101,7 +104,7 @@ export const ActivitiesHeader = ({
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <ActivitiesFilterPopover
               closePopover={handleClose}
-              subTitle={subTitle}
+              filter={filter}
               isAllActivities={isAllActivities}
             />
           </LocalizationProvider>

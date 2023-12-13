@@ -20,7 +20,7 @@ export const ActivitiesTablePages = ({
             <TableRowStyled>
               <TableCellStyled
                 sx={{
-                  height: '44px',
+                  // height: '44px',
                   pl: '34px',
                   width: '20%'
                 }}
@@ -29,7 +29,7 @@ export const ActivitiesTablePages = ({
               </TableCellStyled>
               <TableCellStyled
                 sx={{
-                  height: '44px',
+                  // height: '44px',
                   width: '80%'
                 }}
                 align='center'
@@ -43,7 +43,7 @@ export const ActivitiesTablePages = ({
               <TableRowStyled key={index}>
                 <TableCellStyled
                   sx={{
-                    height: '64px',
+                    // height: '64px',
                     pl: '34px',
                     width: '20%'
                   }}
@@ -52,7 +52,7 @@ export const ActivitiesTablePages = ({
                 </TableCellStyled>
                 <TableCellStyled
                   sx={{
-                    height: '64px',
+                    // height: '64px',
                     width: '80%'
                   }}
                   align='center'
