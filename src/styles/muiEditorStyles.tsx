@@ -57,7 +57,7 @@ const OptionsMenuItem = styled(MenuItem)(({}) => ({
 }));
 
 const TextFieldConfCustom = styled(TextField)(({}) => ({
-  backgroundColor: '#FFFFFF1A',
+  backgroundColor: 'rgba(255, 255, 255, 0.10)',
   borderRadius: '6px',
   textAlign: 'center',
   width: '100%',
@@ -68,8 +68,17 @@ const TextFieldConfCustom = styled(TextField)(({}) => ({
     fontWeight: '500',
     fontSize: '13px'
   },
+  '&:hover': {
+    '& .MuiOutlinedInput-notchedOutline': {
+      borderColor: '#4170FF'
+    },
+    backgroundColor: '#FFFFFF26'
+  },
+  '& .MuiOutlinedInput-notchedOutline': {
+    borderColor: 'transparent'
+  },
   '& .MuiInputBase-input': {
-    color: 'white',
+    color: '#D3D6E7',
     fontFamily: 'Montserrat',
     fontStyle: 'normal',
     fontWeight: '500',
