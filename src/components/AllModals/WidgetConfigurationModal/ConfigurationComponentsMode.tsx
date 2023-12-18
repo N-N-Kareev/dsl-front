@@ -15,9 +15,8 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { MoreMenuIcon } from '@/public/icons/MoreMenu.icon';
-import { CalendarIcon } from '@/public/icons/Calendar.icon';
 import { ModalItem } from '@/src/components/AllModals/ProfileModal/style';
-import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
+import { LightBlueIconButton } from '@/src/styles/muiButtonStyles';
 
 const ConfigurationComponentsMode = (): JSX.Element => {
   const [openList, setOpenList] = useState<boolean>(true);
@@ -27,6 +26,8 @@ const ConfigurationComponentsMode = (): JSX.Element => {
   const [openComponentModalThree, setOpenComponentModalThree] =
     useState<boolean>(false);
   const [openComponentModalFour, setOpenComponentModalFour] =
+    useState<boolean>(false);
+  const [openComponentModalFive, setOpenComponentModalFive] =
     useState<boolean>(false);
 
   const componentList = ['CSS UI', 'Filter'];
@@ -91,8 +92,17 @@ const ConfigurationComponentsMode = (): JSX.Element => {
               alignItems: 'center',
               padding: '0 18px',
               justifyContent: 'space-between',
-              '&:hover': { cursor: 'pointer' }
+              border: '1px solid transparent',
+              '&:hover': {
+                border: '1px solid #4170FF',
+                backgroundColor: '#FFFFFF26'
+              },
+              '&:active': {
+                border: '1px solid #4170FF',
+                backgroundColor: '#FFFFFF26'
+              }
             }}
+            disableTouchRipple={true}
           >
             <TypographyMontserrat500
               sx={{ fontSize: '14px', textTransform: 'initial' }}
@@ -304,30 +314,43 @@ const ConfigurationComponentsMode = (): JSX.Element => {
               </Stack>
               <Stack
                 flexDirection={'row'}
-                sx={{ justifyContent: 'space-between', marginTop: '10px' }}
+                sx={{
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginTop: '10px'
+                }}
               >
                 <ConfigurationInnerButton
                   sx={{
-                    width: '180px',
+                    width: '273px',
                     height: '34px',
+                    justifyContent: 'space-between',
                     backgroundColor: '#4170FF',
                     textTransform: 'initial',
-                    gap: '14px'
+                    padding: '0 18px',
+                    gap: '14px',
+                    '&:hover': {
+                      backgroundColor: '#547FFF'
+                    },
+                    '&:active': {
+                      backgroundColor: '#6188FF'
+                    }
                   }}
+                  disableTouchRipple={true}
                 >
                   <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                    Components #
+                    Create New Component
                   </TypographyMontserrat500>
                   <ArrowUpIcon />
                 </ConfigurationInnerButton>
-                <SimpleMUIButton
-                  isicon
+                <LightBlueIconButton
+                  disableTouchRipple={true}
                   onClick={() => {
                     setOpenComponentModalTwo(!openComponentModalTwo);
                   }}
                 >
                   <MoreMenuIcon />
-                </SimpleMUIButton>
+                </LightBlueIconButton>
               </Stack>
               {openComponentModalTwo && (
                 <Stack
@@ -368,119 +391,174 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   inputProps={{ style: { height: '34px', padding: '0 14px' } }}
                 />
               </Stack>
-              <Stack
-                flexDirection={'column'}
-                sx={{ gap: '6px' }}
+              <TypographyMontserrat500 fontSize={'14px'}>
+                {'JS - Client - Data'}
+              </TypographyMontserrat500>
+              <Box
+                sx={{
+                  width: 'calc(100% - 28px)',
+                  borderRadius: '6px',
+                  padding: '14px',
+                  backgroundColor: '#FFFFFF26',
+                  marginBottom: '14px'
+                }}
               >
                 <Stack
-                  flexDirection={'row'}
-                  sx={{ justifyContent: 'space-between' }}
-                >
-                  <Stack
-                    flexDirection={'row'}
-                    sx={{ gap: '6px' }}
-                  >
-                    <TypographyMontserrat500 fontSize={'14px'}>
-                      {'Data'}
-                    </TypographyMontserrat500>
-                    <CalendarIcon />
-                  </Stack>
-                  <IconButtonWithoutBackground>
-                    <ArrowUpIcon />
-                  </IconButtonWithoutBackground>
-                </Stack>
-                <TextFieldConfCustom
-                  placeholder='Enter data'
-                  InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant='outlined'
-                  size='small'
-                  inputProps={{
-                    style: {
-                      height: '100px',
-                      scrollbarWidth: 'none'
-                    }
-                  }}
-                  multiline
-                  rows={6}
-                />
-              </Stack>
-              <Stack
-                flexDirection={'column'}
-                sx={{ gap: '6px' }}
-              >
-                <TypographyMontserrat500 fontSize={'14px'}>
-                  {'Selector'}
-                </TypographyMontserrat500>
-                <TextFieldConfCustom
-                  placeholder='Enter selector'
-                  InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant='outlined'
-                  inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-                />
-              </Stack>
-              <Stack
-                flexDirection={'column'}
-                sx={{ gap: '6px' }}
-              >
-                <TypographyMontserrat500 fontSize={'14px'}>
-                  {'Handler'}
-                </TypographyMontserrat500>
-                <TextFieldConfCustom
-                  placeholder='Enter handler'
-                  InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant='outlined'
-                  inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-                />
-              </Stack>
-              <Stack
-                flexDirection={'column'}
-                sx={{ gap: '6px' }}
-              >
-                <Stack
-                  flexDirection={'row'}
-                  sx={{ justifyContent: 'space-between' }}
-                >
-                  <TypographyMontserrat500 fontSize={'14px'}>
-                    {'Data'}
-                  </TypographyMontserrat500>
-                  <IconButtonWithoutBackground>
-                    <ArrowUpIcon />
-                  </IconButtonWithoutBackground>
-                </Stack>
-                <TextFieldConfCustom
-                  placeholder='Enter dara'
-                  InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-                  variant='outlined'
-                  size='small'
-                  inputProps={{
-                    style: {
-                      height: '100px',
-                      scrollbarWidth: 'none'
-                    }
-                  }}
-                  multiline
-                  rows={6}
-                />
-              </Stack>
-              <Stack
-                flexDirection={'column'}
-                sx={{ gap: '6px' }}
-              >
-                <TypographyMontserrat500 fontSize={'14px'}>
-                  {'Generators '}
-                </TypographyMontserrat500>
-                <Box
-                  sx={{
-                    width: 'calc(100% - 28px)',
-                    borderRadius: '6px',
-                    padding: '14px',
-                    backgroundColor: '#FFFFFF26',
-                    marginBottom: '14px'
-                  }}
+                  flexDirection={'column'}
+                  sx={{ gap: '14px' }}
                 >
                   <Stack
                     flexDirection={'column'}
-                    sx={{ gap: '14px' }}
+                    sx={{ gap: '6px' }}
+                  >
+                    <Stack
+                      flexDirection={'row'}
+                      sx={{
+                        justifyContent: 'space-between'
+                      }}
+                    >
+                      <TypographyMontserrat500 fontSize={'14px'}>
+                        {'Data'}
+                      </TypographyMontserrat500>
+                      <IconButtonWithoutBackground disableTouchRipple={true}>
+                        <ArrowUpIcon />
+                      </IconButtonWithoutBackground>
+                    </Stack>
+                    <TextFieldConfCustom
+                      placeholder='Enter data'
+                      InputLabelProps={{
+                        shrink: false,
+                        style: { height: '34px' }
+                      }}
+                      variant='outlined'
+                      size='small'
+                      inputProps={{
+                        style: {
+                          height: '100px',
+                          scrollbarWidth: 'none'
+                        }
+                      }}
+                      multiline
+                      rows={6}
+                    />
+                  </Stack>
+                  <Stack
+                    flexDirection={'column'}
+                    sx={{ gap: '6px' }}
+                  >
+                    <TypographyMontserrat500 fontSize={'14px'}>
+                      {'Handler'}
+                    </TypographyMontserrat500>
+                    <TextFieldConfCustom
+                      placeholder='Enter handler'
+                      InputLabelProps={{
+                        shrink: false,
+                        style: { height: '34px' }
+                      }}
+                      variant='outlined'
+                      inputProps={{
+                        style: { height: '34px', padding: '0 14px' }
+                      }}
+                    />
+                  </Stack>
+                </Stack>
+              </Box>
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
+                <Stack
+                  flexDirection={'row'}
+                  sx={{
+                    justifyContent: 'space-between'
+                  }}
+                >
+                  <TypographyMontserrat500 fontSize={'14px'}>
+                    {'Description'}
+                  </TypographyMontserrat500>
+                  <IconButtonWithoutBackground disableTouchRipple={true}>
+                    <ArrowUpIcon />
+                  </IconButtonWithoutBackground>
+                </Stack>
+                <TextFieldConfCustom
+                  placeholder='Enter description'
+                  InputLabelProps={{
+                    shrink: false,
+                    style: { height: '34px' }
+                  }}
+                  variant='outlined'
+                  size='small'
+                  inputProps={{
+                    style: {
+                      height: '100px',
+                      scrollbarWidth: 'none'
+                    }
+                  }}
+                  multiline
+                  rows={6}
+                />
+              </Stack>
+              <Box
+                sx={{
+                  width: 'calc(100% - 28px)',
+                  borderRadius: '6px',
+                  padding: '14px',
+                  backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                  marginBottom: '14px',
+                  marginTop: '14px'
+                }}
+              >
+                <Stack
+                  flexDirection={'column'}
+                  sx={{ gap: '14px' }}
+                >
+                  <Stack
+                    flexDirection={'column'}
+                    sx={{ gap: '6px' }}
+                  >
+                    <TypographyMontserrat500 fontSize={'14px'}>
+                      {'Selector == Component'}
+                    </TypographyMontserrat500>
+                    <TextFieldConfCustom
+                      placeholder='Enter selector'
+                      InputLabelProps={{
+                        shrink: false,
+                        style: { height: '34px' }
+                      }}
+                      variant='outlined'
+                      inputProps={{
+                        style: { height: '34px', padding: '0 14px' }
+                      }}
+                    />
+                  </Stack>
+                  <Stack
+                    flexDirection={'column'}
+                    sx={{ gap: '6px' }}
+                  >
+                    <TypographyMontserrat500 fontSize={'14px'}>
+                      {'CSS_Class'}
+                    </TypographyMontserrat500>
+                    <TextFieldConfCustom
+                      placeholder='Text'
+                      InputLabelProps={{
+                        shrink: false,
+                        style: { height: '34px' }
+                      }}
+                      variant='outlined'
+                      inputProps={{
+                        style: { height: '34px', padding: '0 14px' }
+                      }}
+                    />
+                  </Stack>
+                  <Box
+                    sx={{
+                      width: 'calc(100% - 28px)',
+                      borderRadius: '6px',
+                      padding: '14px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                      marginBottom: '14px',
+                      marginTop: '14px'
+                    }}
                   >
                     <Stack
                       flexDirection={'row'}
@@ -493,10 +571,40 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                       <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                         events
                       </TypographyMontserrat500>
-                      <SimpleMUIButton isicon>
+                      <LightBlueIconButton
+                        disableTouchRipple={true}
+                        onClick={() => {
+                          setOpenComponentModalFive(!openComponentModalFive);
+                        }}
+                      >
                         <MoreMenuIcon />
-                      </SimpleMUIButton>
+                      </LightBlueIconButton>
                     </Stack>
+                    {openComponentModalFive && (
+                      <Stack
+                        flexDirection={'column'}
+                        sx={{
+                          width: '150px',
+                          padding: '12px 6px',
+                          top: '1707px',
+                          left: '187px',
+                          position: 'absolute',
+                          borderRadius: '10px',
+                          backgroundColor: 'rgba(16, 22, 28)',
+                          border: '1px solid rgba(255, 255, 255, 0.15)',
+                          zIndex: '1'
+                        }}
+                      >
+                        {componentListThree.map((item, index) => (
+                          <ModalItem
+                            key={index}
+                            index={index}
+                          >
+                            {item}
+                          </ModalItem>
+                        ))}
+                      </Stack>
+                    )}
                     <Stack
                       flexDirection={'column'}
                       sx={{ gap: '6px' }}
@@ -554,8 +662,13 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                         }}
                       />
                     </Stack>
-                  </Stack>
-                </Box>
+                  </Box>
+                </Stack>
+              </Box>
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '6px' }}
+              >
                 <Stack
                   flexDirection={'row'}
                   sx={{
@@ -567,14 +680,14 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                     Input #1
                   </TypographyMontserrat500>
-                  <SimpleMUIButton
-                    isicon
+                  <LightBlueIconButton
+                    disableTouchRipple={true}
                     onClick={() => {
                       setOpenComponentModalThree(!openComponentModalThree);
                     }}
                   >
                     <MoreMenuIcon />
-                  </SimpleMUIButton>
+                  </LightBlueIconButton>
                 </Stack>
                 {openComponentModalThree && (
                   <Stack
@@ -582,7 +695,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                     sx={{
                       width: '150px',
                       padding: '12px 6px',
-                      top: '1878px',
+                      top: '2005px',
                       left: '215px',
                       position: 'absolute',
                       borderRadius: '10px',
@@ -625,7 +738,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                         <TypographyMontserrat500 fontSize={'14px'}>
                           {'Data'}
                         </TypographyMontserrat500>
-                        <IconButtonWithoutBackground>
+                        <IconButtonWithoutBackground disableTouchRipple={true}>
                           <ArrowUpIcon />
                         </IconButtonWithoutBackground>
                       </Stack>
@@ -698,14 +811,14 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                     Output #1
                   </TypographyMontserrat500>
-                  <SimpleMUIButton
-                    isicon
+                  <LightBlueIconButton
+                    disableTouchRipple={true}
                     onClick={() => {
                       setOpenComponentModalFour(!openComponentModalFour);
                     }}
                   >
                     <MoreMenuIcon />
-                  </SimpleMUIButton>
+                  </LightBlueIconButton>
                 </Stack>
                 {openComponentModalFour && (
                   <Stack
@@ -713,7 +826,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                     sx={{
                       width: '150px',
                       padding: '12px 6px',
-                      top: '2289px',
+                      top: '2400px',
                       left: '215px',
                       position: 'absolute',
                       borderRadius: '10px',
@@ -758,7 +871,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                         <TypographyMontserrat500 fontSize={'14px'}>
                           {'Data'}
                         </TypographyMontserrat500>
-                        <IconButtonWithoutBackground>
+                        <IconButtonWithoutBackground disableTouchRipple={true}>
                           <ArrowUpIcon />
                         </IconButtonWithoutBackground>
                       </Stack>
