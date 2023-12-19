@@ -22,6 +22,8 @@ import { DepartmentIcon } from '@/public/icons/Department.icon';
 import { ShakeHandsIcon } from '@/public/icons/ShakeHands.icon';
 import { AddDatabaseIcon } from '@/public/icons/AddDatabase.icon';
 import { ActivitiesClock } from '@/public/icons/ActivitiesClock.icon';
+import { HeroIcon } from '@/public/icons/HeroIcon.icon';
+import { ProjectIcon } from '@/public/icons/Project.icon';
 
 export const openSideBar = [
   {
@@ -151,6 +153,13 @@ export const openSideBar = [
           {
             position: 3,
             path: '/404',
+            icon: <HeroIcon />,
+            title: 'Create a Template',
+            subMenu: null
+          },
+          {
+            position: 3,
+            path: '/404',
             icon: <AddWidgetIcon />,
             title: 'Create a dashboard',
             subMenu: null
@@ -174,6 +183,13 @@ export const openSideBar = [
             path: '/widgets',
             icon: <ChartIcon />,
             title: 'List of widgets',
+            subMenu: null
+          },
+          {
+            position: 3,
+            path: '/404',
+            icon: <ProjectIcon />,
+            title: 'List of Template',
             subMenu: null
           },
           {
