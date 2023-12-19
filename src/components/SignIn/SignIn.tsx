@@ -5,6 +5,7 @@ import { Box, Button, Link, TextField, Typography } from '@mui/material';
 import { style } from './style';
 import { useEffect, useState } from 'react';
 import { getToken } from '@/src/requests/getToken';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const SignIn = (): JSX.Element => {
   const [codeInUrl, setCodeInUrl] = useState<string | null>(null);
@@ -49,7 +50,7 @@ export const SignIn = (): JSX.Element => {
       </Box>
       <Box sx={style.wrapperForgotPassword}>
         <Link
-          href='/'
+          href={sanitizePath('/404')}
           sx={style.linkForgotPassword}
         >
           Forgot password?

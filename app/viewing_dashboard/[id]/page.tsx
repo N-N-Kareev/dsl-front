@@ -4,6 +4,7 @@ import { FullScreenGreyIcon } from '@/public/icons/FullScreenGrey.icon';
 import { DashboardSubHeader } from '@/src/components/AllSubHeaders/DashboardSubHeader/DashboardSubHeader';
 import { Header } from '@/src/components/Header/Header';
 import { SideBar } from '@/src/components/SideBar/SideBar';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 import {
   ContentWrapper,
   WhiteIconButton,
@@ -43,7 +44,7 @@ export default function ViewingDashboard(): JSX.Element {
           <WhiteIconButton
             disableTouchRipple={true}
             onClick={() => {
-              router.push('/viewing_dashboard_full/1');
+              router.push(sanitizePath('/viewing_dashboard_full/1'));
             }}
           >
             <FullScreenGreyIcon />

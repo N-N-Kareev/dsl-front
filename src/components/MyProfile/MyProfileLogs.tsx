@@ -10,6 +10,7 @@ import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import { MyProfileLogsList } from './Common/MyProfileLogsList';
 import { fakeProfileData } from './fakeData';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const MyProfileLogs = () => {
   return (
@@ -25,7 +26,7 @@ export const MyProfileLogs = () => {
           </TypographyMontserrat500>
           <BlueLink
             sx={{ '&:hover': { cursor: 'pointer' } }}
-            href={'my_profile/activities'}
+            href={sanitizePath('my_profile/activities')}
           >
             <TypographyMontserrat500
               sx={{ fontSize: '14px', color: '#4170FF' }}

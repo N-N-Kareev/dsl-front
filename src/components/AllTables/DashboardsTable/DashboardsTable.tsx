@@ -23,6 +23,7 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
 import WidgetConfigurationModal from '../../AllModals/WidgetConfigurationModal/WidgetConfigurationModal';
 import { GridModal } from '../../AllModals/GridModal/GridModal';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
   const [openModal, setOpenModal] = useState<number | null>(null);
@@ -75,7 +76,7 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
                 <TableCellStyled>
                   <BlueLink
                     padding='24px'
-                    href='/viewing_dashboard/1'
+                    href={sanitizePath('/viewing_dashboard/1')}
                   >
                     {row.name}
                   </BlueLink>

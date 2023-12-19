@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
+  // assetPrefix: '/lowcode/',
   reactStrictMode: false,
   compiler: {
     styledComponents: {

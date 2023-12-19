@@ -25,6 +25,7 @@ import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
 import { PauseIcon } from '@/public/icons/Puse.icon';
 import { StopIcon } from '@/public/icons/Stop.icon';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const ScriptsTable = ({
   dataPage
@@ -83,7 +84,7 @@ export const ScriptsTable = ({
                       <GroupIcon />
                       <BlueLink
                         padding='4px'
-                        href='/script_editor/logs'
+                        href={sanitizePath('/script_editor/logs')}
                       >
                         {row.name}
                       </BlueLink>

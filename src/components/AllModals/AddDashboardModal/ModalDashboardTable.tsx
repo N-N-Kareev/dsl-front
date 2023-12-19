@@ -18,6 +18,7 @@ import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { DescriptionModal } from '../DescriptionModal/DescriptionModal';
 import { useState } from 'react';
 import WidgetConfigurationModal from '../WidgetConfigurationModal/WidgetConfigurationModal';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const ModalDashboardTable = ({
   dataPage
@@ -66,7 +67,9 @@ export const ModalDashboardTable = ({
                   align='left'
                   sx={{ padding: '0 40px' }}
                 >
-                  <BlueLink href='/viewing_dashboard/1'>{row.name}</BlueLink>
+                  <BlueLink href={sanitizePath('/viewing_dashboard/1')}>
+                    {row.name}
+                  </BlueLink>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'

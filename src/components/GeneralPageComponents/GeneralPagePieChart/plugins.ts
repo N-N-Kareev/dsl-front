@@ -95,8 +95,6 @@ export const chartPiePlugins = [
         point2Y = suitableY;
 
         let value = ` ${dataset.data[i]}% `;
-        console.log(dataset.data[i], dataset);
-
         let edgePointX =
           point2X < chartCenterPoint.x
             ? // @ts-ignore

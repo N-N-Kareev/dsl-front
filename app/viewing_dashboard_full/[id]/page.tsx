@@ -2,6 +2,7 @@
 
 import { FullScreenGreyIcon } from '@/public/icons/FullScreenGrey.icon';
 import { ViewingDashboard } from '@/src/components/ViewingDashboard/ViewingDashboard';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 import { WhiteIconButton } from '@/src/styles/muiStyledGlobal';
 
 import { Box, Stack } from '@mui/material';
@@ -28,7 +29,7 @@ export default function FullViewindDashboard(): JSX.Element {
         }}
         disableTouchRipple={true}
         onClick={() => {
-          router.push('/viewing_dashboard/1');
+          router.push(sanitizePath('/viewing_dashboard/1'));
         }}
       >
         <FullScreenGreyIcon />
