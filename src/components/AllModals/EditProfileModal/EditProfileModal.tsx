@@ -1,7 +1,7 @@
 'use client';
 
 import { UploadPhotoIcon } from '@/public/icons/UploadPhoto.icon';
-import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
+import { BackMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
   TypographyMontserrat400,
@@ -55,7 +55,7 @@ export const EditProfileModal = ({
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: '500px',
+          width: '450px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -149,8 +149,8 @@ export const EditProfileModal = ({
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-              onChange={handleChangeEmail}
-              value={email}
+              onChange={handleLastName}
+              value={lastName}
             />
           </Stack>
           <Stack
@@ -169,8 +169,8 @@ export const EditProfileModal = ({
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-              onChange={handleChangePhone}
-              value={phone}
+              onChange={handleChangeEmail}
+              value={email}
             />
           </Stack>
           <Stack
@@ -182,15 +182,15 @@ export const EditProfileModal = ({
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
-              Phone
+              Phone number
             </TypographyMontserrat500>
             <TextFieldConfCustom
               placeholder='Enter phone number'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-              onChange={handleLastName}
-              value={lastName}
+              onChange={handleChangePhone}
+              value={phone}
             />
           </Stack>
           <Stack
@@ -214,11 +214,22 @@ export const EditProfileModal = ({
               disabled
             />
           </Stack>
-          <SimpleMUIButton sx={{ width: '100%', height: '44px' }}>
-            <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-              {'Save'}
-            </TypographyMontserrat500>
-          </SimpleMUIButton>
+          <Stack
+            direction={'row'}
+            gap={'14px'}
+            justifyContent={'flex-end'}
+          >
+            <BackMUIButton>
+              <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                {'Back'}
+              </TypographyMontserrat500>
+            </BackMUIButton>
+            <SimpleMUIButton sx={{ height: '44px' }}>
+              <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                {'Save'}
+              </TypographyMontserrat500>
+            </SimpleMUIButton>
+          </Stack>
         </Stack>
       </Box>
     </Modal>
