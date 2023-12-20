@@ -24,7 +24,13 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
 
   useEffect(() => {
     const link = window.location.pathname;
-    setUrl(link);
+    if (process.env.NODE_ENV !== 'production') {
+      setUrl(link);
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      setUrl(link.replace('/lowcode', ''));
+    }
   }, []);
 
   const toggleSubMenu = () => {
