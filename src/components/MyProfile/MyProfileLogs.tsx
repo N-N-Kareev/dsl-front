@@ -26,7 +26,7 @@ export const MyProfileLogs = () => {
           </TypographyMontserrat500>
           <BlueLink
             sx={{ '&:hover': { cursor: 'pointer' } }}
-            href={sanitizePath('my_profile/activities')}
+            href={sanitizePath('/my_profile/activities')}
           >
             <TypographyMontserrat500
               sx={{ fontSize: '14px', color: '#4170FF' }}
