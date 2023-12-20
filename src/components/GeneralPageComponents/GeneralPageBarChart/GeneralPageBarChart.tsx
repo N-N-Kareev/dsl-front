@@ -57,6 +57,16 @@ const GeneralPageBarChart = ({ height }: { height: string }) => {
           layout: {
             padding: 10
           },
+          scales: {
+            y: {
+              ticks: {
+                callback: function (value) {
+                  if (value === 0) return value;
+                  return Number(value) / 1000 + 'k';
+                }
+              }
+            }
+          },
           datasets: {
             pie: {
               borderColor: 'transparent'

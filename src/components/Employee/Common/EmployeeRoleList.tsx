@@ -43,7 +43,7 @@ export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
                 borderRadius: '6px 6px 0 0'
               }}
             >
-              Role
+              List of roles
             </TableCellStyled>
           </TableRowStyled>
         </TableHead>

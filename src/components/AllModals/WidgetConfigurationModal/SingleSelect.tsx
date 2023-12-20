@@ -1,5 +1,4 @@
 import { Stack } from '@mui/material';
-import Image from 'next/image';
 import { SingleFilterSelect } from './ fakeData';
 import {
   OptionsMenuItem,
@@ -10,6 +9,7 @@ import {
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
+import { ChartLineIcon } from '@/public/icons/ChartLine.icon';
 
 const SingleSelect = ({
   singleSelect,
@@ -44,16 +44,11 @@ const SingleSelect = ({
           cursor: 'pointer',
           height: '44px',
           alignItems: 'center',
-          gap: '0'
+          gap: '12px',
+          paddingLeft: '30px'
         }}
       >
-        <Image
-          src={singleSelect.icon}
-          width={24}
-          height={24}
-          alt='img'
-          style={{ marginRight: '12px', marginLeft: '30px' }}
-        />
+        <ChartLineIcon />
         <TypographyMontserrat600
           sx={{ marginRight: '4px' }}
           fontSize={'14px'}

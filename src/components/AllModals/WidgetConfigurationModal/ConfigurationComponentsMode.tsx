@@ -626,7 +626,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                     </Stack>
                     <Stack
                       flexDirection={'column'}
-                      sx={{ gap: '6px' }}
+                      sx={{ gap: '6px', marginTop: '6px' }}
                     >
                       <TypographyMontserrat500 fontSize={'14px'}>
                         {'action'}
@@ -645,7 +645,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                     </Stack>
                     <Stack
                       flexDirection={'column'}
-                      sx={{ gap: '6px' }}
+                      sx={{ gap: '6px', marginTop: '6px' }}
                     >
                       <TypographyMontserrat500 fontSize={'14px'}>
                         {'selector'}

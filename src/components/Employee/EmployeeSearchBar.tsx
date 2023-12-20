@@ -7,7 +7,7 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 const searchProps = {
   width: '550px',
-  height: '38px',
+  padding: '5px',
   background: 'rgba(255, 255, 255, 0.15)',
   borderRadius: '5px',
   color: ' #D3D6E7',
