@@ -49,7 +49,7 @@ export default function Scripts(): JSX.Element {
       />
       <ContentWrapper>
         <Header
-          openSearch={true}
+          openSearch={false}
           setOpenBar={setOpenBar}
           useDepartmentMenu
         />

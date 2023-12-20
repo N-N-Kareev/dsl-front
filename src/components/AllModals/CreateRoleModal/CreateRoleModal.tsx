@@ -51,10 +51,10 @@ export const CreateRoleModal = ({
           }}
         >
           <TypographyMontserrat500 fontSize={'14px'}>
-            Widget name
+            Role name
           </TypographyMontserrat500>
           <TextFieldConfCustom
-            placeholder='Enter widget name'
+            placeholder='Enter role name'
             InputLabelProps={{ shrink: false, style: { height: '34px' } }}
             variant='outlined'
             inputProps={{ style: { height: '34px', padding: '0 14px' } }}

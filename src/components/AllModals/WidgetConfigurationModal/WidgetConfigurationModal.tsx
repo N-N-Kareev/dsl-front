@@ -86,7 +86,6 @@ const WidgetConfigurationModal = ({
           <Grid
             gridTemplateColumns={
               '[start] 33% [componentsLine] auto [cssUiLine] auto [filterLine]'
-              // auto [uiLine]
             }
             sx={{
               display: 'inline-grid',

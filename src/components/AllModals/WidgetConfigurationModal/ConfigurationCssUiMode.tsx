@@ -43,7 +43,6 @@ const ConfigurationCssUiMode = () => {
   return (
     <Box
       sx={{
-        // width: '80%',
         height: '100%',
         borderRadius: '6px',
         background: '#10161C80',
