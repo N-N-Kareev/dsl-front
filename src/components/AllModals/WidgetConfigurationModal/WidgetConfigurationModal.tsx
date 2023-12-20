@@ -9,6 +9,7 @@ import ConfigurationFilterMode from './ConfigurationFilterMode';
 import ConfigurationComponentsMode from './ConfigurationComponentsMode';
 import ConfigurationUiMode from './ConfigurationUiMode';
 import {
+  BigLightBlueButton,
   BlueButton,
   TypographyMontserrat500,
   TypographyMontserrat600
@@ -139,6 +140,17 @@ const WidgetConfigurationModal = ({
         {selectedMode === 'CSS UI' && <ConfigurationCssUiMode />}
         {selectedMode === 'Filter' && <ConfigurationFilterMode />}
         {/* {selectedMode === 'UI' && <ConfigurationUiMode />} */}
+        <Stack
+          direction={'row'}
+          sx={{ width: '100%', justifyContent: 'end', marginTop: '24px' }}
+        >
+          <BigLightBlueButton
+            disableTouchRipple={true}
+            onClick={handleCloseModal}
+          >
+            Save
+          </BigLightBlueButton>
+        </Stack>
       </Box>
     </Modal>
   );

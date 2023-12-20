@@ -9,6 +9,7 @@ import { EmployeeRowUser } from './EmployeeRowUser';
 import { employeerFakeUsers } from '../FakeData';
 import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
 import { PlusIcon } from '@/public/icons/Plus.icon';
+import { InfoIcon } from '@/public/icons/Info.icon';
 
 interface EmployeeTableProps {
   openModal: (value: boolean) => void;

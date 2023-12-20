@@ -66,7 +66,7 @@ export const MyProfileCard = ({ companyName }: { companyName: string }) => {
             Post: Administrator
           </TypographyMontserrat500>
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            Number phone: +7 (000) 000-00-00
+            Phone number: +7 (000) 000-00-00
           </TypographyMontserrat500>
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             E-mail: example@mail.com

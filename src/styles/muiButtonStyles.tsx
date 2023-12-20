@@ -102,7 +102,7 @@ const MediumButton = styled(Button, {
   justifyContent: 'center',
   alignItems: 'center',
   flexShrink: '0',
-  textTransform: 'capitalize',
+  textTransform: 'initial',
   backgroundColor: selected ? lightButtonColor.active : lightButtonColor.normal,
   '&.MuiButton-root': {
     '&:hover': {

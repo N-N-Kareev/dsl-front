@@ -4,7 +4,7 @@ import SingleSelect from './SingleSelect';
 import { useState } from 'react';
 
 const ConfigurationFilterMode = () => {
-  const [openedSelect, setOpenedSelect] = useState<number | null>(null);
+  const [openedSelect, setOpenedSelect] = useState<number | null>(1);
 
   const handleSingleSelectOpen = ({
     singleSelectKey

@@ -69,7 +69,7 @@ export const WidgetInfoModal = ({
           }}
         >
           <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-            Widget
+            Info
           </TypographyMontserrat500>
           <BlueButton
             disableTouchRipple={true}
@@ -164,7 +164,7 @@ export const WidgetInfoModal = ({
                 height: '145px',
                 padding: '12px 0',
                 borderRadius: '10px',
-                backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                backgroundColor: '#FFFFFF26',
                 border: '1px solid rgba(255, 255, 255, 0.15)'
               }}
             >
@@ -187,7 +187,8 @@ export const WidgetInfoModal = ({
                 <MediumMUIButton
                   sx={{
                     width: '250px',
-                    height: '34px'
+                    height: '34px',
+                    textTransform: 'initial'
                   }}
                 >
                   <Stack
@@ -197,7 +198,7 @@ export const WidgetInfoModal = ({
                   >
                     <PlusInCircle />
                     <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                      Add new group
+                      Add a new group
                     </TypographyMontserrat500>
                   </Stack>
                 </MediumMUIButton>

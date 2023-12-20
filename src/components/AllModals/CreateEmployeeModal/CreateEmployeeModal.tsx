@@ -75,24 +75,6 @@ export const CreateEmployeeModal = ({
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
-              Name*
-            </TypographyMontserrat500>
-            <TextFieldConfCustom
-              placeholder='Enter name'
-              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-              variant='outlined'
-              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-            />
-          </Stack>
-          <Stack
-            flexDirection={'column'}
-            sx={{
-              width: '100%',
-              borderRadius: '6px',
-              gap: '6px'
-            }}
-          >
-            <TypographyMontserrat500 fontSize={'14px'}>
               Last name*
             </TypographyMontserrat500>
             <TextFieldConfCustom
@@ -115,6 +97,24 @@ export const CreateEmployeeModal = ({
             </TypographyMontserrat500>
             <TextFieldConfCustom
               placeholder='Enter e-mail'
+              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
+              variant='outlined'
+              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+            />
+          </Stack>
+          <Stack
+            flexDirection={'column'}
+            sx={{
+              width: '100%',
+              borderRadius: '6px',
+              gap: '6px'
+            }}
+          >
+            <TypographyMontserrat500 fontSize={'14px'}>
+              Phone number
+            </TypographyMontserrat500>
+            <TextFieldConfCustom
+              placeholder='Enter phone number'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
