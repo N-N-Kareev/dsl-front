@@ -13,6 +13,7 @@ import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 import { ClosedLink, IconButtonStyled, Title } from './style';
 import { PropsTwo } from './interface';
 import { useRouter } from 'next/navigation';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
   const [url, setUrl] = useState<string>('');
@@ -179,7 +180,7 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                     whiteSpace: 'nowrap'
                   }}
                   onClick={() => {
-                    router.push(item.path);
+                    router.push(sanitizePath(item.path));
                   }}
                 >
                   {item.icon}
@@ -273,7 +274,9 @@ export const SideBar = ({ openBar, setOpenBar }: PropsTwo): JSX.Element => {
                                         key={subSubIndex}
                                         disableTouchRipple={true}
                                         onClick={() => {
-                                          router.push(subSubItem.path);
+                                          router.push(
+                                            sanitizePath(subSubItem.path)
+                                          );
                                         }}
                                       >
                                         <Box

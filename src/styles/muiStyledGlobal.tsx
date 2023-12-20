@@ -116,7 +116,14 @@ const NumberBox = styled(Box)(({}) => ({
 const IconButtonWithoutBackground = styled(IconButton)(({}) => ({
   width: '24px',
   height: '24px',
-  padding: '0'
+  padding: '0',
+  backgroundColor: 'transparent',
+  '&:hover': {
+    backgroundColor: 'transparent'
+  },
+  '&:active': {
+    backgroundColor: 'transparent'
+  }
 }));
 
 const CenterBox = styled(Box)(({}) => ({

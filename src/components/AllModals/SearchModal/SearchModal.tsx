@@ -11,6 +11,7 @@ import { SearchIcon } from '@/public/icons/Search.icon';
 import { useRouter } from 'next/navigation';
 import { FilterButton, FullScreenButton, input } from '../../Header/style';
 import { CodeEditor } from '../../CodeEditor/CodeEditor';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const SearchModal = ({
   search,
@@ -107,7 +108,7 @@ export const SearchModal = ({
           >
             <FullScreenButton
               onClick={() => {
-                router.push('/search_scripts');
+                router.push(sanitizePath('/search_scripts'));
               }}
             >
               <FullScreenIcon />

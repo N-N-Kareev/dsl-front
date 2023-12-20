@@ -25,7 +25,6 @@ export const ActivitiesHeader = ({
   componentList
 }: ActivitiesHeaderProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  // console.log(subTitle);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };

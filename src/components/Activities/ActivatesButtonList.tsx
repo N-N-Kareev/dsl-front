@@ -16,7 +16,6 @@ export const ActivatesButtonList = ({
   filter
 }: ActivatesButtonListProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  console.log(filter);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };

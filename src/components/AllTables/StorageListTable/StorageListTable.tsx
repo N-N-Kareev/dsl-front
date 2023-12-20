@@ -11,6 +11,7 @@ import {
 import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { headerTitles } from './constants';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const StorageListTable = ({
   dataPage
@@ -57,7 +58,7 @@ export const StorageListTable = ({
                     }}
                   >
                     <ChartOutlinedIcon />
-                    <BlueLink href='/viewing_dashboard_page/1'>
+                    <BlueLink href={sanitizePath('/viewing_dashboard_page/1')}>
                       {row.name}
                     </BlueLink>
                   </Stack>

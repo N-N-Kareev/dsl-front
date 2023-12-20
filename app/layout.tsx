@@ -22,6 +22,8 @@ export default function RootLayout({
     }
   }, []);
 
+  console.log(process.env.NODE_ENV);
+
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href);
     const code = urlParams.get('code');

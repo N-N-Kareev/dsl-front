@@ -1,4 +1,4 @@
-import { Button, Checkbox } from '@mui/material';
+import { Button, Checkbox, IconButton } from '@mui/material';
 import { ButtonProps } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
@@ -196,3 +196,17 @@ export const CustomCheckbox = styled(Checkbox)({
     backgroundColor: 'transparent'
   }
 });
+
+export const LightBlueIconButton = styled(IconButton)(({}) => ({
+  width: '34px',
+  height: '34px',
+  borderRadius: '6px',
+  backgroundColor: '#4170FF',
+  padding: 0,
+  '&:hover': {
+    backgroundColor: '#547FFF'
+  },
+  '&:active': {
+    backgroundColor: '#6188FF'
+  }
+}));

@@ -1,3 +1,4 @@
+import { sanitizePath } from '@/src/helpers/basePrefix';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   BlueLink,
@@ -22,10 +23,9 @@ export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
       <TableCellStyled
         sx={{
           pl: '34px'
-          // height: '64px'
         }}
       >
-        <BlueLink href={path}>
+        <BlueLink href={sanitizePath(path)}>
           <TypographyMontserrat500 sx={{ fontSize: '14px', color: '#4170FF' }}>
             {name}
           </TypographyMontserrat500>
@@ -45,7 +45,6 @@ export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center'
-          // height: '64px'
         }}
         align='center'
       >

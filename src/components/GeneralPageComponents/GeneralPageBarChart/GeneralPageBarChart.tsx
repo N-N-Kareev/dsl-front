@@ -70,6 +70,7 @@ const GeneralPageBarChart = ({ height }: { height: string }) => {
                   family: 'Montserrat',
                   weight: 500
                 },
+                color: '#FFFFFF',
                 boxWidth: 10,
                 boxHeight: 10,
                 useBorderRadius: true,
@@ -79,7 +80,7 @@ const GeneralPageBarChart = ({ height }: { height: string }) => {
 
               position: 'bottom',
               maxHeight: 60,
-              align: 'center'
+              align: 'start'
             }
           }
         }

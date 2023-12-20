@@ -28,6 +28,7 @@ import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { QuestionIcon } from '@/public/icons/Question.icon';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
 import { CustomTooltip } from '@/src/styles/muiTooltipStyles';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
   const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
@@ -120,7 +121,7 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                     <BlueLink
                       sx={{ '&:hover': { cursor: 'pointer' } }}
                       onClick={() => {
-                        router.push('/widget_editor');
+                        router.push(sanitizePath('/widget_editor'));
                       }}
                     >
                       {row.name}
