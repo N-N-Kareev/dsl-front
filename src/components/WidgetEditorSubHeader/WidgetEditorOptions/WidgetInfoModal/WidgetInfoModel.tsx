@@ -86,7 +86,6 @@ export const WidgetInfoModal = ({
             <TextFieldConfCustom
               sx={{ mt: '6px' }}
               variant='outlined'
-              // multiline={ false}
               inputProps={{
                 style: { minHeight: '34px', padding: '0 14px' }
               }}
