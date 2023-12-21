@@ -208,9 +208,9 @@ export const openSideBar = [
           },
           {
             position: 3,
-            path: '/404',
+            path: '/storage_list',
             icon: <DataIcon />,
-            title: 'Data',
+            title: 'List of storage',
             subMenu: null
           }
         ]
@@ -223,35 +223,42 @@ export const openSideBar = [
         subMenu: [
           {
             position: 3,
-            path: '/',
+            path: '/script_editor',
             icon: <AddDatabaseIcon />,
             title: 'Create a script',
             subMenu: null
           },
           {
             position: 3,
-            path: '/',
+            path: '/widget_editor',
             icon: <AddChartIcon />,
             title: 'Create a widget',
             subMenu: null
           },
           {
             position: 3,
-            path: '/',
+            path: '/404',
+            icon: <HeroIcon />,
+            title: 'Create a Template',
+            subMenu: null
+          },
+          {
+            position: 3,
+            path: '/404',
             icon: <AddWidgetIcon />,
             title: 'Create a dashboard',
             subMenu: null
           },
           {
             position: 3,
-            path: '/',
+            path: '/404',
             icon: <DataPlusIcon />,
             title: 'Create data',
             subMenu: null
           },
           {
             position: 3,
-            path: '/',
+            path: '/scripts',
             icon: <DatabaseIcon />,
             title: 'List of scripts',
             subMenu: null
@@ -265,6 +272,13 @@ export const openSideBar = [
           },
           {
             position: 3,
+            path: '/404',
+            icon: <ProjectIcon />,
+            title: 'List of Template',
+            subMenu: null
+          },
+          {
+            position: 3,
             path: '/dashboards',
             icon: <WidgetsIcon />,
             title: 'List of dashboards',
@@ -272,16 +286,16 @@ export const openSideBar = [
           },
           {
             position: 3,
-            path: '/',
+            path: '/scripts_library',
             icon: <LibraryIcon />,
             title: 'Library',
             subMenu: null
           },
           {
             position: 3,
-            path: '/',
+            path: '/storage_list',
             icon: <DataIcon />,
-            title: 'Data',
+            title: 'List of storage',
             subMenu: null
           }
         ]

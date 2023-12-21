@@ -1,6 +1,6 @@
 export const getCompanyRequest = async (redirect: boolean) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
-  const accessToken = localStorage.getItem('accessToken');
+  const accessToken = sessionStorage.getItem('accessToken');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   if (!accessToken) {

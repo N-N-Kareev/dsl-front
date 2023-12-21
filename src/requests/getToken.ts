@@ -18,7 +18,7 @@ export const getToken = async (codeInUrl: string | null) => {
       });
       if (response.ok) {
         const data = await response.json();
-        localStorage.setItem('accessToken', data.access_token);
+        sessionStorage.setItem('accessToken', data.access_token);
         window.location.href = redirectUrl;
       } else {
         console.error('Failed to fetch data');

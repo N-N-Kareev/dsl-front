@@ -16,7 +16,7 @@ export default function RootLayout({
   const loginUrl = String(process.env.NEXT_PUBLIC_LOGIN_URL);
 
   useEffect(() => {
-    const accessToken = localStorage.getItem('accessToken');
+    const accessToken = sessionStorage.getItem('accessToken');
     if (!accessToken) {
       window.location.href = loginUrl;
     }
