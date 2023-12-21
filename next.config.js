@@ -2,6 +2,7 @@
 
 const nextConfig = {
   // assetPrefix: '/lowcode/',
+  //don't delete this line ^^^^
   reactStrictMode: false,
   compiler: {
     styledComponents: {
