@@ -5,7 +5,7 @@ import { Header } from '@/src/components/Header/Header';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { IconButton, Stack } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { buttons } from './constants';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
@@ -13,11 +13,22 @@ import { PlusIcon } from '@/public/icons/Plus.icon';
 import { DataAccessTable } from '@/src/components/AllTables/DataAccessTable/DataAccessTable';
 import { ComponentAccessTable } from '@/src/components/AllTables/ComponentAccessTable/ComponentAccessTable';
 import { StorageAccessTable } from '@/src/components/AllTables/StorageAccessTable/StorageAccessTable';
+import { store } from '@/src/store/store';
+import { getCompany } from '@/src/store/actions/getCompany';
+import { Company } from '@/src/store/counter/companySlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
 
 export default function AccessSettings(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
   const [activeButton, setActiveButton] = useState<string>('Administrator');
   const [createRole, setCreateRole] = useState<boolean>(false);
+
+  useEffect(() => {
+    store.dispatch(getCompany(false));
+  }, []);
+
+  const company: Company = useSelector((state: State) => state.company);
 
   return (
     <WrapperBox>
@@ -31,6 +42,7 @@ export default function AccessSettings(): JSX.Element {
           setOpenBar={setOpenBar}
         />
         <AccessSettingsSubHeader
+          companyName={company.name}
           createRole={createRole}
           setCreateRole={setCreateRole}
         />

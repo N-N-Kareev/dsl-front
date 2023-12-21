@@ -8,14 +8,25 @@ import { SideBar } from '@/src/components/SideBar/SideBar';
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import dayjs from 'dayjs';
 import updateLocale from 'dayjs/plugin/updateLocale';
+import { store } from '@/src/store/store';
+import { getCompany } from '@/src/store/actions/getCompany';
+import { Company } from '@/src/store/counter/companySlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
 
 export default function Employee(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
   const [searchValue, setSearchValue] = useState('');
+
+  useEffect(() => {
+    store.dispatch(getCompany(false));
+  }, []);
+
+  const company: Company = useSelector((state: State) => state.company);
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchValue(event.target.value);
@@ -38,7 +49,7 @@ export default function Employee(): JSX.Element {
           useDepartmentMenu
         />
         <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <EmployeeHeader companyName='next' />
+          <EmployeeHeader companyName={company.name} />
           <EmployeeSearchBar
             value={searchValue}
             handleChange={handleInputChange}

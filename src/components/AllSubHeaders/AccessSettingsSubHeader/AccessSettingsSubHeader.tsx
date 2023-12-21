@@ -10,8 +10,10 @@ import { CreateRoleModal } from '../../AllModals/CreateRoleModal/CreateRoleModal
 
 export const AccessSettingsSubHeader = ({
   createRole,
+  companyName,
   setCreateRole
 }: {
+  companyName: string;
   createRole: boolean;
   setCreateRole: React.Dispatch<React.SetStateAction<boolean>>;
 }): JSX.Element => {
@@ -47,7 +49,7 @@ export const AccessSettingsSubHeader = ({
             Company:
           </TypographyMontserrat500>
           <TypographyMontserrat600 sx={{ fontSize: '16px' }}>
-            Next
+            {companyName}
           </TypographyMontserrat600>
         </Stack>
       </Stack>
