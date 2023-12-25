@@ -1,27 +1,5 @@
-import {
-  Box,
-  Button,
-  IconButton,
-  MenuItem,
-  TextField,
-  Typography
-} from '@mui/material';
+import { Box, Button, IconButton, MenuItem, TextField } from '@mui/material';
 import { styled } from '@mui/material/styles';
-
-const TypographyMontserrat500 = styled(Typography)(({}) => ({
-  color: '#FFFFFF',
-  fontFamily: 'Montserrat',
-  fontStyle: 'normal',
-  fontWeight: '500'
-}));
-
-const TypographyMontserrat600 = styled(Typography)(({}) => ({
-  color: '#FFFFFF',
-  fontFamily: 'Montserrat',
-  fontStyle: 'normal',
-  fontWeight: '600',
-  textTransform: 'capitalize'
-}));
 
 const ButtonMediumRounded = styled(Button, {
   shouldForwardProp: (prop) => prop !== 'primary' && prop !== 'enabled'
@@ -143,8 +121,6 @@ const SingleElementRounded = styled(Button)(({}) => ({
 
 export {
   ButtonMediumRounded,
-  TypographyMontserrat500,
-  TypographyMontserrat600,
   EditorWrapper,
   OptionsMenuItem,
   ConfigurationInnerButton,

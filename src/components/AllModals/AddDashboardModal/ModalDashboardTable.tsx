@@ -50,19 +50,38 @@ export const ModalDashboardTable = ({
             <TableRowStyled>
               <TableCellLeft
                 align='left'
-                sx={{ width: '150px', padding: '0 40px' }}
+                sx={{
+                  width: '500px',
+                  padding: '0 40px'
+                  // backgroundColor: 'red'
+                }}
               >
                 {'Name'}
               </TableCellLeft>
-              <TableCellStyled align='center'>{'Description'}</TableCellStyled>
-              <TableCellRight sx={{ width: '150px' }}>
+              <TableCellStyled
+                align='center'
+                sx={
+                  {
+                    // backgroundColor: 'orange'
+                  }
+                }
+              >
+                {'Description'}
+              </TableCellStyled>
+              <TableCellRight
+                sx={{
+                  width: '250px'
+                  // backgroundColor: 'yellow'
+                }}
+                align='center'
+              >
                 {'Number of widgets'}
               </TableCellRight>
             </TableRowStyled>
           </TableHead>
           <TableBody>
             {dataPage?.map((row: DashboardRowInterface, index: number) => (
-              <TableRowStyled>
+              <TableRowStyled key={index}>
                 <TableCellStyled
                   align='left'
                   sx={{ padding: '0 40px' }}
@@ -73,7 +92,11 @@ export const ModalDashboardTable = ({
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ width: '150px' }}
+                  sx={
+                    {
+                      // width: '150px'
+                    }
+                  }
                 >
                   <SmallIconButton
                     disableTouchRipple={true}
@@ -92,7 +115,10 @@ export const ModalDashboardTable = ({
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ width: '150px', padding: '0 40px' }}
+                  sx={{
+                    // width: '150px',
+                    padding: '0 40px'
+                  }}
                 >
                   <GridBox>
                     <NumberBox>
