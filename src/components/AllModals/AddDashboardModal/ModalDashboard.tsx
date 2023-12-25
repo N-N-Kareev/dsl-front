@@ -4,7 +4,10 @@ import { Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Pagination } from '../../Pagination/Pagination';
 import { ModalDashboardTable } from './ModalDashboardTable';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import {
+  TypographyMontserrat500,
+  TypographyMontserrat600
+} from '@/src/styles/muiStyledGlobal';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { CrossIcon } from '@/public/icons/Cross.icon';
 
@@ -51,9 +54,9 @@ export const ModalDashboard = ({
           marginBottom: '25px'
         }}
       >
-        <TypographyMontserrat500 fontSize={'14px'}>
+        <TypographyMontserrat600 fontSize={'16px'}>
           {'Select a new dashboard'}
-        </TypographyMontserrat500>
+        </TypographyMontserrat600>
         <SimpleMUIButton
           isicon
           verysmall
@@ -64,13 +67,18 @@ export const ModalDashboard = ({
           <CrossIcon />
         </SimpleMUIButton>
       </Stack>
-      {dataPage && <ModalDashboardTable dataPage={dataPage} />}
-      {dataPage && (
-        <Pagination
-          filteredData={filteredData}
-          handleChange={handleChange}
-        />
-      )}
+      <Stack
+        flexDirection={'column'}
+        sx={{ width: 'calc(100vw - 340px)' }}
+      >
+        {dataPage && <ModalDashboardTable dataPage={dataPage} />}
+        {dataPage && (
+          <Pagination
+            filteredData={filteredData}
+            handleChange={handleChange}
+          />
+        )}
+      </Stack>
     </Stack>
   );
 };
