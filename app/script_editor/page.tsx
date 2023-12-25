@@ -3,8 +3,12 @@
 import { Header } from '@/src/components/Header/Header';
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { SideBar } from '@/src/components/SideBar/SideBar';
-import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { Box, Grid, Stack } from '@mui/material';
+import {
+  BlueLink,
+  ContentWrapper,
+  WrapperBox
+} from '@/src/styles/muiStyledGlobal';
+import { Box, Button, Grid, Stack } from '@mui/material';
 import { useState } from 'react';
 import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
@@ -79,14 +83,25 @@ const ScriptEditor = () => {
                   >
                     <DocumentRegularIcon />
                     <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      File
+                      Startup Script
                     </TypographyMontserrat500>
                   </TabMUIButton>
                   <TabMUIButton
                     selected={editorMode === 'No errors'}
                     onClick={() => setEditorMode('No errors')}
+                    sx={{}}
                   >
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                    <TypographyMontserrat500
+                      sx={{
+                        fontSize: '14px',
+                        color: editorMode === 'No errors' ? '#FFF' : '#4170FF',
+                        '&:hover': {
+                          color: '#FFF'
+                        },
+                        width: '100%',
+                        height: '100%'
+                      }}
+                    >
                       No errors
                     </TypographyMontserrat500>
                   </TabMUIButton>

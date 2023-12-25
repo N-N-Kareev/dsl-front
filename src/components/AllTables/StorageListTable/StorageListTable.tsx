@@ -48,7 +48,7 @@ export const StorageListTable = ({
           <TableBody>
             {dataPage?.map((row, index) => (
               <TableRowStyled key={index}>
-                <TableCellStyled>
+                <TableCellStyled sx={{ height: '64px' }}>
                   <Stack
                     direction={'row'}
                     sx={{
@@ -63,16 +63,30 @@ export const StorageListTable = ({
                     </BlueLink>
                   </Stack>
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ height: '64px' }}
+                >
                   {row.createdDate}
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ height: '64px' }}
+                >
                   {row.modifiedDate}
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ height: '64px' }}
+                >
                   {row.modifiedBy}
                 </TableCellStyled>
-                <TableCellStyled align='center'>{row.type}</TableCellStyled>
+                <TableCellStyled
+                  align='center'
+                  sx={{ height: '64px' }}
+                >
+                  {row.type}
+                </TableCellStyled>
                 <TableCellStyled sx={{ paddingLeft: '40px' }}>
                   {row.group}
                 </TableCellStyled>

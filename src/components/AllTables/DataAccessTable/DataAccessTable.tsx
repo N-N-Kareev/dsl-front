@@ -8,10 +8,22 @@ import {
   TableStyled,
   WhiteIconButton
 } from '@/src/styles/muiStyledGlobal';
-import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
+import {
+  Box,
+  Grid,
+  Stack,
+  Tab,
+  Table,
+  TableBody,
+  TableContainer,
+  TableHead
+} from '@mui/material';
 import { dataBody } from './constants';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
+import { height } from '@mui/system';
+import { table } from 'console';
+import { DataAccessTableRow } from './DataAccessTableRow';
 
 export const DataAccessTable = (): JSX.Element => {
   return (
@@ -25,7 +37,7 @@ export const DataAccessTable = (): JSX.Element => {
       <Stack
         direction={'row'}
         sx={{
-          width: '100%',
+          // width: '100%',
           justifyContent: 'space-between',
           alignItems: 'center',
           height: '40px'
@@ -34,18 +46,22 @@ export const DataAccessTable = (): JSX.Element => {
         <TypographyMontserrat500 sx={{ fontSize: '20px' }}>
           Data Access
         </TypographyMontserrat500>
-        <WhiteIconButton disableTouchRipple={true}>
-          <FullScreenGreyIcon />
-        </WhiteIconButton>
       </Stack>
+
       <TableContainer>
-        <TableStyled>
+        <Table
+          sx={{
+            borderCollapse: 'separate',
+            borderSpacing: '0 4px'
+          }}
+        >
           <TableHead>
             <TableRowStyled>
               <TableCellStyled
                 align='left'
                 sx={{
-                  paddingLeft: '34px'
+                  paddingLeft: '34px',
+                  width: '50%'
                 }}
               >
                 Object
@@ -80,37 +96,15 @@ export const DataAccessTable = (): JSX.Element => {
           </TableHead>
           <TableBody>
             {dataBody.map((item, index) => (
-              <TableRowStyled key={index}>
-                <TableCellStyled sx={{ paddingLeft: item.padding }}>
-                  <Stack
-                    direction={'row'}
-                    sx={{
-                      gap: '8px',
-                      alignItems: 'center'
-                    }}
-                  >
-                    <IconButtonWithoutBackground disableTouchRipple={true}>
-                      <ArrowUpIcon />
-                    </IconButtonWithoutBackground>
-                    {item.object}
-                  </Stack>
-                </TableCellStyled>
-                <TableCellStyled
-                  align='right'
-                  sx={{ paddingRight: '40px' }}
-                >
-                  <CustomCheckbox />
-                </TableCellStyled>
-                <TableCellStyled
-                  align='center'
-                  sx={{ paddingRight: '30px' }}
-                >
-                  <CustomCheckbox />
-                </TableCellStyled>
-              </TableRowStyled>
+              <DataAccessTableRow
+                object={item.object}
+                child={item.child}
+                padding={20}
+                key={index}
+              />
             ))}
           </TableBody>
-        </TableStyled>
+        </Table>
       </TableContainer>
     </Stack>
   );

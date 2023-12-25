@@ -8,6 +8,7 @@ import {
 import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { dataTable, titles } from './constants';
+import { StorageAccessTableRow } from './StorageAccessTableRow';
 
 export const StorageAccessTable = (): JSX.Element => {
   return (
@@ -31,14 +32,15 @@ export const StorageAccessTable = (): JSX.Element => {
           Storage Access
         </TypographyMontserrat500>
       </Stack>
-      <TableContainer>
+      <TableContainer sx={{ boxSizing: 'border-box' }}>
         <TableStyled>
           <TableHead>
             <TableRowStyled>
               <TableCellStyled
                 align='left'
                 sx={{
-                  paddingLeft: '34px'
+                  paddingLeft: '34px',
+                  width: '25%'
                 }}
               >
                 Object
@@ -65,41 +67,17 @@ export const StorageAccessTable = (): JSX.Element => {
           </TableHead>
           <TableBody>
             {dataTable.map((item, index) => (
-              <TableRowStyled key={index}>
-                <TableCellStyled sx={{ paddingLeft: '37px' }}>
-                  {item.object}
-                </TableCellStyled>
-                <TableCellStyled
-                  align='right'
-                  sx={{ paddingRight: '50px' }}
-                >
-                  <CustomCheckbox />
-                </TableCellStyled>
-                <TableCellStyled
-                  align='right'
-                  sx={{ paddingRight: '50px' }}
-                >
-                  <CustomCheckbox />
-                </TableCellStyled>
-                <TableCellStyled
-                  align='right'
-                  sx={{ paddingRight: '45px' }}
-                >
-                  <CustomCheckbox />
-                </TableCellStyled>
-                <TableCellStyled
-                  align='right'
-                  sx={{ paddingRight: '45px' }}
-                >
-                  <CustomCheckbox />
-                </TableCellStyled>
-                <TableCellStyled
-                  align='right'
-                  sx={{ paddingRight: '45px' }}
-                >
-                  <CustomCheckbox />
-                </TableCellStyled>
-              </TableRowStyled>
+              <StorageAccessTableRow
+                object={item.object}
+                isImport={item.isImport}
+                isExport={item.isExport}
+                add={item.add}
+                white={item.white}
+                read={item.read}
+                chidlren={item.children}
+                padding={0}
+                key={index}
+              />
             ))}
           </TableBody>
         </TableStyled>

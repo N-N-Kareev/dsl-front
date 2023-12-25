@@ -17,9 +17,11 @@ export const jsCodeTheme = createTheme({
   styles: [
     { tag: t.comment, color: '#787b8099' },
     { tag: t.variableName, color: '#FFF' },
-    { tag: [t.string, t.special(t.brace)], color: '#FF6A3E' },
+    { tag: [t.string], color: '#FF6A3E' },
     { tag: t.keyword, color: '#4170FF' },
     { tag: t.operator, color: '#FFF' },
-    { tag: t.propertyName, color: '#FFF' }
+    { tag: t.propertyName, color: '#FFF' },
+    { tag: t.number, color: '#FABF52' },
+    { tag: t.namespace, color: '#5BE1F3' },
   ]
 });
