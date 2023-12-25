@@ -23,31 +23,25 @@ export const StorageListTable = ({
       <TableContainer>
         <TableStyled>
           <TableHead>
-            <TableRowStyled>
-              <TableCellLeft
-                sx={{ height: '44px', paddingTop: '0', paddingBottom: '0' }}
-              >
-                Name
-              </TableCellLeft>
+            <TableRowStyled sx={{ height: '44px' }}>
+              <TableCellLeft>Name</TableCellLeft>
               {headerTitles.map((item, index) => (
                 <TableCellStyled
                   key={index}
                   align='center'
-                  sx={{ height: '44px', paddingTop: '0', paddingBottom: '0' }}
                 >
                   {item}
                 </TableCellStyled>
               ))}
-              <TableCellRight
-                sx={{ height: '44px', paddingTop: '0', paddingBottom: '0' }}
-              >
-                Group
-              </TableCellRight>
+              <TableCellRight>Group</TableCellRight>
             </TableRowStyled>
           </TableHead>
           <TableBody>
             {dataPage?.map((row, index) => (
-              <TableRowStyled key={index}>
+              <TableRowStyled
+                key={index}
+                sx={{ height: '64px' }}
+              >
                 <TableCellStyled>
                   <Stack
                     direction={'row'}
