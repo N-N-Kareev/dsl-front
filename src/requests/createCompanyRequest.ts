@@ -9,7 +9,7 @@ export const createCompanyRequest = async (
   const accessToken = sessionStorage.getItem('accessToken');
 
   if (!accessToken) {
-    window.open('http://localhost:8080/');
+    window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
     return null;
   } else {
     const headers = {
@@ -18,7 +18,7 @@ export const createCompanyRequest = async (
     };
 
     try {
-      const response: Response = await fetch(`${API_URL}/companies/companies`, {
+      const response: Response = await fetch(`${API_URL}/companies`, {
         method: 'POST',
         headers,
         body: JSON.stringify({ name, email, phone, address, website })
@@ -29,7 +29,7 @@ export const createCompanyRequest = async (
       if (response.status === 200) {
         return data;
       } else {
-        window.location.href = 'http://localhost:8080/create_company';
+        window.location.href = `${process.env.NEXT_PUBLIC_REDIRECT_URL}create_company`;
       }
     } catch (e) {
       return console.log(e);

@@ -15,6 +15,8 @@ import { getCompany } from '@/src/store/actions/getCompany';
 import { Company } from '@/src/store/counter/companySlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
+import { getUser } from '@/src/store/actions/getUser';
+import { User } from '@/src/store/counter/userSlice';
 
 export default function MyProfile(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
@@ -25,6 +27,14 @@ export default function MyProfile(): JSX.Element {
   const [filteredData, setFilteredData] = useState<
     ScriptTableRowInterface[] | []
   >([]);
+  const [role, setRole] = useState<string>('');
+
+  useEffect(() => {
+    const roleName = sessionStorage.getItem('roleName');
+    if (roleName) {
+      setRole(roleName);
+    }
+  }, []);
 
   useEffect(() => {
     const startIndex = (page - 1) * 8;
@@ -38,8 +48,10 @@ export default function MyProfile(): JSX.Element {
 
   useEffect(() => {
     store.dispatch(getCompany(false));
+    store.dispatch(getUser());
   }, []);
 
+  const user: User = useSelector((state: State) => state.user);
   const company: Company = useSelector((state: State) => state.company);
 
   return (
@@ -75,7 +87,11 @@ export default function MyProfile(): JSX.Element {
               My profile
             </TypographyMontserrat500>
           </Box>
-          <MyProfileCard companyName={company.name} />
+          <MyProfileCard
+            user={user}
+            role={role}
+            companyName={company.name}
+          />
           <MyProfileLogs />
           <MyProfileNotification />
         </Box>
