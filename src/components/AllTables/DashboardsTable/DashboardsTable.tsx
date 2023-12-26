@@ -72,7 +72,10 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
           </TableHead>
           <TableBody>
             {dataPage?.map((row: any, index: number) => (
-              <TableRowStyled key={index}>
+              <TableRowStyled
+                key={index}
+                sx={{ height: '64px' }}
+              >
                 <TableCellStyled>
                   <BlueLink
                     padding='24px'

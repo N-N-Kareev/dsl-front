@@ -3,7 +3,8 @@ import {
   TableWrapperBox,
   TableStyled,
   TableRowStyled,
-  TableCellStyled
+  TableCellStyled,
+  BlueLink
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody } from '@mui/material';
 
@@ -62,7 +63,7 @@ export const ActivitiesTableAll = ({
                     width: '10%'
                   }}
                 >
-                  {item.name}
+                  <BlueLink>{item.name}</BlueLink>
                 </TableCellStyled>
                 <TableCellStyled
                   sx={{

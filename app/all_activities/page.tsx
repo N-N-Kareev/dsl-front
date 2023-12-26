@@ -93,6 +93,7 @@ export default function AllActivities() {
           'Storage/Card'
         ].includes(filter) && (
           <ActionTable
+            // seeEmployee
             isAllActivities
             dataPage={dataPage}
           />

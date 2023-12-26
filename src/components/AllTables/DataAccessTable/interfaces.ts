@@ -1,4 +1,4 @@
 export interface DataBody {
   object: string;
-  padding: string;
+  child: DataBody[] | null
 }

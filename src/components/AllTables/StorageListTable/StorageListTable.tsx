@@ -57,16 +57,30 @@ export const StorageListTable = ({
                     </BlueLink>
                   </Stack>
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ height: '64px' }}
+                >
                   {row.createdDate}
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ height: '64px' }}
+                >
                   {row.modifiedDate}
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ height: '64px' }}
+                >
                   {row.modifiedBy}
                 </TableCellStyled>
-                <TableCellStyled align='center'>{row.type}</TableCellStyled>
+                <TableCellStyled
+                  align='center'
+                  sx={{ height: '64px' }}
+                >
+                  {row.type}
+                </TableCellStyled>
                 <TableCellStyled sx={{ paddingLeft: '40px' }}>
                   {row.group}
                 </TableCellStyled>

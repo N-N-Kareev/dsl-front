@@ -7,6 +7,12 @@ import ScriptEditorCollaboration from './Buttons/ScriptEditorCollaboration/Scrip
 import { ButtonMediumRounded } from '@/src/styles/muiEditorStyles';
 import ScriptEditorCopyBtn from './Buttons/ScriptEditorCopyBtn/ScriptEditorCopyBtn';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import {
+  BackMUIButton,
+  MediumMUIButton,
+  SimpleMUIButton
+} from '@/src/styles/muiButtonStyles';
+import CopyIcon from '@/public/icons/scriptEditor/Copy.icon';
 
 const ScriptEditorSubHeader = ({ pageName }: { pageName: string }) => {
   return (
@@ -45,23 +51,20 @@ const ScriptEditorSubHeader = ({ pageName }: { pageName: string }) => {
         flexDirection={'row'}
         gap={'14px'}
       >
-        <ScriptEditorCopyBtn isAvaliable={false} />
-        <ButtonMediumRounded
-          disableTouchRipple={true}
-          primary={false}
-        >
+        <SimpleMUIButton isicon>
+          <CopyIcon />
+        </SimpleMUIButton>
+
+        <BackMUIButton>
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Back
           </TypographyMontserrat500>
-        </ButtonMediumRounded>
-        <ButtonMediumRounded
-          disableTouchRipple={true}
-          primary
-        >
+        </BackMUIButton>
+        <MediumMUIButton>
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Save
           </TypographyMontserrat500>
-        </ButtonMediumRounded>
+        </MediumMUIButton>
       </Stack>
     </Box>
   );

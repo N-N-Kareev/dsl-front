@@ -2,7 +2,7 @@
 
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Box, Button, Stack } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AddDashboardModal from '../../AllModals/AddDashboardModal/AddDashboardModal';
 
 export const GeneralSubHeader = ({
@@ -15,6 +15,14 @@ export const GeneralSubHeader = ({
   subHeaderPadding: string;
 }) => {
   const [openDashboardModal, setOpenDashboardModal] = useState<boolean>(false);
+  const [role, setRole] = useState<string>('');
+
+  useEffect(() => {
+    const roleName = sessionStorage.getItem('roleName');
+    if (roleName) {
+      setRole(roleName);
+    }
+  }, []);
 
   const handleDasahboardModalOpen = () => {
     setOpenDashboardModal(true);
@@ -67,22 +75,24 @@ export const GeneralSubHeader = ({
           </TypographyMontserrat500>
         </Stack>
       </Stack>
-      <Button
-        sx={{
-          width: '200px',
-          height: '44px',
-          borderRadius: '6px',
-          backgroundColor: '#4170FF',
-          textTransform: 'capitalize'
-        }}
-        onClick={() => {
-          handleDasahboardModalOpen();
-        }}
-      >
-        <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-          Add dashboard
-        </TypographyMontserrat500>
-      </Button>
+      {role === 'Administrator' && (
+        <Button
+          sx={{
+            width: '200px',
+            height: '44px',
+            borderRadius: '6px',
+            backgroundColor: '#4170FF',
+            textTransform: 'capitalize'
+          }}
+          onClick={() => {
+            handleDasahboardModalOpen();
+          }}
+        >
+          <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+            Add dashboard
+          </TypographyMontserrat500>
+        </Button>
+      )}
     </Stack>
   );
 };

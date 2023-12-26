@@ -5,6 +5,7 @@ import './globals.css';
 import { getToken } from '@/src/requests/getToken';
 import { Provider } from 'react-redux';
 import { store } from '@/src/store/store';
+import { getRole } from '@/src/requests/getRole';
 
 export default function RootLayout({
   children
@@ -31,6 +32,10 @@ export default function RootLayout({
   useEffect(() => {
     getToken(codeInUrl);
   }, [codeInUrl]);
+
+  useEffect(() => {
+    getRole();
+  }, []);
 
   return (
     <html lang='en'>
