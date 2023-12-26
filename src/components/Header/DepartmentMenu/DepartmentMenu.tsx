@@ -13,19 +13,9 @@ import { useQuery } from 'react-query';
 import { useSelector } from 'react-redux';
 import { CustomSnackBar } from '../../CustomSnackBar/CustomSnackBar';
 
-const DepartmentMenu = () => {
+const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
   const [anchorElMenu, setAnchorElMenu] = useState<null | HTMLElement>(null);
   const openMenu = Boolean(anchorElMenu);
-
-  useEffect(() => {
-    store.dispatch(getDepartments());
-
-    sessionStorage.setItem('departmentId', departments[0]?.id);
-  }, []);
-
-  const departments: Department[] = useSelector(
-    (state: State) => state.departments
-  );
 
   const [menuOption, setMenuOption] = useState<string>(departments[0]?.name);
 
