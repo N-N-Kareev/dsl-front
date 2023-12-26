@@ -1,5 +1,7 @@
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { PasteImageIcon } from '@/public/icons/generalPage/PasteImage.icon';
+import { createDepartment } from '@/src/store/actions/createDepartment';
+import { store } from '@/src/store/store';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
@@ -9,6 +11,7 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 import { Box, Modal, Stack } from '@mui/material';
+import { ChangeEvent, useState } from 'react';
 
 const AddDepartmentModal = ({
   openModal,
@@ -17,6 +20,12 @@ const AddDepartmentModal = ({
   openModal: boolean;
   handleCloseModal: () => void;
 }) => {
+  const [name, setName] = useState<string>('');
+
+  const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
+    setName(e.target.value);
+  };
+
   return (
     <Modal
       open={openModal}
@@ -88,6 +97,7 @@ const AddDepartmentModal = ({
               {'Department name'}
             </TypographyMontserrat500>
             <TextFieldConfCustom
+              onChange={handleChangeName}
               placeholder='Enter department name'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
@@ -99,10 +109,21 @@ const AddDepartmentModal = ({
             gap={'14px'}
             sx={{ width: '100%', justifyContent: 'end' }}
           >
-            <GrayButton sx={{ height: '44px', width: '140px' }}>
+            <GrayButton
+              onClick={() => {
+                handleCloseModal();
+              }}
+              sx={{ height: '44px', width: '140px' }}
+            >
               <TypographyMontserrat500>{'Back'}</TypographyMontserrat500>
             </GrayButton>
-            <SimpleMUIButton sx={{ height: '44px' }}>
+            <SimpleMUIButton
+              sx={{ height: '44px' }}
+              onClick={() => {
+                store.dispatch(createDepartment(name));
+                handleCloseModal();
+              }}
+            >
               <TypographyMontserrat500>{'Save'}</TypographyMontserrat500>
             </SimpleMUIButton>
           </Stack>

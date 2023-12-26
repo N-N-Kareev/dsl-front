@@ -21,11 +21,11 @@ export const getCompanyRequest = async (redirect: boolean) => {
 
       if (response.status === 200) {
         if (redirect) {
-          window.location.href = `${redirectUrl}/general`;
+          window.location.href = `${redirectUrl}general`;
         }
         return data;
       } else {
-        window.location.href = `${redirectUrl}/create_company`;
+        window.location.href = `${redirectUrl}create_company`;
       }
     } catch (e) {
       return console.log(e);

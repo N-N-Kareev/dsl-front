@@ -18,6 +18,8 @@ import { getCompany } from '@/src/store/actions/getCompany';
 import { Company } from '@/src/store/counter/companySlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
+import { getUser } from '@/src/store/actions/getUser';
+import { User } from '@/src/store/counter/userSlice';
 
 export default function GeneralPage(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
@@ -25,9 +27,11 @@ export default function GeneralPage(): JSX.Element {
   const tileHeight: string = 'calc((100vh - 300px) / 2)';
 
   useEffect(() => {
+    store.dispatch(getUser());
     store.dispatch(getCompany(false));
   }, []);
 
+  const user: User = useSelector((state: State) => state.user);
   const company: Company = useSelector((state: State) => state.company);
 
   return (
@@ -53,7 +57,7 @@ export default function GeneralPage(): JSX.Element {
         >
           {' '}
           <GeneralSubHeader
-            name='Nikita'
+            name={user.firstName}
             companyName={company.name}
             subHeaderPadding='42px 40px 43px 40px'
           />

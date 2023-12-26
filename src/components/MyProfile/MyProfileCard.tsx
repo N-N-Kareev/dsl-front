@@ -8,8 +8,17 @@ import { Avatar, Divider, IconButton } from '@mui/material';
 import { Stack } from '@mui/system';
 import { EditProfileModal } from '../AllModals/EditProfileModal/EditProfileModal';
 import { useState } from 'react';
+import { User } from '@/src/store/counter/userSlice';
 
-export const MyProfileCard = ({ companyName }: { companyName: string }) => {
+export const MyProfileCard = ({
+  companyName,
+  user,
+  role
+}: {
+  companyName: string;
+  user: User;
+  role: string;
+}) => {
   const [open, setOpen] = useState(false);
   return (
     <TableWrapperBox>
@@ -27,7 +36,7 @@ export const MyProfileCard = ({ companyName }: { companyName: string }) => {
         }}
       >
         <Avatar
-          alt='Remy Sharp'
+          alt={user.firstName}
           src='/static/images/avatar/1.jpg'
           sx={{ width: 180, height: 180 }}
         />
@@ -44,7 +53,7 @@ export const MyProfileCard = ({ companyName }: { companyName: string }) => {
               direction={'row'}
             >
               <TypographyMontserrat600 sx={{ fontSize: '20px' }}>
-                Ivan Petrov
+                {`${user.firstName} ${user.lastName}`}
               </TypographyMontserrat600>
               <Divider
                 sx={{ width: '32px', background: 'rgba(255, 255, 255, 0.15)' }}
@@ -63,16 +72,16 @@ export const MyProfileCard = ({ companyName }: { companyName: string }) => {
           </Stack>
           <Divider sx={{ background: 'rgba(255, 255, 255, 0.15)' }} />
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            Post: Administrator
+            {`Post: ${role}`}
           </TypographyMontserrat500>
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            Phone number: +7 (000) 000-00-00
+            {`Phone number: ${user.phone ? user.phone : '-'}`}
           </TypographyMontserrat500>
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            E-mail: example@mail.com
+            {`E-mail: ${user.email ? user.email : '-'}`}
           </TypographyMontserrat500>
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            Role: Administrator
+            {`Role: ${role}`}
           </TypographyMontserrat500>
         </Stack>
       </Stack>
