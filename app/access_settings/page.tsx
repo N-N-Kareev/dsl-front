@@ -4,7 +4,7 @@ import { AccessSettingsSubHeader } from '@/src/components/AllSubHeaders/AccessSe
 import { Header } from '@/src/components/Header/Header';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { IconButton, Stack } from '@mui/material';
+import { Alert, IconButton, Snackbar, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { buttons } from './constants';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
@@ -18,6 +18,9 @@ import { getCompany } from '@/src/store/actions/getCompany';
 import { Company } from '@/src/store/counter/companySlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
+import { useQuery } from 'react-query';
+import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
+import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 
 export default function AccessSettings(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
@@ -30,8 +33,24 @@ export default function AccessSettings(): JSX.Element {
 
   const company: Company = useSelector((state: State) => state.company);
 
+  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+
+  const { error } = useQuery(['dataCompany', false], () =>
+    getCompanyRequest(false)
+  );
+
+  const handleCloseSnackBar = () => {
+    setOpenSnackBar(false);
+  };
+
   return (
     <WrapperBox>
+      {!!error && openSnackBar && (
+        <CustomSnackBar
+          title='Error while executing request of company'
+          handleClose={handleCloseSnackBar}
+        />
+      )}
       <SideBar
         openBar={openBar}
         setOpenBar={setOpenBar}
