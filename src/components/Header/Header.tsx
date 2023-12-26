@@ -17,10 +17,8 @@ import { FilterTwoIcon } from '@/public/icons/FilterTwo.icon';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { SearchIcon } from '@/public/icons/Search.icon';
 import WidgetsMenu from './DepartmentMenu/DepartmentMenu';
-import HeaderAddBtn from '../AllSubHeaders/PageSubHeader/Buttons/AddBtn/HeaderAddBtn';
 import { scripts } from '../AllModals/SearchModal/constants';
 import { SearchModal } from '../AllModals/SearchModal/SearchModal';
-import AddDepartmentModal from '../AllModals/AddDepartmentModal/AddDepartmentModal';
 import DepartmentAddButton from './DepartmentMenu/DepartmentAddButton';
 
 export const Header = ({

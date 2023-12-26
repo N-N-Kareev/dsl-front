@@ -1,15 +1,30 @@
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
+import { getDepartments } from '@/src/store/actions/getDepartments';
+import { Department } from '@/src/store/counter/departmentsSlice';
+import { State } from '@/src/store/initialState';
+import { store } from '@/src/store/store';
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Button, Menu, Stack } from '@mui/material';
 import { Box } from '@mui/system';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 const DepartmentMenu = () => {
   const [anchorElMenu, setAnchorElMenu] = useState<null | HTMLElement>(null);
   const openMenu = Boolean(anchorElMenu);
 
-  const [menuOption, setMenuOption] = useState<string>('Department');
+  useEffect(() => {
+    store.dispatch(getDepartments());
+
+    sessionStorage.setItem('departmentId', departments[0]?.id);
+  }, []);
+
+  const departments: Department[] = useSelector(
+    (state: State) => state.departments
+  );
+
+  const [menuOption, setMenuOption] = useState<string>(departments[0]?.name);
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorElMenu(event.currentTarget);
@@ -18,6 +33,10 @@ const DepartmentMenu = () => {
   const handleMenuClose = () => {
     setAnchorElMenu(null);
   };
+
+  useEffect(() => {
+    setMenuOption(departments[0]?.name);
+  }, [departments[0]?.name]);
 
   return (
     <Stack sx={{ height: '44px' }}>
@@ -88,26 +107,20 @@ const DepartmentMenu = () => {
         }}
         elevation={0}
       >
-        <OptionsMenuItem
-          sx={{ height: '34px' }}
-          onClick={() => {
-            setMenuOption('Department');
-          }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            {'Department'}
-          </TypographyMontserrat500>
-        </OptionsMenuItem>
-        <OptionsMenuItem
-          sx={{ height: '34px' }}
-          onClick={() => {
-            setMenuOption('OPTIONS ?!');
-          }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            {'OPTIONS ?!'}
-          </TypographyMontserrat500>
-        </OptionsMenuItem>
+        {departments.map((department) => (
+          <OptionsMenuItem
+            key={department.id}
+            sx={{ height: '34px' }}
+            onClick={() => {
+              sessionStorage.setItem('departmentId', department.id);
+              setMenuOption(department.name);
+            }}
+          >
+            <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+              {department.name}
+            </TypographyMontserrat500>
+          </OptionsMenuItem>
+        ))}
       </Menu>
     </Stack>
   );
