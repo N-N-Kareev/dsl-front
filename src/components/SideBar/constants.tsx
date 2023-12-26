@@ -129,177 +129,182 @@ export const openSideBar = [
         icon: <CreateIcon />,
         title: 'Create a department ',
         subMenu: null
-      },
-      {
-        position: 2,
-        path: '/404',
-        icon: <DepartmentIcon />,
-        title: 'Department 1',
-        subMenu: [
-          {
-            position: 3,
-            path: '/script_editor',
-            icon: <AddDatabaseIcon />,
-            title: 'Create a script',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/widget_editor',
-            icon: <AddChartIcon />,
-            title: 'Create a widget',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/404',
-            icon: <HeroIcon />,
-            title: 'Create a Template',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/404',
-            icon: <AddWidgetIcon />,
-            title: 'Create a dashboard',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/404',
-            icon: <DataPlusIcon />,
-            title: 'Create data',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/scripts',
-            icon: <DatabaseIcon />,
-            title: 'List of scripts',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/widgets',
-            icon: <ChartIcon />,
-            title: 'List of widgets',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/404',
-            icon: <ProjectIcon />,
-            title: 'List of Template',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/dashboards',
-            icon: <WidgetsIcon />,
-            title: 'List of dashboards',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/scripts_library',
-            icon: <LibraryIcon />,
-            title: 'Library',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/storage_list',
-            icon: <DataIcon />,
-            title: 'List of storage',
-            subMenu: null
-          }
-        ]
-      },
-      {
-        position: 2,
-        path: '/',
-        icon: <DepartmentIcon />,
-        title: 'Department 2',
-        subMenu: [
-          {
-            position: 3,
-            path: '/script_editor',
-            icon: <AddDatabaseIcon />,
-            title: 'Create a script',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/widget_editor',
-            icon: <AddChartIcon />,
-            title: 'Create a widget',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/404',
-            icon: <HeroIcon />,
-            title: 'Create a Template',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/404',
-            icon: <AddWidgetIcon />,
-            title: 'Create a dashboard',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/404',
-            icon: <DataPlusIcon />,
-            title: 'Create data',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/scripts',
-            icon: <DatabaseIcon />,
-            title: 'List of scripts',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/widgets',
-            icon: <ChartIcon />,
-            title: 'List of widgets',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/404',
-            icon: <ProjectIcon />,
-            title: 'List of Template',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/dashboards',
-            icon: <WidgetsIcon />,
-            title: 'List of dashboards',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/scripts_library',
-            icon: <LibraryIcon />,
-            title: 'Library',
-            subMenu: null
-          },
-          {
-            position: 3,
-            path: '/storage_list',
-            icon: <DataIcon />,
-            title: 'List of storage',
-            subMenu: null
-          }
-        ]
       }
     ]
   }
 ];
+
+const saved = {
+  subMenu: [
+    {
+      position: 2,
+      path: '/404',
+      icon: <DepartmentIcon />,
+      title: 'Department 1',
+      subMenu: [
+        {
+          position: 3,
+          path: '/script_editor',
+          icon: <AddDatabaseIcon />,
+          title: 'Create a script',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/widget_editor',
+          icon: <AddChartIcon />,
+          title: 'Create a widget',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/404',
+          icon: <HeroIcon />,
+          title: 'Create a Template',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/404',
+          icon: <AddWidgetIcon />,
+          title: 'Create a dashboard',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/404',
+          icon: <DataPlusIcon />,
+          title: 'Create data',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/scripts',
+          icon: <DatabaseIcon />,
+          title: 'List of scripts',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/widgets',
+          icon: <ChartIcon />,
+          title: 'List of widgets',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/404',
+          icon: <ProjectIcon />,
+          title: 'List of Template',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/dashboards',
+          icon: <WidgetsIcon />,
+          title: 'List of dashboards',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/scripts_library',
+          icon: <LibraryIcon />,
+          title: 'Library',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/storage_list',
+          icon: <DataIcon />,
+          title: 'List of storage',
+          subMenu: null
+        }
+      ]
+    },
+    {
+      position: 2,
+      path: '/',
+      icon: <DepartmentIcon />,
+      title: 'Department 2',
+      subMenu: [
+        {
+          position: 3,
+          path: '/script_editor',
+          icon: <AddDatabaseIcon />,
+          title: 'Create a script',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/widget_editor',
+          icon: <AddChartIcon />,
+          title: 'Create a widget',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/404',
+          icon: <HeroIcon />,
+          title: 'Create a Template',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/404',
+          icon: <AddWidgetIcon />,
+          title: 'Create a dashboard',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/404',
+          icon: <DataPlusIcon />,
+          title: 'Create data',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/scripts',
+          icon: <DatabaseIcon />,
+          title: 'List of scripts',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/widgets',
+          icon: <ChartIcon />,
+          title: 'List of widgets',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/404',
+          icon: <ProjectIcon />,
+          title: 'List of Template',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/dashboards',
+          icon: <WidgetsIcon />,
+          title: 'List of dashboards',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/scripts_library',
+          icon: <LibraryIcon />,
+          title: 'Library',
+          subMenu: null
+        },
+        {
+          position: 3,
+          path: '/storage_list',
+          icon: <DataIcon />,
+          title: 'List of storage',
+          subMenu: null
+        }
+      ]
+    }
+  ]
+};

@@ -20,6 +20,7 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { getUser } from '@/src/store/actions/getUser';
 import { User } from '@/src/store/counter/userSlice';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function GeneralPage(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
@@ -36,10 +37,7 @@ export default function GeneralPage(): JSX.Element {
 
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
-      />
+      <SidebarProcedural />
       <ContentWrapper>
         <Header
           openSearch={false}
