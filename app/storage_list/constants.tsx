@@ -10,7 +10,7 @@ export const storageList: StorageList[] = [
     group: 'Deals'
   },
   {
-    name: 'Table 1',
+    name: 'Table 1 (Copy)',
     createdDate: '12/09/2023',
     modifiedDate: '17/09/2023',
     modifiedBy: 'John Smith',

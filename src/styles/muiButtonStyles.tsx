@@ -21,9 +21,9 @@ const lightButtonColor = {
 };
 
 const tabButtonColor = {
-  normal: 'rgba(16, 22, 28, 0.50)',
+  normal: '#10161C',
   hover: '#547FFF',
-  active: '#6188FF'
+  active: '#4170FF'
 };
 
 const MyButton = styled(Button, {
