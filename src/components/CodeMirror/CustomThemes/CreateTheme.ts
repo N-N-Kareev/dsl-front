@@ -65,13 +65,13 @@ interface Settings {
 const createTheme = ({variant, settings, styles}: Options): Extension => {
 	const theme = EditorView.theme(
 		{
-			// eslint-disable-next-line @typescript-eslint/naming-convention
 			'&': {
 				backgroundColor: settings.background,
 				color: settings.foreground,
 			},
 			'.cm-content': {
 				caretColor: settings.caret,
+                fontFamily: 'Montserrat',
 			},
 			'.cm-cursor, .cm-dropCursor': {
 				borderLeftColor: settings.caret,
