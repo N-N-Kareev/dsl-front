@@ -10,9 +10,10 @@ import { ConfigurationInnerButton } from '@/src/styles/muiEditorStyles';
 import { BlueButton } from '@/src/styles/muiStyledGlobal';
 import { Box, Grid, Modal, Stack } from '@mui/material';
 import { useState } from 'react';
-import ConfigurationTaskDetailsMode from './ConfigurationTaskDetailsMode';
 import ConfigurationScheduleMode from './ConfigurationScheduleMode/ConfigurationScheduleMode';
 import ConfigurationEnvVariablesMode from './ConfigurationEnvVariablesMode/ConfigurationEnvVariablesMode';
+import { WidgetInfoModal } from '../../WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
+import { InfoForm } from './InfoForm';
 
 const ScriptConfigurationModal = ({
   openModal,
@@ -126,7 +127,11 @@ const ScriptConfigurationModal = ({
             </ConfigurationInnerButton>
           </Grid>
         </Box>
-        {selectedMode === 'Task Details' && <ConfigurationTaskDetailsMode />}
+        {selectedMode === 'Task Details' && (
+          <Box sx={{ width: '100%' }}>
+            <InfoForm title='Task Details' />
+          </Box>
+        )}
         {selectedMode === 'Schedule' && (
           <Stack sx={{ width: '100%' }}>
             <ConfigurationScheduleMode />

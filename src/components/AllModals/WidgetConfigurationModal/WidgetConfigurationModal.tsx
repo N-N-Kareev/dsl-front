@@ -6,7 +6,7 @@ import { InfoIcon } from '@/public/icons/Info.icon';
 import { useState } from 'react';
 import ConfigurationCssUiMode from './ConfigurationCssUiMode';
 import ConfigurationFilterMode from './ConfigurationFilterMode';
-import ConfigurationComponentsMode from './ConfigurationComponentsMode';
+import ConfigurationComponentsMode from './ConfigurationComponents/ConfigurationComponentsMode';
 import ConfigurationUiMode from './ConfigurationUiMode';
 import {
   BigLightBlueButton,
@@ -37,7 +37,7 @@ const WidgetConfigurationModal = ({
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: '447px',
+          width: selectedMode === 'Components' ? '808px' : '447px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -140,17 +140,19 @@ const WidgetConfigurationModal = ({
         {selectedMode === 'CSS UI' && <ConfigurationCssUiMode />}
         {selectedMode === 'Filter' && <ConfigurationFilterMode />}
         {/* {selectedMode === 'UI' && <ConfigurationUiMode />} */}
-        <Stack
-          direction={'row'}
-          sx={{ width: '100%', justifyContent: 'end', marginTop: '24px' }}
-        >
-          <BigLightBlueButton
-            disableTouchRipple={true}
-            onClick={handleCloseModal}
+        {selectedMode !== 'Components' && (
+          <Stack
+            direction={'row'}
+            sx={{ width: '100%', justifyContent: 'end', marginTop: '24px' }}
           >
-            Save
-          </BigLightBlueButton>
-        </Stack>
+            <BigLightBlueButton
+              disableTouchRipple={true}
+              onClick={handleCloseModal}
+            >
+              Save
+            </BigLightBlueButton>
+          </Stack>
+        )}
       </Box>
     </Modal>
   );

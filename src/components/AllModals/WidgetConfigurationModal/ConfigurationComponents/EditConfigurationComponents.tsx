@@ -1,0 +1,198 @@
+import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
+import { CrossIcon } from '@/public/icons/Cross.icon';
+import { Pagination } from '@/src/components/Pagination/Pagination';
+import { MediumMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
+import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
+import {
+  IconButtonWithoutBackground,
+  TypographyMontserrat500
+} from '@/src/styles/muiStyledGlobal';
+import { Box, Stack } from '@mui/system';
+import { useState } from 'react';
+
+interface EditConfigurationComponentsProps {
+  component: string;
+}
+
+export const EditConfigurationComponents = (
+  props: EditConfigurationComponentsProps
+) => {
+  const { component } = props;
+  const [page, setPage] = useState(1);
+
+  const handleChange = (_: React.ChangeEvent<unknown>, value: number) => {
+    setPage(value);
+  };
+  return (
+    <Stack
+      justifyContent={'space-between'}
+      sx={{ height: '100%' }}
+    >
+      <Stack gap={'24px'}>
+        <Stack
+          direction={'row'}
+          justifyContent={'space-between'}
+        >
+          <TypographyMontserrat500 fontSize={'16px'}>
+            {component}
+          </TypographyMontserrat500>
+          <Stack
+            direction={'row'}
+            gap={'14px'}
+          >
+            <SimpleMUIButton sx={{ height: '44px' }}>
+              <TypographyMontserrat500 fontSize={'16px'}>
+                Remove
+              </TypographyMontserrat500>
+            </SimpleMUIButton>
+            <MediumMUIButton sx={{ borderRadius: '6px' }}>
+              <TypographyMontserrat500 fontSize={'16px'}>
+                Save
+              </TypographyMontserrat500>
+            </MediumMUIButton>
+            <SimpleMUIButton
+              isicon
+              verysmall
+            >
+              <CrossIcon />
+            </SimpleMUIButton>
+          </Stack>
+        </Stack>
+        <Stack sx={{ gap: '24px' }}>
+          <Stack
+            flexDirection={'column'}
+            sx={{ gap: '6px' }}
+          >
+            <TypographyMontserrat500 fontSize={'14px'}>
+              {'Name'}
+            </TypographyMontserrat500>
+            <TextFieldConfCustom
+              placeholder='Enter name'
+              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
+              variant='outlined'
+              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+            />
+          </Stack>
+          <Stack sx={{ gap: '6px' }}>
+            <TypographyMontserrat500 fontSize={'14px'}>
+              {'JS - Client - Data'}
+            </TypographyMontserrat500>
+            <Box
+              sx={{
+                width: 'calc(100% - 28px)',
+                borderRadius: '6px',
+                padding: '14px',
+                backgroundColor: '#FFFFFF26',
+                height: '227px'
+              }}
+            >
+              <Stack
+                flexDirection={'column'}
+                sx={{ gap: '14px' }}
+              >
+                <Stack
+                  flexDirection={'column'}
+                  sx={{ gap: '6px' }}
+                >
+                  <Stack
+                    flexDirection={'row'}
+                    sx={{
+                      justifyContent: 'space-between'
+                    }}
+                  >
+                    <TypographyMontserrat500 fontSize={'14px'}>
+                      {'Data'}
+                    </TypographyMontserrat500>
+                    <IconButtonWithoutBackground disableTouchRipple={true}>
+                      <ArrowUpIcon />
+                    </IconButtonWithoutBackground>
+                  </Stack>
+                  <TextFieldConfCustom
+                    placeholder='Enter data'
+                    InputLabelProps={{
+                      shrink: false,
+                      style: { height: '34px' }
+                    }}
+                    variant='outlined'
+                    size='small'
+                    inputProps={{
+                      style: {
+                        height: '100px',
+                        scrollbarWidth: 'none'
+                      }
+                    }}
+                    multiline
+                    rows={6}
+                  />
+                </Stack>
+                <Stack
+                  flexDirection={'column'}
+                  sx={{ gap: '6px' }}
+                >
+                  <TypographyMontserrat500 fontSize={'14px'}>
+                    {'Handler'}
+                  </TypographyMontserrat500>
+                  <TextFieldConfCustom
+                    placeholder='Enter handler'
+                    InputLabelProps={{
+                      shrink: false,
+                      style: { height: '34px' }
+                    }}
+                    variant='outlined'
+                    inputProps={{
+                      style: { height: '34px', padding: '0 14px' }
+                    }}
+                  />
+                </Stack>
+              </Stack>
+            </Box>
+          </Stack>
+
+          <Stack
+            flexDirection={'column'}
+            sx={{ gap: '6px' }}
+          >
+            <Stack
+              flexDirection={'row'}
+              sx={{
+                justifyContent: 'space-between'
+              }}
+            >
+              <TypographyMontserrat500 fontSize={'14px'}>
+                {'Description'}
+              </TypographyMontserrat500>
+              <IconButtonWithoutBackground disableTouchRipple={true}>
+                <ArrowUpIcon />
+              </IconButtonWithoutBackground>
+            </Stack>
+            <TextFieldConfCustom
+              placeholder='Enter description'
+              InputLabelProps={{
+                shrink: false,
+                style: { height: '34px' }
+              }}
+              variant='outlined'
+              size='small'
+              inputProps={{
+                style: {
+                  height: '100px',
+                  scrollbarWidth: 'none'
+                }
+              }}
+              multiline
+              rows={6}
+            />
+          </Stack>
+        </Stack>
+      </Stack>
+
+      <Stack>
+        <Pagination
+          pagesCount={2}
+          handleChange={handleChange}
+          disableArrow
+        />
+      </Stack>
+    </Stack>
+  );
+};
