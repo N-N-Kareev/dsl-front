@@ -1,9 +1,13 @@
 import { Typography } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import WidgetEditorOptions from './WidgetEditorOptions/WidgetEditorOptions';
-import ScriptEditorCopyBtn from '../ScriptEditorSubHeader/Buttons/ScriptEditorCopyBtn/ScriptEditorCopyBtn';
-import { ButtonMediumRounded } from '@/src/styles/muiEditorStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import CopyIcon from '@/public/icons/scriptEditor/Copy.icon';
+import {
+  SimpleMUIButton,
+  BackMUIButton,
+  MediumMUIButton
+} from '@/src/styles/muiButtonStyles';
 
 const WidgetEditorSubHeader = ({
   pageName,
@@ -45,23 +49,20 @@ const WidgetEditorSubHeader = ({
         flexDirection={'row'}
         gap={'14px'}
       >
-        <ScriptEditorCopyBtn isAvaliable={false} />
-        <ButtonMediumRounded
-          disableTouchRipple={true}
-          primary={false}
-        >
+        <SimpleMUIButton isicon>
+          <CopyIcon />
+        </SimpleMUIButton>
+
+        <BackMUIButton>
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Back
           </TypographyMontserrat500>
-        </ButtonMediumRounded>
-        <ButtonMediumRounded
-          disableTouchRipple={true}
-          primary
-        >
+        </BackMUIButton>
+        <MediumMUIButton>
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Save
           </TypographyMontserrat500>
-        </ButtonMediumRounded>
+        </MediumMUIButton>
       </Stack>
     </Box>
   );
