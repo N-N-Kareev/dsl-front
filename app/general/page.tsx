@@ -5,7 +5,7 @@ import { Header } from '@/src/components/Header/Header';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { Grid, Stack } from '@mui/material';
+import { Box, Grid, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 
 import GeneralPageTable from '@/src/components/GeneralPageComponents/GeneralPageTable/GeneralPageTable';
@@ -65,17 +65,24 @@ export default function GeneralPage(): JSX.Element {
             gridTemplateRows={`${tileHeight} ${tileHeight}`}
             sx={{
               display: 'grid',
-              width: 'calc(100%)',
-              height: 'calc(100%)',
-              padding: '0 40px 40px 40px',
-              gap: '7px'
+              width: 'calc(100% - 80px)',
+              height: 'calc(100% - 51px)', // 80px - 2*3px (2 borders) - 3*7px (3 gaps, not 2 gaps, dk)
+              // padding: '0 40px 40px 40px',
+              margin: '0 40px 40px 40px',
+              gap: '7px',
+              // backgroundColor: 'red',
+              border: '3px solid #3D3AB8'
             }}
           >
             <Grid
               display={'grid'}
               gridTemplateColumns={'1fr 1fr'}
               gap={'7px'}
-              sx={{ width: '100%', height: '100%' }}
+              sx={{
+                width: '100%',
+                height: '100%'
+                // backgroundColor: 'orange',
+              }}
             >
               <Stack
                 sx={{
@@ -142,7 +149,11 @@ export default function GeneralPage(): JSX.Element {
               display={'grid'}
               gridTemplateColumns={'1fr 1fr'}
               gap={'7px'}
-              sx={{ width: '100%', height: '100%' }}
+              sx={{
+                width: '100%',
+                height: '100%'
+                // backgroundColor: 'yellow',
+              }}
             >
               <Grid
                 display={'grid'}
