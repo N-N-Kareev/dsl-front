@@ -23,7 +23,7 @@ export const getDepartmentRequest = async () => {
         return data;
       }
     } catch (e) {
-      return console.log(e);
+      throw new Error();
     }
   }
 };
