@@ -25,7 +25,12 @@ export const CustomCheckbox = (): JSX.Element => {
         }
       }}
     >
-      {active && <DoneIcon sx={{ color: '#FFF' }} />}
+      {active && (
+        <DoneIcon
+          sx={{ color: '#FFF' }}
+          fontSize='small'
+        />
+      )}
     </IconButton>
   );
 };

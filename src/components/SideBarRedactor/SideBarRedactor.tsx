@@ -59,7 +59,7 @@ export const SideBarRedactor = ({ title }: { title?: string }) => {
         >
           <HousesIcon />
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            Library
+            Other
           </TypographyMontserrat500>
         </TabMUIButton>
         <TypographyMontserrat500

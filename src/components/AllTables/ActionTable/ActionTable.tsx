@@ -10,10 +10,12 @@ import { MyProfileLogsList } from '../../MyProfile/Common/MyProfileLogsList';
 
 export const ActionTable = ({
   dataPage,
-  isAllActivities
+  isAllActivities,
+  seeEmployee
 }: {
   dataPage: DataTable[];
   isAllActivities?: boolean;
+  seeEmployee?: boolean;
 }): JSX.Element => {
   return (
     <TableWrapperBox>
@@ -37,7 +39,7 @@ export const ActionTable = ({
               >
                 Date
               </TableCellStyled>
-              {isAllActivities && (
+              {isAllActivities && seeEmployee && (
                 <TableCellStyled
                   sx={{
                     width: '30%'
@@ -70,6 +72,7 @@ export const ActionTable = ({
                 blueAction={item.blueAction}
                 employee={item.employee}
                 isAllActivities={isAllActivities}
+                seeEmployee={seeEmployee}
               />
             ))}
           </TableBody>
