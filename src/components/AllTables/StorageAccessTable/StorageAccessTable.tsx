@@ -5,7 +5,14 @@ import {
   TableRowStyled,
   TableStyled
 } from '@/src/styles/muiStyledGlobal';
-import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
+import {
+  Box,
+  Stack,
+  Table,
+  TableBody,
+  TableContainer,
+  TableHead
+} from '@mui/material';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { dataTable, titles } from './constants';
 import { StorageAccessTableRow } from './StorageAccessTableRow';
@@ -32,15 +39,15 @@ export const StorageAccessTable = (): JSX.Element => {
           Storage Access
         </TypographyMontserrat500>
       </Stack>
-      <TableContainer sx={{ boxSizing: 'border-box' }}>
-        <TableStyled>
+      <Box>
+        <Table>
           <TableHead>
             <TableRowStyled>
               <TableCellStyled
                 align='left'
                 sx={{
                   paddingLeft: '34px',
-                  width: '25%'
+                  width: '30%'
                 }}
               >
                 Object
@@ -48,6 +55,7 @@ export const StorageAccessTable = (): JSX.Element => {
               {titles.map((item, index) => (
                 <TableCellStyled
                   align='right'
+                  sx={{ width: '14%' }}
                   key={index}
                 >
                   <Stack
@@ -65,23 +73,45 @@ export const StorageAccessTable = (): JSX.Element => {
               ))}
             </TableRowStyled>
           </TableHead>
-          <TableBody>
-            {dataTable.map((item, index) => (
-              <StorageAccessTableRow
-                object={item.object}
-                isImport={item.isImport}
-                isExport={item.isExport}
-                add={item.add}
-                white={item.white}
-                read={item.read}
-                chidlren={item.children}
-                padding={0}
-                key={index}
-              />
-            ))}
-          </TableBody>
-        </TableStyled>
-      </TableContainer>
+        </Table>
+        <TableContainer
+          sx={{
+            boxSizing: 'border-box',
+            height: '240px',
+            overflowY: 'auto',
+            '&::-webkit-scrollbar': {
+              width: '4px'
+            },
+            '&::-webkit-scrollbar-track': {
+              background: 'transparent'
+            },
+            '&::-webkit-scrollbar-thumb': {
+              backgroundColor: '#D9D9D9',
+              borderRadius: '8px'
+            },
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'rgba(0,0,0,.1) transparent'
+          }}
+        >
+          <TableStyled>
+            <TableBody>
+              {dataTable.map((item, index) => (
+                <StorageAccessTableRow
+                  object={item.object}
+                  isImport={item.isImport}
+                  isExport={item.isExport}
+                  add={item.add}
+                  white={item.white}
+                  read={item.read}
+                  chidlren={item.children}
+                  padding={0}
+                  key={index}
+                />
+              ))}
+            </TableBody>
+          </TableStyled>
+        </TableContainer>
+      </Box>
     </Stack>
   );
 };

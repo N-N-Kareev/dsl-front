@@ -24,7 +24,7 @@ export const DataAccessTableRow = (props: DataAccessTableRowProps) => {
   return (
     <>
       <TableRowStyled>
-        <TableCellStyled sx={{ paddingLeft: `${paddingLeft}px` }}>
+        <TableCellStyled sx={{ paddingLeft: `${paddingLeft}px`, width: '50%' }}>
           <Stack
             direction={'row'}
             sx={{
@@ -49,13 +49,13 @@ export const DataAccessTableRow = (props: DataAccessTableRowProps) => {
         </TableCellStyled>
         <TableCellStyled
           align='right'
-          sx={{ paddingRight: '40px' }}
+          sx={{ paddingRight: '40px', width: '25%' }}
         >
           <CustomCheckbox />
         </TableCellStyled>
         <TableCellStyled
           align='center'
-          sx={{ paddingRight: '30px' }}
+          sx={{ paddingRight: '30px', width: '25%' }}
         >
           <CustomCheckbox />
         </TableCellStyled>

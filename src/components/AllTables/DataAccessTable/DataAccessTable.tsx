@@ -47,14 +47,8 @@ export const DataAccessTable = (): JSX.Element => {
           Data Access
         </TypographyMontserrat500>
       </Stack>
-
-      <TableContainer>
-        <Table
-          sx={{
-            borderCollapse: 'separate',
-            borderSpacing: '0 4px'
-          }}
-        >
+      <Box>
+        <Table>
           <TableHead>
             <TableRowStyled>
               <TableCellStyled
@@ -66,7 +60,10 @@ export const DataAccessTable = (): JSX.Element => {
               >
                 Object
               </TableCellStyled>
-              <TableCellStyled align='right'>
+              <TableCellStyled
+                align='right'
+                sx={{ width: '25%' }}
+              >
                 <Stack
                   direction={'row'}
                   sx={{
@@ -79,7 +76,10 @@ export const DataAccessTable = (): JSX.Element => {
                   <InfoIcon />
                 </Stack>
               </TableCellStyled>
-              <TableCellStyled align='right'>
+              <TableCellStyled
+                align='right'
+                sx={{ width: '25%' }}
+              >
                 <Stack
                   direction={'row'}
                   sx={{
@@ -94,18 +94,45 @@ export const DataAccessTable = (): JSX.Element => {
               </TableCellStyled>
             </TableRowStyled>
           </TableHead>
-          <TableBody>
-            {dataBody.map((item, index) => (
-              <DataAccessTableRow
-                object={item.object}
-                child={item.child}
-                padding={20}
-                key={index}
-              />
-            ))}
-          </TableBody>
         </Table>
-      </TableContainer>
+
+        <TableContainer
+          sx={{
+            height: '150px',
+            overflowY: 'auto',
+            '&::-webkit-scrollbar': {
+              width: '4px'
+            },
+            '&::-webkit-scrollbar-track': {
+              background: 'transparent'
+            },
+            '&::-webkit-scrollbar-thumb': {
+              backgroundColor: '#D9D9D9',
+              borderRadius: '8px'
+            },
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'rgba(0,0,0,.1) transparent'
+          }}
+        >
+          <Table
+            sx={{
+              borderCollapse: 'separate',
+              borderSpacing: '0 4px'
+            }}
+          >
+            <TableBody>
+              {dataBody.map((item, index) => (
+                <DataAccessTableRow
+                  object={item.object}
+                  child={item.child}
+                  padding={20}
+                  key={index}
+                />
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Box>
     </Stack>
   );
 };

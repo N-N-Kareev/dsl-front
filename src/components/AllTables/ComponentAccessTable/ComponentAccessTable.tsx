@@ -4,7 +4,14 @@ import {
   TableRowStyled,
   TableStyled
 } from '@/src/styles/muiStyledGlobal';
-import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
+import {
+  Box,
+  Stack,
+  Table,
+  TableBody,
+  TableContainer,
+  TableHead
+} from '@mui/material';
 import { dataTable } from './constants';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 
@@ -30,35 +37,65 @@ export const ComponentAccessTable = (): JSX.Element => {
           Components Access
         </TypographyMontserrat500>
       </Stack>
-      <TableContainer>
-        <TableStyled>
+      <Box>
+        <Table>
           <TableHead>
             <TableRowStyled>
               <TableCellStyled
                 align='left'
                 sx={{
-                  paddingLeft: '37px'
+                  paddingLeft: '37px',
+                  width: '60%'
                 }}
               >
                 Object
               </TableCellStyled>
-              <TableCellStyled align='center'>Create</TableCellStyled>
+              <TableCellStyled
+                align='center'
+                sx={{ width: '40%' }}
+              >
+                Create
+              </TableCellStyled>
             </TableRowStyled>
           </TableHead>
-          <TableBody>
-            {dataTable.map((item, index) => (
-              <TableRowStyled key={index}>
-                <TableCellStyled sx={{ paddingLeft: '37px' }}>
-                  {item.object}
-                </TableCellStyled>
-                <TableCellStyled align='center'>
-                  <CustomCheckbox />
-                </TableCellStyled>
-              </TableRowStyled>
-            ))}
-          </TableBody>
-        </TableStyled>
-      </TableContainer>
+        </Table>
+        <TableContainer
+          sx={{
+            height: '150px',
+            overflowY: 'auto',
+            '&::-webkit-scrollbar': {
+              width: '4px'
+            },
+            '&::-webkit-scrollbar-track': {
+              background: 'transparent'
+            },
+            '&::-webkit-scrollbar-thumb': {
+              backgroundColor: '#D9D9D9',
+              borderRadius: '8px'
+            },
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'rgba(0,0,0,.1) transparent'
+          }}
+        >
+          <TableStyled>
+            <TableBody>
+              {dataTable.map((item, index) => (
+                <TableRowStyled key={index}>
+                  <TableCellStyled sx={{ paddingLeft: '37px', width: '60%' }}>
+                    {item.object}
+                  </TableCellStyled>
+                  <TableCellStyled
+                    align='center'
+                    sx={{ width: '40%' }}
+                  >
+                    <CustomCheckbox />
+                  </TableCellStyled>
+                </TableRowStyled>
+              ))}
+            </TableBody>
+          </TableStyled>
+        </TableContainer>
+      </Box>
     </Stack>
   );
 };
