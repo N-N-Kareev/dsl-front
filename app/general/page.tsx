@@ -5,7 +5,7 @@ import { Header } from '@/src/components/Header/Header';
 import { SideBar } from '@/src/components/SideBar/SideBar';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { Box, Grid, Stack } from '@mui/material';
+import { Grid, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 
 import GeneralPageTable from '@/src/components/GeneralPageComponents/GeneralPageTable/GeneralPageTable';
@@ -20,6 +20,12 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { getUser } from '@/src/store/actions/getUser';
 import { User } from '@/src/store/counter/userSlice';
+import { useQuery } from 'react-query';
+import { getUserRequest } from '@/src/requests/getUserRequest';
+import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
+import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
+import { checkRole } from '@/src/requests/checkRole';
+
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function GeneralPage(): JSX.Element {
@@ -35,8 +41,53 @@ export default function GeneralPage(): JSX.Element {
   const user: User = useSelector((state: State) => state.user);
   const company: Company = useSelector((state: State) => state.company);
 
+  const [errorList, setErrorList] = useState<string[]>([]);
+
+  const { error: isErrorUser } = useQuery('dataUser', getUserRequest);
+  const { error: isErrorRole } = useQuery('dataRole', checkRole);
+  const { error: isErrorCompany } = useQuery(['dataCompany', false], () =>
+    getCompanyRequest(false)
+  );
+
+  useEffect(() => {
+    if (isErrorUser) {
+      setErrorList((prevErrors) => [
+        ...prevErrors,
+        'Error while executing request of user'
+      ]);
+    }
+    if (isErrorCompany) {
+      setErrorList((prevErrors) => [
+        ...prevErrors,
+        'Error while executing request of company'
+      ]);
+    }
+
+    if (isErrorRole) {
+      setErrorList((prevErrors) => [
+        ...prevErrors,
+        'Error while executing request of role'
+      ]);
+    }
+  }, [isErrorUser, isErrorCompany]);
+
+  const handleCloseSnackBar = (index: number) => {
+    setErrorList((prevErrors) => {
+      const updatedErrors = [...prevErrors];
+      updatedErrors.splice(index, 1);
+      return updatedErrors;
+    });
+  };
+
   return (
     <WrapperBox>
+      {errorList.map((error, index) => (
+        <CustomSnackBar
+          key={index}
+          handleClose={() => handleCloseSnackBar(index)}
+          title={error}
+        />
+      ))}
       <SidebarProcedural />
       <ContentWrapper>
         <Header
@@ -64,11 +115,9 @@ export default function GeneralPage(): JSX.Element {
             sx={{
               display: 'grid',
               width: 'calc(100% - 80px)',
-              height: 'calc(100% - 51px)', // 80px - 2*3px (2 borders) - 3*7px (3 gaps, not 2 gaps, dk)
-              // padding: '0 40px 40px 40px',
+              height: 'calc(100% - 51px)',
               margin: '0 40px 40px 40px',
               gap: '7px',
-              // backgroundColor: 'red',
               border: '3px solid #3D3AB8'
             }}
           >
@@ -79,7 +128,6 @@ export default function GeneralPage(): JSX.Element {
               sx={{
                 width: '100%',
                 height: '100%'
-                // backgroundColor: 'orange',
               }}
             >
               <Stack
@@ -150,7 +198,6 @@ export default function GeneralPage(): JSX.Element {
               sx={{
                 width: '100%',
                 height: '100%'
-                // backgroundColor: 'yellow',
               }}
             >
               <Grid

@@ -20,6 +20,11 @@ import WidgetsMenu from './DepartmentMenu/DepartmentMenu';
 import { scripts } from '../AllModals/SearchModal/constants';
 import { SearchModal } from '../AllModals/SearchModal/SearchModal';
 import DepartmentAddButton from './DepartmentMenu/DepartmentAddButton';
+import { store } from '@/src/store/store';
+import { getDepartments } from '@/src/store/actions/getDepartments';
+import { Department } from '@/src/store/counter/departmentsSlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
 
 export const Header = ({
   openSearch,
@@ -67,6 +72,18 @@ export const Header = ({
     setOpenBar(false);
     setSearch(true);
   };
+
+  useEffect(() => {
+    store.dispatch(getDepartments());
+  }, []);
+
+  const departments: Department[] = useSelector(
+    (state: State) => state.departments
+  );
+
+  useEffect(() => {
+    sessionStorage.setItem('departmentId', departments[0]?.id);
+  }, [departments[0]?.id]);
 
   return (
     <Stack
@@ -159,7 +176,7 @@ export const Header = ({
             >
               {addDepartmentButton && <DepartmentAddButton />}
 
-              <WidgetsMenu />
+              <WidgetsMenu departments={departments} />
             </Stack>
           )}
           <SunOrMoonIcon />

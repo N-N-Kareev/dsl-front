@@ -4,6 +4,7 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Box, Button, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import AddDashboardModal from '../../AllModals/AddDashboardModal/AddDashboardModal';
+import { checkRole } from '@/src/requests/checkRole';
 
 export const GeneralSubHeader = ({
   name,
@@ -18,10 +19,14 @@ export const GeneralSubHeader = ({
   const [role, setRole] = useState<string>('');
 
   useEffect(() => {
-    const roleName = sessionStorage.getItem('roleName');
-    if (roleName) {
-      setRole(roleName);
-    }
+    const asyncCheckRole = async () => {
+      const data = await checkRole();
+      if (data) {
+        setRole(data.name);
+      }
+    };
+
+    asyncCheckRole();
   }, []);
 
   const handleDasahboardModalOpen = () => {

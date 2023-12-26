@@ -1,5 +1,6 @@
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { PasteImageIcon } from '@/public/icons/generalPage/PasteImage.icon';
+import { createDepartmentRequest } from '@/src/requests/createDepartmentRequest';
 import { createDepartment } from '@/src/store/actions/createDepartment';
 import { store } from '@/src/store/store';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
@@ -10,8 +11,10 @@ import {
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Modal, Stack } from '@mui/material';
+import { Alert, Box, Modal, Snackbar, Stack } from '@mui/material';
 import { ChangeEvent, useState } from 'react';
+import { useQuery } from 'react-query';
+import { CustomSnackBar } from '../../CustomSnackBar/CustomSnackBar';
 
 const AddDepartmentModal = ({
   openModal,
@@ -24,6 +27,16 @@ const AddDepartmentModal = ({
 
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
+  };
+
+  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+
+  const { error } = useQuery(['dataDepartment', name], () =>
+    createDepartmentRequest(name)
+  );
+
+  const handleCloseSnackBar = () => {
+    setOpenSnackBar(false);
   };
 
   return (
@@ -47,6 +60,12 @@ const AddDepartmentModal = ({
           borderRadius: '12px'
         }}
       >
+        {!!error && openSnackBar && (
+          <CustomSnackBar
+            title='Error while executing request of department'
+            handleClose={handleCloseSnackBar}
+          />
+        )}
         <Stack
           flexDirection={'column'}
           sx={{ width: '100%' }}
