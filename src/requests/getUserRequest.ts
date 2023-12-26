@@ -20,10 +20,12 @@ export const getUserRequest = async () => {
       const data = await response.json();
 
       if (response.status === 200) {
+        sessionStorage.setItem('roleId', data.roleId);
+
         return data;
       }
     } catch (e) {
-      return console.log(e);
+      throw new Error();
     }
   }
 };

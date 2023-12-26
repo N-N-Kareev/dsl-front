@@ -5,7 +5,7 @@ import './globals.css';
 import { getToken } from '@/src/requests/getToken';
 import { Provider } from 'react-redux';
 import { store } from '@/src/store/store';
-import { getRole } from '@/src/requests/getRole';
+import { QueryClient, QueryClientProvider } from 'react-query';
 
 export default function RootLayout({
   children
@@ -33,9 +33,7 @@ export default function RootLayout({
     getToken(codeInUrl);
   }, [codeInUrl]);
 
-  useEffect(() => {
-    getRole();
-  }, []);
+  const queryClient = new QueryClient();
 
   return (
     <html lang='en'>
@@ -51,7 +49,9 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <Provider store={store}>{children}</Provider>
+        <QueryClientProvider client={queryClient}>
+          <Provider store={store}>{children}</Provider>
+        </QueryClientProvider>
       </body>
     </html>
   );

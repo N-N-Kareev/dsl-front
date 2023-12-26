@@ -1,6 +1,7 @@
-export const getRole = async () => {
+export const checkRole = async () => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
+  const roleId = sessionStorage.getItem('roleId');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   if (!accessToken) {
@@ -11,7 +12,7 @@ export const getRole = async () => {
     };
 
     try {
-      const response: Response = await fetch(`${API_URL}/roles`, {
+      const response: Response = await fetch(`${API_URL}/roles/${roleId}`, {
         method: 'GET',
         headers
       });
@@ -19,9 +20,7 @@ export const getRole = async () => {
       const data = await response.json();
 
       if (response.status === 200) {
-        const role = data.content[0];
-        sessionStorage.setItem('roleId', role.id);
-        sessionStorage.setItem('roleName', role.name);
+        return data;
       }
     } catch (e) {
       return console.log(e);

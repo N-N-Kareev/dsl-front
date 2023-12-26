@@ -1,6 +1,7 @@
 'use client';
 
 import { EmptyImageIcon } from '@/public/icons/createCompanyPage/EmptyImage.icon';
+import { createCompanyRequest } from '@/src/requests/createCompanyRequest';
 import { createCompany } from '@/src/store/actions/createCompany';
 import { store } from '@/src/store/store';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
@@ -10,8 +11,10 @@ import {
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Modal, Stack } from '@mui/material';
+import { Alert, Box, Modal, Snackbar, Stack } from '@mui/material';
 import { ChangeEvent, useState } from 'react';
+import { useQuery } from 'react-query';
+import { CustomSnackBar } from '../../CustomSnackBar/CustomSnackBar';
 
 export const CreateCompanyModal = ({
   openModal,
@@ -46,6 +49,17 @@ export const CreateCompanyModal = ({
     setWebsite(e.target.value);
   };
 
+  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+
+  const { error } = useQuery(
+    ['dataCompany', name, email, phone, address, website],
+    () => createCompanyRequest(name, email, phone, address, website)
+  );
+
+  const handleCloseSnackBar = () => {
+    setOpenSnackBar(false);
+  };
+
   return (
     <Modal
       open={openModal}
@@ -69,6 +83,12 @@ export const CreateCompanyModal = ({
           borderRadius: '12px'
         }}
       >
+        {!!error && openSnackBar && (
+          <CustomSnackBar
+            title='Error while executing request of company'
+            handleClose={handleCloseSnackBar}
+          />
+        )}
         <Stack
           flexDirection={'column'}
           gap={'24px'}
