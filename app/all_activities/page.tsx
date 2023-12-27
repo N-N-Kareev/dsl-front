@@ -101,6 +101,7 @@ export default function AllActivities() {
         {filter === 'All' && <ActivitiesTableAll dataPage={dataPage} />}
 
         <Pagination
+          totalElements={scriptAllFakeData.length}
           filteredData={filteredData}
           handleChange={handleChange}
         />

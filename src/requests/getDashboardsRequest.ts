@@ -1,8 +1,10 @@
-export const getDashboardsRequest = async () => {
+export const getDashboardsRequest = async (page: number) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
   const departmentId = sessionStorage.getItem('departmentId');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
+
+  const updatedPage = page - 1;
 
   if (!accessToken) {
     window.open(redirectUrl);
@@ -14,7 +16,7 @@ export const getDashboardsRequest = async () => {
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/dashboards?departmentId=${departmentId}`,
+        `${API_URL}/dashboards?departmentId=${departmentId}&size=10&page=${updatedPage}`,
         {
           method: 'GET',
           headers
@@ -24,7 +26,7 @@ export const getDashboardsRequest = async () => {
       const data = await response.json();
 
       if (response.status === 200) {
-        return data.content;
+        return data;
       }
     } catch (e) {
       throw new Error();

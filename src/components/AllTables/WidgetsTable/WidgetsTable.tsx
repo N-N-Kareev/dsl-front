@@ -1,6 +1,5 @@
 'use client';
 
-import { Widget } from '@/app/widgets/interfaces';
 import { TextIcon } from '@/public/icons/Text.icon';
 import {
   BlueLink,
@@ -14,23 +13,19 @@ import {
   TableStyled,
   TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
-import {
-  Box,
-  Stack,
-  TableBody,
-  TableContainer,
-  TableHead,
-  Tooltip
-} from '@mui/material';
-import { useEffect, useState } from 'react';
+import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { QuestionIcon } from '@/public/icons/Question.icon';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
 import { CustomTooltip } from '@/src/styles/muiTooltipStyles';
 import { sanitizePath } from '@/src/helpers/basePrefix';
+import { WidgetTemplate } from '@/src/store/counter/widgetTemplatesSlice';
+import { formatedDate } from '@/src/helpers/formatedDate';
+import { titles } from './constants';
 
-const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
+const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
   const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
     number | null
   >(null);
@@ -45,37 +40,13 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
     setOpenedDescriptionIndex(null);
   };
 
-  const [fieldsName, setFieldsName] = useState<string[]>([]);
-
-  const getAvaliableFields = () => {
-    let namesCalc: string[] = [];
-    pageData?.map((widget, key) => {
-      Object.keys(widget).map((fieldKeyName, key) => {
-        let transformedName = fieldKeyName
-          .replace(/([a-z])([A-Z])/g, '$1 $2')
-          .replace(/.*/, (match) => match.toLowerCase())
-          .trim()
-          .replace(/\b\w/, (match) => match.toUpperCase());
-
-        if (!namesCalc.includes(transformedName)) {
-          namesCalc.push(transformedName);
-        }
-      });
-    });
-    setFieldsName(namesCalc);
-  };
-
-  useEffect(() => {
-    getAvaliableFields();
-  }, [pageData]);
-
   return (
     <TableWrapperBox>
       <TableContainer>
         <TableStyled>
           <TableHead>
             <TableRowStyled>
-              {fieldsName.map((fieldName, key) =>
+              {titles.map((fieldName, key) =>
                 key === 0 ? (
                   <TableCellLeft
                     key={key}
@@ -85,7 +56,7 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                   >
                     {fieldName}
                   </TableCellLeft>
-                ) : key === fieldsName.length - 1 ? (
+                ) : key === titles.length - 1 ? (
                   <TableCellRight
                     key={key}
                     align='center'
@@ -120,9 +91,9 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                     <ChartOutlinedIcon />
                     <BlueLink
                       sx={{ '&:hover': { cursor: 'pointer' } }}
-                      onClick={() => {
-                        router.push(sanitizePath('/widget_editor'));
-                      }}
+                      href={sanitizePath(
+                        `/widget_editor?widgetTemplateId=${row.id}`
+                      )}
                     >
                       {row.name}
                     </BlueLink>
@@ -137,13 +108,13 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                   </Stack>
                 </TableCellStyled>
                 <TableCellStyled align='center'>
-                  {row.createdDate}
+                  {formatedDate(row.createdTimestamp)}
                 </TableCellStyled>
                 <TableCellStyled align='center'>
-                  {row.modifiedDate}
+                  {formatedDate(row.lastModifiedTimestamp)}
                 </TableCellStyled>
                 <TableCellStyled align='center'>
-                  {row.modifiedBy}
+                  {row.lastModifiedByName}
                 </TableCellStyled>
                 <TableCellStyled align='center'>
                   <SmallIconButton
@@ -156,15 +127,16 @@ const WidgetsTable = ({ pageData }: { pageData: Widget[] | null }) => {
                   </SmallIconButton>
                   {openedDescriptionIndex === key && (
                     <DescriptionModal
+                      title={row.description}
                       openDescriptionModal={true}
                       handleDescriptionModal={handleDescriptionClose}
                     />
                   )}
                 </TableCellStyled>
-                <TableCellStyled align='center'>{row.group}</TableCellStyled>
+                <TableCellStyled align='center'>Deals</TableCellStyled>
                 <TableCellStyled align='center'>
                   <GridBox>
-                    <NumberBox>{row.components.length}</NumberBox>
+                    <NumberBox>{row.componentCount}</NumberBox>
                   </GridBox>
                 </TableCellStyled>
               </TableRowStyled>

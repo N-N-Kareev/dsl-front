@@ -6,41 +6,81 @@ import { ContentWrapper, WrapperBox } from '../../src/styles/muiStyledGlobal';
 import { Header } from '@/src/components/Header/Header';
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
-import { widgetsData } from './const';
-import { Widget } from './interfaces';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import WidgetsTable from '@/src/components/AllTables/WidgetsTable/WidgetsTable';
+import { Loading } from '@/src/components/Loading/Loading';
+import { store } from '@/src/store/store';
+import { getWidgetTemplates } from '@/src/store/actions/getWidgetTemplates';
+import {
+  WidgetTemplate,
+  WidgetTemplatesData
+} from '@/src/store/counter/widgetTemplatesSlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { useQuery } from 'react-query';
+import { getWidgetTemplatesRequest } from '@/src/requests/getWidgetTemplatesRequest';
+import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 
 const Widgets = () => {
   const [openBar, setOpenBar] = useState<boolean>(true);
   const [filter, setFilter] = useState<string>('Deals');
+  const [filteredData, setFilteredData] = useState<WidgetTemplate[] | []>([]);
+  const [pageData, setPageData] = useState<WidgetTemplate[] | null>(null);
+  const [department, setDepartment] = useState<string>('');
   const [page, setPage] = useState(1);
-  const [filteredData, setFilteredData] = useState<Widget[] | []>([]);
-  const [pageData, setPageData] = useState<Widget[] | null>(null);
 
   useEffect(() => {
-    setFilteredData(widgetsData.filter((item) => item.group === filter));
-  }, [filter]);
+    const departmentId = sessionStorage.getItem('departmentId');
+    if (departmentId) {
+      setDepartment(departmentId);
+    }
+  }, []);
 
   useEffect(() => {
-    setPageData(
-      page === 1
-        ? filteredData.slice(page - 1, page + 9)
-        : filteredData.slice((page - 1) * 10, page + 9)
-    );
+    store.dispatch(getWidgetTemplates(1));
+  }, []);
+
+  const widgetTemplates: WidgetTemplatesData = useSelector(
+    (state: State) => state.widgetTemplates
+  );
+
+  useEffect(() => {
+    setFilteredData(widgetTemplates?.content);
+  }, [widgetTemplates?.content]);
+
+  useEffect(() => {
+    setPageData(widgetTemplates?.content);
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
-    setPageData(
-      value === 1
-        ? filteredData.slice(value - 1, value + 9)
-        : filteredData.slice((value - 1) * 10, value * 10)
-    );
+
+    store.dispatch(getWidgetTemplates(value));
+    setFilteredData(widgetTemplates.content);
   };
+
+  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+
+  const { error } = useQuery(['dataDashboards', page], () =>
+    getWidgetTemplatesRequest(page)
+  );
+
+  const handleCloseSnackBar = () => {
+    setOpenSnackBar(false);
+  };
+
+  if (!department) {
+    return <Loading />;
+  }
 
   return (
     <WrapperBox>
+      {!!error && openSnackBar && (
+        <CustomSnackBar
+          title='Error while executing request of widgets'
+          handleClose={handleCloseSnackBar}
+        />
+      )}
       <SideBar
         openBar={openBar}
         setOpenBar={setOpenBar}
@@ -58,6 +98,7 @@ const Widgets = () => {
         />
         <WidgetsTable pageData={pageData} />
         <Pagination
+          totalElements={widgetTemplates?.totalElements}
           filteredData={filteredData}
           handleChange={handleChange}
         />

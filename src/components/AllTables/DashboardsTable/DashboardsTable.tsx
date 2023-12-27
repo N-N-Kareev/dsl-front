@@ -13,7 +13,6 @@ import {
   TableStyled,
   TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
-import { Props } from './interfaces';
 import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { TextIcon } from '@/public/icons/Text.icon';
 import { QuestionIcon } from '@/public/icons/Question.icon';
@@ -24,8 +23,14 @@ import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionMo
 import WidgetConfigurationModal from '../../AllModals/WidgetConfigurationModal/WidgetConfigurationModal';
 import { GridModal } from '../../AllModals/GridModal/GridModal';
 import { sanitizePath } from '@/src/helpers/basePrefix';
+import { Dashboard } from '@/src/store/counter/dashboardsSlice';
+import { formatedDate } from '@/src/helpers/formatedDate';
 
-export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
+export const DashboardsTable = ({
+  dataPage
+}: {
+  dataPage: Dashboard[] | null;
+}): JSX.Element => {
   const [openModal, setOpenModal] = useState<number | null>(null);
   const [openedGridIndex, setOpenedGridIndex] = useState<number | null>(null);
   const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
@@ -71,7 +76,7 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
             </TableRowStyled>
           </TableHead>
           <TableBody>
-            {dataPage?.map((row: any, index: number) => (
+            {dataPage?.map((row: Dashboard, index: number) => (
               <TableRowStyled
                 key={index}
                 sx={{ height: '64px' }}
@@ -95,25 +100,26 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
                   </SmallIconButton>
                   {openedDescriptionIndex === index && (
                     <DescriptionModal
+                      title={row.description}
                       openDescriptionModal={true}
                       handleDescriptionModal={handleDescriptionClose}
                     />
                   )}
                 </TableCellStyled>
                 <TableCellStyled align='center'>
-                  {row.createdDate}
+                  {formatedDate(row.createdTimestamp)}
                 </TableCellStyled>
                 <TableCellStyled align='center'>
-                  {row.modifiedDate}
+                  {formatedDate(row.lastModifiedTimestamp)}
                 </TableCellStyled>
                 <TableCellStyled align='center'>
-                  {row.modifiedBy}
+                  {row.lastModifiedByName}
                 </TableCellStyled>
-                <TableCellStyled align='center'>{row.group}</TableCellStyled>
+                <TableCellStyled align='center'>Deals</TableCellStyled>
                 <TableCellStyled align='center'>
                   <GridBox>
-                    <NumberBox>{row.grid.x}</NumberBox>x
-                    <NumberBox>{row.grid.y}</NumberBox>
+                    <NumberBox>{row.rows}</NumberBox>x
+                    <NumberBox>{row.columns}</NumberBox>
                     <IconButtonWithoutBackground
                       onClick={() => {
                         handleGridOpen(index);
@@ -124,8 +130,8 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
                     </IconButtonWithoutBackground>
                     {openedGridIndex === index && (
                       <GridModal
-                        x={row.grid.x}
-                        y={row.grid.y}
+                        x={row.rows}
+                        y={row.columns}
                         openGridModal={true}
                         handleGridModal={handleGridClose}
                       />
@@ -142,7 +148,7 @@ export const DashboardsTable = ({ dataPage }: Props): JSX.Element => {
                         }}
                       >
                         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                          {row.numberOfWidgets}
+                          {row.widgetCount}
                         </TypographyMontserrat500>
                       </IconButtonWithoutBackground>
                     </NumberBox>

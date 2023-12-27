@@ -87,6 +87,7 @@ export default function Activities(): JSX.Element {
         {filter === 'All' && <ActivitiesTableAll dataPage={dataPage} />}
 
         <Pagination
+          totalElements={filteredData.length}
           filteredData={filteredData}
           handleChange={handleChange}
         />

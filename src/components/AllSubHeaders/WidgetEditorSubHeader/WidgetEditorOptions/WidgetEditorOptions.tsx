@@ -7,16 +7,17 @@ import DisplaysOption from './DisplaysOption/DisplaysOption';
 import WidgetConfigurationModal from '../../../AllModals/WidgetConfigurationModal/WidgetConfigurationModal';
 import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { Props } from './interfaces';
 
 const WidgetEditorOptions = ({
   marginRight,
   displaysOption,
-  setDisplaysOption
-}: {
-  marginRight: string;
-  displaysOption: boolean;
-  setDisplaysOption: React.Dispatch<React.SetStateAction<boolean>>;
-}) => {
+  setDisplaysOption,
+  name,
+  setName,
+  description,
+  setDescription
+}: Props) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -42,6 +43,10 @@ const WidgetEditorOptions = ({
       ) : null}
       {openedOption === 'Info' && (
         <WidgetInfoModal
+          name={name}
+          setName={setName}
+          description={description}
+          setDescription={setDescription}
           openModal={true}
           handleCloseModal={handleOptionClose}
         />

@@ -7,6 +7,7 @@ import { ThemeProvider } from '@mui/system';
 import { Props } from './interfaces';
 
 export const Pagination = ({
+  totalElements,
   filteredData,
   handleChange
 }: Props): JSX.Element => {
@@ -14,7 +15,7 @@ export const Pagination = ({
     <CenterBox sx={{ height: '5vh' }}>
       <ThemeProvider theme={theme}>
         <PaginationStyled
-          count={Math.ceil(filteredData.length / 10)}
+          count={Math.ceil(totalElements / 10)}
           variant='outlined'
           shape='rounded'
           onChange={handleChange}

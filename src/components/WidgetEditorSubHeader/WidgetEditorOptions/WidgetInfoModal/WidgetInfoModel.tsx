@@ -10,14 +10,15 @@ import { ModalItem } from '@/src/components/AllModals/ProfileModal/style';
 import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
 import { useState } from 'react';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
-interface ModalProps {
-  openModal: boolean;
-  handleCloseModal: () => void;
-}
+import { ModalProps } from './interfaces';
 
 export const WidgetInfoModal = ({
   openModal,
-  handleCloseModal
+  handleCloseModal,
+  name,
+  setName,
+  description,
+  setDescription
 }: ModalProps) => {
   const componentList = ['Group 1', 'Group 2', 'Group 3'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -89,13 +90,8 @@ export const WidgetInfoModal = ({
               inputProps={{
                 style: { minHeight: '34px', padding: '0 14px' }
               }}
-              value={inputValues.name}
-              onChange={(e) =>
-                setInputValues((prev) => ({
-                  ...prev,
-                  name: e.target.value
-                }))
-              }
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               size='small'
             />
           </Box>
@@ -110,13 +106,8 @@ export const WidgetInfoModal = ({
               inputProps={{
                 style: { minHeight: '34px', padding: '0' }
               }}
-              value={inputValues.description}
-              onChange={(e) =>
-                setInputValues((prev) => ({
-                  ...prev,
-                  description: e.target.value
-                }))
-              }
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
               size='small'
             />
           </Box>

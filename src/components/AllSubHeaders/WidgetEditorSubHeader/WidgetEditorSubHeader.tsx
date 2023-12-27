@@ -8,16 +8,44 @@ import {
   BackMUIButton,
   MediumMUIButton
 } from '@/src/styles/muiButtonStyles';
+import { useRouter } from 'next/navigation';
+import { Props } from './interfaces';
+import { store } from '@/src/store/store';
+import { updateWidgetTemplate } from '@/src/store/actions/updateWidgetTemplate';
 
 const WidgetEditorSubHeader = ({
   pageName,
   displaysOption,
-  setDisplaysOption
-}: {
-  pageName: string;
-  displaysOption: boolean;
-  setDisplaysOption: React.Dispatch<React.SetStateAction<boolean>>;
-}) => {
+  setDisplaysOption,
+  name,
+  setName,
+  description,
+  setDescription,
+  cssClass,
+  setCssClass,
+  data,
+  setData,
+  svg,
+  setSvg,
+  html,
+  js,
+  cssContent,
+  widgetTemplateId
+}: Props) => {
+  const router = useRouter();
+
+  console.log(
+    widgetTemplateId,
+    name,
+    description,
+    svg,
+    html,
+    js,
+    cssContent,
+    cssClass,
+    data
+  );
+
   return (
     <Box
       sx={{
@@ -40,6 +68,10 @@ const WidgetEditorSubHeader = ({
           {pageName}
         </Typography>
         <WidgetEditorOptions
+          name={name}
+          setName={setName}
+          description={description}
+          setDescription={setDescription}
           marginRight={'16px'}
           displaysOption={displaysOption}
           setDisplaysOption={setDisplaysOption}
@@ -53,12 +85,28 @@ const WidgetEditorSubHeader = ({
           <CopyIcon />
         </SimpleMUIButton>
 
-        <BackMUIButton>
+        <BackMUIButton onClick={() => router.back()}>
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Back
           </TypographyMontserrat500>
         </BackMUIButton>
-        <MediumMUIButton>
+        <MediumMUIButton
+          onClick={() => {
+            store.dispatch(
+              updateWidgetTemplate(
+                widgetTemplateId,
+                name,
+                description,
+                svg,
+                html,
+                js,
+                cssContent,
+                cssClass,
+                data
+              )
+            );
+          }}
+        >
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Save
           </TypographyMontserrat500>
