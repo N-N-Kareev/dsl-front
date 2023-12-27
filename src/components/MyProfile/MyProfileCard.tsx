@@ -49,7 +49,7 @@ export const MyProfileCard = ({
             <Stack
               alignItems={'center'}
               justifyContent={'space-between'}
-              sx={{ width: '235px' }}
+              sx={{ gap: '40px' }}
               direction={'row'}
             >
               <TypographyMontserrat600 sx={{ fontSize: '20px' }}>

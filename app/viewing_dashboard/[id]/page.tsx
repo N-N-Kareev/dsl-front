@@ -3,7 +3,7 @@
 import { FullScreenGreyIcon } from '@/public/icons/FullScreenGrey.icon';
 import { DashboardSubHeader } from '@/src/components/AllSubHeaders/DashboardSubHeader/DashboardSubHeader';
 import { Header } from '@/src/components/Header/Header';
-import { SideBar } from '@/src/components/SideBar/SideBar';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import {
   ContentWrapper,
@@ -15,19 +15,19 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 export default function ViewingDashboard(): JSX.Element {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const router = useRouter();
 
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper sx={{ paddingBottom: '40px' }}>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
         />
         <DashboardSubHeader />
         <Stack

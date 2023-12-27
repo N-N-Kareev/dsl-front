@@ -67,16 +67,14 @@ export const CreateCompanyModal = ({
       hideBackdrop={singlePage}
       disableAutoFocus={singlePage}
     >
-      <Box
+      <Stack
+        alignItems={'center'}
         sx={{
           position: 'absolute' as 'absolute',
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
           width: '500px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
           padding: '24px',
           border: '1px solid rgba(255, 255, 255, 0.15)',
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
@@ -237,7 +235,7 @@ export const CreateCompanyModal = ({
             </TypographyMontserrat500>
           </SimpleMUIButton>
         </Stack>
-      </Box>
+      </Stack>
     </Modal>
   );
 };

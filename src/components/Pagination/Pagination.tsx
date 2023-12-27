@@ -5,10 +5,13 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { ThemeProvider } from '@mui/system';
 import { Props } from './interfaces';
+import { useEffect } from 'react';
 
 export const Pagination = ({
   totalElements,
   filteredData,
+  disableArrow,
+  pagesCount,
   handleChange
 }: Props): JSX.Element => {
   return (
@@ -19,6 +22,8 @@ export const Pagination = ({
           variant='outlined'
           shape='rounded'
           onChange={handleChange}
+          hideNextButton={disableArrow}
+          hidePrevButton={disableArrow}
         />
       </ThemeProvider>
     </CenterBox>

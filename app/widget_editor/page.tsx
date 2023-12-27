@@ -1,7 +1,6 @@
 'use client';
 
 import { Header } from '@/src/components/Header/Header';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import WidgetEditorSubHeader from '@/src/components/AllSubHeaders/WidgetEditorSubHeader/WidgetEditorSubHeader';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Box, Stack } from '@mui/system';
@@ -26,9 +25,10 @@ import { useQuery } from 'react-query';
 import { getWidgetTemplateById } from '@/src/requests/getWidgetTemplateById';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { updateWidgetTemplateRequest } from '@/src/requests/updateWidgetTemplateRequest';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 const WidgetEditor = () => {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [jsContent, setJsContent] = useState<string>('');
   const [cssContent, setCssContent] = useState<string>('');
   const [htmlContent, setHtmlContent] = useState<string>('');
@@ -116,14 +116,14 @@ const WidgetEditor = () => {
           handleClose={handleCloseSnackBar}
         />
       )} */}
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
         />
         <WidgetEditorSubHeader
           pageName='Widgets'

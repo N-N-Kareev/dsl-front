@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { Header } from '@/src/components/Header/Header';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { DashboardsTable } from '@/src/components/AllTables/DashboardsTable/DashboardsTable';
@@ -17,9 +16,11 @@ import { useQuery } from 'react-query';
 import { getDashboardsRequest } from '@/src/requests/getDashboardsRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { Loading } from '@/src/components/Loading/Loading';
+import { DashboardRowInterface } from './interfaces';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function ListOfDashboards(): JSX.Element {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<string>('Deals');
   const [dataPage, setDataPage] = useState<Dashboard[] | null>(null);
@@ -79,14 +80,14 @@ export default function ListOfDashboards(): JSX.Element {
           handleClose={handleCloseSnackBar}
         />
       )}
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
           useDepartmentMenu={true}
           addDepartmentButton
         />

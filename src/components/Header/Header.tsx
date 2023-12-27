@@ -28,12 +28,12 @@ import { State } from '@/src/store/initialState';
 
 export const Header = ({
   openSearch,
-  setOpenBar,
+  setBarOpen,
   useDepartmentMenu,
   addDepartmentButton
 }: {
   openSearch: boolean;
-  setOpenBar: React.Dispatch<React.SetStateAction<boolean>>;
+  setBarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   useDepartmentMenu?: boolean;
   addDepartmentButton?: boolean;
 }) => {
@@ -62,14 +62,14 @@ export const Header = ({
   useEffect(() => {
     if (filter && filter.length > 0) {
       setSearch(true);
-      setOpenBar(false);
+      setBarOpen(false);
     }
   }, [filter]);
 
   const handleOpen = () => setOpen(true);
 
   const handleSearchOpen = () => {
-    setOpenBar(false);
+    setBarOpen(false);
     setSearch(true);
   };
 

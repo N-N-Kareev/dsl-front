@@ -20,7 +20,6 @@ import { titles } from './constants';
 import { useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
-import WidgetConfigurationModal from '../../AllModals/WidgetConfigurationModal/WidgetConfigurationModal';
 import { GridModal } from '../../AllModals/GridModal/GridModal';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Dashboard } from '@/src/store/counter/dashboardsSlice';
@@ -143,9 +142,7 @@ export const DashboardsTable = ({
                     <NumberBox>
                       <IconButtonWithoutBackground
                         disableTouchRipple={true}
-                        onClick={() => {
-                          setOpenModal(index);
-                        }}
+                        sx={{ cursor: 'auto' }}
                       >
                         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
                           {row.widgetCount}
@@ -154,12 +151,6 @@ export const DashboardsTable = ({
                     </NumberBox>
                   </GridBox>
                 </TableCellStyled>
-                {openModal === index && (
-                  <WidgetConfigurationModal
-                    openModal={true}
-                    handleCloseModal={handleModalClose}
-                  />
-                )}
               </TableRowStyled>
             ))}
           </TableBody>

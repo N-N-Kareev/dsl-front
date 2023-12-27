@@ -1,6 +1,5 @@
 'use client';
 
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '../../src/styles/muiStyledGlobal';
 
 import { Header } from '@/src/components/Header/Header';
@@ -20,9 +19,10 @@ import { State } from '@/src/store/initialState';
 import { useQuery } from 'react-query';
 import { getWidgetTemplatesRequest } from '@/src/requests/getWidgetTemplatesRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 const Widgets = () => {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [filter, setFilter] = useState<string>('Deals');
   const [filteredData, setFilteredData] = useState<WidgetTemplate[] | []>([]);
   const [pageData, setPageData] = useState<WidgetTemplate[] | null>(null);
@@ -81,14 +81,14 @@ const Widgets = () => {
           handleClose={handleCloseSnackBar}
         />
       )}
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
           useDepartmentMenu
         />
         <PageSubHeader

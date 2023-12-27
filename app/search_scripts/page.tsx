@@ -8,14 +8,14 @@ import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScr
 import { Header } from '@/src/components/Header/Header';
 import { Filter } from '@/src/components/Header/interfaces';
 import { FilterButton, input } from '@/src/components/Header/style';
-import { SideBar } from '@/src/components/SideBar/SideBar';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Button, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 
 export default function SearchScript(): JSX.Element {
   const [openModal, setOpenModal] = useState<boolean>(false);
-  const [openBar, setOpenBar] = useState<boolean>(false);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [searchValue, setSearchValue] = useState('');
   const [filter, setFilter] = useState<Filter[]>(scripts);
   const [jsContent, setJsContent] = useState<string>('');
@@ -47,14 +47,14 @@ export default function SearchScript(): JSX.Element {
         open={openModal}
         handleClose={handleClose}
       />
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
         />
         <Stack
           direction={'row'}

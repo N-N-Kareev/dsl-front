@@ -4,7 +4,6 @@ import { EmployeeBody } from '@/src/components/Employee/EmployeeBody';
 import { EmployeeHeader } from '@/src/components/Employee/EmployeeHeader';
 import { EmployeeSearchBar } from '@/src/components/Employee/EmployeeSearchBar';
 import { Header } from '@/src/components/Header/Header';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -20,9 +19,10 @@ import { State } from '@/src/store/initialState';
 import { useQuery } from 'react-query';
 import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function Employee(): JSX.Element {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [searchValue, setSearchValue] = useState('');
 
   useEffect(() => {
@@ -57,14 +57,14 @@ export default function Employee(): JSX.Element {
           handleClose={handleCloseSnackBar}
         />
       )}
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={true}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
           useDepartmentMenu
         />
         <LocalizationProvider dateAdapter={AdapterDayjs}>

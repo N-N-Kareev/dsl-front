@@ -2,7 +2,6 @@
 
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Header } from '@/src/components/Header/Header';
 import { Box } from '@mui/system';
@@ -19,9 +18,10 @@ import { State } from '@/src/store/initialState';
 import { useQuery } from 'react-query';
 import { getScriptsRequest } from '@/src/requests/getScriptsRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function Scripts(): JSX.Element {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState(1);
   const [dataPage, setDataPage] = useState<Script[] | null>(null);
   const [filter, setFilter] = useState<string>('Deals');
@@ -79,14 +79,14 @@ export default function Scripts(): JSX.Element {
           handleClose={handleCloseSnackBar}
         />
       )}
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
           useDepartmentMenu
         />
         <PageSubHeader
