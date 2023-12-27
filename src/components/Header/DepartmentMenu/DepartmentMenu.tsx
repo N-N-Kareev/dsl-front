@@ -1,28 +1,21 @@
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
+import { getDepartmentRequest } from '@/src/requests/getDepartmentsRequest';
 import { getDepartments } from '@/src/store/actions/getDepartments';
 import { Department } from '@/src/store/counter/departmentsSlice';
 import { State } from '@/src/store/initialState';
 import { store } from '@/src/store/store';
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { Button, Menu, Stack } from '@mui/material';
+import { Alert, Button, Menu, Snackbar, Stack } from '@mui/material';
 import { Box } from '@mui/system';
 import { useEffect, useState } from 'react';
+import { useQuery } from 'react-query';
 import { useSelector } from 'react-redux';
+import { CustomSnackBar } from '../../CustomSnackBar/CustomSnackBar';
 
-const DepartmentMenu = () => {
+const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
   const [anchorElMenu, setAnchorElMenu] = useState<null | HTMLElement>(null);
   const openMenu = Boolean(anchorElMenu);
-
-  useEffect(() => {
-    store.dispatch(getDepartments());
-
-    sessionStorage.setItem('departmentId', departments[0]?.id);
-  }, []);
-
-  const departments: Department[] = useSelector(
-    (state: State) => state.departments
-  );
 
   const [menuOption, setMenuOption] = useState<string>(departments[0]?.name);
 
@@ -38,8 +31,22 @@ const DepartmentMenu = () => {
     setMenuOption(departments[0]?.name);
   }, [departments[0]?.name]);
 
+  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+
+  const { error } = useQuery('dataCompany', getDepartmentRequest);
+
+  const handleCloseSnackBar = () => {
+    setOpenSnackBar(false);
+  };
+
   return (
     <Stack sx={{ height: '44px' }}>
+      {!!error && openSnackBar && (
+        <CustomSnackBar
+          title='Error while executing request of department'
+          handleClose={handleCloseSnackBar}
+        />
+      )}
       <Button
         id='optionsWidgetsMenu-btn'
         onClick={handleMenuOpen}
