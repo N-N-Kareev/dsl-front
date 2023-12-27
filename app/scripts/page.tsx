@@ -2,7 +2,6 @@
 
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Header } from '@/src/components/Header/Header';
 import { Box } from '@mui/system';
@@ -13,9 +12,10 @@ import {
   data
 } from '@/src/components/AllTables/ScriptsTable/constants';
 import { Pagination } from '@/src/components/Pagination/Pagination';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function Scripts(): JSX.Element {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState(1);
   const [dataPage, setDataPage] = useState<ScriptTableRowInterface[] | null>(
     null
@@ -43,14 +43,14 @@ export default function Scripts(): JSX.Element {
 
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
           useDepartmentMenu
         />
         <PageSubHeader

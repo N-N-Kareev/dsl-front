@@ -5,7 +5,6 @@ import { ActivitiesTablePages } from '@/src/components/Activities/common/Activti
 import { allFakeData } from '@/src/components/Activities/fakeData';
 import { ActionTable } from '@/src/components/AllTables/ActionTable/ActionTable';
 import { Header } from '@/src/components/Header/Header';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/system';
 import { useState, useEffect } from 'react';
@@ -19,6 +18,7 @@ import {
   storageTableFakeData,
   widgetAllFakeData
 } from './fakeData';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 const componentList = [
   'All',
   'widgets',
@@ -38,7 +38,7 @@ export default function AllActivities() {
     'Storage/SQL': storageSqlFakeData,
     'Storage/Card': storageCardFakeData
   };
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('All');
   const [dataPage, setDataPage] = useState<any[]>([]);
@@ -65,14 +65,14 @@ export default function AllActivities() {
   };
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={true}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
         />
         <Stack sx={{ p: '40px 40px 24px 40px' }}>
           <ActivitiesHeader

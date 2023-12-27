@@ -2,7 +2,7 @@
 
 import { ViewingDashboardSubHeader } from '@/src/components/AllSubHeaders/ViewingDashboardSubHeader/ViewingDashboardSubHeader';
 import { Header } from '@/src/components/Header/Header';
-import { SideBar } from '@/src/components/SideBar/SideBar';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { Chart } from '@/src/components/VieWingDashboardFull/Chart/Chart';
 import { FileList } from '@/src/components/VieWingDashboardFull/FileList/FileList';
 import { Statistics } from '@/src/components/VieWingDashboardFull/Statistics/Statistics';
@@ -13,18 +13,18 @@ import { Grid, Stack } from '@mui/material';
 import { useState } from 'react';
 
 export default function ViewingDashboardPage(): JSX.Element {
-  const [openBar, setOpenBar] = useState<boolean>(true);
-  const [fake, setFake] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
+
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setFake}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
         />
         <ViewingDashboardSubHeader pageName='Dashboard' />
         <Stack

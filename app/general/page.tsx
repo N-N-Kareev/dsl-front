@@ -2,7 +2,6 @@
 
 import { GeneralSubHeader } from '@/src/components/GeneralPageComponents/GeneralSubHeader/GeneralSubHeader';
 import { Header } from '@/src/components/Header/Header';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Grid, Stack } from '@mui/material';
@@ -26,8 +25,10 @@ import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { checkRole } from '@/src/requests/checkRole';
 
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+
 export default function GeneralPage(): JSX.Element {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
 
   const tileHeight: string = 'calc((100vh - 300px) / 2)';
 
@@ -86,14 +87,14 @@ export default function GeneralPage(): JSX.Element {
           title={error}
         />
       ))}
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
           useDepartmentMenu
           addDepartmentButton
         />
