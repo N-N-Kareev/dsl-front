@@ -12,8 +12,12 @@ import {
   IconButtonWithoutBackground,
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
+import { Popover } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import { useState } from 'react';
+import { ModalItemWorking } from '../../ProfileModal/style';
+import { RemoveModal } from '../../RemoveModal/RemoveModal';
+import AddDashboardModal from '../../AddDashboardModal/AddDashboardModal';
 
 interface EditConfigurationComponentsProps {
   component: string;
@@ -24,14 +28,25 @@ export const EditConfigurationComponents = (
 ) => {
   const { component } = props;
   const [page, setPage] = useState(1);
-
+  const [openModal, setOpenModal] = useState(false);
   const handleChange = (_: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
   };
+
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(anchorEl ? null : event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const open = Boolean(anchorEl);
+  const id = open ? 'simple-popper' : undefined;
   return (
     <Stack
       justifyContent={'space-between'}
-      sx={{ height: '100%' }}
+      sx={{ height: '100%', pt: '10px' }}
     >
       <Stack gap={'24px'}>
         <Stack
@@ -45,7 +60,10 @@ export const EditConfigurationComponents = (
             direction={'row'}
             gap={'14px'}
           >
-            <SimpleMUIButton sx={{ height: '44px' }}>
+            <SimpleMUIButton
+              sx={{ height: '44px' }}
+              onClick={() => setOpenModal(true)}
+            >
               <TypographyMontserrat500 fontSize={'16px'}>
                 Remove
               </TypographyMontserrat500>
@@ -79,7 +97,7 @@ export const EditConfigurationComponents = (
                 inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               />
             </Stack>
-            <Stack sx={{ gap: '6px' }}>
+            <Stack sx={{ gap: '14px' }}>
               <TypographyMontserrat500 fontSize={'14px'}>
                 {'JS - Client - Data'}
               </TypographyMontserrat500>
@@ -267,12 +285,54 @@ export const EditConfigurationComponents = (
                   </TypographyMontserrat500>
                   <LightBlueIconButton
                     disableTouchRipple={true}
-                    onClick={() => {}}
+                    onClick={(e) => handleClick(e)}
                   >
                     <MoreMenuIcon />
                   </LightBlueIconButton>
                 </Stack>
-
+                <Popover
+                  id={id}
+                  open={open}
+                  anchorEl={anchorEl}
+                  onClose={handleClose}
+                  anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'left'
+                  }}
+                  PaperProps={{
+                    sx: {
+                      backgroundColor: 'transparent'
+                    }
+                  }}
+                >
+                  <Stack
+                    flexDirection={'column'}
+                    sx={{
+                      width: '150px',
+                      padding: '12px 0',
+                      borderRadius: '10px',
+                      backgroundColor: 'rgba(16, 22, 28)',
+                      border: '1px solid rgba(255, 255, 255, 0.15)'
+                    }}
+                  >
+                    {['Edit', 'Delete'].map((item, index) => (
+                      <ModalItemWorking
+                        selected={false}
+                        key={index}
+                        onClick={(e) => {
+                          handleClick(e);
+                        }}
+                        sx={{
+                          cursor: 'pointer',
+                          p: '10px 0px 10px 24px',
+                          textTransform: 'capitalize'
+                        }}
+                      >
+                        {item}
+                      </ModalItemWorking>
+                    ))}
+                  </Stack>
+                </Popover>
                 <Stack
                   flexDirection={'column'}
                   sx={{ gap: '6px' }}
@@ -343,6 +403,10 @@ export const EditConfigurationComponents = (
           disableArrow
         />
       </Stack>
+      <RemoveModal
+        openModal={openModal}
+        handleCloseModal={() => setOpenModal(false)}
+      />
     </Stack>
   );
 };
