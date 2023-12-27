@@ -1,7 +1,6 @@
 'use client';
 
 import { Header } from '@/src/components/Header/Header';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import WidgetEditorSubHeader from '@/src/components/AllSubHeaders/WidgetEditorSubHeader/WidgetEditorSubHeader';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Box, Stack } from '@mui/system';
@@ -16,9 +15,10 @@ import CssIcon from '@/public/icons/widgetEditor/Css.icon';
 import HtmlIcon from '@/public/icons/widgetEditor/Html.icon';
 import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 const WidgetEditor = () => {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [jsContent, setJsContent] = useState<string>('');
   const [cssContent, setCssContent] = useState<string>(`.testClass {
     color: white;
@@ -37,14 +37,14 @@ const WidgetEditor = () => {
   const [js, setJs] = useState(1);
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
         />
         <WidgetEditorSubHeader
           pageName='Widgets'

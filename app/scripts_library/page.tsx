@@ -2,27 +2,27 @@
 
 import { Header } from '@/src/components/Header/Header';
 import ScriptsLibrarySubHeader from '@/src/components/AllSubHeaders/ScriptsLibrarySubHeader/ScriptsLibrarySubHeader';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { useState } from 'react';
 import { Box, Grid, Stack } from '@mui/material';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import LibrarySidebar from '@/src/components/LibrarySidebar/LibrarySidebar';
 import TabSign from '@/src/components/CodeEditorLayout/TabSign';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 const ScriptsLibrary = () => {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
 
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={true}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
         />
         <ScriptsLibrarySubHeader pageName={'Scripts Library'} />
         <Stack

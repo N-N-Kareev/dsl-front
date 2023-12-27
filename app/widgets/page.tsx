@@ -1,6 +1,5 @@
 'use client';
 
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '../../src/styles/muiStyledGlobal';
 
 import { Header } from '@/src/components/Header/Header';
@@ -10,9 +9,10 @@ import { widgetsData } from './const';
 import { Widget } from './interfaces';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import WidgetsTable from '@/src/components/AllTables/WidgetsTable/WidgetsTable';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 const Widgets = () => {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [filter, setFilter] = useState<string>('Deals');
   const [page, setPage] = useState(1);
   const [filteredData, setFilteredData] = useState<Widget[] | []>([]);
@@ -41,14 +41,14 @@ const Widgets = () => {
 
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
           useDepartmentMenu
         />
         <PageSubHeader

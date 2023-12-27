@@ -14,35 +14,123 @@ import { SidebarElementInterface } from './interfaces';
 import { DepartmentIcon } from '@/public/icons/Department.icon';
 import { CreateIcon } from '@/public/icons/Create.icon';
 import { Department } from '@/src/store/counter/departmentsSlice';
-import { useState } from 'react';
+import { AddDatabaseIcon } from '@/public/icons/AddDatabase.icon';
+import { AddChartIcon } from '@/public/icons/AddChart.icon';
+import { HeroIcon } from '@/public/icons/HeroIcon.icon';
+import { AddWidgetIcon } from '@/public/icons/AddWidget.icon';
+import { DataPlusIcon } from '@/public/icons/DataPlus.icon';
+import { DatabaseIcon } from '@/public/icons/Database.icon';
+import { ChartIcon } from '@/public/icons/Chart.icon';
+import { ProjectIcon } from '@/public/icons/Project.icon';
+import { WidgetsIcon } from '@/public/icons/Widgets.icon';
+import { LibraryIcon } from '@/public/icons/Library.icon';
+import { DataIcon } from '@/public/icons/Data.icon';
+
+const DepartmentSubElementsConstructor = ({
+  departmentItem
+}: {
+  departmentItem: Department;
+}) => {
+  const departmentSubElement: SidebarElementInterface[] = [
+    {
+      path: `/script_editor/?departmentId=${departmentItem.id}`,
+      icon: <AddDatabaseIcon />,
+      title: 'Create a script',
+      subElements: []
+    },
+    {
+      path: `/widget_editor/?departmentId=${departmentItem.id}`,
+      icon: <AddChartIcon />,
+      title: 'Create a widget',
+      subElements: []
+    },
+    {
+      path: '/404',
+      icon: <HeroIcon />,
+      title: 'Create a Template',
+      subElements: []
+    },
+    {
+      path: '/404',
+      icon: <AddWidgetIcon />,
+      title: 'Create a dashboard',
+      subElements: []
+    },
+    {
+      path: '/404',
+      icon: <DataPlusIcon />,
+      title: 'Create data',
+      subElements: []
+    },
+    {
+      path: `/scripts/?departmentId=${departmentItem.id}`,
+      icon: <DatabaseIcon />,
+      title: 'List of scripts',
+      subElements: []
+    },
+    {
+      path: `/widgets/?departmentId=${departmentItem.id}`,
+      icon: <ChartIcon />,
+      title: 'List of widgets',
+      subElements: []
+    },
+    {
+      path: '/404',
+      icon: <ProjectIcon />,
+      title: 'List of Template',
+      subElements: []
+    },
+    {
+      path: `/dashboards/?departmentId=${departmentItem.id}`,
+      icon: <WidgetsIcon />,
+      title: 'List of dashboards',
+      subElements: []
+    },
+    {
+      path: `scripts_library/?departmentId=${departmentItem.id}`,
+      icon: <LibraryIcon />,
+      title: 'Library',
+      subElements: []
+    },
+    {
+      path: `/storage_list/?departmentId=${departmentItem.id}`,
+      icon: <DataIcon />,
+      title: 'List of storage',
+      subElements: []
+    }
+  ];
+
+  return departmentSubElement;
+};
 
 const FetchedDepartmentConstructor = ({
   departments
 }: {
   departments: Department[];
 }) => {
-  console.log(departments);
-  const arr: any = [];
-  departments.map((departmentItem) => {
-    console.log('departmentItem:', departmentItem);
-
+  const combinedDepartments = departments.map((departmentItem) => {
     const newDepartment: SidebarElementInterface = {
       path: '/404',
       icon: <DepartmentIcon />,
       id: departmentItem.id,
       title: departmentItem.name,
-      subElements: []
+      subElements: DepartmentSubElementsConstructor({
+        departmentItem: departmentItem
+      })
     };
-    console.log('newDepartment:', newDepartment);
-    arr.push(newDepartment);
+
+    return newDepartment;
   });
-  console.log('arr:', arr);
-  return arr;
+  return combinedDepartments;
 };
 
 //: {departments}: {departments: Department[];}) => SidebarElementInterface[] = ({departments}: {departments: Department[];}
 
-export const SidebarElementsConstructor = ({
+export const SidebarElementsConstructor: ({
+  departments
+}: {
+  departments: Department[];
+}) => SidebarElementInterface[] = ({
   departments
 }: {
   departments: Department[];
@@ -106,7 +194,7 @@ export const SidebarElementsConstructor = ({
       path: '/404',
       icon: <DocsIcon />,
       title: 'Document flow',
-      opened: false,
+      opened: true,
       redirectOnClick: false,
       subElements: [
         {
@@ -141,9 +229,9 @@ export const SidebarElementsConstructor = ({
           icon: <CreateIcon />,
           title: 'Create a department',
           subElements: []
-        }
+        },
+        ...FetchedDepartmentConstructor({ departments: departments })
       ]
-    },
-    FetchedDepartmentConstructor({ departments: departments })
+    }
   ];
 };
