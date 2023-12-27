@@ -5,6 +5,7 @@ import { Props } from './interfaces';
 
 import { Item } from './style';
 import { StyledBackdrop } from '@/public/style';
+import { Stack } from '@mui/system';
 
 export const FilterModal = ({
   open,
@@ -32,10 +33,8 @@ export const FilterModal = ({
       }}
       BackdropComponent={StyledBackdrop}
     >
-      <Box
+      <Stack
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
           padding: '12px 0',
           backgroundColor: 'rgba(16, 22, 28)',
           border: '1px solid rgba(255, 255, 255, 0.15)',
@@ -54,7 +53,7 @@ export const FilterModal = ({
             {item}
           </Item>
         ))}
-      </Box>
+      </Stack>
     </Modal>
   );
 };

@@ -7,6 +7,7 @@ import { PictureIcon } from '@/public/icons/Picture.icon';
 
 import { StyledBackdrop } from '@/public/style';
 import { BlueButton } from '@/src/styles/muiStyledGlobal';
+import { Stack } from '@mui/system';
 
 export const DescriptionModal = ({
   openDescriptionModal,
@@ -18,7 +19,9 @@ export const DescriptionModal = ({
       onClose={handleDescriptionModal}
       BackdropComponent={StyledBackdrop}
     >
-      <Box
+      <Stack
+        justifyContent={'center'}
+        alignItems={'center'}
         sx={{
           position: 'absolute' as 'absolute',
           top: '50%',
@@ -26,10 +29,7 @@ export const DescriptionModal = ({
           transform: 'translate(-50%, -50%)',
           width: '480px',
           height: '431px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
+
           padding: '24px',
           border: '1px solid rgba(255, 255, 255, 0.15)',
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
@@ -101,7 +101,7 @@ export const DescriptionModal = ({
             conubia nostra.
           </Typography>
         </Box>
-      </Box>
+      </Stack>
     </Modal>
   );
 };
