@@ -5,6 +5,7 @@ import { Props } from './interfaces';
 
 import { ModalItem, ModalStyled } from './style';
 import { StyledBackdrop } from '@/public/style';
+import { Stack } from '@mui/system';
 
 export const ProfileModal = ({ open, setOpen }: Props): JSX.Element => {
   const handleClose = () => setOpen(false);
@@ -15,10 +16,8 @@ export const ProfileModal = ({ open, setOpen }: Props): JSX.Element => {
       onClose={handleClose}
       BackdropComponent={StyledBackdrop}
     >
-      <Box
+      <Stack
         sx={{
-          display: 'flex',
-          flexDirection: 'column',
           padding: '12px 6px',
           backgroundColor: 'rgba(16, 22, 28)',
           border: '1px solid rgba(255, 255, 255, 0.15)',
@@ -33,7 +32,7 @@ export const ProfileModal = ({ open, setOpen }: Props): JSX.Element => {
             {item}
           </ModalItem>
         ))}
-      </Box>
+      </Stack>
     </ModalStyled>
   );
 };

@@ -42,6 +42,7 @@ const WidgetEditorOptions = ({
       ) : null}
       {openedOption === 'Info' && (
         <WidgetInfoModal
+          title='Info'
           openModal={true}
           handleCloseModal={handleOptionClose}
         />

@@ -10,9 +10,10 @@ import { ConfigurationInnerButton } from '@/src/styles/muiEditorStyles';
 import { BlueButton } from '@/src/styles/muiStyledGlobal';
 import { Box, Grid, Modal, Stack } from '@mui/material';
 import { useState } from 'react';
-import ConfigurationTaskDetailsMode from './ConfigurationTaskDetailsMode';
 import ConfigurationScheduleMode from './ConfigurationScheduleMode/ConfigurationScheduleMode';
 import ConfigurationEnvVariablesMode from './ConfigurationEnvVariablesMode/ConfigurationEnvVariablesMode';
+import { WidgetInfoModal } from '../../WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
+import { InfoForm } from './InfoForm';
 
 const ScriptConfigurationModal = ({
   openModal,
@@ -29,16 +30,14 @@ const ScriptConfigurationModal = ({
       onClose={handleCloseModal}
       BackdropComponent={StyledBackdrop}
     >
-      <Box
+      <Stack
+        alignItems={'center'}
         sx={{
           position: 'absolute' as 'absolute',
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
           width: '759px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
           padding: '24px',
           border: '1px solid rgba(255, 255, 255, 0.15)',
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
@@ -126,7 +125,11 @@ const ScriptConfigurationModal = ({
             </ConfigurationInnerButton>
           </Grid>
         </Box>
-        {selectedMode === 'Task Details' && <ConfigurationTaskDetailsMode />}
+        {selectedMode === 'Task Details' && (
+          <Box sx={{ width: '100%' }}>
+            <InfoForm title='Task Details' />
+          </Box>
+        )}
         {selectedMode === 'Schedule' && (
           <Stack sx={{ width: '100%' }}>
             <ConfigurationScheduleMode />
@@ -146,7 +149,7 @@ const ScriptConfigurationModal = ({
             Save
           </BigLightBlueButton>
         </Stack>
-      </Box>
+      </Stack>
     </Modal>
   );
 };
