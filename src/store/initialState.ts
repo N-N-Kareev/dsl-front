@@ -14,7 +14,7 @@ export interface State {
   dashboards: DashboardsData;
   widgetTemplates: WidgetTemplatesData;
   scripts: ScriptsData;
-  scriptsLogsSlice: ScriptLog;
+  scriptLogs: ScriptLog;
   widgetTemlateOne: WidgetTemplateOne;
 }
 
@@ -25,6 +25,6 @@ export const initialState: State = {
   dashboards: {} as DashboardsData,
   widgetTemplates: {} as WidgetTemplatesData,
   scripts: {} as ScriptsData,
-  scriptsLogsSlice: {} as ScriptLog,
+  scriptLogs: {} as ScriptLog,
   widgetTemlateOne: {} as WidgetTemplateOne
 };

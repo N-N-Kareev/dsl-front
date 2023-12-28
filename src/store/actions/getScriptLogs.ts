@@ -10,7 +10,6 @@ export const getScriptLogs =
   async (dispath): Promise<void | unknown> => {
     try {
       const data = await getScriptLogsRequest(scriptId);
-      console.log('data:', data);
       if (data !== null) {
         dispath(scriptGetLogsReducer(data));
       }

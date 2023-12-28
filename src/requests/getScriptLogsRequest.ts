@@ -12,7 +12,6 @@ export const getScriptLogsRequest = async (scriptId: string) => {
     };
 
     try {
-      console.log(`${API_URL}/scripts/${scriptId}`);
       const response: Response = await fetch(`${API_URL}/scripts/${scriptId}`, {
         method: 'GET',
         headers
@@ -21,7 +20,6 @@ export const getScriptLogsRequest = async (scriptId: string) => {
       const data = await response.json();
 
       if (response.status === 200) {
-        console.log('getScriptLogs request: 200');
         return data;
       }
     } catch (e) {

@@ -11,6 +11,8 @@ import { store } from '@/src/store/store';
 import { getScriptLogs } from '@/src/store/actions/getScriptLogs';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
+import { ScriptLog } from '@/src/store/counter/scriptLogsSlice';
+import { Loading } from '@/src/components/Loading/Loading';
 
 const ScriptLogs = () => {
   const fileName = 'Script “Finanaz putFintable test”';
@@ -18,7 +20,6 @@ const ScriptLogs = () => {
   const [state, setState] = useState(0);
 
   const searchParams = useSearchParams();
-
   const scriptId = searchParams.get('scriptId');
 
   useEffect(() => {
@@ -27,9 +28,11 @@ const ScriptLogs = () => {
     }
   }, [scriptId]);
 
-  //scriptId !== null
+  const script: ScriptLog = useSelector((state: State) => state.scriptLogs);
 
-  //useSelector((state: State) => state.scriptsLogsSlice.name)
+  // if (!scriptId) {
+  //   return <Loading />;
+  // }
 
   return (
     <WrapperBox>
@@ -43,7 +46,7 @@ const ScriptLogs = () => {
           setBarOpen={setBarOpen}
         />
         <ScriptLogsSubHeader
-          pageName={'ABOBA'}
+          pageName={script.name}
           state={state}
           setState={setState}
         />

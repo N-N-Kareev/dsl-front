@@ -21,7 +21,7 @@ export interface ScriptLog {
 
 export const scriptLogsSlice = createSlice({
   name: 'scriptLogs',
-  initialState: initialState.scripts,
+  initialState: initialState.scriptLogs,
   reducers: {
     scriptGetLogsReducer: (state, action: PayloadAction<ScriptLog>) => {
       const { payload } = action;
