@@ -20,56 +20,64 @@ import { useQuery } from 'react-query';
 import { getWidgetTemplatesRequest } from '@/src/requests/getWidgetTemplatesRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+import { useSearchParams } from 'next/navigation';
 
 const Widgets = () => {
   const [barOpen, setBarOpen] = useState<boolean>(true);
   const [filter, setFilter] = useState<string>('Deals');
   const [filteredData, setFilteredData] = useState<WidgetTemplate[] | []>([]);
   const [pageData, setPageData] = useState<WidgetTemplate[] | null>(null);
-  const [department, setDepartment] = useState<string>('');
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
-    const departmentId = sessionStorage.getItem('departmentId');
-    if (departmentId) {
-      setDepartment(departmentId);
-    }
-  }, []);
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  console.log(departmentId);
+
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    store.dispatch(getWidgetTemplates(1));
-  }, []);
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(getWidgetTemplates(1, departmentId));
+    }
+  }, [departmentId]);
 
   const widgetTemplates: WidgetTemplatesData = useSelector(
     (state: State) => state.widgetTemplates
   );
 
   useEffect(() => {
-    setFilteredData(widgetTemplates?.content);
-  }, [widgetTemplates?.content]);
+    setFilteredData(widgetTemplates.content);
+  }, [widgetTemplates.content]);
 
   useEffect(() => {
-    setPageData(widgetTemplates?.content);
+    setPageData(widgetTemplates.content);
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
 
-    store.dispatch(getWidgetTemplates(value));
+    store.dispatch(getWidgetTemplates(value, departmentId));
     setFilteredData(widgetTemplates.content);
   };
 
   const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
   const { error } = useQuery(['dataDashboards', page], () =>
-    getWidgetTemplatesRequest(page)
+    getWidgetTemplatesRequest(page, departmentId)
   );
 
   const handleCloseSnackBar = () => {
     setOpenSnackBar(false);
   };
 
-  if (!department) {
+  if (!departmentId) {
     return <Loading />;
   }
 

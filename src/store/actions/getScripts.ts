@@ -5,11 +5,12 @@ import { getScriptsRequest } from '@/src/requests/getScriptsRequest';
 
 export const getScripts =
   (
-    page: number
+    page: number,
+    departmentId: string
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptsData>> =>
   async (dispath): Promise<void | unknown> => {
     try {
-      const data = await getScriptsRequest(page);
+      const data = await getScriptsRequest(page, departmentId);
       if (data !== null) {
         dispath(scriptsGet(data));
       }

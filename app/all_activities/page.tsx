@@ -19,6 +19,8 @@ import {
   widgetAllFakeData
 } from './fakeData';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+import { store } from '@/src/store/store';
+import { getCompany } from '@/src/store/actions/getCompany';
 const componentList = [
   'All',
   'widgets',
@@ -43,10 +45,16 @@ export default function AllActivities() {
   const [filter, setFilter] = useState<string>('All');
   const [dataPage, setDataPage] = useState<any[]>([]);
   const [filteredData, setFilteredData] = useState<any[]>([]);
+
+  useEffect(() => {
+    store.dispatch(getCompany(false));
+  }, []);
+
   useEffect(() => {
     setFilteredData(fakeDataForFilter[`${filter}`]);
     setPage(1);
   }, [filter]);
+
   useEffect(() => {
     setDataPage(
       page === 1

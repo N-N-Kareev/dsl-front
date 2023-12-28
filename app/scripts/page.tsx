@@ -19,6 +19,7 @@ import { useQuery } from 'react-query';
 import { getScriptsRequest } from '@/src/requests/getScriptsRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+import { useSearchParams } from 'next/navigation';
 
 export default function Scripts(): JSX.Element {
   const [barOpen, setBarOpen] = useState<boolean>(true);
@@ -27,18 +28,22 @@ export default function Scripts(): JSX.Element {
   const [filter, setFilter] = useState<string>('Deals');
   const [filteredData, setFilteredData] = useState<Script[] | []>([]);
 
-  const [department, setDepartment] = useState<string>('');
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    const departmentId = sessionStorage.getItem('departmentId');
-    if (departmentId) {
-      setDepartment(departmentId);
+    const department = sessionStorage.getItem('departmentId');
+    if (department) {
+      setDepartmentId(department);
     }
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
-    store.dispatch(getScripts(1));
-  }, []);
+    if (departmentId) {
+      store.dispatch(getScripts(1, departmentId));
+    }
+  }, [departmentId]);
 
   const scripts: ScriptsData = useSelector((state: State) => state.scripts);
 
@@ -53,21 +58,21 @@ export default function Scripts(): JSX.Element {
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
 
-    store.dispatch(getScripts(value));
+    store.dispatch(getScripts(value, departmentId));
     setFilteredData(scripts.content);
   };
 
   const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
   const { error } = useQuery(['dataDashboards', page], () =>
-    getScriptsRequest(page)
+    getScriptsRequest(page, departmentId)
   );
 
   const handleCloseSnackBar = () => {
     setOpenSnackBar(false);
   };
 
-  if (!department) {
+  if (!departmentId) {
     return <Loading />;
   }
 

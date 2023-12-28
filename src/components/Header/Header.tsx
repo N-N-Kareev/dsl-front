@@ -25,6 +25,8 @@ import { getDepartments } from '@/src/store/actions/getDepartments';
 import { Department } from '@/src/store/counter/departmentsSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const Header = ({
   openSearch,
@@ -41,6 +43,12 @@ export const Header = ({
   const [search, setSearch] = useState<boolean>(false);
   const [searchValue, setSearchValue] = useState('');
   const [filter, setFilter] = useState<Filter[] | null>(null);
+  const [path, setPath] = useState<string | null>(null);
+  const [departmentId, setDepartmentId] = useState<string | null>(null);
+
+  const router = useRouter();
+
+  const searchParams = useSearchParams();
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value.toLowerCase();
@@ -75,6 +83,11 @@ export const Header = ({
 
   useEffect(() => {
     store.dispatch(getDepartments());
+    setDepartmentId(searchParams.get('departmentId'));
+  }, []);
+
+  useEffect(() => {
+    setPath(window.location.pathname);
   }, []);
 
   const departments: Department[] = useSelector(
@@ -82,8 +95,10 @@ export const Header = ({
   );
 
   useEffect(() => {
-    sessionStorage.setItem('departmentId', departments[0]?.id);
-  }, [departments[0]?.id]);
+    if (path && !departmentId) {
+      router.push(sanitizePath(`${path}?departmentId=${departments[0]?.id}`));
+    }
+  }, [departments[0]?.id, path]);
 
   return (
     <Stack

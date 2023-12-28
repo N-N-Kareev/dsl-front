@@ -16,8 +16,8 @@ import { useQuery } from 'react-query';
 import { getDashboardsRequest } from '@/src/requests/getDashboardsRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { Loading } from '@/src/components/Loading/Loading';
-import { DashboardRowInterface } from './interfaces';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+import { useSearchParams } from 'next/navigation';
 
 export default function ListOfDashboards(): JSX.Element {
   const [barOpen, setBarOpen] = useState<boolean>(true);
@@ -26,18 +26,22 @@ export default function ListOfDashboards(): JSX.Element {
   const [dataPage, setDataPage] = useState<Dashboard[] | null>(null);
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
 
-  const [department, setDepartment] = useState<string>('');
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    const departmentId = sessionStorage.getItem('departmentId');
-    if (departmentId) {
-      setDepartment(departmentId);
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
     }
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
-    store.dispatch(getDashboards(1));
-  }, []);
+    if (departmentId) {
+      store.dispatch(getDashboards(1, departmentId));
+    }
+  }, [departmentId]);
 
   const dashboards: DashboardsData = useSelector(
     (state: State) => state.dashboards
@@ -54,21 +58,21 @@ export default function ListOfDashboards(): JSX.Element {
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
 
-    store.dispatch(getDashboards(value));
+    store.dispatch(getDashboards(value, departmentId));
     setFilteredData(dashboards.content);
   };
 
   const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
   const { error } = useQuery(['dataDashboards', page], () =>
-    getDashboardsRequest(page)
+    getDashboardsRequest(page, departmentId)
   );
 
   const handleCloseSnackBar = () => {
     setOpenSnackBar(false);
   };
 
-  if (!department) {
+  if (!departmentId) {
     return <Loading />;
   }
 
