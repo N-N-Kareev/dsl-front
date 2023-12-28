@@ -24,7 +24,6 @@ import { WidgetTemplateOne } from '@/src/store/counter/widgetTemlateOneSlice';
 import { useQuery } from 'react-query';
 import { getWidgetTemplateById } from '@/src/requests/getWidgetTemplateById';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
-import { updateWidgetTemplateRequest } from '@/src/requests/updateWidgetTemplateRequest';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 const WidgetEditor = () => {
@@ -71,33 +70,6 @@ const WidgetEditor = () => {
     getWidgetTemplateById(widgetTemplateId)
   );
 
-  // const { error: updateWidgetError } = useQuery(
-  //   [
-  //     'updateWidgetTemplate',
-  //     widgetTemplateId,
-  //     name,
-  //     description,
-  //     svg,
-  //     htmlContent,
-  //     jsContent,
-  //     cssContent,
-  //     cssClass,
-  //     data
-  //   ],
-  //   () =>
-  //     updateWidgetTemplateRequest(
-  //       widgetTemplateId,
-  //       name,
-  //       description,
-  //       svg,
-  //       htmlContent,
-  //       jsContent,
-  //       cssContent,
-  //       cssClass,
-  //       data
-  //     )
-  // );
-
   const handleCloseSnackBar = () => {
     setOpenSnackBar(false);
   };
@@ -110,12 +82,6 @@ const WidgetEditor = () => {
           handleClose={handleCloseSnackBar}
         />
       )}
-      {/* {!!updateWidgetError && openSnackBar && (
-        <CustomSnackBar
-          title='Error while executing request of update widget template'
-          handleClose={handleCloseSnackBar}
-        />
-      )} */}
       <SidebarProcedural
         barOpen={barOpen}
         setBarOpen={setBarOpen}

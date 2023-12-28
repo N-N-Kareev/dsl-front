@@ -12,7 +12,6 @@ import { Box, Grid, Modal, Stack } from '@mui/material';
 import { useState } from 'react';
 import ConfigurationScheduleMode from './ConfigurationScheduleMode/ConfigurationScheduleMode';
 import ConfigurationEnvVariablesMode from './ConfigurationEnvVariablesMode/ConfigurationEnvVariablesMode';
-import { WidgetInfoModal } from '../../WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
 import { InfoForm } from './InfoForm';
 
 const ScriptConfigurationModal = ({

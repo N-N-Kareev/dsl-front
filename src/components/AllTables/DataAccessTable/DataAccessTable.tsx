@@ -1,28 +1,15 @@
-import { FullScreenGreyIcon } from '@/public/icons/FullScreenGrey.icon';
 import { InfoIcon } from '@/public/icons/Info.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import {
-  IconButtonWithoutBackground,
-  TableCellStyled,
-  TableRowStyled,
-  TableStyled,
-  WhiteIconButton
-} from '@/src/styles/muiStyledGlobal';
+import { TableCellStyled, TableRowStyled } from '@/src/styles/muiStyledGlobal';
 import {
   Box,
-  Grid,
   Stack,
-  Tab,
   Table,
   TableBody,
   TableContainer,
   TableHead
 } from '@mui/material';
 import { dataBody } from './constants';
-import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
-import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
-import { height } from '@mui/system';
-import { table } from 'console';
 import { DataAccessTableRow } from './DataAccessTableRow';
 
 export const DataAccessTable = (): JSX.Element => {
@@ -37,7 +24,6 @@ export const DataAccessTable = (): JSX.Element => {
       <Stack
         direction={'row'}
         sx={{
-          // width: '100%',
           justifyContent: 'space-between',
           alignItems: 'center',
           height: '40px'

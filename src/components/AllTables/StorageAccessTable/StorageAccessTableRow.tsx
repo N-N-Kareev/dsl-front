@@ -5,7 +5,6 @@ import { IconButton } from '@mui/material';
 import { useState } from 'react';
 import { ArrowRightIcon } from '@mui/x-date-pickers';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
-import { height } from '@mui/system';
 
 export interface DataTableProps {
   object: string;

@@ -11,7 +11,7 @@ import {
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
-import { Alert, Box, Modal, Snackbar, Stack } from '@mui/material';
+import { Box, Modal, Stack } from '@mui/material';
 import { ChangeEvent, useState } from 'react';
 import { useQuery } from 'react-query';
 import { CustomSnackBar } from '../../CustomSnackBar/CustomSnackBar';

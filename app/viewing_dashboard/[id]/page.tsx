@@ -10,7 +10,7 @@ import {
   WhiteIconButton,
   WrapperBox
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 

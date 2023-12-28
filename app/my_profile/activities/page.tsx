@@ -93,7 +93,6 @@ export default function Activities(): JSX.Element {
 
         <Pagination
           totalElements={filteredData.length}
-          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

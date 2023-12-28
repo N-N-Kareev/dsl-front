@@ -6,10 +6,8 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody, Stack } from '@mui/material';
 import { EmployeeRowUser } from './EmployeeRowUser';
-import { employeerFakeUsers } from '../FakeData';
 import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
 import { PlusIcon } from '@/public/icons/Plus.icon';
-import { InfoIcon } from '@/public/icons/Info.icon';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';

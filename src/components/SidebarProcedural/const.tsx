@@ -124,8 +124,6 @@ const FetchedDepartmentConstructor = ({
   return combinedDepartments;
 };
 
-//: {departments}: {departments: Department[];}) => SidebarElementInterface[] = ({departments}: {departments: Department[];}
-
 export const SidebarElementsConstructor: ({
   departments
 }: {

@@ -4,8 +4,6 @@ import { StorageListSubHeader } from '@/src/components/AllSubHeaders/StorageList
 import { Header } from '@/src/components/Header/Header';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { useEffect, useState } from 'react';
-import { StorageList } from './interface';
-import { storageList } from './constants';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { StorageListTable } from '@/src/components/AllTables/StorageListTable/StorageListTable';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
@@ -19,7 +17,6 @@ import { Loading } from '@/src/components/Loading/Loading';
 
 export default function StorageList(): JSX.Element {
   const [barOpen, setBarOpen] = useState<boolean>(true);
-  const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('Deals');
   const [dataPage, setDataPage] = useState<Storage[] | null>(null);
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
@@ -52,8 +49,6 @@ export default function StorageList(): JSX.Element {
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     if (departmentId) {
-      setPage(value);
-
       store.dispatch(getStorages(value, departmentId));
       setFilteredData(storages.content);
     }
@@ -82,7 +77,6 @@ export default function StorageList(): JSX.Element {
         <StorageListTable dataPage={dataPage} />
         <Pagination
           totalElements={storages.totalElements}
-          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

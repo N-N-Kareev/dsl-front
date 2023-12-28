@@ -5,7 +5,7 @@ import { SignIn } from '@/src/components/SignIn/SignIn';
 import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { getCompany } from '@/src/store/actions/getCompany';
 import { store } from '@/src/store/store';
-import { Alert, Box, Snackbar } from '@mui/material';
+import { Box } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useQuery } from 'react-query';
 

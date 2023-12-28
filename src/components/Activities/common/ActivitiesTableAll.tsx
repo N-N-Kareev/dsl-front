@@ -85,7 +85,6 @@ export const ActivitiesTableAll = ({
                   }}
                   align='center'
                 >
-                  {/* {item.date} */}
                   {formatedDate(item.createdTimestamp)}
                 </TableCellStyled>
                 {isAdmin && (

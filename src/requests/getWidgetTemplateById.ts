@@ -24,13 +24,11 @@ export const getWidgetTemplateById = async (
 
       const data = await response.json();
 
-      console.log(data);
-
       if (response.status === 200) {
         return data;
       }
     } catch (e) {
-      throw new Error();
+      return console.log(e);
     }
   }
 };

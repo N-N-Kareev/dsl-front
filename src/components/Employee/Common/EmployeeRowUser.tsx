@@ -13,13 +13,6 @@ import { EmployeeEditRole } from './EmployeeEditRole';
 import { User } from '@/src/store/counter/usersSlice';
 import { formatedDate } from '@/src/helpers/formatedDate';
 
-interface EmployeeRowUserProps {
-  name: string;
-  creationDate: string;
-  expiredDate: string;
-  role: string;
-}
-
 export const EmployeeRowUser = (props: User) => {
   const [select, setSelect] = useState('');
   const { firstName, lastName, createdTimestamp, roleName } = props;

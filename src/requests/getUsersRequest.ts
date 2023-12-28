@@ -26,7 +26,7 @@ export const getUsersRequest = async (departmentId: string) => {
         return data;
       }
     } catch (e) {
-      throw new Error();
+      return console.log(e);
     }
   }
 };

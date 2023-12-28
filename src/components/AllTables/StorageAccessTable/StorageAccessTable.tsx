@@ -13,7 +13,6 @@ import {
   TableContainer,
   TableHead
 } from '@mui/material';
-import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { dataTable, titles } from './constants';
 import { StorageAccessTableRow } from './StorageAccessTableRow';
 
