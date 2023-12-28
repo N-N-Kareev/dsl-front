@@ -15,32 +15,16 @@ import {
 import { PauseIcon } from '@/public/icons/Puse.icon';
 import { StopIcon } from '@/public/icons/Stop.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
+import { formatedDateWithTime } from '@/src/helpers/formatedDateWithTime';
+import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 
 const ScriptLogsSubHeader = ({
   pageName,
-  state,
-  setState
+  scriptData
 }: {
   pageName: string;
-  state: number;
-  setState: React.Dispatch<React.SetStateAction<number>>;
+  scriptData: ScriptInterface;
 }) => {
-  const [status, setStatus] = useState('COMPLETED');
-  const [dateByBuild, setDateByBuild] = useState(
-    new Date().toLocaleDateString('en-US', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric'
-    })
-  );
-  const [dateByUpdate, setDateByUpdate] = useState(
-    new Date().toLocaleDateString('en-US', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric'
-    })
-  );
-
   return (
     <Stack
       direction={'column'}
@@ -95,44 +79,44 @@ const ScriptLogsSubHeader = ({
               fontSize: '14px'
             }}
           >
-            {status}
+            {scriptData.containerStatus}
           </TypographyMontserrat500>
-          {state === 0 ? (
-            <GreenButton
-              sx={{ marginLeft: '42px' }}
-              onClick={() => setState(1)}
-            >
-              <ArrowLeftIcon />
-            </GreenButton>
-          ) : state === 1 ? (
+          {scriptData.containerStatus === 'COMPLETE' && (
             <Stack
-              direction={'row'}
-              sx={{ marginLeft: '42px', gap: '6px' }}
+              flexDirection={'row'}
+              sx={{ gap: '6px', marginLeft: '24px' }}
             >
-              <GreenButton disableTouchRipple={true}>
+              <GreenButton onClick={() => {}}>
                 <PauseIcon />
               </GreenButton>
-              <GreenButton
-                disableTouchRipple={true}
-                onClick={() => setState(0)}
-              >
+              <GreenButton onClick={() => {}}>
                 <StopIcon />
               </GreenButton>
             </Stack>
-          ) : state === 2 ? (
-            <Stack direction={'row'}>
-              <ScriptSetupButton
-                children={RunBuildIcon()}
-                action={() => setState(1)}
-                styles={{ marginLeft: '43px' }}
-              />
-              <ScriptSetupButton
-                children={DropBuildIcon()}
-                action={() => setState(0)}
-                styles={{ marginLeft: '8px' }}
-              />
+          )}
+          {scriptData.containerStatus === 'STOP_ERROR' && (
+            <Stack
+              flexDirection={'row'}
+              sx={{ gap: '6px', marginLeft: '24px' }}
+            >
+              <GreenButton onClick={() => {}}>
+                <ArrowLeftIcon />
+              </GreenButton>
             </Stack>
-          ) : null}
+          )}
+          {scriptData.containerStatus === 'PAUSE_ERROR' && (
+            <Stack
+              flexDirection={'row'}
+              sx={{ gap: '4px', marginLeft: '24px' }}
+            >
+              <GreenButton onClick={() => {}}>
+                <PauseIcon />
+              </GreenButton>
+              <GreenButton onClick={() => {}}>
+                <StopIcon />
+              </GreenButton>
+            </Stack>
+          )}
         </Stack>
         <TypographyMontserrat500
           sx={{
@@ -141,8 +125,14 @@ const ScriptLogsSubHeader = ({
             color: '#FFFFFF26'
           }}
         >
-          Create at {dateByBuild} by wzadmin. Last updated at {dateByUpdate} by
-          wzadmin.
+          {`Created at ${formatedDateWithTime(
+            scriptData.createdTimestamp
+          )} by ${
+            scriptData.createdByName
+          }. Last updated at ${formatedDateWithTime(
+            scriptData.createdTimestamp
+          )} by
+          ${scriptData.createdByName}.`}
         </TypographyMontserrat500>
       </Stack>
     </Stack>

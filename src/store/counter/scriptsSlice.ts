@@ -2,20 +2,26 @@ import { PayloadAction, createSlice } from '@reduxjs/toolkit';
 import { initialState } from '../initialState';
 import { Item } from '@/src/components/AllModals/FilterModal/style';
 
-export interface Script {
+export interface ScriptInterface {
   id: string;
   name: string;
+  imageStatus: string;
+  containerStatus: string;
   lastModifiedTimestamp: string;
   lastModifiedById: string;
+
   createdTimestamp: string;
   createdById: string;
+
   lastModifiedByName: string;
   createdByName: string;
+
+  content?: string;
 }
 
 export interface ScriptsData {
   totalElements: number;
-  content: Script[];
+  content: ScriptInterface[];
 }
 
 export const scriptsSlice = createSlice({

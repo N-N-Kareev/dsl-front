@@ -5,15 +5,14 @@ import {
   WhiteIconButton
 } from '@/src/styles/muiStyledGlobal';
 import { FullScreenIcon } from '@/public/icons/FullScreen.icon';
+import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 
 const ScriptTerminal = ({
-  type,
-  state,
-  setState
+  mode,
+  scriptData
 }: {
-  type: string;
-  state: number;
-  setState: React.Dispatch<React.SetStateAction<number>>;
+  mode: string;
+  scriptData: ScriptInterface;
 }) => {
   return (
     <Box
@@ -29,13 +28,13 @@ const ScriptTerminal = ({
       <TypographyMontserrat500
         sx={{
           fontSize: '14px',
-          color: type === 'logs' ? '#FFFFFF26' : '#BA584F',
+          color: mode === 'logs' ? '#FFFFFF26' : '#BA584F',
           whiteSpace: 'pre'
         }}
       >
-        {logs}
+        {scriptData.content}
       </TypographyMontserrat500>
-      {state === 0 && (
+      {scriptData.containerStatus === 'STOP_ERROR' && (
         <WhiteIconButton
           disableTouchRipple={true}
           sx={{

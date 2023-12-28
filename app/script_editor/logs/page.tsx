@@ -11,13 +11,14 @@ import { store } from '@/src/store/store';
 import { getScriptLogs } from '@/src/store/actions/getScriptLogs';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
-import { ScriptLog } from '@/src/store/counter/scriptLogsSlice';
 import { Loading } from '@/src/components/Loading/Loading';
+import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 
 const ScriptLogs = () => {
   const fileName = 'Script “Finanaz putFintable test”';
   const [barOpen, setBarOpen] = useState<boolean>(true);
   const [state, setState] = useState(0);
+  console.log(state);
 
   const searchParams = useSearchParams();
   const scriptId = searchParams.get('scriptId');
@@ -28,11 +29,9 @@ const ScriptLogs = () => {
     }
   }, [scriptId]);
 
-  const script: ScriptLog = useSelector((state: State) => state.scriptLogs);
-
-  // if (!scriptId) {
-  //   return <Loading />;
-  // }
+  const scriptData: ScriptInterface = useSelector(
+    (state: State) => state.scriptLogs
+  );
 
   return (
     <WrapperBox>
@@ -46,14 +45,10 @@ const ScriptLogs = () => {
           setBarOpen={setBarOpen}
         />
         <ScriptLogsSubHeader
-          pageName={script.name}
-          state={state}
-          setState={setState}
+          pageName={scriptData.name}
+          scriptData={scriptData}
         />
-        <ScriptLogsBody
-          state={state}
-          setState={setState}
-        />
+        <ScriptLogsBody scriptData={scriptData} />
       </ContentWrapper>
     </WrapperBox>
   );

@@ -2,8 +2,7 @@ import { ActivitieData } from './counter/activitiesSlice';
 import { Company } from './counter/companySlice';
 import { DashboardsData } from './counter/dashboardsSlice';
 import { Department } from './counter/departmentsSlice';
-import { ScriptLog } from './counter/scriptLogsSlice';
-import { ScriptsData } from './counter/scriptsSlice';
+import { ScriptInterface, ScriptsData } from './counter/scriptsSlice';
 import { User } from './counter/userSlice';
 import { WidgetTemplateOne } from './counter/widgetTemlateOneSlice';
 import { WidgetTemplatesData } from './counter/widgetTemplatesSlice';
@@ -15,7 +14,7 @@ export interface State {
   dashboards: DashboardsData;
   widgetTemplates: WidgetTemplatesData;
   scripts: ScriptsData;
-  scriptLogs: ScriptLog;
+  scriptLogs: ScriptInterface;
   widgetTemlateOne: WidgetTemplateOne;
   actions: ActivitieData;
 }
@@ -27,7 +26,7 @@ export const initialState: State = {
   dashboards: {} as DashboardsData,
   widgetTemplates: {} as WidgetTemplatesData,
   scripts: {} as ScriptsData,
-  scriptLogs: {} as ScriptLog,
+  scriptLogs: {} as ScriptInterface,
   widgetTemlateOne: {} as WidgetTemplateOne,
   actions: {} as ActivitieData
 };

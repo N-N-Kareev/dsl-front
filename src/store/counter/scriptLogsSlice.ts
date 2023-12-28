@@ -1,29 +1,13 @@
 import { PayloadAction, createSlice } from '@reduxjs/toolkit';
 import { initialState } from '../initialState';
 import { Item } from '@/src/components/AllModals/FilterModal/style';
-
-export interface ScriptLog {
-  id: string;
-  name: string;
-  lastModifiedTimestamp: string;
-  lastModifiedById: string;
-  createdTimestamp: string;
-  createdById: string;
-
-  lastModifiedByName: string;
-  createdByName: string;
-
-  imageStatus: string;
-  containerStatus: string;
-
-  content: string;
-}
+import { ScriptInterface } from './scriptsSlice';
 
 export const scriptLogsSlice = createSlice({
   name: 'scriptLogs',
   initialState: initialState.scriptLogs,
   reducers: {
-    scriptGetLogsReducer: (state, action: PayloadAction<ScriptLog>) => {
+    scriptGetLogsReducer: (state, action: PayloadAction<ScriptInterface>) => {
       const { payload } = action;
       return (state = { ...payload });
     }

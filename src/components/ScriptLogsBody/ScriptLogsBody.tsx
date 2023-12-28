@@ -6,12 +6,16 @@ import ScriptSetupButton from '../ScriptSetupButton/ScriptSetupButton';
 import ScriptActionTable from './ScriptActionTable/ScriptActionTable';
 import ScriptTerminal from './ScriptTerminal/ScriptTerminal';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 
-const ScriptLogsBody = (props: {
-  state: number;
-  setState: React.Dispatch<React.SetStateAction<number>>;
+//props: {state: number; setState: React.Dispatch<React.SetStateAction<number>>;}
+
+const ScriptLogsBody = ({
+  scriptData
+}: {
+  scriptData: ScriptInterface;
 }): JSX.Element => {
-  const { state, setState } = props;
+  // const { state, setState } = props;
   const [stateButton, setStateButton] = useState('Logs');
   const [buttons, setButtons] = useState(['Logs', 'Action', 'Errors']);
 
@@ -74,19 +78,17 @@ const ScriptLogsBody = (props: {
           height: '60vh'
         }}
       >
-        {stateButton === 'Action' ? (
-          <ScriptActionTable />
-        ) : stateButton === 'Logs' ? (
+        {stateButton === 'Logs' ? (
           <ScriptTerminal
-            type='logs'
-            state={state}
-            setState={setState}
+            mode='logs'
+            scriptData={scriptData}
           />
+        ) : stateButton === 'Action' ? (
+          <ScriptActionTable />
         ) : (
           <ScriptTerminal
-            type='errors'
-            state={state}
-            setState={setState}
+            mode='errors'
+            scriptData={scriptData}
           />
         )}
       </Stack>

@@ -1,12 +1,13 @@
 import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
 import { RooteState } from '../store';
 import { getScriptLogsRequest } from '@/src/requests/getScriptLogsRequest';
-import { ScriptLog, scriptGetLogsReducer } from '../counter/scriptLogsSlice';
+import { scriptGetLogsReducer } from '../counter/scriptLogsSlice';
+import { ScriptInterface } from '../counter/scriptsSlice';
 
 export const getScriptLogs =
   (
     scriptId: string
-  ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptLog>> =>
+  ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptInterface>> =>
   async (dispath): Promise<void | unknown> => {
     try {
       const data = await getScriptLogsRequest(scriptId);
