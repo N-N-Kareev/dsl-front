@@ -1,5 +1,3 @@
-// import { dashboardsFakeData } from '@/app/dashboards/constants';
-import { DashboardRowInterface } from '@/app/dashboards/interfaces';
 import { Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Pagination } from '../../Pagination/Pagination';
@@ -16,6 +14,7 @@ import { Dashboard, DashboardsData } from '@/src/store/counter/dashboardsSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { CustomSnackBar } from '../../CustomSnackBar/CustomSnackBar';
+import { useSearchParams } from 'next/navigation';
 
 export const ModalDashboard = ({
   handleCloseModal
@@ -23,22 +22,25 @@ export const ModalDashboard = ({
   handleCloseModal: () => void;
 }) => {
   const [page, setPage] = useState(1);
-  const [filter, setFilter] = useState<string>('Deals');
   const [dataPage, setDataPage] = useState<Dashboard[] | null>(null);
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
 
-  const [department, setDepartment] = useState<string>('');
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    const departmentId = sessionStorage.getItem('departmentId');
-    if (departmentId) {
-      setDepartment(departmentId);
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
     }
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
-    store.dispatch(getDashboards(1));
-  }, []);
+    if (departmentId) {
+      store.dispatch(getDashboards(1, departmentId));
+    }
+  }, [departmentId]);
 
   const dashboards: DashboardsData = useSelector(
     (state: State) => state.dashboards
@@ -55,21 +57,21 @@ export const ModalDashboard = ({
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
 
-    store.dispatch(getDashboards(value));
+    store.dispatch(getDashboards(value, departmentId));
     setFilteredData(dashboards.content);
   };
 
   const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
   const { error } = useQuery(['dataDashboards', page], () =>
-    getDashboardsRequest(page)
+    getDashboardsRequest(page, departmentId)
   );
 
   const handleCloseSnackBar = () => {
     setOpenSnackBar(false);
   };
 
-  if (!department) {
+  if (!departmentId) {
     return <Loading />;
   }
 
@@ -110,7 +112,6 @@ export const ModalDashboard = ({
         {dataPage && (
           <Pagination
             totalElements={dashboards.totalElements}
-            // filteredData={filteredData}
             handleChange={handleChange}
           />
         )}

@@ -23,6 +23,7 @@ export const getCompanyRequest = async (redirect: boolean) => {
         if (redirect) {
           window.location.href = `${redirectUrl}general`;
         }
+        sessionStorage.setItem('companyId', data.id);
         return data;
       } else {
         window.location.href = `${redirectUrl}create_company`;

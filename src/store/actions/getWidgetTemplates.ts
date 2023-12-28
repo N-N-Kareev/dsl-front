@@ -8,7 +8,8 @@ import { getWidgetTemplatesRequest } from '@/src/requests/getWidgetTemplatesRequ
 
 export const getWidgetTemplates =
   (
-    page: number
+    page: number,
+    departmentId: string
   ): ThunkAction<
     void,
     RooteState,
@@ -17,7 +18,7 @@ export const getWidgetTemplates =
   > =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await getWidgetTemplatesRequest(page);
+      const data = await getWidgetTemplatesRequest(page, departmentId);
       if (data !== null) {
         dispatch(widgetTemplatesGet(data));
       }
