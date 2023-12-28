@@ -398,7 +398,7 @@ export const EditConfigurationComponents = (
 
       <Stack>
         <Pagination
-          totalElements={2}
+          totalElements={20}
           handleChange={handleChange}
           disableArrow
         />

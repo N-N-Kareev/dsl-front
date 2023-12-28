@@ -20,9 +20,11 @@ import {
   TableRowStyled,
   TableStyled
 } from '@/src/styles/muiStyledGlobal';
+import { ScriptWidgetModal } from '../ScriptModal/ScriptWidgetModal';
 
 const ScriptActionTable = () => {
   const [openActions, setOpenActions] = useState<number[]>([0, 1, 2]);
+  const [open, setOpen] = useState(false);
   return (
     <Stack
       direction={'column'}
@@ -35,6 +37,10 @@ const ScriptActionTable = () => {
         paddingBottom: '14px'
       }}
     >
+      <ScriptWidgetModal
+        openModal={open}
+        handleClose={() => setOpen((prev) => !prev)}
+      />
       {actions.map((item, index) => (
         <Stack
           key={index}
@@ -77,7 +83,12 @@ const ScriptActionTable = () => {
                       -1
                     )} Name`}</TableCellLeft>
                     {tableHeaders.map((item, index) => (
-                      <TableCellStyled align='center'>{item}</TableCellStyled>
+                      <TableCellStyled
+                        key={index}
+                        align='center'
+                      >
+                        {item}
+                      </TableCellStyled>
                     ))}
                     <TableCellRight></TableCellRight>
                   </TableRowStyled>
@@ -104,7 +115,10 @@ const ScriptActionTable = () => {
                         direction={'row'}
                         sx={{ gap: '6px', alignItems: 'center' }}
                       >
-                        <IconButton disableTouchRipple={true}>
+                        <IconButton
+                          disableTouchRipple
+                          onClick={() => setOpen(true)}
+                        >
                           <EyeButtonIcon />
                         </IconButton>
                         <Button
