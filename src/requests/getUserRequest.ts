@@ -21,7 +21,7 @@ export const getUserRequest = async () => {
 
       if (response.status === 200) {
         sessionStorage.setItem('roleId', data.roleId);
-
+        sessionStorage.setItem('userId', data.id);
         return data;
       }
     } catch (e) {
