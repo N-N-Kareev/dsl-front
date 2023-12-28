@@ -10,6 +10,7 @@ import {
 import { Box, TableBody, TableContainer, TableHead } from '@mui/material';
 import { headerTitles } from './constants';
 import { Definitions } from '@/app/definitions/interfaces';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const DefinitionsTable = ({
   dataPage
@@ -40,7 +41,7 @@ export const DefinitionsTable = ({
                 <TableCellStyled>
                   <BlueLink
                     paddingLeft={'24px'}
-                    href='/404'
+                    href={sanitizePath('/404')}
                   >
                     {row.name}
                   </BlueLink>
