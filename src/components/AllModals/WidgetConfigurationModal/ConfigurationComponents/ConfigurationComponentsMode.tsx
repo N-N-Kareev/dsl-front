@@ -365,7 +365,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
 
             <Stack>
               <Pagination
-                pagesCount={2}
+                totalElements={2}
                 handleChange={handleChange}
                 disableArrow
               />

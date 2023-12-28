@@ -21,6 +21,7 @@ import { getUserRequest } from '@/src/requests/getUserRequest';
 import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+import { checkRole } from '@/src/requests/checkRole';
 
 export default function MyProfile(): JSX.Element {
   const [barOpen, setBarOpen] = useState<boolean>(true);
@@ -34,10 +35,14 @@ export default function MyProfile(): JSX.Element {
   const [role, setRole] = useState<string>('');
 
   useEffect(() => {
-    const roleName = sessionStorage.getItem('roleName');
-    if (roleName) {
-      setRole(roleName);
-    }
+    const asyncCheckRole = async () => {
+      const data = await checkRole();
+      if (data) {
+        setRole(data.name);
+      }
+    };
+
+    asyncCheckRole();
   }, []);
 
   useEffect(() => {

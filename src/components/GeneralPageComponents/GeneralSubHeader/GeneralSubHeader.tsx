@@ -1,7 +1,10 @@
 'use client';
 
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { Box, Button, Stack } from '@mui/material';
+import {
+  BigLightBlueButton,
+  TypographyMontserrat500
+} from '@/src/styles/muiStyledGlobal';
+import { Box, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import AddDashboardModal from '../../AllModals/AddDashboardModal/AddDashboardModal';
 import { checkRole } from '@/src/requests/checkRole';
@@ -54,7 +57,7 @@ export const GeneralSubHeader = ({
       )}
       <Stack
         direction={'column'}
-        sx={{ alignItems: 'center', gap: '4px' }}
+        sx={{ alignItems: 'start', gap: '4px' }}
       >
         <TypographyMontserrat500 sx={{ fontSize: '32px' }}>
           {`Hello, ${name}`}
@@ -81,13 +84,10 @@ export const GeneralSubHeader = ({
         </Stack>
       </Stack>
       {role === 'Administrator' && (
-        <Button
+        <BigLightBlueButton
           sx={{
             width: '200px',
-            height: '44px',
-            borderRadius: '6px',
-            backgroundColor: '#4170FF',
-            textTransform: 'capitalize'
+            height: '44px'
           }}
           onClick={() => {
             handleDasahboardModalOpen();
@@ -96,7 +96,7 @@ export const GeneralSubHeader = ({
           <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
             Add dashboard
           </TypographyMontserrat500>
-        </Button>
+        </BigLightBlueButton>
       )}
     </Stack>
   );

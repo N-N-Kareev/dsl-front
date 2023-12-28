@@ -8,6 +8,7 @@ import { Props } from './interfaces';
 import { useEffect } from 'react';
 
 export const Pagination = ({
+  totalElements,
   filteredData,
   disableArrow,
   pagesCount,
@@ -17,11 +18,7 @@ export const Pagination = ({
     <CenterBox sx={{ height: '5vh' }}>
       <ThemeProvider theme={theme}>
         <PaginationStyled
-          count={
-            filteredData?.length
-              ? Math.ceil(filteredData.length / 10)
-              : pagesCount
-          }
+          count={Math.ceil(totalElements / 10)}
           variant='outlined'
           shape='rounded'
           onChange={handleChange}

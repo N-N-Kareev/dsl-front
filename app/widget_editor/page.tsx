@@ -4,7 +4,7 @@ import { Header } from '@/src/components/Header/Header';
 import WidgetEditorSubHeader from '@/src/components/AllSubHeaders/WidgetEditorSubHeader/WidgetEditorSubHeader';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Box, Stack } from '@mui/system';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Grid } from '@mui/material';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
@@ -15,28 +15,107 @@ import CssIcon from '@/public/icons/widgetEditor/Css.icon';
 import HtmlIcon from '@/public/icons/widgetEditor/Html.icon';
 import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
+import { useSearchParams } from 'next/navigation';
+import { store } from '@/src/store/store';
+import { getWidgetTemlateOne } from '@/src/store/actions/getWidgetTemlateOne';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { WidgetTemplateOne } from '@/src/store/counter/widgetTemlateOneSlice';
+import { useQuery } from 'react-query';
+import { getWidgetTemplateById } from '@/src/requests/getWidgetTemplateById';
+import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
+import { updateWidgetTemplateRequest } from '@/src/requests/updateWidgetTemplateRequest';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 const WidgetEditor = () => {
   const [barOpen, setBarOpen] = useState<boolean>(true);
   const [jsContent, setJsContent] = useState<string>('');
-  const [cssContent, setCssContent] = useState<string>(`.testClass {
-    color: white;
-    padding: 10px;
-    border: 1px solid white;
-    border-radius: 10px;
-  }`);
-  const [htmlContent, setHtmlContent] = useState<string>(
-    `<div class='testClass'>Test and Test!</div>`
-  );
+  const [cssContent, setCssContent] = useState<string>('');
+  const [htmlContent, setHtmlContent] = useState<string>('');
 
   const [displaysOption, setDisplaysOption] = useState<boolean>(false);
   const [editorMode, setEditorMode] = useState<string>('HTML');
   const [html, setHtml] = useState(1);
   const [css, setCss] = useState(1);
   const [js, setJs] = useState(1);
+
+  const [name, setName] = useState<string>('');
+  const [description, setDescription] = useState<string>('');
+  const [cssClass, setCssClass] = useState<string>('');
+  const [data, setData] = useState<string>('');
+  const [svg, setSvg] = useState<string>('');
+
+  const searchParams = useSearchParams();
+
+  const widgetTemplateId = searchParams.get('widgetTemplateId');
+
+  useEffect(() => {
+    store.dispatch(getWidgetTemlateOne(widgetTemplateId));
+  }, []);
+
+  const widgetTemplate: WidgetTemplateOne = useSelector(
+    (state: State) => state.widgetTemlateOne
+  );
+
+  useEffect(() => {
+    setHtmlContent(widgetTemplate.html);
+    setCssContent(widgetTemplate.css);
+    setJsContent(widgetTemplate.js);
+    setName(widgetTemplate.name);
+    setDescription(widgetTemplate.description);
+  }, [widgetTemplate]);
+
+  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+
+  const { error } = useQuery(['dataWidgetTemplate', widgetTemplateId], () =>
+    getWidgetTemplateById(widgetTemplateId)
+  );
+
+  // const { error: updateWidgetError } = useQuery(
+  //   [
+  //     'updateWidgetTemplate',
+  //     widgetTemplateId,
+  //     name,
+  //     description,
+  //     svg,
+  //     htmlContent,
+  //     jsContent,
+  //     cssContent,
+  //     cssClass,
+  //     data
+  //   ],
+  //   () =>
+  //     updateWidgetTemplateRequest(
+  //       widgetTemplateId,
+  //       name,
+  //       description,
+  //       svg,
+  //       htmlContent,
+  //       jsContent,
+  //       cssContent,
+  //       cssClass,
+  //       data
+  //     )
+  // );
+
+  const handleCloseSnackBar = () => {
+    setOpenSnackBar(false);
+  };
+
   return (
     <WrapperBox>
+      {!!error && openSnackBar && (
+        <CustomSnackBar
+          title='Error while executing request of widget template'
+          handleClose={handleCloseSnackBar}
+        />
+      )}
+      {/* {!!updateWidgetError && openSnackBar && (
+        <CustomSnackBar
+          title='Error while executing request of update widget template'
+          handleClose={handleCloseSnackBar}
+        />
+      )} */}
       <SidebarProcedural
         barOpen={barOpen}
         setBarOpen={setBarOpen}
@@ -48,8 +127,22 @@ const WidgetEditor = () => {
         />
         <WidgetEditorSubHeader
           pageName='Widgets'
+          name={name}
+          setName={setName}
+          description={description}
+          setDescription={setDescription}
+          cssClass={cssClass}
+          setCssClass={setCssClass}
+          data={data}
+          setData={setData}
           displaysOption={displaysOption}
           setDisplaysOption={setDisplaysOption}
+          svg={svg}
+          setSvg={setSvg}
+          html={htmlContent}
+          js={jsContent}
+          cssContent={cssContent}
+          widgetTemplateId={widgetTemplateId}
         />
         {displaysOption ? (
           <Box

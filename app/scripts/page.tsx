@@ -7,42 +7,78 @@ import { Header } from '@/src/components/Header/Header';
 import { Box } from '@mui/system';
 import { Text } from './style';
 import { ScriptsTable } from '@/src/components/AllTables/ScriptsTable/ScriptsTable';
-import {
-  ScriptTableRowInterface,
-  data
-} from '@/src/components/AllTables/ScriptsTable/constants';
+
 import { Pagination } from '@/src/components/Pagination/Pagination';
+import { Loading } from '@/src/components/Loading/Loading';
+import { store } from '@/src/store/store';
+import { getScripts } from '@/src/store/actions/getScripts';
+import { Script, ScriptsData } from '@/src/store/counter/scriptsSlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { useQuery } from 'react-query';
+import { getScriptsRequest } from '@/src/requests/getScriptsRequest';
+import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function Scripts(): JSX.Element {
   const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState(1);
-  const [dataPage, setDataPage] = useState<ScriptTableRowInterface[] | null>(
-    null
-  );
+  const [dataPage, setDataPage] = useState<Script[] | null>(null);
   const [filter, setFilter] = useState<string>('Deals');
-  const [filteredData, setFilteredData] = useState<
-    ScriptTableRowInterface[] | []
-  >([]);
+  const [filteredData, setFilteredData] = useState<Script[] | []>([]);
+
+  const [department, setDepartment] = useState<string>('');
 
   useEffect(() => {
-    setFilteredData(data);
-  }, [filter]);
+    const departmentId = sessionStorage.getItem('departmentId');
+    if (departmentId) {
+      setDepartment(departmentId);
+    }
+  }, []);
 
   useEffect(() => {
-    setDataPage(
-      page === 1
-        ? filteredData.slice(page, page + 9)
-        : filteredData.slice(page * 10, page + 9)
-    );
-  }, [filteredData, page]);
+    store.dispatch(getScripts(1));
+  }, []);
+
+  const scripts: ScriptsData = useSelector((state: State) => state.scripts);
+
+  useEffect(() => {
+    setFilteredData(scripts.content);
+  }, [scripts.content]);
+
+  useEffect(() => {
+    setDataPage(scripts.content);
+  }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
+
+    store.dispatch(getScripts(value));
+    setFilteredData(scripts.content);
   };
+
+  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+
+  const { error } = useQuery(['dataDashboards', page], () =>
+    getScriptsRequest(page)
+  );
+
+  const handleCloseSnackBar = () => {
+    setOpenSnackBar(false);
+  };
+
+  if (!department) {
+    return <Loading />;
+  }
 
   return (
     <WrapperBox>
+      {!!error && openSnackBar && (
+        <CustomSnackBar
+          title='Error while executing request of scripts'
+          handleClose={handleCloseSnackBar}
+        />
+      )}
       <SidebarProcedural
         barOpen={barOpen}
         setBarOpen={setBarOpen}
@@ -77,6 +113,7 @@ export default function Scripts(): JSX.Element {
         </Box>
         <ScriptsTable dataPage={dataPage} />
         <Pagination
+          totalElements={scripts.totalElements}
           filteredData={filteredData}
           handleChange={handleChange}
         />

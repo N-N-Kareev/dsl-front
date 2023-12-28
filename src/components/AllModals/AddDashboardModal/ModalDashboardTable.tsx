@@ -1,4 +1,3 @@
-import { DashboardRowInterface } from '@/app/dashboards/interfaces';
 import { TextIcon } from '@/public/icons/Text.icon';
 import {
   BlueLink,
@@ -19,11 +18,12 @@ import { DescriptionModal } from '../DescriptionModal/DescriptionModal';
 import { useState } from 'react';
 import WidgetConfigurationModal from '../WidgetConfigurationModal/WidgetConfigurationModal';
 import { sanitizePath } from '@/src/helpers/basePrefix';
+import { Dashboard } from '@/src/store/counter/dashboardsSlice';
 
 export const ModalDashboardTable = ({
   dataPage
 }: {
-  dataPage: DashboardRowInterface[];
+  dataPage: Dashboard[];
 }) => {
   const [openWidgetsModal, setOpenWidgetsModal] = useState<number | null>(null);
   const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
@@ -53,25 +53,19 @@ export const ModalDashboardTable = ({
                 sx={{
                   width: '500px',
                   padding: '0 40px'
-                  // backgroundColor: 'red'
                 }}
               >
                 {'Name'}
               </TableCellLeft>
               <TableCellStyled
                 align='center'
-                sx={
-                  {
-                    // backgroundColor: 'orange'
-                  }
-                }
+                sx={{}}
               >
                 {'Description'}
               </TableCellStyled>
               <TableCellRight
                 sx={{
                   width: '250px'
-                  // backgroundColor: 'yellow'
                 }}
                 align='center'
               >
@@ -80,7 +74,7 @@ export const ModalDashboardTable = ({
             </TableRowStyled>
           </TableHead>
           <TableBody>
-            {dataPage?.map((row: DashboardRowInterface, index: number) => (
+            {dataPage?.map((row, index: number) => (
               <TableRowStyled key={index}>
                 <TableCellStyled
                   align='left'
@@ -90,14 +84,7 @@ export const ModalDashboardTable = ({
                     {row.name}
                   </BlueLink>
                 </TableCellStyled>
-                <TableCellStyled
-                  align='center'
-                  sx={
-                    {
-                      // width: '150px'
-                    }
-                  }
-                >
+                <TableCellStyled align='center'>
                   <SmallIconButton
                     disableTouchRipple={true}
                     onClick={() => {
@@ -108,6 +95,7 @@ export const ModalDashboardTable = ({
                   </SmallIconButton>
                   {openedDescriptionIndex === index && (
                     <DescriptionModal
+                      title={row.description}
                       openDescriptionModal={true}
                       handleDescriptionModal={handleDescriptionClose}
                     />
@@ -116,7 +104,6 @@ export const ModalDashboardTable = ({
                 <TableCellStyled
                   align='center'
                   sx={{
-                    // width: '150px',
                     padding: '0 40px'
                   }}
                 >
@@ -129,7 +116,7 @@ export const ModalDashboardTable = ({
                         }}
                       >
                         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                          {row.numberOfWidgets}
+                          {row.widgetCount}
                         </TypographyMontserrat500>
                       </IconButtonWithoutBackground>
                     </NumberBox>

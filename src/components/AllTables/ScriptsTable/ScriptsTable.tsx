@@ -19,35 +19,32 @@ import {
   TableContainer,
   TableHead
 } from '@mui/material';
-import { ScriptTableRowInterface, titles } from './constants';
+import { titles } from './constants';
 import { GroupIcon } from '@/public/icons/Group.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
 import { PauseIcon } from '@/public/icons/Puse.icon';
 import { StopIcon } from '@/public/icons/Stop.icon';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { sanitizePath } from '@/src/helpers/basePrefix';
+import { Script } from '@/src/store/counter/scriptsSlice';
+import { formatedDateWithTime } from '@/src/helpers/formatedDateWithTime';
 
 export const ScriptsTable = ({
   dataPage
 }: {
-  dataPage: ScriptTableRowInterface[] | null;
+  dataPage: Script[] | null;
 }): JSX.Element => {
-  const [scripts, setScripts] = useState(dataPage);
-
-  useEffect(() => {
-    setScripts(dataPage);
-  }, [dataPage]);
-
-  const toggleEnableState = (index: number) => {
-    if (scripts) {
-      const updatedScripts = [...scripts];
-      updatedScripts[index] = {
-        ...updatedScripts[index],
-        started: !updatedScripts[index].started
-      };
-      setScripts(updatedScripts);
-    }
-  };
+  const [activeScripts, setActiveScripts] = useState<string[]>([]);
+  // const toggleEnableState = (index: number) => {
+  //   if (scripts) {
+  //     const updatedScripts = [...scripts];
+  //     updatedScripts[index] = {
+  //       ...updatedScripts[index],
+  //       started: !updatedScripts[index].started
+  //     };
+  //     setScripts(updatedScripts);
+  //   }
+  // };
 
   return (
     <TableWrapperBox>
@@ -68,7 +65,7 @@ export const ScriptsTable = ({
             </TableRowStyled>
           </TableHead>
           <TableBody>
-            {scripts?.map((row, index) => {
+            {dataPage?.map((row, index) => {
               return (
                 <TableRowStyled key={index}>
                   <TableCellStyled align='left'>
@@ -90,18 +87,18 @@ export const ScriptsTable = ({
                       </BlueLink>
                     </Stack>
                   </TableCellStyled>
-                  <TableCellStyled align='center'>{row.state}</TableCellStyled>
+                  <TableCellStyled align='center'>COMPLETED</TableCellStyled>
                   <TableCellStyled align='center'>
-                    {row.startedDate}
+                    {formatedDateWithTime(row.createdTimestamp)}
                   </TableCellStyled>
                   <TableCellStyled align='center'>
-                    {row.completedDate}
+                    {formatedDateWithTime(row.lastModifiedTimestamp)}
                   </TableCellStyled>
                   <TableCellStyled align='center'>
-                    {row.modifiedDate}
+                    {formatedDateWithTime(row.lastModifiedTimestamp)}
                   </TableCellStyled>
                   <TableCellStyled align='center'>
-                    {row.modifiedBy}
+                    {row.lastModifiedByName}
                   </TableCellStyled>
                   <TableCellStyled align='center'>
                     <CustomCheckbox />
@@ -110,7 +107,7 @@ export const ScriptsTable = ({
                     align='center'
                     sx={{ width: '100px' }}
                   >
-                    {row.started ? (
+                    {activeScripts.includes(row.id) ? (
                       <Box
                         sx={{
                           display: 'flex',
@@ -119,12 +116,25 @@ export const ScriptsTable = ({
                           gap: '4px'
                         }}
                       >
-                        <GreenButton disableTouchRipple={true}>
+                        <GreenButton
+                          disableTouchRipple={true}
+                          onClick={() => {
+                            const deletedScript = activeScripts.filter(
+                              (id) => id !== row.id
+                            );
+                            setActiveScripts(deletedScript);
+                          }}
+                        >
                           <PauseIcon />
                         </GreenButton>
                         <GreenButton
                           disableTouchRipple={true}
-                          onClick={() => toggleEnableState(index)}
+                          onClick={() => {
+                            const deletedScript = activeScripts.filter(
+                              (id) => id !== row.id
+                            );
+                            setActiveScripts(deletedScript);
+                          }}
                         >
                           <StopIcon />
                         </GreenButton>
@@ -132,7 +142,9 @@ export const ScriptsTable = ({
                     ) : (
                       <GreenButton
                         disableTouchRipple={true}
-                        onClick={() => toggleEnableState(index)}
+                        onClick={() =>
+                          setActiveScripts([...activeScripts, row.id])
+                        }
                       >
                         <ArrowLeftIcon />
                       </GreenButton>

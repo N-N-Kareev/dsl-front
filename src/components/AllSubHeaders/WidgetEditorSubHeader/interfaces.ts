@@ -1,0 +1,19 @@
+export interface Props {
+  cssContent: string;
+  pageName: string;
+  displaysOption: boolean;
+  setDisplaysOption: React.Dispatch<React.SetStateAction<boolean>>;
+  name: string;
+  setName: React.Dispatch<React.SetStateAction<string>>;
+  description: string;
+  setDescription: React.Dispatch<React.SetStateAction<string>>;
+  cssClass: string;
+  setCssClass: React.Dispatch<React.SetStateAction<string>>;
+  data: string;
+  setData: React.Dispatch<React.SetStateAction<string>>;
+  svg: string;
+  setSvg: React.Dispatch<React.SetStateAction<string>>;
+  html: string;
+  js: string;
+  widgetTemplateId: string | null;
+}
