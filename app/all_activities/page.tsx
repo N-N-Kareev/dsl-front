@@ -102,7 +102,7 @@ export default function AllActivities() {
 
         <Pagination
           totalElements={scriptAllFakeData.length}
-          filteredData={filteredData}
+          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

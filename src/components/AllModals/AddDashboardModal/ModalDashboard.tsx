@@ -110,7 +110,7 @@ export const ModalDashboard = ({
         {dataPage && (
           <Pagination
             totalElements={dashboards.totalElements}
-            filteredData={filteredData}
+            // filteredData={filteredData}
             handleChange={handleChange}
           />
         )}

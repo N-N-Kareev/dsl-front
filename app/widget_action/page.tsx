@@ -55,7 +55,7 @@ export default function WidgetAction(): JSX.Element {
         <ActionTable dataPage={dataPage} />
         <Pagination
           totalElements={dataTable.length}
-          filteredData={filteredData}
+          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>
