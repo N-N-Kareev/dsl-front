@@ -21,6 +21,7 @@ import {
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { store } from '@/src/store/store';
 import { getCompany } from '@/src/store/actions/getCompany';
+import { getUser } from '@/src/store/actions/getUser';
 const componentList = [
   'All',
   'widgets',
@@ -48,6 +49,7 @@ export default function AllActivities() {
 
   useEffect(() => {
     store.dispatch(getCompany(false));
+    store.dispatch(getUser());
   }, []);
 
   useEffect(() => {

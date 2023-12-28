@@ -1,3 +1,4 @@
+import { ActivitieData } from './counter/activitiesSlice';
 import { Company } from './counter/companySlice';
 import { DashboardsData } from './counter/dashboardsSlice';
 import { Department } from './counter/departmentsSlice';
@@ -14,6 +15,7 @@ export interface State {
   widgetTemplates: WidgetTemplatesData;
   scripts: ScriptsData;
   widgetTemlateOne: WidgetTemplateOne;
+  actions: ActivitieData;
 }
 
 export const initialState: State = {
@@ -23,5 +25,6 @@ export const initialState: State = {
   dashboards: {} as DashboardsData,
   widgetTemplates: {} as WidgetTemplatesData,
   scripts: {} as ScriptsData,
-  widgetTemlateOne: {} as WidgetTemplateOne
+  widgetTemlateOne: {} as WidgetTemplateOne,
+  actions: {} as ActivitieData
 };

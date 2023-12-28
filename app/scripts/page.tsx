@@ -33,7 +33,7 @@ export default function Scripts(): JSX.Element {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const department = sessionStorage.getItem('departmentId');
+    const department = searchParams.get('departmentId');
     if (department) {
       setDepartmentId(department);
     }
@@ -56,17 +56,21 @@ export default function Scripts(): JSX.Element {
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
+    if (departmentId) {
+      setPage(value);
 
-    store.dispatch(getScripts(value, departmentId));
-    setFilteredData(scripts.content);
+      store.dispatch(getScripts(value, departmentId));
+      setFilteredData(scripts.content);
+    }
   };
 
   const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(['dataDashboards', page], () =>
-    getScriptsRequest(page, departmentId)
-  );
+  const { error } = useQuery(['dataDashboards', page], () => {
+    if (departmentId) {
+      getScriptsRequest(page, departmentId);
+    }
+  });
 
   const handleCloseSnackBar = () => {
     setOpenSnackBar(false);

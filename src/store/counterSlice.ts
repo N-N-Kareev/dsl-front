@@ -6,6 +6,7 @@ import { dashboardsSlice } from './counter/dashboardsSlice';
 import { widgetTemplatesSlice } from './counter/widgetTemplatesSlice';
 import { scriptsSlice } from './counter/scriptsSlice';
 import { widgetTemlateOneSlice } from './counter/widgetTemlateOneSlice';
+import { activitiesSlice } from './counter/activitiesSlice';
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -14,5 +15,6 @@ export const rootReducer = combineReducers({
   dashboards: dashboardsSlice.reducer,
   widgetTemplates: widgetTemplatesSlice.reducer,
   scripts: scriptsSlice.reducer,
-  widgetTemlateOne: widgetTemlateOneSlice.reducer
+  widgetTemlateOne: widgetTemlateOneSlice.reducer,
+  actions: activitiesSlice.reducer
 });

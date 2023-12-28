@@ -96,7 +96,13 @@ export const Header = ({
 
   useEffect(() => {
     if (path && !departmentId) {
-      router.push(sanitizePath(`${path}?departmentId=${departments[0]?.id}`));
+      router.push(
+        sanitizePath(
+          window.location.search
+            ? `${path}${window.location.search}&departmentId=${departments[0]?.id}`
+            : `${path}?departmentId=${departments[0]?.id}`
+        )
+      );
     }
   }, [departments[0]?.id, path]);
 
