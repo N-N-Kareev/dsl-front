@@ -31,8 +31,6 @@ const Widgets = () => {
 
   const [departmentId, setDepartmentId] = useState<string>('');
 
-  console.log(departmentId);
-
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -61,17 +59,21 @@ const Widgets = () => {
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
+    if (departmentId) {
+      setPage(value);
 
-    store.dispatch(getWidgetTemplates(value, departmentId));
-    setFilteredData(widgetTemplates.content);
+      store.dispatch(getWidgetTemplates(value, departmentId));
+      setFilteredData(widgetTemplates.content);
+    }
   };
 
   const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(['dataDashboards', page], () =>
-    getWidgetTemplatesRequest(page, departmentId)
-  );
+  const { error } = useQuery(['dataDashboards', page], () => {
+    if (departmentId) {
+      getWidgetTemplatesRequest(page, departmentId);
+    }
+  });
 
   const handleCloseSnackBar = () => {
     setOpenSnackBar(false);

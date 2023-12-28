@@ -56,17 +56,21 @@ export default function ListOfDashboards(): JSX.Element {
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
+    if (departmentId) {
+      setPage(value);
 
-    store.dispatch(getDashboards(value, departmentId));
-    setFilteredData(dashboards.content);
+      store.dispatch(getDashboards(value, departmentId));
+      setFilteredData(dashboards.content);
+    }
   };
 
   const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(['dataDashboards', page], () =>
-    getDashboardsRequest(page, departmentId)
-  );
+  const { error } = useQuery(['dataDashboards', page], () => {
+    if (departmentId) {
+      getDashboardsRequest(page, departmentId);
+    }
+  });
 
   const handleCloseSnackBar = () => {
     setOpenSnackBar(false);
