@@ -1,5 +1,6 @@
 import { PayloadAction, createSlice } from '@reduxjs/toolkit';
 import { initialState } from '../initialState';
+import { Item } from '@/src/components/AllModals/FilterModal/style';
 
 export interface Script {
   id: string;

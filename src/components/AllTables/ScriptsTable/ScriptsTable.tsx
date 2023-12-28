@@ -28,6 +28,7 @@ import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Script } from '@/src/store/counter/scriptsSlice';
 import { formatedDateWithTime } from '@/src/helpers/formatedDateWithTime';
+import { useRouter } from 'next/navigation';
 
 export const ScriptsTable = ({
   dataPage
@@ -45,6 +46,8 @@ export const ScriptsTable = ({
   //     setScripts(updatedScripts);
   //   }
   // };
+
+  const router = useRouter();
 
   return (
     <TableWrapperBox>
@@ -81,7 +84,10 @@ export const ScriptsTable = ({
                       <GroupIcon />
                       <BlueLink
                         padding='4px'
-                        href={sanitizePath('/script_editor/logs')}
+                        // onClick={() => {router.push(`/script_editor/logs?scriptId=${row.id}`)}}
+                        href={sanitizePath(
+                          `/script_editor/logs?scriptId=${row.id}`
+                        )}
                       >
                         {row.name}
                       </BlueLink>
