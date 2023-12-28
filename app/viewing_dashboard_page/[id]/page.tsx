@@ -2,7 +2,7 @@
 
 import { ViewingDashboardSubHeader } from '@/src/components/AllSubHeaders/ViewingDashboardSubHeader/ViewingDashboardSubHeader';
 import { Header } from '@/src/components/Header/Header';
-import { SideBar } from '@/src/components/SideBar/SideBar';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { ChartPie } from '@/src/components/Statistics/Chart/ChartPie';
 import { StatisticsChartLine } from '@/src/components/Statistics/StatisticChartLine';
 import { StatisticStepper } from '@/src/components/Statistics/StatisticStepper';
@@ -17,14 +17,14 @@ export default function ViewingDashboardPage(): JSX.Element {
   const [fake, setFake] = useState<boolean>(true);
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setFake}
+      <SidebarProcedural
+        barOpen={openBar}
+        setBarOpen={setOpenBar}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setOpenBar}
         />
         <ViewingDashboardSubHeader pageName='Dashboard' />
 

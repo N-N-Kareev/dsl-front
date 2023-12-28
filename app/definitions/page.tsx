@@ -3,18 +3,18 @@
 import { DefinitionsTable } from '@/src/components/AllTables/DefinitionsTable/DefinitionsTable';
 import { Header } from '@/src/components/Header/Header';
 import PageSubHeader from '@/src/components/PageSubHeader/PageSubHeader';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { useEffect, useState } from 'react';
 import { Definitions } from './interfaces';
 import { definitions } from './constants';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { DefinitionsModal } from '@/src/components/AllModals/DefinitionsModal/DefinitionsModal';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function DefinitionsPage(): JSX.Element {
   const [page, setPage] = useState<number>(1);
   const [openModal, setOpenModal] = useState<boolean>(false);
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [filter, setFilter] = useState<string>('Deals');
   const [dataPage, setDataPage] = useState<Definitions[]>(definitions);
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
@@ -50,14 +50,14 @@ export default function DefinitionsPage(): JSX.Element {
         open={openModal}
         closeModal={handleCloseModal}
       />
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
         />
         <PageSubHeader
           pageName='Definitions'
@@ -67,7 +67,8 @@ export default function DefinitionsPage(): JSX.Element {
         />
         <DefinitionsTable dataPage={dataPage} />
         <Pagination
-          filteredData={filteredData}
+          totalElements={definitions.length}
+          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

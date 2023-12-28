@@ -10,6 +10,7 @@ import { BlueButton } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/system';
 
 export const DescriptionModal = ({
+  title,
   openDescriptionModal,
   handleDescriptionModal
 }: Props): JSX.Element => {
@@ -78,11 +79,14 @@ export const DescriptionModal = ({
         <Box
           sx={{
             display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
+            justifyContent: 'start',
+            alignItems: 'start',
             padding: '14px',
             borderRadius: '12px',
-            backgroundColor: 'rgba(255, 255, 255, 0.15)'
+            backgroundColor: 'rgba(255, 255, 255, 0.15)',
+            width: '100%',
+            height: '30%',
+            boxSizing: 'border-box'
           }}
         >
           <Typography
@@ -93,12 +97,7 @@ export const DescriptionModal = ({
               color: '#FFF'
             }}
           >
-            Porem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu
-            turpis molestie, dictum est a, mattis tellus. Sed dignissim, metus
-            nec fringilla accumsan, risus sem sollicitudin lacus, ut interdum
-            tellus elit sed risus. Maecenas eget condimentum velit, sit amet
-            feugiat lectus. Class aptent taciti sociosqu ad litora torquent per
-            conubia nostra.
+            {title}
           </Typography>
         </Box>
       </Stack>

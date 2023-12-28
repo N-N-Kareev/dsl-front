@@ -3,10 +3,18 @@ import { companySlice } from './counter/companySlice';
 import { userSlice } from './counter/userSlice';
 import { departmentSlice } from './counter/departmentsSlice';
 import { dashboardsSlice } from './counter/dashboardsSlice';
+import { widgetTemplatesSlice } from './counter/widgetTemplatesSlice';
+import { scriptsSlice } from './counter/scriptsSlice';
+import { widgetTemlateOneSlice } from './counter/widgetTemlateOneSlice';
+import { activitiesSlice } from './counter/activitiesSlice';
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
   user: userSlice.reducer,
   departments: departmentSlice.reducer,
-  dashboards: dashboardsSlice.reducer
+  dashboards: dashboardsSlice.reducer,
+  widgetTemplates: widgetTemplatesSlice.reducer,
+  scripts: scriptsSlice.reducer,
+  widgetTemlateOne: widgetTemlateOneSlice.reducer,
+  actions: activitiesSlice.reducer
 });

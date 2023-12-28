@@ -5,26 +5,29 @@ export interface Dashboard {
   id: string;
   name: string;
   description: string;
-  columns: string;
-  rows: string;
+  columns: number;
+  rows: number;
   lastModifiedTimestamp: string;
   lastModifiedById: string;
   createdTimestamp: string;
   createdById: string;
   widgetCount: number;
+  lastModifiedByName: string;
+  createdByName: string;
+}
+
+export interface DashboardsData {
+  totalElements: number;
+  content: Dashboard[];
 }
 
 export const dashboardsSlice = createSlice({
   name: 'dashboards',
   initialState: initialState.dashboards,
   reducers: {
-    dashboardsGet: (state, action: PayloadAction<Dashboard[]>) => {
+    dashboardsGet: (state, action: PayloadAction<DashboardsData>) => {
       const { payload } = action;
-      payload.map((dashboard: Dashboard) => {
-        if (!state.find((d: Dashboard) => d.id === dashboard.id)) {
-          state.push(dashboard);
-        }
-      });
+      return (state = { ...payload });
     }
   }
 });

@@ -1,7 +1,6 @@
 'use client';
 import { ActivitiesHeader } from '@/src/components/Activities/ActivitiesHeader';
 import { Header } from '@/src/components/Header/Header';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/system';
 import { useEffect, useState } from 'react';
@@ -18,6 +17,7 @@ import {
 import { FakeDataActivities } from './interaface';
 import { ActivitiesTablePages } from '@/src/components/Activities/common/ActivtiesTablePages';
 import { ActivitiesTableAll } from '@/src/components/Activities/common/ActivitiesTableAll';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 const componentList = [
   'All',
@@ -36,7 +36,7 @@ export default function Activities(): JSX.Element {
     scripts: scriptFakeData,
     storage: storageFakeData
   };
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('All');
   const [dataPage, setDataPage] = useState<any[]>([]);
@@ -63,14 +63,14 @@ export default function Activities(): JSX.Element {
   };
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={true}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
         />
         <Stack sx={{ p: '40px 40px 24px 40px' }}>
           <ActivitiesHeader
@@ -87,7 +87,8 @@ export default function Activities(): JSX.Element {
         {filter === 'All' && <ActivitiesTableAll dataPage={dataPage} />}
 
         <Pagination
-          filteredData={filteredData}
+          totalElements={filteredData.length}
+          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

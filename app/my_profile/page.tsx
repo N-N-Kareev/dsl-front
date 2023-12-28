@@ -5,7 +5,6 @@ import { MyProfileCard } from '@/src/components/MyProfile/MyProfileCard';
 import { MyProfileLogs } from '@/src/components/MyProfile/MyProfileLogs';
 import { MyProfileNotification } from '@/src/components/MyProfile/MyProfileNotification';
 import { ScriptTableRowInterface } from '@/src/components/AllTables/ScriptsTable/constants';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { Box } from '@mui/system';
@@ -21,9 +20,11 @@ import { useQuery } from 'react-query';
 import { getUserRequest } from '@/src/requests/getUserRequest';
 import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+import { checkRole } from '@/src/requests/checkRole';
 
 export default function MyProfile(): JSX.Element {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState(1);
   const [dataPage, setDataPage] = useState<ScriptTableRowInterface[] | null>(
     null
@@ -34,10 +35,14 @@ export default function MyProfile(): JSX.Element {
   const [role, setRole] = useState<string>('');
 
   useEffect(() => {
-    const roleName = sessionStorage.getItem('roleName');
-    if (roleName) {
-      setRole(roleName);
-    }
+    const asyncCheckRole = async () => {
+      const data = await checkRole();
+      if (data) {
+        setRole(data.name);
+      }
+    };
+
+    asyncCheckRole();
   }, []);
 
   useEffect(() => {
@@ -87,6 +92,8 @@ export default function MyProfile(): JSX.Element {
   const user: User = useSelector((state: State) => state.user);
   const company: Company = useSelector((state: State) => state.company);
 
+  console.log(user);
+
   return (
     <WrapperBox>
       {errorList.map((error, index) => (
@@ -96,14 +103,14 @@ export default function MyProfile(): JSX.Element {
           handleClose={() => handleCloseSnackBar(index)}
         />
       ))}
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={true}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
           useDepartmentMenu
         />
         <Box

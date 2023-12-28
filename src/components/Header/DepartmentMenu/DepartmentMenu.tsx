@@ -1,23 +1,38 @@
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { getDepartmentRequest } from '@/src/requests/getDepartmentsRequest';
-import { getDepartments } from '@/src/store/actions/getDepartments';
 import { Department } from '@/src/store/counter/departmentsSlice';
-import { State } from '@/src/store/initialState';
-import { store } from '@/src/store/store';
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { Alert, Button, Menu, Snackbar, Stack } from '@mui/material';
+import { Button, Menu, Stack } from '@mui/material';
 import { Box } from '@mui/system';
 import { useEffect, useState } from 'react';
 import { useQuery } from 'react-query';
-import { useSelector } from 'react-redux';
 import { CustomSnackBar } from '../../CustomSnackBar/CustomSnackBar';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
   const [anchorElMenu, setAnchorElMenu] = useState<null | HTMLElement>(null);
+  const [path, setPath] = useState<string | null>(null);
   const openMenu = Boolean(anchorElMenu);
 
-  const [menuOption, setMenuOption] = useState<string>(departments[0]?.name);
+  const [departmentId, setDepartmentId] = useState<string | null>(null);
+
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    setPath(window.location.pathname);
+    setDepartmentId(searchParams.get('departmentId'));
+  }, [searchParams]);
+
+  const [menuOption, setMenuOption] = useState<string | undefined>('');
+
+  useEffect(() => {
+    const activeOption = departments.find((item) => item.id === departmentId);
+    setMenuOption(activeOption?.name);
+  }, [departmentId, departments]);
+
+  const router = useRouter();
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorElMenu(event.currentTarget);
@@ -26,10 +41,6 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
   const handleMenuClose = () => {
     setAnchorElMenu(null);
   };
-
-  useEffect(() => {
-    setMenuOption(departments[0]?.name);
-  }, [departments[0]?.name]);
 
   const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
@@ -119,8 +130,13 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
             key={department.id}
             sx={{ height: '34px' }}
             onClick={() => {
-              sessionStorage.setItem('departmentId', department.id);
-              setMenuOption(department.name);
+              if (path) {
+                setMenuOption(department.name);
+
+                router.push(
+                  sanitizePath(`${path}?departmentId=${department.id}`)
+                );
+              }
             }}
           >
             <TypographyMontserrat500 sx={{ fontSize: '14px' }}>

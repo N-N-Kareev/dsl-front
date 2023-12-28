@@ -2,16 +2,16 @@
 
 import { StorageListSubHeader } from '@/src/components/AllSubHeaders/StorageListSubHeader/StorageListSubHeader';
 import { Header } from '@/src/components/Header/Header';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { useEffect, useState } from 'react';
 import { StorageList } from './interface';
 import { storageList } from './constants';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { StorageListTable } from '@/src/components/AllTables/StorageListTable/StorageListTable';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function StorageList(): JSX.Element {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('Deals');
   const [dataPage, setDataPage] = useState<StorageList[]>(storageList);
@@ -40,15 +40,15 @@ export default function StorageList(): JSX.Element {
 
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
-          useDepartmentMenu={true}
+          setBarOpen={setBarOpen}
+          useDepartmentMenu
         />
         <StorageListSubHeader
           filter={filter}
@@ -56,7 +56,8 @@ export default function StorageList(): JSX.Element {
         />
         <StorageListTable dataPage={dataPage} />
         <Pagination
-          filteredData={filteredData}
+          totalElements={storageList.length}
+          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

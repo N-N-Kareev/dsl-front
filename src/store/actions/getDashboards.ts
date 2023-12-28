@@ -1,13 +1,16 @@
 import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
 import { RooteState } from '../store';
-import { Dashboard, dashboardsGet } from '../counter/dashboardsSlice';
+import { DashboardsData, dashboardsGet } from '../counter/dashboardsSlice';
 import { getDashboardsRequest } from '@/src/requests/getDashboardsRequest';
 
 export const getDashboards =
-  (): ThunkAction<void, RooteState, unknown, PayloadAction<Dashboard[]>> =>
+  (
+    page: number,
+    departmentId: string
+  ): ThunkAction<void, RooteState, unknown, PayloadAction<DashboardsData>> =>
   async (dispath): Promise<void | unknown> => {
     try {
-      const data = await getDashboardsRequest();
+      const data = await getDashboardsRequest(page, departmentId);
       if (data !== null) {
         dispath(dashboardsGet(data));
       }

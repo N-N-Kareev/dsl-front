@@ -2,55 +2,100 @@
 
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Header } from '@/src/components/Header/Header';
 import { Box } from '@mui/system';
 import { Text } from './style';
 import { ScriptsTable } from '@/src/components/AllTables/ScriptsTable/ScriptsTable';
-import {
-  ScriptTableRowInterface,
-  data
-} from '@/src/components/AllTables/ScriptsTable/constants';
+
 import { Pagination } from '@/src/components/Pagination/Pagination';
+import { Loading } from '@/src/components/Loading/Loading';
+import { store } from '@/src/store/store';
+import { getScripts } from '@/src/store/actions/getScripts';
+import { Script, ScriptsData } from '@/src/store/counter/scriptsSlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { useQuery } from 'react-query';
+import { getScriptsRequest } from '@/src/requests/getScriptsRequest';
+import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+import { useSearchParams } from 'next/navigation';
 
 export default function Scripts(): JSX.Element {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState(1);
-  const [dataPage, setDataPage] = useState<ScriptTableRowInterface[] | null>(
-    null
-  );
+  const [dataPage, setDataPage] = useState<Script[] | null>(null);
   const [filter, setFilter] = useState<string>('Deals');
-  const [filteredData, setFilteredData] = useState<
-    ScriptTableRowInterface[] | []
-  >([]);
+  const [filteredData, setFilteredData] = useState<Script[] | []>([]);
+
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    setFilteredData(data);
-  }, [filter]);
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
-    setDataPage(
-      page === 1
-        ? filteredData.slice(page, page + 9)
-        : filteredData.slice(page * 10, page + 9)
-    );
-  }, [filteredData, page]);
+    if (departmentId) {
+      store.dispatch(getScripts(1, departmentId));
+    }
+  }, [departmentId]);
+
+  const scripts: ScriptsData = useSelector((state: State) => state.scripts);
+
+  useEffect(() => {
+    setFilteredData(scripts.content);
+  }, [scripts.content]);
+
+  useEffect(() => {
+    setDataPage(scripts.content);
+  }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
+    if (departmentId) {
+      setPage(value);
+
+      store.dispatch(getScripts(value, departmentId));
+      setFilteredData(scripts.content);
+    }
   };
+
+  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+
+  const { error } = useQuery(['dataDashboards', page], () => {
+    if (departmentId) {
+      getScriptsRequest(page, departmentId);
+    }
+  });
+
+  const handleCloseSnackBar = () => {
+    setOpenSnackBar(false);
+  };
+
+  if (!departmentId) {
+    return <Loading />;
+  }
 
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      {!!error && openSnackBar && (
+        <CustomSnackBar
+          title='Error while executing request of scripts'
+          handleClose={handleCloseSnackBar}
+        />
+      )}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
           useDepartmentMenu
         />
         <PageSubHeader
@@ -77,7 +122,8 @@ export default function Scripts(): JSX.Element {
         </Box>
         <ScriptsTable dataPage={dataPage} />
         <Pagination
-          filteredData={filteredData}
+          totalElements={scripts.totalElements}
+          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

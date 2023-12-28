@@ -1,54 +1,104 @@
 'use client';
 
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '../../src/styles/muiStyledGlobal';
 
 import { Header } from '@/src/components/Header/Header';
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
-import { widgetsData } from './const';
-import { Widget } from './interfaces';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import WidgetsTable from '@/src/components/AllTables/WidgetsTable/WidgetsTable';
+import { Loading } from '@/src/components/Loading/Loading';
+import { store } from '@/src/store/store';
+import { getWidgetTemplates } from '@/src/store/actions/getWidgetTemplates';
+import {
+  WidgetTemplate,
+  WidgetTemplatesData
+} from '@/src/store/counter/widgetTemplatesSlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { useQuery } from 'react-query';
+import { getWidgetTemplatesRequest } from '@/src/requests/getWidgetTemplatesRequest';
+import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+import { useSearchParams } from 'next/navigation';
 
 const Widgets = () => {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [filter, setFilter] = useState<string>('Deals');
+  const [filteredData, setFilteredData] = useState<WidgetTemplate[] | []>([]);
+  const [pageData, setPageData] = useState<WidgetTemplate[] | null>(null);
   const [page, setPage] = useState(1);
-  const [filteredData, setFilteredData] = useState<Widget[] | []>([]);
-  const [pageData, setPageData] = useState<Widget[] | null>(null);
+
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    setFilteredData(widgetsData.filter((item) => item.group === filter));
-  }, [filter]);
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
-    setPageData(
-      page === 1
-        ? filteredData.slice(page - 1, page + 9)
-        : filteredData.slice((page - 1) * 10, page + 9)
-    );
+    if (departmentId) {
+      store.dispatch(getWidgetTemplates(1, departmentId));
+    }
+  }, [departmentId]);
+
+  const widgetTemplates: WidgetTemplatesData = useSelector(
+    (state: State) => state.widgetTemplates
+  );
+
+  useEffect(() => {
+    setFilteredData(widgetTemplates.content);
+  }, [widgetTemplates.content]);
+
+  useEffect(() => {
+    setPageData(widgetTemplates.content);
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
-    setPageData(
-      value === 1
-        ? filteredData.slice(value - 1, value + 9)
-        : filteredData.slice((value - 1) * 10, value * 10)
-    );
+    if (departmentId) {
+      setPage(value);
+
+      store.dispatch(getWidgetTemplates(value, departmentId));
+      setFilteredData(widgetTemplates.content);
+    }
   };
+
+  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+
+  const { error } = useQuery(['dataDashboards', page], () => {
+    if (departmentId) {
+      getWidgetTemplatesRequest(page, departmentId);
+    }
+  });
+
+  const handleCloseSnackBar = () => {
+    setOpenSnackBar(false);
+  };
+
+  if (!departmentId) {
+    return <Loading />;
+  }
 
   return (
     <WrapperBox>
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      {!!error && openSnackBar && (
+        <CustomSnackBar
+          title='Error while executing request of widgets'
+          handleClose={handleCloseSnackBar}
+        />
+      )}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
           useDepartmentMenu
         />
         <PageSubHeader
@@ -58,7 +108,8 @@ const Widgets = () => {
         />
         <WidgetsTable pageData={pageData} />
         <Pagination
-          filteredData={filteredData}
+          totalElements={widgetTemplates?.totalElements}
+          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

@@ -2,7 +2,6 @@
 
 import { AccessSettingsSubHeader } from '@/src/components/AllSubHeaders/AccessSettingsSubHeader/AccessSettingsSubHeader';
 import { Header } from '@/src/components/Header/Header';
-import { SideBar } from '@/src/components/SideBar/SideBar';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Alert, IconButton, Snackbar, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
@@ -21,9 +20,10 @@ import { State } from '@/src/store/initialState';
 import { useQuery } from 'react-query';
 import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
+import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function AccessSettings(): JSX.Element {
-  const [openBar, setOpenBar] = useState<boolean>(true);
+  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [activeButton, setActiveButton] = useState<string>('Administrator');
   const [createRole, setCreateRole] = useState<boolean>(false);
 
@@ -51,14 +51,14 @@ export default function AccessSettings(): JSX.Element {
           handleClose={handleCloseSnackBar}
         />
       )}
-      <SideBar
-        openBar={openBar}
-        setOpenBar={setOpenBar}
+      <SidebarProcedural
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
       />
       <ContentWrapper>
         <Header
           openSearch={false}
-          setOpenBar={setOpenBar}
+          setBarOpen={setBarOpen}
         />
         <AccessSettingsSubHeader
           companyName={company.name}
