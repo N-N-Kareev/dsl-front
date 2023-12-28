@@ -44,7 +44,7 @@ export const Timer = (): JSX.Element => {
       direction={'column'}
       sx={{
         width: '100%',
-        height: '50%',
+        height: '100%',
         gap: '4px'
       }}
     >
