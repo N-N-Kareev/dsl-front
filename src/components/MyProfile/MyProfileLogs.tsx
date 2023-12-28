@@ -48,7 +48,7 @@ export const MyProfileLogs = () => {
 
   const slicedActivities = activities.content?.slice(0, 3);
 
-  if (!activities) {
+  if (!slicedActivities) {
     return <Loading />;
   }
 
@@ -108,7 +108,7 @@ export const MyProfileLogs = () => {
                 </TableRowStyled>
               </TableHead>
               <TableBody>
-                {slicedActivities.map((item, index) => (
+                {slicedActivities?.map((item, index) => (
                   <MyProfileLogsList
                     key={index}
                     path='/404'
