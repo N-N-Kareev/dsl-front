@@ -7,13 +7,14 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { MyProfileLogsList } from '../../MyProfile/Common/MyProfileLogsList';
+import { Activitie } from '@/src/store/counter/activitiesSlice';
 
 export const ActionTable = ({
   dataPage,
   isAllActivities,
   seeEmployee
 }: {
-  dataPage: DataTable[];
+  dataPage: any;
   isAllActivities?: boolean;
   seeEmployee?: boolean;
 }): JSX.Element => {
@@ -62,7 +63,7 @@ export const ActionTable = ({
             </TableRowStyled>
           </TableHead>
           <TableBody>
-            {dataPage.map((item, index) => (
+            {dataPage.map((item: any, index: number) => (
               <MyProfileLogsList
                 key={index}
                 path={item.path}

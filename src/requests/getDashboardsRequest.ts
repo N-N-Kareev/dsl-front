@@ -4,7 +4,6 @@ export const getDashboardsRequest = async (
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
-  // const departmentId = sessionStorage.getItem('departmentId');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   const updatedPage = page - 1;

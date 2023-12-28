@@ -32,7 +32,7 @@ export interface ActivitieData {
 
 export const activitiesSlice = createSlice({
   name: 'actions',
-  initialState: initialState.actions,
+  initialState: initialState.activities,
   reducers: {
     activitiesGet: (state, action: PayloadAction<ActivitieData>) => {
       const { payload } = action;
