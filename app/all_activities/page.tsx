@@ -30,19 +30,28 @@ import { Loading } from '@/src/components/Loading/Loading';
 import { checkRole } from '@/src/requests/checkRole';
 
 const componentList = [
-  'All',
-  'widgets',
-  'dashboard',
-  'scripts',
-  'Storage/Table',
-  'Storage/SQL',
-  'Storage/Card'
+  'ALL',
+  'SCRIPT',
+  'DOCKER_IMAGE',
+  'DOCKER_CONTAINER',
+  'COMPANY',
+  'DEPARTMENT',
+  'USER',
+  'USER_INVITATION',
+  'ROLE',
+  'WIDGET_TEMPLATE',
+  'COMPONENT',
+  'WIDGET',
+  'WIDGET_COMPONENT',
+  'DASHBOARD',
+  'EVENT',
+  'STORAGE'
 ];
 
 export default function AllActivities() {
   const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState<number>(1);
-  const [filter, setFilter] = useState<string>('All');
+  const [filter, setFilter] = useState<string>('ALL');
   const [dataPage, setDataPage] = useState<Activitie[]>([]);
   const [filteredData, setFilteredData] = useState<Activitie[]>([]);
 
@@ -62,12 +71,17 @@ export default function AllActivities() {
   useEffect(() => {
     store.dispatch(getCompany(false));
     store.dispatch(getUser());
-    store.dispatch(getActivities(1, role === 'Administrator'));
   }, []);
+
+  useEffect(() => {
+    store.dispatch(getActivities(1, role === 'Administrator', filter));
+  }, [filter]);
 
   const activities: ActivitieData = useSelector(
     (state: State) => state.activities
   );
+
+  console.log(activities);
 
   const user = useSelector((state: State) => state.user);
 
@@ -75,6 +89,7 @@ export default function AllActivities() {
     () => {
       // setFilteredData(fakeDataForFilter[`${filter}`]);
       // setPage(1);
+
       setFilteredData(activities.content);
     },
     // [filter]
@@ -90,15 +105,15 @@ export default function AllActivities() {
     );
   }, [filteredData]);
 
-  const fakeDataForFilter: FakeDataActivities = {
-    widgets: widgetAllFakeData,
-    dashboard: dashboardAllFakeData,
-    All: allFakeData,
-    scripts: scriptAllFakeData,
-    'Storage/Table': storageTableFakeData,
-    'Storage/SQL': storageSqlFakeData,
-    'Storage/Card': storageCardFakeData
-  };
+  // const fakeDataForFilter: FakeDataActivities = {
+  //   widgets: widgetAllFakeData,
+  //   dashboard: dashboardAllFakeData,
+  //   All: allFakeData,
+  //   scripts: scriptAllFakeData,
+  //   'Storage/Table': storageTableFakeData,
+  //   'Storage/SQL': storageSqlFakeData,
+  //   'Storage/Card': storageCardFakeData
+  // };
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     // setPage(value);
@@ -109,7 +124,7 @@ export default function AllActivities() {
     // );
 
     setPage(value);
-    store.dispatch(getActivities(value, true));
+    store.dispatch(getActivities(value, true, filter));
   };
 
   if (!activities) {
@@ -151,12 +166,12 @@ export default function AllActivities() {
             dataPage={dataPage}
           />
         )}
-        {filter === 'All' && (
-          <ActivitiesTableAll
-            isAdmin={role === 'Administrator'}
-            dataPage={dataPage}
-          />
-        )}
+        {/* {filter === 'All' && ( */}
+        <ActivitiesTableAll
+          isAdmin={role === 'Administrator'}
+          dataPage={dataPage}
+        />
+        {/* )} */}
 
         <Pagination
           // totalElements={scriptAllFakeData.length}

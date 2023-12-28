@@ -1,4 +1,3 @@
-import { DataTableActivities } from '@/app/my_profile/activities/interaface';
 import { formatedDate } from '@/src/helpers/formatedDate';
 import { Activitie } from '@/src/store/counter/activitiesSlice';
 import {
@@ -52,8 +51,8 @@ export const ActivitiesTableAll = ({
               )}
               <TableCellStyled
                 sx={{
-                  height: '44px',
-                  width: '35%'
+                  height: '44px'
+                  // width: '35%'
                 }}
                 align='center'
               >
@@ -70,7 +69,7 @@ export const ActivitiesTableAll = ({
                     width: '10%'
                   }}
                 >
-                  <BlueLink>{item.entity}</BlueLink>
+                  <BlueLink>{item.entityName}</BlueLink>
                 </TableCellStyled>
                 <TableCellStyled
                   sx={{
@@ -90,12 +89,16 @@ export const ActivitiesTableAll = ({
                   {formatedDate(item.createdTimestamp)}
                 </TableCellStyled>
                 {isAdmin && (
-                  <TableCellStyled align='center'>Sam Smith</TableCellStyled>
+                  <TableCellStyled align='center'>
+                    {item.createdByName}
+                  </TableCellStyled>
                 )}
                 <TableCellStyled
-                  sx={{
-                    width: '35%'
-                  }}
+                  sx={
+                    {
+                      // width: '35%'
+                    }
+                  }
                   align='center'
                 >
                   {item.action}
