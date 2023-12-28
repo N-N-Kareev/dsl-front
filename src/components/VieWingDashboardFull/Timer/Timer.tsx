@@ -51,7 +51,7 @@ export const Timer = (): JSX.Element => {
       <Stack
         direction={'row'}
         sx={{
-          backgroundColor: '#10161C',
+          backgroundColor: '#10161C80',
           borderRadius: '6px 6px 0 0'
         }}
       >
@@ -118,7 +118,7 @@ export const Timer = (): JSX.Element => {
         sx={{
           width: '100%',
           height: '100%',
-          backgroundColor: '#10161C',
+          backgroundColor: '#10161C80',
           borderRadius: '0 0 6px 6px'
         }}
       >
