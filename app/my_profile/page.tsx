@@ -92,6 +92,8 @@ export default function MyProfile(): JSX.Element {
   const user: User = useSelector((state: State) => state.user);
   const company: Company = useSelector((state: State) => state.company);
 
+  console.log(user);
+
   return (
     <WrapperBox>
       {errorList.map((error, index) => (

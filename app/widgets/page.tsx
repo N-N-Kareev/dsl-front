@@ -99,7 +99,7 @@ const Widgets = () => {
         <WidgetsTable pageData={pageData} />
         <Pagination
           totalElements={widgetTemplates?.totalElements}
-          filteredData={filteredData}
+          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

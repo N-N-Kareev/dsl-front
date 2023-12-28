@@ -68,7 +68,7 @@ export default function DefinitionsPage(): JSX.Element {
         <DefinitionsTable dataPage={dataPage} />
         <Pagination
           totalElements={definitions.length}
-          filteredData={filteredData}
+          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

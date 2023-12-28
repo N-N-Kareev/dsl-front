@@ -5,20 +5,21 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { ThemeProvider } from '@mui/system';
 import { Props } from './interfaces';
-import { useEffect } from 'react';
 
 export const Pagination = ({
   totalElements,
-  filteredData,
+  // filteredData,
   disableArrow,
-  pagesCount,
+  // pagesCount,
   handleChange
 }: Props): JSX.Element => {
+  const pageCount = totalElements ? Math.ceil(totalElements / 10) : 0;
+
   return (
     <CenterBox sx={{ height: '5vh' }}>
       <ThemeProvider theme={theme}>
         <PaginationStyled
-          count={Math.ceil(totalElements / 10)}
+          count={pageCount}
           variant='outlined'
           shape='rounded'
           onChange={handleChange}

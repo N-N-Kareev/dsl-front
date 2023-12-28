@@ -57,7 +57,7 @@ export default function StorageList(): JSX.Element {
         <StorageListTable dataPage={dataPage} />
         <Pagination
           totalElements={storageList.length}
-          filteredData={filteredData}
+          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>
