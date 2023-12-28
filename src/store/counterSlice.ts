@@ -16,5 +16,5 @@ export const rootReducer = combineReducers({
   widgetTemplates: widgetTemplatesSlice.reducer,
   scripts: scriptsSlice.reducer,
   widgetTemlateOne: widgetTemlateOneSlice.reducer,
-  actions: activitiesSlice.reducer
+  activities: activitiesSlice.reducer
 });

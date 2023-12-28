@@ -84,7 +84,12 @@ export default function Activities(): JSX.Element {
         {['widgets', 'dashboard', 'scripts', 'storage'].includes(filter) && (
           <ActionTable dataPage={dataPage} />
         )}
-        {filter === 'All' && <ActivitiesTableAll dataPage={dataPage} />}
+        {filter === 'All' && (
+          <ActivitiesTableAll
+            isAdmin={true}
+            dataPage={dataPage}
+          />
+        )}
 
         <Pagination
           totalElements={filteredData.length}
