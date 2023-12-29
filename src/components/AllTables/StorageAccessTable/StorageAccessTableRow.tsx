@@ -25,7 +25,9 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
   return (
     <>
       <TableRowStyled>
-        <TableCellStyled sx={{ paddingLeft: `${paddingLeft}px`, width: '30%' }}>
+        <TableCellStyled
+          sx={{ paddingLeft: `${paddingLeft}px`, width: '30%', height: '64px' }}
+        >
           {chidlren && (
             <IconButton
               sx={{ height: '20px' }}
@@ -43,31 +45,31 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
         </TableCellStyled>
         <TableCellStyled
           align='right'
-          sx={{ paddingRight: '50px', width: '14%' }}
+          sx={{ paddingRight: '50px', width: '14%', height: '64px' }}
         >
           {isImport && <CustomCheckbox />}
         </TableCellStyled>
         <TableCellStyled
           align='right'
-          sx={{ paddingRight: '50px', width: '14%' }}
+          sx={{ paddingRight: '50px', width: '14%', height: '64px' }}
         >
           {isExport && <CustomCheckbox />}
         </TableCellStyled>
         <TableCellStyled
           align='right'
-          sx={{ paddingRight: '45px', width: '14%' }}
+          sx={{ paddingRight: '45px', width: '14%', height: '64px' }}
         >
           {add && <CustomCheckbox />}
         </TableCellStyled>
         <TableCellStyled
           align='right'
-          sx={{ paddingRight: '45px', width: '14%' }}
+          sx={{ paddingRight: '45px', width: '14%', height: '64px' }}
         >
           {white && <CustomCheckbox />}
         </TableCellStyled>
         <TableCellStyled
           align='right'
-          sx={{ paddingRight: '45px', width: '14%' }}
+          sx={{ paddingRight: '45px', width: '14%', height: '64px' }}
         >
           {read && <CustomCheckbox />}
         </TableCellStyled>
