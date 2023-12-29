@@ -64,7 +64,6 @@ export const StorageListTable = ({
       </TableContainer>
       <TableContainer
         sx={{
-          // backgroundColor: 'yellow',
           height: 'calc(100vh - 387px)',
           overflow: 'auto',
 
@@ -83,13 +82,7 @@ export const StorageListTable = ({
         }}
       >
         <TableStyled>
-          <TableBody
-            sx={
-              {
-                // backgroundColor: 'red'
-              }
-            }
-          >
+          <TableBody>
             {dataPage?.map((row, index) => (
               <TableRowStyled
                 key={index}
