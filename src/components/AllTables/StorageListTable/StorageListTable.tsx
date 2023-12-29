@@ -29,19 +29,35 @@ export const StorageListTable = ({
     <TableWrapperBox>
       <TableContainer>
         <TableStyled sx={{ borderSpacing: '0' }}>
-          {/* <Grid sx={{ display: 'grid' }}></Grid> */}
           <TableHead>
             <TableRowStyled sx={{ height: '44px' }}>
-              <TableCellLeft>Name</TableCellLeft>
-              {headerTitles.map((item, index) => (
-                <TableCellStyled
-                  key={index}
-                  align='center'
-                >
-                  {item}
-                </TableCellStyled>
-              ))}
-              <TableCellRight>Group</TableCellRight>
+              <TableCellLeft sx={{ width: '20%' }}>Name</TableCellLeft>
+
+              <TableCellStyled
+                sx={{ width: '16%' }}
+                align='center'
+              >
+                Created date
+              </TableCellStyled>
+              <TableCellStyled
+                sx={{ width: '16%' }}
+                align='center'
+              >
+                Modified date
+              </TableCellStyled>
+              <TableCellStyled
+                sx={{ width: '16%' }}
+                align='center'
+              >
+                Modified by
+              </TableCellStyled>
+              <TableCellStyled
+                sx={{ width: '16%' }}
+                align='center'
+              >
+                Type
+              </TableCellStyled>
+              <TableCellRight sx={{ width: '16%' }}>Group</TableCellRight>
             </TableRowStyled>
           </TableHead>
         </TableStyled>
@@ -77,7 +93,7 @@ export const StorageListTable = ({
             {dataPage?.map((row, index) => (
               <TableRowStyled
                 key={index}
-                sx={{ height: '64px' }}
+                sx={{ height: '64px', width: '20%' }}
               >
                 <TableCellStyled>
                   <Stack
@@ -96,29 +112,29 @@ export const StorageListTable = ({
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ height: '64px' }}
+                  sx={{ height: '64px', width: '16%' }}
                 >
                   {formatedDate(row.createdTimestamp)}
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ height: '64px' }}
+                  sx={{ height: '64px', width: '16%' }}
                 >
                   {formatedDate(row.lastModifiedTimestamp)}
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ height: '64px' }}
+                  sx={{ height: '64px', width: '16%' }}
                 >
                   Nikita Didenko
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ height: '64px' }}
+                  sx={{ height: '64px', width: '16%' }}
                 >
                   {row.type}
                 </TableCellStyled>
-                <TableCellStyled sx={{ paddingLeft: '40px' }}>
+                <TableCellStyled sx={{ paddingLeft: '40px', width: '16%' }}>
                   Deals
                 </TableCellStyled>
               </TableRowStyled>
