@@ -8,11 +8,11 @@ export const getStorages =
     page: number,
     departmentId: string
   ): ThunkAction<void, RooteState, unknown, PayloadAction<StoragesData>> =>
-  async (dispath): Promise<void | unknown> => {
+  async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getStoragesRequest(page, departmentId);
       if (data !== null) {
-        dispath(storagesGet(data));
+        dispatch(storagesGet(data));
       }
     } catch (e) {
       return console.log(e);

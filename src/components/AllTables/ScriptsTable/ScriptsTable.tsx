@@ -25,15 +25,23 @@ import { PauseIcon } from '@/public/icons/Puse.icon';
 import { StopIcon } from '@/public/icons/Stop.icon';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { sanitizePath } from '@/src/helpers/basePrefix';
-import { Script } from '@/src/store/counter/scriptsSlice';
+import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { formatedDateWithTime } from '@/src/helpers/formatedDateWithTime';
+import { useRouter } from 'next/navigation';
+import { postScriptStartRequest } from '@/src/requests/postScriptStartRequest';
+import { postScriptStopRequest } from '@/src/requests/postScriptStopRequest';
+import { postScriptPauseRequest } from '@/src/requests/postScriptPauseRequest';
+import { startScript } from '@/src/store/actions/startScript';
+import { store } from '@/src/store/store';
+import { pauseScript } from '@/src/store/actions/pauseScript';
+import { stopScript } from '@/src/store/actions/stopScript';
 
 export const ScriptsTable = ({
-  dataPage
+  scriptsPageData
 }: {
-  dataPage: Script[] | null;
+  scriptsPageData: ScriptInterface[] | null;
 }): JSX.Element => {
-  const [activeScripts, setActiveScripts] = useState<string[]>([]);
+  const router = useRouter();
 
   return (
     <TableWrapperBox>
@@ -107,7 +115,7 @@ export const ScriptsTable = ({
       >
         <TableStyled>
           <TableBody>
-            {dataPage?.map((row, index) => {
+            {scriptsPageData?.map((scriptItem, index) => {
               return (
                 <TableRowStyled key={index}>
                   <TableCellStyled
@@ -126,56 +134,43 @@ export const ScriptsTable = ({
                       <GroupIcon />
                       <BlueLink
                         padding='4px'
-                        href={sanitizePath('/script_editor/logs')}
+                        href={sanitizePath(
+                          `/script_editor/logs?scriptId=${scriptItem.id}`
+                        )}
                       >
-                        {row.name}
+                        {scriptItem.name}
                       </BlueLink>
                     </Stack>
                   </TableCellStyled>
-                  <TableCellStyled
-                    align='center'
-                    sx={{ height: '64px', width: '12%' }}
-                  >
-                    COMPLETED
+                  <TableCellStyled align='center'>
+                    {scriptItem.containerStatus
+                      ? scriptItem.containerStatus
+                      : '-'}
                   </TableCellStyled>
-                  <TableCellStyled
-                    align='center'
-                    sx={{ height: '64px', width: '14%' }}
-                  >
-                    {formatedDateWithTime(row.createdTimestamp)}
+                  <TableCellStyled align='center'>
+                    {formatedDateWithTime(scriptItem.createdTimestamp)}
                   </TableCellStyled>
-                  <TableCellStyled
-                    align='center'
-                    sx={{ height: '64px', width: '14%' }}
-                  >
-                    {formatedDateWithTime(row.lastModifiedTimestamp)}
+                  <TableCellStyled align='center'>
+                    {formatedDateWithTime(scriptItem.lastModifiedTimestamp)}
                   </TableCellStyled>
-                  <TableCellStyled
-                    align='center'
-                    sx={{ height: '64px', width: '14%' }}
-                  >
-                    {formatedDateWithTime(row.lastModifiedTimestamp)}
+                  <TableCellStyled align='center'>
+                    {formatedDateWithTime(scriptItem.lastModifiedTimestamp)}
                   </TableCellStyled>
-                  <TableCellStyled
-                    align='center'
-                    sx={{ height: '64px', width: '14%' }}
-                  >
-                    {row.lastModifiedByName}
+                  <TableCellStyled align='center'>
+                    {scriptItem.lastModifiedByName}
                   </TableCellStyled>
-                  <TableCellStyled
-                    align='center'
-                    sx={{ height: '64px', width: '8%' }}
-                  >
-                    <CustomCheckbox />
+                  <TableCellStyled align='center'>
+                    <CustomCheckbox scriptItem={scriptItem} />
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'
                     sx={{ width: '8%' }}
                   >
-                    {activeScripts.includes(row.id) ? (
-                      <Box
+                    {scriptItem.containerStatus === 'STOP_ERROR' ||
+                    !scriptItem.containerStatus ? (
+                      <Stack
+                        flexDirection={'row'}
                         sx={{
-                          display: 'flex',
                           justifyContent: 'center',
                           alignItems: 'center',
                           gap: '4px'
@@ -184,10 +179,43 @@ export const ScriptsTable = ({
                         <GreenButton
                           disableTouchRipple={true}
                           onClick={() => {
-                            const deletedScript = activeScripts.filter(
-                              (id) => id !== row.id
-                            );
-                            setActiveScripts(deletedScript);
+                            store.dispatch(startScript(scriptItem.id));
+                          }}
+                        >
+                          <ArrowLeftIcon />
+                        </GreenButton>
+                      </Stack>
+                    ) : scriptItem.containerStatus === 'PAUSE_ERROR' ? (
+                      <Stack
+                        flexDirection={'row'}
+                        sx={{
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}
+                      >
+                        <GreenButton
+                          disableTouchRipple={true}
+                          onClick={() => {
+                            store.dispatch(startScript(scriptItem.id));
+                          }}
+                        >
+                          <PauseIcon />
+                        </GreenButton>
+                      </Stack>
+                    ) : (
+                      <Stack
+                        flexDirection={'row'}
+                        sx={{
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}
+                      >
+                        <GreenButton
+                          disableTouchRipple={true}
+                          onClick={() => {
+                            store.dispatch(pauseScript(scriptItem.id));
                           }}
                         >
                           <PauseIcon />
@@ -195,24 +223,12 @@ export const ScriptsTable = ({
                         <GreenButton
                           disableTouchRipple={true}
                           onClick={() => {
-                            const deletedScript = activeScripts.filter(
-                              (id) => id !== row.id
-                            );
-                            setActiveScripts(deletedScript);
+                            store.dispatch(stopScript(scriptItem.id));
                           }}
                         >
                           <StopIcon />
                         </GreenButton>
-                      </Box>
-                    ) : (
-                      <GreenButton
-                        disableTouchRipple={true}
-                        onClick={() =>
-                          setActiveScripts([...activeScripts, row.id])
-                        }
-                      >
-                        <ArrowLeftIcon />
-                      </GreenButton>
+                      </Stack>
                     )}
                   </TableCellStyled>
                 </TableRowStyled>

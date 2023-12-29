@@ -6,11 +6,11 @@ export const getRoles =
   (
     departmentId: string
   ): ThunkAction<void, RooteState, unknown, PayloadAction<RolesData>> =>
-  async (dispath): Promise<void | unknown> => {
+  async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getRolesRequest(departmentId);
       if (data !== null) {
-        dispath(rolesGet(data));
+        dispatch(rolesGet(data));
       }
     } catch (e) {
       return console.log(e);

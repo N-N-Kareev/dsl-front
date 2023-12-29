@@ -9,11 +9,11 @@ export const getActivities =
     isAdmin: boolean,
     entityType: string
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ActivitieData>> =>
-  async (dispath): Promise<void | unknown> => {
+  async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getActivitiesRequest(page, isAdmin, entityType);
       if (data !== null) {
-        dispath(activitiesGet(data));
+        dispatch(activitiesGet(data));
       }
     } catch (e) {
       return console.log(e);

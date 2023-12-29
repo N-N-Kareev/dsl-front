@@ -7,11 +7,11 @@ export const getUsers =
   (
     departmentId: string
   ): ThunkAction<void, RooteState, unknown, PayloadAction<UsersData>> =>
-  async (dispath): Promise<void | unknown> => {
+  async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getUsersRequest(departmentId);
       if (data !== null) {
-        dispath(usersGet(data));
+        dispatch(usersGet(data));
       }
     } catch (e) {
       return console.log(e);

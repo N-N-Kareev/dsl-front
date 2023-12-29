@@ -1,0 +1,46 @@
+import { PayloadAction, createSlice } from '@reduxjs/toolkit';
+import { initialState } from '../initialState';
+
+export interface ScriptOne {
+  id: string;
+  name: string;
+  content: string;
+  imageStatus: string;
+  containerStatus: string;
+  lastModifiedTimestamp: string;
+  lastModifiedById: string;
+  createdTimestamp: string;
+  createdById: string;
+  lastModifiedByName: string;
+  createdByName: string;
+}
+
+export interface ScriptAction {
+  id: string;
+}
+
+export const scriptOneSlice = createSlice({
+  name: 'scriptOne',
+  initialState: initialState.scriptOne,
+  reducers: {
+    scriptOneGet: (state, action: PayloadAction<ScriptOne>) => {
+      const { payload } = action;
+      return (state = { ...payload });
+    },
+    scriptOneStart: (state, action: PayloadAction<ScriptAction>) => {
+      const { payload } = action;
+      state.containerStatus = 'COMPLETE';
+    },
+    scriptOnePause: (state, action: PayloadAction<ScriptAction>) => {
+      const { payload } = action;
+      state.containerStatus = 'PAUSE_ERROR';
+    },
+    scriptOneStop: (state, action: PayloadAction<ScriptAction>) => {
+      const { payload } = action;
+      state.containerStatus = 'STOP_ERROR';
+    }
+  }
+});
+
+export const { scriptOneGet, scriptOneStart, scriptOnePause, scriptOneStop } =
+  scriptOneSlice.actions;

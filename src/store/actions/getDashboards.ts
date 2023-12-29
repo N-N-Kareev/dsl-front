@@ -8,11 +8,11 @@ export const getDashboards =
     page: number,
     departmentId: string
   ): ThunkAction<void, RooteState, unknown, PayloadAction<DashboardsData>> =>
-  async (dispath): Promise<void | unknown> => {
+  async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getDashboardsRequest(page, departmentId);
       if (data !== null) {
-        dispath(dashboardsGet(data));
+        dispatch(dashboardsGet(data));
       }
     } catch (e) {
       return console.log(e);
