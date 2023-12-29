@@ -6,9 +6,8 @@ import ScriptSetupButton from '../ScriptSetupButton/ScriptSetupButton';
 import ScriptActionTable from './ScriptActionTable/ScriptActionTable';
 import ScriptTerminal from './ScriptTerminal/ScriptTerminal';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { Statistics } from '../VieWingDashboardFull/Statistics/Statistics';
-import { Chart } from '../VieWingDashboardFull/Chart/Chart';
 import { ScriptWidgetModal } from './ScriptModal/ScriptWidgetModal';
+import { LogsModal } from './LogsModal/LogsModal';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 
 //props: {state: number; setState: React.Dispatch<React.SetStateAction<number>>;}
@@ -22,6 +21,10 @@ const ScriptLogsBody = ({
   const [stateButton, setStateButton] = useState('Logs');
   const [buttons, setButtons] = useState(['Logs', 'Action', 'Errors']);
   const [open, setOpen] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
+  const toggleModal = () => {
+    setOpenModal((prev) => !prev);
+  };
   return (
     <Stack
       direction={'column'}
@@ -40,6 +43,13 @@ const ScriptLogsBody = ({
           handleClose={() => setOpen((prev) => !prev)}
         />
         {/* <FileList /> */}
+      </>
+      <>
+        <LogsModal
+          type={stateButton}
+          open={openModal}
+          toggleModal={toggleModal}
+        />
       </>
       <Stack
         direction={'row'}
@@ -92,6 +102,8 @@ const ScriptLogsBody = ({
         {stateButton === 'Logs' ? (
           <ScriptTerminal
             mode='logs'
+            open={openModal}
+            toggleModal={toggleModal}
             scriptData={scriptData}
           />
         ) : stateButton === 'Action' ? (
@@ -99,6 +111,8 @@ const ScriptLogsBody = ({
         ) : (
           <ScriptTerminal
             mode='errors'
+            open={openModal}
+            toggleModal={toggleModal}
             scriptData={scriptData}
           />
         )}

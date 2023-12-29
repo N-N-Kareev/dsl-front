@@ -9,12 +9,11 @@ import { StatisticStepper } from '@/src/components/Statistics/StatisticStepper';
 import { FileList } from '@/src/components/VieWingDashboardFull/FileList/FileList';
 import { Timer } from '@/src/components/VieWingDashboardFull/Timer/Timer';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { Box, Grid, Stack } from '@mui/material';
+import { Box, Stack } from '@mui/material';
 import { useState } from 'react';
 
 export default function ViewingDashboardPage(): JSX.Element {
   const [openBar, setOpenBar] = useState<boolean>(true);
-  const [fake, setFake] = useState<boolean>(true);
   return (
     <WrapperBox>
       <SidebarProcedural

@@ -13,7 +13,7 @@ export const getUsersRequest = async (departmentId: string) => {
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/users?departmentId=${departmentId}`,
+        `${API_URL}/users?departmentId=${departmentId}&size=9999`,
         {
           method: 'GET',
           headers
@@ -26,7 +26,7 @@ export const getUsersRequest = async (departmentId: string) => {
         return data;
       }
     } catch (e) {
-      throw new Error();
+      return console.log(e);
     }
   }
 };

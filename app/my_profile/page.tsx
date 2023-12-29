@@ -4,7 +4,6 @@ import { Header } from '@/src/components/Header/Header';
 import { MyProfileCard } from '@/src/components/MyProfile/MyProfileCard';
 import { MyProfileLogs } from '@/src/components/MyProfile/MyProfileLogs';
 import { MyProfileNotification } from '@/src/components/MyProfile/MyProfileNotification';
-import { ScriptTableRowInterface } from '@/src/components/AllTables/ScriptsTable/constants';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { Box } from '@mui/system';
@@ -25,13 +24,6 @@ import { checkRole } from '@/src/requests/checkRole';
 
 export default function MyProfile(): JSX.Element {
   const [barOpen, setBarOpen] = useState<boolean>(true);
-  const [page, setPage] = useState(1);
-  const [dataPage, setDataPage] = useState<ScriptTableRowInterface[] | null>(
-    null
-  );
-  const [filteredData, setFilteredData] = useState<
-    ScriptTableRowInterface[] | []
-  >([]);
   const [role, setRole] = useState<string>('');
 
   useEffect(() => {
@@ -44,16 +36,6 @@ export default function MyProfile(): JSX.Element {
 
     asyncCheckRole();
   }, []);
-
-  useEffect(() => {
-    const startIndex = (page - 1) * 8;
-    const endIndex = startIndex + 8;
-    setDataPage(filteredData.slice(startIndex, endIndex));
-  }, [filteredData, page]);
-
-  const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
-  };
 
   useEffect(() => {
     store.dispatch(getCompany(false));
@@ -91,8 +73,6 @@ export default function MyProfile(): JSX.Element {
 
   const user: User = useSelector((state: State) => state.user);
   const company: Company = useSelector((state: State) => state.company);
-
-  console.log(user);
 
   return (
     <WrapperBox>

@@ -13,7 +13,6 @@ import {
   TableContainer,
   TableHead
 } from '@mui/material';
-import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { dataTable, titles } from './constants';
 import { StorageAccessTableRow } from './StorageAccessTableRow';
 
@@ -77,7 +76,7 @@ export const StorageAccessTable = (): JSX.Element => {
         <TableContainer
           sx={{
             boxSizing: 'border-box',
-            height: '240px',
+            height: '200px',
             overflowY: 'auto',
             '&::-webkit-scrollbar': {
               width: '4px'

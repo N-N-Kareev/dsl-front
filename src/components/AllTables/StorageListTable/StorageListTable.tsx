@@ -1,4 +1,3 @@
-import { StorageList } from '@/app/storage_list/interface';
 import {
   BlueLink,
   TableCellLeft,
@@ -18,29 +17,47 @@ import {
 import { headerTitles } from './constants';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { sanitizePath } from '@/src/helpers/basePrefix';
+import { Storage } from '@/src/store/counter/storagesSlice';
+import { formatedDate } from '@/src/helpers/formatedDate';
 
 export const StorageListTable = ({
   dataPage
 }: {
-  dataPage: StorageList[];
+  dataPage: Storage[] | null;
 }): JSX.Element => {
   return (
     <TableWrapperBox>
       <TableContainer>
         <TableStyled sx={{ borderSpacing: '0' }}>
-          {/* <Grid sx={{ display: 'grid' }}></Grid> */}
           <TableHead>
             <TableRowStyled sx={{ height: '44px' }}>
-              <TableCellLeft>Name</TableCellLeft>
-              {headerTitles.map((item, index) => (
-                <TableCellStyled
-                  key={index}
-                  align='center'
-                >
-                  {item}
-                </TableCellStyled>
-              ))}
-              <TableCellRight>Group</TableCellRight>
+              <TableCellLeft sx={{ width: '20%' }}>Name</TableCellLeft>
+
+              <TableCellStyled
+                sx={{ width: '16%' }}
+                align='center'
+              >
+                Created date
+              </TableCellStyled>
+              <TableCellStyled
+                sx={{ width: '16%' }}
+                align='center'
+              >
+                Modified date
+              </TableCellStyled>
+              <TableCellStyled
+                sx={{ width: '16%' }}
+                align='center'
+              >
+                Modified by
+              </TableCellStyled>
+              <TableCellStyled
+                sx={{ width: '16%' }}
+                align='center'
+              >
+                Type
+              </TableCellStyled>
+              <TableCellRight sx={{ width: '16%' }}>Group</TableCellRight>
             </TableRowStyled>
           </TableHead>
         </TableStyled>
@@ -76,7 +93,7 @@ export const StorageListTable = ({
             {dataPage?.map((row, index) => (
               <TableRowStyled
                 key={index}
-                sx={{ height: '64px' }}
+                sx={{ height: '64px', width: '20%' }}
               >
                 <TableCellStyled>
                   <Stack
@@ -95,30 +112,30 @@ export const StorageListTable = ({
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ height: '64px' }}
+                  sx={{ height: '64px', width: '16%' }}
                 >
-                  {row.createdDate}
+                  {formatedDate(row.createdTimestamp)}
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ height: '64px' }}
+                  sx={{ height: '64px', width: '16%' }}
                 >
-                  {row.modifiedDate}
+                  {formatedDate(row.lastModifiedTimestamp)}
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ height: '64px' }}
+                  sx={{ height: '64px', width: '16%' }}
                 >
-                  {row.modifiedBy}
+                  Nikita Didenko
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ height: '64px' }}
+                  sx={{ height: '64px', width: '16%' }}
                 >
                   {row.type}
                 </TableCellStyled>
-                <TableCellStyled sx={{ paddingLeft: '40px' }}>
-                  {row.group}
+                <TableCellStyled sx={{ paddingLeft: '40px', width: '16%' }}>
+                  Deals
                 </TableCellStyled>
               </TableRowStyled>
             ))}

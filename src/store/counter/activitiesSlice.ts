@@ -14,6 +14,7 @@ export interface ActivitieChildren {
 
 export interface Activitie {
   id: string;
+  entityName: string;
   entity: string;
   entityId: string;
   action: string;
@@ -22,6 +23,7 @@ export interface Activitie {
   departmentId: string;
   createdTimestamp: string;
   createdById: string;
+  createdByName: string;
   children: ActivitieChildren[];
 }
 

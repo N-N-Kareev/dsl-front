@@ -8,9 +8,7 @@ import { Props } from './interfaces';
 
 export const Pagination = ({
   totalElements,
-  // filteredData,
   disableArrow,
-  // pagesCount,
   handleChange
 }: Props): JSX.Element => {
   const pageCount = totalElements ? Math.ceil(totalElements / 10) : 0;

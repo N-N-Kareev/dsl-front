@@ -6,36 +6,62 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { FullScreenIcon } from '@/public/icons/FullScreen.icon';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
+import { LogsModal } from '../LogsModal/LogsModal';
 
 const ScriptTerminal = ({
   mode,
-  scriptData
+  scriptData,
+  open,
+  toggleModal
 }: {
   mode: string;
   scriptData: ScriptInterface;
+  open: boolean;
+  toggleModal: () => void;
 }) => {
   return (
     <Box
       sx={{
         position: 'relative',
         width: '100%',
-        height: '93%',
+        height: '95%',
         background: '#10161C',
-        padding: '20px',
+        // padding: '20px',
+        padding: '20px 0px 20px 20px',
         borderRadius: '6px'
       }}
     >
-      <TypographyMontserrat500
+      <Box
         sx={{
-          fontSize: '14px',
-          color: mode === 'logs' ? '#FFFFFF26' : '#BA584F',
-          whiteSpace: 'pre'
+          overflowY: 'auto',
+          height: '100%',
+          '&::-webkit-scrollbar': {
+            width: '4px'
+          },
+          '&::-webkit-scrollbar-track': {
+            background: 'transparent'
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#D9D9D9',
+            borderRadius: '8px'
+          },
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(0,0,0,.1) transparent'
         }}
       >
-        {scriptData.content}
-      </TypographyMontserrat500>
+        <TypographyMontserrat500
+          sx={{
+            fontSize: '14px',
+            color: mode === 'logs' ? '#FFFFFF26' : '#BA584F',
+            whiteSpace: 'pre'
+          }}
+        >
+          {scriptData.content}
+        </TypographyMontserrat500>
+      </Box>
       {scriptData.containerStatus === 'STOP_ERROR' && (
         <WhiteIconButton
+          onClick={toggleModal}
           disableTouchRipple={true}
           sx={{
             backgroundColor: '#727170',

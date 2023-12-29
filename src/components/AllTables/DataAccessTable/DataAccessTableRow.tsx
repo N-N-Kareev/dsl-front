@@ -1,9 +1,5 @@
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
-import {
-  TableRowStyled,
-  TableCellStyled,
-  IconButtonWithoutBackground
-} from '@/src/styles/muiStyledGlobal';
+import { TableRowStyled, TableCellStyled } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/system';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { DataBody } from './interfaces';
@@ -24,7 +20,9 @@ export const DataAccessTableRow = (props: DataAccessTableRowProps) => {
   return (
     <>
       <TableRowStyled>
-        <TableCellStyled sx={{ paddingLeft: `${paddingLeft}px`, width: '50%' }}>
+        <TableCellStyled
+          sx={{ paddingLeft: `${paddingLeft}px`, width: '50%', height: '64px' }}
+        >
           <Stack
             direction={'row'}
             sx={{
@@ -49,13 +47,13 @@ export const DataAccessTableRow = (props: DataAccessTableRowProps) => {
         </TableCellStyled>
         <TableCellStyled
           align='right'
-          sx={{ paddingRight: '40px', width: '25%' }}
+          sx={{ paddingRight: '40px', width: '25%', height: '64px' }}
         >
           <CustomCheckbox />
         </TableCellStyled>
         <TableCellStyled
           align='center'
-          sx={{ paddingRight: '30px', width: '25%' }}
+          sx={{ paddingRight: '30px', width: '25%', height: '64px' }}
         >
           <CustomCheckbox />
         </TableCellStyled>

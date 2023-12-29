@@ -1,7 +1,4 @@
-import { StyledBackdrop } from '@/public/style';
-import { Box, Stack } from '@mui/system';
-import { data } from '../FilterModal/constants';
-import { ModalStyled, ModalItem } from '../ProfileModal/style';
+import { Stack } from '@mui/system';
 import { Modal } from '@mui/material';
 import {
   TypographyMontserrat500,

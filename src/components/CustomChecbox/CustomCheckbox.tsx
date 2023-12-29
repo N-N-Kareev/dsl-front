@@ -2,7 +2,6 @@ import { DoneIcon } from '@/public/icons/Done.icon';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { Box, IconButton } from '@mui/material';
 import { useState } from 'react';
-// import DoneIcon from '@mui/icons-material/Done';
 
 export const CustomCheckbox = ({
   scriptItem

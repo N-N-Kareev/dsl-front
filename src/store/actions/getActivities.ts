@@ -6,11 +6,12 @@ import { getActivitiesRequest } from '@/src/requests/getActivitiesRequest';
 export const getActivities =
   (
     page: number,
-    isAdmin: boolean
+    isAdmin: boolean,
+    entityType: string
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ActivitieData>> =>
   async (dispath): Promise<void | unknown> => {
     try {
-      const data = await getActivitiesRequest(page, isAdmin);
+      const data = await getActivitiesRequest(page, isAdmin, entityType);
       if (data !== null) {
         dispath(activitiesGet(data));
       }
