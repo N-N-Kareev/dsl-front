@@ -11,7 +11,6 @@ interface LogsModal {
 }
 
 export const LogsModal = ({ open, toggleModal, type }: LogsModal) => {
-  const [state, setState] = useState(0);
   return (
     <Modal
       open={open}
@@ -73,8 +72,6 @@ export const LogsModal = ({ open, toggleModal, type }: LogsModal) => {
               open={open}
               toggleModal={toggleModal}
               type={type === 'Logs' ? 'logs' : 'error'}
-              state={state}
-              setState={setState}
             />
           </Stack>
         </Stack>
