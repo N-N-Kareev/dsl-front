@@ -22,6 +22,13 @@ import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarPro
 import { store } from '@/src/store/store';
 import { getCompany } from '@/src/store/actions/getCompany';
 import { getUser } from '@/src/store/actions/getUser';
+import { getActivities } from '@/src/store/actions/getActivities';
+import { Activitie, ActivitieData } from '@/src/store/counter/activitiesSlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { Loading } from '@/src/components/Loading/Loading';
+import { checkRole } from '@/src/requests/checkRole';
+
 const componentList = [
   'All',
   'widgets',
@@ -31,7 +38,58 @@ const componentList = [
   'Storage/SQL',
   'Storage/Card'
 ];
+
 export default function AllActivities() {
+  const [barOpen, setBarOpen] = useState<boolean>(true);
+  const [page, setPage] = useState<number>(1);
+  const [filter, setFilter] = useState<string>('All');
+  const [dataPage, setDataPage] = useState<Activitie[]>([]);
+  const [filteredData, setFilteredData] = useState<Activitie[]>([]);
+
+  const [role, setRole] = useState<string>('');
+
+  useEffect(() => {
+    const asyncCheckRole = async () => {
+      const data = await checkRole();
+      if (data) {
+        setRole(data.name);
+      }
+    };
+
+    asyncCheckRole();
+  }, []);
+
+  useEffect(() => {
+    store.dispatch(getCompany(false));
+    store.dispatch(getUser());
+    store.dispatch(getActivities(1, role === 'Administrator'));
+  }, []);
+
+  const activities: ActivitieData = useSelector(
+    (state: State) => state.activities
+  );
+
+  const user = useSelector((state: State) => state.user);
+
+  useEffect(
+    () => {
+      // setFilteredData(fakeDataForFilter[`${filter}`]);
+      // setPage(1);
+      setFilteredData(activities.content);
+    },
+    // [filter]
+    [activities.content]
+  );
+
+  useEffect(() => {
+    setDataPage(
+      // page === 1
+      //   ? filteredData.slice(page - 1, page + 9)
+      //   : filteredData.slice((page - 1) * 10, page + 9)
+      activities.content
+    );
+  }, [filteredData]);
+
   const fakeDataForFilter: FakeDataActivities = {
     widgets: widgetAllFakeData,
     dashboard: dashboardAllFakeData,
@@ -41,38 +99,23 @@ export default function AllActivities() {
     'Storage/SQL': storageSqlFakeData,
     'Storage/Card': storageCardFakeData
   };
-  const [barOpen, setBarOpen] = useState<boolean>(true);
-  const [page, setPage] = useState<number>(1);
-  const [filter, setFilter] = useState<string>('All');
-  const [dataPage, setDataPage] = useState<any[]>([]);
-  const [filteredData, setFilteredData] = useState<any[]>([]);
-
-  useEffect(() => {
-    store.dispatch(getCompany(false));
-    store.dispatch(getUser());
-  }, []);
-
-  useEffect(() => {
-    setFilteredData(fakeDataForFilter[`${filter}`]);
-    setPage(1);
-  }, [filter]);
-
-  useEffect(() => {
-    setDataPage(
-      page === 1
-        ? filteredData.slice(page - 1, page + 9)
-        : filteredData.slice((page - 1) * 10, page + 9)
-    );
-  }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
+    // setPage(value);
+    // setDataPage(
+    //   value === 1
+    //     ? filteredData.slice(value - 1, value + 9)
+    //     : filteredData.slice((value - 1) * 10, value * 10)
+    // );
+
     setPage(value);
-    setDataPage(
-      value === 1
-        ? filteredData.slice(value - 1, value + 9)
-        : filteredData.slice((value - 1) * 10, value * 10)
-    );
+    store.dispatch(getActivities(value, true));
   };
+
+  if (!activities) {
+    <Loading />;
+  }
+
   return (
     <WrapperBox>
       <SidebarProcedural
@@ -86,8 +129,8 @@ export default function AllActivities() {
         />
         <Stack sx={{ p: '40px 40px 24px 40px' }}>
           <ActivitiesHeader
-            isAllActivities
-            name='Ivan Petrov'
+            isAllActivities={role === 'Administrator'}
+            name={`${user.firstName} ${user.lastName}'s`}
             filter={filter}
             setFilter={setFilter}
             componentList={componentList}
@@ -108,10 +151,16 @@ export default function AllActivities() {
             dataPage={dataPage}
           />
         )}
-        {filter === 'All' && <ActivitiesTableAll dataPage={dataPage} />}
+        {filter === 'All' && (
+          <ActivitiesTableAll
+            isAdmin={role === 'Administrator'}
+            dataPage={dataPage}
+          />
+        )}
 
         <Pagination
-          totalElements={scriptAllFakeData.length}
+          // totalElements={scriptAllFakeData.length}
+          totalElements={activities.totalElements}
           // filteredData={filteredData}
           handleChange={handleChange}
         />

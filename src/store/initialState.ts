@@ -16,7 +16,7 @@ export interface State {
   scripts: ScriptsData;
   scriptLogs: ScriptInterface;
   widgetTemlateOne: WidgetTemplateOne;
-  actions: ActivitieData;
+  activities: ActivitieData;
 }
 
 export const initialState: State = {
@@ -28,5 +28,5 @@ export const initialState: State = {
   scripts: {} as ScriptsData,
   scriptLogs: {} as ScriptInterface,
   widgetTemlateOne: {} as WidgetTemplateOne,
-  actions: {} as ActivitieData
+  activities: {} as ActivitieData
 };

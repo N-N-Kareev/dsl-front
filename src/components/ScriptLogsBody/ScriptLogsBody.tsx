@@ -6,6 +6,9 @@ import ScriptSetupButton from '../ScriptSetupButton/ScriptSetupButton';
 import ScriptActionTable from './ScriptActionTable/ScriptActionTable';
 import ScriptTerminal from './ScriptTerminal/ScriptTerminal';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { Statistics } from '../VieWingDashboardFull/Statistics/Statistics';
+import { Chart } from '../VieWingDashboardFull/Chart/Chart';
+import { ScriptWidgetModal } from './ScriptModal/ScriptWidgetModal';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 
 //props: {state: number; setState: React.Dispatch<React.SetStateAction<number>>;}
@@ -18,7 +21,7 @@ const ScriptLogsBody = ({
   // const { state, setState } = props;
   const [stateButton, setStateButton] = useState('Logs');
   const [buttons, setButtons] = useState(['Logs', 'Action', 'Errors']);
-
+  const [open, setOpen] = useState(false);
   return (
     <Stack
       direction={'column'}
@@ -30,6 +33,14 @@ const ScriptLogsBody = ({
         marginBottom: '100px'
       }}
     >
+      <>
+        {/* <Statistics /> */}
+        <ScriptWidgetModal
+          openModal={open}
+          handleClose={() => setOpen((prev) => !prev)}
+        />
+        {/* <FileList /> */}
+      </>
       <Stack
         direction={'row'}
         sx={{
