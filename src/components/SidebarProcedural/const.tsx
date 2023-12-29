@@ -36,66 +36,77 @@ const DepartmentSubElementsConstructor = ({
       path: `/script_editor/?departmentId=${departmentItem.id}`,
       icon: <AddDatabaseIcon />,
       title: 'Create a script',
+      position: 3,
       subElements: []
     },
     {
       path: `/widget_editor/?departmentId=${departmentItem.id}`,
       icon: <AddChartIcon />,
       title: 'Create a widget',
+      position: 3,
       subElements: []
     },
     {
       path: '/404',
       icon: <HeroIcon />,
       title: 'Create a Template',
+      position: 3,
       subElements: []
     },
     {
       path: '/404',
       icon: <AddWidgetIcon />,
       title: 'Create a dashboard',
+      position: 3,
       subElements: []
     },
     {
       path: '/404',
       icon: <DataPlusIcon />,
       title: 'Create data',
+      position: 3,
       subElements: []
     },
     {
       path: `/scripts/?departmentId=${departmentItem.id}`,
       icon: <DatabaseIcon />,
       title: 'List of scripts',
+      position: 3,
       subElements: []
     },
     {
       path: `/widgets/?departmentId=${departmentItem.id}`,
       icon: <ChartIcon />,
       title: 'List of widgets',
+      position: 3,
       subElements: []
     },
     {
       path: '/404',
       icon: <ProjectIcon />,
       title: 'List of Template',
+      position: 3,
       subElements: []
     },
     {
       path: `/dashboards/?departmentId=${departmentItem.id}`,
       icon: <WidgetsIcon />,
       title: 'List of dashboards',
+      position: 3,
       subElements: []
     },
     {
       path: `scripts_library/?departmentId=${departmentItem.id}`,
       icon: <LibraryIcon />,
       title: 'Library',
+      position: 3,
       subElements: []
     },
     {
       path: `/storage_list/?departmentId=${departmentItem.id}`,
       icon: <DataIcon />,
       title: 'List of storage',
+      position: 3,
       subElements: []
     }
   ];
@@ -114,6 +125,8 @@ const FetchedDepartmentConstructor = ({
       icon: <DepartmentIcon />,
       id: departmentItem.id,
       title: departmentItem.name,
+      position: 2,
+      department: true,
       subElements: DepartmentSubElementsConstructor({
         departmentItem: departmentItem
       })
@@ -139,54 +152,62 @@ export const SidebarElementsConstructor: ({
       icon: <PeopleIcon />,
       title: 'My profile',
       subElements: [],
-      redirectOnClick: true
+      redirectOnClick: true,
+      position: 1
     },
     {
       path: '/employee',
       icon: <PeoplesIcon />,
       title: 'Employee',
       subElements: [],
-      redirectOnClick: true
+      redirectOnClick: true,
+      position: 1
     },
     {
       path: '/access_settings',
       icon: <SettingsIcon />,
       title: 'Access settings',
       subElements: [],
-      redirectOnClick: true
+      redirectOnClick: true,
+      position: 1
     },
     {
       path: '/general',
       icon: <HomeIcon />,
       title: 'General page',
       subElements: [],
-      redirectOnClick: true
+      redirectOnClick: true,
+      position: 1
     },
     {
       path: '/all_activities',
       icon: <ActivitiesClock />,
       title: 'Activities',
       subElements: [],
-      redirectOnClick: true
+      redirectOnClick: true,
+      position: 1
     },
     {
       path: '/definitions',
       icon: <LanguageIcon />,
       title: 'Definitions',
       subElements: [],
-      redirectOnClick: true
+      redirectOnClick: true,
+      position: 1
     },
     {
       path: '/404',
       icon: <AgreementIcon />,
       title: 'Dashboard 1 (Agreements)',
-      subElements: []
+      subElements: [],
+      position: 1
     },
     {
       path: '/404',
       icon: <ShakeHandsIcon />,
       title: 'Dashboard 2 (Transacrions)',
-      subElements: []
+      subElements: [],
+      position: 1
     },
     {
       path: '/404',
@@ -194,23 +215,27 @@ export const SidebarElementsConstructor: ({
       title: 'Document flow',
       opened: true,
       redirectOnClick: false,
+      position: 1,
       subElements: [
         {
           path: '/404',
           icon: <TaskListIcon />,
           title: 'Tasks',
+          position: 2,
           subElements: []
         },
         {
           path: '/404',
           icon: <TwoDocs />,
           title: 'Tasks',
+          position: 2,
           subElements: []
         },
         {
           path: '/404',
           icon: <TemplatesIcon />,
           title: 'Templates',
+          position: 2,
           subElements: []
         }
       ]
@@ -221,11 +246,13 @@ export const SidebarElementsConstructor: ({
       title: 'Departments',
       opened: true,
       redirectOnClick: false,
+      position: 1,
       subElements: [
         {
           path: '/404',
           icon: <CreateIcon />,
           title: 'Create a department',
+          position: 2,
           subElements: []
         },
         ...FetchedDepartmentConstructor({ departments: departments })
