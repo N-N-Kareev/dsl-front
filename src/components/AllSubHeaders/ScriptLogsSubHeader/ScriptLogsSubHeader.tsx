@@ -14,7 +14,7 @@ import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
 import { formatedDateWithTime } from '@/src/helpers/formatedDateWithTime';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { useAppDispatch } from '@/src/hooks/typedAsyncThunk';
-import { postScriptLogsStopThunk } from '@/src/store/axiosImplemented/asyncThunks/postScriptLogsStopThunk';
+// import { postScriptLogsStopThunk } from '@/src/store/axiosImplemented/asyncThunks/postScriptLogsStopThunk';
 
 const ScriptLogsSubHeader = ({
   pageName,
@@ -96,9 +96,9 @@ const ScriptLogsSubHeader = ({
               <GreenButton
                 onClick={() => {
                   //RUNNING: HANDLE STOP
-                  dispatch(
-                    postScriptLogsStopThunk({ scriptId: scriptData.id })
-                  );
+                  // dispatch(
+                  //   postScriptLogsStopThunk({ scriptId: scriptData.id })
+                  // );
                 }}
               >
                 <StopIcon />
@@ -134,9 +134,9 @@ const ScriptLogsSubHeader = ({
               <GreenButton
                 onClick={() => {
                   //RUNNING: HANDLE STOP
-                  dispatch(
-                    postScriptLogsStopThunk({ scriptId: scriptData.id })
-                  );
+                  // dispatch(
+                  //   postScriptLogsStopThunk({ scriptId: scriptData.id })
+                  // );
                 }}
               >
                 <StopIcon />
