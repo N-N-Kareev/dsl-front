@@ -43,7 +43,7 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
   return (
     <TableWrapperBox>
       <TableContainer>
-        <TableStyled>
+        <TableStyled sx={{ borderSpacing: '0' }}>
           <TableHead>
             <TableRowStyled>
               {titles.map((fieldName, key) =>
@@ -51,7 +51,8 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                   <TableCellLeft
                     key={key}
                     sx={{
-                      textTransform: 'initial'
+                      textTransform: 'initial',
+                      width: '25%'
                     }}
                   >
                     {fieldName}
@@ -60,7 +61,7 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                   <TableCellRight
                     key={key}
                     align='center'
-                    sx={{ textTransform: 'initial' }}
+                    sx={{ textTransform: 'initial', width: '15%', pl: '0' }}
                   >
                     {fieldName}
                   </TableCellRight>
@@ -68,7 +69,10 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                   <TableCellStyled
                     key={key}
                     align='center'
-                    sx={{ textTransform: 'initial' }}
+                    sx={{
+                      textTransform: 'initial',
+                      width: '12%'
+                    }}
                   >
                     {fieldName}
                   </TableCellStyled>
@@ -76,16 +80,40 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
               )}
             </TableRowStyled>
           </TableHead>
+        </TableStyled>
+      </TableContainer>
+      <TableContainer
+        sx={{
+          // backgroundColor: 'yellow',
+          height: 'calc(100vh - 387px)',
+          overflow: 'auto',
+
+          '&::-webkit-scrollbar': {
+            width: '4px'
+          },
+          '&::-webkit-scrollbar-track': {
+            background: 'transparent'
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#D9D9D9',
+            borderRadius: '8px'
+          },
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(0,0,0,.1) transparent'
+        }}
+      >
+        <TableStyled>
           <TableBody>
             {pageData?.map((row, key) => (
               <TableRowStyled key={key}>
-                <TableCellStyled>
+                <TableCellStyled sx={{ width: '25%', height: '64px' }}>
                   <Stack
                     flexDirection={'row'}
                     sx={{
                       alignItems: 'center',
                       gap: '12px',
                       marginLeft: '25px'
+                      // width: '20%'
                     }}
                   >
                     <ChartOutlinedIcon />
@@ -107,16 +135,28 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                     </CustomTooltip>
                   </Stack>
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '12%', height: '64px' }}
+                >
                   {formatedDate(row.createdTimestamp)}
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '12%', height: '64px' }}
+                >
                   {formatedDate(row.lastModifiedTimestamp)}
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '12%', height: '64px' }}
+                >
                   {row.lastModifiedByName}
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '12%', height: '64px' }}
+                >
                   <SmallIconButton
                     disableTouchRipple={true}
                     onClick={() => {
@@ -133,8 +173,16 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                     />
                   )}
                 </TableCellStyled>
-                <TableCellStyled align='center'>Deals</TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '12%', height: '64px' }}
+                >
+                  Deals
+                </TableCellStyled>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '15%', height: '64px' }}
+                >
                   <GridBox>
                     <NumberBox>{row.componentCount}</NumberBox>
                   </GridBox>
