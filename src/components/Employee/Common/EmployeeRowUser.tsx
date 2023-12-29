@@ -10,17 +10,12 @@ import { useState } from 'react';
 import { EmployeeEditDate } from './EmployeeEditDate';
 import { ModalItem } from '../../AllModals/ProfileModal/style';
 import { EmployeeEditRole } from './EmployeeEditRole';
+import { User } from '@/src/store/counter/usersSlice';
+import { formatedDate } from '@/src/helpers/formatedDate';
 
-interface EmployeeRowUserProps {
-  name: string;
-  creationDate: string;
-  expiredDate: string;
-  role: string;
-}
-
-export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
+export const EmployeeRowUser = (props: User) => {
   const [select, setSelect] = useState('');
-  const { name, creationDate, expiredDate, role } = props;
+  const { firstName, lastName, createdTimestamp, roleName } = props;
   const componentList = ['Edit', 'Profile', 'Activities', 'Remove'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -48,12 +43,12 @@ export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
                 }}
               >
                 <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                  {name}
+                  `${firstName} ${lastName}`
                 </TypographyMontserrat500>
               </Button>
             </>
           ) : (
-            name
+            `${firstName} ${lastName}`
           )}
         </TypographyMontserrat500>
       </TableCellStyled>
@@ -70,21 +65,21 @@ export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
               }}
             >
               <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                {creationDate}
+                {formatedDate(createdTimestamp)}
               </TypographyMontserrat500>
             </Button>
           </>
         ) : (
-          creationDate
+          formatedDate(createdTimestamp)
         )}
       </TableCellStyled>
       <TableCellStyled sx={{ height: '64px' }}>
         {select === 'Edit' ? (
           <>
-            <EmployeeEditDate date={expiredDate} />
+            <EmployeeEditDate date={formatedDate(createdTimestamp)} />
           </>
         ) : (
-          expiredDate
+          formatedDate(createdTimestamp)
         )}
       </TableCellStyled>
       <TableCellStyled sx={{ height: '64px' }}>
@@ -96,11 +91,11 @@ export const EmployeeRowUser = (props: EmployeeRowUserProps) => {
         >
           {select === 'Edit' ? (
             <>
-              <EmployeeEditRole role={role} />
+              <EmployeeEditRole role={roleName} />
             </>
           ) : (
             <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-              {role}
+              {roleName}
             </TypographyMontserrat500>
           )}
 

@@ -26,7 +26,6 @@ import { Department } from '@/src/store/counter/departmentsSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const Header = ({
   openSearch,

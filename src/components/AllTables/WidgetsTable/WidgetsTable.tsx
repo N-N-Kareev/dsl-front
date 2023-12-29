@@ -15,7 +15,6 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { QuestionIcon } from '@/public/icons/Question.icon';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
@@ -29,8 +28,6 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
   const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
     number | null
   >(null);
-
-  const router = useRouter();
 
   const handleDescriptionOpen = (index: number) => {
     setOpenedDescriptionIndex(index);

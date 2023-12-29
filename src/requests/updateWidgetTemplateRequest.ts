@@ -22,8 +22,6 @@ export const updateWidgetTemplateRequest = async (
       'Content-Type': 'application/json'
     };
 
-    console.log(cssContent);
-
     try {
       const response: Response = await fetch(
         `${API_URL}/widget_templates/${widgetTemplateId}`,
@@ -45,13 +43,11 @@ export const updateWidgetTemplateRequest = async (
 
       const obj = await response.json();
 
-      console.log('obj', obj);
-
       if (response.status === 200) {
         return obj;
       }
     } catch (e) {
-      throw new Error();
+      return console.log(e);
     }
   }
 };

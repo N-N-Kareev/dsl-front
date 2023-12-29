@@ -1,7 +1,6 @@
 import { DoneIcon } from '@/public/icons/Done.icon';
 import { Box, IconButton } from '@mui/material';
 import { useState } from 'react';
-// import DoneIcon from '@mui/icons-material/Done';
 
 export const CustomCheckbox = (): JSX.Element => {
   const [active, setActive] = useState<boolean>(false);

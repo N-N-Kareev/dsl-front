@@ -1,4 +1,3 @@
-import { DataTableActivities } from '@/app/my_profile/activities/interaface';
 import { Activitie } from '@/src/store/counter/activitiesSlice';
 import {
   TableWrapperBox,

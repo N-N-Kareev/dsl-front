@@ -39,7 +39,7 @@ export const MyProfileLogs = () => {
   useEffect(() => {
     store.dispatch(getCompany(false));
     store.dispatch(getUser());
-    store.dispatch(getActivities(1, role === 'Administrator'));
+    store.dispatch(getActivities(1, role === 'Administrator', 'ALL'));
   }, []);
 
   const activities: ActivitieData = useSelector(

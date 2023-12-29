@@ -55,7 +55,6 @@ export default function DashboardAction(): JSX.Element {
         <ActionTable dataPage={dataPage} />
         <Pagination
           totalElements={dataTable.length}
-          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

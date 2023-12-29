@@ -37,7 +37,6 @@ export const SidebarSingleElement = ({
 
   const depParams = useSearchParams();
   const depId = depParams.get('departmentId');
-  // console.log(depId);
 
   useEffect(() => {
     const link = window.location.pathname;
@@ -50,22 +49,11 @@ export const SidebarSingleElement = ({
     }
   }, []);
 
-  // if (depId === '9911f9ff-7ce7-4465-88bc-b5635692cf9a') {
-  //   console.log('sidebarElement.path:', sidebarElement.path);
-  //   console.log('combined path:', `${url}/?departmentId=${depId}`);
-  // }
-
-  if (sidebarElement.path === `${url}/?departmentId=${depId}`) {
-    console.log('sidebarElement.path:', sidebarElement.path);
-    console.log('combined path:', `${url}/?departmentId=${depId}`);
-  }
-
   return (
     <Stack
       flexDirection={'column'}
       sx={{
         gap: '1px'
-        // backgroundColor: 'red'
       }}
     >
       {barOpen ? (
@@ -137,12 +125,6 @@ export const SidebarSingleElement = ({
                       toggleExpanded(expanded);
                     }
                   : () => {
-                      if (sidebarElement.id !== undefined) {
-                        console.log(
-                          `${url}/?departmentId=${sidebarElement.id}`
-                        );
-                      }
-
                       sidebarElement.path !== '/404'
                         ? router.push(sanitizePath(sidebarElement.path))
                         : {};
@@ -247,7 +229,6 @@ export const SidebarSingleElement = ({
                       toggleExpanded(expanded);
                     }
                   : () => {
-                      console.log(sanitizePath(sidebarElement.path));
                       setBarOpen(true);
                       //   router.push(sanitizePath(sidebarElement.path));
                     }
@@ -282,7 +263,6 @@ export const SidebarSingleElement = ({
                 flexDirection={'column'}
                 sx={{
                   paddingLeft: barOpen ? '30px' : '0px'
-                  //   backgroundColor: 'blue'
                 }}
               >
                 <SidebarSingleElement

@@ -8,7 +8,6 @@ interface Props {
   date: string;
 }
 export const EmployeeEditDate = ({ date }: Props) => {
-  const [select, setSelect] = useState('');
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {

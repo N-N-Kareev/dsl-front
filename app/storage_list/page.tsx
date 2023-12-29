@@ -4,39 +4,59 @@ import { StorageListSubHeader } from '@/src/components/AllSubHeaders/StorageList
 import { Header } from '@/src/components/Header/Header';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { useEffect, useState } from 'react';
-import { StorageList } from './interface';
-import { storageList } from './constants';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { StorageListTable } from '@/src/components/AllTables/StorageListTable/StorageListTable';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+import { useSearchParams } from 'next/navigation';
+import { store } from '@/src/store/store';
+import { getStorages } from '@/src/store/actions/getStorages';
+import { Storage, StoragesData } from '@/src/store/counter/storagesSlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { Loading } from '@/src/components/Loading/Loading';
 
 export default function StorageList(): JSX.Element {
   const [barOpen, setBarOpen] = useState<boolean>(true);
-  const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('Deals');
-  const [dataPage, setDataPage] = useState<StorageList[]>(storageList);
+  const [dataPage, setDataPage] = useState<Storage[] | null>(null);
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    setFilteredData(storageList.filter((item) => item.group === filter));
-  }, [filter]);
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
-    setDataPage(
-      page === 1
-        ? filteredData.slice(page - 1, page + 9)
-        : filteredData.slice((page - 1) * 10, page + 9)
-    );
+    if (departmentId) {
+      store.dispatch(getStorages(1, departmentId));
+    }
+  }, [departmentId]);
+
+  const storages: StoragesData = useSelector((state: State) => state.storages);
+
+  useEffect(() => {
+    setFilteredData(storages?.content);
+  }, [storages?.content]);
+
+  useEffect(() => {
+    setDataPage(storages?.content);
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
-    setDataPage(
-      value === 1
-        ? filteredData.slice(value - 1, value + 9)
-        : filteredData.slice((value - 1) * 10, value * 10)
-    );
+    if (departmentId) {
+      store.dispatch(getStorages(value, departmentId));
+      setFilteredData(storages.content);
+    }
   };
+
+  if (!storages) {
+    return <Loading />;
+  }
 
   return (
     <WrapperBox>
@@ -56,8 +76,7 @@ export default function StorageList(): JSX.Element {
         />
         <StorageListTable dataPage={dataPage} />
         <Pagination
-          totalElements={storageList.length}
-          // filteredData={filteredData}
+          totalElements={storages.totalElements}
           handleChange={handleChange}
         />
       </ContentWrapper>

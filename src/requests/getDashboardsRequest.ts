@@ -31,7 +31,7 @@ export const getDashboardsRequest = async (
         return data;
       }
     } catch (e) {
-      throw new Error();
+      return console.log(e);
     }
   }
 };

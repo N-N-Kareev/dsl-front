@@ -6,8 +6,6 @@ import ScriptSetupButton from '../ScriptSetupButton/ScriptSetupButton';
 import ScriptActionTable from './ScriptActionTable/ScriptActionTable';
 import ScriptTerminal from './ScriptTerminal/ScriptTerminal';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { Statistics } from '../VieWingDashboardFull/Statistics/Statistics';
-import { Chart } from '../VieWingDashboardFull/Chart/Chart';
 import { ScriptWidgetModal } from './ScriptModal/ScriptWidgetModal';
 import { LogsModal } from './LogsModal/LogsModal';
 

@@ -11,7 +11,6 @@ interface EmployeeEditRoleProps {
 }
 
 export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
-  const [select, setSelect] = useState('');
   const componentList = ['Administrator', 'Moderator', 'Manager'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -71,7 +70,6 @@ export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
             <ModalItem
               index={index}
               onClick={(e) => {
-                setSelect(item);
                 handleClick(e);
               }}
               sx={{ cursor: 'pointer', p: '10px 0px 10px 24px' }}

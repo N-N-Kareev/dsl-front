@@ -1,4 +1,3 @@
-import { DataTable } from '@/app/widget_action/interface';
 import {
   TableCellStyled,
   TableRowStyled,
@@ -7,7 +6,6 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { MyProfileLogsList } from '../../MyProfile/Common/MyProfileLogsList';
-import { Activitie } from '@/src/store/counter/activitiesSlice';
 
 export const ActionTable = ({
   dataPage,

@@ -123,7 +123,6 @@ export default function Scripts(): JSX.Element {
         <ScriptsTable dataPage={dataPage} />
         <Pagination
           totalElements={scripts.totalElements}
-          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

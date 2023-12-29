@@ -1,5 +1,3 @@
-import { Box } from '@mui/material';
-
 import { data } from './constants';
 import { Props } from './interfaces';
 

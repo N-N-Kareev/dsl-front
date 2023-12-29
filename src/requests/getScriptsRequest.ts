@@ -1,7 +1,6 @@
 export const getScriptsRequest = async (page: number, departmentId: string) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
-  // const departmentId = sessionStorage.getItem('departmentId');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   const updatedPage = page - 1;
@@ -29,7 +28,7 @@ export const getScriptsRequest = async (page: number, departmentId: string) => {
         return data;
       }
     } catch (e) {
-      throw new Error();
+      return console.log(e);
     }
   }
 };

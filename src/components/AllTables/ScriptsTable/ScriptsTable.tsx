@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 import {
   BlueLink,
@@ -36,16 +36,6 @@ export const ScriptsTable = ({
   dataPage: Script[] | null;
 }): JSX.Element => {
   const [activeScripts, setActiveScripts] = useState<string[]>([]);
-  // const toggleEnableState = (index: number) => {
-  //   if (scripts) {
-  //     const updatedScripts = [...scripts];
-  //     updatedScripts[index] = {
-  //       ...updatedScripts[index],
-  //       started: !updatedScripts[index].started
-  //     };
-  //     setScripts(updatedScripts);
-  //   }
-  // };
 
   return (
     <TableWrapperBox>

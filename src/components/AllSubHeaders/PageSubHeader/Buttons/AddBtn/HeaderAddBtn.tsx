@@ -1,7 +1,5 @@
 import { PlusIcon } from '@/public/icons/Plus.icon';
-import AddDepartmentModal from '@/src/components/AllModals/AddDepartmentModal/AddDepartmentModal';
 import { IconButton } from '@mui/material';
-import { useState } from 'react';
 
 const HeaderAddBtn = ({
   isAvaliable,
