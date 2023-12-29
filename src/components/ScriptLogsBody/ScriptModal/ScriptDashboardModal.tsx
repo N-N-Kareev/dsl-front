@@ -10,7 +10,7 @@ import { StatisticStepper } from '../../Statistics/StatisticStepper';
 
 interface ScriptWidgetModalProps {
   openModal: boolean;
-  handleClose: (e: Event) => void;
+  handleClose: () => void;
 }
 
 export const ScriptDashboardModal = (
@@ -55,6 +55,7 @@ export const ScriptDashboardModal = (
             <SimpleMUIButton
               isicon
               verysmall
+              onClick={() => handleClose()}
             >
               <CrossIcon />
             </SimpleMUIButton>

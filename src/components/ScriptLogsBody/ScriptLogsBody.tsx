@@ -32,21 +32,17 @@ const ScriptLogsBody = (props: {
         marginBottom: '100px'
       }}
     >
-      <>
-        {/* <Statistics /> */}
-        <ScriptWidgetModal
-          openModal={open}
-          handleClose={() => setOpen((prev) => !prev)}
-        />
-        {/* <FileList /> */}
-      </>
-      <>
-        <LogsModal
-          type={stateButton}
-          open={openModal}
-          toggleModal={toggleModal}
-        />
-      </>
+      <ScriptWidgetModal
+        openModal={open}
+        handleClose={() => setOpen((prev) => !prev)}
+      />
+
+      <LogsModal
+        type={stateButton}
+        open={openModal}
+        toggleModal={toggleModal}
+      />
+
       <Stack
         direction={'row'}
         sx={{

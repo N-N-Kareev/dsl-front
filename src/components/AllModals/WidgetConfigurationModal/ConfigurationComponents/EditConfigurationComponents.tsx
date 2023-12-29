@@ -21,12 +21,13 @@ import AddDashboardModal from '../../AddDashboardModal/AddDashboardModal';
 
 interface EditConfigurationComponentsProps {
   component: string;
+  handleModalClose: () => void;
 }
 
 export const EditConfigurationComponents = (
   props: EditConfigurationComponentsProps
 ) => {
-  const { component } = props;
+  const { component, handleModalClose } = props;
   const [page, setPage] = useState(1);
   const [openModal, setOpenModal] = useState(false);
   const handleChange = (_: React.ChangeEvent<unknown>, value: number) => {
@@ -76,6 +77,7 @@ export const EditConfigurationComponents = (
             <SimpleMUIButton
               isicon
               verysmall
+              onClick={() => handleModalClose()}
             >
               <CrossIcon />
             </SimpleMUIButton>
