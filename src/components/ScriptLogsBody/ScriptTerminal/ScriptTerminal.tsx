@@ -9,14 +9,11 @@ import { LogsModal } from '../LogsModal/LogsModal';
 
 const ScriptTerminal = ({
   type,
-  state,
-  setState,
+
   open,
   toggleModal
 }: {
   type: string;
-  state: number;
-  setState: React.Dispatch<React.SetStateAction<number>>;
   open: boolean;
   toggleModal: () => void;
 }) => {
@@ -60,26 +57,24 @@ const ScriptTerminal = ({
         </TypographyMontserrat500>
       </Box>
 
-      {state === 0 && (
-        <WhiteIconButton
-          onClick={toggleModal}
-          disableTouchRipple={true}
-          sx={{
-            backgroundColor: '#727170',
-            position: 'absolute',
-            bottom: '15px',
-            right: '18px',
-            '&:hover': {
-              backgroundColor: '#898887'
-            },
-            '&:active': {
-              backgroundColor: '#959595'
-            }
-          }}
-        >
-          <FullScreenIcon />
-        </WhiteIconButton>
-      )}
+      <WhiteIconButton
+        onClick={toggleModal}
+        disableTouchRipple={true}
+        sx={{
+          backgroundColor: '#727170',
+          position: 'absolute',
+          bottom: '15px',
+          right: '18px',
+          '&:hover': {
+            backgroundColor: '#898887'
+          },
+          '&:active': {
+            backgroundColor: '#959595'
+          }
+        }}
+      >
+        <FullScreenIcon />
+      </WhiteIconButton>
     </Box>
   );
 };

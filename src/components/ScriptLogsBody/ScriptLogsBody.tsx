@@ -8,12 +8,12 @@ import ScriptTerminal from './ScriptTerminal/ScriptTerminal';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { ScriptWidgetModal } from './ScriptModal/ScriptWidgetModal';
 import { LogsModal } from './LogsModal/LogsModal';
+import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 
 const ScriptLogsBody = (props: {
   state: number;
   setState: React.Dispatch<React.SetStateAction<number>>;
 }): JSX.Element => {
-  const { state, setState } = props;
   const [stateButton, setStateButton] = useState('Logs');
   const [buttons, setButtons] = useState(['Logs', 'Action', 'Errors']);
   const [open, setOpen] = useState(false);
@@ -55,27 +55,37 @@ const ScriptLogsBody = (props: {
       >
         {buttons.map((button, index) => {
           return (
-            <ScriptSetupButton
+            <TabMUIButton
+              sx={{ width: '200px', height: '34px' }}
+              selected={stateButton === button}
+              onClick={() => setStateButton(button)}
               key={index}
-              children={
-                <TypographyMontserrat500
-                  sx={{
-                    fontSize: '14px'
-                  }}
-                >
-                  {button}
-                </TypographyMontserrat500>
-              }
-              action={() => setStateButton(button)}
-              styles={{
-                borderRadius: '6px 6px 0px 0px',
-                maxWidth: '200px',
-                maxHeight: '34px',
-                minWidth: '200px',
-                minHeight: '34px',
-                background: stateButton !== button ? '#10161C' : '#4170FF'
-              }}
-            />
+            >
+              <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                {button}
+              </TypographyMontserrat500>
+            </TabMUIButton>
+            // <ScriptSetupButton
+            //   key={index}
+            //   children={
+            //     <TypographyMontserrat500
+            //       sx={{
+            //         fontSize: '14px'
+            //       }}
+            //     >
+            //       {button}
+            //     </TypographyMontserrat500>
+            //   }
+            //   action={() => setStateButton(button)}
+            //   styles={{
+            //     borderRadius: '6px 6px 0px 0px',
+            // maxWidth: '200px',
+            // maxHeight: '34px',
+            // minWidth: '200px',
+            // minHeight: '34px',
+            //     background: stateButton !== button ? '#10161C' : '#4170FF'
+            //   }}
+            // />
           );
         })}
       </Stack>
@@ -98,16 +108,12 @@ const ScriptLogsBody = (props: {
             type='logs'
             open={openModal}
             toggleModal={toggleModal}
-            state={state}
-            setState={setState}
           />
         ) : (
           <ScriptTerminal
             type='errors'
             open={openModal}
             toggleModal={toggleModal}
-            state={state}
-            setState={setState}
           />
         )}
       </Stack>
