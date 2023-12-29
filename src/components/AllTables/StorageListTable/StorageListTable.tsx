@@ -80,7 +80,7 @@ export const StorageListTable = ({
                   align='center'
                   sx={{ height: '64px' }}
                 >
-                  Nikita Didenko
+                  {row.lastModifiedByName}
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
