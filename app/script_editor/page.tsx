@@ -2,12 +2,8 @@
 
 import { Header } from '@/src/components/Header/Header';
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
-import {
-  BlueLink,
-  ContentWrapper,
-  WrapperBox
-} from '@/src/styles/muiStyledGlobal';
-import { Box, Button, Grid, Stack } from '@mui/material';
+import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
+import { Box, Grid, Stack } from '@mui/material';
 import { useState } from 'react';
 import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';

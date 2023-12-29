@@ -1,4 +1,3 @@
-import { StorageList } from '@/app/storage_list/interface';
 import {
   BlueLink,
   TableCellLeft,
@@ -18,11 +17,13 @@ import {
 import { headerTitles } from './constants';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { sanitizePath } from '@/src/helpers/basePrefix';
+import { Storage } from '@/src/store/counter/storagesSlice';
+import { formatedDate } from '@/src/helpers/formatedDate';
 
 export const StorageListTable = ({
   dataPage
 }: {
-  dataPage: StorageList[];
+  dataPage: Storage[] | null;
 }): JSX.Element => {
   return (
     <TableWrapperBox>
@@ -97,19 +98,19 @@ export const StorageListTable = ({
                   align='center'
                   sx={{ height: '64px' }}
                 >
-                  {row.createdDate}
+                  {formatedDate(row.createdTimestamp)}
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
                   sx={{ height: '64px' }}
                 >
-                  {row.modifiedDate}
+                  {formatedDate(row.lastModifiedTimestamp)}
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
                   sx={{ height: '64px' }}
                 >
-                  {row.modifiedBy}
+                  Nikita Didenko
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
@@ -118,7 +119,7 @@ export const StorageListTable = ({
                   {row.type}
                 </TableCellStyled>
                 <TableCellStyled sx={{ paddingLeft: '40px' }}>
-                  {row.group}
+                  Deals
                 </TableCellStyled>
               </TableRowStyled>
             ))}

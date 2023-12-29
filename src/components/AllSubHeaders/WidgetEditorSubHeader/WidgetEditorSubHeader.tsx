@@ -34,18 +34,6 @@ const WidgetEditorSubHeader = ({
 }: Props) => {
   const router = useRouter();
 
-  console.log(
-    widgetTemplateId,
-    name,
-    description,
-    svg,
-    html,
-    js,
-    cssContent,
-    cssClass,
-    data
-  );
-
   return (
     <Box
       sx={{

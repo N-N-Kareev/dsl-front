@@ -25,7 +25,7 @@ export const getUserRequest = async () => {
         return data;
       }
     } catch (e) {
-      throw new Error();
+      return console.log(e);
     }
   }
 };

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Chart from 'chart.js/auto';
-import { Box, Divider, Stack } from '@mui/material';
+import { Divider, Stack } from '@mui/material';
 import {
   IconButtonWithoutBackground,
   TypographyMontserrat500

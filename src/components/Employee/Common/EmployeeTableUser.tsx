@@ -6,10 +6,16 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody, Stack } from '@mui/material';
 import { EmployeeRowUser } from './EmployeeRowUser';
-import { employeerFakeUsers } from '../FakeData';
 import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
 import { PlusIcon } from '@/public/icons/Plus.icon';
-import { InfoIcon } from '@/public/icons/Info.icon';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { store } from '@/src/store/store';
+import { getUsers } from '@/src/store/actions/getUsers';
+import { UsersData } from '@/src/store/counter/usersSlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { Loading } from '../../Loading/Loading';
 
 interface EmployeeTableProps {
   openModal: (value: boolean) => void;
@@ -22,6 +28,29 @@ export const EmployeeTable = ({
   value,
   searchValue
 }: EmployeeTableProps) => {
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(getUsers(departmentId));
+    }
+  }, [departmentId]);
+
+  const users: UsersData = useSelector((state: State) => state.users);
+
+  if (!users) {
+    return <Loading />;
+  }
+
   return (
     <TableContainer sx={{ minWidth: '65%', borderRadius: '5px', pr: '14px' }}>
       <TableStyled sx={{ tableLayout: 'fixed' }}>
@@ -61,9 +90,9 @@ export const EmployeeTable = ({
           </TableRowStyled>
         </TableHead>
         <TableBody>
-          {employeerFakeUsers
-            .filter((item) => {
-              const lowerCase = item.name.toLowerCase();
+          {users.content
+            ?.filter((item) => {
+              const lowerCase = item.lastName.toLowerCase();
               const search = searchValue.toLowerCase();
               return lowerCase.includes(search);
             })

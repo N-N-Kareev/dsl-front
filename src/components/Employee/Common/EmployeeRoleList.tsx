@@ -1,3 +1,5 @@
+'use client';
+
 import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
 import {
   TableRowStyled,
@@ -5,16 +7,17 @@ import {
   TableStyled,
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
-import {
-  TableContainer,
-  TableHead,
-  TableBody,
-  Box,
-  Stack
-} from '@mui/material';
-import { employeerFakeRoles } from '../FakeData';
+import { TableContainer, TableHead, TableBody, Stack } from '@mui/material';
 import { EmployeeRoleRow } from './EmployeeRoleRow';
 import { PlusIcon } from '@/public/icons/Plus.icon';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { store } from '@/src/store/store';
+import { getRoles } from '@/src/store/actions/getRoles';
+import { RolesData } from '@/src/store/counter/rolesSlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { Loading } from '../../Loading/Loading';
 
 interface EmployeeRowProps {
   openModal: (value: boolean) => void;
@@ -22,6 +25,29 @@ interface EmployeeRowProps {
 }
 
 export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(getRoles(departmentId));
+    }
+  }, [departmentId]);
+
+  const roles: RolesData = useSelector((state: State) => state.roles);
+
+  if (!roles) {
+    return <Loading />;
+  }
+
   return (
     <TableContainer
       sx={{
@@ -48,10 +74,10 @@ export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
           </TableRowStyled>
         </TableHead>
         <TableBody>
-          {employeerFakeRoles.map((item, index) => (
+          {roles.content?.map((item, index) => (
             <EmployeeRoleRow
               key={index}
-              role={item}
+              role={item.name}
             />
           ))}
         </TableBody>

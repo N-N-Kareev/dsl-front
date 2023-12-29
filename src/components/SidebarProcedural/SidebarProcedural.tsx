@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Button, IconButton, Stack } from '@mui/material';
+import { IconButton, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { SidebarElementsConstructor } from './const';
 import { useSelector } from 'react-redux';
@@ -38,7 +38,6 @@ export const SidebarProcedural = ({
     const constructedElementTree = SidebarElementsConstructor({
       departments: departments
     });
-    // console.log(constructedElementTree);
 
     setSidebarElementsConstructed(constructedElementTree);
   }, [departments.length != 0]);

@@ -1,15 +1,10 @@
-import { CrossIcon } from '@/public/icons/Cross.icon';
 import { PlusInCircle } from '@/public/icons/PlusInCircle.icon';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
-import {
-  TypographyMontserrat500,
-  BlueButton
-} from '@/src/styles/muiStyledGlobal';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Button, Popover } from '@mui/material';
 import { Box, Stack } from '@mui/system';
-import { title } from 'process';
 import { ModalItem } from '../ProfileModal/style';
 import { useState } from 'react';
 

@@ -29,7 +29,7 @@ export const getCompanyRequest = async (redirect: boolean) => {
         window.location.href = `${redirectUrl}create_company`;
       }
     } catch (e) {
-      throw new Error();
+      return console.log(e);
     }
   }
 };

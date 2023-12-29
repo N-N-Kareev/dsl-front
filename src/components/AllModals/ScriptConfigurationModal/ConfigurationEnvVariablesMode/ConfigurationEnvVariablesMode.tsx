@@ -1,7 +1,6 @@
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Grid, Stack } from '@mui/material';
 import { useState } from 'react';
-import { EnvVarsMocked } from './const';
 import { EnvironmentVariableInterface } from './interfaces';
 import EnvStackLayout from './EnvStackLayout';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';

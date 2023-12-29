@@ -12,25 +12,11 @@ const GeneralPagePieChart = ({ height }: { height: string }) => {
       const generalPagePieChart = new Chart(canvas, {
         type: 'pie',
         data: {
-          labels: [
-            'Chrome',
-            'Safari',
-            'Firefox'
-            // 'Opera', 'Other'
-          ],
+          labels: ['Chrome', 'Safari', 'Firefox'],
           datasets: [
             {
-              data: [
-                32, 28, 16
-                //  16, 8
-              ],
-              backgroundColor: [
-                '#4170FF',
-                '#D4843B',
-                '#3D3AB8'
-                // '#8225A3',
-                // '#C83B0E'
-              ]
+              data: [32, 28, 16],
+              backgroundColor: ['#4170FF', '#D4843B', '#3D3AB8']
             }
           ]
         },
@@ -50,7 +36,6 @@ const GeneralPagePieChart = ({ height }: { height: string }) => {
                 pointStyle: 'circular',
                 color: '#D3D6E7',
                 borderRadius: 12,
-                // padding: 10,
                 font: {
                   size: 14,
                   family: 'Montserrat'

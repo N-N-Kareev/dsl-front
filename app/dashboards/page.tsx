@@ -107,7 +107,6 @@ export default function ListOfDashboards(): JSX.Element {
         <DashboardsTable dataPage={dataPage} />
         <Pagination
           totalElements={dashboards.totalElements}
-          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

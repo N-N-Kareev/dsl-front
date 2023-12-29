@@ -1,7 +1,7 @@
 import { Popover, Stack } from '@mui/material';
 import { useState } from 'react';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
-import { ModalItem, ModalItemWorking } from '../AllModals/ProfileModal/style';
+import { ModalItemWorking } from '../AllModals/ProfileModal/style';
 import { ThreeDots } from '@/public/icons/ThreeDots';
 
 interface ActivatesButtonListProps {
