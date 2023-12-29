@@ -7,6 +7,7 @@ import ScriptActionTable from './ScriptActionTable/ScriptActionTable';
 import ScriptTerminal from './ScriptTerminal/ScriptTerminal';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { ScriptWidgetModal } from './ScriptModal/ScriptWidgetModal';
+import { LogsModal } from './LogsModal/LogsModal';
 
 const ScriptLogsBody = (props: {
   state: number;
@@ -16,6 +17,10 @@ const ScriptLogsBody = (props: {
   const [stateButton, setStateButton] = useState('Logs');
   const [buttons, setButtons] = useState(['Logs', 'Action', 'Errors']);
   const [open, setOpen] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
+  const toggleModal = () => {
+    setOpenModal((prev) => !prev);
+  };
   return (
     <Stack
       direction={'column'}
@@ -34,6 +39,13 @@ const ScriptLogsBody = (props: {
           handleClose={() => setOpen((prev) => !prev)}
         />
         {/* <FileList /> */}
+      </>
+      <>
+        <LogsModal
+          type={stateButton}
+          open={openModal}
+          toggleModal={toggleModal}
+        />
       </>
       <Stack
         direction={'row'}
@@ -88,12 +100,16 @@ const ScriptLogsBody = (props: {
         ) : stateButton === 'Logs' ? (
           <ScriptTerminal
             type='logs'
+            open={openModal}
+            toggleModal={toggleModal}
             state={state}
             setState={setState}
           />
         ) : (
           <ScriptTerminal
             type='errors'
+            open={openModal}
+            toggleModal={toggleModal}
             state={state}
             setState={setState}
           />

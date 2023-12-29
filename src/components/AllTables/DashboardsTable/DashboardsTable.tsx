@@ -59,28 +59,56 @@ export const DashboardsTable = ({
   return (
     <TableWrapperBox>
       <TableContainer>
-        <TableStyled>
+        <TableStyled sx={{ borderSpacing: '0' }}>
           <TableHead>
             <TableRowStyled>
-              <TableCellLeft>Name</TableCellLeft>
+              <TableCellLeft sx={{ width: '17%' }}>Name</TableCellLeft>
               {titles.map((item, index) => (
                 <TableCellStyled
                   key={index}
                   align='center'
+                  sx={{ width: '10.5%' }}
                 >
                   {item}
                 </TableCellStyled>
               ))}
-              <TableCellRight align='center'>Number of widgets</TableCellRight>
+              <TableCellRight
+                align='center'
+                sx={{ width: '20%' }}
+              >
+                Number of widgets
+              </TableCellRight>
             </TableRowStyled>
           </TableHead>
+        </TableStyled>
+      </TableContainer>
+      <TableContainer
+        sx={{
+          height: 'calc(100vh - 387px)',
+          overflow: 'auto',
+
+          '&::-webkit-scrollbar': {
+            width: '4px'
+          },
+          '&::-webkit-scrollbar-track': {
+            background: 'transparent'
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#D9D9D9',
+            borderRadius: '8px'
+          },
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(0,0,0,.1) transparent'
+        }}
+      >
+        <TableStyled>
           <TableBody>
             {dataPage?.map((row: Dashboard, index: number) => (
               <TableRowStyled
                 key={index}
                 sx={{ height: '64px' }}
               >
-                <TableCellStyled>
+                <TableCellStyled sx={{ width: '17%' }}>
                   <BlueLink
                     padding='24px'
                     href={sanitizePath('/viewing_dashboard/1')}
@@ -88,7 +116,10 @@ export const DashboardsTable = ({
                     {row.name}
                   </BlueLink>
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '10.5%' }}
+                >
                   <SmallIconButton
                     disableTouchRipple={true}
                     onClick={() => {
@@ -105,17 +136,34 @@ export const DashboardsTable = ({
                     />
                   )}
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '10.5%' }}
+                >
                   {formatedDate(row.createdTimestamp)}
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '10.5%' }}
+                >
                   {formatedDate(row.lastModifiedTimestamp)}
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '10.5%' }}
+                >
                   {row.lastModifiedByName}
                 </TableCellStyled>
-                <TableCellStyled align='center'>Deals</TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '10.5%' }}
+                >
+                  Deals
+                </TableCellStyled>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '10.5%' }}
+                >
                   <GridBox>
                     <NumberBox>{row.rows}</NumberBox>x
                     <NumberBox>{row.columns}</NumberBox>
@@ -137,7 +185,10 @@ export const DashboardsTable = ({
                     )}
                   </GridBox>
                 </TableCellStyled>
-                <TableCellStyled align='center'>
+                <TableCellStyled
+                  align='center'
+                  sx={{ width: '20%' }}
+                >
                   <GridBox>
                     <NumberBox>
                       <IconButtonWithoutBackground
