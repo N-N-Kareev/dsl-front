@@ -8,7 +8,7 @@ import { ChartPie } from '../../Statistics/Chart/ChartPie';
 
 interface ScriptWidgetModalProps {
   openModal: boolean;
-  handleClose: (e: Event) => void;
+  handleClose: () => void;
 }
 
 export const ScriptWidgetModal = (
@@ -40,8 +40,8 @@ export const ScriptWidgetModal = (
       >
         <ScriptDashboardModal
           openModal={openDashboardModal}
-          handleClose={(e) => {
-            handleClose(e);
+          handleClose={() => {
+            handleClose();
             setOpenDashboardModal((prev) => !prev);
           }}
         />
@@ -66,6 +66,7 @@ export const ScriptWidgetModal = (
             <SimpleMUIButton
               isicon
               verysmall
+              onClick={() => handleClose()}
             >
               <CrossIcon />
             </SimpleMUIButton>

@@ -15,7 +15,13 @@ import { Pagination } from '../../../Pagination/Pagination';
 import { EditConfigurationComponents } from './EditConfigurationComponents';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 
-const ConfigurationComponentsMode = (): JSX.Element => {
+interface ConfigurationComponentsModeProps {
+  handleClose: () => void;
+}
+
+const ConfigurationComponentsMode = ({
+  handleClose
+}: ConfigurationComponentsModeProps): JSX.Element => {
   const [openList, setOpenList] = useState<boolean>(true);
   const listOfComponents = ['Component#1', 'Component#2', 'Component#3'];
   const [page, setPage] = useState(1);
@@ -57,7 +63,10 @@ const ConfigurationComponentsMode = (): JSX.Element => {
         sx={{ height: '100%' }}
       >
         {openEdit ? (
-          <EditConfigurationComponents component={component} />
+          <EditConfigurationComponents
+            handleModalClose={handleClose}
+            component={component}
+          />
         ) : (
           <>
             <Stack
@@ -83,6 +92,7 @@ const ConfigurationComponentsMode = (): JSX.Element => {
                   <SimpleMUIButton
                     isicon
                     verysmall
+                    onClick={() => handleClose()}
                   >
                     <CrossIcon />
                   </SimpleMUIButton>
