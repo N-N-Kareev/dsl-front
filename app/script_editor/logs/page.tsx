@@ -12,7 +12,7 @@ import { State } from '@/src/store/initialState';
 import { Loading } from '@/src/components/Loading/Loading';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { useAppDispatch } from '@/src/hooks/typedAsyncThunk';
-import { getScriptLogs } from '@/src/store/thunk/slices/scriptLogsSlice';
+import { getScriptLogsThunk } from '@/src/store/axiosImplemented/asyncThunks/getScriptLogsThunk';
 
 const ScriptLogs = () => {
   const dispatch = useAppDispatch();
@@ -22,11 +22,11 @@ const ScriptLogs = () => {
   const searchParams = useSearchParams();
   const scriptId = searchParams.get('scriptId');
 
-  const accessToken = sessionStorage.getItem('accessToken');
+  // const accessToken = sessionStorage.getItem('accessToken');
 
   useEffect(() => {
-    if (scriptId && accessToken) {
-      dispatch(getScriptLogs({ scriptId: scriptId, accessToken: accessToken }));
+    if (scriptId) {
+      dispatch(getScriptLogsThunk({ scriptId: scriptId }));
     }
   }, [scriptId]);
 

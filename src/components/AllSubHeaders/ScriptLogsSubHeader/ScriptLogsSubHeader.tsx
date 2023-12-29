@@ -1,11 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { Stack } from '@mui/material';
 
-import ScriptSetupButton from '../../ScriptSetupButton/ScriptSetupButton';
-import { RunBuildIcon } from '@/public/icons/RunBuild.icon';
-import { DropBuildIcon } from '@/public/icons/DropBuild.icon';
 import {
   BigGreyButton,
   BigLightBlueButton,
@@ -17,10 +13,8 @@ import { StopIcon } from '@/public/icons/Stop.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
 import { formatedDateWithTime } from '@/src/helpers/formatedDateWithTime';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
-import { postScriptStop } from '@/src/store/actions/postScriptStop';
-import { postScriptStopRequest } from '@/src/requests/postScriptStopRequest';
-import { postScriptPauseRequest } from '@/src/requests/postScriptPauseRequest';
-import { postScriptStartRequest } from '@/src/requests/postScriptStartRequest';
+import { useAppDispatch } from '@/src/hooks/typedAsyncThunk';
+import { postScriptLogsStopThunk } from '@/src/store/axiosImplemented/asyncThunks/postScriptLogsStopThunk';
 
 const ScriptLogsSubHeader = ({
   pageName,
@@ -29,10 +23,7 @@ const ScriptLogsSubHeader = ({
   pageName: string;
   scriptData: ScriptInterface;
 }) => {
-  // const handleScriptStop = async (scriptId: string) => {
-  //   const statusCode = await postScriptStopRequest(scriptData.id);
-
-  // };
+  const dispatch = useAppDispatch();
 
   return (
     <Stack
@@ -97,15 +88,17 @@ const ScriptLogsSubHeader = ({
             >
               <GreenButton
                 onClick={() => {
-                  // postScriptPauseRequest(scriptData.id);
+                  //RUNNING: HANDLE PAUSE
                 }}
               >
                 <PauseIcon />
               </GreenButton>
               <GreenButton
                 onClick={() => {
-                  // handleScriptStop(scriptData.id);
-                  // postScriptStop(scriptData.id);
+                  //RUNNING: HANDLE STOP
+                  dispatch(
+                    postScriptLogsStopThunk({ scriptId: scriptData.id })
+                  );
                 }}
               >
                 <StopIcon />
@@ -140,7 +133,10 @@ const ScriptLogsSubHeader = ({
               </GreenButton>
               <GreenButton
                 onClick={() => {
-                  // handleScriptStop(scriptData.id);
+                  //RUNNING: HANDLE STOP
+                  dispatch(
+                    postScriptLogsStopThunk({ scriptId: scriptData.id })
+                  );
                 }}
               >
                 <StopIcon />

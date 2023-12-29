@@ -42,7 +42,6 @@ export const ScriptsTable = ({
     <TableWrapperBox>
       <TableContainer>
         <TableStyled sx={{ borderSpacing: '0' }}>
-          {' '}
           <TableHead>
             <TableRowStyled>
               <TableCellLeft sx={{ width: '16%' }}>Name</TableCellLeft>
