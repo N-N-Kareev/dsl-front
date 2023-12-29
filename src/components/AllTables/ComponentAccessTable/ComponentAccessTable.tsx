@@ -81,12 +81,14 @@ export const ComponentAccessTable = (): JSX.Element => {
             <TableBody>
               {dataTable.map((item, index) => (
                 <TableRowStyled key={index}>
-                  <TableCellStyled sx={{ paddingLeft: '37px', width: '60%' }}>
+                  <TableCellStyled
+                    sx={{ paddingLeft: '37px', width: '60%', height: '64px' }}
+                  >
                     {item.object}
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'
-                    sx={{ width: '40%' }}
+                    sx={{ width: '40%', height: '64px' }}
                   >
                     <CustomCheckbox />
                   </TableCellStyled>

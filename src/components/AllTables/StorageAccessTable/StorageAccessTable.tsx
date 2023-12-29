@@ -76,7 +76,7 @@ export const StorageAccessTable = (): JSX.Element => {
         <TableContainer
           sx={{
             boxSizing: 'border-box',
-            height: '240px',
+            height: '200px',
             overflowY: 'auto',
             '&::-webkit-scrollbar': {
               width: '4px'
