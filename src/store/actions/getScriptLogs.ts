@@ -1,7 +1,7 @@
 import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
 import { RooteState } from '../store';
 import { getScriptLogsRequest } from '@/src/requests/getScriptLogsRequest';
-import { scriptGetLogsReducer } from '../counter/scriptLogsSlice';
+import { scriptGetLogsReducer } from '../thunk/slices/scriptLogsSlice';
 import { ScriptInterface } from '../counter/scriptsSlice';
 
 export const getScriptLogs =

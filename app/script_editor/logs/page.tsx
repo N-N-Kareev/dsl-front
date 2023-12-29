@@ -7,28 +7,31 @@ import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { useEffect, useState } from 'react';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { useSearchParams } from 'next/navigation';
-import { store } from '@/src/store/store';
-import { getScriptLogs } from '@/src/store/actions/getScriptLogs';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { Loading } from '@/src/components/Loading/Loading';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
+import { useAppDispatch } from '@/src/hooks/typedAsyncThunk';
+import { getScriptLogs } from '@/src/store/thunk/slices/scriptLogsSlice';
 
 const ScriptLogs = () => {
-  const fileName = 'Script “Finanaz putFintable test”';
+  const dispatch = useAppDispatch();
+
   const [barOpen, setBarOpen] = useState<boolean>(true);
 
   const searchParams = useSearchParams();
   const scriptId = searchParams.get('scriptId');
 
+  const accessToken = sessionStorage.getItem('accessToken');
+
   useEffect(() => {
-    if (scriptId) {
-      store.dispatch(getScriptLogs(scriptId));
+    if (scriptId && accessToken) {
+      dispatch(getScriptLogs({ scriptId: scriptId, accessToken: accessToken }));
     }
   }, [scriptId]);
 
   const scriptData: ScriptInterface = useSelector(
-    (state: State) => state.scriptLogs
+    (state: State) => state.scriptLogs.scriptObject
   );
 
   return (

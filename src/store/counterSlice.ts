@@ -7,7 +7,7 @@ import { widgetTemplatesSlice } from './counter/widgetTemplatesSlice';
 import { scriptsSlice } from './counter/scriptsSlice';
 import { widgetTemlateOneSlice } from './counter/widgetTemlateOneSlice';
 import { activitiesSlice } from './counter/activitiesSlice';
-import { scriptLogsSlice } from './counter/scriptLogsSlice';
+import { scriptLogsSlice } from './thunk/slices/scriptLogsSlice';
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
