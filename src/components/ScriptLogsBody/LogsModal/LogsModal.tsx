@@ -19,7 +19,6 @@ export const LogsModal = ({ open, toggleModal, type }: LogsModal) => {
   //   const [buttons, setButtons] = useState(['Logs', 'Action', 'Errors']);
   //   const [open, setOpen] = useState(false);
   const [state, setState] = useState(0);
-  console.log(open);
   return (
     <Modal
       open={open}

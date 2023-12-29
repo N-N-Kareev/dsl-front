@@ -22,7 +22,6 @@ const ScriptLogsBody = (props: {
   const [openModal, setOpenModal] = useState(false);
   const toggleModal = () => {
     setOpenModal((prev) => !prev);
-    console.log(openModal);
   };
   return (
     <Stack
