@@ -1,5 +1,4 @@
 import { Box } from '@mui/system';
-import { logs } from './Constants/Constants';
 import {
   TypographyMontserrat500,
   WhiteIconButton
@@ -7,16 +6,20 @@ import {
 import { FullScreenIcon } from '@/public/icons/FullScreen.icon';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { LogsModal } from '../LogsModal/LogsModal';
+import { Log } from '@/src/store/counter/scriptLogsSlice';
+import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 
 const ScriptTerminal = ({
   mode,
+  scriptLogs,
   scriptData,
   open,
   toggleModal
 }: {
   mode: string;
-  scriptData: ScriptInterface;
+  scriptLogs: Log[];
   open: boolean;
+  scriptData: ScriptOne;
   toggleModal: () => void;
 }) => {
   return (
@@ -48,15 +51,30 @@ const ScriptTerminal = ({
           scrollbarColor: 'rgba(0,0,0,.1) transparent'
         }}
       >
-        <TypographyMontserrat500
-          sx={{
-            fontSize: '14px',
-            color: mode === 'logs' ? '#FFFFFF26' : '#BA584F',
-            whiteSpace: 'pre'
-          }}
-        >
-          {scriptData.content}
-        </TypographyMontserrat500>
+        {scriptLogs?.length > 0 ? (
+          scriptLogs?.map((item, key) => (
+            <TypographyMontserrat500
+              key={key}
+              sx={{
+                fontSize: '14px',
+                color: mode === 'logs' ? '#FFFFFF26' : '#BA584F',
+                whiteSpace: 'pre'
+              }}
+            >
+              {item.content}
+            </TypographyMontserrat500>
+          ))
+        ) : (
+          <TypographyMontserrat500
+            sx={{
+              fontSize: '14px',
+              color: mode === 'logs' ? '#FFFFFF26' : '#BA584F',
+              whiteSpace: 'pre'
+            }}
+          >
+            The script has no logs
+          </TypographyMontserrat500>
+        )}
       </Box>
       {scriptData.containerStatus === 'STOP_ERROR' && (
         <WhiteIconButton

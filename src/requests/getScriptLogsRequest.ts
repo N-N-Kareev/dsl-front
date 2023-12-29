@@ -12,10 +12,13 @@ export const getScriptLogsRequest = async (scriptId: string) => {
     };
 
     try {
-      const response: Response = await fetch(`${API_URL}/scripts/${scriptId}`, {
-        method: 'GET',
-        headers
-      });
+      const response: Response = await fetch(
+        `${API_URL}/scripts/${scriptId}/logs?size=9999`,
+        {
+          method: 'GET',
+          headers
+        }
+      );
 
       const data = await response.json();
 

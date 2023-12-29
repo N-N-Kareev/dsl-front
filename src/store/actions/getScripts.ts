@@ -8,11 +8,11 @@ export const getScripts =
     page: number,
     departmentId: string
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptsData>> =>
-  async (dispath): Promise<void | unknown> => {
+  async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getScriptsRequest(page, departmentId);
       if (data !== null) {
-        dispath(scriptsGet(data));
+        dispatch(scriptsGet(data));
       }
     } catch (e) {
       return console.log(e);

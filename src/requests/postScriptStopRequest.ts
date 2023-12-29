@@ -21,10 +21,8 @@ export const postScriptStopRequest = async (scriptId: string) => {
         }
       );
 
-      const statusText = response.statusText;
-
-      if (statusText === 'OK') {
-        return statusText;
+      if (response.ok) {
+        return { id: scriptId };
       }
     } catch (e) {
       return console.log(e);

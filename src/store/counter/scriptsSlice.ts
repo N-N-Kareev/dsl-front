@@ -9,14 +9,15 @@ export interface ScriptInterface {
   containerStatus: string;
   lastModifiedTimestamp: string;
   lastModifiedById: string;
-
   createdTimestamp: string;
   createdById: string;
-
   lastModifiedByName: string;
   createdByName: string;
-
   content?: string;
+}
+
+export interface ScriptAction {
+  id: string;
 }
 
 export interface ScriptsData {
@@ -31,8 +32,45 @@ export const scriptsSlice = createSlice({
     scriptsGet: (state, action: PayloadAction<ScriptsData>) => {
       const { payload } = action;
       return (state = { ...payload });
+    },
+    scriptStart: (state, action: PayloadAction<ScriptAction>) => {
+      const { payload } = action;
+      state.content = state.content.map((script: ScriptInterface) => {
+        if (script.id === payload.id) {
+          return {
+            ...script,
+            containerStatus: 'COMPLETE'
+          };
+        }
+        return script;
+      });
+    },
+    scriptPause: (state, action: PayloadAction<ScriptAction>) => {
+      const { payload } = action;
+      state.content = state.content.map((script: ScriptInterface) => {
+        if (script.id === payload.id) {
+          return {
+            ...script,
+            containerStatus: 'PAUSE_ERROR'
+          };
+        }
+        return script;
+      });
+    },
+    scriptStop: (state, action: PayloadAction<ScriptAction>) => {
+      const { payload } = action;
+      state.content = state.content.map((script: ScriptInterface) => {
+        if (script.id === payload.id) {
+          return {
+            ...script,
+            containerStatus: 'STOP_ERROR'
+          };
+        }
+        return script;
+      });
     }
   }
 });
 
-export const { scriptsGet } = scriptsSlice.actions;
+export const { scriptsGet, scriptStart, scriptPause, scriptStop } =
+  scriptsSlice.actions;

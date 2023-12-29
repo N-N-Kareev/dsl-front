@@ -10,29 +10,31 @@ import { useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { Loading } from '@/src/components/Loading/Loading';
-import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
-import { useAppDispatch } from '@/src/hooks/typedAsyncThunk';
-// import { getScriptLogsThunk } from '@/src/store/axiosImplemented/asyncThunks/getScriptLogsThunk';
+import { LogsData } from '@/src/store/counter/scriptLogsSlice';
+import { store } from '@/src/store/store';
+import { getScriptLogs } from '@/src/store/actions/getScriptLogs';
+import { getScriptOne } from '@/src/store/actions/getScriptOne';
+import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 
 const ScriptLogs = () => {
-  const dispatch = useAppDispatch();
-
   const [barOpen, setBarOpen] = useState<boolean>(true);
 
   const searchParams = useSearchParams();
   const scriptId = searchParams.get('scriptId');
 
-  // const accessToken = sessionStorage.getItem('accessToken');
+  useEffect(() => {
+    if (scriptId) {
+      store.dispatch(getScriptLogs(scriptId));
+      store.dispatch(getScriptOne(scriptId));
+    }
+  }, [scriptId]);
 
-  // useEffect(() => {
-  //   if (scriptId) {
-  //     dispatch(getScriptLogsThunk({ scriptId: scriptId }));
-  //   }
-  // }, [scriptId]);
+  const scriptLogs: LogsData = useSelector((state: State) => state.scriptLogs);
+  const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
 
-  const scriptData: ScriptInterface = useSelector(
-    (state: State) => state.scriptLogs.scriptObject
-  );
+  if (!scriptLogs || !scriptData) {
+    return <Loading />;
+  }
 
   return (
     <WrapperBox>
@@ -46,10 +48,13 @@ const ScriptLogs = () => {
           setBarOpen={setBarOpen}
         />
         <ScriptLogsSubHeader
-          pageName={scriptData.name}
+          pageName='Script'
           scriptData={scriptData}
         />
-        <ScriptLogsBody scriptData={scriptData} />
+        <ScriptLogsBody
+          scriptData={scriptData}
+          scriptLogs={scriptLogs.content}
+        />
       </ContentWrapper>
     </WrapperBox>
   );

@@ -28,6 +28,13 @@ import { sanitizePath } from '@/src/helpers/basePrefix';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { formatedDateWithTime } from '@/src/helpers/formatedDateWithTime';
 import { useRouter } from 'next/navigation';
+import { postScriptStartRequest } from '@/src/requests/postScriptStartRequest';
+import { postScriptStopRequest } from '@/src/requests/postScriptStopRequest';
+import { postScriptPauseRequest } from '@/src/requests/postScriptPauseRequest';
+import { startScript } from '@/src/store/actions/startScript';
+import { store } from '@/src/store/store';
+import { pauseScript } from '@/src/store/actions/pauseScript';
+import { stopScript } from '@/src/store/actions/stopScript';
 
 export const ScriptsTable = ({
   scriptsPageData
@@ -127,7 +134,6 @@ export const ScriptsTable = ({
                       <GroupIcon />
                       <BlueLink
                         padding='4px'
-                        // onClick={() => {router.push(`/script_editor/logs?scriptId=${row.id}`)}}
                         href={sanitizePath(
                           `/script_editor/logs?scriptId=${scriptItem.id}`
                         )}
@@ -137,7 +143,9 @@ export const ScriptsTable = ({
                     </Stack>
                   </TableCellStyled>
                   <TableCellStyled align='center'>
-                    {scriptItem.containerStatus}
+                    {scriptItem.containerStatus
+                      ? scriptItem.containerStatus
+                      : '-'}
                   </TableCellStyled>
                   <TableCellStyled align='center'>
                     {formatedDateWithTime(scriptItem.createdTimestamp)}
@@ -158,7 +166,8 @@ export const ScriptsTable = ({
                     align='center'
                     sx={{ width: '8%' }}
                   >
-                    {scriptItem.containerStatus === 'STOP_ERROR' ? (
+                    {scriptItem.containerStatus === 'STOP_ERROR' ||
+                    !scriptItem.containerStatus ? (
                       <Stack
                         flexDirection={'row'}
                         sx={{
@@ -169,7 +178,9 @@ export const ScriptsTable = ({
                       >
                         <GreenButton
                           disableTouchRipple={true}
-                          onClick={() => {}}
+                          onClick={() => {
+                            store.dispatch(startScript(scriptItem.id));
+                          }}
                         >
                           <ArrowLeftIcon />
                         </GreenButton>
@@ -185,15 +196,11 @@ export const ScriptsTable = ({
                       >
                         <GreenButton
                           disableTouchRipple={true}
-                          onClick={() => {}}
+                          onClick={() => {
+                            store.dispatch(startScript(scriptItem.id));
+                          }}
                         >
                           <PauseIcon />
-                        </GreenButton>
-                        <GreenButton
-                          disableTouchRipple={true}
-                          onClick={() => {}}
-                        >
-                          <StopIcon />
                         </GreenButton>
                       </Stack>
                     ) : (
@@ -207,13 +214,17 @@ export const ScriptsTable = ({
                       >
                         <GreenButton
                           disableTouchRipple={true}
-                          onClick={() => {}}
+                          onClick={() => {
+                            store.dispatch(pauseScript(scriptItem.id));
+                          }}
                         >
                           <PauseIcon />
                         </GreenButton>
                         <GreenButton
                           disableTouchRipple={true}
-                          onClick={() => {}}
+                          onClick={() => {
+                            store.dispatch(stopScript(scriptItem.id));
+                          }}
                         >
                           <StopIcon />
                         </GreenButton>

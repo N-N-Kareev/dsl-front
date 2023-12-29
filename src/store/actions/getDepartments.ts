@@ -5,11 +5,11 @@ import { getDepartmentRequest } from '@/src/requests/getDepartmentsRequest';
 
 export const getDepartments =
   (): ThunkAction<void, RooteState, unknown, PayloadAction<Department[]>> =>
-  async (dispath): Promise<void | unknown> => {
+  async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getDepartmentRequest();
       if (data !== null) {
-        dispath(departmentsGet(data.content));
+        dispatch(departmentsGet(data.content));
       }
     } catch (e) {
       return console.log(e);

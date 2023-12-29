@@ -12,16 +12,18 @@ import { PauseIcon } from '@/public/icons/Puse.icon';
 import { StopIcon } from '@/public/icons/Stop.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
 import { formatedDateWithTime } from '@/src/helpers/formatedDateWithTime';
-import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { useAppDispatch } from '@/src/hooks/typedAsyncThunk';
-// import { postScriptLogsStopThunk } from '@/src/store/axiosImplemented/asyncThunks/postScriptLogsStopThunk';
-
+import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
+import { startScriptOne } from '@/src/store/actions/startScriptOne';
+import { store } from '@/src/store/store';
+import { pauseScriptOne } from '@/src/store/actions/pauseScriptOne';
+import { stopScriptOne } from '@/src/store/actions/stopScriptOne';
 const ScriptLogsSubHeader = ({
   pageName,
   scriptData
 }: {
   pageName: string;
-  scriptData: ScriptInterface;
+  scriptData: ScriptOne;
 }) => {
   const dispatch = useAppDispatch();
 
@@ -46,7 +48,7 @@ const ScriptLogsSubHeader = ({
             fontSize: '32px'
           }}
         >
-          {pageName}
+          {`${pageName} "${scriptData.name}"`}
         </TypographyMontserrat500>
         <Stack
           direction={'row'}
@@ -76,67 +78,70 @@ const ScriptLogsSubHeader = ({
         >
           <TypographyMontserrat500
             sx={{
-              fontSize: '14px'
+              fontSize: '14px',
+              marginRight: '24px'
             }}
           >
             {scriptData.containerStatus}
           </TypographyMontserrat500>
-          {scriptData.containerStatus === 'COMPLETE' && (
+          {scriptData.containerStatus === 'STOP_ERROR' ||
+          !scriptData.containerStatus ? (
             <Stack
               flexDirection={'row'}
-              sx={{ gap: '6px', marginLeft: '24px' }}
+              sx={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: '4px'
+              }}
             >
               <GreenButton
+                disableTouchRipple={true}
                 onClick={() => {
-                  //RUNNING: HANDLE PAUSE
-                }}
-              >
-                <PauseIcon />
-              </GreenButton>
-              <GreenButton
-                onClick={() => {
-                  //RUNNING: HANDLE STOP
-                  // dispatch(
-                  //   postScriptLogsStopThunk({ scriptId: scriptData.id })
-                  // );
-                }}
-              >
-                <StopIcon />
-              </GreenButton>
-            </Stack>
-          )}
-          {scriptData.containerStatus === 'STOP_ERROR' && (
-            <Stack
-              flexDirection={'row'}
-              sx={{ gap: '6px', marginLeft: '24px' }}
-            >
-              <GreenButton
-                onClick={() => {
-                  // postScriptStartRequest(scriptData.id);
+                  store.dispatch(startScriptOne(scriptData.id));
                 }}
               >
                 <ArrowLeftIcon />
               </GreenButton>
             </Stack>
-          )}
-          {scriptData.containerStatus === 'PAUSE_ERROR' && (
+          ) : scriptData.containerStatus === 'PAUSE_ERROR' ? (
             <Stack
               flexDirection={'row'}
-              sx={{ gap: '4px', marginLeft: '24px' }}
+              sx={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: '4px'
+              }}
             >
               <GreenButton
+                disableTouchRipple={true}
                 onClick={() => {
-                  // postScriptPauseRequest(scriptData.id);
+                  store.dispatch(startScriptOne(scriptData.id));
+                }}
+              >
+                <PauseIcon />
+              </GreenButton>
+            </Stack>
+          ) : (
+            <Stack
+              flexDirection={'row'}
+              sx={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <GreenButton
+                disableTouchRipple={true}
+                onClick={() => {
+                  store.dispatch(pauseScriptOne(scriptData.id));
                 }}
               >
                 <PauseIcon />
               </GreenButton>
               <GreenButton
+                disableTouchRipple={true}
                 onClick={() => {
-                  //RUNNING: HANDLE STOP
-                  // dispatch(
-                  //   postScriptLogsStopThunk({ scriptId: scriptData.id })
-                  // );
+                  store.dispatch(stopScriptOne(scriptData.id));
                 }}
               >
                 <StopIcon />
@@ -156,9 +161,9 @@ const ScriptLogsSubHeader = ({
           )} by ${
             scriptData.createdByName
           }. Last updated at ${formatedDateWithTime(
-            scriptData.createdTimestamp
+            scriptData.lastModifiedTimestamp
           )} by
-          ${scriptData.createdByName}.`}
+          ${scriptData.lastModifiedByName}.`}
         </TypographyMontserrat500>
       </Stack>
     </Stack>

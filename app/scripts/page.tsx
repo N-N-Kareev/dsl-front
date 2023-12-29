@@ -127,7 +127,6 @@ export default function Scripts(): JSX.Element {
         <ScriptsTable scriptsPageData={scriptsPageData} />
         <Pagination
           totalElements={scriptsReduxData.totalElements}
-          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>

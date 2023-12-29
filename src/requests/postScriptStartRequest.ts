@@ -21,11 +21,9 @@ export const postScriptStartRequest = async (scriptId: string) => {
         }
       );
 
-      const statusCode = response.status;
-
-      if (response.status === 202) {
+      if (response.ok) {
         console.log(response.status);
-        return statusCode;
+        return { id: scriptId };
       }
     } catch (e) {
       return console.log(e);

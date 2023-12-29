@@ -9,22 +9,29 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { ScriptWidgetModal } from './ScriptModal/ScriptWidgetModal';
 import { LogsModal } from './LogsModal/LogsModal';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
-
-//props: {state: number; setState: React.Dispatch<React.SetStateAction<number>>;}
+import { Log } from '@/src/store/counter/scriptLogsSlice';
+import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 
 const ScriptLogsBody = ({
+  scriptLogs,
   scriptData
 }: {
-  scriptData: ScriptInterface;
+  scriptLogs: Log[];
+  scriptData: ScriptOne;
 }): JSX.Element => {
   const [stateButton, setStateButton] = useState('Logs');
   const [buttons, setButtons] = useState(['Logs', 'Action', 'Errors']);
   const [open, setOpen] = useState(false);
   const [openModal, setOpenModal] = useState(false);
+
   const toggleModal = () => {
     setOpenModal((prev) => !prev);
   };
+
+  const logs = scriptLogs?.filter((item) => item.streamType === 'STDIN');
+
+  const errorLogs = scriptLogs?.filter((item) => item.streamType === 'STDERR');
+
   return (
     <Stack
       direction={'column'}
@@ -69,27 +76,6 @@ const ScriptLogsBody = ({
                 {button}
               </TypographyMontserrat500>
             </TabMUIButton>
-            // <ScriptSetupButton
-            //   key={index}
-            //   children={
-            //     <TypographyMontserrat500
-            //       sx={{
-            //         fontSize: '14px'
-            //       }}
-            //     >
-            //       {button}
-            //     </TypographyMontserrat500>
-            //   }
-            //   action={() => setStateButton(button)}
-            //   styles={{
-            //     borderRadius: '6px 6px 0px 0px',
-            // maxWidth: '200px',
-            // maxHeight: '34px',
-            // minWidth: '200px',
-            // minHeight: '34px',
-            //     background: stateButton !== button ? '#10161C' : '#4170FF'
-            //   }}
-            // />
           );
         })}
       </Stack>
@@ -110,6 +96,7 @@ const ScriptLogsBody = ({
             mode='logs'
             open={openModal}
             toggleModal={toggleModal}
+            scriptLogs={logs}
             scriptData={scriptData}
           />
         ) : stateButton === 'Action' ? (
@@ -119,6 +106,7 @@ const ScriptLogsBody = ({
             mode='errors'
             open={openModal}
             toggleModal={toggleModal}
+            scriptLogs={errorLogs}
             scriptData={scriptData}
           />
         )}

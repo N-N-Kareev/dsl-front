@@ -21,11 +21,8 @@ export const postScriptPauseRequest = async (scriptId: string) => {
         }
       );
 
-      const statusCode = response.status;
-
-      if (response.status === 202) {
-        console.log(response.status);
-        return statusCode;
+      if (response.ok) {
+        return { id: scriptId };
       }
     } catch (e) {
       return console.log(e);

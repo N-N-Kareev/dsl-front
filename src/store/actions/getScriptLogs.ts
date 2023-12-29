@@ -1,18 +1,17 @@
 import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
 import { RooteState } from '../store';
 import { getScriptLogsRequest } from '@/src/requests/getScriptLogsRequest';
-// import { scriptGetLogsReducer } from '../axiosImplemented/slices/scriptLogsSlice';
-import { ScriptInterface } from '../counter/scriptsSlice';
+import { LogsData, scriptLogsGet } from '../counter/scriptLogsSlice';
 
 export const getScriptLogs =
   (
     scriptId: string
-  ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptInterface>> =>
-  async (dispath): Promise<void | unknown> => {
+  ): ThunkAction<void, RooteState, unknown, PayloadAction<LogsData>> =>
+  async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getScriptLogsRequest(scriptId);
       if (data !== null) {
-        // dispath(scriptGetLogsReducer(data));
+        dispatch(scriptLogsGet(data));
       }
     } catch (e) {
       return console.log(e);
