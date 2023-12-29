@@ -18,6 +18,22 @@ export const SidebarSingleElement = ({
 }) => {
   const containsTree: boolean = sidebarElement.subElements.length > 0;
 
+  const depParams = useSearchParams();
+  const depId = depParams.get('departmentId');
+
+  useEffect(() => {
+    if (sidebarElement.department && depId) {
+      sidebarElement.id === depId
+        ? (sidebarElement.opened = true)
+        : (sidebarElement.opened = false);
+      setExpanded(
+        containsTree
+          ? sidebarElement.opened !== undefined && sidebarElement.opened
+          : null
+      );
+    }
+  }, [depParams]);
+
   const [expanded, setExpanded] = useState<boolean | null>(
     containsTree
       ? sidebarElement.opened !== undefined && sidebarElement.opened
@@ -35,9 +51,6 @@ export const SidebarSingleElement = ({
   const router = useRouter();
   const [url, setUrl] = useState<string>('');
 
-  const depParams = useSearchParams();
-  const depId = depParams.get('departmentId');
-
   useEffect(() => {
     const link = window.location.pathname;
     if (process.env.NODE_ENV !== 'production') {
@@ -53,7 +66,8 @@ export const SidebarSingleElement = ({
     <Stack
       flexDirection={'column'}
       sx={{
-        gap: '1px'
+        gap: '1px',
+        width: '100%'
       }}
     >
       {barOpen ? (
@@ -116,7 +130,13 @@ export const SidebarSingleElement = ({
                 justifyContent: 'start',
                 width: '100%',
                 height: '100%',
-                padding: '0'
+                padding: '0',
+                paddingLeft:
+                  sidebarElement.position === 1
+                    ? 0
+                    : sidebarElement.position === 3
+                      ? '68px'
+                      : '40px'
               }}
               disableTouchRipple
               onClick={
@@ -262,7 +282,7 @@ export const SidebarSingleElement = ({
                 key={subElementKey}
                 flexDirection={'column'}
                 sx={{
-                  paddingLeft: barOpen ? '30px' : '0px'
+                  width: '100%'
                 }}
               >
                 <SidebarSingleElement

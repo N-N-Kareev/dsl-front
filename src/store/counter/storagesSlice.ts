@@ -9,6 +9,8 @@ export interface Storage {
   lastModifiedById: string;
   createdTimestamp: string;
   createdById: string;
+  lastModifiedByName: string;
+  createdByName: string;
 }
 
 export interface StoragesData {

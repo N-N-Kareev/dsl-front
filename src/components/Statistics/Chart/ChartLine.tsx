@@ -36,7 +36,6 @@ export const ChartLine = () => {
               fill: false,
               borderWidth: 3,
               pointRadius: 7,
-              // pointBorderWidth: 4.5,
               pointBackgroundColor: '#394B70',
               pointHoverBackgroundColor: '#F2AE00',
               pointHoverBorderWidth: 10,

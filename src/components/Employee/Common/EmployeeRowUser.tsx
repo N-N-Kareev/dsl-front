@@ -43,7 +43,7 @@ export const EmployeeRowUser = (props: User) => {
                 }}
               >
                 <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                  `${firstName} ${lastName}`
+                  {`${firstName} ${lastName}`}
                 </TypographyMontserrat500>
               </Button>
             </>

@@ -15,6 +15,8 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 import { CrossIcon } from '@/public/icons/Cross.icon';
+import { ArrowDropDownIcon } from '@mui/x-date-pickers';
+import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 
 const WidgetConfigurationModal = ({
   openModal,
@@ -45,6 +47,7 @@ const WidgetConfigurationModal = ({
           border: '1px solid rgba(255, 255, 255, 0.15)',
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
           borderRadius: '12px'
+          // height: '897px'
         }}
       >
         <Stack
@@ -64,15 +67,22 @@ const WidgetConfigurationModal = ({
               gap: '4px'
             }}
           >
-            <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-              Widget
-            </TypographyMontserrat500>
-            <BlueButton
+            <Stack
+              flexDirection={'row'}
+              gap={'5px'}
+            >
+              <ArrowUpIcon />
+              <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                Widget name
+              </TypographyMontserrat500>
+            </Stack>
+            {/* Не удалять  */}
+            {/* <BlueButton
               disableTouchRipple={true}
               onClick={handleCloseModal}
             >
               <CrossIcon />
-            </BlueButton>
+            </BlueButton> */}
           </Stack>
         </Stack>
         <Box
@@ -136,7 +146,9 @@ const WidgetConfigurationModal = ({
             </ConfigurationInnerButton> */}
           </Grid>
         </Box>
-        {selectedMode === 'Components' && <ConfigurationComponentsMode />}
+        {selectedMode === 'Components' && (
+          <ConfigurationComponentsMode handleClose={handleCloseModal} />
+        )}
         {selectedMode === 'CSS UI' && <ConfigurationCssUiMode />}
         {selectedMode === 'Filter' && <ConfigurationFilterMode />}
         {/* {selectedMode === 'UI' && <ConfigurationUiMode />} */}

@@ -6,4 +6,6 @@ export interface SidebarElementInterface {
   subElements: SidebarElementInterface[];
   opened?: boolean;
   redirectOnClick?: boolean;
+  position: number;
+  department?: boolean;
 }

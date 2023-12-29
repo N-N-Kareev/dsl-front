@@ -81,7 +81,6 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
       </TableContainer>
       <TableContainer
         sx={{
-          // backgroundColor: 'yellow',
           height: 'calc(100vh - 387px)',
           overflow: 'auto',
 

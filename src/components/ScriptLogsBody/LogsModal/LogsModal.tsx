@@ -1,9 +1,5 @@
-import { buttons } from '@/app/access_settings/constants';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Modal, Stack } from '@mui/material';
-import ScriptSetupButton from '../../ScriptSetupButton/ScriptSetupButton';
-import ScriptActionTable from '../ScriptActionTable/ScriptActionTable';
-import { ScriptWidgetModal } from '../ScriptModal/ScriptWidgetModal';
 import ScriptTerminal from '../ScriptTerminal/ScriptTerminal';
 import { useState } from 'react';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
@@ -15,9 +11,6 @@ interface LogsModal {
 }
 
 export const LogsModal = ({ open, toggleModal, type }: LogsModal) => {
-  //   const [stateButton, setStateButton] = useState('Logs');
-  //   const [buttons, setButtons] = useState(['Logs', 'Action', 'Errors']);
-  //   const [open, setOpen] = useState(false);
   const [state, setState] = useState(0);
   return (
     <Modal
@@ -34,7 +27,6 @@ export const LogsModal = ({ open, toggleModal, type }: LogsModal) => {
           width: '95vw',
           height: '90vh',
           padding: '24px',
-          //   border: '1px solid rgba(255, 255, 255, 0.15)',
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
           borderRadius: '12px'
         }}

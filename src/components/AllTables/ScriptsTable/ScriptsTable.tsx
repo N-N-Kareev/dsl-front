@@ -15,12 +15,10 @@ import {
 import {
   Box,
   Stack,
-  Table,
   TableBody,
   TableContainer,
   TableHead
 } from '@mui/material';
-import { titles } from './constants';
 import { GroupIcon } from '@/public/icons/Group.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
 import { PauseIcon } from '@/public/icons/Puse.icon';

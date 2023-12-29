@@ -26,7 +26,6 @@ const ScriptTerminal = ({
         width: '100%',
         height: '95%',
         background: '#10161C',
-        // padding: '20px',
         padding: '20px 0px 20px 20px',
         borderRadius: '6px'
       }}
