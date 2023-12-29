@@ -21,7 +21,7 @@ export const postScriptStartRequest = async (scriptId: string) => {
         }
       );
 
-      const statusCode = await response.status;
+      const statusCode = response.status;
 
       if (response.status === 202) {
         console.log(response.status);

@@ -21,7 +21,7 @@ export const postScriptStopRequest = async (scriptId: string) => {
         }
       );
 
-      const statusText = await response.statusText;
+      const statusText = response.statusText;
 
       if (statusText === 'OK') {
         return statusText;
