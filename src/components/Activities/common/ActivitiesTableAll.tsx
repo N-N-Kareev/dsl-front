@@ -1,4 +1,6 @@
 import { DataTableActivities } from '@/app/my_profile/activities/interaface';
+import { formatedDate } from '@/src/helpers/formatedDate';
+import { Activitie } from '@/src/store/counter/activitiesSlice';
 import {
   TableWrapperBox,
   TableStyled,
@@ -9,9 +11,11 @@ import {
 import { TableContainer, TableHead, TableBody } from '@mui/material';
 
 export const ActivitiesTableAll = ({
+  isAdmin,
   dataPage
 }: {
-  dataPage: DataTableActivities[];
+  dataPage: Activitie[];
+  isAdmin: boolean;
 }) => {
   return (
     <TableWrapperBox>
@@ -37,12 +41,15 @@ export const ActivitiesTableAll = ({
               </TableCellStyled>
               <TableCellStyled
                 sx={{
-                  width: '35%'
+                  width: '20%'
                 }}
                 align='center'
               >
                 Date
               </TableCellStyled>
+              {isAdmin && (
+                <TableCellStyled align='center'>Employee</TableCellStyled>
+              )}
               <TableCellStyled
                 sx={{
                   height: '44px',
@@ -55,7 +62,7 @@ export const ActivitiesTableAll = ({
             </TableRowStyled>
           </TableHead>
           <TableBody>
-            {dataPage.map((item, index) => (
+            {dataPage?.map((item, index) => (
               <TableRowStyled key={index}>
                 <TableCellStyled
                   sx={{
@@ -63,7 +70,7 @@ export const ActivitiesTableAll = ({
                     width: '10%'
                   }}
                 >
-                  <BlueLink>{item.name}</BlueLink>
+                  <BlueLink>{item.entity}</BlueLink>
                 </TableCellStyled>
                 <TableCellStyled
                   sx={{
@@ -71,16 +78,20 @@ export const ActivitiesTableAll = ({
                   }}
                   align='center'
                 >
-                  {item.type}
+                  {item.entity}
                 </TableCellStyled>
                 <TableCellStyled
                   sx={{
-                    width: '35%'
+                    width: '20%'
                   }}
                   align='center'
                 >
-                  {item.date}
+                  {/* {item.date} */}
+                  {formatedDate(item.createdTimestamp)}
                 </TableCellStyled>
+                {isAdmin && (
+                  <TableCellStyled align='center'>Sam Smith</TableCellStyled>
+                )}
                 <TableCellStyled
                   sx={{
                     width: '35%'
