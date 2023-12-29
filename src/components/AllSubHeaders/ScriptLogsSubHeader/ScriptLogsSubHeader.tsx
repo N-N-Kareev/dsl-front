@@ -17,6 +17,10 @@ import { StopIcon } from '@/public/icons/Stop.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
 import { formatedDateWithTime } from '@/src/helpers/formatedDateWithTime';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
+import { postScriptStop } from '@/src/store/actions/postScriptStop';
+import { postScriptStopRequest } from '@/src/requests/postScriptStopRequest';
+import { postScriptPauseRequest } from '@/src/requests/postScriptPauseRequest';
+import { postScriptStartRequest } from '@/src/requests/postScriptStartRequest';
 
 const ScriptLogsSubHeader = ({
   pageName,
@@ -25,6 +29,11 @@ const ScriptLogsSubHeader = ({
   pageName: string;
   scriptData: ScriptInterface;
 }) => {
+  // const handleScriptStop = async (scriptId: string) => {
+  //   const statusCode = await postScriptStopRequest(scriptData.id);
+
+  // };
+
   return (
     <Stack
       direction={'column'}
@@ -86,10 +95,19 @@ const ScriptLogsSubHeader = ({
               flexDirection={'row'}
               sx={{ gap: '6px', marginLeft: '24px' }}
             >
-              <GreenButton onClick={() => {}}>
+              <GreenButton
+                onClick={() => {
+                  // postScriptPauseRequest(scriptData.id);
+                }}
+              >
                 <PauseIcon />
               </GreenButton>
-              <GreenButton onClick={() => {}}>
+              <GreenButton
+                onClick={() => {
+                  // handleScriptStop(scriptData.id);
+                  // postScriptStop(scriptData.id);
+                }}
+              >
                 <StopIcon />
               </GreenButton>
             </Stack>
@@ -99,7 +117,11 @@ const ScriptLogsSubHeader = ({
               flexDirection={'row'}
               sx={{ gap: '6px', marginLeft: '24px' }}
             >
-              <GreenButton onClick={() => {}}>
+              <GreenButton
+                onClick={() => {
+                  // postScriptStartRequest(scriptData.id);
+                }}
+              >
                 <ArrowLeftIcon />
               </GreenButton>
             </Stack>
@@ -109,10 +131,18 @@ const ScriptLogsSubHeader = ({
               flexDirection={'row'}
               sx={{ gap: '4px', marginLeft: '24px' }}
             >
-              <GreenButton onClick={() => {}}>
+              <GreenButton
+                onClick={() => {
+                  // postScriptPauseRequest(scriptData.id);
+                }}
+              >
                 <PauseIcon />
               </GreenButton>
-              <GreenButton onClick={() => {}}>
+              <GreenButton
+                onClick={() => {
+                  // handleScriptStop(scriptData.id);
+                }}
+              >
                 <StopIcon />
               </GreenButton>
             </Stack>

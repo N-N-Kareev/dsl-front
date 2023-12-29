@@ -1,16 +1,13 @@
-// import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
-// import { RooteState } from '../store';
-// import { postScriptStopRequest } from '@/src/requests/postScriptStopRequest';
+import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
+import { RooteState } from '../store';
+import { postScriptStopRequest } from '@/src/requests/postScriptStopRequest';
+import { useDispatch } from 'react-redux';
+import { scriptPostStop } from '../counter/scriptLogsSlice';
 
-// export const postScriptStop = ({
-//   scriptId
-// }: {
-//   scriptId: string;
-// }): ThunkAction<void, RooteState, unknown> => {
-//   async (dispatch): Promise<void | unknown> => {
-//     try {
-//       const data = await postScriptStopRequest({ scriptId: scriptId });
-
-//     } catch (error) {}
-//   };
-// };
+export const postScriptStop = async (scriptId: string) => {
+  try {
+    const statusText = await postScriptStopRequest(scriptId);
+    if (statusText === 'OK') {
+    }
+  } catch (error) {}
+};

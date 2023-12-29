@@ -17,8 +17,6 @@ import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 const ScriptLogs = () => {
   const fileName = 'Script “Finanaz putFintable test”';
   const [barOpen, setBarOpen] = useState<boolean>(true);
-  const [state, setState] = useState(0);
-  console.log(state);
 
   const searchParams = useSearchParams();
   const scriptId = searchParams.get('scriptId');

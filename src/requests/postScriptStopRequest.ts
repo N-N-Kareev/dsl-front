@@ -1,8 +1,4 @@
-export const postScriptStopRequest = async ({
-  scriptId
-}: {
-  scriptId: string;
-}) => {
+export const postScriptStopRequest = async (scriptId: string) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
@@ -16,9 +12,6 @@ export const postScriptStopRequest = async ({
       'Content-Type': 'application/json'
     };
 
-    //https://app.wizquant.com/lowcode/dashboard-service/api/v1
-    ///scripts/52b6ffd1-0a20-4552-b02b-702137211495/stop
-
     try {
       const response: Response = await fetch(
         `${API_URL}/scripts/${scriptId}/stop`,
@@ -28,10 +21,10 @@ export const postScriptStopRequest = async ({
         }
       );
 
-      const data = await response.json();
+      const statusText = await response.statusText;
 
-      if (response.status === 202) {
-        return data;
+      if (statusText === 'OK') {
+        return statusText;
       }
     } catch (e) {
       return console.log(e);
