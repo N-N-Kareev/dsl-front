@@ -5,38 +5,65 @@ import {
   WhiteIconButton
 } from '@/src/styles/muiStyledGlobal';
 import { FullScreenIcon } from '@/public/icons/FullScreen.icon';
+import { LogsModal } from '../LogsModal/LogsModal';
 
 const ScriptTerminal = ({
   type,
   state,
-  setState
+  setState,
+  open,
+  toggleModal
 }: {
   type: string;
   state: number;
   setState: React.Dispatch<React.SetStateAction<number>>;
+  open: boolean;
+  toggleModal: () => void;
 }) => {
   return (
     <Box
       sx={{
         position: 'relative',
         width: '100%',
-        height: '93%',
+        height: '95%',
         background: '#10161C',
-        padding: '20px',
+        // padding: '20px',
+        padding: '20px 0px 20px 20px',
         borderRadius: '6px'
       }}
     >
-      <TypographyMontserrat500
+      <Box
         sx={{
-          fontSize: '14px',
-          color: type === 'logs' ? '#FFFFFF26' : '#BA584F',
-          whiteSpace: 'pre'
+          overflowY: 'auto',
+          height: '100%',
+          '&::-webkit-scrollbar': {
+            width: '4px'
+          },
+          '&::-webkit-scrollbar-track': {
+            background: 'transparent'
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#D9D9D9',
+            borderRadius: '8px'
+          },
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(0,0,0,.1) transparent'
         }}
       >
-        {logs}
-      </TypographyMontserrat500>
+        <TypographyMontserrat500
+          sx={{
+            fontSize: '14px',
+            color: type === 'logs' ? '#FFFFFF26' : '#BA584F',
+            whiteSpace: 'pre'
+          }}
+        >
+          {logs} {logs} {logs} {logs} {logs}
+        </TypographyMontserrat500>
+      </Box>
+
       {state === 0 && (
         <WhiteIconButton
+          onClick={toggleModal}
           disableTouchRipple={true}
           sx={{
             backgroundColor: '#727170',
