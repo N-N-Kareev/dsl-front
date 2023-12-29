@@ -1,7 +1,7 @@
 import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
 import { RooteState } from '../store';
 import { getScriptLogsRequest } from '@/src/requests/getScriptLogsRequest';
-import { scriptGetLogsReducer } from '../axiosImplemented/slices/scriptLogsSlice';
+// import { scriptGetLogsReducer } from '../axiosImplemented/slices/scriptLogsSlice';
 import { ScriptInterface } from '../counter/scriptsSlice';
 
 export const getScriptLogs =
@@ -12,7 +12,7 @@ export const getScriptLogs =
     try {
       const data = await getScriptLogsRequest(scriptId);
       if (data !== null) {
-        dispath(scriptGetLogsReducer(data));
+        // dispath(scriptGetLogsReducer(data));
       }
     } catch (e) {
       return console.log(e);

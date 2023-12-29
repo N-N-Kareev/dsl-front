@@ -12,7 +12,7 @@ import { State } from '@/src/store/initialState';
 import { Loading } from '@/src/components/Loading/Loading';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { useAppDispatch } from '@/src/hooks/typedAsyncThunk';
-import { getScriptLogsThunk } from '@/src/store/axiosImplemented/asyncThunks/getScriptLogsThunk';
+// import { getScriptLogsThunk } from '@/src/store/axiosImplemented/asyncThunks/getScriptLogsThunk';
 
 const ScriptLogs = () => {
   const dispatch = useAppDispatch();
@@ -24,11 +24,11 @@ const ScriptLogs = () => {
 
   // const accessToken = sessionStorage.getItem('accessToken');
 
-  useEffect(() => {
-    if (scriptId) {
-      dispatch(getScriptLogsThunk({ scriptId: scriptId }));
-    }
-  }, [scriptId]);
+  // useEffect(() => {
+  //   if (scriptId) {
+  //     dispatch(getScriptLogsThunk({ scriptId: scriptId }));
+  //   }
+  // }, [scriptId]);
 
   const scriptData: ScriptInterface = useSelector(
     (state: State) => state.scriptLogs.scriptObject

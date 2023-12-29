@@ -7,7 +7,7 @@ import { widgetTemplatesSlice } from './counter/widgetTemplatesSlice';
 import { scriptsSlice } from './counter/scriptsSlice';
 import { widgetTemlateOneSlice } from './counter/widgetTemlateOneSlice';
 import { activitiesSlice } from './counter/activitiesSlice';
-import { scriptLogsSlice } from './axiosImplemented/slices/scriptLogsSlice';
+import { scriptLogsSlice } from './counter/scriptLogsSlice';
 import { usersSlice } from './counter/usersSlice';
 import { rolesSlice } from './counter/rolesSlice';
 import { storagesSlice } from './counter/storagesSlice';
