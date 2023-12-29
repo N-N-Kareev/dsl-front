@@ -4,13 +4,35 @@ import { Header } from '@/src/components/Header/Header';
 import ScriptLogsBody from '@/src/components/ScriptLogsBody/ScriptLogsBody';
 import ScriptLogsSubHeader from '@/src/components/AllSubHeaders/ScriptLogsSubHeader/ScriptLogsSubHeader';
 import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+import { useSearchParams } from 'next/navigation';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { Loading } from '@/src/components/Loading/Loading';
+import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
+import { useAppDispatch } from '@/src/hooks/typedAsyncThunk';
+import { getScriptLogsThunk } from '@/src/store/axiosImplemented/asyncThunks/getScriptLogsThunk';
 
 const ScriptLogs = () => {
-  const fileName = 'Script “Finanaz putFintable test”';
+  const dispatch = useAppDispatch();
+
   const [barOpen, setBarOpen] = useState<boolean>(true);
-  const [state, setState] = useState(0);
+
+  const searchParams = useSearchParams();
+  const scriptId = searchParams.get('scriptId');
+
+  // const accessToken = sessionStorage.getItem('accessToken');
+
+  useEffect(() => {
+    if (scriptId) {
+      dispatch(getScriptLogsThunk({ scriptId: scriptId }));
+    }
+  }, [scriptId]);
+
+  const scriptData: ScriptInterface = useSelector(
+    (state: State) => state.scriptLogs.scriptObject
+  );
 
   return (
     <WrapperBox>
@@ -24,14 +46,10 @@ const ScriptLogs = () => {
           setBarOpen={setBarOpen}
         />
         <ScriptLogsSubHeader
-          pageName={fileName}
-          state={state}
-          setState={setState}
+          pageName={scriptData.name}
+          scriptData={scriptData}
         />
-        <ScriptLogsBody
-          state={state}
-          setState={setState}
-        />
+        <ScriptLogsBody scriptData={scriptData} />
       </ContentWrapper>
     </WrapperBox>
   );

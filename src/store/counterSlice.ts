@@ -7,6 +7,7 @@ import { widgetTemplatesSlice } from './counter/widgetTemplatesSlice';
 import { scriptsSlice } from './counter/scriptsSlice';
 import { widgetTemlateOneSlice } from './counter/widgetTemlateOneSlice';
 import { activitiesSlice } from './counter/activitiesSlice';
+import { scriptLogsSlice } from './axiosImplemented/slices/scriptLogsSlice';
 import { usersSlice } from './counter/usersSlice';
 import { rolesSlice } from './counter/rolesSlice';
 import { storagesSlice } from './counter/storagesSlice';
@@ -18,6 +19,7 @@ export const rootReducer = combineReducers({
   dashboards: dashboardsSlice.reducer,
   widgetTemplates: widgetTemplatesSlice.reducer,
   scripts: scriptsSlice.reducer,
+  scriptLogs: scriptLogsSlice.reducer,
   widgetTemlateOne: widgetTemlateOneSlice.reducer,
   activities: activitiesSlice.reducer,
   users: usersSlice.reducer,

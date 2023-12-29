@@ -5,18 +5,17 @@ import {
   WhiteIconButton
 } from '@/src/styles/muiStyledGlobal';
 import { FullScreenIcon } from '@/public/icons/FullScreen.icon';
+import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { LogsModal } from '../LogsModal/LogsModal';
 
 const ScriptTerminal = ({
-  type,
-  state,
-  setState,
+  mode,
+  scriptData,
   open,
   toggleModal
 }: {
-  type: string;
-  state: number;
-  setState: React.Dispatch<React.SetStateAction<number>>;
+  mode: string;
+  scriptData: ScriptInterface;
   open: boolean;
   toggleModal: () => void;
 }) => {
@@ -52,15 +51,14 @@ const ScriptTerminal = ({
         <TypographyMontserrat500
           sx={{
             fontSize: '14px',
-            color: type === 'logs' ? '#FFFFFF26' : '#BA584F',
+            color: mode === 'logs' ? '#FFFFFF26' : '#BA584F',
             whiteSpace: 'pre'
           }}
         >
-          {logs} {logs} {logs} {logs} {logs}
+          {scriptData.content}
         </TypographyMontserrat500>
       </Box>
-
-      {state === 0 && (
+      {scriptData.containerStatus === 'STOP_ERROR' && (
         <WhiteIconButton
           onClick={toggleModal}
           disableTouchRipple={true}

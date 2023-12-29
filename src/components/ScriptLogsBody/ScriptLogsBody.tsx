@@ -8,12 +8,16 @@ import ScriptTerminal from './ScriptTerminal/ScriptTerminal';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { ScriptWidgetModal } from './ScriptModal/ScriptWidgetModal';
 import { LogsModal } from './LogsModal/LogsModal';
+import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 
-const ScriptLogsBody = (props: {
-  state: number;
-  setState: React.Dispatch<React.SetStateAction<number>>;
+//props: {state: number; setState: React.Dispatch<React.SetStateAction<number>>;}
+
+const ScriptLogsBody = ({
+  scriptData
+}: {
+  scriptData: ScriptInterface;
 }): JSX.Element => {
-  const { state, setState } = props;
+  // const { state, setState } = props;
   const [stateButton, setStateButton] = useState('Logs');
   const [buttons, setButtons] = useState(['Logs', 'Action', 'Errors']);
   const [open, setOpen] = useState(false);
@@ -91,23 +95,21 @@ const ScriptLogsBody = (props: {
           height: '60vh'
         }}
       >
-        {stateButton === 'Action' ? (
-          <ScriptActionTable />
-        ) : stateButton === 'Logs' ? (
+        {stateButton === 'Logs' ? (
           <ScriptTerminal
-            type='logs'
+            mode='logs'
             open={openModal}
             toggleModal={toggleModal}
-            state={state}
-            setState={setState}
+            scriptData={scriptData}
           />
+        ) : stateButton === 'Action' ? (
+          <ScriptActionTable />
         ) : (
           <ScriptTerminal
-            type='errors'
+            mode='errors'
             open={openModal}
             toggleModal={toggleModal}
-            state={state}
-            setState={setState}
+            scriptData={scriptData}
           />
         )}
       </Stack>

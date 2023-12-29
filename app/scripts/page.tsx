@@ -12,7 +12,7 @@ import { Pagination } from '@/src/components/Pagination/Pagination';
 import { Loading } from '@/src/components/Loading/Loading';
 import { store } from '@/src/store/store';
 import { getScripts } from '@/src/store/actions/getScripts';
-import { Script, ScriptsData } from '@/src/store/counter/scriptsSlice';
+import { ScriptInterface, ScriptsData } from '@/src/store/counter/scriptsSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { useQuery } from 'react-query';
@@ -24,9 +24,11 @@ import { useSearchParams } from 'next/navigation';
 export default function Scripts(): JSX.Element {
   const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState(1);
-  const [dataPage, setDataPage] = useState<Script[] | null>(null);
+  const [scriptsPageData, setScriptsPageData] = useState<
+    ScriptInterface[] | null
+  >(null);
   const [filter, setFilter] = useState<string>('Deals');
-  const [filteredData, setFilteredData] = useState<Script[] | []>([]);
+  const [filteredData, setFilteredData] = useState<ScriptInterface[] | []>([]);
 
   const [departmentId, setDepartmentId] = useState<string>('');
 
@@ -45,14 +47,16 @@ export default function Scripts(): JSX.Element {
     }
   }, [departmentId]);
 
-  const scripts: ScriptsData = useSelector((state: State) => state.scripts);
+  const scriptsReduxData: ScriptsData = useSelector(
+    (state: State) => state.scripts
+  );
 
   useEffect(() => {
-    setFilteredData(scripts.content);
-  }, [scripts.content]);
+    setFilteredData(scriptsReduxData.content);
+  }, [scriptsReduxData.content]);
 
   useEffect(() => {
-    setDataPage(scripts.content);
+    setScriptsPageData(scriptsReduxData.content);
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
@@ -60,7 +64,7 @@ export default function Scripts(): JSX.Element {
       setPage(value);
 
       store.dispatch(getScripts(value, departmentId));
-      setFilteredData(scripts.content);
+      setFilteredData(scriptsReduxData.content);
     }
   };
 
@@ -120,9 +124,10 @@ export default function Scripts(): JSX.Element {
           </Text>
           <Text>{`Updated at: ${'16:20:29'}`}</Text>
         </Box>
-        <ScriptsTable dataPage={dataPage} />
+        <ScriptsTable scriptsPageData={scriptsPageData} />
         <Pagination
-          totalElements={scripts.totalElements}
+          totalElements={scriptsReduxData.totalElements}
+          // filteredData={filteredData}
           handleChange={handleChange}
         />
       </ContentWrapper>
