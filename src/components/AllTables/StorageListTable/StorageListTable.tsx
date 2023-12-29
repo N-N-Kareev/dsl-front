@@ -8,7 +8,13 @@ import {
   TableStyled,
   TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
-import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
+import {
+  Grid,
+  Stack,
+  TableBody,
+  TableContainer,
+  TableHead
+} from '@mui/material';
 import { headerTitles } from './constants';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { sanitizePath } from '@/src/helpers/basePrefix';
@@ -21,34 +27,58 @@ export const StorageListTable = ({
   return (
     <TableWrapperBox>
       <TableContainer>
-        <TableStyled>
+        <TableStyled sx={{ borderSpacing: '0' }}>
+          {/* <Grid sx={{ display: 'grid' }}></Grid> */}
           <TableHead>
-            <TableRowStyled>
-              <TableCellLeft
-                sx={{ height: '44px', paddingTop: '0', paddingBottom: '0' }}
-              >
-                Name
-              </TableCellLeft>
+            <TableRowStyled sx={{ height: '44px' }}>
+              <TableCellLeft>Name</TableCellLeft>
               {headerTitles.map((item, index) => (
                 <TableCellStyled
                   key={index}
                   align='center'
-                  sx={{ height: '44px', paddingTop: '0', paddingBottom: '0' }}
                 >
                   {item}
                 </TableCellStyled>
               ))}
-              <TableCellRight
-                sx={{ height: '44px', paddingTop: '0', paddingBottom: '0' }}
-              >
-                Group
-              </TableCellRight>
+              <TableCellRight>Group</TableCellRight>
             </TableRowStyled>
           </TableHead>
-          <TableBody>
+        </TableStyled>
+      </TableContainer>
+      <TableContainer
+        sx={{
+          // backgroundColor: 'yellow',
+          height: 'calc(100vh - 387px)',
+          overflow: 'auto',
+
+          '&::-webkit-scrollbar': {
+            width: '4px'
+          },
+          '&::-webkit-scrollbar-track': {
+            background: 'transparent'
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#D9D9D9',
+            borderRadius: '8px'
+          },
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(0,0,0,.1) transparent'
+        }}
+      >
+        <TableStyled>
+          <TableBody
+            sx={
+              {
+                // backgroundColor: 'red'
+              }
+            }
+          >
             {dataPage?.map((row, index) => (
-              <TableRowStyled key={index}>
-                <TableCellStyled sx={{ height: '64px' }}>
+              <TableRowStyled
+                key={index}
+                sx={{ height: '64px' }}
+              >
+                <TableCellStyled>
                   <Stack
                     direction={'row'}
                     sx={{
