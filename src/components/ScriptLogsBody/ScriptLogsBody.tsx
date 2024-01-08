@@ -51,6 +51,8 @@ const ScriptLogsBody = ({
       <LogsModal
         type={stateButton}
         open={openModal}
+        scriptLogs={errorLogs}
+        scriptData={scriptData}
         toggleModal={toggleModal}
       />
 

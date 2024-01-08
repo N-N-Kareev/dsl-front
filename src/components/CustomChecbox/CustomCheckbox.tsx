@@ -1,20 +1,30 @@
 import { DoneIcon } from '@/public/icons/Done.icon';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { Box, IconButton } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export const CustomCheckbox = ({
-  scriptItem
+  scriptItem,
+  disabled
 }: {
-  scriptItem?: ScriptInterface;
+  scriptItem?: boolean;
+  disabled?: boolean;
 }): JSX.Element => {
-  // const [active, setActive] = useState<boolean>(false);
+  const [active, setActive] = useState<boolean>(false);
 
-  const active = scriptItem ? scriptItem.containerStatus === 'COMPLETE' : false;
-
+  useEffect(() => {
+    if (scriptItem) {
+      setActive(scriptItem);
+    }
+  }, []);
+  const handleClick = () => {
+    if (disabled) return;
+    setActive((prev) => !prev);
+  };
   return (
     <IconButton
       disableTouchRipple={true}
+      onClick={handleClick}
       sx={{
         width: '24px',
         height: '24px',

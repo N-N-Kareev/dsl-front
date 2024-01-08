@@ -11,13 +11,13 @@ import {
 import { PauseIcon } from '@/public/icons/Puse.icon';
 import { StopIcon } from '@/public/icons/Stop.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
-import { formatedDateWithTime } from '@/src/helpers/formatedDateWithTime';
 import { useAppDispatch } from '@/src/hooks/typedAsyncThunk';
 import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 import { startScriptOne } from '@/src/store/actions/startScriptOne';
 import { store } from '@/src/store/store';
 import { pauseScriptOne } from '@/src/store/actions/pauseScriptOne';
 import { stopScriptOne } from '@/src/store/actions/stopScriptOne';
+import { formatedDate } from '@/src/helpers/formatedDate';
 const ScriptLogsSubHeader = ({
   pageName,
   scriptData
@@ -156,11 +156,9 @@ const ScriptLogsSubHeader = ({
             color: '#FFFFFF26'
           }}
         >
-          {`Created at ${formatedDateWithTime(
-            scriptData.createdTimestamp
-          )} by ${
+          {`Created at ${formatedDate(scriptData.createdTimestamp)} by ${
             scriptData.createdByName
-          }. Last updated at ${formatedDateWithTime(
+          }. Last updated at ${formatedDate(
             scriptData.lastModifiedTimestamp
           )} by
           ${scriptData.lastModifiedByName}.`}

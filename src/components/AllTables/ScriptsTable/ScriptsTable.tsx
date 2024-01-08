@@ -26,7 +26,6 @@ import { StopIcon } from '@/public/icons/Stop.icon';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
-import { formatedDateWithTime } from '@/src/helpers/formatedDateWithTime';
 import { useRouter } from 'next/navigation';
 import { postScriptStartRequest } from '@/src/requests/postScriptStartRequest';
 import { postScriptStopRequest } from '@/src/requests/postScriptStopRequest';
@@ -35,6 +34,7 @@ import { startScript } from '@/src/store/actions/startScript';
 import { store } from '@/src/store/store';
 import { pauseScript } from '@/src/store/actions/pauseScript';
 import { stopScript } from '@/src/store/actions/stopScript';
+import { formatedDate } from '@/src/helpers/formatedDate';
 
 export const ScriptsTable = ({
   scriptsPageData
@@ -148,19 +148,21 @@ export const ScriptsTable = ({
                       : '-'}
                   </TableCellStyled>
                   <TableCellStyled align='center'>
-                    {formatedDateWithTime(scriptItem.createdTimestamp)}
+                    {formatedDate(scriptItem.createdTimestamp)}
                   </TableCellStyled>
                   <TableCellStyled align='center'>
-                    {formatedDateWithTime(scriptItem.lastModifiedTimestamp)}
+                    {formatedDate(scriptItem.lastModifiedTimestamp)}
                   </TableCellStyled>
                   <TableCellStyled align='center'>
-                    {formatedDateWithTime(scriptItem.lastModifiedTimestamp)}
+                    {formatedDate(scriptItem.lastModifiedTimestamp)}
                   </TableCellStyled>
                   <TableCellStyled align='center'>
                     {scriptItem.lastModifiedByName}
                   </TableCellStyled>
                   <TableCellStyled align='center'>
-                    <CustomCheckbox scriptItem={scriptItem} />
+                    <CustomCheckbox
+                      scriptItem={scriptItem.containerStatus === 'COMPLETE'}
+                    />
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'

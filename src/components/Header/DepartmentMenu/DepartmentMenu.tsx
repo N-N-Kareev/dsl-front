@@ -113,14 +113,34 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
         }}
         open={openMenu}
         onClose={handleMenuClose}
+        slotProps={{
+          paper: {
+            sx: {
+              '&::-webkit-scrollbar': {
+                width: '4px'
+              },
+              '&::-webkit-scrollbar-track': {
+                background: 'transparent'
+              },
+              '&::-webkit-scrollbar-thumb': {
+                backgroundColor: '#D9D9D9',
+                borderRadius: '8px'
+              },
+              scrollbarWidth: 'thin',
+              scrollbarColor: 'rgba(0,0,0,.1) transparent'
+            }
+          }
+        }}
         MenuListProps={{ 'aria-labelledby': 'optionsWidgetsMenu-btn' }}
         sx={{
           '& .MuiPaper-root': {
             backgroundColor: '#2c3138',
             width: '250px',
+            maxHeight: '140px',
             borderRadius: '4px',
             border: '1px solid rgba(255, 255, 255, 0.15)'
           },
+
           fontStyle: ''
         }}
         elevation={0}

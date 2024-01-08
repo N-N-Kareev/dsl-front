@@ -16,6 +16,7 @@ export const ActivitiesTableAll = ({
   dataPage: Activitie[];
   isAdmin: boolean;
 }) => {
+  console.log(dataPage);
   return (
     <TableWrapperBox>
       <TableContainer>
@@ -52,7 +53,6 @@ export const ActivitiesTableAll = ({
               <TableCellStyled
                 sx={{
                   height: '44px'
-                  // width: '35%'
                 }}
                 align='center'
               >
@@ -92,16 +92,7 @@ export const ActivitiesTableAll = ({
                     {item.createdByName}
                   </TableCellStyled>
                 )}
-                <TableCellStyled
-                  sx={
-                    {
-                      // width: '35%'
-                    }
-                  }
-                  align='center'
-                >
-                  {item.action}
-                </TableCellStyled>
+                <TableCellStyled align='center'>{item.action}</TableCellStyled>
               </TableRowStyled>
             ))}
           </TableBody>

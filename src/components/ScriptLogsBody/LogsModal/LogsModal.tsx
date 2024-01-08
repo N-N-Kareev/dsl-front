@@ -1,16 +1,25 @@
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Modal, Stack } from '@mui/material';
 import ScriptTerminal from '../ScriptTerminal/ScriptTerminal';
-import { useState } from 'react';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
+import { Log } from '@/src/store/counter/scriptLogsSlice';
+import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 
 interface LogsModal {
   open: boolean;
   toggleModal: () => void;
   type: string;
+  scriptLogs: Log[];
+  scriptData: ScriptOne;
 }
 
-export const LogsModal = ({ open, toggleModal, type }: LogsModal) => {
+export const LogsModal = ({
+  open,
+  toggleModal,
+  type,
+  scriptLogs,
+  scriptData
+}: LogsModal) => {
   return (
     <Modal
       open={open}
@@ -68,11 +77,13 @@ export const LogsModal = ({ open, toggleModal, type }: LogsModal) => {
               height: '83vh'
             }}
           >
-            {/* <ScriptTerminal
+            <ScriptTerminal
               open={open}
               toggleModal={toggleModal}
-              type={type === 'Logs' ? 'logs' : 'error'}
-            /> */}
+              scriptLogs={scriptLogs}
+              scriptData={scriptData}
+              mode={type === 'Logs' ? 'logs' : 'error'}
+            />
           </Stack>
         </Stack>
       </Stack>
