@@ -3,8 +3,6 @@
 import { useEffect, useState } from 'react';
 
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
-import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { Header } from '@/src/components/Header/Header';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { DashboardsTable } from '@/src/components/AllTables/DashboardsTable/DashboardsTable';
 import { store } from '@/src/store/store';
@@ -20,7 +18,6 @@ import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarPro
 import { useSearchParams } from 'next/navigation';
 
 export default function ListOfDashboards(): JSX.Element {
-  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<string>('Deals');
   const [dataPage, setDataPage] = useState<Dashboard[] | null>(null);
@@ -81,35 +78,24 @@ export default function ListOfDashboards(): JSX.Element {
   }
 
   return (
-    <WrapperBox>
+    <>
       {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of dashboards'
           handleClose={handleCloseSnackBar}
         />
       )}
-      <SidebarProcedural
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
+
+      <PageSubHeader
+        pageName='Dashboards'
+        filter={filter}
+        setFilter={setFilter}
       />
-      <ContentWrapper>
-        <Header
-          openSearch={false}
-          setBarOpen={setBarOpen}
-          useDepartmentMenu={true}
-          addDepartmentButton
-        />
-        <PageSubHeader
-          pageName='Dashboards'
-          filter={filter}
-          setFilter={setFilter}
-        />
-        <DashboardsTable dataPage={dataPage} />
-        <Pagination
-          totalElements={dashboards.totalElements}
-          handleChange={handleChange}
-        />
-      </ContentWrapper>
-    </WrapperBox>
+      <DashboardsTable dataPage={dataPage} />
+      <Pagination
+        totalElements={dashboards.totalElements}
+        handleChange={handleChange}
+      />
+    </>
   );
 }

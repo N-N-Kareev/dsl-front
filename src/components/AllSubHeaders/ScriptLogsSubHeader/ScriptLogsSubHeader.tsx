@@ -26,6 +26,8 @@ const ScriptLogsSubHeader = ({
   scriptData: ScriptOne;
 }) => {
   const dispatch = useAppDispatch();
+  const created = formatedDate(scriptData.createdTimestamp);
+  const updated = formatedDate(scriptData.lastModifiedTimestamp);
 
   return (
     <Stack
@@ -150,17 +152,14 @@ const ScriptLogsSubHeader = ({
           )}
         </Stack>
         <TypographyMontserrat500
+          suppressHydrationWarning={true}
           sx={{
             marginTop: '14px',
             fontSize: '14px',
             color: '#FFFFFF26'
           }}
         >
-          {`Created at ${formatedDate(scriptData.createdTimestamp)} by ${
-            scriptData.createdByName
-          }. Last updated at ${formatedDate(
-            scriptData.lastModifiedTimestamp
-          )} by
+          {`Created at ${created} by ${scriptData.createdByName}. Last updated at ${updated} by
           ${scriptData.lastModifiedByName}.`}
         </TypographyMontserrat500>
       </Stack>

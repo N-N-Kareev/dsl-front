@@ -6,6 +6,8 @@ import { getToken } from '@/src/requests/getToken';
 import { Provider } from 'react-redux';
 import { store } from '@/src/store/store';
 import { QueryClient, QueryClientProvider } from 'react-query';
+import { MainLayout } from '@/src/components/MainLayout/MainLayout';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 export default function RootLayout({
   children
@@ -34,7 +36,7 @@ export default function RootLayout({
   }, [codeInUrl]);
 
   const queryClient = new QueryClient();
-
+  const pathname = usePathname();
   return (
     <html lang='en'>
       <head>
@@ -50,7 +52,14 @@ export default function RootLayout({
       </head>
       <body>
         <QueryClientProvider client={queryClient}>
-          <Provider store={store}>{children}</Provider>
+          <Provider store={store}>
+            {['/create_company', '/404', '/'].includes(pathname) ||
+            pathname.includes('viewing_dashboard_full') ? (
+              <>{children}</>
+            ) : (
+              <MainLayout pathname={pathname}>{children}</MainLayout>
+            )}
+          </Provider>
         </QueryClientProvider>
       </body>
     </html>

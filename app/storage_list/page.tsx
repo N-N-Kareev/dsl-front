@@ -1,12 +1,9 @@
 'use client';
 
 import { StorageListSubHeader } from '@/src/components/AllSubHeaders/StorageListSubHeader/StorageListSubHeader';
-import { Header } from '@/src/components/Header/Header';
-import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { useEffect, useState } from 'react';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { StorageListTable } from '@/src/components/AllTables/StorageListTable/StorageListTable';
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';
 import { getStorages } from '@/src/store/actions/getStorages';
@@ -16,7 +13,6 @@ import { State } from '@/src/store/initialState';
 import { Loading } from '@/src/components/Loading/Loading';
 
 export default function StorageList(): JSX.Element {
-  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [filter, setFilter] = useState<string>('Deals');
   const [dataPage, setDataPage] = useState<Storage[] | null>(null);
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
@@ -59,27 +55,16 @@ export default function StorageList(): JSX.Element {
   }
 
   return (
-    <WrapperBox>
-      <SidebarProcedural
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
+    <>
+      <StorageListSubHeader
+        filter={filter}
+        setFilter={setFilter}
       />
-      <ContentWrapper>
-        <Header
-          openSearch={false}
-          setBarOpen={setBarOpen}
-          useDepartmentMenu
-        />
-        <StorageListSubHeader
-          filter={filter}
-          setFilter={setFilter}
-        />
-        <StorageListTable dataPage={dataPage} />
-        <Pagination
-          totalElements={storages.totalElements}
-          handleChange={handleChange}
-        />
-      </ContentWrapper>
-    </WrapperBox>
+      <StorageListTable dataPage={dataPage} />
+      <Pagination
+        totalElements={storages.totalElements}
+        handleChange={handleChange}
+      />
+    </>
   );
 }

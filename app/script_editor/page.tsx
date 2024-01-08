@@ -1,8 +1,6 @@
 'use client';
 
-import { Header } from '@/src/components/Header/Header';
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
-import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Box, Grid, Stack } from '@mui/material';
 import { useState } from 'react';
 import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
@@ -10,125 +8,113 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 const ScriptEditor = () => {
-  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [editorMode, setEditorMode] = useState<string>('Startup Script');
   const [jsContent, setJsContent] = useState<string>('');
 
   return (
-    <WrapperBox>
-      <SidebarProcedural
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
-      />
-      <ContentWrapper>
-        <Header
-          openSearch={true}
-          setBarOpen={setBarOpen}
-        />
-        <ScriptEditorSubHeader pageName='Create new script' />
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'left',
-            margin: '0 40px 40px 40px',
-            backgroundColor: '#10161C80',
-            borderRadius: '6px',
-            width: 'calc(100% - 80px)',
-            height: '100%',
+    <>
+      <ScriptEditorSubHeader pageName='Create new script' />
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'left',
+          margin: '0 40px 40px 40px',
+          backgroundColor: '#10161C80',
+          borderRadius: '6px',
+          width: 'calc(100% - 80px)',
+          height: '100%',
 
-            overflow: 'hidden'
+          overflow: 'hidden'
+        }}
+      >
+        <Grid
+          sx={{
+            display: 'inline-grid',
+            width: '100%',
+            gridTemplateColumns: '1fr 4fr'
           }}
         >
-          <Grid
-            sx={{
-              display: 'inline-grid',
-              width: '100%',
-              gridTemplateColumns: '1fr 4fr'
-            }}
-          >
-            <SideBarRedactor title='Script source code' />
-            <Box sx={{ height: '100%', width: '100%' }}>
-              <Grid
+          <SideBarRedactor title='Script source code' />
+          <Box sx={{ height: '100%', width: '100%' }}>
+            <Grid
+              sx={{
+                width: '100%',
+                height: '100%',
+                gridTemplateRows: '52px 38px 1fr',
+                display: 'grid'
+              }}
+            >
+              <Stack
+                flexDirection={'row'}
                 sx={{
-                  width: '100%',
-                  height: '100%',
-                  gridTemplateRows: '52px 38px 1fr',
-                  display: 'grid'
+                  alignItems: 'center'
+                }}
+              ></Stack>
+              <Stack
+                flexDirection={'row'}
+                sx={{
+                  height: '34px',
+                  padding: '4px 4px 0px 4px',
+                  gap: '4px'
                 }}
               >
-                <Stack
-                  flexDirection={'row'}
-                  sx={{
-                    alignItems: 'center'
-                  }}
-                ></Stack>
-                <Stack
-                  flexDirection={'row'}
-                  sx={{
-                    height: '34px',
-                    padding: '4px 4px 0px 4px',
-                    gap: '4px'
-                  }}
+                <TabMUIButton
+                  selected={editorMode === 'Startup Script'}
+                  onClick={() => setEditorMode('Startup Script')}
                 >
-                  <TabMUIButton
-                    selected={editorMode === 'Startup Script'}
-                    onClick={() => setEditorMode('Startup Script')}
-                  >
-                    <DocumentRegularIcon />
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      Startup Script
-                    </TypographyMontserrat500>
-                  </TabMUIButton>
-                  <TabMUIButton
-                    selected={editorMode === 'No errors'}
-                    onClick={() => setEditorMode('No errors')}
-                    sx={{}}
-                  >
-                    <TypographyMontserrat500
-                      sx={{
-                        fontSize: '14px',
-                        color: editorMode === 'No errors' ? '#FFF' : '#4170FF',
-                        '&:hover': {
-                          color: '#FFF'
-                        },
-                        width: '100%',
-                        height: '100%'
-                      }}
-                    >
-                      No errors
-                    </TypographyMontserrat500>
-                  </TabMUIButton>
-                </Stack>
-                <Stack
-                  sx={{
-                    borderTop: '1px solid #FFFFFF26',
-                    width: 'calc(100% - 40px)',
-                    padding: '20px'
-                  }}
+                  <DocumentRegularIcon />
+                  <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                    Startup Script
+                  </TypographyMontserrat500>
+                </TabMUIButton>
+                <TabMUIButton
+                  selected={editorMode === 'No errors'}
+                  onClick={() => setEditorMode('No errors')}
+                  sx={{}}
                 >
-                  <Box
+                  <TypographyMontserrat500
                     sx={{
+                      fontSize: '14px',
+                      color: editorMode === 'No errors' ? '#FFF' : '#4170FF',
+                      '&:hover': {
+                        color: '#FFF'
+                      },
                       width: '100%',
-                      height: '100%',
-                      backgroundColor: '#10161C',
-                      borderRadius: '6px'
+                      height: '100%'
                     }}
                   >
-                    <CodeMirrorScriptComponent
-                      jsContent={jsContent}
-                      setJsContent={setJsContent}
-                    />
-                  </Box>
-                </Stack>
-              </Grid>
-            </Box>
-          </Grid>
-        </Box>
-      </ContentWrapper>
-    </WrapperBox>
+                    No errors
+                  </TypographyMontserrat500>
+                </TabMUIButton>
+              </Stack>
+              <Stack
+                sx={{
+                  borderTop: '1px solid #FFFFFF26',
+                  width: 'calc(100% - 40px)',
+                  padding: '20px'
+                }}
+              >
+                <Box
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    backgroundColor: '#10161C',
+                    borderRadius: '6px'
+                  }}
+                >
+                  <CodeMirrorScriptComponent
+                    jsContent={jsContent}
+                    setJsContent={setJsContent}
+                  />
+                </Box>
+              </Stack>
+            </Grid>
+          </Box>
+        </Grid>
+      </Box>
+    </>
   );
 };
 

@@ -1,9 +1,7 @@
 'use client';
 
 import { GeneralSubHeader } from '@/src/components/GeneralPageComponents/GeneralSubHeader/GeneralSubHeader';
-import { Header } from '@/src/components/Header/Header';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Grid, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 
@@ -25,11 +23,7 @@ import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { checkRole } from '@/src/requests/checkRole';
 
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
-
 export default function GeneralPage(): JSX.Element {
-  const [barOpen, setBarOpen] = useState<boolean>(true);
-
   const tileHeight: string = 'calc((100vh - 300px) / 2)';
 
   useEffect(() => {
@@ -79,7 +73,7 @@ export default function GeneralPage(): JSX.Element {
   };
 
   return (
-    <WrapperBox>
+    <>
       {errorList.map((error, index) => (
         <CustomSnackBar
           key={index}
@@ -87,127 +81,53 @@ export default function GeneralPage(): JSX.Element {
           title={error}
         />
       ))}
-      <SidebarProcedural
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
-      />
-      <ContentWrapper>
-        <Header
-          openSearch={false}
-          setBarOpen={setBarOpen}
-          useDepartmentMenu
-          addDepartmentButton
+      <Grid
+        display={'grid'}
+        gridTemplateRows={'auto 1fr'}
+        sx={{
+          width: '100%',
+          height: '100%'
+        }}
+      >
+        {' '}
+        <GeneralSubHeader
+          name={user.firstName}
+          companyName={company.name}
+          subHeaderPadding='42px 40px 43px 40px'
         />
         <Grid
-          display={'grid'}
-          gridTemplateRows={'auto 1fr'}
+          gridTemplateRows={`${tileHeight} ${tileHeight}`}
           sx={{
-            width: '100%',
-            height: '100%'
+            display: 'grid',
+            width: 'calc(100% - 80px)',
+            height: 'calc(100% - 51px)',
+            margin: '0 40px 40px 40px',
+            gap: '7px',
+            border: '3px solid #3D3AB8'
           }}
         >
-          {' '}
-          <GeneralSubHeader
-            name={user.firstName}
-            companyName={company.name}
-            subHeaderPadding='42px 40px 43px 40px'
-          />
           <Grid
-            gridTemplateRows={`${tileHeight} ${tileHeight}`}
+            display={'grid'}
+            gridTemplateColumns={'1fr 1fr'}
+            gap={'7px'}
             sx={{
-              display: 'grid',
-              width: 'calc(100% - 80px)',
-              height: 'calc(100% - 51px)',
-              margin: '0 40px 40px 40px',
-              gap: '7px',
-              border: '3px solid #3D3AB8'
+              width: '100%',
+              height: '100%'
             }}
           >
-            <Grid
-              display={'grid'}
-              gridTemplateColumns={'1fr 1fr'}
-              gap={'7px'}
+            <Stack
               sx={{
+                height: '100%',
                 width: '100%',
-                height: '100%'
-              }}
-            >
-              <Stack
-                sx={{
-                  height: '100%',
-                  width: '100%',
-                  backgroundColor: '#10161C80',
-                  borderRadius: '14px',
-                  overflow: 'hidden'
-                }}
-              >
-                <Grid
-                  display={'grid'}
-                  gridTemplateRows={'44px 1fr'}
-                  sx={{
-                    overflow: 'hidden'
-                  }}
-                >
-                  <Stack
-                    flexDirection={'row'}
-                    sx={{
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <TypographyMontserrat500 fontSize={'20px'}>
-                      {'Chart'}
-                    </TypographyMontserrat500>
-                  </Stack>
-                  <GeneralPagePieChart height={`calc(${tileHeight} - 44px)`} />
-                </Grid>
-              </Stack>
-              <Stack
-                sx={{
-                  height: '100%',
-                  width: '100%',
-                  backgroundColor: '#10161C80',
-                  borderRadius: '14px',
-                  overflow: 'hidden'
-                }}
-              >
-                <Grid
-                  display={'grid'}
-                  gridTemplateRows={'44px 1fr'}
-                  sx={{
-                    overflow: 'hidden'
-                  }}
-                >
-                  <Stack
-                    flexDirection={'row'}
-                    sx={{
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <TypographyMontserrat500 fontSize={'20px'}>
-                      {'Chart'}
-                    </TypographyMontserrat500>
-                  </Stack>
-                  <GeneralPageBarChart height={`calc(${tileHeight} - 44px)`} />
-                </Grid>
-              </Stack>
-            </Grid>
-            <Grid
-              display={'grid'}
-              gridTemplateColumns={'1fr 1fr'}
-              gap={'7px'}
-              sx={{
-                width: '100%',
-                height: '100%'
+                backgroundColor: '#10161C80',
+                borderRadius: '14px',
+                overflow: 'hidden'
               }}
             >
               <Grid
                 display={'grid'}
                 gridTemplateRows={'44px 1fr'}
                 sx={{
-                  backgroundColor: '#10161C80',
-                  borderRadius: '14px',
                   overflow: 'hidden'
                 }}
               >
@@ -219,33 +139,95 @@ export default function GeneralPage(): JSX.Element {
                   }}
                 >
                   <TypographyMontserrat500 fontSize={'20px'}>
-                    {'Table'}
+                    {'Chart'}
                   </TypographyMontserrat500>
                 </Stack>
+                <GeneralPagePieChart height={`calc(${tileHeight} - 44px)`} />
+              </Grid>
+            </Stack>
+            <Stack
+              sx={{
+                height: '100%',
+                width: '100%',
+                backgroundColor: '#10161C80',
+                borderRadius: '14px',
+                overflow: 'hidden'
+              }}
+            >
+              <Grid
+                display={'grid'}
+                gridTemplateRows={'44px 1fr'}
+                sx={{
+                  overflow: 'hidden'
+                }}
+              >
                 <Stack
                   flexDirection={'row'}
                   sx={{
-                    overflowY: 'auto',
-                    scrollbarWidth: 'none',
-                    msOverflowStyle: 'none',
-                    '&::-webkit-scrollbar': {
-                      display: 'none'
-                    }
+                    alignItems: 'center',
+                    justifyContent: 'center'
                   }}
                 >
-                  <GeneralPageTable generalTableData={generalTableData} />
+                  <TypographyMontserrat500 fontSize={'20px'}>
+                    {'Chart'}
+                  </TypographyMontserrat500>
                 </Stack>
+                <GeneralPageBarChart height={`calc(${tileHeight} - 44px)`} />
               </Grid>
+            </Stack>
+          </Grid>
+          <Grid
+            display={'grid'}
+            gridTemplateColumns={'1fr 1fr'}
+            gap={'7px'}
+            sx={{
+              width: '100%',
+              height: '100%'
+            }}
+          >
+            <Grid
+              display={'grid'}
+              gridTemplateRows={'44px 1fr'}
+              sx={{
+                backgroundColor: '#10161C80',
+                borderRadius: '14px',
+                overflow: 'hidden'
+              }}
+            >
               <Stack
+                flexDirection={'row'}
                 sx={{
-                  height: '100%',
-                  width: '100%'
+                  alignItems: 'center',
+                  justifyContent: 'center'
                 }}
-              ></Stack>
+              >
+                <TypographyMontserrat500 fontSize={'20px'}>
+                  {'Table'}
+                </TypographyMontserrat500>
+              </Stack>
+              <Stack
+                flexDirection={'row'}
+                sx={{
+                  overflowY: 'auto',
+                  scrollbarWidth: 'none',
+                  msOverflowStyle: 'none',
+                  '&::-webkit-scrollbar': {
+                    display: 'none'
+                  }
+                }}
+              >
+                <GeneralPageTable generalTableData={generalTableData} />
+              </Stack>
             </Grid>
+            <Stack
+              sx={{
+                height: '100%',
+                width: '100%'
+              }}
+            ></Stack>
           </Grid>
         </Grid>
-      </ContentWrapper>
-    </WrapperBox>
+      </Grid>
+    </>
   );
 }

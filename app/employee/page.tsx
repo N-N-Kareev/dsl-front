@@ -3,8 +3,6 @@
 import { EmployeeBody } from '@/src/components/Employee/EmployeeBody';
 import { EmployeeHeader } from '@/src/components/Employee/EmployeeHeader';
 import { EmployeeSearchBar } from '@/src/components/Employee/EmployeeSearchBar';
-import { Header } from '@/src/components/Header/Header';
-import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { useEffect, useState } from 'react';
@@ -19,10 +17,8 @@ import { State } from '@/src/store/initialState';
 import { useQuery } from 'react-query';
 import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function Employee(): JSX.Element {
-  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [searchValue, setSearchValue] = useState('');
 
   useEffect(() => {
@@ -50,32 +46,25 @@ export default function Employee(): JSX.Element {
   };
 
   return (
-    <WrapperBox>
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
       {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of company'
           handleClose={handleCloseSnackBar}
         />
       )}
-      <SidebarProcedural
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
-      />
-      <ContentWrapper>
-        <Header
-          openSearch={true}
-          setBarOpen={setBarOpen}
-          useDepartmentMenu
+      {!!error && openSnackBar && (
+        <CustomSnackBar
+          title='Error while executing request of company'
+          handleClose={handleCloseSnackBar}
         />
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <EmployeeHeader companyName={company.name} />
-          <EmployeeSearchBar
-            value={searchValue}
-            handleChange={handleInputChange}
-          />
-          <EmployeeBody searchValue={searchValue} />
-        </LocalizationProvider>
-      </ContentWrapper>
-    </WrapperBox>
+      )}
+      <EmployeeHeader companyName={company.name} />
+      <EmployeeSearchBar
+        value={searchValue}
+        handleChange={handleInputChange}
+      />
+      <EmployeeBody searchValue={searchValue} />
+    </LocalizationProvider>
   );
 }

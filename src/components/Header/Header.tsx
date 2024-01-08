@@ -116,11 +116,8 @@ export const Header = ({
         borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
         borderLeft: '1px solid rgba(255, 255, 255, 0.15)',
         paddingRight: '69px',
-        ...(openSearch
-          ? {
-              paddingLeft: '40px'
-            }
-          : {})
+
+        paddingLeft: '36px'
       }}
     >
       {openSearch && !search && (
