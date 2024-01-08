@@ -90,7 +90,7 @@ const ScriptActionTable = () => {
                         {item}
                       </TableCellStyled>
                     ))}
-                    <TableCellRight></TableCellRight>
+                    {/* <TableCellRight></TableCellRight> */}
                   </TableRowStyled>
                 </TableHead>
                 <TableBody>
@@ -110,7 +110,7 @@ const ScriptActionTable = () => {
                     >
                       {tableBody.credentials}
                     </TableCellStyled>
-                    <TableCellStyled align='center'>
+                    {/* <TableCellStyled align='center'>
                       <Stack
                         direction={'row'}
                         sx={{ gap: '6px', alignItems: 'center' }}
@@ -138,7 +138,7 @@ const ScriptActionTable = () => {
                           </TypographyMontserrat500>
                         </Button>
                       </Stack>
-                    </TableCellStyled>
+                    </TableCellStyled> */}
                   </TableRowStyled>
                 </TableBody>
               </TableStyled>

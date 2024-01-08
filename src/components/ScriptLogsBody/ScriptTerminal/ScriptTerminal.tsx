@@ -4,8 +4,6 @@ import {
   WhiteIconButton
 } from '@/src/styles/muiStyledGlobal';
 import { FullScreenIcon } from '@/public/icons/FullScreen.icon';
-import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
-import { LogsModal } from '../LogsModal/LogsModal';
 import { Log } from '@/src/store/counter/scriptLogsSlice';
 import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 
@@ -76,26 +74,26 @@ const ScriptTerminal = ({
           </TypographyMontserrat500>
         )}
       </Box>
-      {scriptData.containerStatus === 'STOP_ERROR' && (
-        <WhiteIconButton
-          onClick={toggleModal}
-          disableTouchRipple={true}
-          sx={{
-            backgroundColor: '#727170',
-            position: 'absolute',
-            bottom: '15px',
-            right: '18px',
-            '&:hover': {
-              backgroundColor: '#898887'
-            },
-            '&:active': {
-              backgroundColor: '#959595'
-            }
-          }}
-        >
-          <FullScreenIcon />
-        </WhiteIconButton>
-      )}
+      {/* {scriptData.containerStatus === 'STOP_ERROR' && ( */}
+      <WhiteIconButton
+        onClick={toggleModal}
+        disableTouchRipple={true}
+        sx={{
+          backgroundColor: '#727170',
+          position: 'absolute',
+          bottom: '15px',
+          right: '18px',
+          '&:hover': {
+            backgroundColor: '#898887'
+          },
+          '&:active': {
+            backgroundColor: '#959595'
+          }
+        }}
+      >
+        <FullScreenIcon />
+      </WhiteIconButton>
+      {/* )} */}
     </Box>
   );
 };

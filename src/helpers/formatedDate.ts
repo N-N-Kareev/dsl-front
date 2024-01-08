@@ -1,4 +1,7 @@
+import dayjs from "dayjs";
+
 export const formatedDate = (text: string) => {
-  const date = new Date(text);
-  return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
+  const date = dayjs(text).format('MM.DD.YYYY	hh:mm:ss')
+
+  return date;
 };
