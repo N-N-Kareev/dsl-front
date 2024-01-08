@@ -2,8 +2,6 @@
 
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
-import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { Header } from '@/src/components/Header/Header';
 import { Box } from '@mui/system';
 import { Text } from './style';
 import { ScriptsTable } from '@/src/components/AllTables/ScriptsTable/ScriptsTable';
@@ -18,11 +16,9 @@ import { State } from '@/src/store/initialState';
 import { useQuery } from 'react-query';
 import { getScriptsRequest } from '@/src/requests/getScriptsRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { useSearchParams } from 'next/navigation';
 
 export default function Scripts(): JSX.Element {
-  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState(1);
   const [scriptsPageData, setScriptsPageData] = useState<
     ScriptInterface[] | null
@@ -85,51 +81,40 @@ export default function Scripts(): JSX.Element {
   }
 
   return (
-    <WrapperBox>
-      {/* {!!error && openSnackBar && (
-        <CustomSnackBar
-          title='Error while executing request of scripts'
-          handleClose={handleCloseSnackBar}
-        />
-      )} */}
-      <SidebarProcedural
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
+    <>
+      <PageSubHeader
+        pageName='Scripts'
+        filter={filter}
+        setFilter={setFilter}
       />
-      <ContentWrapper>
-        <Header
-          openSearch={false}
-          setBarOpen={setBarOpen}
-          useDepartmentMenu
-        />
-        <PageSubHeader
-          pageName='Scripts'
-          filter={filter}
-          setFilter={setFilter}
-        />
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'start',
-            gap: '4px',
-            marginLeft: '40px',
-            marginTop: '-36px',
-            marginBottom: '24px'
-          }}
-        >
-          <Text>
-            List of all scripts tasks. Each scripts task is dedicatet for single
-            consumer.
-          </Text>
-          <Text>{`Updated at: ${'16:20:29'}`}</Text>
-        </Box>
-        <ScriptsTable scriptsPageData={scriptsPageData} />
-        <Pagination
-          totalElements={scriptsReduxData.totalElements}
-          handleChange={handleChange}
-        />
-      </ContentWrapper>
-    </WrapperBox>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'start',
+          gap: '4px',
+          marginLeft: '40px',
+          marginTop: '-36px',
+          marginBottom: '24px'
+        }}
+      >
+        {/* {!!error && openSnackBar && (
+          <CustomSnackBar
+            title='Error while executing request of scripts'
+            handleClose={handleCloseSnackBar}
+          />
+        )} */}
+        <Text>
+          List of all scripts tasks. Each scripts task is dedicatet for single
+          consumer.
+        </Text>
+        <Text>{`Updated at: ${'16:20:29'}`}</Text>
+      </Box>
+      <ScriptsTable scriptsPageData={scriptsPageData} />
+      <Pagination
+        totalElements={scriptsReduxData.totalElements}
+        handleChange={handleChange}
+      />
+    </>
   );
 }

@@ -1,17 +1,13 @@
 'use client';
 
 import { ActionSubHeader } from '@/src/components/AllSubHeaders/ActionSubHeader/ActionSubHeader';
-import { Header } from '@/src/components/Header/Header';
-import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { useEffect, useState } from 'react';
 import { DataTable } from './interface';
 import { dataTable } from './constants';
 import { ActionTable } from '@/src/components/AllTables/ActionTable/ActionTable';
 import { Pagination } from '@/src/components/Pagination/Pagination';
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 
 export default function WidgetAction(): JSX.Element {
-  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('Deals');
   const [dataPage, setDataPage] = useState<DataTable[]>(dataTable);
@@ -38,27 +34,17 @@ export default function WidgetAction(): JSX.Element {
   };
 
   return (
-    <WrapperBox>
-      <SidebarProcedural
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
+    <>
+      <ActionSubHeader
+        name='Ivan Petrov'
+        type='Widget'
       />
-      <ContentWrapper>
-        <Header
-          openSearch={false}
-          setBarOpen={setBarOpen}
-        />
-        <ActionSubHeader
-          name='Ivan Petrov'
-          type='Widget'
-        />
-        <ActionTable dataPage={dataPage} />
-        <Pagination
-          totalElements={dataTable.length}
-          // filteredData={filteredData}
-          handleChange={handleChange}
-        />
-      </ContentWrapper>
-    </WrapperBox>
+      <ActionTable dataPage={dataPage} />
+      <Pagination
+        totalElements={dataTable.length}
+        // filteredData={filteredData}
+        handleChange={handleChange}
+      />
+    </>
   );
 }

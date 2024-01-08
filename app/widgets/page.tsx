@@ -1,8 +1,5 @@
 'use client';
 
-import { ContentWrapper, WrapperBox } from '../../src/styles/muiStyledGlobal';
-
-import { Header } from '@/src/components/Header/Header';
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
 import { Pagination } from '@/src/components/Pagination/Pagination';
@@ -19,11 +16,9 @@ import { State } from '@/src/store/initialState';
 import { useQuery } from 'react-query';
 import { getWidgetTemplatesRequest } from '@/src/requests/getWidgetTemplatesRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { useSearchParams } from 'next/navigation';
 
 const Widgets = () => {
-  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [filter, setFilter] = useState<string>('Deals');
   const [filteredData, setFilteredData] = useState<WidgetTemplate[] | []>([]);
   const [pageData, setPageData] = useState<WidgetTemplate[] | null>(null);
@@ -84,35 +79,25 @@ const Widgets = () => {
   }
 
   return (
-    <WrapperBox>
+    <>
       {/* {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of widgets'
           handleClose={handleCloseSnackBar}
         />
       )} */}
-      <SidebarProcedural
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
+
+      <PageSubHeader
+        pageName='Widgets'
+        filter={filter}
+        setFilter={setFilter}
       />
-      <ContentWrapper>
-        <Header
-          openSearch={false}
-          setBarOpen={setBarOpen}
-          useDepartmentMenu
-        />
-        <PageSubHeader
-          pageName='Widgets'
-          filter={filter}
-          setFilter={setFilter}
-        />
-        <WidgetsTable pageData={pageData} />
-        <Pagination
-          totalElements={widgetTemplates?.totalElements}
-          handleChange={handleChange}
-        />
-      </ContentWrapper>
-    </WrapperBox>
+      <WidgetsTable pageData={pageData} />
+      <Pagination
+        totalElements={widgetTemplates?.totalElements}
+        handleChange={handleChange}
+      />
+    </>
   );
 };
 

@@ -1,11 +1,9 @@
 'use client';
 
-import { Header } from '@/src/components/Header/Header';
 import { MyProfileCard } from '@/src/components/MyProfile/MyProfileCard';
 import { MyProfileLogs } from '@/src/components/MyProfile/MyProfileLogs';
 import { MyProfileNotification } from '@/src/components/MyProfile/MyProfileNotification';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { Box } from '@mui/system';
 import { useEffect, useState } from 'react';
 import { store } from '@/src/store/store';
@@ -19,7 +17,6 @@ import { useQuery } from 'react-query';
 import { getUserRequest } from '@/src/requests/getUserRequest';
 import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { checkRole } from '@/src/requests/checkRole';
 
 export default function MyProfile(): JSX.Element {
@@ -75,7 +72,7 @@ export default function MyProfile(): JSX.Element {
   const company: Company = useSelector((state: State) => state.company);
 
   return (
-    <WrapperBox>
+    <>
       {/* {errorList.map((error, index) => (
         <CustomSnackBar
           key={index}
@@ -83,46 +80,36 @@ export default function MyProfile(): JSX.Element {
           handleClose={() => handleCloseSnackBar(index)}
         />
       ))} */}
-      <SidebarProcedural
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
-      />
-      <ContentWrapper>
-        <Header
-          openSearch={true}
-          setBarOpen={setBarOpen}
-          useDepartmentMenu
-        />
+
+      <Box
+        sx={{
+          height: '90vh',
+          overflowY: 'scroll',
+          '&::-webkit-scrollbar': {
+            display: 'none'
+          }
+        }}
+      >
         <Box
           sx={{
-            height: '90vh',
-            overflowY: 'scroll',
-            '&::-webkit-scrollbar': {
-              display: 'none'
-            }
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: '42px 40px 43px 40px'
           }}
         >
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '42px 40px 43px 40px'
-            }}
-          >
-            <TypographyMontserrat500 sx={{ fontSize: '32px' }}>
-              My profile
-            </TypographyMontserrat500>
-          </Box>
-          <MyProfileCard
-            user={user}
-            role={role}
-            companyName={company.name}
-          />
-          <MyProfileLogs />
-          <MyProfileNotification />
+          <TypographyMontserrat500 sx={{ fontSize: '32px' }}>
+            My profile
+          </TypographyMontserrat500>
         </Box>
-      </ContentWrapper>
-    </WrapperBox>
+        <MyProfileCard
+          user={user}
+          role={role}
+          companyName={company.name}
+        />
+        <MyProfileLogs />
+        <MyProfileNotification />
+      </Box>
+    </>
   );
 }

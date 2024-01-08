@@ -10,11 +10,13 @@ import { sanitizePath } from '@/src/helpers/basePrefix';
 export const SidebarSingleElement = ({
   sidebarElement,
   barOpen,
-  setBarOpen
+  setBarOpen,
+  pathname
 }: {
   sidebarElement: SidebarElementInterface;
   barOpen: boolean;
   setBarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  pathname?: string;
 }) => {
   const containsTree: boolean = sidebarElement.subElements.length > 0;
 
@@ -61,6 +63,10 @@ export const SidebarSingleElement = ({
       setUrl(link.replace('/lowcode', ''));
     }
   }, []);
+  // console.log(
+  //   sidebarElement.path === url ||
+  //     sidebarElement.path === `${url}/?departmentId=${depId}`
+  // );
 
   return (
     <Stack
@@ -86,8 +92,10 @@ export const SidebarSingleElement = ({
               justifyContent: 'start',
               alignItems: 'center',
               '&::before':
-                sidebarElement.path === url ||
-                sidebarElement.path === `${url}/?departmentId=${depId}`
+                // sidebarElement.path === url ||
+                // sidebarElement.path === `${url}/?departmentId=${depId}`
+                sidebarElement.path === pathname ||
+                sidebarElement.path === `${pathname}/?departmentId=${depId}`
                   ? {
                       content: '""',
                       position: 'absolute',
@@ -108,8 +116,10 @@ export const SidebarSingleElement = ({
               width: '100%',
               height: '100%',
               '&::before':
-                sidebarElement.path === url ||
-                sidebarElement.path === `${url}/?departmentId=${depId}`
+                // sidebarElement.path === url ||
+                // sidebarElement.path === `${url}/?departmentId=${depId}`
+                sidebarElement.path === pathname ||
+                sidebarElement.path === `${pathname}/?departmentId=${depId}`
                   ? {
                       content: '""',
                       position: 'absolute',
@@ -196,8 +206,10 @@ export const SidebarSingleElement = ({
               justifyContent: 'start',
               alignItems: 'center',
               '&::before':
-                sidebarElement.path === url ||
-                sidebarElement.path === `${url}/?departmentId=${depId}`
+                // sidebarElement.path === url ||
+                // sidebarElement.path === `${url}/?departmentId=${depId}`
+                sidebarElement.path === pathname ||
+                sidebarElement.path === `${pathname}/?departmentId=${depId}`
                   ? {
                       content: '""',
                       position: 'absolute',
@@ -286,6 +298,7 @@ export const SidebarSingleElement = ({
                 }}
               >
                 <SidebarSingleElement
+                  pathname={pathname}
                   sidebarElement={subElement}
                   barOpen={barOpen}
                   setBarOpen={setBarOpen}

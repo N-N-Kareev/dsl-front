@@ -19,10 +19,12 @@ import { SidebarSingleElement } from './SidebarSingleElement';
 
 export const SidebarProcedural = ({
   barOpen,
-  setBarOpen
+  setBarOpen,
+  pathname
 }: {
   barOpen: boolean;
   setBarOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  pathname?: string;
 }): JSX.Element => {
   const departments: Department[] = useSelector(
     (state: State) => state.departments
@@ -112,6 +114,7 @@ export const SidebarProcedural = ({
         {sidebarElementsConstructed.map((sidebarElement, sidebarElementKey) => {
           return (
             <SidebarSingleElement
+              pathname={pathname}
               key={sidebarElementKey}
               sidebarElement={sidebarElement}
               barOpen={barOpen}

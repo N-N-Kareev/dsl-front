@@ -19,38 +19,28 @@ export default function ViewingDashboard(): JSX.Element {
   const router = useRouter();
 
   return (
-    <WrapperBox>
-      <SidebarProcedural
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
-      />
-      <ContentWrapper sx={{ paddingBottom: '40px' }}>
-        <Header
-          openSearch={false}
-          setBarOpen={setBarOpen}
-        />
-        <DashboardSubHeader />
-        <Stack
-          direction={'row'}
-          sx={{
-            width: '100%',
-            height: '100%',
-            backgroundColor: '#10161C80',
-            padding: '26px',
-            justifyContent: 'start',
-            alignItems: 'end'
+    <>
+      <DashboardSubHeader />
+      <Stack
+        direction={'row'}
+        sx={{
+          width: '100%',
+          height: '100%',
+          backgroundColor: '#10161C80',
+          padding: '26px',
+          justifyContent: 'start',
+          alignItems: 'end'
+        }}
+      >
+        <WhiteIconButton
+          disableTouchRipple={true}
+          onClick={() => {
+            router.push(sanitizePath('/viewing_dashboard_full/1'));
           }}
         >
-          <WhiteIconButton
-            disableTouchRipple={true}
-            onClick={() => {
-              router.push(sanitizePath('/viewing_dashboard_full/1'));
-            }}
-          >
-            <FullScreenGreyIcon />
-          </WhiteIconButton>
-        </Stack>
-      </ContentWrapper>
-    </WrapperBox>
+          <FullScreenGreyIcon />
+        </WhiteIconButton>
+      </Stack>
+    </>
   );
 }
