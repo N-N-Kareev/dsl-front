@@ -29,6 +29,7 @@ export const createCompanyRequest = async (
       if (response.status === 200) {
         return data;
       } else {
+        if ( window.location.href === `${process.env.NEXT_PUBLIC_REDIRECT_URL}create_company`) return null
         window.location.href = `${process.env.NEXT_PUBLIC_REDIRECT_URL}create_company`;
       }
     } catch (e) {
