@@ -39,24 +39,24 @@ export default function Employee(): JSX.Element {
     weekStart: 1
   });
 
-  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(['dataCompany', false], () =>
-    getCompanyRequest(false)
-  );
+  // const { error } = useQuery(['dataCompany', false], () =>
+  //   getCompanyRequest(false)
+  // );
 
-  const handleCloseSnackBar = () => {
-    setOpenSnackBar(false);
-  };
+  // const handleCloseSnackBar = () => {
+  //   setOpenSnackBar(false);
+  // };
 
   return (
     <WrapperBox>
-      {!!error && openSnackBar && (
+      {/* {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of company'
           handleClose={handleCloseSnackBar}
         />
-      )}
+      )} */}
       <SidebarProcedural
         barOpen={barOpen}
         setBarOpen={setBarOpen}

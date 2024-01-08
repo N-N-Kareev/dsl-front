@@ -7,6 +7,7 @@ export const createCompanyRequest = async (
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
+  const draftId = sessionStorage.getItem('companyDraftId');
 
   if (!accessToken) {
     window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
@@ -18,19 +19,23 @@ export const createCompanyRequest = async (
     };
 
     try {
-      const response: Response = await fetch(`${API_URL}/companies`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ name, email, phone, address, website })
-      });
+      const response: Response = await fetch(
+        `${API_URL}/company_drafts/${draftId}?publish=true`,
+        {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({ name, email, phone, address, website })
+        }
+      );
 
       const data = await response.json();
 
       if (response.status === 200) {
+        window.location.href = `${process.env.NEXT_PUBLIC_REDIRECT_URL}general`;
         return data;
       } else {
-        if ( window.location.href === `${process.env.NEXT_PUBLIC_REDIRECT_URL}create_company`) return null
-        window.location.href = `${process.env.NEXT_PUBLIC_REDIRECT_URL}create_company`;
+        alert(data.message);
+        return null;
       }
     } catch (e) {
       return console.log(e);

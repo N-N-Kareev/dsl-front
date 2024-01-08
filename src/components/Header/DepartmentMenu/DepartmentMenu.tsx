@@ -42,22 +42,22 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
     setAnchorElMenu(null);
   };
 
-  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery('dataCompany', getDepartmentRequest);
+  // const { error } = useQuery('dataCompany', getDepartmentRequest);
 
-  const handleCloseSnackBar = () => {
-    setOpenSnackBar(false);
-  };
+  // const handleCloseSnackBar = () => {
+  //   setOpenSnackBar(false);
+  // };
 
   return (
     <Stack sx={{ height: '44px' }}>
-      {!!error && openSnackBar && (
+      {/* {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of department'
           handleClose={handleCloseSnackBar}
         />
-      )}
+      )} */}
       <Button
         id='optionsWidgetsMenu-btn'
         onClick={handleMenuOpen}

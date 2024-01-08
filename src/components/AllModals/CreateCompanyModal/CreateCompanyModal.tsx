@@ -8,13 +8,15 @@ import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
   BigLightBlueButton,
+  IconButtonWithoutBackground,
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 import { Modal, Stack } from '@mui/material';
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, useRef, useState } from 'react';
 import { useQuery } from 'react-query';
 import { CustomSnackBar } from '../../CustomSnackBar/CustomSnackBar';
+import { addCompanyLogo } from '@/src/requests/addCompanyLogo';
 
 export const CreateCompanyModal = ({
   openModal,
@@ -49,15 +51,27 @@ export const CreateCompanyModal = ({
     setWebsite(e.target.value);
   };
 
-  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(
-    ['dataCompany', name, email, phone, address, website],
-    () => createCompanyRequest(name, email, phone, address, website)
-  );
+  // const { error } = useQuery(
+  //   ['dataCompany', name, email, phone, address, website],
+  //   () => createCompanyRequest(name, email, phone, address, website)
+  // );
 
-  const handleCloseSnackBar = () => {
-    setOpenSnackBar(false);
+  // const handleCloseSnackBar = () => {
+  //   setOpenSnackBar(false);
+  // };
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [avatar, setAvatar] = useState<File | null>(null);
+
+  const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      const file = event.target.files[0];
+      setAvatar(file);
+      console.log('Выбранный файл:', file);
+    }
   };
 
   return (
@@ -81,12 +95,12 @@ export const CreateCompanyModal = ({
           borderRadius: '12px'
         }}
       >
-        {!!error && openSnackBar && (
+        {/* {!!error && openSnackBar && (
           <CustomSnackBar
             title='Error while executing request of company'
             handleClose={handleCloseSnackBar}
           />
-        )}
+        )} */}
         <Stack
           flexDirection={'column'}
           gap={'24px'}
@@ -99,8 +113,15 @@ export const CreateCompanyModal = ({
             flexDirection={'row'}
             sx={{ alignItems: 'center' }}
           >
-            <Stack
-              flexDirection={'row'}
+            <input
+              type='file'
+              accept='image/*'
+              ref={fileInputRef}
+              style={{ display: 'none' }}
+              onChange={handleFileInputChange}
+            />
+            <IconButtonWithoutBackground
+              disableTouchRipple={true}
               sx={{
                 backgroundColor: '#727170',
                 width: '100px',
@@ -108,14 +129,37 @@ export const CreateCompanyModal = ({
                 borderRadius: '12px',
                 alignItems: 'center',
                 justifyContent: 'center',
-                marginRight: '24px'
+                marginRight: '24px',
+                backgroundImage: avatar
+                  ? `url(${URL.createObjectURL(avatar)})`
+                  : 'none',
+                backgroundSize: 'contain',
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'center',
+                '&:active': {
+                  backgroundColor: '#727170'
+                },
+                '&:hover': {
+                  backgroundColor: '#727170'
+                }
+              }}
+              onClick={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.click();
+                }
               }}
             >
-              <EmptyImageIcon />
-            </Stack>
+              {!avatar && <EmptyImageIcon />}
+            </IconButtonWithoutBackground>
+
             <BigLightBlueButton
               sx={{ width: '170px', height: '44px' }}
               disableTouchRipple={true}
+              onClick={async () => {
+                if (avatar) {
+                  await addCompanyLogo(avatar);
+                }
+              }}
             >
               <TypographyMontserrat500
                 textTransform={'initial'}

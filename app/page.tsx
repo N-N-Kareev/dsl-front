@@ -14,15 +14,15 @@ export default function Home() {
     store.dispatch(getCompany(true));
   }, []);
 
-  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(['dataCompany', true], () =>
-    getCompanyRequest(true)
-  );
+  // const { error } = useQuery(['dataCompany', true], () =>
+  //   getCompanyRequest(true)
+  // );
 
-  const handleCloseSnackBar = () => {
-    setOpenSnackBar(false);
-  };
+  // const handleCloseSnackBar = () => {
+  //   setOpenSnackBar(false);
+  // };
 
   return (
     <Box
@@ -33,12 +33,12 @@ export default function Home() {
         height: '100vh'
       }}
     >
-      {!!error && openSnackBar && (
+      {/* {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of company'
           handleClose={handleCloseSnackBar}
         />
-      )}
+      )} */}
       <SignIn />
     </Box>
   );

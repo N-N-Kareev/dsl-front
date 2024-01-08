@@ -68,17 +68,17 @@ export default function Scripts(): JSX.Element {
     }
   };
 
-  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(['dataDashboards', page], () => {
-    if (departmentId) {
-      getScriptsRequest(page, departmentId);
-    }
-  });
+  // const { error } = useQuery(['dataDashboards', page], () => {
+  //   if (departmentId) {
+  //     getScriptsRequest(page, departmentId);
+  //   }
+  // });
 
-  const handleCloseSnackBar = () => {
-    setOpenSnackBar(false);
-  };
+  // const handleCloseSnackBar = () => {
+  //   setOpenSnackBar(false);
+  // };
 
   if (!departmentId) {
     return <Loading />;
@@ -86,12 +86,12 @@ export default function Scripts(): JSX.Element {
 
   return (
     <WrapperBox>
-      {!!error && openSnackBar && (
+      {/* {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of scripts'
           handleClose={handleCloseSnackBar}
         />
-      )}
+      )} */}
       <SidebarProcedural
         barOpen={barOpen}
         setBarOpen={setBarOpen}
