@@ -60,24 +60,24 @@ const WidgetEditor = () => {
     setDescription(widgetTemplate.description);
   }, [widgetTemplate]);
 
-  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(['dataWidgetTemplate', widgetTemplateId], () =>
-    getWidgetTemplateById(widgetTemplateId)
-  );
+  // const { error } = useQuery(['dataWidgetTemplate', widgetTemplateId], () =>
+  //   getWidgetTemplateById(widgetTemplateId)
+  // );
 
-  const handleCloseSnackBar = () => {
-    setOpenSnackBar(false);
-  };
+  // const handleCloseSnackBar = () => {
+  //   setOpenSnackBar(false);
+  // };
 
   return (
     <>
-      {!!error && openSnackBar && (
+      {/* {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of widget template'
           handleClose={handleCloseSnackBar}
         />
-      )}
+      )} */}
 
       <WidgetEditorSubHeader
         pageName='Widgets'

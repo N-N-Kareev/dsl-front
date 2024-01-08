@@ -35,30 +35,30 @@ export default function Employee(): JSX.Element {
     weekStart: 1
   });
 
-  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(['dataCompany', false], () =>
-    getCompanyRequest(false)
-  );
+  // const { error } = useQuery(['dataCompany', false], () =>
+  //   getCompanyRequest(false)
+  // );
 
-  const handleCloseSnackBar = () => {
-    setOpenSnackBar(false);
-  };
+  // const handleCloseSnackBar = () => {
+  //   setOpenSnackBar(false);
+  // };
 
   return (
-    <LocalizationProvider dateAdapter={AdapterDayjs}>
-      {!!error && openSnackBar && (
+    <LocalizationProvider>
+      {/* {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of company'
           handleClose={handleCloseSnackBar}
         />
-      )}
-      {!!error && openSnackBar && (
+      )} */}
+      {/* {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of company'
           handleClose={handleCloseSnackBar}
         />
-      )}
+      )} */}
       <EmployeeHeader companyName={company.name} />
       <EmployeeSearchBar
         value={searchValue}

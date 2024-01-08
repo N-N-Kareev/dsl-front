@@ -74,13 +74,13 @@ export default function GeneralPage(): JSX.Element {
 
   return (
     <>
-      {errorList.map((error, index) => (
+      {/* {errorList.map((error, index) => (
         <CustomSnackBar
           key={index}
           handleClose={() => handleCloseSnackBar(index)}
           title={error}
         />
-      ))}
+      ))} */}
       <Grid
         display={'grid'}
         gridTemplateRows={'auto 1fr'}
@@ -89,7 +89,6 @@ export default function GeneralPage(): JSX.Element {
           height: '100%'
         }}
       >
-        {' '}
         <GeneralSubHeader
           name={user.firstName}
           companyName={company.name}

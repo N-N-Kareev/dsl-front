@@ -38,75 +38,78 @@ export default function MyProfile(): JSX.Element {
     store.dispatch(getCompany(false));
     store.dispatch(getUser());
   }, []);
-  const [errorList, setErrorList] = useState<string[]>([]);
+  // const [errorList, setErrorList] = useState<string[]>([]);
 
-  const { error: isErrorUser } = useQuery('dataUser', getUserRequest);
-  const { error: isErrorCompany } = useQuery(['dataCompany', false], () =>
-    getCompanyRequest(false)
-  );
+  // const { error: isErrorUser } = useQuery('dataUser', getUserRequest);
+  // const { error: isErrorCompany } = useQuery(['dataCompany', false], () =>
+  //   getCompanyRequest(false)
+  // );
 
-  useEffect(() => {
-    if (isErrorUser) {
-      setErrorList((prevErrors) => [
-        ...prevErrors,
-        'Error while executing request of user'
-      ]);
-    }
-    if (isErrorCompany) {
-      setErrorList((prevErrors) => [
-        ...prevErrors,
-        'Error while executing request of company'
-      ]);
-    }
-  }, [isErrorUser, isErrorCompany]);
+  // useEffect(() => {
+  //   if (isErrorUser) {
+  //     setErrorList((prevErrors) => [
+  //       ...prevErrors,
+  //       'Error while executing request of user'
+  //     ]);
+  //   }
+  //   if (isErrorCompany) {
+  //     setErrorList((prevErrors) => [
+  //       ...prevErrors,
+  //       'Error while executing request of company'
+  //     ]);
+  //   }
+  // }, [isErrorUser, isErrorCompany]);
 
-  const handleCloseSnackBar = (index: number) => {
-    setErrorList((prevErrors) => {
-      const updatedErrors = [...prevErrors];
-      updatedErrors.splice(index, 1);
-      return updatedErrors;
-    });
-  };
+  // const handleCloseSnackBar = (index: number) => {
+  //   setErrorList((prevErrors) => {
+  //     const updatedErrors = [...prevErrors];
+  //     updatedErrors.splice(index, 1);
+  //     return updatedErrors;
+  //   });
+  // };
 
   const user: User = useSelector((state: State) => state.user);
   const company: Company = useSelector((state: State) => state.company);
 
   return (
-    <Box
-      sx={{
-        height: '90vh',
-        overflowY: 'scroll',
-        '&::-webkit-scrollbar': {
-          display: 'none'
-        }
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '42px 40px 43px 40px'
-        }}
-      >
-        <TypographyMontserrat500 sx={{ fontSize: '32px' }}>
-          My profile
-        </TypographyMontserrat500>
-      </Box>
-      <MyProfileCard
-        user={user}
-        role={role}
-        companyName={company.name}
-      />
-      <MyProfileLogs />
-      <MyProfileNotification />{' '}
-      {errorList.map((error, index) => (
+    <>
+      {/* {errorList.map((error, index) => (
         <CustomSnackBar
           key={index}
           title={error}
           handleClose={() => handleCloseSnackBar(index)}
         />
-      ))}
-    </Box>
+      ))} */}
+
+      <Box
+        sx={{
+          height: '90vh',
+          overflowY: 'scroll',
+          '&::-webkit-scrollbar': {
+            display: 'none'
+          }
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: '42px 40px 43px 40px'
+          }}
+        >
+          <TypographyMontserrat500 sx={{ fontSize: '32px' }}>
+            My profile
+          </TypographyMontserrat500>
+        </Box>
+        <MyProfileCard
+          user={user}
+          role={role}
+          companyName={company.name}
+        />
+        <MyProfileLogs />
+        <MyProfileNotification />
+      </Box>
+    </>
   );
 }

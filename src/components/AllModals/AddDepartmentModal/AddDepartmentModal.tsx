@@ -29,15 +29,15 @@ const AddDepartmentModal = ({
     setName(e.target.value);
   };
 
-  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(['dataDepartment', name], () =>
-    createDepartmentRequest(name)
-  );
+  // const { error } = useQuery(['dataDepartment', name], () =>
+  //   createDepartmentRequest(name)
+  // );
 
-  const handleCloseSnackBar = () => {
-    setOpenSnackBar(false);
-  };
+  // const handleCloseSnackBar = () => {
+  //   setOpenSnackBar(false);
+  // };
 
   return (
     <Modal
@@ -58,12 +58,12 @@ const AddDepartmentModal = ({
           borderRadius: '12px'
         }}
       >
-        {!!error && openSnackBar && (
+        {/* {!!error && openSnackBar && (
           <CustomSnackBar
             title='Error while executing request of department'
             handleClose={handleCloseSnackBar}
           />
-        )}
+        )} */}
         <Stack
           flexDirection={'column'}
           sx={{ width: '100%' }}
