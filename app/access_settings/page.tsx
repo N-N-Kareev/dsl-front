@@ -33,24 +33,24 @@ export default function AccessSettings(): JSX.Element {
 
   const company: Company = useSelector((state: State) => state.company);
 
-  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(['dataCompany', false], () =>
-    getCompanyRequest(false)
-  );
+  // const { error } = useQuery(['dataCompany', false], () =>
+  //   getCompanyRequest(false)
+  // );
 
-  const handleCloseSnackBar = () => {
-    setOpenSnackBar(false);
-  };
+  // const handleCloseSnackBar = () => {
+  //   setOpenSnackBar(false);
+  // };
 
   return (
     <WrapperBox>
-      {!!error && openSnackBar && (
+      {/* {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of company'
           handleClose={handleCloseSnackBar}
         />
-      )}
+      )} */}
       <SidebarProcedural
         barOpen={barOpen}
         setBarOpen={setBarOpen}

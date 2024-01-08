@@ -8,6 +8,7 @@ export interface Company {
   phone: string;
   address: string;
   website: string;
+  logoUrl?: string;
 }
 
 export const companySlice = createSlice({

@@ -61,15 +61,15 @@ export const ModalDashboard = ({
     setFilteredData(dashboards.content);
   };
 
-  const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
+  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
-  const { error } = useQuery(['dataDashboards', page], () =>
-    getDashboardsRequest(page, departmentId)
-  );
+  // const { error } = useQuery(['dataDashboards', page], () =>
+  //   getDashboardsRequest(page, departmentId)
+  // );
 
-  const handleCloseSnackBar = () => {
-    setOpenSnackBar(false);
-  };
+  // const handleCloseSnackBar = () => {
+  //   setOpenSnackBar(false);
+  // };
 
   if (!departmentId) {
     return <Loading />;
@@ -77,12 +77,12 @@ export const ModalDashboard = ({
 
   return (
     <Stack>
-      {!!error && openSnackBar && (
+      {/* {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of dashboards'
           handleClose={handleCloseSnackBar}
         />
-      )}
+      )} */}
       <Stack
         flexDirection={'row'}
         sx={{

@@ -40,53 +40,53 @@ export default function GeneralPage(): JSX.Element {
   const user: User = useSelector((state: State) => state.user);
   const company: Company = useSelector((state: State) => state.company);
 
-  const [errorList, setErrorList] = useState<string[]>([]);
+  // const [errorList, setErrorList] = useState<string[]>([]);
 
-  const { error: isErrorUser } = useQuery('dataUser', getUserRequest);
-  const { error: isErrorRole } = useQuery('dataRole', checkRole);
-  const { error: isErrorCompany } = useQuery(['dataCompany', false], () =>
-    getCompanyRequest(false)
-  );
+  // const { error: isErrorUser } = useQuery('dataUser', getUserRequest);
+  // const { error: isErrorRole } = useQuery('dataRole', checkRole);
+  // const { error: isErrorCompany } = useQuery(['dataCompany', false], () =>
+  //   getCompanyRequest(false)
+  // );
 
-  useEffect(() => {
-    if (isErrorUser) {
-      setErrorList((prevErrors) => [
-        ...prevErrors,
-        'Error while executing request of user'
-      ]);
-    }
-    if (isErrorCompany) {
-      setErrorList((prevErrors) => [
-        ...prevErrors,
-        'Error while executing request of company'
-      ]);
-    }
+  // useEffect(() => {
+  //   if (isErrorUser) {
+  //     setErrorList((prevErrors) => [
+  //       ...prevErrors,
+  //       'Error while executing request of user'
+  //     ]);
+  //   }
+  //   if (isErrorCompany) {
+  //     setErrorList((prevErrors) => [
+  //       ...prevErrors,
+  //       'Error while executing request of company'
+  //     ]);
+  //   }
 
-    if (isErrorRole) {
-      setErrorList((prevErrors) => [
-        ...prevErrors,
-        'Error while executing request of role'
-      ]);
-    }
-  }, [isErrorUser, isErrorCompany]);
+  //   if (isErrorRole) {
+  //     setErrorList((prevErrors) => [
+  //       ...prevErrors,
+  //       'Error while executing request of role'
+  //     ]);
+  //   }
+  // }, [isErrorUser, isErrorCompany]);
 
-  const handleCloseSnackBar = (index: number) => {
-    setErrorList((prevErrors) => {
-      const updatedErrors = [...prevErrors];
-      updatedErrors.splice(index, 1);
-      return updatedErrors;
-    });
-  };
+  // const handleCloseSnackBar = (index: number) => {
+  //   setErrorList((prevErrors) => {
+  //     const updatedErrors = [...prevErrors];
+  //     updatedErrors.splice(index, 1);
+  //     return updatedErrors;
+  //   });
+  // };
 
   return (
     <WrapperBox>
-      {errorList.map((error, index) => (
+      {/* {errorList.map((error, index) => (
         <CustomSnackBar
           key={index}
           handleClose={() => handleCloseSnackBar(index)}
           title={error}
         />
-      ))}
+      ))} */}
       <SidebarProcedural
         barOpen={barOpen}
         setBarOpen={setBarOpen}
