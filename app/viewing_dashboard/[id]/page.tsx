@@ -3,7 +3,6 @@
 import { FullScreenGreyIcon } from '@/public/icons/FullScreenGrey.icon';
 import { DashboardSubHeader } from '@/src/components/AllSubHeaders/DashboardSubHeader/DashboardSubHeader';
 import { Header } from '@/src/components/Header/Header';
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import {
   ContentWrapper,
@@ -15,7 +14,6 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 export default function ViewingDashboard(): JSX.Element {
-  const [barOpen, setBarOpen] = useState<boolean>(true);
   const router = useRouter();
 
   return (

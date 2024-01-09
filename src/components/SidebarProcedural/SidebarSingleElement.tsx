@@ -69,7 +69,6 @@ export const SidebarSingleElement = ({
   // if (isLoading) {
   //   return null;
   // }
-  console.log(pathname);
   return (
     <Stack
       flexDirection={'column'}
