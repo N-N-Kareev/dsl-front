@@ -44,6 +44,8 @@ export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
 
   const roles: RolesData = useSelector((state: State) => state.roles);
 
+  console.log(roles);
+
   if (!roles) {
     return <Loading />;
   }

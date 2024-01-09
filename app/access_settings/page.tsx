@@ -18,16 +18,43 @@ import { State } from '@/src/store/initialState';
 import { useQuery } from 'react-query';
 import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
+import { useSearchParams } from 'next/navigation';
+import { getRoles } from '@/src/store/actions/getRoles';
+import { RolesData } from '@/src/store/counter/rolesSlice';
+import { Loading } from '@/src/components/Loading/Loading';
 
 export default function AccessSettings(): JSX.Element {
-  const [activeButton, setActiveButton] = useState<string>('Administrator');
   const [createRole, setCreateRole] = useState<boolean>(false);
+  const [activeButton, setActiveButton] = useState<string>('');
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     store.dispatch(getCompany(false));
   }, []);
 
+  useEffect(() => {
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(getRoles(departmentId));
+    }
+  }, [departmentId]);
+
   const company: Company = useSelector((state: State) => state.company);
+  const roles: RolesData = useSelector((state: State) => state.roles);
+
+  useEffect(() => {
+    if (roles.content) {
+      setActiveButton(roles.content[0].name);
+    }
+  }, [roles]);
 
   // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
 
@@ -38,6 +65,10 @@ export default function AccessSettings(): JSX.Element {
   // const handleCloseSnackBar = () => {
   //   setOpenSnackBar(false);
   // };
+
+  if (!roles) {
+    return <Loading />;
+  }
 
   return (
     <>
@@ -71,18 +102,18 @@ export default function AccessSettings(): JSX.Element {
             gap: '4px'
           }}
         >
-          {buttons.map((item, index) => (
+          {roles.content?.map((item) => (
             <TabMUIButton
-              key={index}
-              selected={activeButton === item}
-              onClick={() => setActiveButton(item)}
+              key={item.id}
+              selected={activeButton === item.name}
+              onClick={() => setActiveButton(item.name)}
               sx={{
                 padding: '0',
                 margin: '0'
               }}
             >
               <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                {item}
+                {item.name}
               </TypographyMontserrat500>
             </TabMUIButton>
           ))}

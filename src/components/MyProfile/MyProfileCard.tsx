@@ -40,7 +40,7 @@ export const MyProfileCard = ({
       >
         <Avatar
           alt={user.firstName}
-          src='/static/images/avatar/1.jpg'
+          src={user?.logoUrl}
           sx={{ width: 180, height: 180 }}
         />
         <Stack sx={{ gap: '15px', width: '100%' }}>

@@ -15,8 +15,6 @@ const DepartmentAddButton = ({ isAvaliable }: { isAvaliable?: boolean }) => {
     setOpenDepartmentModal(false);
   };
 
-  console.log(departmnetDraftId);
-
   return (
     <>
       <AddDepartmentModal
