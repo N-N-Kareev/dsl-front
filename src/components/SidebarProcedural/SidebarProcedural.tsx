@@ -25,7 +25,7 @@ export const SidebarProcedural = ({
 }: {
   barOpen: boolean;
   setBarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  pathname?: string;
+  pathname: string;
 }): JSX.Element => {
   const departments: Department[] = useSelector(
     (state: State) => state.departments

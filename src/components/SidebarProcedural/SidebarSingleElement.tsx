@@ -4,7 +4,7 @@ import { SidebarElementInterface } from './interfaces';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { checkRole } from '@/src/requests/checkRole';
 
@@ -18,9 +18,18 @@ export const SidebarSingleElement = ({
   sidebarElement: SidebarElementInterface;
   barOpen: boolean;
   setBarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  pathname?: string;
+  pathname: string;
   role: string;
 }) => {
+  const arr = [
+    '/script_editor',
+    '/widget_editor',
+    '/scripts',
+    '/widgets',
+    '/dashboards',
+    '/scripts_library',
+    '/storage_list'
+  ];
   const containsTree: boolean = sidebarElement.subElements.length > 0;
   const depParams = useSearchParams();
   const depId = depParams.get('departmentId');
@@ -41,6 +50,7 @@ export const SidebarSingleElement = ({
       ? sidebarElement.opened !== undefined && sidebarElement.opened
       : null
   );
+  // const pathname = usePathname();
 
   const toggleExpanded = (currentExpand: boolean) => {
     if (!currentExpand) {
@@ -68,7 +78,7 @@ export const SidebarSingleElement = ({
   // if (isLoading) {
   //   return null;
   // }
-
+  console.log(pathname);
   return (
     <Stack
       flexDirection={'column'}
@@ -161,8 +171,15 @@ export const SidebarSingleElement = ({
                       toggleExpanded(expanded);
                     }
                   : () => {
+                      console.log(arr.includes(pathname));
                       sidebarElement.path !== '/404'
-                        ? router.push(sanitizePath(sidebarElement.path))
+                        ? arr.includes(pathname)
+                          ? router.push(sanitizePath(`${sidebarElement.path}`))
+                          : router.push(
+                              sanitizePath(
+                                `${sidebarElement.path}?departmentId=${depId}`
+                              )
+                            )
                         : {};
                     }
               }
