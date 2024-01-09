@@ -28,7 +28,12 @@ export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
     seeEmployee
   } = props;
   return (
-    <TableRowStyled sx={{ width: '100%' }}>
+    <TableRowStyled
+      sx={{
+        width: '100%',
+        height: '64px'
+      }}
+    >
       <TableCellStyled
         sx={{
           pl: '34px'
@@ -40,23 +45,11 @@ export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
           </TypographyMontserrat500>
         </BlueLink>
       </TableCellStyled>
-      <TableCellStyled
-        align='center'
-        sx={{ width: '' }}
-      >
-        {date}
-      </TableCellStyled>
+      <TableCellStyled align='center'>{date}</TableCellStyled>
       {isAllActivities && seeEmployee && (
         <TableCellStyled align='center'>{employee}</TableCellStyled>
       )}
-      <TableCellStyled
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center'
-        }}
-        align='center'
-      >
+      <TableCellStyled align='center'>
         {action}
         &nbsp;
         <BlueLink sx={{ '&:hover': { cursor: 'pointer' } }}>

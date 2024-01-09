@@ -16,6 +16,7 @@ import { getUserRequest } from '@/src/requests/getUserRequest';
 import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { useRouter } from 'next/router';
+import { Stack } from '@mui/material';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -59,7 +60,12 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
           useDepartmentMenu={useDepartmentMenuPath.includes(pathname)}
           addDepartmentButton={addDepartmentButtonPath.includes(pathname)}
         />
-        {children}
+        <Stack
+          flexDirection={'column'}
+          sx={{ height: 'calc(100vh - 81px)' }}
+        >
+          {children}
+        </Stack>
       </ContentWrapper>
     </WrapperBox>
   );
