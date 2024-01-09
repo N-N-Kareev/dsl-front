@@ -27,7 +27,7 @@ export const EmployeeEditDate = ({ date }: Props) => {
         onClick={handleClick}
         sx={{
           border: '1px solid rgba(255, 255, 255, 0.15)',
-          width: '139px',
+          width: '200px',
           height: '36px',
           display: 'flex',
           justifyContent: 'space-between'

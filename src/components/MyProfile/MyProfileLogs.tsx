@@ -49,7 +49,11 @@ export const MyProfileLogs = () => {
   const slicedActivities = activities.content?.slice(0, 3);
 
   if (!slicedActivities) {
-    return <Loading />;
+    return (
+      <Box sx={{ height: '280px' }}>
+        <Loading />
+      </Box>
+    );
   }
 
   return (

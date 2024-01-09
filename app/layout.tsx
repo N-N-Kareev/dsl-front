@@ -8,6 +8,8 @@ import { store } from '@/src/store/store';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { MainLayout } from '@/src/components/MainLayout/MainLayout';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { LocalizationProvider } from '@mui/x-date-pickers';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 
 export default function RootLayout({
   children
@@ -57,7 +59,9 @@ export default function RootLayout({
             pathname.includes('viewing_dashboard_full') ? (
               <>{children}</>
             ) : (
-              <MainLayout pathname={pathname}>{children}</MainLayout>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <MainLayout pathname={pathname}>{children}</MainLayout>
+              </LocalizationProvider>
             )}
           </Provider>
         </QueryClientProvider>
