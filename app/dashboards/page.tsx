@@ -14,7 +14,6 @@ import { useQuery } from 'react-query';
 import { getDashboardsRequest } from '@/src/requests/getDashboardsRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { Loading } from '@/src/components/Loading/Loading';
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { useSearchParams } from 'next/navigation';
 
 export default function ListOfDashboards(): JSX.Element {

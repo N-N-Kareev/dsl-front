@@ -44,7 +44,6 @@ export const Header = ({
   const [filter, setFilter] = useState<Filter[] | null>(null);
   const [path, setPath] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState<string | null>(null);
-
   const router = useRouter();
 
   const searchParams = useSearchParams();
@@ -92,7 +91,6 @@ export const Header = ({
   const departments: Department[] = useSelector(
     (state: State) => state.departments
   );
-
   useEffect(() => {
     if (path && !departmentId) {
       router.push(

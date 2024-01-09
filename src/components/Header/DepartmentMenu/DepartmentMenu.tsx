@@ -29,7 +29,7 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
   useEffect(() => {
     const activeOption = departments.find((item) => item.id === departmentId);
     setMenuOption(activeOption?.name);
-  }, [departmentId, departments]);
+  }, [departmentId, departments, path]);
 
   const router = useRouter();
 

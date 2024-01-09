@@ -4,7 +4,7 @@ import { SidebarElementInterface } from './interfaces';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { checkRole } from '@/src/requests/checkRole';
 
@@ -18,7 +18,7 @@ export const SidebarSingleElement = ({
   sidebarElement: SidebarElementInterface;
   barOpen: boolean;
   setBarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  pathname?: string;
+  pathname: string;
   role: string;
 }) => {
   const containsTree: boolean = sidebarElement.subElements.length > 0;
@@ -41,6 +41,7 @@ export const SidebarSingleElement = ({
       ? sidebarElement.opened !== undefined && sidebarElement.opened
       : null
   );
+  // const pathname = usePathname();
 
   const toggleExpanded = (currentExpand: boolean) => {
     if (!currentExpand) {
@@ -68,7 +69,6 @@ export const SidebarSingleElement = ({
   // if (isLoading) {
   //   return null;
   // }
-
   return (
     <Stack
       flexDirection={'column'}
@@ -162,7 +162,13 @@ export const SidebarSingleElement = ({
                     }
                   : () => {
                       sidebarElement.path !== '/404'
-                        ? router.push(sanitizePath(sidebarElement.path))
+                        ? sidebarElement.path.includes('departmentId')
+                          ? router.push(sanitizePath(`${sidebarElement.path}`))
+                          : router.push(
+                              sanitizePath(
+                                `${sidebarElement.path}?departmentId=${depId}`
+                              )
+                            )
                         : {};
                     }
               }
