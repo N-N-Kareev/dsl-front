@@ -115,6 +115,7 @@ const GeneralPagePieChart = ({ height }: { height: string }) => {
               <Stack
                 direction={'row'}
                 alignItems={'center'}
+                gap={'14px'}
               >
                 <FiberManualRecordIcon
                   sx={{ height: '10px' }}
