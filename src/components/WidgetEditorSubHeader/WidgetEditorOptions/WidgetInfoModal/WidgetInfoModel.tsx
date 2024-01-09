@@ -111,7 +111,7 @@ export const WidgetInfoModal = ({
               size='small'
             />
           </Box>
-          <Box sx={{ mb: '14px', width: '432px' }}>
+          <Stack sx={{ mb: '14px', width: '432px', gap: '6px' }}>
             <TypographyMontserrat500 fontSize={'14px'}>
               {'Group'}
             </TypographyMontserrat500>
@@ -132,7 +132,7 @@ export const WidgetInfoModal = ({
               {inputValues.group}
               <OptionsOpenIcon />
             </Button>
-          </Box>
+          </Stack>
           <Popover
             id={id}
             open={open}

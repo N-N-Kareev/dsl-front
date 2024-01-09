@@ -34,7 +34,7 @@ export const StorageListSubHeader = ({
       }}
     >
       <TypographyMontserrat500 sx={{ fontSize: '32px' }}>
-        Storage List
+        List of storage
       </TypographyMontserrat500>
       <Stack
         flexDirection={'row'}
