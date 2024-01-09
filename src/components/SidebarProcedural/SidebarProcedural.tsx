@@ -47,18 +47,26 @@ export const SidebarProcedural = ({
   }, [departments.length != 0]);
   const [role, setRole] = useState('');
 
+  const [retryCount, setRetryCount] = useState(0);
+
   useEffect(() => {
-    const asyncCheckRole = async () => {
-      const data = await checkRole();
+    const fetchUserRole = async () => {
+      let data = await checkRole();
       if (data) {
-        setRole(() => data.name);
+        setRole(data.name);
+        setIsLoading(false);
+      } else {
+        if (retryCount < 2) {
+          setTimeout(() => {
+            setRetryCount((prev) => prev++);
+            fetchUserRole();
+          }, 500);
+        }
       }
     };
-    asyncCheckRole().finally(() => {
-      setIsLoading(false);
-    });
-  }, []);
 
+    fetchUserRole();
+  }, [retryCount]);
   return (
     <Stack
       flexDirection={'column'}
@@ -126,15 +134,7 @@ export const SidebarProcedural = ({
           gap: '1px'
         }}
       >
-        {isLoading ? (
-          <Stack
-            sx={{ height: '100vh' }}
-            alignItems={'center'}
-            justifyContent={'center'}
-          >
-            <CircularProgress />
-          </Stack>
-        ) : (
+        {role ? (
           sidebarElementsConstructed.map(
             (sidebarElement, sidebarElementKey) => {
               return (
@@ -149,6 +149,14 @@ export const SidebarProcedural = ({
               );
             }
           )
+        ) : (
+          <Stack
+            sx={{ height: '100vh' }}
+            alignItems={'center'}
+            justifyContent={'center'}
+          >
+            <CircularProgress />
+          </Stack>
         )}
       </Stack>
     </Stack>
