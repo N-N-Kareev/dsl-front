@@ -1,101 +1,109 @@
 'use client';
 import { ActivitiesHeader } from '@/src/components/Activities/ActivitiesHeader';
-import { Header } from '@/src/components/Header/Header';
-import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
-import { Stack } from '@mui/system';
-import { useEffect, useState } from 'react';
-import { dataTable } from '../../dashboard_action/constants';
-import { Pagination } from '@/src/components/Pagination/Pagination';
-import { ActionTable } from '@/src/components/AllTables/ActionTable/ActionTable';
-import {
-  allFakeData,
-  pagesFakeData,
-  scriptFakeData,
-  storageFakeData,
-  widgetFakeData
-} from '@/src/components/Activities/fakeData';
-import { FakeDataActivities } from './interaface';
-import { ActivitiesTablePages } from '@/src/components/Activities/common/ActivtiesTablePages';
 import { ActivitiesTableAll } from '@/src/components/Activities/common/ActivitiesTableAll';
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
+import { Stack } from '@mui/system';
+import { useState, useEffect } from 'react';
+import { Pagination } from '@/src/components/Pagination/Pagination';
+import { store } from '@/src/store/store';
+import { getCompany } from '@/src/store/actions/getCompany';
+import { getUser } from '@/src/store/actions/getUser';
+import { getActivities } from '@/src/store/actions/getActivities';
+import { Activitie, ActivitieData } from '@/src/store/counter/activitiesSlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { Loading } from '@/src/components/Loading/Loading';
+import { checkRole } from '@/src/requests/checkRole';
 
 const componentList = [
-  'All',
-  'widgets',
-  'dashboard',
-  'pages',
-  'scripts',
-  'storage'
+  'ALL',
+  'SCRIPT',
+  'DOCKER_IMAGE',
+  'DOCKER_CONTAINER',
+  'COMPANY',
+  'DEPARTMENT',
+  'USER',
+  'USER_INVITATION',
+  'ROLE',
+  'WIDGET_TEMPLATE',
+  'COMPONENT',
+  'WIDGET',
+  'WIDGET_COMPONENT',
+  'DASHBOARD',
+  'EVENT',
+  'STORAGE'
 ];
-export default function Activities(): JSX.Element {
-  const fakeDataForFilter: FakeDataActivities = {
-    widgets: widgetFakeData,
-    dashboard: dataTable,
-    All: allFakeData,
-    pages: pagesFakeData,
-    scripts: scriptFakeData,
-    storage: storageFakeData
-  };
-  const [barOpen, setBarOpen] = useState<boolean>(true);
+
+export default function Activities() {
   const [page, setPage] = useState<number>(1);
-  const [filter, setFilter] = useState<string>('All');
-  const [dataPage, setDataPage] = useState<any[]>([]);
-  const [filteredData, setFilteredData] = useState<any[]>([]);
+  const [filter, setFilter] = useState<string>('ALL');
+  const [dataPage, setDataPage] = useState<Activitie[]>([]);
+  const [filteredData, setFilteredData] = useState<Activitie[]>([]);
+
+  const [role, setRole] = useState<string>('');
+
   useEffect(() => {
-    setFilteredData(fakeDataForFilter[`${filter}`]);
-    setPage(1);
+    const asyncCheckRole = async () => {
+      const data = await checkRole();
+      if (data) {
+        setRole(data.name);
+      }
+    };
+
+    asyncCheckRole();
+  }, []);
+  console.log(role);
+  useEffect(() => {
+    store.dispatch(getCompany(false));
+    store.dispatch(getUser());
+  }, []);
+
+  useEffect(() => {
+    store.dispatch(getActivities(1, role === 'Administrator', filter));
   }, [filter]);
+
+  const activities: ActivitieData = useSelector(
+    (state: State) => state.activities
+  );
+
+  const user = useSelector((state: State) => state.user);
+
   useEffect(() => {
-    setDataPage(
-      page === 1
-        ? filteredData.slice(page - 1, page + 9)
-        : filteredData.slice((page - 1) * 10, page + 9)
-    );
+    setFilteredData(activities.content);
+  }, [activities.content]);
+
+  useEffect(() => {
+    setDataPage(activities.content);
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
-    setDataPage(
-      value === 1
-        ? filteredData.slice(value - 1, value + 9)
-        : filteredData.slice((value - 1) * 10, value * 10)
-    );
+    store.dispatch(getActivities(value, true, filter));
   };
-  return (
-    <WrapperBox>
-      <SidebarProcedural
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
-      />
-      <ContentWrapper>
-        <Header
-          openSearch={true}
-          setBarOpen={setBarOpen}
-        />
-        <Stack sx={{ p: '40px 40px 24px 40px' }}>
-          <ActivitiesHeader
-            name='Ivan Petrov'
-            filter={filter}
-            setFilter={setFilter}
-            componentList={componentList}
-          />
-        </Stack>
-        {filter === 'pages' && <ActivitiesTablePages dataPage={dataPage} />}
-        {['widgets', 'dashboard', 'scripts', 'storage'].includes(filter) && (
-          <ActionTable dataPage={dataPage} />
-        )}
-        {filter === 'All' && (
-          <ActivitiesTableAll
-            isAdmin={true}
-            dataPage={dataPage}
-          />
-        )}
 
-        <Pagination
-          totalElements={filteredData.length}
-          handleChange={handleChange}
+  if (!activities) {
+    <Loading />;
+  }
+
+  return (
+    <>
+      <Stack sx={{ p: '40px 40px 24px 40px' }}>
+        <ActivitiesHeader
+          isAllActivities={false}
+          name={`${user.firstName} ${user.lastName}'s`}
+          filter={filter}
+          setFilter={setFilter}
+          componentList={componentList}
         />
-      </ContentWrapper>
-    </WrapperBox>
+      </Stack>
+      <ActivitiesTableAll
+        isAdmin={false}
+        dataPage={dataPage}
+      />
+
+      <Pagination
+        totalElements={activities.totalElements}
+        handleChange={handleChange}
+      />
+    </>
   );
 }

@@ -26,9 +26,9 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
   }, [searchParams]);
 
   const [menuOption, setMenuOption] = useState<string | undefined>('');
-
   useEffect(() => {
     const activeOption = departments.find((item) => item.id === departmentId);
+    console.log(activeOption?.name);
     setMenuOption(activeOption?.name);
   }, [departmentId, departments]);
 

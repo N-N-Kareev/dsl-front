@@ -1,6 +1,6 @@
 'use client';
 
-import { IconButton, Stack } from '@mui/material';
+import { CircularProgress, IconButton, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { SidebarElementsConstructor } from './const';
 import { useSelector } from 'react-redux';
@@ -16,6 +16,7 @@ import { MenuOpenIcon } from '@/public/icons/MenuOpen.icon';
 import { SidebarElementInterface } from './interfaces';
 
 import { SidebarSingleElement } from './SidebarSingleElement';
+import { checkRole } from '@/src/requests/checkRole';
 
 export const SidebarProcedural = ({
   barOpen,
@@ -34,6 +35,7 @@ export const SidebarProcedural = ({
   const [sidebarElementsConstructed, setSidebarElementsConstructed] = useState<
     SidebarElementInterface[]
   >([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   //Sidebar element tree constructed
   useEffect(() => {
@@ -43,6 +45,19 @@ export const SidebarProcedural = ({
 
     setSidebarElementsConstructed(constructedElementTree);
   }, [departments.length != 0]);
+  const [role, setRole] = useState('');
+
+  useEffect(() => {
+    const asyncCheckRole = async () => {
+      const data = await checkRole();
+      if (data) {
+        setRole(() => data.name);
+      }
+    };
+    asyncCheckRole().finally(() => {
+      setIsLoading(false);
+    });
+  }, []);
 
   return (
     <Stack
@@ -111,17 +126,30 @@ export const SidebarProcedural = ({
           gap: '1px'
         }}
       >
-        {sidebarElementsConstructed.map((sidebarElement, sidebarElementKey) => {
-          return (
-            <SidebarSingleElement
-              pathname={pathname}
-              key={sidebarElementKey}
-              sidebarElement={sidebarElement}
-              barOpen={barOpen}
-              setBarOpen={setBarOpen}
-            />
-          );
-        })}
+        {isLoading ? (
+          <Stack
+            sx={{ height: '100vh' }}
+            alignItems={'center'}
+            justifyContent={'center'}
+          >
+            <CircularProgress />
+          </Stack>
+        ) : (
+          sidebarElementsConstructed.map(
+            (sidebarElement, sidebarElementKey) => {
+              return (
+                <SidebarSingleElement
+                  role={role}
+                  pathname={pathname}
+                  key={sidebarElementKey}
+                  sidebarElement={sidebarElement}
+                  barOpen={barOpen}
+                  setBarOpen={setBarOpen}
+                />
+              );
+            }
+          )
+        )}
       </Stack>
     </Stack>
   );
