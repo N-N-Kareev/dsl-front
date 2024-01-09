@@ -180,7 +180,7 @@ export const SidebarElementsConstructor: ({
       position: 1
     },
     {
-      path: '/all_activities',
+      path: '/activities',
       icon: <ActivitiesClock />,
       title: 'Activities',
       subElements: [],

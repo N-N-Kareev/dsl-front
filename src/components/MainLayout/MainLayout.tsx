@@ -29,10 +29,11 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
   const openSearchPath = [
     '/my_profile',
     '/employee',
-    '/all_activities',
+    '/activities',
     '/script_editor',
     '/script_editor/logs',
-    '/scripts_library'
+    '/scripts_library',
+    '/my_profile/activities'
   ];
   const useDepartmentMenuPath = [
     '/my_profile',
@@ -44,7 +45,6 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
     '/storage_list'
   ];
   const addDepartmentButtonPath = ['/general', '/dashboards'];
-  // /scripts_library
   return (
     <WrapperBox>
       <SidebarProcedural

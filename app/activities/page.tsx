@@ -33,7 +33,7 @@ const componentList = [
   'STORAGE'
 ];
 
-export default function AllActivities() {
+export default function Activities() {
   const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('ALL');
   const [dataPage, setDataPage] = useState<Activitie[]>([]);
@@ -51,7 +51,6 @@ export default function AllActivities() {
 
     asyncCheckRole();
   }, []);
-
   useEffect(() => {
     store.dispatch(getCompany(false));
     store.dispatch(getUser());
@@ -88,7 +87,7 @@ export default function AllActivities() {
     <>
       <Stack sx={{ p: '40px 40px 24px 40px' }}>
         <ActivitiesHeader
-          isAllActivities={role === 'Administrator'}
+          isAllActivities={true}
           name={`${user.firstName} ${user.lastName}'s`}
           filter={filter}
           setFilter={setFilter}
@@ -96,7 +95,7 @@ export default function AllActivities() {
         />
       </Stack>
       <ActivitiesTableAll
-        isAdmin={role === 'Administrator'}
+        isAdmin={true}
         dataPage={dataPage}
       />
 

@@ -94,8 +94,6 @@ export const Header = ({
   );
 
   useEffect(() => {
-    console.log(path, departmentId, window.location.search);
-
     if (path && !departmentId) {
       router.push(
         window.location.search
