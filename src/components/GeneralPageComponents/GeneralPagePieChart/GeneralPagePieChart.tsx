@@ -112,8 +112,18 @@ const GeneralPagePieChart = ({ height }: { height: string }) => {
               onClick={() => toggleData(index)}
               disableTouchRipple
             >
-              <FiberManualRecordIcon htmlColor={backgroundColor[index]} />
-              <TypographyMontserrat500> {item}</TypographyMontserrat500>
+              <Stack
+                direction={'row'}
+                alignItems={'center'}
+              >
+                <FiberManualRecordIcon
+                  sx={{ height: '10px' }}
+                  htmlColor={backgroundColor[index]}
+                />
+                <TypographyMontserrat500 fontSize={'14px'}>
+                  {item}
+                </TypographyMontserrat500>
+              </Stack>
             </Button>
           ))}
         </Stack>
