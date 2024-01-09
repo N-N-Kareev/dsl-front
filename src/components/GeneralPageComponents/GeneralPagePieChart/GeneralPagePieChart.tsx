@@ -111,11 +111,19 @@ const GeneralPagePieChart = ({ height }: { height: string }) => {
             <Button
               onClick={() => toggleData(index)}
               disableTouchRipple
+              sx={{
+                '&.MuiButton-root': {
+                  '&:hover': {
+                    backgroundColor: 'transparent'
+                  }
+                }
+              }}
             >
               <Stack
                 direction={'row'}
                 alignItems={'center'}
                 gap={'14px'}
+                textTransform={'initial'}
               >
                 <FiberManualRecordIcon
                   sx={{ height: '10px' }}
