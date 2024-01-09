@@ -17,8 +17,12 @@ export const rolesSlice = createSlice({
     rolesGet: (state, action: PayloadAction<RolesData>) => {
       const { payload } = action;
       return (state = { ...payload });
+    },
+    addRole: (state, action: PayloadAction<Role>) => {
+      const { payload } = action;
+      state.content.push(payload);
     }
   }
 });
 
-export const { rolesGet } = rolesSlice.actions;
+export const { rolesGet, addRole } = rolesSlice.actions;

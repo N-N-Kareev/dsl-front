@@ -17,9 +17,28 @@ import { State } from '@/src/store/initialState';
 import { useQuery } from 'react-query';
 import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
 import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
+import { useSearchParams } from 'next/navigation';
+import { getRoles } from '@/src/store/actions/getRoles';
 
 export default function Employee(): JSX.Element {
   const [searchValue, setSearchValue] = useState('');
+
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(getRoles(departmentId));
+    }
+  }, [departmentId]);
 
   useEffect(() => {
     store.dispatch(getCompany(false));
@@ -30,6 +49,7 @@ export default function Employee(): JSX.Element {
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchValue(event.target.value);
   };
+
   dayjs.extend(updateLocale);
   dayjs.updateLocale('en', {
     weekStart: 1

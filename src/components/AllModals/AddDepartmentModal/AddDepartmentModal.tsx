@@ -18,10 +18,12 @@ import { CustomSnackBar } from '../../CustomSnackBar/CustomSnackBar';
 
 const AddDepartmentModal = ({
   openModal,
-  handleCloseModal
+  handleCloseModal,
+  departmnetDraftId
 }: {
   openModal: boolean;
   handleCloseModal: () => void;
+  departmnetDraftId: string | null;
 }) => {
   const [name, setName] = useState<string>('');
 
@@ -137,7 +139,7 @@ const AddDepartmentModal = ({
             <SimpleMUIButton
               sx={{ height: '44px' }}
               onClick={() => {
-                store.dispatch(createDepartment(name));
+                store.dispatch(createDepartment(name, departmnetDraftId));
                 handleCloseModal();
               }}
             >

@@ -9,6 +9,8 @@ import { Stack } from '@mui/system';
 import { EditProfileModal } from '../AllModals/EditProfileModal/EditProfileModal';
 import { useState } from 'react';
 import { User } from '@/src/store/counter/userSlice';
+import { store } from '@/src/store/store';
+import { createUserDraftWithId } from '@/src/store/actions/createUserDraftWithId';
 
 export const MyProfileCard = ({
   companyName,
@@ -24,6 +26,7 @@ export const MyProfileCard = ({
     <TableWrapperBox>
       <EditProfileModal
         open={open}
+        userRole={role}
         handleClose={() => setOpen(false)}
       />
       <Stack
@@ -65,7 +68,9 @@ export const MyProfileCard = ({
 
             <IconButton
               disableTouchRipple
-              onClick={() => setOpen(true)}
+              onClick={() => {
+                store.dispatch(createUserDraftWithId(setOpen));
+              }}
             >
               <Pen />
             </IconButton>

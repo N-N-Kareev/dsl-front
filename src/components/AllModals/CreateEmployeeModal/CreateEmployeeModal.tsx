@@ -1,3 +1,5 @@
+'use client';
+
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { StyledBackdrop } from '@/public/style';
 import {
@@ -5,14 +7,22 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 
-import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
+import {
+  OptionsMenuItem,
+  TextFieldConfCustom
+} from '@/src/styles/muiEditorStyles';
 import {
   BigBlueButton,
   BigGreyButton,
   IconButtonWithoutBackground,
   ModaLBox
 } from '@/src/styles/muiStyledGlobal';
-import { Modal, Stack } from '@mui/material';
+import { Box, Button, Menu, Modal, Stack } from '@mui/material';
+import { useSelector } from 'react-redux';
+import { RolesData } from '@/src/store/counter/rolesSlice';
+import { State } from '@/src/store/initialState';
+import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
+import { useState } from 'react';
 
 export const CreateEmployeeModal = ({
   open,
@@ -21,6 +31,12 @@ export const CreateEmployeeModal = ({
   open: boolean;
   handleClose: () => void;
 }): JSX.Element => {
+  const roles: RolesData = useSelector((state: State) => state.roles);
+
+  const [openRoleModal, setOpenRoleModal] = useState<boolean>(false);
+  const [selectRole, setSelectRole] = useState<string>('');
+  const [selectRoleId, setSelectRoleId] = useState<string>('');
+
   return (
     <Modal
       open={open}
@@ -125,15 +141,17 @@ export const CreateEmployeeModal = ({
             sx={{
               width: '100%',
               borderRadius: '6px',
-              gap: '6px'
+              gap: '6px',
+              position: 'relative'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
               Role*
             </TypographyMontserrat500>
-            <Stack
-              direction={'row'}
+            <Button
+              disableTouchRipple={true}
               sx={{
+                flexDirection: 'row',
                 width: '100%',
                 height: '34px',
                 padding: '0 16px',
@@ -141,18 +159,152 @@ export const CreateEmployeeModal = ({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 borderRadius: '6px',
-                backgroundColor: '#FFFFFF30'
+                backgroundColor: '#FFFFFF30',
+                textTransform: 'initial',
+                '&:active': {
+                  backgroundColor: '#FFFFFF30'
+                },
+                '&:hover': {
+                  backgroundColor: '#FFFFFF30'
+                }
+              }}
+              onClick={() => {
+                setOpenRoleModal(!openRoleModal);
               }}
             >
               <TypographyMontserrat500
                 sx={{ color: '#FFFFFF70', fontSize: '13px' }}
               >
-                Choose role
+                {selectRole ? selectRole : 'Choose role'}
               </TypographyMontserrat500>
               <IconButtonWithoutBackground disableTouchRipple={true}>
                 <ArrowUpIcon />
               </IconButtonWithoutBackground>
-            </Stack>
+            </Button>
+            {openRoleModal && (
+              <Stack
+                sx={{
+                  width: '100%',
+                  height: '154px',
+                  backgroundColor: '#10161C',
+                  borderRadius: '6px',
+                  position: 'absolute',
+                  zIndex: 10,
+                  border: '1px solid #FFFFFF26',
+                  top: '70px',
+                  '&::-webkit-scrollbar': {
+                    width: '4px'
+                  },
+                  '&::-webkit-scrollbar-track': {
+                    background: 'transparent'
+                  },
+                  '&::-webkit-scrollbar-thumb': {
+                    backgroundColor: '#D9D9D9',
+                    borderRadius: '8px'
+                  },
+                  scrollbarWidth: 'thin',
+                  scrollbarColor: 'rgba(0,0,0,.1) transparent'
+                }}
+              >
+                {roles.content.map((role) => (
+                  <Button
+                    key={role.id}
+                    disableTouchRipple={true}
+                    onClick={() => {
+                      setSelectRole(role.name);
+                      setSelectRoleId(role.id);
+                      setOpenRoleModal(false);
+                    }}
+                    sx={
+                      selectRole === role.name
+                        ? {
+                            background: '#2A2B6B',
+                            backdropFilter: 'blur(2px)',
+                            '&::before': {
+                              content: '""',
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              width: '8px',
+                              height: '100%',
+                              background: '#3D3AB8'
+                            },
+                            justifyContent: 'start',
+                            alignItems: 'center',
+                            gap: '14px',
+                            height: '40px',
+                            textTransform: 'initial',
+                            '&:hover': {
+                              background: '#2A2B6B',
+                              backdropFilter: 'blur(2px)',
+                              '&::before': {
+                                content: '""',
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '8px',
+                                height: '100%',
+                                background: '#3D3AB8'
+                              }
+                            },
+                            '&:active': {
+                              background: '#2A2B6B',
+                              backdropFilter: 'blur(2px)',
+                              '&::before': {
+                                content: '""',
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '8px',
+                                height: '100%',
+                                background: '#3D3AB8'
+                              }
+                            }
+                          }
+                        : {
+                            justifyContent: 'start',
+                            alignItems: 'center',
+                            gap: '14px',
+                            height: '40px',
+                            textTransform: 'initial',
+                            '&:hover': {
+                              background: '#2A2B6B',
+                              backdropFilter: 'blur(2px)',
+                              '&::before': {
+                                content: '""',
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '8px',
+                                height: '100%',
+                                background: '#3D3AB8'
+                              }
+                            },
+                            '&:active': {
+                              background: '#2A2B6B',
+                              backdropFilter: 'blur(2px)',
+                              '&::before': {
+                                content: '""',
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '8px',
+                                height: '100%',
+                                background: '#3D3AB8'
+                              }
+                            }
+                          }
+                    }
+                  >
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '14px', marginLeft: '8px' }}
+                    >
+                      {role.name}
+                    </TypographyMontserrat500>
+                  </Button>
+                ))}
+              </Stack>
+            )}
           </Stack>
         </Stack>
         <Stack

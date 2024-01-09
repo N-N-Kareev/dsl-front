@@ -10,6 +10,9 @@ import {
   ModaLBox
 } from '@/src/styles/muiStyledGlobal';
 import { Modal, Stack } from '@mui/material';
+import { ChangeEvent, useState } from 'react';
+import { store } from '@/src/store/store';
+import { createRole } from '@/src/store/actions/createRole';
 
 export const CreateRoleModal = ({
   open,
@@ -18,6 +21,12 @@ export const CreateRoleModal = ({
   open: boolean;
   handleClose: () => void;
 }) => {
+  const [roleName, setRoleName] = useState<string>('');
+
+  const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
+    setRoleName(e.target.value);
+  };
+
   return (
     <Modal
       open={open}
@@ -57,6 +66,7 @@ export const CreateRoleModal = ({
             placeholder='Enter role name'
             InputLabelProps={{ shrink: false, style: { height: '34px' } }}
             variant='outlined'
+            onChange={handleChangeName}
             inputProps={{ style: { height: '34px', padding: '0 14px' } }}
           />
         </Stack>
@@ -75,7 +85,12 @@ export const CreateRoleModal = ({
             Back
           </BigGreyButton>
           <BigBlueButton
-            onClick={handleClose}
+            onClick={() => {
+              if (roleName.length > 0) {
+                store.dispatch(createRole(roleName));
+              }
+              handleClose();
+            }}
             disableTouchRipple={true}
           >
             Save

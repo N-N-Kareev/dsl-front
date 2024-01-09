@@ -1,6 +1,8 @@
 'use client';
 
 import { UploadPhotoIcon } from '@/public/icons/UploadPhoto.icon';
+import { addUserAvatar } from '@/src/requests/addUserAvatar';
+import { State } from '@/src/store/initialState';
 import { BackMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
@@ -8,21 +10,36 @@ import {
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Modal, Stack } from '@mui/material';
-import { ChangeEvent, useState } from 'react';
+import { Box, Button, Modal, Stack } from '@mui/material';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 export const EditProfileModal = ({
   open,
+  userRole,
   handleClose
 }: {
   open: boolean;
+  userRole: string;
   handleClose: () => void;
 }): JSX.Element => {
+  const userDraft = useSelector((state: State) => state.userDraft);
+
+  console.log(userDraft);
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [lastName, setLastName] = useState('');
-  const [role, setRole] = useState('Manager');
+  const [role, setRole] = useState('');
+
+  useEffect(() => {
+    setName(userDraft.firstName || '');
+    setEmail(userDraft.email || '');
+    setPhone(userDraft.phone || '');
+    setLastName(userDraft.lastName || '');
+    setRole(userRole || '');
+  }, [open, userDraft, userRole]);
 
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
@@ -42,6 +59,15 @@ export const EditProfileModal = ({
 
   const handleChangeRole = (e: ChangeEvent<HTMLInputElement>) => {
     setRole(e.target.value);
+  };
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      const file = event.target.files[0];
+      addUserAvatar(file, userDraft.sourceId, userDraft.draftId);
+    }
   };
 
   return (
@@ -76,15 +102,36 @@ export const EditProfileModal = ({
             sx={{ width: '100%' }}
             justifyContent={'center'}
           >
-            <Stack
-              justifyContent={'center'}
-              alignItems={'center'}
-              gap={'12px'}
+            <input
+              type='file'
+              accept='image/*'
+              ref={fileInputRef}
+              style={{ display: 'none' }}
+              onChange={handleFileInputChange}
+            />
+            <Button
+              disableTouchRipple={true}
               sx={{
+                flexDirection: 'column',
+                gap: '12px',
                 width: '140px',
                 height: '146px',
                 border: '1px',
-                cursor: 'pointer'
+                cursor: 'pointer',
+                padding: 0,
+                textTransform: 'initial',
+                backgroundColor: 'transparent',
+                '&:acitve': {
+                  backgroundColor: 'transparent'
+                },
+                '&:hover': {
+                  backgroundColor: 'transparent'
+                }
+              }}
+              onClick={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.click();
+                }
               }}
             >
               <Box>
@@ -108,7 +155,7 @@ export const EditProfileModal = ({
                   <UploadPhotoIcon />
                 </Stack>
               </Box>
-            </Stack>
+            </Button>
           </Stack>
 
           <Stack
@@ -217,7 +264,7 @@ export const EditProfileModal = ({
             gap={'14px'}
             justifyContent={'flex-end'}
           >
-            <BackMUIButton>
+            <BackMUIButton onClick={handleClose}>
               <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
                 {'Back'}
               </TypographyMontserrat500>
