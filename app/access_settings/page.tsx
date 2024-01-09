@@ -3,7 +3,6 @@
 import { AccessSettingsSubHeader } from '@/src/components/AllSubHeaders/AccessSettingsSubHeader/AccessSettingsSubHeader';
 import { IconButton, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { buttons } from './constants';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { PlusIcon } from '@/public/icons/Plus.icon';
