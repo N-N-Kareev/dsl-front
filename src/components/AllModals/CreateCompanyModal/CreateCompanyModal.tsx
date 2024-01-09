@@ -70,7 +70,6 @@ export const CreateCompanyModal = ({
     if (event.target.files) {
       const file = event.target.files[0];
       setAvatar(file);
-      console.log('Выбранный файл:', file);
     }
   };
 

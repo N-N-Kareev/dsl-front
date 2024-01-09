@@ -24,7 +24,6 @@ export const SidebarSingleElement = ({
   const containsTree: boolean = sidebarElement.subElements.length > 0;
   const depParams = useSearchParams();
   const depId = depParams.get('departmentId');
-  console.log(depId);
   useEffect(() => {
     if (sidebarElement.department && depId) {
       sidebarElement.id === depId

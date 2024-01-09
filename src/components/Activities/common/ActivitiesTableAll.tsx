@@ -16,7 +16,6 @@ export const ActivitiesTableAll = ({
   dataPage: Activitie[];
   isAdmin: boolean;
 }) => {
-  console.log(dataPage);
   return (
     <TableWrapperBox>
       <TableContainer>

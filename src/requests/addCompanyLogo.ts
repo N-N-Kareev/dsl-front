@@ -14,7 +14,6 @@ export const addCompanyLogo = async (file: File) => {
     const formData = new FormData();
     formData.append('file', file);
 
-    console.log(formData);
 
     try {
       const response: Response = await fetch(
@@ -31,7 +30,6 @@ export const addCompanyLogo = async (file: File) => {
       if (response.status === 200) {
         alert('Logo added successfully');
       } else {
-        console.log(data);
 
         alert('No logo added');
       }

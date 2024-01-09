@@ -22,7 +22,6 @@ export const postScriptStartRequest = async (scriptId: string) => {
       );
 
       if (response.ok) {
-        console.log(response.status);
         return { id: scriptId };
       }
     } catch (e) {

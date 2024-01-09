@@ -51,7 +51,6 @@ export default function Activities() {
 
     asyncCheckRole();
   }, []);
-  console.log(role);
   useEffect(() => {
     store.dispatch(getCompany(false));
     store.dispatch(getUser());
