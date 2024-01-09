@@ -3,8 +3,6 @@ import { Popover, IconButton } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useState } from 'react';
 import { ActivitiesFilterPopover } from './ActivitiesFilterPopover';
-import { LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { FilterIcon } from '@/public/icons/Filter.icon';
 import { ActivatesButtonList } from './ActivatesButtonList';
@@ -100,13 +98,11 @@ export const ActivitiesHeader = ({
             }
           }}
         >
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <ActivitiesFilterPopover
-              closePopover={handleClose}
-              filter={filter}
-              isAllActivities={isAllActivities}
-            />
-          </LocalizationProvider>
+          <ActivitiesFilterPopover
+            closePopover={handleClose}
+            filter={filter}
+            isAllActivities={isAllActivities}
+          />
         </Popover>
       </Stack>
     </Stack>

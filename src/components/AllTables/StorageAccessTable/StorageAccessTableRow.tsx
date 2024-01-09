@@ -11,14 +11,14 @@ export interface DataTableProps {
   isImport?: boolean;
   isExport?: boolean;
   add?: boolean;
-  white?: boolean;
+  write?: boolean;
   read?: boolean;
   chidlren: DataTable[] | null;
   padding: number;
 }
 
 export const StorageAccessTableRow = (props: DataTableProps) => {
-  const { object, isImport, isExport, add, white, read, chidlren, padding } =
+  const { object, isImport, isExport, add, write, read, chidlren, padding } =
     props;
   const [open, setOpen] = useState(false);
   const paddingLeft = padding + 20;
@@ -44,32 +44,32 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
           {object}
         </TableCellStyled>
         <TableCellStyled
-          align='right'
-          sx={{ paddingRight: '50px', width: '14%', height: '64px' }}
+          align='center'
+          sx={{ width: '14%', height: '64px' }}
         >
           {isImport && <CustomCheckbox />}
         </TableCellStyled>
         <TableCellStyled
-          align='right'
-          sx={{ paddingRight: '50px', width: '14%', height: '64px' }}
+          align='center'
+          sx={{ width: '14%', height: '64px' }}
         >
           {isExport && <CustomCheckbox />}
         </TableCellStyled>
         <TableCellStyled
-          align='right'
-          sx={{ paddingRight: '45px', width: '14%', height: '64px' }}
+          align='center'
+          sx={{ width: '14%', height: '64px' }}
         >
           {add && <CustomCheckbox />}
         </TableCellStyled>
         <TableCellStyled
-          align='right'
-          sx={{ paddingRight: '45px', width: '14%', height: '64px' }}
+          align='center'
+          sx={{ width: '14%', height: '64px' }}
         >
-          {white && <CustomCheckbox />}
+          {write && <CustomCheckbox />}
         </TableCellStyled>
         <TableCellStyled
-          align='right'
-          sx={{ paddingRight: '45px', width: '14%', height: '64px' }}
+          align='center'
+          sx={{ width: '14%', height: '64px' }}
         >
           {read && <CustomCheckbox />}
         </TableCellStyled>
@@ -83,7 +83,7 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
                 isImport={item.isImport}
                 isExport={item.isExport}
                 add={item.add}
-                white={item.white}
+                write={item.write}
                 read={item.read}
                 chidlren={item.children}
                 padding={20 + paddingLeft}

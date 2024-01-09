@@ -49,7 +49,11 @@ export const MyProfileLogs = () => {
   const slicedActivities = activities.content?.slice(0, 3);
 
   if (!slicedActivities) {
-    return <Loading />;
+    return (
+      <Box sx={{ height: '280px' }}>
+        <Loading />
+      </Box>
+    );
   }
 
   return (
@@ -79,32 +83,17 @@ export const MyProfileLogs = () => {
           <TableContainer>
             <TableStyled sx={{ tableLayout: 'fixed' }}>
               <TableHead>
-                <TableRowStyled sx={{ width: '100%' }}>
+                <TableRowStyled sx={{ width: '100%', height: '44px' }}>
                   <TableCellStyled
                     sx={{
-                      height: '44px',
                       pl: '34px',
                       width: '20%'
                     }}
                   >
                     Name
                   </TableCellStyled>
-                  <TableCellStyled
-                    sx={{
-                      height: '44px'
-                    }}
-                    align='center'
-                  >
-                    Date
-                  </TableCellStyled>
-                  <TableCellStyled
-                    sx={{
-                      height: '44px'
-                    }}
-                    align='center'
-                  >
-                    Action
-                  </TableCellStyled>
+                  <TableCellStyled align='center'>Date</TableCellStyled>
+                  <TableCellStyled align='center'>Action</TableCellStyled>
                 </TableRowStyled>
               </TableHead>
               <TableBody>

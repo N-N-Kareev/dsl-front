@@ -80,9 +80,10 @@ export default function AccessSettings(): JSX.Element {
       <Stack
         direction={'column'}
         sx={{
-          gap: '32px',
-          padding: '0 40px 71px 40px',
-          alignItems: 'start'
+          justifyContent: 'start',
+          gap: '24px',
+          padding: '0 40px',
+          height: 'calc(100% - 161px)'
         }}
       >
         {' '}
@@ -141,29 +142,44 @@ export default function AccessSettings(): JSX.Element {
         <Stack
           direction={'column'}
           sx={{
-            gap: '32px',
+            //см. сюда на gap
+            gap: '24px',
             alignItems: 'start',
             width: '100%',
-            height: '65vh',
+
             overflowY: 'auto',
             overflowX: 'hidden',
             justifyContent: 'start',
             '&::-webkit-scrollbar': {
               display: 'none'
-            }
+            },
+
+            height: 'calc(100% - 24px)'
           }}
         >
           <Stack
             direction={'row'}
             sx={{
               width: '100%',
-              gap: '14px'
+              //теперь см. сюда на height
+              //мега дешевое решение, я не хочу переделывать в гриды. до этого был атас
+              height: 'calc(50% - 12px)',
+              gap: '12px'
             }}
           >
             <DataAccessTable />
             <ComponentAccessTable />
           </Stack>
-          <StorageAccessTable />
+          <Stack
+            flexDirection={'row'}
+            sx={{
+              width: '100%',
+              //теперь см. сюда на height
+              height: 'calc(50% - 12px)'
+            }}
+          >
+            <StorageAccessTable />
+          </Stack>
         </Stack>
       </Stack>
     </>

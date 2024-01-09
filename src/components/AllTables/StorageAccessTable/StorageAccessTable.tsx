@@ -38,12 +38,15 @@ export const StorageAccessTable = (): JSX.Element => {
           Storage Access
         </TypographyMontserrat500>
       </Stack>
-      <Box>
+      <Stack
+        flexDirection={'column'}
+        sx={{ height: 'calc(100% - 40px - 16px)' }}
+      >
         <Table>
           <TableHead>
             <TableRowStyled>
               <TableCellStyled
-                align='left'
+                // align='left'
                 sx={{
                   paddingLeft: '34px',
                   width: '30%'
@@ -53,16 +56,18 @@ export const StorageAccessTable = (): JSX.Element => {
               </TableCellStyled>
               {titles.map((item, index) => (
                 <TableCellStyled
-                  align='right'
-                  sx={{ width: '14%' }}
+                  // align='right'
+                  sx={{
+                    width: '14%'
+                    // backgroundColor: 'red'
+                  }}
                   key={index}
                 >
                   <Stack
-                    direction={'row'}
+                    flexDirection={'row'}
                     sx={{
                       gap: '8px',
-                      alignItems: 'center',
-                      justifyContent: 'end'
+                      justifyContent: 'center'
                     }}
                   >
                     {item}
@@ -76,7 +81,6 @@ export const StorageAccessTable = (): JSX.Element => {
         <TableContainer
           sx={{
             boxSizing: 'border-box',
-            height: '200px',
             overflowY: 'auto',
             '&::-webkit-scrollbar': {
               width: '4px'
@@ -100,7 +104,7 @@ export const StorageAccessTable = (): JSX.Element => {
                   isImport={item.isImport}
                   isExport={item.isExport}
                   add={item.add}
-                  white={item.white}
+                  write={item.write}
                   read={item.read}
                   chidlren={item.children}
                   padding={0}
@@ -110,7 +114,7 @@ export const StorageAccessTable = (): JSX.Element => {
             </TableBody>
           </TableStyled>
         </TableContainer>
-      </Box>
+      </Stack>
     </Stack>
   );
 };

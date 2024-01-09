@@ -49,7 +49,7 @@ const DepartmentSubElementsConstructor = ({
     {
       path: '/404',
       icon: <HeroIcon />,
-      title: 'Create a Template',
+      title: 'Create a template',
       position: 3,
       subElements: []
     },
@@ -84,7 +84,7 @@ const DepartmentSubElementsConstructor = ({
     {
       path: '/404',
       icon: <ProjectIcon />,
-      title: 'List of Template',
+      title: 'List of template',
       position: 3,
       subElements: []
     },

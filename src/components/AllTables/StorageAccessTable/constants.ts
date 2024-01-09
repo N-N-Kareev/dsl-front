@@ -1,6 +1,6 @@
 import { DataTable } from './interfaces';
 
-export const titles = ['Import', 'Export', 'Add', 'White', 'Read'];
+export const titles = ['Import', 'Export', 'Add', 'Write', 'Read'];
 
 export const dataTable: DataTable[] = [
   {
@@ -8,7 +8,7 @@ export const dataTable: DataTable[] = [
     isImport: true,
     isExport: true,
     add: true,
-    white: true,
+    write: true,
     read: true,
     children: [
       {
@@ -16,7 +16,7 @@ export const dataTable: DataTable[] = [
         isImport: true,
         isExport: true,
         add: true,
-        white: true,
+        write: true,
         read: true,
         children: [
           {
@@ -24,7 +24,7 @@ export const dataTable: DataTable[] = [
             isImport: true,
             isExport: true,
             add: true,
-            white: true,
+            write: true,
             read: true,
             children: [
               {
@@ -32,7 +32,7 @@ export const dataTable: DataTable[] = [
                 isImport: true,
                 isExport: true,
                 add: true,
-                white: true,
+                write: true,
                 read: true,
                 children: null
               },
@@ -41,7 +41,7 @@ export const dataTable: DataTable[] = [
                 isImport: true,
                 isExport: true,
                 add: true,
-                white: true,
+                write: true,
                 read: true,
                 children: null
               }
@@ -56,31 +56,31 @@ export const dataTable: DataTable[] = [
     isImport: true,
     isExport: true,
     add: true,
-    white: true,
+    write: true,
     read: true,
     children: [
       {
         object: 'Card Name 1',
-        
-        white: true,
+
+        write: true,
         read: true,
         children: [
           {
             object: 'asdasd 1',
-            white: true,
+            write: true,
             read: true,
             children: [
               {
                 object: 'asdasd 1',
-                
-                white: true,
+
+                write: true,
                 read: true,
                 children: null
               },
               {
                 object: 'asdasdasdName 1',
-             
-                white: true,
+
+                write: true,
                 read: true,
                 children: null
               }
@@ -95,7 +95,7 @@ export const dataTable: DataTable[] = [
     isImport: true,
     isExport: true,
     add: true,
-    white: true,
+    write: true,
     read: true,
     children: []
   },
@@ -104,7 +104,7 @@ export const dataTable: DataTable[] = [
     isImport: true,
     isExport: true,
     add: true,
-    white: true,
+    write: true,
     read: true,
     children: []
   }
