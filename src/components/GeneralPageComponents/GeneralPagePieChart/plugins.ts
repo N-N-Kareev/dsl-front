@@ -93,8 +93,8 @@ export const chartPiePlugins = [
         }
 
         point2Y = suitableY;
-
-        let value = ` ${dataset.data[i]}% `;
+        // @ts-ignore
+        let value = ` ${chart.config.data.labels[i] + ' ' + dataset.data[i]}% `;
         let edgePointX =
           point2X < chartCenterPoint.x
             ? // @ts-ignore

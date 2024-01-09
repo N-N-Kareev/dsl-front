@@ -35,7 +35,7 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   const chartInstance = useRef<Chart<'pie', number[], string> | null>(null);
   const originalData = [43, 36, 21];
-
+  //as
   useEffect(() => {
     if (ref.current) {
       chartInstance.current = new Chart(ref.current, {

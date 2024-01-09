@@ -46,8 +46,8 @@ const WidgetConfigurationModal = ({
           padding: '24px',
           border: '1px solid rgba(255, 255, 255, 0.15)',
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
-          borderRadius: '12px'
-          // height: '897px'
+          borderRadius: '12px',
+          maxHeight: '840px'
         }}
       >
         <Stack

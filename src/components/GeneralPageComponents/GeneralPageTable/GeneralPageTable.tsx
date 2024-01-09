@@ -20,11 +20,21 @@ const GeneralPageTable = ({
   return (
     <TableContainer
       sx={{
-        scrollbarWidth: 'none',
         msOverflowStyle: 'none',
+        overflow: 'auto',
+
         '&::-webkit-scrollbar': {
-          display: 'none'
-        }
+          width: '4px'
+        },
+        '&::-webkit-scrollbar-track': {
+          background: 'transparent'
+        },
+        '&::-webkit-scrollbar-thumb': {
+          backgroundColor: '#D9D9D9',
+          borderRadius: '8px'
+        },
+        scrollbarWidth: 'thin',
+        scrollbarColor: 'rgba(0,0,0,.1) transparent'
       }}
     >
       <Table>
