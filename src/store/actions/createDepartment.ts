@@ -5,14 +5,14 @@ import { createDepartmentRequest } from '@/src/requests/createDepartmentRequest'
 
 export const createDepartment =
   (
-    name: string
+    name: string,
+    departmnetDraftId: string | null
   ): ThunkAction<void, RooteState, unknown, PayloadAction<Department>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await createDepartmentRequest(name);
-
+      const data = await createDepartmentRequest(name, departmnetDraftId);
       if (data !== null) {
-        dispatch(departmentCreate(data));
+        dispatch(departmentCreate({ id: data.draftId, name: data.name }));
       }
     } catch (e) {
       return console.log(e);

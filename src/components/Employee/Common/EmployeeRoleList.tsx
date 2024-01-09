@@ -25,22 +25,22 @@ interface EmployeeRowProps {
 }
 
 export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
-  const [departmentId, setDepartmentId] = useState<string>('');
+  // const [departmentId, setDepartmentId] = useState<string>('');
 
-  const searchParams = useSearchParams();
+  // const searchParams = useSearchParams();
 
-  useEffect(() => {
-    const department = searchParams.get('departmentId');
-    if (department) {
-      setDepartmentId(department);
-    }
-  }, [searchParams]);
+  // useEffect(() => {
+  //   const department = searchParams.get('departmentId');
+  //   if (department) {
+  //     setDepartmentId(department);
+  //   }
+  // }, [searchParams]);
 
-  useEffect(() => {
-    if (departmentId) {
-      store.dispatch(getRoles(departmentId));
-    }
-  }, [departmentId]);
+  // useEffect(() => {
+  //   if (departmentId) {
+  //     store.dispatch(getRoles(departmentId));
+  //   }
+  // }, [departmentId]);
 
   const roles: RolesData = useSelector((state: State) => state.roles);
 
@@ -74,9 +74,9 @@ export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
           </TableRowStyled>
         </TableHead>
         <TableBody>
-          {roles.content?.map((item, index) => (
+          {roles.content?.map((item) => (
             <EmployeeRoleRow
-              key={index}
+              key={item.id}
               role={item.name}
             />
           ))}

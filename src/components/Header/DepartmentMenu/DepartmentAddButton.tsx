@@ -2,30 +2,31 @@ import { useState } from 'react';
 import AddDepartmentModal from '../../AllModals/AddDepartmentModal/AddDepartmentModal';
 import { IconButton } from '@mui/material';
 import { PlusIcon } from '@/public/icons/Plus.icon';
+import { createDepartmentDraft } from '@/src/requests/createDepartmentDraft';
 
 const DepartmentAddButton = ({ isAvaliable }: { isAvaliable?: boolean }) => {
   const [openDepartmentModal, setOpenDepartmentModal] =
     useState<boolean>(false);
-
-  const handleOpenDepartmentModal = () => {
-    setOpenDepartmentModal(true);
-  };
+  const [departmnetDraftId, setDepartmentDraftId] = useState<string | null>(
+    null
+  );
 
   const handleCloseDepartmentModal = () => {
     setOpenDepartmentModal(false);
   };
 
+  console.log(departmnetDraftId);
+
   return (
     <>
-      {openDepartmentModal && (
-        <AddDepartmentModal
-          openModal={true}
-          handleCloseModal={handleCloseDepartmentModal}
-        />
-      )}
+      <AddDepartmentModal
+        openModal={openDepartmentModal}
+        departmnetDraftId={departmnetDraftId}
+        handleCloseModal={handleCloseDepartmentModal}
+      />
       <IconButton
-        onClick={() => {
-          handleOpenDepartmentModal();
+        onClick={async () => {
+          createDepartmentDraft(setOpenDepartmentModal, setDepartmentDraftId);
         }}
         disableTouchRipple={true}
         sx={{
@@ -34,7 +35,6 @@ const DepartmentAddButton = ({ isAvaliable }: { isAvaliable?: boolean }) => {
           justifyContent: 'content',
           alignItems: 'center',
           borderRadius: '4px',
-
           backgroundColor: isAvaliable ? '#4170FF' : '#3D3AB8',
           '&:hover': {
             backgroundColor: isAvaliable ? '#547FFF' : '#4441CC'
