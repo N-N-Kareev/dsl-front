@@ -3,8 +3,6 @@
 import { EmployeeBody } from '@/src/components/Employee/EmployeeBody';
 import { EmployeeHeader } from '@/src/components/Employee/EmployeeHeader';
 import { EmployeeSearchBar } from '@/src/components/Employee/EmployeeSearchBar';
-import { LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { useEffect, useState } from 'react';
 
 import dayjs from 'dayjs';
@@ -46,7 +44,7 @@ export default function Employee(): JSX.Element {
   // };
 
   return (
-    <LocalizationProvider>
+    <>
       {/* {!!error && openSnackBar && (
         <CustomSnackBar
           title='Error while executing request of company'
@@ -65,6 +63,6 @@ export default function Employee(): JSX.Element {
         handleChange={handleInputChange}
       />
       <EmployeeBody searchValue={searchValue} />
-    </LocalizationProvider>
+    </>
   );
 }
