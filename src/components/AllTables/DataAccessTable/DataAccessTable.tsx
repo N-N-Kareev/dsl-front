@@ -19,6 +19,7 @@ export const DataAccessTable = (): JSX.Element => {
       sx={{
         width: '100%',
         gap: '16px'
+        // backgroundColor: 'blue'
       }}
     >
       <Stack
@@ -33,7 +34,7 @@ export const DataAccessTable = (): JSX.Element => {
           Data Access
         </TypographyMontserrat500>
       </Stack>
-      <Box>
+      <Stack sx={{ height: 'calc(100% - 40px - 16px)' }}>
         <Table>
           <TableHead>
             <TableRowStyled>
@@ -81,10 +82,9 @@ export const DataAccessTable = (): JSX.Element => {
             </TableRowStyled>
           </TableHead>
         </Table>
-
         <TableContainer
           sx={{
-            height: '150px',
+            // height: '150px',
             overflowY: 'auto',
             '&::-webkit-scrollbar': {
               width: '4px'
@@ -118,7 +118,7 @@ export const DataAccessTable = (): JSX.Element => {
             </TableBody>
           </Table>
         </TableContainer>
-      </Box>
+      </Stack>
     </Stack>
   );
 };

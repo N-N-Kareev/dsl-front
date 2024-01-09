@@ -28,6 +28,7 @@ export const AccessSettingsSubHeader = ({
         justifyContent: 'space-between',
         alignItems: 'center',
         padding: '42px 40px 43px 40px'
+        // backgroundColor: 'violet'
       }}
     >
       <Stack
