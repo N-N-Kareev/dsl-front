@@ -21,15 +21,6 @@ export const SidebarSingleElement = ({
   pathname: string;
   role: string;
 }) => {
-  const arr = [
-    '/script_editor',
-    '/widget_editor',
-    '/scripts',
-    '/widgets',
-    '/dashboards',
-    '/scripts_library',
-    '/storage_list'
-  ];
   const containsTree: boolean = sidebarElement.subElements.length > 0;
   const depParams = useSearchParams();
   const depId = depParams.get('departmentId');
@@ -171,9 +162,8 @@ export const SidebarSingleElement = ({
                       toggleExpanded(expanded);
                     }
                   : () => {
-                      console.log(arr.includes(pathname));
                       sidebarElement.path !== '/404'
-                        ? arr.includes(pathname)
+                        ? sidebarElement.path.includes('departmentId')
                           ? router.push(sanitizePath(`${sidebarElement.path}`))
                           : router.push(
                               sanitizePath(
