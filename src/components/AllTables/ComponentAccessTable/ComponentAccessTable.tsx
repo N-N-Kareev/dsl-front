@@ -37,7 +37,10 @@ export const ComponentAccessTable = (): JSX.Element => {
           Components Access
         </TypographyMontserrat500>
       </Stack>
-      <Box>
+      <Stack
+        flexDirection={'column'}
+        sx={{ height: 'calc(100% - 40px - 16px)' }}
+      >
         <Table>
           <TableHead>
             <TableRowStyled>
@@ -61,7 +64,7 @@ export const ComponentAccessTable = (): JSX.Element => {
         </Table>
         <TableContainer
           sx={{
-            height: '150px',
+            // height: 'calc(100% - 200px)',
             overflowY: 'auto',
             '&::-webkit-scrollbar': {
               width: '4px'
@@ -97,7 +100,7 @@ export const ComponentAccessTable = (): JSX.Element => {
             </TableBody>
           </TableStyled>
         </TableContainer>
-      </Box>
+      </Stack>
     </Stack>
   );
 };
