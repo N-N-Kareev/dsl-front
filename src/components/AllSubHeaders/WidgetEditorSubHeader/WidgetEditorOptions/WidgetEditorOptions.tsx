@@ -43,6 +43,7 @@ const WidgetEditorOptions = ({
       ) : null}
       {openedOption === 'Info' && (
         <WidgetInfoModal
+          isScript={false}
           name={name}
           setName={setName}
           description={description}

@@ -4,15 +4,28 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { Button, Box, Menu } from '@mui/material';
-import { useState } from 'react';
+import { ChangeEvent, useState } from 'react';
 import ScriptConfigurationModal from '../../../../AllModals/ScriptConfigurationModal/ScriptConfigurationModal';
+import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
 
-const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
+const ScriptEditorSelect = ({
+  marginRight,
+  name,
+  setName
+}: {
+  name: string;
+  marginRight: string;
+  setName: React.Dispatch<React.SetStateAction<string>>;
+}) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [description, setDescription] = useState<string>('');
+
   const open = Boolean(anchorEl);
+
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
   };
+
   const handleClose = () => {
     setAnchorEl(null);
   };
@@ -27,6 +40,17 @@ const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
     <Box sx={{ marginRight: `${marginRight}` }}>
       {openedOption === 'Configuration' && (
         <ScriptConfigurationModal
+          openModal={true}
+          handleCloseModal={handleOptionClose}
+        />
+      )}
+      {openedOption === 'Info' && (
+        <WidgetInfoModal
+          isScript={true}
+          name={name}
+          setName={setName}
+          description={description}
+          setDescription={setDescription}
           openModal={true}
           handleCloseModal={handleOptionClose}
         />
@@ -86,7 +110,11 @@ const ScriptEditorSelect = ({ marginRight }: { marginRight: string }) => {
         }}
         elevation={0}
       >
-        <OptionsMenuItem onClick={handleClose}>
+        <OptionsMenuItem
+          onClick={() => {
+            setOpenedOption('Info');
+          }}
+        >
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             Info
           </TypographyMontserrat500>

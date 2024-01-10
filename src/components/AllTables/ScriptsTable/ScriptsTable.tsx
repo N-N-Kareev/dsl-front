@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
   BlueLink,
   GreenButton,
@@ -12,13 +10,7 @@ import {
   TableStyled,
   TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
-import {
-  Box,
-  Stack,
-  TableBody,
-  TableContainer,
-  TableHead
-} from '@mui/material';
+import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { GroupIcon } from '@/public/icons/Group.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
 import { PauseIcon } from '@/public/icons/Puse.icon';
@@ -26,10 +18,6 @@ import { StopIcon } from '@/public/icons/Stop.icon';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
-import { useRouter } from 'next/navigation';
-import { postScriptStartRequest } from '@/src/requests/postScriptStartRequest';
-import { postScriptStopRequest } from '@/src/requests/postScriptStopRequest';
-import { postScriptPauseRequest } from '@/src/requests/postScriptPauseRequest';
 import { startScript } from '@/src/store/actions/startScript';
 import { store } from '@/src/store/store';
 import { pauseScript } from '@/src/store/actions/pauseScript';
@@ -37,12 +25,12 @@ import { stopScript } from '@/src/store/actions/stopScript';
 import { formatedDate } from '@/src/helpers/formatedDate';
 
 export const ScriptsTable = ({
+  departmentId,
   scriptsPageData
 }: {
+  departmentId: string;
   scriptsPageData: ScriptInterface[] | null;
 }): JSX.Element => {
-  const router = useRouter();
-
   return (
     <TableWrapperBox>
       <TableContainer>
@@ -135,7 +123,7 @@ export const ScriptsTable = ({
                       <BlueLink
                         padding='4px'
                         href={sanitizePath(
-                          `/script_editor/logs?scriptId=${scriptItem.id}`
+                          `/script_editor/logs?scriptId=${scriptItem.id}&departmentId=${departmentId}`
                         )}
                       >
                         {scriptItem.name}

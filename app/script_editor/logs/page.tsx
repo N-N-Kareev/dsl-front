@@ -2,8 +2,7 @@
 
 import ScriptLogsBody from '@/src/components/ScriptLogsBody/ScriptLogsBody';
 import ScriptLogsSubHeader from '@/src/components/AllSubHeaders/ScriptLogsSubHeader/ScriptLogsSubHeader';
-import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
@@ -18,6 +17,15 @@ import { Box } from '@mui/system';
 const ScriptLogs = () => {
   const searchParams = useSearchParams();
   const scriptId = searchParams.get('scriptId');
+
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  useEffect(() => {
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (scriptId) {
@@ -37,6 +45,8 @@ const ScriptLogs = () => {
     <>
       <Box sx={{ paddingLeft: '30px', paddingRight: '30px' }}>
         <ScriptLogsSubHeader
+          scriptId={scriptId}
+          departmentId={departmentId}
           pageName='Script'
           scriptData={scriptData}
         />

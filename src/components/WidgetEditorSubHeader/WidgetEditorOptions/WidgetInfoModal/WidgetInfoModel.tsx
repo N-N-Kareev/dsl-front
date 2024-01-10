@@ -18,7 +18,8 @@ export const WidgetInfoModal = ({
   name,
   setName,
   description,
-  setDescription
+  setDescription,
+  isScript
 }: ModalProps) => {
   const componentList = ['Group 1', 'Group 2', 'Group 3'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -109,6 +110,7 @@ export const WidgetInfoModal = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               size='small'
+              disabled={isScript}
             />
           </Box>
           <Stack sx={{ mb: '14px', width: '432px', gap: '6px' }}>
@@ -117,6 +119,7 @@ export const WidgetInfoModal = ({
             </TypographyMontserrat500>
             <Button
               onClick={(event) => handleClick(event)}
+              disabled={isScript}
               sx={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -161,6 +164,7 @@ export const WidgetInfoModal = ({
             >
               {componentList.map((item, index) => (
                 <ModalItem
+                  key={index}
                   index={index}
                   onClick={(e) => {
                     setInputValues((prev) => ({

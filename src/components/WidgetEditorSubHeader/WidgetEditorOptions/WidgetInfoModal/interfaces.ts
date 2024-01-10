@@ -5,4 +5,5 @@ export interface ModalProps {
   setName: React.Dispatch<React.SetStateAction<string>>;
   description: string;
   setDescription: React.Dispatch<React.SetStateAction<string>>;
+  isScript: boolean;
 }

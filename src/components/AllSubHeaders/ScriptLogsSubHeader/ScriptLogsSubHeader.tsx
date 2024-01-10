@@ -11,21 +11,27 @@ import {
 import { PauseIcon } from '@/public/icons/Puse.icon';
 import { StopIcon } from '@/public/icons/Stop.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
-import { useAppDispatch } from '@/src/hooks/typedAsyncThunk';
 import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 import { startScriptOne } from '@/src/store/actions/startScriptOne';
 import { store } from '@/src/store/store';
 import { pauseScriptOne } from '@/src/store/actions/pauseScriptOne';
 import { stopScriptOne } from '@/src/store/actions/stopScriptOne';
 import { formatedDate } from '@/src/helpers/formatedDate';
+import { useRouter } from 'next/navigation';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 const ScriptLogsSubHeader = ({
   pageName,
-  scriptData
+  scriptData,
+  scriptId,
+  departmentId
 }: {
   pageName: string;
   scriptData: ScriptOne;
+  scriptId: string | null;
+  departmentId: string;
 }) => {
-  const dispatch = useAppDispatch();
+  const router = useRouter();
+
   const created = formatedDate(scriptData.createdTimestamp);
   const updated = formatedDate(scriptData.lastModifiedTimestamp);
 
@@ -58,8 +64,24 @@ const ScriptLogsSubHeader = ({
             gap: '14px'
           }}
         >
-          <BigGreyButton disableTouchRipple={true}>Back</BigGreyButton>
-          <BigLightBlueButton disableTouchRipple={true}>
+          <BigGreyButton
+            disableTouchRipple={true}
+            onClick={() => {
+              router.back();
+            }}
+          >
+            Back
+          </BigGreyButton>
+          <BigLightBlueButton
+            disableTouchRipple={true}
+            onClick={() => {
+              router.push(
+                sanitizePath(
+                  `/edit_script?scriptId=${scriptId}&departmentId=${departmentId}`
+                )
+              );
+            }}
+          >
             Edit
           </BigLightBlueButton>
         </Stack>
