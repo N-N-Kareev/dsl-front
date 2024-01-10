@@ -51,39 +51,69 @@ export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
   }
 
   return (
-    <TableContainer
+    <Stack
       sx={{
         minWidth: '35%'
       }}
     >
-      <TableStyled
+      <TableContainer>
+        <TableStyled
+          sx={{
+            tableLayout: 'fixed',
+            borderRadius: '6px 6px 0px 0px',
+            borderSpacing: '0'
+          }}
+        >
+          <TableHead>
+            <TableRowStyled>
+              <TableCellStyled
+                sx={{
+                  height: '44px',
+                  pl: '34px',
+                  borderRadius: '6px 6px 0 0'
+                }}
+              >
+                List of roles
+              </TableCellStyled>
+            </TableRowStyled>
+          </TableHead>
+        </TableStyled>
+      </TableContainer>
+      <TableContainer
         sx={{
-          tableLayout: 'fixed',
-          borderRadius: '6px 6px 0px 0px'
+          maxHeight: 'calc(100vh - 500px)',
+          overflow: 'auto',
+
+          '&::-webkit-scrollbar': {
+            width: '4px'
+          },
+          '&::-webkit-scrollbar-track': {
+            background: 'transparent'
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#D9D9D9',
+            borderRadius: '8px'
+          },
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(0,0,0,.1) transparent'
         }}
       >
-        <TableHead>
-          <TableRowStyled>
-            <TableCellStyled
-              sx={{
-                height: '44px',
-                pl: '34px',
-                borderRadius: '6px 6px 0 0'
-              }}
-            >
-              List of roles
-            </TableCellStyled>
-          </TableRowStyled>
-        </TableHead>
-        <TableBody>
-          {roles.content?.map((item) => (
-            <EmployeeRoleRow
-              key={item.id}
-              role={item.name}
-            />
-          ))}
-        </TableBody>
-      </TableStyled>
+        <TableStyled
+          sx={{
+            tableLayout: 'fixed',
+            borderRadius: '6px 6px 0px 0px'
+          }}
+        >
+          <TableBody>
+            {roles.content?.map((item) => (
+              <EmployeeRoleRow
+                key={item.id}
+                role={item.name}
+              />
+            ))}
+          </TableBody>
+        </TableStyled>
+      </TableContainer>{' '}
       <MediumMUIButton
         sx={{ width: '100%', height: '44px', borderRadius: '0 0 6px 6px' }}
         onClick={() => openModal(!value)}
@@ -100,6 +130,6 @@ export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
           </TypographyMontserrat500>
         </Stack>
       </MediumMUIButton>
-    </TableContainer>
+    </Stack>
   );
 };

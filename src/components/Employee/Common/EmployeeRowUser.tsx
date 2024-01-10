@@ -5,20 +5,42 @@ import {
   TableCellStyled,
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
-import { Button, Popover, Stack } from '@mui/material';
+import { Box, Button, Popover, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
 import { EmployeeEditDate } from './EmployeeEditDate';
-import { ModalItem } from '../../AllModals/ProfileModal/style';
+import {
+  ModalItem,
+  ModalItemWorking
+} from '../../AllModals/ProfileModal/style';
 import { EmployeeEditRole } from './EmployeeEditRole';
 import { User } from '@/src/store/counter/usersSlice';
 import { formatedDate } from '@/src/helpers/formatedDate';
-
+const inputSX = {
+  background: 'transparent',
+  borderRadius: '5px',
+  color: ' #D3D6E7',
+  fontFamily: 'Montserrat',
+  fontSize: '14px',
+  fontStyle: 'normal',
+  fontWeight: '500',
+  border: '1px solid rgba(255, 255, 255, 0.15)',
+  '& input::placeholder': {
+    color: ' #D3D6E7',
+    fontFamily: 'Montserrat',
+    fontSize: '14px',
+    fontStyle: 'normal',
+    fontWeight: '500'
+  },
+  '& input': {
+    color: '#D3D6E7'
+  }
+};
 export const EmployeeRowUser = (props: User) => {
-  const [select, setSelect] = useState('');
+  const [editMode, setEditMode] = useState(false);
   const { firstName, lastName, createdTimestamp, roleName } = props;
   const componentList = ['Edit', 'Profile', 'Activities', 'Remove'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-
+  const [select, setSelected] = useState('');
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };
@@ -27,33 +49,36 @@ export const EmployeeRowUser = (props: User) => {
   };
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
+
   return (
-    <TableRowStyled sx={{ width: '100%', mt: '4px', position: 'relative' }}>
-      <TableCellStyled sx={{ pl: '34px', height: '64px' }}>
+    <TableRowStyled sx={{ mt: '4px' }}>
+      <TableCellStyled sx={{ pl: '34px', height: '64px', width: '25%' }}>
         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-          {select === 'Edit' ? (
+          {editMode ? (
             <>
-              <Button
-                sx={{
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  height: '36px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  textTransform: 'capitalize'
-                }}
-              >
-                <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                  {`${firstName} ${lastName}`}
-                </TypographyMontserrat500>
-              </Button>
+              <Box sx={{ width: '90%' }}>
+                <TextField
+                  id='input-with-icon-textfield'
+                  variant='standard'
+                  placeholder='Search'
+                  value={`${firstName} ${lastName}`}
+                  sx={inputSX}
+                  InputProps={{
+                    disableUnderline: true,
+                    style: {
+                      paddingLeft: '8px'
+                    }
+                  }}
+                />
+              </Box>
             </>
           ) : (
             `${firstName} ${lastName}`
           )}
         </TypographyMontserrat500>
       </TableCellStyled>
-      <TableCellStyled sx={{ height: '64px' }}>
-        {select === 'Edit' ? (
+      <TableCellStyled sx={{ height: '64px', width: '25%' }}>
+        {editMode ? (
           <>
             <Button
               sx={{
@@ -63,6 +88,7 @@ export const EmployeeRowUser = (props: User) => {
                 justifyContent: 'space-between',
                 textTransform: 'capitalize'
               }}
+              disableTouchRipple
             >
               <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
                 {formatedDate(createdTimestamp)}
@@ -73,8 +99,8 @@ export const EmployeeRowUser = (props: User) => {
           formatedDate(createdTimestamp)
         )}
       </TableCellStyled>
-      <TableCellStyled sx={{ height: '64px' }}>
-        {select === 'Edit' ? (
+      <TableCellStyled sx={{ height: '64px', width: '25%' }}>
+        {editMode ? (
           <>
             <EmployeeEditDate date={formatedDate(createdTimestamp)} />
           </>
@@ -82,14 +108,14 @@ export const EmployeeRowUser = (props: User) => {
           formatedDate(createdTimestamp)
         )}
       </TableCellStyled>
-      <TableCellStyled sx={{ height: '64px' }}>
+      <TableCellStyled sx={{ height: '64px', width: '25%' }}>
         <Stack
           direction={'row'}
           alignItems={'center'}
           justifyContent={'space-between'}
           sx={{ width: '80%' }}
         >
-          {select === 'Edit' ? (
+          {editMode ? (
             <>
               <EmployeeEditRole role={roleName} />
             </>
@@ -130,17 +156,18 @@ export const EmployeeRowUser = (props: User) => {
               }}
             >
               {componentList.map((item, index) => (
-                <ModalItem
+                <ModalItemWorking
                   key={index}
-                  index={index}
+                  selected={false}
                   onClick={(e) => {
-                    setSelect(item);
+                    setSelected(item);
                     handleClick(e);
+                    if (item === 'Edit') setEditMode((prev) => !prev);
                   }}
                   sx={{ cursor: 'pointer' }}
                 >
                   {item}
-                </ModalItem>
+                </ModalItemWorking>
               ))}
             </Stack>
           </Popover>

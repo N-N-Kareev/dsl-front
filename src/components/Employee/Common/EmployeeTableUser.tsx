@@ -2,7 +2,8 @@ import {
   TableStyled,
   TableRowStyled,
   TableCellStyled,
-  TypographyMontserrat500
+  TypographyMontserrat500,
+  TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody, Stack } from '@mui/material';
 import { EmployeeRowUser } from './EmployeeRowUser';
@@ -52,75 +53,102 @@ export const EmployeeTable = ({
   }
 
   return (
-    <TableContainer sx={{ minWidth: '65%', borderRadius: '5px', pr: '14px' }}>
-      <TableStyled sx={{ tableLayout: 'fixed' }}>
-        <TableHead>
-          <TableRowStyled sx={{ width: '100%' }}>
-            <TableCellStyled
-              sx={{
-                height: '44px',
-                pl: '34px',
-                borderRadius: '6px 0 0 0'
-              }}
-            >
-              Name
-            </TableCellStyled>
-            <TableCellStyled
-              sx={{
-                height: '44px'
-              }}
-            >
-              Creation Date
-            </TableCellStyled>
-            <TableCellStyled
-              sx={{
-                height: '44px'
-              }}
-            >
-              Expiration Date
-            </TableCellStyled>
-            <TableCellStyled
-              sx={{
-                height: '44px',
-                borderRadius: '0 6px 0 0'
-              }}
-            >
-              Role
-            </TableCellStyled>
-          </TableRowStyled>
-        </TableHead>
-        <TableBody>
-          {users.content
-            ?.filter((item) => {
-              const lowerCase = item.lastName.toLowerCase();
-              const search = searchValue.toLowerCase();
-              return lowerCase.includes(search);
-            })
-            .map((item, index) => (
-              <EmployeeRowUser
-                key={index}
-                {...item}
-              />
-            ))}
-        </TableBody>
-      </TableStyled>
+    <>
+      <Stack sx={{ pr: '14px', minWidth: '65%' }}>
+        <TableContainer sx={{ borderRadius: '5px' }}>
+          <TableStyled sx={{ borderSpacing: '0' }}>
+            <TableHead>
+              <TableRowStyled sx={{}}>
+                <TableCellStyled
+                  sx={{
+                    height: '44px',
+                    pl: '34px',
+                    width: '25%'
+                  }}
+                >
+                  Name
+                </TableCellStyled>
+                <TableCellStyled
+                  sx={{
+                    height: '44px',
+                    width: '25%'
+                  }}
+                >
+                  Creation Date
+                </TableCellStyled>
+                <TableCellStyled
+                  sx={{
+                    height: '44px',
+                    width: '25%'
+                  }}
+                >
+                  Expiration Date
+                </TableCellStyled>
+                <TableCellStyled
+                  sx={{
+                    height: '44px',
+                    width: '25%'
+                  }}
+                >
+                  Role
+                </TableCellStyled>
+              </TableRowStyled>
+            </TableHead>
+          </TableStyled>
+        </TableContainer>
+        <TableContainer
+          sx={{
+            maxHeight: 'calc(100vh - 500px)',
+            overflow: 'auto',
 
-      <MediumMUIButton
-        sx={{ width: '100%', height: '44px', borderRadius: '0 0 6px 6px' }}
-        onClick={() => openModal(!value)}
-      >
-        <Stack
-          direction={'row'}
-          alignItems={'center'}
-          gap={'8px'}
+            '&::-webkit-scrollbar': {
+              width: '4px'
+            },
+            '&::-webkit-scrollbar-track': {
+              background: 'transparent'
+            },
+            '&::-webkit-scrollbar-thumb': {
+              backgroundColor: '#D9D9D9',
+              borderRadius: '8px'
+            },
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'rgba(0,0,0,.1) transparent'
+          }}
         >
-          <PlusIcon />
+          <TableStyled>
+            <TableBody>
+              {users.content
+                ?.filter((item) => {
+                  const lowerCase = item.lastName.toLowerCase();
+                  const search = searchValue.toLowerCase();
+                  return lowerCase.includes(search);
+                })
+                .map((item, index) => (
+                  <EmployeeRowUser
+                    key={index}
+                    {...item}
+                  />
+                ))}
+            </TableBody>
+          </TableStyled>
+        </TableContainer>{' '}
+        <MediumMUIButton
+          sx={{ width: '100%', height: '44px', borderRadius: '0 0 6px 6px' }}
+          onClick={() => openModal(!value)}
+        >
+          <Stack
+            direction={'row'}
+            alignItems={'center'}
+            gap={'8px'}
+          >
+            <PlusIcon />
 
-          <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-            Add an employee
-          </TypographyMontserrat500>
-        </Stack>
-      </MediumMUIButton>
-    </TableContainer>
+            <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+              Add an employee
+            </TypographyMontserrat500>
+          </Stack>
+        </MediumMUIButton>
+      </Stack>
+    </>
   );
 };
