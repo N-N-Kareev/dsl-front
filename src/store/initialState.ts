@@ -3,6 +3,7 @@ import { Company } from './counter/companySlice';
 import { DashboardsData } from './counter/dashboardsSlice';
 import { Department } from './counter/departmentsSlice';
 import { RolesData } from './counter/rolesSlice';
+import { ScriptDraft } from './counter/scriptDraft';
 import { LogsData } from './counter/scriptLogsSlice';
 import { ScriptOne } from './counter/scriptOneSlice';
 import { ScriptsData } from './counter/scriptsSlice';
@@ -28,6 +29,7 @@ export interface State {
   storages: StoragesData;
   scriptOne: ScriptOne;
   userDraft: UserDraft;
+  scriptDraft: ScriptDraft;
 }
 
 export const initialState: State = {
@@ -44,5 +46,6 @@ export const initialState: State = {
   roles: {} as RolesData,
   storages: {} as StoragesData,
   scriptOne: {} as ScriptOne,
-  userDraft: {} as UserDraft
+  userDraft: {} as UserDraft,
+  scriptDraft: {} as ScriptDraft
 };

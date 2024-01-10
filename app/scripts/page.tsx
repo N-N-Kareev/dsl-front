@@ -110,7 +110,10 @@ export default function Scripts(): JSX.Element {
         </Text>
         <Text>{`Updated at: ${'16:20:29'}`}</Text>
       </Box>
-      <ScriptsTable scriptsPageData={scriptsPageData} />
+      <ScriptsTable
+        departmentId={departmentId}
+        scriptsPageData={scriptsPageData}
+      />
       <Pagination
         totalElements={scriptsReduxData.totalElements}
         handleChange={handleChange}

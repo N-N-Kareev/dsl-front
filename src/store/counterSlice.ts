@@ -13,6 +13,7 @@ import { rolesSlice } from './counter/rolesSlice';
 import { storagesSlice } from './counter/storagesSlice';
 import { scriptOneSlice } from './counter/scriptOneSlice';
 import { userDraftSlice } from './counter/userDraftSlice';
+import { scriptDraftSlice } from './counter/scriptDraft';
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -28,5 +29,6 @@ export const rootReducer = combineReducers({
   roles: rolesSlice.reducer,
   storages: storagesSlice.reducer,
   scriptOne: scriptOneSlice.reducer,
-  userDraft: userDraftSlice.reducer
+  userDraft: userDraftSlice.reducer,
+  scriptDraft: scriptDraftSlice.reducer
 });

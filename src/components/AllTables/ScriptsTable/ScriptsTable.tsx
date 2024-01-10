@@ -18,9 +18,6 @@ import { StopIcon } from '@/public/icons/Stop.icon';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
-import { postScriptStartRequest } from '@/src/requests/postScriptStartRequest';
-import { postScriptStopRequest } from '@/src/requests/postScriptStopRequest';
-import { postScriptPauseRequest } from '@/src/requests/postScriptPauseRequest';
 import { startScript } from '@/src/store/actions/startScript';
 import { store } from '@/src/store/store';
 import { pauseScript } from '@/src/store/actions/pauseScript';
@@ -28,8 +25,10 @@ import { stopScript } from '@/src/store/actions/stopScript';
 import { formatedDate } from '@/src/helpers/formatedDate';
 
 export const ScriptsTable = ({
+  departmentId,
   scriptsPageData
 }: {
+  departmentId: string;
   scriptsPageData: ScriptInterface[] | null;
 }): JSX.Element => {
   return (
@@ -124,7 +123,7 @@ export const ScriptsTable = ({
                       <BlueLink
                         padding='4px'
                         href={sanitizePath(
-                          `/script_editor/logs?scriptId=${scriptItem.id}`
+                          `/script_editor/logs?scriptId=${scriptItem.id}&departmentId=${departmentId}`
                         )}
                       >
                         {scriptItem.name}

@@ -11,8 +11,35 @@ import {
   SimpleMUIButton
 } from '@/src/styles/muiButtonStyles';
 import CopyIcon from '@/public/icons/scriptEditor/Copy.icon';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { updateScriptDraft } from '@/src/requests/updateScriptDraft';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
 
-const ScriptEditorSubHeader = ({ pageName }: { pageName: string }) => {
+const ScriptEditorSubHeader = ({
+  pageName,
+  createScript,
+  content,
+  scriptName
+}: {
+  content: string;
+  pageName: string;
+  scriptName?: string;
+  createScript: boolean;
+}) => {
+  const router = useRouter();
+
+  const [name, setName] = useState<string>('');
+
+  const scriptDraft = useSelector((state: State) => state.scriptDraft);
+
+  useEffect(() => {
+    if (scriptDraft.name) {
+      setName(scriptDraft.name);
+    }
+  }, [scriptDraft]);
+
   return (
     <Box
       sx={{
@@ -34,7 +61,11 @@ const ScriptEditorSubHeader = ({ pageName }: { pageName: string }) => {
         >
           {pageName}
         </Typography>
-        <ScriptEditorOptions marginRight={'16px'} />
+        <ScriptEditorOptions
+          name={name}
+          setName={setName}
+          marginRight={'16px'}
+        />
         <ScriptEditorCollaboration />
         <Box
           sx={{
@@ -53,12 +84,26 @@ const ScriptEditorSubHeader = ({ pageName }: { pageName: string }) => {
           <CopyIcon />
         </SimpleMUIButton>
 
-        <BackMUIButton>
+        <BackMUIButton
+          onClick={() => {
+            router.back();
+          }}
+        >
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Back
           </TypographyMontserrat500>
         </BackMUIButton>
-        <MediumMUIButton>
+        <MediumMUIButton
+          onClick={() => {
+            console.log(content);
+
+            if (!name) {
+              alert('Enter a script name!');
+            } else {
+              updateScriptDraft(name, content, scriptDraft.draftId);
+            }
+          }}
+        >
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Save
           </TypographyMontserrat500>

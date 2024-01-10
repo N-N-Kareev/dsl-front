@@ -2,20 +2,51 @@
 
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { Box, Grid, Stack } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
+import { useSearchParams } from 'next/navigation';
+import { store } from '@/src/store/store';
+import { createScriptDraft } from '@/src/store/actions/createScriptDraft';
 
 const ScriptEditor = () => {
   const [editorMode, setEditorMode] = useState<string>('Startup Script');
   const [jsContent, setJsContent] = useState<string>('');
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    setTimeout(() => {
+      alert(
+        'Add the name of the script, the input field is in the info drop-down list, info item.'
+      );
+    }, 1000);
+  }, []);
+
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(createScriptDraft(departmentId));
+    }
+  }, [departmentId]);
 
   return (
     <>
-      <ScriptEditorSubHeader pageName='Create new script' />
+      <ScriptEditorSubHeader
+        pageName='Create new script'
+        createScript={true}
+        content={jsContent}
+      />
       <Box
         sx={{
           display: 'flex',
@@ -25,7 +56,6 @@ const ScriptEditor = () => {
           borderRadius: '6px',
           width: 'calc(100% - 80px)',
           height: '100%',
-
           overflow: 'hidden'
         }}
       >
