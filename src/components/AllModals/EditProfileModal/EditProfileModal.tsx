@@ -1,8 +1,11 @@
 'use client';
 
+import { CrossIcon } from '@/public/icons/Cross.icon';
 import { UploadPhotoIcon } from '@/public/icons/UploadPhoto.icon';
 import { addUserAvatar } from '@/src/requests/addUserAvatar';
+import { updateUser } from '@/src/store/actions/updateUser';
 import { State } from '@/src/store/initialState';
+import { store } from '@/src/store/store';
 import { BackMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
@@ -10,7 +13,7 @@ import {
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Button, Modal, Stack } from '@mui/material';
+import { Avatar, Box, Button, Modal, Stack } from '@mui/material';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
@@ -25,13 +28,13 @@ export const EditProfileModal = ({
 }): JSX.Element => {
   const userDraft = useSelector((state: State) => state.userDraft);
 
-  console.log(userDraft);
-
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [lastName, setLastName] = useState('');
   const [role, setRole] = useState('');
+
+  const [userAvatar, setUserAvatar] = useState<string>('');
 
   useEffect(() => {
     setName(userDraft.firstName || '');
@@ -66,7 +69,7 @@ export const EditProfileModal = ({
   const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
       const file = event.target.files[0];
-      addUserAvatar(file, userDraft.sourceId, userDraft.draftId);
+      addUserAvatar(file, userDraft.sourceId, userDraft.draftId, setUserAvatar);
     }
   };
 
@@ -102,62 +105,87 @@ export const EditProfileModal = ({
             sx={{ width: '100%' }}
             justifyContent={'center'}
           >
-            <input
-              type='file'
-              accept='image/*'
-              ref={fileInputRef}
-              style={{ display: 'none' }}
-              onChange={handleFileInputChange}
-            />
-            <Button
-              disableTouchRipple={true}
-              sx={{
-                flexDirection: 'column',
-                gap: '12px',
-                width: '140px',
-                height: '146px',
-                border: '1px',
-                cursor: 'pointer',
-                padding: 0,
-                textTransform: 'initial',
-                backgroundColor: 'transparent',
-                '&:acitve': {
-                  backgroundColor: 'transparent'
-                },
-                '&:hover': {
-                  backgroundColor: 'transparent'
-                }
-              }}
-              onClick={() => {
-                if (fileInputRef.current) {
-                  fileInputRef.current.click();
-                }
-              }}
-            >
-              <Box>
-                <TypographyMontserrat400 sx={{ fontSize: '14px' }}>
-                  Upload one photo
-                </TypographyMontserrat400>
-              </Box>
-
-              <Box>
-                <Stack
-                  flexDirection={'row'}
+            {userAvatar ? (
+              <Stack
+                direction={'row'}
+                sx={{}}
+              >
+                <Avatar
+                  alt={userDraft.firstName}
+                  src={userAvatar}
+                  sx={{ width: 180, height: 180 }}
+                />
+                <SimpleMUIButton
+                  isicon
+                  verysmall
                   sx={{
-                    width: '117px',
-                    height: '117px',
-                    borderRadius: '12px',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    border: '1px dashed #4F5256'
+                    position: 'relative',
+                    right: '20px',
+                    paddingLeft: '1px'
                   }}
                 >
-                  <UploadPhotoIcon />
-                </Stack>
-              </Box>
-            </Button>
-          </Stack>
+                  <CrossIcon />
+                </SimpleMUIButton>
+              </Stack>
+            ) : (
+              <>
+                <input
+                  type='file'
+                  accept='image/*'
+                  ref={fileInputRef}
+                  style={{ display: 'none' }}
+                  onChange={handleFileInputChange}
+                />
+                <Button
+                  disableTouchRipple={true}
+                  sx={{
+                    flexDirection: 'column',
+                    gap: '12px',
+                    width: '140px',
+                    height: '146px',
+                    border: '1px',
+                    cursor: 'pointer',
+                    padding: 0,
+                    textTransform: 'initial',
+                    backgroundColor: 'transparent',
+                    '&:acitve': {
+                      backgroundColor: 'transparent'
+                    },
+                    '&:hover': {
+                      backgroundColor: 'transparent'
+                    }
+                  }}
+                  onClick={() => {
+                    if (fileInputRef.current) {
+                      fileInputRef.current.click();
+                    }
+                  }}
+                >
+                  <Box>
+                    <TypographyMontserrat400 sx={{ fontSize: '14px' }}>
+                      Upload one photo
+                    </TypographyMontserrat400>
+                  </Box>
 
+                  <Box>
+                    <Stack
+                      flexDirection={'row'}
+                      sx={{
+                        width: '117px',
+                        height: '117px',
+                        borderRadius: '12px',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        border: '1px dashed #4F5256'
+                      }}
+                    >
+                      <UploadPhotoIcon />
+                    </Stack>
+                  </Box>
+                </Button>
+              </>
+            )}
+          </Stack>
           <Stack
             flexDirection={'column'}
             sx={{
@@ -269,7 +297,15 @@ export const EditProfileModal = ({
                 {'Back'}
               </TypographyMontserrat500>
             </BackMUIButton>
-            <SimpleMUIButton sx={{ height: '44px' }}>
+            <SimpleMUIButton
+              sx={{ height: '44px' }}
+              onClick={() => {
+                store.dispatch(
+                  updateUser(userDraft.draftId, name, lastName, email, phone)
+                );
+                handleClose();
+              }}
+            >
               <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
                 {'Save'}
               </TypographyMontserrat500>

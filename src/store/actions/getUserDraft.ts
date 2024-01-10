@@ -10,8 +10,6 @@ export const getUserDraft =
   async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getUserDraftByIdRequest(userDraftId);
-      console.log('data with avatar::', data);
-
       if (data !== null) {
         dispatch(userDraftGet(data));
       }

@@ -33,10 +33,7 @@ export const createDepartmentRequest = async (
 
       const data = await response.json();
 
-      console.log(data);
-
       if (response.status === 200) {
-        // return data;
         const responseDepartment: Response = await fetch(
           `${API_URL}/departments/${data.sourceId}`,
           {

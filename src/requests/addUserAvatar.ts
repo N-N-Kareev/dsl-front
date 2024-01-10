@@ -4,7 +4,8 @@ import { store } from '../store/store';
 export const addUserAvatar = async (
   file: File,
   sourceId: string,
-  userDraftId: string
+  userDraftId: string,
+  setUserAvatar: React.Dispatch<React.SetStateAction<string>>
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -32,10 +33,10 @@ export const addUserAvatar = async (
 
       const data = await response.json();
 
-      console.log(data);
-
       if (response.status === 200) {
-        store.dispatch(getUserDraft(userDraftId));
+        setUserAvatar(
+          `${API_URL}/assets/${data.content[data.content.length - 1].id}`
+        );
       } else {
         alert('No logo added');
       }

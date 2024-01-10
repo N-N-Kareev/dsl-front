@@ -7,22 +7,19 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 
-import {
-  OptionsMenuItem,
-  TextFieldConfCustom
-} from '@/src/styles/muiEditorStyles';
+import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
   BigBlueButton,
   BigGreyButton,
   IconButtonWithoutBackground,
   ModaLBox
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Button, Menu, Modal, Stack } from '@mui/material';
+import { Button, Modal, Stack } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { RolesData } from '@/src/store/counter/rolesSlice';
 import { State } from '@/src/store/initialState';
-import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { useState } from 'react';
+import { invitationUser } from '@/src/requests/invitationUser';
 
 export const CreateEmployeeModal = ({
   open,
@@ -36,6 +33,27 @@ export const CreateEmployeeModal = ({
   const [openRoleModal, setOpenRoleModal] = useState<boolean>(false);
   const [selectRole, setSelectRole] = useState<string>('');
   const [selectRoleId, setSelectRoleId] = useState<string>('');
+
+  const [firstName, setFirstName] = useState<string>('');
+  const [lastName, setLastName] = useState<string>('');
+  const [email, setEmail] = useState<string>('');
+  const [phone, setPhone] = useState<string>('');
+
+  const handleFirstName = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFirstName(e.target.value);
+  };
+
+  const handleLastName = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setLastName(e.target.value);
+  };
+
+  const handleEmail = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEmail(e.target.value);
+  };
+
+  const handlePhone = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPhone(e.target.value);
+  };
 
   return (
     <Modal
@@ -79,6 +97,7 @@ export const CreateEmployeeModal = ({
               placeholder='Enter name'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
+              onChange={handleFirstName}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
             />
           </Stack>
@@ -97,6 +116,7 @@ export const CreateEmployeeModal = ({
               placeholder='Enter last name'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
+              onChange={handleLastName}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
             />
           </Stack>
@@ -115,6 +135,7 @@ export const CreateEmployeeModal = ({
               placeholder='Enter e-mail'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
+              onChange={handleEmail}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
             />
           </Stack>
@@ -133,6 +154,7 @@ export const CreateEmployeeModal = ({
               placeholder='Enter phone number'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
+              onChange={handlePhone}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
             />
           </Stack>
@@ -177,9 +199,7 @@ export const CreateEmployeeModal = ({
               >
                 {selectRole ? selectRole : 'Choose role'}
               </TypographyMontserrat500>
-              <IconButtonWithoutBackground disableTouchRipple={true}>
-                <ArrowUpIcon />
-              </IconButtonWithoutBackground>
+              <ArrowUpIcon />
             </Button>
             {openRoleModal && (
               <Stack
@@ -322,7 +342,18 @@ export const CreateEmployeeModal = ({
             Back
           </BigGreyButton>
           <BigBlueButton
-            onClick={handleClose}
+            onClick={async () => {
+              if (firstName && lastName && email && selectRoleId) {
+                await invitationUser(
+                  firstName,
+                  lastName,
+                  email,
+                  phone,
+                  selectRoleId
+                );
+                handleClose();
+              }
+            }}
             disableTouchRipple={true}
           >
             Save
