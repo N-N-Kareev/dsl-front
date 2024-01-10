@@ -36,6 +36,7 @@ export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
           textTransform: 'capitalize'
         }}
         endIcon={<ArrowUpIcon />}
+        disableTouchRipple
       >
         <TypographyMontserrat500
           noWrap

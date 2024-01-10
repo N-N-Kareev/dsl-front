@@ -32,6 +32,7 @@ export const EmployeeEditDate = ({ date }: Props) => {
           display: 'flex',
           justifyContent: 'space-between'
         }}
+        disableTouchRipple
       >
         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
           {date}

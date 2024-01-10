@@ -88,6 +88,7 @@ export const EmployeeRowUser = (props: User) => {
                 justifyContent: 'space-between',
                 textTransform: 'capitalize'
               }}
+              disableTouchRipple
             >
               <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
                 {formatedDate(createdTimestamp)}
