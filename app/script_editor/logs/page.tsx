@@ -2,7 +2,6 @@
 
 import ScriptLogsBody from '@/src/components/ScriptLogsBody/ScriptLogsBody';
 import ScriptLogsSubHeader from '@/src/components/AllSubHeaders/ScriptLogsSubHeader/ScriptLogsSubHeader';
-import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';

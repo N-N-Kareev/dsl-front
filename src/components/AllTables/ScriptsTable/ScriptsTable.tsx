@@ -1,7 +1,5 @@
 'use client';
 
-import { useState } from 'react';
-
 import {
   BlueLink,
   GreenButton,
@@ -12,13 +10,7 @@ import {
   TableStyled,
   TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
-import {
-  Box,
-  Stack,
-  TableBody,
-  TableContainer,
-  TableHead
-} from '@mui/material';
+import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { GroupIcon } from '@/public/icons/Group.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
 import { PauseIcon } from '@/public/icons/Puse.icon';
@@ -26,7 +18,6 @@ import { StopIcon } from '@/public/icons/Stop.icon';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
-import { useRouter } from 'next/navigation';
 import { postScriptStartRequest } from '@/src/requests/postScriptStartRequest';
 import { postScriptStopRequest } from '@/src/requests/postScriptStopRequest';
 import { postScriptPauseRequest } from '@/src/requests/postScriptPauseRequest';
@@ -41,8 +32,6 @@ export const ScriptsTable = ({
 }: {
   scriptsPageData: ScriptInterface[] | null;
 }): JSX.Element => {
-  const router = useRouter();
-
   return (
     <TableWrapperBox>
       <TableContainer>
