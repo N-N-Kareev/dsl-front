@@ -1,3 +1,5 @@
+'use client';
+
 import { StyledBackdrop } from '@/public/style';
 import {
   TypographyMontserrat500,
@@ -10,9 +12,10 @@ import {
   ModaLBox
 } from '@/src/styles/muiStyledGlobal';
 import { Modal, Stack } from '@mui/material';
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, useEffect, useState } from 'react';
 import { store } from '@/src/store/store';
 import { createRole } from '@/src/store/actions/createRole';
+import { useSearchParams } from 'next/navigation';
 
 export const CreateRoleModal = ({
   open,
@@ -22,6 +25,16 @@ export const CreateRoleModal = ({
   handleClose: () => void;
 }) => {
   const [roleName, setRoleName] = useState<string>('');
+  const [departmentId, setDepartmentId] = useState<string>('');
+
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
 
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setRoleName(e.target.value);
@@ -86,8 +99,8 @@ export const CreateRoleModal = ({
           </BigGreyButton>
           <BigBlueButton
             onClick={() => {
-              if (roleName.length > 0) {
-                store.dispatch(createRole(roleName));
+              if (roleName.length > 0 && departmentId) {
+                store.dispatch(createRole(roleName, departmentId));
               }
               handleClose();
             }}

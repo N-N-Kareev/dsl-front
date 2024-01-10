@@ -1,4 +1,4 @@
-export const createRoleRequest = async (name: string) => {
+export const createRoleRequest = async (name: string, departmentId: string) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
@@ -20,7 +20,12 @@ export const createRoleRequest = async (name: string) => {
           name: name,
           departmentAccess: true,
           dashboardAccess: true,
-          departmentDataAccess: []
+          departmentDataAccess: [
+            {
+              id: departmentId,
+              access: 'READ'
+            }
+          ]
         })
       });
 

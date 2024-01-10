@@ -212,6 +212,7 @@ export const CreateEmployeeModal = ({
                   zIndex: 10,
                   border: '1px solid #FFFFFF26',
                   top: '70px',
+                  overflowY: 'auto',
                   '&::-webkit-scrollbar': {
                     width: '4px'
                   },
