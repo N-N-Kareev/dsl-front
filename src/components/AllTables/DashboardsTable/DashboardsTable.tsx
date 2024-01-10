@@ -55,7 +55,7 @@ export const DashboardsTable = ({
   const handleModalClose = () => {
     setOpenModal(null);
   };
-
+  const asdasd = [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}];
   return (
     <TableWrapperBox>
       <TableContainer>

@@ -1,11 +1,9 @@
 'use client';
 
 import { Stack } from '@mui/material';
-import HeaderFilterBtn from '../AllSubHeaders/PageSubHeader/Buttons/FilterBtn/HeaderFilterBtn';
-import { useState } from 'react';
 import HeaderAddBtn from '../AllSubHeaders/PageSubHeader/Buttons/AddBtn/HeaderAddBtn';
-import { FilterModal } from '../AllModals/FilterModal/FilterModal';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { FilterModal } from '../AllModals/FilterModal/FilterModal';
 
 const PageSubHeader = ({
   pageName,
@@ -18,10 +16,6 @@ const PageSubHeader = ({
   setFilter: React.Dispatch<React.SetStateAction<string>>;
   setOpenModal?: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
-  const [filterModalOpen, setFilterModalOpen] = useState<boolean>(false);
-
-  const handleFilterModalOpen = () => setFilterModalOpen(true);
-
   return (
     <Stack
       direction={'row'}
@@ -46,21 +40,12 @@ const PageSubHeader = ({
           gap: '14px'
         }}
       >
-        <HeaderFilterBtn
-          isAvaliable
-          onClick={handleFilterModalOpen}
-        />
+        <FilterModal />
         <HeaderAddBtn
           isAvaliable={false}
           setOpenModal={setOpenModal}
         />
       </Stack>
-      <FilterModal
-        open={filterModalOpen}
-        filter={filter}
-        setOpen={setFilterModalOpen}
-        setFilter={setFilter}
-      />
     </Stack>
   );
 };

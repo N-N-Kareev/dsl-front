@@ -109,6 +109,7 @@ const GeneralPagePieChart = ({ height }: { height: string }) => {
         <Stack direction={'row'}>
           {chartInstance.current?.data.labels?.map((item, index) => (
             <Button
+              key={index}
               onClick={() => toggleData(index)}
               disableTouchRipple
               sx={{
