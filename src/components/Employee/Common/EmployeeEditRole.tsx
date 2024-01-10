@@ -31,12 +31,16 @@ export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
           border: '1px solid rgba(255, 255, 255, 0.15)',
           height: '36px',
           display: 'flex',
+
           justifyContent: 'space-between',
           textTransform: 'capitalize'
         }}
         endIcon={<ArrowUpIcon />}
       >
-        <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+        <TypographyMontserrat500
+          noWrap
+          sx={{ fontSize: '16px', maxWidth: '100px', textOverflow: 'ellipsis' }}
+        >
           {role}
         </TypographyMontserrat500>
       </Button>
