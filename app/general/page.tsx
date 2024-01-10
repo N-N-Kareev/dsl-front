@@ -99,7 +99,7 @@ export default function GeneralPage(): JSX.Element {
           sx={{
             display: 'grid',
             width: 'calc(100% - 80px)',
-            height: 'calc(100% - 51px)',
+            height: 'calc(100% - 45px)',
             margin: '0 40px 40px 40px',
             gap: '7px',
             border: '3px solid #3D3AB8'
