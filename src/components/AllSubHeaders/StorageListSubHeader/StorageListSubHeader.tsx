@@ -2,7 +2,6 @@
 
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { IconButton, Stack } from '@mui/material';
-import HeaderFilterBtn from '../PageSubHeader/Buttons/FilterBtn/HeaderFilterBtn';
 import { useState } from 'react';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { StorageListModal } from '../../AllModals/StorageListModal/StorageListModal';
@@ -16,9 +15,6 @@ export const StorageListSubHeader = ({
   setFilter: React.Dispatch<React.SetStateAction<string>>;
 }): JSX.Element => {
   const [openModal, setOpenModal] = useState<boolean>(false);
-  const [filterModalOpen, setFilterModalOpen] = useState<boolean>(false);
-
-  const handleFilterModalOpen = () => setFilterModalOpen(true);
 
   const handleClose = () => {
     setOpenModal(false);
@@ -44,10 +40,7 @@ export const StorageListSubHeader = ({
           gap: '14px'
         }}
       >
-        <HeaderFilterBtn
-          isAvaliable
-          onClick={handleFilterModalOpen}
-        />
+        <FilterModal />
         <IconButton
           sx={{
             width: '44px',
@@ -72,12 +65,7 @@ export const StorageListSubHeader = ({
           <PlusIcon />
         </IconButton>
       </Stack>
-      <FilterModal
-        open={filterModalOpen}
-        filter={filter}
-        setOpen={setFilterModalOpen}
-        setFilter={setFilter}
-      />
+
       <StorageListModal
         open={openModal}
         handleClose={handleClose}
