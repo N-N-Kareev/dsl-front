@@ -15,10 +15,13 @@ import {
   GrayButton,
   ModaLBox
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Button, Modal, Stack } from '@mui/material';
+import { Box, Button, Modal, Popover, Stack } from '@mui/material';
 import { useState } from 'react';
 import { laguages, types } from './constants';
-import { ModalItem } from '../ProfileModal/style';
+import { ModalItem, ModalItemWorking } from '../ProfileModal/style';
+import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
+import { CrossIcon } from '@/public/icons/Cross.icon';
+import { DefinitionsInput } from './DefinitionsInput';
 
 export const DefinitionsModal = ({
   open,
@@ -27,15 +30,17 @@ export const DefinitionsModal = ({
   open: boolean;
   closeModal: () => void;
 }): JSX.Element => {
-  const [openLanguageModal, setOpenLaguageModal] = useState<boolean>(false);
   const [openTypeModal, setOpenTypeModal] = useState<boolean>(false);
+
+  const [language, setLanguage] = useState('');
+  const [type, setType] = useState('');
   return (
     <Modal
       open={open}
       BackdropComponent={StyledBackdrop}
       onClose={closeModal}
     >
-      <ModaLBox sx={{ width: '480px', gap: '24px' }}>
+      <ModaLBox sx={{ width: '480px', gap: '14px' }}>
         <Stack
           direction={'row'}
           sx={{
@@ -50,12 +55,13 @@ export const DefinitionsModal = ({
           >
             Definitions
           </TypographyMontserrat600>
-          <GrayButton
-            disableTouchRipple={true}
+          <SimpleMUIButton
+            isicon
+            verysmall
             onClick={closeModal}
           >
-            <PictureSmallIcon />
-          </GrayButton>
+            <CrossIcon />
+          </SimpleMUIButton>
         </Stack>
         <Stack
           direction={'column'}
@@ -66,153 +72,25 @@ export const DefinitionsModal = ({
             width: '100%'
           }}
         >
-          <Stack
-            flexDirection={'column'}
-            sx={{
-              width: '100%',
-              gap: '6px'
-            }}
-          >
-            <TypographyMontserrat500 fontSize={'14px'}>
-              Language
-            </TypographyMontserrat500>
-            <Stack
-              flexDirection={'row'}
-              sx={{ height: '34px', width: '100%' }}
-            >
-              <Button
-                disableTouchRipple={true}
-                onClick={() => {
-                  setOpenLaguageModal(!openLanguageModal);
-                }}
-                sx={{
-                  height: '100%',
-                  width: '100%',
-                  backgroundColor: '#FFFFFF1A',
-                  borderRadius: '6px',
-                  alignItems: 'center',
-                  padding: '0 18px',
-                  justifyContent: 'space-between',
-                  '&:hover': {
-                    backgroundColor: '#FFFFFF26'
-                  },
-                  '&:active': {
-                    backgroundColor: '#FFFFFF26'
-                  }
-                }}
-              >
-                <TypographyMontserrat500
-                  sx={{ fontSize: '14px', textTransform: 'initial' }}
-                >
-                  {'Choose language'}
-                </TypographyMontserrat500>
-                <Box sx={{ display: 'flex' }}>
-                  <ArrowUpIcon />
-                </Box>
-              </Button>
-            </Stack>
-          </Stack>
-          {openLanguageModal && (
-            <Stack
-              flexDirection={'column'}
-              sx={{
-                width: '91%',
-                padding: '12px 0',
-                top: '140px',
-                position: 'absolute',
-                borderRadius: '10px',
-                backgroundColor: 'rgba(16, 22, 28)',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                zIndex: '1'
-              }}
-            >
-              {laguages.map((item, index) => (
-                <ModalItem
-                  key={index}
-                  index={index}
-                >
-                  {item}
-                </ModalItem>
-              ))}
-            </Stack>
-          )}
-          <Stack
-            flexDirection={'column'}
-            sx={{
-              width: '100%',
-              gap: '6px'
-            }}
-          >
-            <TypographyMontserrat500 fontSize={'14px'}>
-              Type
-            </TypographyMontserrat500>
-            <Stack
-              flexDirection={'row'}
-              sx={{ height: '34px', width: '100%' }}
-            >
-              <Button
-                disableTouchRipple={true}
-                onClick={() => {
-                  setOpenTypeModal(!openTypeModal);
-                }}
-                sx={{
-                  height: '100%',
-                  width: '100%',
-                  backgroundColor: '#FFFFFF1A',
-                  borderRadius: '6px',
-                  alignItems: 'center',
-                  padding: '0 18px',
-                  justifyContent: 'space-between',
-                  '&:hover': {
-                    backgroundColor: '#FFFFFF26'
-                  },
-                  '&:active': {
-                    backgroundColor: '#FFFFFF26'
-                  }
-                }}
-              >
-                <TypographyMontserrat500
-                  sx={{ fontSize: '14px', textTransform: 'initial' }}
-                >
-                  {'Choose type'}
-                </TypographyMontserrat500>
-                <Box sx={{ display: 'flex' }}>
-                  <ArrowUpIcon />
-                </Box>
-              </Button>
-            </Stack>
-            {openTypeModal && (
-              <Stack
-                flexDirection={'column'}
-                sx={{
-                  width: '91%',
-                  padding: '12px 0',
-                  top: '215px',
-                  position: 'absolute',
-                  borderRadius: '10px',
-                  backgroundColor: 'rgba(16, 22, 28)',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  zIndex: '1'
-                }}
-              >
-                {types.map((item, index) => (
-                  <ModalItem
-                    key={index}
-                    index={index}
-                  >
-                    {item}
-                  </ModalItem>
-                ))}
-              </Stack>
-            )}
-          </Stack>
+          <DefinitionsInput
+            title={language}
+            items={laguages}
+            setValue={setLanguage}
+          />
+
+          <DefinitionsInput
+            title={type}
+            items={types}
+            setValue={setType}
+          />
+
           <Stack
             flexDirection={'column'}
             sx={{
               width: '100%',
               borderRadius: '6px',
-              gap: '6px',
-              marginBottom: '14px'
+              gap: '6px'
+              // marginBottom: '14px'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
@@ -237,17 +115,15 @@ export const DefinitionsModal = ({
               Description
             </TypographyMontserrat500>
             <TextFieldConfCustom
+              variant='outlined'
+              inputProps={{
+                style: { height: '100px', padding: '0' }
+              }}
+              size='small'
               placeholder='Enter...'
               InputLabelProps={{
                 shrink: false,
                 style: { height: '34px' }
-              }}
-              variant='outlined'
-              inputProps={{
-                style: {
-                  height: '100px',
-                  scrollbarWidth: 'none'
-                }
               }}
               multiline
               rows={6}

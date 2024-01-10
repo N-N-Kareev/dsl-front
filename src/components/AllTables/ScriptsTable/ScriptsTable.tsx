@@ -142,24 +142,42 @@ export const ScriptsTable = ({
                       </BlueLink>
                     </Stack>
                   </TableCellStyled>
-                  <TableCellStyled align='center'>
+                  <TableCellStyled
+                    align='center'
+                    sx={{ width: '12%' }}
+                  >
                     {scriptItem.containerStatus
                       ? scriptItem.containerStatus
                       : '-'}
                   </TableCellStyled>
-                  <TableCellStyled align='center'>
+                  <TableCellStyled
+                    align='center'
+                    sx={{ width: '14%' }}
+                  >
                     {formatedDate(scriptItem.createdTimestamp)}
                   </TableCellStyled>
-                  <TableCellStyled align='center'>
+                  <TableCellStyled
+                    align='center'
+                    sx={{ width: '14%' }}
+                  >
                     {formatedDate(scriptItem.lastModifiedTimestamp)}
                   </TableCellStyled>
-                  <TableCellStyled align='center'>
+                  <TableCellStyled
+                    align='center'
+                    sx={{ width: '14%' }}
+                  >
                     {formatedDate(scriptItem.lastModifiedTimestamp)}
                   </TableCellStyled>
-                  <TableCellStyled align='center'>
+                  <TableCellStyled
+                    align='center'
+                    sx={{ width: '14%' }}
+                  >
                     {scriptItem.lastModifiedByName}
                   </TableCellStyled>
-                  <TableCellStyled align='center'>
+                  <TableCellStyled
+                    align='center'
+                    sx={{ width: '8%' }}
+                  >
                     <CustomCheckbox
                       scriptItem={scriptItem.containerStatus === 'COMPLETE'}
                     />
