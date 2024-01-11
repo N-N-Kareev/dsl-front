@@ -1,3 +1,5 @@
+'use client';
+
 import { ThreeDots } from '@/public/icons/ThreeDots';
 import { SmallMUIButton } from '@/src/styles/muiButtonStyles';
 import {
@@ -8,13 +10,11 @@ import {
 import { Box, Button, Popover, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
 import { EmployeeEditDate } from './EmployeeEditDate';
-import {
-  ModalItem,
-  ModalItemWorking
-} from '../../AllModals/ProfileModal/style';
+import { ModalItemWorking } from '../../AllModals/ProfileModal/style';
 import { EmployeeEditRole } from './EmployeeEditRole';
 import { User } from '@/src/store/counter/usersSlice';
 import { formatedDate } from '@/src/helpers/formatedDate';
+
 const inputSX = {
   background: 'transparent',
   borderRadius: '5px',
@@ -37,13 +37,18 @@ const inputSX = {
 };
 export const EmployeeRowUser = (props: User) => {
   const [editMode, setEditMode] = useState(false);
-  const { firstName, lastName, createdTimestamp, roleName } = props;
+  const { firstName, lastName, createdTimestamp, roleName, roleId } = props;
   const componentList = ['Edit', 'Profile', 'Activities', 'Remove'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [select, setSelected] = useState('');
+
+  const [fullName, setFullName] = useState<string>('');
+  const [idRole, seIdRole] = useState<string>(roleId);
+
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };
+
   const handleClose = () => {
     setAnchorEl(null);
   };

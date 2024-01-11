@@ -1,18 +1,30 @@
+'use client';
+
 import { Button, Popover, Stack } from '@mui/material';
 import { useState } from 'react';
 import { ModalItem } from '../../AllModals/ProfileModal/style';
-import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { PlusInCircle } from '@/public/icons/PlusInCircle.icon';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import {
+  BigLightBlueButton,
+  TypographyMontserrat500
+} from '@/src/styles/muiStyledGlobal';
+import { RolesData } from '@/src/store/counter/rolesSlice';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { CreateRoleModal } from '../../AllModals/CreateRoleModal/CreateRoleModal';
 
 interface EmployeeEditRoleProps {
   role: string;
 }
 
 export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
-  const componentList = ['Administrator', 'Moderator', 'Manager'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [createRole, setCreateRole] = useState(false);
+
+  const handleCloseCreateRoleModal = () => {
+    setCreateRole(false);
+  };
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
@@ -21,17 +33,24 @@ export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
     setAnchorEl(null);
   };
 
+  const roles: RolesData = useSelector((state: State) => state.roles);
+
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popper' : undefined;
+
   return (
     <>
+      <CreateRoleModal
+        open={createRole}
+        handleClose={handleCloseCreateRoleModal}
+      />
       <Button
         onClick={handleClick}
         sx={{
           border: '1px solid rgba(255, 255, 255, 0.15)',
+          width: '115px',
           height: '36px',
           display: 'flex',
-
           justifyContent: 'space-between',
           textTransform: 'capitalize'
         }}
@@ -68,25 +87,44 @@ export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
             padding: '12px 0',
             borderRadius: '10px',
             backgroundColor: 'rgba(16, 22, 28)',
-            border: '1px solid rgba(255, 255, 255, 0.15)'
+            border: '1px solid rgba(255, 255, 255, 0.15)',
+            overflowY: 'auto',
+            '&::-webkit-scrollbar': {
+              width: '4px'
+            },
+            '&::-webkit-scrollbar-track': {
+              background: 'transparent'
+            },
+            '&::-webkit-scrollbar-thumb': {
+              backgroundColor: '#D9D9D9',
+              borderRadius: '8px'
+            },
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'rgba(0,0,0,.1) transparent'
           }}
         >
-          {componentList.map((item, index) => (
+          {roles.content.map((item, index) => (
             <ModalItem
               index={index}
+              key={item.id}
               onClick={(e) => {
                 handleClick(e);
               }}
               sx={{ cursor: 'pointer', p: '10px 0px 10px 24px' }}
             >
-              {item}
+              {item.name}
             </ModalItem>
           ))}
           <Stack alignItems={'center'}>
-            <SimpleMUIButton
+            <BigLightBlueButton
               sx={{
                 width: '250px',
-                height: '34px'
+                height: '34px',
+                textTransform: 'initial'
+              }}
+              disableTouchRipple
+              onClick={() => {
+                setCreateRole(!createRole);
               }}
             >
               <Stack
@@ -96,10 +134,10 @@ export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
               >
                 <PlusInCircle />
                 <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                  add
+                  Добавить новый тип
                 </TypographyMontserrat500>
               </Stack>
-            </SimpleMUIButton>
+            </BigLightBlueButton>
           </Stack>
         </Stack>
       </Popover>
