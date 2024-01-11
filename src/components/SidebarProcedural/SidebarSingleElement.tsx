@@ -67,7 +67,7 @@ export const SidebarSingleElement = ({
     }
   }, [pathname]);
   const disableForUser =
-    role !== 'Administrator' && sidebarElement.path === '/activities';
+    !!role && role !== 'Administrator' && sidebarElement.path === '/activities';
   // if (isLoading) {
   //   return null;
   // }
