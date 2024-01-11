@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import './globals.css';
 import { getToken } from '@/src/requests/getToken';
 import { Provider } from 'react-redux';
 import { store } from '@/src/store/store';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { MainLayout } from '@/src/components/MainLayout/MainLayout';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { sanitizePath } from '@/src/helpers/basePrefix';
+import { Loading } from '@/src/components/Loading/Loading';
 
 export default function RootLayout({
   children
@@ -43,10 +45,6 @@ export default function RootLayout({
   return (
     <html lang='en'>
       <head>
-        <link
-          rel='stylesheet'
-          href='https://fonts.googleapis.com/css2?family=Montserrat'
-        />
         <title>DSL</title>
         <meta
           name='viewport'
@@ -56,12 +54,15 @@ export default function RootLayout({
       <body>
         <QueryClientProvider client={queryClient}>
           <Provider store={store}>
-            {['/create_company', '/404', '/'].includes(pathname) ||
-            pathname.includes('viewing_dashboard_full') ? (
+            {['/create_company', '/404', '/'].includes(
+              sanitizePath(pathname)
+            ) || sanitizePath(pathname).includes('viewing_dashboard_full') ? (
               <>{children}</>
             ) : (
               <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <MainLayout pathname={pathname}>{children}</MainLayout>
+                <MainLayout pathname={pathname}>
+                  <Suspense fallback={<Loading />}>{children}</Suspense>
+                </MainLayout>
               </LocalizationProvider>
             )}
           </Provider>
