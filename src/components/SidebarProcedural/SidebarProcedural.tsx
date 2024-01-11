@@ -67,6 +67,7 @@ export const SidebarProcedural = ({
 
     fetchUserRole();
   }, [retryCount]);
+
   return (
     <Stack
       flexDirection={'column'}
