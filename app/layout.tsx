@@ -39,6 +39,7 @@ export default function RootLayout({
 
   const queryClient = new QueryClient();
   const pathname = usePathname();
+
   return (
     <html lang='en'>
       <head>

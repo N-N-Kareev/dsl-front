@@ -95,8 +95,6 @@ const ScriptEditorSubHeader = ({
         </BackMUIButton>
         <MediumMUIButton
           onClick={() => {
-            console.log(content);
-
             if (!name) {
               alert('Enter a script name!');
             } else {
