@@ -4,7 +4,7 @@ import { FileIcon } from '@/public/icons/File.icon';
 import { FolderIcon } from '@/public/icons/Folder.icon';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
-import { Button, Grid, Typography } from '@mui/material';
+import { Grid, Typography } from '@mui/material';
 import { LibraryList } from '../LibraryList/LibraryList';
 import { library, otherList } from '@/app/widget_editor/const';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
@@ -39,7 +39,7 @@ export const SideBarRedactor = ({
   useEffect(() => {
     setHeight(window.innerWidth);
   }, []);
-
+  console.log(scriptList);
   const fileInputRef = useRef<any>(null);
   return (
     <Grid
@@ -166,22 +166,15 @@ export const SideBarRedactor = ({
                 All unchecked elements will be skipped from loading into script
                 runtime.
               </Typography>
-              {scriptList &&
-                setCurrentId &&
-                scriptList.map((item) => (
-                  <Button
-                    key={item.id}
-                    onClick={() => setCurrentId(item.id)}
-                    disableTouchRipple
-                  >
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      {item.name}
-                    </TypographyMontserrat500>
-                  </Button>
-                ))}
+              {scriptList && setCurrentId && (
+                <ButtonList
+                  arr={scriptList}
+                  setCurrentId={setCurrentId}
+                />
+              )}
             </Stack>
           )}
-          <ButtonList />
+
           {sidebarMode === 'Library' && <LibraryList libraryList={library} />}
           {sidebarMode === 'Other' && <LibraryList libraryList={otherList} />}
         </Stack>
