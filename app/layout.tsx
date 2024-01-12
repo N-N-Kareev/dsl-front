@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './globals.css';
 import { getToken } from '@/src/requests/getToken';
 import { Provider } from 'react-redux';
@@ -11,7 +11,6 @@ import { usePathname } from 'next/navigation';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { sanitizePath } from '@/src/helpers/basePrefix';
-import { Loading } from '@/src/components/Loading/Loading';
 
 export default function RootLayout({
   children
@@ -60,9 +59,7 @@ export default function RootLayout({
               <>{children}</>
             ) : (
               <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <MainLayout pathname={pathname}>
-                  <Suspense fallback={<Loading />}>{children}</Suspense>
-                </MainLayout>
+                <MainLayout pathname={pathname}>{children}</MainLayout>
               </LocalizationProvider>
             )}
           </Provider>
