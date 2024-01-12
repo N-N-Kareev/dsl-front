@@ -28,11 +28,13 @@ export const updateScriptDraft = async (
           })
         }
       );
-
+      const data= await response.json()
+       
       if (response.ok) {
-        console.log(response.json);
-
+        // console.log(response.json());
+        
         alert('The script has been updated and published');
+        return data
       }
     } catch (e) {
       return console.log(e);

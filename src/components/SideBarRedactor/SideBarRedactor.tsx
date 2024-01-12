@@ -4,24 +4,42 @@ import { FileIcon } from '@/public/icons/File.icon';
 import { FolderIcon } from '@/public/icons/Folder.icon';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
-import { Grid, Typography } from '@mui/material';
+import { Button, Grid, Typography } from '@mui/material';
 import { LibraryList } from '../LibraryList/LibraryList';
 import { library, otherList } from '@/app/widget_editor/const';
-import { useEffect, useState } from 'react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { Stack } from '@mui/system';
 import { Resizable } from 're-resizable';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { CloudIcon } from '@/public/icons/Cloud.icon';
 import { HousesIcon } from '@/public/icons/Houses.icon';
-export const SideBarRedactor = ({ title }: { title?: string }) => {
+
+import { ScriptList } from '@/app/script_editor/page';
+
+interface SideBarRedactorProps {
+  title?: string;
+  scriptList?: ScriptList[];
+  handleFileInputChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+  fetchData?: () => void;
+  setCurrentId?: (value: string) => void;
+}
+
+export const SideBarRedactor = ({
+  title,
+  handleFileInputChange,
+  fetchData,
+  scriptList,
+  setCurrentId
+}: SideBarRedactorProps) => {
   const [sidebarMode, setSidebarMode] = useState<string>('Current Script');
   const [width, setWidth] = useState(502);
   const [height, setHeight] = useState(0);
-
   useEffect(() => {
     setHeight(window.innerWidth);
   }, []);
+
+  const fileInputRef = useRef<any>(null);
 
   return (
     <Grid
@@ -121,9 +139,21 @@ export const SideBarRedactor = ({ title }: { title?: string }) => {
                 <IconButtonWithoutBackground>
                   <FolderIcon />
                 </IconButtonWithoutBackground>
-                <IconButtonWithoutBackground>
+                <label
+                  htmlFor='jsFile'
+                  style={{ cursor: 'pointer' }}
+                >
                   <PlusIcon />
-                </IconButtonWithoutBackground>
+                </label>
+
+                <input
+                  style={{ display: 'none' }}
+                  onChange={handleFileInputChange}
+                  type='file'
+                  id='jsFile'
+                  name='jsFile'
+                  accept='.js,application/javascript'
+                />
               </Stack>
               <Typography
                 sx={{
@@ -136,6 +166,19 @@ export const SideBarRedactor = ({ title }: { title?: string }) => {
                 All unchecked elements will be skipped from loading into script
                 runtime.
               </Typography>
+              {scriptList &&
+                setCurrentId &&
+                scriptList.map((item) => (
+                  <Button
+                    key={item.id}
+                    onClick={() => setCurrentId(item.id)}
+                    disableTouchRipple
+                  >
+                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                      {item.name}
+                    </TypographyMontserrat500>
+                  </Button>
+                ))}
             </Stack>
           )}
           {sidebarMode === 'Library' && <LibraryList libraryList={library} />}

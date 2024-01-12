@@ -21,7 +21,7 @@ export const createScriptDraftRequest = async (departmentId: string) => {
       });
 
       const data = await response.json();
-
+      console.log(data)
       if (response.status === 200) {
         alert('Draft script created');
         return data;

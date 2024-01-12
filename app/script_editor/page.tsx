@@ -2,7 +2,7 @@
 
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { Box, Grid, Stack } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
@@ -11,13 +11,67 @@ import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';
 import { createScriptDraft } from '@/src/store/actions/createScriptDraft';
+import { addScriptFile } from '@/src/requests/addScriptFile';
+import { getScriptFiles } from '@/src/requests/getScriptFiles';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { getCurrentScript } from '@/src/requests/getCurrentScript';
 
+export interface ScriptList {
+  contentLength: number;
+  contentType: string;
+  id: string;
+  name: string;
+  path: string;
+}
+
+interface Cache {
+  [key: string]: string;
+}
 const ScriptEditor = () => {
   const [editorMode, setEditorMode] = useState<string>('Startup Script');
   const [jsContent, setJsContent] = useState<string>('');
   const [departmentId, setDepartmentId] = useState<string>('');
-
+  const [scriptList, setScriptList] = useState<ScriptList[]>([]);
   const searchParams = useSearchParams();
+  const [currentId, setCurrentId] = useState('');
+  const scriptDraft = useSelector((state: State) => state.scriptDraft);
+  const cache: Cache = {};
+  const handleFileInputChange = async (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    let response: ScriptList | null;
+    if (event.target.files) {
+      const file = event.target.files[0];
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (!e.target) return;
+        const fileContent = e.target.result;
+        console.log(fileContent);
+        setJsContent(fileContent as string);
+      };
+      reader.readAsText(file);
+      response = await addScriptFile(file, scriptDraft.draftId);
+    }
+  };
+
+  useEffect(() => {
+    if (!currentId) return;
+    const getScript = async () => {
+      const data = await getCurrentScript(currentId);
+      if (data) setJsContent(data);
+    };
+    getScript();
+  }, [currentId]);
+
+  const fetchData = async () => {
+    try {
+      const data = await getScriptFiles(scriptDraft.draftId);
+      setScriptList(data.content);
+    } catch (error) {
+      console.error('Error fetching script files:', error);
+    }
+  };
 
   useEffect(() => {
     const department = searchParams.get('departmentId');
@@ -43,6 +97,7 @@ const ScriptEditor = () => {
   return (
     <>
       <ScriptEditorSubHeader
+        fetchData={fetchData}
         pageName='Create new script'
         createScript={true}
         content={jsContent}
@@ -66,7 +121,13 @@ const ScriptEditor = () => {
             gridTemplateColumns: '1fr 4fr'
           }}
         >
-          <SideBarRedactor title='Script source code' />
+          <SideBarRedactor
+            setCurrentId={setCurrentId}
+            handleFileInputChange={handleFileInputChange}
+            fetchData={fetchData}
+            scriptList={scriptList}
+            title='Script source code'
+          />
           <Box sx={{ height: '100%', width: '100%' }}>
             <Grid
               sx={{

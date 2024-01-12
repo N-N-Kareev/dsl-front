@@ -16,24 +16,34 @@ import { useEffect, useState } from 'react';
 import { updateScriptDraft } from '@/src/requests/updateScriptDraft';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
-
+import { ScriptList } from '@/app/script_editor/page';
+// const scriptList: Response = await fetch(
+//   `${API_URL}/assets/SCRIPT/${id}/versions/0/FILES`,
+//   {
+//     method: 'GET',
+//     headers,
+//   }
+// );
+// const data = await scriptList.json();
+// return data
 const ScriptEditorSubHeader = ({
   pageName,
   createScript,
   content,
-  scriptName
+  scriptName,
+  fetchData
 }: {
   content: string;
   pageName: string;
   scriptName?: string;
   createScript: boolean;
+  fetchData?: () => void;
 }) => {
   const router = useRouter();
 
   const [name, setName] = useState<string>('');
 
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
-
   useEffect(() => {
     if (scriptDraft.name) {
       setName(scriptDraft.name);
@@ -94,13 +104,14 @@ const ScriptEditorSubHeader = ({
           </TypographyMontserrat500>
         </BackMUIButton>
         <MediumMUIButton
-          onClick={() => {
-            console.log(content);
-
+          onClick={async () => {
             if (!name) {
               alert('Enter a script name!');
             } else {
-              updateScriptDraft(name, content, scriptDraft.draftId);
+              await updateScriptDraft(name, content, scriptDraft.draftId);
+              if (fetchData) {
+                await fetchData();
+              }
             }
           }}
         >
