@@ -14,6 +14,13 @@ import { ModalItemWorking } from '../../AllModals/ProfileModal/style';
 import { EmployeeEditRole } from './EmployeeEditRole';
 import { User } from '@/src/store/counter/usersSlice';
 import { formatedDate } from '@/src/helpers/formatedDate';
+import SaveIcon from '@mui/icons-material/Save';
+
+import { store } from '@/src/store/store';
+import { createUserDraftWithId } from '@/src/store/actions/createUserDraftWithId';
+import { createUserDraftById } from '@/src/store/actions/createUserDraftById';
+import { updateUser } from '@/src/store/actions/updateUser';
+import { useAppSelector } from '@/src/hooks/typedAsyncThunk';
 
 const inputSX = {
   background: 'transparent',
@@ -35,14 +42,19 @@ const inputSX = {
     color: '#D3D6E7'
   }
 };
-export const EmployeeRowUser = (props: User) => {
+export const EmployeeRowUser = ({
+  firstName,
+  lastName,
+  createdTimestamp,
+  roleName,
+  roleId,
+  id
+}: User) => {
   const [editMode, setEditMode] = useState(false);
-  const { firstName, lastName, createdTimestamp, roleName, roleId } = props;
   const componentList = ['Edit', 'Profile', 'Activities', 'Remove'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [select, setSelected] = useState('');
 
-  const [fullName, setFullName] = useState<string>('');
   const [idRole, seIdRole] = useState<string>(roleId);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -53,34 +65,35 @@ export const EmployeeRowUser = (props: User) => {
     setAnchorEl(null);
   };
   const open = Boolean(anchorEl);
-  const id = open ? 'simple-popover' : undefined;
+  const openId = open ? 'simple-popover' : undefined;
+
+  const storeUserDraftId = useAppSelector((state) => state.userDraft.draftId);
+
+  const [firstNameField, setFirstNameField] = useState<string>('');
+  const [lastNameField, setLastNameField] = useState<string>('');
+  const [roleIdField, setRoleField] = useState<string>('');
 
   return (
     <TableRowStyled sx={{ mt: '4px' }}>
       <TableCellStyled sx={{ pl: '34px', height: '64px', width: '25%' }}>
-        <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-          {editMode ? (
-            <>
-              <Box sx={{ width: '90%' }}>
-                <TextField
-                  id='input-with-icon-textfield'
-                  variant='standard'
-                  placeholder='Search'
-                  value={`${firstName} ${lastName}`}
-                  sx={inputSX}
-                  InputProps={{
-                    disableUnderline: true,
-                    style: {
-                      paddingLeft: '8px'
-                    }
-                  }}
-                />
-              </Box>
-            </>
-          ) : (
-            `${firstName} ${lastName}`
-          )}
-        </TypographyMontserrat500>
+        {editMode ? (
+          <TextField
+            id='input-with-icon-textfield'
+            variant='standard'
+            value={`${firstName} ${lastName}`}
+            sx={inputSX}
+            InputProps={{
+              disableUnderline: true,
+              style: {
+                paddingLeft: '8px'
+              }
+            }}
+          />
+        ) : (
+          <TypographyMontserrat500
+            flexDirection={'row'}
+          >{`${firstName} ${lastName}`}</TypographyMontserrat500>
+        )}
       </TableCellStyled>
       <TableCellStyled sx={{ height: '64px', width: '25%' }}>
         {editMode ? (
@@ -130,12 +143,31 @@ export const EmployeeRowUser = (props: User) => {
             </TypographyMontserrat500>
           )}
 
-          <SmallMUIButton onClick={handleClick}>
-            <ThreeDots />
-          </SmallMUIButton>
+          {!editMode ? (
+            <SmallMUIButton onClick={handleClick}>
+              <ThreeDots />
+            </SmallMUIButton>
+          ) : (
+            <SmallMUIButton
+            // onClick={() => {
+            //   store.dispatch(
+            //     updateUser({
+            //       userDraftId: storeUserDraftId,
+            //       firstName: firstName,
+            //       lastName: lastName,
+            //       email: '',
+            //       phone: '',
+            //       setOpen: setEditMode
+            //     })
+            //   );
+            // }}
+            >
+              <SaveIcon />
+            </SmallMUIButton>
+          )}
 
           <Popover
-            id={id}
+            id={openId}
             open={open}
             anchorEl={anchorEl}
             onClose={handleClose}
@@ -167,7 +199,15 @@ export const EmployeeRowUser = (props: User) => {
                   onClick={(e) => {
                     setSelected(item);
                     handleClick(e);
-                    if (item === 'Edit') setEditMode((prev) => !prev);
+                    if (item === 'Edit') {
+                      console.log(id);
+                      store.dispatch(
+                        createUserDraftById({
+                          setOpen: setEditMode,
+                          id: id
+                        })
+                      );
+                    }
                   }}
                   sx={{ cursor: 'pointer' }}
                 >
