@@ -8,11 +8,13 @@ import { jsCodeTheme } from './CustomThemes/CodeMirrorJsTheme';
 const CodeMirrorScriptComponent = ({
   setJsContent,
   jsContent,
-  usingInSearchScripts
+  usingInSearchScripts,
+  readOnly
 }: {
   setJsContent: React.Dispatch<SetStateAction<string>>;
   jsContent: string;
   usingInSearchScripts?: boolean;
+  readOnly?: boolean;
 }) => {
   const onChangeJs = useCallback((val: string, viewUpdate: ViewUpdate) => {
     setJsContent(val);
@@ -20,6 +22,7 @@ const CodeMirrorScriptComponent = ({
 
   return (
     <CodeMirror
+      readOnly
       value={jsContent}
       extensions={[javascript({ jsx: true })]}
       theme={jsCodeTheme}

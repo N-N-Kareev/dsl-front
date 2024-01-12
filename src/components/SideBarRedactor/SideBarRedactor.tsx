@@ -16,6 +16,7 @@ import { CloudIcon } from '@/public/icons/Cloud.icon';
 import { HousesIcon } from '@/public/icons/Houses.icon';
 
 import { ScriptList } from '@/app/script_editor/page';
+import ButtonList from '../ScriptLogsBody/ButtonList/ButtonList';
 
 interface SideBarRedactorProps {
   title?: string;
@@ -40,7 +41,6 @@ export const SideBarRedactor = ({
   }, []);
 
   const fileInputRef = useRef<any>(null);
-
   return (
     <Grid
       sx={{
@@ -181,6 +181,7 @@ export const SideBarRedactor = ({
                 ))}
             </Stack>
           )}
+          <ButtonList />
           {sidebarMode === 'Library' && <LibraryList libraryList={library} />}
           {sidebarMode === 'Other' && <LibraryList libraryList={otherList} />}
         </Stack>

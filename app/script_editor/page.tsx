@@ -28,46 +28,60 @@ export interface ScriptList {
 interface Cache {
   [key: string]: string;
 }
+let cache: Cache = {};
 const ScriptEditor = () => {
-  const [editorMode, setEditorMode] = useState<string>('Startup Script');
-  const [jsContent, setJsContent] = useState<string>('');
-  const [departmentId, setDepartmentId] = useState<string>('');
+  const [editorMode, setEditorMode] = useState('Startup Script');
+  const [jsContent, setJsContent] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
   const [scriptList, setScriptList] = useState<ScriptList[]>([]);
   const searchParams = useSearchParams();
   const [currentId, setCurrentId] = useState('');
+  const [readOnly, setReadOnly] = useState('');
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
-  const cache: Cache = {};
+
   const handleFileInputChange = async (
     event: ChangeEvent<HTMLInputElement>
   ) => {
-    let response: ScriptList | null;
+    let fileContent: string | ArrayBuffer | null = '';
     if (event.target.files) {
       const file = event.target.files[0];
       const reader = new FileReader();
       reader.onload = (e) => {
         if (!e.target) return;
-        const fileContent = e.target.result;
-        console.log(fileContent);
+        fileContent = e.target.result;
         setJsContent(fileContent as string);
       };
       reader.readAsText(file);
-      response = await addScriptFile(file, scriptDraft.draftId);
+      const response = await addScriptFile(file, scriptDraft.draftId);
+      if (!response && !fileContent) return;
+      cache[response.content[0].id] = fileContent as string;
+      setScriptList((prev) => [...prev, response.content[0]]);
     }
   };
-
   useEffect(() => {
     if (!currentId) return;
+    if (cache[currentId]) {
+      setJsContent(cache[currentId]);
+      return;
+    }
     const getScript = async () => {
       const data = await getCurrentScript(currentId);
-      if (data) setJsContent(data);
+
+      if (data) {
+        cache[currentId] = data;
+        setJsContent(data);
+        console.log(data);
+      }
     };
     getScript();
   }, [currentId]);
 
   const fetchData = async () => {
     try {
+      cache = {};
       const data = await getScriptFiles(scriptDraft.draftId);
       setScriptList(data.content);
+      console.log(data);
     } catch (error) {
       console.error('Error fetching script files:', error);
     }
@@ -196,6 +210,7 @@ const ScriptEditor = () => {
                   }}
                 >
                   <CodeMirrorScriptComponent
+                    // readOnly={}
                     jsContent={jsContent}
                     setJsContent={setJsContent}
                   />

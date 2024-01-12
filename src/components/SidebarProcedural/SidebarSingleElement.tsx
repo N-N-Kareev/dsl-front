@@ -3,10 +3,10 @@ import { Button, Stack } from '@mui/material';
 import { SidebarElementInterface } from './interfaces';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { sanitizePath } from '@/src/helpers/basePrefix';
-import { checkRole } from '@/src/requests/checkRole';
+// import { checkRole } from '@/src/requests/checkRole';
 
 export const SidebarSingleElement = ({
   sidebarElement,
@@ -52,20 +52,22 @@ export const SidebarSingleElement = ({
   };
   const router = useRouter();
   const [url, setUrl] = useState<string>('');
+  const [slicedPathName, setSlicedPathName] = useState<string>('');
 
   useEffect(() => {
     const link = window.location.pathname;
     if (process.env.NODE_ENV !== 'production') {
       setUrl(link);
+      setSlicedPathName(pathname);
     }
 
     if (process.env.NODE_ENV === 'production') {
       setUrl(link.replace('/lowcode', ''));
+      setSlicedPathName(pathname.replace('/lowcode', ''));
     }
-  }, []);
+  }, [pathname]);
   const disableForUser =
-    role !== 'Administrator' && sidebarElement.path === '/activities';
-
+    !!role && role !== 'Administrator' && sidebarElement.path === '/activities';
   // if (isLoading) {
   //   return null;
   // }
@@ -94,11 +96,11 @@ export const SidebarSingleElement = ({
               justifyContent: 'start',
               alignItems: 'center',
               '&::before':
-                // sidebarElement.path === url ||
-                // sidebarElement.path === `${url}/?departmentId=${depId}`
-
-                sidebarElement.path === pathname ||
-                sidebarElement.path === `${pathname}/?departmentId=${depId}`
+                sidebarElement.path === url ||
+                sidebarElement.path === `${url}/?departmentId=${depId}` ||
+                sidebarElement.path === slicedPathName ||
+                sidebarElement.path ===
+                  `${slicedPathName}/?departmentId=${depId}`
                   ? {
                       content: '""',
                       position: 'absolute',
@@ -119,10 +121,11 @@ export const SidebarSingleElement = ({
               width: '100%',
               height: '100%',
               '&::before':
-                // sidebarElement.path === url ||
-                // sidebarElement.path === `${url}/?departmentId=${depId}`
-                sidebarElement.path === pathname ||
-                sidebarElement.path === `${pathname}/?departmentId=${depId}`
+                sidebarElement.path === url ||
+                sidebarElement.path === `${url}/?departmentId=${depId}` ||
+                sidebarElement.path === slicedPathName ||
+                sidebarElement.path ===
+                  `${slicedPathName}/?departmentId=${depId}`
                   ? {
                       content: '""',
                       position: 'absolute',
@@ -218,11 +221,11 @@ export const SidebarSingleElement = ({
               justifyContent: 'start',
               alignItems: 'center',
               '&::before':
-                // sidebarElement.path === url ||
-                // sidebarElement.path === `${url}/?departmentId=${depId}`
-
-                sidebarElement.path === pathname ||
-                sidebarElement.path === `${pathname}/?departmentId=${depId}`
+                sidebarElement.path === url ||
+                sidebarElement.path === `${url}/?departmentId=${depId}` ||
+                sidebarElement.path === slicedPathName ||
+                sidebarElement.path ===
+                  `${slicedPathName}/?departmentId=${depId}`
                   ? {
                       content: '""',
                       position: 'absolute',
@@ -243,8 +246,9 @@ export const SidebarSingleElement = ({
               width: '100%',
               height: '100%',
               '&::before':
-                sidebarElement.path === url ||
-                sidebarElement.path === `${url}/?departmentId=${depId}`
+                sidebarElement.path === slicedPathName ||
+                sidebarElement.path ===
+                  `${slicedPathName}/?departmentId=${depId}`
                   ? {
                       content: '""',
                       position: 'absolute',

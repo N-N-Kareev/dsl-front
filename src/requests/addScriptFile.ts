@@ -20,11 +20,12 @@ export const addScriptFile = async (file: File, id: string) => {
       console.log( `${API_URL}/assets/SCRIPT/${id}/drafts/${id}/FILES?replace=false&path=%2Fscripts%2F`)
       try {
         const response: Response = await fetch(
-          `${API_URL}/assets/SCRIPT/${id}/drafts/${id}/FILES?replace=false&path=%2Fscripts%2F`,
+          `${API_URL}/assets/SCRIPT/${id}/drafts/${id}/FILES?replace=false&path=%2Fscripts/asd%2F`,
           {
             method: 'POST',
             headers,
-            body: formData
+            body: formData,
+            
           }
         );
         
