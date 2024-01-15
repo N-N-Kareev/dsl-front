@@ -7,18 +7,15 @@ import {
   TableCellStyled,
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Button, Popover, Stack, TextField } from '@mui/material';
-import { useEffect, useState } from 'react';
-import { EmployeeEditDate } from './EmployeeEditDate';
+import { Popover, Stack, TextField } from '@mui/material';
+import { useState } from 'react';
 import { ModalItemWorking } from '../../AllModals/ProfileModal/style';
 import { EmployeeEditRole } from './EmployeeEditRole';
-import { User } from '@/src/store/counter/usersSlice';
 import { formatedDate } from '@/src/helpers/formatedDate';
 import SaveIcon from '@mui/icons-material/Save';
 
 import { store } from '@/src/store/store';
 
-import { updateUser } from '@/src/store/actions/updateUser';
 import { useAppSelector } from '@/src/hooks/typedAsyncThunk';
 import { Role } from '@/src/store/counter/rolesSlice';
 import { patchUserRole } from '@/src/store/actions/patchUserRole';
@@ -76,15 +73,7 @@ export const EmployeeRowUser = ({
   const open = Boolean(anchorEl);
   const openId = open ? 'simple-popover' : undefined;
 
-  const storeUserDraftId = useAppSelector((state) => state.userDraft.draftId);
-
   const [roleObjField, setRoleObjField] = useState<Role>(roleObj);
-
-  // useEffect(() => {
-  //   setFirstNameField(firstName);
-  //   setLastNameField(lastName);
-  //   setRoleObjField(roleObj);
-  // }, [editMode === true]);
 
   const reduxUserItemArray = useAppSelector((state) => state.users.content);
 
@@ -129,17 +118,6 @@ export const EmployeeRowUser = ({
           ) : (
             <SmallMUIButton
               onClick={() => {
-                // store.dispatch(
-                //   updateOtherUser({
-                //     userId: userId,
-                //     userDraftId: storeUserDraftId,
-                //     firstName: firstNameField,
-                //     lastName: lastNameField,
-                //     roleId: roleObjField.id,
-                //     roleName: roleObjField.name,
-                //     setEditMode: setEditMode
-                //   })
-                // );
                 console.log('roleId:', roleObj.id, 'roleName:', roleObj.name);
 
                 console.log(

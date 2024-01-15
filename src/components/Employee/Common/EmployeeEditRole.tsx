@@ -112,7 +112,6 @@ export const EmployeeEditRole = ({
               index={index}
               key={roleItem.id}
               onClick={(e) => {
-                // console.log(roleItem);
                 setRoleObjField(roleItem);
                 handleClick(e);
               }}

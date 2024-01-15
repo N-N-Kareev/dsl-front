@@ -24,29 +24,11 @@ export const usersSlice = createSlice({
       return (state = { ...payload });
     },
     specificUserUpdate: (state, action: PayloadAction<User>) => {
-      // console.log(action);
       const { payload } = action;
 
       state.content[
         state.content.findIndex((userItem) => userItem.id === action.payload.id)
       ] = payload;
-
-      // state.content.map((userItem) => {
-      //   console.log(userItem);
-      // });
-
-      // console.log(state.content);
-      // console.log(
-      //   state.content.findIndex((user) => {
-      //     user.id == payload.id;
-      //   })
-      // );
-
-      // state.content[
-      //   state.content.findIndex((user) => {
-      //     user.id === payload.id;
-      //   })
-      // ] = payload;
     }
   }
 });
