@@ -18,7 +18,7 @@ export const createUserDraftById =
         id: id
       });
       if (data !== null) {
-        console.log(data);
+        // console.log(data);
         dispatch(userDraftCreate(data));
       }
     } catch (e) {

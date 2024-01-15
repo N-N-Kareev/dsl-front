@@ -40,8 +40,6 @@ export default function EditScript() {
 
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
 
-  console.log(scriptData);
-
   useEffect(() => {
     if (scriptData) {
       setJsContent(scriptData.content);

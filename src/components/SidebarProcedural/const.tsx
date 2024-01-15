@@ -255,7 +255,7 @@ export const SidebarElementsConstructor: ({
           position: 2,
           subElements: []
         },
-        ...FetchedDepartmentConstructor({ departments: departments })
+        ...(departments ? FetchedDepartmentConstructor({ departments }) : [])
       ]
     }
   ];

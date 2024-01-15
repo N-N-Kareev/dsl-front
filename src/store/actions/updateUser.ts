@@ -9,15 +9,13 @@ export const updateUser =
     firstName,
     lastName,
     email,
-    phone,
-    setOpen
+    phone
   }: {
     userDraftId: string;
     firstName: string;
     lastName: string;
     email: string;
     phone: string;
-    setOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   }): ThunkAction<void, RooteState, unknown, PayloadAction<User>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
@@ -29,9 +27,6 @@ export const updateUser =
         phone
       );
       if (data !== null) {
-        if (setOpen !== undefined) {
-          setOpen(true);
-        }
         dispatch(userGet(data));
       }
     } catch (e) {

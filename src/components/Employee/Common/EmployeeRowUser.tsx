@@ -8,7 +8,7 @@ import {
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { Box, Button, Popover, Stack, TextField } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { EmployeeEditDate } from './EmployeeEditDate';
 import { ModalItemWorking } from '../../AllModals/ProfileModal/style';
 import { EmployeeEditRole } from './EmployeeEditRole';
@@ -21,6 +21,8 @@ import { createUserDraftWithId } from '@/src/store/actions/createUserDraftWithId
 import { createUserDraftById } from '@/src/store/actions/createUserDraftById';
 import { updateUser } from '@/src/store/actions/updateUser';
 import { useAppSelector } from '@/src/hooks/typedAsyncThunk';
+import { Role } from '@/src/store/counter/rolesSlice';
+import { updateOtherUser } from '@/src/store/actions/updateOtherUser';
 
 const inputSX = {
   background: 'transparent',
@@ -42,20 +44,28 @@ const inputSX = {
     color: '#D3D6E7'
   }
 };
+
+export interface EmployeeUserSingle {
+  firstName: string;
+  lastName: string;
+  createdTimestamp: string;
+  roleObj: Role;
+  userId: string;
+  userIterator: number;
+}
+
 export const EmployeeRowUser = ({
   firstName,
   lastName,
   createdTimestamp,
-  roleName,
-  roleId,
-  id
-}: User) => {
+  roleObj,
+  userId,
+  userIterator
+}: EmployeeUserSingle) => {
   const [editMode, setEditMode] = useState(false);
   const componentList = ['Edit', 'Profile', 'Activities', 'Remove'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [select, setSelected] = useState('');
-
-  const [idRole, seIdRole] = useState<string>(roleId);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
@@ -69,26 +79,55 @@ export const EmployeeRowUser = ({
 
   const storeUserDraftId = useAppSelector((state) => state.userDraft.draftId);
 
-  const [firstNameField, setFirstNameField] = useState<string>('');
-  const [lastNameField, setLastNameField] = useState<string>('');
-  const [roleIdField, setRoleField] = useState<string>('');
+  const [firstNameField, setFirstNameField] = useState<string>(firstName);
+  const [lastNameField, setLastNameField] = useState<string>(lastName);
+  const [roleObjField, setRoleObjField] = useState<Role>(roleObj);
+
+  // useEffect(() => {
+  //   setFirstNameField(firstName);
+  //   setLastNameField(lastName);
+  //   setRoleObjField(roleObj);
+  // }, [editMode === true]);
 
   return (
     <TableRowStyled sx={{ mt: '4px' }}>
       <TableCellStyled sx={{ pl: '34px', height: '64px', width: '25%' }}>
         {editMode ? (
-          <TextField
-            id='input-with-icon-textfield'
-            variant='standard'
-            value={`${firstName} ${lastName}`}
-            sx={inputSX}
-            InputProps={{
-              disableUnderline: true,
-              style: {
-                paddingLeft: '8px'
-              }
-            }}
-          />
+          <Stack
+            flexDirection={'row'}
+            gap={'4px'}
+          >
+            <TextField
+              id='input-with-icon-textfield'
+              variant='standard'
+              value={firstNameField}
+              sx={inputSX}
+              onChange={(e) => {
+                setFirstNameField(e.target.value);
+              }}
+              InputProps={{
+                disableUnderline: true,
+                style: {
+                  paddingLeft: '8px'
+                }
+              }}
+            />
+            <TextField
+              id='input-with-icon-textfield'
+              variant='standard'
+              value={lastNameField}
+              sx={inputSX}
+              onChange={(e) => {
+                setLastNameField(e.target.value);
+              }}
+              InputProps={{
+                disableUnderline: true,
+                style: {
+                  paddingLeft: '8px'
+                }
+              }}
+            />
+          </Stack>
         ) : (
           <TypographyMontserrat500
             flexDirection={'row'}
@@ -120,10 +159,12 @@ export const EmployeeRowUser = ({
       <TableCellStyled sx={{ height: '64px', width: '25%' }}>
         {editMode ? (
           <>
-            <EmployeeEditDate date={formatedDate(createdTimestamp)} />
+            {/* <EmployeeEditDate date={formatedDate(createdTimestamp)} /> */}
+            <TypographyMontserrat500>No backend data!</TypographyMontserrat500>
           </>
         ) : (
-          formatedDate(createdTimestamp)
+          <TypographyMontserrat500>No backend data!</TypographyMontserrat500>
+          // formatedDate(createdTimestamp)
         )}
       </TableCellStyled>
       <TableCellStyled sx={{ height: '64px', width: '25%' }}>
@@ -134,12 +175,14 @@ export const EmployeeRowUser = ({
           sx={{ width: '80%' }}
         >
           {editMode ? (
-            <>
-              <EmployeeEditRole role={roleName} />
-            </>
+            <EmployeeEditRole
+              name={roleObjField.name}
+              id={roleObjField.id}
+              setRoleObjField={setRoleObjField}
+            />
           ) : (
             <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-              {roleName}
+              {roleObj.name}
             </TypographyMontserrat500>
           )}
 
@@ -149,18 +192,19 @@ export const EmployeeRowUser = ({
             </SmallMUIButton>
           ) : (
             <SmallMUIButton
-            // onClick={() => {
-            //   store.dispatch(
-            //     updateUser({
-            //       userDraftId: storeUserDraftId,
-            //       firstName: firstName,
-            //       lastName: lastName,
-            //       email: '',
-            //       phone: '',
-            //       setOpen: setEditMode
-            //     })
-            //   );
-            // }}
+              onClick={() => {
+                store.dispatch(
+                  updateOtherUser({
+                    userId: userId,
+                    userDraftId: storeUserDraftId,
+                    firstName: firstNameField,
+                    lastName: lastNameField,
+                    roleId: roleObjField.id,
+                    roleName: roleObjField.name,
+                    setEditMode: setEditMode
+                  })
+                );
+              }}
             >
               <SaveIcon />
             </SmallMUIButton>
@@ -200,11 +244,11 @@ export const EmployeeRowUser = ({
                     setSelected(item);
                     handleClick(e);
                     if (item === 'Edit') {
-                      console.log(id);
+                      // console.log(userId);
                       store.dispatch(
                         createUserDraftById({
                           setOpen: setEditMode,
-                          id: id
+                          id: userId
                         })
                       );
                     }

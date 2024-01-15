@@ -18,7 +18,7 @@ export const createUserDraftByIdRequest = async ({
     };
 
     try {
-      console.log(id);
+      // console.log(id);
       const response: Response = await fetch(`${API_URL}/user_drafts`, {
         method: 'POST',
         headers,

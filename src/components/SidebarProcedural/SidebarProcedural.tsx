@@ -34,9 +34,11 @@ export const SidebarProcedural = ({
   //Sidebar elements state
   const [sidebarElementsConstructed, setSidebarElementsConstructed] = useState<
     SidebarElementInterface[]
-  >([]);
-  const [isLoading, setIsLoading] = useState(true);
-
+  >(
+    SidebarElementsConstructor({
+      departments: departments
+    })
+  );
   //Sidebar element tree constructed
   useEffect(() => {
     const constructedElementTree = SidebarElementsConstructor({
@@ -44,7 +46,7 @@ export const SidebarProcedural = ({
     });
 
     setSidebarElementsConstructed(constructedElementTree);
-  }, [departments.length != 0]);
+  }, [departments]);
   const [role, setRole] = useState('');
 
   const [retryCount, setRetryCount] = useState(0);
@@ -54,7 +56,7 @@ export const SidebarProcedural = ({
       let data = await checkRole();
       if (data) {
         setRole(data.name);
-        setIsLoading(false);
+        // setIsLoading(false);
       } else {
         if (retryCount < 2) {
           setTimeout(() => {
@@ -106,7 +108,7 @@ export const SidebarProcedural = ({
               backgroundColor: '#4170FF'
             }}
           >
-            <TypographyMontserrat400 sx={{ fontSize: '16px', color: 'white' }}>
+            <TypographyMontserrat400 sx={{ fontSize: '16px', color: 'black' }}>
               {'PANEL'}
             </TypographyMontserrat400>
           </Stack>
@@ -134,30 +136,30 @@ export const SidebarProcedural = ({
           gap: '1px'
         }}
       >
-        {role ? (
+        {
+          // role
+          //   ?
           sidebarElementsConstructed.map(
-            (sidebarElement, sidebarElementKey) => {
-              return (
-                <SidebarSingleElement
-                  role={role}
-                  pathname={pathname}
-                  key={sidebarElementKey}
-                  sidebarElement={sidebarElement}
-                  barOpen={barOpen}
-                  setBarOpen={setBarOpen}
-                />
-              );
-            }
+            (sidebarElement, sidebarElementKey) => (
+              <SidebarSingleElement
+                role={role}
+                pathname={pathname}
+                key={sidebarElementKey}
+                sidebarElement={sidebarElement}
+                barOpen={barOpen}
+                setBarOpen={setBarOpen}
+              />
+            )
           )
-        ) : (
-          <Stack
-            sx={{ height: '100vh' }}
-            alignItems={'center'}
-            justifyContent={'center'}
-          >
-            <CircularProgress />
-          </Stack>
-        )}
+          // : // <Stack
+          //   sx={{ height: '100vh' }}
+          //   alignItems={'center'}
+          //   justifyContent={'center'}
+          // >
+          //   <CircularProgress />
+          // </Stack>
+          // null
+        }
       </Stack>
     </Stack>
   );
