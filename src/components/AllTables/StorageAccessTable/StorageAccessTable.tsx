@@ -6,7 +6,6 @@ import {
   TableStyled
 } from '@/src/styles/muiStyledGlobal';
 import {
-  Box,
   Stack,
   Table,
   TableBody,
@@ -46,7 +45,6 @@ export const StorageAccessTable = (): JSX.Element => {
           <TableHead>
             <TableRowStyled>
               <TableCellStyled
-                // align='left'
                 sx={{
                   paddingLeft: '34px',
                   width: '30%'
@@ -56,10 +54,8 @@ export const StorageAccessTable = (): JSX.Element => {
               </TableCellStyled>
               {titles.map((item, index) => (
                 <TableCellStyled
-                  // align='right'
                   sx={{
                     width: '14%'
-                    // backgroundColor: 'red'
                   }}
                   key={index}
                 >

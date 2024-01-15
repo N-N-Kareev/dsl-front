@@ -1,3 +1,5 @@
+'use client';
+
 import { Grid, Modal, Stack } from '@mui/material';
 import { StyledBackdrop } from '@/public/style';
 import { Box } from '@mui/system';
@@ -7,15 +9,11 @@ import { useState } from 'react';
 import ConfigurationCssUiMode from './ConfigurationCssUiMode';
 import ConfigurationFilterMode from './ConfigurationFilterMode';
 import ConfigurationComponentsMode from './ConfigurationComponents/ConfigurationComponentsMode';
-import ConfigurationUiMode from './ConfigurationUiMode';
 import {
   BigLightBlueButton,
-  BlueButton,
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
-import { CrossIcon } from '@/public/icons/Cross.icon';
-import { ArrowDropDownIcon } from '@mui/x-date-pickers';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 
 const WidgetConfigurationModal = ({
@@ -134,16 +132,6 @@ const WidgetConfigurationModal = ({
               </TypographyMontserrat600>
               <InfoIcon />
             </ConfigurationInnerButton>
-            {/* <ConfigurationInnerButton
-              selected={selectedMode === 'UI' ? true : false}
-              sx={{ justifyItems: 'center', gap: '8px' }}
-              onClick={() => setSelectedMode('UI')}
-            >
-              <TypographyMontserrat600 sx={{ fontSize: '12px' }}>
-                UI
-              </TypographyMontserrat600>
-              <InfoIcon />
-            </ConfigurationInnerButton> */}
           </Grid>
         </Box>
         {selectedMode === 'Components' && (
@@ -151,7 +139,6 @@ const WidgetConfigurationModal = ({
         )}
         {selectedMode === 'CSS UI' && <ConfigurationCssUiMode />}
         {selectedMode === 'Filter' && <ConfigurationFilterMode />}
-        {/* {selectedMode === 'UI' && <ConfigurationUiMode />} */}
         {selectedMode !== 'Components' && (
           <Stack
             direction={'row'}

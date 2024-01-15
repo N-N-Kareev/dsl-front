@@ -8,9 +8,7 @@ import { ExitIcon } from '@/public/icons/Exit.icon';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { SunOrMoonIcon } from '@/public/icons/SunOrMoon.icon';
 import { NotificationsIcon } from '@/public/icons/Notifications.icon';
-
 import { ProfileModal } from '../AllModals/ProfileModal/ProfileModal';
-
 import { FilterButton, input } from './style';
 import { Filter } from './interfaces';
 import { FilterTwoIcon } from '@/public/icons/FilterTwo.icon';

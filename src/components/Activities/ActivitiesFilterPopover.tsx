@@ -1,3 +1,5 @@
+'use client';
+
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { InputAdornment, SelectChangeEvent, TextField } from '@mui/material';

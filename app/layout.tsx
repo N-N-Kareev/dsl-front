@@ -35,7 +35,9 @@ export default function RootLayout({
   }, []);
 
   useEffect(() => {
-    getToken(codeInUrl);
+    if (codeInUrl) {
+      getToken(codeInUrl);
+    }
   }, [codeInUrl]);
 
   const queryClient = new QueryClient();
@@ -53,9 +55,12 @@ export default function RootLayout({
       <body>
         <QueryClientProvider client={queryClient}>
           <Provider store={store}>
-            {['/create_company', '/404', '/'].includes(
-              sanitizePath(pathname)
-            ) || sanitizePath(pathname).includes('viewing_dashboard_full') ? (
+            {[
+              sanitizePath('/create_company'),
+              sanitizePath('/404'),
+              sanitizePath('/')
+            ].includes(pathname) ||
+            pathname.includes('viewing_dashboard_full') ? (
               <>{children}</>
             ) : (
               <LocalizationProvider dateAdapter={AdapterDayjs}>

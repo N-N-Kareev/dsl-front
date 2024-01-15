@@ -1,3 +1,5 @@
+'use client';
+
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { InfoIcon } from '@/public/icons/Info.icon';
 import { StyledBackdrop } from '@/public/style';

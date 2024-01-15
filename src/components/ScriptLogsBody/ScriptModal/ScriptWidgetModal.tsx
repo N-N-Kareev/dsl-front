@@ -1,3 +1,5 @@
+'use client';
+
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Modal, Stack } from '@mui/material';

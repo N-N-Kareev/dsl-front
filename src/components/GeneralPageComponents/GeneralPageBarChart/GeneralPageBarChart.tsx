@@ -1,3 +1,5 @@
+'use client';
+
 import { Stack } from '@mui/material';
 import { Chart } from 'chart.js';
 import { useEffect } from 'react';

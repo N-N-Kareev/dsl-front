@@ -11,7 +11,6 @@ import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
   BigBlueButton,
   BigGreyButton,
-  IconButtonWithoutBackground,
   ModaLBox
 } from '@/src/styles/muiStyledGlobal';
 import { Button, Modal, Stack } from '@mui/material';

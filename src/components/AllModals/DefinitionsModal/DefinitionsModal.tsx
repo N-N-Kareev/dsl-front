@@ -1,8 +1,6 @@
 'use client';
 
-import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { FolderOutlinedIcon } from '@/public/icons/FolderOutlined.icon';
-import { PictureSmallIcon } from '@/public/icons/PictureSmall.icon';
 import { StyledBackdrop } from '@/public/style';
 import {
   TypographyMontserrat500,
@@ -12,13 +10,11 @@ import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
   BigBlueButton,
   BigGreyButton,
-  GrayButton,
   ModaLBox
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Button, Modal, Popover, Stack } from '@mui/material';
+import { Button, Modal, Stack } from '@mui/material';
 import { useState } from 'react';
 import { laguages, types } from './constants';
-import { ModalItem, ModalItemWorking } from '../ProfileModal/style';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { DefinitionsInput } from './DefinitionsInput';
@@ -30,10 +26,9 @@ export const DefinitionsModal = ({
   open: boolean;
   closeModal: () => void;
 }): JSX.Element => {
-  const [openTypeModal, setOpenTypeModal] = useState<boolean>(false);
-
   const [language, setLanguage] = useState('');
   const [type, setType] = useState('');
+
   return (
     <Modal
       open={open}
@@ -90,7 +85,6 @@ export const DefinitionsModal = ({
               width: '100%',
               borderRadius: '6px',
               gap: '6px'
-              // marginBottom: '14px'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>

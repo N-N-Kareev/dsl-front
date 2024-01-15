@@ -5,7 +5,6 @@ import {
   TableStyled
 } from '@/src/styles/muiStyledGlobal';
 import {
-  Box,
   Stack,
   Table,
   TableBody,
@@ -64,7 +63,6 @@ export const ComponentAccessTable = (): JSX.Element => {
         </Table>
         <TableContainer
           sx={{
-            // height: 'calc(100% - 200px)',
             overflowY: 'auto',
             '&::-webkit-scrollbar': {
               width: '4px'

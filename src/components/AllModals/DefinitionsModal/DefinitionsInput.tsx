@@ -1,10 +1,11 @@
+'use client';
+
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Button, Popover } from '@mui/material';
 import { Stack, Box } from '@mui/system';
 import { useState } from 'react';
 import { ModalItemWorking } from '../ProfileModal/style';
-import { laguages } from './constants';
 
 interface DefinitionsInputProps {
   title: string;

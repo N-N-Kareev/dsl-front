@@ -1,3 +1,5 @@
+'use client';
+
 import { Stack } from '@mui/system';
 import { EmployeeTable } from './Common/EmployeeTableUser';
 import { EmployeeRoleList } from './Common/EmployeeRoleList';

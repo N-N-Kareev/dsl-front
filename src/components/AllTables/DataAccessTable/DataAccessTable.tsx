@@ -2,7 +2,6 @@ import { InfoIcon } from '@/public/icons/Info.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { TableCellStyled, TableRowStyled } from '@/src/styles/muiStyledGlobal';
 import {
-  Box,
   Stack,
   Table,
   TableBody,
@@ -19,7 +18,6 @@ export const DataAccessTable = (): JSX.Element => {
       sx={{
         width: '100%',
         gap: '16px'
-        // backgroundColor: 'blue'
       }}
     >
       <Stack
@@ -84,7 +82,6 @@ export const DataAccessTable = (): JSX.Element => {
         </Table>
         <TableContainer
           sx={{
-            // height: '150px',
             overflowY: 'auto',
             '&::-webkit-scrollbar': {
               width: '4px'

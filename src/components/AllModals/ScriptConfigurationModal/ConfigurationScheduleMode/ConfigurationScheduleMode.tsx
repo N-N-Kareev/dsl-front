@@ -1,3 +1,5 @@
+'use client';
+
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import { Grid, Stack } from '@mui/material';

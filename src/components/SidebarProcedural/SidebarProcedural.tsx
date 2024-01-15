@@ -1,6 +1,6 @@
 'use client';
 
-import { CircularProgress, IconButton, Stack } from '@mui/material';
+import { IconButton, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { SidebarElementsConstructor } from './const';
 import { useSelector } from 'react-redux';
@@ -31,24 +31,7 @@ export const SidebarProcedural = ({
     (state: State) => state.departments
   );
 
-  //Sidebar elements state
-  const [sidebarElementsConstructed, setSidebarElementsConstructed] = useState<
-    SidebarElementInterface[]
-  >(
-    SidebarElementsConstructor({
-      departments: departments
-    })
-  );
-  //Sidebar element tree constructed
-  useEffect(() => {
-    const constructedElementTree = SidebarElementsConstructor({
-      departments: departments
-    });
-
-    setSidebarElementsConstructed(constructedElementTree);
-  }, [departments]);
   const [role, setRole] = useState('');
-
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
@@ -56,7 +39,6 @@ export const SidebarProcedural = ({
       let data = await checkRole();
       if (data) {
         setRole(data.name);
-        // setIsLoading(false);
       } else {
         if (retryCount < 2) {
           setTimeout(() => {
@@ -69,6 +51,29 @@ export const SidebarProcedural = ({
 
     fetchUserRole();
   }, [retryCount]);
+
+  const [sidebarElementsConstructed, setSidebarElementsConstructed] = useState<
+    SidebarElementInterface[] | undefined
+  >(
+    role
+      ? SidebarElementsConstructor({
+          isAdmin: role === 'Administrator',
+          departments: departments
+        })
+      : undefined
+  );
+
+  useEffect(() => {
+    if (role) {
+      const constructedElementTree = SidebarElementsConstructor({
+        isAdmin: role === 'Administrator',
+        departments: departments
+      });
+
+      setSidebarElementsConstructed(constructedElementTree);
+    }
+  }, [departments, role]);
+
   return (
     <Stack
       flexDirection={'column'}
@@ -128,7 +133,7 @@ export const SidebarProcedural = ({
       <Stack
         flexDirection={'column'}
         sx={{
-          overflowX: 'hidden',
+          overflowX: 'auto',
           overflowY: 'auto',
           '&::-webkit-scrollbar': {
             display: 'none'
@@ -136,30 +141,19 @@ export const SidebarProcedural = ({
           gap: '1px'
         }}
       >
-        {
-          // role
-          //   ?
-          sidebarElementsConstructed.map(
-            (sidebarElement, sidebarElementKey) => (
-              <SidebarSingleElement
-                role={role}
-                pathname={pathname}
-                key={sidebarElementKey}
-                sidebarElement={sidebarElement}
-                barOpen={barOpen}
-                setBarOpen={setBarOpen}
-              />
+        {role
+          ? sidebarElementsConstructed?.map(
+              (sidebarElement, sidebarElementKey) => (
+                <SidebarSingleElement
+                  pathname={pathname}
+                  key={sidebarElementKey}
+                  sidebarElement={sidebarElement}
+                  barOpen={barOpen}
+                  setBarOpen={setBarOpen}
+                />
+              )
             )
-          )
-          // : // <Stack
-          //   sx={{ height: '100vh' }}
-          //   alignItems={'center'}
-          //   justifyContent={'center'}
-          // >
-          //   <CircularProgress />
-          // </Stack>
-          // null
-        }
+          : null}
       </Stack>
     </Stack>
   );

@@ -1,3 +1,5 @@
+'use client';
+
 import { Box, Stack } from '@mui/material';
 import { filtersSelect } from './ fakeData';
 import SingleSelect from './SingleSelect';

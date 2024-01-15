@@ -12,6 +12,8 @@ import { UserDraft } from './counter/userDraftSlice';
 import { User } from './counter/userSlice';
 import { UsersData } from './counter/usersSlice';
 import { WidgetTemplateOne } from './counter/widgetTemlateOneSlice';
+import { WidgetTemplateDraft } from './counter/widgetTemplateDraftSlice';
+import { WidgetTemplateFileContent } from './counter/widgetTemplateFilesSlice';
 import { WidgetTemplatesData } from './counter/widgetTemplatesSlice';
 
 export interface State {
@@ -30,6 +32,8 @@ export interface State {
   scriptOne: ScriptOne;
   userDraft: UserDraft;
   scriptDraft: ScriptDraft;
+  widgetTemplateDraft: WidgetTemplateDraft;
+  widgetTemplateFiles: WidgetTemplateFileContent;
 }
 
 export const initialState: State = {
@@ -47,5 +51,7 @@ export const initialState: State = {
   storages: {} as StoragesData,
   scriptOne: {} as ScriptOne,
   userDraft: {} as UserDraft,
-  scriptDraft: {} as ScriptDraft
+  scriptDraft: {} as ScriptDraft,
+  widgetTemplateDraft: {} as WidgetTemplateDraft,
+  widgetTemplateFiles: {} as WidgetTemplateFileContent
 };

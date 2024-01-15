@@ -13,14 +13,9 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { getUser } from '@/src/store/actions/getUser';
 import { User } from '@/src/store/counter/userSlice';
-import { useQuery } from 'react-query';
-import { getUserRequest } from '@/src/requests/getUserRequest';
-import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
-import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { checkRole } from '@/src/requests/checkRole';
 
 export default function MyProfile(): JSX.Element {
-  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [role, setRole] = useState<string>('');
 
   useEffect(() => {
@@ -38,48 +33,11 @@ export default function MyProfile(): JSX.Element {
     store.dispatch(getCompany(false));
     store.dispatch(getUser());
   }, []);
-  // const [errorList, setErrorList] = useState<string[]>([]);
-
-  // const { error: isErrorUser } = useQuery('dataUser', getUserRequest);
-  // const { error: isErrorCompany } = useQuery(['dataCompany', false], () =>
-  //   getCompanyRequest(false)
-  // );
-
-  // useEffect(() => {
-  //   if (isErrorUser) {
-  //     setErrorList((prevErrors) => [
-  //       ...prevErrors,
-  //       'Error while executing request of user'
-  //     ]);
-  //   }
-  //   if (isErrorCompany) {
-  //     setErrorList((prevErrors) => [
-  //       ...prevErrors,
-  //       'Error while executing request of company'
-  //     ]);
-  //   }
-  // }, [isErrorUser, isErrorCompany]);
-
-  // const handleCloseSnackBar = (index: number) => {
-  //   setErrorList((prevErrors) => {
-  //     const updatedErrors = [...prevErrors];
-  //     updatedErrors.splice(index, 1);
-  //     return updatedErrors;
-  //   });
-  // };
 
   const user: User = useSelector((state: State) => state.user);
   const company: Company = useSelector((state: State) => state.company);
   return (
     <>
-      {/* {errorList.map((error, index) => (
-        <CustomSnackBar
-          key={index}
-          title={error}
-          handleClose={() => handleCloseSnackBar(index)}
-        />
-      ))} */}
-
       <Box
         sx={{
           height: '90vh',

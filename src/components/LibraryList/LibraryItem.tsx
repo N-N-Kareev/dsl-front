@@ -1,3 +1,5 @@
+'use client';
+
 import { LibraryFakeInterface } from '@/app/scripts_library/const';
 import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
