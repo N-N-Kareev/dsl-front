@@ -1,42 +1,45 @@
-export const createUserDraftByIdRequest = async ({
-  setOpen,
-  id
-}: {
-  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  id: string;
-}) => {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL;
-  const accessToken = sessionStorage.getItem('accessToken');
+//CODE DOWN BELLOW IS EXPECTED TO BE DELETED
+//but for god sake its still alive for unknown purposes
 
-  if (!accessToken) {
-    window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
-    return null;
-  } else {
-    const headers = {
-      Authorization: `Bearer ${accessToken}`,
-      'Content-Type': 'application/json'
-    };
+// export const createUserDraftByIdRequest = async ({
+//   setOpen,
+//   id
+// }: {
+//   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+//   id: string;
+// }) => {
+//   const API_URL = process.env.NEXT_PUBLIC_API_URL;
+//   const accessToken = sessionStorage.getItem('accessToken');
 
-    try {
-      // console.log(id);
-      const response: Response = await fetch(`${API_URL}/user_drafts`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          sourceId: id
-        })
-      });
+//   if (!accessToken) {
+//     window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
+//     return null;
+//   } else {
+//     const headers = {
+//       Authorization: `Bearer ${accessToken}`,
+//       'Content-Type': 'application/json'
+//     };
 
-      const data = await response.json();
+//     try {
+//       // console.log(id);
+//       const response: Response = await fetch(`${API_URL}/user_drafts`, {
+//         method: 'POST',
+//         headers,
+//         body: JSON.stringify({
+//           sourceId: id
+//         })
+//       });
 
-      if (response.status === 200) {
-        setOpen(true);
-        return data;
-      } else {
-        alert(data.message);
-      }
-    } catch (e) {
-      return console.log(e);
-    }
-  }
-};
+//       const data = await response.json();
+
+//       if (response.status === 200) {
+//         setOpen(true);
+//         return data;
+//       } else {
+//         alert(data.message);
+//       }
+//     } catch (e) {
+//       return console.log(e);
+//     }
+//   }
+// };

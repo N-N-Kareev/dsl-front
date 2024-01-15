@@ -17,12 +17,11 @@ import { formatedDate } from '@/src/helpers/formatedDate';
 import SaveIcon from '@mui/icons-material/Save';
 
 import { store } from '@/src/store/store';
-import { createUserDraftWithId } from '@/src/store/actions/createUserDraftWithId';
-import { createUserDraftById } from '@/src/store/actions/createUserDraftById';
+
 import { updateUser } from '@/src/store/actions/updateUser';
 import { useAppSelector } from '@/src/hooks/typedAsyncThunk';
 import { Role } from '@/src/store/counter/rolesSlice';
-import { updateOtherUser } from '@/src/store/actions/updateOtherUser';
+import { patchUserRole } from '@/src/store/actions/patchUserRole';
 
 const inputSX = {
   background: 'transparent',
@@ -79,8 +78,6 @@ export const EmployeeRowUser = ({
 
   const storeUserDraftId = useAppSelector((state) => state.userDraft.draftId);
 
-  const [firstNameField, setFirstNameField] = useState<string>(firstName);
-  const [lastNameField, setLastNameField] = useState<string>(lastName);
   const [roleObjField, setRoleObjField] = useState<Role>(roleObj);
 
   // useEffect(() => {
@@ -89,83 +86,22 @@ export const EmployeeRowUser = ({
   //   setRoleObjField(roleObj);
   // }, [editMode === true]);
 
+  const reduxUserItemArray = useAppSelector((state) => state.users.content);
+
   return (
     <TableRowStyled sx={{ mt: '4px' }}>
       <TableCellStyled sx={{ pl: '34px', height: '64px', width: '25%' }}>
-        {editMode ? (
-          <Stack
-            flexDirection={'row'}
-            gap={'4px'}
-          >
-            <TextField
-              id='input-with-icon-textfield'
-              variant='standard'
-              value={firstNameField}
-              sx={inputSX}
-              onChange={(e) => {
-                setFirstNameField(e.target.value);
-              }}
-              InputProps={{
-                disableUnderline: true,
-                style: {
-                  paddingLeft: '8px'
-                }
-              }}
-            />
-            <TextField
-              id='input-with-icon-textfield'
-              variant='standard'
-              value={lastNameField}
-              sx={inputSX}
-              onChange={(e) => {
-                setLastNameField(e.target.value);
-              }}
-              InputProps={{
-                disableUnderline: true,
-                style: {
-                  paddingLeft: '8px'
-                }
-              }}
-            />
-          </Stack>
-        ) : (
-          <TypographyMontserrat500
-            flexDirection={'row'}
-          >{`${firstName} ${lastName}`}</TypographyMontserrat500>
-        )}
+        <TypographyMontserrat500
+          flexDirection={'row'}
+        >{`${firstName} ${lastName}`}</TypographyMontserrat500>
       </TableCellStyled>
       <TableCellStyled sx={{ height: '64px', width: '25%' }}>
-        {editMode ? (
-          <>
-            <Button
-              sx={{
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                height: '36px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                textTransform: 'capitalize'
-              }}
-              disableTouchRipple
-            >
-              <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                {formatedDate(createdTimestamp)}
-              </TypographyMontserrat500>
-            </Button>
-          </>
-        ) : (
-          formatedDate(createdTimestamp)
-        )}
+        <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+          {formatedDate(createdTimestamp)}
+        </TypographyMontserrat500>
       </TableCellStyled>
       <TableCellStyled sx={{ height: '64px', width: '25%' }}>
-        {editMode ? (
-          <>
-            {/* <EmployeeEditDate date={formatedDate(createdTimestamp)} /> */}
-            <TypographyMontserrat500>No backend data!</TypographyMontserrat500>
-          </>
-        ) : (
-          <TypographyMontserrat500>No backend data!</TypographyMontserrat500>
-          // formatedDate(createdTimestamp)
-        )}
+        <TypographyMontserrat500>No backend data!</TypographyMontserrat500>
       </TableCellStyled>
       <TableCellStyled sx={{ height: '64px', width: '25%' }}>
         <Stack
@@ -193,15 +129,35 @@ export const EmployeeRowUser = ({
           ) : (
             <SmallMUIButton
               onClick={() => {
+                // store.dispatch(
+                //   updateOtherUser({
+                //     userId: userId,
+                //     userDraftId: storeUserDraftId,
+                //     firstName: firstNameField,
+                //     lastName: lastNameField,
+                //     roleId: roleObjField.id,
+                //     roleName: roleObjField.name,
+                //     setEditMode: setEditMode
+                //   })
+                // );
+                console.log('roleId:', roleObj.id, 'roleName:', roleObj.name);
+
+                console.log(
+                  reduxUserItemArray.findIndex(
+                    (userItem) => userItem.id === userId
+                  )
+                );
+
                 store.dispatch(
-                  updateOtherUser({
+                  patchUserRole({
                     userId: userId,
-                    userDraftId: storeUserDraftId,
-                    firstName: firstNameField,
-                    lastName: lastNameField,
                     roleId: roleObjField.id,
                     roleName: roleObjField.name,
-                    setEditMode: setEditMode
+                    setEditMode: setEditMode,
+                    additionalFields: {
+                      firstName: firstName,
+                      lastName: lastName
+                    }
                   })
                 );
               }}
@@ -244,13 +200,7 @@ export const EmployeeRowUser = ({
                     setSelected(item);
                     handleClick(e);
                     if (item === 'Edit') {
-                      // console.log(userId);
-                      store.dispatch(
-                        createUserDraftById({
-                          setOpen: setEditMode,
-                          id: userId
-                        })
-                      );
+                      setEditMode(true);
                     }
                   }}
                   sx={{ cursor: 'pointer' }}

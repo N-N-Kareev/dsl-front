@@ -15,14 +15,6 @@ export interface UsersData {
   content: User[];
 }
 
-export interface SpecificUserPayload {
-  firstName: string;
-  lastName: string;
-  roleId: string;
-  roleName: string;
-  userIterator: number;
-}
-
 export const usersSlice = createSlice({
   name: 'users',
   initialState: initialState.users,
@@ -35,11 +27,13 @@ export const usersSlice = createSlice({
       // console.log(action);
       const { payload } = action;
 
-      console.log(state.content[0]);
+      state.content[
+        state.content.findIndex((userItem) => userItem.id === action.payload.id)
+      ] = payload;
 
-      state.content.map((userItem) => {
-        console.log(userItem);
-      });
+      // state.content.map((userItem) => {
+      //   console.log(userItem);
+      // });
 
       // console.log(state.content);
       // console.log(
