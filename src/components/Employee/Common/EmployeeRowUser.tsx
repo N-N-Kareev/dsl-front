@@ -7,13 +7,18 @@ import {
   TableCellStyled,
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Button, Popover, Stack, TextField } from '@mui/material';
+import { Popover, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
-import { EmployeeEditDate } from './EmployeeEditDate';
 import { ModalItemWorking } from '../../AllModals/ProfileModal/style';
 import { EmployeeEditRole } from './EmployeeEditRole';
-import { User } from '@/src/store/counter/usersSlice';
 import { formatedDate } from '@/src/helpers/formatedDate';
+import SaveIcon from '@mui/icons-material/Save';
+
+import { store } from '@/src/store/store';
+
+import { useAppSelector } from '@/src/hooks/typedAsyncThunk';
+import { Role } from '@/src/store/counter/rolesSlice';
+import { patchUserRole } from '@/src/store/actions/patchUserRole';
 
 const inputSX = {
   background: 'transparent',
@@ -35,9 +40,25 @@ const inputSX = {
     color: '#D3D6E7'
   }
 };
-export const EmployeeRowUser = (props: User) => {
+
+export interface EmployeeUserSingle {
+  firstName: string;
+  lastName: string;
+  createdTimestamp: string;
+  roleObj: Role;
+  userId: string;
+  userIterator: number;
+}
+
+export const EmployeeRowUser = ({
+  firstName,
+  lastName,
+  createdTimestamp,
+  roleObj,
+  userId,
+  userIterator
+}: EmployeeUserSingle) => {
   const [editMode, setEditMode] = useState(false);
-  const { firstName, lastName, createdTimestamp, roleName, roleId } = props;
   const componentList = ['Edit', 'Profile', 'Activities', 'Remove'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -49,65 +70,26 @@ export const EmployeeRowUser = (props: User) => {
     setAnchorEl(null);
   };
   const open = Boolean(anchorEl);
-  const id = open ? 'simple-popover' : undefined;
+  const openId = open ? 'simple-popover' : undefined;
+
+  const [roleObjField, setRoleObjField] = useState<Role>(roleObj);
+
+  const reduxUserItemArray = useAppSelector((state) => state.users.content);
 
   return (
     <TableRowStyled sx={{ mt: '4px' }}>
       <TableCellStyled sx={{ pl: '34px', height: '64px', width: '25%' }}>
+        <TypographyMontserrat500
+          flexDirection={'row'}
+        >{`${firstName} ${lastName}`}</TypographyMontserrat500>
+      </TableCellStyled>
+      <TableCellStyled sx={{ height: '64px', width: '25%' }}>
         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-          {editMode ? (
-            <>
-              <Box sx={{ width: '90%' }}>
-                <TextField
-                  id='input-with-icon-textfield'
-                  variant='standard'
-                  placeholder='Search'
-                  value={`${firstName} ${lastName}`}
-                  sx={inputSX}
-                  InputProps={{
-                    disableUnderline: true,
-                    style: {
-                      paddingLeft: '8px'
-                    }
-                  }}
-                />
-              </Box>
-            </>
-          ) : (
-            `${firstName} ${lastName}`
-          )}
+          {formatedDate(createdTimestamp)}
         </TypographyMontserrat500>
       </TableCellStyled>
       <TableCellStyled sx={{ height: '64px', width: '25%' }}>
-        {editMode ? (
-          <>
-            <Button
-              sx={{
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                height: '36px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                textTransform: 'capitalize'
-              }}
-              disableTouchRipple
-            >
-              <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                {formatedDate(createdTimestamp)}
-              </TypographyMontserrat500>
-            </Button>
-          </>
-        ) : (
-          formatedDate(createdTimestamp)
-        )}
-      </TableCellStyled>
-      <TableCellStyled sx={{ height: '64px', width: '25%' }}>
-        {editMode ? (
-          <>
-            <EmployeeEditDate date={formatedDate(createdTimestamp)} />
-          </>
-        ) : (
-          formatedDate(createdTimestamp)
-        )}
+        <TypographyMontserrat500>No backend data!</TypographyMontserrat500>
       </TableCellStyled>
       <TableCellStyled sx={{ height: '64px', width: '25%' }}>
         <Stack
@@ -117,21 +99,44 @@ export const EmployeeRowUser = (props: User) => {
           sx={{ width: '80%' }}
         >
           {editMode ? (
-            <>
-              <EmployeeEditRole role={roleName} />
-            </>
+            <EmployeeEditRole
+              name={roleObjField.name}
+              id={roleObjField.id}
+              setRoleObjField={setRoleObjField}
+            />
           ) : (
             <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-              {roleName}
+              {roleObj.name}
             </TypographyMontserrat500>
           )}
 
-          <SmallMUIButton onClick={handleClick}>
-            <ThreeDots />
-          </SmallMUIButton>
+          {!editMode ? (
+            <SmallMUIButton onClick={handleClick}>
+              <ThreeDots />
+            </SmallMUIButton>
+          ) : (
+            <SmallMUIButton
+              onClick={() => {
+                store.dispatch(
+                  patchUserRole({
+                    userId: userId,
+                    roleId: roleObjField.id,
+                    roleName: roleObjField.name,
+                    setEditMode: setEditMode,
+                    additionalFields: {
+                      firstName: firstName,
+                      lastName: lastName
+                    }
+                  })
+                );
+              }}
+            >
+              <SaveIcon />
+            </SmallMUIButton>
+          )}
 
           <Popover
-            id={id}
+            id={openId}
             open={open}
             anchorEl={anchorEl}
             onClose={handleClose}
@@ -162,7 +167,9 @@ export const EmployeeRowUser = (props: User) => {
                   selected={false}
                   onClick={(e) => {
                     handleClick(e);
-                    if (item === 'Edit') setEditMode((prev) => !prev);
+                    if (item === 'Edit') {
+                      setEditMode(true);
+                    }
                   }}
                   sx={{ cursor: 'pointer' }}
                 >

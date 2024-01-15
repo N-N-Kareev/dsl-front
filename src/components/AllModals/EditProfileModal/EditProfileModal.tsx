@@ -301,7 +301,13 @@ export const EditProfileModal = ({
               sx={{ height: '44px' }}
               onClick={() => {
                 store.dispatch(
-                  updateUser(userDraft.draftId, name, lastName, email, phone)
+                  updateUser({
+                    userDraftId: userDraft.draftId,
+                    firstName: name,
+                    lastName: lastName,
+                    email: email,
+                    phone: phone
+                  })
                 );
                 handleClose();
               }}
