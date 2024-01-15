@@ -118,14 +118,6 @@ export const EmployeeRowUser = ({
           ) : (
             <SmallMUIButton
               onClick={() => {
-                console.log('roleId:', roleObj.id, 'roleName:', roleObj.name);
-
-                console.log(
-                  reduxUserItemArray.findIndex(
-                    (userItem) => userItem.id === userId
-                  )
-                );
-
                 store.dispatch(
                   patchUserRole({
                     userId: userId,

@@ -26,8 +26,6 @@ export const patchUserRole =
         setEditMode: setEditMode
       });
       if (data !== null) {
-        console.log('userId:', userId);
-        console.log('roleId:', roleId);
         const specificUserPayload: User = {
           id: userId,
           firstName: additionalFields.firstName,
@@ -37,7 +35,6 @@ export const patchUserRole =
         };
 
         dispatch(specificUserUpdate(specificUserPayload));
-        console.log('gotcha!');
       }
     } catch (e) {
       return console.log(e);

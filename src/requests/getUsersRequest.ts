@@ -23,7 +23,6 @@ export const getUsersRequest = async (departmentId: string) => {
       const data = await response.json();
 
       if (response.status === 200) {
-        // console.log(data);
         return data;
       }
     } catch (e) {
