@@ -1,13 +1,7 @@
-import {
-  Button,
-  IconButton,
-  Stack,
-  TableBody,
-  TableContainer,
-  TableHead
-} from '@mui/material';
+'use client';
+
+import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { useState } from 'react';
-import { EyeButtonIcon } from '@/public/icons/EyeButton.icon';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 import { actions, tableBody, tableHeaders } from './constants';
@@ -15,7 +9,6 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   IconButtonWithoutBackground,
   TableCellLeft,
-  TableCellRight,
   TableCellStyled,
   TableRowStyled,
   TableStyled
@@ -90,7 +83,6 @@ const ScriptActionTable = () => {
                         {item}
                       </TableCellStyled>
                     ))}
-                    {/* <TableCellRight></TableCellRight> */}
                   </TableRowStyled>
                 </TableHead>
                 <TableBody>
@@ -110,35 +102,6 @@ const ScriptActionTable = () => {
                     >
                       {tableBody.credentials}
                     </TableCellStyled>
-                    {/* <TableCellStyled align='center'>
-                      <Stack
-                        direction={'row'}
-                        sx={{ gap: '6px', alignItems: 'center' }}
-                      >
-                        <IconButton
-                          disableTouchRipple
-                          onClick={() => setOpen(true)}
-                        >
-                          <EyeButtonIcon />
-                        </IconButton>
-                        <Button
-                          sx={{
-                            width: '128px',
-                            height: '24px',
-                            borderRadius: '3px',
-                            backgroundColor: '#4170FF',
-                            textTransform: 'initial',
-                            '&:active': { backgroundColor: '#6188FF' },
-                            '&:hover': { backgroundColor: '#547FFF' }
-                          }}
-                          disableTouchRipple={true}
-                        >
-                          <TypographyMontserrat500 sx={{ fontSize: '12px' }}>
-                            Cancel action
-                          </TypographyMontserrat500>
-                        </Button>
-                      </Stack>
-                    </TableCellStyled> */}
                   </TableRowStyled>
                 </TableBody>
               </TableStyled>

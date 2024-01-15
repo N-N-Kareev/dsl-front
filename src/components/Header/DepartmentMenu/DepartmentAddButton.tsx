@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import AddDepartmentModal from '../../AllModals/AddDepartmentModal/AddDepartmentModal';
 import { IconButton } from '@mui/material';

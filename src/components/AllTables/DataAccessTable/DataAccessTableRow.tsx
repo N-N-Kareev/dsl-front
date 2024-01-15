@@ -1,3 +1,5 @@
+'use client';
+
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { TableRowStyled, TableCellStyled } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/system';

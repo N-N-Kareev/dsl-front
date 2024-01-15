@@ -67,20 +67,6 @@ export const DefinitionsTable = ({
         }}
       >
         <TableStyled>
-          {/* <TableHead>
-            <TableRowStyled>
-              <TableCellLeft>Name</TableCellLeft>
-              {headerTitles.map((item, index) => (
-                <TableCellStyled
-                  key={index}
-                  align='center'
-                >
-                  {item}
-                </TableCellStyled>
-              ))}
-              <TableCellRight>Modified by</TableCellRight>
-            </TableRowStyled>
-          </TableHead> */}
           <TableBody>
             {dataPage?.map((row, index) => (
               <TableRowStyled

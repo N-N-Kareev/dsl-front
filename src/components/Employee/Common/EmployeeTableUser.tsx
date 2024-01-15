@@ -1,9 +1,10 @@
+'use client';
+
 import {
   TableStyled,
   TableRowStyled,
   TableCellStyled,
-  TypographyMontserrat500,
-  TableWrapperBox
+  TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody, Stack } from '@mui/material';
 import { EmployeeRowUser } from './EmployeeRowUser';
@@ -124,10 +125,15 @@ export const EmployeeTable = ({
                   const search = searchValue.toLowerCase();
                   return lowerCase.includes(search);
                 })
-                .map((item) => (
+                .map((userItem, key) => (
                   <EmployeeRowUser
-                    key={item.id}
-                    {...item}
+                    key={key}
+                    firstName={userItem.firstName}
+                    lastName={userItem.lastName}
+                    createdTimestamp={userItem.createdTimestamp}
+                    roleObj={{ id: userItem.roleId, name: userItem.roleName }}
+                    userId={userItem.id}
+                    userIterator={key}
                   />
                 ))}
             </TableBody>

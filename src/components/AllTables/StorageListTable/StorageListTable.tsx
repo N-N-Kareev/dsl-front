@@ -7,14 +7,7 @@ import {
   TableStyled,
   TableWrapperBox
 } from '@/src/styles/muiStyledGlobal';
-import {
-  Grid,
-  Stack,
-  TableBody,
-  TableContainer,
-  TableHead
-} from '@mui/material';
-import { headerTitles } from './constants';
+import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Storage } from '@/src/store/counter/storagesSlice';

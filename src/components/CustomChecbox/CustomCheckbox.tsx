@@ -1,5 +1,6 @@
+'use client';
+
 import { DoneIcon } from '@/public/icons/Done.icon';
-import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { Box, IconButton } from '@mui/material';
 import { useEffect, useState } from 'react';
 

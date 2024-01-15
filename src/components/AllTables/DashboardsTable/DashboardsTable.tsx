@@ -30,7 +30,6 @@ export const DashboardsTable = ({
 }: {
   dataPage: Dashboard[] | null;
 }): JSX.Element => {
-  const [openModal, setOpenModal] = useState<number | null>(null);
   const [openedGridIndex, setOpenedGridIndex] = useState<number | null>(null);
   const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
     number | null
@@ -52,10 +51,6 @@ export const DashboardsTable = ({
     setOpenedDescriptionIndex(null);
   };
 
-  const handleModalClose = () => {
-    setOpenModal(null);
-  };
-  const asdasd = [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}];
   return (
     <TableWrapperBox>
       <TableContainer>

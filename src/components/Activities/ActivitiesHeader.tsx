@@ -1,3 +1,5 @@
+'use client';
+
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Popover, IconButton } from '@mui/material';
 import { Stack } from '@mui/system';

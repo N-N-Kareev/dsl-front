@@ -1,5 +1,4 @@
 import { IconButton } from '@mui/material';
-import React from 'react';
 import { PlusIcon } from '../../../../../public/icons/Plus.icon';
 
 const HeaderAddBtn = ({ isAvaliable }: { isAvaliable: boolean }) => {

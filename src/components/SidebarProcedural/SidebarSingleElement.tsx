@@ -1,3 +1,5 @@
+'use client';
+
 import { TypographyMontserrat400 } from '@/src/styles/muiStyledGlobal';
 import { Button, Stack } from '@mui/material';
 import { SidebarElementInterface } from './interfaces';
@@ -6,24 +8,28 @@ import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { sanitizePath } from '@/src/helpers/basePrefix';
-// import { checkRole } from '@/src/requests/checkRole';
 
 export const SidebarSingleElement = ({
   sidebarElement,
   barOpen,
   setBarOpen,
-  pathname,
-  role
+  pathname
 }: {
   sidebarElement: SidebarElementInterface;
   barOpen: boolean;
   setBarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   pathname: string;
-  role: string;
 }) => {
-  const containsTree: boolean = sidebarElement.subElements.length > 0;
+  const [containsTree, setContainsTree] = useState<boolean>(
+    sidebarElement.subElements.length > 0
+  );
   const depParams = useSearchParams();
   const depId = depParams.get('departmentId');
+
+  useEffect(() => {
+    setContainsTree(sidebarElement.subElements.length > 0);
+  }, []);
+
   useEffect(() => {
     if (sidebarElement.department && depId) {
       sidebarElement.id === depId
@@ -36,12 +42,12 @@ export const SidebarSingleElement = ({
       );
     }
   }, [depParams]);
+
   const [expanded, setExpanded] = useState<boolean | null>(
-    containsTree
+    !!containsTree
       ? sidebarElement.opened !== undefined && sidebarElement.opened
       : null
   );
-  // const pathname = usePathname();
 
   const toggleExpanded = (currentExpand: boolean) => {
     if (!currentExpand) {
@@ -65,19 +71,28 @@ export const SidebarSingleElement = ({
       setUrl(link.replace('/lowcode', ''));
       setSlicedPathName(pathname.replace('/lowcode', ''));
     }
-  }, [pathname]);
-  const disableForUser =
-    !!role && role !== 'Administrator' && sidebarElement.path === '/activities';
-  // if (isLoading) {
-  //   return null;
-  // }
+  }, [pathname, sidebarElement]);
+
+  const [activePoint, setActivePoint] = useState<boolean>(
+    sidebarElement.path === slicedPathName ||
+      sidebarElement.path === `${slicedPathName}/?departmentId=${depId}`
+  );
+
+  useEffect(() => {
+    if (slicedPathName) {
+      setActivePoint(
+        sidebarElement.path === slicedPathName ||
+          sidebarElement.path === `${slicedPathName}/?departmentId=${depId}`
+      );
+    }
+  }, [sidebarElement, slicedPathName]);
+
   return (
     <Stack
       flexDirection={'column'}
       sx={{
         gap: '1px',
-        width: '100%',
-        background: disableForUser ? '#959595' : ''
+        width: '100%'
       }}
     >
       {barOpen ? (
@@ -95,22 +110,17 @@ export const SidebarSingleElement = ({
               height: '34px',
               justifyContent: 'start',
               alignItems: 'center',
-              '&::before':
-                sidebarElement.path === url ||
-                sidebarElement.path === `${url}/?departmentId=${depId}` ||
-                sidebarElement.path === slicedPathName ||
-                sidebarElement.path ===
-                  `${slicedPathName}/?departmentId=${depId}`
-                  ? {
-                      content: '""',
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '8px',
-                      height: '34px',
-                      background: !disableForUser ? '#2A2B6B' : ''
-                    }
-                  : {}
+              '&::before': activePoint
+                ? {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '8px',
+                    height: '34px',
+                    background: '#2A2B6B'
+                  }
+                : {}
             }}
           ></Stack>
           <Stack
@@ -120,28 +130,20 @@ export const SidebarSingleElement = ({
               alignItems: 'center',
               width: '100%',
               height: '100%',
-              '&::before':
-                sidebarElement.path === url ||
-                sidebarElement.path === `${url}/?departmentId=${depId}` ||
-                sidebarElement.path === slicedPathName ||
-                sidebarElement.path ===
-                  `${slicedPathName}/?departmentId=${depId}`
-                  ? {
-                      content: '""',
-                      position: 'absolute',
-                      left: 0,
-                      width: barOpen ? '310px' : '120px',
-                      height: '34px',
-                      background: !disableForUser
-                        ? 'rgba(42, 43, 107, 0.6)'
-                        : ''
-                    }
-                  : {},
+              '&::before': activePoint
+                ? {
+                    content: '""',
+                    position: 'absolute',
+                    left: 0,
+                    width: barOpen ? '310px' : '120px',
+                    height: '34px',
+                    background: 'rgba(42, 43, 107, 0.6)'
+                  }
+                : {},
               gap: '10px'
             }}
           >
             <Button
-              disabled={disableForUser}
               sx={{
                 display: 'flex',
                 flexDirection: 'row',
@@ -190,12 +192,13 @@ export const SidebarSingleElement = ({
                 sx={{
                   fontSize: '16px',
                   color: 'white',
-                  textTransform: 'none'
+                  textTransform: 'none',
+                  whiteSpace: 'nowrap'
                 }}
               >
                 {sidebarElement.title}
               </TypographyMontserrat400>
-              {expanded !== null ? (
+              {sidebarElement.title !== 'Document flow' && expanded !== null ? (
                 expanded ? (
                   <ArrowUpIcon />
                 ) : (
@@ -220,22 +223,17 @@ export const SidebarSingleElement = ({
               height: '34px',
               justifyContent: 'start',
               alignItems: 'center',
-              '&::before':
-                sidebarElement.path === url ||
-                sidebarElement.path === `${url}/?departmentId=${depId}` ||
-                sidebarElement.path === slicedPathName ||
-                sidebarElement.path ===
-                  `${slicedPathName}/?departmentId=${depId}`
-                  ? {
-                      content: '""',
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      width: '8px',
-                      height: '34px',
-                      background: !disableForUser ? '#2A2B6B' : ''
-                    }
-                  : {}
+              '&::before': activePoint
+                ? {
+                    content: '""',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '8px',
+                    height: '34px',
+                    background: '#2A2B6B'
+                  }
+                : {}
             }}
           ></Stack>
           <Stack
@@ -245,19 +243,15 @@ export const SidebarSingleElement = ({
               alignItems: 'center',
               width: '100%',
               height: '100%',
-              '&::before':
-                sidebarElement.path === slicedPathName ||
-                sidebarElement.path ===
-                  `${slicedPathName}/?departmentId=${depId}`
-                  ? {
-                      content: '""',
-                      position: 'absolute',
-                      left: 0,
-                      width: barOpen ? '310px' : '120px',
-                      height: '34px'
-                      // background: 'rgba(42, 43, 107, 0.6)'
-                    }
-                  : {},
+              '&::before': activePoint
+                ? {
+                    content: '""',
+                    position: 'absolute',
+                    left: 0,
+                    width: barOpen ? '310px' : '120px',
+                    height: '34px'
+                  }
+                : {},
               gap: '10px'
             }}
           >
@@ -293,7 +287,7 @@ export const SidebarSingleElement = ({
               >
                 {sidebarElement.icon}
               </Stack>
-              {expanded !== null ? (
+              {sidebarElement.title !== 'Document flow' && expanded !== null ? (
                 expanded ? (
                   <ArrowUpIcon />
                 ) : (
@@ -315,7 +309,6 @@ export const SidebarSingleElement = ({
                 }}
               >
                 <SidebarSingleElement
-                  role={role}
                   pathname={pathname}
                   sidebarElement={subElement}
                   barOpen={barOpen}

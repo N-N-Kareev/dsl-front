@@ -1,3 +1,5 @@
+'use client';
+
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { ItalicIcon } from '@/public/icons/widgetEditor/configurationOption/Italic.icon';
 import { OpChickSmallIcon } from '@/public/icons/widgetEditor/configurationOption/OpChickSmall.icon';

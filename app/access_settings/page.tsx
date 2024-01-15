@@ -14,9 +14,6 @@ import { getCompany } from '@/src/store/actions/getCompany';
 import { Company } from '@/src/store/counter/companySlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
-import { useQuery } from 'react-query';
-import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
-import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { useSearchParams } from 'next/navigation';
 import { getRoles } from '@/src/store/actions/getRoles';
 import { RolesData } from '@/src/store/counter/rolesSlice';
@@ -55,16 +52,6 @@ export default function AccessSettings(): JSX.Element {
     }
   }, [roles]);
 
-  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
-
-  // const { error } = useQuery(['dataCompany', false], () =>
-  //   getCompanyRequest(false)
-  // );
-
-  // const handleCloseSnackBar = () => {
-  //   setOpenSnackBar(false);
-  // };
-
   if (!roles) {
     return <Loading />;
   }
@@ -85,13 +72,6 @@ export default function AccessSettings(): JSX.Element {
           height: 'calc(100% - 161px)'
         }}
       >
-        {' '}
-        {/* {!!error && openSnackBar && (
-          <CustomSnackBar
-            title='Error while executing request of company'
-            handleClose={handleCloseSnackBar}
-          />
-        )} */}
         <Stack
           direction={'row'}
           sx={{
@@ -160,8 +140,6 @@ export default function AccessSettings(): JSX.Element {
             direction={'row'}
             sx={{
               width: '100%',
-              //теперь см. сюда на height
-              //мега дешевое решение, я не хочу переделывать в гриды. до этого был атас
               height: 'calc(50% - 12px)',
               gap: '12px'
             }}
@@ -173,7 +151,6 @@ export default function AccessSettings(): JSX.Element {
             flexDirection={'row'}
             sx={{
               width: '100%',
-              //теперь см. сюда на height
               height: 'calc(50% - 12px)'
             }}
           >
