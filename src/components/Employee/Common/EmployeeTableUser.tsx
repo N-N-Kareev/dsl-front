@@ -124,10 +124,15 @@ export const EmployeeTable = ({
                   const search = searchValue.toLowerCase();
                   return lowerCase.includes(search);
                 })
-                .map((item) => (
+                .map((userItem, key) => (
                   <EmployeeRowUser
-                    key={item.id}
-                    {...item}
+                    key={key}
+                    firstName={userItem.firstName}
+                    lastName={userItem.lastName}
+                    createdTimestamp={userItem.createdTimestamp}
+                    roleObj={{ id: userItem.roleId, name: userItem.roleName }}
+                    userId={userItem.id}
+                    userIterator={key}
                   />
                 ))}
             </TableBody>

@@ -7,7 +7,7 @@ export interface User {
   lastName: string;
   roleId: string;
   roleName: string;
-  createdTimestamp: string;
+  createdTimestamp?: string;
 }
 
 export interface UsersData {
@@ -22,8 +22,15 @@ export const usersSlice = createSlice({
     usersGet: (state, action: PayloadAction<UsersData>) => {
       const { payload } = action;
       return (state = { ...payload });
+    },
+    specificUserUpdate: (state, action: PayloadAction<User>) => {
+      const { payload } = action;
+
+      state.content[
+        state.content.findIndex((userItem) => userItem.id === action.payload.id)
+      ] = payload;
     }
   }
 });
 
-export const { usersGet } = usersSlice.actions;
+export const { usersGet, specificUserUpdate } = usersSlice.actions;

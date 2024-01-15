@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Popover, Stack } from '@mui/material';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { ModalItem } from '../../AllModals/ProfileModal/style';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { PlusInCircle } from '@/public/icons/PlusInCircle.icon';
@@ -9,16 +9,20 @@ import {
   BigLightBlueButton,
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
-import { RolesData } from '@/src/store/counter/rolesSlice';
+import { Role, RolesData } from '@/src/store/counter/rolesSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { CreateRoleModal } from '../../AllModals/CreateRoleModal/CreateRoleModal';
 
-interface EmployeeEditRoleProps {
-  role: string;
-}
-
-export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
+export const EmployeeEditRole = ({
+  name,
+  id,
+  setRoleObjField
+}: {
+  name: string;
+  id: string;
+  setRoleObjField: React.Dispatch<React.SetStateAction<Role>>;
+}) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [createRole, setCreateRole] = useState(false);
 
@@ -36,7 +40,7 @@ export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
   const roles: RolesData = useSelector((state: State) => state.roles);
 
   const open = Boolean(anchorEl);
-  const id = open ? 'simple-popper' : undefined;
+  const openId = open ? 'simple-popper' : undefined;
 
   return (
     <>
@@ -61,11 +65,11 @@ export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
           noWrap
           sx={{ fontSize: '16px', maxWidth: '100px', textOverflow: 'ellipsis' }}
         >
-          {role}
+          {name}
         </TypographyMontserrat500>
       </Button>
       <Popover
-        id={id}
+        id={openId}
         open={open}
         anchorEl={anchorEl}
         onClose={handleClose}
@@ -103,16 +107,17 @@ export const EmployeeEditRole = ({ role }: EmployeeEditRoleProps) => {
             scrollbarColor: 'rgba(0,0,0,.1) transparent'
           }}
         >
-          {roles.content.map((item, index) => (
+          {roles.content.map((roleItem, index) => (
             <ModalItem
               index={index}
-              key={item.id}
+              key={roleItem.id}
               onClick={(e) => {
+                setRoleObjField(roleItem);
                 handleClick(e);
               }}
               sx={{ cursor: 'pointer', p: '10px 0px 10px 24px' }}
             >
-              {item.name}
+              {roleItem.name}
             </ModalItem>
           ))}
           <Stack alignItems={'center'}>
