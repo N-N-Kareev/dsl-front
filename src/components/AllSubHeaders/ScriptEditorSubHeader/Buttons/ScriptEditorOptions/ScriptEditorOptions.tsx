@@ -1,10 +1,12 @@
+'use client';
+
 import InfoIcon from '@/public/icons/scriptEditor/Info.icon';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { Button, Box, Menu } from '@mui/material';
-import { ChangeEvent, useState } from 'react';
+import { useState } from 'react';
 import ScriptConfigurationModal from '../../../../AllModals/ScriptConfigurationModal/ScriptConfigurationModal';
 import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
 

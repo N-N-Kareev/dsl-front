@@ -1,8 +1,7 @@
+'use client';
+
 import { useState } from 'react';
 import { Stack } from '@mui/material';
-
-import ScriptSetupButton from '../ScriptSetupButton/ScriptSetupButton';
-
 import ScriptActionTable from './ScriptActionTable/ScriptActionTable';
 import ScriptTerminal from './ScriptTerminal/ScriptTerminal';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';

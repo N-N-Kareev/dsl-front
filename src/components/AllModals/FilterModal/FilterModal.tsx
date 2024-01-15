@@ -1,9 +1,10 @@
+'use client';
+
 import { IconButton, Popover } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useState } from 'react';
 import { ModalItemWorking } from '../ProfileModal/style';
 import { data } from './constants';
-import HeaderFilterBtn from '../../AllSubHeaders/PageSubHeader/Buttons/FilterBtn/HeaderFilterBtn';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { FilterIcon } from '@/public/icons/Filter.icon';
 

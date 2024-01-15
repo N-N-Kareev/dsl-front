@@ -74,7 +74,6 @@ const ScriptTerminal = ({
           </TypographyMontserrat500>
         )}
       </Box>
-      {/* {scriptData.containerStatus === 'STOP_ERROR' && ( */}
       <WhiteIconButton
         onClick={toggleModal}
         disableTouchRipple={true}

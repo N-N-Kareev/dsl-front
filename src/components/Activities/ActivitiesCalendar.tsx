@@ -1,3 +1,5 @@
+'use client';
+
 import { DataCalendar } from '@/public/icons/DataCalendar.icon';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Button, Popover } from '@mui/material';

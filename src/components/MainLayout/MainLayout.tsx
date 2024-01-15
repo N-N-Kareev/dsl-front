@@ -3,19 +3,8 @@
 import { Header } from '@/src/components/Header/Header';
 
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
-import { ReactNode, useEffect, useState } from 'react';
-import { store } from '@/src/store/store';
-import { getCompany } from '@/src/store/actions/getCompany';
-import { Company } from '@/src/store/counter/companySlice';
-import { useSelector } from 'react-redux';
-import { State } from '@/src/store/initialState';
-import { getUser } from '@/src/store/actions/getUser';
-import { User } from '@/src/store/counter/userSlice';
-import { useQuery } from 'react-query';
-import { getUserRequest } from '@/src/requests/getUserRequest';
-import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
+import { ReactNode, useState } from 'react';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
-import { useRouter } from 'next/router';
 import { Stack } from '@mui/material';
 
 interface MainLayoutProps {

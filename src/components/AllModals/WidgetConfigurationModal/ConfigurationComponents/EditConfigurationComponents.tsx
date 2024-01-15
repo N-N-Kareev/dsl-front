@@ -1,3 +1,5 @@
+'use client';
+
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { MoreMenuIcon } from '@/public/icons/MoreMenu.icon';
@@ -17,7 +19,6 @@ import { Box, Stack } from '@mui/system';
 import { useState } from 'react';
 import { ModalItemWorking } from '../../ProfileModal/style';
 import { RemoveModal } from '../../RemoveModal/RemoveModal';
-import AddDashboardModal from '../../AddDashboardModal/AddDashboardModal';
 
 interface EditConfigurationComponentsProps {
   component: string;

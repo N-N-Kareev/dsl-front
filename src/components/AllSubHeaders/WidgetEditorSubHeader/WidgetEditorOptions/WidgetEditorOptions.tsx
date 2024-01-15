@@ -1,3 +1,5 @@
+'use client';
+
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { Button, Menu } from '@mui/material';

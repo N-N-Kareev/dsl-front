@@ -1,3 +1,5 @@
+'use client';
+
 import { TextIcon } from '@/public/icons/Text.icon';
 import {
   BlueLink,

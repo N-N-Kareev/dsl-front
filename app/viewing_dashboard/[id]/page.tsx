@@ -2,16 +2,10 @@
 
 import { FullScreenGreyIcon } from '@/public/icons/FullScreenGrey.icon';
 import { DashboardSubHeader } from '@/src/components/AllSubHeaders/DashboardSubHeader/DashboardSubHeader';
-import { Header } from '@/src/components/Header/Header';
 import { sanitizePath } from '@/src/helpers/basePrefix';
-import {
-  ContentWrapper,
-  WhiteIconButton,
-  WrapperBox
-} from '@/src/styles/muiStyledGlobal';
+import { WhiteIconButton } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
 
 export default function ViewingDashboard(): JSX.Element {
   const router = useRouter();

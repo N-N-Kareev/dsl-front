@@ -13,17 +13,12 @@ import {
 } from '@/src/store/counter/widgetTemplatesSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
-import { useQuery } from 'react-query';
-import { getWidgetTemplatesRequest } from '@/src/requests/getWidgetTemplatesRequest';
-import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { useSearchParams } from 'next/navigation';
 
 const Widgets = () => {
   const [filter, setFilter] = useState<string>('Deals');
   const [filteredData, setFilteredData] = useState<WidgetTemplate[] | []>([]);
   const [pageData, setPageData] = useState<WidgetTemplate[] | null>(null);
-  const [page, setPage] = useState(1);
-
   const [departmentId, setDepartmentId] = useState<string>('');
 
   const searchParams = useSearchParams();
@@ -55,24 +50,10 @@ const Widgets = () => {
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     if (departmentId) {
-      setPage(value);
-
       store.dispatch(getWidgetTemplates(value, departmentId));
       setFilteredData(widgetTemplates.content);
     }
   };
-
-  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
-
-  // const { error } = useQuery(['dataDashboards', page], () => {
-  //   if (departmentId) {
-  //     getWidgetTemplatesRequest(page, departmentId);
-  //   }
-  // });
-
-  // const handleCloseSnackBar = () => {
-  //   setOpenSnackBar(false);
-  // };
 
   if (!departmentId) {
     return <Loading />;
@@ -80,13 +61,6 @@ const Widgets = () => {
 
   return (
     <>
-      {/* {!!error && openSnackBar && (
-        <CustomSnackBar
-          title='Error while executing request of widgets'
-          handleClose={handleCloseSnackBar}
-        />
-      )} */}
-
       <PageSubHeader
         pageName='Widgets'
         filter={filter}

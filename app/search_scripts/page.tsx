@@ -5,16 +5,13 @@ import { SearchIcon } from '@/public/icons/Search.icon';
 import { scripts } from '@/src/components/AllModals/SearchModal/constants';
 import { SearchScriptFilterModal } from '@/src/components/AllModals/SearchScriptFilterModal/SearchScriptFilterModal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
-import { Header } from '@/src/components/Header/Header';
 import { Filter } from '@/src/components/Header/interfaces';
 import { FilterButton, input } from '@/src/components/Header/style';
-import { ContentWrapper, WrapperBox } from '@/src/styles/muiStyledGlobal';
 import { Button, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 
 export default function SearchScript(): JSX.Element {
   const [openModal, setOpenModal] = useState<boolean>(false);
-  const [barOpen, setBarOpen] = useState<boolean>(true);
   const [searchValue, setSearchValue] = useState('');
   const [filter, setFilter] = useState<Filter[]>(scripts);
   const [jsContent, setJsContent] = useState<string>('');

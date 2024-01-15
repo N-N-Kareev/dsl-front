@@ -1,13 +1,12 @@
+'use client';
+
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
-import { getDepartmentRequest } from '@/src/requests/getDepartmentsRequest';
 import { Department } from '@/src/store/counter/departmentsSlice';
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Button, Menu, Stack } from '@mui/material';
 import { Box } from '@mui/system';
 import { useEffect, useState } from 'react';
-import { useQuery } from 'react-query';
-import { CustomSnackBar } from '../../CustomSnackBar/CustomSnackBar';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 
@@ -41,22 +40,8 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
     setAnchorElMenu(null);
   };
 
-  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
-
-  // const { error } = useQuery('dataCompany', getDepartmentRequest);
-
-  // const handleCloseSnackBar = () => {
-  //   setOpenSnackBar(false);
-  // };
-
   return (
     <Stack sx={{ height: '44px' }}>
-      {/* {!!error && openSnackBar && (
-        <CustomSnackBar
-          title='Error while executing request of department'
-          handleClose={handleCloseSnackBar}
-        />
-      )} */}
       <Button
         id='optionsWidgetsMenu-btn'
         onClick={handleMenuOpen}
@@ -151,7 +136,9 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
             onClick={() => {
               if (path) {
                 setMenuOption(department.name);
-                router.push(`${path}?departmentId=${department.id}`);
+                router.push(
+                  sanitizePath(`${path}?departmentId=${department.id}`)
+                );
               }
             }}
           >

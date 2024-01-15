@@ -2,7 +2,7 @@
 
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
-import React, { SetStateAction, useCallback } from 'react';
+import React, { SetStateAction, useCallback, useEffect, useState } from 'react';
 
 import { ViewUpdate } from '@codemirror/view';
 
@@ -10,27 +10,39 @@ import { Box, Stack } from '@mui/material';
 import { jsCodeTheme } from './CustomThemes/CodeMirrorJsTheme';
 import { htmlCodeTheme } from './CustomThemes/CodeMirrorHtmlTheme';
 import { cssCodeTheme } from './CustomThemes/CodeMirrorCssTheme';
+import { WidgetTemplateDraft } from '@/src/store/counter/widgetTemplateDraftSlice';
+import { WidgetTemplateFileContent } from '@/src/store/counter/widgetTemplateFilesSlice';
 
 const CodeMirrorComponent = ({
   language,
   tiled,
+  editorType,
+  codeInFile,
   fixedHeight,
   setJsContent,
   setCssContent,
   setHtmlContent,
-  jsContent,
-  cssContent,
-  htmlContent
+  visualistation,
+  // jsContent,
+  // cssContent,
+  // htmlContent,
+  widgetTemplateDraft,
+  widgetTemplateFiles
 }: {
   language: string;
   tiled: boolean;
+  editorType?: string;
+  codeInFile?: string;
   fixedHeight?: string;
   setJsContent: React.Dispatch<SetStateAction<string>>;
   setCssContent: React.Dispatch<SetStateAction<string>>;
   setHtmlContent: React.Dispatch<SetStateAction<string>>;
-  jsContent: string;
-  cssContent: string;
-  htmlContent: string;
+  visualistation: string;
+  // jsContent: string;
+  // cssContent: string;
+  // htmlContent: string;
+  widgetTemplateDraft?: WidgetTemplateDraft;
+  widgetTemplateFiles?: WidgetTemplateFileContent;
 }) => {
   const onChangeJs = useCallback((val: string, viewUpdate: ViewUpdate) => {
     setJsContent(val);
@@ -51,9 +63,9 @@ const CodeMirrorComponent = ({
         height: '100%'
       }}
     >
-      {language === 'JavaScript' && (
+      {editorType === 'text/javascript' && (
         <CodeMirror
-          value={jsContent}
+          value={codeInFile}
           extensions={[javascript({ jsx: true })]}
           theme={jsCodeTheme}
           onChange={onChangeJs}
@@ -66,9 +78,9 @@ const CodeMirrorComponent = ({
           }
         />
       )}
-      {language === 'HTML' && (
+      {editorType === 'text/html' && (
         <CodeMirror
-          value={htmlContent}
+          value={codeInFile}
           theme={htmlCodeTheme}
           onChange={onChangeHtml}
           extensions={[]}
@@ -81,9 +93,9 @@ const CodeMirrorComponent = ({
           }
         />
       )}
-      {language === 'CSS' && (
+      {editorType === 'text/css' && (
         <CodeMirror
-          value={cssContent}
+          value={codeInFile}
           theme={cssCodeTheme}
           onChange={onChangeCss}
           extensions={[]}
@@ -107,7 +119,8 @@ const CodeMirrorComponent = ({
         >
           <Box
             dangerouslySetInnerHTML={{
-              __html: `<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`
+              // __html: `<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`
+              __html: visualistation
             }}
           />
         </Stack>

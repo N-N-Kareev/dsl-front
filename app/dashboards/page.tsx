@@ -10,14 +10,10 @@ import { getDashboards } from '@/src/store/actions/getDashboards';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { Dashboard, DashboardsData } from '@/src/store/counter/dashboardsSlice';
-import { useQuery } from 'react-query';
-import { getDashboardsRequest } from '@/src/requests/getDashboardsRequest';
-import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { Loading } from '@/src/components/Loading/Loading';
 import { useSearchParams } from 'next/navigation';
 
 export default function ListOfDashboards(): JSX.Element {
-  const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<string>('Deals');
   const [dataPage, setDataPage] = useState<Dashboard[] | null>(null);
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
@@ -53,24 +49,10 @@ export default function ListOfDashboards(): JSX.Element {
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     if (departmentId) {
-      setPage(value);
-
       store.dispatch(getDashboards(value, departmentId));
       setFilteredData(dashboards.content);
     }
   };
-
-  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
-
-  // const { error } = useQuery(['dataDashboards', page], () => {
-  //   if (departmentId) {
-  //     getDashboardsRequest(page, departmentId);
-  //   }
-  // });
-
-  // const handleCloseSnackBar = () => {
-  //   setOpenSnackBar(false);
-  // };
 
   if (!departmentId) {
     return <Loading />;
@@ -78,13 +60,6 @@ export default function ListOfDashboards(): JSX.Element {
 
   return (
     <>
-      {/* {!!error && openSnackBar && (
-        <CustomSnackBar
-          title='Error while executing request of dashboards'
-          handleClose={handleCloseSnackBar}
-        />
-      )} */}
-
       <PageSubHeader
         pageName='Dashboards'
         filter={filter}

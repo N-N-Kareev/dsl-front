@@ -1,9 +1,10 @@
+'use client';
+
 import {
   TableStyled,
   TableRowStyled,
   TableCellStyled,
-  TypographyMontserrat500,
-  TableWrapperBox
+  TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody, Stack } from '@mui/material';
 import { EmployeeRowUser } from './EmployeeRowUser';

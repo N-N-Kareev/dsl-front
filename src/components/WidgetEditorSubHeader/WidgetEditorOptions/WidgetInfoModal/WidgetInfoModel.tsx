@@ -1,3 +1,5 @@
+'use client';
+
 import { StyledBackdrop } from '@/public/style';
 import { Button, Modal, Popover } from '@mui/material';
 import { Box, Stack } from '@mui/system';

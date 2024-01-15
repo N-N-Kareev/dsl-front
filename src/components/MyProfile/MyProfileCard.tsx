@@ -1,3 +1,5 @@
+'use client';
+
 import { Pen } from '@/public/icons/Pen.icon';
 import {
   TypographyMontserrat500,

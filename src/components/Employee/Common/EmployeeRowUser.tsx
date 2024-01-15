@@ -40,10 +40,6 @@ export const EmployeeRowUser = (props: User) => {
   const { firstName, lastName, createdTimestamp, roleName, roleId } = props;
   const componentList = ['Edit', 'Profile', 'Activities', 'Remove'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [select, setSelected] = useState('');
-
-  const [fullName, setFullName] = useState<string>('');
-  const [idRole, seIdRole] = useState<string>(roleId);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
@@ -165,7 +161,6 @@ export const EmployeeRowUser = (props: User) => {
                   key={index}
                   selected={false}
                   onClick={(e) => {
-                    setSelected(item);
                     handleClick(e);
                     if (item === 'Edit') setEditMode((prev) => !prev);
                   }}

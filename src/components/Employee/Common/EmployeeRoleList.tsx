@@ -10,10 +10,6 @@ import {
 import { TableContainer, TableHead, TableBody, Stack } from '@mui/material';
 import { EmployeeRoleRow } from './EmployeeRoleRow';
 import { PlusIcon } from '@/public/icons/Plus.icon';
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { store } from '@/src/store/store';
-import { getRoles } from '@/src/store/actions/getRoles';
 import { RolesData } from '@/src/store/counter/rolesSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
@@ -25,23 +21,6 @@ interface EmployeeRowProps {
 }
 
 export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
-  // const [departmentId, setDepartmentId] = useState<string>('');
-
-  // const searchParams = useSearchParams();
-
-  // useEffect(() => {
-  //   const department = searchParams.get('departmentId');
-  //   if (department) {
-  //     setDepartmentId(department);
-  //   }
-  // }, [searchParams]);
-
-  // useEffect(() => {
-  //   if (departmentId) {
-  //     store.dispatch(getRoles(departmentId));
-  //   }
-  // }, [departmentId]);
-
   const roles: RolesData = useSelector((state: State) => state.roles);
 
   if (!roles) {

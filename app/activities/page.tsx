@@ -34,7 +34,6 @@ const componentList = [
 ];
 
 export default function Activities() {
-  const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('ALL');
   const [dataPage, setDataPage] = useState<Activitie[]>([]);
   const [filteredData, setFilteredData] = useState<Activitie[]>([]);
@@ -75,7 +74,6 @@ export default function Activities() {
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
     store.dispatch(getActivities(value, true, filter));
   };
 

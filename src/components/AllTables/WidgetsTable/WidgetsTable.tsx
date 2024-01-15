@@ -116,7 +116,7 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                     <BlueLink
                       sx={{ '&:hover': { cursor: 'pointer' } }}
                       href={sanitizePath(
-                        `/widget_editor?widgetTemplateId=${row.id}`
+                        `/edit_widget?widgetTemplateId=${row.id}`
                       )}
                     >
                       {row.name}

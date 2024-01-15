@@ -3,12 +3,11 @@
 import { useState } from 'react';
 
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
-import { Box, Button, Stack } from '@mui/material';
+import { Box, Stack } from '@mui/material';
 import {
   BlueLink,
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
-import { ModalItem } from '@/src/components/AllModals/ProfileModal/style';
 import { MediumMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { Pagination } from '../../../Pagination/Pagination';

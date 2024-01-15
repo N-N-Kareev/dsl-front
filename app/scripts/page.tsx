@@ -13,13 +13,9 @@ import { getScripts } from '@/src/store/actions/getScripts';
 import { ScriptInterface, ScriptsData } from '@/src/store/counter/scriptsSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
-import { useQuery } from 'react-query';
-import { getScriptsRequest } from '@/src/requests/getScriptsRequest';
-import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
 import { useSearchParams } from 'next/navigation';
 
 export default function Scripts(): JSX.Element {
-  const [page, setPage] = useState(1);
   const [scriptsPageData, setScriptsPageData] = useState<
     ScriptInterface[] | null
   >(null);
@@ -57,24 +53,10 @@ export default function Scripts(): JSX.Element {
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     if (departmentId) {
-      setPage(value);
-
       store.dispatch(getScripts(value, departmentId));
       setFilteredData(scriptsReduxData.content);
     }
   };
-
-  // const [openSnackBar, setOpenSnackBar] = useState<boolean>(true);
-
-  // const { error } = useQuery(['dataDashboards', page], () => {
-  //   if (departmentId) {
-  //     getScriptsRequest(page, departmentId);
-  //   }
-  // });
-
-  // const handleCloseSnackBar = () => {
-  //   setOpenSnackBar(false);
-  // };
 
   if (!departmentId) {
     return <Loading />;

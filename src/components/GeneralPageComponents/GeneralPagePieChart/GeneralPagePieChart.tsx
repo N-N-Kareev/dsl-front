@@ -1,12 +1,12 @@
+'use client';
+
 import { Button, Stack } from '@mui/material';
 import { Chart, ChartTypeRegistry } from 'chart.js/auto';
 import { useEffect, useRef, useState } from 'react';
 import { chartPiePlugins } from './plugins';
-import { ChartButton } from '../../Statistics/common/ChartButton';
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 const GeneralPagePieChart = ({ height }: { height: string }) => {
-  //as
   const backgroundColor = [
     '#4170FF',
     '#D4843B',

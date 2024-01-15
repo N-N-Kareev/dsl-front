@@ -1,3 +1,5 @@
+'use client';
+
 import { Typography } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import WidgetEditorOptions from './WidgetEditorOptions/WidgetEditorOptions';
@@ -12,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import { Props } from './interfaces';
 import { store } from '@/src/store/store';
 import { updateWidgetTemplate } from '@/src/store/actions/updateWidgetTemplate';
+import { updateWidgetTemplateDraft } from '@/src/store/actions/updateWidgetTemplateDraft';
 
 const WidgetEditorSubHeader = ({
   pageName,
@@ -30,7 +33,8 @@ const WidgetEditorSubHeader = ({
   html,
   js,
   cssContent,
-  widgetTemplateId
+  widgetTemplateId,
+  widgetTemplateDraft
 }: Props) => {
   const router = useRouter();
 
@@ -79,18 +83,27 @@ const WidgetEditorSubHeader = ({
           </TypographyMontserrat500>
         </BackMUIButton>
         <MediumMUIButton
+          // onClick={() => {
+          //   store.dispatch(
+          //     updateWidgetTemplate(
+          //       widgetTemplateId,
+          //       name,
+          //       description,
+          //       svg,
+          //       html,
+          //       js,
+          //       cssContent,
+          //       cssClass,
+          //       data
+          //     )
+          //   );
+          // }}
           onClick={() => {
             store.dispatch(
-              updateWidgetTemplate(
-                widgetTemplateId,
+              updateWidgetTemplateDraft(
+                widgetTemplateDraft.draftId,
                 name,
-                description,
-                svg,
-                html,
-                js,
-                cssContent,
-                cssClass,
-                data
+                description
               )
             );
           }}

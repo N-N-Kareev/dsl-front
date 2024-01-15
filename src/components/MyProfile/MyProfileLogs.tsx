@@ -1,3 +1,5 @@
+'use client';
+
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   BlueLink,

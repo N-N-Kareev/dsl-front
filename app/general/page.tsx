@@ -3,7 +3,7 @@
 import { GeneralSubHeader } from '@/src/components/GeneralPageComponents/GeneralSubHeader/GeneralSubHeader';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Grid, Stack } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import GeneralPageTable from '@/src/components/GeneralPageComponents/GeneralPageTable/GeneralPageTable';
 import { generalTableData } from './const';
@@ -17,11 +17,6 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { getUser } from '@/src/store/actions/getUser';
 import { User } from '@/src/store/counter/userSlice';
-import { useQuery } from 'react-query';
-import { getUserRequest } from '@/src/requests/getUserRequest';
-import { getCompanyRequest } from '@/src/requests/getCompanyRequest';
-import { CustomSnackBar } from '@/src/components/CustomSnackBar/CustomSnackBar';
-import { checkRole } from '@/src/requests/checkRole';
 
 export default function GeneralPage(): JSX.Element {
   const tileHeight: string = 'calc((100vh - 300px) / 2)';
@@ -34,53 +29,8 @@ export default function GeneralPage(): JSX.Element {
   const user: User = useSelector((state: State) => state.user);
   const company: Company = useSelector((state: State) => state.company);
 
-  const [errorList, setErrorList] = useState<string[]>([]);
-
-  const { error: isErrorUser } = useQuery('dataUser', getUserRequest);
-  const { error: isErrorRole } = useQuery('dataRole', checkRole);
-  const { error: isErrorCompany } = useQuery(['dataCompany', false], () =>
-    getCompanyRequest(false)
-  );
-
-  useEffect(() => {
-    if (isErrorUser) {
-      setErrorList((prevErrors) => [
-        ...prevErrors,
-        'Error while executing request of user'
-      ]);
-    }
-    if (isErrorCompany) {
-      setErrorList((prevErrors) => [
-        ...prevErrors,
-        'Error while executing request of company'
-      ]);
-    }
-
-    if (isErrorRole) {
-      setErrorList((prevErrors) => [
-        ...prevErrors,
-        'Error while executing request of role'
-      ]);
-    }
-  }, [isErrorUser, isErrorCompany]);
-
-  const handleCloseSnackBar = (index: number) => {
-    setErrorList((prevErrors) => {
-      const updatedErrors = [...prevErrors];
-      updatedErrors.splice(index, 1);
-      return updatedErrors;
-    });
-  };
-
   return (
     <>
-      {/* {errorList.map((error, index) => (
-        <CustomSnackBar
-          key={index}
-          handleClose={() => handleCloseSnackBar(index)}
-          title={error}
-        />
-      ))} */}
       <Grid
         display={'grid'}
         gridTemplateRows={'auto 1fr'}
