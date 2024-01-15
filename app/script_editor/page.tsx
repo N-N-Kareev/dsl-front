@@ -25,20 +25,23 @@ export interface ScriptList {
   path: string;
 }
 
+export interface ScriptListWithFolder extends ScriptList {
+  isFolder?: boolean;
+}
 interface Cache {
   [key: string]: string;
 }
-let cache: Cache = {};
+// let cache: Cache = {};
 const ScriptEditor = () => {
   const [editorMode, setEditorMode] = useState('Startup Script');
   const [jsContent, setJsContent] = useState('');
   const [departmentId, setDepartmentId] = useState('');
-  const [scriptList, setScriptList] = useState<ScriptList[]>([]);
+  const [scriptList, setScriptList] = useState<ScriptListWithFolder[]>([]);
   const searchParams = useSearchParams();
   const [currentId, setCurrentId] = useState('');
   const [readOnly, setReadOnly] = useState('');
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
-
+  const [currentPath, setCurrentPath] = useState('/');
   const handleFileInputChange = async (
     event: ChangeEvent<HTMLInputElement>
   ) => {
@@ -52,38 +55,57 @@ const ScriptEditor = () => {
         setJsContent(fileContent as string);
       };
       reader.readAsText(file);
-      const response = await addScriptFile(file, scriptDraft.draftId);
+      console.log(file);
+      const response = await addScriptFile(
+        file,
+        scriptDraft.draftId,
+        currentPath
+      );
+      console.log(response);
       if (!response && !fileContent) return;
-      cache[response.content[0].id] = fileContent as string;
+      // cache[response.content[0].id] = fileContent as string;
       setScriptList((prev) => [...prev, response.content[0]]);
     }
   };
   useEffect(() => {
     if (!currentId) return;
-    if (cache[currentId]) {
-      setJsContent(cache[currentId]);
-      return;
-    }
+    // if (cache[currentId]) {
+    //   setJsContent(cache[currentId]);
+    //   return;
+    // }
     const getScript = async () => {
       const data = await getCurrentScript(currentId);
+      console.log(data);
 
-      if (data) {
-        cache[currentId] = data;
-        setJsContent(data);
-        console.log(data);
-      }
+      setJsContent(data);
     };
     getScript();
   }, [currentId]);
 
   const fetchData = async () => {
     try {
-      cache = {};
+      // cache = {};
       const data = await getScriptFiles(scriptDraft.draftId);
       setScriptList(data.content);
       console.log(data);
     } catch (error) {
       console.error('Error fetching script files:', error);
+    }
+  };
+
+  const createFile = async (name: string) => {
+    try {
+      const emptyFile = new File([], name, { type: 'text/javascript' });
+      const response = await addScriptFile(
+        emptyFile,
+        scriptDraft.draftId,
+        currentPath
+      );
+      // cache[response.content[0].id] = fileContent as string;
+      console.log(response);
+      setScriptList((prev) => [...prev, response.content[0]]);
+    } catch (error) {
+      console.log(error);
     }
   };
 
@@ -137,9 +159,14 @@ const ScriptEditor = () => {
         >
           <SideBarRedactor
             setCurrentId={setCurrentId}
+            currentId={currentId}
             handleFileInputChange={handleFileInputChange}
             fetchData={fetchData}
             scriptList={scriptList}
+            setScriptList={setScriptList}
+            createFile={createFile}
+            setCurrentPath={setCurrentPath}
+            currentPath={currentPath}
             title='Script source code'
           />
           <Box sx={{ height: '100%', width: '100%' }}>

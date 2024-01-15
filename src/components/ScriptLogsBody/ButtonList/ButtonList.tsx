@@ -2,7 +2,6 @@ import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import Collapse from '@mui/material/Collapse';
-
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import { ScriptList } from '@/app/script_editor/page';
@@ -13,39 +12,59 @@ import PythonFileIcon from '@/public/icons/scriptsLibrary/PythonFile.icon';
 import { useEffect, useState } from 'react';
 
 interface ButtonListProps {
-  arr: ScriptList[];
+  scriptList: ScriptList[];
   setCurrentId: (value: string) => void;
+  setCurrentPath: (value: string) => void;
+  currentPath: string;
 }
 interface Props {
   transformed: any;
   setCurrentId: (value: string) => void;
+  arr: ScriptList[];
+  currentPath: string;
+  setCurrentPath: (value: string) => void;
 }
-export default function ButtonList({ arr, setCurrentId }: ButtonListProps) {
+export default function ButtonList({
+  scriptList,
+  setCurrentId,
+  setCurrentPath,
+  currentPath
+}: ButtonListProps) {
   const [transformed, setTransformed] = useState<NestedStructure>([]);
 
   useEffect(() => {
-    console.log(1);
-    if (arr.length) {
-      const trans = convertToNestedStructure(arr.reverse());
+    if (scriptList.length) {
+      console.log(scriptList);
+      const trans = convertToNestedStructure(scriptList.reverse());
       setTransformed(trans);
-      console.log(1);
     }
-  }, [arr.length]);
+
+    // {type: 'folder', name: 'asd', children: Array(3)}
+  }, [scriptList]);
 
   return (
     <ButtonListNested
+      arr={scriptList}
+      setCurrentPath={setCurrentPath}
       transformed={transformed}
       setCurrentId={setCurrentId}
+      currentPath={currentPath}
     />
   );
 }
 
-const ButtonListNested = ({ transformed, setCurrentId }: Props) => {
-  console.log(transformed);
+const ButtonListNested = ({
+  transformed,
+  setCurrentId,
+  arr,
+  setCurrentPath,
+  currentPath
+}: Props) => {
   return (
     <List
       sx={{
         width: '100%',
+
         display: 'flex',
         flexDirection: 'column',
         color: 'white'
@@ -54,6 +73,9 @@ const ButtonListNested = ({ transformed, setCurrentId }: Props) => {
       aria-labelledby='nested-list-subheader'
     >
       <ButtonListItem
+        setCurrentPath={setCurrentPath}
+        arr={arr}
+        currentPath={currentPath}
         transformed={transformed}
         setCurrentId={setCurrentId}
       />
@@ -61,16 +83,25 @@ const ButtonListNested = ({ transformed, setCurrentId }: Props) => {
   );
 };
 
-const ButtonListItem = ({ transformed, setCurrentId }: Props) => {
+const ButtonListItem = ({
+  transformed,
+  setCurrentId,
+  arr,
+  setCurrentPath,
+  currentPath
+}: Props) => {
   const [open, setOpen] = useState(true);
 
   const handleClick = () => {
     setOpen(!open);
+    setCurrentPath(transformed.breadСrumbs);
   };
-  console.log(transformed);
   return Array.isArray(transformed) ? (
     transformed.map((item) => (
       <ButtonListItem
+        setCurrentPath={setCurrentPath}
+        arr={arr}
+        currentPath={currentPath}
         transformed={item}
         setCurrentId={setCurrentId}
       />
@@ -80,11 +111,17 @@ const ButtonListItem = ({ transformed, setCurrentId }: Props) => {
       <ListItemButton
         onClick={handleClick}
         disableTouchRipple
-        sx={{ '&:hover': { backgroundColor: 'transparent' }, pt: 0 }}
+        sx={{ '&:hover': { backgroundColor: 'transparent' }, pt: 0, pb: 0 }}
       >
         {open ? <ExpandLess /> : <ExpandMore />}
+
         <YellowFolderIcon />
-        <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+        <TypographyMontserrat500
+          sx={{
+            fontSize: '14px',
+            background: currentPath === transformed.breadСrumbs ? 'red' : 'blue'
+          }}
+        >
           {transformed.name}
         </TypographyMontserrat500>
         <ListItemIcon></ListItemIcon>
@@ -94,12 +131,18 @@ const ButtonListItem = ({ transformed, setCurrentId }: Props) => {
         timeout='auto'
         unmountOnExit
       >
-        <List disablePadding>
+        <List
+          disablePadding
+          sx={{ pt: 0, pb: 0 }}
+        >
           <ListItemButton
             disableTouchRipple
-            sx={{ '&:hover': { backgroundColor: 'transparent' }, pt: 0 }}
+            sx={{ '&:hover': { backgroundColor: 'transparent' }, pt: 0, pb: 0 }}
           >
             <ButtonListNested
+              setCurrentPath={setCurrentPath}
+              arr={arr}
+              currentPath={currentPath}
               transformed={transformed.children}
               setCurrentId={setCurrentId}
             />
@@ -111,8 +154,15 @@ const ButtonListItem = ({ transformed, setCurrentId }: Props) => {
     <>
       <ListItemButton
         disableTouchRipple
-        onClick={() => setCurrentId(transformed.id)}
-        sx={{ '&:hover': { backgroundColor: 'transparent' }, pt: 0 }}
+        onClick={() => {
+          setCurrentId(transformed.id), setCurrentPath(transformed.path);
+        }}
+        sx={{
+          '&:hover': { backgroundColor: 'transparent' },
+          pt: 0,
+          pl: '40px',
+          pb: 0
+        }}
       >
         <ListItemIcon>
           <PythonFileIcon />
