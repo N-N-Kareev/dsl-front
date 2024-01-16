@@ -148,14 +148,14 @@ export const SideBarRedactor = ({
               >
                 <IconButtonWithoutBackground
                   onClick={() => {
-                    setCreateNewFile(true);
+                    setCreateNewFile((prev) => !prev);
                   }}
                 >
                   <FileIcon />
                 </IconButtonWithoutBackground>
                 <IconButtonWithoutBackground
                   onClick={() => {
-                    setCreateFolder(true);
+                    setCreateFolder((prev) => !prev);
                   }}
                 >
                   <FolderIcon />

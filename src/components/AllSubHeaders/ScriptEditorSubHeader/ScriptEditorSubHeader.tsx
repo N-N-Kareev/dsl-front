@@ -17,27 +17,23 @@ import { updateScriptDraft } from '@/src/requests/updateScriptDraft';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { ScriptList } from '@/app/script_editor/page';
-// const scriptList: Response = await fetch(
-//   `${API_URL}/assets/SCRIPT/${id}/versions/0/FILES`,
-//   {
-//     method: 'GET',
-//     headers,
-//   }
-// );
-// const data = await scriptList.json();
-// return data
+
 const ScriptEditorSubHeader = ({
   pageName,
+  setSourceId,
   createScript,
   content,
   scriptName,
-  fetchData
+  fetchData,
+  currentDraft
 }: {
   content: string;
   pageName: string;
+  setSourceId: (value: string) => void;
   scriptName?: string;
   createScript: boolean;
   fetchData?: () => void;
+  currentDraft?: string;
 }) => {
   const router = useRouter();
 
@@ -108,9 +104,15 @@ const ScriptEditorSubHeader = ({
             if (!name) {
               alert('Enter a script name!');
             } else {
-              await updateScriptDraft(name, content, scriptDraft.draftId);
+              const id = await updateScriptDraft(
+                name,
+                content,
+                scriptDraft.draftId,
+                currentDraft
+              );
+              console.log({ id });
               if (fetchData) {
-                await fetchData();
+                await fetchData(id.sourceId);
               }
             }
           }}

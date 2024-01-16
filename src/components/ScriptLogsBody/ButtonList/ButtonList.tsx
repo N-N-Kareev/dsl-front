@@ -34,8 +34,8 @@ export default function ButtonList({
 
   useEffect(() => {
     if (scriptList.length) {
-      console.log(scriptList);
-      const trans = convertToNestedStructure(scriptList.reverse());
+      const array = [...scriptList];
+      const trans = convertToNestedStructure(array.reverse());
       setTransformed(trans);
     }
 
@@ -113,11 +113,16 @@ const ButtonListItem = ({
         disableTouchRipple
         sx={{ '&:hover': { backgroundColor: 'transparent' }, pt: 0, pb: 0 }}
       >
-        {open ? <ExpandLess /> : <ExpandMore />}
+        {open ? (
+          <ExpandLess sx={{ pr: '34px' }} />
+        ) : (
+          <ExpandMore sx={{ pr: '34px' }} />
+        )}
 
         <YellowFolderIcon />
         <TypographyMontserrat500
           sx={{
+            ml: '4px',
             fontSize: '14px',
             background: currentPath === transformed.breadСrumbs ? 'red' : 'blue'
           }}
@@ -160,7 +165,7 @@ const ButtonListItem = ({
         sx={{
           '&:hover': { backgroundColor: 'transparent' },
           pt: 0,
-          pl: '40px',
+          pl: '74px',
           pb: 0
         }}
       >

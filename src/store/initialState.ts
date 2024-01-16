@@ -4,6 +4,7 @@ import { DashboardsData } from './counter/dashboardsSlice';
 import { Department } from './counter/departmentsSlice';
 import { RolesData } from './counter/rolesSlice';
 import { ScriptDraft } from './counter/scriptDraft';
+import { ScriptList } from './counter/scriptListSlice';
 import { LogsData } from './counter/scriptLogsSlice';
 import { ScriptOne } from './counter/scriptOneSlice';
 import { ScriptsData } from './counter/scriptsSlice';
@@ -34,6 +35,7 @@ export interface State {
   scriptDraft: ScriptDraft;
   widgetTemplateDraft: WidgetTemplateDraft;
   widgetTemplateFiles: WidgetTemplateFileContent;
+  scriptList:ScriptList[]
 }
 
 export const initialState: State = {
@@ -53,5 +55,6 @@ export const initialState: State = {
   userDraft: {} as UserDraft,
   scriptDraft: {} as ScriptDraft,
   widgetTemplateDraft: {} as WidgetTemplateDraft,
-  widgetTemplateFiles: {} as WidgetTemplateFileContent
+  widgetTemplateFiles: {} as WidgetTemplateFileContent,
+  scriptList: []
 };

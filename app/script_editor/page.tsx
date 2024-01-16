@@ -16,6 +16,11 @@ import { getScriptFiles } from '@/src/requests/getScriptFiles';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { getCurrentScript } from '@/src/requests/getCurrentScript';
+import { createScriptDraftRequest } from '@/src/requests/createScriptDraftRequest';
+import { createCurrentScriptDraftRequest } from '@/src/requests/createCurrentScriptDraft';
+import { getScriptById } from '@/src/requests/getScriptById';
+import { getCurrentVerion } from '@/src/requests/getCurrentVersion';
+import { getScriptList } from '@/src/store/actions/getScriptList';
 
 export interface ScriptList {
   contentLength: number;
@@ -41,7 +46,11 @@ const ScriptEditor = () => {
   const [currentId, setCurrentId] = useState('');
   const [readOnly, setReadOnly] = useState('');
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
+  const scriptListRe = useSelector((state: State) => state.scriptList);
+  console.log({ scriptListRe });
   const [currentPath, setCurrentPath] = useState('/');
+  const [currentDraft, setCurrentDraft] = useState('');
+  const [sourceId, setSourceId] = useState('');
   const handleFileInputChange = async (
     event: ChangeEvent<HTMLInputElement>
   ) => {
@@ -55,13 +64,13 @@ const ScriptEditor = () => {
         setJsContent(fileContent as string);
       };
       reader.readAsText(file);
-      console.log(file);
       const response = await addScriptFile(
         file,
+
         scriptDraft.draftId,
-        currentPath
+        currentPath,
+        currentDraft
       );
-      console.log(response);
       if (!response && !fileContent) return;
       // cache[response.content[0].id] = fileContent as string;
       setScriptList((prev) => [...prev, response.content[0]]);
@@ -75,19 +84,29 @@ const ScriptEditor = () => {
     // }
     const getScript = async () => {
       const data = await getCurrentScript(currentId);
-      console.log(data);
-
-      setJsContent(data);
+      if (data !== null && data !== undefined) {
+        setJsContent(data);
+      }
     };
     getScript();
   }, [currentId]);
 
-  const fetchData = async () => {
+  const fetchData = async (sourceId: string) => {
     try {
-      // cache = {};
-      const data = await getScriptFiles(scriptDraft.draftId);
+      console.log(sourceId);
+      let script;
+      if (sourceId) {
+        script = await getScriptById(sourceId);
+      }
+      const draft = await createCurrentScriptDraftRequest(
+        // departmentId,
+        script.id
+      );
+      console.log({ draft });
+      const data = await getCurrentVerion(script.id, script.version);
       setScriptList(data.content);
-      console.log(data);
+      // getCurrentVerion
+      setCurrentDraft(draft.draftId);
     } catch (error) {
       console.error('Error fetching script files:', error);
     }
@@ -99,16 +118,16 @@ const ScriptEditor = () => {
       const response = await addScriptFile(
         emptyFile,
         scriptDraft.draftId,
-        currentPath
+        currentPath,
+        currentDraft
       );
-      // cache[response.content[0].id] = fileContent as string;
       console.log(response);
+      // cache[response.content[0].id] = fileContent as string;
       setScriptList((prev) => [...prev, response.content[0]]);
     } catch (error) {
       console.log(error);
     }
   };
-
   useEffect(() => {
     const department = searchParams.get('departmentId');
     if (department) {
@@ -125,15 +144,27 @@ const ScriptEditor = () => {
   }, []);
 
   useEffect(() => {
-    if (departmentId) {
+    if (departmentId && !scriptDraft.draftId) {
       store.dispatch(createScriptDraft(departmentId));
     }
-  }, [departmentId]);
+  }, [departmentId, scriptDraft.draftId]);
 
+  useEffect(() => {
+    if (scriptDraft.draftId) {
+      const fetchData = async () => {
+        const data = await getScriptFiles(scriptDraft.draftId);
+        store.dispatch(getScriptList(scriptDraft.draftId));
+        setScriptList(data.content);
+      };
+      fetchData();
+    }
+  }, [scriptDraft.draftId]);
   return (
     <>
       <ScriptEditorSubHeader
+        currentDraft={currentDraft}
         fetchData={fetchData}
+        setSourceId={setSourceId}
         pageName='Create new script'
         createScript={true}
         content={jsContent}
