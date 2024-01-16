@@ -1,4 +1,5 @@
 import { WidgetTemplateDraft } from '@/src/store/counter/widgetTemplateDraftSlice';
+import { WidgetTemplateFileContent } from '@/src/store/counter/widgetTemplateFilesSlice';
 
 export interface Props {
   cssContent: string;
@@ -19,4 +20,6 @@ export interface Props {
   js: string;
   widgetTemplateId: string | null;
   widgetTemplateDraft: WidgetTemplateDraft;
+  widgetTemplateFiles: WidgetTemplateFileContent;
+  departmentId: string | null;
 }

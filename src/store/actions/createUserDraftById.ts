@@ -21,7 +21,6 @@
 //         id: id
 //       });
 //       if (data !== null) {
-//         // console.log(data);
 //         dispatch(userDraftCreate(data));
 //       }
 //     } catch (e) {
