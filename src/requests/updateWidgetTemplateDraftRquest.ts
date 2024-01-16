@@ -1,7 +1,11 @@
+import { createWidgetTemplateDraft } from '../store/actions/createWidgetTemplateDraft';
+import { createWidgetTemplateDraftRequest } from './createWidgetTemplateDrawtRequest';
+
 export const updateWidgetTemplateDraftRequest = async (
   widgetTemplateDraftId: string,
   name: string,
-  description: string
+  description: string,
+  departmentId: string | null
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -30,9 +34,14 @@ export const updateWidgetTemplateDraftRequest = async (
 
       const data = await response.json();
 
-      if (response.status === 200) {
-        alert('widget draft updated');
-        return data;
+      if (response.status === 200 && departmentId) {
+        // alert('widget draft updated');
+        // return data;
+        const draftData = await createWidgetTemplateDraftRequest(
+          departmentId,
+          data.sourceId
+        );
+        return draftData;
       } else {
         alert(data.message);
       }

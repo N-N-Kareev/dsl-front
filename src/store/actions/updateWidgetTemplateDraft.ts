@@ -10,7 +10,8 @@ export const updateWidgetTemplateDraft =
   (
     widgetTemplateId: string,
     name: string,
-    description: string
+    description: string,
+    departmentId: string | null
   ): ThunkAction<
     void,
     RooteState,
@@ -22,7 +23,8 @@ export const updateWidgetTemplateDraft =
       const data = await updateWidgetTemplateDraftRequest(
         widgetTemplateId,
         name,
-        description
+        description,
+        departmentId
       );
 
       if (data !== null) {

@@ -1,5 +1,6 @@
 export const getWidgetTemplateFilesRequest = async (
-  widgetTemplateId: string
+  widgetTemplateDraftId: string,
+  widgetTemplateId?: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -15,7 +16,9 @@ export const getWidgetTemplateFilesRequest = async (
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/assets/WIDGET_TEMPLATE/${widgetTemplateId}/drafts/${widgetTemplateId}/FILES`,
+        widgetTemplateId
+          ? `${API_URL}/assets/WIDGET_TEMPLATE/${widgetTemplateId}/drafts/${widgetTemplateDraftId}/FILES`
+          : `${API_URL}/assets/WIDGET_TEMPLATE/${widgetTemplateDraftId}/drafts/${widgetTemplateDraftId}/FILES`,
         {
           method: 'GET',
           headers

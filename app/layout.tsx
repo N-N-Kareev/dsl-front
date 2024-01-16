@@ -10,7 +10,6 @@ import { MainLayout } from '@/src/components/MainLayout/MainLayout';
 import { usePathname } from 'next/navigation';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Loading } from '@/src/components/Loading/Loading';
 
 export default function RootLayout({
@@ -19,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const [codeInUrl, setCodeInUrl] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true); // New state for loading indicator
+  const [isLoading, setIsLoading] = useState(true);
 
   const loginUrl = String(process.env.NEXT_PUBLIC_LOGIN_URL);
 
@@ -57,9 +56,8 @@ export default function RootLayout({
     }
   }, [pathname]);
 
-  // New useEffect to handle loading state
   useEffect(() => {
-    setIsLoading(false); // Set loading to false once pathname is determined
+    setIsLoading(false);
   }, [slicedPathname]);
 
   return (
@@ -74,7 +72,7 @@ export default function RootLayout({
       <body>
         <QueryClientProvider client={queryClient}>
           <Provider store={store}>
-            {isLoading ? ( // Display loader while loading
+            {isLoading ? (
               <Loading />
             ) : (
               <>

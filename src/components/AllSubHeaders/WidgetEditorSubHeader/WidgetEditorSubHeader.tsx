@@ -13,8 +13,9 @@ import {
 import { useRouter } from 'next/navigation';
 import { Props } from './interfaces';
 import { store } from '@/src/store/store';
-import { updateWidgetTemplate } from '@/src/store/actions/updateWidgetTemplate';
 import { updateWidgetTemplateDraft } from '@/src/store/actions/updateWidgetTemplateDraft';
+import { uploadWidgetTemplateFileRequest } from '@/src/requests/uploadWidgetTemplateFileRequest';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 const WidgetEditorSubHeader = ({
   pageName,
@@ -34,7 +35,9 @@ const WidgetEditorSubHeader = ({
   js,
   cssContent,
   widgetTemplateId,
-  widgetTemplateDraft
+  widgetTemplateDraft,
+  widgetTemplateFiles,
+  departmentId
 }: Props) => {
   const router = useRouter();
 
@@ -83,29 +86,58 @@ const WidgetEditorSubHeader = ({
           </TypographyMontserrat500>
         </BackMUIButton>
         <MediumMUIButton
-          // onClick={() => {
-          //   store.dispatch(
-          //     updateWidgetTemplate(
-          //       widgetTemplateId,
-          //       name,
-          //       description,
-          //       svg,
-          //       html,
-          //       js,
-          //       cssContent,
-          //       cssClass,
-          //       data
-          //     )
-          //   );
-          // }}
           onClick={() => {
+            widgetTemplateFiles.content.map(async (file) => {
+              if (file.contentType === 'text/html') {
+                await uploadWidgetTemplateFileRequest(
+                  html,
+                  widgetTemplateDraft.draftId,
+                  file.contentType,
+                  file.name,
+                  file.path,
+                  widgetTemplateDraft.sourceId
+                );
+              }
+
+              if (file.contentType === 'text/javascript') {
+                await uploadWidgetTemplateFileRequest(
+                  js,
+                  widgetTemplateDraft.draftId,
+                  file.contentType,
+                  file.name,
+                  file.path,
+                  widgetTemplateDraft.sourceId
+                );
+              }
+
+              if (file.contentType === 'text/css') {
+                await uploadWidgetTemplateFileRequest(
+                  cssContent,
+                  widgetTemplateDraft.draftId,
+                  file.contentType,
+                  file.name,
+                  file.path,
+                  widgetTemplateDraft.sourceId
+                );
+              }
+            });
             store.dispatch(
               updateWidgetTemplateDraft(
                 widgetTemplateDraft.draftId,
                 name,
-                description
+                description,
+                departmentId
               )
             );
+            if (!widgetTemplateId) {
+              // router.push(
+              //   sanitizePath(`/widgets?departmentId=${departmentId}`)
+              // );
+              //do not remove, the crutch corrects the bag
+              window.location.href = sanitizePath(
+                `${process.env.NEXT_PUBLIC_REDIRECT_URL}/widgets?departmentId=${departmentId}`
+              );
+            }
           }}
         >
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
