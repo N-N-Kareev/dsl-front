@@ -2,8 +2,7 @@
 
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { Box, Grid, Stack } from '@mui/material';
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
+import { ChangeEvent, useEffect, useLayoutEffect, useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
@@ -12,15 +11,17 @@ import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';
 import { createScriptDraft } from '@/src/store/actions/createScriptDraft';
 import { addScriptFile } from '@/src/requests/addScriptFile';
-import { getScriptFiles } from '@/src/requests/getScriptFiles';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { getCurrentScript } from '@/src/requests/getCurrentScript';
-import { createScriptDraftRequest } from '@/src/requests/createScriptDraftRequest';
 import { createCurrentScriptDraftRequest } from '@/src/requests/createCurrentScriptDraft';
-import { getScriptById } from '@/src/requests/getScriptById';
-import { getCurrentVerion } from '@/src/requests/getCurrentVersion';
 import { getScriptList } from '@/src/store/actions/getScriptList';
+import { addScript } from '@/src/store/counter/scriptListSlice';
+import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
+import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
+import { createScriptFile } from '@/src/store/actions/createScriptFile';
+import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
+import CustomizedSnackbars from '@/src/components/Snackbar/Snackbar';
 
 export interface ScriptList {
   contentLength: number;
@@ -36,21 +37,17 @@ export interface ScriptListWithFolder extends ScriptList {
 interface Cache {
   [key: string]: string;
 }
-// let cache: Cache = {};
 const ScriptEditor = () => {
   const [editorMode, setEditorMode] = useState('Startup Script');
   const [jsContent, setJsContent] = useState('');
   const [departmentId, setDepartmentId] = useState('');
-  const [scriptList, setScriptList] = useState<ScriptListWithFolder[]>([]);
   const searchParams = useSearchParams();
   const [currentId, setCurrentId] = useState('');
-  const [readOnly, setReadOnly] = useState('');
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
-  const scriptListRe = useSelector((state: State) => state.scriptList);
-  console.log({ scriptListRe });
   const [currentPath, setCurrentPath] = useState('/');
   const [currentDraft, setCurrentDraft] = useState('');
-  const [sourceId, setSourceId] = useState('');
+  const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
+
   const handleFileInputChange = async (
     event: ChangeEvent<HTMLInputElement>
   ) => {
@@ -64,24 +61,14 @@ const ScriptEditor = () => {
         setJsContent(fileContent as string);
       };
       reader.readAsText(file);
-      const response = await addScriptFile(
-        file,
 
-        scriptDraft.draftId,
-        currentPath,
-        currentDraft
+      store.dispatch(
+        createScriptFile(file, scriptDraft.draftId, currentPath, currentDraft)
       );
-      if (!response && !fileContent) return;
-      // cache[response.content[0].id] = fileContent as string;
-      setScriptList((prev) => [...prev, response.content[0]]);
     }
   };
   useEffect(() => {
     if (!currentId) return;
-    // if (cache[currentId]) {
-    //   setJsContent(cache[currentId]);
-    //   return;
-    // }
     const getScript = async () => {
       const data = await getCurrentScript(currentId);
       if (data !== null && data !== undefined) {
@@ -91,26 +78,22 @@ const ScriptEditor = () => {
     getScript();
   }, [currentId]);
 
-  const fetchData = async (sourceId: string) => {
-    try {
-      console.log(sourceId);
-      let script;
-      if (sourceId) {
-        script = await getScriptById(sourceId);
-      }
-      const draft = await createCurrentScriptDraftRequest(
-        // departmentId,
-        script.id
-      );
-      console.log({ draft });
-      const data = await getCurrentVerion(script.id, script.version);
-      setScriptList(data.content);
-      // getCurrentVerion
-      setCurrentDraft(draft.draftId);
-    } catch (error) {
-      console.error('Error fetching script files:', error);
+  useEffect(() => {
+    if (scriptData.id && scriptData.fileVersion) {
+      const fetchData = async () => {
+        try {
+          const draft = await createCurrentScriptDraftRequest(scriptData.id);
+          store.dispatch(
+            getScriptListCurrentVersion(scriptData.id, scriptData.fileVersion)
+          );
+          setCurrentDraft(draft.draftId);
+        } catch (error) {
+          console.error('Error fetching script files:', error);
+        }
+      };
+      fetchData();
     }
-  };
+  }, [scriptData.fileVersion]);
 
   const createFile = async (name: string) => {
     try {
@@ -121,9 +104,7 @@ const ScriptEditor = () => {
         currentPath,
         currentDraft
       );
-      console.log(response);
-      // cache[response.content[0].id] = fileContent as string;
-      setScriptList((prev) => [...prev, response.content[0]]);
+      store.dispatch(addScript(response.content[0]));
     } catch (error) {
       console.log(error);
     }
@@ -136,37 +117,22 @@ const ScriptEditor = () => {
   }, [searchParams]);
 
   useEffect(() => {
-    setTimeout(() => {
-      alert(
-        'Add the name of the script, the input field is in the info drop-down list, info item.'
-      );
-    }, 1000);
-  }, []);
-
-  useEffect(() => {
-    if (departmentId && !scriptDraft.draftId) {
+    if (departmentId) {
       store.dispatch(createScriptDraft(departmentId));
     }
-  }, [departmentId, scriptDraft.draftId]);
+  }, [departmentId]);
 
   useEffect(() => {
     if (scriptDraft.draftId) {
-      const fetchData = async () => {
-        const data = await getScriptFiles(scriptDraft.draftId);
-        store.dispatch(getScriptList(scriptDraft.draftId));
-        setScriptList(data.content);
-      };
-      fetchData();
+      store.dispatch(getScriptList(scriptDraft.draftId));
     }
   }, [scriptDraft.draftId]);
+
   return (
     <>
       <ScriptEditorSubHeader
         currentDraft={currentDraft}
-        fetchData={fetchData}
-        setSourceId={setSourceId}
         pageName='Create new script'
-        createScript={true}
         content={jsContent}
       />
       <Box
@@ -188,13 +154,9 @@ const ScriptEditor = () => {
             gridTemplateColumns: '1fr 4fr'
           }}
         >
-          <SideBarRedactor
+          <SideBarRedactorScript
             setCurrentId={setCurrentId}
-            currentId={currentId}
             handleFileInputChange={handleFileInputChange}
-            fetchData={fetchData}
-            scriptList={scriptList}
-            setScriptList={setScriptList}
             createFile={createFile}
             setCurrentPath={setCurrentPath}
             currentPath={currentPath}

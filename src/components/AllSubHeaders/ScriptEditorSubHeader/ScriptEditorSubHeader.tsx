@@ -17,22 +17,20 @@ import { updateScriptDraft } from '@/src/requests/updateScriptDraft';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { ScriptList } from '@/app/script_editor/page';
+import { getScriptList } from '@/src/store/actions/getScriptList';
+import { store } from '@/src/store/store';
+import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
+import { getScriptOne } from '@/src/store/actions/getScriptOne';
 
 const ScriptEditorSubHeader = ({
   pageName,
-  setSourceId,
-  createScript,
   content,
-  scriptName,
   fetchData,
   currentDraft
 }: {
   content: string;
   pageName: string;
-  setSourceId: (value: string) => void;
-  scriptName?: string;
-  createScript: boolean;
-  fetchData?: () => void;
+  fetchData?: (sourceId: string) => void;
   currentDraft?: string;
 }) => {
   const router = useRouter();
@@ -40,6 +38,7 @@ const ScriptEditorSubHeader = ({
   const [name, setName] = useState<string>('');
 
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
+
   useEffect(() => {
     if (scriptDraft.name) {
       setName(scriptDraft.name);
@@ -110,9 +109,8 @@ const ScriptEditorSubHeader = ({
                 scriptDraft.draftId,
                 currentDraft
               );
-              console.log({ id });
-              if (fetchData) {
-                await fetchData(id.sourceId);
+              if (id.sourceId) {
+                store.dispatch(getScriptOne(id.sourceId));
               }
             }
           }}

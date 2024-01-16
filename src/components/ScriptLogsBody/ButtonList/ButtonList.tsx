@@ -99,6 +99,7 @@ const ButtonListItem = ({
   return Array.isArray(transformed) ? (
     transformed.map((item) => (
       <ButtonListItem
+        key={item.id || item.name}
         setCurrentPath={setCurrentPath}
         arr={arr}
         currentPath={currentPath}
@@ -111,7 +112,13 @@ const ButtonListItem = ({
       <ListItemButton
         onClick={handleClick}
         disableTouchRipple
-        sx={{ '&:hover': { backgroundColor: 'transparent' }, pt: 0, pb: 0 }}
+        sx={{
+          background:
+            currentPath === transformed.breadСrumbs ? '#10161C90' : '',
+          // '&:hover': { backgroundColor: 'transparent' },
+          pt: 0,
+          pb: 0
+        }}
       >
         {open ? (
           <ExpandLess sx={{ pr: '34px' }} />
@@ -124,7 +131,8 @@ const ButtonListItem = ({
           sx={{
             ml: '4px',
             fontSize: '14px',
-            background: currentPath === transformed.breadСrumbs ? 'red' : 'blue'
+            background:
+              currentPath === transformed.breadСrumbs ? '#10161C90' : ''
           }}
         >
           {transformed.name}
@@ -135,6 +143,13 @@ const ButtonListItem = ({
         in={open}
         timeout='auto'
         unmountOnExit
+        sx={{
+          pt: 0,
+          pb: 0,
+          '& nav': {
+            p: 0
+          }
+        }}
       >
         <List
           disablePadding
@@ -171,7 +186,7 @@ const ButtonListItem = ({
       >
         <ListItemIcon>
           <PythonFileIcon />
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+          <TypographyMontserrat500 sx={{ fontSize: '14px', ml: '4px' }}>
             {transformed.name}
           </TypographyMontserrat500>
         </ListItemIcon>

@@ -7,53 +7,22 @@ import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Grid, Typography } from '@mui/material';
 import { LibraryList } from '../LibraryList/LibraryList';
 import { library, otherList } from '@/app/widget_editor/const';
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Stack } from '@mui/system';
 import { Resizable } from 're-resizable';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { CloudIcon } from '@/public/icons/Cloud.icon';
 import { HousesIcon } from '@/public/icons/Houses.icon';
-
-import { ScriptList, ScriptListWithFolder } from '@/app/script_editor/page';
-import ButtonList from '../ScriptLogsBody/ButtonList/ButtonList';
-
-interface SideBarRedactorProps {
-  title?: string;
-  scriptList?: ScriptListWithFolder[];
-  handleFileInputChange?: (event: ChangeEvent<HTMLInputElement>) => void;
-  fetchData?: () => void;
-  setCurrentId?: (value: string) => void;
-  currentId?: string;
-  setScriptList?: (value: ScriptListWithFolder[]) => void;
-  createFile?: (value: string) => void;
-  setCurrentPath?: (value: string) => void;
-  currentPath?: string;
-}
-
-export const SideBarRedactor = ({
-  title,
-  handleFileInputChange,
-  fetchData,
-  scriptList,
-  setScriptList,
-  setCurrentId,
-  currentId,
-  createFile,
-  setCurrentPath,
-  currentPath
-}: SideBarRedactorProps) => {
+export const SideBarRedactor = ({ title }: { title?: string }) => {
   const [sidebarMode, setSidebarMode] = useState<string>('Current Script');
   const [width, setWidth] = useState(502);
   const [height, setHeight] = useState(0);
-  const [createFolder, setCreateFolder] = useState(false);
-  const [value, setValue] = useState('');
-  const [createNewFile, setCreateNewFile] = useState(false);
-  const [fileName, setFileName] = useState('');
+
   useEffect(() => {
     setHeight(window.innerWidth);
   }, []);
-  const fileInputRef = useRef<any>(null);
+
   return (
     <Grid
       sx={{
@@ -146,78 +115,15 @@ export const SideBarRedactor = ({
                   gap: '14px'
                 }}
               >
-                <IconButtonWithoutBackground
-                  onClick={() => {
-                    setCreateNewFile((prev) => !prev);
-                  }}
-                >
+                <IconButtonWithoutBackground>
                   <FileIcon />
                 </IconButtonWithoutBackground>
-                <IconButtonWithoutBackground
-                  onClick={() => {
-                    setCreateFolder((prev) => !prev);
-                  }}
-                >
+                <IconButtonWithoutBackground>
                   <FolderIcon />
                 </IconButtonWithoutBackground>
-                <label
-                  htmlFor='jsFile'
-                  style={{ cursor: 'pointer' }}
-                >
+                <IconButtonWithoutBackground>
                   <PlusIcon />
-                </label>
-
-                <input
-                  style={{ display: 'none' }}
-                  onChange={handleFileInputChange}
-                  type='file'
-                  id='jsFile'
-                  name='jsFile'
-                  // accept='.js,application/javascript'
-                />
-                {createFolder && (
-                  <>
-                    <input
-                      type='text'
-                      onChange={(e) => setValue(e.target.value)}
-                      value={value}
-                    />{' '}
-                    <button
-                      onClick={() => {
-                        setScriptList &&
-                          setScriptList((prev: ScriptListWithFolder[]) => [
-                            {
-                              isFolder: true,
-                              name: value,
-                              path: `${currentPath + value}/`,
-                              contentLength: 0,
-                              contentType: '',
-                              id: ''
-                            },
-                            ...prev
-                          ]);
-                      }}
-                    >
-                      asd
-                    </button>
-                  </>
-                )}
-                {createNewFile && (
-                  <>
-                    <input
-                      type='text'
-                      onChange={(e) => setFileName(e.target.value)}
-                      value={fileName}
-                    />
-                    <button
-                      onClick={() => {
-                        createFile && createFile(fileName);
-                      }}
-                    >
-                      asd
-                    </button>
-                  </>
-                )}
+                </IconButtonWithoutBackground>
               </Stack>
               <Typography
                 sx={{
@@ -230,17 +136,8 @@ export const SideBarRedactor = ({
                 All unchecked elements will be skipped from loading into script
                 runtime.
               </Typography>
-              {scriptList && setCurrentId && setCurrentPath && currentPath && (
-                <ButtonList
-                  scriptList={scriptList}
-                  setCurrentId={setCurrentId}
-                  setCurrentPath={setCurrentPath}
-                  currentPath={currentPath}
-                />
-              )}
             </Stack>
           )}
-
           {sidebarMode === 'Library' && <LibraryList libraryList={library} />}
           {sidebarMode === 'Other' && <LibraryList libraryList={otherList} />}
         </Stack>

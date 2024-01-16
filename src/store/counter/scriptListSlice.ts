@@ -15,12 +15,21 @@ export const scriptListSlice = createSlice({
   name: 'scriptList',
   initialState: initialState.scriptList,
   reducers: {
-    scriptListGet: (state, action: PayloadAction<ScriptList>) => {
+    scriptListGet: (state, action: PayloadAction<ScriptList[]>) => {
       const { payload } = action;
-      return (state = [...state, payload]);
+      return (state = [ ...payload]);
     },
+    addScript: (state, action: PayloadAction<ScriptList[] | ScriptList>) => {
+      const { payload } = action;
+      if (Array.isArray(payload)) {
+        return (state = [...state, ...payload]);
+      }
+
+        return (state = [...state, payload]);
+  
+    }
     
   }
 });
 
-export const { scriptListGet } = scriptListSlice.actions;
+export const { scriptListGet,addScript } = scriptListSlice.actions;
