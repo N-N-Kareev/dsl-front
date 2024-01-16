@@ -10,7 +10,7 @@ import { MainLayout } from '@/src/components/MainLayout/MainLayout';
 import { usePathname } from 'next/navigation';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { sanitizePath } from '@/src/helpers/basePrefix';
+import { Loading } from '@/src/components/Loading/Loading';
 
 export default function RootLayout({
   children
@@ -18,6 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const [codeInUrl, setCodeInUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const loginUrl = String(process.env.NEXT_PUBLIC_LOGIN_URL);
 
@@ -43,6 +44,22 @@ export default function RootLayout({
   const queryClient = new QueryClient();
   const pathname = usePathname();
 
+  const [slicedPathname, setSlicedPathname] = useState<string>('');
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') {
+      setSlicedPathname(pathname);
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      setSlicedPathname(pathname.replace('/lowcode', ''));
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    setIsLoading(false);
+  }, [slicedPathname]);
+
   return (
     <html lang='en'>
       <head>
@@ -55,17 +72,23 @@ export default function RootLayout({
       <body>
         <QueryClientProvider client={queryClient}>
           <Provider store={store}>
-            {[
-              sanitizePath('/create_company'),
-              sanitizePath('/404'),
-              sanitizePath('/')
-            ].includes(pathname) ||
-            pathname.includes('viewing_dashboard_full') ? (
-              <>{children}</>
+            {isLoading ? (
+              <Loading />
             ) : (
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <MainLayout pathname={pathname}>{children}</MainLayout>
-              </LocalizationProvider>
+              <>
+                {[
+                  '/create_company',
+                  '/404',
+                  '/',
+                  'viewing_dashboard_full'
+                ].includes(slicedPathname) || !slicedPathname ? (
+                  <>{children}</>
+                ) : (
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <MainLayout pathname={pathname}>{children}</MainLayout>
+                  </LocalizationProvider>
+                )}
+              </>
             )}
           </Provider>
         </QueryClientProvider>

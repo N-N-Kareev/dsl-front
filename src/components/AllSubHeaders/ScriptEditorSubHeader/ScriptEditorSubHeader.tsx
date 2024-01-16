@@ -32,6 +32,7 @@ const ScriptEditorSubHeader = ({
   pageName: string;
   fetchData?: (sourceId: string) => void;
   currentDraft?: string;
+  scriptName?: string;
 }) => {
   const router = useRouter();
 

@@ -31,6 +31,8 @@ export const createWidgetTemplateDraftRequest = async (
 
       if (response.status === 200) {
         // alert('widget draft created');
+        console.log('widget draft created');
+
         return data;
       } else {
         alert(data.message);

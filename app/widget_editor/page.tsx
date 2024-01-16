@@ -15,10 +15,8 @@ import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';
-import { getWidgetTemlateOne } from '@/src/store/actions/getWidgetTemlateOne';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
-import { WidgetTemplateOne } from '@/src/store/counter/widgetTemlateOneSlice';
 import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
 import { getWidgetTemlateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
 import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
@@ -41,29 +39,11 @@ const WidgetEditor = () => {
   const [data, setData] = useState<string>('');
   const [svg, setSvg] = useState<string>('');
 
-  const [codeInFile, setCodeInFile] = useState<string>('');
-
   const searchParams = useSearchParams();
 
   const widgetTemplateId = searchParams.get('widgetTemplateId');
 
   const departmentId = searchParams.get('departmentId');
-
-  // useEffect(() => {
-  //   store.dispatch(getWidgetTemlateOne(widgetTemplateId));
-  // }, []);
-
-  // const widgetTemplate: WidgetTemplateOne = useSelector(
-  //   (state: State) => state.widgetTemlateOne
-  // );
-
-  // useEffect(() => {
-  //   setHtmlContent(widgetTemplate.html);
-  //   setCssContent(widgetTemplate.css);
-  //   setJsContent(widgetTemplate.js);
-  //   setName(widgetTemplate.name);
-  //   setDescription(widgetTemplate.description);
-  // }, [widgetTemplate]);
 
   useEffect(() => {
     if (departmentId) {
@@ -141,6 +121,8 @@ const WidgetEditor = () => {
         cssContent={cssContent}
         widgetTemplateId={widgetTemplateId}
         widgetTemplateDraft={widgetTemplateDraft}
+        departmentId={departmentId}
+        widgetTemplateFiles={widgetTemplateFiles}
       />
       {displaysOption ? (
         <Box
@@ -195,33 +177,6 @@ const WidgetEditor = () => {
                         </TypographyMontserrat500>
                       </TabMUIButton>
                     ))}
-                  {/* <TabMUIButton
-                    selected={html === 1}
-                    onClick={() => setHtml(1)}
-                  >
-                    <HtmlIcon />
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      Script 1
-                    </TypographyMontserrat500>
-                  </TabMUIButton>
-                  <TabMUIButton
-                    selected={html === 2}
-                    onClick={() => setHtml(2)}
-                  >
-                    <HtmlIcon />
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      Script 2
-                    </TypographyMontserrat500>
-                  </TabMUIButton>
-                  <TabMUIButton
-                    selected={html === 3}
-                    onClick={() => setHtml(3)}
-                  >
-                    <HtmlIcon />
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      Script 3
-                    </TypographyMontserrat500>
-                  </TabMUIButton> */}
                 </Stack>
                 <CodeMirrorComponentTiled
                   language={'HTML'}
@@ -230,9 +185,6 @@ const WidgetEditor = () => {
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
                   editorType='text/html'
-                  // jsContent={jsContent}
-                  // cssContent={cssContent}
-                  // htmlContent={htmlContent}
                   codeInFile={htmlContent}
                 />
               </Grid>
@@ -263,24 +215,6 @@ const WidgetEditor = () => {
                         </TypographyMontserrat500>
                       </TabMUIButton>
                     ))}
-                  {/* <TabMUIButton
-                    selected={css === 1}
-                    onClick={() => setCss(1)}
-                  >
-                    <CssIcon />
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      Script 1
-                    </TypographyMontserrat500>
-                  </TabMUIButton>
-                  <TabMUIButton
-                    selected={css === 2}
-                    onClick={() => setCss(2)}
-                  >
-                    <CssIcon />
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      Script 2
-                    </TypographyMontserrat500>
-                  </TabMUIButton> */}
                 </Stack>
 
                 <CodeMirrorComponentTiled
@@ -288,9 +222,6 @@ const WidgetEditor = () => {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  // jsContent={jsContent}
-                  // cssContent={cssContent}
-                  // htmlContent={htmlContent}
                   visualistation={visualistation}
                   codeInFile={cssContent}
                   editorType='text/css'
@@ -316,24 +247,6 @@ const WidgetEditor = () => {
                   flexDirection={'row'}
                   gap={'2px'}
                 >
-                  {/* <TabMUIButton
-                    selected={js === 1}
-                    onClick={() => setJs(1)}
-                  >
-                    <CssIcon />
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      Script 1
-                    </TypographyMontserrat500>
-                  </TabMUIButton>
-                  <TabMUIButton
-                    selected={js === 2}
-                    onClick={() => setJs(2)}
-                  >
-                    <CssIcon />
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      Script 2
-                    </TypographyMontserrat500>
-                  </TabMUIButton> */}
                   {widgetTemplateFiles.content
                     .filter((file) => file.contentType === 'text/javascript')
                     .map((file) => (
@@ -355,9 +268,6 @@ const WidgetEditor = () => {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  // jsContent={jsContent}
-                  // cssContent={cssContent}
-                  // htmlContent={htmlContent}
                   visualistation={visualistation}
                   codeInFile={jsContent}
                   editorType='text/javascript'
@@ -442,34 +352,6 @@ const WidgetEditor = () => {
                     gap: '4px'
                   }}
                 >
-                  {/* <TabMUIButton
-                    selected={editorMode === 'HTML'}
-                    onClick={() => setEditorMode('HTML')}
-                  >
-                    <HtmlIcon />
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      HTML
-                    </TypographyMontserrat500>
-                  </TabMUIButton>
-
-                  <TabMUIButton
-                    selected={editorMode === 'JavaScript'}
-                    onClick={() => setEditorMode('JavaScript')}
-                  >
-                    <JavascriptIcon />
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      JavaScript
-                    </TypographyMontserrat500>
-                  </TabMUIButton>
-                  <TabMUIButton
-                    selected={editorMode === 'CSS'}
-                    onClick={() => setEditorMode('CSS')}
-                  >
-                    <CssIcon />
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                      CSS
-                    </TypographyMontserrat500>
-                  </TabMUIButton> */}
                   {widgetTemplateFiles?.content?.map((file) => (
                     <TabMUIButton
                       key={file.id}
@@ -477,19 +359,6 @@ const WidgetEditor = () => {
                       onClick={async () => {
                         setEditorMode(file.id);
                         setEditorType(file.contentType);
-                        // if (file.contentType === 'text/html') {
-                        //   setEditorMode('HTML');
-                        // }
-                        // if (file.contentType === 'text/javascript') {
-                        //   setEditorMode('JavaScript');
-                        // }
-                        // if (file.contentType === 'text/css') {
-                        //   setEditorMode('CSS');
-                        // }
-                        await getCodeFromWidgetTemplateFile(
-                          file.id,
-                          setCodeInFile
-                        );
                       }}
                     >
                       {file.contentType === 'text/html' ? <HtmlIcon /> : null}
@@ -534,13 +403,16 @@ const WidgetEditor = () => {
                       language={editorMode}
                       editorType={editorType}
                       tiled={false}
-                      codeInFile={codeInFile}
+                      codeInFile={
+                        editorType === 'text/html'
+                          ? htmlContent
+                          : editorType === 'text/css'
+                            ? cssContent
+                            : jsContent
+                      }
                       setJsContent={setJsContent}
                       setCssContent={setCssContent}
                       setHtmlContent={setHtmlContent}
-                      // jsContent={jsContent}
-                      // cssContent={cssContent}
-                      // htmlContent={htmlContent}
                       widgetTemplateDraft={widgetTemplateDraft}
                       widgetTemplateFiles={widgetTemplateFiles}
                     />

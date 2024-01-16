@@ -10,7 +10,7 @@ export const openSnackBarAction =
     text: string | undefined,
     isOpen: boolean
   ): ThunkAction<void, RooteState, unknown, PayloadAction<SnackBar>> =>
-  async (dispatch): void => {
+   (dispatch): void => {
     console.log('aaa')
     dispatch(openSnackBar({type, text, isOpen}));
   };

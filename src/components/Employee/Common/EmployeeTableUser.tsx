@@ -130,8 +130,7 @@ export const EmployeeTable = ({
                     key={key}
                     firstName={userItem.firstName}
                     lastName={userItem.lastName}
-                    //@ts-ignore
-                    createdTimestamp={userItem.createdTimestamp}
+                    createdTimestamp={String(userItem.createdTimestamp)}
                     roleObj={{ id: userItem.roleId, name: userItem.roleName }}
                     userId={userItem.id}
                     userIterator={key}
