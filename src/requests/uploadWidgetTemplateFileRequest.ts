@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const uploadWidgetTemplateFileRequest = async (
   content: string,
   widgetTemplateDraftId: string,
@@ -34,11 +38,20 @@ export const uploadWidgetTemplateFileRequest = async (
 
       const data = await response.json();
 
-      if (response.status === 200) {
-        console.log('file uploaded::', data);
+      if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'Widget file published successfully',
+            true
+          )
+        );
         return data;
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

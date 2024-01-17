@@ -31,7 +31,7 @@
 
 //       const data = await response.json();
 
-//       if (response.status === 200) {
+//       if (response.ok) {
 //         setOpen(true);
 //         return data;
 //       } else {

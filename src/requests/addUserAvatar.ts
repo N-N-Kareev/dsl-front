@@ -1,4 +1,6 @@
 import { getUserDraft } from '../store/actions/getUserDraft';
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
 import { store } from '../store/store';
 
 export const addUserAvatar = async (
@@ -33,14 +35,22 @@ export const addUserAvatar = async (
 
       const data = await response.json();
 
-      if (response.status === 200) {
+      if (response.ok) {
         setUserAvatar(
           `${API_URL}/assets/${data.content[data.content.length - 1].id}`
         );
-      } else {
-        alert('No logo added');
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'Avatar added successfully',
+            true
+          )
+        );
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

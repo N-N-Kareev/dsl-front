@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const createCompanyRequest = async (
   name: string,
   email: string,
@@ -30,14 +34,23 @@ export const createCompanyRequest = async (
 
       const data = await response.json();
 
-      if (response.status === 200) {
+      if (response.ok) {
         window.location.href = `${process.env.NEXT_PUBLIC_REDIRECT_URL}general`;
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'The company was successfully published',
+            true
+          )
+        );
         return data;
       } else {
-        alert(data.message);
         return null;
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

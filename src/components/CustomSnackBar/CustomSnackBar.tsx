@@ -9,7 +9,7 @@ export const CustomSnackBar = ({
 }) => {
   return (
     <Snackbar
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
       open={true}
       autoHideDuration={5000}
       onClose={handleClose}

@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const createDepartmentDraft = async (
   setOpenDepartmentModal: React.Dispatch<React.SetStateAction<boolean>>,
   setDepartmentDraftId: React.Dispatch<React.SetStateAction<string | null>>
@@ -23,13 +27,21 @@ export const createDepartmentDraft = async (
 
       const data = await response.json();
 
-      if (response.status === 200) {
+      if (response.ok) {
         setDepartmentDraftId(data.draftId);
         setOpenDepartmentModal(true);
-      } else {
-        alert(data.message);
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'Department draft created successfully',
+            true
+          )
+        );
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

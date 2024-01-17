@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const addCompanyLogo = async (file: File) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -14,7 +18,6 @@ export const addCompanyLogo = async (file: File) => {
     const formData = new FormData();
     formData.append('file', file);
 
-
     try {
       const response: Response = await fetch(
         `${API_URL}/assets/COMPANY/${draftId}/drafts/${draftId}/LOGOS?replace=true`,
@@ -27,13 +30,15 @@ export const addCompanyLogo = async (file: File) => {
 
       const data = await response.json();
 
-      if (response.status === 200) {
-        alert('Logo added successfully');
-      } else {
-
-        alert('No logo added');
+      if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(SnackType.success, 'Logo added successfully', true)
+        );
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const getRolesRequest = async (departmentId: string) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -22,10 +26,20 @@ export const getRolesRequest = async (departmentId: string) => {
 
       const data = await response.json();
 
-      if (response.status === 200) {
+      if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'List of roles received successfully',
+            true
+          )
+        );
         return data;
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

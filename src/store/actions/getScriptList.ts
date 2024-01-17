@@ -18,4 +18,3 @@ export const getScriptList =
       return console.log(e);
     }
   };
-//

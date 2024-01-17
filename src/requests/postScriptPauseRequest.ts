@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const postScriptPauseRequest = async (scriptId: string) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -22,9 +26,19 @@ export const postScriptPauseRequest = async (scriptId: string) => {
       );
 
       if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'The script was successfully paused',
+            true
+          )
+        );
         return { id: scriptId };
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }
