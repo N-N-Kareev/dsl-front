@@ -10,7 +10,6 @@ export const createScriptDraft =
   async (dispatch): Promise<void | unknown> => {
     try {
       const data = await createScriptDraftRequest(departmentId);
-      console.log(data);
 
       if (data !== null) {
         dispatch(scriptDraftCreate(data));

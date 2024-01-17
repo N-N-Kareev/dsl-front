@@ -16,24 +16,18 @@ import { useEffect, useState } from 'react';
 import { updateScriptDraft } from '@/src/requests/updateScriptDraft';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
-import { ScriptList } from '@/app/script_editor/page';
-import { getScriptList } from '@/src/store/actions/getScriptList';
 import { store } from '@/src/store/store';
-import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 import { getScriptOne } from '@/src/store/actions/getScriptOne';
+import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
+import { SnackType } from '@/src/store/counter/snackBarSlice';
+import { ScriptEditorSubHeaderProps } from './interfaces';
 
 const ScriptEditorSubHeader = ({
   pageName,
   content,
   fetchData,
   currentDraft
-}: {
-  content: string;
-  pageName: string;
-  fetchData?: (sourceId: string) => void;
-  currentDraft?: string;
-  scriptName?: string;
-}) => {
+}: ScriptEditorSubHeaderProps) => {
   const router = useRouter();
 
   const [name, setName] = useState<string>('');
@@ -102,7 +96,13 @@ const ScriptEditorSubHeader = ({
         <MediumMUIButton
           onClick={async () => {
             if (!name) {
-              alert('Enter a script name!');
+              store.dispatch(
+                openSnackBarAction(
+                  SnackType.warning,
+                  'Enter a script name!',
+                  true
+                )
+              );
             } else {
               const id = await updateScriptDraft(
                 name,
@@ -110,7 +110,7 @@ const ScriptEditorSubHeader = ({
                 scriptDraft.draftId,
                 currentDraft
               );
-              if (id.sourceId) {
+              if (id?.sourceId) {
                 store.dispatch(getScriptOne(id.sourceId));
               }
             }

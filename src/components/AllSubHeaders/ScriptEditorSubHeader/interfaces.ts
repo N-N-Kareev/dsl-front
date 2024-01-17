@@ -1,0 +1,7 @@
+export interface ScriptEditorSubHeaderProps {
+    content: string;
+    pageName: string;
+    fetchData?: (sourceId: string) => void;
+    currentDraft?: string;
+    scriptName?: string;
+}

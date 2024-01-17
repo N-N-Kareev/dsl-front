@@ -20,9 +20,7 @@ export const snackBarSlice = createSlice({
   initialState: initialState.snackBar,
   reducers: {
     openSnackBar: (state, action: PayloadAction<SnackBar>) => {
-        console.log('asdasdasdsa')
       const { payload } = action;
-      console.log(payload)
       return (state = { ...payload });
     },
     closeSnackBar: (state) => {

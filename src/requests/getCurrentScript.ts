@@ -19,6 +19,8 @@ export const getCurrentScript = async ( id: string) => {
           }
         );
         const data = await response.text();
+        console.log(data)
+
         return data
       } catch (e) {
         return console.log(e);

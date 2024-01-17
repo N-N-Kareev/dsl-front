@@ -4,26 +4,16 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import { ScriptList } from '@/app/script_editor/page';
-import { NestedStructure, convertToNestedStructure } from './test';
+import {
+  NestedStructure,
+  convertToNestedStructure
+} from './convertToNestedStructure';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { YellowFolderIcon } from '@/public/icons/YellowFolder.ion';
 import PythonFileIcon from '@/public/icons/scriptsLibrary/PythonFile.icon';
 import { useEffect, useState } from 'react';
+import { ButtonListNestedProps, ButtonListProps } from './interfaces';
 
-interface ButtonListProps {
-  scriptList: ScriptList[];
-  setCurrentId: (value: string) => void;
-  setCurrentPath: (value: string) => void;
-  currentPath: string;
-}
-interface Props {
-  transformed: any;
-  setCurrentId: (value: string) => void;
-  arr: ScriptList[];
-  currentPath: string;
-  setCurrentPath: (value: string) => void;
-}
 export default function ButtonList({
   scriptList,
   setCurrentId,
@@ -59,7 +49,7 @@ const ButtonListNested = ({
   arr,
   setCurrentPath,
   currentPath
-}: Props) => {
+}: ButtonListNestedProps) => {
   return (
     <List
       sx={{
@@ -89,7 +79,7 @@ const ButtonListItem = ({
   arr,
   setCurrentPath,
   currentPath
-}: Props) => {
+}: ButtonListNestedProps) => {
   const [open, setOpen] = useState(true);
 
   const handleClick = () => {

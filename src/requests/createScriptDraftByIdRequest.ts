@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const createScriptDraftByIdRequest = async (
   departmentId: string,
   sourceId: string
@@ -27,7 +31,9 @@ export const createScriptDraftByIdRequest = async (
       const data = await response.json();
 
       if (response.status === 200) {
-        alert('Draft script created');
+        store.dispatch(
+          openSnackBarAction(SnackType.success, 'Draft script created', true)
+        );
         return data;
       } else {
         alert(data.message);
