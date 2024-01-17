@@ -1,6 +1,6 @@
-import { openSnackBarAction } from "../store/actions/openSnackBar";
-import { SnackType, openSnackBar } from "../store/counter/snackBarSlice";
-import { store } from "../store/store";
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType, openSnackBar } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
 
 export const createScriptDraftRequest = async (departmentId: string) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -25,12 +25,20 @@ export const createScriptDraftRequest = async (departmentId: string) => {
       });
 
       const data = await response.json();
-      if (response.status === 200) {
-        store.dispatch(openSnackBarAction(SnackType.success, 'file draft create', true))
+      if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'The script draft has been successfully created',
+            true
+          )
+        );
         return data;
-      } else {
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

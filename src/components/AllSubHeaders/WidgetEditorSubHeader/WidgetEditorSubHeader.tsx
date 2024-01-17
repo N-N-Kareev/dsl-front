@@ -130,13 +130,13 @@ const WidgetEditorSubHeader = ({
               )
             );
             if (!widgetTemplateId) {
-              // router.push(
-              //   sanitizePath(`/widgets?departmentId=${departmentId}`)
-              // );
-              //do not remove, the crutch corrects the bag
-              window.location.href = sanitizePath(
-                `${process.env.NEXT_PUBLIC_REDIRECT_URL}/widgets?departmentId=${departmentId}`
+              router.push(
+                sanitizePath(`/widgets?departmentId=${departmentId}`)
               );
+              //do not remove, the crutch corrects the bag
+              // window.location.href = sanitizePath(
+              //   `${process.env.NEXT_PUBLIC_REDIRECT_URL}/widgets?departmentId=${departmentId}`
+              // );
             }
           }}
         >

@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const addScriptFile = async (
   file: File,
   id: string,
@@ -6,7 +10,6 @@ export const addScriptFile = async (
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
-  // const draftId = sessionStorage.getItem('companyDraftId');
 
   if (!accessToken) {
     window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
@@ -29,12 +32,18 @@ export const addScriptFile = async (
           body: formData
         }
       );
-       
+
       const data = await response.json();
-      if (response.status === 200) {
+      if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(SnackType.success, 'File added successfully', true)
+        );
         return data;
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

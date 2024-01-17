@@ -10,7 +10,6 @@ export const getScriptList =
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptList[]>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      console.log('getScriptList')
       const data = await getScriptFiles(sourceId, draftId);
       if (data !== null) {
         dispatch(scriptListGet(data.content));
@@ -19,4 +18,3 @@ export const getScriptList =
       return console.log(e);
     }
   };
-//

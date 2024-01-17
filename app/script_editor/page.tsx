@@ -21,7 +21,6 @@ import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarR
 import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
 import { createScriptFile } from '@/src/store/actions/createScriptFile';
 import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
-import CustomizedSnackbars from '@/src/components/Snackbar/Snackbar';
 
 export interface ScriptList {
   contentLength: number;

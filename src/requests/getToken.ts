@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const getToken = async (codeInUrl: string | null) => {
   const wizquantUrl = String(process.env.NEXT_PUBLIC_WIZQUANT_URL);
   const clientId = String(process.env.NEXT_PUBLIC_CLIENT_ID);
@@ -20,11 +24,19 @@ export const getToken = async (codeInUrl: string | null) => {
         const data = await response.json();
         sessionStorage.setItem('accessToken', data.access_token);
         // window.location.href = redirectUrl;
-      } else {
-        console.error('Failed to fetch data');
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'Token received successfully',
+            true
+          )
+        );
       }
     }
   } catch (error) {
+    store.dispatch(
+      openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+    );
     console.error('Error fetching data:', error);
   }
 };

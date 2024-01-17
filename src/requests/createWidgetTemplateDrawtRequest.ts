@@ -1,12 +1,17 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const createWidgetTemplateDraftRequest = async (
   departmentId: string,
   widgetTemplateId?: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
+  const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   if (!accessToken) {
-    window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
+    window.open(redirectUrl);
     return null;
   } else {
     const headers = {
@@ -29,15 +34,20 @@ export const createWidgetTemplateDraftRequest = async (
 
       const data = await response.json();
 
-      if (response.status === 200) {
-        // alert('widget draft created');
-        console.log('widget draft created');
-
+      if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'The widget draft has been successfully created',
+            true
+          )
+        );
         return data;
-      } else {
-        alert(data.message);
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

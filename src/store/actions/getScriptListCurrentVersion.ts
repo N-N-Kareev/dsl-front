@@ -11,16 +11,11 @@ export const getScriptListCurrentVersion =
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptList[]>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
-        console.log(id,
-            version)
       const data = await getCurrentVerion(id, version);
-      console.log(data);
       if (data !== null) {
-        console.log(123);
         dispatch(scriptListGet(data.content));
       }
     } catch (e) {
       return console.log(e);
     }
   };
-//
