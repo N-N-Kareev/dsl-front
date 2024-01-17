@@ -2,7 +2,7 @@
 
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { Box, Grid, Stack } from '@mui/material';
-import { ChangeEvent, useEffect, useLayoutEffect, useState } from 'react';
+import { ChangeEvent, useEffect, useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
@@ -21,22 +21,8 @@ import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarR
 import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
 import { createScriptFile } from '@/src/store/actions/createScriptFile';
 import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
-import CustomizedSnackbars from '@/src/components/Snackbar/Snackbar';
+import { updateScriptFile } from '@/src/requests/updateScriptFile';
 
-export interface ScriptList {
-  contentLength: number;
-  contentType: string;
-  id: string;
-  name: string;
-  path: string;
-}
-
-export interface ScriptListWithFolder extends ScriptList {
-  isFolder?: boolean;
-}
-interface Cache {
-  [key: string]: string;
-}
 const ScriptEditor = () => {
   const [editorMode, setEditorMode] = useState('Startup Script');
   const [jsContent, setJsContent] = useState('');
@@ -47,7 +33,14 @@ const ScriptEditor = () => {
   const [currentPath, setCurrentPath] = useState('/');
   const [currentDraft, setCurrentDraft] = useState('');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
-
+  const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
+  const getScript = async () => {
+    const data = await getCurrentScript(currentId);
+    console.log(data);
+    if (data !== null && data !== undefined) {
+      setJsContent(data);
+    }
+  };
   const handleFileInputChange = async (
     event: ChangeEvent<HTMLInputElement>
   ) => {
@@ -69,12 +62,6 @@ const ScriptEditor = () => {
   };
   useEffect(() => {
     if (!currentId) return;
-    const getScript = async () => {
-      const data = await getCurrentScript(currentId);
-      if (data !== null && data !== undefined) {
-        setJsContent(data);
-      }
-    };
     getScript();
   }, [currentId]);
 
@@ -115,6 +102,37 @@ const ScriptEditor = () => {
       setDepartmentId(department);
     }
   }, [searchParams]);
+  const scriptList = useSelector((state: State) => state.scriptList);
+
+  const scriptInfo = scriptList.find((item) => item.id === currentId);
+
+  const jsContentChange = (value: string) => {
+    setJsContent(value);
+    if (!scriptInfo?.name) return;
+
+    if (timerId) {
+      clearTimeout(timerId);
+    }
+    const newTimerId = setTimeout(() => {
+      console.log('Выполнено после задержки');
+      updateScriptFile(
+        jsContent,
+        scriptInfo?.name,
+        scriptDraft.draftId,
+        scriptInfo?.path,
+        currentDraft
+      );
+    }, 500);
+
+    setTimerId(newTimerId);
+  };
+  useEffect(() => {
+    return () => {
+      if (timerId) {
+        clearTimeout(timerId);
+      }
+    };
+  }, [timerId]);
 
   useEffect(() => {
     if (departmentId) {
@@ -232,7 +250,7 @@ const ScriptEditor = () => {
                   <CodeMirrorScriptComponent
                     // readOnly={}
                     jsContent={jsContent}
-                    setJsContent={setJsContent}
+                    setJsContent={jsContentChange}
                   />
                 </Box>
               </Stack>

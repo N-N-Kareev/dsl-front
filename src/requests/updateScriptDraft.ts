@@ -1,3 +1,7 @@
+import { openSnackBarAction } from "../store/actions/openSnackBar";
+import { SnackType } from "../store/counter/snackBarSlice";
+import { store } from "../store/store";
+
 export const updateScriptDraft = async (
   name: string,
   content: string,
@@ -33,10 +37,10 @@ export const updateScriptDraft = async (
       const data= await response.json()
       console.log({data}, 1)
       if (response.ok) {
-        // console.log(response.json());
-        
-        alert('The script has been updated and published');
+        store.dispatch(openSnackBarAction(SnackType.success, 'The script has been updated and published', true))
         return data
+      } else {
+        store.dispatch(openSnackBarAction(SnackType.error, data.message, true))
       }
     } catch (e) {
       return console.log(e);
