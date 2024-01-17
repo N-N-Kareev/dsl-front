@@ -22,6 +22,8 @@ import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCu
 import { createScriptFile } from '@/src/store/actions/createScriptFile';
 import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 import { updateScriptFile } from '@/src/requests/updateScriptFile';
+import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
+import { SnackType } from '@/src/store/counter/snackBarSlice';
 
 const ScriptEditor = () => {
   const [editorMode, setEditorMode] = useState('Startup Script');
@@ -36,7 +38,6 @@ const ScriptEditor = () => {
   const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
-    console.log(data);
     if (data !== null && data !== undefined) {
       setJsContent(data);
     }
@@ -114,13 +115,15 @@ const ScriptEditor = () => {
       clearTimeout(timerId);
     }
     const newTimerId = setTimeout(() => {
-      console.log('Выполнено после задержки');
       updateScriptFile(
         jsContent,
         scriptInfo?.name,
         scriptDraft.draftId,
         scriptInfo?.path,
         currentDraft
+      );
+      store.dispatch(
+        openSnackBarAction(SnackType.success, 'Файл обновился', true)
       );
     }, 500);
 

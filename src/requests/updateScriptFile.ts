@@ -32,7 +32,6 @@ export const updateScriptFile = async (
       );
 
       const data = await response.json();
-      console.log(data)
       if (response.status === 200) {
         return data;
       }

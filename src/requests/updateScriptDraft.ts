@@ -11,7 +11,6 @@ export const updateScriptDraft = async (
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
-  console.log(1)
   if (!accessToken) {
     window.open(redirectUrl);
     return null;
@@ -20,8 +19,6 @@ export const updateScriptDraft = async (
       Authorization: `Bearer ${accessToken}`,
       'Content-Type': 'application/json'
     };
-    console.log(2)
-    console.log({currentDraft, draftId})
     try {
       const response: Response = await fetch(
         `${API_URL}/script_drafts/${currentDraft||draftId}?publish=true`,
@@ -35,7 +32,6 @@ export const updateScriptDraft = async (
         }
       );
       const data= await response.json()
-      console.log({data}, 1)
       if (response.ok) {
         store.dispatch(openSnackBarAction(SnackType.success, 'The script has been updated and published', true))
         return data
