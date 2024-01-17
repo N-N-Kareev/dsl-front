@@ -1,6 +1,4 @@
 import { ViewUpdate } from '@uiw/react-codemirror';
-import { SetStateAction, useCallback } from 'react';
-
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import { jsCodeTheme } from './CustomThemes/CodeMirrorJsTheme';
@@ -11,18 +9,20 @@ const CodeMirrorScriptComponent = ({
   usingInSearchScripts,
   readOnly
 }: {
-  setJsContent: React.Dispatch<SetStateAction<string>>;
+  setJsContent:
+    | React.Dispatch<React.SetStateAction<string>>
+    | ((value: string) => void);
   jsContent: string;
   usingInSearchScripts?: boolean;
   readOnly?: boolean;
 }) => {
-  const onChangeJs = useCallback((val: string, viewUpdate: ViewUpdate) => {
+  const onChangeJs = (val: string, viewUpdate: ViewUpdate) => {
     setJsContent(val);
-  }, []);
+  };
 
   return (
     <CodeMirror
-      readOnly
+      // readOnly
       value={jsContent}
       extensions={[javascript({ jsx: true })]}
       theme={jsCodeTheme}

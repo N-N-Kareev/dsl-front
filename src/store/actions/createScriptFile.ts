@@ -14,7 +14,6 @@ export const createScriptFile =
   async (dispatch): Promise<void | unknown> => {
     try {
       const data = await addScriptFile(file, id, filePath, currentDraft);
-      console.log(data);
       if (data !== null) {
         dispatch(addScript(data.content));
       }
