@@ -16,6 +16,7 @@ import {
 import { Avatar, Box, Button, Modal, Stack } from '@mui/material';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
+import backgroundImage from '../../../../public/images/dashedBorder.png';
 
 export const EditProfileModal = ({
   open,
@@ -143,8 +144,6 @@ export const EditProfileModal = ({
                     gap: '12px',
                     width: '140px',
                     height: '146px',
-                    border: '1px',
-                    cursor: 'pointer',
                     padding: 0,
                     textTransform: 'initial',
                     backgroundColor: 'transparent',
@@ -173,10 +172,9 @@ export const EditProfileModal = ({
                       sx={{
                         width: '117px',
                         height: '117px',
-                        borderRadius: '12px',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        border: '1px dashed #4F5256'
+                        background: `url(${backgroundImage.src})`
                       }}
                     >
                       <UploadPhotoIcon />
