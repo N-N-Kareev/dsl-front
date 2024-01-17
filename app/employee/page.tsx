@@ -4,7 +4,6 @@ import { EmployeeBody } from '@/src/components/Employee/EmployeeBody';
 import { EmployeeHeader } from '@/src/components/Employee/EmployeeHeader';
 import { EmployeeSearchBar } from '@/src/components/Employee/EmployeeSearchBar';
 import { useEffect, useState } from 'react';
-
 import dayjs from 'dayjs';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import { store } from '@/src/store/store';
