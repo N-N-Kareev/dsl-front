@@ -25,6 +25,7 @@ import { ScriptEditorSubHeaderProps } from './interfaces';
 const ScriptEditorSubHeader = ({
   pageName,
   content,
+  editMode = false,
   fetchData,
   currentDraft
 }: ScriptEditorSubHeaderProps) => {
@@ -33,12 +34,12 @@ const ScriptEditorSubHeader = ({
   const [name, setName] = useState<string>('');
 
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
-
+  const scriptOne = useSelector((state: State) => state.scriptOne);
   useEffect(() => {
-    if (scriptDraft.name) {
-      setName(scriptDraft.name);
+    if (scriptOne.name && !editMode) {
+      setName(scriptOne.name);
     }
-  }, [scriptDraft]);
+  }, [scriptOne]);
 
   return (
     <Box
@@ -104,6 +105,7 @@ const ScriptEditorSubHeader = ({
                 )
               );
             } else {
+              console.log(name, content, scriptDraft.draftId, currentDraft);
               const id = await updateScriptDraft(
                 name,
                 content,

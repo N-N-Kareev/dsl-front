@@ -10,6 +10,7 @@ export const getScriptOne =
   async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getScriptById(scriptId);
+      console.log(data)
       if (data !== null) {
         dispatch(scriptOneGet(data));
       }

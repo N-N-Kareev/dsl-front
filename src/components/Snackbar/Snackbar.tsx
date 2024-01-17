@@ -18,7 +18,7 @@ export default function CustomizedSnackbars({ children }: CustomizedSnackbars) {
 
   useEffect(() => {
     if (snackBar.isOpen) {
-      enqueueSnackbar(snackBar.text, { variant: snackBar.type });
+      enqueueSnackbar(snackBar.text || '', { variant: snackBar.type });
     }
   }, [snackBar]);
 

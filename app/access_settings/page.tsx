@@ -75,28 +75,49 @@ export default function AccessSettings(): JSX.Element {
         <Stack
           direction={'row'}
           sx={{
-            width: '100%',
-            height: '34px',
             paddingBottom: '4px',
-            borderBottom: '1px solid #FFFFFF26',
-            gap: '4px'
+            borderBottom: '1px solid #FFFFFF26'
           }}
         >
-          {roles.content?.map((item) => (
-            <TabMUIButton
-              key={item.id}
-              selected={activeButton === item.name}
-              onClick={() => setActiveButton(item.name)}
-              sx={{
-                padding: '0',
-                margin: '0'
-              }}
-            >
-              <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                {item.name}
-              </TypographyMontserrat500>
-            </TabMUIButton>
-          ))}
+          <Stack
+            direction={'row'}
+            sx={{
+              // width: '100%',
+              height: '34px',
+
+              gap: '4px',
+              overflowX: 'auto',
+              overflowY: 'hidden',
+              '&::-webkit-scrollbar': {
+                height: '4px'
+              },
+              '&::-webkit-scrollbar-track': {
+                background: 'transparent'
+              },
+              '&::-webkit-scrollbar-thumb': {
+                backgroundColor: '#D9D9D9',
+                borderRadius: '8px'
+              },
+              scrollbarWidth: 'thin',
+              scrollbarColor: 'rgba(0,0,0,.1) transparent'
+            }}
+          >
+            {roles.content?.map((item) => (
+              <TabMUIButton
+                key={item.id}
+                selected={activeButton === item.name}
+                onClick={() => setActiveButton(item.name)}
+                sx={{
+                  padding: '0',
+                  margin: '0'
+                }}
+              >
+                <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                  {item.name}
+                </TypographyMontserrat500>
+              </TabMUIButton>
+            ))}
+          </Stack>{' '}
           <IconButton
             onClick={() => {
               setCreateRole(true);
@@ -118,6 +139,7 @@ export default function AccessSettings(): JSX.Element {
             <PlusIcon />
           </IconButton>
         </Stack>
+
         <Stack
           direction={'column'}
           sx={{

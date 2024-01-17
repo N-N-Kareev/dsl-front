@@ -52,7 +52,10 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
         />
         <Stack
           flexDirection={'column'}
-          sx={{ height: 'calc(100vh - 81px)' }}
+          sx={{
+            height: 'calc(100vh - 81px)',
+            width: `calc(100vw - ${barOpen ? '310px' : '120px'})`
+          }}
         >
           <CustomizedSnackbars> {children}</CustomizedSnackbars>
         </Stack>
