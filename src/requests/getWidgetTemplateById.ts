@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const getWidgetTemplateById = async (
   widgetTemplateId: string | null
 ) => {
@@ -24,10 +28,20 @@ export const getWidgetTemplateById = async (
 
       const data = await response.json();
 
-      if (response.status === 200) {
+      if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'Widget received successfully',
+            true
+          )
+        );
         return data;
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

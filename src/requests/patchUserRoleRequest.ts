@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const patchUserRoleRequest = async ({
   userId,
   roleId,
@@ -28,13 +32,21 @@ export const patchUserRoleRequest = async ({
 
       const data = await response.json();
 
-      if (response.status === 200) {
+      if (response.ok) {
         setEditMode(false);
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'User role has been successfully replaced',
+            true
+          )
+        );
         return data;
-      } else {
-        alert(data.message);
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

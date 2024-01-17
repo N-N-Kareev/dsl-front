@@ -24,16 +24,20 @@ export const createCurrentScriptDraftRequest = async (sourceId: string) => {
       });
 
       const data = await response.json();
-      if (response.status === 200) {
+      if (response.ok) {
         store.dispatch(
-          openSnackBarAction(SnackType.success, 'Draft script created', true)
+          openSnackBarAction(
+            SnackType.success,
+            'The script draft has been successfully created',
+            true
+          )
         );
-          console.log(data)
         return data;
-      } else {
-        alert(data.message);
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

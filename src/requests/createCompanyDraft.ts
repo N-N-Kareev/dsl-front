@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const createCompanyDraft = async (
   setOpenModal: React.Dispatch<React.SetStateAction<boolean>>
 ) => {
@@ -22,13 +26,21 @@ export const createCompanyDraft = async (
 
       const data = await response.json();
 
-      if (response.status === 200) {
+      if (response.ok) {
         sessionStorage.setItem('companyDraftId', data.draftId);
         setOpenModal(true);
-      } else {
-        alert(data.message);
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'Company draft successfully created',
+            true
+          )
+        );
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

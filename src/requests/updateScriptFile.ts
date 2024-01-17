@@ -7,7 +7,6 @@ export const updateScriptFile = async (
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
-  // const draftId = sessionStorage.getItem('companyDraftId');
 
   if (!accessToken) {
     window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);

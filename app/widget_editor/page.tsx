@@ -21,7 +21,7 @@ import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTempl
 import { getWidgetTemlateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
 import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
 
-const WidgetEditor = () => {
+export default function WidgetEditor() {
   const [jsContent, setJsContent] = useState<string>('');
   const [cssContent, setCssContent] = useState<string>('');
   const [htmlContent, setHtmlContent] = useState<string>('');
@@ -39,11 +39,21 @@ const WidgetEditor = () => {
   const [data, setData] = useState<string>('');
   const [svg, setSvg] = useState<string>('');
 
+  const [widgetTemplateId, setWidgetTemplateId] = useState<string>('');
+  const [departmentId, setDepartmentId] = useState<string>('');
+
   const searchParams = useSearchParams();
 
-  const widgetTemplateId = searchParams.get('widgetTemplateId');
-
-  const departmentId = searchParams.get('departmentId');
+  useEffect(() => {
+    const widgetId = searchParams.get('widgetTemplateId');
+    const depId = searchParams.get('departmentId');
+    if (widgetId) {
+      setWidgetTemplateId(widgetId);
+    }
+    if (depId) {
+      setDepartmentId(depId);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (departmentId) {
@@ -81,25 +91,6 @@ const WidgetEditor = () => {
     }
   }, [widgetTemplateFiles.content]);
 
-  const [visualistation, setVisualisation] = useState<string>('');
-
-  useEffect(() => {
-    if (widgetTemplateDraft) {
-      const fetchData = async () => {
-        try {
-          const response = await fetch(widgetTemplateDraft.htmlRootUrl);
-          const data = await response.text();
-
-          setVisualisation(data);
-        } catch (error) {
-          console.error('Error fetching HTML content:', error);
-        }
-      };
-
-      fetchData();
-    }
-  }, [widgetTemplateDraft]);
-
   return (
     <>
       <WidgetEditorSubHeader
@@ -132,7 +123,6 @@ const WidgetEditor = () => {
             margin: '0 40px 40px 40px',
             width: 'calc(100% - 80px)',
             height: '100%',
-
             overflow: 'hidden'
           }}
         >
@@ -180,7 +170,7 @@ const WidgetEditor = () => {
                 </Stack>
                 <CodeMirrorComponentTiled
                   language={'HTML'}
-                  visualistation={visualistation}
+                  visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
@@ -222,7 +212,7 @@ const WidgetEditor = () => {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={visualistation}
+                  visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
                   codeInFile={cssContent}
                   editorType='text/css'
                 />
@@ -268,7 +258,7 @@ const WidgetEditor = () => {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={visualistation}
+                  visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
                   codeInFile={jsContent}
                   editorType='text/javascript'
                 />
@@ -298,7 +288,7 @@ const WidgetEditor = () => {
                 >
                   <Box
                     dangerouslySetInnerHTML={{
-                      __html: visualistation
+                      __html: `<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`
                     }}
                   />
                 </Stack>
@@ -399,7 +389,7 @@ const WidgetEditor = () => {
                     }}
                   >
                     <CodeMirrorComponent
-                      visualistation={visualistation}
+                      visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
                       language={editorMode}
                       editorType={editorType}
                       tiled={false}
@@ -425,6 +415,4 @@ const WidgetEditor = () => {
       )}
     </>
   );
-};
-
-export default WidgetEditor;
+}

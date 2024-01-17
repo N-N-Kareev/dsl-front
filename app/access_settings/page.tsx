@@ -82,7 +82,7 @@ export default function AccessSettings(): JSX.Element {
           <Stack
             direction={'row'}
             sx={{
-              width: '100%',
+              // width: '100%',
               height: '34px',
 
               gap: '4px',

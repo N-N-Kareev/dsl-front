@@ -1,4 +1,6 @@
-import { createWidgetTemplateDraft } from '../store/actions/createWidgetTemplateDraft';
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
 import { createWidgetTemplateDraftRequest } from './createWidgetTemplateDrawtRequest';
 
 export const updateWidgetTemplateDraftRequest = async (
@@ -34,18 +36,24 @@ export const updateWidgetTemplateDraftRequest = async (
 
       const data = await response.json();
 
-      if (response.status === 200 && departmentId) {
-        // alert('widget draft updated');
-        // return data;
+      if (response.ok && departmentId) {
         const draftData = await createWidgetTemplateDraftRequest(
           departmentId,
           data.sourceId
         );
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'The widget has been successfully updated and published',
+            true
+          )
+        );
         return draftData;
-      } else {
-        alert(data.message);
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

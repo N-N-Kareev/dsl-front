@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const createDepartmentRequest = async (
   name: string,
   departmnetDraftId: string | null
@@ -33,7 +37,7 @@ export const createDepartmentRequest = async (
 
       const data = await response.json();
 
-      if (response.status === 200) {
+      if (response.ok) {
         const responseDepartment: Response = await fetch(
           `${API_URL}/departments/${data.sourceId}`,
           {
@@ -44,10 +48,20 @@ export const createDepartmentRequest = async (
 
         const dataDepartment = await responseDepartment.json();
         if (responseDepartment.status === 200) {
+          store.dispatch(
+            openSnackBarAction(
+              SnackType.success,
+              'Department successfully published',
+              true
+            )
+          );
           return dataDepartment;
         }
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

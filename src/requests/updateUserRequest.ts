@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const updateUserRequest = async (
   userDraftId: string,
   firstName: string,
@@ -28,7 +32,7 @@ export const updateUserRequest = async (
         }
       );
 
-      if (response.status === 200) {
+      if (response.ok) {
         const responseUser: Response = await fetch(`${API_URL}/users/me`, {
           method: 'GET',
           headers
@@ -37,12 +41,22 @@ export const updateUserRequest = async (
         const dataUser = await responseUser.json();
 
         if (responseUser.status === 200) {
+          store.dispatch(
+            openSnackBarAction(
+              SnackType.success,
+              'User updated successfully',
+              true
+            )
+          );
           return dataUser;
         }
       } else {
         return null;
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

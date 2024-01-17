@@ -39,11 +39,21 @@ export default function EditWidget() {
   const [data, setData] = useState<string>('');
   const [svg, setSvg] = useState<string>('');
 
+  const [widgetTemplateId, setWidgetTemplateId] = useState<string>('');
+  const [departmentId, setDepartmentId] = useState<string>('');
+
   const searchParams = useSearchParams();
 
-  const widgetTemplateId = searchParams.get('widgetTemplateId');
-
-  const departmentId = searchParams.get('departmentId');
+  useEffect(() => {
+    const widgetId = searchParams.get('widgetTemplateId');
+    const depId = searchParams.get('departmentId');
+    if (widgetId) {
+      setWidgetTemplateId(widgetId);
+    }
+    if (depId) {
+      setDepartmentId(depId);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (departmentId && widgetTemplateId) {
@@ -92,25 +102,6 @@ export default function EditWidget() {
       });
     }
   }, [widgetTemplateFiles.content]);
-
-  const [visualistation, setVisualisation] = useState<string>('');
-
-  useEffect(() => {
-    if (widgetTemplateDraft) {
-      const fetchData = async () => {
-        try {
-          const response = await fetch(widgetTemplateDraft.htmlRootUrl);
-          const data = await response.text();
-
-          setVisualisation(data);
-        } catch (error) {
-          console.error('Error fetching HTML content:', error);
-        }
-      };
-
-      fetchData();
-    }
-  }, [widgetTemplateDraft]);
 
   return (
     <>
@@ -192,7 +183,7 @@ export default function EditWidget() {
                 </Stack>
                 <CodeMirrorComponentTiled
                   language={'HTML'}
-                  visualistation={visualistation}
+                  visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
@@ -234,7 +225,7 @@ export default function EditWidget() {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={visualistation}
+                  visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
                   codeInFile={cssContent}
                   editorType='text/css'
                 />
@@ -280,7 +271,7 @@ export default function EditWidget() {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={visualistation}
+                  visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
                   codeInFile={jsContent}
                   editorType='text/javascript'
                 />
@@ -310,7 +301,7 @@ export default function EditWidget() {
                 >
                   <Box
                     dangerouslySetInnerHTML={{
-                      __html: visualistation
+                      __html: `<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`
                     }}
                   />
                 </Stack>
@@ -411,7 +402,8 @@ export default function EditWidget() {
                     }}
                   >
                     <CodeMirrorComponent
-                      visualistation={visualistation}
+                      // visualistation={visualistation}
+                      visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
                       language={editorMode}
                       editorType={editorType}
                       tiled={false}

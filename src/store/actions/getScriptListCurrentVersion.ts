@@ -19,4 +19,3 @@ export const getScriptListCurrentVersion =
       return console.log(e);
     }
   };
-//

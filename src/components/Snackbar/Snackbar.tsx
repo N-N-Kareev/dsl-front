@@ -24,10 +24,14 @@ export default function CustomizedSnackbars({ children }: CustomizedSnackbars) {
 
   const StyledMaterialDesignContent = styled(MaterialDesignContent)(() => ({
     '&.notistack-MuiContent-success': {
-      fontFamily: 'Montserrat, sans-serif'
+      fontFamily: 'Montserrat, sans-serif',
+      background: '#B0FE9D',
+      color: 'black'
     },
     '&.notistack-MuiContent-error': {
-      fontFamily: 'Montserrat, sans-serif'
+      fontFamily: 'Montserrat, sans-serif',
+      background: '#FF7179',
+      color: 'black'
     },
     '&.notistack-MuiContent-info': {
       fontFamily: 'Montserrat, sans-serif'

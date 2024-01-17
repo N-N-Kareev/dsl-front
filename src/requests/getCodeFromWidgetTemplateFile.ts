@@ -1,3 +1,7 @@
+import { openSnackBarAction } from '../store/actions/openSnackBar';
+import { SnackType } from '../store/counter/snackBarSlice';
+import { store } from '../store/store';
+
 export const getCodeFromWidgetTemplateFile = async (
   fileId: string,
   setCodeInFile: React.Dispatch<React.SetStateAction<string>>
@@ -22,10 +26,20 @@ export const getCodeFromWidgetTemplateFile = async (
 
       const data = await response.text();
 
-      if (response.status === 200) {
+      if (response.ok) {
         setCodeInFile(data);
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            'File content received successfully',
+            true
+          )
+        );
       }
     } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
       return console.log(e);
     }
   }

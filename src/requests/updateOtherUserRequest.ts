@@ -35,7 +35,7 @@
 
 //       const data = await response.json();
 
-//       if (response.status === 200) {
+//       if (response.ok) {
 //         setEditMode(false);
 //         return data;
 //       } else {
