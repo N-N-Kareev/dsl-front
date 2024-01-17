@@ -81,7 +81,7 @@ const ScriptEditor = () => {
       };
       fetchData();
     }
-  }, [scriptData.fileVersion]);
+  }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
 
   const createFile = async (name: string) => {
     try {

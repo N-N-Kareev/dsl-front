@@ -2,8 +2,7 @@
 
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { Box, Grid, Stack } from '@mui/material';
-import { useEffect, useState } from 'react';
-import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
+import { ChangeEvent, useEffect, useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
@@ -14,7 +13,17 @@ import { getScriptOne } from '@/src/store/actions/getScriptOne';
 import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
-import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
+import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
+import { addScriptFile } from '@/src/requests/addScriptFile';
+import { createCurrentScriptDraftRequest } from '@/src/requests/createCurrentScriptDraft';
+import { getCurrentScript } from '@/src/requests/getCurrentScript';
+import { updateScriptFile } from '@/src/requests/updateScriptFile';
+import { createScriptFile } from '@/src/store/actions/createScriptFile';
+import { getScriptList } from '@/src/store/actions/getScriptList';
+import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
+import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
+import { addScript } from '@/src/store/counter/scriptListSlice';
+import { SnackType } from '@/src/store/counter/snackBarSlice';
 
 export default function EditScript() {
   const [editorMode, setEditorMode] = useState<string>('Startup Script');
@@ -24,33 +33,129 @@ export default function EditScript() {
   const scriptId = searchParams.get('scriptId');
 
   const [departmentId, setDepartmentId] = useState<string>('');
-
+  const [currentId, setCurrentId] = useState('');
+  const scriptDraft = useSelector((state: State) => state.scriptDraft);
+  const [currentPath, setCurrentPath] = useState('/');
+  const [currentDraft, setCurrentDraft] = useState('');
+  const [currentSource, setCurrentSource] = useState('');
+  const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
+  const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
   useEffect(() => {
     const department = searchParams.get('departmentId');
     if (department) {
       setDepartmentId(department);
     }
   }, [searchParams]);
-
   useEffect(() => {
     if (scriptId) {
       store.dispatch(getScriptOne(scriptId));
     }
   }, [scriptId]);
 
-  const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
+  const getScript = async () => {
+    const data = await getCurrentScript(currentId);
+    if (data !== null && data !== undefined) {
+      setJsContent(data);
+    }
+  };
+  const handleFileInputChange = async (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    let fileContent: string | ArrayBuffer | null = '';
+    if (event.target.files) {
+      const file = event.target.files[0];
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (!e.target) return;
+        fileContent = e.target.result;
+        setJsContent(fileContent as string);
+      };
+      reader.readAsText(file);
+      store.dispatch(
+        createScriptFile(file, currentSource, currentPath, currentDraft)
+      );
+    }
+  };
+  useEffect(() => {
+    if (!currentId) return;
+    getScript();
+  }, [currentId]);
 
   useEffect(() => {
-    if (scriptData) {
-      setJsContent(scriptData.content);
+    if (scriptData.id && scriptData.fileVersion) {
+      const fetchData = async () => {
+        try {
+          const draft = await createCurrentScriptDraftRequest(scriptData.id);
+          store.dispatch(
+            getScriptListCurrentVersion(scriptData.id, scriptData.fileVersion)
+          );
+
+          setCurrentDraft(() => draft.draftId);
+          setCurrentSource(() => draft.sourceId);
+        } catch (error) {
+          console.error('Error fetching script files:', error);
+        }
+      };
+      fetchData();
     }
-  }, [scriptData]);
+  }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
+  const createFile = async (name: string) => {
+    try {
+      const emptyFile = new File([], name, { type: 'text/javascript' });
+      const response = await addScriptFile(
+        emptyFile,
+        currentSource,
+        currentPath,
+        currentDraft
+      );
+      store.dispatch(addScript(response.content[0]));
+    } catch (error) {}
+  };
+  useEffect(() => {
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
+  const scriptList = useSelector((state: State) => state.scriptList);
+
+  const scriptInfo = scriptList.find((item) => item.id === currentId);
+
+  const jsContentChange = (value: string) => {
+    setJsContent(value);
+    if (!scriptInfo?.name) return;
+
+    if (timerId) {
+      clearTimeout(timerId);
+    }
+    const newTimerId = setTimeout(() => {
+      updateScriptFile(
+        jsContent,
+        scriptInfo?.name,
+        currentSource,
+        scriptInfo?.path,
+        currentDraft
+      );
+      store.dispatch(
+        openSnackBarAction(SnackType.success, 'Файл обновился', true)
+      );
+    }, 500);
+
+    setTimerId(newTimerId);
+  };
+  useEffect(() => {
+    return () => {
+      if (timerId) {
+        clearTimeout(timerId);
+      }
+    };
+  }, [timerId]);
 
   useEffect(() => {
-    if (departmentId && scriptId) {
-      store.dispatch(createScriptDraftById(departmentId, scriptId));
+    if (scriptDraft.draftId) {
+      store.dispatch(getScriptList(scriptDraft.draftId));
     }
-  }, [departmentId, scriptId]);
+  }, [scriptDraft.draftId]);
 
   return (
     <>
@@ -59,6 +164,7 @@ export default function EditScript() {
         pageName={`Edit script "${scriptData.name}"`}
         // createScript={false}
         content={jsContent}
+        currentDraft={currentDraft}
       />
       <Box
         sx={{
@@ -79,7 +185,14 @@ export default function EditScript() {
             gridTemplateColumns: '1fr 4fr'
           }}
         >
-          <SideBarRedactor title='Script source code' />
+          <SideBarRedactorScript
+            setCurrentId={setCurrentId}
+            handleFileInputChange={handleFileInputChange}
+            createFile={createFile}
+            setCurrentPath={setCurrentPath}
+            currentPath={currentPath}
+            title='Script source code'
+          />
           <Box sx={{ height: '100%', width: '100%' }}>
             <Grid
               sx={{
@@ -149,7 +262,7 @@ export default function EditScript() {
                 >
                   <CodeMirrorScriptComponent
                     jsContent={jsContent}
-                    setJsContent={setJsContent}
+                    setJsContent={jsContentChange}
                   />
                 </Box>
               </Stack>

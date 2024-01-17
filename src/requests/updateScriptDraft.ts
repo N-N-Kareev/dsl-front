@@ -32,6 +32,7 @@ export const updateScriptDraft = async (
         }
       );
       const data= await response.json()
+      console.log({data})
       if (response.ok) {
         store.dispatch(openSnackBarAction(SnackType.success, 'The script has been updated and published', true))
         return data

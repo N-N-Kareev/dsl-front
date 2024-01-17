@@ -28,7 +28,7 @@ export const createCurrentScriptDraftRequest = async (sourceId: string) => {
         store.dispatch(
           openSnackBarAction(SnackType.success, 'Draft script created', true)
         );
-
+          console.log(data)
         return data;
       } else {
         alert(data.message);

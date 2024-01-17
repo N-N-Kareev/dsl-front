@@ -132,6 +132,7 @@ const TabButton = styled(Button)<{ selected?: boolean }>(({ selected }) => ({
   justifyContent: 'center',
   alignItems: 'center',
   textTransform: 'initial',
+  minWidth: '150px',
   gap: '4px',
   backgroundColor: selected ? tabButtonColor.active : tabButtonColor.normal,
   '&.MuiButton-root': {

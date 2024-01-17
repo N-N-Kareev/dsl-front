@@ -11,6 +11,6 @@ export const openSnackBarAction =
     isOpen: boolean
   ): ThunkAction<void, RooteState, unknown, PayloadAction<SnackBar>> =>
    (dispatch): void => {
-    console.log('aaa')
+    
     dispatch(openSnackBar({type, text, isOpen}));
   };

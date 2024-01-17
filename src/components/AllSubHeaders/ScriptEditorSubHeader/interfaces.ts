@@ -4,4 +4,5 @@ export interface ScriptEditorSubHeaderProps {
     fetchData?: (sourceId: string) => void;
     currentDraft?: string;
     scriptName?: string;
+    editMode?:boolean
 }
