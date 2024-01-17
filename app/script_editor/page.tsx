@@ -2,8 +2,7 @@
 
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { Box, Grid, Stack } from '@mui/material';
-import { useEffect, useState } from 'react';
-import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
+import { ChangeEvent, useEffect, useLayoutEffect, useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
@@ -11,14 +10,105 @@ import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';
 import { createScriptDraft } from '@/src/store/actions/createScriptDraft';
+import { addScriptFile } from '@/src/requests/addScriptFile';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { getCurrentScript } from '@/src/requests/getCurrentScript';
+import { createCurrentScriptDraftRequest } from '@/src/requests/createCurrentScriptDraft';
+import { getScriptList } from '@/src/store/actions/getScriptList';
+import { addScript } from '@/src/store/counter/scriptListSlice';
+import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
+import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
+import { createScriptFile } from '@/src/store/actions/createScriptFile';
+import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
+import CustomizedSnackbars from '@/src/components/Snackbar/Snackbar';
 
+export interface ScriptList {
+  contentLength: number;
+  contentType: string;
+  id: string;
+  name: string;
+  path: string;
+}
+
+export interface ScriptListWithFolder extends ScriptList {
+  isFolder?: boolean;
+}
+interface Cache {
+  [key: string]: string;
+}
 const ScriptEditor = () => {
-  const [editorMode, setEditorMode] = useState<string>('Startup Script');
-  const [jsContent, setJsContent] = useState<string>('');
-  const [departmentId, setDepartmentId] = useState<string>('');
-
+  const [editorMode, setEditorMode] = useState('Startup Script');
+  const [jsContent, setJsContent] = useState('');
+  const [departmentId, setDepartmentId] = useState('');
   const searchParams = useSearchParams();
+  const [currentId, setCurrentId] = useState('');
+  const scriptDraft = useSelector((state: State) => state.scriptDraft);
+  const [currentPath, setCurrentPath] = useState('/');
+  const [currentDraft, setCurrentDraft] = useState('');
+  const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
 
+  const handleFileInputChange = async (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    let fileContent: string | ArrayBuffer | null = '';
+    if (event.target.files) {
+      const file = event.target.files[0];
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (!e.target) return;
+        fileContent = e.target.result;
+        setJsContent(fileContent as string);
+      };
+      reader.readAsText(file);
+
+      store.dispatch(
+        createScriptFile(file, scriptDraft.draftId, currentPath, currentDraft)
+      );
+    }
+  };
+  useEffect(() => {
+    if (!currentId) return;
+    const getScript = async () => {
+      const data = await getCurrentScript(currentId);
+      if (data !== null && data !== undefined) {
+        setJsContent(data);
+      }
+    };
+    getScript();
+  }, [currentId]);
+
+  useEffect(() => {
+    if (scriptData.id && scriptData.fileVersion) {
+      const fetchData = async () => {
+        try {
+          const draft = await createCurrentScriptDraftRequest(scriptData.id);
+          store.dispatch(
+            getScriptListCurrentVersion(scriptData.id, scriptData.fileVersion)
+          );
+          setCurrentDraft(draft.draftId);
+        } catch (error) {
+          console.error('Error fetching script files:', error);
+        }
+      };
+      fetchData();
+    }
+  }, [scriptData.fileVersion]);
+
+  const createFile = async (name: string) => {
+    try {
+      const emptyFile = new File([], name, { type: 'text/javascript' });
+      const response = await addScriptFile(
+        emptyFile,
+        scriptDraft.draftId,
+        currentPath,
+        currentDraft
+      );
+      store.dispatch(addScript(response.content[0]));
+    } catch (error) {
+      console.log(error);
+    }
+  };
   useEffect(() => {
     const department = searchParams.get('departmentId');
     if (department) {
@@ -27,24 +117,22 @@ const ScriptEditor = () => {
   }, [searchParams]);
 
   useEffect(() => {
-    setTimeout(() => {
-      alert(
-        'Add the name of the script, the input field is in the info drop-down list, info item.'
-      );
-    }, 1000);
-  }, []);
-
-  useEffect(() => {
     if (departmentId) {
       store.dispatch(createScriptDraft(departmentId));
     }
   }, [departmentId]);
 
+  useEffect(() => {
+    if (scriptDraft.draftId) {
+      store.dispatch(getScriptList(scriptDraft.draftId));
+    }
+  }, [scriptDraft.draftId]);
+
   return (
     <>
       <ScriptEditorSubHeader
+        currentDraft={currentDraft}
         pageName='Create new script'
-        createScript={true}
         content={jsContent}
       />
       <Box
@@ -66,7 +154,14 @@ const ScriptEditor = () => {
             gridTemplateColumns: '1fr 4fr'
           }}
         >
-          <SideBarRedactor title='Script source code' />
+          <SideBarRedactorScript
+            setCurrentId={setCurrentId}
+            handleFileInputChange={handleFileInputChange}
+            createFile={createFile}
+            setCurrentPath={setCurrentPath}
+            currentPath={currentPath}
+            title='Script source code'
+          />
           <Box sx={{ height: '100%', width: '100%' }}>
             <Grid
               sx={{
@@ -135,6 +230,7 @@ const ScriptEditor = () => {
                   }}
                 >
                   <CodeMirrorScriptComponent
+                    // readOnly={}
                     jsContent={jsContent}
                     setJsContent={setJsContent}
                   />

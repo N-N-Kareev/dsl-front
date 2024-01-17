@@ -51,6 +51,9 @@ export default function Scripts(): JSX.Element {
     setScriptsPageData(scriptsReduxData.content);
   }, [filteredData]);
 
+  // useEffect(() => {
+  //   setFilteredData(scriptsReduxData.content);
+  // }, [scriptsReduxData.content]);
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     if (departmentId) {
       store.dispatch(getScripts(value, departmentId));
@@ -61,7 +64,6 @@ export default function Scripts(): JSX.Element {
   if (!departmentId) {
     return <Loading />;
   }
-
   return (
     <>
       <PageSubHeader

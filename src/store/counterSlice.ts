@@ -16,6 +16,8 @@ import { userDraftSlice } from './counter/userDraftSlice';
 import { scriptDraftSlice } from './counter/scriptDraft';
 import { widgetTemplateDraftSlice } from './counter/widgetTemplateDraftSlice';
 import { widgetTemplateFilesSlice } from './counter/widgetTemplateFilesSlice';
+import { scriptListSlice } from './counter/scriptListSlice';
+import { snackBarSlice } from './counter/snackBarSlice';
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -34,5 +36,7 @@ export const rootReducer = combineReducers({
   userDraft: userDraftSlice.reducer,
   scriptDraft: scriptDraftSlice.reducer,
   widgetTemplateDraft: widgetTemplateDraftSlice.reducer,
-  widgetTemplateFiles: widgetTemplateFilesSlice.reducer
+  widgetTemplateFiles: widgetTemplateFilesSlice.reducer,
+  scriptList: scriptListSlice.reducer,
+  snackBar: snackBarSlice.reducer
 });

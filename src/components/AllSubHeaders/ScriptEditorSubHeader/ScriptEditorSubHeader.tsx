@@ -16,17 +16,23 @@ import { useEffect, useState } from 'react';
 import { updateScriptDraft } from '@/src/requests/updateScriptDraft';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
+import { ScriptList } from '@/app/script_editor/page';
+import { getScriptList } from '@/src/store/actions/getScriptList';
+import { store } from '@/src/store/store';
+import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
+import { getScriptOne } from '@/src/store/actions/getScriptOne';
 
 const ScriptEditorSubHeader = ({
   pageName,
-  createScript,
   content,
-  scriptName
+  fetchData,
+  currentDraft
 }: {
   content: string;
   pageName: string;
+  fetchData?: (sourceId: string) => void;
+  currentDraft?: string;
   scriptName?: string;
-  createScript: boolean;
 }) => {
   const router = useRouter();
 
@@ -94,11 +100,19 @@ const ScriptEditorSubHeader = ({
           </TypographyMontserrat500>
         </BackMUIButton>
         <MediumMUIButton
-          onClick={() => {
+          onClick={async () => {
             if (!name) {
               alert('Enter a script name!');
             } else {
-              updateScriptDraft(name, content, scriptDraft.draftId);
+              const id = await updateScriptDraft(
+                name,
+                content,
+                scriptDraft.draftId,
+                currentDraft
+              );
+              if (id.sourceId) {
+                store.dispatch(getScriptOne(id.sourceId));
+              }
             }
           }}
         >

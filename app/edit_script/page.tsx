@@ -57,7 +57,7 @@ export default function EditScript() {
       <ScriptEditorSubHeader
         scriptName={scriptData.name}
         pageName={`Edit script "${scriptData.name}"`}
-        createScript={false}
+        // createScript={false}
         content={jsContent}
       />
       <Box

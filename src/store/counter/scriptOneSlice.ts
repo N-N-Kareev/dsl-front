@@ -13,6 +13,7 @@ export interface ScriptOne {
   createdById: string;
   lastModifiedByName: string;
   createdByName: string;
+  fileVersion:  string
 }
 
 export interface ScriptAction {
@@ -38,7 +39,8 @@ export const scriptOneSlice = createSlice({
     scriptOneStop: (state, action: PayloadAction<ScriptAction>) => {
       const { payload } = action;
       state.containerStatus = 'STOP_ERROR';
-    }
+    },
+
   }
 });
 
