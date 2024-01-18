@@ -27,13 +27,13 @@ export const getRolesRequest = async (departmentId: string) => {
       const data = await response.json();
 
       if (response.ok) {
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'List of roles received successfully',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'List of roles received successfully',
+        //     true
+        //   )
+        // );
         return data;
       }
     } catch (e) {

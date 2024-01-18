@@ -28,13 +28,13 @@ export const getCodeFromWidgetTemplateFile = async (
 
       if (response.ok) {
         setCodeInFile(data);
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'File content received successfully',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'File content received successfully',
+        //     true
+        //   )
+        // );
       }
     } catch (e) {
       store.dispatch(

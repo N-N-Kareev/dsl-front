@@ -28,13 +28,13 @@ export const getScriptsRequest = async (page: number, departmentId: string) => {
 
       const data = await response.json();
       if (response.ok) {
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'List of scripts received successfully',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'List of scripts received successfully',
+        //     true
+        //   )
+        // );
         return data;
       }
     } catch (e) {

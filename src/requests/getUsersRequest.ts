@@ -27,13 +27,13 @@ export const getUsersRequest = async (departmentId: string) => {
       const data = await response.json();
 
       if (response.ok) {
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'User list successfully received',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'User list successfully received',
+        //     true
+        //   )
+        // );
         return data;
       }
     } catch (e) {
