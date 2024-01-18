@@ -24,13 +24,13 @@ export const getToken = async (codeInUrl: string | null) => {
         const data = await response.json();
         sessionStorage.setItem('accessToken', data.access_token);
         // window.location.href = redirectUrl;
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'Token received successfully',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'Token received successfully',
+        //     true
+        //   )
+        // );
       }
     }
   } catch (error) {

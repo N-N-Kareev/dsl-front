@@ -34,7 +34,7 @@ export const createUserDraftWithIdRequest = async (
         store.dispatch(
           openSnackBarAction(
             SnackType.success,
-            'Employee draft has been successfully created',
+            'User draft has been successfully created',
             true
           )
         );

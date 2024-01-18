@@ -37,7 +37,8 @@ export const MyProfileCard = ({
         sx={{
           background: 'rgba(16, 22, 28, 0.50)',
           padding: '40px 40px 40px 91px',
-          gap: '83px'
+          gap: '83px',
+          borderRadius: '6px'
         }}
       >
         <Avatar

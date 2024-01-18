@@ -26,13 +26,13 @@ export const getUserRequest = async () => {
       if (response.ok) {
         sessionStorage.setItem('roleId', data.roleId);
         sessionStorage.setItem('userId', data.id);
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'User data received successfully',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'User data received successfully',
+        //     true
+        //   )
+        // );
         return data;
       }
     } catch (e) {

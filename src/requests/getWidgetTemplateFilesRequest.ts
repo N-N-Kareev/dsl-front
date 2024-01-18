@@ -32,13 +32,13 @@ export const getWidgetTemplateFilesRequest = async (
       const data = await response.json();
 
       if (response.ok) {
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'Widget files received successfully',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'Widget files received successfully',
+        //     true
+        //   )
+        // );
         return data;
       }
     } catch (e) {

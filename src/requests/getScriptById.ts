@@ -24,13 +24,13 @@ export const getScriptById = async (scriptId: string) => {
       const data = await response.json();
 
       if (response.ok) {
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'Script received successfully',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'Script received successfully',
+        //     true
+        //   )
+        // );
         return data;
       }
     } catch (e) {

@@ -35,9 +35,9 @@ export const addScriptFile = async (
 
       const data = await response.json();
       if (response.ok) {
-        store.dispatch(
-          openSnackBarAction(SnackType.success, 'File added successfully', true)
-        );
+        // store.dispatch(
+        //   openSnackBarAction(SnackType.success, 'File added successfully', true)
+        // );
         return data;
       }
     } catch (e) {

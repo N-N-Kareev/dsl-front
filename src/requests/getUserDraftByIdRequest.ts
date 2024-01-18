@@ -27,13 +27,13 @@ export const getUserDraftByIdRequest = async (userDraftId: string) => {
       const data = await response.json();
 
       if (response.ok) {
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'User draft received successfully',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'User draft received successfully',
+        //     true
+        //   )
+        // );
         return data;
       }
     } catch (e) {

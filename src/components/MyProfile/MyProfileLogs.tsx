@@ -1,6 +1,10 @@
 'use client';
 
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import {
+  TableCellLeft,
+  TableCellRight,
+  TypographyMontserrat500
+} from '@/src/styles/muiStyledGlobal';
 import {
   BlueLink,
   TableCellStyled,
@@ -86,16 +90,21 @@ export const MyProfileLogs = () => {
             <TableStyled sx={{ tableLayout: 'fixed' }}>
               <TableHead>
                 <TableRowStyled sx={{ width: '100%', height: '44px' }}>
-                  <TableCellStyled
+                  <TableCellLeft
                     sx={{
                       pl: '34px',
                       width: '20%'
                     }}
                   >
                     Name
-                  </TableCellStyled>
+                  </TableCellLeft>
                   <TableCellStyled align='center'>Date</TableCellStyled>
-                  <TableCellStyled align='center'>Action</TableCellStyled>
+                  <TableCellRight
+                    align='center'
+                    sx={{ paddingLeft: 0 }}
+                  >
+                    Action
+                  </TableCellRight>
                 </TableRowStyled>
               </TableHead>
               <TableBody>
