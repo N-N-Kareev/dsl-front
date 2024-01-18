@@ -2,17 +2,14 @@
 
 import { useEffect, useState } from 'react';
 
-import { Box, Popover, Stack, TextField } from '@mui/material';
+import { Box, Stack, TextField } from '@mui/material';
 
-import { ExitIcon } from '@/public/icons/Exit.icon';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { SunOrMoonIcon } from '@/public/icons/SunOrMoon.icon';
 import { NotificationsIcon } from '@/public/icons/Notifications.icon';
-import { ProfileModal } from '../AllModals/ProfileModal/ProfileModal';
 import { FilterButton, input } from './style';
 import { Filter } from './interfaces';
 import { FilterTwoIcon } from '@/public/icons/FilterTwo.icon';
-import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { SearchIcon } from '@/public/icons/Search.icon';
 import WidgetsMenu from './DepartmentMenu/DepartmentMenu';
 import { scripts } from '../AllModals/SearchModal/constants';
@@ -24,8 +21,6 @@ import { Department } from '@/src/store/counter/departmentsSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ModalItemWorking } from '../AllModals/ProfileModal/style';
-import MyProfile from '@/app/my_profile/page';
 import { PopoverButton } from './ PopoverButton';
 
 export const Header = ({

@@ -5,9 +5,7 @@ import { Stack } from '@mui/system';
 import { useEffect, useState } from 'react';
 import { ModalItemWorking } from '../AllModals/ProfileModal/style';
 import { sanitizePath } from '@/src/helpers/basePrefix';
-import { redirect, useRouter, useSearchParams } from 'next/navigation';
-import { type } from 'os';
-import path from 'path';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export const PopoverButton = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -47,7 +45,6 @@ export const PopoverButton = () => {
   ];
   return (
     <>
-      {' '}
       <IconButtonWithoutBackground
         onClick={handleClick}
         disableTouchRipple={true}
