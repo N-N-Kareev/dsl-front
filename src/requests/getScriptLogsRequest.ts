@@ -27,13 +27,13 @@ export const getScriptLogsRequest = async (scriptId: string) => {
       const data = await response.json();
 
       if (response.ok) {
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'Script logs successfully received',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'Script logs successfully received',
+        //     true
+        //   )
+        // );
         return data;
       }
     } catch (e) {

@@ -24,13 +24,13 @@ export const checkRole = async () => {
       const data = await response.json();
 
       if (response.ok) {
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'Role successfully received',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'Role successfully received',
+        //     true
+        //   )
+        // );
         return data;
       }
     } catch (e) {
