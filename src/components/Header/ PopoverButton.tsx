@@ -2,8 +2,12 @@ import { ExitIcon } from '@/public/icons/Exit.icon';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { Popover } from '@mui/material';
 import { Stack } from '@mui/system';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ModalItemWorking } from '../AllModals/ProfileModal/style';
+import { sanitizePath } from '@/src/helpers/basePrefix';
+import { redirect, useRouter, useSearchParams } from 'next/navigation';
+import { type } from 'os';
+import path from 'path';
 
 export const PopoverButton = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -17,14 +21,27 @@ export const PopoverButton = () => {
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popper' : undefined;
 
+  const [departmentId, setDepartmentId] = useState<string>('');
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
   const logout = () => {
-    const loginUrl = String(process.env.NEXT_PUBLIC_LOGIN_URL);
+    const logout = String(process.env.NEXT_PUBLIC_LOGOUT);
     sessionStorage.clear();
-    window.location.href = loginUrl;
+    window.location.href = logout;
+  };
+  const router = useRouter();
+  const myProfile = () => {
+    router.push(sanitizePath(`/my_profile?departmentId=${departmentId}`));
   };
 
   const buttons = [
-    { name: 'My profile', function: () => {} },
+    { name: 'My profile', function: myProfile },
     { name: 'Setting', function: () => {} },
     { name: 'Exit', function: logout }
   ];
