@@ -25,13 +25,13 @@ export const createCurrentScriptDraftRequest = async (sourceId: string) => {
 
       const data = await response.json();
       if (response.ok) {
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'The script draft has been successfully created',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'The script draft has been successfully created',
+        //     true
+        //   )
+        // );
         return data;
       }
     } catch (e) {
