@@ -11,7 +11,8 @@ import {
   TableCellStyled,
   TableRowStyled,
   TableStyled,
-  TableWrapperBox
+  TableWrapperBox,
+  TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { useState } from 'react';
@@ -39,10 +40,10 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
 
   return (
     <TableWrapperBox>
-      <TableContainer>
+      <TableContainer sx={{ width: 'calc(100% - 4px)' }}>
         <TableStyled sx={{ borderSpacing: '0' }}>
           <TableHead>
-            <TableRowStyled>
+            <TableRowStyled sx={{ height: '44px' }}>
               {titles.map((fieldName, key) =>
                 key === 0 ? (
                   <TableCellLeft
@@ -52,7 +53,11 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                       width: '25%'
                     }}
                   >
-                    {fieldName}
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {fieldName}
+                    </TypographyMontserrat500>
                   </TableCellLeft>
                 ) : key === titles.length - 1 ? (
                   <TableCellRight
@@ -60,7 +65,11 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                     align='center'
                     sx={{ textTransform: 'initial', width: '15%', pl: '0' }}
                   >
-                    {fieldName}
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {fieldName}
+                    </TypographyMontserrat500>
                   </TableCellRight>
                 ) : (
                   <TableCellStyled
@@ -71,7 +80,11 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                       width: '12%'
                     }}
                   >
-                    {fieldName}
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {fieldName}
+                    </TypographyMontserrat500>
                   </TableCellStyled>
                 )
               )}
@@ -135,19 +148,31 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                   align='center'
                   sx={{ width: '12%', height: '64px' }}
                 >
-                  {formatedDate(row.createdTimestamp)}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedDate(row.createdTimestamp)}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
                   sx={{ width: '12%', height: '64px' }}
                 >
-                  {formatedDate(row.lastModifiedTimestamp)}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedDate(row.lastModifiedTimestamp)}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
                   sx={{ width: '12%', height: '64px' }}
                 >
-                  {row.lastModifiedByName}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {row.lastModifiedByName}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
@@ -173,7 +198,11 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                   align='center'
                   sx={{ width: '12%', height: '64px' }}
                 >
-                  Deals
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    Deals
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'

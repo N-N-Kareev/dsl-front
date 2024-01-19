@@ -53,25 +53,39 @@ export const DashboardsTable = ({
 
   return (
     <TableWrapperBox>
-      <TableContainer>
+      <TableContainer sx={{ width: 'calc(100% - 4px)' }}>
         <TableStyled sx={{ borderSpacing: '0' }}>
           <TableHead>
-            <TableRowStyled>
-              <TableCellLeft sx={{ width: '17%' }}>Name</TableCellLeft>
+            <TableRowStyled sx={{ height: '44px' }}>
+              <TableCellLeft sx={{ width: '17%' }}>
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  {'Name'}
+                </TypographyMontserrat500>
+              </TableCellLeft>
               {titles.map((item, index) => (
                 <TableCellStyled
                   key={index}
                   align='center'
                   sx={{ width: '10.5%' }}
                 >
-                  {item}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {item}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
               ))}
               <TableCellRight
                 align='center'
-                sx={{ width: '20%' }}
+                sx={{ width: '14%' }}
               >
-                Number of widgets
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  Number of widgets
+                </TypographyMontserrat500>
               </TableCellRight>
             </TableRowStyled>
           </TableHead>
@@ -135,25 +149,41 @@ export const DashboardsTable = ({
                   align='center'
                   sx={{ width: '10.5%' }}
                 >
-                  {formatedDate(row.createdTimestamp)}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedDate(row.createdTimestamp)}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
                   sx={{ width: '10.5%' }}
                 >
-                  {formatedDate(row.lastModifiedTimestamp)}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedDate(row.lastModifiedTimestamp)}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
                   sx={{ width: '10.5%' }}
                 >
-                  {row.lastModifiedByName}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {row.lastModifiedByName}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
                   sx={{ width: '10.5%' }}
                 >
-                  Deals
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    Deals
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
@@ -182,7 +212,7 @@ export const DashboardsTable = ({
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ width: '20%' }}
+                  sx={{ width: '14%' }}
                 >
                   <GridBox>
                     <NumberBox>

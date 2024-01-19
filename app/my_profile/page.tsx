@@ -14,6 +14,7 @@ import { State } from '@/src/store/initialState';
 import { getUser } from '@/src/store/actions/getUser';
 import { User } from '@/src/store/counter/userSlice';
 import { checkRole } from '@/src/requests/checkRole';
+import { Stack } from '@mui/material';
 
 export default function MyProfile(): JSX.Element {
   const [role, setRole] = useState<string>('');
@@ -48,10 +49,10 @@ export default function MyProfile(): JSX.Element {
           }
         }}
       >
-        <Box
+        <Stack
           sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
+            flexDirection: 'row',
+            justifyContent: 'start',
             alignItems: 'center',
             padding: '42px 40px 43px 40px'
           }}
@@ -59,7 +60,7 @@ export default function MyProfile(): JSX.Element {
           <TypographyMontserrat500 sx={{ fontSize: '32px' }}>
             My profile
           </TypographyMontserrat500>
-        </Box>
+        </Stack>
         <MyProfileCard
           user={user}
           role={role}

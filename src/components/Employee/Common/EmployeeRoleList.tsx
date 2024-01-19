@@ -50,7 +50,11 @@ export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
                   borderRadius: '6px 6px 0 0'
                 }}
               >
-                List of roles
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  List of roles
+                </TypographyMontserrat500>
               </TableCellStyled>
             </TableRowStyled>
           </TableHead>
