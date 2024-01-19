@@ -67,11 +67,10 @@ export const EditProfileModal = ({
   };
 
   const handleChangePhone = (e: ChangeEvent<HTMLInputElement>) => {
-    let inputValue = e.target.value.replace(/[^\d+]/g, ''); // Оставляем только цифры и символ "+"
+    let inputValue = e.target.value.replace(/[^\d+]/g, '');
     const maxLengthWithPlus = 12;
     const maxLengthWithoutPlus = 11;
 
-    // Обрезаем ввод до максимальной длины
     if (inputValue.startsWith('+')) {
       inputValue = inputValue.slice(0, maxLengthWithPlus);
     } else {
