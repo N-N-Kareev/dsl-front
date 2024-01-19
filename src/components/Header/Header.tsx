@@ -4,15 +4,12 @@ import { useEffect, useState } from 'react';
 
 import { Box, Stack, TextField } from '@mui/material';
 
-import { ExitIcon } from '@/public/icons/Exit.icon';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { SunOrMoonIcon } from '@/public/icons/SunOrMoon.icon';
 import { NotificationsIcon } from '@/public/icons/Notifications.icon';
-import { ProfileModal } from '../AllModals/ProfileModal/ProfileModal';
 import { FilterButton, input } from './style';
 import { Filter } from './interfaces';
 import { FilterTwoIcon } from '@/public/icons/FilterTwo.icon';
-import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { SearchIcon } from '@/public/icons/Search.icon';
 import WidgetsMenu from './DepartmentMenu/DepartmentMenu';
 import { scripts } from '../AllModals/SearchModal/constants';
@@ -24,6 +21,7 @@ import { Department } from '@/src/store/counter/departmentsSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { PopoverButton } from './ PopoverButton';
 
 export const Header = ({
   openSearch,
@@ -36,7 +34,6 @@ export const Header = ({
   useDepartmentMenu?: boolean;
   addDepartmentButton?: boolean;
 }) => {
-  const [open, setOpen] = useState<boolean>(false);
   const [search, setSearch] = useState<boolean>(false);
   const [searchValue, setSearchValue] = useState('');
   const [filter, setFilter] = useState<Filter[] | null>(null);
@@ -70,7 +67,7 @@ export const Header = ({
     }
   }, [filter]);
 
-  const handleOpen = () => setOpen(true);
+  // const handleOpen = () => setOpen(true);
 
   const handleSearchOpen = () => {
     setBarOpen(false);
@@ -194,12 +191,7 @@ export const Header = ({
           <ArrowUpIcon />
         </Stack>
         <NotificationsIcon />
-        <IconButtonWithoutBackground
-          onClick={handleOpen}
-          disableTouchRipple={true}
-        >
-          <ExitIcon />
-        </IconButtonWithoutBackground>
+        <PopoverButton />
       </Stack>
       {openSearch ? (
         <SearchModal
@@ -210,11 +202,77 @@ export const Header = ({
           handleInputChange={handleInputChange}
         />
       ) : null}
-
-      <ProfileModal
-        open={open}
-        setOpen={setOpen}
-      />
     </Stack>
   );
 };
+
+// export const ActivatesButtonList = ({
+//   setFilter,
+//   componentList,
+//   filter
+// }: ActivatesButtonListProps) => {
+// const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+// const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+//   setAnchorEl(anchorEl ? null : event.currentTarget);
+// };
+// const handleClose = () => {
+//   setAnchorEl(null);
+// };
+
+// const open = Boolean(anchorEl);
+// const id = open ? 'simple-popper' : undefined;
+//   return (
+//     <>
+//       <SimpleMUIButton
+//         isicon
+//         onClick={handleClick}
+//       >
+//         <ThreeDots />
+//       </SimpleMUIButton>
+// <Popover
+//   id={id}
+//   open={open}
+//   anchorEl={anchorEl}
+//   onClose={handleClose}
+//   anchorOrigin={{
+//     vertical: 'bottom',
+//     horizontal: 'right'
+//   }}
+//   PaperProps={{
+//     sx: {
+//       backgroundColor: 'transparent'
+//     }
+//   }}
+// >
+//   <Stack
+//     flexDirection={'column'}
+//     sx={{
+//       width: '278px',
+//       padding: '12px 0',
+//       borderRadius: '10px',
+//       backgroundColor: 'rgba(16, 22, 28)',
+//       border: '1px solid rgba(255, 255, 255, 0.15)'
+//     }}
+//   >
+//     {componentList.map((item, index) => (
+//       <ModalItemWorking
+//         selected={filter === item}
+//         key={index}
+//         onClick={(e) => {
+//           setFilter(item);
+//           handleClick(e);
+//         }}
+//         sx={{
+//           cursor: 'pointer',
+//           p: '10px 0px 10px 24px',
+//           textTransform: 'capitalize'
+//         }}
+//       >
+//         {item}
+//       </ModalItemWorking>
+//     ))}
+//   </Stack>
+// </Popover>
+//     </>
+//   );
+// };
