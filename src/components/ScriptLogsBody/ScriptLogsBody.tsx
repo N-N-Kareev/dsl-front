@@ -27,10 +27,11 @@ const ScriptLogsBody = ({
     setOpenModal((prev) => !prev);
   };
 
-  const logs = scriptLogs?.filter((item) => item.streamType === 'STDIN');
+  const logs = scriptLogs?.filter(
+    (item) => item.streamType === 'STDOUT' || item.streamType === 'STDIN'
+  );
 
   const errorLogs = scriptLogs?.filter((item) => item.streamType === 'STDERR');
-
   return (
     <Stack
       direction={'column'}
@@ -42,15 +43,15 @@ const ScriptLogsBody = ({
         marginBottom: '100px'
       }}
     >
-      <ScriptWidgetModal
+      {/* <ScriptWidgetModal
         openModal={open}
         handleClose={() => setOpen((prev) => !prev)}
-      />
+      /> */}
 
       <LogsModal
         type={stateButton}
         open={openModal}
-        scriptLogs={errorLogs}
+        scriptLogs={stateButton === 'Logs' ? logs : errorLogs}
         scriptData={scriptData}
         toggleModal={toggleModal}
       />

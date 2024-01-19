@@ -70,7 +70,7 @@ const ScriptTerminal = ({
               whiteSpace: 'pre'
             }}
           >
-            The script has no logs
+            The script has no {mode}
           </TypographyMontserrat500>
         )}
       </Box>

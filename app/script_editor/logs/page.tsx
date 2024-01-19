@@ -36,7 +36,6 @@ const ScriptLogs = () => {
 
   const scriptLogs: LogsData = useSelector((state: State) => state.scriptLogs);
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
-
   if (!scriptLogs || !scriptData) {
     return <Loading />;
   }
