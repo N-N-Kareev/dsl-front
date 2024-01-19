@@ -21,7 +21,6 @@ export const LogsModal = ({
   scriptLogs,
   scriptData
 }: LogsModal) => {
-  console.log(scriptLogs);
   return (
     <Modal
       open={open}

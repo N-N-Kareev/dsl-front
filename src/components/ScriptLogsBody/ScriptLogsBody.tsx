@@ -27,7 +27,9 @@ const ScriptLogsBody = ({
     setOpenModal((prev) => !prev);
   };
 
-  const logs = scriptLogs?.filter((item) => item.streamType === 'STDOUT');
+  const logs = scriptLogs?.filter(
+    (item) => item.streamType === 'STDOUT' || item.streamType === 'STDIN'
+  );
 
   const errorLogs = scriptLogs?.filter((item) => item.streamType === 'STDERR');
   return (
