@@ -5,7 +5,8 @@ import {
   TableCellStyled,
   TableRowStyled,
   TableStyled,
-  TableWrapperBox
+  TableWrapperBox,
+  TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
@@ -20,37 +21,68 @@ export const StorageListTable = ({
 }): JSX.Element => {
   return (
     <TableWrapperBox>
-      <TableContainer>
+      <TableContainer sx={{ width: 'calc(100% - 4px)' }}>
         <TableStyled sx={{ borderSpacing: '0' }}>
           <TableHead>
             <TableRowStyled sx={{ height: '44px' }}>
-              <TableCellLeft sx={{ width: '20%' }}>Name</TableCellLeft>
+              <TableCellLeft sx={{ width: '20%' }}>
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  Name
+                </TypographyMontserrat500>
+              </TableCellLeft>
 
               <TableCellStyled
                 sx={{ width: '16%' }}
                 align='center'
               >
-                Created date
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  Created date
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 sx={{ width: '16%' }}
                 align='center'
               >
-                Modified date
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  Modified date
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 sx={{ width: '16%' }}
                 align='center'
               >
-                Modified by
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  Modified by
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 sx={{ width: '16%' }}
                 align='center'
               >
-                Type
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  Type
+                </TypographyMontserrat500>
               </TableCellStyled>
-              <TableCellRight sx={{ width: '16%' }}>Group</TableCellRight>
+              <TableCellRight
+                sx={{ width: '16%' }}
+                align='center'
+              >
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  Group
+                </TypographyMontserrat500>
+              </TableCellRight>
             </TableRowStyled>
           </TableHead>
         </TableStyled>
@@ -100,28 +132,51 @@ export const StorageListTable = ({
                   align='center'
                   sx={{ height: '64px', width: '16%' }}
                 >
-                  {formatedDate(row.createdTimestamp)}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedDate(row.createdTimestamp)}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
                   sx={{ height: '64px', width: '16%' }}
                 >
-                  {formatedDate(row.lastModifiedTimestamp)}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedDate(row.lastModifiedTimestamp)}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
                   sx={{ height: '64px', width: '16%' }}
                 >
-                  {row.lastModifiedByName}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {row.lastModifiedByName}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
                   sx={{ height: '64px', width: '16%' }}
                 >
-                  {row.type}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {row.type}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
-                <TableCellStyled sx={{ paddingLeft: '40px', width: '16%' }}>
-                  Deals
+                <TableCellStyled
+                  sx={{ width: '16%' }}
+                  align='center'
+                >
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    Deals
+                  </TypographyMontserrat500>
                 </TableCellStyled>
               </TableRowStyled>
             ))}

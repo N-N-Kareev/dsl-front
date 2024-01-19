@@ -6,7 +6,8 @@ import {
   TableStyled,
   TableRowStyled,
   TableCellStyled,
-  BlueLink
+  BlueLink,
+  TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody } from '@mui/material';
 
@@ -31,7 +32,11 @@ export const ActivitiesTableAll = ({
                   width: '15%'
                 }}
               >
-                Name
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  {'Name'}
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 sx={{
@@ -39,7 +44,11 @@ export const ActivitiesTableAll = ({
                 }}
                 align='center'
               >
-                Type
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  {'Type'}
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 sx={{
@@ -47,14 +56,22 @@ export const ActivitiesTableAll = ({
                 }}
                 align='center'
               >
-                Date
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  {'Date'}
+                </TypographyMontserrat500>
               </TableCellStyled>
               {isAdmin && (
                 <TableCellStyled
                   align='center'
                   sx={{ width: `calc(85%/${rowCount})` }}
                 >
-                  Employee
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: 'white' }}
+                  >
+                    {'Employee'}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
               )}
               <TableCellStyled
@@ -64,7 +81,11 @@ export const ActivitiesTableAll = ({
                 }}
                 align='center'
               >
-                Action
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  {'Action'}
+                </TypographyMontserrat500>
               </TableCellStyled>
             </TableRowStyled>
           </TableHead>
@@ -113,7 +134,11 @@ export const ActivitiesTableAll = ({
                   }}
                   align='center'
                 >
-                  {item.entity}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {item.entity}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   sx={{
@@ -121,21 +146,33 @@ export const ActivitiesTableAll = ({
                   }}
                   align='center'
                 >
-                  {formatedDate(item.createdTimestamp)}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedDate(item.createdTimestamp)}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 {isAdmin && (
                   <TableCellStyled
                     align='center'
                     sx={{ width: `calc(85%/${rowCount})` }}
                   >
-                    {item.createdByName}
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {item.createdByName}
+                    </TypographyMontserrat500>
                   </TableCellStyled>
                 )}
                 <TableCellStyled
                   align='center'
                   sx={{ width: `calc(85%/${rowCount})` }}
                 >
-                  {item.action}
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {item.action}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
               </TableRowStyled>
             ))}

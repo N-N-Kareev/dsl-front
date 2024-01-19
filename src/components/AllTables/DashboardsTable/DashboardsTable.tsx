@@ -190,7 +190,12 @@ export const DashboardsTable = ({
                   sx={{ width: '10.5%' }}
                 >
                   <GridBox>
-                    <NumberBox>{row.rows}</NumberBox>x
+                    <NumberBox>{row.rows}</NumberBox>
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      x
+                    </TypographyMontserrat500>
                     <NumberBox>{row.columns}</NumberBox>
                     <IconButtonWithoutBackground
                       onClick={() => {

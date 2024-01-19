@@ -34,13 +34,17 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
             flexDirection: 'row',
             paddingLeft: `${paddingLeft}px`,
             width: `calc(30% - ${paddingLeft})`,
-            height: '64px',
-            backgroundColor: 'red'
+            height: '64px'
           }}
         >
           {chidlren && (
             <IconButton
-              sx={{ height: '20px' }}
+              sx={{
+                height: '20px',
+                '&:hover': {
+                  background: 'none'
+                }
+              }}
               onClick={() => setOpen((prev) => !prev)}
             >
               {open ? (

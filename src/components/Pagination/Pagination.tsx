@@ -17,7 +17,7 @@ export const Pagination = ({
   return (
     <Stack
       sx={{
-        height: '84px',
+        height: '44px',
         alignItems: 'center',
         justifyContent: 'center'
       }}
