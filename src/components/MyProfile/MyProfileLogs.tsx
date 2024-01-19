@@ -95,14 +95,28 @@ export const MyProfileLogs = () => {
                       width: '20%'
                     }}
                   >
-                    Name
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: 'white' }}
+                    >
+                      Name
+                    </TypographyMontserrat500>
                   </TableCellLeft>
-                  <TableCellStyled align='center'>Date</TableCellStyled>
+                  <TableCellStyled align='center'>
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: 'white' }}
+                    >
+                      Date
+                    </TypographyMontserrat500>
+                  </TableCellStyled>
                   <TableCellRight
                     align='center'
                     sx={{ paddingLeft: 0 }}
                   >
-                    Action
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: 'white' }}
+                    >
+                      Action
+                    </TypographyMontserrat500>
                   </TableCellRight>
                 </TableRowStyled>
               </TableHead>

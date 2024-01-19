@@ -67,7 +67,11 @@ export const EmployeeTable = ({
                     width: '25%'
                   }}
                 >
-                  Name
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: 'white' }}
+                  >
+                    Name
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   sx={{
@@ -75,7 +79,11 @@ export const EmployeeTable = ({
                     width: '25%'
                   }}
                 >
-                  Creation Date
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: 'white' }}
+                  >
+                    Creation Date
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   sx={{
@@ -83,7 +91,11 @@ export const EmployeeTable = ({
                     width: '25%'
                   }}
                 >
-                  Expiration Date
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: 'white' }}
+                  >
+                    Expiration Date
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   sx={{
@@ -91,7 +103,11 @@ export const EmployeeTable = ({
                     width: '25%'
                   }}
                 >
-                  Role
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: 'white' }}
+                  >
+                    Role
+                  </TypographyMontserrat500>
                 </TableCellStyled>
               </TableRowStyled>
             </TableHead>

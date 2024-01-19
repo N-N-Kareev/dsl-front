@@ -1,7 +1,11 @@
 'use client';
 
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
-import { TableRowStyled, TableCellStyled } from '@/src/styles/muiStyledGlobal';
+import {
+  TableRowStyled,
+  TableCellStyled,
+  TypographyMontserrat500
+} from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/system';
 import { useEffect, useState } from 'react';
 import { Box, IconButton } from '@mui/material';
@@ -138,7 +142,9 @@ export const DataAccessTableDashboardRow = ({
                 <ArrowRightIcon sx={{ color: 'white' }} />
               )}
             </IconButton>
-            {children.name}
+            <TypographyMontserrat500 sx={{ fontSize: '16px', color: 'white' }}>
+              {children.name}
+            </TypographyMontserrat500>
           </Stack>
         </TableCellStyled>
         <TableCellStyled

@@ -60,7 +60,7 @@ export const ComponentAccessTable = ({
       >
         <Table>
           <TableHead>
-            <TableRowStyled>
+            <TableRowStyled sx={{ height: '44px' }}>
               <TableCellStyled
                 align='left'
                 sx={{
@@ -68,13 +68,21 @@ export const ComponentAccessTable = ({
                   width: '60%'
                 }}
               >
-                Object
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  Object
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 align='center'
                 sx={{ width: '40%' }}
               >
-                Create
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  Create
+                </TypographyMontserrat500>
               </TableCellStyled>
             </TableRowStyled>
           </TableHead>
@@ -103,7 +111,11 @@ export const ComponentAccessTable = ({
                   <TableCellStyled
                     sx={{ paddingLeft: '37px', width: '60%', height: '64px' }}
                   >
-                    {item.object}
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {item.object}
+                    </TypographyMontserrat500>
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'
