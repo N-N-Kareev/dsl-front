@@ -17,15 +17,18 @@ import { Avatar, Box, Button, Modal, Stack } from '@mui/material';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import backgroundImage from '../../../../public/images/dashedBorder.png';
+import { StyledBackdrop } from '@/public/style';
 
 export const EditProfileModal = ({
   open,
   userRole,
-  handleClose
+  handleClose,
+  avatar
 }: {
   open: boolean;
   userRole: string;
   handleClose: () => void;
+  avatar: string | undefined;
 }): JSX.Element => {
   const userDraft = useSelector((state: State) => state.userDraft);
 
@@ -34,6 +37,7 @@ export const EditProfileModal = ({
   const [phone, setPhone] = useState('');
   const [lastName, setLastName] = useState('');
   const [role, setRole] = useState('');
+  const [openAvatar, setOpenAvatar] = useState<boolean>(false);
 
   const [userAvatar, setUserAvatar] = useState<string>('');
 
@@ -43,7 +47,16 @@ export const EditProfileModal = ({
     setPhone(userDraft.phone || '');
     setLastName(userDraft.lastName || '');
     setRole(userRole || '');
-  }, [open, userDraft, userRole]);
+    if (avatar) {
+      setUserAvatar(avatar);
+    }
+  }, [open, userDraft, userRole, avatar]);
+
+  useEffect(() => {
+    if (userAvatar || avatar) {
+      setOpenAvatar(true);
+    }
+  }, [userAvatar, avatar]);
 
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
@@ -54,7 +67,18 @@ export const EditProfileModal = ({
   };
 
   const handleChangePhone = (e: ChangeEvent<HTMLInputElement>) => {
-    setPhone(e.target.value);
+    let inputValue = e.target.value.replace(/[^\d+]/g, ''); // Оставляем только цифры и символ "+"
+    const maxLengthWithPlus = 12;
+    const maxLengthWithoutPlus = 11;
+
+    // Обрезаем ввод до максимальной длины
+    if (inputValue.startsWith('+')) {
+      inputValue = inputValue.slice(0, maxLengthWithPlus);
+    } else {
+      inputValue = inputValue.slice(0, maxLengthWithoutPlus);
+    }
+
+    setPhone(inputValue);
   };
 
   const handleLastName = (e: ChangeEvent<HTMLInputElement>) => {
@@ -78,6 +102,7 @@ export const EditProfileModal = ({
     <Modal
       open={open}
       onClose={handleClose}
+      BackdropComponent={StyledBackdrop}
     >
       <Stack
         alignItems={'center'}
@@ -106,7 +131,7 @@ export const EditProfileModal = ({
             sx={{ width: '100%' }}
             justifyContent={'center'}
           >
-            {userAvatar ? (
+            {userAvatar && openAvatar ? (
               <Stack
                 direction={'row'}
                 sx={{}}
@@ -123,6 +148,9 @@ export const EditProfileModal = ({
                     position: 'relative',
                     right: '20px',
                     paddingLeft: '1px'
+                  }}
+                  onClick={() => {
+                    setOpenAvatar(false);
                   }}
                 >
                   <CrossIcon />
@@ -236,6 +264,7 @@ export const EditProfileModal = ({
               E-mail
             </TypographyMontserrat500>
             <TextFieldConfCustom
+              type='email'
               placeholder='Enter e-mail'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
@@ -256,6 +285,7 @@ export const EditProfileModal = ({
               Phone number
             </TypographyMontserrat500>
             <TextFieldConfCustom
+              type='tel'
               placeholder='Enter phone number'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'

@@ -18,7 +18,6 @@ import { UsersData } from '@/src/store/counter/usersSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { Loading } from '../../Loading/Loading';
-import { RolesData } from '@/src/store/counter/rolesSlice';
 
 interface EmployeeTableProps {
   openModal: (value: boolean) => void;
@@ -126,7 +125,6 @@ export const EmployeeTable = ({
                     ' ' +
                     item.lastName.toLowerCase();
                   const search = searchValue.toLowerCase();
-                  console.log(lowerCase, search);
                   return lowerCase.includes(search);
                 })
                 .map((userItem, key) => (

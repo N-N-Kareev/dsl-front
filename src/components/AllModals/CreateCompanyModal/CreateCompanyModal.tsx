@@ -14,6 +14,7 @@ import {
 import { Modal, Stack } from '@mui/material';
 import { ChangeEvent, useRef, useState } from 'react';
 import { addCompanyLogo } from '@/src/requests/addCompanyLogo';
+import { StyledBackdrop } from '@/public/style';
 
 export const CreateCompanyModal = ({
   openModal,
@@ -65,6 +66,7 @@ export const CreateCompanyModal = ({
       onClose={() => {}}
       hideBackdrop={singlePage}
       disableAutoFocus={singlePage}
+      BackdropComponent={StyledBackdrop}
     >
       <Stack
         alignItems={'center'}

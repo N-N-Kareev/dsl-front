@@ -5,6 +5,7 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 import { BackMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
+import { StyledBackdrop } from '@/public/style';
 
 interface RemoveModalProps {
   openModal: boolean;
@@ -17,6 +18,7 @@ export const RemoveModal = (props: RemoveModalProps) => {
     <Modal
       open={openModal}
       onClose={handleCloseModal}
+      BackdropComponent={StyledBackdrop}
     >
       <Stack
         alignItems={'flex-start'}

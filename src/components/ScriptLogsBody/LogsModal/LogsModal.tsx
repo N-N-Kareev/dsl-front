@@ -4,6 +4,7 @@ import ScriptTerminal from '../ScriptTerminal/ScriptTerminal';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { Log } from '@/src/store/counter/scriptLogsSlice';
 import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
+import { StyledBackdrop } from '@/public/style';
 
 interface LogsModal {
   open: boolean;
@@ -24,6 +25,7 @@ export const LogsModal = ({
     <Modal
       open={open}
       onClose={toggleModal}
+      BackdropComponent={StyledBackdrop}
     >
       <Stack
         alignItems={'center'}

@@ -1,5 +1,6 @@
 import { Box, Modal } from '@mui/material';
 import { ModalDashboard } from './ModalDashboard';
+import { StyledBackdrop } from '@/public/style';
 
 const AddDashboardModal = ({
   openModal,
@@ -12,6 +13,7 @@ const AddDashboardModal = ({
     <Modal
       open={openModal}
       onClose={handleCloseModal}
+      BackdropComponent={StyledBackdrop}
     >
       <Box
         sx={{
