@@ -23,7 +23,7 @@ export default function ViewingDashboardPage(): JSX.Element {
           '&::-webkit-scrollbar': {
             display: 'none'
           },
-
+          mb: '20px',
           padding: '0px 82px 82px 40px'
         }}
       >
