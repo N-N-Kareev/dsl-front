@@ -121,8 +121,12 @@ export const EmployeeTable = ({
             <TableBody>
               {users.content
                 ?.filter((item) => {
-                  const lowerCase = item.lastName.toLowerCase();
+                  const lowerCase =
+                    item.firstName.toLowerCase() +
+                    ' ' +
+                    item.lastName.toLowerCase();
                   const search = searchValue.toLowerCase();
+                  console.log(lowerCase, search);
                   return lowerCase.includes(search);
                 })
                 .map((userItem, key) => (
