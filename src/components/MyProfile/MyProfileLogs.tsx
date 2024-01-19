@@ -51,7 +51,6 @@ export const MyProfileLogs = () => {
   const activities: ActivitieData = useSelector(
     (state: State) => state.activities
   );
-
   const slicedActivities = activities.content?.slice(0, 3);
 
   if (!slicedActivities) {
@@ -75,7 +74,7 @@ export const MyProfileLogs = () => {
           </TypographyMontserrat500>
           <BlueLink
             sx={{ '&:hover': { cursor: 'pointer' } }}
-            href={sanitizePath('my_profile/activities')}
+            href={sanitizePath('/my_profile/activities')}
           >
             <TypographyMontserrat500
               sx={{ fontSize: '14px', color: '#4170FF' }}
