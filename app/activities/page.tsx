@@ -13,6 +13,9 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { Loading } from '@/src/components/Loading/Loading';
 import { checkRole } from '@/src/requests/checkRole';
+import { getActivityMetadataAction } from '@/src/store/actions/getActivityMetadataAction';
+import { getUsers } from '@/src/store/actions/getUsers';
+import { useSearchParams } from 'next/navigation';
 
 const componentList = [
   'ALL',
@@ -34,9 +37,30 @@ const componentList = [
 ];
 
 export default function Activities() {
+  const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('ALL');
   const [dataPage, setDataPage] = useState<Activitie[]>([]);
   const [filteredData, setFilteredData] = useState<Activitie[]>([]);
+  const [departmentId, setDepartmentId] = useState<string>('');
+  const [action, setAction] = useState<string>('');
+  const [employee, setEmployee] = useState<string>('');
+  const [employeeId, setEmployeeId] = useState<string>('');
+  const [fromDate, setFromDate] = useState<string>('');
+  const [toDate, setToDate] = useState<string>('');
+
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const department = searchParams.get('departmentId');
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(getUsers(departmentId));
+    }
+  }, [departmentId]);
 
   const [role, setRole] = useState<string>('');
 
@@ -56,7 +80,23 @@ export default function Activities() {
   }, []);
 
   useEffect(() => {
-    store.dispatch(getActivities(1, role === 'Administrator', filter));
+    if (role) {
+      store.dispatch(getActivityMetadataAction(role === 'Administrator'));
+    }
+  }, [role]);
+
+  useEffect(() => {
+    store.dispatch(
+      getActivities(
+        1,
+        role === 'Administrator',
+        filter,
+        action,
+        employeeId,
+        fromDate,
+        toDate
+      )
+    );
   }, [filter]);
 
   const activities: ActivitieData = useSelector(
@@ -74,7 +114,10 @@ export default function Activities() {
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    store.dispatch(getActivities(value, true, filter));
+    setPage(value);
+    store.dispatch(
+      getActivities(value, true, filter, action, employeeId, fromDate, toDate)
+    );
   };
 
   if (!activities) {
@@ -85,11 +128,24 @@ export default function Activities() {
     <>
       <Stack sx={{ p: '40px 40px 24px 40px' }}>
         <ActivitiesHeader
-          isAllActivities={true}
+          isAllActivities={role === 'Administrator'}
           name={`${user.firstName} ${user.lastName}'s`}
           filter={filter}
           setFilter={setFilter}
           componentList={componentList}
+          type={filter}
+          setType={setFilter}
+          action={action}
+          setAction={setAction}
+          employee={employee}
+          setEmployee={setEmployee}
+          fromDate={fromDate}
+          setFromDate={setFromDate}
+          toDate={toDate}
+          setToDate={setToDate}
+          employeeId={employeeId}
+          setEmployeeId={setEmployeeId}
+          page={page}
         />
       </Stack>
       <ActivitiesTableAll

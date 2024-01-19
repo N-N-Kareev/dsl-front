@@ -5,13 +5,17 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Button, Popover } from '@mui/material';
 import { DateCalendar } from '@mui/x-date-pickers';
 import dayjs, { Dayjs } from 'dayjs';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface ActivitiesCalendarProps {
   buttonName: string;
+  setDate: React.Dispatch<React.SetStateAction<string>>;
 }
 
-export const ActivitiesCalendar = ({ buttonName }: ActivitiesCalendarProps) => {
+export const ActivitiesCalendar = ({
+  buttonName,
+  setDate
+}: ActivitiesCalendarProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -25,6 +29,13 @@ export const ActivitiesCalendar = ({ buttonName }: ActivitiesCalendarProps) => {
   const id = open ? 'simple-popper' : undefined;
 
   const [value, setValue] = useState<Dayjs | null>(dayjs(new Date()));
+
+  useEffect(() => {
+    if (value) {
+      setDate(value?.toISOString());
+    }
+  }, [value]);
+
   return (
     <>
       <Button

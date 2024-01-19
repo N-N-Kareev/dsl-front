@@ -15,19 +15,19 @@ interface MainLayoutProps {
 
 export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
   const [barOpen, setBarOpen] = useState<boolean>(true);
-  let path;
 
   const openSearchPath = [
-    '/my_profile',
-    '/employee',
+    // '/my_profile',
+    // '/employee',
     '/activities',
     '/script_editor',
     '/script_editor/logs',
     '/scripts_library',
     '/my_profile/activities'
   ];
+
   const useDepartmentMenuPath = [
-    '/my_profile',
+    // '/my_profile',
     '/employee',
     '/general',
     '/scripts',
@@ -35,7 +35,16 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
     '/dashboards',
     '/storage_list'
   ];
-  const addDepartmentButtonPath = ['/general', '/dashboards'];
+
+  const addDepartmentButtonPath = [
+    '/general',
+    '/dashboards',
+    '/employee',
+    '/scripts',
+    '/widgets',
+    '/storage_list'
+  ];
+
   return (
     <WrapperBox>
       <SidebarProcedural

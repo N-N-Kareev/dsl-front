@@ -86,7 +86,9 @@ export default function RootLayout({
                   <>{children}</>
                 ) : (
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <MainLayout pathname={pathname}>{children}</MainLayout>
+                    <MainLayout pathname={slicedPathname}>
+                      {children}
+                    </MainLayout>
                   </LocalizationProvider>
                 )}
               </>

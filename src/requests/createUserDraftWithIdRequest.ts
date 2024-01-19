@@ -31,13 +31,13 @@ export const createUserDraftWithIdRequest = async (
 
       if (response.ok) {
         setOpen(true);
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'User draft has been successfully created',
-            true
-          )
-        );
+        // store.dispatch(
+        //   openSnackBarAction(
+        //     SnackType.success,
+        //     'User draft has been successfully created',
+        //     true
+        //   )
+        // );
         return data;
       }
     } catch (e) {
