@@ -39,7 +39,7 @@ export const StorageAccessTable = (): JSX.Element => {
       </Stack>
       <Stack
         flexDirection={'column'}
-        sx={{ height: 'calc(100% - 40px - 16px)' }}
+        sx={{ height: 'calc(100% - 40px - 30px)' }}
       >
         <Table>
           <TableHead>
