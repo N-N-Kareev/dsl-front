@@ -28,6 +28,7 @@ export const MyProfileCard = ({
     <TableWrapperBox>
       <EditProfileModal
         open={open}
+        avatar={user.logoUrl}
         userRole={role}
         handleClose={() => setOpen(false)}
       />

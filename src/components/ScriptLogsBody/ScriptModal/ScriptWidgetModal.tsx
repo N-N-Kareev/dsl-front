@@ -7,6 +7,7 @@ import { MediumMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { useState } from 'react';
 import { ScriptDashboardModal } from './ScriptDashboardModal';
 import { ChartPie } from '../../Statistics/Chart/ChartPie';
+import { StyledBackdrop } from '@/public/style';
 
 interface ScriptWidgetModalProps {
   openModal: boolean;
@@ -22,6 +23,7 @@ export const ScriptWidgetModal = (
     <Modal
       open={openModal}
       onClose={handleClose}
+      BackdropComponent={StyledBackdrop}
     >
       <Stack
         alignItems={'center'}

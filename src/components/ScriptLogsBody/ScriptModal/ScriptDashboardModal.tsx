@@ -7,6 +7,7 @@ import { FileList } from '@/src/components/VieWingDashboardFull/FileList/FileLis
 import { ChartPie } from '../../Statistics/Chart/ChartPie';
 import { StatisticsChartLine } from '../../Statistics/StatisticChartLine';
 import { StatisticStepper } from '../../Statistics/StatisticStepper';
+import { StyledBackdrop } from '@/public/style';
 
 interface ScriptWidgetModalProps {
   openModal: boolean;
@@ -21,6 +22,7 @@ export const ScriptDashboardModal = (
     <Modal
       open={openModal}
       onClose={handleClose}
+      BackdropComponent={StyledBackdrop}
     >
       <Stack
         alignItems={'center'}

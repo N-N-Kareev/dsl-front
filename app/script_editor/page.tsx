@@ -94,7 +94,7 @@ const ScriptEditor = () => {
       );
       store.dispatch(addScript(response.content[0]));
     } catch (error) {
-      console.log(error);
+      return console.log(error);
     }
   };
   useEffect(() => {

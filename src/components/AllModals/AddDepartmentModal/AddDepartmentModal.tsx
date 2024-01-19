@@ -2,6 +2,7 @@
 
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { PasteImageIcon } from '@/public/icons/generalPage/PasteImage.icon';
+import { StyledBackdrop } from '@/public/style';
 import { createDepartment } from '@/src/store/actions/createDepartment';
 import { store } from '@/src/store/store';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
@@ -34,6 +35,7 @@ const AddDepartmentModal = ({
     <Modal
       open={openModal}
       onClose={handleCloseModal}
+      BackdropComponent={StyledBackdrop}
     >
       <Stack
         alignItems={'center'}
