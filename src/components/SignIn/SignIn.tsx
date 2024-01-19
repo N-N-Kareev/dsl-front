@@ -12,15 +12,15 @@ export const SignIn = (): JSX.Element => {
 
   const loginUrl = String(process.env.NEXT_PUBLIC_LOGIN_URL);
 
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.href);
-    const code = urlParams.get('code');
-    setCodeInUrl(code);
-  }, []);
+  // useEffect(() => {
+  //   const urlParams = new URLSearchParams(window.location.href);
+  //   const code = urlParams.get('code');
+  //   setCodeInUrl(code);
+  // }, []);
 
-  useEffect(() => {
-    getToken(codeInUrl);
-  }, [codeInUrl]);
+  // useEffect(() => {
+  //   getToken(codeInUrl);
+  // }, [codeInUrl]);
 
   return (
     <Box sx={style.signIn}>

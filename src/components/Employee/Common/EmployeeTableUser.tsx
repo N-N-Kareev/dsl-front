@@ -126,7 +126,6 @@ export const EmployeeTable = ({
                     ' ' +
                     item.lastName.toLowerCase();
                   const search = searchValue.toLowerCase();
-                  console.log(lowerCase, search);
                   return lowerCase.includes(search);
                 })
                 .map((userItem, key) => (
