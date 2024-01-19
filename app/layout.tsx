@@ -7,7 +7,7 @@ import { Provider } from 'react-redux';
 import { store } from '@/src/store/store';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { MainLayout } from '@/src/components/MainLayout/MainLayout';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { Loading } from '@/src/components/Loading/Loading';
@@ -19,16 +19,14 @@ export default function RootLayout({
 }) {
   const [codeInUrl, setCodeInUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-
+  const [token, setToken] = useState<string | null | undefined>();
+  const [slicedPathname, setSlicedPathname] = useState<string>('');
   const loginUrl = String(process.env.NEXT_PUBLIC_LOGIN_URL);
-
   useEffect(() => {
-    const accessToken = sessionStorage.getItem('accessToken');
-    if (!accessToken) {
+    if (token === null) {
       window.location.href = loginUrl;
     }
-  }, []);
-
+  }, [token]);
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href);
     const code = urlParams.get('code');
@@ -36,15 +34,18 @@ export default function RootLayout({
   }, []);
 
   useEffect(() => {
-    if (codeInUrl) {
-      getToken(codeInUrl);
-    }
+    const asyncGetToken = async () => {
+      if (codeInUrl) {
+        await getToken(codeInUrl);
+      }
+    };
+
+    asyncGetToken();
+    setToken(sessionStorage.getItem('accessToken'));
   }, [codeInUrl]);
 
   const queryClient = new QueryClient();
   const pathname = usePathname();
-
-  const [slicedPathname, setSlicedPathname] = useState<string>('');
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') {
