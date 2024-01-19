@@ -22,14 +22,8 @@ export const createRoleRequest = async (name: string, departmentId: string) => {
         headers,
         body: JSON.stringify({
           name: name,
-          departmentAccess: true,
-          dashboardAccess: true,
-          departmentDataAccess: [
-            {
-              id: departmentId,
-              access: 'READ'
-            }
-          ]
+          departmentAccess: false,
+          dashboardAccess: false
         })
       });
 

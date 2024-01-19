@@ -8,10 +8,29 @@ import {
   TableContainer,
   TableHead
 } from '@mui/material';
-import { dataBody } from './constants';
 import { DataAccessTableRow } from './DataAccessTableRow';
+import { Department } from '@/src/store/counter/departmentsSlice';
+import { Access } from '@/app/access_settings/interfaces';
 
-export const DataAccessTable = (): JSX.Element => {
+export const DataAccessTable = ({
+  departments,
+  departmentDataAccess,
+  setDepartmentDataAccess,
+  dashboardDataAccess,
+  setDashboardDataAccess,
+  widgetDataAccess,
+  setWidgetDataAccess
+}: {
+  departments: Department[];
+  departmentDataAccess: Access[] | null;
+  setDepartmentDataAccess: React.Dispatch<
+    React.SetStateAction<Access[] | null>
+  >;
+  dashboardDataAccess: Access[] | null;
+  setDashboardDataAccess: React.Dispatch<React.SetStateAction<Access[] | null>>;
+  widgetDataAccess: Access[] | null;
+  setWidgetDataAccess: React.Dispatch<React.SetStateAction<Access[] | null>>;
+}): JSX.Element => {
   return (
     <Stack
       direction={'column'}
@@ -104,14 +123,21 @@ export const DataAccessTable = (): JSX.Element => {
             }}
           >
             <TableBody>
-              {dataBody.map((item, index) => (
-                <DataAccessTableRow
-                  object={item.object}
-                  child={item.child}
-                  padding={20}
-                  key={index}
-                />
-              ))}
+              {departments.map((item) => {
+                return (
+                  <DataAccessTableRow
+                    children={item}
+                    key={item.id}
+                    padding={20}
+                    departmentDataAccess={departmentDataAccess}
+                    setDepartmentDataAccess={setDepartmentDataAccess}
+                    dashboardDataAccess={dashboardDataAccess}
+                    setDashboardDataAccess={setDashboardDataAccess}
+                    widgetDataAccess={widgetDataAccess}
+                    setWidgetDataAccess={setWidgetDataAccess}
+                  />
+                );
+              })}
             </TableBody>
           </Table>
         </TableContainer>

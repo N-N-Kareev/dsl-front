@@ -11,7 +11,6 @@ export const scripts = [
     script: `const arr = [1, 2, 3];
 		arr.push(4);
 		if (a == true) {
-			console.log(2);
 			((((()))))
 		}
 		`

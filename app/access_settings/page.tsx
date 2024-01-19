@@ -18,6 +18,9 @@ import { useSearchParams } from 'next/navigation';
 import { getRoles } from '@/src/store/actions/getRoles';
 import { RolesData } from '@/src/store/counter/rolesSlice';
 import { Loading } from '@/src/components/Loading/Loading';
+import { getRoleAction } from '@/src/store/actions/getRoleAction';
+import { Access } from './interfaces';
+import { CreateRoleModal } from '@/src/components/AllModals/CreateRoleModal/CreateRoleModal';
 
 export default function AccessSettings(): JSX.Element {
   const [createRole, setCreateRole] = useState<boolean>(false);
@@ -48,9 +51,46 @@ export default function AccessSettings(): JSX.Element {
 
   useEffect(() => {
     if (roles.content) {
-      setActiveButton(roles.content[0].name);
+      setActiveButton(roles.content[0].id);
+      store.dispatch(getRoleAction(roles.content[0].id));
     }
   }, [roles]);
+
+  const activeRole = useSelector((state: State) => state.role);
+  const departments = useSelector((state: State) => state.departments);
+
+  const [departmentAccess, setDepartmentAccess] = useState<boolean>(false);
+  const [dashboardAccess, setDashboardAccess] = useState<boolean>(false);
+  const [departmentDataAccess, setDepartmentDataAccess] = useState<
+    Access[] | null
+  >(null);
+  const [dashboardDataAccess, setDashboardDataAccess] = useState<
+    Access[] | null
+  >(null);
+  const [widgetDataAccess, setWidgetDataAccess] = useState<Access[] | null>(
+    null
+  );
+
+  const handleCloseCreateRoleModal = () => {
+    setCreateRole(false);
+  };
+
+  useEffect(() => {
+    setDepartmentAccess(activeRole.departmentAccess);
+    setDashboardAccess(activeRole.dashboardAccess);
+    setDepartmentDataAccess(activeRole.departmentDataAccess);
+    setDashboardDataAccess(activeRole.dashboardDataAccess);
+    setWidgetDataAccess(activeRole.widgetDataAccess);
+  }, [activeRole]);
+
+  const updatedRole = {
+    name: activeRole.name,
+    departmentAccess: departmentAccess,
+    dashboardAccess: dashboardAccess,
+    departmentDataAccess: departmentDataAccess,
+    dashboardDataAccess: dashboardDataAccess,
+    widgetDataAccess: widgetDataAccess
+  };
 
   if (!roles) {
     return <Loading />;
@@ -58,10 +98,14 @@ export default function AccessSettings(): JSX.Element {
 
   return (
     <>
+      <CreateRoleModal
+        open={createRole}
+        handleClose={handleCloseCreateRoleModal}
+      />
       <AccessSettingsSubHeader
         companyName={company.name}
-        createRole={createRole}
-        setCreateRole={setCreateRole}
+        activeRole={activeRole}
+        updatedRole={updatedRole}
       />
       <Stack
         direction={'column'}
@@ -82,7 +126,6 @@ export default function AccessSettings(): JSX.Element {
           <Stack
             direction={'row'}
             sx={{
-              // width: '100%',
               height: '34px',
 
               gap: '4px',
@@ -105,8 +148,11 @@ export default function AccessSettings(): JSX.Element {
             {roles.content?.map((item) => (
               <TabMUIButton
                 key={item.id}
-                selected={activeButton === item.name}
-                onClick={() => setActiveButton(item.name)}
+                selected={activeButton === item.id}
+                onClick={() => {
+                  setActiveButton(item.id);
+                  store.dispatch(getRoleAction(item.id));
+                }}
                 sx={{
                   padding: '0',
                   margin: '0'
@@ -143,18 +189,15 @@ export default function AccessSettings(): JSX.Element {
         <Stack
           direction={'column'}
           sx={{
-            //см. сюда на gap
             gap: '24px',
             alignItems: 'start',
             width: '100%',
-
             overflowY: 'auto',
             overflowX: 'hidden',
             justifyContent: 'start',
             '&::-webkit-scrollbar': {
               display: 'none'
             },
-
             height: 'calc(100% - 24px)'
           }}
         >
@@ -166,8 +209,21 @@ export default function AccessSettings(): JSX.Element {
               gap: '12px'
             }}
           >
-            <DataAccessTable />
-            <ComponentAccessTable />
+            <DataAccessTable
+              departments={departments}
+              departmentDataAccess={departmentDataAccess}
+              setDepartmentDataAccess={setDepartmentDataAccess}
+              dashboardDataAccess={dashboardDataAccess}
+              setDashboardDataAccess={setDashboardDataAccess}
+              widgetDataAccess={widgetDataAccess}
+              setWidgetDataAccess={setWidgetDataAccess}
+            />
+            <ComponentAccessTable
+              departmentAccess={departmentAccess}
+              setDepartmentAccess={setDepartmentAccess}
+              dashboardAccess={dashboardAccess}
+              setDashboardAccess={setDashboardAccess}
+            />
           </Stack>
           <Stack
             flexDirection={'row'}

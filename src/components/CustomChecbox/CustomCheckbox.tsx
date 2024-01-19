@@ -6,12 +6,22 @@ import { useEffect, useState } from 'react';
 
 export const CustomCheckbox = ({
   scriptItem,
-  disabled
+  disabled,
+  activeCheckbox,
+  method
 }: {
   scriptItem?: boolean;
   disabled?: boolean;
+  activeCheckbox?: boolean;
+  method?: () => void;
 }): JSX.Element => {
   const [active, setActive] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (activeCheckbox) {
+      setActive(activeCheckbox);
+    }
+  }, [activeCheckbox]);
 
   useEffect(() => {
     if (scriptItem) {
@@ -21,6 +31,7 @@ export const CustomCheckbox = ({
   const handleClick = () => {
     if (disabled) return;
     setActive((prev) => !prev);
+    if (method) method();
   };
   return (
     <IconButton
