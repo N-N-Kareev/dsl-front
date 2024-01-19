@@ -5,20 +5,15 @@ import {
 import { BigLightBlueButton } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/material';
 import { CreateRoleModal } from '../../AllModals/CreateRoleModal/CreateRoleModal';
+import { Props } from './interfaces';
+import { store } from '@/src/store/store';
+import { updateRoleAction } from '@/src/store/actions/updateRoleAction';
 
 export const AccessSettingsSubHeader = ({
-  createRole,
   companyName,
-  setCreateRole
-}: {
-  companyName: string;
-  createRole: boolean;
-  setCreateRole: React.Dispatch<React.SetStateAction<boolean>>;
-}): JSX.Element => {
-  const handleCloseCreateRoleModal = () => {
-    setCreateRole(false);
-  };
-
+  activeRole,
+  updatedRole
+}: Props): JSX.Element => {
   return (
     <Stack
       flexDirection={'row'}
@@ -54,15 +49,11 @@ export const AccessSettingsSubHeader = ({
       <BigLightBlueButton
         disableTouchRipple={true}
         onClick={() => {
-          setCreateRole(true);
+          store.dispatch(updateRoleAction(activeRole.id, updatedRole));
         }}
       >
         Save
       </BigLightBlueButton>
-      <CreateRoleModal
-        open={createRole}
-        handleClose={handleCloseCreateRoleModal}
-      />
     </Stack>
   );
 };

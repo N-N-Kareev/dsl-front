@@ -2,6 +2,7 @@ import { ActivitieData } from './counter/activitiesSlice';
 import { Company } from './counter/companySlice';
 import { DashboardsData } from './counter/dashboardsSlice';
 import { Department } from './counter/departmentsSlice';
+import { Role } from './counter/roleSlice';
 import { RolesData } from './counter/rolesSlice';
 import { ScriptDraft } from './counter/scriptDraft';
 import { ScriptList } from './counter/scriptListSlice';
@@ -36,8 +37,9 @@ export interface State {
   scriptDraft: ScriptDraft;
   widgetTemplateDraft: WidgetTemplateDraft;
   widgetTemplateFiles: WidgetTemplateFileContent;
-  scriptList:ScriptList[],
-  snackBar: SnackBar
+  scriptList: ScriptList[];
+  snackBar: SnackBar;
+  role: Role;
 }
 
 export const initialState: State = {
@@ -59,5 +61,6 @@ export const initialState: State = {
   widgetTemplateDraft: {} as WidgetTemplateDraft,
   widgetTemplateFiles: {} as WidgetTemplateFileContent,
   scriptList: [],
-  snackBar: {} as SnackBar
-}; 
+  snackBar: {} as SnackBar,
+  role: {} as Role
+};

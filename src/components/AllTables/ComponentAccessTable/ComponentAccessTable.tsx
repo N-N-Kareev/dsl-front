@@ -5,6 +5,8 @@ import {
   TableStyled
 } from '@/src/styles/muiStyledGlobal';
 import {
+  Box,
+  IconButton,
   Stack,
   Table,
   TableBody,
@@ -12,9 +14,25 @@ import {
   TableHead
 } from '@mui/material';
 import { dataTable } from './constants';
-import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
+import { DoneIcon } from '@/public/icons/Done.icon';
 
-export const ComponentAccessTable = (): JSX.Element => {
+export const ComponentAccessTable = ({
+  departmentAccess,
+  setDepartmentAccess,
+  dashboardAccess,
+  setDashboardAccess
+}: {
+  departmentAccess: boolean;
+  setDepartmentAccess: React.Dispatch<React.SetStateAction<boolean>>;
+  dashboardAccess: boolean;
+  setDashboardAccess: React.Dispatch<React.SetStateAction<boolean>>;
+}): JSX.Element => {
+  const handleDepartmentAccess = () => {
+    setDepartmentAccess(!departmentAccess);
+  };
+  const handleDashboardAccess = () => {
+    setDashboardAccess(!dashboardAccess);
+  };
   return (
     <Stack
       direction={'column'}
@@ -91,7 +109,73 @@ export const ComponentAccessTable = (): JSX.Element => {
                     align='center'
                     sx={{ width: '40%', height: '64px' }}
                   >
-                    <CustomCheckbox />
+                    {item.object === 'Department' ? (
+                      <IconButton
+                        disableTouchRipple={true}
+                        onClick={handleDepartmentAccess}
+                        sx={{
+                          width: '24px',
+                          height: '24px',
+                          backgroundColor: departmentAccess
+                            ? '#4170FF'
+                            : 'transparent',
+                          border: departmentAccess
+                            ? 'none'
+                            : '1px solid #FFFFFF26',
+                          borderRadius: '2px',
+                          padding: 0,
+                          '&:hover': {
+                            backgroundColor: departmentAccess
+                              ? '#4170FF'
+                              : 'transparent'
+                          },
+                          '&:active': {
+                            backgroundColor: departmentAccess
+                              ? '#4170FF'
+                              : 'transparent'
+                          }
+                        }}
+                      >
+                        {departmentAccess && (
+                          <Box>
+                            <DoneIcon />
+                          </Box>
+                        )}
+                      </IconButton>
+                    ) : (
+                      <IconButton
+                        disableTouchRipple={true}
+                        onClick={handleDashboardAccess}
+                        sx={{
+                          width: '24px',
+                          height: '24px',
+                          backgroundColor: dashboardAccess
+                            ? '#4170FF'
+                            : 'transparent',
+                          border: dashboardAccess
+                            ? 'none'
+                            : '1px solid #FFFFFF26',
+                          borderRadius: '2px',
+                          padding: 0,
+                          '&:hover': {
+                            backgroundColor: dashboardAccess
+                              ? '#4170FF'
+                              : 'transparent'
+                          },
+                          '&:active': {
+                            backgroundColor: dashboardAccess
+                              ? '#4170FF'
+                              : 'transparent'
+                          }
+                        }}
+                      >
+                        {dashboardAccess && (
+                          <Box>
+                            <DoneIcon />
+                          </Box>
+                        )}
+                      </IconButton>
+                    )}
                   </TableCellStyled>
                 </TableRowStyled>
               ))}

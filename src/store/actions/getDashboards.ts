@@ -6,11 +6,12 @@ import { getDashboardsRequest } from '@/src/requests/getDashboardsRequest';
 export const getDashboards =
   (
     page: number,
-    departmentId: string
+    departmentId: string,
+    size?: number
   ): ThunkAction<void, RooteState, unknown, PayloadAction<DashboardsData>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await getDashboardsRequest(page, departmentId);
+      const data = await getDashboardsRequest(page, departmentId, size);
       if (data !== null) {
         dispatch(dashboardsGet(data));
       }
