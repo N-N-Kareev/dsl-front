@@ -9,7 +9,7 @@ export const ChartLine = () => {
   useEffect(() => {
     const ctx = document.getElementById('line') as HTMLCanvasElement;
     if (ctx) {
-      ctx.height = 85;
+      ctx.height = 67;
       const myLineChart = new Chart(ctx, {
         type: 'line',
         data: {

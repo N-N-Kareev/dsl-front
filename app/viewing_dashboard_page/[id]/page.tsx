@@ -31,14 +31,13 @@ export default function ViewingDashboardPage(): JSX.Element {
           direction={'row'}
           justifyContent={'space-between'}
           sx={{
-            width: '100%',
-            height: '50%'
+            width: '100%'
           }}
         >
-          <Box sx={{ width: '62%' }}>
+          <Box sx={{ width: '68%', height: '40vh' }}>
             <StatisticsChartLine />
           </Box>
-          <Box sx={{ width: '37%' }}>
+          <Box sx={{ width: '30%', height: '40vh' }}>
             <ChartPie small />
           </Box>
         </Stack>
@@ -47,7 +46,7 @@ export default function ViewingDashboardPage(): JSX.Element {
           direction={'row'}
           sx={{
             width: '100%',
-            height: '40%',
+            height: '50%',
             gap: '37px'
           }}
         >

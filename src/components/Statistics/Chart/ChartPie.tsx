@@ -94,7 +94,6 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
       sx={{
         backgroundColor: '#10161C80',
         borderRadius: '6px',
-        height: '100%',
         alignItems: 'center',
         justifyContent: 'center',
         boxSizing: 'border-box'
@@ -179,9 +178,9 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
       <Stack
         alignItems={'center'}
         sx={{
-          width: small ? '35%' : '50%',
-          height: '100%',
-          padding: small ? '0' : '24px'
+          width: '37%',
+          height: 'calc(100% - 64px - 90px - 24px - 12px- 48px)'
+          // padding: '12px'
         }}
       >
         <canvas ref={ref} />
@@ -194,7 +193,7 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
       />
       <Stack
         direction={'row'}
-        sx={{ height: '120px', pt: '12px' }}
+        sx={{ height: '90px', pt: '12px' }}
       >
         {buttonData.map((item, index) => (
           <ChartButton

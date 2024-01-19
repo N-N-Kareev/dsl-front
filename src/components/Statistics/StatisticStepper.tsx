@@ -50,6 +50,7 @@ export const StatisticStepper = (): JSX.Element => {
       sx={{
         width: '100%',
         height: '100%',
+        minHeight: '221px',
         gap: '4px',
         marginTop: '20px'
       }}
@@ -130,13 +131,14 @@ export const StatisticStepper = (): JSX.Element => {
       >
         <Stack
           direction={'row'}
-          sx={{ margin: '30px 0 10px 30px' }}
+          sx={{ margin: '30px 0 0 30px' }}
         >
           <TypographyMontserrat500 sx={{ fontSize: '16px', fontWeight: '700' }}>
             Проект
           </TypographyMontserrat500>
         </Stack>
         <Stepper
+          sx={{ mt: '24px' }}
           alternativeLabel
           activeStep={1}
           connector={<QontoConnector />}
