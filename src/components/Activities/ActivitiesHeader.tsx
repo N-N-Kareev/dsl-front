@@ -12,9 +12,22 @@ import { ActivatesButtonList } from './ActivatesButtonList';
 interface ActivitiesHeaderProps {
   name: string;
   filter: string;
-  isAllActivities?: boolean;
+  isAllActivities: boolean;
   componentList: string[];
   setFilter: (value: string) => void;
+  type: string;
+  setType: React.Dispatch<React.SetStateAction<string>>;
+  action: string;
+  setAction: React.Dispatch<React.SetStateAction<string>>;
+  employee: string;
+  setEmployee: React.Dispatch<React.SetStateAction<string>>;
+  fromDate: string;
+  setFromDate: React.Dispatch<React.SetStateAction<string>>;
+  toDate: string;
+  setToDate: React.Dispatch<React.SetStateAction<string>>;
+  employeeId: string;
+  setEmployeeId: React.Dispatch<React.SetStateAction<string>>;
+  page: number;
 }
 
 export const ActivitiesHeader = ({
@@ -22,7 +35,20 @@ export const ActivitiesHeader = ({
   name,
   filter,
   setFilter,
-  componentList
+  componentList,
+  type,
+  setType,
+  action,
+  setAction,
+  employee,
+  setEmployee,
+  fromDate,
+  setFromDate,
+  toDate,
+  setToDate,
+  employeeId,
+  setEmployeeId,
+  page
 }: ActivitiesHeaderProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -104,6 +130,19 @@ export const ActivitiesHeader = ({
             closePopover={handleClose}
             filter={filter}
             isAllActivities={isAllActivities}
+            type={type}
+            setType={setType}
+            action={action}
+            setAction={setAction}
+            employee={employee}
+            setEmployee={setEmployee}
+            fromDate={fromDate}
+            setFromDate={setFromDate}
+            toDate={toDate}
+            setToDate={setToDate}
+            employeeId={employeeId}
+            setEmployeeId={setEmployeeId}
+            page={page}
           />
         </Popover>
       </Stack>

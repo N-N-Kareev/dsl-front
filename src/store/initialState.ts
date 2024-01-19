@@ -1,4 +1,5 @@
 import { ActivitieData } from './counter/activitiesSlice';
+import { ActivityMetadata } from './counter/activityMetadataSlice';
 import { Company } from './counter/companySlice';
 import { DashboardsData } from './counter/dashboardsSlice';
 import { Department } from './counter/departmentsSlice';
@@ -40,6 +41,7 @@ export interface State {
   scriptList: ScriptList[];
   snackBar: SnackBar;
   role: Role;
+  activityMetadata: ActivityMetadata;
 }
 
 export const initialState: State = {
@@ -62,5 +64,6 @@ export const initialState: State = {
   widgetTemplateFiles: {} as WidgetTemplateFileContent,
   scriptList: [],
   snackBar: {} as SnackBar,
-  role: {} as Role
+  role: {} as Role,
+  activityMetadata: {} as ActivityMetadata
 };

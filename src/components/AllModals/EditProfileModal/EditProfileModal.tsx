@@ -327,16 +327,18 @@ export const EditProfileModal = ({
             <SimpleMUIButton
               sx={{ height: '44px' }}
               onClick={() => {
-                store.dispatch(
-                  updateUser({
-                    userDraftId: userDraft.draftId,
-                    firstName: name,
-                    lastName: lastName,
-                    email: email,
-                    phone: phone
-                  })
-                );
-                handleClose();
+                if (phone.length >= 11) {
+                  store.dispatch(
+                    updateUser({
+                      userDraftId: userDraft.draftId,
+                      firstName: name,
+                      lastName: lastName,
+                      email: email,
+                      phone: phone
+                    })
+                  );
+                  handleClose();
+                }
               }}
             >
               <TypographyMontserrat500 sx={{ fontSize: '16px' }}>

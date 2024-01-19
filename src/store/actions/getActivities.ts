@@ -7,11 +7,23 @@ export const getActivities =
   (
     page: number,
     isAdmin: boolean,
-    entityType: string
+    entityType: string,
+    action?: string,
+    employeeId?: string,
+    fromDate?: string,
+    toDate?: string
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ActivitieData>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await getActivitiesRequest(page, isAdmin, entityType);
+      const data = await getActivitiesRequest(
+        page,
+        isAdmin,
+        entityType,
+        action,
+        employeeId,
+        fromDate,
+        toDate
+      );
       if (data !== null) {
         dispatch(activitiesGet(data));
       }
