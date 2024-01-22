@@ -62,35 +62,20 @@ const TableRowStyled = styled(TableRow)(({}) => ({
 const TableCellLeft = styled(TableCell)(({}) => ({
   borderRadius: '6px 0 0 0',
   borderColor: 'transparent',
-  padding: '0 6px',
-  paddingLeft: '37px',
-  fontFamily: 'Montserrat',
-  fontSize: '16px',
-  fontWeight: 500,
   color: '#FFF',
-  height: 'calc(4.9vh)'
+  padding: '0 0 0 37px'
 }));
 
 const TableCellRight = styled(TableCell)(({}) => ({
   borderRadius: '0 6px 0 0',
   borderColor: 'transparent',
-  padding: '0 6px',
-  paddingLeft: '37px',
-  fontFamily: 'Montserrat',
-  fontSize: '16px',
-  fontWeight: 500,
   color: '#FFF',
-  height: 'calc(4.9vh)'
+  padding: '0'
 }));
 
 const TableCellStyled = styled(TableCell)(({}) => ({
   borderColor: 'transparent',
-  height: 'calc(4.9vh)',
-  padding: '0 6px',
-  fontFamily: 'Montserrat',
-  fontSize: '16px',
-  fontWeight: 500,
-  color: '#FFF'
+  padding: '0'
 }));
 
 const GridBox = styled(Box)(({}) => ({

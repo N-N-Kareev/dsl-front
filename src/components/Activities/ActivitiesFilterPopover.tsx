@@ -8,7 +8,16 @@ import { SearchIcon } from '@/public/icons/Search.icon';
 import { useState } from 'react';
 import { ActivitiesCalendar } from './ActivitiesCalendar';
 import { ActivitiesMenu } from './ActivitiesMenu';
-import { TypographyMontserrat600 } from '@/src/styles/muiStyledGlobal';
+import {
+  BigLightBlueButton,
+  TypographyMontserrat500,
+  TypographyMontserrat600
+} from '@/src/styles/muiStyledGlobal';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { ActivitiesMenuEmployee } from './ActivitiesMenuEmployee';
+import { store } from '@/src/store/store';
+import { getActivities } from '@/src/store/actions/getActivities';
 
 export const searchProps = {
   width: '450px',
@@ -36,44 +45,49 @@ export const searchProps = {
 
 interface ActivitiesFilterPopoverProps {
   filter: string;
-  isAllActivities?: boolean;
+  isAllActivities: boolean;
   closePopover: () => void;
+  type: string;
+  setType: React.Dispatch<React.SetStateAction<string>>;
+  action: string;
+  setAction: React.Dispatch<React.SetStateAction<string>>;
+  employee: string;
+  setEmployee: React.Dispatch<React.SetStateAction<string>>;
+  fromDate: string;
+  setFromDate: React.Dispatch<React.SetStateAction<string>>;
+  toDate: string;
+  setToDate: React.Dispatch<React.SetStateAction<string>>;
+  employeeId: string;
+  setEmployeeId: React.Dispatch<React.SetStateAction<string>>;
+  page: number;
 }
 
 export const ActivitiesFilterPopover = ({
   filter,
   isAllActivities,
-  closePopover
+  closePopover,
+  type,
+  setType,
+  action,
+  setAction,
+  employee,
+  setEmployee,
+  fromDate,
+  setFromDate,
+  toDate,
+  setToDate,
+  employeeId,
+  setEmployeeId,
+  page
 }: ActivitiesFilterPopoverProps) => {
-  const [search, setSearch] = useState('');
-  const [type, setType] = useState('');
-  const [action, setAction] = useState('');
-  const [employee, setEmployee] = useState('');
-  const exampleType = [
-    'exampleType1',
-    'exampleType2',
-    'exampleType3',
-    'exampleType4',
-    'exampleType5',
-    'exampleType6'
-  ];
-  const exampleAction = [
-    'exampleAction1',
-    'exampleAction2',
-    'exampleAction3',
-    'exampleAction4',
-    'exampleAction5',
-    'exampleAction6'
-  ];
+  const [search, setSearch] = useState<string>('');
 
-  const exampleEmployee = [
-    'exampleEmployee1',
-    'exampleEmployee2',
-    'exampleEmployee3',
-    'exampleEmployee4',
-    'exampleEmployee5',
-    'exampleEmployee6'
-  ];
+  const activityMetadata = useSelector(
+    (state: State) => state.activityMetadata
+  );
+
+  const users = useSelector((state: State) => state.users);
+
   const handleChangeType = (event: SelectChangeEvent) => {
     setType(event.target.value as string);
   };
@@ -111,83 +125,75 @@ export const ActivitiesFilterPopover = ({
         </Stack>
         <Stack
           direction={'row'}
-          justifyContent={'space-between'}
-        >
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: '14px',
-              marginRight: 'auto'
-            }}
-          >
-            <TextField
-              id='input-with-icon-textfield'
-              variant='standard'
-              placeholder='Search'
-              value={search}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setSearch(e.target.value)
-              }
-              sx={searchProps}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment
-                    position='start'
-                    sx={{ pl: '18px' }}
-                  >
-                    <SearchIcon />
-                  </InputAdornment>
-                ),
-                disableUnderline: true
-              }}
-              autoComplete='off'
-            />
-          </Box>
-        </Stack>
-        <Stack
-          direction={'row'}
           gap={'14px'}
           sx={{ mt: '24px' }}
         >
-          <ActivitiesCalendar buttonName='Date from' />
-          <ActivitiesCalendar buttonName='Date to' />
+          <ActivitiesCalendar
+            setDate={setFromDate}
+            buttonName='Date from'
+          />
+          <ActivitiesCalendar
+            setDate={setToDate}
+            buttonName='Date to'
+          />
         </Stack>
         <Stack
           direction={'row'}
           justifyContent={'space-between'}
           flexWrap={'wrap'}
         >
-          {filter === 'All' && (
-            <Box>
-              <ActivitiesMenu
-                selected={type}
-                handleChange={handleChangeType}
-                menuItem={exampleType}
-                label='By type'
-              />
-            </Box>
-          )}
-
           <Box>
             <ActivitiesMenu
               selected={action}
               handleChange={handleChangeAction}
-              menuItem={exampleAction}
+              menuItem={activityMetadata.actions}
               label='By action'
             />
           </Box>
           {isAllActivities && (
             <Box>
-              <ActivitiesMenu
+              <ActivitiesMenuEmployee
                 selected={employee}
                 handleChange={handleChangeEmployee}
-                menuItem={exampleEmployee}
-                label='By employee'
+                menuItem={users}
+                label='By emplyee'
+                setEmployeeId={setEmployeeId}
               />
             </Box>
           )}
+          <Box>
+            <ActivitiesMenu
+              selected={type}
+              handleChange={handleChangeType}
+              menuItem={['ALL', ...activityMetadata.entityTypes]}
+              label='By type'
+            />
+          </Box>
+        </Stack>
+        <Stack
+          direction={'row'}
+          sx={{ width: '100%', paddingTop: '24px', justifyContent: 'end' }}
+        >
+          <BigLightBlueButton
+            disableTouchRipple
+            onClick={() => {
+              store.dispatch(
+                getActivities(
+                  1,
+                  isAllActivities,
+                  type,
+                  action,
+                  employeeId,
+                  fromDate,
+                  toDate
+                )
+              );
+            }}
+          >
+            <TypographyMontserrat500 fontSize='16px'>
+              Save
+            </TypographyMontserrat500>
+          </BigLightBlueButton>
         </Stack>
       </Stack>
     </Stack>

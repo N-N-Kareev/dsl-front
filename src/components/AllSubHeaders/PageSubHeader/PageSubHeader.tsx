@@ -8,11 +8,13 @@ import { FilterModal } from '../../AllModals/FilterModal/FilterModal';
 const PageSubHeader = ({
   pageName,
   filter,
-  setFilter
+  setFilter,
+  customPadding
 }: {
   pageName: string;
   filter: string;
   setFilter: React.Dispatch<React.SetStateAction<string>>;
+  customPadding?: string;
 }) => {
   return (
     <Stack
@@ -20,7 +22,7 @@ const PageSubHeader = ({
       sx={{
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: '42px 40px 43px 40px'
+        padding: customPadding ? customPadding : '42px 40px 43px 40px'
       }}
     >
       <TypographyMontserrat500

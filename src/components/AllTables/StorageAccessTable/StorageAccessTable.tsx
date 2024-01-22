@@ -43,14 +43,18 @@ export const StorageAccessTable = (): JSX.Element => {
       >
         <Table>
           <TableHead>
-            <TableRowStyled>
+            <TableRowStyled sx={{ height: '44px' }}>
               <TableCellStyled
                 sx={{
                   paddingLeft: '34px',
                   width: '30%'
                 }}
               >
-                Object
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  Object
+                </TypographyMontserrat500>
               </TableCellStyled>
               {titles.map((item, index) => (
                 <TableCellStyled
@@ -66,7 +70,12 @@ export const StorageAccessTable = (): JSX.Element => {
                       justifyContent: 'center'
                     }}
                   >
-                    {item}
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: 'white' }}
+                    >
+                      {item}
+                    </TypographyMontserrat500>
+
                     <InfoIcon />
                   </Stack>
                 </TableCellStyled>

@@ -45,13 +45,19 @@ export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
           </TypographyMontserrat500>
         </BlueLink>
       </TableCellStyled>
-      <TableCellStyled align='center'>{date}</TableCellStyled>
+      <TableCellStyled align='center'>
+        <TypographyMontserrat500 sx={{ fontSize: '16px', color: '#D3D6E7' }}>
+          {date}
+        </TypographyMontserrat500>
+      </TableCellStyled>
       {isAllActivities && seeEmployee && (
         <TableCellStyled align='center'>{employee}</TableCellStyled>
       )}
       <TableCellStyled align='center'>
-        {action}
-        &nbsp;
+        <TypographyMontserrat500 sx={{ fontSize: '16px', color: '#D3D6E7' }}>
+          {action}&nbsp;
+        </TypographyMontserrat500>
+
         <BlueLink sx={{ '&:hover': { cursor: 'pointer' } }}>
           <TypographyMontserrat500 sx={{ fontSize: '14px', color: '#4170FF' }}>
             {blueAction}

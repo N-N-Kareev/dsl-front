@@ -5,6 +5,7 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { ThemeProvider } from '@mui/system';
 import { Props } from './interfaces';
+import { Stack } from '@mui/material';
 
 export const Pagination = ({
   totalElements,
@@ -14,7 +15,13 @@ export const Pagination = ({
   const pageCount = totalElements ? Math.ceil(totalElements / 10) : 0;
 
   return (
-    <CenterBox sx={{ height: '5vh' }}>
+    <Stack
+      sx={{
+        height: '44px',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}
+    >
       <ThemeProvider theme={theme}>
         <PaginationStyled
           count={pageCount}
@@ -25,6 +32,6 @@ export const Pagination = ({
           hidePrevButton={disableArrow}
         />
       </ThemeProvider>
-    </CenterBox>
+    </Stack>
   );
 };

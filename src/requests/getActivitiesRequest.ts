@@ -5,7 +5,11 @@ import { store } from '../store/store';
 export const getActivitiesRequest = async (
   page: number,
   isAdmin: boolean,
-  entityType: string
+  entityType: string,
+  action?: string,
+  employeeId?: string,
+  fromDate?: string,
+  toDate?: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -28,10 +32,10 @@ export const getActivitiesRequest = async (
         isAdmin
           ? `${API_URL}/activities?companyId=${companyId}&size=10&page=${updatedPage}&entityType=${
               entityType === 'ALL' ? '' : entityType
-            }`
+            }&action=${action}&userId=${employeeId}&from=${fromDate}&to=${toDate}`
           : `${API_URL}/activities?userId=${userId}&size=10&page=${updatedPage}&entityType=${
               entityType === 'ALL' ? '' : entityType
-            }`,
+            }&action=${action}&from=${fromDate}&to=${toDate}`,
         {
           method: 'GET',
           headers

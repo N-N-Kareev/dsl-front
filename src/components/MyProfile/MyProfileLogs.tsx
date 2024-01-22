@@ -45,7 +45,9 @@ export const MyProfileLogs = () => {
   useEffect(() => {
     store.dispatch(getCompany(false));
     store.dispatch(getUser());
-    store.dispatch(getActivities(1, role === 'Administrator', 'ALL'));
+    store.dispatch(
+      getActivities(1, role === 'Administrator', 'ALL', '', '', '', '')
+    );
   }, []);
 
   const activities: ActivitieData = useSelector(
@@ -74,7 +76,12 @@ export const MyProfileLogs = () => {
           </TypographyMontserrat500>
           <BlueLink
             sx={{ '&:hover': { cursor: 'pointer' } }}
-            href={sanitizePath('/my_profile/activities')}
+            // href={sanitizePath('/my_profile/activities')}
+            href={sanitizePath(
+              role === 'Administrator'
+                ? '/activities'
+                : '/my_profile/activities'
+            )}
           >
             <TypographyMontserrat500
               sx={{ fontSize: '14px', color: '#4170FF' }}
@@ -95,14 +102,28 @@ export const MyProfileLogs = () => {
                       width: '20%'
                     }}
                   >
-                    Name
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: 'white' }}
+                    >
+                      Name
+                    </TypographyMontserrat500>
                   </TableCellLeft>
-                  <TableCellStyled align='center'>Date</TableCellStyled>
+                  <TableCellStyled align='center'>
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: 'white' }}
+                    >
+                      Date
+                    </TypographyMontserrat500>
+                  </TableCellStyled>
                   <TableCellRight
                     align='center'
                     sx={{ paddingLeft: 0 }}
                   >
-                    Action
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: 'white' }}
+                    >
+                      Action
+                    </TypographyMontserrat500>
                   </TableCellRight>
                 </TableRowStyled>
               </TableHead>

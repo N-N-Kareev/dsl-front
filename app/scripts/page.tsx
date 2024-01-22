@@ -14,6 +14,8 @@ import { ScriptInterface, ScriptsData } from '@/src/store/counter/scriptsSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { useSearchParams } from 'next/navigation';
+import { Stack } from '@mui/material';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 export default function Scripts(): JSX.Element {
   const [scriptsPageData, setScriptsPageData] = useState<
@@ -65,35 +67,29 @@ export default function Scripts(): JSX.Element {
     return <Loading />;
   }
   return (
-    <>
+    <Stack sx={{ height: 'calc(100vh - 81px)' }}>
       <PageSubHeader
         pageName='Scripts'
         filter={filter}
         setFilter={setFilter}
+        customPadding='42px 40px 0px 40px'
       />
-      <Box
+      <Stack
         sx={{
-          display: 'flex',
           flexDirection: 'column',
           alignItems: 'start',
           gap: '4px',
-          marginLeft: '40px',
-          marginTop: '-36px',
-          marginBottom: '24px'
+          padding: '0 40px',
+          marginBottom: '24px',
+          width: 'calc(100% - 80px)'
         }}
       >
-        {/* {!!error && openSnackBar && (
-          <CustomSnackBar
-            title='Error while executing request of scripts'
-            handleClose={handleCloseSnackBar}
-          />
-        )} */}
-        <Text>
-          List of all scripts tasks. Each scripts task is dedicatet for single
+        <TypographyMontserrat500>
+          List of all scripts tasks. Each scripts task is dedicated for single
           consumer.
-        </Text>
-        <Text>{`Updated at: ${'16:20:29'}`}</Text>
-      </Box>
+        </TypographyMontserrat500>
+        <TypographyMontserrat500>{`Updated at: ${'16:20:29'}`}</TypographyMontserrat500>
+      </Stack>
       <ScriptsTable
         departmentId={departmentId}
         scriptsPageData={scriptsPageData}
@@ -102,6 +98,6 @@ export default function Scripts(): JSX.Element {
         totalElements={scriptsReduxData.totalElements}
         handleChange={handleChange}
       />
-    </>
+    </Stack>
   );
 }

@@ -8,7 +8,8 @@ import {
   TableCellStyled,
   TableRowStyled,
   TableStyled,
-  TableWrapperBox
+  TableWrapperBox,
+  TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { GroupIcon } from '@/public/icons/Group.icon';
@@ -32,51 +33,86 @@ export const ScriptsTable = ({
   scriptsPageData: ScriptInterface[] | null;
 }): JSX.Element => {
   return (
-    <TableWrapperBox>
-      <TableContainer>
-        <TableStyled sx={{ borderSpacing: '0' }}>
-          <TableHead>
-            <TableRowStyled>
-              <TableCellLeft sx={{ width: '16%' }}>Name</TableCellLeft>
+    <TableWrapperBox sx={{ width: 'calc(100% - 80px)' }}>
+      <TableContainer sx={{ width: 'calc(100% - 4px)' }}>
+        <TableStyled sx={{ borderSpacing: '0', width: '100%' }}>
+          <TableHead sx={{ width: '100%' }}>
+            <TableRowStyled
+              sx={{
+                width: '100%',
+                height: '44px'
+              }}
+            >
+              <TableCellLeft sx={{ width: '24.5%' }}>
+                <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                  Name
+                </TypographyMontserrat500>
+              </TableCellLeft>
               <TableCellStyled
                 align='center'
-                sx={{ width: '12%' }}
+                sx={{ width: '12.5%' }}
               >
-                State
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  State
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 align='center'
-                sx={{ width: '14%' }}
+                sx={{ width: '12.5%' }}
               >
-                Started Date
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  Started Date
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 align='center'
-                sx={{ width: '14%' }}
+                sx={{ width: '12.5%' }}
               >
-                Completed Date
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  Completed Date
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 align='center'
-                sx={{ width: '14%' }}
+                sx={{
+                  width: '12.5%'
+                }}
               >
-                Modified Date
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  Modified Date
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 align='center'
-                sx={{ width: '14%' }}
+                sx={{ width: '12.5%' }}
               >
-                Modified by
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  Modified by
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 align='center'
-                sx={{ width: '8%' }}
+                sx={{ width: '7%' }}
               >
-                Enabled
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  Enabled
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellRight
                 align='right'
-                sx={{ width: '8%' }}
+                sx={{ width: '6%' }}
               ></TableCellRight>
             </TableRowStyled>
           </TableHead>
@@ -84,7 +120,8 @@ export const ScriptsTable = ({
       </TableContainer>
       <TableContainer
         sx={{
-          height: 'calc(100vh - 387px)',
+          height: 'calc(100vh - 376px)',
+          width: '100%',
           overflow: 'auto',
 
           '&::-webkit-scrollbar': {
@@ -101,22 +138,33 @@ export const ScriptsTable = ({
           scrollbarColor: 'rgba(0,0,0,.1) transparent'
         }}
       >
-        <TableStyled>
-          <TableBody>
+        <TableStyled sx={{ width: '100%' }}>
+          <TableBody
+            sx={{
+              width: '100%'
+            }}
+          >
             {scriptsPageData?.map((scriptItem, index) => {
               return (
-                <TableRowStyled key={index}>
+                <TableRowStyled
+                  key={index}
+                  sx={{ height: '64px', width: '100%' }}
+                >
                   <TableCellStyled
                     align='left'
-                    sx={{ height: '64px', width: '16%' }}
+                    sx={{
+                      width: '24.5%',
+                      overflowX: 'clip'
+                    }}
                   >
                     <Stack
                       flexDirection={'row'}
                       sx={{
+                        width: '100%',
                         justifyContent: 'start',
                         alignItems: 'center',
-                        marginLeft: '25px',
-                        gap: '8px'
+                        gap: '8px',
+                        paddingLeft: '32px'
                       }}
                     >
                       <GroupIcon />
@@ -132,39 +180,57 @@ export const ScriptsTable = ({
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'
-                    sx={{ width: '12%' }}
+                    sx={{ width: '12.5%' }}
                   >
-                    {scriptItem.containerStatus
-                      ? scriptItem.containerStatus
-                      : '-'}
+                    <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                      {scriptItem.containerStatus
+                        ? scriptItem.containerStatus
+                        : '-'}
+                    </TypographyMontserrat500>
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'
-                    sx={{ width: '14%' }}
+                    sx={{ width: '12.5%' }}
                   >
-                    {formatedDate(scriptItem.createdTimestamp)}
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {formatedDate(scriptItem.createdTimestamp)}
+                    </TypographyMontserrat500>
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'
-                    sx={{ width: '14%' }}
+                    sx={{ width: '12.5%' }}
                   >
-                    {formatedDate(scriptItem.lastModifiedTimestamp)}
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {formatedDate(scriptItem.lastModifiedTimestamp)}
+                    </TypographyMontserrat500>
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'
-                    sx={{ width: '14%' }}
+                    sx={{ width: '12.5%' }}
                   >
-                    {formatedDate(scriptItem.lastModifiedTimestamp)}
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {formatedDate(scriptItem.lastModifiedTimestamp)}
+                    </TypographyMontserrat500>
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'
-                    sx={{ width: '14%' }}
+                    sx={{ width: '12.5%' }}
                   >
-                    {scriptItem.lastModifiedByName}
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {scriptItem.lastModifiedByName}
+                    </TypographyMontserrat500>
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'
-                    sx={{ width: '8%' }}
+                    sx={{ width: '7%' }}
                   >
                     <CustomCheckbox
                       scriptItem={scriptItem.containerStatus === 'COMPLETE'}
@@ -172,7 +238,7 @@ export const ScriptsTable = ({
                   </TableCellStyled>
                   <TableCellStyled
                     align='center'
-                    sx={{ width: '8%' }}
+                    sx={{ width: '6%' }}
                   >
                     {scriptItem.containerStatus === 'STOP_ERROR' ||
                     !scriptItem.containerStatus ? (

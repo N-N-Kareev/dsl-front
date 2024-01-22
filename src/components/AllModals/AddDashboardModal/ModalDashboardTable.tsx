@@ -49,7 +49,7 @@ export const ModalDashboardTable = ({
       <TableContainer>
         <TableStyled>
           <TableHead>
-            <TableRowStyled>
+            <TableRowStyled sx={{ height: '44px' }}>
               <TableCellLeft
                 align='left'
                 sx={{
@@ -57,13 +57,21 @@ export const ModalDashboardTable = ({
                   padding: '0 40px'
                 }}
               >
-                {'Name'}
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  {'Name'}
+                </TypographyMontserrat500>
               </TableCellLeft>
               <TableCellStyled
                 align='center'
                 sx={{}}
               >
-                {'Description'}
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  {'Description'}
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellRight
                 sx={{
@@ -71,13 +79,20 @@ export const ModalDashboardTable = ({
                 }}
                 align='center'
               >
-                {'Number of widgets'}
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  {'Number of widgets'}
+                </TypographyMontserrat500>
               </TableCellRight>
             </TableRowStyled>
           </TableHead>
           <TableBody>
             {dataPage?.map((row, index: number) => (
-              <TableRowStyled key={index}>
+              <TableRowStyled
+                key={index}
+                sx={{ height: '64px' }}
+              >
                 <TableCellStyled
                   align='left'
                   sx={{ padding: '0 40px' }}

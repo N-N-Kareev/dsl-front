@@ -54,7 +54,7 @@ export const DataAccessTable = ({
       <Stack sx={{ height: 'calc(100% - 40px - 16px)' }}>
         <Table>
           <TableHead>
-            <TableRowStyled>
+            <TableRowStyled sx={{ height: '44px' }}>
               <TableCellStyled
                 align='left'
                 sx={{
@@ -62,7 +62,11 @@ export const DataAccessTable = ({
                   width: '50%'
                 }}
               >
-                Object
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: 'white' }}
+                >
+                  Object
+                </TypographyMontserrat500>
               </TableCellStyled>
               <TableCellStyled
                 align='right'
@@ -76,7 +80,12 @@ export const DataAccessTable = ({
                     justifyContent: 'end'
                   }}
                 >
-                  Read
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: 'white' }}
+                  >
+                    Read
+                  </TypographyMontserrat500>
+
                   <InfoIcon />
                 </Stack>
               </TableCellStyled>
@@ -92,7 +101,12 @@ export const DataAccessTable = ({
                     justifyContent: 'center'
                   }}
                 >
-                  Write
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: 'white' }}
+                  >
+                    Write
+                  </TypographyMontserrat500>
+
                   <InfoIcon />
                 </Stack>
               </TableCellStyled>

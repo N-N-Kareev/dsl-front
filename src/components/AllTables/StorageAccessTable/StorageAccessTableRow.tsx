@@ -1,4 +1,8 @@
-import { TableRowStyled, TableCellStyled } from '@/src/styles/muiStyledGlobal';
+import {
+  TableRowStyled,
+  TableCellStyled,
+  TypographyMontserrat500
+} from '@/src/styles/muiStyledGlobal';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { DataTable } from './interfaces';
 import { IconButton } from '@mui/material';
@@ -26,22 +30,40 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
     <>
       <TableRowStyled>
         <TableCellStyled
-          sx={{ paddingLeft: `${paddingLeft}px`, width: '30%', height: '64px' }}
+          sx={{
+            flexDirection: 'row',
+            paddingLeft: `${paddingLeft}px`,
+            width: `calc(30% - ${paddingLeft})`,
+            height: '64px'
+          }}
         >
           {chidlren && (
             <IconButton
-              sx={{ height: '20px' }}
+              sx={{
+                height: '20px',
+                '&:hover': {
+                  background: 'none'
+                }
+              }}
               onClick={() => setOpen((prev) => !prev)}
             >
               {open ? (
-                <ArrowUpIcon />
+                <>
+                  <ArrowUpIcon />
+                  <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                    {object}
+                  </TypographyMontserrat500>
+                </>
               ) : (
-                <ArrowRightIcon sx={{ color: 'white' }} />
+                <>
+                  <ArrowRightIcon sx={{ color: 'white' }} />
+                  <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                    {object}
+                  </TypographyMontserrat500>
+                </>
               )}
             </IconButton>
           )}
-
-          {object}
         </TableCellStyled>
         <TableCellStyled
           align='center'
