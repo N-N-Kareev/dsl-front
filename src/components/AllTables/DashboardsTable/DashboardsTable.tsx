@@ -120,7 +120,7 @@ export const DashboardsTable = ({
                 <TableCellStyled sx={{ width: '17%' }}>
                   <BlueLink
                     padding='24px'
-                    href={sanitizePath('/viewing_dashboard/1')}
+                    href={sanitizePath('/viewing_dashboard_page/1')}
                   >
                     {row.name}
                   </BlueLink>
