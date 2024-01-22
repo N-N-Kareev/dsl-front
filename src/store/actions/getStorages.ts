@@ -6,11 +6,12 @@ import { getStoragesRequest } from '@/src/requests/getStoragesRequest';
 export const getStorages =
   (
     page: number,
-    departmentId: string
+    departmentId: string,
+    groupId: string
   ): ThunkAction<void, RooteState, unknown, PayloadAction<StoragesData>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await getStoragesRequest(page, departmentId);
+      const data = await getStoragesRequest(page, departmentId, groupId);
       if (data !== null) {
         dispatch(storagesGet(data));
       }

@@ -2,7 +2,11 @@ import { openSnackBarAction } from '../store/actions/openSnackBar';
 import { SnackType } from '../store/counter/snackBarSlice';
 import { store } from '../store/store';
 
-export const getScriptsRequest = async (page: number, departmentId: string) => {
+export const getScriptsRequest = async (
+  page: number,
+  departmentId: string,
+  groupId: string
+) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
@@ -19,7 +23,7 @@ export const getScriptsRequest = async (page: number, departmentId: string) => {
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/scripts?departmentId=${departmentId}&size=10&page=${updatedPage}`,
+        `${API_URL}/scripts?departmentId=${departmentId}&size=10&page=${updatedPage}&groupId=${groupId}`,
         {
           method: 'GET',
           headers
@@ -28,13 +32,6 @@ export const getScriptsRequest = async (page: number, departmentId: string) => {
 
       const data = await response.json();
       if (response.ok) {
-        // store.dispatch(
-        //   openSnackBarAction(
-        //     SnackType.success,
-        //     'List of scripts received successfully',
-        //     true
-        //   )
-        // );
         return data;
       }
     } catch (e) {

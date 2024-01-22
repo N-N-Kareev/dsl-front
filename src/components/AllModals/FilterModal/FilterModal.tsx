@@ -4,12 +4,19 @@ import { IconButton, Popover } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useState } from 'react';
 import { ModalItemWorking } from '../ProfileModal/style';
-import { data } from './constants';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { FilterIcon } from '@/public/icons/Filter.icon';
+import { GroupData } from '@/src/store/counter/groupSlice';
 
-export const FilterModal = () => {
-  const [filter, setFilter] = useState('');
+export const FilterModal = ({
+  groups,
+  filter,
+  setFilter
+}: {
+  groups: GroupData;
+  filter: string;
+  setFilter: React.Dispatch<React.SetStateAction<string>>;
+}) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
@@ -68,12 +75,12 @@ export const FilterModal = () => {
             border: '1px solid rgba(255, 255, 255, 0.15)'
           }}
         >
-          {data.map((item, index) => (
+          {groups?.content?.map((item) => (
             <ModalItemWorking
-              selected={filter === item}
-              key={index}
+              selected={filter === item.id}
+              key={item.id}
               onClick={(e) => {
-                setFilter(item);
+                setFilter(item.id);
                 handleClick(e);
               }}
               sx={{
@@ -82,7 +89,7 @@ export const FilterModal = () => {
                 textTransform: 'capitalize'
               }}
             >
-              {item}
+              {item.name}
             </ModalItemWorking>
           ))}
         </Stack>

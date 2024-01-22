@@ -21,12 +21,15 @@ export default function RootLayout({
   const [isLoading, setIsLoading] = useState(true);
   const [token, setToken] = useState<string | null | undefined>();
   const [slicedPathname, setSlicedPathname] = useState<string>('');
+
   const loginUrl = String(process.env.NEXT_PUBLIC_LOGIN_URL);
+
   useEffect(() => {
     if (token === null) {
       window.location.href = loginUrl;
     }
   }, [token]);
+
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href);
     const code = urlParams.get('code');

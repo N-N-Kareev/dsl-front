@@ -18,7 +18,12 @@ const WidgetEditorOptions = ({
   name,
   setName,
   description,
-  setDescription
+  setDescription,
+  groupId,
+  setGroupId,
+  groups,
+  groupName,
+  setGroupName
 }: Props) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -48,10 +53,15 @@ const WidgetEditorOptions = ({
           isScript={false}
           name={name}
           setName={setName}
+          groupId={groupId}
+          setGroupId={setGroupId}
           description={description}
           setDescription={setDescription}
           openModal={true}
           handleCloseModal={handleOptionClose}
+          groups={groups}
+          groupName={groupName}
+          setGroupName={setGroupName}
         />
       )}
       <Button

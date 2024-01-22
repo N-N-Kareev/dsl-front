@@ -7,7 +7,8 @@ export const updateWidgetTemplateDraftRequest = async (
   widgetTemplateDraftId: string,
   name: string,
   description: string,
-  departmentId: string | null
+  departmentId: string | null,
+  groupId: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -29,7 +30,8 @@ export const updateWidgetTemplateDraftRequest = async (
           headers,
           body: JSON.stringify({
             name,
-            description
+            description,
+            groupId
           })
         }
       );

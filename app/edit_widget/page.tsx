@@ -20,6 +20,7 @@ import { State } from '@/src/store/initialState';
 import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
 import { getWidgetTemlateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
 import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 
 export default function EditWidget() {
   const [jsContent, setJsContent] = useState<string>('');
@@ -61,9 +62,17 @@ export default function EditWidget() {
     }
   }, [departmentId, widgetTemplateId]);
 
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(getGroupsAction(departmentId, 'WIDGET_TEMPLATE'));
+    }
+  }, [departmentId]);
+
   const widgetTemplateDraft = useSelector(
     (state: State) => state.widgetTemplateDraft
   );
+
+  console.log(widgetTemplateDraft);
 
   useEffect(() => {
     if (widgetTemplateDraft.name && widgetTemplateDraft.description) {

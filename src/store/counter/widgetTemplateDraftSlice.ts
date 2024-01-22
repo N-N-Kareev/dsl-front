@@ -3,14 +3,20 @@ import { initialState } from '../initialState';
 
 export interface WidgetTemplateDraft {
   draftId: string;
-  sourceId?: string;
+  sourceId: string;
   name?: string;
-  description?: string;
-  lastModifiedTimestamp: string;
-  lastModifiedById: string;
-  createdTimestamp: string;
-  createdById: string;
+  description: string;
+  dataType: string;
+  preferredWidth: number;
+  preferredHeight: number;
+  cssClass: string;
+  data: string;
+  lastModifiedTimestamp?: string;
+  lastModifiedById?: string;
+  createdTimestamp?: string;
+  createdById?: string;
   htmlRootUrl: string;
+  groupId?: string;
 }
 
 export const widgetTemplateDraftSlice = createSlice({

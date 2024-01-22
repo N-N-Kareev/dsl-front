@@ -2,10 +2,7 @@
 
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
-import { Box } from '@mui/system';
-import { Text } from './style';
 import { ScriptsTable } from '@/src/components/AllTables/ScriptsTable/ScriptsTable';
-
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { Loading } from '@/src/components/Loading/Loading';
 import { store } from '@/src/store/store';
@@ -16,12 +13,13 @@ import { State } from '@/src/store/initialState';
 import { useSearchParams } from 'next/navigation';
 import { Stack } from '@mui/material';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 
 export default function Scripts(): JSX.Element {
   const [scriptsPageData, setScriptsPageData] = useState<
     ScriptInterface[] | null
   >(null);
-  const [filter, setFilter] = useState<string>('Deals');
+  const [filter, setFilter] = useState<string>('');
   const [filteredData, setFilteredData] = useState<ScriptInterface[] | []>([]);
 
   const [departmentId, setDepartmentId] = useState<string>('');
@@ -37,9 +35,15 @@ export default function Scripts(): JSX.Element {
 
   useEffect(() => {
     if (departmentId) {
-      store.dispatch(getScripts(1, departmentId));
+      store.dispatch(getGroupsAction(departmentId, 'SCRIPT'));
     }
   }, [departmentId]);
+
+  useEffect(() => {
+    if (departmentId && filter) {
+      store.dispatch(getScripts(1, departmentId, filter));
+    }
+  }, [departmentId, filter]);
 
   const scriptsReduxData: ScriptsData = useSelector(
     (state: State) => state.scripts
@@ -53,12 +57,9 @@ export default function Scripts(): JSX.Element {
     setScriptsPageData(scriptsReduxData.content);
   }, [filteredData]);
 
-  // useEffect(() => {
-  //   setFilteredData(scriptsReduxData.content);
-  // }, [scriptsReduxData.content]);
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     if (departmentId) {
-      store.dispatch(getScripts(value, departmentId));
+      store.dispatch(getScripts(value, departmentId, filter));
       setFilteredData(scriptsReduxData.content);
     }
   };

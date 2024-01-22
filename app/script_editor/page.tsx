@@ -97,14 +97,15 @@ const ScriptEditor = () => {
       return console.log(error);
     }
   };
+
   useEffect(() => {
     const department = searchParams.get('departmentId');
     if (department) {
       setDepartmentId(department);
     }
   }, [searchParams]);
-  const scriptList = useSelector((state: State) => state.scriptList);
 
+  const scriptList = useSelector((state: State) => state.scriptList);
   const scriptInfo = scriptList.find((item) => item.id === currentId);
 
   const jsContentChange = (value: string) => {
@@ -129,6 +130,7 @@ const ScriptEditor = () => {
 
     setTimerId(newTimerId);
   };
+
   useEffect(() => {
     return () => {
       if (timerId) {

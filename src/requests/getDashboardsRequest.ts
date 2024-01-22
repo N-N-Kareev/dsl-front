@@ -5,6 +5,7 @@ import { store } from '../store/store';
 export const getDashboardsRequest = async (
   page: number,
   departmentId: string,
+  groupId: string,
   size?: number
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -24,8 +25,8 @@ export const getDashboardsRequest = async (
     try {
       const response: Response = await fetch(
         size
-          ? `${API_URL}/dashboards?departmentId=${departmentId}&size=${size}&page=${updatedPage}`
-          : `${API_URL}/dashboards?departmentId=${departmentId}&size=10&page=${updatedPage}`,
+          ? `${API_URL}/dashboards?departmentId=${departmentId}&size=${size}&page=${updatedPage}&groupId=${groupId}`
+          : `${API_URL}/dashboards?departmentId=${departmentId}&size=10&page=${updatedPage}&groupId=${groupId}`,
         {
           method: 'GET',
           headers

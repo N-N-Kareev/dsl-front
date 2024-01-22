@@ -10,9 +10,11 @@ import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import { PlusInCircle } from '@/public/icons/PlusInCircle.icon';
 import { ModalItem } from '@/src/components/AllModals/ProfileModal/style';
 import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { ModalProps } from './interfaces';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
 
 export const WidgetInfoModal = ({
   openModal,
@@ -21,16 +23,16 @@ export const WidgetInfoModal = ({
   setName,
   description,
   setDescription,
-  isScript
+  isScript,
+  groupId,
+  setGroupId,
+  groups,
+  groupName,
+  setGroupName
 }: ModalProps) => {
-  const componentList = ['Group 1', 'Group 2', 'Group 3'];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [inputValues, setInputValues] = useState({
-    name: 'Name 1',
-    description:
-      'Korem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Curabitur tempus urna at turpis condimentum lobortis.',
-    group: 'Group 1'
-  });
+  // const [groupName, setGroupName] = useState<string>('');
+
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };
@@ -40,6 +42,15 @@ export const WidgetInfoModal = ({
 
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popper' : undefined;
+
+  // const groups = useSelector((state: State) => state.groups);
+
+  // useEffect(() => {
+  //   if (groups.content) {
+  //     setGroupId(groups.content[0].id);
+  //     setGroupName(groups.content[0].name);
+  //   }
+  // }, [groups]);
 
   return (
     <Modal
@@ -121,7 +132,7 @@ export const WidgetInfoModal = ({
             </TypographyMontserrat500>
             <Button
               onClick={(event) => handleClick(event)}
-              disabled={isScript}
+              disableTouchRipple
               sx={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -131,10 +142,13 @@ export const WidgetInfoModal = ({
                 width: '100%',
                 height: '34px',
                 p: '0 14px',
-                textTransform: 'capitalize'
+                textTransform: 'initial',
+                '&:hover, &:active': {
+                  background: 'rgba(255, 255, 255, 0.10)'
+                }
               }}
             >
-              {inputValues.group}
+              {groupName}
               <OptionsOpenIcon />
             </Button>
           </Stack>
@@ -149,6 +163,7 @@ export const WidgetInfoModal = ({
             }}
             PaperProps={{
               sx: {
+                overflow: 'hidden',
                 backgroundColor: 'transparent'
               }
             }}
@@ -161,24 +176,98 @@ export const WidgetInfoModal = ({
                 padding: '12px 0',
                 borderRadius: '10px',
                 backgroundColor: '#FFFFFF26',
-                border: '1px solid rgba(255, 255, 255, 0.15)'
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                overflowY: 'auto',
+                '&::-webkit-scrollbar': {
+                  width: '4px'
+                },
+                '&::-webkit-scrollbar-track': {
+                  background: 'transparent'
+                },
+                '&::-webkit-scrollbar-thumb': {
+                  backgroundColor: '#D9D9D9',
+                  borderRadius: '8px'
+                },
+                scrollbarWidth: 'thin',
+                scrollbarColor: 'rgba(0,0,0,.1) transparent'
               }}
             >
-              {componentList.map((item, index) => (
-                <ModalItem
-                  key={index}
-                  index={index}
+              {groups?.content?.map((item) => (
+                <Button
+                  key={item.id}
+                  disableTouchRipple
                   onClick={(e) => {
-                    setInputValues((prev) => ({
-                      ...prev,
-                      group: item
-                    }));
+                    setGroupName(item.name);
+                    setGroupId(item.id);
                     handleClick(e);
                   }}
-                  sx={{ cursor: 'pointer', p: '10px 0px 10px 24px' }}
+                  sx={
+                    item.id === groupId
+                      ? {
+                          display: 'flex',
+                          textTransform: 'initial',
+                          justifyContent: 'start',
+                          alignItens: 'center',
+                          height: '36px',
+                          padding: '11px 0px 12px 24px',
+                          fontFamily: 'Montserrat',
+                          fontSize: '14px',
+                          fontWeight: '500',
+                          color: '#FFF',
+                          background: '#2A2B6B',
+                          backdropFilter: 'blur(2px)',
+                          '&::before': {
+                            content: '""',
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            width: '8px',
+                            height: '100%',
+                            background: '#3D3AB8'
+                          }
+                        }
+                      : {
+                          display: 'flex',
+                          textTransform: 'initial',
+                          justifyContent: 'start',
+                          alignItens: 'center',
+                          height: '36px',
+                          padding: '11px 0px 12px 24px',
+                          fontFamily: 'Montserrat',
+                          fontSize: '14px',
+                          fontWeight: '500',
+                          color: '#FFF',
+                          '&:hover': {
+                            background: '#2A2B6B',
+                            backdropFilter: 'blur(2px)',
+                            '&::before': {
+                              content: '""',
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              width: '8px',
+                              height: '100%',
+                              background: '#3D3AB8'
+                            }
+                          },
+                          '&:active': {
+                            background: '#2A2B6B',
+                            backdropFilter: 'blur(2px)',
+                            '&::before': {
+                              content: '""',
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              width: '8px',
+                              height: '100%',
+                              background: '#3D3AB8'
+                            }
+                          }
+                        }
+                  }
                 >
-                  {item}
-                </ModalItem>
+                  {item.name}
+                </Button>
               ))}
               <Stack alignItems={'center'}>
                 <MediumMUIButton
