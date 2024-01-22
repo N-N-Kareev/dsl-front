@@ -136,9 +136,7 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
             onClick={() => {
               if (path) {
                 setMenuOption(department.name);
-                router.push(
-                  sanitizePath(`${path}?departmentId=${department.id}`)
-                );
+                router.push(`${path}?departmentId=${department.id}`);
               }
             }}
           >
