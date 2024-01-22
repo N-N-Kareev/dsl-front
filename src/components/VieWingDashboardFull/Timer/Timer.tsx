@@ -132,15 +132,20 @@ export const Timer = (): JSX.Element => {
           </TypographyMontserrat500>
         </Stack>
         <Stack
-          direction={'row'}
-          sx={{ justifyContent: 'center' }}
+          sx={{ height: '100%' }}
+          justifyContent={'center'}
         >
-          <TypographyMontserrat500
-            sx={{ fontSize: '48px' }}
-            suppressHydrationWarning
+          <Stack
+            direction={'row'}
+            sx={{ justifyContent: 'center' }}
           >
-            {formatTime(timeLeft)}
-          </TypographyMontserrat500>
+            <TypographyMontserrat500
+              sx={{ fontSize: '48px' }}
+              suppressHydrationWarning
+            >
+              {formatTime(timeLeft)}
+            </TypographyMontserrat500>
+          </Stack>
         </Stack>
       </Stack>
     </Stack>

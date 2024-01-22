@@ -148,7 +148,7 @@ export const FileList = (): JSX.Element => {
           sx={{
             width: '100%',
             minHeight: '100px',
-            maxHeight: '365px',
+            // maxHeight: '365px',
             overflowY: 'auto',
             overflowX: 'hidden',
             '&::-webkit-scrollbar': {

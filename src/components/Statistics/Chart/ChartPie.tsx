@@ -92,12 +92,14 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
         borderRadius: '6px',
         alignItems: 'center',
         justifyContent: 'center',
-        boxSizing: 'border-box'
+        boxSizing: 'border-box',
+        minHeight: '464px'
       }}
     >
       <Stack
         direction={'row'}
         sx={{
+          // height: '64px',
           width: '100%',
           borderRadius: '6px 6px 0 0',
           borderBottom: '2px solid #FFFFFF26'
@@ -110,7 +112,7 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
             alignItems: 'center',
             width: '55%',
             height: '64px',
-            gap: '12px',
+            gap: '16px',
             marginLeft: '30px'
           }}
         >
@@ -166,7 +168,7 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
         alignItems={'flex-end'}
         sx={{
           width: '90%',
-          padding: small ? '12px 0 0 0' : '24px 24px 0 0'
+          padding: '16px 0 0 0'
         }}
       >
         <TypographyMontserrat500>Example</TypographyMontserrat500>
@@ -174,9 +176,9 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
       <Stack
         alignItems={'center'}
         sx={{
-          width: '37%',
-          height: 'calc(100% - 64px - 90px - 24px - 12px- 48px)'
-          // padding: '12px'
+          width: 'calc(22vw - 64px - 90px - 24px)',
+          // height: 'calc(4vh - 64px - 90px )',
+          pb: '48px'
         }}
       >
         <canvas ref={ref} />
@@ -189,7 +191,7 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
       />
       <Stack
         direction={'row'}
-        sx={{ height: '90px', pt: '12px' }}
+        sx={{ height: '90px', pt: '24px' }}
       >
         {buttonData.map((item, index) => (
           <ChartButton

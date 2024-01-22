@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Chart from 'chart.js/auto';
 import { Box, Stack } from '@mui/material';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
@@ -9,7 +9,7 @@ export const ChartLine = () => {
   useEffect(() => {
     const ctx = document.getElementById('line') as HTMLCanvasElement;
     if (ctx) {
-      ctx.height = 67;
+      ctx.height = 100;
       const myLineChart = new Chart(ctx, {
         type: 'line',
         data: {
@@ -122,7 +122,7 @@ export const ChartLine = () => {
         </TypographyMontserrat500>
       </Stack>
 
-      <Box>
+      <Box sx={{ height: 'calc(45vh - 50px)' }}>
         <canvas id='line'></canvas>
       </Box>
     </Stack>
