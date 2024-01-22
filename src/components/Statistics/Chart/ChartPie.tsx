@@ -46,18 +46,14 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
             {
               data: [43, 36, 21],
               backgroundColor: ['#14AF24', '#2A2B6B', '#F2AE00'],
-              borderColor: ['#10161C80', '#10161C80', '#10161C80'],
-              hoverOffset: 4,
-              borderWidth: 5
+              borderColor: 'transparent',
+              borderAlign: 'inner',
+              borderWidth: 5,
+              offset: 8
             }
           ]
         },
         options: {
-          datasets: {
-            pie: {
-              borderColor: 'black'
-            }
-          },
           plugins: {
             legend: {
               display: false

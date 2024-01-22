@@ -12,7 +12,6 @@ export default function ViewingDashboardPage(): JSX.Element {
   return (
     <>
       <ViewingDashboardSubHeader pageName='Dashboard' />
-
       <Stack
         direction={'column'}
         gap={'15px'}
