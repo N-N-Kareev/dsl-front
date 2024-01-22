@@ -24,6 +24,8 @@ import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 import { updateScriptFile } from '@/src/requests/updateScriptFile';
 import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
 
 const ScriptEditor = () => {
   const [editorMode, setEditorMode] = useState('Startup Script');
@@ -33,9 +35,13 @@ const ScriptEditor = () => {
   const [currentId, setCurrentId] = useState('');
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
   const [currentPath, setCurrentPath] = useState('/');
-  const [currentDraft, setCurrentDraft] = useState('');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(getGroupsAction(departmentId, 'SCRIPT'));
+    }
+  }, [departmentId]);
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
     if (data !== null && data !== undefined) {
@@ -57,7 +63,12 @@ const ScriptEditor = () => {
       reader.readAsText(file);
 
       store.dispatch(
-        createScriptFile(file, scriptDraft.draftId, currentPath, currentDraft)
+        createScriptFile(
+          file,
+          scriptDraft.draftId,
+          currentPath,
+          scriptDraft.draftId
+        )
       );
     }
   };
@@ -70,17 +81,19 @@ const ScriptEditor = () => {
     if (scriptData.id && scriptData.fileVersion) {
       const fetchData = async () => {
         try {
-          const draft = await createCurrentScriptDraftRequest(scriptData.id);
+          store.dispatch(
+            createScriptDraftById(scriptData.id, scriptData.groupId)
+          );
           store.dispatch(
             getScriptListCurrentVersion(scriptData.id, scriptData.fileVersion)
           );
-          setCurrentDraft(draft.draftId);
         } catch (error) {
           console.error('Error fetching script files:', error);
         }
       };
       fetchData();
     }
+    console.log(scriptData.fileVersion, scriptData.lastModifiedTimestamp);
   }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
 
   const createFile = async (name: string) => {
@@ -90,7 +103,7 @@ const ScriptEditor = () => {
         emptyFile,
         scriptDraft.draftId,
         currentPath,
-        currentDraft
+        scriptDraft.draftId
       );
       store.dispatch(addScript(response.content[0]));
     } catch (error) {
@@ -121,7 +134,7 @@ const ScriptEditor = () => {
         scriptInfo?.name,
         scriptDraft.draftId,
         scriptInfo?.path,
-        currentDraft
+        scriptDraft.draftId
       );
       store.dispatch(
         openSnackBarAction(SnackType.success, 'Файл обновился', true)
@@ -145,16 +158,15 @@ const ScriptEditor = () => {
     }
   }, [departmentId]);
 
-  useEffect(() => {
-    if (scriptDraft.draftId) {
-      store.dispatch(getScriptList(scriptDraft.draftId));
-    }
-  }, [scriptDraft.draftId]);
+  // useEffect(() => {
+  //   if (scriptDraft.draftId) {
+  //     store.dispatch(getScriptList(scriptDraft.draftId));
+  //   }
+  // }, [scriptDraft.createdTimestamp]);
 
   return (
     <>
       <ScriptEditorSubHeader
-        currentDraft={currentDraft}
         pageName='Create new script'
         content={jsContent}
       />

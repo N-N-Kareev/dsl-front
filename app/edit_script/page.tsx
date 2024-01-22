@@ -24,6 +24,8 @@ import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCu
 import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { addScript } from '@/src/store/counter/scriptListSlice';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
 
 export default function EditScript() {
   const [editorMode, setEditorMode] = useState<string>('Startup Script');
@@ -40,6 +42,13 @@ export default function EditScript() {
   const [currentSource, setCurrentSource] = useState('');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
+
+  const [groupId, setGroupId] = useState<string>('');
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(getGroupsAction(departmentId, 'SCRIPT'));
+    }
+  }, [departmentId]);
   useEffect(() => {
     const department = searchParams.get('departmentId');
     if (department) {
@@ -72,7 +81,12 @@ export default function EditScript() {
       };
       reader.readAsText(file);
       store.dispatch(
-        createScriptFile(file, currentSource, currentPath, currentDraft)
+        createScriptFile(
+          file,
+          scriptDraft.sourceId,
+          currentPath,
+          scriptDraft.draftId
+        )
       );
     }
   };
@@ -85,28 +99,29 @@ export default function EditScript() {
     if (scriptData.id && scriptData.fileVersion) {
       const fetchData = async () => {
         try {
-          const draft = await createCurrentScriptDraftRequest(scriptData.id);
+          store.dispatch(
+            createScriptDraftById(scriptData.id, scriptData.groupId)
+          );
           store.dispatch(
             getScriptListCurrentVersion(scriptData.id, scriptData.fileVersion)
           );
-
-          setCurrentDraft(() => draft.draftId);
-          setCurrentSource(() => draft.sourceId);
+          console.log('getVEersiobnlist');
         } catch (error) {
           console.error('Error fetching script files:', error);
         }
       };
       fetchData();
     }
+    console.log(scriptData.fileVersion, scriptData.lastModifiedTimestamp);
   }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
   const createFile = async (name: string) => {
     try {
       const emptyFile = new File([], name, { type: 'text/javascript' });
       const response = await addScriptFile(
         emptyFile,
-        currentSource,
+        scriptDraft.sourceId,
         currentPath,
-        currentDraft
+        scriptDraft.draftId
       );
       store.dispatch(addScript(response.content[0]));
     } catch (error) {}
@@ -132,10 +147,11 @@ export default function EditScript() {
       updateScriptFile(
         jsContent,
         scriptInfo?.name,
-        currentSource,
+        scriptDraft.sourceId,
         scriptInfo?.path,
-        currentDraft
+        scriptDraft.draftId
       );
+
       store.dispatch(
         openSnackBarAction(SnackType.success, 'Файл обновился', true)
       );
@@ -151,20 +167,26 @@ export default function EditScript() {
     };
   }, [timerId]);
 
-  useEffect(() => {
-    if (scriptDraft.draftId) {
-      store.dispatch(getScriptList(scriptDraft.draftId));
-    }
-  }, [scriptDraft.draftId]);
+  // useEffect(() => {
+  //   if (scriptDraft.draftId) {
+  //     store.dispatch(getScriptList(scriptDraft.draftId));
+  //     console.log('getList');
+  //   }
+  // }, [scriptDraft.draftId]);
+
+  // useEffect(() => {
+  //   if (departmentId) {
+  //     store.dispatch(createScriptDraftById(departmentId));
+  //   }
+  // }, [departmentId]);
 
   return (
     <>
       <ScriptEditorSubHeader
         scriptName={scriptData.name}
         pageName={`Edit script "${scriptData.name}"`}
-        // createScript={false}
+        groupDraftId={groupId}
         content={jsContent}
-        currentDraft={currentDraft}
       />
       <Box
         sx={{

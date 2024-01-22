@@ -13,7 +13,8 @@ export interface ScriptOne {
   createdById: string;
   lastModifiedByName: string;
   createdByName: string;
-  fileVersion:  string
+  fileVersion:  string;
+  groupId: string
 }
 
 export interface ScriptAction {

@@ -11,7 +11,6 @@ import {
   SimpleMUIButton
 } from '@/src/styles/muiButtonStyles';
 import CopyIcon from '@/public/icons/scriptEditor/Copy.icon';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { updateScriptDraft } from '@/src/requests/updateScriptDraft';
 import { useSelector } from 'react-redux';
@@ -21,25 +20,45 @@ import { getScriptOne } from '@/src/store/actions/getScriptOne';
 import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { ScriptEditorSubHeaderProps } from './interfaces';
+import { useRouter } from 'next/navigation';
 
 const ScriptEditorSubHeader = ({
   pageName,
   content,
-  editMode = false,
-  fetchData,
-  currentDraft
+  editMode = false
 }: ScriptEditorSubHeaderProps) => {
-  const router = useRouter();
+  const scriptDraft = useSelector((state: State) => state.scriptDraft);
 
   const [name, setName] = useState<string>('');
 
-  const scriptDraft = useSelector((state: State) => state.scriptDraft);
   const scriptOne = useSelector((state: State) => state.scriptOne);
   useEffect(() => {
     if (scriptOne.name && !editMode) {
       setName(scriptOne.name);
     }
   }, [scriptOne]);
+
+  const [groupId, setGroupId] = useState<string>('');
+  const [groupName, setGroupName] = useState<string>('');
+
+  const groups = useSelector((state: State) => state.groups);
+  useEffect(() => {
+    if (groups.content && !scriptDraft.groupId) {
+      setGroupId(groups.content[0].id);
+      setGroupName(groups.content[0].name);
+    }
+    if (groups.content && scriptDraft.groupId) {
+      setGroupId(scriptDraft.groupId);
+      const foundGroup = groups.content.find(
+        (group) => group.id === scriptDraft.groupId
+      );
+      if (foundGroup) {
+        setGroupName(foundGroup.name);
+      }
+    }
+  }, [groups, scriptDraft]);
+
+  const router = useRouter();
 
   return (
     <Box
@@ -63,6 +82,11 @@ const ScriptEditorSubHeader = ({
           {pageName}
         </Typography>
         <ScriptEditorOptions
+          groupId={groupId}
+          groupName={groupName}
+          groups={groups}
+          setGroupId={setGroupId}
+          setGroupName={setGroupName}
           name={name}
           setName={setName}
           marginRight={'16px'}
@@ -105,11 +129,13 @@ const ScriptEditorSubHeader = ({
                 )
               );
             } else {
+              console.log({ content });
               const id = await updateScriptDraft(
                 name,
-                content,
+                // content,
                 scriptDraft.draftId,
-                currentDraft
+                groupId,
+                scriptDraft.draftId
               );
               if (id?.sourceId) {
                 store.dispatch(getScriptOne(id.sourceId));

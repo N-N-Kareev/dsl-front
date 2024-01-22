@@ -4,9 +4,11 @@ import { store } from '../store/store';
 
 export const updateScriptDraft = async (
   name: string,
-  content: string,
+  // content: string,
   draftId: string,
-  currentDraft?: string
+  groupId: string,
+  currentDraft?: string,
+  
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -23,13 +25,14 @@ export const updateScriptDraft = async (
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/script_drafts/${currentDraft || draftId}?publish=true`,
+        `${API_URL}/script_drafts/${ draftId}?publish=true`,
         {
           method: 'PUT',
           headers,
           body: JSON.stringify({
             name,
-            content
+            // content,
+            groupId
           })
         }
       );

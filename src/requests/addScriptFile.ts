@@ -38,6 +38,7 @@ export const addScriptFile = async (
         // store.dispatch(
         //   openSnackBarAction(SnackType.success, 'File added successfully', true)
         // );
+        console.log(data)
         return data;
       }
     } catch (e) {

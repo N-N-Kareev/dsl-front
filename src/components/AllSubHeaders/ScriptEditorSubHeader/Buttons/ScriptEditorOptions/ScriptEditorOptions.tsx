@@ -6,18 +6,32 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { Button, Box, Menu } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ScriptConfigurationModal from '../../../../AllModals/ScriptConfigurationModal/ScriptConfigurationModal';
 import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
+import { useRouter } from 'next/router';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { GroupData } from '@/src/store/counter/groupSlice';
 
 const ScriptEditorSelect = ({
   marginRight,
   name,
-  setName
+  setName,
+  setGroupName,
+  setGroupId,
+  groupId,
+  groups,
+  groupName
 }: {
   name: string;
   marginRight: string;
   setName: React.Dispatch<React.SetStateAction<string>>;
+  groupId: string;
+  setGroupId: React.Dispatch<React.SetStateAction<string>>;
+  groups: GroupData;
+  groupName: string;
+  setGroupName: React.Dispatch<React.SetStateAction<string>>;
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [description, setDescription] = useState<string>('');
@@ -48,6 +62,11 @@ const ScriptEditorSelect = ({
       )}
       {openedOption === 'Info' && (
         <WidgetInfoModal
+          groupId={groupId}
+          groups={groups}
+          groupName={groupName}
+          setGroupId={setGroupId}
+          setGroupName={setGroupName}
           isScript={true}
           name={name}
           setName={setName}

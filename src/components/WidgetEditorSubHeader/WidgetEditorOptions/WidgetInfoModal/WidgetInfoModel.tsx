@@ -42,7 +42,6 @@ export const WidgetInfoModal = ({
 
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popper' : undefined;
-
   // const groups = useSelector((state: State) => state.groups);
 
   // useEffect(() => {
