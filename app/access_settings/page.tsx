@@ -163,7 +163,7 @@ export default function AccessSettings(): JSX.Element {
                 </TypographyMontserrat500>
               </TabMUIButton>
             ))}
-          </Stack>{' '}
+          </Stack>
           <IconButton
             onClick={() => {
               setCreateRole(true);

@@ -97,7 +97,7 @@ export const ModalDashboardTable = ({
                   align='left'
                   sx={{ padding: '0 40px' }}
                 >
-                  <BlueLink href={sanitizePath('/viewing_dashboard/1')}>
+                  <BlueLink href={sanitizePath('/viewing_dashboard_page/1')}>
                     {row.name}
                   </BlueLink>
                 </TableCellStyled>
