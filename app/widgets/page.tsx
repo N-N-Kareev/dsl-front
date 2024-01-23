@@ -31,8 +31,6 @@ const Widgets = () => {
     }
   }, [searchParams]);
 
-  console.log(filter);
-
   useEffect(() => {
     if (departmentId) {
       store.dispatch(getGroupsAction(departmentId, 'WIDGET_TEMPLATE'));

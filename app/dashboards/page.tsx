@@ -33,9 +33,12 @@ export default function ListOfDashboards(): JSX.Element {
   useEffect(() => {
     if (departmentId) {
       store.dispatch(getGroupsAction(departmentId, 'DASHBOARD'));
-      if (filter) {
-        store.dispatch(getDashboards(1, departmentId, filter));
-      }
+    }
+  }, [departmentId]);
+
+  useEffect(() => {
+    if (departmentId && filter) {
+      store.dispatch(getDashboards(1, departmentId, filter));
     }
   }, [departmentId, filter]);
 

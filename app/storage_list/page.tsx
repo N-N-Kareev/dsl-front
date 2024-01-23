@@ -31,9 +31,12 @@ export default function StorageList(): JSX.Element {
   useEffect(() => {
     if (departmentId) {
       store.dispatch(getGroupsAction(departmentId, 'STORAGE'));
-      if (filter) {
-        store.dispatch(getStorages(1, departmentId, filter));
-      }
+    }
+  }, [departmentId]);
+
+  useEffect(() => {
+    if (departmentId && filter) {
+      store.dispatch(getStorages(1, departmentId, filter));
     }
   }, [departmentId, filter]);
 
