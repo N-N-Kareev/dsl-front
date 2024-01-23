@@ -13,6 +13,7 @@ import { Dashboard, DashboardsData } from '@/src/store/counter/dashboardsSlice';
 import { Loading } from '@/src/components/Loading/Loading';
 import { useSearchParams } from 'next/navigation';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { NoData } from '@/src/components/NoData/NoData';
 
 export default function ListOfDashboards(): JSX.Element {
   const [filter, setFilter] = useState<string>('');
@@ -72,11 +73,17 @@ export default function ListOfDashboards(): JSX.Element {
         filter={filter}
         setFilter={setFilter}
       />
-      <DashboardsTable dataPage={dataPage} />
-      <Pagination
-        totalElements={dashboards.totalElements}
-        handleChange={handleChange}
-      />
+      {dashboards?.content?.length > 0 ? (
+        <>
+          <DashboardsTable dataPage={dataPage} />
+          <Pagination
+            totalElements={dashboards.totalElements}
+            handleChange={handleChange}
+          />
+        </>
+      ) : (
+        <NoData />
+      )}
     </>
   );
 }

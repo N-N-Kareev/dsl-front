@@ -25,7 +25,6 @@ import { ActivitieData } from '@/src/store/counter/activitiesSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { Loading } from '../Loading/Loading';
-import { formatedDate } from '@/src/helpers/formatedDate';
 import { checkRole } from '@/src/requests/checkRole';
 
 export const MyProfileLogs = () => {
@@ -89,58 +88,59 @@ export const MyProfileLogs = () => {
             </TypographyMontserrat500>
           </BlueLink>
         </Stack>
-
-        <Box sx={{ mt: '24px' }}>
-          <TableContainer>
-            <TableStyled sx={{ tableLayout: 'fixed' }}>
-              <TableHead>
-                <TableRowStyled sx={{ width: '100%', height: '44px' }}>
-                  <TableCellLeft
-                    sx={{
-                      pl: '34px',
-                      width: '20%'
-                    }}
-                  >
-                    <TypographyMontserrat500
-                      sx={{ fontSize: '16px', color: 'white' }}
+        {activities?.content?.length > 0 && (
+          <Box sx={{ mt: '24px' }}>
+            <TableContainer>
+              <TableStyled sx={{ tableLayout: 'fixed' }}>
+                <TableHead>
+                  <TableRowStyled sx={{ width: '100%', height: '44px' }}>
+                    <TableCellLeft
+                      sx={{
+                        pl: '34px',
+                        width: '20%'
+                      }}
                     >
-                      Name
-                    </TypographyMontserrat500>
-                  </TableCellLeft>
-                  <TableCellStyled align='center'>
-                    <TypographyMontserrat500
-                      sx={{ fontSize: '16px', color: 'white' }}
+                      <TypographyMontserrat500
+                        sx={{ fontSize: '16px', color: 'white' }}
+                      >
+                        Name
+                      </TypographyMontserrat500>
+                    </TableCellLeft>
+                    <TableCellStyled align='center'>
+                      <TypographyMontserrat500
+                        sx={{ fontSize: '16px', color: 'white' }}
+                      >
+                        Date
+                      </TypographyMontserrat500>
+                    </TableCellStyled>
+                    <TableCellRight
+                      align='center'
+                      sx={{ paddingLeft: 0 }}
                     >
-                      Date
-                    </TypographyMontserrat500>
-                  </TableCellStyled>
-                  <TableCellRight
-                    align='center'
-                    sx={{ paddingLeft: 0 }}
-                  >
-                    <TypographyMontserrat500
-                      sx={{ fontSize: '16px', color: 'white' }}
-                    >
-                      Action
-                    </TypographyMontserrat500>
-                  </TableCellRight>
-                </TableRowStyled>
-              </TableHead>
-              <TableBody>
-                {slicedActivities?.map((item, index) => (
-                  <MyProfileLogsList
-                    key={index}
-                    path='/404'
-                    name={item.entity}
-                    date={item.createdTimestamp}
-                    action={item.action}
-                    blueAction={''}
-                  />
-                ))}
-              </TableBody>
-            </TableStyled>
-          </TableContainer>
-        </Box>
+                      <TypographyMontserrat500
+                        sx={{ fontSize: '16px', color: 'white' }}
+                      >
+                        Action
+                      </TypographyMontserrat500>
+                    </TableCellRight>
+                  </TableRowStyled>
+                </TableHead>
+                <TableBody>
+                  {slicedActivities?.map((item, index) => (
+                    <MyProfileLogsList
+                      key={index}
+                      path='/404'
+                      name={item.entity}
+                      date={item.createdTimestamp}
+                      action={item.action}
+                      blueAction={''}
+                    />
+                  ))}
+                </TableBody>
+              </TableStyled>
+            </TableContainer>
+          </Box>
+        )}
       </Box>
     </TableWrapperBox>
   );

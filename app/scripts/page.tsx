@@ -14,6 +14,7 @@ import { useSearchParams } from 'next/navigation';
 import { Stack } from '@mui/material';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { NoData } from '@/src/components/NoData/NoData';
 
 export default function Scripts(): JSX.Element {
   const [scriptsPageData, setScriptsPageData] = useState<
@@ -91,14 +92,20 @@ export default function Scripts(): JSX.Element {
         </TypographyMontserrat500>
         <TypographyMontserrat500>{`Updated at: ${'16:20:29'}`}</TypographyMontserrat500>
       </Stack>
-      <ScriptsTable
-        departmentId={departmentId}
-        scriptsPageData={scriptsPageData}
-      />
-      <Pagination
-        totalElements={scriptsReduxData.totalElements}
-        handleChange={handleChange}
-      />
+      {scriptsReduxData?.content?.length > 0 ? (
+        <>
+          <ScriptsTable
+            departmentId={departmentId}
+            scriptsPageData={scriptsPageData}
+          />
+          <Pagination
+            totalElements={scriptsReduxData.totalElements}
+            handleChange={handleChange}
+          />
+        </>
+      ) : (
+        <NoData />
+      )}
     </Stack>
   );
 }
