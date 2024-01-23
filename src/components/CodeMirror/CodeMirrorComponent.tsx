@@ -2,7 +2,7 @@
 
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
-import React, { SetStateAction, useCallback, useEffect, useState } from 'react';
+import React, { SetStateAction, useCallback } from 'react';
 
 import { ViewUpdate } from '@codemirror/view';
 
@@ -23,9 +23,6 @@ const CodeMirrorComponent = ({
   setCssContent,
   setHtmlContent,
   visualistation,
-  // jsContent,
-  // cssContent,
-  // htmlContent,
   widgetTemplateDraft,
   widgetTemplateFiles
 }: {
@@ -38,9 +35,6 @@ const CodeMirrorComponent = ({
   setCssContent: React.Dispatch<SetStateAction<string>>;
   setHtmlContent: React.Dispatch<SetStateAction<string>>;
   visualistation: string;
-  // jsContent: string;
-  // cssContent: string;
-  // htmlContent: string;
   widgetTemplateDraft?: WidgetTemplateDraft;
   widgetTemplateFiles?: WidgetTemplateFileContent;
 }) => {
@@ -119,7 +113,6 @@ const CodeMirrorComponent = ({
         >
           <Box
             dangerouslySetInnerHTML={{
-              // __html: `<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`
               __html: visualistation
             }}
           />

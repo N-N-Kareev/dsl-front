@@ -99,7 +99,6 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
       <Stack
         direction={'row'}
         sx={{
-          // height: '64px',
           width: '100%',
           borderRadius: '6px 6px 0 0',
           borderBottom: '2px solid #FFFFFF26'
@@ -177,7 +176,6 @@ export const ChartPie = ({ small }: { small?: boolean }) => {
         alignItems={'center'}
         sx={{
           width: 'calc(22vw - 64px - 90px - 24px)',
-          // height: 'calc(4vh - 64px - 90px )',
           pb: '48px'
         }}
       >

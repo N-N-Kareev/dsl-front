@@ -3,24 +3,10 @@
 import { Box, Button, Link, TextField, Typography } from '@mui/material';
 
 import { style } from './style';
-import { useEffect, useState } from 'react';
-import { getToken } from '@/src/requests/getToken';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const SignIn = (): JSX.Element => {
-  const [codeInUrl, setCodeInUrl] = useState<string | null>(null);
-
   const loginUrl = String(process.env.NEXT_PUBLIC_LOGIN_URL);
-
-  // useEffect(() => {
-  //   const urlParams = new URLSearchParams(window.location.href);
-  //   const code = urlParams.get('code');
-  //   setCodeInUrl(code);
-  // }, []);
-
-  // useEffect(() => {
-  //   getToken(codeInUrl);
-  // }, [codeInUrl]);
 
   return (
     <Box sx={style.signIn}>

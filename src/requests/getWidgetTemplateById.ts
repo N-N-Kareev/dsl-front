@@ -29,13 +29,6 @@ export const getWidgetTemplateById = async (
       const data = await response.json();
 
       if (response.ok) {
-        // store.dispatch(
-        //   openSnackBarAction(
-        //     SnackType.success,
-        //     'Widget received successfully',
-        //     true
-        //   )
-        // );
         return data;
       }
     } catch (e) {

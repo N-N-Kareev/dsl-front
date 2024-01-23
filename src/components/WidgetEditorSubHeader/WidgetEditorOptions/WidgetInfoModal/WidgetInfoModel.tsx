@@ -31,7 +31,6 @@ export const WidgetInfoModal = ({
   setGroupName
 }: ModalProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  // const [groupName, setGroupName] = useState<string>('');
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
@@ -42,14 +41,6 @@ export const WidgetInfoModal = ({
 
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popper' : undefined;
-  // const groups = useSelector((state: State) => state.groups);
-
-  // useEffect(() => {
-  //   if (groups.content) {
-  //     setGroupId(groups.content[0].id);
-  //     setGroupName(groups.content[0].name);
-  //   }
-  // }, [groups]);
 
   return (
     <Modal

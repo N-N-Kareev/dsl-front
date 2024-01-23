@@ -4,11 +4,9 @@ import { store } from '../store/store';
 
 export const updateScriptDraft = async (
   name: string,
-  // content: string,
   draftId: string,
   groupId: string,
-  currentDraft?: string,
-  
+  currentDraft?: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -25,19 +23,18 @@ export const updateScriptDraft = async (
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/script_drafts/${ draftId}?publish=true`,
+        `${API_URL}/script_drafts/${draftId}?publish=true`,
         {
           method: 'PUT',
           headers,
           body: JSON.stringify({
             name,
-            // content,
             groupId
           })
         }
       );
       const data = await response.json();
-      console.log(data)
+
       if (response.ok) {
         store.dispatch(
           openSnackBarAction(

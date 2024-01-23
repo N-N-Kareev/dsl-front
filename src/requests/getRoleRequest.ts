@@ -23,13 +23,6 @@ export const getRoleRequest = async (roleId: string) => {
 
       const data = await response.json();
       if (response.ok) {
-        // store.dispatch(
-        //   openSnackBarAction(
-        //     SnackType.success,
-        //     'Role received successfully',
-        //     true
-        //   )
-        // );
         return data;
       }
     } catch (e) {

@@ -36,7 +36,6 @@ export const ScriptsTable = ({
     <TableWrapperBox sx={{ width: 'calc(100% - 80px)' }}>
       <TableContainer
         sx={{
-          // width: 'calc(100% - 4px)'
           width: 'calc(100%)'
         }}
       >

@@ -17,8 +17,6 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
   const [barOpen, setBarOpen] = useState<boolean>(true);
 
   const openSearchPath = [
-    // '/my_profile',
-    // '/employee',
     '/activities',
     '/script_editor',
     '/script_editor/logs',
@@ -27,7 +25,6 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
   ];
 
   const useDepartmentMenuPath = [
-    // '/my_profile',
     '/employee',
     '/general',
     '/scripts',

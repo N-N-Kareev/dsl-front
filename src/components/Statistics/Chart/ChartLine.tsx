@@ -122,7 +122,7 @@ export const ChartLine = () => {
         </TypographyMontserrat500>
       </Stack>
 
-      <Box sx={{ height: 'calc(45vh - 50px)' }}>
+      <Box sx={{ height: 'calc(22vw - 64px )' }}>
         <canvas id='line'></canvas>
       </Box>
     </Stack>

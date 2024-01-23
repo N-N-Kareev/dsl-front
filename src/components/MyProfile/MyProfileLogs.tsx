@@ -76,7 +76,6 @@ export const MyProfileLogs = () => {
           </TypographyMontserrat500>
           <BlueLink
             sx={{ '&:hover': { cursor: 'pointer' } }}
-            // href={sanitizePath('/my_profile/activities')}
             href={sanitizePath(
               role === 'Administrator'
                 ? '/activities'

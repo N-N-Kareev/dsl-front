@@ -5,7 +5,7 @@ import { store } from '../store/store';
 export const getDashboardsRequest = async (
   page: number,
   departmentId: string,
-  groupId: string,
+  groupId?: string,
   size?: number
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -24,9 +24,13 @@ export const getDashboardsRequest = async (
 
     try {
       const response: Response = await fetch(
-        size
-          ? `${API_URL}/dashboards?departmentId=${departmentId}&size=${size}&page=${updatedPage}&groupId=${groupId}`
-          : `${API_URL}/dashboards?departmentId=${departmentId}&size=10&page=${updatedPage}&groupId=${groupId}`,
+        groupId
+          ? size
+            ? `${API_URL}/dashboards?departmentId=${departmentId}&size=${size}&page=${updatedPage}&groupId=${groupId}`
+            : `${API_URL}/dashboards?departmentId=${departmentId}&size=10&page=${updatedPage}&groupId=${groupId}`
+          : size
+            ? `${API_URL}/dashboards?departmentId=${departmentId}&size=${size}&page=${updatedPage}`
+            : `${API_URL}/dashboards?departmentId=${departmentId}&size=10&page=${updatedPage}`,
         {
           method: 'GET',
           headers
@@ -36,13 +40,6 @@ export const getDashboardsRequest = async (
       const data = await response.json();
 
       if (response.ok) {
-        // store.dispatch(
-        //   openSnackBarAction(
-        //     SnackType.success,
-        //     'The list of dashboards was successfully received',
-        //     true
-        //   )
-        // );
         return data;
       }
     } catch (e) {

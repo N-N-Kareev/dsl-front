@@ -23,7 +23,7 @@ const PageSubHeader = ({
 
   useEffect(() => {
     if (groups.content) {
-      setFilter(groups.content[0].id);
+      setFilter(groups?.content[0]?.id);
     }
   }, [groups.content]);
 

@@ -7,7 +7,7 @@ export const getDashboards =
   (
     page: number,
     departmentId: string,
-    groupId: string,
+    groupId?: string,
     size?: number
   ): ThunkAction<void, RooteState, unknown, PayloadAction<DashboardsData>> =>
   async (dispatch): Promise<void | unknown> => {

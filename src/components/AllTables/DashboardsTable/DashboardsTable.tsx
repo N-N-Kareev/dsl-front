@@ -53,7 +53,11 @@ export const DashboardsTable = ({
 
   return (
     <TableWrapperBox>
-      <TableContainer sx={{ width: 'calc(100% - 4px)' }}>
+      <TableContainer
+        sx={{
+          width: '100%'
+        }}
+      >
         <TableStyled sx={{ borderSpacing: '0' }}>
           <TableHead>
             <TableRowStyled sx={{ height: '44px' }}>
@@ -182,7 +186,7 @@ export const DashboardsTable = ({
                   <TypographyMontserrat500
                     sx={{ fontSize: '16px', color: '#D3D6E7' }}
                   >
-                    Deals
+                    {row.groupName}
                   </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
