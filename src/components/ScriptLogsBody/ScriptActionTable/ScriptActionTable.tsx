@@ -69,38 +69,50 @@ const ScriptActionTable = () => {
           {openActions.includes(index) && (
             <TableContainer>
               <TableStyled>
-                <TableHead>
+                <TableHead sx={{ height: '44px' }}>
                   <TableRowStyled>
-                    <TableCellLeft sx={{ width: '200px' }}>{`${item.slice(
-                      0,
-                      -1
-                    )} Name`}</TableCellLeft>
+                    <TableCellLeft
+                      sx={{ width: '200px', borderRadius: '6px 0 0 0' }}
+                    >{`${item.slice(0, -1)} Name`}</TableCellLeft>
                     {tableHeaders.map((item, index) => (
                       <TableCellStyled
                         key={index}
                         align='center'
+                        sx={{
+                          borderRadius: index === 2 ? '0 6px 0 0' : ''
+                        }}
                       >
-                        {item}
+                        <TypographyMontserrat500 fontSize={'16px'}>
+                          {item}
+                        </TypographyMontserrat500>
                       </TableCellStyled>
                     ))}
                   </TableRowStyled>
                 </TableHead>
-                <TableBody>
+                <TableBody sx={{ height: '64px' }}>
                   <TableRowStyled>
                     <TableCellStyled sx={{ paddingLeft: '35px' }}>
-                      {`${item.slice(0, -1)}${tableBody.name}`}
+                      <TypographyMontserrat500 fontSize={'16px'}>
+                        {`${item.slice(0, -1)}${tableBody.name}`}
+                      </TypographyMontserrat500>
                     </TableCellStyled>
                     <TableCellStyled align='center'>
-                      {tableBody.method}
+                      <TypographyMontserrat500 fontSize={'16px'}>
+                        {tableBody.method}
+                      </TypographyMontserrat500>
                     </TableCellStyled>
                     <TableCellStyled align='center'>
-                      {tableBody.parameters}
+                      <TypographyMontserrat500 fontSize={'16px'}>
+                        {tableBody.parameters}
+                      </TypographyMontserrat500>
                     </TableCellStyled>
                     <TableCellStyled
                       align='center'
                       sx={{ whiteSpace: 'pre', textAlign: 'center' }}
                     >
-                      {tableBody.credentials}
+                      <TypographyMontserrat500 fontSize={'16px'}>
+                        {tableBody.credentials}
+                      </TypographyMontserrat500>
                     </TableCellStyled>
                   </TableRowStyled>
                 </TableBody>
