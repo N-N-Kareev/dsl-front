@@ -17,6 +17,7 @@ export const createScriptFile =
       if (data !== null) {
         dispatch(addScript(data.content));
       }
+      console.log(data)
     } catch (e) {
       return console.log(e);
     }

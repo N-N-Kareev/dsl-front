@@ -22,15 +22,8 @@ export const getScriptById = async (scriptId: string) => {
       });
 
       const data = await response.json();
-
+      console.log(data)
       if (response.ok) {
-        // store.dispatch(
-        //   openSnackBarAction(
-        //     SnackType.success,
-        //     'Script received successfully',
-        //     true
-        //   )
-        // );
         return data;
       }
     } catch (e) {

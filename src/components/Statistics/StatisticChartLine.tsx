@@ -13,7 +13,7 @@ export const StatisticsChartLine = (): JSX.Element => {
       direction={'column'}
       sx={{
         width: '100%',
-        height: '350px',
+        minHeight: '464px',
         gap: '4px'
       }}
     >

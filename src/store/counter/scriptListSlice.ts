@@ -22,9 +22,9 @@ export const scriptListSlice = createSlice({
     addScript: (state, action: PayloadAction<ScriptList[] | ScriptList>) => {
       const { payload } = action;
       if (Array.isArray(payload)) {
-        return (state = [...state, ...payload]);
+        state = [...state, ...payload]
+        return state;
       }
-
         return (state = [...state, payload]);
   
     }

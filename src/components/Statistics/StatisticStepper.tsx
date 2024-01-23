@@ -137,22 +137,28 @@ export const StatisticStepper = (): JSX.Element => {
             Проект
           </TypographyMontserrat500>
         </Stack>
-        <Stepper
-          sx={{ mt: '24px' }}
-          alternativeLabel
-          activeStep={1}
-          connector={<QontoConnector />}
+        <Stack
+          justifyContent={'center'}
+          height={'100%'}
+          sx={{ pb: '30px' }}
         >
-          {steps.map((label) => (
-            <Step key={label}>
-              <StepLabel StepIconComponent={DonutIcon}>
-                <TypographyMontserrat500 sx={{ fontSize: '12px' }}>
-                  {label}
-                </TypographyMontserrat500>
-              </StepLabel>
-            </Step>
-          ))}
-        </Stepper>
+          <Stepper
+            sx={{ mt: '24px' }}
+            alternativeLabel
+            activeStep={1}
+            connector={<QontoConnector />}
+          >
+            {steps.map((label) => (
+              <Step key={label}>
+                <StepLabel StepIconComponent={DonutIcon}>
+                  <TypographyMontserrat500 sx={{ fontSize: '12px' }}>
+                    {label}
+                  </TypographyMontserrat500>
+                </StepLabel>
+              </Step>
+            ))}
+          </Stepper>
+        </Stack>
       </Stack>
     </Stack>
   );

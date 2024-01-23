@@ -4,7 +4,8 @@ import { store } from '../store/store';
 
 export const createScriptDraftByIdRequest = async (
   departmentId: string,
-  sourceId: string
+  sourceId: string,
+  groupId: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -24,7 +25,8 @@ export const createScriptDraftByIdRequest = async (
         headers,
         body: JSON.stringify({
           departmentId,
-          sourceId
+          sourceId,
+          groupId
         })
       });
 
