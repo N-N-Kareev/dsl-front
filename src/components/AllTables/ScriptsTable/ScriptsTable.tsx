@@ -23,7 +23,7 @@ import { startScript } from '@/src/store/actions/startScript';
 import { store } from '@/src/store/store';
 import { pauseScript } from '@/src/store/actions/pauseScript';
 import { stopScript } from '@/src/store/actions/stopScript';
-import { formatedDate } from '@/src/helpers/formatedDate';
+import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 
 export const ScriptsTable = ({
   departmentId,
@@ -201,15 +201,10 @@ export const ScriptsTable = ({
                     >
                       {formatedDate(scriptItem.createdTimestamp)}
                     </TypographyMontserrat500>
-                  </TableCellStyled>
-                  <TableCellStyled
-                    align='center'
-                    sx={{ width: '12.5%' }}
-                  >
                     <TypographyMontserrat500
                       sx={{ fontSize: '16px', color: '#D3D6E7' }}
                     >
-                      {formatedDate(scriptItem.lastModifiedTimestamp)}
+                      {formatedTime(scriptItem.createdTimestamp)}
                     </TypographyMontserrat500>
                   </TableCellStyled>
                   <TableCellStyled
@@ -220,6 +215,26 @@ export const ScriptsTable = ({
                       sx={{ fontSize: '16px', color: '#D3D6E7' }}
                     >
                       {formatedDate(scriptItem.lastModifiedTimestamp)}
+                    </TypographyMontserrat500>
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {formatedTime(scriptItem.lastModifiedTimestamp)}
+                    </TypographyMontserrat500>
+                  </TableCellStyled>
+                  <TableCellStyled
+                    align='center'
+                    sx={{ width: '12.5%' }}
+                  >
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {formatedDate(scriptItem.lastModifiedTimestamp)}
+                    </TypographyMontserrat500>
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {formatedTime(scriptItem.lastModifiedTimestamp)}
                     </TypographyMontserrat500>
                   </TableCellStyled>
                   <TableCellStyled
