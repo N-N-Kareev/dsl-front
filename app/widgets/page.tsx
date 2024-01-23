@@ -15,6 +15,9 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { useSearchParams } from 'next/navigation';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { Stack } from '@mui/material';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { NoData } from '@/src/components/NoData/NoData';
 
 const Widgets = () => {
   const [filter, setFilter] = useState<string>('');
@@ -73,11 +76,17 @@ const Widgets = () => {
         filter={filter}
         setFilter={setFilter}
       />
-      <WidgetsTable pageData={pageData} />
-      <Pagination
-        totalElements={widgetTemplates?.totalElements}
-        handleChange={handleChange}
-      />
+      {widgetTemplates?.content?.length > 0 ? (
+        <>
+          <WidgetsTable pageData={pageData} />
+          <Pagination
+            totalElements={widgetTemplates?.totalElements}
+            handleChange={handleChange}
+          />
+        </>
+      ) : (
+        <NoData />
+      )}
     </>
   );
 };

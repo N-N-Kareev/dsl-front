@@ -16,6 +16,7 @@ import { checkRole } from '@/src/requests/checkRole';
 import { getActivityMetadataAction } from '@/src/store/actions/getActivityMetadataAction';
 import { getUsers } from '@/src/store/actions/getUsers';
 import { useSearchParams } from 'next/navigation';
+import { NoData } from '@/src/components/NoData/NoData';
 
 const componentList = [
   'ALL',
@@ -148,15 +149,20 @@ export default function Activities() {
           page={page}
         />
       </Stack>
-      <ActivitiesTableAll
-        isAdmin={true}
-        dataPage={dataPage}
-      />
-
-      <Pagination
-        totalElements={activities.totalElements}
-        handleChange={handleChange}
-      />
+      {activities?.content?.length > 0 ? (
+        <>
+          <ActivitiesTableAll
+            isAdmin={true}
+            dataPage={dataPage}
+          />
+          <Pagination
+            totalElements={activities.totalElements}
+            handleChange={handleChange}
+          />
+        </>
+      ) : (
+        <NoData />
+      )}
     </>
   );
 }

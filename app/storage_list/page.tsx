@@ -12,6 +12,7 @@ import { State } from '@/src/store/initialState';
 import { Loading } from '@/src/components/Loading/Loading';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
+import { NoData } from '@/src/components/NoData/NoData';
 
 export default function StorageList(): JSX.Element {
   const [filter, setFilter] = useState<string>('');
@@ -68,11 +69,17 @@ export default function StorageList(): JSX.Element {
         filter={filter}
         setFilter={setFilter}
       />
-      <StorageListTable dataPage={dataPage} />
-      <Pagination
-        totalElements={storages.totalElements}
-        handleChange={handleChange}
-      />
+      {storages?.content?.length > 0 ? (
+        <>
+          <StorageListTable dataPage={dataPage} />
+          <Pagination
+            totalElements={storages.totalElements}
+            handleChange={handleChange}
+          />
+        </>
+      ) : (
+        <NoData />
+      )}
     </>
   );
 }

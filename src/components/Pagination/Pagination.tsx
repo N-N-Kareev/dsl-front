@@ -14,6 +14,10 @@ export const Pagination = ({
 }: Props): JSX.Element => {
   const pageCount = totalElements ? Math.ceil(totalElements / 10) : 0;
 
+  if (pageCount <= 1) {
+    return <></>;
+  }
+
   return (
     <Stack
       sx={{
