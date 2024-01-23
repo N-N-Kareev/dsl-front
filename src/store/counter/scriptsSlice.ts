@@ -1,6 +1,5 @@
 import { PayloadAction, createSlice } from '@reduxjs/toolkit';
 import { initialState } from '../initialState';
-import { Item } from '@/src/components/AllModals/FilterModal/style';
 
 export interface ScriptInterface {
   id: string;
@@ -13,7 +12,10 @@ export interface ScriptInterface {
   createdById: string;
   lastModifiedByName: string;
   createdByName: string;
-  content?: string;
+  fileVersion: string;
+  logoUrl: string;
+  groupId: string;
+  groupName: string;
 }
 
 export interface ScriptAction {

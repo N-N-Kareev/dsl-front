@@ -11,7 +11,8 @@ export const updateWidgetTemplateDraft =
     widgetTemplateId: string,
     name: string,
     description: string,
-    departmentId: string | null
+    departmentId: string | null,
+    groupId: string
   ): ThunkAction<
     void,
     RooteState,
@@ -24,7 +25,8 @@ export const updateWidgetTemplateDraft =
         widgetTemplateId,
         name,
         description,
-        departmentId
+        departmentId,
+        groupId
       );
 
       if (data !== null) {

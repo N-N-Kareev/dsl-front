@@ -1,3 +1,5 @@
+import { GroupData } from '@/src/store/counter/groupSlice';
+
 export interface ModalProps {
   openModal: boolean;
   handleCloseModal: () => void;
@@ -6,4 +8,9 @@ export interface ModalProps {
   description: string;
   setDescription: React.Dispatch<React.SetStateAction<string>>;
   isScript: boolean;
+  groupId: string;
+  setGroupId: React.Dispatch<React.SetStateAction<string>>;
+  groups: GroupData;
+  groupName: string;
+  setGroupName: React.Dispatch<React.SetStateAction<string>>;
 }

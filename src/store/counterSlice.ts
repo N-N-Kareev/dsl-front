@@ -20,6 +20,7 @@ import { scriptListSlice } from './counter/scriptListSlice';
 import { snackBarSlice } from './counter/snackBarSlice';
 import { roleSlice } from './counter/roleSlice';
 import { activityMetadataSlice } from './counter/activityMetadataSlice';
+import { groupsSlice } from './counter/groupSlice';
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -42,5 +43,6 @@ export const rootReducer = combineReducers({
   scriptList: scriptListSlice.reducer,
   snackBar: snackBarSlice.reducer,
   role: roleSlice.reducer,
-  activityMetadata: activityMetadataSlice.reducer
+  activityMetadata: activityMetadataSlice.reducer,
+  groups: groupsSlice.reducer
 });

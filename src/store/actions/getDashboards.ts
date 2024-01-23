@@ -7,11 +7,17 @@ export const getDashboards =
   (
     page: number,
     departmentId: string,
+    groupId?: string,
     size?: number
   ): ThunkAction<void, RooteState, unknown, PayloadAction<DashboardsData>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await getDashboardsRequest(page, departmentId, size);
+      const data = await getDashboardsRequest(
+        page,
+        departmentId,
+        groupId,
+        size
+      );
       if (data !== null) {
         dispatch(dashboardsGet(data));
       }

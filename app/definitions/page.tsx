@@ -1,12 +1,12 @@
 'use client';
 
 import { DefinitionsTable } from '@/src/components/AllTables/DefinitionsTable/DefinitionsTable';
-import PageSubHeader from '@/src/components/PageSubHeader/PageSubHeader';
 import { useEffect, useState } from 'react';
 import { Definitions } from './interfaces';
 import { definitions } from './constants';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { DefinitionsModal } from '@/src/components/AllModals/DefinitionsModal/DefinitionsModal';
+import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 
 export default function DefinitionsPage(): JSX.Element {
   const [page, setPage] = useState<number>(1);
@@ -51,7 +51,6 @@ export default function DefinitionsPage(): JSX.Element {
         pageName='Definitions'
         filter={filter}
         setFilter={setFilter}
-        setOpenModal={setOpenModal}
       />
       <DefinitionsTable dataPage={dataPage} />
       <Pagination

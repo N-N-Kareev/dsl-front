@@ -5,12 +5,17 @@ export interface Storage {
   id: string;
   type: string;
   name: string;
+  databaseId: string;
   lastModifiedTimestamp: string;
   lastModifiedById: string;
   createdTimestamp: string;
   createdById: string;
   lastModifiedByName: string;
   createdByName: string;
+  fileVersion: string;
+  logoUrl: string;
+  groupId: string;
+  groupName: string;
 }
 
 export interface StoragesData {

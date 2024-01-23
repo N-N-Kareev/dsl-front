@@ -14,9 +14,10 @@ import {
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { useSearchParams } from 'next/navigation';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 
 const Widgets = () => {
-  const [filter, setFilter] = useState<string>('Deals');
+  const [filter, setFilter] = useState<string>('');
   const [filteredData, setFilteredData] = useState<WidgetTemplate[] | []>([]);
   const [pageData, setPageData] = useState<WidgetTemplate[] | null>(null);
   const [departmentId, setDepartmentId] = useState<string>('');
@@ -32,9 +33,15 @@ const Widgets = () => {
 
   useEffect(() => {
     if (departmentId) {
-      store.dispatch(getWidgetTemplates(1, departmentId));
+      store.dispatch(getGroupsAction(departmentId, 'WIDGET_TEMPLATE'));
     }
   }, [departmentId]);
+
+  useEffect(() => {
+    if (departmentId && filter) {
+      store.dispatch(getWidgetTemplates(1, departmentId, filter));
+    }
+  }, [departmentId, filter]);
 
   const widgetTemplates: WidgetTemplatesData = useSelector(
     (state: State) => state.widgetTemplates
@@ -50,7 +57,7 @@ const Widgets = () => {
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     if (departmentId) {
-      store.dispatch(getWidgetTemplates(value, departmentId));
+      store.dispatch(getWidgetTemplates(value, departmentId, filter));
       setFilteredData(widgetTemplates.content);
     }
   };

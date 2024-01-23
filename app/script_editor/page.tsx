@@ -24,6 +24,8 @@ import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 import { updateScriptFile } from '@/src/requests/updateScriptFile';
 import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
 
 const ScriptEditor = () => {
   const [editorMode, setEditorMode] = useState('Startup Script');
@@ -33,9 +35,13 @@ const ScriptEditor = () => {
   const [currentId, setCurrentId] = useState('');
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
   const [currentPath, setCurrentPath] = useState('/');
-  const [currentDraft, setCurrentDraft] = useState('');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(getGroupsAction(departmentId, 'SCRIPT'));
+    }
+  }, [departmentId]);
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
     if (data !== null && data !== undefined) {
@@ -57,7 +63,12 @@ const ScriptEditor = () => {
       reader.readAsText(file);
 
       store.dispatch(
-        createScriptFile(file, scriptDraft.draftId, currentPath, currentDraft)
+        createScriptFile(
+          file,
+          scriptDraft.sourceId || scriptDraft.draftId,
+          currentPath,
+          scriptDraft.draftId
+        )
       );
     }
   };
@@ -70,11 +81,12 @@ const ScriptEditor = () => {
     if (scriptData.id && scriptData.fileVersion) {
       const fetchData = async () => {
         try {
-          const draft = await createCurrentScriptDraftRequest(scriptData.id);
+          store.dispatch(
+            createScriptDraftById(scriptData.id, scriptData.groupId)
+          );
           store.dispatch(
             getScriptListCurrentVersion(scriptData.id, scriptData.fileVersion)
           );
-          setCurrentDraft(draft.draftId);
         } catch (error) {
           console.error('Error fetching script files:', error);
         }
@@ -88,23 +100,24 @@ const ScriptEditor = () => {
       const emptyFile = new File([], name, { type: 'text/javascript' });
       const response = await addScriptFile(
         emptyFile,
-        scriptDraft.draftId,
+        scriptDraft.sourceId || scriptDraft.draftId,
         currentPath,
-        currentDraft
+        scriptDraft.draftId
       );
       store.dispatch(addScript(response.content[0]));
     } catch (error) {
       return console.log(error);
     }
   };
+
   useEffect(() => {
     const department = searchParams.get('departmentId');
     if (department) {
       setDepartmentId(department);
     }
   }, [searchParams]);
-  const scriptList = useSelector((state: State) => state.scriptList);
 
+  const scriptList = useSelector((state: State) => state.scriptList);
   const scriptInfo = scriptList.find((item) => item.id === currentId);
 
   const jsContentChange = (value: string) => {
@@ -118,9 +131,9 @@ const ScriptEditor = () => {
       updateScriptFile(
         jsContent,
         scriptInfo?.name,
-        scriptDraft.draftId,
+        scriptDraft.sourceId || scriptDraft.draftId,
         scriptInfo?.path,
-        currentDraft
+        scriptDraft.draftId
       );
       store.dispatch(
         openSnackBarAction(SnackType.success, 'Файл обновился', true)
@@ -129,6 +142,7 @@ const ScriptEditor = () => {
 
     setTimerId(newTimerId);
   };
+
   useEffect(() => {
     return () => {
       if (timerId) {
@@ -145,14 +159,14 @@ const ScriptEditor = () => {
 
   useEffect(() => {
     if (scriptDraft.draftId) {
-      store.dispatch(getScriptList(scriptDraft.draftId));
+      store.dispatch(getScriptList(scriptDraft.draftId, scriptDraft.sourceId));
     }
-  }, [scriptDraft.draftId]);
+  }, [scriptDraft.createdTimestamp]);
 
   return (
     <>
       <ScriptEditorSubHeader
-        currentDraft={currentDraft}
+        editMode
         pageName='Create new script'
         content={jsContent}
       />

@@ -4,6 +4,9 @@ import { Stack } from '@mui/material';
 import HeaderAddBtn from './Buttons/AddBtn/HeaderAddBtn';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { FilterModal } from '../../AllModals/FilterModal/FilterModal';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { useEffect } from 'react';
 
 const PageSubHeader = ({
   pageName,
@@ -16,6 +19,14 @@ const PageSubHeader = ({
   setFilter: React.Dispatch<React.SetStateAction<string>>;
   customPadding?: string;
 }) => {
+  const groups = useSelector((state: State) => state.groups);
+
+  useEffect(() => {
+    if (groups.content) {
+      setFilter(groups.content[0].id);
+    }
+  }, [groups.content]);
+
   return (
     <Stack
       flexDirection={'row'}
@@ -40,7 +51,11 @@ const PageSubHeader = ({
           gap: '14px'
         }}
       >
-        <FilterModal />
+        <FilterModal
+          groups={groups}
+          filter={filter}
+          setFilter={setFilter}
+        />
         <HeaderAddBtn isAvaliable={false} />
       </Stack>
     </Stack>

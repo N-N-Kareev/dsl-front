@@ -4,7 +4,8 @@ import { store } from '../store/store';
 
 export const getStoragesRequest = async (
   page: number,
-  departmentId: string
+  departmentId: string,
+  groupId: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -22,7 +23,7 @@ export const getStoragesRequest = async (
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/storages?departmentId=${departmentId}&size=10&page=${updatedPage}`,
+        `${API_URL}/storages?departmentId=${departmentId}&size=10&page=${updatedPage}&groupId=${groupId}`,
         {
           method: 'GET',
           headers
@@ -32,13 +33,6 @@ export const getStoragesRequest = async (
       const data = await response.json();
 
       if (response.ok) {
-        // store.dispatch(
-        //   openSnackBarAction(
-        //     SnackType.success,
-        //     'List of storages received successfully',
-        //     true
-        //   )
-        // );
         return data;
       }
     } catch (e) {

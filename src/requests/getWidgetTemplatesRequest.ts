@@ -4,7 +4,8 @@ import { store } from '../store/store';
 
 export const getWidgetTemplatesRequest = async (
   page: number,
-  departmentId: string
+  departmentId: string,
+  groupId: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -22,7 +23,7 @@ export const getWidgetTemplatesRequest = async (
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/widget_templates?departmentId=${departmentId}&size=10&page=${updatedPage}`,
+        `${API_URL}/widget_templates?departmentId=${departmentId}&size=10&page=${updatedPage}&groupId=${groupId}`,
         {
           method: 'GET',
           headers

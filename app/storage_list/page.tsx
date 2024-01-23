@@ -1,6 +1,5 @@
 'use client';
 
-import { StorageListSubHeader } from '@/src/components/AllSubHeaders/StorageListSubHeader/StorageListSubHeader';
 import { useEffect, useState } from 'react';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { StorageListTable } from '@/src/components/AllTables/StorageListTable/StorageListTable';
@@ -11,9 +10,11 @@ import { Storage, StoragesData } from '@/src/store/counter/storagesSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { Loading } from '@/src/components/Loading/Loading';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import PageSubHeader from '@/src/components/AllSubHeaders/PageSubHeader/PageSubHeader';
 
 export default function StorageList(): JSX.Element {
-  const [filter, setFilter] = useState<string>('Deals');
+  const [filter, setFilter] = useState<string>('');
   const [dataPage, setDataPage] = useState<Storage[] | null>(null);
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
   const [departmentId, setDepartmentId] = useState<string>('');
@@ -29,9 +30,15 @@ export default function StorageList(): JSX.Element {
 
   useEffect(() => {
     if (departmentId) {
-      store.dispatch(getStorages(1, departmentId));
+      store.dispatch(getGroupsAction(departmentId, 'STORAGE'));
     }
   }, [departmentId]);
+
+  useEffect(() => {
+    if (departmentId && filter) {
+      store.dispatch(getStorages(1, departmentId, filter));
+    }
+  }, [departmentId, filter]);
 
   const storages: StoragesData = useSelector((state: State) => state.storages);
 
@@ -45,7 +52,7 @@ export default function StorageList(): JSX.Element {
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     if (departmentId) {
-      store.dispatch(getStorages(value, departmentId));
+      store.dispatch(getStorages(value, departmentId, filter));
       setFilteredData(storages.content);
     }
   };
@@ -56,7 +63,8 @@ export default function StorageList(): JSX.Element {
 
   return (
     <>
-      <StorageListSubHeader
+      <PageSubHeader
+        pageName='Storage List'
         filter={filter}
         setFilter={setFilter}
       />

@@ -12,9 +12,10 @@ import { State } from '@/src/store/initialState';
 import { Dashboard, DashboardsData } from '@/src/store/counter/dashboardsSlice';
 import { Loading } from '@/src/components/Loading/Loading';
 import { useSearchParams } from 'next/navigation';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 
 export default function ListOfDashboards(): JSX.Element {
-  const [filter, setFilter] = useState<string>('Deals');
+  const [filter, setFilter] = useState<string>('');
   const [dataPage, setDataPage] = useState<Dashboard[] | null>(null);
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
 
@@ -31,9 +32,15 @@ export default function ListOfDashboards(): JSX.Element {
 
   useEffect(() => {
     if (departmentId) {
-      store.dispatch(getDashboards(1, departmentId));
+      store.dispatch(getGroupsAction(departmentId, 'DASHBOARD'));
     }
   }, [departmentId]);
+
+  useEffect(() => {
+    if (departmentId && filter) {
+      store.dispatch(getDashboards(1, departmentId, filter));
+    }
+  }, [departmentId, filter]);
 
   const dashboards: DashboardsData = useSelector(
     (state: State) => state.dashboards
@@ -49,7 +56,7 @@ export default function ListOfDashboards(): JSX.Element {
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     if (departmentId) {
-      store.dispatch(getDashboards(value, departmentId));
+      store.dispatch(getDashboards(value, departmentId, filter));
       setFilteredData(dashboards.content);
     }
   };

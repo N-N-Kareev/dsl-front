@@ -2,7 +2,7 @@ import { openSnackBarAction } from '../store/actions/openSnackBar';
 import { SnackType } from '../store/counter/snackBarSlice';
 import { store } from '../store/store';
 
-export const createCurrentScriptDraftRequest = async (sourceId: string) => {
+export const createCurrentScriptDraftRequest = async (sourceId: string, groupId: string) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
 
@@ -19,7 +19,7 @@ export const createCurrentScriptDraftRequest = async (sourceId: string) => {
         method: 'POST',
         headers,
         body: JSON.stringify({
-          sourceId
+          sourceId,groupId
         })
       });
 

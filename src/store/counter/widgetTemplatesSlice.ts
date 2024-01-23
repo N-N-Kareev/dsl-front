@@ -5,8 +5,9 @@ export interface WidgetTemplate {
   id: string;
   name: string;
   description: string;
-  svg: string;
-  cssClass: string;
+  dataType: string;
+  preferredWidth: number;
+  preferredHeight: number;
   lastModifiedTimestamp: string;
   lastModifiedById: string;
   createdTimestamp: string;
@@ -14,6 +15,10 @@ export interface WidgetTemplate {
   componentCount: number;
   lastModifiedByName: string;
   createdByName: string;
+  fileVersion: string;
+  logoUrl: string;
+  groupId: string;
+  groupName: string;
 }
 
 export interface WidgetTemplatesData {

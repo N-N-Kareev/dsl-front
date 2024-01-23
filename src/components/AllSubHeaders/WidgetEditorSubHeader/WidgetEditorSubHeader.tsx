@@ -16,6 +16,9 @@ import { store } from '@/src/store/store';
 import { updateWidgetTemplateDraft } from '@/src/store/actions/updateWidgetTemplateDraft';
 import { uploadWidgetTemplateFileRequest } from '@/src/requests/uploadWidgetTemplateFileRequest';
 import { sanitizePath } from '@/src/helpers/basePrefix';
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
 
 const WidgetEditorSubHeader = ({
   pageName,
@@ -39,6 +42,27 @@ const WidgetEditorSubHeader = ({
   widgetTemplateFiles,
   departmentId
 }: Props) => {
+  const [groupId, setGroupId] = useState<string>('');
+  const [groupName, setGroupName] = useState<string>('');
+
+  const groups = useSelector((state: State) => state.groups);
+
+  useEffect(() => {
+    if (groups.content && !widgetTemplateDraft.groupId) {
+      setGroupId(groups.content[0].id);
+      setGroupName(groups.content[0].name);
+    }
+    if (groups.content && widgetTemplateDraft.groupId) {
+      setGroupId(widgetTemplateDraft.groupId);
+      const foundGroup = groups.content.find(
+        (group) => group.id === widgetTemplateDraft.groupId
+      );
+      if (foundGroup) {
+        setGroupName(foundGroup.name);
+      }
+    }
+  }, [groups, widgetTemplateDraft]);
+
   const router = useRouter();
 
   return (
@@ -65,6 +89,11 @@ const WidgetEditorSubHeader = ({
         <WidgetEditorOptions
           name={name}
           setName={setName}
+          groupId={groupId}
+          setGroupId={setGroupId}
+          groups={groups}
+          groupName={groupName}
+          setGroupName={setGroupName}
           description={description}
           setDescription={setDescription}
           marginRight={'16px'}
@@ -126,7 +155,8 @@ const WidgetEditorSubHeader = ({
                 widgetTemplateDraft.draftId,
                 name,
                 description,
-                departmentId
+                departmentId,
+                groupId
               )
             );
             if (!widgetTemplateId) {

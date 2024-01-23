@@ -14,6 +14,10 @@ export interface Dashboard {
   widgetCount: number;
   lastModifiedByName: string;
   createdByName: string;
+  fileVersion: string;
+  logoUrl: string;
+  groupId: string;
+  groupName: string;
 }
 
 export interface DashboardsData {

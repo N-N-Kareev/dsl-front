@@ -1,3 +1,5 @@
+import { GroupData } from '@/src/store/counter/groupSlice';
+
 export interface Props {
   name: string;
   setName: React.Dispatch<React.SetStateAction<string>>;
@@ -6,4 +8,9 @@ export interface Props {
   marginRight: string;
   displaysOption: boolean;
   setDisplaysOption: React.Dispatch<React.SetStateAction<boolean>>;
+  groupId: string;
+  setGroupId: React.Dispatch<React.SetStateAction<string>>;
+  groups: GroupData;
+  groupName: string;
+  setGroupName: React.Dispatch<React.SetStateAction<string>>;
 }

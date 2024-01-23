@@ -6,6 +6,8 @@ export interface ScriptDraft {
   lastModifiedTimestamp: string;
   createdTimestamp: string;
   name?: string;
+  groupId: string;
+  sourceId: string
 }
 
 export const scriptDraftSlice = createSlice({

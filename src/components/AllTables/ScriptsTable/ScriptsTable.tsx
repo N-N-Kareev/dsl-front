@@ -34,7 +34,12 @@ export const ScriptsTable = ({
 }): JSX.Element => {
   return (
     <TableWrapperBox sx={{ width: 'calc(100% - 80px)' }}>
-      <TableContainer sx={{ width: 'calc(100% - 4px)' }}>
+      <TableContainer
+        sx={{
+          // width: 'calc(100% - 4px)'
+          width: 'calc(100%)'
+        }}
+      >
         <TableStyled sx={{ borderSpacing: '0', width: '100%' }}>
           <TableHead sx={{ width: '100%' }}>
             <TableRowStyled
