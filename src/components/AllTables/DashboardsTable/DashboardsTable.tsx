@@ -23,7 +23,7 @@ import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionMo
 import { GridModal } from '../../AllModals/GridModal/GridModal';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Dashboard } from '@/src/store/counter/dashboardsSlice';
-import { formatedDate } from '@/src/helpers/formatedDate';
+import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 
 export const DashboardsTable = ({
   dataPage
@@ -154,9 +154,20 @@ export const DashboardsTable = ({
                   sx={{ width: '10.5%' }}
                 >
                   <TypographyMontserrat500
-                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    sx={{
+                      fontSize: '16px',
+                      color: '#D3D6E7'
+                    }}
                   >
                     {formatedDate(row.createdTimestamp)}
+                  </TypographyMontserrat500>
+                  <TypographyMontserrat500
+                    sx={{
+                      fontSize: '16px',
+                      color: '#D3D6E7'
+                    }}
+                  >
+                    {formatedTime(row.createdTimestamp)}
                   </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
@@ -167,6 +178,11 @@ export const DashboardsTable = ({
                     sx={{ fontSize: '16px', color: '#D3D6E7' }}
                   >
                     {formatedDate(row.lastModifiedTimestamp)}
+                  </TypographyMontserrat500>
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedTime(row.lastModifiedTimestamp)}
                   </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled

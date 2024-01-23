@@ -12,7 +12,7 @@ import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Storage } from '@/src/store/counter/storagesSlice';
-import { formatedDate } from '@/src/helpers/formatedDate';
+import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 
 export const StorageListTable = ({
   dataPage
@@ -141,6 +141,11 @@ export const StorageListTable = ({
                   >
                     {formatedDate(row.createdTimestamp)}
                   </TypographyMontserrat500>
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedTime(row.createdTimestamp)}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
@@ -150,6 +155,11 @@ export const StorageListTable = ({
                     sx={{ fontSize: '16px', color: '#D3D6E7' }}
                   >
                     {formatedDate(row.lastModifiedTimestamp)}
+                  </TypographyMontserrat500>
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedTime(row.lastModifiedTimestamp)}
                   </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
