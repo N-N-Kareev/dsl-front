@@ -10,7 +10,7 @@ import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';
 import { getScriptOne } from '@/src/store/actions/getScriptOne';
-import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
+import { ScriptOne, scriptOneReset } from '@/src/store/counter/scriptOneSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
@@ -105,14 +105,12 @@ export default function EditScript() {
           store.dispatch(
             getScriptListCurrentVersion(scriptData.id, scriptData.fileVersion)
           );
-          console.log('getVEersiobnlist');
         } catch (error) {
           console.error('Error fetching script files:', error);
         }
       };
       fetchData();
     }
-    console.log(scriptData.fileVersion, scriptData.lastModifiedTimestamp);
   }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
   const createFile = async (name: string) => {
     try {
@@ -174,11 +172,11 @@ export default function EditScript() {
   //   }
   // }, [scriptDraft.draftId]);
 
-  // useEffect(() => {
-  //   if (departmentId) {
-  //     store.dispatch(createScriptDraftById(departmentId));
-  //   }
-  // }, [departmentId]);
+  useEffect(() => {
+    return () => {
+      store.dispatch(scriptOneReset());
+    };
+  }, []);
 
   return (
     <>

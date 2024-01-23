@@ -17,17 +17,14 @@ export const scriptListSlice = createSlice({
   reducers: {
     scriptListGet: (state, action: PayloadAction<ScriptList[]>) => {
       const { payload } = action;
-      console.log({payload})
       return (state = [ ...payload]);
     },
     addScript: (state, action: PayloadAction<ScriptList[] | ScriptList>) => {
       const { payload } = action;
-      console.log('add')
       if (Array.isArray(payload)) {
         state = [...state, ...payload]
         return state;
       }
-      console.log([...state, payload])
         return (state = [...state, payload]);
   
     }

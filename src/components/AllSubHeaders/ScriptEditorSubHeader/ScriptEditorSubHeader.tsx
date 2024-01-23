@@ -129,7 +129,6 @@ const ScriptEditorSubHeader = ({
                 )
               );
             } else {
-              console.log({ content });
               const id = await updateScriptDraft(
                 name,
                 // content,

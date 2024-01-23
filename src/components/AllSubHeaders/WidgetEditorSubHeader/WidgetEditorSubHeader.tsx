@@ -44,7 +44,6 @@ const WidgetEditorSubHeader = ({
 }: Props) => {
   const [groupId, setGroupId] = useState<string>('');
   const [groupName, setGroupName] = useState<string>('');
-  console.log(groupId, groupName);
 
   const groups = useSelector((state: State) => state.groups);
 
@@ -52,7 +51,6 @@ const WidgetEditorSubHeader = ({
     if (groups.content && !widgetTemplateDraft.groupId) {
       setGroupId(groups.content[0].id);
       setGroupName(groups.content[0].name);
-      console.log('bitch');
     }
     if (groups.content && widgetTemplateDraft.groupId) {
       setGroupId(widgetTemplateDraft.groupId);

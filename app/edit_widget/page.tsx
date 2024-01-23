@@ -72,8 +72,6 @@ export default function EditWidget() {
     (state: State) => state.widgetTemplateDraft
   );
 
-  console.log(widgetTemplateDraft);
-
   useEffect(() => {
     if (widgetTemplateDraft.name && widgetTemplateDraft.description) {
       setName(widgetTemplateDraft.name);

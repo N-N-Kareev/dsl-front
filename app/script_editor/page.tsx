@@ -65,7 +65,7 @@ const ScriptEditor = () => {
       store.dispatch(
         createScriptFile(
           file,
-          scriptDraft.draftId,
+          scriptDraft.sourceId || scriptDraft.draftId,
           currentPath,
           scriptDraft.draftId
         )
@@ -93,7 +93,6 @@ const ScriptEditor = () => {
       };
       fetchData();
     }
-    console.log(scriptData.fileVersion, scriptData.lastModifiedTimestamp);
   }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
 
   const createFile = async (name: string) => {
@@ -101,7 +100,7 @@ const ScriptEditor = () => {
       const emptyFile = new File([], name, { type: 'text/javascript' });
       const response = await addScriptFile(
         emptyFile,
-        scriptDraft.draftId,
+        scriptDraft.sourceId || scriptDraft.draftId,
         currentPath,
         scriptDraft.draftId
       );
@@ -132,7 +131,7 @@ const ScriptEditor = () => {
       updateScriptFile(
         jsContent,
         scriptInfo?.name,
-        scriptDraft.draftId,
+        scriptDraft.sourceId || scriptDraft.draftId,
         scriptInfo?.path,
         scriptDraft.draftId
       );
@@ -158,15 +157,16 @@ const ScriptEditor = () => {
     }
   }, [departmentId]);
 
-  // useEffect(() => {
-  //   if (scriptDraft.draftId) {
-  //     store.dispatch(getScriptList(scriptDraft.draftId));
-  //   }
-  // }, [scriptDraft.createdTimestamp]);
+  useEffect(() => {
+    if (scriptDraft.draftId) {
+      store.dispatch(getScriptList(scriptDraft.draftId, scriptDraft.sourceId));
+    }
+  }, [scriptDraft.createdTimestamp]);
 
   return (
     <>
       <ScriptEditorSubHeader
+        editMode
         pageName='Create new script'
         content={jsContent}
       />

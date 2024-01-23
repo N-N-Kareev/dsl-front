@@ -41,9 +41,12 @@ export const scriptOneSlice = createSlice({
       const { payload } = action;
       state.containerStatus = 'STOP_ERROR';
     },
+    scriptOneReset: (state) => {
+      return (state = {} as ScriptOne)
+    }
 
   }
 });
 
-export const { scriptOneGet, scriptOneStart, scriptOnePause, scriptOneStop } =
+export const { scriptOneGet, scriptOneStart, scriptOnePause, scriptOneStop , scriptOneReset} =
   scriptOneSlice.actions;
