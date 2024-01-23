@@ -140,7 +140,9 @@ export const DataAccessTableRow = ({
               sx={{ height: '20px' }}
               onClick={async () => {
                 setOpen((prev) => !prev);
-                setDashboards(await getDashboardsRequest(0, children.id, 9999));
+                setDashboards(
+                  await getDashboardsRequest(0, children.id, '', 9999)
+                );
               }}
             >
               {open ? (
