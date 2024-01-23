@@ -15,11 +15,9 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
 import { addScriptFile } from '@/src/requests/addScriptFile';
-import { createCurrentScriptDraftRequest } from '@/src/requests/createCurrentScriptDraft';
 import { getCurrentScript } from '@/src/requests/getCurrentScript';
 import { updateScriptFile } from '@/src/requests/updateScriptFile';
 import { createScriptFile } from '@/src/store/actions/createScriptFile';
-import { getScriptList } from '@/src/store/actions/getScriptList';
 import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
 import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { addScript } from '@/src/store/counter/scriptListSlice';
@@ -38,8 +36,6 @@ export default function EditScript() {
   const [currentId, setCurrentId] = useState('');
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
   const [currentPath, setCurrentPath] = useState('/');
-  const [currentDraft, setCurrentDraft] = useState('');
-  const [currentSource, setCurrentSource] = useState('');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
 
@@ -164,13 +160,6 @@ export default function EditScript() {
       }
     };
   }, [timerId]);
-
-  // useEffect(() => {
-  //   if (scriptDraft.draftId) {
-  //     store.dispatch(getScriptList(scriptDraft.draftId));
-  //     console.log('getList');
-  //   }
-  // }, [scriptDraft.draftId]);
 
   useEffect(() => {
     return () => {

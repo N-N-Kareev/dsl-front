@@ -23,7 +23,6 @@ export const StorageListTable = ({
     <TableWrapperBox>
       <TableContainer
         sx={{
-          // width: 'calc(100% - 4px)'
           width: '100%'
         }}
       >

@@ -273,7 +273,6 @@ export const SidebarSingleElement = ({
                     }
                   : () => {
                       setBarOpen(true);
-                      //   router.push(sanitizePath(sidebarElement.path));
                     }
               }
             >

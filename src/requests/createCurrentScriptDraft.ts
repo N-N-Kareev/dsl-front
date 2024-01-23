@@ -2,7 +2,10 @@ import { openSnackBarAction } from '../store/actions/openSnackBar';
 import { SnackType } from '../store/counter/snackBarSlice';
 import { store } from '../store/store';
 
-export const createCurrentScriptDraftRequest = async (sourceId: string, groupId: string) => {
+export const createCurrentScriptDraftRequest = async (
+  sourceId: string,
+  groupId: string
+) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
 
@@ -19,19 +22,13 @@ export const createCurrentScriptDraftRequest = async (sourceId: string, groupId:
         method: 'POST',
         headers,
         body: JSON.stringify({
-          sourceId,groupId
+          sourceId,
+          groupId
         })
       });
 
       const data = await response.json();
       if (response.ok) {
-        // store.dispatch(
-        //   openSnackBarAction(
-        //     SnackType.success,
-        //     'The script draft has been successfully created',
-        //     true
-        //   )
-        // );
         return data;
       }
     } catch (e) {

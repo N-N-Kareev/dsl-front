@@ -28,8 +28,6 @@ export default function ButtonList({
       const trans = convertToNestedStructure(array.reverse());
       setTransformed(trans);
     }
-
-    // {type: 'folder', name: 'asd', children: Array(3)}
   }, [scriptList]);
 
   return (
@@ -105,7 +103,6 @@ const ButtonListItem = ({
         sx={{
           background:
             currentPath === transformed.breadСrumbs ? '#10161C90' : '',
-          // '&:hover': { backgroundColor: 'transparent' },
           pt: 0,
           pb: 0
         }}

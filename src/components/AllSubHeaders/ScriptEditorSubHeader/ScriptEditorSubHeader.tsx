@@ -131,7 +131,6 @@ const ScriptEditorSubHeader = ({
             } else {
               const id = await updateScriptDraft(
                 name,
-                // content,
                 scriptDraft.draftId,
                 groupId,
                 scriptDraft.draftId

@@ -23,14 +23,6 @@ export const getToken = async (codeInUrl: string | null) => {
       if (response.ok) {
         const data = await response.json();
         sessionStorage.setItem('accessToken', data.access_token);
-        // window.location.href = redirectUrl;
-        // store.dispatch(
-        //   openSnackBarAction(
-        //     SnackType.success,
-        //     'Token received successfully',
-        //     true
-        //   )
-        // );
       }
     }
   } catch (error) {

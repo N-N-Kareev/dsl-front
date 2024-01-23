@@ -45,13 +45,6 @@ export const getActivitiesRequest = async (
       const data = await response.json();
 
       if (response.ok) {
-        // store.dispatch(
-        //   openSnackBarAction(
-        //     SnackType.success,
-        //     'List of activities received successfully',
-        //     true
-        //   )
-        // );
         return data;
       }
     } catch (e) {

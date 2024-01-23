@@ -16,7 +16,6 @@ export default function ViewingDashboardPage(): JSX.Element {
         direction={'column'}
         gap={'40px'}
         sx={{
-          // width: '90%',
           height: '100%',
           overflowY: 'scroll',
           '&::-webkit-scrollbar': {

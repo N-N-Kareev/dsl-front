@@ -7,9 +7,6 @@ const CodeMirrorComponentTiled = ({
   setJsContent,
   setCssContent,
   setHtmlContent,
-  // jsContent,
-  // cssContent,
-  // htmlContent,
   visualistation,
   codeInFile,
   editorType
@@ -18,9 +15,6 @@ const CodeMirrorComponentTiled = ({
   setJsContent: React.Dispatch<SetStateAction<string>>;
   setCssContent: React.Dispatch<SetStateAction<string>>;
   setHtmlContent: React.Dispatch<SetStateAction<string>>;
-  // jsContent: string;
-  // cssContent: string;
-  // htmlContent: string;
   visualistation: string;
   codeInFile: string;
   editorType: string;
@@ -39,9 +33,6 @@ const CodeMirrorComponentTiled = ({
         setJsContent={setJsContent}
         setCssContent={setCssContent}
         setHtmlContent={setHtmlContent}
-        // jsContent={jsContent}
-        // cssContent={cssContent}
-        // htmlContent={htmlContent}
         visualistation={visualistation}
         codeInFile={codeInFile}
         editorType={editorType}

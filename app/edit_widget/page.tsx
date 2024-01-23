@@ -409,7 +409,6 @@ export default function EditWidget() {
                     }}
                   >
                     <CodeMirrorComponent
-                      // visualistation={visualistation}
                       visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
                       language={editorMode}
                       editorType={editorType}

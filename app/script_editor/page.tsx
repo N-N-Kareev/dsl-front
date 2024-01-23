@@ -265,7 +265,6 @@ const ScriptEditor = () => {
                   }}
                 >
                   <CodeMirrorScriptComponent
-                    // readOnly={}
                     jsContent={jsContent}
                     setJsContent={jsContentChange}
                   />

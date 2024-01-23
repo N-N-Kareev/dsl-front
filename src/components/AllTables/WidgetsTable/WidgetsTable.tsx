@@ -42,7 +42,6 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
     <TableWrapperBox>
       <TableContainer
         sx={{
-          // width: 'calc(100% - 4px)'
           width: 'calc(100%)'
         }}
       >
@@ -127,7 +126,6 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                       alignItems: 'center',
                       gap: '12px',
                       marginLeft: '25px'
-                      // width: '20%'
                     }}
                   >
                     <ChartOutlinedIcon />
