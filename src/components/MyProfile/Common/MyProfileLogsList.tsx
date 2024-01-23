@@ -1,4 +1,5 @@
 import { sanitizePath } from '@/src/helpers/basePrefix';
+import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   BlueLink,
@@ -47,7 +48,10 @@ export const MyProfileLogsList = (props: MyProfileLogsListProps) => {
       </TableCellStyled>
       <TableCellStyled align='center'>
         <TypographyMontserrat500 sx={{ fontSize: '16px', color: '#D3D6E7' }}>
-          {date}
+          {formatedDate(date)}
+        </TypographyMontserrat500>
+        <TypographyMontserrat500 sx={{ fontSize: '16px', color: '#D3D6E7' }}>
+          {formatedTime(date)}
         </TypographyMontserrat500>
       </TableCellStyled>
       {isAllActivities && seeEmployee && (

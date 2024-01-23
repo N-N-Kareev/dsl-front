@@ -1,5 +1,5 @@
 import { sanitizePath } from '@/src/helpers/basePrefix';
-import { formatedDate } from '@/src/helpers/formatedDate';
+import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 import { Activitie } from '@/src/store/counter/activitiesSlice';
 import {
   TableWrapperBox,
@@ -150,6 +150,11 @@ export const ActivitiesTableAll = ({
                     sx={{ fontSize: '16px', color: '#D3D6E7' }}
                   >
                     {formatedDate(item.createdTimestamp)}
+                  </TypographyMontserrat500>
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedTime(item.createdTimestamp)}
                   </TypographyMontserrat500>
                 </TableCellStyled>
                 {isAdmin && (

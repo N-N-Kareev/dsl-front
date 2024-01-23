@@ -73,7 +73,11 @@ const ScriptActionTable = () => {
                   <TableRowStyled>
                     <TableCellLeft
                       sx={{ width: '200px', borderRadius: '6px 0 0 0' }}
-                    >{`${item.slice(0, -1)} Name`}</TableCellLeft>
+                    >
+                      <TypographyMontserrat500 fontSize={'16px'}>
+                        {`${item.slice(0, -1)} Name`}
+                      </TypographyMontserrat500>
+                    </TableCellLeft>
                     {tableHeaders.map((item, index) => (
                       <TableCellStyled
                         key={index}

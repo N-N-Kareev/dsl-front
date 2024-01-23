@@ -22,7 +22,7 @@ import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionMo
 import { CustomTooltip } from '@/src/styles/muiTooltipStyles';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { WidgetTemplate } from '@/src/store/counter/widgetTemplatesSlice';
-import { formatedDate } from '@/src/helpers/formatedDate';
+import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 import { titles } from './constants';
 
 const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
@@ -156,6 +156,11 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                   >
                     {formatedDate(row.createdTimestamp)}
                   </TypographyMontserrat500>
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedTime(row.createdTimestamp)}
+                  </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
@@ -165,6 +170,11 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                     sx={{ fontSize: '16px', color: '#D3D6E7' }}
                   >
                     {formatedDate(row.lastModifiedTimestamp)}
+                  </TypographyMontserrat500>
+                  <TypographyMontserrat500
+                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  >
+                    {formatedTime(row.lastModifiedTimestamp)}
                   </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled

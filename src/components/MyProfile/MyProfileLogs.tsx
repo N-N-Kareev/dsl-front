@@ -132,7 +132,7 @@ export const MyProfileLogs = () => {
                     key={index}
                     path='/404'
                     name={item.entity}
-                    date={formatedDate(item.createdTimestamp)}
+                    date={item.createdTimestamp}
                     action={item.action}
                     blueAction={''}
                   />

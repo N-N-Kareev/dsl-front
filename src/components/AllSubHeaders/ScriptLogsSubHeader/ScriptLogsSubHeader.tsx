@@ -16,7 +16,7 @@ import { startScriptOne } from '@/src/store/actions/startScriptOne';
 import { store } from '@/src/store/store';
 import { pauseScriptOne } from '@/src/store/actions/pauseScriptOne';
 import { stopScriptOne } from '@/src/store/actions/stopScriptOne';
-import { formatedDate } from '@/src/helpers/formatedDate';
+import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 import { useRouter } from 'next/navigation';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 const ScriptLogsSubHeader = ({
@@ -32,8 +32,12 @@ const ScriptLogsSubHeader = ({
 }) => {
   const router = useRouter();
 
-  const created = formatedDate(scriptData.createdTimestamp);
-  const updated = formatedDate(scriptData.lastModifiedTimestamp);
+  const created = `${formatedDate(scriptData.createdTimestamp)} ${formatedTime(
+    scriptData.createdTimestamp
+  )}`;
+  const updated = `${formatedDate(
+    scriptData.lastModifiedTimestamp
+  )} ${formatedTime(scriptData.lastModifiedTimestamp)}`;
 
   return (
     <Stack

@@ -11,7 +11,7 @@ import { Popover, Stack, TextField } from '@mui/material';
 import { useState } from 'react';
 import { ModalItemWorking } from '../../AllModals/ProfileModal/style';
 import { EmployeeEditRole } from './EmployeeEditRole';
-import { formatedDate } from '@/src/helpers/formatedDate';
+import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 import SaveIcon from '@mui/icons-material/Save';
 
 import { store } from '@/src/store/store';
@@ -86,6 +86,9 @@ export const EmployeeRowUser = ({
       <TableCellStyled sx={{ height: '64px', width: '25%' }}>
         <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
           {formatedDate(createdTimestamp)}
+        </TypographyMontserrat500>
+        <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+          {formatedTime(createdTimestamp)}
         </TypographyMontserrat500>
       </TableCellStyled>
       <TableCellStyled sx={{ height: '64px', width: '25%' }}>
