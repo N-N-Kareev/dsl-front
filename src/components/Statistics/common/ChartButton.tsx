@@ -23,7 +23,10 @@ export const ChartButton = (props: ChartButton) => {
         background: 'transparent',
         width: small ? '120px' : '150px',
         height: small ? '90px' : '120px',
-        textTransform: 'capitalize'
+        textTransform: 'capitalize',
+        '&:active, &:hover': {
+          background: 'transparent'
+        }
       }}
       disableRipple
       onClick={() => toggleData(index)}

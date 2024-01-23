@@ -12,12 +12,11 @@ export default function ViewingDashboardPage(): JSX.Element {
   return (
     <>
       <ViewingDashboardSubHeader pageName='Dashboard' />
-
       <Stack
         direction={'column'}
-        gap={'15px'}
+        gap={'40px'}
         sx={{
-          width: '90%',
+          // width: '90%',
           height: '100%',
           overflowY: 'scroll',
           '&::-webkit-scrollbar': {
@@ -34,10 +33,10 @@ export default function ViewingDashboardPage(): JSX.Element {
             width: '100%'
           }}
         >
-          <Box sx={{ width: '68%', height: '40vh' }}>
+          <Box sx={{ width: '68%', minHeight: '464px' }}>
             <StatisticsChartLine />
           </Box>
-          <Box sx={{ width: '30%', height: '40vh' }}>
+          <Box sx={{ width: '30%', minHeight: '464px' }}>
             <ChartPie small />
           </Box>
         </Stack>
