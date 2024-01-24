@@ -15,8 +15,6 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { useSearchParams } from 'next/navigation';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
-import { Stack } from '@mui/material';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { NoData } from '@/src/components/NoData/NoData';
 
 const Widgets = () => {
@@ -24,6 +22,7 @@ const Widgets = () => {
   const [filteredData, setFilteredData] = useState<WidgetTemplate[] | []>([]);
   const [pageData, setPageData] = useState<WidgetTemplate[] | null>(null);
   const [departmentId, setDepartmentId] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(true);
 
   const searchParams = useSearchParams();
 
@@ -42,7 +41,7 @@ const Widgets = () => {
 
   useEffect(() => {
     if (departmentId && filter) {
-      store.dispatch(getWidgetTemplates(1, departmentId, filter));
+      store.dispatch(getWidgetTemplates(1, departmentId, filter, setLoading));
     }
   }, [departmentId, filter]);
 
@@ -76,17 +75,19 @@ const Widgets = () => {
         filter={filter}
         setFilter={setFilter}
       />
-      {widgetTemplates?.content?.length > 0 ? (
-        <>
-          <WidgetsTable pageData={pageData} />
-          <Pagination
-            totalElements={widgetTemplates?.totalElements}
-            handleChange={handleChange}
-          />
-        </>
-      ) : (
-        <NoData />
-      )}
+      {!loading ? (
+        widgetTemplates?.content?.length > 0 ? (
+          <>
+            <WidgetsTable pageData={pageData} />
+            <Pagination
+              totalElements={widgetTemplates?.totalElements}
+              handleChange={handleChange}
+            />
+          </>
+        ) : (
+          <NoData />
+        )
+      ) : null}
     </>
   );
 };

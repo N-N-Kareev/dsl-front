@@ -10,7 +10,8 @@ export const getWidgetTemplates =
   (
     page: number,
     departmentId: string,
-    groupId: string
+    groupId: string,
+    setLoading?: React.Dispatch<React.SetStateAction<boolean>>
   ): ThunkAction<
     void,
     RooteState,
@@ -19,7 +20,12 @@ export const getWidgetTemplates =
   > =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await getWidgetTemplatesRequest(page, departmentId, groupId);
+      const data = await getWidgetTemplatesRequest(
+        page,
+        departmentId,
+        groupId,
+        setLoading
+      );
       if (data !== null) {
         dispatch(widgetTemplatesGet(data));
       }

@@ -154,18 +154,19 @@ export const WidgetInfoModal = ({
             PaperProps={{
               sx: {
                 overflow: 'hidden',
-                backgroundColor: 'transparent'
+                backgroundColor: 'transparent',
+                width: '430px'
               }
             }}
           >
             <Stack
               flexDirection={'column'}
               sx={{
-                width: '278px',
+                width: '100%',
                 height: '145px',
                 padding: '12px 0',
                 borderRadius: '10px',
-                backgroundColor: '#FFFFFF26',
+                backgroundColor: '#10161C',
                 border: '1px solid rgba(255, 255, 255, 0.15)',
                 overflowY: 'auto',
                 '&::-webkit-scrollbar': {
@@ -262,7 +263,7 @@ export const WidgetInfoModal = ({
               <Stack alignItems={'center'}>
                 <MediumMUIButton
                   sx={{
-                    width: '250px',
+                    width: '90%',
                     height: '34px',
                     textTransform: 'initial'
                   }}

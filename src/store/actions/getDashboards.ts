@@ -8,7 +8,8 @@ export const getDashboards =
     page: number,
     departmentId: string,
     groupId?: string,
-    size?: number
+    size?: number,
+    setLoading?: React.Dispatch<React.SetStateAction<boolean>>
   ): ThunkAction<void, RooteState, unknown, PayloadAction<DashboardsData>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
@@ -16,7 +17,8 @@ export const getDashboards =
         page,
         departmentId,
         groupId,
-        size
+        size,
+        setLoading
       );
       if (data !== null) {
         dispatch(dashboardsGet(data));

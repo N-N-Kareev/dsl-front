@@ -43,12 +43,12 @@ export default function Activities() {
   const [dataPage, setDataPage] = useState<Activitie[]>([]);
   const [filteredData, setFilteredData] = useState<Activitie[]>([]);
   const [departmentId, setDepartmentId] = useState<string>('');
-  const [type, setType] = useState<string>('');
   const [action, setAction] = useState<string>('');
   const [employee, setEmployee] = useState<string>('');
   const [employeeId, setEmployeeId] = useState<string>('');
   const [fromDate, setFromDate] = useState<string>('');
   const [toDate, setToDate] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(true);
 
   const searchParams = useSearchParams();
 
@@ -97,7 +97,8 @@ export default function Activities() {
         action,
         employeeId,
         fromDate,
-        toDate
+        toDate,
+        setLoading
       )
     );
   }, [filter]);
@@ -151,20 +152,22 @@ export default function Activities() {
           page={page}
         />
       </Stack>
-      {activities?.content?.length > 0 ? (
-        <>
-          <ActivitiesTableAll
-            isAdmin={false}
-            dataPage={dataPage}
-          />
-          <Pagination
-            totalElements={activities.totalElements}
-            handleChange={handleChange}
-          />
-        </>
-      ) : (
-        <NoData />
-      )}
+      {!loading ? (
+        activities?.content?.length > 0 ? (
+          <>
+            <ActivitiesTableAll
+              isAdmin={false}
+              dataPage={dataPage}
+            />
+            <Pagination
+              totalElements={activities.totalElements}
+              handleChange={handleChange}
+            />
+          </>
+        ) : (
+          <NoData />
+        )
+      ) : null}
     </>
   );
 }

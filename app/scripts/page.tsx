@@ -22,8 +22,8 @@ export default function Scripts(): JSX.Element {
   >(null);
   const [filter, setFilter] = useState<string>('');
   const [filteredData, setFilteredData] = useState<ScriptInterface[] | []>([]);
-
   const [departmentId, setDepartmentId] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(true);
 
   const searchParams = useSearchParams();
 
@@ -42,7 +42,7 @@ export default function Scripts(): JSX.Element {
 
   useEffect(() => {
     if (departmentId && filter) {
-      store.dispatch(getScripts(1, departmentId, filter));
+      store.dispatch(getScripts(1, departmentId, filter, setLoading));
     }
   }, [departmentId, filter]);
 
@@ -92,20 +92,22 @@ export default function Scripts(): JSX.Element {
         </TypographyMontserrat500>
         <TypographyMontserrat500>{`Updated at: ${'16:20:29'}`}</TypographyMontserrat500>
       </Stack>
-      {scriptsReduxData?.content?.length > 0 ? (
-        <>
-          <ScriptsTable
-            departmentId={departmentId}
-            scriptsPageData={scriptsPageData}
-          />
-          <Pagination
-            totalElements={scriptsReduxData.totalElements}
-            handleChange={handleChange}
-          />
-        </>
-      ) : (
-        <NoData />
-      )}
+      {!loading ? (
+        scriptsReduxData?.content?.length > 0 ? (
+          <>
+            <ScriptsTable
+              departmentId={departmentId}
+              scriptsPageData={scriptsPageData}
+            />
+            <Pagination
+              totalElements={scriptsReduxData.totalElements}
+              handleChange={handleChange}
+            />
+          </>
+        ) : (
+          <NoData />
+        )
+      ) : null}
     </Stack>
   );
 }

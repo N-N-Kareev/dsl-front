@@ -7,11 +7,17 @@ export const getScripts =
   (
     page: number,
     departmentId: string,
-    groupId: string
+    groupId: string,
+    setLoading?: React.Dispatch<React.SetStateAction<boolean>>
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptsData>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await getScriptsRequest(page, departmentId, groupId);
+      const data = await getScriptsRequest(
+        page,
+        departmentId,
+        groupId,
+        setLoading
+      );
       if (data !== null) {
         dispatch(scriptsGet(data));
       }

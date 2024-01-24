@@ -9,7 +9,8 @@ export const getActivitiesRequest = async (
   action?: string,
   employeeId?: string,
   fromDate?: string,
-  toDate?: string
+  toDate?: string,
+  setLoading?: React.Dispatch<React.SetStateAction<boolean>>
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -44,7 +45,8 @@ export const getActivitiesRequest = async (
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok && setLoading) {
+        setLoading(false);
         return data;
       }
     } catch (e) {

@@ -6,7 +6,8 @@ export const getDashboardsRequest = async (
   page: number,
   departmentId: string,
   groupId?: string,
-  size?: number
+  size?: number,
+  setLoading?: React.Dispatch<React.SetStateAction<boolean>>
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -39,7 +40,8 @@ export const getDashboardsRequest = async (
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok && setLoading) {
+        setLoading(false);
         return data;
       }
     } catch (e) {

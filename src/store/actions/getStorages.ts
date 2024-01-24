@@ -7,11 +7,17 @@ export const getStorages =
   (
     page: number,
     departmentId: string,
-    groupId: string
+    groupId: string,
+    setLoading?: React.Dispatch<React.SetStateAction<boolean>>
   ): ThunkAction<void, RooteState, unknown, PayloadAction<StoragesData>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await getStoragesRequest(page, departmentId, groupId);
+      const data = await getStoragesRequest(
+        page,
+        departmentId,
+        groupId,
+        setLoading
+      );
       if (data !== null) {
         dispatch(storagesGet(data));
       }

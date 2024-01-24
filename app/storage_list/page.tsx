@@ -19,6 +19,7 @@ export default function StorageList(): JSX.Element {
   const [dataPage, setDataPage] = useState<Storage[] | null>(null);
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
   const [departmentId, setDepartmentId] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(true);
 
   const searchParams = useSearchParams();
 
@@ -37,7 +38,7 @@ export default function StorageList(): JSX.Element {
 
   useEffect(() => {
     if (departmentId && filter) {
-      store.dispatch(getStorages(1, departmentId, filter));
+      store.dispatch(getStorages(1, departmentId, filter, setLoading));
     }
   }, [departmentId, filter]);
 
@@ -69,17 +70,19 @@ export default function StorageList(): JSX.Element {
         filter={filter}
         setFilter={setFilter}
       />
-      {storages?.content?.length > 0 ? (
-        <>
-          <StorageListTable dataPage={dataPage} />
-          <Pagination
-            totalElements={storages.totalElements}
-            handleChange={handleChange}
-          />
-        </>
-      ) : (
-        <NoData />
-      )}
+      {!loading ? (
+        storages?.content?.length > 0 ? (
+          <>
+            <StorageListTable dataPage={dataPage} />
+            <Pagination
+              totalElements={storages.totalElements}
+              handleChange={handleChange}
+            />
+          </>
+        ) : (
+          <NoData />
+        )
+      ) : null}
     </>
   );
 }

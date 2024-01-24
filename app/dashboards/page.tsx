@@ -19,8 +19,8 @@ export default function ListOfDashboards(): JSX.Element {
   const [filter, setFilter] = useState<string>('');
   const [dataPage, setDataPage] = useState<Dashboard[] | null>(null);
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
-
   const [departmentId, setDepartmentId] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(true);
 
   const searchParams = useSearchParams();
 
@@ -39,7 +39,9 @@ export default function ListOfDashboards(): JSX.Element {
 
   useEffect(() => {
     if (departmentId && filter) {
-      store.dispatch(getDashboards(1, departmentId, filter));
+      store.dispatch(
+        getDashboards(1, departmentId, filter, undefined, setLoading)
+      );
     }
   }, [departmentId, filter]);
 
@@ -73,17 +75,19 @@ export default function ListOfDashboards(): JSX.Element {
         filter={filter}
         setFilter={setFilter}
       />
-      {dashboards?.content?.length > 0 ? (
-        <>
-          <DashboardsTable dataPage={dataPage} />
-          <Pagination
-            totalElements={dashboards.totalElements}
-            handleChange={handleChange}
-          />
-        </>
-      ) : (
-        <NoData />
-      )}
+      {!loading ? (
+        dashboards?.content?.length > 0 ? (
+          <>
+            <DashboardsTable dataPage={dataPage} />
+            <Pagination
+              totalElements={dashboards.totalElements}
+              handleChange={handleChange}
+            />
+          </>
+        ) : (
+          <NoData />
+        )
+      ) : null}
     </>
   );
 }

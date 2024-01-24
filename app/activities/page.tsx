@@ -48,6 +48,7 @@ export default function Activities() {
   const [employeeId, setEmployeeId] = useState<string>('');
   const [fromDate, setFromDate] = useState<string>('');
   const [toDate, setToDate] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(true);
 
   const searchParams = useSearchParams();
   useEffect(() => {
@@ -95,7 +96,8 @@ export default function Activities() {
         action,
         employeeId,
         fromDate,
-        toDate
+        toDate,
+        setLoading
       )
     );
   }, [filter]);
@@ -149,20 +151,22 @@ export default function Activities() {
           page={page}
         />
       </Stack>
-      {activities?.content?.length > 0 ? (
-        <>
-          <ActivitiesTableAll
-            isAdmin={true}
-            dataPage={dataPage}
-          />
-          <Pagination
-            totalElements={activities.totalElements}
-            handleChange={handleChange}
-          />
-        </>
-      ) : (
-        <NoData />
-      )}
+      {!loading ? (
+        activities?.content?.length > 0 ? (
+          <>
+            <ActivitiesTableAll
+              isAdmin={true}
+              dataPage={dataPage}
+            />
+            <Pagination
+              totalElements={activities.totalElements}
+              handleChange={handleChange}
+            />
+          </>
+        ) : (
+          <NoData />
+        )
+      ) : null}
     </>
   );
 }
