@@ -169,6 +169,7 @@ export default function Activities() {
           employeeId={employeeId}
           setEmployeeId={setEmployeeId}
           page={page}
+          setPage={setPage}
         />
       </Stack>
       {!loading ? (
@@ -179,6 +180,7 @@ export default function Activities() {
               dataPage={dataPage}
             />
             <Pagination
+              page={page}
               totalElements={activities.totalElements}
               handleChange={handleChange}
             />

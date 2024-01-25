@@ -28,6 +28,7 @@ interface ActivitiesHeaderProps {
   employeeId: string;
   setEmployeeId: React.Dispatch<React.SetStateAction<string>>;
   page: number;
+  setPage: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export const ActivitiesHeader = ({
@@ -48,7 +49,8 @@ export const ActivitiesHeader = ({
   setToDate,
   employeeId,
   setEmployeeId,
-  page
+  page,
+  setPage
 }: ActivitiesHeaderProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -143,6 +145,7 @@ export const ActivitiesHeader = ({
             employeeId={employeeId}
             setEmployeeId={setEmployeeId}
             page={page}
+            setPage={setPage}
           />
         </Popover>
       </Stack>

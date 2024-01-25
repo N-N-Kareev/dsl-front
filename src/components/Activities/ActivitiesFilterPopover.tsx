@@ -60,6 +60,7 @@ interface ActivitiesFilterPopoverProps {
   employeeId: string;
   setEmployeeId: React.Dispatch<React.SetStateAction<string>>;
   page: number;
+  setPage: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export const ActivitiesFilterPopover = ({
@@ -78,7 +79,8 @@ export const ActivitiesFilterPopover = ({
   setToDate,
   employeeId,
   setEmployeeId,
-  page
+  page,
+  setPage
 }: ActivitiesFilterPopoverProps) => {
   const [search, setSearch] = useState<string>('');
 
@@ -185,7 +187,8 @@ export const ActivitiesFilterPopover = ({
                   action,
                   employeeId,
                   fromDate,
-                  toDate
+                  toDate,
+                  setPage
                 )
               );
             }}

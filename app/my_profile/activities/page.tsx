@@ -151,6 +151,7 @@ export default function Activities() {
           employeeId={employeeId}
           setEmployeeId={setEmployeeId}
           page={page}
+          setPage={setPage}
         />
       </Stack>
       {!loading ? (
