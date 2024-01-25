@@ -179,7 +179,7 @@ export const ActivitiesFilterPopover = ({
             onClick={() => {
               store.dispatch(
                 getActivities(
-                  1,
+                  page,
                   isAllActivities,
                   type,
                   action,

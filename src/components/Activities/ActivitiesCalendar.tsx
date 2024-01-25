@@ -28,8 +28,7 @@ export const ActivitiesCalendar = ({
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popper' : undefined;
 
-  const [value, setValue] = useState<Dayjs | null>(dayjs(new Date()));
-
+  const [value, setValue] = useState<Dayjs | null>(null);
   useEffect(() => {
     if (value) {
       setDate(value?.toISOString());
@@ -51,7 +50,7 @@ export const ActivitiesCalendar = ({
         }}
       >
         <TypographyMontserrat500 sx={{ fontSize: '12px' }}>
-          {buttonName}
+          {value ? dayjs(value).format('DD.MM.YYYY') : buttonName}
         </TypographyMontserrat500>
         <DataCalendar />
       </Button>
