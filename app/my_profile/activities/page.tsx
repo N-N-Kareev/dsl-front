@@ -162,6 +162,7 @@ export default function Activities() {
               dataPage={dataPage}
             />
             <Pagination
+              page={page}
               totalElements={activities.totalElements}
               handleChange={handleChange}
             />

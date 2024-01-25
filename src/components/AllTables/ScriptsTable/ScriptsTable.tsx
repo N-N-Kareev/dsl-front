@@ -47,7 +47,7 @@ export const ScriptsTable = ({
                 height: '44px'
               }}
             >
-              <TableCellLeft sx={{ width: '24.5%' }}>
+              <TableCellLeft sx={{ width: '17.5%' }}>
                 <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
                   Name
                 </TypographyMontserrat500>
@@ -111,6 +111,16 @@ export const ScriptsTable = ({
                 <TypographyMontserrat500
                   sx={{ fontSize: '16px', color: '#D3D6E7' }}
                 >
+                  Group
+                </TypographyMontserrat500>
+              </TableCellStyled>
+              <TableCellStyled
+                align='center'
+                sx={{ width: '7%' }}
+              >
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
                   Enabled
                 </TypographyMontserrat500>
               </TableCellStyled>
@@ -157,7 +167,7 @@ export const ScriptsTable = ({
                   <TableCellStyled
                     align='left'
                     sx={{
-                      width: '24.5%',
+                      width: '17.5%',
                       overflowX: 'clip'
                     }}
                   >
@@ -245,6 +255,16 @@ export const ScriptsTable = ({
                       sx={{ fontSize: '16px', color: '#D3D6E7' }}
                     >
                       {scriptItem.lastModifiedByName}
+                    </TypographyMontserrat500>
+                  </TableCellStyled>
+                  <TableCellStyled
+                    align='center'
+                    sx={{ width: '7%' }}
+                  >
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    >
+                      {scriptItem.groupName}
                     </TypographyMontserrat500>
                   </TableCellStyled>
                   <TableCellStyled
