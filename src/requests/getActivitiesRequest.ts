@@ -9,10 +9,9 @@ export const getActivitiesRequest = async (
   action?: string,
   employeeId?: string,
   fromDate?: string,
-  toDate?: string, setPage?: React.Dispatch<React.SetStateAction<number>>,
-  setLoading?: React.Dispatch<React.SetStateAction<boolean>>,
- 
-  dateIsSetted?: boolean
+  toDate?: string,
+  setPage?: React.Dispatch<React.SetStateAction<number>>,
+  setLoading?: React.Dispatch<React.SetStateAction<boolean>>
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -29,7 +28,7 @@ export const getActivitiesRequest = async (
     const headers = {
       Authorization: `Bearer ${accessToken}`
     };
-    
+
     try {
       const response: Response = await fetch(
         isAdmin
@@ -63,21 +62,18 @@ export const getActivitiesRequest = async (
         const data = await response.json();
         if (response.ok) {
           if (setLoading) {
-            setLoading(false)
+            setLoading(false);
           }
           if (setPage) {
-            setPage(1)
+            setPage(1);
           }
-          // setLoading(false);
           return data;
         }
       }
-      console.log(data)
       if (response.ok) {
         if (setLoading) {
-          setLoading(false)
+          setLoading(false);
         }
-        // setLoading(false);
         return data;
       }
     } catch (e) {

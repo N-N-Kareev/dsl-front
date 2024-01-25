@@ -36,6 +36,18 @@ export default function StorageList(): JSX.Element {
     }
   }, [departmentId]);
 
+  const groups = useSelector((state: State) => state.groups);
+
+  useEffect(() => {
+    if (groups?.content?.length > 0) {
+      setFilter(groups?.content[0]?.id);
+    } else {
+      if (departmentId && setLoading) {
+        store.dispatch(getStorages(1, departmentId, '', setLoading));
+      }
+    }
+  }, [groups, departmentId]);
+
   useEffect(() => {
     if (departmentId && filter) {
       store.dispatch(getStorages(1, departmentId, filter, setLoading));
@@ -69,6 +81,7 @@ export default function StorageList(): JSX.Element {
         pageName='Storage List'
         filter={filter}
         setFilter={setFilter}
+        groups={groups}
       />
       {!loading ? (
         storages?.content?.length > 0 ? (

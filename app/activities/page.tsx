@@ -113,13 +113,6 @@ export default function Activities() {
     setFilteredData(activities.content);
   }, [activities.content]);
 
-  // useEffect(() => {
-  //   console.log(activities.totalElements / 10 < page);
-  //   if (activities.totalElements / 10 < page) {
-  //     setPage(Math.ceil(activities.totalElements / 10));
-  //   }
-  // }, [activities.totalElements]);
-
   useEffect(() => {
     setDataPage(activities.content);
   }, [filteredData]);

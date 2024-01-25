@@ -36,6 +36,7 @@ export const createDepartmentRequest = async (
       );
 
       const data = await response.json();
+      console.log(data);
 
       if (response.ok) {
         const responseDepartment: Response = await fetch(
@@ -47,7 +48,9 @@ export const createDepartmentRequest = async (
         );
 
         const dataDepartment = await responseDepartment.json();
-        if (responseDepartment.status === 200) {
+        console.log(dataDepartment);
+
+        if (responseDepartment.ok) {
           store.dispatch(
             openSnackBarAction(
               SnackType.success,

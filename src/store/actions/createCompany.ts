@@ -9,7 +9,9 @@ export const createCompany =
     email: string,
     phone: string,
     address: string,
-    website: string
+    website: string,
+    sinlePage: boolean,
+    handleClose?: () => void
   ): ThunkAction<void, RooteState, unknown, PayloadAction<Company>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
@@ -18,7 +20,9 @@ export const createCompany =
         email,
         phone,
         address,
-        website
+        website,
+        sinlePage,
+        handleClose
       );
       if (data !== null) {
         dispatch(addCompany(data));

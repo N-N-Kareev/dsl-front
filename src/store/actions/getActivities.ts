@@ -11,10 +11,9 @@ export const getActivities =
     action?: string,
     employeeId?: string,
     fromDate?: string,
-    toDate?: string,    setPage?: React.Dispatch<React.SetStateAction<number>>,
-    setLoading?: React.Dispatch<React.SetStateAction<boolean>>,
-
-    dateIsSetted?: boolean
+    toDate?: string,
+    setPage?: React.Dispatch<React.SetStateAction<number>>,
+    setLoading?: React.Dispatch<React.SetStateAction<boolean>>
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ActivitieData>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
@@ -25,10 +24,9 @@ export const getActivities =
         action,
         employeeId,
         fromDate,
-        toDate,   setPage,
-        setLoading,
-     
-        dateIsSetted
+        toDate,
+        setPage,
+        setLoading
       );
       if (data !== null) {
         dispatch(activitiesGet(data));

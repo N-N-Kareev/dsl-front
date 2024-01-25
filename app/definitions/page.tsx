@@ -42,7 +42,7 @@ export default function DefinitionsPage(): JSX.Element {
 
   return (
     <>
-      <DefinitionsModal
+      {/* <DefinitionsModal
         open={openModal}
         closeModal={handleCloseModal}
       />
@@ -56,7 +56,7 @@ export default function DefinitionsPage(): JSX.Element {
       <Pagination
         totalElements={definitions.length}
         handleChange={handleChange}
-      />
+      /> */}
     </>
   );
 }

@@ -11,8 +11,9 @@ export const createDepartment =
   async (dispatch): Promise<void | unknown> => {
     try {
       const data = await createDepartmentRequest(name, departmnetDraftId);
+
       if (data !== null) {
-        dispatch(departmentCreate({ id: data.draftId, name: data.name }));
+        dispatch(departmentCreate(data));
       }
     } catch (e) {
       return console.log(e);

@@ -33,7 +33,7 @@ export const getWidgetTemplatesRequest = async (
 
       const data = await response.json();
 
-      if (response.ok) { 
+      if (response.ok) {
         if (setLoading) {
           setLoading(false);
         }

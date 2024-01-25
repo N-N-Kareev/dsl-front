@@ -8,13 +8,11 @@ import { CrossIcon } from '@/public/icons/Cross.icon';
 import { BlueButton } from '@/src/styles/muiStyledGlobal';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import { PlusInCircle } from '@/public/icons/PlusInCircle.icon';
-import { ModalItem } from '@/src/components/AllModals/ProfileModal/style';
 import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { ModalProps } from './interfaces';
-import { useSelector } from 'react-redux';
-import { State } from '@/src/store/initialState';
+import { CreateGroupModal } from '@/src/components/AllModals/CreateGroupModal/CreateGroupModal';
 
 export const WidgetInfoModal = ({
   openModal,
@@ -28,10 +26,15 @@ export const WidgetInfoModal = ({
   setGroupId,
   groups,
   groupName,
-  setGroupName
+  setGroupName,
+  groupType
 }: ModalProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [openCreateGroup, setOpenCreateGroup] = useState<boolean>(false);
 
+  const handleCloseCreateGroupModal = () => {
+    setOpenCreateGroup(false);
+  };
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };
@@ -64,6 +67,11 @@ export const WidgetInfoModal = ({
           borderRadius: '12px'
         }}
       >
+        <CreateGroupModal
+          open={openCreateGroup}
+          handleClose={handleCloseCreateGroupModal}
+          groupType={groupType}
+        />
         <Box
           sx={{
             width: '100%',
@@ -266,6 +274,9 @@ export const WidgetInfoModal = ({
                     width: '90%',
                     height: '34px',
                     textTransform: 'initial'
+                  }}
+                  onClick={() => {
+                    setOpenCreateGroup(true);
                   }}
                 >
                   <Stack

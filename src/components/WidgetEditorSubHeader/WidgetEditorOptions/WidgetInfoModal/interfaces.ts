@@ -13,4 +13,5 @@ export interface ModalProps {
   groups: GroupData;
   groupName: string;
   setGroupName: React.Dispatch<React.SetStateAction<string>>;
+  groupType: string;
 }

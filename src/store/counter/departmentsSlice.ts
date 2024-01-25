@@ -4,6 +4,8 @@ import { initialState } from '../initialState';
 export interface Department {
   id: string;
   name: string;
+  fileVersion?: string;
+  logoUrl?: string;
 }
 
 export const departmentSlice = createSlice({

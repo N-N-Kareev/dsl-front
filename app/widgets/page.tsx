@@ -39,6 +39,18 @@ const Widgets = () => {
     }
   }, [departmentId]);
 
+  const groups = useSelector((state: State) => state.groups);
+
+  useEffect(() => {
+    if (groups?.content?.length > 0) {
+      setFilter(groups?.content[0]?.id);
+    } else {
+      if (departmentId && setLoading) {
+        store.dispatch(getWidgetTemplates(1, departmentId, '', setLoading));
+      }
+    }
+  }, [groups, departmentId]);
+
   useEffect(() => {
     if (departmentId && filter) {
       store.dispatch(getWidgetTemplates(1, departmentId, filter, setLoading));
@@ -74,6 +86,8 @@ const Widgets = () => {
         pageName='Widgets'
         filter={filter}
         setFilter={setFilter}
+        createUrl={`/widget_editor?departmentId=${departmentId}`}
+        groups={groups}
       />
       {!loading ? (
         widgetTemplates?.content?.length > 0 ? (
