@@ -59,7 +59,9 @@ export const LogoutModal = ({
             <BackMUIButton
               sx={{
                 width: '140px',
-                height: '44px'
+                height: '44px',
+                textTransform: 'initial',
+                borderRadius: '6px'
               }}
               onClick={() => setOpen(false)}
             >
@@ -70,7 +72,9 @@ export const LogoutModal = ({
             <SimpleMUIButton
               sx={{
                 width: '140px',
-                height: '44px'
+                height: '44px',
+                textTransform: 'initial',
+                borderRadius: '6px'
               }}
               onClick={logout}
             >
