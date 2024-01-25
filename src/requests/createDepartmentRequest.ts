@@ -36,7 +36,6 @@ export const createDepartmentRequest = async (
       );
 
       const data = await response.json();
-      console.log(data);
 
       if (response.ok) {
         const responseDepartment: Response = await fetch(
@@ -48,7 +47,6 @@ export const createDepartmentRequest = async (
         );
 
         const dataDepartment = await responseDepartment.json();
-        console.log(dataDepartment);
 
         if (responseDepartment.ok) {
           store.dispatch(
