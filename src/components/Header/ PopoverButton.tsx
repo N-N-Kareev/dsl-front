@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ModalItemWorking } from '../AllModals/ProfileModal/style';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { LogoutModal } from '../AllModals/LogoutModal/LogoutModal';
 
 export const PopoverButton = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -28,11 +29,7 @@ export const PopoverButton = () => {
       setDepartmentId(department);
     }
   }, [searchParams]);
-  const logout = () => {
-    const logout = String(process.env.NEXT_PUBLIC_LOGOUT);
-    sessionStorage.clear();
-    window.location.href = logout;
-  };
+
   const router = useRouter();
   const myProfile = () => {
     router.push(sanitizePath(`/my_profile?departmentId=${departmentId}`));
@@ -41,10 +38,16 @@ export const PopoverButton = () => {
   const buttons = [
     { name: 'My profile', function: myProfile },
     { name: 'Setting', function: () => {} },
-    { name: 'Exit', function: logout }
+    { name: 'Exit', function: () => setOpenModal(true) }
   ];
+
+  const [openModal, setOpenModal] = useState(false);
   return (
     <>
+      <LogoutModal
+        open={openModal}
+        setOpen={setOpenModal}
+      />
       <IconButtonWithoutBackground
         onClick={handleClick}
         disableTouchRipple={true}

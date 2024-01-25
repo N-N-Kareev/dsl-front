@@ -97,6 +97,7 @@ export default function Activities() {
         employeeId,
         fromDate,
         toDate,
+        setPage,
         setLoading
       )
     );
@@ -112,14 +113,33 @@ export default function Activities() {
     setFilteredData(activities.content);
   }, [activities.content]);
 
+  // useEffect(() => {
+  //   console.log(activities.totalElements / 10 < page);
+  //   if (activities.totalElements / 10 < page) {
+  //     setPage(Math.ceil(activities.totalElements / 10));
+  //   }
+  // }, [activities.totalElements]);
+
   useEffect(() => {
     setDataPage(activities.content);
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
+    if (activities.totalElements / 10 < page) {
+      setPage(1);
+    }
     store.dispatch(
-      getActivities(value, true, filter, action, employeeId, fromDate, toDate)
+      getActivities(
+        value,
+        true,
+        filter,
+        action,
+        employeeId,
+        fromDate,
+        toDate,
+        setPage
+      )
     );
   };
 
@@ -149,6 +169,7 @@ export default function Activities() {
           employeeId={employeeId}
           setEmployeeId={setEmployeeId}
           page={page}
+          setPage={setPage}
         />
       </Stack>
       {!loading ? (
@@ -159,6 +180,7 @@ export default function Activities() {
               dataPage={dataPage}
             />
             <Pagination
+              page={page}
               totalElements={activities.totalElements}
               handleChange={handleChange}
             />

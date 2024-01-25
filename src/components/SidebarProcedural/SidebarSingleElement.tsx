@@ -8,6 +8,8 @@ import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { sanitizePath } from '@/src/helpers/basePrefix';
+import AddDepartmentModal from '../AllModals/AddDepartmentModal/AddDepartmentModal';
+import { createDepartmentDraft } from '@/src/requests/createDepartmentDraft';
 
 export const SidebarSingleElement = ({
   sidebarElement,
@@ -20,6 +22,15 @@ export const SidebarSingleElement = ({
   setBarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   pathname: string;
 }) => {
+  const [openDepartmentModal, setOpenDepartmentModal] =
+    useState<boolean>(false);
+  const [departmnetDraftId, setDepartmentDraftId] = useState<string | null>(
+    null
+  );
+  const handleCloseDepartmentModal = () => {
+    setOpenDepartmentModal(false);
+  };
+
   const [containsTree, setContainsTree] = useState<boolean>(
     sidebarElement.subElements.length > 0
   );
@@ -95,6 +106,12 @@ export const SidebarSingleElement = ({
         width: '100%'
       }}
     >
+      <AddDepartmentModal
+        openModal={openDepartmentModal}
+        departmnetDraftId={departmnetDraftId}
+        handleCloseModal={handleCloseDepartmentModal}
+      />
+
       {barOpen ? (
         <Stack
           flexDirection={'row'}
@@ -161,21 +178,30 @@ export const SidebarSingleElement = ({
               }}
               disableTouchRipple
               onClick={
-                expanded !== null
+                sidebarElement.title === 'Create a department'
                   ? () => {
-                      toggleExpanded(expanded);
+                      createDepartmentDraft(
+                        setOpenDepartmentModal,
+                        setDepartmentDraftId
+                      );
                     }
-                  : () => {
-                      sidebarElement.path !== '/404'
-                        ? sidebarElement.path.includes('departmentId')
-                          ? router.push(sanitizePath(`${sidebarElement.path}`))
-                          : router.push(
-                              sanitizePath(
-                                `${sidebarElement.path}?departmentId=${depId}`
+                  : expanded !== null
+                    ? () => {
+                        toggleExpanded(expanded);
+                      }
+                    : () => {
+                        sidebarElement.path !== '/404'
+                          ? sidebarElement.path.includes('departmentId')
+                            ? router.push(
+                                sanitizePath(`${sidebarElement.path}`)
                               )
-                            )
-                        : {};
-                    }
+                            : router.push(
+                                sanitizePath(
+                                  `${sidebarElement.path}?departmentId=${depId}`
+                                )
+                              )
+                          : {};
+                      }
               }
             >
               <Stack
@@ -267,13 +293,20 @@ export const SidebarSingleElement = ({
               }}
               disableTouchRipple
               onClick={
-                expanded !== null
+                sidebarElement.title === 'Create a department'
                   ? () => {
-                      toggleExpanded(expanded);
+                      createDepartmentDraft(
+                        setOpenDepartmentModal,
+                        setDepartmentDraftId
+                      );
                     }
-                  : () => {
-                      setBarOpen(true);
-                    }
+                  : expanded !== null
+                    ? () => {
+                        toggleExpanded(expanded);
+                      }
+                    : () => {
+                        setBarOpen(true);
+                      }
               }
             >
               <Stack

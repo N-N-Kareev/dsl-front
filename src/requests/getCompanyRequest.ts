@@ -3,7 +3,7 @@ export const getCompanyRequest = async (redirect: boolean) => {
   const accessToken = sessionStorage.getItem('accessToken');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
-  if (!accessToken) {
+  if (!accessToken && !redirect) {
     window.open(redirectUrl);
     return null;
   } else {

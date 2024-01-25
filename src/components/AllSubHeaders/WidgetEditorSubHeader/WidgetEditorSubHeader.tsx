@@ -48,11 +48,11 @@ const WidgetEditorSubHeader = ({
   const groups = useSelector((state: State) => state.groups);
 
   useEffect(() => {
-    if (groups.content && !widgetTemplateDraft.groupId) {
+    if (groups.content.length && !widgetTemplateDraft.groupId) {
       setGroupId(groups.content[0].id);
       setGroupName(groups.content[0].name);
     }
-    if (groups.content && widgetTemplateDraft.groupId) {
+    if (groups.content.length && widgetTemplateDraft.groupId) {
       setGroupId(widgetTemplateDraft.groupId);
       const foundGroup = groups.content.find(
         (group) => group.id === widgetTemplateDraft.groupId

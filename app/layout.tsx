@@ -11,6 +11,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { Loading } from '@/src/components/Loading/Loading';
+import { getCompany } from '@/src/store/actions/getCompany';
 
 export default function RootLayout({
   children
@@ -40,6 +41,7 @@ export default function RootLayout({
     const asyncGetToken = async () => {
       if (codeInUrl) {
         await getToken(codeInUrl);
+        store.dispatch(getCompany(true));
       }
     };
 

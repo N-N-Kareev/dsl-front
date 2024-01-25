@@ -22,6 +22,7 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PopoverButton } from './ PopoverButton';
+import { LogoutModal } from '../AllModals/LogoutModal/LogoutModal';
 
 export const Header = ({
   openSearch,

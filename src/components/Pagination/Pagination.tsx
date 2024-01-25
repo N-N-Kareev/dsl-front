@@ -10,7 +10,8 @@ import { Stack } from '@mui/material';
 export const Pagination = ({
   totalElements,
   disableArrow,
-  handleChange
+  handleChange,
+  page
 }: Props): JSX.Element => {
   const pageCount = totalElements ? Math.ceil(totalElements / 10) : 0;
 
@@ -31,6 +32,7 @@ export const Pagination = ({
           count={pageCount}
           variant='outlined'
           shape='rounded'
+          page={page}
           onChange={handleChange}
           hideNextButton={disableArrow}
           hidePrevButton={disableArrow}
