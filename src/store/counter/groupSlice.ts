@@ -17,8 +17,11 @@ export const groupsSlice = createSlice({
     getGroupsReducer: (state, action: PayloadAction<GroupData>) => {
       const { payload } = action;
       return (state = { ...payload });
+    },
+    createGroupReducer: (state, action: PayloadAction<Group>) => {
+      state.content.push(action.payload);
     }
   }
 });
 
-export const { getGroupsReducer } = groupsSlice.actions;
+export const { getGroupsReducer, createGroupReducer } = groupsSlice.actions;

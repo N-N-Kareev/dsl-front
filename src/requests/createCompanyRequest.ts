@@ -7,7 +7,9 @@ export const createCompanyRequest = async (
   email: string,
   phone: string,
   address: string,
-  website: string
+  website: string,
+  sinlePage: boolean,
+  handleClose?: () => void
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -32,10 +34,14 @@ export const createCompanyRequest = async (
         }
       );
 
-      const data = await response.json();
-
       if (response.ok) {
-        window.location.href = `${process.env.NEXT_PUBLIC_REDIRECT_URL}general`;
+        if (sinlePage) {
+          window.location.href = `${process.env.NEXT_PUBLIC_REDIRECT_URL}general`;
+        }
+        if (handleClose) {
+          handleClose();
+        }
+
         store.dispatch(
           openSnackBarAction(
             SnackType.success,
@@ -43,7 +49,16 @@ export const createCompanyRequest = async (
             true
           )
         );
-        return data;
+        const getCompanyRequest = await fetch(`${API_URL}/companies/my`, {
+          headers,
+          method: 'GET'
+        });
+
+        const getCompanyData = getCompanyRequest.json();
+
+        if (getCompanyRequest.ok) {
+          return getCompanyData;
+        }
       } else {
         return null;
       }

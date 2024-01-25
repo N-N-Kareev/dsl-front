@@ -40,6 +40,18 @@ export default function Scripts(): JSX.Element {
     }
   }, [departmentId]);
 
+  const groups = useSelector((state: State) => state.groups);
+
+  useEffect(() => {
+    if (groups?.content?.length > 0) {
+      setFilter(groups?.content[0]?.id);
+    } else {
+      if (departmentId && setLoading) {
+        store.dispatch(getScripts(1, departmentId, '', setLoading));
+      }
+    }
+  }, [groups, departmentId]);
+
   useEffect(() => {
     if (departmentId && filter) {
       store.dispatch(getScripts(1, departmentId, filter, setLoading));
@@ -75,6 +87,8 @@ export default function Scripts(): JSX.Element {
         filter={filter}
         setFilter={setFilter}
         customPadding='42px 40px 0px 40px'
+        createUrl={`/script_editor?departmentId=${departmentId}`}
+        groups={groups}
       />
       <Stack
         sx={{

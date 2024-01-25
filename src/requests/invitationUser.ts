@@ -35,9 +35,7 @@ export const invitationUser = async (
         })
       });
 
-      const data = await response.json();
-
-      if (response.ok) {
+      if (response.status === 204) {
         store.dispatch(
           openSnackBarAction(
             SnackType.success,
@@ -45,7 +43,6 @@ export const invitationUser = async (
             true
           )
         );
-        return data;
       }
     } catch (e) {
       store.dispatch(

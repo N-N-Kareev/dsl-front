@@ -40,8 +40,10 @@ export const getDashboardsRequest = async (
 
       const data = await response.json();
 
-      if (response.ok && setLoading) {
-        setLoading(false);
+      if (response.ok) {
+        if (setLoading) {
+          setLoading(false);
+        }
         return data;
       }
     } catch (e) {

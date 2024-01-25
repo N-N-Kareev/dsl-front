@@ -4,11 +4,10 @@ import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { Department } from '@/src/store/counter/departmentsSlice';
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { Button, Menu, Stack } from '@mui/material';
+import { Avatar, Button, Menu, Stack } from '@mui/material';
 import { Box } from '@mui/system';
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { sanitizePath } from '@/src/helpers/basePrefix';
 
 const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
   const [anchorElMenu, setAnchorElMenu] = useState<null | HTMLElement>(null);
@@ -25,8 +24,15 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
   }, [searchParams]);
 
   const [menuOption, setMenuOption] = useState<string | undefined>('');
+  const [optionLogoUrl, setOptionLogoUrl] = useState<string>('');
+
   useEffect(() => {
     const activeOption = departments.find((item) => item.id === departmentId);
+    if (activeOption?.logoUrl) {
+      setOptionLogoUrl(activeOption?.logoUrl);
+    } else {
+      setOptionLogoUrl('');
+    }
     setMenuOption(activeOption?.name);
   }, [departmentId, departments, path]);
 
@@ -65,14 +71,21 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
           flexDirection={'row'}
           sx={{ gap: '8px' }}
         >
-          <Box
-            sx={{
-              height: '18px',
-              width: '18px',
-              backgroundColor: '#D9D9D9',
-              borderRadius: '9px'
-            }}
-          />
+          {optionLogoUrl ? (
+            <Avatar
+              src={optionLogoUrl}
+              sx={{ width: 20, height: 20 }}
+            />
+          ) : (
+            <Box
+              sx={{
+                height: '18px',
+                width: '18px',
+                backgroundColor: '#D9D9D9',
+                borderRadius: '9px'
+              }}
+            />
+          )}
           <TypographyMontserrat500
             sx={{ fontSize: '14px', textTransform: 'initial' }}
           >
@@ -136,10 +149,28 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
             onClick={() => {
               if (path) {
                 setMenuOption(department.name);
+                if (department.logoUrl) {
+                  setOptionLogoUrl(department.logoUrl);
+                }
                 router.push(`${path}?departmentId=${department.id}`);
               }
             }}
           >
+            {department.logoUrl ? (
+              <Avatar
+                src={department?.logoUrl}
+                sx={{ width: 20, height: 20 }}
+              />
+            ) : (
+              <Box
+                sx={{
+                  height: '18px',
+                  width: '18px',
+                  backgroundColor: '#D9D9D9',
+                  borderRadius: '9px'
+                }}
+              />
+            )}
             <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
               {department.name}
             </TypographyMontserrat500>

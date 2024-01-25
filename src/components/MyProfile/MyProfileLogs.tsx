@@ -24,7 +24,6 @@ import { getActivities } from '@/src/store/actions/getActivities';
 import { ActivitieData } from '@/src/store/counter/activitiesSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
-import { Loading } from '../Loading/Loading';
 import { checkRole } from '@/src/requests/checkRole';
 
 export const MyProfileLogs = () => {
@@ -52,15 +51,8 @@ export const MyProfileLogs = () => {
   const activities: ActivitieData = useSelector(
     (state: State) => state.activities
   );
-  const slicedActivities = activities.content?.slice(0, 3);
 
-  if (!slicedActivities) {
-    return (
-      <Box sx={{ height: '280px' }}>
-        <Loading />
-      </Box>
-    );
-  }
+  const slicedActivities = activities.content?.slice(0, 3);
 
   return (
     <TableWrapperBox>

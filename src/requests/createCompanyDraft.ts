@@ -3,7 +3,8 @@ import { SnackType } from '../store/counter/snackBarSlice';
 import { store } from '../store/store';
 
 export const createCompanyDraft = async (
-  setOpenModal: React.Dispatch<React.SetStateAction<boolean>>
+  setOpenModal: React.Dispatch<React.SetStateAction<boolean>>,
+  companyId?: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -21,7 +22,7 @@ export const createCompanyDraft = async (
       const response: Response = await fetch(`${API_URL}/company_drafts`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({})
+        body: JSON.stringify(companyId ? { sourceId: companyId } : {})
       });
 
       const data = await response.json();

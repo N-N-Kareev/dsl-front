@@ -86,7 +86,7 @@ export const FilterModal = ({
               sx={{
                 cursor: 'pointer',
                 p: '10px 0px 10px 24px',
-                textTransform: 'capitalize'
+                textTransform: 'initial'
               }}
             >
               {item.name}

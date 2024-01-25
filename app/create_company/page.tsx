@@ -31,6 +31,7 @@ export default function CreateCompany(): JSX.Element {
         </TypographyMontserrat500>
       </SimpleMUIButton>
       <CreateCompanyModal
+        title='Create a new company'
         openModal={openModal}
         singlePage
       />

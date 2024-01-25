@@ -12,22 +12,40 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 import { Modal, Stack } from '@mui/material';
-import { ChangeEvent, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { addCompanyLogo } from '@/src/requests/addCompanyLogo';
 import { StyledBackdrop } from '@/public/style';
+import { Company } from '@/src/store/counter/companySlice';
 
 export const CreateCompanyModal = ({
+  title,
   openModal,
-  singlePage
+  singlePage,
+  handleClose,
+  company
 }: {
+  title: string;
   openModal: boolean;
-  singlePage?: boolean;
+  singlePage: boolean;
+  handleClose?: () => void;
+  company?: Company;
 }) => {
   const [name, setName] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
   const [address, setAddress] = useState('');
   const [website, setWebsite] = useState('');
+  const [avatar, setAvatar] = useState<File | null>(null);
+
+  useEffect(() => {
+    if (company) {
+      setName(company.name);
+      setEmail(company.email);
+      setPhone(company.phone);
+      setAddress(company.address);
+      setWebsite(company.website);
+    }
+  }, [company]);
 
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
@@ -51,7 +69,9 @@ export const CreateCompanyModal = ({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [avatar, setAvatar] = useState<File | null>(null);
+  const imageBackground = useMemo(() => {
+    return avatar ? `url(${URL.createObjectURL(avatar)})` : 'none';
+  }, [avatar]);
 
   const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
@@ -63,7 +83,7 @@ export const CreateCompanyModal = ({
   return (
     <Modal
       open={openModal}
-      onClose={() => {}}
+      onClose={handleClose ? handleClose : () => {}}
       hideBackdrop={singlePage}
       disableAutoFocus={singlePage}
       BackdropComponent={StyledBackdrop}
@@ -88,7 +108,7 @@ export const CreateCompanyModal = ({
           sx={{ width: '100%' }}
         >
           <TypographyMontserrat600 fontSize={'16px'}>
-            {'Create a new company'}
+            {title}
           </TypographyMontserrat600>
           <Stack
             flexDirection={'row'}
@@ -111,10 +131,11 @@ export const CreateCompanyModal = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginRight: '24px',
-                backgroundImage: avatar
-                  ? `url(${URL.createObjectURL(avatar)})`
-                  : 'none',
-                backgroundSize: 'contain',
+                backgroundImage:
+                  company?.logoUrl && imageBackground === 'none'
+                    ? `url(${company.logoUrl})`
+                    : imageBackground,
+                backgroundSize: 'cover',
                 backgroundRepeat: 'no-repeat',
                 backgroundPosition: 'center',
                 '&:active': {
@@ -130,7 +151,7 @@ export const CreateCompanyModal = ({
                 }
               }}
             >
-              {!avatar && <EmptyImageIcon />}
+              {!company?.logoUrl && !avatar ? <EmptyImageIcon /> : null}
             </IconButtonWithoutBackground>
 
             <BigLightBlueButton
@@ -138,7 +159,7 @@ export const CreateCompanyModal = ({
               disableTouchRipple={true}
               onClick={async () => {
                 if (avatar) {
-                  await addCompanyLogo(avatar);
+                  await addCompanyLogo(avatar, company?.id);
                 }
               }}
             >
@@ -165,6 +186,7 @@ export const CreateCompanyModal = ({
               placeholder='Enter company name'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
+              value={name}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               onChange={handleChangeName}
             />
@@ -184,6 +206,7 @@ export const CreateCompanyModal = ({
               placeholder='Enter e-mail'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
+              value={email}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               onChange={handleChangeEmail}
             />
@@ -203,6 +226,7 @@ export const CreateCompanyModal = ({
               placeholder='Enter phone number'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
+              value={phone}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               onChange={handleChangePhone}
             />
@@ -222,6 +246,7 @@ export const CreateCompanyModal = ({
               placeholder='Enter address'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
+              value={address}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               onChange={handleChangeAddress}
             />
@@ -241,16 +266,28 @@ export const CreateCompanyModal = ({
               placeholder='Enter site'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
+              value={website}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               onChange={handleChangeWebSite}
             />
           </Stack>
           <SimpleMUIButton
             sx={{ width: '100%', height: '44px' }}
-            onClick={() => {
+            onClick={async () => {
+              if (avatar) {
+                await addCompanyLogo(avatar, company?.id);
+              }
               if (name && email && phone && address && website) {
                 store.dispatch(
-                  createCompany(name, email, phone, address, website)
+                  createCompany(
+                    name,
+                    email,
+                    phone,
+                    address,
+                    website,
+                    singlePage,
+                    handleClose
+                  )
                 );
               }
             }}

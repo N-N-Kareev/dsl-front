@@ -1,31 +1,29 @@
 'use client';
 
-import { Stack } from '@mui/material';
-import HeaderAddBtn from './Buttons/AddBtn/HeaderAddBtn';
+import { IconButton, Stack } from '@mui/material';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { FilterModal } from '../../AllModals/FilterModal/FilterModal';
-import { useSelector } from 'react-redux';
-import { State } from '@/src/store/initialState';
-import { useEffect } from 'react';
+import { PlusIcon } from '@/public/icons/Plus.icon';
+import { useRouter } from 'next/navigation';
+import { sanitizePath } from '@/src/helpers/basePrefix';
+import { GroupData } from '@/src/store/counter/groupSlice';
 
 const PageSubHeader = ({
   pageName,
   filter,
   setFilter,
-  customPadding
+  customPadding,
+  createUrl,
+  groups
 }: {
   pageName: string;
   filter: string;
   setFilter: React.Dispatch<React.SetStateAction<string>>;
   customPadding?: string;
+  createUrl?: string;
+  groups: GroupData;
 }) => {
-  const groups = useSelector((state: State) => state.groups);
-
-  useEffect(() => {
-    if (groups.content) {
-      setFilter(groups?.content[0]?.id);
-    }
-  }, [groups.content]);
+  const router = useRouter();
 
   return (
     <Stack
@@ -56,7 +54,31 @@ const PageSubHeader = ({
           filter={filter}
           setFilter={setFilter}
         />
-        <HeaderAddBtn isAvaliable={false} />
+        <IconButton
+          onClick={() => {
+            if (createUrl) {
+              router.push(sanitizePath(createUrl));
+            }
+          }}
+          disableTouchRipple={true}
+          sx={{
+            width: '44px',
+            height: '44px',
+            justifyContent: 'content',
+            alignItems: 'center',
+            borderRadius: '4px',
+
+            backgroundColor: '#3D3AB8',
+            '&:hover': {
+              backgroundColor: '#4441CC'
+            },
+            '&:active': {
+              backgroundColor: '#504DE3'
+            }
+          }}
+        >
+          <PlusIcon />
+        </IconButton>
       </Stack>
     </Stack>
   );
