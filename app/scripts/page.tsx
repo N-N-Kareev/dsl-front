@@ -43,17 +43,7 @@ export default function Scripts(): JSX.Element {
   const groups = useSelector((state: State) => state.groups);
 
   useEffect(() => {
-    if (groups?.content?.length > 0) {
-      setFilter(groups?.content[0]?.id);
-    } else {
-      if (departmentId && setLoading) {
-        store.dispatch(getScripts(1, departmentId, '', setLoading));
-      }
-    }
-  }, [groups, departmentId]);
-
-  useEffect(() => {
-    if (departmentId && filter) {
+    if (departmentId) {
       store.dispatch(getScripts(1, departmentId, filter, setLoading));
     }
   }, [departmentId, filter]);
