@@ -75,23 +75,31 @@ export const FilterModal = ({
             border: '1px solid rgba(255, 255, 255, 0.15)'
           }}
         >
-          {groups?.content?.map((item) => (
-            <ModalItemWorking
-              selected={filter === item.id}
-              key={item.id}
-              onClick={(e) => {
-                setFilter(item.id);
-                handleClick(e);
-              }}
-              sx={{
-                cursor: 'pointer',
-                p: '10px 0px 10px 24px',
-                textTransform: 'initial'
-              }}
-            >
-              {item.name}
-            </ModalItemWorking>
-          ))}
+          {[{ id: '1', name: 'All' }, ...(groups?.content || [])].map(
+            (item) => (
+              <ModalItemWorking
+                selected={
+                  filter === item.id || (!filter && item.name === 'All')
+                }
+                key={item.id}
+                onClick={(e) => {
+                  if (item.name === 'All') {
+                    setFilter('');
+                  } else {
+                    setFilter(item.id);
+                  }
+                  handleClick(e);
+                }}
+                sx={{
+                  cursor: 'pointer',
+                  p: '10px 0px 10px 24px',
+                  textTransform: 'initial'
+                }}
+              >
+                {item.name}
+              </ModalItemWorking>
+            )
+          )}
         </Stack>
       </Popover>
     </>
