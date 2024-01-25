@@ -43,11 +43,11 @@ const ScriptEditorSubHeader = ({
 
   const groups = useSelector((state: State) => state.groups);
   useEffect(() => {
-    if (groups.content && !scriptDraft.groupId) {
+    if (groups.content?.length && !scriptDraft.groupId) {
       setGroupId(groups.content[0].id);
       setGroupName(groups.content[0].name);
     }
-    if (groups.content && scriptDraft.groupId) {
+    if (groups.content?.length && scriptDraft.groupId) {
       setGroupId(scriptDraft.groupId);
       const foundGroup = groups.content.find(
         (group) => group.id === scriptDraft.groupId

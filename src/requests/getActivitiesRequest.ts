@@ -10,6 +10,7 @@ export const getActivitiesRequest = async (
   employeeId?: string,
   fromDate?: string,
   toDate?: string,
+  setPage?: React.Dispatch<React.SetStateAction<number>>,
   setLoading?: React.Dispatch<React.SetStateAction<boolean>>
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -42,9 +43,33 @@ export const getActivitiesRequest = async (
           headers
         }
       );
-
       const data = await response.json();
 
+      if (data.totalElements && !data.content.length) {
+        const response: Response = await fetch(
+          isAdmin
+            ? `${API_URL}/activities?companyId=${companyId}&size=10&page=${1}&entityType=${
+                entityType === 'ALL' ? '' : entityType
+              }&action=${action}&userId=${employeeId}&from=${fromDate}&to=${toDate}`
+            : `${API_URL}/activities?userId=${userId}&size=10&page=${1}&entityType=${
+                entityType === 'ALL' ? '' : entityType
+              }&action=${action}&from=${fromDate}&to=${toDate}`,
+          {
+            method: 'GET',
+            headers
+          }
+        );
+        const data = await response.json();
+        if (response.ok) {
+          if (setLoading) {
+            setLoading(false);
+          }
+          if (setPage) {
+            setPage(1);
+          }
+          return data;
+        }
+      }
       if (response.ok) {
         if (setLoading) {
           setLoading(false);
