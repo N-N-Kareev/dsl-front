@@ -44,14 +44,13 @@ export const getActivitiesRequest = async (
         }
       );
       const data = await response.json();
-
       if (data.totalElements && !data.content.length) {
         const response: Response = await fetch(
           isAdmin
-            ? `${API_URL}/activities?companyId=${companyId}&size=10&page=${1}&entityType=${
+            ? `${API_URL}/activities?companyId=${companyId}&size=10&page=${0}&entityType=${
                 entityType === 'ALL' ? '' : entityType
               }&action=${action}&userId=${employeeId}&from=${fromDate}&to=${toDate}`
-            : `${API_URL}/activities?userId=${userId}&size=10&page=${1}&entityType=${
+            : `${API_URL}/activities?userId=${userId}&size=10&page=${0}&entityType=${
                 entityType === 'ALL' ? '' : entityType
               }&action=${action}&from=${fromDate}&to=${toDate}`,
           {
@@ -59,6 +58,7 @@ export const getActivitiesRequest = async (
             headers
           }
         );
+        console.log('check')
         const data = await response.json();
         if (response.ok) {
           if (setLoading) {

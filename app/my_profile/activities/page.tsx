@@ -120,6 +120,7 @@ export default function Activities() {
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
+    console.log(value);
     store.dispatch(
       getActivities(value, true, filter, action, employeeId, fromDate, toDate)
     );
@@ -162,6 +163,7 @@ export default function Activities() {
               dataPage={dataPage}
             />
             <Pagination
+              page={page}
               totalElements={activities.totalElements}
               handleChange={handleChange}
             />
