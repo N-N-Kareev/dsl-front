@@ -58,7 +58,6 @@ export const getActivitiesRequest = async (
             headers
           }
         );
-        console.log('check')
         const data = await response.json();
         if (response.ok) {
           if (setLoading) {
