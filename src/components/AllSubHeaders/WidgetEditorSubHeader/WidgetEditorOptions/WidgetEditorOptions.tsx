@@ -50,6 +50,7 @@ const WidgetEditorOptions = ({
       ) : null}
       {openedOption === 'Info' && (
         <WidgetInfoModal
+          groupType='WIDGET_TEMPLATE'
           isScript={false}
           name={name}
           setName={setName}

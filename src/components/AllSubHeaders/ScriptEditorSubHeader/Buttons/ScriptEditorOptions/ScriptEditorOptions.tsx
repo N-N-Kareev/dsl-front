@@ -6,12 +6,9 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { Button, Box, Menu } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import ScriptConfigurationModal from '../../../../AllModals/ScriptConfigurationModal/ScriptConfigurationModal';
 import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
-import { useRouter } from 'next/router';
-import { useSelector } from 'react-redux';
-import { State } from '@/src/store/initialState';
 import { GroupData } from '@/src/store/counter/groupSlice';
 
 const ScriptEditorSelect = ({
@@ -62,6 +59,7 @@ const ScriptEditorSelect = ({
       )}
       {openedOption === 'Info' && (
         <WidgetInfoModal
+          groupType='SCRIPT'
           groupId={groupId}
           groups={groups}
           groupName={groupName}

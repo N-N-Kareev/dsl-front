@@ -11,7 +11,7 @@ import { FilterButton, input } from './style';
 import { Filter } from './interfaces';
 import { FilterTwoIcon } from '@/public/icons/FilterTwo.icon';
 import { SearchIcon } from '@/public/icons/Search.icon';
-import WidgetsMenu from './DepartmentMenu/DepartmentMenu';
+import DepartmentMenu from './DepartmentMenu/DepartmentMenu';
 import { scripts } from '../AllModals/SearchModal/constants';
 import { SearchModal } from '../AllModals/SearchModal/SearchModal';
 import DepartmentAddButton from './DepartmentMenu/DepartmentAddButton';
@@ -85,6 +85,7 @@ export const Header = ({
   const departments: Department[] = useSelector(
     (state: State) => state.departments
   );
+
   useEffect(() => {
     if (path && !departmentId) {
       router.push(
@@ -183,7 +184,7 @@ export const Header = ({
             >
               {addDepartmentButton && <DepartmentAddButton />}
 
-              <WidgetsMenu departments={departments} />
+              <DepartmentMenu departments={departments} />
             </Stack>
           )}
           <SunOrMoonIcon />

@@ -37,6 +37,20 @@ export default function ListOfDashboards(): JSX.Element {
     }
   }, [departmentId]);
 
+  const groups = useSelector((state: State) => state.groups);
+
+  useEffect(() => {
+    if (groups?.content?.length > 0) {
+      setFilter(groups?.content[0]?.id);
+    } else {
+      if (departmentId && setLoading) {
+        store.dispatch(
+          getDashboards(1, departmentId, '', undefined, setLoading)
+        );
+      }
+    }
+  }, [groups, departmentId]);
+
   useEffect(() => {
     if (departmentId && filter) {
       store.dispatch(
@@ -74,6 +88,7 @@ export default function ListOfDashboards(): JSX.Element {
         pageName='Dashboards'
         filter={filter}
         setFilter={setFilter}
+        groups={groups}
       />
       {!loading ? (
         dashboards?.content?.length > 0 ? (

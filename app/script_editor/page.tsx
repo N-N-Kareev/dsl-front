@@ -14,7 +14,6 @@ import { addScriptFile } from '@/src/requests/addScriptFile';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { getCurrentScript } from '@/src/requests/getCurrentScript';
-import { createCurrentScriptDraftRequest } from '@/src/requests/createCurrentScriptDraft';
 import { getScriptList } from '@/src/store/actions/getScriptList';
 import { addScript } from '@/src/store/counter/scriptListSlice';
 import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';

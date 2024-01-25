@@ -41,7 +41,7 @@ export default function GeneralPage(): JSX.Element {
       >
         <GeneralSubHeader
           name={user.firstName}
-          companyName={company.name}
+          company={company}
           subHeaderPadding='42px 40px 43px 40px'
         />
         <Grid

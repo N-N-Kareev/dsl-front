@@ -1,7 +1,7 @@
 'use client';
 
 import { CrossIcon } from '@/public/icons/Cross.icon';
-import { PasteImageIcon } from '@/public/icons/generalPage/PasteImage.icon';
+import { UploadPhotoIcon } from '@/public/icons/UploadPhoto.icon';
 import { StyledBackdrop } from '@/public/style';
 import { createDepartment } from '@/src/store/actions/createDepartment';
 import { store } from '@/src/store/store';
@@ -13,8 +13,10 @@ import {
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
-import { Box, Modal, Stack } from '@mui/material';
-import { ChangeEvent, useState } from 'react';
+import { Box, Button, Modal, Stack } from '@mui/material';
+import { ChangeEvent, useMemo, useRef, useState } from 'react';
+import backgroundImage from '../../../../public/images/dashedBorder.png';
+import { addDepartmentLogo } from '@/src/requests/addDepartmentLogo';
 
 const AddDepartmentModal = ({
   openModal,
@@ -29,6 +31,21 @@ const AddDepartmentModal = ({
 
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
+  };
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [avatar, setAvatar] = useState<File | null>(null);
+
+  const imageBackground = useMemo(() => {
+    return avatar ? `url(${URL.createObjectURL(avatar)})` : 'none';
+  }, [avatar]);
+
+  const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      const file = event.target.files[0];
+      setAvatar(file);
+    }
   };
 
   return (
@@ -85,12 +102,62 @@ const AddDepartmentModal = ({
               marginBottom: '24px'
             }}
           >
-            <TypographyMontserrat400 fontSize={'14px'}>
-              {'Upload one file'}
-            </TypographyMontserrat400>
-            <Box>
-              <PasteImageIcon />
-            </Box>
+            <input
+              type='file'
+              accept='image/*'
+              ref={fileInputRef}
+              style={{ display: 'none' }}
+              onChange={handleFileInputChange}
+            />
+            <Button
+              disableTouchRipple={true}
+              sx={{
+                flexDirection: 'column',
+                gap: '12px',
+                width: '140px',
+                height: '146px',
+                padding: 0,
+                textTransform: 'initial',
+                backgroundColor: 'transparent',
+                '&:acitve': {
+                  backgroundColor: 'transparent'
+                },
+                '&:hover': {
+                  backgroundColor: 'transparent'
+                }
+              }}
+              onClick={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.click();
+                }
+              }}
+            >
+              <TypographyMontserrat400 sx={{ fontSize: '14px' }}>
+                Upload one file
+              </TypographyMontserrat400>
+
+              <Box>
+                <Stack
+                  flexDirection={'row'}
+                  sx={{
+                    width: '117px',
+                    height: '117px',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundSize: 'cover',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundPosition: 'center',
+                    borderRadius: '10px',
+                    backgroundImage:
+                      imageBackground !== 'none'
+                        ? imageBackground
+                        : `url(${backgroundImage.src})`
+                  }}
+                >
+                  {imageBackground === 'none' && <UploadPhotoIcon />}
+                </Stack>
+              </Box>
+            </Button>
           </Stack>
           <Stack
             flexDirection={'column'}
@@ -117,18 +184,26 @@ const AddDepartmentModal = ({
               onClick={() => {
                 handleCloseModal();
               }}
-              sx={{ height: '44px', width: '140px' }}
+              sx={{ height: '44px', width: '140px', borderRadius: '6px' }}
             >
-              <TypographyMontserrat500>{'Back'}</TypographyMontserrat500>
+              <TypographyMontserrat500 fontSize='16px'>
+                {'Back'}
+              </TypographyMontserrat500>
             </GrayButton>
             <SimpleMUIButton
-              sx={{ height: '44px' }}
-              onClick={() => {
+              sx={{ height: '44px', borderRadius: '6px' }}
+              onClick={async () => {
+                if (avatar && departmnetDraftId) {
+                  await addDepartmentLogo(avatar, departmnetDraftId);
+                }
                 store.dispatch(createDepartment(name, departmnetDraftId));
+                setAvatar(null);
                 handleCloseModal();
               }}
             >
-              <TypographyMontserrat500>{'Save'}</TypographyMontserrat500>
+              <TypographyMontserrat500 fontSize='16px'>
+                {'Save'}
+              </TypographyMontserrat500>
             </SimpleMUIButton>
           </Stack>
         </Stack>
