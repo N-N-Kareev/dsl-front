@@ -26,6 +26,8 @@ import { LibraryIcon } from '@/public/icons/Library.icon';
 import { DataIcon } from '@/public/icons/Data.icon';
 import { FlowChartIcon } from '@/public/icons/FlowChart.icon';
 import { TagsIcon } from '@/public/icons/Tags.icon';
+import { useState } from 'react';
+import AddDepartmentModal from '../AllModals/AddDepartmentModal/AddDepartmentModal';
 
 const DepartmentSubElementsConstructor = ({
   departmentItem,

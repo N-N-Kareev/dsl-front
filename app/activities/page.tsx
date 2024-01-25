@@ -125,9 +125,9 @@ export default function Activities() {
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
-    // setPage(value);
+    setPage(value);
     if (activities.totalElements / 10 < page) {
-      setPage(Math.ceil(activities.totalElements / 10));
+      setPage(1);
     }
     store.dispatch(
       getActivities(

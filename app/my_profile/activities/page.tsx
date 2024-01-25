@@ -98,6 +98,7 @@ export default function Activities() {
         employeeId,
         fromDate,
         toDate,
+        setPage,
         setLoading
       )
     );
