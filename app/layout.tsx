@@ -41,7 +41,6 @@ export default function RootLayout({
     const asyncGetToken = async () => {
       if (codeInUrl) {
         await getToken(codeInUrl);
-        store.dispatch(getCompany(true));
       }
     };
 
@@ -79,7 +78,7 @@ export default function RootLayout({
         <QueryClientProvider client={queryClient}>
           <Provider store={store}>
             {isLoading ? (
-              <Loading />
+              <></> // <Loading />
             ) : (
               <>
                 {[
