@@ -78,7 +78,7 @@ export default function RootLayout({
         <QueryClientProvider client={queryClient}>
           <Provider store={store}>
             {isLoading ? (
-              <></> // <Loading />
+              <Loading />
             ) : (
               <>
                 {[
