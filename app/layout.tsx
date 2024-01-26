@@ -41,7 +41,6 @@ export default function RootLayout({
     const asyncGetToken = async () => {
       if (codeInUrl) {
         await getToken(codeInUrl);
-        store.dispatch(getCompany(true));
       }
     };
 

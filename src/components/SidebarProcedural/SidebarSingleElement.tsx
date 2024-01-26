@@ -36,6 +36,7 @@ export const SidebarSingleElement = ({
   );
   const depParams = useSearchParams();
   const depId = depParams.get('departmentId');
+  const [slicedPathName, setSlicedPathName] = useState<string>('');
 
   useEffect(() => {
     setContainsTree(sidebarElement.subElements.length > 0);
@@ -53,7 +54,6 @@ export const SidebarSingleElement = ({
       );
     }
   }, [depParams]);
-
   const [expanded, setExpanded] = useState<boolean | null>(
     !!containsTree
       ? sidebarElement.opened !== undefined && sidebarElement.opened
@@ -69,7 +69,6 @@ export const SidebarSingleElement = ({
   };
   const router = useRouter();
   const [url, setUrl] = useState<string>('');
-  const [slicedPathName, setSlicedPathName] = useState<string>('');
 
   useEffect(() => {
     const link = window.location.pathname;
@@ -96,7 +95,7 @@ export const SidebarSingleElement = ({
           sidebarElement.path === `${slicedPathName}/?departmentId=${depId}`
       );
     }
-  }, [sidebarElement, slicedPathName]);
+  }, [sidebarElement, slicedPathName, depId]);
 
   return (
     <Stack
@@ -169,6 +168,9 @@ export const SidebarSingleElement = ({
                 width: '100%',
                 height: '100%',
                 padding: '0',
+                '&.MuiButtonBase-root:hover': {
+                  bgcolor: 'transparent'
+                },
                 paddingLeft:
                   sidebarElement.position === 1
                     ? 0
@@ -289,7 +291,10 @@ export const SidebarSingleElement = ({
                 justifyContent: 'start',
                 width: '100%',
                 height: '100%',
-                padding: '0'
+                padding: '0',
+                '&.MuiButtonBase-root:hover': {
+                  bgcolor: 'transparent'
+                }
               }}
               disableTouchRipple
               onClick={

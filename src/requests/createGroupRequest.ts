@@ -37,7 +37,6 @@ export const createGroupRequest = async (
       );
 
       const data = await response.json();
-      console.log(data);
 
       if (response.ok) {
         store.dispatch(
