@@ -40,6 +40,9 @@ const menuItemStyle = {
   color: '#FFF',
 
   lineHeight: '3',
+  '&.Mui-selected:hover': {
+    background: '#2A2B6B'
+  },
   '&:hover, &.Mui-selected': {
     background: '#2A2B6B',
     backdropFilter: 'blur(2px)'
@@ -70,10 +73,15 @@ export const ActivitiesMenu = (props: ActivitiesMenuProps) => {
       fullWidth
       sx={{ position: 'relative' }}
     >
-      <Box sx={{ position: 'absolute', right: '10px', top: '20px' }}>
+      <Box
+        sx={{ position: 'absolute', right: '10px', top: '20px', zIndex: 10 }}
+      >
         <OptionsOpenIcon />
       </Box>
-      <InputLabel htmlFor='demo-simple-select'>
+      <InputLabel
+        htmlFor='demo-simple-select'
+        sx={{ zIndex: 10 }}
+      >
         <TypographyMontserrat600
           sx={{ fontSize: '12px', ml: '10px', mt: '5px' }}
         >
