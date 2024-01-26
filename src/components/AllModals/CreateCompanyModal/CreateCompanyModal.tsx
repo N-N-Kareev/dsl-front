@@ -36,6 +36,8 @@ export const CreateCompanyModal = ({
   const [address, setAddress] = useState('');
   const [website, setWebsite] = useState('');
   const [avatar, setAvatar] = useState<File | null>(null);
+  const [checkName, setCheckName] = useState<boolean>(false);
+  const [checkEmail, setCheckEmail] = useState<boolean>(false);
 
   useEffect(() => {
     if (company) {
@@ -49,10 +51,12 @@ export const CreateCompanyModal = ({
 
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
+    setCheckName(false);
   };
 
   const handleChangeEmail = (e: ChangeEvent<HTMLInputElement>) => {
     setEmail(e.target.value);
+    setCheckEmail(false);
   };
 
   const handleChangePhone = (e: ChangeEvent<HTMLInputElement>) => {
@@ -176,7 +180,8 @@ export const CreateCompanyModal = ({
             sx={{
               width: '100%',
               borderRadius: '6px',
-              gap: '6px'
+              gap: '6px',
+              position: 'relative'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
@@ -189,14 +194,43 @@ export const CreateCompanyModal = ({
               value={name}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               onChange={handleChangeName}
+              sx={
+                checkName
+                  ? {
+                      '& fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&:hover fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#BB382F !important'
+                      }
+                    }
+                  : null
+              }
             />
+            {checkName && (
+              <TypographyMontserrat600
+                sx={{
+                  fontSize: '12px',
+                  color: '#BA584F',
+                  position: 'absolute',
+                  bottom: '-23px',
+                  left: 0
+                }}
+              >
+                Data entered incorrectly
+              </TypographyMontserrat600>
+            )}
           </Stack>
           <Stack
             flexDirection={'column'}
             sx={{
               width: '100%',
               borderRadius: '6px',
-              gap: '6px'
+              gap: '6px',
+              position: 'relative'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
@@ -204,12 +238,41 @@ export const CreateCompanyModal = ({
             </TypographyMontserrat500>
             <TextFieldConfCustom
               placeholder='Enter e-mail'
+              type='email'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               value={email}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               onChange={handleChangeEmail}
+              sx={
+                checkEmail
+                  ? {
+                      '& fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&:hover fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#BB382F !important'
+                      }
+                    }
+                  : null
+              }
             />
+            {checkEmail && (
+              <TypographyMontserrat600
+                sx={{
+                  fontSize: '12px',
+                  color: '#BA584F',
+                  position: 'absolute',
+                  bottom: '-23px',
+                  left: 0
+                }}
+              >
+                Data entered incorrectly
+              </TypographyMontserrat600>
+            )}
           </Stack>
           <Stack
             flexDirection={'column'}
@@ -277,7 +340,7 @@ export const CreateCompanyModal = ({
               if (avatar) {
                 await addCompanyLogo(avatar, company?.id);
               }
-              if (name && email && phone && address && website) {
+              if (name.length >= 2 && /\S+@\S+\.\S+/.test(email)) {
                 store.dispatch(
                   createCompany(
                     name,
@@ -289,6 +352,14 @@ export const CreateCompanyModal = ({
                     handleClose
                   )
                 );
+              }
+
+              if (name.length < 2) {
+                setCheckName(true);
+              }
+
+              if (!/\S+@\S+\.\S+/.test(email)) {
+                setCheckEmail(true);
               }
             }}
           >
