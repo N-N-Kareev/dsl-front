@@ -61,6 +61,7 @@ interface ActivitiesFilterPopoverProps {
   setEmployeeId: React.Dispatch<React.SetStateAction<string>>;
   page: number;
   setPage: React.Dispatch<React.SetStateAction<number>>;
+  setFilter: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const ActivitiesFilterPopover = ({
@@ -80,7 +81,8 @@ export const ActivitiesFilterPopover = ({
   employeeId,
   setEmployeeId,
   page,
-  setPage
+  setPage,
+  setFilter
 }: ActivitiesFilterPopoverProps) => {
   const [search, setSearch] = useState<string>('');
 
@@ -191,6 +193,8 @@ export const ActivitiesFilterPopover = ({
                   setPage
                 )
               );
+              closePopover();
+              setFilter(type);
             }}
           >
             <TypographyMontserrat500 fontSize='16px'>
