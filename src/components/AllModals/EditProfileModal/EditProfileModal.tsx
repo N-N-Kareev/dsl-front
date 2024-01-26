@@ -38,8 +38,9 @@ export const EditProfileModal = ({
   const [lastName, setLastName] = useState('');
   const [role, setRole] = useState('');
   const [openAvatar, setOpenAvatar] = useState<boolean>(false);
-
   const [userAvatar, setUserAvatar] = useState<string>('');
+  const [checkName, setCheckName] = useState<boolean>(false);
+  const [checkLastName, setCheckLastName] = useState<boolean>(false);
 
   useEffect(() => {
     setName(userDraft.firstName || '');
@@ -60,6 +61,7 @@ export const EditProfileModal = ({
 
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
+    setCheckName(false);
   };
 
   const handleChangeEmail = (e: ChangeEvent<HTMLInputElement>) => {
@@ -82,6 +84,7 @@ export const EditProfileModal = ({
 
   const handleLastName = (e: ChangeEvent<HTMLInputElement>) => {
     setLastName(e.target.value);
+    setCheckLastName(false);
   };
 
   const handleChangeRole = (e: ChangeEvent<HTMLInputElement>) => {
@@ -216,7 +219,8 @@ export const EditProfileModal = ({
             sx={{
               width: '100%',
               borderRadius: '6px',
-              gap: '6px'
+              gap: '6px',
+              position: 'relative'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
@@ -229,14 +233,43 @@ export const EditProfileModal = ({
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               onChange={handleChangeName}
               value={name}
+              sx={
+                checkName
+                  ? {
+                      '& fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&:hover fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#BB382F !important'
+                      }
+                    }
+                  : null
+              }
             />
+            {checkName && (
+              <TypographyMontserrat600
+                sx={{
+                  fontSize: '12px',
+                  color: '#BA584F',
+                  position: 'absolute',
+                  bottom: '-23px',
+                  left: 0
+                }}
+              >
+                Data entered incorrectly
+              </TypographyMontserrat600>
+            )}
           </Stack>
           <Stack
             flexDirection={'column'}
             sx={{
               width: '100%',
               borderRadius: '6px',
-              gap: '6px'
+              gap: '6px',
+              position: 'relative'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
@@ -249,7 +282,35 @@ export const EditProfileModal = ({
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               onChange={handleLastName}
               value={lastName}
+              sx={
+                checkLastName
+                  ? {
+                      '& fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&:hover fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#BB382F !important'
+                      }
+                    }
+                  : null
+              }
             />
+            {checkLastName && (
+              <TypographyMontserrat600
+                sx={{
+                  fontSize: '12px',
+                  color: '#BA584F',
+                  position: 'absolute',
+                  bottom: '-23px',
+                  left: 0
+                }}
+              >
+                Data entered incorrectly
+              </TypographyMontserrat600>
+            )}
           </Stack>
           <Stack
             flexDirection={'column'}
@@ -327,16 +388,26 @@ export const EditProfileModal = ({
             <SimpleMUIButton
               sx={{ height: '44px' }}
               onClick={() => {
-                store.dispatch(
-                  updateUser({
-                    userDraftId: userDraft.draftId,
-                    firstName: name,
-                    lastName: lastName,
-                    email: email,
-                    phone: phone
-                  })
-                );
-                handleClose();
+                if (name.length >= 2 && lastName.length >= 2) {
+                  store.dispatch(
+                    updateUser({
+                      userDraftId: userDraft.draftId,
+                      firstName: name,
+                      lastName: lastName,
+                      email: email,
+                      phone: phone
+                    })
+                  );
+                  handleClose();
+                }
+
+                if (name.length < 2) {
+                  setCheckName(true);
+                }
+
+                if (lastName.length < 2) {
+                  setCheckLastName(true);
+                }
               }}
             >
               <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
