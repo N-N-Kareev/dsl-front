@@ -72,7 +72,7 @@ export const ActivitiesMenuEmployee = (props: ActivitiesMenuProps) => {
   const { selected, label, menuItem, handleChange, setEmployeeId } = props;
   const selectRef = useRef<HTMLSelectElement>(null);
   const [open, setOpen] = useState(false);
-  const handleIconClick = () => {
+  const handleLabelClick = () => {
     if (selectRef.current) {
       selectRef.current.click();
     }
@@ -98,7 +98,7 @@ export const ActivitiesMenuEmployee = (props: ActivitiesMenuProps) => {
           zIndex: 10,
           cursor: 'pointer'
         }}
-        onClick={handleIconClick}
+        onClick={handleLabelClick}
       >
         <OptionsOpenIcon />
       </Box>
@@ -108,7 +108,7 @@ export const ActivitiesMenuEmployee = (props: ActivitiesMenuProps) => {
       >
         <TypographyMontserrat600
           sx={{ fontSize: '12px', ml: '10px', mt: '5px', color: '#FFF' }}
-          onClick={handleIconClick}
+          onClick={handleLabelClick}
         >
           {label}
         </TypographyMontserrat600>

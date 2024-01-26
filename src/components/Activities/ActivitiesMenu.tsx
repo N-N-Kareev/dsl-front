@@ -70,7 +70,7 @@ export const ActivitiesMenu = (props: ActivitiesMenuProps) => {
   const { selected, label, menuItem, handleChange } = props;
   const selectRef = useRef<HTMLSelectElement>(null);
   const [open, setOpen] = useState(false);
-  const handleIconClick = () => {
+  const handleLabelClick = () => {
     if (selectRef.current) {
       selectRef.current.click();
     }
@@ -96,14 +96,14 @@ export const ActivitiesMenu = (props: ActivitiesMenuProps) => {
           zIndex: 10,
           cursor: 'pointer'
         }}
-        onClick={handleIconClick}
+        onClick={handleLabelClick}
       >
         <OptionsOpenIcon />
       </Box>
       <InputLabel
         htmlFor='demo-simple-select'
         sx={{ zIndex: 10, cursor: 'pointer' }}
-        onClick={handleIconClick}
+        onClick={handleLabelClick}
       >
         <TypographyMontserrat600
           sx={{ fontSize: '12px', ml: '10px', mt: '5px' }}
