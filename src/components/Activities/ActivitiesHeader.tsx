@@ -14,7 +14,7 @@ interface ActivitiesHeaderProps {
   filter: string;
   isAllActivities: boolean;
   componentList: string[];
-  setFilter: (value: string) => void;
+  setFilter: React.Dispatch<React.SetStateAction<string>>;
   type: string;
   setType: React.Dispatch<React.SetStateAction<string>>;
   action: string;
@@ -146,6 +146,7 @@ export const ActivitiesHeader = ({
             setEmployeeId={setEmployeeId}
             page={page}
             setPage={setPage}
+            setFilter={setFilter}
           />
         </Popover>
       </Stack>

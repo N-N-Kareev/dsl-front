@@ -117,7 +117,10 @@ export const ActivitiesCalendar = ({
               }) as any
           }}
           value={value}
-          onChange={(e) => setValue(e)}
+          onChange={(e) => {
+            setValue(e);
+            handleClose();
+          }}
         />
       </Popover>
     </>

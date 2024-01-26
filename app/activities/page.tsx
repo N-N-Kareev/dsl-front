@@ -40,6 +40,7 @@ const componentList = [
 export default function Activities() {
   const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('ALL');
+  const [type, setType] = useState<string>('ALL');
   const [dataPage, setDataPage] = useState<Activitie[]>([]);
   const [filteredData, setFilteredData] = useState<Activitie[]>([]);
   const [departmentId, setDepartmentId] = useState<string>('');
@@ -101,7 +102,7 @@ export default function Activities() {
         setLoading
       )
     );
-  }, [filter]);
+  }, []);
 
   const activities: ActivitieData = useSelector(
     (state: State) => state.activities
@@ -126,7 +127,7 @@ export default function Activities() {
       getActivities(
         value,
         true,
-        filter,
+        type,
         action,
         employeeId,
         fromDate,
@@ -149,8 +150,8 @@ export default function Activities() {
           filter={filter}
           setFilter={setFilter}
           componentList={componentList}
-          type={filter}
-          setType={setFilter}
+          type={type}
+          setType={setType}
           action={action}
           setAction={setAction}
           employee={employee}
