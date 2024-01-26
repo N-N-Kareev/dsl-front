@@ -10,6 +10,7 @@ import {
   InputLabel
 } from '@mui/material';
 import { Box } from '@mui/system';
+import { MouseEventHandler, SyntheticEvent, useRef, useState } from 'react';
 const MenuProps = {
   PaperProps: {
     style: {
@@ -69,6 +70,20 @@ interface ActivitiesMenuProps {
 
 export const ActivitiesMenuEmployee = (props: ActivitiesMenuProps) => {
   const { selected, label, menuItem, handleChange, setEmployeeId } = props;
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const [open, setOpen] = useState(false);
+  const handleIconClick = () => {
+    if (selectRef.current) {
+      selectRef.current.click();
+    }
+  };
+  const handleClick = (event: any) => {
+    if (!event.target.className.includes('MuiModal-backdrop')) {
+      setOpen(true);
+    } else {
+      setOpen(false);
+    }
+  };
   return (
     <FormControl
       variant='standard'
@@ -76,16 +91,24 @@ export const ActivitiesMenuEmployee = (props: ActivitiesMenuProps) => {
       sx={{ position: 'relative' }}
     >
       <Box
-        sx={{ position: 'absolute', right: '10px', top: '20px', zIndex: 10 }}
+        sx={{
+          position: 'absolute',
+          right: '10px',
+          top: '20px',
+          zIndex: 10,
+          cursor: 'pointer'
+        }}
+        onClick={handleIconClick}
       >
         <OptionsOpenIcon />
       </Box>
       <InputLabel
         htmlFor='demo-simple-select'
-        sx={{ zIndex: 10 }}
+        sx={{ zIndex: 10, cursor: 'pointer' }}
       >
         <TypographyMontserrat600
           sx={{ fontSize: '12px', ml: '10px', mt: '5px', color: '#FFF' }}
+          onClick={handleIconClick}
         >
           {label}
         </TypographyMontserrat600>
@@ -94,10 +117,16 @@ export const ActivitiesMenuEmployee = (props: ActivitiesMenuProps) => {
       <Select
         id='demo-simple-select'
         value={selected}
-        onChange={handleChange}
+        onChange={(e) => {
+          handleChange(e);
+          setOpen(false);
+        }}
         IconComponent={() => null}
         sx={selectStyle}
-        MenuProps={MenuProps}
+        MenuProps={{ ...MenuProps, onClick: () => setOpen(false) }}
+        ref={selectRef}
+        onClick={handleClick}
+        open={open}
         disableUnderline
       >
         {menuItem.content.map((item, index) => (
@@ -105,8 +134,9 @@ export const ActivitiesMenuEmployee = (props: ActivitiesMenuProps) => {
             value={`${item.firstName} ${item.lastName}`}
             key={item.id}
             sx={menuItemStyle}
-            onClick={() => {
+            onClick={(e) => {
               setEmployeeId(item.id);
+              e.stopPropagation();
             }}
             disableTouchRipple
           >

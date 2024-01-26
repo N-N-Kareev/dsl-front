@@ -9,6 +9,7 @@ import {
   InputLabel
 } from '@mui/material';
 import { Box } from '@mui/system';
+import { MouseEventHandler, useRef, useState } from 'react';
 const MenuProps = {
   PaperProps: {
     style: {
@@ -67,6 +68,20 @@ interface ActivitiesMenuProps {
 
 export const ActivitiesMenu = (props: ActivitiesMenuProps) => {
   const { selected, label, menuItem, handleChange } = props;
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const [open, setOpen] = useState(false);
+  const handleIconClick = () => {
+    if (selectRef.current) {
+      selectRef.current.click();
+    }
+  };
+  const handleClick = (event: any) => {
+    if (!event.target.className.includes('MuiModal-backdrop')) {
+      setOpen(true);
+    } else {
+      setOpen(false);
+    }
+  };
   return (
     <FormControl
       variant='standard'
@@ -74,13 +89,21 @@ export const ActivitiesMenu = (props: ActivitiesMenuProps) => {
       sx={{ position: 'relative' }}
     >
       <Box
-        sx={{ position: 'absolute', right: '10px', top: '20px', zIndex: 10 }}
+        sx={{
+          position: 'absolute',
+          right: '10px',
+          top: '20px',
+          zIndex: 10,
+          cursor: 'pointer'
+        }}
+        onClick={handleIconClick}
       >
         <OptionsOpenIcon />
       </Box>
       <InputLabel
         htmlFor='demo-simple-select'
-        sx={{ zIndex: 10 }}
+        sx={{ zIndex: 10, cursor: 'pointer' }}
+        onClick={handleIconClick}
       >
         <TypographyMontserrat600
           sx={{ fontSize: '12px', ml: '10px', mt: '5px' }}
@@ -92,16 +115,23 @@ export const ActivitiesMenu = (props: ActivitiesMenuProps) => {
       <Select
         id='demo-simple-select'
         value={selected}
-        onChange={handleChange}
+        onChange={(e) => {
+          handleChange(e);
+          setOpen(false);
+        }}
         IconComponent={() => null}
         sx={selectStyle}
-        MenuProps={MenuProps}
+        MenuProps={{ ...MenuProps, onClick: () => setOpen(false) }}
         disableUnderline
+        ref={selectRef}
+        onClick={handleClick}
+        open={open}
       >
         {menuItem.map((item, index) => (
           <MenuItem
             value={item}
             key={index}
+            onClick={(e) => e.stopPropagation()}
             sx={menuItemStyle}
             disableTouchRipple
           >
