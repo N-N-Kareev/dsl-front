@@ -168,6 +168,9 @@ export const SidebarSingleElement = ({
                 width: '100%',
                 height: '100%',
                 padding: '0',
+                '&.MuiButtonBase-root:hover': {
+                  bgcolor: 'transparent'
+                },
                 paddingLeft:
                   sidebarElement.position === 1
                     ? 0
@@ -288,7 +291,10 @@ export const SidebarSingleElement = ({
                 justifyContent: 'start',
                 width: '100%',
                 height: '100%',
-                padding: '0'
+                padding: '0',
+                '&.MuiButtonBase-root:hover': {
+                  bgcolor: 'transparent'
+                }
               }}
               disableTouchRipple
               onClick={
