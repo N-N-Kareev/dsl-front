@@ -1,5 +1,8 @@
 import { ExitIcon } from '@/public/icons/Exit.icon';
-import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
+import {
+  IconButtonWithoutBackground,
+  TypographyMontserrat500
+} from '@/src/styles/muiStyledGlobal';
 import { Popover } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useEffect, useState } from 'react';
@@ -93,7 +96,12 @@ export const PopoverButton = () => {
                 textTransform: 'capitalize'
               }}
             >
-              {item.name}
+              <TypographyMontserrat500
+                noWrap
+                sx={{ fontSize: '14px', lineHeight: 1 }}
+              >
+                {item.name}
+              </TypographyMontserrat500>
             </ModalItemWorking>
           ))}
         </Stack>

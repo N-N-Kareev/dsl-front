@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { ModalItemWorking } from '../AllModals/ProfileModal/style';
 import { ThreeDots } from '@/public/icons/ThreeDots';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 interface ActivatesButtonListProps {
   setFilter: (value: string) => void;
@@ -69,10 +70,16 @@ export const ActivatesButtonList = ({
               sx={{
                 cursor: 'pointer',
                 p: '10px 0px 10px 24px',
-                textTransform: 'capitalize'
+                textTransform: 'capitalize',
+                lineHeight: '1'
               }}
             >
-              {item}
+              <TypographyMontserrat500
+                noWrap
+                sx={{ fontSize: '14px', lineHeight: '1' }}
+              >
+                {item}
+              </TypographyMontserrat500>
             </ModalItemWorking>
           ))}
         </Stack>
