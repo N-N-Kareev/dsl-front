@@ -22,8 +22,18 @@ export const departmentSlice = createSlice({
     },
     departmentCreate: (state, action: PayloadAction<Department>) => {
       state.push(action.payload);
+    },
+    editDepartmentReducer: (state, action: PayloadAction<Department>) => {
+      const { payload } = action;
+      return state.map((department: Department) => {
+        if (department.id === payload.id) {
+          return payload;
+        }
+        return department;
+      });
     }
   }
 });
 
-export const { departmentsGet, departmentCreate } = departmentSlice.actions;
+export const { departmentsGet, departmentCreate, editDepartmentReducer } =
+  departmentSlice.actions;
