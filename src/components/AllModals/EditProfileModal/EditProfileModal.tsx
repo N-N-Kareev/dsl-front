@@ -18,6 +18,7 @@ import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import backgroundImage from '../../../../public/images/dashedBorder.png';
 import { StyledBackdrop } from '@/public/style';
+import { telephoneMask } from '@/src/helpers/telephoneMask';
 
 export const EditProfileModal = ({
   open,
@@ -69,17 +70,7 @@ export const EditProfileModal = ({
   };
 
   const handleChangePhone = (e: ChangeEvent<HTMLInputElement>) => {
-    let inputValue = e.target.value.replace(/[^\d+]/g, '');
-    const maxLengthWithPlus = 12;
-    const maxLengthWithoutPlus = 11;
-
-    if (inputValue.startsWith('+')) {
-      inputValue = inputValue.slice(0, maxLengthWithPlus);
-    } else {
-      inputValue = inputValue.slice(0, maxLengthWithoutPlus);
-    }
-
-    setPhone(inputValue);
+    setPhone(telephoneMask(e));
   };
 
   const handleLastName = (e: ChangeEvent<HTMLInputElement>) => {

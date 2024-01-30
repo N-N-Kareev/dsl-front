@@ -16,6 +16,7 @@ import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { addCompanyLogo } from '@/src/requests/addCompanyLogo';
 import { StyledBackdrop } from '@/public/style';
 import { Company } from '@/src/store/counter/companySlice';
+import { telephoneMask } from '@/src/helpers/telephoneMask';
 
 export const CreateCompanyModal = ({
   title,
@@ -59,8 +60,8 @@ export const CreateCompanyModal = ({
     setCheckEmail(false);
   };
 
-  const handleChangePhone = (e: ChangeEvent<HTMLInputElement>) => {
-    setPhone(e.target.value);
+  const handleChangePhone = (event: ChangeEvent<HTMLInputElement>) => {
+    setPhone(telephoneMask(event));
   };
 
   const handleChangeAddress = (e: ChangeEvent<HTMLInputElement>) => {

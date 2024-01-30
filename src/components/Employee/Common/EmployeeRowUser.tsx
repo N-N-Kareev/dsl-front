@@ -176,7 +176,12 @@ export const EmployeeRowUser = ({
                   }}
                   sx={{ cursor: 'pointer' }}
                 >
-                  {item}
+                  <TypographyMontserrat500
+                    noWrap
+                    sx={{ fontSize: '14px', lineHeight: 1 }}
+                  >
+                    {item}
+                  </TypographyMontserrat500>
                 </ModalItemWorking>
               ))}
             </Stack>

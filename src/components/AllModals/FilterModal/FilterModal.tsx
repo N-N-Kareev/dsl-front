@@ -7,6 +7,7 @@ import { ModalItemWorking } from '../ProfileModal/style';
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { FilterIcon } from '@/public/icons/Filter.icon';
 import { GroupData } from '@/src/store/counter/groupSlice';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 export const FilterModal = ({
   groups,
@@ -96,7 +97,12 @@ export const FilterModal = ({
                   textTransform: 'initial'
                 }}
               >
-                {item.name}
+                <TypographyMontserrat500
+                  noWrap
+                  sx={{ fontSize: '14px', lineHeight: 1 }}
+                >
+                  {item.name}
+                </TypographyMontserrat500>
               </ModalItemWorking>
             )
           )}
