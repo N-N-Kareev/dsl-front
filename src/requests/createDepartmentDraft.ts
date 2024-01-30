@@ -4,7 +4,8 @@ import { store } from '../store/store';
 
 export const createDepartmentDraft = async (
   setOpenDepartmentModal: React.Dispatch<React.SetStateAction<boolean>>,
-  setDepartmentDraftId: React.Dispatch<React.SetStateAction<string | null>>
+  setDepartmentDraftId: React.Dispatch<React.SetStateAction<string | null>>,
+  sourceId?: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -22,7 +23,7 @@ export const createDepartmentDraft = async (
       const response: Response = await fetch(`${API_URL}/department_drafts`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({})
+        body: JSON.stringify(sourceId ? { sourceId } : {})
       });
 
       const data = await response.json();

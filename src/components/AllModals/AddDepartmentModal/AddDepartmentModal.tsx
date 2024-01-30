@@ -14,18 +14,25 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 import { Box, Button, Modal, Stack } from '@mui/material';
-import { ChangeEvent, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import backgroundImage from '../../../../public/images/dashedBorder.png';
 import { addDepartmentLogo } from '@/src/requests/addDepartmentLogo';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { editDepartmentAction } from '@/src/store/actions/editDepartmentAction';
 
 const AddDepartmentModal = ({
+  title,
   openModal,
   handleCloseModal,
-  departmnetDraftId
+  departmnetDraftId,
+  departmentId
 }: {
+  title: string;
   openModal: boolean;
   handleCloseModal: () => void;
   departmnetDraftId: string | null;
+  departmentId?: string;
 }) => {
   const [name, setName] = useState<string>('');
 
@@ -36,6 +43,7 @@ const AddDepartmentModal = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [avatar, setAvatar] = useState<File | null>(null);
+  const [logoUrl, setLogoUrl] = useState<string>('');
 
   const imageBackground = useMemo(() => {
     return avatar ? `url(${URL.createObjectURL(avatar)})` : 'none';
@@ -47,6 +55,23 @@ const AddDepartmentModal = ({
       setAvatar(file);
     }
   };
+
+  const departments = useSelector((state: State) => state.departments);
+
+  useEffect(() => {
+    if (departments && departmentId) {
+      const foundDepartment = departments.find(
+        (department) => department.id === departmentId
+      );
+
+      if (foundDepartment) {
+        setName(foundDepartment.name);
+        if (foundDepartment.logoUrl) {
+          setLogoUrl(foundDepartment.logoUrl);
+        }
+      }
+    }
+  }, [departments, departmentId]);
 
   return (
     <Modal
@@ -80,9 +105,7 @@ const AddDepartmentModal = ({
               marginBottom: '26px'
             }}
           >
-            <TypographyMontserrat600>
-              {'Create a new department'}
-            </TypographyMontserrat600>
+            <TypographyMontserrat600>{title}</TypographyMontserrat600>
             <SimpleMUIButton
               isicon
               verysmall
@@ -149,12 +172,16 @@ const AddDepartmentModal = ({
                     backgroundPosition: 'center',
                     borderRadius: '10px',
                     backgroundImage:
-                      imageBackground !== 'none'
-                        ? imageBackground
-                        : `url(${backgroundImage.src})`
+                      logoUrl && imageBackground === 'none'
+                        ? `url(${logoUrl})`
+                        : imageBackground !== 'none'
+                          ? imageBackground
+                          : `url(${backgroundImage.src})`
                   }}
                 >
-                  {imageBackground === 'none' && <UploadPhotoIcon />}
+                  {imageBackground === 'none' && !logoUrl && (
+                    <UploadPhotoIcon />
+                  )}
                 </Stack>
               </Box>
             </Button>
@@ -172,6 +199,7 @@ const AddDepartmentModal = ({
               placeholder='Enter department name'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
+              value={name}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
             />
           </Stack>
@@ -194,9 +222,21 @@ const AddDepartmentModal = ({
               sx={{ height: '44px', borderRadius: '6px' }}
               onClick={async () => {
                 if (avatar && departmnetDraftId) {
-                  await addDepartmentLogo(avatar, departmnetDraftId);
+                  if (departmentId) {
+                    await addDepartmentLogo(
+                      avatar,
+                      departmnetDraftId,
+                      departmentId
+                    );
+                  } else {
+                    await addDepartmentLogo(avatar, departmnetDraftId);
+                  }
                 }
-                store.dispatch(createDepartment(name, departmnetDraftId));
+                if (departmentId) {
+                  store.dispatch(editDepartmentAction(name, departmnetDraftId));
+                } else {
+                  store.dispatch(createDepartment(name, departmnetDraftId));
+                }
                 setAvatar(null);
                 handleCloseModal();
               }}

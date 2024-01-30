@@ -2,7 +2,11 @@ import { openSnackBarAction } from '../store/actions/openSnackBar';
 import { SnackType } from '../store/counter/snackBarSlice';
 import { store } from '../store/store';
 
-export const addDepartmentLogo = async (file: File, draftId: string) => {
+export const addDepartmentLogo = async (
+  file: File,
+  draftId: string,
+  departmentId?: string
+) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
 
@@ -19,7 +23,9 @@ export const addDepartmentLogo = async (file: File, draftId: string) => {
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/assets/DEPARTMENT/${draftId}/drafts/${draftId}/LOGOS?replace=true`,
+        departmentId
+          ? `${API_URL}/assets/DEPARTMENT/${departmentId}/drafts/${draftId}/LOGOS?replace=true`
+          : `${API_URL}/assets/DEPARTMENT/${draftId}/drafts/${draftId}/LOGOS?replace=true`,
         {
           method: 'POST',
           headers,

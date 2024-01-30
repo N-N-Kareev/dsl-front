@@ -22,7 +22,6 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PopoverButton } from './ PopoverButton';
-import { LogoutModal } from '../AllModals/LogoutModal/LogoutModal';
 
 export const Header = ({
   openSearch,
@@ -76,7 +75,7 @@ export const Header = ({
   useEffect(() => {
     store.dispatch(getDepartments());
     setDepartmentId(searchParams.get('departmentId'));
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
     setPath(window.location.pathname);
@@ -182,7 +181,9 @@ export const Header = ({
               flexDirection={'row'}
               gap={'14px'}
             >
-              {addDepartmentButton && <DepartmentAddButton />}
+              {addDepartmentButton && (
+                <DepartmentAddButton departmentId={departmentId} />
+              )}
 
               <DepartmentMenu departments={departments} />
             </Stack>
