@@ -94,7 +94,7 @@ export default function EditScript() {
         scriptInfo.contentType.includes('image') &&
         !scriptInfo.contentType.includes('svg')
       ) {
-        setJsContent('Такой тип файлов нельзя редактировать');
+        setJsContent('This type of file cannot be edited');
         return;
       }
       setJsContent(data);
