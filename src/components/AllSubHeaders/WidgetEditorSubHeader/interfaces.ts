@@ -22,4 +22,6 @@ export interface Props {
   widgetTemplateDraft: WidgetTemplateDraft;
   widgetTemplateFiles: WidgetTemplateFileContent;
   departmentId: string | null;
+  openInfoModal: boolean;
+  setOpenInfoModal: React.Dispatch<React.SetStateAction<boolean>>;
 }

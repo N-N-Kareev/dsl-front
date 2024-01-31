@@ -40,7 +40,9 @@ const WidgetEditorSubHeader = ({
   widgetTemplateId,
   widgetTemplateDraft,
   widgetTemplateFiles,
-  departmentId
+  departmentId,
+  openInfoModal,
+  setOpenInfoModal
 }: Props) => {
   const [groupId, setGroupId] = useState<string>('');
   const [groupName, setGroupName] = useState<string>('');
@@ -99,6 +101,8 @@ const WidgetEditorSubHeader = ({
           marginRight={'16px'}
           displaysOption={displaysOption}
           setDisplaysOption={setDisplaysOption}
+          openInfoModal={openInfoModal}
+          setOpenInfoModal={setOpenInfoModal}
         />
       </Stack>
       <Stack

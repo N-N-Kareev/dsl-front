@@ -32,11 +32,16 @@ const ScriptEditorSubHeader = ({
   const scriptList = useSelector((state: State) => state.scriptList);
 
   const [name, setName] = useState<string>('');
+  const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
 
   const scriptOne = useSelector((state: State) => state.scriptOne);
+
   useEffect(() => {
     if (scriptOne.name && !editMode) {
       setName(scriptOne.name);
+    }
+    if (!name && !scriptOne.name) {
+      setOpenInfoModal(true);
     }
   }, [scriptOne]);
 
@@ -44,6 +49,7 @@ const ScriptEditorSubHeader = ({
   const [groupName, setGroupName] = useState<string>('');
 
   const groups = useSelector((state: State) => state.groups);
+
   useEffect(() => {
     if (groups.content?.length && !scriptDraft.groupId) {
       setGroupId(groups.content[0].id);
@@ -84,6 +90,8 @@ const ScriptEditorSubHeader = ({
           {pageName}
         </Typography>
         <ScriptEditorOptions
+          openInfoModal={openInfoModal}
+          setOpenInfoModal={setOpenInfoModal}
           groupId={groupId}
           groupName={groupName}
           groups={groups}

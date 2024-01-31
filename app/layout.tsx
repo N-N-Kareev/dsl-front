@@ -7,11 +7,10 @@ import { Provider } from 'react-redux';
 import { store } from '@/src/store/store';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { MainLayout } from '@/src/components/MainLayout/MainLayout';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { Loading } from '@/src/components/Loading/Loading';
-import { getCompany } from '@/src/store/actions/getCompany';
 
 export default function RootLayout({
   children

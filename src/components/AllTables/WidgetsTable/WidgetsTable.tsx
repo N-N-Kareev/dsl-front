@@ -25,7 +25,13 @@ import { WidgetTemplate } from '@/src/store/counter/widgetTemplatesSlice';
 import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 import { titles } from './constants';
 
-const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
+const WidgetsTable = ({
+  pageData,
+  departmentId
+}: {
+  pageData: WidgetTemplate[] | null;
+  departmentId: string;
+}) => {
   const [openedDescriptionIndex, setOpenedDescriptionIndex] = useState<
     number | null
   >(null);
@@ -132,7 +138,7 @@ const WidgetsTable = ({ pageData }: { pageData: WidgetTemplate[] | null }) => {
                     <BlueLink
                       sx={{ '&:hover': { cursor: 'pointer' } }}
                       href={sanitizePath(
-                        `/edit_widget?widgetTemplateId=${row.id}`
+                        `/edit_widget?widgetTemplateId=${row.id}&departmentId=${departmentId}`
                       )}
                     >
                       {row.name}
