@@ -133,7 +133,7 @@ const ScriptLogsSubHeader = ({ pageName }: { pageName: string }) => {
           sx={{
             marginTop: '14px',
             fontSize: '14px',
-            color: 'rgba(255, 255, 255, 0.15)'
+            color: 'rgba(255, 255, 255, 0.8)'
           }}
         >
           Create at {dateByBuild} by wzadmin. Last updated at {dateByUpdate} by

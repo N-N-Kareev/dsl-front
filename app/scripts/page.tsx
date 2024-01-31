@@ -90,10 +90,6 @@ export default function Scripts(): JSX.Element {
           width: 'calc(100% - 80px)'
         }}
       >
-        <TypographyMontserrat500>
-          List of all scripts tasks. Each scripts task is dedicated for single
-          consumer.
-        </TypographyMontserrat500>
         <TypographyMontserrat500>{`Updated at: ${'16:20:29'}`}</TypographyMontserrat500>
       </Stack>
       {!loading ? (

@@ -71,7 +71,7 @@ export const SideBarRedactorScript = ({
             Current Script
           </TypographyMontserrat500>
         </TabMUIButton>
-        <TabMUIButton
+        {/* <TabMUIButton
           selected={sidebarMode === 'Library'}
           onClick={() => setSidebarMode('Library')}
         >
@@ -88,13 +88,7 @@ export const SideBarRedactorScript = ({
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             Other
           </TypographyMontserrat500>
-        </TabMUIButton>
-        <TypographyMontserrat500
-          fontSize={'16px'}
-          sx={{ marginLeft: '42px' }}
-        >
-          {title}
-        </TypographyMontserrat500>
+        </TabMUIButton> */}
       </Stack>
       <Resizable
         style={{
@@ -212,17 +206,6 @@ export const SideBarRedactorScript = ({
                   </>
                 )}
               </Stack>
-              <Typography
-                sx={{
-                  fontFamily: 'Montserrat',
-                  fontSize: '14px',
-                  fontWeight: '500',
-                  color: 'rgba(255, 255, 255, 0.15)'
-                }}
-              >
-                All unchecked elements will be skipped from loading into script
-                runtime.
-              </Typography>
 
               <ButtonList
                 scriptList={scriptList}

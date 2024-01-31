@@ -24,17 +24,18 @@ export const EditProfileModal = ({
   open,
   userRole,
   handleClose,
-  avatar
+  avatar,
+  email
 }: {
   open: boolean;
   userRole: string;
   handleClose: () => void;
   avatar: string | undefined;
+  email: string;
 }): JSX.Element => {
   const userDraft = useSelector((state: State) => state.userDraft);
 
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [lastName, setLastName] = useState('');
   const [role, setRole] = useState('');
@@ -42,10 +43,8 @@ export const EditProfileModal = ({
   const [userAvatar, setUserAvatar] = useState<string>('');
   const [checkName, setCheckName] = useState<boolean>(false);
   const [checkLastName, setCheckLastName] = useState<boolean>(false);
-
   useEffect(() => {
     setName(userDraft.firstName || '');
-    setEmail(userDraft.email || '');
     setPhone(userDraft.phone || '');
     setLastName(userDraft.lastName || '');
     setRole(userRole || '');
@@ -63,10 +62,6 @@ export const EditProfileModal = ({
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
     setCheckName(false);
-  };
-
-  const handleChangeEmail = (e: ChangeEvent<HTMLInputElement>) => {
-    setEmail(e.target.value);
   };
 
   const handleChangePhone = (e: ChangeEvent<HTMLInputElement>) => {
@@ -320,8 +315,8 @@ export const EditProfileModal = ({
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-              onChange={handleChangeEmail}
               value={email}
+              disabled
             />
           </Stack>
           <Stack

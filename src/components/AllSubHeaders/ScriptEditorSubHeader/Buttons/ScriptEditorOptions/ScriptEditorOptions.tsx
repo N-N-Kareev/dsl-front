@@ -156,13 +156,13 @@ const ScriptEditorSelect = ({
           </TypographyMontserrat500>
           <InfoIcon />
         </OptionsMenuItem>
-        <OptionsMenuItem onClick={handleClose}>
+        <OptionsMenuItem disabled>
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             Versions
           </TypographyMontserrat500>
           <InfoIcon />
         </OptionsMenuItem>
-        <OptionsMenuItem onClick={handleClose}>
+        <OptionsMenuItem disabled>
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             Remove
           </TypographyMontserrat500>

@@ -24,6 +24,7 @@ import { addScript } from '@/src/store/counter/scriptListSlice';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
+import { TabScriptItem } from '../script_editor/interfaces';
 
 export default function EditScript() {
   const [editorMode, setEditorMode] = useState<string>('Startup Script');
@@ -38,6 +39,7 @@ export default function EditScript() {
   const [currentPath, setCurrentPath] = useState('/');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
+  const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
 
   const [groupId, setGroupId] = useState<string>('');
   useEffect(() => {
@@ -59,7 +61,42 @@ export default function EditScript() {
 
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
+    const scriptExist = openScripts.find((item) => item.id === currentId);
+    const findScriptByPath = openScripts.find(
+      (item) => scriptInfo && item.path === scriptInfo?.path + scriptInfo?.name
+    );
+    if (!scriptExist && scriptInfo) {
+      setOpenScript((prev) => [
+        ...prev,
+        {
+          id: scriptInfo.id,
+          name: scriptInfo.name,
+          path: scriptInfo.path + scriptInfo.name
+        }
+      ]);
+    }
+    if (findScriptByPath && scriptInfo) {
+      const newScriptList = openScripts.map((item) => {
+        if (item.path === scriptInfo.path + scriptInfo.name) {
+          return {
+            ...item,
+            id: scriptInfo.id
+          };
+        }
+        return item;
+      });
+      setOpenScript(newScriptList);
+    }
+
     if (data !== null && data !== undefined) {
+      if (
+        scriptInfo &&
+        scriptInfo.contentType.includes('image') &&
+        !scriptInfo.contentType.includes('svg')
+      ) {
+        setJsContent('This type of file cannot be edited');
+        return;
+      }
       setJsContent(data);
     }
   };
@@ -81,6 +118,8 @@ export default function EditScript() {
           file,
           scriptDraft.sourceId,
           currentPath,
+          setCurrentId,
+          setOpenScript,
           scriptDraft.draftId
         )
       );
@@ -99,7 +138,13 @@ export default function EditScript() {
             createScriptDraftById(scriptData.id, scriptData.groupId)
           );
           store.dispatch(
-            getScriptListCurrentVersion(scriptData.id, scriptData.fileVersion)
+            getScriptListCurrentVersion(
+              scriptData.id,
+              setOpenScript,
+              setCurrentId,
+              openScripts,
+              scriptData.fileVersion
+            )
           );
         } catch (error) {
           console.error('Error fetching script files:', error);
@@ -216,43 +261,47 @@ export default function EditScript() {
                 sx={{
                   alignItems: 'center'
                 }}
-              ></Stack>
+              >
+                <TypographyMontserrat500 fontSize={'16px'}>
+                  Script source code
+                </TypographyMontserrat500>
+              </Stack>
               <Stack
                 flexDirection={'row'}
                 sx={{
                   height: '34px',
                   padding: '4px 4px 0px 4px',
-                  gap: '4px'
+                  gap: '4px',
+                  overflowX: 'auto',
+                  overflowY: 'hidden',
+                  '&::-webkit-scrollbar': {
+                    height: '4px'
+                  },
+                  '&::-webkit-scrollbar-track': {
+                    background: 'transparent'
+                  },
+                  '&::-webkit-scrollbar-thumb': {
+                    backgroundColor: '#D9D9D9',
+                    borderRadius: '8px'
+                  },
+                  scrollbarWidth: 'thin',
+                  scrollbarColor: 'rgba(0,0,0,.1) transparent'
                 }}
               >
-                <TabMUIButton
-                  selected={editorMode === 'Startup Script'}
-                  onClick={() => setEditorMode('Startup Script')}
-                >
-                  <DocumentRegularIcon />
-                  <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                    Startup Script
-                  </TypographyMontserrat500>
-                </TabMUIButton>
-                <TabMUIButton
-                  selected={editorMode === 'No errors'}
-                  onClick={() => setEditorMode('No errors')}
-                  sx={{}}
-                >
-                  <TypographyMontserrat500
-                    sx={{
-                      fontSize: '14px',
-                      color: editorMode === 'No errors' ? '#FFF' : '#4170FF',
-                      '&:hover': {
-                        color: '#FFF'
-                      },
-                      width: '100%',
-                      height: '100%'
-                    }}
+                {openScripts.map((item) => (
+                  <TabMUIButton
+                    selected={currentId === item.id}
+                    key={item.id}
+                    onClick={() => setCurrentId(item.id)}
                   >
-                    No errors
-                  </TypographyMontserrat500>
-                </TabMUIButton>
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '14px' }}
+                      noWrap
+                    >
+                      {item.name}
+                    </TypographyMontserrat500>
+                  </TabMUIButton>
+                ))}
               </Stack>
               <Stack
                 sx={{
@@ -272,6 +321,11 @@ export default function EditScript() {
                   <CodeMirrorScriptComponent
                     jsContent={jsContent}
                     setJsContent={jsContentChange}
+                    readOnly={
+                      scriptInfo &&
+                      scriptInfo.contentType.includes('image') &&
+                      !scriptInfo.contentType.includes('svg')
+                    }
                   />
                 </Box>
               </Stack>

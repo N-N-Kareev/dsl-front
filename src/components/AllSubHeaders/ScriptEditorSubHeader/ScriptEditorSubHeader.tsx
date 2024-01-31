@@ -29,6 +29,8 @@ const ScriptEditorSubHeader = ({
 }: ScriptEditorSubHeaderProps) => {
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
 
+  const scriptList = useSelector((state: State) => state.scriptList);
+
   const [name, setName] = useState<string>('');
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
 
@@ -99,7 +101,6 @@ const ScriptEditorSubHeader = ({
           setName={setName}
           marginRight={'16px'}
         />
-        <ScriptEditorCollaboration />
         <Box
           sx={{
             display: 'flex',

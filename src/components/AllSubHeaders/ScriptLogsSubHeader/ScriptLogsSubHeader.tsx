@@ -182,7 +182,7 @@ const ScriptLogsSubHeader = ({
           sx={{
             marginTop: '14px',
             fontSize: '14px',
-            color: '#FFFFFF26'
+            color: '#FFFFFF80'
           }}
         >
           {`Created at ${created} by ${scriptData.createdByName}. Last updated at ${updated} by
