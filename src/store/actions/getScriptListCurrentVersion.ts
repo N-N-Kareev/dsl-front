@@ -10,6 +10,7 @@ export const getScriptListCurrentVersion =
     id: string,
     setOpenScript:React.Dispatch<React.SetStateAction<TabScriptItem[]>>,
     setCurrentId:React.Dispatch<React.SetStateAction<string>>,
+    openScripts:TabScriptItem[],
     version?: string
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptList[]>> =>
   async (dispatch): Promise<void | unknown> => {
@@ -17,10 +18,11 @@ export const getScriptListCurrentVersion =
       const data = await getCurrentVerion(id, version);
       if (data !== null) {
         dispatch(scriptListGet(data.content));
-
-        const defaultScript = data.content.find((item: ScriptList) => item.name === 'run.py') 
-        setOpenScript([defaultScript]);
+        if (openScripts.length === 0 ) {
+          const defaultScript = data.content.find((item: ScriptList) => item.name === 'run.py') 
+        setOpenScript([{id: defaultScript.id,name: defaultScript.name, path: defaultScript.path+defaultScript.name}]);
         setCurrentId(defaultScript.id);
+        }
       }
     } catch (e) {
       return console.log(e);

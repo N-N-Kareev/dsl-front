@@ -62,16 +62,32 @@ export default function EditScript() {
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
     const scriptExist = openScripts.find((item) => item.id === currentId);
-
+    const findScriptByPath = openScripts.find(
+      (item) => scriptInfo && item.path === scriptInfo?.path + scriptInfo?.name
+    );
     if (!scriptExist && scriptInfo) {
       setOpenScript((prev) => [
         ...prev,
         {
           id: scriptInfo.id,
-          name: scriptInfo.name
+          name: scriptInfo.name,
+          path: scriptInfo.path + scriptInfo.name
         }
       ]);
     }
+    if (findScriptByPath && scriptInfo) {
+      const newScriptList = openScripts.map((item) => {
+        if (item.path === scriptInfo.path + scriptInfo.name) {
+          return {
+            ...item,
+            id: scriptInfo.id
+          };
+        }
+        return item;
+      });
+      setOpenScript(newScriptList);
+    }
+
     if (data !== null && data !== undefined) {
       setJsContent(data);
     }
@@ -118,6 +134,7 @@ export default function EditScript() {
               scriptData.id,
               setOpenScript,
               setCurrentId,
+              openScripts,
               scriptData.fileVersion
             )
           );
@@ -237,7 +254,9 @@ export default function EditScript() {
                   alignItems: 'center'
                 }}
               >
-                Script source code
+                <TypographyMontserrat500 fontSize={'16px'}>
+                  Script source code
+                </TypographyMontserrat500>
               </Stack>
               <Stack
                 flexDirection={'row'}

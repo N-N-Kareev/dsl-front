@@ -7,8 +7,9 @@ import { TabScriptItem } from '@/app/script_editor/interfaces';
 export const getScriptList =
   (
     sourceId: string,  
-      setOpenScript:React.Dispatch<React.SetStateAction<TabScriptItem[]>>,
+    setOpenScript:React.Dispatch<React.SetStateAction<TabScriptItem[]>>,
     setCurrentId:React.Dispatch<React.SetStateAction<string>>,
+    openScripts:TabScriptItem[],
     draftId?: string,
 
 
@@ -19,9 +20,13 @@ export const getScriptList =
       if (data !== null) {
     
         dispatch(scriptListGet(data.content));
-        const defaultScript = data.content.find((item: ScriptList) => item.name === 'run.py') 
-        setOpenScript([defaultScript]);
+        (openScripts.length)
+        if (openScripts.length === 0 ) {
+          const defaultScript = data.content.find((item: ScriptList) => item.name === 'run.py') 
+        setOpenScript([{id: defaultScript.id,name: defaultScript.name, path: defaultScript.path+defaultScript.name}]);
         setCurrentId(defaultScript.id);
+        }
+        
  
       }
     } catch (e) {

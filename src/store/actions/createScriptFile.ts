@@ -29,7 +29,8 @@ export const createScriptFile =
           ...prev,
           {
             id: data.content[0].id,
-            name: data.content[0].name
+            name: data.content[0].name,
+            path: data.content[0].path + data.content[0].name
           }
         ]);
       }
