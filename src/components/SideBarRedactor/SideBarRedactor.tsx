@@ -14,7 +14,7 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { CloudIcon } from '@/public/icons/Cloud.icon';
 import { HousesIcon } from '@/public/icons/Houses.icon';
-export const SideBarRedactor = ({ title }: { title?: string }) => {
+export const SideBarRedactor = () => {
   const [sidebarMode, setSidebarMode] = useState<string>('Current Script');
   const [width, setWidth] = useState(502);
   const [height, setHeight] = useState(0);
@@ -44,7 +44,7 @@ export const SideBarRedactor = ({ title }: { title?: string }) => {
             Current Script
           </TypographyMontserrat500>
         </TabMUIButton>
-        <TabMUIButton
+        {/* <TabMUIButton
           selected={sidebarMode === 'Library'}
           onClick={() => setSidebarMode('Library')}
         >
@@ -61,13 +61,7 @@ export const SideBarRedactor = ({ title }: { title?: string }) => {
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             Other
           </TypographyMontserrat500>
-        </TabMUIButton>
-        <TypographyMontserrat500
-          fontSize={'16px'}
-          sx={{ marginLeft: '42px' }}
-        >
-          {title}
-        </TypographyMontserrat500>
+        </TabMUIButton> */}
       </Stack>
       <Resizable
         style={{

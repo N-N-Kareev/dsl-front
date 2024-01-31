@@ -11,7 +11,7 @@ import {
   BigGreyButton,
   ModaLBox
 } from '@/src/styles/muiStyledGlobal';
-import { Modal, Stack } from '@mui/material';
+import { Box, Modal, Stack } from '@mui/material';
 import { ChangeEvent, useEffect, useState } from 'react';
 import { store } from '@/src/store/store';
 import { createRole } from '@/src/store/actions/createRole';
@@ -26,7 +26,7 @@ export const CreateRoleModal = ({
 }) => {
   const [roleName, setRoleName] = useState<string>('');
   const [departmentId, setDepartmentId] = useState<string>('');
-
+  const [checkRole, setCheckRole] = useState(false);
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -75,14 +75,45 @@ export const CreateRoleModal = ({
           <TypographyMontserrat500 fontSize={'14px'}>
             Role name
           </TypographyMontserrat500>
-          <TextFieldConfCustom
-            placeholder='Enter role name'
-            InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-            variant='outlined'
-            onChange={handleChangeName}
-            inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-          />
+          <Box sx={{ position: 'relative' }}>
+            <TextFieldConfCustom
+              placeholder='Enter role name'
+              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
+              variant='outlined'
+              onChange={handleChangeName}
+              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              sx={
+                checkRole
+                  ? {
+                      '& fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&:hover fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#BB382F !important'
+                      }
+                    }
+                  : null
+              }
+            />
+            {checkRole && (
+              <TypographyMontserrat600
+                sx={{
+                  fontSize: '12px',
+                  color: '#BA584F',
+                  position: 'absolute',
+                  bottom: '-23px',
+                  left: 0
+                }}
+              >
+                Data entered incorrectly
+              </TypographyMontserrat600>
+            )}
+          </Box>
         </Stack>
+
         <Stack
           direction={'row'}
           sx={{
@@ -101,8 +132,12 @@ export const CreateRoleModal = ({
             onClick={() => {
               if (roleName.length > 0 && departmentId) {
                 store.dispatch(createRole(roleName, departmentId));
+                handleClose();
               }
-              handleClose();
+
+              if (roleName.length < 2) {
+                setCheckRole(true);
+              }
             }}
             disableTouchRipple={true}
           >

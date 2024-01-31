@@ -239,7 +239,11 @@ const ScriptEditor = () => {
                 sx={{
                   alignItems: 'center'
                 }}
-              ></Stack>
+              >
+                <TypographyMontserrat500 fontSize={'16px'}>
+                  Script source code
+                </TypographyMontserrat500>
+              </Stack>
               <Stack
                 flexDirection={'row'}
                 sx={{

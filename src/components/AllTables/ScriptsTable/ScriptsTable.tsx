@@ -114,7 +114,7 @@ export const ScriptsTable = ({
                   Group
                 </TypographyMontserrat500>
               </TableCellStyled>
-              <TableCellStyled
+              {/* <TableCellStyled
                 align='center'
                 sx={{ width: '7%' }}
               >
@@ -123,7 +123,7 @@ export const ScriptsTable = ({
                 >
                   Enabled
                 </TypographyMontserrat500>
-              </TableCellStyled>
+              </TableCellStyled> */}
               <TableCellRight
                 align='right'
                 sx={{ width: '6%' }}
@@ -267,14 +267,14 @@ export const ScriptsTable = ({
                       {scriptItem.groupName}
                     </TypographyMontserrat500>
                   </TableCellStyled>
-                  <TableCellStyled
+                  {/* <TableCellStyled
                     align='center'
                     sx={{ width: '7%' }}
                   >
                     <CustomCheckbox
                       scriptItem={scriptItem.containerStatus === 'COMPLETE'}
                     />
-                  </TableCellStyled>
+                  </TableCellStyled> */}
                   <TableCellStyled
                     align='center'
                     sx={{ width: '6%' }}
