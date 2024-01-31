@@ -70,13 +70,12 @@ export const ActivatesButtonList = ({
               sx={{
                 cursor: 'pointer',
                 p: '10px 0px 10px 24px',
-                textTransform: 'capitalize',
-                lineHeight: '1'
+                textTransform: 'capitalize'
               }}
             >
               <TypographyMontserrat500
                 noWrap
-                sx={{ fontSize: '14px', lineHeight: '1' }}
+                sx={{ fontSize: '14px', lineHeight: 1 }}
               >
                 {item}
               </TypographyMontserrat500>

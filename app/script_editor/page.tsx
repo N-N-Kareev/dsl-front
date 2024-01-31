@@ -25,6 +25,7 @@ import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
+import { TabScriptItem } from './interfaces';
 
 const ScriptEditor = () => {
   const [editorMode, setEditorMode] = useState('Startup Script');
@@ -36,6 +37,11 @@ const ScriptEditor = () => {
   const [currentPath, setCurrentPath] = useState('/');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
+  const scriptList = useSelector((state: State) => state.scriptList);
+  const scriptInfo = scriptList.find((item) => item.id === currentId);
+
+  const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
+
   useEffect(() => {
     if (departmentId) {
       store.dispatch(getGroupsAction(departmentId, 'SCRIPT'));
@@ -43,6 +49,18 @@ const ScriptEditor = () => {
   }, [departmentId]);
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
+    const scriptExist = openScripts.find((item) => item.id === currentId);
+
+    if (!scriptExist && scriptInfo) {
+      setOpenScript((prev) => [
+        ...prev,
+        {
+          id: scriptInfo.id,
+          name: scriptInfo.name
+        }
+      ]);
+    }
+
     if (data !== null && data !== undefined) {
       setJsContent(data);
     }
@@ -66,6 +84,8 @@ const ScriptEditor = () => {
           file,
           scriptDraft.sourceId || scriptDraft.draftId,
           currentPath,
+          setCurrentId,
+          setOpenScript,
           scriptDraft.draftId
         )
       );
@@ -84,7 +104,12 @@ const ScriptEditor = () => {
             createScriptDraftById(scriptData.id, scriptData.groupId)
           );
           store.dispatch(
-            getScriptListCurrentVersion(scriptData.id, scriptData.fileVersion)
+            getScriptListCurrentVersion(
+              scriptData.id,
+              setOpenScript,
+              setCurrentId,
+              scriptData.fileVersion
+            )
           );
         } catch (error) {
           console.error('Error fetching script files:', error);
@@ -115,9 +140,6 @@ const ScriptEditor = () => {
       setDepartmentId(department);
     }
   }, [searchParams]);
-
-  const scriptList = useSelector((state: State) => state.scriptList);
-  const scriptInfo = scriptList.find((item) => item.id === currentId);
 
   const jsContentChange = (value: string) => {
     setJsContent(value);
@@ -158,7 +180,14 @@ const ScriptEditor = () => {
 
   useEffect(() => {
     if (scriptDraft.draftId) {
-      store.dispatch(getScriptList(scriptDraft.draftId, scriptDraft.sourceId));
+      store.dispatch(
+        getScriptList(
+          scriptDraft.draftId,
+          setOpenScript,
+          setCurrentId,
+          scriptDraft.sourceId
+        )
+      );
     }
   }, [scriptDraft.createdTimestamp]);
 
@@ -216,37 +245,37 @@ const ScriptEditor = () => {
                 sx={{
                   height: '34px',
                   padding: '4px 4px 0px 4px',
-                  gap: '4px'
+                  gap: '4px',
+                  overflowX: 'auto',
+                  overflowY: 'hidden',
+                  '&::-webkit-scrollbar': {
+                    height: '4px'
+                  },
+                  '&::-webkit-scrollbar-track': {
+                    background: 'transparent'
+                  },
+                  '&::-webkit-scrollbar-thumb': {
+                    backgroundColor: '#D9D9D9',
+                    borderRadius: '8px'
+                  },
+                  scrollbarWidth: 'thin',
+                  scrollbarColor: 'rgba(0,0,0,.1) transparent'
                 }}
               >
-                <TabMUIButton
-                  selected={editorMode === 'Startup Script'}
-                  onClick={() => setEditorMode('Startup Script')}
-                >
-                  <DocumentRegularIcon />
-                  <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                    Startup Script
-                  </TypographyMontserrat500>
-                </TabMUIButton>
-                <TabMUIButton
-                  selected={editorMode === 'No errors'}
-                  onClick={() => setEditorMode('No errors')}
-                  sx={{}}
-                >
-                  <TypographyMontserrat500
-                    sx={{
-                      fontSize: '14px',
-                      color: editorMode === 'No errors' ? '#FFF' : '#4170FF',
-                      '&:hover': {
-                        color: '#FFF'
-                      },
-                      width: '100%',
-                      height: '100%'
-                    }}
+                {openScripts.map((item) => (
+                  <TabMUIButton
+                    selected={currentId === item.id}
+                    key={item.id}
+                    onClick={() => setCurrentId(item.id)}
                   >
-                    No errors
-                  </TypographyMontserrat500>
-                </TabMUIButton>
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '14px' }}
+                      noWrap
+                    >
+                      {item.name}
+                    </TypographyMontserrat500>
+                  </TabMUIButton>
+                ))}
               </Stack>
               <Stack
                 sx={{

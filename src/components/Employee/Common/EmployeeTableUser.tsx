@@ -48,7 +48,6 @@ export const EmployeeTable = ({
   }, [departmentId]);
 
   const users: UsersData = useSelector((state: State) => state.users);
-
   if (!users) {
     return <Loading />;
   }
@@ -85,18 +84,7 @@ export const EmployeeTable = ({
                     Creation Date
                   </TypographyMontserrat500>
                 </TableCellStyled>
-                <TableCellStyled
-                  sx={{
-                    height: '44px',
-                    width: '25%'
-                  }}
-                >
-                  <TypographyMontserrat500
-                    sx={{ fontSize: '16px', color: 'white' }}
-                  >
-                    Expiration Date
-                  </TypographyMontserrat500>
-                </TableCellStyled>
+
                 <TableCellStyled
                   sx={{
                     height: '44px',

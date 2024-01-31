@@ -198,7 +198,7 @@ export const ActivitiesFilterPopover = ({
             }}
           >
             <TypographyMontserrat500 fontSize='16px'>
-              Save
+              Apply
             </TypographyMontserrat500>
           </BigLightBlueButton>
         </Stack>

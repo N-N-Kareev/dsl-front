@@ -24,6 +24,7 @@ import { addScript } from '@/src/store/counter/scriptListSlice';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
+import { TabScriptItem } from '../script_editor/interfaces';
 
 export default function EditScript() {
   const [editorMode, setEditorMode] = useState<string>('Startup Script');
@@ -38,6 +39,7 @@ export default function EditScript() {
   const [currentPath, setCurrentPath] = useState('/');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
+  const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
 
   const [groupId, setGroupId] = useState<string>('');
   useEffect(() => {
@@ -59,6 +61,17 @@ export default function EditScript() {
 
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
+    const scriptExist = openScripts.find((item) => item.id === currentId);
+
+    if (!scriptExist && scriptInfo) {
+      setOpenScript((prev) => [
+        ...prev,
+        {
+          id: scriptInfo.id,
+          name: scriptInfo.name
+        }
+      ]);
+    }
     if (data !== null && data !== undefined) {
       setJsContent(data);
     }
@@ -81,6 +94,8 @@ export default function EditScript() {
           file,
           scriptDraft.sourceId,
           currentPath,
+          setCurrentId,
+          setOpenScript,
           scriptDraft.draftId
         )
       );
@@ -99,7 +114,12 @@ export default function EditScript() {
             createScriptDraftById(scriptData.id, scriptData.groupId)
           );
           store.dispatch(
-            getScriptListCurrentVersion(scriptData.id, scriptData.fileVersion)
+            getScriptListCurrentVersion(
+              scriptData.id,
+              setOpenScript,
+              setCurrentId,
+              scriptData.fileVersion
+            )
           );
         } catch (error) {
           console.error('Error fetching script files:', error);
@@ -222,37 +242,37 @@ export default function EditScript() {
                 sx={{
                   height: '34px',
                   padding: '4px 4px 0px 4px',
-                  gap: '4px'
+                  gap: '4px',
+                  overflowX: 'auto',
+                  overflowY: 'hidden',
+                  '&::-webkit-scrollbar': {
+                    height: '4px'
+                  },
+                  '&::-webkit-scrollbar-track': {
+                    background: 'transparent'
+                  },
+                  '&::-webkit-scrollbar-thumb': {
+                    backgroundColor: '#D9D9D9',
+                    borderRadius: '8px'
+                  },
+                  scrollbarWidth: 'thin',
+                  scrollbarColor: 'rgba(0,0,0,.1) transparent'
                 }}
               >
-                <TabMUIButton
-                  selected={editorMode === 'Startup Script'}
-                  onClick={() => setEditorMode('Startup Script')}
-                >
-                  <DocumentRegularIcon />
-                  <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                    Startup Script
-                  </TypographyMontserrat500>
-                </TabMUIButton>
-                <TabMUIButton
-                  selected={editorMode === 'No errors'}
-                  onClick={() => setEditorMode('No errors')}
-                  sx={{}}
-                >
-                  <TypographyMontserrat500
-                    sx={{
-                      fontSize: '14px',
-                      color: editorMode === 'No errors' ? '#FFF' : '#4170FF',
-                      '&:hover': {
-                        color: '#FFF'
-                      },
-                      width: '100%',
-                      height: '100%'
-                    }}
+                {openScripts.map((item) => (
+                  <TabMUIButton
+                    selected={currentId === item.id}
+                    key={item.id}
+                    onClick={() => setCurrentId(item.id)}
                   >
-                    No errors
-                  </TypographyMontserrat500>
-                </TabMUIButton>
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '14px' }}
+                      noWrap
+                    >
+                      {item.name}
+                    </TypographyMontserrat500>
+                  </TabMUIButton>
+                ))}
               </Stack>
               <Stack
                 sx={{

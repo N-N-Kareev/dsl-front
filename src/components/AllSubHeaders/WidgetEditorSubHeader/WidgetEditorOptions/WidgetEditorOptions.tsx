@@ -146,7 +146,7 @@ const WidgetEditorOptions = ({
             </TypographyMontserrat500>
           </Box>
         </OptionsMenuItem>
-        <OptionsMenuItem>
+        <OptionsMenuItem disabled>
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             Versions
           </TypographyMontserrat500>
@@ -160,7 +160,7 @@ const WidgetEditorOptions = ({
             setDisplaysOption={setDisplaysOption}
           />
         </OptionsMenuItem>
-        <OptionsMenuItem>
+        <OptionsMenuItem disabled>
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             Remove
           </TypographyMontserrat500>

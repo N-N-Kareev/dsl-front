@@ -44,15 +44,7 @@ const LibrarySidebar = () => {
             <PlusIcon />
           </IconButtonWithoutBackground>
         </Stack>
-        <TypographyMontserrat500
-          sx={{
-            fontSize: '14px',
-            color: 'rgba(255, 255, 255, 0.15)'
-          }}
-        >
-          All unchecked elements will be skipped from loading into script
-          runtime.
-        </TypographyMontserrat500>
+
         <LibraryList libraryList={scriptsLibrary} />
       </Stack>
     </Grid>
