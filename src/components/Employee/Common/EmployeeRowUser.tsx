@@ -91,9 +91,7 @@ export const EmployeeRowUser = ({
           {formatedTime(createdTimestamp)}
         </TypographyMontserrat500>
       </TableCellStyled>
-      <TableCellStyled sx={{ height: '64px', width: '25%' }}>
-        <TypographyMontserrat500>No backend data!</TypographyMontserrat500>
-      </TableCellStyled>
+
       <TableCellStyled sx={{ height: '64px', width: '25%' }}>
         <Stack
           direction={'row'}

@@ -87,11 +87,11 @@ export const ActivitiesHeader = ({
         direction={'row'}
         gap={'24px'}
       >
-        <ActivatesButtonList
+        {/* <ActivatesButtonList
           setFilter={setFilter}
           componentList={componentList}
           filter={filter}
-        />
+        /> */}
 
         <IconButton
           onClick={(e) => handleClick(e)}

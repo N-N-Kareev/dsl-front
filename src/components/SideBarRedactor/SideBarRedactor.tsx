@@ -125,17 +125,6 @@ export const SideBarRedactor = ({ title }: { title?: string }) => {
                   <PlusIcon />
                 </IconButtonWithoutBackground>
               </Stack>
-              <Typography
-                sx={{
-                  fontFamily: 'Montserrat',
-                  fontSize: '14px',
-                  fontWeight: '500',
-                  color: 'rgba(255, 255, 255, 0.15)'
-                }}
-              >
-                All unchecked elements will be skipped from loading into script
-                runtime.
-              </Typography>
             </Stack>
           )}
           {sidebarMode === 'Library' && <LibraryList libraryList={library} />}
