@@ -41,7 +41,6 @@ const ScriptEditor = () => {
   const scriptInfo = scriptList.find((item) => item.id === currentId);
 
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
-
   useEffect(() => {
     if (departmentId) {
       store.dispatch(getGroupsAction(departmentId, 'SCRIPT'));
@@ -50,15 +49,30 @@ const ScriptEditor = () => {
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
     const scriptExist = openScripts.find((item) => item.id === currentId);
-
+    const findScriptByPath = openScripts.find(
+      (item) => scriptInfo && item.path === scriptInfo?.path + scriptInfo?.name
+    );
     if (!scriptExist && scriptInfo) {
       setOpenScript((prev) => [
         ...prev,
         {
           id: scriptInfo.id,
-          name: scriptInfo.name
+          name: scriptInfo.name,
+          path: scriptInfo.path + scriptInfo.name
         }
       ]);
+    }
+    if (findScriptByPath && scriptInfo) {
+      const newScriptList = openScripts.map((item) => {
+        if (item.path === scriptInfo.path + scriptInfo.name) {
+          return {
+            ...item,
+            id: scriptInfo.id
+          };
+        }
+        return item;
+      });
+      setOpenScript(newScriptList);
     }
 
     if (data !== null && data !== undefined) {
@@ -108,6 +122,7 @@ const ScriptEditor = () => {
               scriptData.id,
               setOpenScript,
               setCurrentId,
+              openScripts,
               scriptData.fileVersion
             )
           );
@@ -185,6 +200,7 @@ const ScriptEditor = () => {
           scriptDraft.draftId,
           setOpenScript,
           setCurrentId,
+          openScripts,
           scriptDraft.sourceId
         )
       );
