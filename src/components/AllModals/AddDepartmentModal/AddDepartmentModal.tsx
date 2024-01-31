@@ -14,28 +14,38 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 import { Box, Button, Modal, Stack } from '@mui/material';
-import { ChangeEvent, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import backgroundImage from '../../../../public/images/dashedBorder.png';
 import { addDepartmentLogo } from '@/src/requests/addDepartmentLogo';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { editDepartmentAction } from '@/src/store/actions/editDepartmentAction';
 
 const AddDepartmentModal = ({
+  title,
   openModal,
   handleCloseModal,
-  departmnetDraftId
+  departmnetDraftId,
+  departmentId
 }: {
+  title: string;
   openModal: boolean;
   handleCloseModal: () => void;
   departmnetDraftId: string | null;
+  departmentId?: string;
 }) => {
   const [name, setName] = useState<string>('');
+  const [checkName, setCheckName] = useState<boolean>(false);
 
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
+    setCheckName(false);
   };
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [avatar, setAvatar] = useState<File | null>(null);
+  const [logoUrl, setLogoUrl] = useState<string>('');
 
   const imageBackground = useMemo(() => {
     return avatar ? `url(${URL.createObjectURL(avatar)})` : 'none';
@@ -47,6 +57,23 @@ const AddDepartmentModal = ({
       setAvatar(file);
     }
   };
+
+  const departments = useSelector((state: State) => state.departments);
+
+  useEffect(() => {
+    if (departments && departmentId) {
+      const foundDepartment = departments.find(
+        (department) => department.id === departmentId
+      );
+
+      if (foundDepartment) {
+        setName(foundDepartment.name);
+        if (foundDepartment.logoUrl) {
+          setLogoUrl(foundDepartment.logoUrl);
+        }
+      }
+    }
+  }, [departments, departmentId]);
 
   return (
     <Modal
@@ -80,9 +107,7 @@ const AddDepartmentModal = ({
               marginBottom: '26px'
             }}
           >
-            <TypographyMontserrat600>
-              {'Create a new department'}
-            </TypographyMontserrat600>
+            <TypographyMontserrat600>{title}</TypographyMontserrat600>
             <SimpleMUIButton
               isicon
               verysmall
@@ -149,12 +174,16 @@ const AddDepartmentModal = ({
                     backgroundPosition: 'center',
                     borderRadius: '10px',
                     backgroundImage:
-                      imageBackground !== 'none'
-                        ? imageBackground
-                        : `url(${backgroundImage.src})`
+                      logoUrl && imageBackground === 'none'
+                        ? `url(${logoUrl})`
+                        : imageBackground !== 'none'
+                          ? imageBackground
+                          : `url(${backgroundImage.src})`
                   }}
                 >
-                  {imageBackground === 'none' && <UploadPhotoIcon />}
+                  {imageBackground === 'none' && !logoUrl && (
+                    <UploadPhotoIcon />
+                  )}
                 </Stack>
               </Box>
             </Button>
@@ -163,6 +192,9 @@ const AddDepartmentModal = ({
             flexDirection={'column'}
             gap={'6px'}
             marginBottom={'24px'}
+            sx={{
+              position: 'relative'
+            }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
               {'Department name'}
@@ -172,8 +204,37 @@ const AddDepartmentModal = ({
               placeholder='Enter department name'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
+              value={name}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              sx={
+                checkName
+                  ? {
+                      '& fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&:hover fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#BB382F !important'
+                      }
+                    }
+                  : null
+              }
             />
+            {checkName && (
+              <TypographyMontserrat600
+                sx={{
+                  fontSize: '12px',
+                  color: '#BA584F',
+                  position: 'absolute',
+                  bottom: '-23px',
+                  left: 0
+                }}
+              >
+                Data entered incorrectly
+              </TypographyMontserrat600>
+            )}
           </Stack>
           <Stack
             flexDirection={'row'}
@@ -193,12 +254,32 @@ const AddDepartmentModal = ({
             <SimpleMUIButton
               sx={{ height: '44px', borderRadius: '6px' }}
               onClick={async () => {
-                if (avatar && departmnetDraftId) {
-                  await addDepartmentLogo(avatar, departmnetDraftId);
+                if (name.length >= 1) {
+                  if (avatar && departmnetDraftId) {
+                    if (departmentId) {
+                      await addDepartmentLogo(
+                        avatar,
+                        departmnetDraftId,
+                        departmentId
+                      );
+                    } else {
+                      await addDepartmentLogo(avatar, departmnetDraftId);
+                    }
+                  }
+                  if (departmentId) {
+                    store.dispatch(
+                      editDepartmentAction(name, departmnetDraftId)
+                    );
+                  } else {
+                    store.dispatch(createDepartment(name, departmnetDraftId));
+                  }
+                  setAvatar(null);
+                  handleCloseModal();
                 }
-                store.dispatch(createDepartment(name, departmnetDraftId));
-                setAvatar(null);
-                handleCloseModal();
+
+                if (name.length < 1) {
+                  setCheckName(true);
+                }
               }}
             >
               <TypographyMontserrat500 fontSize='16px'>

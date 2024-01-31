@@ -106,6 +106,7 @@ export const SidebarSingleElement = ({
       }}
     >
       <AddDepartmentModal
+        title='Create a new department'
         openModal={openDepartmentModal}
         departmnetDraftId={departmnetDraftId}
         handleCloseModal={handleCloseDepartmentModal}

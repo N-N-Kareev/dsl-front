@@ -6,6 +6,7 @@ export interface Department {
   name: string;
   fileVersion?: string;
   logoUrl?: string;
+  deletable: boolean;
 }
 
 export const departmentSlice = createSlice({
@@ -22,8 +23,28 @@ export const departmentSlice = createSlice({
     },
     departmentCreate: (state, action: PayloadAction<Department>) => {
       state.push(action.payload);
+    },
+    editDepartmentReducer: (state, action: PayloadAction<Department>) => {
+      const { payload } = action;
+      return state.map((department: Department) => {
+        if (department.id === payload.id) {
+          return payload;
+        }
+        return department;
+      });
+    },
+    deleteDepartmentReducer: (state, action: PayloadAction<string>) => {
+      const { payload } = action;
+      return state.filter(
+        (department: Department) => department.id !== payload
+      );
     }
   }
 });
 
-export const { departmentsGet, departmentCreate } = departmentSlice.actions;
+export const {
+  departmentsGet,
+  departmentCreate,
+  editDepartmentReducer,
+  deleteDepartmentReducer
+} = departmentSlice.actions;
