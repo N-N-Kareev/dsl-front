@@ -6,7 +6,7 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { Button, Box, Menu } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ScriptConfigurationModal from '../../../../AllModals/ScriptConfigurationModal/ScriptConfigurationModal';
 import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
 import { GroupData } from '@/src/store/counter/groupSlice';
@@ -19,7 +19,9 @@ const ScriptEditorSelect = ({
   setGroupId,
   groupId,
   groups,
-  groupName
+  groupName,
+  openInfoModal,
+  setOpenInfoModal
 }: {
   name: string;
   marginRight: string;
@@ -29,6 +31,8 @@ const ScriptEditorSelect = ({
   groups: GroupData;
   groupName: string;
   setGroupName: React.Dispatch<React.SetStateAction<string>>;
+  openInfoModal: boolean;
+  setOpenInfoModal: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [description, setDescription] = useState<string>('');
@@ -49,6 +53,10 @@ const ScriptEditorSelect = ({
     setOpenedOption(null);
   };
 
+  const handleCloseInfoModal = () => {
+    setOpenInfoModal(false);
+  };
+
   return (
     <Box sx={{ marginRight: `${marginRight}` }}>
       {openedOption === 'Configuration' && (
@@ -57,23 +65,21 @@ const ScriptEditorSelect = ({
           handleCloseModal={handleOptionClose}
         />
       )}
-      {openedOption === 'Info' && (
-        <WidgetInfoModal
-          groupType='SCRIPT'
-          groupId={groupId}
-          groups={groups}
-          groupName={groupName}
-          setGroupId={setGroupId}
-          setGroupName={setGroupName}
-          isScript={true}
-          name={name}
-          setName={setName}
-          description={description}
-          setDescription={setDescription}
-          openModal={true}
-          handleCloseModal={handleOptionClose}
-        />
-      )}
+      <WidgetInfoModal
+        groupType='SCRIPT'
+        groupId={groupId}
+        groups={groups}
+        groupName={groupName}
+        setGroupId={setGroupId}
+        setGroupName={setGroupName}
+        isScript={true}
+        name={name}
+        setName={setName}
+        description={description}
+        setDescription={setDescription}
+        openModal={openInfoModal}
+        handleCloseModal={handleCloseInfoModal}
+      />
       <Button
         id='scriptEditorOptions-btn'
         onClick={handleClick}
@@ -131,7 +137,8 @@ const ScriptEditorSelect = ({
       >
         <OptionsMenuItem
           onClick={() => {
-            setOpenedOption('Info');
+            // setOpenedOption('Info');
+            setOpenInfoModal(true);
           }}
         >
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>

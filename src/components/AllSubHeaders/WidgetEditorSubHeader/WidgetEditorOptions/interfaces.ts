@@ -13,4 +13,6 @@ export interface Props {
   groups: GroupData;
   groupName: string;
   setGroupName: React.Dispatch<React.SetStateAction<string>>;
+  openInfoModal: boolean;
+  setOpenInfoModal: React.Dispatch<React.SetStateAction<boolean>>;
 }

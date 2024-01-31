@@ -18,17 +18,27 @@ import { Stack } from '@mui/material';
 
 export default function MyProfile(): JSX.Element {
   const [role, setRole] = useState<string>('');
+  const [roleId, setRoleId] = useState<string>('');
 
   useEffect(() => {
-    const asyncCheckRole = async () => {
-      const data = await checkRole();
-      if (data) {
-        setRole(data.name);
-      }
-    };
+    const idRole = sessionStorage.getItem('roleId');
+    if (idRole) {
+      setRoleId(idRole);
+    }
+  }, [sessionStorage.getItem('roleId')]);
 
-    asyncCheckRole();
-  }, []);
+  useEffect(() => {
+    if (roleId) {
+      const asyncCheckRole = async () => {
+        const data = await checkRole(roleId);
+        if (data) {
+          setRole(data.name);
+        }
+      };
+
+      asyncCheckRole();
+    }
+  }, [roleId]);
 
   useEffect(() => {
     store.dispatch(getCompany(false));
