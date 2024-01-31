@@ -23,6 +23,7 @@ const CodeMirrorScriptComponent = ({
   return (
     <CodeMirror
       value={jsContent}
+      readOnly={readOnly}
       extensions={[javascript({ jsx: true })]}
       theme={jsCodeTheme}
       onChange={onChangeJs}
