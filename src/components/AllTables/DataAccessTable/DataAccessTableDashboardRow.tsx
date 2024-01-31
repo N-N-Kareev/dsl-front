@@ -10,15 +10,14 @@ import { Stack } from '@mui/system';
 import { useEffect, useState } from 'react';
 import { Box, IconButton } from '@mui/material';
 import { ArrowRightIcon } from '@mui/x-date-pickers';
-import { DashboardsData } from '@/src/store/counter/dashboardsSlice';
-import { Department } from '@/src/store/counter/departmentsSlice';
+import { Dashboard, DashboardsData } from '@/src/store/counter/dashboardsSlice';
 import { getWidgetsRequest } from '@/src/requests/getWidgetsRequest';
 import { DataAccessTableWidgetRow } from './DataAccessTableWidgetRow';
 import { Access } from '@/app/access_settings/interfaces';
 import { DoneIcon } from '@/public/icons/Done.icon';
 
 interface DataAccessTableRowProps {
-  children: Department;
+  children: Dashboard;
   padding: number;
   dashboardDataAccess: Access[] | null;
   setDashboardDataAccess: React.Dispatch<React.SetStateAction<Access[] | null>>;

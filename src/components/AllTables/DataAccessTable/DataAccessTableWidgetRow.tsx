@@ -6,12 +6,12 @@ import { Stack } from '@mui/system';
 import { useEffect, useState } from 'react';
 import { Box, IconButton } from '@mui/material';
 import { ArrowRightIcon } from '@mui/x-date-pickers';
-import { Department } from '@/src/store/counter/departmentsSlice';
 import { Access } from '@/app/access_settings/interfaces';
 import { DoneIcon } from '@/public/icons/Done.icon';
+import { Dashboard } from '@/src/store/counter/dashboardsSlice';
 
 interface DataAccessTableRowProps {
-  children: Department;
+  children: Dashboard;
   padding: number;
   widgetDataAccess: Access[] | null;
   setWidgetDataAccess: React.Dispatch<React.SetStateAction<Access[] | null>>;
