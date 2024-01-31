@@ -236,7 +236,9 @@ export default function EditScript() {
                 sx={{
                   alignItems: 'center'
                 }}
-              ></Stack>
+              >
+                Script source code
+              </Stack>
               <Stack
                 flexDirection={'row'}
                 sx={{

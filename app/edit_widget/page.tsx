@@ -337,7 +337,7 @@ export default function EditWidget() {
             }}
           >
             <Box>
-              <SideBarRedactor title='Widget code' />
+              <SideBarRedactor />
             </Box>
             <Box sx={{ height: '100%' }}>
               <Grid
@@ -353,7 +353,11 @@ export default function EditWidget() {
                     padding: '0 12px',
                     alignItems: 'center'
                   }}
-                ></Stack>
+                >
+                  <TypographyMontserrat500 fontSize={'16px'}>
+                    Widget code
+                  </TypographyMontserrat500>
+                </Stack>
                 <Stack
                   flexDirection={'row'}
                   sx={{
