@@ -13,12 +13,15 @@ import {
   BigGreyButton,
   ModaLBox
 } from '@/src/styles/muiStyledGlobal';
-import { Button, Modal, Stack } from '@mui/material';
+import { Button, Modal, Popover, Stack } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { RolesData } from '@/src/store/counter/rolesSlice';
 import { State } from '@/src/store/initialState';
 import { useState } from 'react';
 import { invitationUser } from '@/src/requests/invitationUser';
+import { telephoneMask } from '@/src/helpers/telephoneMask';
+import { CustomInput } from './CustomInput';
+import { ModalItemWorking } from '../ProfileModal/style';
 
 export const CreateEmployeeModal = ({
   open,
@@ -38,21 +41,43 @@ export const CreateEmployeeModal = ({
   const [email, setEmail] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
 
+  const [errorFirstName, setErrorFirstName] = useState(false);
+  const [errorLastName, setErrorLastName] = useState(false);
+  const [errorEmail, setErrorEmail] = useState(false);
+  const [errorPhone, setErrorPhone] = useState(false);
+  const [errorRole, setErrorRole] = useState(false);
+  const emailRegexp =
+    /^(([^<>()[\].,;:\s@"]+(\.[^<>()[\].,;:\s@"]+)*)|(".+"))@(([^<>()[\].,;:\s@"]+\.)+[^<>()[\].,;:\s@"]{2,})$/iu;
+
   const handleFirstName = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFirstName(e.target.value);
+    setErrorFirstName(false);
   };
 
   const handleLastName = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLastName(e.target.value);
+    setErrorLastName(false);
   };
 
   const handleEmail = (e: React.ChangeEvent<HTMLInputElement>) => {
     setEmail(e.target.value);
+    setErrorEmail(false);
   };
 
   const handlePhone = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPhone(e.target.value);
+    setPhone(telephoneMask(e));
+    setErrorPhone(false);
   };
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(anchorEl ? null : event.currentTarget);
+  };
+  const handleClosePopover = () => {
+    setAnchorEl(null);
+  };
+
+  const openPopover = Boolean(anchorEl);
+  const id = open ? 'simple-popper' : undefined;
 
   return (
     <Modal
@@ -81,82 +106,31 @@ export const CreateEmployeeModal = ({
           direction={'column'}
           sx={{ gap: '24px', width: '100%', margin: '42px 0 40px 0' }}
         >
-          <Stack
-            flexDirection={'column'}
-            sx={{
-              width: '100%',
-              borderRadius: '6px',
-              gap: '6px'
-            }}
-          >
-            <TypographyMontserrat500 fontSize={'14px'}>
-              Name*
-            </TypographyMontserrat500>
-            <TextFieldConfCustom
-              placeholder='Enter name'
-              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-              variant='outlined'
-              onChange={handleFirstName}
-              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-            />
-          </Stack>
-          <Stack
-            flexDirection={'column'}
-            sx={{
-              width: '100%',
-              borderRadius: '6px',
-              gap: '6px'
-            }}
-          >
-            <TypographyMontserrat500 fontSize={'14px'}>
-              Last name*
-            </TypographyMontserrat500>
-            <TextFieldConfCustom
-              placeholder='Enter last name'
-              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-              variant='outlined'
-              onChange={handleLastName}
-              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-            />
-          </Stack>
-          <Stack
-            flexDirection={'column'}
-            sx={{
-              width: '100%',
-              borderRadius: '6px',
-              gap: '6px'
-            }}
-          >
-            <TypographyMontserrat500 fontSize={'14px'}>
-              E-mail*
-            </TypographyMontserrat500>
-            <TextFieldConfCustom
-              placeholder='Enter e-mail'
-              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-              variant='outlined'
-              onChange={handleEmail}
-              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-            />
-          </Stack>
-          <Stack
-            flexDirection={'column'}
-            sx={{
-              width: '100%',
-              borderRadius: '6px',
-              gap: '6px'
-            }}
-          >
-            <TypographyMontserrat500 fontSize={'14px'}>
-              Phone number
-            </TypographyMontserrat500>
-            <TextFieldConfCustom
-              placeholder='Enter phone number'
-              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-              variant='outlined'
-              onChange={handlePhone}
-              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
-            />
-          </Stack>
+          <CustomInput
+            title={'Name*'}
+            value={firstName}
+            handleChange={handleFirstName}
+            error={errorFirstName}
+          />
+          <CustomInput
+            title={'Last name*'}
+            value={lastName}
+            handleChange={handleLastName}
+            error={errorLastName}
+          />
+          <CustomInput
+            title={'Email*'}
+            value={email}
+            handleChange={handleEmail}
+            error={errorEmail}
+          />
+          <CustomInput
+            title={'Phone number'}
+            value={phone}
+            handleChange={handlePhone}
+            error={errorPhone}
+          />
+
           <Stack
             flexDirection={'column'}
             sx={{
@@ -180,6 +154,7 @@ export const CreateEmployeeModal = ({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 borderRadius: '6px',
+                border: errorRole ? '1px solid red' : '',
                 backgroundColor: '#FFFFFF30',
                 textTransform: 'initial',
                 '&:active': {
@@ -187,11 +162,17 @@ export const CreateEmployeeModal = ({
                 },
                 '&:hover': {
                   backgroundColor: '#FFFFFF30'
+                },
+
+                borderColor: '#BB382F !important',
+                '&:hover fieldset': {
+                  borderColor: '#BB382F !important'
+                },
+                '&.Mui-focused fieldset': {
+                  borderColor: '#BB382F !important'
                 }
               }}
-              onClick={() => {
-                setOpenRoleModal(!openRoleModal);
-              }}
+              onClick={handleClick}
             >
               <TypographyMontserrat500
                 sx={{ color: '#FFFFFF70', fontSize: '13px' }}
@@ -200,18 +181,32 @@ export const CreateEmployeeModal = ({
               </TypographyMontserrat500>
               <ArrowUpIcon />
             </Button>
-            {openRoleModal && (
+            <Popover
+              id={id}
+              open={openPopover}
+              anchorEl={anchorEl}
+              onClose={handleClosePopover}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'left'
+              }}
+              PaperProps={{
+                sx: {
+                  backgroundColor: 'transparent'
+                }
+              }}
+            >
               <Stack
+                flexDirection={'column'}
                 sx={{
-                  width: '100%',
-                  height: '154px',
-                  backgroundColor: '#10161C',
-                  borderRadius: '6px',
-                  position: 'absolute',
-                  zIndex: 10,
-                  border: '1px solid #FFFFFF26',
-                  top: '70px',
-                  overflowY: 'auto',
+                  width: '500px',
+                  height: '250px',
+                  padding: '12px 0',
+                  borderRadius: '10px',
+                  backgroundColor: 'rgba(16, 22, 28)',
+                  border: '1px solid rgba(255, 255, 255, 0.15)',
+                  overflow: 'auto',
+
                   '&::-webkit-scrollbar': {
                     width: '4px'
                   },
@@ -226,104 +221,44 @@ export const CreateEmployeeModal = ({
                   scrollbarColor: 'rgba(0,0,0,.1) transparent'
                 }}
               >
-                {roles.content.map((role) => (
-                  <Button
+                {roles.content?.map((role) => (
+                  <ModalItemWorking
+                    selected={selectRoleId === role.id}
                     key={role.id}
-                    disableTouchRipple={true}
-                    onClick={() => {
+                    onClick={(e) => {
                       setSelectRole(role.name);
                       setSelectRoleId(role.id);
-                      setOpenRoleModal(false);
+                      setErrorRole(false);
+                      handleClick(e);
                     }}
-                    sx={
-                      selectRole === role.name
-                        ? {
-                            background: '#2A2B6B',
-                            backdropFilter: 'blur(2px)',
-                            '&::before': {
-                              content: '""',
-                              position: 'absolute',
-                              top: 0,
-                              left: 0,
-                              width: '8px',
-                              height: '100%',
-                              background: '#3D3AB8'
-                            },
-                            justifyContent: 'start',
-                            alignItems: 'center',
-                            gap: '14px',
-                            height: '40px',
-                            textTransform: 'initial',
-                            '&:hover': {
-                              background: '#2A2B6B',
-                              backdropFilter: 'blur(2px)',
-                              '&::before': {
-                                content: '""',
-                                position: 'absolute',
-                                top: 0,
-                                left: 0,
-                                width: '8px',
-                                height: '100%',
-                                background: '#3D3AB8'
-                              }
-                            },
-                            '&:active': {
-                              background: '#2A2B6B',
-                              backdropFilter: 'blur(2px)',
-                              '&::before': {
-                                content: '""',
-                                position: 'absolute',
-                                top: 0,
-                                left: 0,
-                                width: '8px',
-                                height: '100%',
-                                background: '#3D3AB8'
-                              }
-                            }
-                          }
-                        : {
-                            justifyContent: 'start',
-                            alignItems: 'center',
-                            gap: '14px',
-                            height: '40px',
-                            textTransform: 'initial',
-                            '&:hover': {
-                              background: '#2A2B6B',
-                              backdropFilter: 'blur(2px)',
-                              '&::before': {
-                                content: '""',
-                                position: 'absolute',
-                                top: 0,
-                                left: 0,
-                                width: '8px',
-                                height: '100%',
-                                background: '#3D3AB8'
-                              }
-                            },
-                            '&:active': {
-                              background: '#2A2B6B',
-                              backdropFilter: 'blur(2px)',
-                              '&::before': {
-                                content: '""',
-                                position: 'absolute',
-                                top: 0,
-                                left: 0,
-                                width: '8px',
-                                height: '100%',
-                                background: '#3D3AB8'
-                              }
-                            }
-                          }
-                    }
+                    sx={{
+                      cursor: 'pointer',
+                      p: '10px 0px 10px 24px',
+                      textTransform: 'capitalize'
+                    }}
                   >
                     <TypographyMontserrat500
-                      sx={{ fontSize: '14px', marginLeft: '8px' }}
+                      noWrap
+                      sx={{ fontSize: '14px', lineHeight: 1 }}
                     >
                       {role.name}
                     </TypographyMontserrat500>
-                  </Button>
+                  </ModalItemWorking>
                 ))}
               </Stack>
+            </Popover>
+            {errorRole && (
+              <TypographyMontserrat600
+                sx={{
+                  fontSize: '12px',
+                  color: '#BA584F',
+                  position: 'absolute',
+                  bottom: '-23px',
+                  left: 0
+                }}
+              >
+                Data entered incorrectly
+              </TypographyMontserrat600>
             )}
           </Stack>
         </Stack>
@@ -343,7 +278,12 @@ export const CreateEmployeeModal = ({
           </BigGreyButton>
           <BigBlueButton
             onClick={async () => {
-              if (firstName && lastName && email && selectRoleId) {
+              if (
+                firstName.length > 2 &&
+                lastName.length > 2 &&
+                emailRegexp.test(email) &&
+                selectRoleId
+              ) {
                 await invitationUser(
                   firstName,
                   lastName,
@@ -352,6 +292,19 @@ export const CreateEmployeeModal = ({
                   selectRoleId
                 );
                 handleClose();
+              }
+
+              if (firstName.length < 2) {
+                setErrorFirstName(true);
+              }
+              if (lastName.length < 2) {
+                setErrorLastName(true);
+              }
+              if (!emailRegexp.test(email)) {
+                setErrorEmail(true);
+              }
+              if (!selectRoleId) {
+                setErrorRole(true);
               }
             }}
             disableTouchRipple={true}

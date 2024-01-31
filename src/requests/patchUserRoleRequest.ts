@@ -10,6 +10,7 @@ export const patchUserRoleRequest = async ({
   userId: string;
   roleId: string;
   setEditMode: React.Dispatch<React.SetStateAction<boolean>>;
+
 }) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -31,7 +32,6 @@ export const patchUserRoleRequest = async ({
       });
 
       const data = await response.json();
-
       if (response.ok) {
         setEditMode(false);
         store.dispatch(
