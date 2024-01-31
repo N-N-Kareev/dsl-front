@@ -89,6 +89,14 @@ export default function EditScript() {
     }
 
     if (data !== null && data !== undefined) {
+      if (
+        scriptInfo &&
+        scriptInfo.contentType.includes('image') &&
+        !scriptInfo.contentType.includes('svg')
+      ) {
+        setJsContent('This type of file cannot be edited');
+        return;
+      }
       setJsContent(data);
     }
   };
@@ -313,6 +321,11 @@ export default function EditScript() {
                   <CodeMirrorScriptComponent
                     jsContent={jsContent}
                     setJsContent={jsContentChange}
+                    readOnly={
+                      scriptInfo &&
+                      scriptInfo.contentType.includes('image') &&
+                      !scriptInfo.contentType.includes('svg')
+                    }
                   />
                 </Box>
               </Stack>

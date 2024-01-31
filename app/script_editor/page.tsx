@@ -39,7 +39,6 @@ const ScriptEditor = () => {
   const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
   const scriptList = useSelector((state: State) => state.scriptList);
   const scriptInfo = scriptList.find((item) => item.id === currentId);
-
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
   useEffect(() => {
     if (departmentId) {
@@ -76,6 +75,14 @@ const ScriptEditor = () => {
     }
 
     if (data !== null && data !== undefined) {
+      if (
+        scriptInfo &&
+        scriptInfo.contentType.includes('image') &&
+        !scriptInfo.contentType.includes('svg')
+      ) {
+        setJsContent('This type of file cannot be edited');
+        return;
+      }
       setJsContent(data);
     }
   };
@@ -85,13 +92,6 @@ const ScriptEditor = () => {
     let fileContent: string | ArrayBuffer | null = '';
     if (event.target.files) {
       const file = event.target.files[0];
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        if (!e.target) return;
-        fileContent = e.target.result;
-        setJsContent(fileContent as string);
-      };
-      reader.readAsText(file);
 
       store.dispatch(
         createScriptFile(
@@ -315,6 +315,11 @@ const ScriptEditor = () => {
                   <CodeMirrorScriptComponent
                     jsContent={jsContent}
                     setJsContent={jsContentChange}
+                    readOnly={
+                      scriptInfo &&
+                      scriptInfo.contentType.includes('image') &&
+                      !scriptInfo.contentType.includes('svg')
+                    }
                   />
                 </Box>
               </Stack>
