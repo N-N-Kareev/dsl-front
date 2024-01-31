@@ -23,7 +23,9 @@ const WidgetEditorOptions = ({
   setGroupId,
   groups,
   groupName,
-  setGroupName
+  setGroupName,
+  openInfoModal,
+  setOpenInfoModal
 }: Props) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -40,6 +42,10 @@ const WidgetEditorOptions = ({
     setOpenedOption(null);
   };
 
+  const handleCloseInfoModal = () => {
+    setOpenInfoModal(false);
+  };
+
   return (
     <Box sx={{ marginRight: `${marginRight}` }}>
       {openedOption === 'Configuration' ? (
@@ -48,23 +54,22 @@ const WidgetEditorOptions = ({
           handleCloseModal={handleOptionClose}
         />
       ) : null}
-      {openedOption === 'Info' && (
-        <WidgetInfoModal
-          groupType='WIDGET_TEMPLATE'
-          isScript={false}
-          name={name}
-          setName={setName}
-          groupId={groupId}
-          setGroupId={setGroupId}
-          description={description}
-          setDescription={setDescription}
-          openModal={true}
-          handleCloseModal={handleOptionClose}
-          groups={groups}
-          groupName={groupName}
-          setGroupName={setGroupName}
-        />
-      )}
+
+      <WidgetInfoModal
+        groupType='WIDGET_TEMPLATE'
+        isScript={false}
+        name={name}
+        setName={setName}
+        groupId={groupId}
+        setGroupId={setGroupId}
+        description={description}
+        setDescription={setDescription}
+        openModal={openInfoModal}
+        handleCloseModal={handleCloseInfoModal}
+        groups={groups}
+        groupName={groupName}
+        setGroupName={setGroupName}
+      />
       <Button
         id='widgetEditorOptions-btn'
         onClick={handleClick}
@@ -123,7 +128,7 @@ const WidgetEditorOptions = ({
       >
         <OptionsMenuItem
           onClick={() => {
-            setOpenedOption('Info');
+            setOpenInfoModal(true);
           }}
         >
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>

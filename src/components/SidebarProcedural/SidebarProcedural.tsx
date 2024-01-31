@@ -32,25 +32,26 @@ export const SidebarProcedural = ({
   );
 
   const [role, setRole] = useState('');
-  const [retryCount, setRetryCount] = useState(0);
+
+  const [roleId, setRoleId] = useState<string>('');
 
   useEffect(() => {
-    const fetchUserRole = async () => {
-      let data = await checkRole();
+    const idRole = sessionStorage.getItem('roleId');
+    if (idRole) {
+      setRoleId(idRole);
+    }
+  }, [sessionStorage.getItem('roleId')]);
+
+  useEffect(() => {
+    const asyncCheckRole = async () => {
+      const data = await checkRole(roleId);
       if (data) {
         setRole(data.name);
-      } else {
-        if (retryCount < 2) {
-          setTimeout(() => {
-            setRetryCount((prev) => prev++);
-            fetchUserRole();
-          }, 500);
-        }
       }
     };
 
-    fetchUserRole();
-  }, [retryCount]);
+    asyncCheckRole();
+  }, [roleId]);
 
   const [sidebarElementsConstructed, setSidebarElementsConstructed] = useState<
     SidebarElementInterface[] | undefined

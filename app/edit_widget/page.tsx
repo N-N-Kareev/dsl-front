@@ -42,6 +42,7 @@ export default function EditWidget() {
 
   const [widgetTemplateId, setWidgetTemplateId] = useState<string>('');
   const [departmentId, setDepartmentId] = useState<string>('');
+  const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
 
   const searchParams = useSearchParams();
 
@@ -133,6 +134,8 @@ export default function EditWidget() {
         widgetTemplateFiles={widgetTemplateFiles}
         widgetTemplateDraft={widgetTemplateDraft}
         departmentId={departmentId}
+        openInfoModal={openInfoModal}
+        setOpenInfoModal={setOpenInfoModal}
       />
       {displaysOption ? (
         <Box

@@ -67,16 +67,28 @@ export default function Activities() {
 
   const [role, setRole] = useState<string>('');
 
-  useEffect(() => {
-    const asyncCheckRole = async () => {
-      const data = await checkRole();
-      if (data) {
-        setRole(data.name);
-      }
-    };
+  const [roleId, setRoleId] = useState<string>('');
 
-    asyncCheckRole();
-  }, []);
+  useEffect(() => {
+    const idRole = sessionStorage.getItem('roleId');
+    if (idRole) {
+      setRoleId(idRole);
+    }
+  }, [sessionStorage.getItem('roleId')]);
+
+  useEffect(() => {
+    if (roleId) {
+      const asyncCheckRole = async () => {
+        const data = await checkRole(roleId);
+        if (data) {
+          setRole(data.name);
+        }
+      };
+
+      asyncCheckRole();
+    }
+  }, [roleId]);
+
   useEffect(() => {
     store.dispatch(getCompany(false));
     store.dispatch(getUser());

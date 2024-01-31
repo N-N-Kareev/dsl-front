@@ -63,7 +63,7 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
             width: `calc(100vw - ${barOpen ? '310px' : '120px'})`
           }}
         >
-          <CustomizedSnackbars> {children}</CustomizedSnackbars>
+          <CustomizedSnackbars>{children}</CustomizedSnackbars>
         </Stack>
       </ContentWrapper>
     </WrapperBox>

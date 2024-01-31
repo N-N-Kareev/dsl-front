@@ -82,7 +82,10 @@ const Widgets = () => {
       {!loading ? (
         widgetTemplates?.content?.length > 0 ? (
           <>
-            <WidgetsTable pageData={pageData} />
+            <WidgetsTable
+              pageData={pageData}
+              departmentId={departmentId}
+            />
             <Pagination
               totalElements={widgetTemplates?.totalElements}
               handleChange={handleChange}
