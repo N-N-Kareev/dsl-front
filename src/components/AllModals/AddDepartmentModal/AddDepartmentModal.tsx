@@ -35,9 +35,11 @@ const AddDepartmentModal = ({
   departmentId?: string;
 }) => {
   const [name, setName] = useState<string>('');
+  const [checkName, setCheckName] = useState<boolean>(false);
 
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
+    setCheckName(false);
   };
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -190,6 +192,9 @@ const AddDepartmentModal = ({
             flexDirection={'column'}
             gap={'6px'}
             marginBottom={'24px'}
+            sx={{
+              position: 'relative'
+            }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
               {'Department name'}
@@ -201,7 +206,35 @@ const AddDepartmentModal = ({
               variant='outlined'
               value={name}
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              sx={
+                checkName
+                  ? {
+                      '& fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&:hover fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#BB382F !important'
+                      }
+                    }
+                  : null
+              }
             />
+            {checkName && (
+              <TypographyMontserrat600
+                sx={{
+                  fontSize: '12px',
+                  color: '#BA584F',
+                  position: 'absolute',
+                  bottom: '-23px',
+                  left: 0
+                }}
+              >
+                Data entered incorrectly
+              </TypographyMontserrat600>
+            )}
           </Stack>
           <Stack
             flexDirection={'row'}
@@ -221,24 +254,32 @@ const AddDepartmentModal = ({
             <SimpleMUIButton
               sx={{ height: '44px', borderRadius: '6px' }}
               onClick={async () => {
-                if (avatar && departmnetDraftId) {
+                if (name.length >= 1) {
+                  if (avatar && departmnetDraftId) {
+                    if (departmentId) {
+                      await addDepartmentLogo(
+                        avatar,
+                        departmnetDraftId,
+                        departmentId
+                      );
+                    } else {
+                      await addDepartmentLogo(avatar, departmnetDraftId);
+                    }
+                  }
                   if (departmentId) {
-                    await addDepartmentLogo(
-                      avatar,
-                      departmnetDraftId,
-                      departmentId
+                    store.dispatch(
+                      editDepartmentAction(name, departmnetDraftId)
                     );
                   } else {
-                    await addDepartmentLogo(avatar, departmnetDraftId);
+                    store.dispatch(createDepartment(name, departmnetDraftId));
                   }
+                  setAvatar(null);
+                  handleCloseModal();
                 }
-                if (departmentId) {
-                  store.dispatch(editDepartmentAction(name, departmnetDraftId));
-                } else {
-                  store.dispatch(createDepartment(name, departmnetDraftId));
+
+                if (name.length < 1) {
+                  setCheckName(true);
                 }
-                setAvatar(null);
-                handleCloseModal();
               }}
             >
               <TypographyMontserrat500 fontSize='16px'>

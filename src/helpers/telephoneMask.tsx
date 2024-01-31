@@ -25,6 +25,5 @@ export const telephoneMask = (event: ChangeEvent<HTMLInputElement>) => {
   if (formattedValue.length > 8) {
     formattedPhoneNumber += `-${formattedValue.substring(8)}`;
   }
-  console.log(formattedPhoneNumber);
   return formattedPhoneNumber;
 };
