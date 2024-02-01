@@ -25,7 +25,6 @@ export const getCodeFromWidgetTemplateFile = async (
       });
 
       const data = await response.text();
-
       if (response.ok) {
         setCodeInFile(data);
       }

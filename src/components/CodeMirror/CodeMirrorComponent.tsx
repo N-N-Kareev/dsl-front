@@ -49,7 +49,6 @@ const CodeMirrorComponent = ({
   const onChangeCss = useCallback((val: string, viewUpdate: ViewUpdate) => {
     setCssContent(val);
   }, []);
-
   return (
     <Box
       sx={{
@@ -67,7 +66,7 @@ const CodeMirrorComponent = ({
             fixedHeight !== undefined
               ? fixedHeight
               : tiled
-                ? 'calc(100vh - 660px)'
+                ? 'calc(100vh - 600px)'
                 : 'calc(100vh - 405px)'
           }
         />
@@ -111,11 +110,13 @@ const CodeMirrorComponent = ({
             overflow: 'hidden'
           }}
         >
-          <Box
-            dangerouslySetInnerHTML={{
-              __html: visualistation
-            }}
-          />
+          <iframe
+            height={'100%'}
+            width={'100%'}
+            srcDoc={visualistation}
+            onLoad={() => console.log('wait')}
+            style={{ border: 'none' }}
+          ></iframe>
         </Stack>
       )}
     </Box>

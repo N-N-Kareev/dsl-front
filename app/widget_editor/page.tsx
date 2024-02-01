@@ -175,7 +175,7 @@ export default function WidgetEditor() {
                 </Stack>
                 <CodeMirrorComponentTiled
                   language={'HTML'}
-                  visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
+                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
@@ -217,7 +217,7 @@ export default function WidgetEditor() {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
+                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
                   codeInFile={cssContent}
                   editorType='text/css'
                 />
@@ -263,7 +263,7 @@ export default function WidgetEditor() {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
+                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
                   codeInFile={jsContent}
                   editorType='text/javascript'
                 />
@@ -291,10 +291,12 @@ export default function WidgetEditor() {
                     overflow: 'hidden'
                   }}
                 >
-                  <Box
-                    dangerouslySetInnerHTML={{
-                      __html: `<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`
-                    }}
+                  <iframe
+                    height={'100%'}
+                    width={'100%'}
+                    srcDoc={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                    onLoad={() => console.log('wait')}
+                    style={{ border: 'none' }}
                   />
                 </Stack>
               </Grid>
@@ -398,7 +400,7 @@ export default function WidgetEditor() {
                     }}
                   >
                     <CodeMirrorComponent
-                      visualistation={`<script>${jsContent}</script><style>${cssContent}</style>${htmlContent}`}
+                      visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
                       language={editorMode}
                       editorType={editorType}
                       tiled={false}
