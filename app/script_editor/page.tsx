@@ -5,7 +5,6 @@ import { Box, Grid, Stack } from '@mui/material';
 import { ChangeEvent, useEffect, useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
-import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';
@@ -28,7 +27,6 @@ import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById
 import { TabScriptItem } from './interfaces';
 
 const ScriptEditor = () => {
-  const [editorMode, setEditorMode] = useState('Startup Script');
   const [jsContent, setJsContent] = useState('');
   const [departmentId, setDepartmentId] = useState('');
   const searchParams = useSearchParams();
@@ -40,17 +38,21 @@ const ScriptEditor = () => {
   const scriptList = useSelector((state: State) => state.scriptList);
   const scriptInfo = scriptList.find((item) => item.id === currentId);
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
+  const [openInfoModal, setOpenInfoModal] = useState<boolean>(true);
+
   useEffect(() => {
     if (departmentId) {
       store.dispatch(getGroupsAction(departmentId, 'SCRIPT'));
     }
   }, [departmentId]);
+
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
     const scriptExist = openScripts.find((item) => item.id === currentId);
     const findScriptByPath = openScripts.find(
       (item) => scriptInfo && item.path === scriptInfo?.path + scriptInfo?.name
     );
+
     if (!scriptExist && scriptInfo) {
       setOpenScript((prev) => [
         ...prev,
@@ -61,6 +63,7 @@ const ScriptEditor = () => {
         }
       ]);
     }
+
     if (findScriptByPath && scriptInfo) {
       const newScriptList = openScripts.map((item) => {
         if (item.path === scriptInfo.path + scriptInfo.name) {
@@ -86,6 +89,7 @@ const ScriptEditor = () => {
       setJsContent(data);
     }
   };
+
   const handleFileInputChange = async (
     event: ChangeEvent<HTMLInputElement>
   ) => {
@@ -105,6 +109,7 @@ const ScriptEditor = () => {
       );
     }
   };
+
   useEffect(() => {
     if (!currentId) return;
     getScript();
@@ -213,6 +218,8 @@ const ScriptEditor = () => {
         editMode
         pageName='Create new script'
         content={jsContent}
+        openInfoModal={openInfoModal}
+        setOpenInfoModal={setOpenInfoModal}
       />
       <Box
         sx={{

@@ -29,10 +29,8 @@ import { TabScriptItem } from '../script_editor/interfaces';
 export default function EditScript() {
   const [editorMode, setEditorMode] = useState<string>('Startup Script');
   const [jsContent, setJsContent] = useState<string>('');
-
   const searchParams = useSearchParams();
   const scriptId = searchParams.get('scriptId');
-
   const [departmentId, setDepartmentId] = useState<string>('');
   const [currentId, setCurrentId] = useState('');
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
@@ -40,6 +38,7 @@ export default function EditScript() {
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
+  const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
 
   const [groupId, setGroupId] = useState<string>('');
   useEffect(() => {
@@ -219,6 +218,8 @@ export default function EditScript() {
         pageName={`Edit script "${scriptData.name}"`}
         groupDraftId={groupId}
         content={jsContent}
+        openInfoModal={openInfoModal}
+        setOpenInfoModal={setOpenInfoModal}
       />
       <Box
         sx={{

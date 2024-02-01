@@ -25,23 +25,21 @@ import { useRouter } from 'next/navigation';
 const ScriptEditorSubHeader = ({
   pageName,
   content,
-  editMode = false
+  editMode = false,
+  openInfoModal,
+  setOpenInfoModal
 }: ScriptEditorSubHeaderProps) => {
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
-
-  const scriptList = useSelector((state: State) => state.scriptList);
-
   const [name, setName] = useState<string>('');
-  const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
-
+  const [description, setDescription] = useState<string>('');
   const scriptOne = useSelector((state: State) => state.scriptOne);
 
   useEffect(() => {
     if (scriptOne.name && !editMode) {
+      if (scriptOne.description) {
+        setDescription(scriptOne.description);
+      }
       setName(scriptOne.name);
-    }
-    if (!name && !scriptOne.name) {
-      setOpenInfoModal(true);
     }
   }, [scriptOne]);
 
@@ -100,6 +98,8 @@ const ScriptEditorSubHeader = ({
           name={name}
           setName={setName}
           marginRight={'16px'}
+          description={description}
+          setDescription={setDescription}
         />
         <Box
           sx={{
@@ -142,7 +142,8 @@ const ScriptEditorSubHeader = ({
                 name,
                 scriptDraft.draftId,
                 groupId,
-                scriptDraft.draftId
+                scriptDraft.draftId,
+                description
               );
               if (id?.sourceId) {
                 store.dispatch(getScriptOne(id.sourceId));

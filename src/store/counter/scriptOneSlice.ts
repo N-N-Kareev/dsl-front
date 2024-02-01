@@ -13,8 +13,9 @@ export interface ScriptOne {
   createdById: string;
   lastModifiedByName: string;
   createdByName: string;
-  fileVersion:  string;
-  groupId: string
+  fileVersion: string;
+  groupId: string;
+  description?: string;
 }
 
 export interface ScriptAction {
@@ -42,11 +43,15 @@ export const scriptOneSlice = createSlice({
       state.containerStatus = 'STOP_ERROR';
     },
     scriptOneReset: (state) => {
-      return (state = {} as ScriptOne)
+      return (state = {} as ScriptOne);
     }
-
   }
 });
 
-export const { scriptOneGet, scriptOneStart, scriptOnePause, scriptOneStop , scriptOneReset} =
-  scriptOneSlice.actions;
+export const {
+  scriptOneGet,
+  scriptOneStart,
+  scriptOnePause,
+  scriptOneStop,
+  scriptOneReset
+} = scriptOneSlice.actions;

@@ -121,7 +121,7 @@ export const WidgetInfoModal = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               size='small'
-              disabled={isScript}
+              // disabled={isScript}
             />
           </Box>
           <Stack sx={{ mb: '14px', width: '432px', gap: '6px' }}>
