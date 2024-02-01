@@ -51,7 +51,6 @@ export const EmployeeTable = ({
   if (!users) {
     return <Loading />;
   }
-
   return (
     <>
       <Stack sx={{ pr: '14px', minWidth: '65%' }}>
@@ -140,6 +139,7 @@ export const EmployeeTable = ({
                     roleObj={{ id: userItem.roleId, name: userItem.roleName }}
                     userId={userItem.id}
                     userIterator={key}
+                    departmentId={departmentId}
                   />
                 ))}
             </TableBody>

@@ -25,7 +25,6 @@ export const usersSlice = createSlice({
     },
     specificUserUpdate: (state, action: PayloadAction<User>) => {
       const { payload } = action;
-
       state.content[
         state.content.findIndex((userItem) => userItem.id === action.payload.id)
       ] = payload;

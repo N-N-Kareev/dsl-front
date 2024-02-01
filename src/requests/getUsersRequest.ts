@@ -25,7 +25,6 @@ export const getUsersRequest = async (departmentId: string) => {
       );
 
       const data = await response.json();
-
       if (response.ok) {
         return data;
       }

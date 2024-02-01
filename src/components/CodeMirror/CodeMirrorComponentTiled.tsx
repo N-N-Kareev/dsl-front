@@ -17,7 +17,7 @@ const CodeMirrorComponentTiled = ({
   setHtmlContent: React.Dispatch<SetStateAction<string>>;
   visualistation: string;
   codeInFile: string;
-  editorType: string;
+  editorType?: string;
 }) => {
   return (
     <Stack

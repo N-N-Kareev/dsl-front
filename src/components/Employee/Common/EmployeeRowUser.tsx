@@ -19,6 +19,8 @@ import { store } from '@/src/store/store';
 import { useAppSelector } from '@/src/hooks/typedAsyncThunk';
 import { Role } from '@/src/store/counter/rolesSlice';
 import { patchUserRole } from '@/src/store/actions/patchUserRole';
+import { getUsers } from '@/src/store/actions/getUsers';
+import { patchUserRoleRequest } from '@/src/requests/patchUserRoleRequest';
 
 const inputSX = {
   background: 'transparent',
@@ -48,6 +50,7 @@ export interface EmployeeUserSingle {
   roleObj: Role;
   userId: string;
   userIterator: number;
+  departmentId: string;
 }
 
 export const EmployeeRowUser = ({
@@ -56,7 +59,8 @@ export const EmployeeRowUser = ({
   createdTimestamp,
   roleObj,
   userId,
-  userIterator
+  userIterator,
+  departmentId
 }: EmployeeUserSingle) => {
   const [editMode, setEditMode] = useState(false);
   const componentList = ['Edit', 'Profile', 'Activities', 'Remove'];
@@ -75,7 +79,6 @@ export const EmployeeRowUser = ({
   const [roleObjField, setRoleObjField] = useState<Role>(roleObj);
 
   const reduxUserItemArray = useAppSelector((state) => state.users.content);
-
   return (
     <TableRowStyled sx={{ mt: '4px' }}>
       <TableCellStyled sx={{ pl: '34px', height: '64px', width: '25%' }}>
@@ -117,19 +120,13 @@ export const EmployeeRowUser = ({
             </SmallMUIButton>
           ) : (
             <SmallMUIButton
-              onClick={() => {
-                store.dispatch(
-                  patchUserRole({
-                    userId: userId,
-                    roleId: roleObjField.id,
-                    roleName: roleObjField.name,
-                    setEditMode: setEditMode,
-                    additionalFields: {
-                      firstName: firstName,
-                      lastName: lastName
-                    }
-                  })
-                );
+              onClick={async () => {
+                await patchUserRoleRequest({
+                  userId: userId,
+                  roleId: roleObjField.id,
+                  setEditMode: setEditMode
+                });
+                store.dispatch(getUsers(departmentId));
               }}
             >
               <SaveIcon />
