@@ -19,6 +19,8 @@ import { sanitizePath } from '@/src/helpers/basePrefix';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
+import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
+import { SnackType } from '@/src/store/counter/snackBarSlice';
 
 const WidgetEditorSubHeader = ({
   pageName,
@@ -120,53 +122,63 @@ const WidgetEditorSubHeader = ({
         </BackMUIButton>
         <MediumMUIButton
           onClick={() => {
-            widgetTemplateFiles.content.map(async (file) => {
-              if (file.contentType === 'text/html') {
-                await uploadWidgetTemplateFileRequest(
-                  html,
-                  widgetTemplateDraft.draftId,
-                  file.contentType,
-                  file.name,
-                  file.path,
-                  widgetTemplateDraft.sourceId
-                );
-              }
-
-              if (file.contentType === 'text/javascript') {
-                await uploadWidgetTemplateFileRequest(
-                  js,
-                  widgetTemplateDraft.draftId,
-                  file.contentType,
-                  file.name,
-                  file.path,
-                  widgetTemplateDraft.sourceId
-                );
-              }
-
-              if (file.contentType === 'text/css') {
-                await uploadWidgetTemplateFileRequest(
-                  cssContent,
-                  widgetTemplateDraft.draftId,
-                  file.contentType,
-                  file.name,
-                  file.path,
-                  widgetTemplateDraft.sourceId
-                );
-              }
-            });
-            store.dispatch(
-              updateWidgetTemplateDraft(
-                widgetTemplateDraft.draftId,
-                name,
-                description,
-                departmentId,
-                groupId
-              )
-            );
-            if (!widgetTemplateId) {
-              router.push(
-                sanitizePath(`/widgets?departmentId=${departmentId}`)
+            if (!name) {
+              store.dispatch(
+                openSnackBarAction(
+                  SnackType.warning,
+                  'Enter a wiget name!',
+                  true
+                )
               );
+            } else {
+              widgetTemplateFiles.content.map(async (file) => {
+                if (file.contentType === 'text/html') {
+                  await uploadWidgetTemplateFileRequest(
+                    html,
+                    widgetTemplateDraft.draftId,
+                    file.contentType,
+                    file.name,
+                    file.path,
+                    widgetTemplateDraft.sourceId
+                  );
+                }
+
+                if (file.contentType === 'text/javascript') {
+                  await uploadWidgetTemplateFileRequest(
+                    js,
+                    widgetTemplateDraft.draftId,
+                    file.contentType,
+                    file.name,
+                    file.path,
+                    widgetTemplateDraft.sourceId
+                  );
+                }
+
+                if (file.contentType === 'text/css') {
+                  await uploadWidgetTemplateFileRequest(
+                    cssContent,
+                    widgetTemplateDraft.draftId,
+                    file.contentType,
+                    file.name,
+                    file.path,
+                    widgetTemplateDraft.sourceId
+                  );
+                }
+              });
+              store.dispatch(
+                updateWidgetTemplateDraft(
+                  widgetTemplateDraft.draftId,
+                  name,
+                  description,
+                  departmentId,
+                  groupId
+                )
+              );
+              if (!widgetTemplateId) {
+                router.push(
+                  sanitizePath(`/widgets?departmentId=${departmentId}`)
+                );
+              }
             }
           }}
         >
