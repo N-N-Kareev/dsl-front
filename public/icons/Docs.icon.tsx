@@ -8,7 +8,7 @@ export const DocsIcon = (): JSX.Element => {
       xmlns='http://www.w3.org/2000/svg'
     >
       <path
-        stroke='white'
+        stroke='#FFFFFF80'
         strokeWidth='1.5'
         strokeLinecap='round'
         strokeLinejoin='round'
