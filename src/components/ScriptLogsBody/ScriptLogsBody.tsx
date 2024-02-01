@@ -5,7 +5,6 @@ import { Stack } from '@mui/material';
 import ScriptActionTable from './ScriptActionTable/ScriptActionTable';
 import ScriptTerminal from './ScriptTerminal/ScriptTerminal';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { ScriptWidgetModal } from './ScriptModal/ScriptWidgetModal';
 import { LogsModal } from './LogsModal/LogsModal';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { Log } from '@/src/store/counter/scriptLogsSlice';
@@ -43,11 +42,6 @@ const ScriptLogsBody = ({
         marginBottom: '100px'
       }}
     >
-      {/* <ScriptWidgetModal
-        openModal={open}
-        handleClose={() => setOpen((prev) => !prev)}
-      /> */}
-
       <LogsModal
         type={stateButton}
         open={openModal}

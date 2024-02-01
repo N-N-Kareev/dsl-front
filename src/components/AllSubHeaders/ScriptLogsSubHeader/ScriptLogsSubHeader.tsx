@@ -112,7 +112,8 @@ const ScriptLogsSubHeader = ({
           >
             {scriptData.containerStatus}
           </TypographyMontserrat500>
-          {scriptData.containerStatus === 'STOP_ERROR' ||
+          {scriptData.containerStatus === 'STOPPING' ||
+          scriptData.containerStatus === 'COMPLETE' ||
           !scriptData.containerStatus ? (
             <Stack
               flexDirection={'row'}
@@ -131,25 +132,7 @@ const ScriptLogsSubHeader = ({
                 <ArrowLeftIcon />
               </GreenButton>
             </Stack>
-          ) : scriptData.containerStatus === 'PAUSE_ERROR' ? (
-            <Stack
-              flexDirection={'row'}
-              sx={{
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              <GreenButton
-                disableTouchRipple={true}
-                onClick={() => {
-                  store.dispatch(startScriptOne(scriptData.id));
-                }}
-              >
-                <PauseIcon />
-              </GreenButton>
-            </Stack>
-          ) : (
+          ) : scriptData.containerStatus === 'STARTING' ? (
             <Stack
               flexDirection={'row'}
               sx={{
@@ -175,7 +158,37 @@ const ScriptLogsSubHeader = ({
                 <StopIcon />
               </GreenButton>
             </Stack>
-          )}
+          ) : scriptData.containerStatus === 'PAUSING' ||
+            scriptData.containerStatus === 'START_ERROR' ||
+            scriptData.containerStatus === 'UNPAUSE_ERROR' ||
+            scriptData.containerStatus === 'STOP_ERROR' ||
+            scriptData.containerStatus === 'PAUSE_ERROR' ? (
+            <Stack
+              flexDirection={'row'}
+              sx={{
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <GreenButton
+                disableTouchRipple={true}
+                onClick={() => {
+                  store.dispatch(startScriptOne(scriptData.id));
+                }}
+              >
+                <ArrowLeftIcon />
+              </GreenButton>
+              <GreenButton
+                disableTouchRipple={true}
+                onClick={() => {
+                  store.dispatch(stopScriptOne(scriptData.id));
+                }}
+              >
+                <StopIcon />
+              </GreenButton>
+            </Stack>
+          ) : null}
         </Stack>
         <TypographyMontserrat500
           suppressHydrationWarning={true}

@@ -25,15 +25,28 @@ export const postScriptPauseRequest = async (scriptId: string) => {
         }
       );
 
-      if (response.ok) {
-        store.dispatch(
-          openSnackBarAction(
-            SnackType.success,
-            'The script was successfully paused',
-            true
-          )
+      if (response.status === 202) {
+        const getScriptResponse: Response = await fetch(
+          `${API_URL}/scripts/${scriptId}`,
+          {
+            method: 'GET',
+            headers
+          }
         );
-        return { id: scriptId };
+
+        const data = await getScriptResponse.json();
+        console.log(data);
+
+        if (getScriptResponse.ok) {
+          store.dispatch(
+            openSnackBarAction(
+              SnackType.success,
+              'The script was successfully paused',
+              true
+            )
+          );
+          return { id: data.id, containerStatus: data.containerStatus };
+        }
       }
     } catch (e) {
       store.dispatch(
