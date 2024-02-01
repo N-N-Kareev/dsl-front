@@ -294,7 +294,7 @@ export default function WidgetEditor() {
                   <iframe
                     height={'100%'}
                     width={'100%'}
-                    srcDoc={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                    src={widgetTemplateDraft.htmlRootUrl}
                     onLoad={() => console.log('wait')}
                     style={{ border: 'none' }}
                   />
