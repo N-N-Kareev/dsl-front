@@ -20,6 +20,7 @@ export interface ScriptInterface {
 
 export interface ScriptAction {
   id: string;
+  containerStatus: string;
 }
 
 export interface ScriptsData {
@@ -41,7 +42,7 @@ export const scriptsSlice = createSlice({
         if (script.id === payload.id) {
           return {
             ...script,
-            containerStatus: 'COMPLETE'
+            containerStatus: payload.containerStatus
           };
         }
         return script;
@@ -53,7 +54,7 @@ export const scriptsSlice = createSlice({
         if (script.id === payload.id) {
           return {
             ...script,
-            containerStatus: 'PAUSE_ERROR'
+            containerStatus: payload.containerStatus
           };
         }
         return script;
@@ -65,7 +66,7 @@ export const scriptsSlice = createSlice({
         if (script.id === payload.id) {
           return {
             ...script,
-            containerStatus: 'STOP_ERROR'
+            containerStatus: payload.containerStatus
           };
         }
         return script;

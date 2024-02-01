@@ -16,7 +16,6 @@ import { GroupIcon } from '@/public/icons/Group.icon';
 import { ArrowLeftIcon } from '@/public/icons/ArrowLeft.icon';
 import { PauseIcon } from '@/public/icons/Puse.icon';
 import { StopIcon } from '@/public/icons/Stop.icon';
-import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { ScriptInterface } from '@/src/store/counter/scriptsSlice';
 import { startScript } from '@/src/store/actions/startScript';
@@ -114,16 +113,6 @@ export const ScriptsTable = ({
                   Group
                 </TypographyMontserrat500>
               </TableCellStyled>
-              {/* <TableCellStyled
-                align='center'
-                sx={{ width: '7%' }}
-              >
-                <TypographyMontserrat500
-                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
-                >
-                  Enabled
-                </TypographyMontserrat500>
-              </TableCellStyled> */}
               <TableCellRight
                 align='right'
                 sx={{ width: '6%' }}
@@ -267,19 +256,12 @@ export const ScriptsTable = ({
                       {scriptItem.groupName}
                     </TypographyMontserrat500>
                   </TableCellStyled>
-                  {/* <TableCellStyled
-                    align='center'
-                    sx={{ width: '7%' }}
-                  >
-                    <CustomCheckbox
-                      scriptItem={scriptItem.containerStatus === 'COMPLETE'}
-                    />
-                  </TableCellStyled> */}
                   <TableCellStyled
                     align='center'
                     sx={{ width: '6%' }}
                   >
-                    {scriptItem.containerStatus === 'STOP_ERROR' ||
+                    {scriptItem.containerStatus === 'STOPPING' ||
+                    scriptItem.containerStatus === 'COMPLETE' ||
                     !scriptItem.containerStatus ? (
                       <Stack
                         flexDirection={'row'}
@@ -298,25 +280,7 @@ export const ScriptsTable = ({
                           <ArrowLeftIcon />
                         </GreenButton>
                       </Stack>
-                    ) : scriptItem.containerStatus === 'PAUSE_ERROR' ? (
-                      <Stack
-                        flexDirection={'row'}
-                        sx={{
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          gap: '4px'
-                        }}
-                      >
-                        <GreenButton
-                          disableTouchRipple={true}
-                          onClick={() => {
-                            store.dispatch(startScript(scriptItem.id));
-                          }}
-                        >
-                          <PauseIcon />
-                        </GreenButton>
-                      </Stack>
-                    ) : (
+                    ) : scriptItem.containerStatus === 'STARTING' ? (
                       <Stack
                         flexDirection={'row'}
                         sx={{
@@ -342,7 +306,37 @@ export const ScriptsTable = ({
                           <StopIcon />
                         </GreenButton>
                       </Stack>
-                    )}
+                    ) : scriptItem.containerStatus === 'PAUSING' ||
+                      scriptItem.containerStatus === 'START_ERROR' ||
+                      scriptItem.containerStatus === 'UNPAUSE_ERROR' ||
+                      scriptItem.containerStatus === 'STOP_ERROR' ||
+                      scriptItem.containerStatus === 'PAUSE_ERROR' ? (
+                      <Stack
+                        flexDirection={'row'}
+                        sx={{
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          gap: '4px'
+                        }}
+                      >
+                        <GreenButton
+                          disableTouchRipple={true}
+                          onClick={() => {
+                            store.dispatch(startScript(scriptItem.id));
+                          }}
+                        >
+                          <ArrowLeftIcon />
+                        </GreenButton>
+                        <GreenButton
+                          disableTouchRipple={true}
+                          onClick={() => {
+                            store.dispatch(stopScript(scriptItem.id));
+                          }}
+                        >
+                          <StopIcon />
+                        </GreenButton>
+                      </Stack>
+                    ) : null}
                   </TableCellStyled>
                 </TableRowStyled>
               );
