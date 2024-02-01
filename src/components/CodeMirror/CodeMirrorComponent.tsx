@@ -113,7 +113,7 @@ const CodeMirrorComponent = ({
           <iframe
             height={'100%'}
             width={'100%'}
-            srcDoc={visualistation}
+            src={visualistation}
             onLoad={() => console.log('wait')}
             style={{ border: 'none' }}
           ></iframe>

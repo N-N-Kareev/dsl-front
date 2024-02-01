@@ -175,7 +175,7 @@ export default function WidgetEditor() {
                 </Stack>
                 <CodeMirrorComponentTiled
                   language={'HTML'}
-                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                  visualistation={widgetTemplateDraft.htmlRootUrl}
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
@@ -217,7 +217,7 @@ export default function WidgetEditor() {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                  visualistation={widgetTemplateDraft.htmlRootUrl}
                   codeInFile={cssContent}
                   editorType='text/css'
                 />
@@ -263,7 +263,7 @@ export default function WidgetEditor() {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                  visualistation={widgetTemplateDraft.htmlRootUrl}
                   codeInFile={jsContent}
                   editorType='text/javascript'
                 />
@@ -400,7 +400,7 @@ export default function WidgetEditor() {
                     }}
                   >
                     <CodeMirrorComponent
-                      visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                      visualistation={widgetTemplateDraft.htmlRootUrl}
                       language={editorMode}
                       editorType={editorType}
                       tiled={false}
