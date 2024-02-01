@@ -22,6 +22,15 @@ export const SidebarSingleElement = ({
   setBarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   pathname: string;
 }) => {
+  const disabledTabs = [
+    'Flowchart',
+    'Document flow',
+    'Documents',
+    'Tasks',
+    'Tags',
+    'Templates',
+    'List of template'
+  ];
   const [openDepartmentModal, setOpenDepartmentModal] =
     useState<boolean>(false);
   const [departmnetDraftId, setDepartmentDraftId] = useState<string | null>(
@@ -161,6 +170,7 @@ export const SidebarSingleElement = ({
             }}
           >
             <Button
+              disabled={disabledTabs.includes(sidebarElement.title)}
               sx={{
                 display: 'flex',
                 flexDirection: 'row',
@@ -172,6 +182,10 @@ export const SidebarSingleElement = ({
                 '&.MuiButtonBase-root:hover': {
                   bgcolor: 'transparent'
                 },
+
+                cursor: disabledTabs.includes(sidebarElement.title)
+                  ? 'default'
+                  : 'pointer',
                 paddingLeft:
                   sidebarElement.position === 1
                     ? 0
@@ -212,7 +226,8 @@ export const SidebarSingleElement = ({
                   height: '100%',
                   marginLeft: '30px',
                   alignItems: 'center',
-                  flexDirection: 'row'
+                  flexDirection: 'row',
+                  color: '#FFFFFF60'
                 }}
               >
                 {sidebarElement.icon}
@@ -220,7 +235,9 @@ export const SidebarSingleElement = ({
               <TypographyMontserrat400
                 sx={{
                   fontSize: '16px',
-                  color: 'white',
+                  color: disabledTabs.includes(sidebarElement.title)
+                    ? '#FFFFFF80'
+                    : '#FFFFFF',
                   textTransform: 'none',
                   whiteSpace: 'nowrap'
                 }}
