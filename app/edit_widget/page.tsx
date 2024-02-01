@@ -74,7 +74,7 @@ export default function EditWidget() {
   );
 
   useEffect(() => {
-    if (widgetTemplateDraft.name && widgetTemplateDraft.description) {
+    if (widgetTemplateDraft.name) {
       setName(widgetTemplateDraft.name);
       setDescription(widgetTemplateDraft.description);
     }
