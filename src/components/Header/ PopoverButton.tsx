@@ -1,4 +1,3 @@
-import { ExitIcon } from '@/public/icons/Exit.icon';
 import {
   IconButtonWithoutBackground,
   TypographyMontserrat500
@@ -10,6 +9,7 @@ import { ModalItemWorking } from '../AllModals/ProfileModal/style';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { LogoutModal } from '../AllModals/LogoutModal/LogoutModal';
+import { PersonIcon } from '@/public/icons/Person.icon';
 
 export const PopoverButton = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -40,7 +40,7 @@ export const PopoverButton = () => {
 
   const buttons = [
     { name: 'My profile', function: myProfile },
-    { name: 'Setting', function: () => {} },
+    // { name: 'Setting', function: () => {} },
     { name: 'Exit', function: () => setOpenModal(true) }
   ];
 
@@ -55,7 +55,7 @@ export const PopoverButton = () => {
         onClick={handleClick}
         disableTouchRipple={true}
       >
-        <ExitIcon />
+        <PersonIcon />
       </IconButtonWithoutBackground>
       <Popover
         id={id}
