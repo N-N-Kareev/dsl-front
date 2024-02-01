@@ -6,7 +6,8 @@ export const updateScriptDraft = async (
   name: string,
   draftId: string,
   groupId: string,
-  currentDraft?: string
+  currentDraft?: string,
+  description?: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -29,7 +30,8 @@ export const updateScriptDraft = async (
           headers,
           body: JSON.stringify({
             name,
-            groupId
+            groupId,
+            description
           })
         }
       );
