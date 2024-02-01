@@ -127,7 +127,7 @@ export default function WidgetEditor() {
             justifyContent: 'left',
             margin: '0 40px 40px 40px',
             width: 'calc(100% - 80px)',
-            height: '100%',
+            height: 'calc(100vh-287px)',
             overflow: 'hidden'
           }}
         >
