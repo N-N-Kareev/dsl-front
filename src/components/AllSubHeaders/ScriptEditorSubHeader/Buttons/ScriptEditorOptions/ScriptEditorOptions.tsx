@@ -21,7 +21,9 @@ const ScriptEditorSelect = ({
   groups,
   groupName,
   openInfoModal,
-  setOpenInfoModal
+  setOpenInfoModal,
+  description,
+  setDescription
 }: {
   name: string;
   marginRight: string;
@@ -33,10 +35,10 @@ const ScriptEditorSelect = ({
   setGroupName: React.Dispatch<React.SetStateAction<string>>;
   openInfoModal: boolean;
   setOpenInfoModal: React.Dispatch<React.SetStateAction<boolean>>;
+  description: string;
+  setDescription: React.Dispatch<React.SetStateAction<string>>;
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [description, setDescription] = useState<string>('');
-
   const open = Boolean(anchorEl);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
