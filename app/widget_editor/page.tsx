@@ -127,7 +127,7 @@ export default function WidgetEditor() {
             justifyContent: 'left',
             margin: '0 40px 40px 40px',
             width: 'calc(100% - 80px)',
-            height: '100%',
+            height: 'calc(100vh-287px)',
             overflow: 'hidden'
           }}
         >
@@ -175,7 +175,7 @@ export default function WidgetEditor() {
                 </Stack>
                 <CodeMirrorComponentTiled
                   language={'HTML'}
-                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                  visualistation={widgetTemplateDraft.htmlRootUrl}
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
@@ -217,7 +217,7 @@ export default function WidgetEditor() {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                  visualistation={widgetTemplateDraft.htmlRootUrl}
                   codeInFile={cssContent}
                   editorType='text/css'
                 />
@@ -263,7 +263,7 @@ export default function WidgetEditor() {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                  visualistation={widgetTemplateDraft.htmlRootUrl}
                   codeInFile={jsContent}
                   editorType='text/javascript'
                 />
@@ -294,7 +294,7 @@ export default function WidgetEditor() {
                   <iframe
                     height={'100%'}
                     width={'100%'}
-                    srcDoc={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                    src={widgetTemplateDraft.htmlRootUrl}
                     onLoad={() => console.log('wait')}
                     style={{ border: 'none' }}
                   />
@@ -400,7 +400,7 @@ export default function WidgetEditor() {
                     }}
                   >
                     <CodeMirrorComponent
-                      visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                      visualistation={widgetTemplateDraft.htmlRootUrl}
                       language={editorMode}
                       editorType={editorType}
                       tiled={false}

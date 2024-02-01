@@ -66,7 +66,7 @@ const CodeMirrorComponent = ({
             fixedHeight !== undefined
               ? fixedHeight
               : tiled
-                ? 'calc(100vh - 600px)'
+                ? 'calc(calc(100vh - 335px) / 2)'
                 : 'calc(100vh - 405px)'
           }
         />
@@ -81,7 +81,7 @@ const CodeMirrorComponent = ({
             fixedHeight !== undefined
               ? fixedHeight
               : tiled
-                ? 'calc(100vh - 660px)'
+                ? 'calc(calc(100vh - 335px) / 2)'
                 : 'calc(100vh - 405px)'
           }
         />
@@ -96,7 +96,7 @@ const CodeMirrorComponent = ({
             fixedHeight !== undefined
               ? fixedHeight
               : tiled
-                ? 'calc(100vh - 660px)'
+                ? 'calc(calc(100vh - 335px) / 2)'
                 : 'calc(100vh - 405px)'
           }
         />
@@ -113,7 +113,7 @@ const CodeMirrorComponent = ({
           <iframe
             height={'100%'}
             width={'100%'}
-            srcDoc={visualistation}
+            src={visualistation}
             onLoad={() => console.log('wait')}
             style={{ border: 'none' }}
           ></iframe>

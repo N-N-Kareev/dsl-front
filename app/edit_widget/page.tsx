@@ -193,7 +193,7 @@ export default function EditWidget() {
                 </Stack>
                 <CodeMirrorComponentTiled
                   language={'HTML'}
-                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                  visualistation={widgetTemplateDraft.htmlRootUrl}
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
@@ -235,7 +235,7 @@ export default function EditWidget() {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                  visualistation={widgetTemplateDraft.htmlRootUrl}
                   codeInFile={cssContent}
                   editorType='text/css'
                 />
@@ -281,7 +281,7 @@ export default function EditWidget() {
                   setJsContent={setJsContent}
                   setCssContent={setCssContent}
                   setHtmlContent={setHtmlContent}
-                  visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                  visualistation={widgetTemplateDraft.htmlRootUrl}
                   codeInFile={jsContent}
                   editorType='text/javascript'
                 />
@@ -312,7 +312,7 @@ export default function EditWidget() {
                   <iframe
                     height={'100%'}
                     width={'100%'}
-                    srcDoc={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                    src={widgetTemplateDraft.htmlRootUrl}
                     onLoad={() => console.log('wait')}
                     style={{ border: 'none' }}
                   />
@@ -418,7 +418,7 @@ export default function EditWidget() {
                     }}
                   >
                     <CodeMirrorComponent
-                      visualistation={`${htmlContent}<script>${jsContent}</script><style>${cssContent}</style>`}
+                      visualistation={widgetTemplateDraft.htmlRootUrl}
                       language={editorMode}
                       editorType={editorType}
                       tiled={false}
