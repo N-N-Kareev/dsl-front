@@ -8,7 +8,7 @@ export const HeroIcon = (): JSX.Element => {
       xmlns='http://www.w3.org/2000/svg'
     >
       <path
-        stroke='white'
+        stroke='#ffffff80'
         strokeWidth='2'
         strokeLinecap='round'
         strokeLinejoin='round'

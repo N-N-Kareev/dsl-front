@@ -48,7 +48,7 @@ const DepartmentSubElementsConstructor = ({
         {
           path: '/404',
           icon: <ShakeHandsIcon />,
-          title: 'Dashboard 2 (Transacrions)',
+          title: 'Dashboard 2 (Transacrion)',
           subElements: [],
           position: 2
         },

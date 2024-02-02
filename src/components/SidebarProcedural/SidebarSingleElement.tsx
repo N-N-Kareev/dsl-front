@@ -29,7 +29,13 @@ export const SidebarSingleElement = ({
     'Tasks',
     'Tags',
     'Templates',
-    'List of template'
+    'List of template',
+    'Dashboard 1 (Agreements)',
+    'Dashboard 2 (Transacrion)',
+    'Create a template',
+    'Create a dashboard',
+    'Create storage',
+    'Library'
   ];
   const [openDepartmentModal, setOpenDepartmentModal] =
     useState<boolean>(false);
@@ -77,17 +83,13 @@ export const SidebarSingleElement = ({
     }
   };
   const router = useRouter();
-  const [url, setUrl] = useState<string>('');
 
   useEffect(() => {
-    const link = window.location.pathname;
     if (process.env.NODE_ENV !== 'production') {
-      setUrl(link);
       setSlicedPathName(pathname);
     }
 
     if (process.env.NODE_ENV === 'production') {
-      setUrl(link.replace('/lowcode', ''));
       setSlicedPathName(pathname.replace('/lowcode', ''));
     }
   }, [pathname, sidebarElement]);
