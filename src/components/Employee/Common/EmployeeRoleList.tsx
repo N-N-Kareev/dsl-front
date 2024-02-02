@@ -89,6 +89,7 @@ export const EmployeeRoleList = ({ openModal, value }: EmployeeRowProps) => {
             {roles.content?.map((item) => (
               <EmployeeRoleRow
                 key={item.id}
+                roleId={item.id}
                 role={item.name}
               />
             ))}

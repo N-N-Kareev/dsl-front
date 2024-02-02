@@ -36,9 +36,15 @@ export const widgetTemplateDraftSlice = createSlice({
     ) => {
       const { payload } = action;
       return (state = { ...payload });
+    },
+    widgetTemplateDraftReset: (
+      state,
+    ) => {
+      return (state = {} as WidgetTemplateDraft);
     }
+
   }
 });
 
-export const { widgetTemplateDraftCreate, widgetTemplateDraftUpdate } =
+export const { widgetTemplateDraftCreate, widgetTemplateDraftUpdate, widgetTemplateDraftReset } =
   widgetTemplateDraftSlice.actions;

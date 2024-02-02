@@ -44,7 +44,8 @@ const WidgetEditorSubHeader = ({
   widgetTemplateFiles,
   departmentId,
   openInfoModal,
-  setOpenInfoModal
+  setOpenInfoModal,
+  isNew
 }: Props) => {
   const [groupId, setGroupId] = useState<string>('');
   const [groupName, setGroupName] = useState<string>('');
@@ -105,6 +106,7 @@ const WidgetEditorSubHeader = ({
           setDisplaysOption={setDisplaysOption}
           openInfoModal={openInfoModal}
           setOpenInfoModal={setOpenInfoModal}
+          isNew={isNew}
         />
       </Stack>
       <Stack

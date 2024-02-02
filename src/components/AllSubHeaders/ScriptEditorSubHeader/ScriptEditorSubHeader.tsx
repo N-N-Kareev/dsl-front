@@ -27,7 +27,8 @@ const ScriptEditorSubHeader = ({
   content,
   editMode = false,
   openInfoModal,
-  setOpenInfoModal
+  setOpenInfoModal,
+  isNew
 }: ScriptEditorSubHeaderProps) => {
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
   const [name, setName] = useState<string>('');
@@ -100,6 +101,7 @@ const ScriptEditorSubHeader = ({
           marginRight={'16px'}
           description={description}
           setDescription={setDescription}
+          isNew={isNew}
         />
         <Box
           sx={{

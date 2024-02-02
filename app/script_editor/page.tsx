@@ -220,6 +220,7 @@ const ScriptEditor = () => {
         content={jsContent}
         openInfoModal={openInfoModal}
         setOpenInfoModal={setOpenInfoModal}
+        isNew={true}
       />
       <Box
         sx={{

@@ -119,6 +119,7 @@ export default function WidgetEditor() {
         widgetTemplateFiles={widgetTemplateFiles}
         openInfoModal={openInfoModal}
         setOpenInfoModal={setOpenInfoModal}
+        isNew={true}
       />
       {displaysOption ? (
         <Box

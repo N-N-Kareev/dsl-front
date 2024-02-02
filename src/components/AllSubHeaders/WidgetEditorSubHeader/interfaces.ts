@@ -24,4 +24,5 @@ export interface Props {
   departmentId: string | null;
   openInfoModal: boolean;
   setOpenInfoModal: React.Dispatch<React.SetStateAction<boolean>>;
+  isNew:boolean
 }

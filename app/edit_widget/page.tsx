@@ -15,14 +15,16 @@ import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
 import { getWidgetTemlateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
 import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { widgetTemplateDraftReset } from '@/src/store/counter/widgetTemplateDraftSlice';
 
 export default function EditWidget() {
+  const dispatch = useDispatch();
   const [jsContent, setJsContent] = useState<string>('');
   const [cssContent, setCssContent] = useState<string>('');
   const [htmlContent, setHtmlContent] = useState<string>('');
@@ -111,6 +113,11 @@ export default function EditWidget() {
     }
   }, [widgetTemplateFiles.content]);
 
+  useEffect(() => {
+    return () => {
+      dispatch(widgetTemplateDraftReset());
+    };
+  }, []);
   return (
     <>
       <WidgetEditorSubHeader
@@ -136,6 +143,7 @@ export default function EditWidget() {
         departmentId={departmentId}
         openInfoModal={openInfoModal}
         setOpenInfoModal={setOpenInfoModal}
+        isNew={false}
       />
       {displaysOption ? (
         <Box

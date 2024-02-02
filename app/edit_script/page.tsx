@@ -220,6 +220,7 @@ export default function EditScript() {
         content={jsContent}
         openInfoModal={openInfoModal}
         setOpenInfoModal={setOpenInfoModal}
+        isNew={false}
       />
       <Box
         sx={{
