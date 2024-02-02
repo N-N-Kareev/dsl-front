@@ -20,6 +20,7 @@ export interface ScriptOne {
 
 export interface ScriptAction {
   id: string;
+  containerStatus: string;
 }
 
 export const scriptOneSlice = createSlice({
@@ -32,15 +33,15 @@ export const scriptOneSlice = createSlice({
     },
     scriptOneStart: (state, action: PayloadAction<ScriptAction>) => {
       const { payload } = action;
-      state.containerStatus = 'COMPLETE';
+      state.containerStatus = payload.containerStatus;
     },
     scriptOnePause: (state, action: PayloadAction<ScriptAction>) => {
       const { payload } = action;
-      state.containerStatus = 'PAUSE_ERROR';
+      state.containerStatus = payload.containerStatus;
     },
     scriptOneStop: (state, action: PayloadAction<ScriptAction>) => {
       const { payload } = action;
-      state.containerStatus = 'STOP_ERROR';
+      state.containerStatus = payload.containerStatus;
     },
     scriptOneReset: (state) => {
       return (state = {} as ScriptOne);
