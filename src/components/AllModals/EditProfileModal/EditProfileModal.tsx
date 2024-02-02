@@ -312,10 +312,24 @@ export const EditProfileModal = ({
             <TextFieldConfCustom
               type='email'
               placeholder='Enter e-mail'
-              InputLabelProps={{ shrink: false, style: { height: '34px' } }}
+              InputLabelProps={{
+                shrink: false,
+                style: { height: '34px' },
+                sx: {}
+              }}
               variant='outlined'
-              inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+              inputProps={{
+                style: { height: '34px', padding: '0 14px' }
+              }}
               value={email}
+              sx={{
+                '& .Mui-disabled': {
+                  WebkitTextFillColor: 'white '
+                },
+                '& .MuiOutlinedInput-notchedOutline': {
+                  border: 'transparent'
+                }
+              }}
               disabled
             />
           </Stack>
@@ -358,6 +372,14 @@ export const EditProfileModal = ({
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               onChange={handleChangeRole}
               value={role}
+              sx={{
+                '& .Mui-disabled': {
+                  WebkitTextFillColor: 'white'
+                },
+                '& .MuiOutlinedInput-notchedOutline': {
+                  border: 'transparent'
+                }
+              }}
               disabled
             />
           </Stack>
