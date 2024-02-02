@@ -13,7 +13,6 @@ export const getWidgetSvg = async (
   const accessToken = sessionStorage.getItem('accessToken');
 if (!isNewWidget) {
     setUserAvatar('')
-    
 }
   if (!accessToken) {
     window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
