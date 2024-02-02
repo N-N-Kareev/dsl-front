@@ -1,18 +1,27 @@
 'use client';
 
 import { StyledBackdrop } from '@/public/style';
-import { Button, Modal, Popover } from '@mui/material';
+import { Avatar, Button, Modal, Popover } from '@mui/material';
 import { Box, Stack } from '@mui/system';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import {
+  TypographyMontserrat400,
+  TypographyMontserrat500
+} from '@/src/styles/muiStyledGlobal';
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { BlueButton } from '@/src/styles/muiStyledGlobal';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import { PlusInCircle } from '@/public/icons/PlusInCircle.icon';
 import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
-import { useState } from 'react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { ModalProps } from './interfaces';
 import { CreateGroupModal } from '@/src/components/AllModals/CreateGroupModal/CreateGroupModal';
+import backgroundImage from '../../../../../public/images/dashedBorder.png';
+import { UploadPhotoIcon } from '@/public/icons/UploadPhoto.icon';
+import { addWidgetSvg } from '@/src/requests/addWidgetSvg';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { getWidgetSvg } from '@/src/requests/getWidgetSvg';
 
 export const WidgetInfoModal = ({
   openModal,
@@ -27,8 +36,13 @@ export const WidgetInfoModal = ({
   groups,
   groupName,
   setGroupName,
-  groupType
+  groupType,
+  isNew
 }: ModalProps) => {
+  const widgetTemplateDraft = useSelector(
+    (state: State) => state.widgetTemplateDraft
+  );
+  const scriptDraft = useSelector((state: State) => state.scriptDraft);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [openCreateGroup, setOpenCreateGroup] = useState<boolean>(false);
 
@@ -41,9 +55,54 @@ export const WidgetInfoModal = ({
   const handleClose = () => {
     setAnchorEl(null);
   };
-
+  const [avatarId, setAvatarId] = useState<string>('');
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popper' : undefined;
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      const file = event.target.files[0];
+      if (isScript) {
+        addWidgetSvg(
+          file,
+          scriptDraft.sourceId,
+          scriptDraft.draftId,
+          setAvatarId,
+          isScript
+        );
+        return;
+      }
+      addWidgetSvg(
+        file,
+        widgetTemplateDraft.sourceId,
+        widgetTemplateDraft.draftId,
+        setAvatarId,
+        isScript
+      );
+    }
+  };
+  useEffect(() => {
+    if (isScript && !isNew && scriptDraft.sourceId && scriptDraft.draftId) {
+      getWidgetSvg(
+        scriptDraft.sourceId,
+        scriptDraft.draftId,
+        setAvatarId,
+        isScript
+      );
+      return;
+    }
+    if (!isNew && widgetTemplateDraft.sourceId && widgetTemplateDraft.draftId) {
+      getWidgetSvg(
+        widgetTemplateDraft.sourceId,
+        widgetTemplateDraft.draftId,
+        setAvatarId,
+        isScript
+      );
+    }
+  }, [
+    widgetTemplateDraft.lastModifiedTimestamp,
+    scriptDraft.lastModifiedTimestamp
+  ]);
 
   return (
     <Modal
@@ -91,6 +150,76 @@ export const WidgetInfoModal = ({
             <CrossIcon />
           </BlueButton>
         </Box>
+        <Stack
+          flexDirection={'column'}
+          gap={'12px'}
+          sx={{
+            width: '100%',
+            alignItems: 'center',
+            marginBottom: '24px'
+          }}
+        >
+          <input
+            type='file'
+            accept='image/svg+xml'
+            ref={fileInputRef}
+            style={{ display: 'none' }}
+            onChange={handleFileInputChange}
+          />
+          <Button
+            disableTouchRipple={true}
+            sx={{
+              flexDirection: 'column',
+              gap: '12px',
+              width: '140px',
+              height: '146px',
+              padding: 0,
+              textTransform: 'initial',
+              backgroundColor: 'transparent',
+              '&:acitve': {
+                backgroundColor: 'transparent'
+              },
+              '&:hover': {
+                backgroundColor: 'transparent'
+              }
+            }}
+            onClick={() => {
+              if (fileInputRef.current) {
+                fileInputRef.current.click();
+              }
+            }}
+          >
+            <TypographyMontserrat400 sx={{ fontSize: '14px' }}>
+              Upload SVG
+            </TypographyMontserrat400>
+
+            <Box>
+              {avatarId ? (
+                <Avatar
+                  src={avatarId}
+                  sx={{ width: '117px', height: '117px', borderRadius: '10px' }}
+                />
+              ) : (
+                <Stack
+                  flexDirection={'row'}
+                  sx={{
+                    width: '117px',
+                    height: '117px',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundSize: 'cover',
+                    backgroundRepeat: 'no-repeat',
+                    backgroundPosition: 'center',
+                    borderRadius: '10px',
+                    backgroundImage: `url(${backgroundImage.src})`
+                  }}
+                >
+                  <UploadPhotoIcon />
+                </Stack>
+              )}
+            </Box>
+          </Button>
+        </Stack>
         <Box sx={{ mt: '24px' }}>
           <Box sx={{ mb: '14px', width: '432px' }}>
             <TypographyMontserrat500 fontSize={'14px'}>

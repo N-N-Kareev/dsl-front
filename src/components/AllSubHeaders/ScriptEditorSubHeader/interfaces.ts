@@ -8,4 +8,5 @@ export interface ScriptEditorSubHeaderProps {
   groupDraftId?: string;
   openInfoModal: boolean;
   setOpenInfoModal: React.Dispatch<React.SetStateAction<boolean>>;
+  isNew:boolean
 }
