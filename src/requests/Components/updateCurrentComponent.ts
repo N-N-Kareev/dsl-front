@@ -1,11 +1,12 @@
 import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { Component } from "@/src/store/counter/componentSlice";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
 import { store } from "@/src/store/store";
 
 
 export const updateComponentDraft = async (
     componentDraftId: string,
-        name: string
+        data: Component
 ) => {
     console.log(componentDraftId)
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -27,7 +28,7 @@ export const updateComponentDraft = async (
         {
           method: 'PUT',
           headers,
-          body: JSON.stringify({name: name})
+          body: JSON.stringify({...data})
         }
       );
 

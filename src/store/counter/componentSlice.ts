@@ -20,8 +20,8 @@ export interface Component {
     data: string,
     generators: 
       {
-        eventType: eventType.CLICK,
-        action: action.SERVER_EVENT,
+        eventType: eventType.CLICK | '',
+        action: action.SERVER_EVENT | '',
         selector: string
       }[]
     

@@ -3,7 +3,6 @@
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { MoreMenuIcon } from '@/public/icons/MoreMenu.icon';
-import { Pagination } from '@/src/components/Pagination/Pagination';
 import {
   LightBlueIconButton,
   MediumMUIButton,
@@ -14,9 +13,9 @@ import {
   IconButtonWithoutBackground,
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
-import { Button, Modal, Popover } from '@mui/material';
+import { Modal, Popover } from '@mui/material';
 import { Box, Stack } from '@mui/system';
-import { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ModalItemWorking } from '../../ProfileModal/style';
 import { RemoveModal } from '../../RemoveModal/RemoveModal';
 import { StyledBackdrop } from '@/public/style';
@@ -29,6 +28,8 @@ import { updateComponentDraft } from '@/src/requests/Components/updateCurrentCom
 import { getComponents } from '@/src/store/actions/Component/getComponents';
 import { deleteComponentDraft } from '@/src/requests/Components/deleteComponent';
 import { SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
+import { CustomSelect } from './CustomSelect';
+import { Component } from '@/src/store/counter/componentSlice';
 
 interface EditConfigurationComponentsProps {
   draftId: string;
@@ -39,14 +40,46 @@ interface EditConfigurationComponentsProps {
 export const EditConfigurationComponents = (
   props: EditConfigurationComponentsProps
 ) => {
+  const component = useSelector((state: State) => state.component);
+
   const { draftId, handleCloseModal, openModal } = props;
+  const {
+    control,
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors }
+  } = useForm<Component>({
+    defaultValues: {
+      name: component.name ? component.name : component.name,
+      description: component.description ? component.description : '',
+      selector: component.selector ? component.selector : '',
+      handler: component.handler ? component.handler : '',
+      cssClass: component.cssClass ? component.cssClass : '',
+      data: component.data ? component.data : '',
+      generators: component.generators
+        ? component.generators
+        : [
+            {
+              eventType: '',
+              action: '',
+              selector: ''
+            }
+          ]
+    }
+  });
+
   const widgetTemplateDraft = useSelector(
     (state: State) => state.widgetTemplateDraft
   );
-  const component = useSelector((state: State) => state.component);
+
+  useEffect(() => {
+    reset(component);
+  }, [component]);
   useEffect(() => {
     if (draftId) {
       store.dispatch(getCurrentComponent(draftId));
+      reset(component);
     }
   }, [draftId]);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -56,15 +89,15 @@ export const EditConfigurationComponents = (
   const handleClose = () => {
     setAnchorEl(null);
   };
-
-  const handleSave = async () => {
+  const handleSave = async (data: Component) => {
     if (draftId) {
-      await updateComponentDraft(draftId, name);
+      await updateComponentDraft(draftId, data);
       store.dispatch(getCurrentComponent(draftId));
       store.dispatch(getComponents(widgetTemplateDraft.draftId));
       return;
     }
-    await createComponentDraft(widgetTemplateDraft.draftId, name);
+
+    await createComponentDraft(widgetTemplateDraft.draftId, data);
     store.dispatch(getComponents(widgetTemplateDraft.draftId));
   };
   const handleDelete = async () => {
@@ -74,50 +107,14 @@ export const EditConfigurationComponents = (
       handleCloseModal();
     }
   };
+
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popper' : undefined;
-  interface Inputs {
-    name: string;
-    description: string;
-    selector: string;
-    handler: string;
-    cssClass: string;
-    data: string;
-    generators: {
-      eventType: string;
-      action: string;
-      selector: string;
-    }[];
-  }
-  const {
-    control,
-    register,
-    handleSubmit,
-    formState: { errors }
-  } = useForm<Inputs>({
-    defaultValues: {
-      name: '',
-      description: '',
-      selector: '',
-      handler: '',
-      cssClass: '',
-      data: '',
-      generators: [
-        {
-          eventType: '',
-          action: '',
-          selector: ''
-        }
-      ]
-    }
-  });
-
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'generators'
   });
-  const onSubmit: SubmitHandler<Inputs> = (data) => console.log(data);
-
+  const onSubmit: SubmitHandler<Component> = (data) => handleSave(data);
   return (
     <Modal
       open={openModal}
@@ -145,43 +142,44 @@ export const EditConfigurationComponents = (
           sx={{ height: '100%', pt: '10px', width: '100%' }}
         >
           <Stack gap={'24px'}>
-            <Stack
-              direction={'row'}
-              justifyContent={'space-between'}
-            >
-              <TypographyMontserrat500 fontSize={'16px'}>
-                {component.name}
-              </TypographyMontserrat500>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              {' '}
               <Stack
                 direction={'row'}
-                gap={'14px'}
+                justifyContent={'space-between'}
               >
-                <SimpleMUIButton
-                  sx={{ height: '44px' }}
-                  onClick={handleDelete}
+                <TypographyMontserrat500 fontSize={'16px'}>
+                  {component.name}
+                </TypographyMontserrat500>
+                <Stack
+                  direction={'row'}
+                  gap={'14px'}
                 >
-                  <TypographyMontserrat500 fontSize={'16px'}>
-                    Remove
-                  </TypographyMontserrat500>
-                </SimpleMUIButton>
-                <MediumMUIButton
-                  sx={{ borderRadius: '6px' }}
-                  onClick={handleSave}
-                >
-                  <TypographyMontserrat500 fontSize={'16px'}>
-                    Save
-                  </TypographyMontserrat500>
-                </MediumMUIButton>
-                <SimpleMUIButton
-                  isicon
-                  verysmall
-                  onClick={handleCloseModal}
-                >
-                  <CrossIcon />
-                </SimpleMUIButton>
+                  <SimpleMUIButton
+                    sx={{ height: '44px' }}
+                    onClick={handleDelete}
+                  >
+                    <TypographyMontserrat500 fontSize={'16px'}>
+                      Remove
+                    </TypographyMontserrat500>
+                  </SimpleMUIButton>
+                  <MediumMUIButton
+                    sx={{ borderRadius: '6px' }}
+                    type='submit'
+                  >
+                    <TypographyMontserrat500 fontSize={'16px'}>
+                      Save
+                    </TypographyMontserrat500>
+                  </MediumMUIButton>
+                  <SimpleMUIButton
+                    isicon
+                    verysmall
+                    onClick={handleCloseModal}
+                  >
+                    <CrossIcon />
+                  </SimpleMUIButton>
+                </Stack>
               </Stack>
-            </Stack>
-            <form onSubmit={handleSubmit(onSubmit)}>
               <Stack
                 sx={{
                   overflow: 'auto',
@@ -487,20 +485,19 @@ export const EditConfigurationComponents = (
                           <TypographyMontserrat500 fontSize={'14px'}>
                             {'event_type'}
                           </TypographyMontserrat500>
-                          <TextFieldConfCustom
+
+                          <CustomSelect
+                            selected={
+                              component.generators?.length
+                                ? component.generators[index]?.eventType
+                                : ''
+                            }
+                            menuItem={['CLICK']}
                             key={field.id}
-                            placeholder='Enter event_type'
-                            InputLabelProps={{
-                              shrink: false,
-                              style: { height: '34px' }
-                            }}
-                            variant='outlined'
-                            inputProps={{
-                              style: { height: '34px', padding: '0 14px' }
-                            }}
                             {...register(`generators.${index}.eventType`)}
                           />
                         </Stack>
+
                         <Stack
                           flexDirection={'column'}
                           sx={{ gap: '6px', marginTop: '6px' }}
@@ -508,16 +505,14 @@ export const EditConfigurationComponents = (
                           <TypographyMontserrat500 fontSize={'14px'}>
                             {'action'}
                           </TypographyMontserrat500>
-                          <TextFieldConfCustom
-                            placeholder='Enter action'
-                            InputLabelProps={{
-                              shrink: false,
-                              style: { height: '34px' }
-                            }}
-                            variant='outlined'
-                            inputProps={{
-                              style: { height: '34px', padding: '0 14px' }
-                            }}
+                          <CustomSelect
+                            selected={
+                              component.generators?.length
+                                ? component.generators[index]?.action
+                                : ''
+                            }
+                            menuItem={['SERVER_EVENT']}
+                            key={field.id}
                             {...register(`generators.${index}.action`)}
                           />
                         </Stack>
@@ -546,7 +541,6 @@ export const EditConfigurationComponents = (
                   </Stack>
                 </Box>
               </Stack>
-              <Button type='submit'> asdasd</Button>
             </form>
           </Stack>
 

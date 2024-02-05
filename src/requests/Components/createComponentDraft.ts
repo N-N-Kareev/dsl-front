@@ -1,11 +1,12 @@
 import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { Component } from "@/src/store/counter/componentSlice";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
 import { store } from "@/src/store/store";
 
 
 export const createComponentDraft = async (
         widgetTemplateDraft: string,
-        name: string
+        data: Component
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -19,18 +20,17 @@ export const createComponentDraft = async (
       'Content-Type': 'application/json'
     };
 
-
+console.log(JSON.stringify({data}))
     try {
       const response: Response = await fetch(
         `${API_URL}/widget_template_drafts/${widgetTemplateDraft}/components`,
         {
           method: 'POST',
           headers,
-          body: JSON.stringify({name: name})
+          body: JSON.stringify({...data})
         }
       );
 
-   
     } catch (e) {
       store.dispatch(
         openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
