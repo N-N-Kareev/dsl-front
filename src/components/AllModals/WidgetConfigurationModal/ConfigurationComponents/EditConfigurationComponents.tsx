@@ -30,6 +30,7 @@ import { deleteComponentDraft } from '@/src/requests/Components/deleteComponent'
 import { SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
 import { CustomSelect } from './CustomSelect';
 import { Component } from '@/src/store/counter/componentSlice';
+import { PopoverComponentButton } from './PopoverButton';
 
 interface EditConfigurationComponentsProps {
   draftId: string;
@@ -82,13 +83,7 @@ export const EditConfigurationComponents = (
       reset(component);
     }
   }, [draftId]);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(anchorEl ? null : event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
+
   const handleSave = async (data: Component) => {
     if (draftId) {
       await updateComponentDraft(draftId, data);
@@ -108,8 +103,6 @@ export const EditConfigurationComponents = (
     }
   };
 
-  const open = Boolean(anchorEl);
-  const id = open ? 'simple-popper' : undefined;
   const { fields, append, remove } = useFieldArray({
     control,
     name: 'generators'
@@ -412,71 +405,13 @@ export const EditConfigurationComponents = (
                         >
                           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
                             events
-                          </TypographyMontserrat500>
-                          <LightBlueIconButton
-                            disableTouchRipple={true}
-                            onClick={(e) => handleClick(e)}
-                          >
-                            <MoreMenuIcon />
-                          </LightBlueIconButton>
+                          </TypographyMontserrat500>{' '}
+                          <PopoverComponentButton
+                            append={append}
+                            remove={remove}
+                            index={index}
+                          />
                         </Stack>
-                        <Popover
-                          id={id}
-                          open={open}
-                          anchorEl={anchorEl}
-                          onClose={handleClose}
-                          anchorOrigin={{
-                            vertical: 'bottom',
-                            horizontal: 'left'
-                          }}
-                          PaperProps={{
-                            sx: {
-                              backgroundColor: 'transparent'
-                            }
-                          }}
-                        >
-                          <Stack
-                            flexDirection={'column'}
-                            sx={{
-                              width: '150px',
-                              padding: '12px 0',
-                              borderRadius: '10px',
-                              backgroundColor: 'rgba(16, 22, 28)',
-                              border: '1px solid rgba(255, 255, 255, 0.15)'
-                            }}
-                          >
-                            {['Append', 'Remove'].map((item) => (
-                              <ModalItemWorking
-                                selected={false}
-                                key={item}
-                                onClick={(e) => {
-                                  handleClick(e);
-                                  if (item === 'Append') {
-                                    append({
-                                      eventType: '',
-                                      action: '',
-                                      selector: ''
-                                    });
-                                  } else {
-                                    remove(index);
-                                  }
-                                }}
-                                sx={{
-                                  cursor: 'pointer',
-                                  p: '10px 0px 10px 24px',
-                                  textTransform: 'capitalize'
-                                }}
-                              >
-                                <TypographyMontserrat500
-                                  noWrap
-                                  sx={{ fontSize: '14px', lineHeight: 1 }}
-                                >
-                                  {item}
-                                </TypographyMontserrat500>
-                              </ModalItemWorking>
-                            ))}
-                          </Stack>
-                        </Popover>
 
                         <Stack
                           flexDirection={'column'}

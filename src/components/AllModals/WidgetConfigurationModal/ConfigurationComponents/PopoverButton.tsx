@@ -3,10 +3,17 @@ import { LightBlueIconButton } from '@/src/styles/muiButtonStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Popover } from '@mui/material';
 import { Stack } from '@mui/system';
-import { useState } from 'react';
+import { Component, useState } from 'react';
 import { ModalItemWorking } from '../../ProfileModal/style';
+import { UseFieldArrayAppend, UseFieldArrayRemove } from 'react-hook-form';
 
-export const PopoverComponentButton = ({ append, remove }) => {
+interface Props {
+  append: UseFieldArrayAppend;
+  remove: UseFieldArrayRemove;
+  index: number;
+}
+
+export const PopoverComponentButton = ({ append, remove, index }: Props) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
@@ -19,7 +26,6 @@ export const PopoverComponentButton = ({ append, remove }) => {
 
   return (
     <>
-      {' '}
       <LightBlueIconButton
         disableTouchRipple={true}
         onClick={(e) => handleClick(e)}
