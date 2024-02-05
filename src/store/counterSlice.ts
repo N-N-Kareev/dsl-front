@@ -21,6 +21,8 @@ import { snackBarSlice } from './counter/snackBarSlice';
 import { roleSlice } from './counter/roleSlice';
 import { activityMetadataSlice } from './counter/activityMetadataSlice';
 import { groupsSlice } from './counter/groupSlice';
+import { ComponentListSlice } from './counter/componentListSlice';
+import { ComponentSlice } from './counter/componentSlice';
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -44,5 +46,7 @@ export const rootReducer = combineReducers({
   snackBar: snackBarSlice.reducer,
   role: roleSlice.reducer,
   activityMetadata: activityMetadataSlice.reducer,
-  groups: groupsSlice.reducer
+  groups: groupsSlice.reducer,
+  componentList: ComponentListSlice.reducer,
+  component:ComponentSlice.reducer 
 });

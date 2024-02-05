@@ -1,8 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-
-import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
+import { useEffect, useState } from 'react';
 import { Box, Stack } from '@mui/material';
 import {
   BlueLink,
@@ -10,9 +8,16 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { MediumMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { CrossIcon } from '@/public/icons/Cross.icon';
-import { Pagination } from '../../../Pagination/Pagination';
 import { EditConfigurationComponents } from './EditConfigurationComponents';
 import { PlusIcon } from '@/public/icons/Plus.icon';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { getComponents } from '@/src/store/actions/Component/getComponents';
+import { store } from '@/src/store/store';
+import { resetComponent } from '@/src/store/counter/componentSlice';
+import { saveWidgetTemplate } from '@/src/requests/Components/saveWidgetTemplate';
+import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
+import { useSearchParams } from 'next/navigation';
 
 interface ConfigurationComponentsModeProps {
   handleClose: () => void;
@@ -21,14 +26,28 @@ interface ConfigurationComponentsModeProps {
 const ConfigurationComponentsMode = ({
   handleClose
 }: ConfigurationComponentsModeProps): JSX.Element => {
-  const [openList, setOpenList] = useState<boolean>(true);
-  const listOfComponents = ['Component#1', 'Component#2', 'Component#3'];
-  const [page, setPage] = useState(1);
-  const [openEdit, setOpenEdit] = useState(false);
-  const [component, setComponent] = useState('');
-  const handleChange = (_: React.ChangeEvent<unknown>, value: number) => {
-    setPage(value);
+  const searchParams = useSearchParams();
+
+  const widgetId = searchParams.get('widgetTemplateId');
+  const depId = searchParams.get('departmentId');
+
+  const [draftId, setDraftId] = useState('');
+  const [openModal, setOpenModal] = useState(false);
+  const widgetTemplateDraft = useSelector(
+    (state: State) => state.widgetTemplateDraft
+  );
+  useEffect(() => {
+    store.dispatch(getComponents(widgetTemplateDraft.draftId));
+  }, []);
+  const componentList = useSelector((state: State) => state.componentList);
+
+  const handleCloseModal = () => {
+    setOpenModal(false);
+    store.dispatch(resetComponent());
+    setDraftId('');
   };
+
+  // store.dispatch(createWidgetTemplateDraft(departmentId, widgetTemplateId));
 
   return (
     <Box
@@ -40,347 +59,134 @@ const ConfigurationComponentsMode = ({
         padding: '16px 20px',
         position: 'relative',
         overflowX: 'hidden',
-        overflowY: openList ? 'scroll' : 'hidden',
-        '&::-webkit-scrollbar': {
-          width: '1px'
-        },
-        '&::-webkit-scrollbar-thumb': {
-          width: '1px',
-          height: '38px',
-          background: '#FFF'
-        },
-        '&::-webkit-scrollbar-track': {
-          backgroundColor: '#23272B'
-        },
-        '&::-webkit-scrollbar-button': {
-          backgroundColor: 'transparent'
-        }
+        overflowY: 'hidden'
       }}
     >
       <Stack
         justifyContent={'space-between'}
         sx={{ height: '100%' }}
       >
-        {openEdit ? (
-          <EditConfigurationComponents
-            handleModalClose={handleClose}
-            component={component}
-          />
-        ) : (
-          <>
+        <EditConfigurationComponents
+          openModal={openModal}
+          handleCloseModal={handleCloseModal}
+          draftId={draftId}
+        />
+
+        <>
+          <Stack
+            gap={'24px'}
+            sx={{ pt: '10px' }}
+          >
             <Stack
-              gap={'24px'}
-              sx={{ pt: '10px' }}
+              direction={'row'}
+              justifyContent={'space-between'}
             >
+              <TypographyMontserrat500 fontSize={'16px'}>
+                Widgets
+              </TypographyMontserrat500>
               <Stack
                 direction={'row'}
-                justifyContent={'space-between'}
+                gap={'14px'}
               >
-                <TypographyMontserrat500 fontSize={'16px'}>
-                  Widgets
-                </TypographyMontserrat500>
-                <Stack
-                  direction={'row'}
-                  gap={'14px'}
+                <MediumMUIButton
+                  sx={{ borderRadius: '6px' }}
+                  onClick={async () => {
+                    await saveWidgetTemplate(widgetTemplateDraft.draftId);
+                    if (depId && widgetId) {
+                      store.dispatch(
+                        createWidgetTemplateDraft(depId, widgetId)
+                      );
+                    }
+                  }}
                 >
-                  <MediumMUIButton sx={{ borderRadius: '6px' }}>
-                    <TypographyMontserrat500 fontSize={'16px'}>
-                      Save
-                    </TypographyMontserrat500>
-                  </MediumMUIButton>
-                  <SimpleMUIButton
-                    isicon
-                    verysmall
-                    onClick={() => handleClose()}
-                  >
-                    <CrossIcon />
-                  </SimpleMUIButton>
-                </Stack>
+                  <TypographyMontserrat500 fontSize={'16px'}>
+                    Save
+                  </TypographyMontserrat500>
+                </MediumMUIButton>
+                <SimpleMUIButton
+                  isicon
+                  verysmall
+                  onClick={() => handleClose()}
+                >
+                  <CrossIcon />
+                </SimpleMUIButton>
               </Stack>
-
-              {page === 1 && (
-                <Stack flexDirection={'column'}>
-                  <Stack
-                    flexDirection={'column'}
-                    sx={{
-                      width: '100%',
-                      borderRadius: '6px',
-                      gap: '6px',
-                      marginBottom: '14px'
-                    }}
-                  >
-                    <TypographyMontserrat500 fontSize={'14px'}>
-                      Widget name
-                    </TypographyMontserrat500>
-                    <TextFieldConfCustom
-                      placeholder='Enter widget name'
-                      InputLabelProps={{
-                        shrink: false,
-                        style: { height: '34px' }
-                      }}
-                      variant='outlined'
-                      inputProps={{
-                        style: { height: '34px', padding: '0 14px' }
-                      }}
-                    />
-                  </Stack>
-                  <Stack
-                    flexDirection={'column'}
-                    sx={{
-                      width: '100%',
-                      borderRadius: '6px',
-                      gap: '6px',
-                      marginBottom: '14px'
-                    }}
-                  >
-                    <TypographyMontserrat500 fontSize={'14px'}>
-                      Group
-                    </TypographyMontserrat500>
-                    <TextFieldConfCustom
-                      placeholder='Enter group'
-                      InputLabelProps={{
-                        shrink: false,
-                        style: { height: '34px' }
-                      }}
-                      variant='outlined'
-                      inputProps={{
-                        style: { height: '34px', padding: '0 14px' }
-                      }}
-                    />
-                  </Stack>
-                  <Stack
-                    flexDirection={'column'}
-                    sx={{
-                      width: '100%',
-                      borderRadius: '6px',
-                      gap: '6px',
-                      marginBottom: '14px'
-                    }}
-                  >
-                    <TypographyMontserrat500 fontSize={'14px'}>
-                      ID
-                    </TypographyMontserrat500>
-                    <TextFieldConfCustom
-                      placeholder='Enter ID'
-                      InputLabelProps={{
-                        shrink: false,
-                        style: { height: '34px' }
-                      }}
-                      variant='outlined'
-                      inputProps={{
-                        style: { height: '34px', padding: '0 14px' }
-                      }}
-                    />
-                  </Stack>
-                  <Stack
-                    flexDirection={'column'}
-                    sx={{
-                      width: '100%',
-                      borderRadius: '6px',
-                      gap: '6px'
-                    }}
-                  >
-                    <TypographyMontserrat500 fontSize={'14px'}>
-                      {'Main description'}
-                    </TypographyMontserrat500>
-                    <Box
-                      sx={{
-                        width: 'calc(100% - 28px)',
-                        borderRadius: '6px',
-                        padding: '14px',
-                        backgroundColor: '#FFFFFF26',
-                        marginBottom: '14px'
-                      }}
-                    >
-                      <Stack
-                        flexDirection={'column'}
-                        sx={{ gap: '14px' }}
-                      >
-                        <Stack
-                          flexDirection={'column'}
-                          sx={{ gap: '6px' }}
-                        >
-                          <TypographyMontserrat500 fontSize={'14px'}>
-                            {'SVG'}
-                          </TypographyMontserrat500>
-                          <TextFieldConfCustom
-                            placeholder='Enter SVG'
-                            InputLabelProps={{
-                              shrink: false,
-                              style: { height: '34px' }
-                            }}
-                            variant='outlined'
-                            inputProps={{
-                              style: { height: '34px', padding: '0 14px' }
-                            }}
-                          />
-                        </Stack>
-                        <Stack
-                          flexDirection={'column'}
-                          sx={{ gap: '6px' }}
-                        >
-                          <TypographyMontserrat500 fontSize={'14px'}>
-                            {'Header'}
-                          </TypographyMontserrat500>
-                          <TextFieldConfCustom
-                            placeholder='Enter header'
-                            InputLabelProps={{
-                              shrink: false,
-                              style: { height: '34px' }
-                            }}
-                            variant='outlined'
-                            inputProps={{
-                              style: { height: '34px', padding: '0 14px' }
-                            }}
-                          />
-                        </Stack>
-                        <Stack
-                          flexDirection={'column'}
-                          sx={{ gap: '6px' }}
-                        >
-                          <TypographyMontserrat500 fontSize={'14px'}>
-                            {'Picture'}
-                          </TypographyMontserrat500>
-                          <TextFieldConfCustom
-                            placeholder='Enter picture'
-                            InputLabelProps={{
-                              shrink: false,
-                              style: { height: '34px' }
-                            }}
-                            variant='outlined'
-                            inputProps={{
-                              style: { height: '34px', padding: '0 14px' }
-                            }}
-                          />
-                        </Stack>
-                        <Stack
-                          flexDirection={'column'}
-                          sx={{ gap: '6px' }}
-                        >
-                          <TypographyMontserrat500 fontSize={'14px'}>
-                            {'Description'}
-                          </TypographyMontserrat500>
-                          <TextFieldConfCustom
-                            placeholder='Enter description'
-                            InputLabelProps={{
-                              shrink: false,
-                              style: { height: '34px' }
-                            }}
-                            variant='outlined'
-                            inputProps={{
-                              style: { height: '34px', padding: '0 14px' }
-                            }}
-                          />
-                        </Stack>
-                      </Stack>
-                    </Box>
-                  </Stack>
-                </Stack>
-              )}
-              {page === 2 && (
-                <>
-                  <Stack
-                    flexDirection={'column'}
-                    sx={{ gap: '6px' }}
-                  >
-                    <TypographyMontserrat500 fontSize={'14px'}>
-                      {'CSS UI widgets'}
-                    </TypographyMontserrat500>
-                    <TextFieldConfCustom
-                      placeholder='Enter css ui widgets'
-                      InputLabelProps={{
-                        shrink: false,
-                        style: { height: '34px' }
-                      }}
-                      variant='outlined'
-                      inputProps={{
-                        style: { height: '34px', padding: '0 14px' }
-                      }}
-                    />
-                  </Stack>
-
-                  <Stack
-                    flexDirection={'column'}
-                    sx={{ gap: '14px' }}
-                  >
-                    <Stack
-                      flexDirection={'column'}
-                      sx={{ gap: '6px' }}
-                    >
-                      <TypographyMontserrat500 fontSize={'14px'}>
-                        {'Filter'}
-                      </TypographyMontserrat500>
-                      <TextFieldConfCustom
-                        placeholder='Enter filter'
-                        InputLabelProps={{
-                          shrink: false,
-                          style: { height: '34px' }
-                        }}
-                        variant='outlined'
-                        inputProps={{
-                          style: { height: '34px', padding: '0 14px' }
-                        }}
-                      />
-                    </Stack>
-                  </Stack>
-                  <Stack
-                    flexDirection={'column'}
-                    sx={{ gap: '4px' }}
-                  >
-                    <TypographyMontserrat500
-                      fontSize={'14px'}
-                      sx={{ mb: '24px' }}
-                    >
-                      {'List of components'}
-                    </TypographyMontserrat500>
-
-                    {listOfComponents.map((item, index) => (
-                      <Stack
-                        justifyContent={'center'}
-                        key={index}
-                        sx={{
-                          height: '64px',
-                          background: 'rgba(16, 22, 28, 0.50)',
-                          pl: '14px'
-                        }}
-                      >
-                        <BlueLink
-                          sx={{ '&:hover': { cursor: 'pointer' } }}
-                          onClick={() => {
-                            setOpenEdit((prev) => !prev);
-                            setComponent(item);
-                          }}
-                        >
-                          {item}
-                        </BlueLink>
-                      </Stack>
-                    ))}
-                    <MediumMUIButton
-                      sx={{
-                        width: '100%',
-                        borderRadius: '0px 0px 6px 6px',
-                        gap: '8px'
-                      }}
-                    >
-                      <PlusIcon></PlusIcon>
-                      <TypographyMontserrat500 fontSize={'16px'}>
-                        {'Add new component'}
-                      </TypographyMontserrat500>
-                    </MediumMUIButton>
-                  </Stack>
-                </>
-              )}
             </Stack>
 
             <Stack>
-              <Pagination
-                totalElements={20}
-                handleChange={handleChange}
-                disableArrow
-              />
+              <TypographyMontserrat500
+                fontSize={'14px'}
+                sx={{ mb: '24px' }}
+              >
+                {'List of components'}
+              </TypographyMontserrat500>
+              <Stack
+                sx={{
+                  height: '550px',
+                  overflow: 'auto',
+                  '&::-webkit-scrollbar': {
+                    width: '4px'
+                  },
+                  '&::-webkit-scrollbar-track': {
+                    background: 'transparent'
+                  },
+                  '&::-webkit-scrollbar-thumb': {
+                    backgroundColor: '#D9D9D9',
+                    borderRadius: '8px'
+                  },
+                  scrollbarWidth: 'thin',
+                  scrollbarColor: 'rgba(0,0,0,.1) transparent'
+                }}
+              >
+                <Stack
+                  flexDirection={'column'}
+                  sx={{
+                    gap: '4px'
+                  }}
+                >
+                  {componentList.map((item) => (
+                    <Stack
+                      justifyContent={'center'}
+                      sx={{
+                        height: '64px',
+                        background: 'rgba(16, 22, 28, 0.50)',
+                        pl: '14px'
+                      }}
+                      key={item.draftId}
+                    >
+                      <BlueLink
+                        sx={{ '&:hover': { cursor: 'pointer' } }}
+                        onClick={() => {
+                          setDraftId(item.draftId);
+                          setOpenModal((prev) => !prev);
+                        }}
+                      >
+                        {item.name}
+                      </BlueLink>
+                    </Stack>
+                  ))}
+                </Stack>{' '}
+              </Stack>{' '}
+              <MediumMUIButton
+                sx={{
+                  width: '100%',
+                  borderRadius: '0px 0px 6px 6px',
+                  gap: '8px'
+                }}
+                onClick={() => {
+                  setOpenModal(true);
+                  store.dispatch(resetComponent());
+                  setDraftId('');
+                }}
+              >
+                <PlusIcon></PlusIcon>
+                <TypographyMontserrat500 fontSize={'16px'}>
+                  {'Add new component'}
+                </TypographyMontserrat500>
+              </MediumMUIButton>
             </Stack>
-          </>
-        )}
+          </Stack>
+        </>
       </Stack>
     </Box>
   );

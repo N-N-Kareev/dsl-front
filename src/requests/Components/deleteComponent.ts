@@ -1,0 +1,39 @@
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { store } from "@/src/store/store";
+
+
+export const deleteComponentDraft = async (
+    componentDraftId: string,
+) => {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  const accessToken = sessionStorage.getItem('accessToken');
+
+  if (!accessToken) {
+    window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
+    return null;
+  } else {
+    const headers = {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    };
+
+
+    try {
+      const response: Response = await fetch(
+        `${API_URL}/component_drafts/${componentDraftId}`,
+        {
+          method: 'DELETE',
+          headers,
+          body: JSON.stringify({name: name})
+        }
+      );
+    
+    } catch (e) {
+      store.dispatch(
+        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+      );
+      return console.log(e);
+    }
+  }
+};

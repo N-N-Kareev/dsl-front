@@ -1,6 +1,7 @@
 import { ActivitieData } from './counter/activitiesSlice';
 import { ActivityMetadata } from './counter/activityMetadataSlice';
 import { Company } from './counter/companySlice';
+import { Component } from './counter/componentSlice';
 import { DashboardsData } from './counter/dashboardsSlice';
 import { Department } from './counter/departmentsSlice';
 import { GroupData } from './counter/groupSlice';
@@ -44,6 +45,8 @@ export interface State {
   role: Role;
   activityMetadata: ActivityMetadata;
   groups: GroupData;
+  componentList: Component[];
+  component:  Component
 }
 
 export const initialState: State = {
@@ -68,5 +71,7 @@ export const initialState: State = {
   snackBar: {} as SnackBar,
   role: {} as Role,
   activityMetadata: {} as ActivityMetadata,
-  groups: {} as GroupData
+  groups: {} as GroupData,
+  componentList: [],
+  component: {} as Component
 };
