@@ -27,7 +27,6 @@ import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById
 import { TabScriptItem } from '../script_editor/interfaces';
 
 export default function EditScript() {
-  const [editorMode, setEditorMode] = useState<string>('Startup Script');
   const [jsContent, setJsContent] = useState<string>('');
   const searchParams = useSearchParams();
   const scriptId = searchParams.get('scriptId');

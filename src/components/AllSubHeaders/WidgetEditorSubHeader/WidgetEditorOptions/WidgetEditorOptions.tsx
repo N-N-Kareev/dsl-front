@@ -26,7 +26,8 @@ const WidgetEditorOptions = ({
   setGroupName,
   openInfoModal,
   setOpenInfoModal,
-  isNew
+  isNew,
+  handleSave
 }: Props) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -71,6 +72,7 @@ const WidgetEditorOptions = ({
         groupName={groupName}
         setGroupName={setGroupName}
         isNew={isNew}
+        handleSave={handleSave}
       />
       <Button
         id='widgetEditorOptions-btn'

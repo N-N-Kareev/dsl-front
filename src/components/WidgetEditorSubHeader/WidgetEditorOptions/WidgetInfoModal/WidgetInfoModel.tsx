@@ -11,7 +11,7 @@ import { CrossIcon } from '@/public/icons/Cross.icon';
 import { BlueButton } from '@/src/styles/muiStyledGlobal';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import { PlusInCircle } from '@/public/icons/PlusInCircle.icon';
-import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
+import { MediumMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { ModalProps } from './interfaces';
@@ -37,7 +37,8 @@ export const WidgetInfoModal = ({
   groupName,
   setGroupName,
   groupType,
-  isNew
+  isNew,
+  handleSave
 }: ModalProps) => {
   const widgetTemplateDraft = useSelector(
     (state: State) => state.widgetTemplateDraft
@@ -422,6 +423,17 @@ export const WidgetInfoModal = ({
               </Stack>
             </Stack>
           </Popover>
+
+          <Stack alignItems={'flex-end'}>
+            <MediumMUIButton
+              sx={{ height: '44px' }}
+              onClick={handleSave}
+            >
+              <TypographyMontserrat500 fontSize={'16px'}>
+                Save
+              </TypographyMontserrat500>
+            </MediumMUIButton>
+          </Stack>
         </Box>
       </Box>
     </Modal>

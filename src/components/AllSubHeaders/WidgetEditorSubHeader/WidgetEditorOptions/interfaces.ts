@@ -15,5 +15,6 @@ export interface Props {
   setGroupName: React.Dispatch<React.SetStateAction<string>>;
   openInfoModal: boolean;
   setOpenInfoModal: React.Dispatch<React.SetStateAction<boolean>>;
-  isNew: boolean
+  isNew: boolean;
+  handleSave: ()=> void
 }

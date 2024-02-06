@@ -24,7 +24,8 @@ const ScriptEditorSelect = ({
   setOpenInfoModal,
   description,
   setDescription,
-  isNew
+  isNew,
+  handleSave
 }: {
   name: string;
   marginRight: string;
@@ -39,6 +40,7 @@ const ScriptEditorSelect = ({
   description: string;
   setDescription: React.Dispatch<React.SetStateAction<string>>;
   isNew: boolean;
+  handleSave: () => void;
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -84,6 +86,7 @@ const ScriptEditorSelect = ({
         openModal={openInfoModal}
         handleCloseModal={handleCloseInfoModal}
         isNew={isNew}
+        handleSave={handleSave}
       />
       <Button
         id='scriptEditorOptions-btn'
