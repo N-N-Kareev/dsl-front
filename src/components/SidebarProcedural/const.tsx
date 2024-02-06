@@ -101,13 +101,13 @@ const DepartmentSubElementsConstructor = ({
           position: 2,
           subElements: []
         },
-        {
-          path: '/404',
-          icon: <ProjectIcon />,
-          title: 'List of template',
-          position: 2,
-          subElements: []
-        },
+        // {
+        //   path: '/404',
+        //   icon: <ProjectIcon />,
+        //   title: 'List of template',
+        //   position: 2,
+        //   subElements: []
+        // },
         {
           path: `/dashboards/?departmentId=${departmentItem.id}`,
           icon: <WidgetsIcon />,
