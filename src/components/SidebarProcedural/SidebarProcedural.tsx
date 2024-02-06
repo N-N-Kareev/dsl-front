@@ -17,6 +17,7 @@ import { SidebarElementInterface } from './interfaces';
 
 import { SidebarSingleElement } from './SidebarSingleElement';
 import { checkRole } from '@/src/requests/checkRole';
+import { ToggleSidebarIcon } from '@/public/icons/ToggleSidebar.icon';
 
 export const SidebarProcedural = ({
   barOpen,
@@ -89,7 +90,9 @@ export const SidebarProcedural = ({
         sx={{
           justifyContent: 'space-between',
           alignItems: 'center',
-          padding: '40.52px 5px 47.16px 30px',
+          padding: barOpen
+            ? '40.52px 5px 47.16px 30px'
+            : '40.52px 5px 30px 30px',
           width: '271px'
         }}
       >
@@ -118,12 +121,23 @@ export const SidebarProcedural = ({
               {'PANEL'}
             </TypographyMontserrat400>
           </Stack>
+          {!barOpen && (
+            <IconButton
+              sx={{ width: '30px', height: '30px', padding: '0px' }}
+              onClick={() => {
+                setBarOpen((prev) => !prev);
+              }}
+              disableTouchRipple={true}
+            >
+              <ToggleSidebarIcon />
+            </IconButton>
+          )}
         </Stack>
         {barOpen && (
           <IconButton
-            sx={{ width: '30px', height: '30px', padding: '0px' }}
+            sx={{ padding: '0px' }}
             onClick={() => {
-              setBarOpen(!barOpen);
+              setBarOpen((prev) => !prev);
             }}
             disableTouchRipple={true}
           >

@@ -36,10 +36,12 @@ export const EditRoleModal = ({
       setDepartmentId(department);
     }
   }, [searchParams]);
-  //   useEffect(() => {});
-  const [roleName, setRoleName] = useState<string>(value);
-  const [checkRole, setCheckRole] = useState(false);
 
+  const [roleName, setRoleName] = useState<string>('');
+  const [checkRole, setCheckRole] = useState(false);
+  useEffect(() => {
+    setRoleName(value);
+  }, [value]);
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
     setRoleName(e.target.value);
   };

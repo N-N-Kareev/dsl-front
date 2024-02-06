@@ -19,11 +19,21 @@ export interface DataTableProps {
   read?: boolean;
   chidlren: DataTable[] | null;
   padding: number;
+  isHighlighted?: boolean;
 }
 
 export const StorageAccessTableRow = (props: DataTableProps) => {
-  const { object, isImport, isExport, add, write, read, chidlren, padding } =
-    props;
+  const {
+    object,
+    isImport,
+    isExport,
+    add,
+    write,
+    read,
+    chidlren,
+    padding,
+    isHighlighted
+  } = props;
   const [open, setOpen] = useState(false);
   const paddingLeft = padding + 20;
   return (
@@ -50,14 +60,26 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
               {open ? (
                 <>
                   <ArrowUpIcon />
-                  <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                  <TypographyMontserrat500
+                    sx={{
+                      fontSize: '16px',
+                      border: isHighlighted ? '1px solid white' : '',
+                      padding: '4px 6px 4px 6px'
+                    }}
+                  >
                     {object}
                   </TypographyMontserrat500>
                 </>
               ) : (
                 <>
                   <ArrowRightIcon sx={{ color: 'white' }} />
-                  <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                  <TypographyMontserrat500
+                    sx={{
+                      fontSize: '16px',
+                      border: isHighlighted ? '1px solid white' : '',
+                      padding: '4px 6px 4px 6px'
+                    }}
+                  >
                     {object}
                   </TypographyMontserrat500>
                 </>
@@ -108,6 +130,7 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
                 write={item.write}
                 read={item.read}
                 chidlren={item.children}
+                isHighlighted={item.isHighlighted}
                 padding={20 + paddingLeft}
                 key={index}
               />

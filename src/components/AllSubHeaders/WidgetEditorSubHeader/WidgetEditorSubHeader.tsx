@@ -69,7 +69,60 @@ const WidgetEditorSubHeader = ({
   }, [groups, widgetTemplateDraft]);
 
   const router = useRouter();
+  const handleSave = () => {
+    if (!name) {
+      store.dispatch(
+        openSnackBarAction(SnackType.warning, 'Enter a wiget name!', true)
+      );
+    } else {
+      widgetTemplateFiles.content.map(async (file) => {
+        if (file.contentType === 'text/html') {
+          await uploadWidgetTemplateFileRequest(
+            html,
+            widgetTemplateDraft.draftId,
+            file.contentType,
+            file.name,
+            file.path,
+            widgetTemplateDraft.sourceId
+          );
+        }
 
+        if (file.contentType === 'text/javascript') {
+          await uploadWidgetTemplateFileRequest(
+            js,
+            widgetTemplateDraft.draftId,
+            file.contentType,
+            file.name,
+            file.path,
+            widgetTemplateDraft.sourceId
+          );
+        }
+
+        if (file.contentType === 'text/css') {
+          await uploadWidgetTemplateFileRequest(
+            cssContent,
+            widgetTemplateDraft.draftId,
+            file.contentType,
+            file.name,
+            file.path,
+            widgetTemplateDraft.sourceId
+          );
+        }
+      });
+      store.dispatch(
+        updateWidgetTemplateDraft(
+          widgetTemplateDraft.draftId,
+          name,
+          description,
+          departmentId,
+          groupId
+        )
+      );
+      if (!widgetTemplateId) {
+        router.push(sanitizePath(`/widgets?departmentId=${departmentId}`));
+      }
+    }
+  };
   return (
     <Box
       sx={{
@@ -107,6 +160,7 @@ const WidgetEditorSubHeader = ({
           openInfoModal={openInfoModal}
           setOpenInfoModal={setOpenInfoModal}
           isNew={isNew}
+          handleSave={handleSave}
         />
       </Stack>
       <Stack
@@ -122,68 +176,7 @@ const WidgetEditorSubHeader = ({
             Back
           </TypographyMontserrat500>
         </BackMUIButton>
-        <MediumMUIButton
-          onClick={() => {
-            if (!name) {
-              store.dispatch(
-                openSnackBarAction(
-                  SnackType.warning,
-                  'Enter a wiget name!',
-                  true
-                )
-              );
-            } else {
-              widgetTemplateFiles.content.map(async (file) => {
-                if (file.contentType === 'text/html') {
-                  await uploadWidgetTemplateFileRequest(
-                    html,
-                    widgetTemplateDraft.draftId,
-                    file.contentType,
-                    file.name,
-                    file.path,
-                    widgetTemplateDraft.sourceId
-                  );
-                }
-
-                if (file.contentType === 'text/javascript') {
-                  await uploadWidgetTemplateFileRequest(
-                    js,
-                    widgetTemplateDraft.draftId,
-                    file.contentType,
-                    file.name,
-                    file.path,
-                    widgetTemplateDraft.sourceId
-                  );
-                }
-
-                if (file.contentType === 'text/css') {
-                  await uploadWidgetTemplateFileRequest(
-                    cssContent,
-                    widgetTemplateDraft.draftId,
-                    file.contentType,
-                    file.name,
-                    file.path,
-                    widgetTemplateDraft.sourceId
-                  );
-                }
-              });
-              store.dispatch(
-                updateWidgetTemplateDraft(
-                  widgetTemplateDraft.draftId,
-                  name,
-                  description,
-                  departmentId,
-                  groupId
-                )
-              );
-              if (!widgetTemplateId) {
-                router.push(
-                  sanitizePath(`/widgets?departmentId=${departmentId}`)
-                );
-              }
-            }
-          }}
-        >
+        <MediumMUIButton onClick={handleSave}>
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Save
           </TypographyMontserrat500>

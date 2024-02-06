@@ -330,7 +330,17 @@ export const SidebarSingleElement = ({
                         toggleExpanded(expanded);
                       }
                     : () => {
-                        setBarOpen(true);
+                        sidebarElement.path !== '/404'
+                          ? sidebarElement.path.includes('departmentId')
+                            ? router.push(
+                                sanitizePath(`${sidebarElement.path}`)
+                              )
+                            : router.push(
+                                sanitizePath(
+                                  `${sidebarElement.path}?departmentId=${depId}`
+                                )
+                              )
+                          : {};
                       }
               }
             >

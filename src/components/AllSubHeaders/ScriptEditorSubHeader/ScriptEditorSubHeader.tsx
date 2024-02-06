@@ -66,7 +66,24 @@ const ScriptEditorSubHeader = ({
   }, [groups, scriptDraft]);
 
   const router = useRouter();
-
+  const handleSave = async () => {
+    if (!name) {
+      store.dispatch(
+        openSnackBarAction(SnackType.warning, 'Enter a script name!', true)
+      );
+    } else {
+      const id = await updateScriptDraft(
+        name,
+        scriptDraft.draftId,
+        groupId,
+        scriptDraft.draftId,
+        description
+      );
+      if (id?.sourceId) {
+        store.dispatch(getScriptOne(id.sourceId));
+      }
+    }
+  };
   return (
     <Box
       sx={{
@@ -102,6 +119,7 @@ const ScriptEditorSubHeader = ({
           description={description}
           setDescription={setDescription}
           isNew={isNew}
+          handleSave={handleSave}
         />
         <Box
           sx={{
@@ -129,30 +147,7 @@ const ScriptEditorSubHeader = ({
             Back
           </TypographyMontserrat500>
         </BackMUIButton>
-        <MediumMUIButton
-          onClick={async () => {
-            if (!name) {
-              store.dispatch(
-                openSnackBarAction(
-                  SnackType.warning,
-                  'Enter a script name!',
-                  true
-                )
-              );
-            } else {
-              const id = await updateScriptDraft(
-                name,
-                scriptDraft.draftId,
-                groupId,
-                scriptDraft.draftId,
-                description
-              );
-              if (id?.sourceId) {
-                store.dispatch(getScriptOne(id.sourceId));
-              }
-            }
-          }}
-        >
+        <MediumMUIButton onClick={handleSave}>
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Save
           </TypographyMontserrat500>

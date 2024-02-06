@@ -3,8 +3,6 @@
 import { AccessSettingsSubHeader } from '@/src/components/AllSubHeaders/AccessSettingsSubHeader/AccessSettingsSubHeader';
 import { IconButton, Stack } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { DataAccessTable } from '@/src/components/AllTables/DataAccessTable/DataAccessTable';
 import { ComponentAccessTable } from '@/src/components/AllTables/ComponentAccessTable/ComponentAccessTable';
@@ -21,6 +19,8 @@ import { Loading } from '@/src/components/Loading/Loading';
 import { getRoleAction } from '@/src/store/actions/getRoleAction';
 import { Access } from './interfaces';
 import { CreateRoleModal } from '@/src/components/AllModals/CreateRoleModal/CreateRoleModal';
+import { EditRoleModal } from '@/src/components/AllModals/ EditRoleModal/EditRoleModal';
+import { AccessSettingsTabs } from '@/src/components/AccessSettings/AccessSettingsTabs';
 
 export default function AccessSettings(): JSX.Element {
   const [createRole, setCreateRole] = useState<boolean>(false);
@@ -51,7 +51,9 @@ export default function AccessSettings(): JSX.Element {
 
   useEffect(() => {
     if (roles.content) {
-      setActiveButton(roles.content[0].id);
+      if (!activeButton) {
+        setActiveButton(roles.content[0].id);
+      }
       store.dispatch(getRoleAction(roles.content[0].id));
     }
   }, [roles]);
@@ -74,6 +76,7 @@ export default function AccessSettings(): JSX.Element {
   const handleCloseCreateRoleModal = () => {
     setCreateRole(false);
   };
+  const [openModal, setOpenModal] = useState(false);
 
   useEffect(() => {
     setDepartmentAccess(activeRole.departmentAccess);
@@ -146,22 +149,12 @@ export default function AccessSettings(): JSX.Element {
             }}
           >
             {roles.content?.map((item) => (
-              <TabMUIButton
+              <AccessSettingsTabs
+                item={item}
                 key={item.id}
-                selected={activeButton === item.id}
-                onClick={() => {
-                  setActiveButton(item.id);
-                  store.dispatch(getRoleAction(item.id));
-                }}
-                sx={{
-                  padding: '0',
-                  margin: '0'
-                }}
-              >
-                <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                  {item.name}
-                </TypographyMontserrat500>
-              </TabMUIButton>
+                setActiveButton={setActiveButton}
+                activeButton={activeButton}
+              />
             ))}
           </Stack>
           <IconButton
@@ -236,6 +229,12 @@ export default function AccessSettings(): JSX.Element {
           </Stack>
         </Stack>
       </Stack>
+      <EditRoleModal
+        value={activeRole.name}
+        roleId={activeRole.id}
+        open={openModal}
+        setOpen={setOpenModal}
+      />
     </>
   );
 }
