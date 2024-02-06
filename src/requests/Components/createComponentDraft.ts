@@ -19,8 +19,6 @@ export const createComponentDraft = async (
       Authorization: `Bearer ${accessToken}`,
       'Content-Type': 'application/json'
     };
-
-console.log(JSON.stringify({data}))
     try {
       const response: Response = await fetch(
         `${API_URL}/widget_template_drafts/${widgetTemplateDraft}/components`,
@@ -30,6 +28,10 @@ console.log(JSON.stringify({data}))
           body: JSON.stringify({...data})
         }
       );
+      if (response.ok) {
+        return response.ok
+      }
+
 
     } catch (e) {
       store.dispatch(

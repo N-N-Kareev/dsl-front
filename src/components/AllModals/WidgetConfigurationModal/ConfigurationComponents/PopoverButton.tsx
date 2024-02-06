@@ -3,12 +3,13 @@ import { LightBlueIconButton } from '@/src/styles/muiButtonStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Popover } from '@mui/material';
 import { Stack } from '@mui/system';
-import { Component, useState } from 'react';
+import { useState } from 'react';
 import { ModalItemWorking } from '../../ProfileModal/style';
 import { UseFieldArrayAppend, UseFieldArrayRemove } from 'react-hook-form';
+import { Component } from '@/src/store/counter/componentSlice';
 
 interface Props {
-  append: UseFieldArrayAppend;
+  append: UseFieldArrayAppend<Component, 'generators'>;
   remove: UseFieldArrayRemove;
   index: number;
 }

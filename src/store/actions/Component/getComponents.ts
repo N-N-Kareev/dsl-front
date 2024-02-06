@@ -15,7 +15,6 @@ export const getComponents =
       const data = await getComponentDraft(
         draftId,
       );
-      console.log(data)
       if (data !== null) {
         dispatch(componentListGet(data));
       }

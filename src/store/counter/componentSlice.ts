@@ -1,10 +1,10 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { initialState } from '../initialState';
 
-enum eventType {
+export enum eventType {
   CLICK
 }
-enum action {
+export enum action {
   SERVER_EVENT
 }
 

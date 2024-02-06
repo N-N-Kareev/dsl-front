@@ -13,10 +13,9 @@ import {
   IconButtonWithoutBackground,
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
-import { Modal, Popover } from '@mui/material';
+import { Modal } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import { useEffect, useState } from 'react';
-import { ModalItemWorking } from '../../ProfileModal/style';
 import { RemoveModal } from '../../RemoveModal/RemoveModal';
 import { StyledBackdrop } from '@/public/style';
 import { createComponentDraft } from '@/src/requests/Components/createComponentDraft';
@@ -31,6 +30,7 @@ import { SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
 import { CustomSelect } from './CustomSelect';
 import { Component } from '@/src/store/counter/componentSlice';
 import { PopoverComponentButton } from './PopoverButton';
+import { ErrorTypography } from './ErrorTypography';
 
 interface EditConfigurationComponentsProps {
   draftId: string;
@@ -42,7 +42,7 @@ export const EditConfigurationComponents = (
   props: EditConfigurationComponentsProps
 ) => {
   const component = useSelector((state: State) => state.component);
-
+  const [removeModal, setRemoveModal] = useState(false);
   const { draftId, handleCloseModal, openModal } = props;
   const {
     control,
@@ -73,10 +73,10 @@ export const EditConfigurationComponents = (
   const widgetTemplateDraft = useSelector(
     (state: State) => state.widgetTemplateDraft
   );
-
   useEffect(() => {
     reset(component);
   }, [component]);
+
   useEffect(() => {
     if (draftId) {
       store.dispatch(getCurrentComponent(draftId));
@@ -86,14 +86,20 @@ export const EditConfigurationComponents = (
 
   const handleSave = async (data: Component) => {
     if (draftId) {
-      await updateComponentDraft(draftId, data);
-      store.dispatch(getCurrentComponent(draftId));
-      store.dispatch(getComponents(widgetTemplateDraft.draftId));
-      return;
+      const ok = await updateComponentDraft(draftId, data);
+      if (ok) {
+        store.dispatch(getCurrentComponent(draftId));
+        store.dispatch(getComponents(widgetTemplateDraft.draftId));
+        handleCloseModal();
+        return;
+      }
     }
 
-    await createComponentDraft(widgetTemplateDraft.draftId, data);
-    store.dispatch(getComponents(widgetTemplateDraft.draftId));
+    const ok = await createComponentDraft(widgetTemplateDraft.draftId, data);
+    if (ok) {
+      store.dispatch(getComponents(widgetTemplateDraft.draftId));
+      handleCloseModal();
+    }
   };
   const handleDelete = async () => {
     if (draftId) {
@@ -107,7 +113,8 @@ export const EditConfigurationComponents = (
     control,
     name: 'generators'
   });
-  const onSubmit: SubmitHandler<Component> = (data) => handleSave(data);
+  const onSubmit: SubmitHandler<Component> = async (data) =>
+    await handleSave(data);
   return (
     <Modal
       open={openModal}
@@ -136,7 +143,6 @@ export const EditConfigurationComponents = (
         >
           <Stack gap={'24px'}>
             <form onSubmit={handleSubmit(onSubmit)}>
-              {' '}
               <Stack
                 direction={'row'}
                 justifyContent={'space-between'}
@@ -150,7 +156,7 @@ export const EditConfigurationComponents = (
                 >
                   <SimpleMUIButton
                     sx={{ height: '44px' }}
-                    onClick={handleDelete}
+                    onClick={() => setRemoveModal(true)}
                   >
                     <TypographyMontserrat500 fontSize={'16px'}>
                       Remove
@@ -194,7 +200,7 @@ export const EditConfigurationComponents = (
                 <Stack sx={{ gap: '24px' }}>
                   <Stack
                     flexDirection={'column'}
-                    sx={{ gap: '6px' }}
+                    sx={{ gap: '6px', position: 'relative' }}
                   >
                     <TypographyMontserrat500 fontSize={'14px'}>
                       {'Name'}
@@ -209,8 +215,11 @@ export const EditConfigurationComponents = (
                       inputProps={{
                         style: { height: '34px', padding: '0 14px' }
                       }}
-                      {...register('name')}
+                      {...register('name', { required: true })}
                     />
+                    {errors.name?.type && (
+                      <ErrorTypography>{'Name required'}</ErrorTypography>
+                    )}
                   </Stack>
                   <Stack sx={{ gap: '14px' }}>
                     <TypographyMontserrat500 fontSize={'14px'}>
@@ -383,106 +392,115 @@ export const EditConfigurationComponents = (
                         {...register('cssClass')}
                       />
                     </Stack>
-                    {fields.map((field, index) => (
-                      <Box
-                        key={field.id}
-                        sx={{
-                          width: 'calc(100% - 28px)',
-                          borderRadius: '6px',
-                          padding: '14px',
-                          backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                          marginBottom: '14px',
-                          marginTop: '14px'
-                        }}
-                      >
-                        <Stack
-                          flexDirection={'row'}
+                    {fields.length ? (
+                      fields.map((field, index) => (
+                        <Box
+                          key={field.id}
                           sx={{
-                            justifyContent: 'space-between',
-                            marginBottom: '10px',
-                            alignItems: 'center'
+                            width: 'calc(100% - 28px)',
+                            borderRadius: '6px',
+                            padding: '14px',
+                            backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                            marginBottom: '14px',
+                            marginTop: '14px'
                           }}
                         >
-                          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                            events
-                          </TypographyMontserrat500>{' '}
-                          <PopoverComponentButton
-                            append={append}
-                            remove={remove}
-                            index={index}
-                          />
-                        </Stack>
-
-                        <Stack
-                          flexDirection={'column'}
-                          sx={{ gap: '6px' }}
-                        >
-                          <TypographyMontserrat500 fontSize={'14px'}>
-                            {'event_type'}
-                          </TypographyMontserrat500>
-
-                          <CustomSelect
-                            selected={
-                              component.generators?.length
-                                ? component.generators[index]?.eventType
-                                : ''
-                            }
-                            menuItem={['CLICK']}
-                            key={field.id}
-                            {...register(`generators.${index}.eventType`)}
-                          />
-                        </Stack>
-
-                        <Stack
-                          flexDirection={'column'}
-                          sx={{ gap: '6px', marginTop: '6px' }}
-                        >
-                          <TypographyMontserrat500 fontSize={'14px'}>
-                            {'action'}
-                          </TypographyMontserrat500>
-                          <CustomSelect
-                            selected={
-                              component.generators?.length
-                                ? component.generators[index]?.action
-                                : ''
-                            }
-                            menuItem={['SERVER_EVENT']}
-                            key={field.id}
-                            {...register(`generators.${index}.action`)}
-                          />
-                        </Stack>
-                        <Stack
-                          flexDirection={'column'}
-                          sx={{ gap: '6px', marginTop: '6px' }}
-                        >
-                          <TypographyMontserrat500 fontSize={'14px'}>
-                            {'selector'}
-                          </TypographyMontserrat500>
-                          <TextFieldConfCustom
-                            placeholder='Enter selector'
-                            InputLabelProps={{
-                              shrink: false,
-                              style: { height: '34px' }
+                          <Stack
+                            flexDirection={'row'}
+                            sx={{
+                              justifyContent: 'space-between',
+                              marginBottom: '10px',
+                              alignItems: 'center'
                             }}
-                            variant='outlined'
-                            inputProps={{
-                              style: { height: '34px', padding: '0 14px' }
-                            }}
-                            {...register(`generators.${index}.selector`)}
-                          />
-                        </Stack>
-                      </Box>
-                    ))}
+                          >
+                            <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                              events
+                            </TypographyMontserrat500>
+                            <PopoverComponentButton
+                              append={append}
+                              remove={remove}
+                              index={index}
+                            />
+                          </Stack>
+
+                          <Stack
+                            flexDirection={'column'}
+                            sx={{ gap: '6px' }}
+                          >
+                            <TypographyMontserrat500 fontSize={'14px'}>
+                              {'event_type'}
+                            </TypographyMontserrat500>
+
+                            <CustomSelect
+                              selected={
+                                component.generators?.length
+                                  ? component.generators[index]?.eventType
+                                  : 'CLICK'
+                              }
+                              menuItem={['CLICK']}
+                              key={field.id}
+                              {...register(`generators.${index}.eventType`)}
+                            />
+                          </Stack>
+
+                          <Stack
+                            flexDirection={'column'}
+                            sx={{ gap: '6px', marginTop: '6px' }}
+                          >
+                            <TypographyMontserrat500 fontSize={'14px'}>
+                              {'action'}
+                            </TypographyMontserrat500>
+                            <CustomSelect
+                              selected={
+                                component.generators?.length
+                                  ? component.generators[index]?.action
+                                  : 'SERVER_EVENT'
+                              }
+                              menuItem={['SERVER_EVENT']}
+                              key={field.id}
+                              {...register(`generators.${index}.action`)}
+                            />
+                          </Stack>
+                          <Stack
+                            flexDirection={'column'}
+                            sx={{ gap: '6px', marginTop: '6px' }}
+                          >
+                            <TypographyMontserrat500 fontSize={'14px'}>
+                              {'selector'}
+                            </TypographyMontserrat500>
+                            <TextFieldConfCustom
+                              placeholder='Enter selector'
+                              InputLabelProps={{
+                                shrink: false,
+                                style: { height: '34px' }
+                              }}
+                              variant='outlined'
+                              inputProps={{
+                                style: { height: '34px', padding: '0 14px' }
+                              }}
+                              {...register(`generators.${index}.selector`)}
+                            />
+                          </Stack>
+                        </Box>
+                      ))
+                    ) : (
+                      <PopoverComponentButton
+                        append={append}
+                        remove={remove}
+                        index={0}
+                      />
+                    )}
                   </Stack>
                 </Box>
               </Stack>
             </form>
           </Stack>
 
-          {/* <RemoveModal
-        openModal={openModal}
-        handleCloseModal={() => setOpenModal(false)}
-      /> */}
+          <RemoveModal
+            openModal={removeModal}
+            handleCloseModal={() => setRemoveModal(false)}
+            handleDelete={handleDelete}
+          />
         </Stack>
       </Stack>
     </Modal>

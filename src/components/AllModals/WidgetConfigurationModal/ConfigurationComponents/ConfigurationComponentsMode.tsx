@@ -38,7 +38,7 @@ const ConfigurationComponentsMode = ({
   );
   useEffect(() => {
     store.dispatch(getComponents(widgetTemplateDraft.draftId));
-  }, []);
+  }, [widgetTemplateDraft.draftId]);
   const componentList = useSelector((state: State) => state.componentList);
 
   const handleCloseModal = () => {

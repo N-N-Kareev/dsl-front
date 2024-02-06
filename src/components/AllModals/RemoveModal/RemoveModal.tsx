@@ -10,10 +10,11 @@ import { StyledBackdrop } from '@/public/style';
 interface RemoveModalProps {
   openModal: boolean;
   handleCloseModal: React.Dispatch<React.SetStateAction<boolean>>;
+  handleDelete: () => void;
 }
 
 export const RemoveModal = (props: RemoveModalProps) => {
-  const { openModal, handleCloseModal } = props;
+  const { openModal, handleCloseModal, handleDelete } = props;
   return (
     <Modal
       open={openModal}
@@ -45,12 +46,21 @@ export const RemoveModal = (props: RemoveModalProps) => {
           justifyContent={'flex-end'}
           sx={{ width: '100%', gap: '14px' }}
         >
-          <BackMUIButton sx={{ height: '44px' }}>
+          <BackMUIButton
+            sx={{ height: '44px' }}
+            onClick={() => handleCloseModal(false)}
+          >
             <TypographyMontserrat500 fontSize={'14px'}>
               Cancel
             </TypographyMontserrat500>
           </BackMUIButton>
-          <SimpleMUIButton sx={{ height: '44px' }}>
+          <SimpleMUIButton
+            sx={{ height: '44px' }}
+            onClick={() => {
+              handleDelete();
+              handleCloseModal(false);
+            }}
+          >
             <TypographyMontserrat500 fontSize={'14px'}>
               Ok
             </TypographyMontserrat500>

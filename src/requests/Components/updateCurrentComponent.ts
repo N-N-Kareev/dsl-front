@@ -8,7 +8,6 @@ export const updateComponentDraft = async (
     componentDraftId: string,
         data: Component
 ) => {
-    console.log(componentDraftId)
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
 
@@ -31,6 +30,10 @@ export const updateComponentDraft = async (
           body: JSON.stringify({...data})
         }
       );
+
+      if (response.ok) {
+        return response.ok
+      }
 
     } catch (e) {
       store.dispatch(

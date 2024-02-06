@@ -1,17 +1,14 @@
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
-import { TypographyMontserrat600 } from '@/src/styles/muiStyledGlobal';
 
-import {
-  FormControl,
-  Select,
-  MenuItem,
-  SelectChangeEvent,
-  InputLabel
-} from '@mui/material';
+import { FormControl, Select, MenuItem } from '@mui/material';
 import { Box } from '@mui/system';
-import { MouseEventHandler, forwardRef, useRef, useState } from 'react';
+import { forwardRef, useState } from 'react';
 import { UseFormRegister } from 'react-hook-form';
-import { Inputs } from './EditConfigurationComponents';
+import {
+  eventType,
+  action,
+  Component
+} from '@/src/store/counter/componentSlice';
 const MenuProps = {
   PaperProps: {
     style: {
@@ -61,20 +58,16 @@ const menuItemStyle = {
   }
 };
 
-interface ActivitiesMenuProps extends UseFormRegister<Inputs> {
+interface ActivitiesMenuProps {
   menuItem: string[];
-  selected: string;
+  selected: eventType | action | string;
+  register?: UseFormRegister<Component>;
 }
 
 export const CustomSelect = forwardRef((props: ActivitiesMenuProps, ref) => {
-  const { selected, menuItem, onChange, ...other } = props;
-  const selectRef = useRef<HTMLSelectElement>(null);
+  const { selected, menuItem, ...other } = props;
   const [open, setOpen] = useState(false);
-  const handleLabelClick = () => {
-    if (selectRef.current) {
-      selectRef.current.click();
-    }
-  };
+
   const handleClick = (event: any) => {
     if (!event.target.className.includes('MuiModal-backdrop')) {
       setOpen(true);
@@ -96,24 +89,20 @@ export const CustomSelect = forwardRef((props: ActivitiesMenuProps, ref) => {
           zIndex: 10,
           cursor: 'pointer'
         }}
-        onClick={handleLabelClick}
+        onClick={() => setOpen(true)}
       >
         <OptionsOpenIcon />
       </Box>
 
       <Select
-        defaultValue={selected}
+        defaultValue={selected ?? ''}
         id='demo-simple-select'
-        onChange={(e) => {
-          onChange(e);
-          setOpen(false);
-        }}
         {...other}
         IconComponent={() => null}
         sx={selectStyle}
         MenuProps={{ ...MenuProps, onClick: () => setOpen(false) }}
         disableUnderline
-        ref={selectRef}
+        ref={ref}
         onClick={handleClick}
         open={open}
       >
@@ -121,7 +110,10 @@ export const CustomSelect = forwardRef((props: ActivitiesMenuProps, ref) => {
           <MenuItem
             value={item}
             key={index}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpen(false);
+            }}
             sx={menuItemStyle}
             disableTouchRipple
           >
