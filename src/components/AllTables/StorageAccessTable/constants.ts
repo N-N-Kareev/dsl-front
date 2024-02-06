@@ -18,6 +18,7 @@ export const dataTable: DataTable[] = [
         add: true,
         write: true,
         read: true,
+        isHighlighted: true,
         children: [
           {
             object: 'Table Name 1',
@@ -61,7 +62,7 @@ export const dataTable: DataTable[] = [
     children: [
       {
         object: 'Card Name 1',
-
+        isHighlighted: true,
         write: true,
         read: true,
         children: [
