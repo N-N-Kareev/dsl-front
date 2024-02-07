@@ -47,13 +47,11 @@ const ConfigurationComponentsMode = ({
     setDraftId('');
   };
 
-  // store.dispatch(createWidgetTemplateDraft(departmentId, widgetTemplateId));
-
   return (
     <Box
       sx={{
         width: '760px',
-        height: '760px',
+        maxHeight: '760px',
         borderRadius: '12px',
         border: '1px solid rgba(255, 255, 255, 0.15)',
         padding: '16px 20px',
@@ -118,11 +116,13 @@ const ConfigurationComponentsMode = ({
                 fontSize={'14px'}
                 sx={{ mb: '24px' }}
               >
-                {'List of components'}
+                {componentList.length > 0
+                  ? 'List of components'
+                  : 'The widget has no components.'}
               </TypographyMontserrat500>
               <Stack
                 sx={{
-                  height: '550px',
+                  maxHeight: '550px',
                   overflow: 'auto',
                   '&::-webkit-scrollbar': {
                     width: '4px'
@@ -138,40 +138,43 @@ const ConfigurationComponentsMode = ({
                   scrollbarColor: 'rgba(0,0,0,.1) transparent'
                 }}
               >
-                <Stack
-                  flexDirection={'column'}
-                  sx={{
-                    gap: '4px'
-                  }}
-                >
-                  {componentList.map((item) => (
-                    <Stack
-                      justifyContent={'center'}
-                      sx={{
-                        height: '64px',
-                        background: 'rgba(16, 22, 28, 0.50)',
-                        pl: '14px'
-                      }}
-                      key={item.draftId}
-                    >
-                      <BlueLink
-                        sx={{ '&:hover': { cursor: 'pointer' } }}
-                        onClick={() => {
-                          setDraftId(item.draftId);
-                          setOpenModal((prev) => !prev);
+                {componentList.length > 0 && (
+                  <Stack
+                    flexDirection={'column'}
+                    sx={{
+                      gap: '4px'
+                    }}
+                  >
+                    {componentList.map((item) => (
+                      <Stack
+                        justifyContent={'center'}
+                        sx={{
+                          height: '64px',
+                          background: 'rgba(16, 22, 28, 0.50)',
+                          pl: '14px'
                         }}
+                        key={item.draftId}
                       >
-                        {item.name}
-                      </BlueLink>
-                    </Stack>
-                  ))}
-                </Stack>{' '}
+                        <BlueLink
+                          sx={{ '&:hover': { cursor: 'pointer' } }}
+                          onClick={() => {
+                            setDraftId(item.draftId);
+                            setOpenModal((prev) => !prev);
+                          }}
+                        >
+                          {item.name}
+                        </BlueLink>
+                      </Stack>
+                    ))}
+                  </Stack>
+                )}
               </Stack>{' '}
               <MediumMUIButton
                 sx={{
                   width: '100%',
                   borderRadius: '0px 0px 6px 6px',
-                  gap: '8px'
+                  gap: '8px',
+                  marginTop: '4px'
                 }}
                 onClick={() => {
                   setOpenModal(true);

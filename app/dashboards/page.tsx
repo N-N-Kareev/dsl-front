@@ -81,7 +81,10 @@ export default function ListOfDashboards(): JSX.Element {
       {!loading ? (
         dashboards?.content?.length > 0 ? (
           <>
-            <DashboardsTable dataPage={dataPage} />
+            <DashboardsTable
+              dataPage={dataPage}
+              departmentId={departmentId}
+            />
             <Pagination
               totalElements={dashboards.totalElements}
               handleChange={handleChange}

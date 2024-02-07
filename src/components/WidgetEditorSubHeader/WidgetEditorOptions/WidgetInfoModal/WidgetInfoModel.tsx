@@ -11,8 +11,8 @@ import { CrossIcon } from '@/public/icons/Cross.icon';
 import { BlueButton } from '@/src/styles/muiStyledGlobal';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import { PlusInCircle } from '@/public/icons/PlusInCircle.icon';
-import { MediumMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
-import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { MediumMUIButton } from '@/src/styles/muiButtonStyles';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { ModalProps } from './interfaces';
 import { CreateGroupModal } from '@/src/components/AllModals/CreateGroupModal/CreateGroupModal';
@@ -22,6 +22,7 @@ import { addWidgetSvg } from '@/src/requests/addWidgetSvg';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { getWidgetSvg } from '@/src/requests/getWidgetSvg';
+import { ErrorTypography } from '@/src/components/common/CustomInput/ErrorTypography';
 
 export const WidgetInfoModal = ({
   openModal,
@@ -38,7 +39,9 @@ export const WidgetInfoModal = ({
   setGroupName,
   groupType,
   isNew,
-  handleSave
+  handleSave,
+  checkName,
+  setCheckName
 }: ModalProps) => {
   const widgetTemplateDraft = useSelector(
     (state: State) => state.widgetTemplateDraft
@@ -50,16 +53,20 @@ export const WidgetInfoModal = ({
   const handleCloseCreateGroupModal = () => {
     setOpenCreateGroup(false);
   };
+
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };
+
   const handleClose = () => {
     setAnchorEl(null);
   };
+
   const [avatarId, setAvatarId] = useState<string>('');
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popper' : undefined;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
       const file = event.target.files[0];
@@ -82,6 +89,7 @@ export const WidgetInfoModal = ({
       );
     }
   };
+
   useEffect(() => {
     if (isScript && !isNew && scriptDraft.sourceId && scriptDraft.draftId) {
       getWidgetSvg(
@@ -222,20 +230,41 @@ export const WidgetInfoModal = ({
           </Button>
         </Stack>
         <Box sx={{ mt: '24px' }}>
-          <Box sx={{ mb: '14px', width: '432px' }}>
+          <Box sx={{ mb: '20px', width: '432px', position: 'relative' }}>
             <TypographyMontserrat500 fontSize={'14px'}>
               {'Name'}
             </TypographyMontserrat500>
             <TextFieldConfCustom
-              sx={{ mt: '6px' }}
+              sx={
+                checkName
+                  ? {
+                      '& fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&:hover fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      mt: '6px'
+                    }
+                  : { mt: '6px' }
+              }
               variant='outlined'
               inputProps={{
                 style: { minHeight: '34px', padding: '0 14px' }
               }}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                setCheckName(false);
+              }}
               size='small'
             />
+            {checkName && (
+              <ErrorTypography>{'Data entered incorrectly'}</ErrorTypography>
+            )}
           </Box>
           <Box sx={{ mb: '14px', width: '432px' }}>
             <TypographyMontserrat500 fontSize={'14px'}>

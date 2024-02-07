@@ -23,8 +23,10 @@ import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Dashboard } from '@/src/store/counter/dashboardsSlice';
 
 export const ModalDashboardTable = ({
-  dataPage
+  dataPage,
+  departmentId
 }: {
+  departmentId: string;
   dataPage: Dashboard[];
 }) => {
   const [openWidgetsModal, setOpenWidgetsModal] = useState<number | null>(null);
@@ -97,7 +99,11 @@ export const ModalDashboardTable = ({
                   align='left'
                   sx={{ padding: '0 40px' }}
                 >
-                  <BlueLink href={sanitizePath('/viewing_dashboard_page/1')}>
+                  <BlueLink
+                    href={sanitizePath(
+                      `/viewing_dashboard_page/1?departmentId=${departmentId}`
+                    )}
+                  >
                     {row.name}
                   </BlueLink>
                 </TableCellStyled>

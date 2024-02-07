@@ -14,6 +14,8 @@ export interface ModalProps {
   groupName: string;
   setGroupName: React.Dispatch<React.SetStateAction<string>>;
   groupType: string;
-  isNew:boolean;
-  handleSave: ()=> void
+  isNew: boolean;
+  checkName: boolean;
+  setCheckName: React.Dispatch<React.SetStateAction<boolean>>;
+  handleSave: () => void;
 }

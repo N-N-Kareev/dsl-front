@@ -324,10 +324,13 @@ export const EditProfileModal = ({
               value={email}
               sx={{
                 '& .Mui-disabled': {
-                  WebkitTextFillColor: 'white '
+                  WebkitTextFillColor: '#ffffff60'
                 },
                 '& .MuiOutlinedInput-notchedOutline': {
                   border: 'transparent'
+                },
+                '&:hover .MuiOutlinedInput-root': {
+                  backgroundColor: 'rgba(255, 255, 255, 0.05)'
                 }
               }}
               disabled
@@ -366,7 +369,7 @@ export const EditProfileModal = ({
               Role
             </TypographyMontserrat500>
             <TextFieldConfCustom
-              placeholder='Enter site'
+              placeholder='Enter role'
               InputLabelProps={{ shrink: false, style: { height: '34px' } }}
               variant='outlined'
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
@@ -374,10 +377,13 @@ export const EditProfileModal = ({
               value={role}
               sx={{
                 '& .Mui-disabled': {
-                  WebkitTextFillColor: 'white'
+                  WebkitTextFillColor: '#ffffff60'
                 },
                 '& .MuiOutlinedInput-notchedOutline': {
                   border: 'transparent'
+                },
+                '&:hover .MuiOutlinedInput-root': {
+                  backgroundColor: 'rgba(255, 255, 255, 0.05)'
                 }
               }}
               disabled

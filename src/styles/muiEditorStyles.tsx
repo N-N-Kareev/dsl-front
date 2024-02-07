@@ -72,7 +72,8 @@ const TextFieldConfCustom = styled(TextField)(({}) => ({
     '& .MuiOutlinedInput-notchedOutline': {
       borderColor: '#4170FF'
     },
-    backgroundColor: '#FFFFFF26'
+    backgroundColor: '#FFFFFF26',
+    border: '#4170FF'
   },
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: 'transparent'

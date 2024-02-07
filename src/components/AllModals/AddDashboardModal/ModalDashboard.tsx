@@ -88,7 +88,12 @@ export const ModalDashboard = ({
         flexDirection={'column'}
         sx={{ width: 'calc(100vw - 340px)' }}
       >
-        {dataPage && <ModalDashboardTable dataPage={dataPage} />}
+        {dataPage && (
+          <ModalDashboardTable
+            dataPage={dataPage}
+            departmentId={departmentId}
+          />
+        )}
         {dataPage && (
           <Pagination
             totalElements={dashboards.totalElements}

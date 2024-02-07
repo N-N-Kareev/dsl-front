@@ -16,5 +16,7 @@ export interface Props {
   openInfoModal: boolean;
   setOpenInfoModal: React.Dispatch<React.SetStateAction<boolean>>;
   isNew: boolean;
-  handleSave: ()=> void
+  checkName: boolean;
+  setCheckName: React.Dispatch<React.SetStateAction<boolean>>;
+  handleSave: () => void;
 }

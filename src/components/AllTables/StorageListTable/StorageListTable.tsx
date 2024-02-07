@@ -15,8 +15,10 @@ import { Storage } from '@/src/store/counter/storagesSlice';
 import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 
 export const StorageListTable = ({
-  dataPage
+  dataPage,
+  departmentId
 }: {
+  departmentId: string;
   dataPage: Storage[] | null;
 }): JSX.Element => {
   return (
@@ -127,7 +129,11 @@ export const StorageListTable = ({
                     }}
                   >
                     <ChartOutlinedIcon />
-                    <BlueLink href={sanitizePath('/viewing_dashboard_page/1')}>
+                    <BlueLink
+                      href={sanitizePath(
+                        `/viewing_dashboard_page/1?departmentId=${departmentId}`
+                      )}
+                    >
                       {row.name}
                     </BlueLink>
                   </Stack>
