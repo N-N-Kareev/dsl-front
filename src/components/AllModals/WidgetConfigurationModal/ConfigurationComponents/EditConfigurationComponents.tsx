@@ -30,7 +30,7 @@ import { SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
 import { CustomSelect } from './CustomSelect';
 import { Component } from '@/src/store/counter/componentSlice';
 import { PopoverComponentButton } from './PopoverButton';
-import { ErrorTypography } from './ErrorTypography';
+import { ErrorTypography } from '@/src/components/common/CustomInput/ErrorTypography';
 
 interface EditConfigurationComponentsProps {
   draftId: string;
