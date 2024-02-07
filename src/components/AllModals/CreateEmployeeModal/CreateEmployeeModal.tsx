@@ -108,24 +108,28 @@ export const CreateEmployeeModal = ({
         >
           <CustomInput
             title={'Name*'}
+            placeholder={'Enter name'}
             value={firstName}
             handleChange={handleFirstName}
             error={errorFirstName}
           />
           <CustomInput
             title={'Last name*'}
+            placeholder={'Enter last name'}
             value={lastName}
             handleChange={handleLastName}
             error={errorLastName}
           />
           <CustomInput
             title={'Email*'}
+            placeholder={'Enter email'}
             value={email}
             handleChange={handleEmail}
             error={errorEmail}
           />
           <CustomInput
             title={'Phone number'}
+            placeholder={'Enter phone number'}
             value={phone}
             handleChange={handlePhone}
             error={errorPhone}

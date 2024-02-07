@@ -11,10 +11,11 @@ interface CustomInputProps {
   value: string;
   handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   error: boolean;
+  placeholder: string;
 }
 
 export const CustomInput = (props: CustomInputProps) => {
-  const { title, value, handleChange, error } = props;
+  const { title, value, handleChange, error, placeholder } = props;
   return (
     <Stack
       flexDirection={'column'}
@@ -29,7 +30,7 @@ export const CustomInput = (props: CustomInputProps) => {
         {title}
       </TypographyMontserrat500>
       <TextFieldConfCustom
-        placeholder='Enter name'
+        placeholder={placeholder}
         InputLabelProps={{ shrink: false, style: { height: '34px' } }}
         variant='outlined'
         value={value}
