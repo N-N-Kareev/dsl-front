@@ -22,10 +22,11 @@ export const addWidgetSvg = async (
 
     const formData = new FormData();
     formData.append('file', file);
-
+     console.log(sourceId,
+      draftId)
     try {
       const response: Response = await fetch(
-        `${API_URL}/assets/${isScript ?'SCRIPT' : 'WIDGET_TEMPLATE'}/${sourceId}/drafts/${draftId}/LOGOS?replace=true`,
+        `${API_URL}/assets/${isScript ?'SCRIPT' : 'WIDGET_TEMPLATE'}/${sourceId || draftId}/drafts/${draftId}/LOGOS?replace=true`,
         {
           method: 'POST',
           headers,
@@ -34,6 +35,7 @@ export const addWidgetSvg = async (
       );
 
       const data = await response.json();
+      console.log({data})
       if (response.ok) {
         setUserAvatar(
           `${API_URL}/assets/${data.content[data.content.length - 1].id}`

@@ -70,6 +70,8 @@ const AddDepartmentModal = ({
         setName(foundDepartment.name);
         if (foundDepartment.logoUrl) {
           setLogoUrl(foundDepartment.logoUrl);
+        } else {
+          setLogoUrl('');
         }
       }
     }
@@ -272,6 +274,7 @@ const AddDepartmentModal = ({
                     );
                   } else {
                     store.dispatch(createDepartment(name, departmnetDraftId));
+                    setName('');
                   }
                   setAvatar(null);
                   handleCloseModal();

@@ -1,5 +1,9 @@
+import { Dispatch, SetStateAction } from "react";
+
 export interface Props {
-  open: boolean;
-  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   departmentId: string | null;
+  setOpenAddDepartmentModal:Dispatch<SetStateAction<boolean>>;
+  setOpenEditDepartmentModal: Dispatch<SetStateAction<boolean>>;
+  setDepartmnetDraftId:Dispatch<SetStateAction<string | null>>;
+  deletable: boolean
 }

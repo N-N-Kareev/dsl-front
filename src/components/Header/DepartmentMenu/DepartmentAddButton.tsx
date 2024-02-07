@@ -1,9 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-import { IconButton } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { IconButton, Popover } from '@mui/material';
 import { MoreMenuIcon } from '@/public/icons/MoreMenu.icon';
 import { MoreDepartmentModal } from '../../AllModals/MoreDepartmentModal/MoreDepartmentModal';
+import AddDepartmentModal from '../../AllModals/AddDepartmentModal/AddDepartmentModal';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
 
 const DepartmentAddButton = ({
   departmentId,
@@ -12,20 +15,65 @@ const DepartmentAddButton = ({
   departmentId: string | null;
   isAvaliable?: boolean;
 }) => {
-  const [openDepartmentModal, setOpenDepartmentModal] =
+  const [departmnetDraftId, setDepartmnetDraftId] = useState<string | null>(
+    null
+  );
+  const [openAddDepartmentModal, setOpenAddDepartmentModal] =
     useState<boolean>(false);
+  const [openEditDepartmentModal, setOpenEditDepartmentModal] =
+    useState<boolean>(false);
+  const [deletable, setDeletable] = useState<boolean>(true);
 
+  const handleCloseAddDepartmentModal = () => {
+    setOpenAddDepartmentModal(false);
+  };
+
+  const handleCloseEditDepartmentModal = () => {
+    setOpenEditDepartmentModal(false);
+  };
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(anchorEl ? null : event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const departments = useSelector((state: State) => state.departments);
+
+  useEffect(() => {
+    if (departments && departmentId) {
+      const foundDepartment = departments.find(
+        (department) => department.id === departmentId
+      );
+      console.log(foundDepartment);
+      if (foundDepartment) {
+        setDeletable(foundDepartment.deletable);
+      }
+    }
+  }, [departments, departmentId]);
+
+  const open = Boolean(anchorEl);
+  const id = open ? 'simple-popper' : undefined;
   return (
     <>
-      <MoreDepartmentModal
-        departmentId={departmentId}
-        open={openDepartmentModal}
-        setOpen={setOpenDepartmentModal}
+      <AddDepartmentModal
+        title='Create a new department'
+        openModal={openAddDepartmentModal}
+        departmnetDraftId={departmnetDraftId}
+        handleCloseModal={handleCloseAddDepartmentModal}
       />
+      {departmentId && (
+        <AddDepartmentModal
+          title='Edit department'
+          departmentId={departmentId}
+          openModal={openEditDepartmentModal}
+          departmnetDraftId={departmnetDraftId}
+          handleCloseModal={handleCloseEditDepartmentModal}
+        />
+      )}
       <IconButton
-        onClick={async () => {
-          setOpenDepartmentModal(true);
-        }}
+        onClick={handleClick}
         disableTouchRipple={true}
         sx={{
           width: '44px',
@@ -42,6 +90,30 @@ const DepartmentAddButton = ({
           }
         }}
       >
+        <Popover
+          id={id}
+          open={open}
+          anchorEl={anchorEl}
+          onClose={handleClose}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'left'
+          }}
+          PaperProps={{
+            sx: {
+              backgroundColor: 'transparent'
+            }
+          }}
+        >
+          <MoreDepartmentModal
+            departmentId={departmentId}
+            setOpenAddDepartmentModal={setOpenAddDepartmentModal}
+            setOpenEditDepartmentModal={setOpenEditDepartmentModal}
+            setDepartmnetDraftId={setDepartmnetDraftId}
+            deletable={deletable}
+          />
+        </Popover>
+
         <MoreMenuIcon />
       </IconButton>
     </>

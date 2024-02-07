@@ -241,8 +241,10 @@ export const SidebarSingleElement = ({
                     ? '#FFFFFF80'
                     : '#FFFFFF',
                   textTransform: 'none',
-                  whiteSpace: 'nowrap'
+                  whiteSpace: 'nowrap',
+                  maxWidth: '200px'
                 }}
+                noWrap
               >
                 {sidebarElement.title}
               </TypographyMontserrat400>

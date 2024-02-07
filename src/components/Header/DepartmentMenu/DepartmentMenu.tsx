@@ -86,8 +86,15 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
               }}
             />
           )}
+
           <TypographyMontserrat500
-            sx={{ fontSize: '14px', textTransform: 'initial' }}
+            noWrap
+            sx={{
+              alignItems: 'flex-start',
+              fontSize: '14px',
+              textTransform: 'initial',
+              maxWidth: '175px'
+            }}
           >
             {menuOption}
           </TypographyMontserrat500>
@@ -153,6 +160,7 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
                   setOptionLogoUrl(department.logoUrl);
                 }
                 router.push(`${path}?departmentId=${department.id}`);
+                handleMenuClose();
               }
             }}
           >
@@ -171,7 +179,10 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
                 }}
               />
             )}
-            <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+            <TypographyMontserrat500
+              noWrap
+              sx={{ fontSize: '14px' }}
+            >
               {department.name}
             </TypographyMontserrat500>
           </OptionsMenuItem>

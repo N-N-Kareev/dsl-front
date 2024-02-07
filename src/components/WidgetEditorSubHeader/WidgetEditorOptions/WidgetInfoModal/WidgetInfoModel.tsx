@@ -104,7 +104,7 @@ export const WidgetInfoModal = ({
     widgetTemplateDraft.lastModifiedTimestamp,
     scriptDraft.lastModifiedTimestamp
   ]);
-
+  console.log(avatarId);
   return (
     <Modal
       open={openModal}
@@ -162,7 +162,7 @@ export const WidgetInfoModal = ({
         >
           <input
             type='file'
-            accept='image/svg+xml'
+            accept='image/*'
             ref={fileInputRef}
             style={{ display: 'none' }}
             onChange={handleFileInputChange}

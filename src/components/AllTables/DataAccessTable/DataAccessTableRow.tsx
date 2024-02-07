@@ -127,7 +127,12 @@ export const DataAccessTableRow = ({
     <>
       <TableRowStyled>
         <TableCellStyled
-          sx={{ paddingLeft: `${paddingLeft}px`, width: '50%', height: '64px' }}
+          sx={{
+            paddingLeft: `${paddingLeft}px`,
+            width: '50%',
+            height: '64px',
+            maxWidth: '200px'
+          }}
         >
           <Stack
             direction={'row'}
@@ -151,7 +156,10 @@ export const DataAccessTableRow = ({
                 <ArrowRightIcon sx={{ color: 'white' }} />
               )}
             </IconButton>
-            <TypographyMontserrat500 sx={{ fontSize: '16px', color: 'white' }}>
+            <TypographyMontserrat500
+              sx={{ fontSize: '16px', color: 'white' }}
+              noWrap
+            >
               {children.name}
             </TypographyMontserrat500>
           </Stack>
