@@ -27,7 +27,9 @@ const WidgetEditorOptions = ({
   openInfoModal,
   setOpenInfoModal,
   isNew,
-  handleSave
+  handleSave,
+  checkName,
+  setCheckName
 }: Props) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -60,6 +62,8 @@ const WidgetEditorOptions = ({
       <WidgetInfoModal
         groupType='WIDGET_TEMPLATE'
         isScript={false}
+        checkName={checkName}
+        setCheckName={setCheckName}
         name={name}
         setName={setName}
         groupId={groupId}

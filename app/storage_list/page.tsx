@@ -76,7 +76,10 @@ export default function StorageList(): JSX.Element {
       {!loading ? (
         storages?.content?.length > 0 ? (
           <>
-            <StorageListTable dataPage={dataPage} />
+            <StorageListTable
+              dataPage={dataPage}
+              departmentId={departmentId}
+            />
             <Pagination
               totalElements={storages.totalElements}
               handleChange={handleChange}

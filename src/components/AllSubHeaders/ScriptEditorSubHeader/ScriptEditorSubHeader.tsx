@@ -32,6 +32,8 @@ const ScriptEditorSubHeader = ({
 }: ScriptEditorSubHeaderProps) => {
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
   const [name, setName] = useState<string>('');
+  const [checkName, setCheckName] = useState<boolean>(false);
+
   const [description, setDescription] = useState<string>('');
   const scriptOne = useSelector((state: State) => state.scriptOne);
 
@@ -68,6 +70,7 @@ const ScriptEditorSubHeader = ({
   const router = useRouter();
   const handleSave = async () => {
     if (!name) {
+      setCheckName(true);
       store.dispatch(
         openSnackBarAction(SnackType.warning, 'Enter a script name!', true)
       );
@@ -120,6 +123,8 @@ const ScriptEditorSubHeader = ({
           setDescription={setDescription}
           isNew={isNew}
           handleSave={handleSave}
+          checkName={checkName}
+          setCheckName={setCheckName}
         />
         <Box
           sx={{

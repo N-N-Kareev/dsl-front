@@ -2,12 +2,7 @@
 
 import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import { CrossIcon } from '@/public/icons/Cross.icon';
-import { MoreMenuIcon } from '@/public/icons/MoreMenu.icon';
-import {
-  LightBlueIconButton,
-  MediumMUIButton,
-  SimpleMUIButton
-} from '@/src/styles/muiButtonStyles';
+import { MediumMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
   IconButtonWithoutBackground,
@@ -41,9 +36,14 @@ interface EditConfigurationComponentsProps {
 export const EditConfigurationComponents = (
   props: EditConfigurationComponentsProps
 ) => {
-  const component = useSelector((state: State) => state.component);
-  const [removeModal, setRemoveModal] = useState(false);
   const { draftId, handleCloseModal, openModal } = props;
+
+  const [removeModal, setRemoveModal] = useState(false);
+  const [firstOpenTextarea, setFirstOpenTextArea] = useState<boolean>(true);
+  const [secondOpenTextarea, setSecondOpenTextArea] = useState<boolean>(true);
+
+  const component = useSelector((state: State) => state.component);
+
   const {
     control,
     register,
@@ -146,6 +146,7 @@ export const EditConfigurationComponents = (
               <Stack
                 direction={'row'}
                 justifyContent={'space-between'}
+                marginBottom='10px'
               >
                 <TypographyMontserrat500 fontSize={'16px'}>
                   {component.name}
@@ -211,6 +212,21 @@ export const EditConfigurationComponents = (
                         shrink: false,
                         style: { height: '34px' }
                       }}
+                      sx={
+                        errors.name?.type
+                          ? {
+                              '& fieldset': {
+                                borderColor: '#BB382F !important'
+                              },
+                              '&:hover fieldset': {
+                                borderColor: '#BB382F !important'
+                              },
+                              '&.Mui-focused fieldset': {
+                                borderColor: '#BB382F !important'
+                              }
+                            }
+                          : null
+                      }
                       variant='outlined'
                       inputProps={{
                         style: { height: '34px', padding: '0 14px' }
@@ -218,7 +234,9 @@ export const EditConfigurationComponents = (
                       {...register('name', { required: true })}
                     />
                     {errors.name?.type && (
-                      <ErrorTypography>{'Name required'}</ErrorTypography>
+                      <ErrorTypography>
+                        {'Data entered incorrectly'}
+                      </ErrorTypography>
                     )}
                   </Stack>
                   <Stack sx={{ gap: '14px' }}>
@@ -231,7 +249,7 @@ export const EditConfigurationComponents = (
                         borderRadius: '6px',
                         padding: '14px',
                         backgroundColor: '#FFFFFF26',
-                        height: '227px'
+                        maxHeight: '227px'
                       }}
                     >
                       <Stack
@@ -252,29 +270,34 @@ export const EditConfigurationComponents = (
                               {'Data'}
                             </TypographyMontserrat500>
                             <IconButtonWithoutBackground
-                              disableTouchRipple={true}
+                              disableTouchRipple
+                              onClick={() => {
+                                setFirstOpenTextArea(!firstOpenTextarea);
+                              }}
                             >
                               <ArrowUpIcon />
                             </IconButtonWithoutBackground>
                           </Stack>
-                          <TextFieldConfCustom
-                            placeholder='Enter data'
-                            InputLabelProps={{
-                              shrink: false,
-                              style: { height: '34px' }
-                            }}
-                            variant='outlined'
-                            size='small'
-                            inputProps={{
-                              style: {
-                                height: '100px',
-                                scrollbarWidth: 'none'
-                              }
-                            }}
-                            multiline
-                            rows={6}
-                            {...register('data')}
-                          />
+                          {firstOpenTextarea && (
+                            <TextFieldConfCustom
+                              placeholder='Enter data'
+                              InputLabelProps={{
+                                shrink: false,
+                                style: { height: '34px' }
+                              }}
+                              variant='outlined'
+                              size='small'
+                              inputProps={{
+                                style: {
+                                  height: '100px',
+                                  scrollbarWidth: 'none'
+                                }
+                              }}
+                              multiline
+                              rows={6}
+                              {...register('data')}
+                            />
+                          )}
                         </Stack>
                         <Stack
                           flexDirection={'column'}
@@ -313,28 +336,35 @@ export const EditConfigurationComponents = (
                       <TypographyMontserrat500 fontSize={'14px'}>
                         {'Description'}
                       </TypographyMontserrat500>
-                      <IconButtonWithoutBackground disableTouchRipple={true}>
+                      <IconButtonWithoutBackground
+                        disableTouchRipple={true}
+                        onClick={() => {
+                          setSecondOpenTextArea(!secondOpenTextarea);
+                        }}
+                      >
                         <ArrowUpIcon />
                       </IconButtonWithoutBackground>
                     </Stack>
-                    <TextFieldConfCustom
-                      placeholder='Enter description'
-                      InputLabelProps={{
-                        shrink: false,
-                        style: { height: '34px' }
-                      }}
-                      variant='outlined'
-                      size='small'
-                      inputProps={{
-                        style: {
-                          height: '100px',
-                          scrollbarWidth: 'none'
-                        }
-                      }}
-                      multiline
-                      rows={6}
-                      {...register('description')}
-                    />
+                    {secondOpenTextarea && (
+                      <TextFieldConfCustom
+                        placeholder='Enter description'
+                        InputLabelProps={{
+                          shrink: false,
+                          style: { height: '34px' }
+                        }}
+                        variant='outlined'
+                        size='small'
+                        inputProps={{
+                          style: {
+                            height: '100px',
+                            scrollbarWidth: 'none'
+                          }
+                        }}
+                        multiline
+                        rows={6}
+                        {...register('description')}
+                      />
+                    )}
                   </Stack>
                 </Stack>
 

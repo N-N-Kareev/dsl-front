@@ -2,10 +2,8 @@
 
 import { CrossIcon } from '@/public/icons/Cross.icon';
 import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
-import { InputAdornment, SelectChangeEvent, TextField } from '@mui/material';
+import { SelectChangeEvent } from '@mui/material';
 import { Box, Stack } from '@mui/system';
-import { SearchIcon } from '@/public/icons/Search.icon';
-import { useState } from 'react';
 import { ActivitiesCalendar } from './ActivitiesCalendar';
 import { ActivitiesMenu } from './ActivitiesMenu';
 import {
@@ -84,8 +82,6 @@ export const ActivitiesFilterPopover = ({
   setPage,
   setFilter
 }: ActivitiesFilterPopoverProps) => {
-  const [search, setSearch] = useState<string>('');
-
   const activityMetadata = useSelector(
     (state: State) => state.activityMetadata
   );
@@ -145,6 +141,8 @@ export const ActivitiesFilterPopover = ({
           direction={'row'}
           justifyContent={'space-between'}
           flexWrap={'wrap'}
+          gap='10px'
+          paddingTop='10px'
         >
           <Box>
             <ActivitiesMenu

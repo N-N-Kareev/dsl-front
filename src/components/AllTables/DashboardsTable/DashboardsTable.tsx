@@ -26,8 +26,10 @@ import { Dashboard } from '@/src/store/counter/dashboardsSlice';
 import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 
 export const DashboardsTable = ({
-  dataPage
+  dataPage,
+  departmentId
 }: {
+  departmentId: string;
   dataPage: Dashboard[] | null;
 }): JSX.Element => {
   const [openedGridIndex, setOpenedGridIndex] = useState<number | null>(null);
@@ -124,7 +126,9 @@ export const DashboardsTable = ({
                 <TableCellStyled sx={{ width: '17%' }}>
                   <BlueLink
                     padding='24px'
-                    href={sanitizePath('/viewing_dashboard_page/1')}
+                    href={sanitizePath(
+                      `/viewing_dashboard_page/1?departmentId=${departmentId}`
+                    )}
                   >
                     {row.name}
                   </BlueLink>

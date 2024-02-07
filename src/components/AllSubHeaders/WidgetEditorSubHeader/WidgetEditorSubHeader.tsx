@@ -49,6 +49,7 @@ const WidgetEditorSubHeader = ({
 }: Props) => {
   const [groupId, setGroupId] = useState<string>('');
   const [groupName, setGroupName] = useState<string>('');
+  const [checkName, setCheckName] = useState<boolean>(false);
 
   const groups = useSelector((state: State) => state.groups);
 
@@ -71,6 +72,7 @@ const WidgetEditorSubHeader = ({
   const router = useRouter();
   const handleSave = () => {
     if (!name) {
+      setCheckName(true);
       store.dispatch(
         openSnackBarAction(SnackType.warning, 'Enter a wiget name!', true)
       );
@@ -147,6 +149,8 @@ const WidgetEditorSubHeader = ({
         <WidgetEditorOptions
           name={name}
           setName={setName}
+          checkName={checkName}
+          setCheckName={setCheckName}
           groupId={groupId}
           setGroupId={setGroupId}
           groups={groups}

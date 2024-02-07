@@ -10,7 +10,7 @@ import {
   InputLabel
 } from '@mui/material';
 import { Box } from '@mui/system';
-import { MouseEventHandler, SyntheticEvent, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 const MenuProps = {
   PaperProps: {
     style: {

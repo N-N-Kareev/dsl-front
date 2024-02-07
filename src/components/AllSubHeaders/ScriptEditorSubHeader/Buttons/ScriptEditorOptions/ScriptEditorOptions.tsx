@@ -25,7 +25,9 @@ const ScriptEditorSelect = ({
   description,
   setDescription,
   isNew,
-  handleSave
+  handleSave,
+  checkName,
+  setCheckName
 }: {
   name: string;
   marginRight: string;
@@ -40,6 +42,8 @@ const ScriptEditorSelect = ({
   description: string;
   setDescription: React.Dispatch<React.SetStateAction<string>>;
   isNew: boolean;
+  checkName: boolean;
+  setCheckName: React.Dispatch<React.SetStateAction<boolean>>;
   handleSave: () => void;
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -87,6 +91,8 @@ const ScriptEditorSelect = ({
         handleCloseModal={handleCloseInfoModal}
         isNew={isNew}
         handleSave={handleSave}
+        checkName={checkName}
+        setCheckName={setCheckName}
       />
       <Button
         id='scriptEditorOptions-btn'
