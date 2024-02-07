@@ -4,6 +4,7 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/system';
+import { ErrorTypography } from './ErrorTypography';
 
 interface CustomInputProps {
   title: string;
@@ -50,19 +51,7 @@ export const CustomInput = (props: CustomInputProps) => {
             : null
         }
       />
-      {error && (
-        <TypographyMontserrat600
-          sx={{
-            fontSize: '12px',
-            color: '#BA584F',
-            position: 'absolute',
-            bottom: '-23px',
-            left: 0
-          }}
-        >
-          Data entered incorrectly
-        </TypographyMontserrat600>
-      )}
+      {error && <ErrorTypography>Data entered incorrectly</ErrorTypography>}
     </Stack>
   );
 };

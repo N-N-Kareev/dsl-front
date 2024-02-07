@@ -20,7 +20,7 @@ import { State } from '@/src/store/initialState';
 import { useState } from 'react';
 import { invitationUser } from '@/src/requests/invitationUser';
 import { telephoneMask } from '@/src/helpers/telephoneMask';
-import { CustomInput } from './CustomInput';
+import { CustomInput } from '../../common/CustomInput/CustomInput';
 import { ModalItemWorking } from '../ProfileModal/style';
 
 export const CreateEmployeeModal = ({
