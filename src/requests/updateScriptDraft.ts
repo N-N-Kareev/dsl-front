@@ -36,7 +36,7 @@ export const updateScriptDraft = async (
         }
       );
       const data = await response.json();
-
+        console.log(data)
       if (response.ok) {
         store.dispatch(
           openSnackBarAction(

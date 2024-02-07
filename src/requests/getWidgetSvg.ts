@@ -11,9 +11,9 @@ export const getWidgetSvg = async (
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
-if (!isNewWidget) {
-    setUserAvatar('')
-}
+// if (!isNewWidget) {
+//     setUserAvatar('')
+// }
   if (!accessToken) {
     window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
     return null;
@@ -31,6 +31,7 @@ if (!isNewWidget) {
       );
 
       const data = await response.json();
+      console.log(data)
       if (response.ok) {
         if (!data.content.length) {
             setUserAvatar('')

@@ -229,12 +229,6 @@ export default function AccessSettings(): JSX.Element {
           </Stack>
         </Stack>
       </Stack>
-      <EditRoleModal
-        value={activeRole.name}
-        roleId={activeRole.id}
-        open={openModal}
-        setOpen={setOpenModal}
-      />
     </>
   );
 }
