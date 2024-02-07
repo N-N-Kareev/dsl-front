@@ -20,14 +20,11 @@ import { AddWidgetIcon } from '@/public/icons/AddWidget.icon';
 import { DataPlusIcon } from '@/public/icons/DataPlus.icon';
 import { DatabaseIcon } from '@/public/icons/Database.icon';
 import { ChartIcon } from '@/public/icons/Chart.icon';
-import { ProjectIcon } from '@/public/icons/Project.icon';
 import { WidgetsIcon } from '@/public/icons/Widgets.icon';
 import { LibraryIcon } from '@/public/icons/Library.icon';
 import { DataIcon } from '@/public/icons/Data.icon';
 import { FlowChartIcon } from '@/public/icons/FlowChart.icon';
 import { TagsIcon } from '@/public/icons/Tags.icon';
-import { useState } from 'react';
-import AddDepartmentModal from '../AllModals/AddDepartmentModal/AddDepartmentModal';
 
 const DepartmentSubElementsConstructor = ({
   departmentItem,
