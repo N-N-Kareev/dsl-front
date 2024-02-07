@@ -121,11 +121,20 @@ export const ActivitiesTableAll = ({
                 <TableCellStyled
                   sx={{
                     pl: '34px',
-                    width: '15%'
+                    width: '15%',
+                    maxWidth: '200px'
                   }}
                 >
-                  <BlueLink href={sanitizePath('/404')}>
-                    {item.entityName}
+                  <BlueLink
+                    href={sanitizePath('/404')}
+                    sx={{ width: '100%' }}
+                  >
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', width: '100%', color: '#4170FF' }}
+                      noWrap
+                    >
+                      {item.entityName}
+                    </TypographyMontserrat500>
                   </BlueLink>
                 </TableCellStyled>
                 <TableCellStyled

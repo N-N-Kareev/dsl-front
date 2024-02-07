@@ -20,7 +20,7 @@ import { State } from '@/src/store/initialState';
 import { useState } from 'react';
 import { invitationUser } from '@/src/requests/invitationUser';
 import { telephoneMask } from '@/src/helpers/telephoneMask';
-import { CustomInput } from './CustomInput';
+import { CustomInput } from '../../common/CustomInput/CustomInput';
 import { ModalItemWorking } from '../ProfileModal/style';
 
 export const CreateEmployeeModal = ({
@@ -108,24 +108,28 @@ export const CreateEmployeeModal = ({
         >
           <CustomInput
             title={'Name*'}
+            placeholder={'Enter name'}
             value={firstName}
             handleChange={handleFirstName}
             error={errorFirstName}
           />
           <CustomInput
             title={'Last name*'}
+            placeholder={'Enter last name'}
             value={lastName}
             handleChange={handleLastName}
             error={errorLastName}
           />
           <CustomInput
             title={'Email*'}
+            placeholder={'Enter email'}
             value={email}
             handleChange={handleEmail}
             error={errorEmail}
           />
           <CustomInput
             title={'Phone number'}
+            placeholder={'Enter phone number'}
             value={phone}
             handleChange={handlePhone}
             error={errorPhone}

@@ -4,16 +4,18 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 import { Stack } from '@mui/system';
+import { ErrorTypography } from './ErrorTypography';
 
 interface CustomInputProps {
   title: string;
   value: string;
   handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   error: boolean;
+  placeholder: string;
 }
 
 export const CustomInput = (props: CustomInputProps) => {
-  const { title, value, handleChange, error } = props;
+  const { title, value, handleChange, error, placeholder } = props;
   return (
     <Stack
       flexDirection={'column'}
@@ -28,7 +30,7 @@ export const CustomInput = (props: CustomInputProps) => {
         {title}
       </TypographyMontserrat500>
       <TextFieldConfCustom
-        placeholder='Enter name'
+        placeholder={placeholder}
         InputLabelProps={{ shrink: false, style: { height: '34px' } }}
         variant='outlined'
         value={value}
@@ -50,19 +52,7 @@ export const CustomInput = (props: CustomInputProps) => {
             : null
         }
       />
-      {error && (
-        <TypographyMontserrat600
-          sx={{
-            fontSize: '12px',
-            color: '#BA584F',
-            position: 'absolute',
-            bottom: '-23px',
-            left: 0
-          }}
-        >
-          Data entered incorrectly
-        </TypographyMontserrat600>
-      )}
+      {error && <ErrorTypography>Data entered incorrectly</ErrorTypography>}
     </Stack>
   );
 };
