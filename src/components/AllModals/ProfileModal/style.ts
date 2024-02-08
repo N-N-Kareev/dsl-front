@@ -75,7 +75,7 @@ selected
     ? {
         display: 'flex',
         alignItens: 'center',
-        height: '17px',
+        // height: '17px',
         padding: '11px 0px 12px 24px',
         fontFamily: 'Montserrat',
         fontSize: '14px',
@@ -96,7 +96,7 @@ selected
     : {
         display: 'flex',
         alignItens: 'center',
-        height: '17px',
+        // height: '17px',
         padding: '11px 0px 12px 24px',
         fontFamily: 'Montserrat',
         fontSize: '14px',
