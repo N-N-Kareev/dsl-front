@@ -275,7 +275,7 @@ export const EditConfigurationComponents = (
                                 setFirstOpenTextArea(!firstOpenTextarea);
                               }}
                             >
-                              <ArrowUpIcon />
+                              <ArrowUpIcon rotate={!firstOpenTextarea} />
                             </IconButtonWithoutBackground>
                           </Stack>
                           {firstOpenTextarea && (
@@ -342,7 +342,7 @@ export const EditConfigurationComponents = (
                           setSecondOpenTextArea(!secondOpenTextarea);
                         }}
                       >
-                        <ArrowUpIcon />
+                        <ArrowUpIcon rotate={!secondOpenTextarea} />
                       </IconButtonWithoutBackground>
                     </Stack>
                     {secondOpenTextarea && (

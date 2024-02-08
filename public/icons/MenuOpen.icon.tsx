@@ -1,6 +1,7 @@
-export const MenuOpenIcon = (): JSX.Element => {
+export const MenuOpenIcon = ({ barOpen }: { barOpen?: boolean }) => {
   return (
     <svg
+      style={{ transform: barOpen ? '' : 'scale(-1, -1)' }}
       width='30'
       fill='none'
       height='30'

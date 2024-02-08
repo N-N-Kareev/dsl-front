@@ -22,7 +22,6 @@ export const departmentSlice = createSlice({
       });
     },
     departmentCreate: (state, action: PayloadAction<Department>) => {
-      console.log(action.payload)
       state.push(action.payload);
     },
     editDepartmentReducer: (state, action: PayloadAction<Department>) => {

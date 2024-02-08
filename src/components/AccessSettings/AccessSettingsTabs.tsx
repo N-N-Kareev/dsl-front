@@ -69,14 +69,15 @@ export const AccessSettingsTabs = (props: AccessSettingsTabsProps) => {
         sx={{
           padding: '0',
           margin: '0',
-          width: '180px',
+          minWidth: '180px',
+          p: '0 20px 0 20px',
           height: '100%',
           background: hover ? '#547FFF' : ''
         }}
       >
         <TypographyMontserrat500
           noWrap
-          sx={{ fontSize: '14px', width: '120px' }}
+          sx={{ fontSize: '14px' }}
         >
           {item.name}
         </TypographyMontserrat500>

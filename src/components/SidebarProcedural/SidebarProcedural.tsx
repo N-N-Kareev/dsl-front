@@ -48,9 +48,9 @@ export const SidebarProcedural = ({
       if (data) {
         setRole(data.name);
       }
-    };
 
-    asyncCheckRole();
+      asyncCheckRole();
+    };
   }, [roleId]);
 
   const [sidebarElementsConstructed, setSidebarElementsConstructed] = useState<
@@ -85,12 +85,12 @@ export const SidebarProcedural = ({
       }}
     >
       <Stack
-        flexDirection={'row'}
+        flexDirection={barOpen ? 'row' : 'column'}
         sx={{
           justifyContent: 'space-between',
-          alignItems: 'center',
+          alignItems: barOpen ? 'center' : 'flex-start',
           padding: '40.52px 5px 47.16px 30px',
-          width: '271px'
+          width: barOpen ? '271px' : '70px'
         }}
       >
         <Stack
@@ -119,17 +119,26 @@ export const SidebarProcedural = ({
             </TypographyMontserrat400>
           </Stack>
         </Stack>
-        {barOpen && (
-          <IconButton
-            sx={{ width: '30px', height: '30px', padding: '0px' }}
-            onClick={() => {
-              setBarOpen(!barOpen);
-            }}
-            disableTouchRipple={true}
-          >
-            <MenuOpenIcon />
-          </IconButton>
-        )}
+
+        <IconButton
+          sx={{
+            position: barOpen ? '' : 'absolute',
+            left: barOpen ? '' : '95px',
+            background: barOpen ? '' : '#090e17',
+            width: '35px',
+            height: '35px',
+            padding: '5px',
+            '&:hover': {
+              background: barOpen ? '' : '#18191c'
+            }
+          }}
+          onClick={() => {
+            setBarOpen(!barOpen);
+          }}
+          disableTouchRipple={true}
+        >
+          <MenuOpenIcon barOpen={barOpen} />
+        </IconButton>
       </Stack>
       <Stack
         flexDirection={'column'}
