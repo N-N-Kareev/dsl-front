@@ -95,10 +95,10 @@ export const FilterModal = ({
                   cursor: 'pointer',
                   p: '10px 0px 10px 24px',
                   textTransform: 'initial'
+                  // height: '200px'
                 }}
               >
                 <TypographyMontserrat500
-                  noWrap
                   sx={{ fontSize: '14px', lineHeight: 1 }}
                 >
                   {item.name}
