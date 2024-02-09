@@ -54,7 +54,7 @@ export default function RootLayout({
       </head>
       <body>
         {' '}
-        <SessionProvider>
+        <SessionProvider basePath='/lowcode/api/auth'>
           <MainLayoutWithAuth>{children}</MainLayoutWithAuth>
         </SessionProvider>
       </body>
