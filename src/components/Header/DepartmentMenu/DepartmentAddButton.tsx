@@ -46,7 +46,6 @@ const DepartmentAddButton = ({
       const foundDepartment = departments.find(
         (department) => department.id === departmentId
       );
-      console.log(foundDepartment);
       if (foundDepartment) {
         setDeletable(foundDepartment.deletable);
       }

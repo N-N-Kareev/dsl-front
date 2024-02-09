@@ -32,7 +32,6 @@ export const SidebarProcedural = ({
   );
 
   const [role, setRole] = useState('');
-
   const [roleId, setRoleId] = useState<string>('');
 
   useEffect(() => {
@@ -48,9 +47,8 @@ export const SidebarProcedural = ({
       if (data) {
         setRole(data.name);
       }
-
-      asyncCheckRole();
     };
+    asyncCheckRole();
   }, [roleId]);
 
   const [sidebarElementsConstructed, setSidebarElementsConstructed] = useState<
