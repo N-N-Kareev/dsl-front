@@ -8,9 +8,9 @@ import { store } from '@/src/store/store';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { MainLayout } from '@/src/components/MainLayout/MainLayout';
 import { usePathname } from 'next/navigation';
-import { LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { Loading } from '@/src/components/Loading/Loading';
+
+import { SessionProvider } from 'next-auth/react';
+import { MainLayoutWithAuth } from '@/src/components/MainLayout/MainLayoutWithAuth';
 
 export default function RootLayout({
   children
@@ -24,28 +24,17 @@ export default function RootLayout({
 
   const loginUrl = String(process.env.NEXT_PUBLIC_LOGIN_URL);
 
-  useEffect(() => {
-    if (token === null) {
-      window.location.href = loginUrl;
-    }
-  }, [token]);
+  // useEffect(() => {
+  //   if (token === null) {
+  //     window.location.href = loginUrl;
+  //   }
+  // }, [token]);
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href);
     const code = urlParams.get('code');
     setCodeInUrl(code);
   }, []);
-
-  useEffect(() => {
-    const asyncGetToken = async () => {
-      if (codeInUrl) {
-        await getToken(codeInUrl);
-      }
-    };
-
-    asyncGetToken();
-    setToken(sessionStorage.getItem('accessToken'));
-  }, [codeInUrl]);
 
   const queryClient = new QueryClient();
   const pathname = usePathname();
@@ -60,10 +49,6 @@ export default function RootLayout({
     }
   }, [pathname]);
 
-  useEffect(() => {
-    setIsLoading(false);
-  }, [slicedPathname]);
-
   return (
     <html lang='en'>
       <head>
@@ -74,30 +59,10 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <QueryClientProvider client={queryClient}>
-          <Provider store={store}>
-            {isLoading ? (
-              <Loading />
-            ) : (
-              <>
-                {[
-                  '/create_company',
-                  '/404',
-                  '/',
-                  'viewing_dashboard_full'
-                ].includes(slicedPathname) || !slicedPathname ? (
-                  <>{children}</>
-                ) : (
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <MainLayout pathname={slicedPathname}>
-                      {children}
-                    </MainLayout>
-                  </LocalizationProvider>
-                )}
-              </>
-            )}
-          </Provider>
-        </QueryClientProvider>
+        {' '}
+        <SessionProvider>
+          <MainLayoutWithAuth>{children}</MainLayoutWithAuth>
+        </SessionProvider>
       </body>
     </html>
   );

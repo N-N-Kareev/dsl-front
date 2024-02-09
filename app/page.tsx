@@ -10,6 +10,7 @@ export default function Home() {
       store.dispatch(getCompany(true));
     }
   }, []);
+
   return (
     <Box
       sx={{
