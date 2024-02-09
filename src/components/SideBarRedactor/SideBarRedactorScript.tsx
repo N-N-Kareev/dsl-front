@@ -163,6 +163,7 @@ export const SideBarRedactorScript = ({
                   type='file'
                   id='jsFile'
                   name='jsFile'
+                  accept='image/*, text/*'
                 />
                 {createFolder && (
                   <>

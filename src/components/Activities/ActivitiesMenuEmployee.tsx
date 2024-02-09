@@ -129,18 +129,29 @@ export const ActivitiesMenuEmployee = (props: ActivitiesMenuProps) => {
         open={open}
         disableUnderline
       >
-        {menuItem.content.map((item, index) => (
+        {['ALL', ...menuItem.content].map((item, index) => (
           <MenuItem
-            value={`${item.firstName} ${item.lastName}`}
-            key={item.id}
+            value={
+              typeof item === 'string'
+                ? 'ALL'
+                : `${item.firstName} ${item.lastName}`
+            }
+            key={index}
             sx={menuItemStyle}
             onClick={(e) => {
+              if (typeof item === 'string') {
+                setEmployeeId('ALL');
+                e.stopPropagation();
+                return;
+              }
               setEmployeeId(item.id);
               e.stopPropagation();
             }}
             disableTouchRipple
           >
-            {`${item.firstName} ${item.lastName}`}
+            {typeof item === 'string'
+              ? 'ALL'
+              : `${item.firstName} ${item.lastName}`}
           </MenuItem>
         ))}
       </Select>

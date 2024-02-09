@@ -10,14 +10,16 @@ import { useEffect, useState } from 'react';
 interface ActivitiesCalendarProps {
   buttonName: string;
   setDate: React.Dispatch<React.SetStateAction<string>>;
+  date: string;
 }
 
 export const ActivitiesCalendar = ({
   buttonName,
-  setDate
+  setDate,
+  date
 }: ActivitiesCalendarProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-
+  const currentTime = dayjs();
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
   };
@@ -31,10 +33,14 @@ export const ActivitiesCalendar = ({
   const [value, setValue] = useState<Dayjs | null>(null);
   useEffect(() => {
     if (value) {
+      if (buttonName === 'Date to') {
+        const newValue = value.hour(23).minute(59).second(59);
+        setDate(newValue?.toISOString());
+        return;
+      }
       setDate(value?.toISOString());
     }
   }, [value]);
-
   return (
     <>
       <Button
@@ -50,7 +56,7 @@ export const ActivitiesCalendar = ({
         }}
       >
         <TypographyMontserrat500 sx={{ fontSize: '12px' }}>
-          {value ? dayjs(value).format('DD.MM.YYYY') : buttonName}
+          {date ? dayjs(date).format('DD.MM.YYYY') : buttonName}
         </TypographyMontserrat500>
         <DataCalendar />
       </Button>
