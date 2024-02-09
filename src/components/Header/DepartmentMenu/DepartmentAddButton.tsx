@@ -10,10 +10,12 @@ import { State } from '@/src/store/initialState';
 
 const DepartmentAddButton = ({
   departmentId,
+  setDepartmentId,
   isAvaliable
 }: {
   departmentId: string | null;
   isAvaliable?: boolean;
+  setDepartmentId: React.Dispatch<React.SetStateAction<string | null>>;
 }) => {
   const [departmnetDraftId, setDepartmnetDraftId] = useState<string | null>(
     null
@@ -105,11 +107,13 @@ const DepartmentAddButton = ({
           }}
         >
           <MoreDepartmentModal
+            departments={departments}
             departmentId={departmentId}
             setOpenAddDepartmentModal={setOpenAddDepartmentModal}
             setOpenEditDepartmentModal={setOpenEditDepartmentModal}
             setDepartmnetDraftId={setDepartmnetDraftId}
             deletable={deletable}
+            setDepartmentId={setDepartmentId}
           />
         </Popover>
 

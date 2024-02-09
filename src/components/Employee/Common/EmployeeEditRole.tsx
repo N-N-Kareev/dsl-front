@@ -93,8 +93,10 @@ export const EmployeeEditRole = ({
             backgroundColor: 'rgba(16, 22, 28)',
             border: '1px solid rgba(255, 255, 255, 0.15)',
             overflowY: 'auto',
+            overflowX: 'hidden',
             '&::-webkit-scrollbar': {
-              width: '4px'
+              width: '4px',
+              height: '0px'
             },
             '&::-webkit-scrollbar-track': {
               background: 'transparent'
@@ -104,7 +106,7 @@ export const EmployeeEditRole = ({
               borderRadius: '8px'
             },
             scrollbarWidth: 'thin',
-            scrollbarColor: 'rgba(0,0,0,.1) transparent'
+            scrollbarColor: 'transparent'
           }}
         >
           {roles.content.map((roleItem, index) => (
@@ -115,12 +117,24 @@ export const EmployeeEditRole = ({
                 setRoleObjField(roleItem);
                 handleClick(e);
               }}
-              sx={{ cursor: 'pointer', p: '10px 0px 10px 24px' }}
+              sx={{
+                cursor: 'pointer',
+                p: '10px 0px 10px 24px',
+                height: 'auto',
+                paddingRight: '10px'
+              }}
             >
-              {roleItem.name}
+              <TypographyMontserrat500
+                sx={{ wordBreak: 'break-word', fontSize: '14px' }}
+              >
+                {roleItem.name}
+              </TypographyMontserrat500>
             </ModalItem>
           ))}
-          <Stack alignItems={'center'}>
+          <Stack
+            alignItems={'center'}
+            marginTop='10px'
+          >
             <BigLightBlueButton
               sx={{
                 width: '250px',
@@ -139,7 +153,7 @@ export const EmployeeEditRole = ({
               >
                 <PlusInCircle />
                 <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-                  Добавить новый тип
+                  Add a new role
                 </TypographyMontserrat500>
               </Stack>
             </BigLightBlueButton>

@@ -9,12 +9,18 @@ import { Box } from '@mui/system';
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
+const DepartmentMenu = ({
+  departments,
+  departmentId,
+  setDepartmentId
+}: {
+  departments: Department[];
+  departmentId: string | null;
+  setDepartmentId: React.Dispatch<React.SetStateAction<string | null>>;
+}) => {
   const [anchorElMenu, setAnchorElMenu] = useState<null | HTMLElement>(null);
   const [path, setPath] = useState<string | null>(null);
   const openMenu = Boolean(anchorElMenu);
-
-  const [departmentId, setDepartmentId] = useState<string | null>(null);
 
   const searchParams = useSearchParams();
 
@@ -27,13 +33,22 @@ const DepartmentMenu = ({ departments }: { departments: Department[] }) => {
   const [optionLogoUrl, setOptionLogoUrl] = useState<string>('');
 
   useEffect(() => {
-    const activeOption = departments.find((item) => item.id === departmentId);
-    if (activeOption?.logoUrl) {
-      setOptionLogoUrl(activeOption?.logoUrl);
+    if (departmentId) {
+      const activeOption = departments.find((item) => item.id === departmentId);
+      if (activeOption?.logoUrl) {
+        setOptionLogoUrl(activeOption?.logoUrl);
+      } else {
+        setOptionLogoUrl('');
+      }
+      setMenuOption(activeOption?.name);
     } else {
-      setOptionLogoUrl('');
+      if (departments[0]?.logoUrl) {
+        setOptionLogoUrl(departments[0].logoUrl);
+      } else {
+        setOptionLogoUrl('');
+      }
+      setMenuOption(departments[0]?.name);
     }
-    setMenuOption(activeOption?.name);
   }, [departmentId, departments, path]);
 
   const router = useRouter();

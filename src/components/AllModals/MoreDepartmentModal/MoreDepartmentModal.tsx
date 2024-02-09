@@ -2,19 +2,23 @@
 
 import { Stack } from '@mui/system';
 import { Props } from './interfaces';
-import { ModalItem, ModalItemWorking } from '../ProfileModal/style';
+import { ModalItemWorking } from '../ProfileModal/style';
 import { data } from './constants';
 import { createDepartmentDraft } from '@/src/requests/createDepartmentDraft';
 import { store } from '@/src/store/store';
 import { deleteDepartmentAction } from '@/src/store/actions/deleteDepartmentAction';
+import { useRouter } from 'next/navigation';
 
 export const MoreDepartmentModal = ({
   departmentId,
   setOpenAddDepartmentModal,
   setOpenEditDepartmentModal,
   setDepartmnetDraftId,
-  deletable
+  deletable,
+  setDepartmentId,
+  departments
 }: Props): JSX.Element => {
+  const router = useRouter();
   return (
     <Stack
       sx={{
@@ -45,6 +49,10 @@ export const MoreDepartmentModal = ({
             }
 
             if (item === 'Delete' && deletable && departmentId) {
+              setDepartmentId('');
+              router.push(
+                `${window.location.pathname}?departmentId=${departments[0]?.id}`
+              );
               store.dispatch(deleteDepartmentAction(departmentId));
             }
           }}

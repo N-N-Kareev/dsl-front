@@ -19,7 +19,6 @@ import { Loading } from '@/src/components/Loading/Loading';
 import { getRoleAction } from '@/src/store/actions/getRoleAction';
 import { Access } from './interfaces';
 import { CreateRoleModal } from '@/src/components/AllModals/CreateRoleModal/CreateRoleModal';
-import { EditRoleModal } from '@/src/components/AllModals/ EditRoleModal/EditRoleModal';
 import { AccessSettingsTabs } from '@/src/components/AccessSettings/AccessSettingsTabs';
 
 export default function AccessSettings(): JSX.Element {
