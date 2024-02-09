@@ -31,7 +31,6 @@ export const getWidgetSvg = async (
       );
 
       const data = await response.json();
-      console.log(data)
       if (response.ok) {
         if (!data.content.length) {
             setUserAvatar('')

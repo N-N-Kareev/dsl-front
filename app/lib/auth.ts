@@ -16,7 +16,6 @@ async function refreshAccessToken(token: JWT) {
   });
   const refreshToken = await resp.json();
   if (!resp.ok) throw refreshToken;
-  console.log('sdfdss');
   return {
     ...token,
     access_token: refreshToken.access_token,
@@ -42,7 +41,6 @@ export const authOptions: AuthOptions = {
         token.access_token = account.access_token;
         token.refresh_token = account.refresh_token;
         token.refresh_expires_in = nowTimeStamp + account.refresh_expires_in;
-        console.log(token);
         return token;
       } else if (
         typeof token.expires_at === 'number' &&
