@@ -44,9 +44,9 @@ export default function Activities() {
   const [dataPage, setDataPage] = useState<Activitie[]>([]);
   const [filteredData, setFilteredData] = useState<Activitie[]>([]);
   const [departmentId, setDepartmentId] = useState<string>('');
-  const [action, setAction] = useState<string>('');
-  const [employee, setEmployee] = useState<string>('');
-  const [employeeId, setEmployeeId] = useState<string>('');
+  const [action, setAction] = useState<string>('ALL');
+  const [employee, setEmployee] = useState<string>('ALL');
+  const [employeeId, setEmployeeId] = useState<string>('ALL');
   const [fromDate, setFromDate] = useState<string>('');
   const [toDate, setToDate] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
@@ -99,22 +99,23 @@ export default function Activities() {
       store.dispatch(getActivityMetadataAction(role === 'Administrator'));
     }
   }, [role]);
-
   useEffect(() => {
-    store.dispatch(
-      getActivities(
-        1,
-        role === 'Administrator',
-        filter,
-        action,
-        employeeId,
-        fromDate,
-        toDate,
-        setPage,
-        setLoading
-      )
-    );
-  }, []);
+    if (role) {
+      store.dispatch(
+        getActivities(
+          1,
+          role === 'Administrator',
+          filter,
+          action,
+          employeeId,
+          fromDate,
+          toDate,
+          setPage,
+          setLoading
+        )
+      );
+    }
+  }, [role]);
 
   const activities: ActivitieData = useSelector(
     (state: State) => state.activities

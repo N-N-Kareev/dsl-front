@@ -131,10 +131,12 @@ export const ActivitiesFilterPopover = ({
           <ActivitiesCalendar
             setDate={setFromDate}
             buttonName='Date from'
+            date={fromDate}
           />
           <ActivitiesCalendar
             setDate={setToDate}
             buttonName='Date to'
+            date={toDate}
           />
         </Stack>
         <Stack
@@ -148,7 +150,7 @@ export const ActivitiesFilterPopover = ({
             <ActivitiesMenu
               selected={action}
               handleChange={handleChangeAction}
-              menuItem={activityMetadata.actions}
+              menuItem={['ALL', ...activityMetadata.actions]}
               label='By action'
             />
           </Box>

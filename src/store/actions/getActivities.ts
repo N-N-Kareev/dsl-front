@@ -17,17 +17,19 @@ export const getActivities =
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ActivitieData>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
+   
       const data = await getActivitiesRequest(
         page,
         isAdmin,
         entityType,
-        action,
-        employeeId,
+        action==='ALL' ? '' :action,
+        employeeId==='ALL' ? '' :employeeId,
         fromDate,
         toDate,
         setPage,
         setLoading
       );
+      
       if (data !== null) {
         dispatch(activitiesGet(data));
       }

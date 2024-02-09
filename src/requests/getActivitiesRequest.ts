@@ -20,7 +20,7 @@ export const getActivitiesRequest = async (
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   const updatedPage = page - 1;
-
+ 
   if (!accessToken) {
     window.open(redirectUrl);
     return null;
