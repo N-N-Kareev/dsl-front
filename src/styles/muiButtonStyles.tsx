@@ -127,7 +127,6 @@ type TabButtonProps = { selected?: boolean } & ButtonProps;
 
 const TabButton = styled(Button)<{ selected?: boolean }>(({ selected }) => ({
   display: 'flex',
-  width: '150px',
   borderRadius: '6px 6px 0px 0px',
   justifyContent: 'center',
   alignItems: 'center',

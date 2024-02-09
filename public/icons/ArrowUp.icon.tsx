@@ -1,6 +1,7 @@
-export const ArrowUpIcon = (): JSX.Element => {
+export const ArrowUpIcon = ({ rotate }: { rotate?: boolean }) => {
   return (
     <svg
+      style={{ rotate: rotate ? '-180deg' : '' }}
       width='24'
       fill='none'
       height='24'
