@@ -8,9 +8,20 @@ import { Provider } from 'react-redux';
 import { Loading } from '../Loading/Loading';
 import { MainLayout } from './MainLayout';
 import { signIn, useSession } from 'next-auth/react';
+import { Button } from '@mui/material';
+import { getUser } from '@/src/store/actions/getUser';
+import { getCompany } from '@/src/store/actions/getCompany';
+import { getDepartments } from '@/src/store/actions/getDepartments';
 
 interface MainLayoutWithAuthProps {
   children: ReactNode;
+}
+export async function keycloakSessionLogOut() {
+  try {
+    await fetch(`/api/auth/logout`, { method: 'GET' });
+  } catch (err) {
+    console.error(err);
+  }
 }
 export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
   const [isLoading, setIsLoading] = useState(true);
@@ -32,40 +43,35 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
     setIsLoading(false);
   }, [slicedPathname]);
   const { data: session, status } = useSession();
-
   useEffect(() => {
-    if (session) {
-      sessionStorage.setItem('accessToken', session.access_token);
+    if (status === 'authenticated') {
+      sessionStorage.setItem('accessToken', session?.user.access_token);
+      store.dispatch(getUser());
+      store.dispatch(getCompany(false));
+      store.dispatch(getDepartments());
+    }
+    if (session === null) {
+      signIn('keycloak');
     }
   }, [session, status]);
 
-  console.log(session);
-  useEffect(() => {
-    if (!session?.access_token) {
-      const asyncAuth = async () => {
-        await signIn('keycloak');
-      };
+  if (status === 'loading') {
+    return <Loading />;
+  }
 
-      asyncAuth();
-    }
-  }, []);
   return (
     <Provider store={store}>
-      {isLoading ? (
-        <Loading />
-      ) : (
-        <>
-          {['/create_company', '/404', '/', 'viewing_dashboard_full'].includes(
-            slicedPathname
-          ) || !slicedPathname ? (
-            <>{children}</>
-          ) : (
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <MainLayout pathname={slicedPathname}>{children}</MainLayout>
-            </LocalizationProvider>
-          )}
-        </>
-      )}
+      <>
+        {['/create_company', '/404', '/', 'viewing_dashboard_full'].includes(
+          slicedPathname
+        ) || !slicedPathname ? (
+          <>{children}</>
+        ) : (
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <MainLayout pathname={slicedPathname}>{children}</MainLayout>
+          </LocalizationProvider>
+        )}
+      </>
     </Provider>
   );
 };

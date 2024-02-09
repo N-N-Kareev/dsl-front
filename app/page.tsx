@@ -2,23 +2,13 @@
 import { getCompany } from '@/src/store/actions/getCompany';
 import { store } from '@/src/store/store';
 import { Box } from '@mui/material';
+import { redirect } from 'next/navigation';
 import { useEffect } from 'react';
 
 export default function Home() {
   useEffect(() => {
-    if (sessionStorage.getItem('accessToken') !== null) {
-      store.dispatch(getCompany(true));
-    }
+    redirect('/general');
   }, []);
 
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh'
-      }}
-    ></Box>
-  );
+  return <></>;
 }

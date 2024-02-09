@@ -24,12 +24,6 @@ export default function RootLayout({
 
   const loginUrl = String(process.env.NEXT_PUBLIC_LOGIN_URL);
 
-  // useEffect(() => {
-  //   if (token === null) {
-  //     window.location.href = loginUrl;
-  //   }
-  // }, [token]);
-
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href);
     const code = urlParams.get('code');

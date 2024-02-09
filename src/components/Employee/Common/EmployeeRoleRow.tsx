@@ -63,12 +63,18 @@ export const EmployeeRoleRow = (props: EmployeeRoleRowProps) => {
             direction={'row'}
             justifyContent={'space-between'}
           >
-            <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+            <TypographyMontserrat500
+              noWrap
+              sx={{ fontSize: '16px' }}
+            >
               {role}
             </TypographyMontserrat500>
-            <SmallMUIButton onClick={handleClick}>
-              <ThreeDots />
-            </SmallMUIButton>
+            <Stack>
+              <SmallMUIButton onClick={handleClick}>
+                <ThreeDots />
+              </SmallMUIButton>
+            </Stack>
+
             <Popover
               id={id}
               open={open}

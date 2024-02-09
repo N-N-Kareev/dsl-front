@@ -4,6 +4,7 @@ import { Modal, Stack } from '@mui/material';
 import { StyledBackdrop } from '@/public/style';
 import { BackMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { keycloakSessionLogOut } from '../../MainLayout/MainLayoutWithAuth';
 
 export const LogoutModal = ({
   open,
@@ -12,9 +13,10 @@ export const LogoutModal = ({
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
-  const logout = () => {
+  const logout = async () => {
     const logout = String(process.env.NEXT_PUBLIC_LOGOUT);
     sessionStorage.clear();
+    await keycloakSessionLogOut();
     window.location.href = logout;
   };
   return (
