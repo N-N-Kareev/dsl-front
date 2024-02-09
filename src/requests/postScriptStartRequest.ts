@@ -35,7 +35,6 @@ export const postScriptStartRequest = async (scriptId: string) => {
         );
 
         const data = await getScriptResponse.json();
-        console.log(data);
 
         if (getScriptResponse.ok) {
           store.dispatch(

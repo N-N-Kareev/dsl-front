@@ -22,6 +22,7 @@ import { addWidgetSvg } from '@/src/requests/addWidgetSvg';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { getWidgetSvg } from '@/src/requests/getWidgetSvg';
+import { ErrorTypography } from '@/src/components/common/CustomInput/ErrorTypography';
 
 export const WidgetInfoModal = ({
   openModal,
@@ -38,7 +39,9 @@ export const WidgetInfoModal = ({
   setGroupName,
   groupType,
   isNew,
-  handleSave
+  handleSave,
+  checkName,
+  setCheckName
 }: ModalProps) => {
   const widgetTemplateDraft = useSelector(
     (state: State) => state.widgetTemplateDraft
@@ -221,21 +224,43 @@ export const WidgetInfoModal = ({
           </Button>
         </Stack>
         <Box sx={{ mt: '24px' }}>
-          <Box sx={{ mb: '14px', width: '432px' }}>
+          <Box sx={{ mb: '20px', width: '432px', position: 'relative' }}>
             <TypographyMontserrat500 fontSize={'14px'}>
               {'Name'}
             </TypographyMontserrat500>
             <TextFieldConfCustom
-              sx={{ mt: '6px' }}
+              sx={
+                checkName
+                  ? {
+                      '& fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&:hover fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      mt: '6px'
+                    }
+                  : { mt: '6px' }
+              }
               variant='outlined'
               inputProps={{
                 style: { minHeight: '34px', padding: '0 14px' }
               }}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                setCheckName(false);
+              }}
               size='small'
             />
+            {checkName && (
+              <ErrorTypography>{'Data entered incorrectly'}</ErrorTypography>
+            )}
           </Box>
+
           <Box sx={{ mb: '14px', width: '432px' }}>
             <TypographyMontserrat500 fontSize={'14px'}>
               {'Description'}
@@ -244,8 +269,9 @@ export const WidgetInfoModal = ({
               sx={{ mt: '6px' }}
               variant='outlined'
               multiline
+              rows={4}
               inputProps={{
-                style: { minHeight: '34px', padding: '0' }
+                style: { minHeight: '34px', maxHeight: '72px', padding: '0' }
               }}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -405,7 +431,10 @@ export const WidgetInfoModal = ({
                   {item.name}
                 </Button>
               ))}
-              <Stack alignItems={'center'}>
+              <Stack
+                alignItems={'center'}
+                marginTop='10px'
+              >
                 <MediumMUIButton
                   sx={{
                     width: '90%',

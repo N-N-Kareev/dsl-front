@@ -7,7 +7,6 @@ import {
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 
-import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import {
   BigBlueButton,
   BigGreyButton,
@@ -32,7 +31,6 @@ export const CreateEmployeeModal = ({
 }): JSX.Element => {
   const roles: RolesData = useSelector((state: State) => state.roles);
 
-  const [openRoleModal, setOpenRoleModal] = useState<boolean>(false);
   const [selectRole, setSelectRole] = useState<string>('');
   const [selectRoleId, setSelectRoleId] = useState<string>('');
 
@@ -295,6 +293,10 @@ export const CreateEmployeeModal = ({
                   phone,
                   selectRoleId
                 );
+                setFirstName('');
+                setLastName('');
+                setEmail('');
+                setPhone('');
                 handleClose();
               }
 

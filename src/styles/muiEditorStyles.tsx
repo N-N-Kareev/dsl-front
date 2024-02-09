@@ -61,39 +61,41 @@ const TextFieldConfCustom = styled(TextField)(({}) => ({
   borderRadius: '6px',
   textAlign: 'center',
   width: '100%',
-  input: {
-    color: 'white',
-    fontFamily: 'Montserrat',
-    fontStyle: 'normal',
-    fontWeight: '500',
-    fontSize: '13px'
-  },
-  '&:hover': {
-    '& .MuiOutlinedInput-notchedOutline': {
-      borderColor: '#4170FF'
-    },
-    backgroundColor: '#FFFFFF26',
-    border: '#4170FF'
-  },
   '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: 'transparent'
+    borderColor: 'transparent',
+    '&:hover': {
+      borderColor: '#4170FF'
+    }
   },
-  '& .MuiInputBase-input': {
+  '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#4170FF'
+  },
+  '& .MuiOutlinedInput-input': {
     color: '#D3D6E7',
     fontFamily: 'Montserrat',
     fontStyle: 'normal',
     fontWeight: '500',
     fontSize: '13px',
+    '&::-webkit-scrollbar': {
+      width: '4px',
+      height: '4px'
+    },
+    '&::-webkit-scrollbar-track': {
+      background: 'transparent'
+    },
+    '&::-webkit-scrollbar-thumb': {
+      backgroundColor: '#D9D9D9',
+      borderRadius: '8px'
+    },
     '& textarea': {
-      scrollbarWidth: 'none',
+      overflowY: 'scroll',
+      resize: 'vertical',
       overflow: '-moz-hidden-unscrollable',
-      msOverflowStyle: 'none',
-      scrollbarColor: 'transparent',
-      '&::-webkit-scrollbar': {
-        width: '0px',
-        height: ' 0px'
-      }
+      msOverflowStyle: 'none'
     }
+  },
+  '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-input': {
+    color: 'white'
   },
   '& .MuiInputBase-root': {
     backgroundColor: '#FFFFFF1A',

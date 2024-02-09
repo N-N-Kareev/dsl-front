@@ -43,6 +43,8 @@ export const EditProfileModal = ({
   const [userAvatar, setUserAvatar] = useState<string>('');
   const [checkName, setCheckName] = useState<boolean>(false);
   const [checkLastName, setCheckLastName] = useState<boolean>(false);
+  const [checkPhone, setCheckPhone] = useState<boolean>(false);
+
   useEffect(() => {
     setName(userDraft.firstName || '');
     setPhone(userDraft.phone || '');
@@ -66,6 +68,7 @@ export const EditProfileModal = ({
 
   const handleChangePhone = (e: ChangeEvent<HTMLInputElement>) => {
     setPhone(telephoneMask(e));
+    setCheckPhone(false);
   };
 
   const handleLastName = (e: ChangeEvent<HTMLInputElement>) => {
@@ -341,7 +344,8 @@ export const EditProfileModal = ({
             sx={{
               width: '100%',
               borderRadius: '6px',
-              gap: '6px'
+              gap: '6px',
+              position: 'relative'
             }}
           >
             <TypographyMontserrat500 fontSize={'14px'}>
@@ -355,7 +359,35 @@ export const EditProfileModal = ({
               inputProps={{ style: { height: '34px', padding: '0 14px' } }}
               onChange={handleChangePhone}
               value={phone}
+              sx={
+                checkPhone
+                  ? {
+                      '& fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&:hover fieldset': {
+                        borderColor: '#BB382F !important'
+                      },
+                      '&.Mui-focused fieldset': {
+                        borderColor: '#BB382F !important'
+                      }
+                    }
+                  : null
+              }
             />
+            {checkPhone && (
+              <TypographyMontserrat600
+                sx={{
+                  fontSize: '12px',
+                  color: '#BA584F',
+                  position: 'absolute',
+                  bottom: '-23px',
+                  left: 0
+                }}
+              >
+                Data entered incorrectly
+              </TypographyMontserrat600>
+            )}
           </Stack>
           <Stack
             flexDirection={'column'}
@@ -402,7 +434,11 @@ export const EditProfileModal = ({
             <SimpleMUIButton
               sx={{ height: '44px' }}
               onClick={() => {
-                if (name.length >= 2 && lastName.length >= 2) {
+                if (
+                  name.length >= 2 &&
+                  lastName.length >= 2 &&
+                  phone.length >= 11
+                ) {
                   store.dispatch(
                     updateUser({
                       userDraftId: userDraft.draftId,
@@ -421,6 +457,10 @@ export const EditProfileModal = ({
 
                 if (lastName.length < 2) {
                   setCheckLastName(true);
+                }
+
+                if (phone.length < 11) {
+                  setCheckPhone(true);
                 }
               }}
             >

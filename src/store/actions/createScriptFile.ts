@@ -22,7 +22,6 @@ export const createScriptFile =
     try {
       const data = await addScriptFile(file, id, filePath, currentDraft);
       if (data !== null) {
-        console.log(data.content);
         dispatch(addScript(data.content));
         setCurrentId(data.content[0].id);
         setOpenScript((prev) => [

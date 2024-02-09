@@ -39,6 +39,7 @@ export const Header = ({
   const [filter, setFilter] = useState<Filter[] | null>(null);
   const [path, setPath] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState<string | null>(null);
+
   const router = useRouter();
 
   const searchParams = useSearchParams();
@@ -182,10 +183,17 @@ export const Header = ({
               gap={'14px'}
             >
               {addDepartmentButton && (
-                <DepartmentAddButton departmentId={departmentId} />
+                <DepartmentAddButton
+                  departmentId={departmentId}
+                  setDepartmentId={setDepartmentId}
+                />
               )}
 
-              <DepartmentMenu departments={departments} />
+              <DepartmentMenu
+                departments={departments}
+                departmentId={departmentId}
+                setDepartmentId={setDepartmentId}
+              />
             </Stack>
           )}
           <SunOrMoonIcon />
