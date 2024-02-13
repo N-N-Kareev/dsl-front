@@ -5,6 +5,7 @@ import { StyledBackdrop } from '@/public/style';
 import { BackMUIButton, SimpleMUIButton } from '@/src/styles/muiButtonStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { keycloakSessionLogOut } from '../../MainLayout/MainLayoutWithAuth';
+import { signOut } from 'next-auth/react';
 
 export const LogoutModal = ({
   open,
@@ -16,7 +17,8 @@ export const LogoutModal = ({
   const logout = async () => {
     const logout = String(process.env.NEXT_PUBLIC_LOGOUT);
     sessionStorage.clear();
-    await keycloakSessionLogOut();
+    signOut();
+    // await keycloakSessionLogOut();
     window.location.href = logout;
   };
   return (

@@ -12,7 +12,6 @@ import { Activitie, ActivitieData } from '@/src/store/counter/activitiesSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { Loading } from '@/src/components/Loading/Loading';
-import { checkRole } from '@/src/requests/checkRole';
 import { getActivityMetadataAction } from '@/src/store/actions/getActivityMetadataAction';
 import { getUsers } from '@/src/store/actions/getUsers';
 import { useSearchParams } from 'next/navigation';
@@ -50,6 +49,7 @@ export default function Activities() {
   const [fromDate, setFromDate] = useState<string>('');
   const [toDate, setToDate] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
+  const role = useSelector((state: State) => state.role);
 
   const searchParams = useSearchParams();
   useEffect(() => {
@@ -65,30 +65,6 @@ export default function Activities() {
     }
   }, [departmentId]);
 
-  const [role, setRole] = useState<string>('');
-
-  const [roleId, setRoleId] = useState<string>('');
-
-  useEffect(() => {
-    const idRole = sessionStorage.getItem('roleId');
-    if (idRole) {
-      setRoleId(idRole);
-    }
-  }, [sessionStorage.getItem('roleId')]);
-
-  useEffect(() => {
-    if (roleId) {
-      const asyncCheckRole = async () => {
-        const data = await checkRole(roleId);
-        if (data) {
-          setRole(data.name);
-        }
-      };
-
-      asyncCheckRole();
-    }
-  }, [roleId]);
-
   useEffect(() => {
     store.dispatch(getCompany(false));
     store.dispatch(getUser());
@@ -96,7 +72,7 @@ export default function Activities() {
 
   useEffect(() => {
     if (role) {
-      store.dispatch(getActivityMetadataAction(role === 'Administrator'));
+      store.dispatch(getActivityMetadataAction(role.name === 'Administrator'));
     }
   }, [role]);
   useEffect(() => {
@@ -104,7 +80,7 @@ export default function Activities() {
       store.dispatch(
         getActivities(
           1,
-          role === 'Administrator',
+          role.name === 'Administrator',
           filter,
           action,
           employeeId,
@@ -158,7 +134,7 @@ export default function Activities() {
     <>
       <Stack sx={{ p: '40px 40px 24px 40px' }}>
         <ActivitiesHeader
-          isAllActivities={role === 'Administrator'}
+          isAllActivities={role.name === 'Administrator'}
           name={`${user.firstName} ${user.lastName}'s`}
           filter={filter}
           setFilter={setFilter}

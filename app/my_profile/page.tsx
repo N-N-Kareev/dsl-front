@@ -17,35 +17,9 @@ import { checkRole } from '@/src/requests/checkRole';
 import { Stack } from '@mui/material';
 
 export default function MyProfile(): JSX.Element {
-  const [role, setRole] = useState<string>('');
-  const [roleId, setRoleId] = useState<string>('');
-
-  useEffect(() => {
-    const idRole = sessionStorage.getItem('roleId');
-    if (idRole) {
-      setRoleId(idRole);
-    }
-  }, [sessionStorage.getItem('roleId')]);
-
-  useEffect(() => {
-    if (roleId) {
-      const asyncCheckRole = async () => {
-        const data = await checkRole(roleId);
-        if (data) {
-          setRole(data.name);
-        }
-      };
-
-      asyncCheckRole();
-    }
-  }, [roleId]);
-
-  useEffect(() => {
-    store.dispatch(getCompany(false));
-    store.dispatch(getUser());
-  }, []);
-
   const user: User = useSelector((state: State) => state.user);
+  const role = useSelector((state: State) => state.role);
+
   const company: Company = useSelector((state: State) => state.company);
 
   return (
@@ -73,7 +47,7 @@ export default function MyProfile(): JSX.Element {
         </Stack>
         <MyProfileCard
           user={user}
-          role={role}
+          role={role.name}
           companyName={company.name}
         />
         <MyProfileLogs />

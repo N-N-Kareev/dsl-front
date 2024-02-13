@@ -1,14 +1,19 @@
 'use client';
-import { getCompany } from '@/src/store/actions/getCompany';
-import { store } from '@/src/store/store';
-import { Box } from '@mui/material';
-import { redirect } from 'next/navigation';
+
+import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { sanitizePath } from '@/src/helpers/basePrefix';
+import { useSession } from 'next-auth/react';
 
 export default function Home() {
-  useEffect(() => {
-    redirect('/general');
-  }, []);
+  const router = useRouter();
 
+  const { data: session, status } = useSession();
+
+  useEffect(() => {
+    if (status === 'authenticated') {
+      router.push(sanitizePath('/general'));
+    }
+  }, [status]);
   return <></>;
 }

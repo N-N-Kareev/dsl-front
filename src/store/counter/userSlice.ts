@@ -8,6 +8,7 @@ export interface User {
   lastName: string;
   email: string;
   phone: string;
+  roleId: string;
   logoUrl?: string;
 }
 

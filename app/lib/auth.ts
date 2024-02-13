@@ -1,6 +1,7 @@
-import { AuthOptions, Session } from 'next-auth';
-import { JWT } from 'next-auth/jwt';
+import { AuthOptions } from 'next-auth';
 import KeycloakProvider from 'next-auth/providers/keycloak';
+
+import { JWT } from 'next-auth/jwt';
 import { cookies } from 'next/headers';
 
 async function refreshAccessToken(token: JWT) {
@@ -14,6 +15,7 @@ async function refreshAccessToken(token: JWT) {
     }),
     method: 'POST'
   });
+  console.log(resp)
   const refreshToken = await resp.json();
   if (!resp.ok) throw refreshToken;
   return {
@@ -25,7 +27,7 @@ async function refreshAccessToken(token: JWT) {
   };
 }
 
-export const authOptions: AuthOptions = {
+export const authOptions: AuthOptions = {secret:`${process.env.NEXTAUTH_SECRET}`,
   providers: [
     KeycloakProvider({
       clientId: `${process.env.DEMO_FRONTEND_CLIENT_ID}`,
@@ -34,7 +36,9 @@ export const authOptions: AuthOptions = {
     })
   ],
   callbacks: {
+
     async jwt({ token, user, account, profile, isNewUser }) {
+   
       const nowTimeStamp = Math.floor(Date.now() / 1000);
       if (account && typeof account.refresh_expires_in === 'number') {
         token.expires_at = account.expires_at;
@@ -57,10 +61,10 @@ export const authOptions: AuthOptions = {
           console.error('Error refreshing access token', error);
           return { ...token, error: 'RefreshAccessTokenError' };
         }
-      }
+      } 
     },
-
     async session({ session, token, user }) {
+
       if (
         session.user &&
         typeof token.access_token === 'string' &&
@@ -74,10 +78,12 @@ export const authOptions: AuthOptions = {
         typeof token.refresh_token === 'string' &&
         typeof token.refresh_expires_in === 'number'
       ) {
-        cookies().set('refresh_token', token.refresh_token);
+        // cookies().set('refresh_token', token.refresh_token);
+        console.log(token)
       }
 
       return session;
+
     }
   }
 };

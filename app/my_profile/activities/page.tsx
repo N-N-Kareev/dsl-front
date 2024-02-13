@@ -49,6 +49,7 @@ export default function Activities() {
   const [fromDate, setFromDate] = useState<string>('');
   const [toDate, setToDate] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
+  const role = useSelector((state: State) => state.role);
 
   const searchParams = useSearchParams();
 
@@ -65,37 +66,9 @@ export default function Activities() {
     }
   }, [departmentId]);
 
-  const [role, setRole] = useState<string>('');
-  const [roleId, setRoleId] = useState<string>('');
-
-  useEffect(() => {
-    const idRole = sessionStorage.getItem('roleId');
-    if (idRole) {
-      setRoleId(idRole);
-    }
-  }, [sessionStorage.getItem('roleId')]);
-
-  useEffect(() => {
-    if (roleId) {
-      const asyncCheckRole = async () => {
-        const data = await checkRole(roleId);
-        if (data) {
-          setRole(data.name);
-        }
-      };
-
-      asyncCheckRole();
-    }
-  }, [roleId]);
-
-  useEffect(() => {
-    store.dispatch(getCompany(false));
-    store.dispatch(getUser());
-  }, []);
-
   useEffect(() => {
     if (role) {
-      store.dispatch(getActivityMetadataAction(role === 'Administrator'));
+      store.dispatch(getActivityMetadataAction(role.name === 'Administrator'));
     }
   }, [role]);
 
@@ -103,7 +76,7 @@ export default function Activities() {
     store.dispatch(
       getActivities(
         1,
-        role === 'Administrator',
+        role.name === 'Administrator',
         filter,
         action,
         employeeId,
