@@ -2,7 +2,6 @@ import { AuthOptions } from 'next-auth';
 import KeycloakProvider from 'next-auth/providers/keycloak';
 
 import { JWT } from 'next-auth/jwt';
-import { cookies } from 'next/headers';
 
 async function refreshAccessToken(token: JWT) {
   const resp = await fetch(`${process.env.REFRESH_TOKEN_URL}`, {
