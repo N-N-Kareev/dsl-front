@@ -47,32 +47,32 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
   }, [slicedPathname]);
   const { data: session, status } = useSession();
   useEffect(() => {
-    if (status === 'authenticated') {
-      sessionStorage.setItem('accessToken', session?.user.access_token);
-      store.dispatch(getUser());
-      store.dispatch(getCompany(false));
-      store.dispatch(getDepartments());
-    }
     if (session === null) {
-      // const foo = async () => {
       signIn('keycloak');
-      // };
-      // foo();
     }
-  }, [status]);
+  }, [session, status]);
 
   useEffect(() => {
     if (user.roleId) {
       store.dispatch(getRoleFull(user.roleId));
     }
   }, [user]);
+
+  useEffect(() => {
+    if (status === 'authenticated' && session) {
+      console.log('refetch');
+      sessionStorage.setItem('accessToken', session?.user.access_token);
+      store.dispatch(getUser());
+      store.dispatch(getCompany(false));
+      store.dispatch(getDepartments());
+    }
+  }, [session?.expires, status]);
   if (status === 'loading') {
     return <Loading />;
   }
 
   return (
     <>
-      <Button onClick={async () => await signIn('keycloak')}>asd</Button>
       {['/create_company', '/404', '/', 'viewing_dashboard_full'].includes(
         slicedPathname
       ) || !slicedPathname ? (

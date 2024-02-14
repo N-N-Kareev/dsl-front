@@ -1,14 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import './globals.css';
-import { getToken } from '@/src/requests/getToken';
 import { Provider } from 'react-redux';
 import { store } from '@/src/store/store';
-import { QueryClient, QueryClientProvider } from 'react-query';
-import { MainLayout } from '@/src/components/MainLayout/MainLayout';
-import { usePathname } from 'next/navigation';
-
 import { SessionProvider } from 'next-auth/react';
 import { MainLayoutWithAuth } from '@/src/components/MainLayout/MainLayoutWithAuth';
 
@@ -17,32 +11,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [codeInUrl, setCodeInUrl] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [token, setToken] = useState<string | null | undefined>();
-  const [slicedPathname, setSlicedPathname] = useState<string>('');
-
-  const loginUrl = String(process.env.NEXT_PUBLIC_LOGIN_URL);
-
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.href);
-    const code = urlParams.get('code');
-    setCodeInUrl(code);
-  }, []);
-
-  const queryClient = new QueryClient();
-  const pathname = usePathname();
-
-  useEffect(() => {
-    if (process.env.NODE_ENV !== 'production') {
-      setSlicedPathname(pathname);
-    }
-
-    if (process.env.NODE_ENV === 'production') {
-      setSlicedPathname(pathname.replace('/lowcode', ''));
-    }
-  }, [pathname]);
-
   return (
     <html lang='en'>
       <head>
@@ -53,9 +21,13 @@ export default function RootLayout({
         />
       </head>
       <body>
-        {' '}
-        <SessionProvider basePath='/lowcode/api/auth'>
-          <MainLayoutWithAuth>{children}</MainLayoutWithAuth>
+        <SessionProvider
+          refetchInterval={80000}
+          refetchOnWindowFocus={true}
+        >
+          <Provider store={store}>
+            <MainLayoutWithAuth>{children}</MainLayoutWithAuth>
+          </Provider>
         </SessionProvider>
       </body>
     </html>

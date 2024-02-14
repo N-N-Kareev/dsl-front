@@ -14,7 +14,6 @@ export const getRoleFull =
   async (dispatch): Promise<void | unknown> => {
     try {
       const data = await checkRole(roleId);
-      console.log(data)
       if (data) {
         dispatch(getRoleReducer(data));
       }

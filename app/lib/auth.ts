@@ -15,7 +15,7 @@ async function refreshAccessToken(token: JWT) {
     }),
     method: 'POST'
   });
-  console.log(resp)
+
   const refreshToken = await resp.json();
   if (!resp.ok) throw refreshToken;
   return {
@@ -79,7 +79,6 @@ export const authOptions: AuthOptions = {secret:`${process.env.NEXTAUTH_SECRET}`
         typeof token.refresh_expires_in === 'number'
       ) {
         // cookies().set('refresh_token', token.refresh_token);
-        console.log(token)
       }
 
       return session;
