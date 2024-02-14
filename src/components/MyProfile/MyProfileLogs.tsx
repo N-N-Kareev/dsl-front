@@ -26,7 +26,7 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 
 export const MyProfileLogs = () => {
-  const role = useSelector((state: State) => state.role);
+  const role = useSelector((state: State) => state.userRole);
 
   useEffect(() => {
     store.dispatch(getCompany(false));

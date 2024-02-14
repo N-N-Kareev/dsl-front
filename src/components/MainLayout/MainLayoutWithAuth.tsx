@@ -14,6 +14,7 @@ import { getCompany } from '@/src/store/actions/getCompany';
 import { getDepartments } from '@/src/store/actions/getDepartments';
 import { getRoleFull } from '@/src/store/actions/setRoleName';
 import { State } from '@/src/store/initialState';
+import { getUserRole } from '@/src/store/actions/getUserRole';
 
 interface MainLayoutWithAuthProps {
   children: ReactNode;
@@ -54,7 +55,8 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
 
   useEffect(() => {
     if (user.roleId) {
-      store.dispatch(getRoleFull(user.roleId));
+      // store.dispatch(getRoleFull(user.roleId));
+      store.dispatch(getUserRole(user.roleId));
     }
   }, [user]);
 

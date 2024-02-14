@@ -49,7 +49,7 @@ export default function Activities() {
   const [fromDate, setFromDate] = useState<string>('');
   const [toDate, setToDate] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
-  const role = useSelector((state: State) => state.role);
+  const role = useSelector((state: State) => state.userRole);
 
   const searchParams = useSearchParams();
   useEffect(() => {

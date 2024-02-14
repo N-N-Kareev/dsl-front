@@ -23,6 +23,7 @@ import { activityMetadataSlice } from './counter/activityMetadataSlice';
 import { groupsSlice } from './counter/groupSlice';
 import { ComponentListSlice } from './counter/componentListSlice';
 import { ComponentSlice } from './counter/componentSlice';
+import { userRoleSlice } from './counter/userRoleSlice';
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -48,5 +49,6 @@ export const rootReducer = combineReducers({
   activityMetadata: activityMetadataSlice.reducer,
   groups: groupsSlice.reducer,
   componentList: ComponentListSlice.reducer,
-  component:ComponentSlice.reducer 
+  component:ComponentSlice.reducer,
+  userRole: userRoleSlice.reducer
 });

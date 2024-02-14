@@ -30,7 +30,7 @@ export const SidebarProcedural = ({
   const departments: Department[] = useSelector(
     (state: State) => state.departments
   );
-  const role = useSelector((state: State) => state.role);
+  const role = useSelector((state: State) => state.userRole);
 
   const [sidebarElementsConstructed, setSidebarElementsConstructed] = useState<
     SidebarElementInterface[] | undefined

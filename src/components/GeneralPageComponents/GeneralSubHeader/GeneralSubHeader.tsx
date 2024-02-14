@@ -27,7 +27,7 @@ export const GeneralSubHeader = ({
   const [openDashboardModal, setOpenDashboardModal] = useState<boolean>(false);
   const [openEditCompany, setEditCompany] = useState<boolean>(false);
 
-  const role = useSelector((state: State) => state.role);
+  const role = useSelector((state: State) => state.userRole);
 
   const handleDasahboardModalOpen = () => {
     setOpenDashboardModal(true);

@@ -18,7 +18,7 @@ import { Stack } from '@mui/material';
 
 export default function MyProfile(): JSX.Element {
   const user: User = useSelector((state: State) => state.user);
-  const role = useSelector((state: State) => state.role);
+  const role = useSelector((state: State) => state.userRole);
 
   const company: Company = useSelector((state: State) => state.company);
 
