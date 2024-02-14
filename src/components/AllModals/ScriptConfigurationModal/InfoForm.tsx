@@ -5,7 +5,7 @@ import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Button, Popover } from '@mui/material';
 import { Box, Stack } from '@mui/system';
-import { ModalItem } from '../ProfileModal/style';
+import { ModalItem, ModalItemWorking } from '../ProfileModal/style';
 import { useState } from 'react';
 
 interface InfoFormProps {
@@ -27,6 +27,7 @@ export const InfoForm = (props: InfoFormProps) => {
   const handleClose = () => {
     setAnchorEl(null);
   };
+  const [group, setGroup] = useState('Group 1');
 
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popper' : undefined;
@@ -88,12 +89,13 @@ export const InfoForm = (props: InfoFormProps) => {
             size='small'
           />
         </Box>
-        <Box sx={{ mb: '14px', width: '100%' }}>
+        <Stack sx={{ mb: '14px', width: '759px', gap: '6px' }}>
           <TypographyMontserrat500 fontSize={'14px'}>
             {'Group'}
           </TypographyMontserrat500>
           <Button
             onClick={(event) => handleClick(event)}
+            disableTouchRipple
             sx={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -103,13 +105,23 @@ export const InfoForm = (props: InfoFormProps) => {
               width: '100%',
               height: '34px',
               p: '0 14px',
-              textTransform: 'capitalize'
+              textTransform: 'initial',
+              '&:hover, &:active': {
+                background: 'rgba(255, 255, 255, 0.10)'
+              }
             }}
           >
-            {inputValues.group}
-            <OptionsOpenIcon />
+            <Stack
+              direction={'row'}
+              justifyContent={'space-between'}
+              alignItems={'center'}
+              sx={{ width: '100%' }}
+            >
+              <Box>{group}</Box>
+              <OptionsOpenIcon />
+            </Stack>
           </Button>
-        </Box>
+        </Stack>
         <Popover
           id={id}
           open={open}
@@ -121,40 +133,55 @@ export const InfoForm = (props: InfoFormProps) => {
           }}
           PaperProps={{
             sx: {
-              backgroundColor: 'transparent'
+              overflow: 'hidden',
+              backgroundColor: 'transparent',
+              width: '759px'
             }
           }}
         >
           <Stack
             flexDirection={'column'}
             sx={{
-              width: '278px',
-              height: '145px',
+              width: '100%',
+              maxHeight: '145px',
               padding: '12px 0',
               borderRadius: '10px',
-              backgroundColor: '#FFFFFF26',
-              border: '1px solid rgba(255, 255, 255, 0.15)'
+              backgroundColor: '#10161C',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              overflowY: 'auto',
+              '&::-webkit-scrollbar': {
+                width: '4px'
+              },
+              '&::-webkit-scrollbar-track': {
+                background: 'transparent'
+              },
+              '&::-webkit-scrollbar-thumb': {
+                backgroundColor: '#D9D9D9',
+                borderRadius: '8px'
+              },
+              scrollbarWidth: 'thin',
+              scrollbarColor: 'rgba(0,0,0,.1) transparent'
             }}
           >
-            {componentList.map((item, index) => (
-              <ModalItem
-                index={index}
+            {componentList.map((item) => (
+              <ModalItemWorking
+                key={item}
                 onClick={(e) => {
-                  setInputValues((prev) => ({
-                    ...prev,
-                    group: item
-                  }));
                   handleClick(e);
+                  setGroup(item);
                 }}
-                sx={{ cursor: 'pointer', p: '10px 0px 10px 24px' }}
+                selected={false}
               >
                 {item}
-              </ModalItem>
+              </ModalItemWorking>
             ))}
-            <Stack alignItems={'center'}>
+            <Stack
+              alignItems={'center'}
+              marginTop='10px'
+            >
               <MediumMUIButton
                 sx={{
-                  width: '250px',
+                  width: '90%',
                   height: '34px',
                   textTransform: 'initial'
                 }}

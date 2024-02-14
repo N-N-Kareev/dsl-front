@@ -23,6 +23,7 @@ import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { getWidgetSvg } from '@/src/requests/getWidgetSvg';
 import { ErrorTypography } from '@/src/components/common/CustomInput/ErrorTypography';
+import { ModalItemWorking } from '@/src/components/AllModals/ProfileModal/style';
 
 export const WidgetInfoModal = ({
   openModal,
@@ -276,7 +277,6 @@ export const WidgetInfoModal = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               size='small'
-              // disabled={isScript}
             />
           </Box>
           <Stack sx={{ mb: '14px', width: '432px', gap: '6px' }}>
@@ -322,6 +322,7 @@ export const WidgetInfoModal = ({
               vertical: 'bottom',
               horizontal: 'left'
             }}
+            //a
             PaperProps={{
               sx: {
                 overflow: 'hidden',
@@ -355,81 +356,17 @@ export const WidgetInfoModal = ({
               }}
             >
               {groups?.content?.map((item) => (
-                <Button
+                <ModalItemWorking
                   key={item.id}
-                  disableTouchRipple
                   onClick={(e) => {
                     setGroupName(item.name);
                     setGroupId(item.id);
                     handleClick(e);
                   }}
-                  sx={
-                    item.id === groupId
-                      ? {
-                          display: 'flex',
-                          textTransform: 'initial',
-                          justifyContent: 'start',
-                          alignItens: 'center',
-                          height: '36px',
-                          padding: '11px 0px 12px 24px',
-                          fontFamily: 'Montserrat',
-                          fontSize: '14px',
-                          fontWeight: '500',
-                          color: '#FFF',
-                          background: '#2A2B6B',
-                          backdropFilter: 'blur(2px)',
-                          '&::before': {
-                            content: '""',
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            width: '8px',
-                            height: '100%',
-                            background: '#3D3AB8'
-                          }
-                        }
-                      : {
-                          display: 'flex',
-                          textTransform: 'initial',
-                          justifyContent: 'start',
-                          alignItens: 'center',
-                          height: '36px',
-                          padding: '11px 0px 12px 24px',
-                          fontFamily: 'Montserrat',
-                          fontSize: '14px',
-                          fontWeight: '500',
-                          color: '#FFF',
-                          '&:hover': {
-                            background: '#2A2B6B',
-                            backdropFilter: 'blur(2px)',
-                            '&::before': {
-                              content: '""',
-                              position: 'absolute',
-                              top: 0,
-                              left: 0,
-                              width: '8px',
-                              height: '100%',
-                              background: '#3D3AB8'
-                            }
-                          },
-                          '&:active': {
-                            background: '#2A2B6B',
-                            backdropFilter: 'blur(2px)',
-                            '&::before': {
-                              content: '""',
-                              position: 'absolute',
-                              top: 0,
-                              left: 0,
-                              width: '8px',
-                              height: '100%',
-                              background: '#3D3AB8'
-                            }
-                          }
-                        }
-                  }
+                  selected={item.id === groupId}
                 >
                   {item.name}
-                </Button>
+                </ModalItemWorking>
               ))}
               <Stack
                 alignItems={'center'}

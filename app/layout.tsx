@@ -22,7 +22,7 @@ export default function RootLayout({
       </head>
       <body>
         <SessionProvider
-          refetchInterval={80000}
+          refetchInterval={1600}
           refetchOnWindowFocus={true}
         >
           <Provider store={store}>

@@ -60,7 +60,6 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
 
   useEffect(() => {
     if (status === 'authenticated' && session) {
-      console.log('refetch');
       sessionStorage.setItem('accessToken', session?.user.access_token);
       store.dispatch(getUser());
       store.dispatch(getCompany(false));
