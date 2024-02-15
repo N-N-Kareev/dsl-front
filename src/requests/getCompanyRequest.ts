@@ -4,7 +4,7 @@ export const getCompanyRequest = async (redirect: boolean) => {
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   if (!accessToken && !redirect) {
-    window.open(redirectUrl);
+    //window.open(redirectUrl);
     return null;
   } else {
     const headers = {
@@ -18,7 +18,7 @@ export const getCompanyRequest = async (redirect: boolean) => {
       });
 
       const data = await response.json();
-
+      console.log(data)
       if (response.ok) {
         if (redirect) {
           window.location.href = `${redirectUrl}general`;

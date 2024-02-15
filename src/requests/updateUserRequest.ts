@@ -14,7 +14,7 @@ export const updateUserRequest = async (
   const roleId = sessionStorage.getItem('roleId');
 
   if (!accessToken) {
-    window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
+    //window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
     return null;
   } else {
     const headers = {

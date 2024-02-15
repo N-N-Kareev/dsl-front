@@ -30,6 +30,7 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
   const [isLoading, setIsLoading] = useState(true);
   const [slicedPathname, setSlicedPathname] = useState<string>('');
   const user = useSelector((state: State) => state.user);
+  const company = useSelector((state: State) => state.company);
 
   const pathname = usePathname();
 
@@ -52,20 +53,22 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
       signIn('keycloak');
     }
   }, [session, status]);
-
+  console.log(session, status);
   useEffect(() => {
     if (user.roleId) {
       // store.dispatch(getRoleFull(user.roleId));
       store.dispatch(getUserRole(user.roleId));
     }
   }, [user]);
-
+  console.log(company);
   useEffect(() => {
     if (status === 'authenticated' && session) {
       sessionStorage.setItem('accessToken', session?.user.access_token);
       store.dispatch(getUser());
       store.dispatch(getCompany(false));
-      store.dispatch(getDepartments());
+      if (company.id) {
+        store.dispatch(getDepartments());
+      }
     }
   }, [session?.expires, status]);
   if (status === 'loading') {

@@ -16,6 +16,7 @@ async function refreshAccessToken(token: JWT) {
   });
 
   const refreshToken = await resp.json();
+  console.log('refreshToken')
   if (!resp.ok) throw refreshToken;
   return {
     ...token,
