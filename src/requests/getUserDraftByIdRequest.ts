@@ -8,7 +8,7 @@ export const getUserDraftByIdRequest = async (userDraftId: string) => {
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   if (!accessToken) {
-    window.open(redirectUrl);
+    //window.open(redirectUrl);
     return null;
   } else {
     const headers = {

@@ -2,6 +2,7 @@
 
 const nextConfig = {
   // assetPrefix: '/lowcode/',
+  // basePath: '/lowcode',
   //don't delete this line ^^^^
   reactStrictMode: false,
   compiler: {
@@ -9,7 +10,8 @@ const nextConfig = {
       displayName: false
     }
   },
-  transpilePackages: ['@company/ui', 'ui', 'mui-one-time-password-input']
+  transpilePackages: ['@company/ui', 'ui', 'mui-one-time-password-input'],
+
 };
 
 module.exports = nextConfig;

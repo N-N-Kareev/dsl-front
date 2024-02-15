@@ -30,48 +30,29 @@ export const SidebarProcedural = ({
   const departments: Department[] = useSelector(
     (state: State) => state.departments
   );
-
-  const [role, setRole] = useState('');
-  const [roleId, setRoleId] = useState<string>('');
-
-  useEffect(() => {
-    const idRole = sessionStorage.getItem('roleId');
-    if (idRole) {
-      setRoleId(idRole);
-    }
-  }, [sessionStorage.getItem('roleId')]);
-
-  useEffect(() => {
-    const asyncCheckRole = async () => {
-      const data = await checkRole(roleId);
-      if (data) {
-        setRole(data.name);
-      }
-    };
-    asyncCheckRole();
-  }, [roleId]);
+  const role = useSelector((state: State) => state.userRole);
 
   const [sidebarElementsConstructed, setSidebarElementsConstructed] = useState<
     SidebarElementInterface[] | undefined
   >(
-    role
+    role.name
       ? SidebarElementsConstructor({
-          isAdmin: role === 'Administrator',
+          isAdmin: role.name === 'Administrator',
           departments: departments
         })
       : undefined
   );
 
   useEffect(() => {
-    if (role) {
+    if (role.name) {
       const constructedElementTree = SidebarElementsConstructor({
-        isAdmin: role === 'Administrator',
+        isAdmin: role.name === 'Administrator',
         departments: departments
       });
 
       setSidebarElementsConstructed(constructedElementTree);
     }
-  }, [departments, role]);
+  }, [departments, role.name]);
 
   return (
     <Stack
@@ -149,7 +130,7 @@ export const SidebarProcedural = ({
           gap: '1px'
         }}
       >
-        {role
+        {role.name
           ? sidebarElementsConstructed?.map(
               (sidebarElement, sidebarElementKey) => (
                 <SidebarSingleElement

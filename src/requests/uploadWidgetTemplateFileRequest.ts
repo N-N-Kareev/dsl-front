@@ -21,7 +21,7 @@ export const uploadWidgetTemplateFileRequest = async (
   formData.append('file', blob, fileName);
 
   if (!accessToken) {
-    window.open(redirectUrl);
+    //window.open(redirectUrl);
     return null;
   } else {
     const headers = {

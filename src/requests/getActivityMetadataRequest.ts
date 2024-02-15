@@ -10,7 +10,7 @@ export const getActivityMetadataRequest = async (isAdmin: boolean) => {
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   if (!accessToken) {
-    window.open(redirectUrl);
+    //window.open(redirectUrl);
     return null;
   } else {
     const headers = {

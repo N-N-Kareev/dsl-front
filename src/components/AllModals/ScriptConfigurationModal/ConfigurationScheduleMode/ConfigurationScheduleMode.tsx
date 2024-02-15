@@ -85,13 +85,16 @@ const ConfigurationScheduleMode = () => {
       {menuOption === 'CRON' && (
         <Stack
           flexDirection={'row'}
-          sx={{ marginTop: '24px', width: '250px' }}
+          sx={{ marginTop: '24px', width: '100%' }}
         >
           <TextFieldConfCustom
             placeholder='Enter...'
             InputLabelProps={{ shrink: false, style: { height: '34px' } }}
             variant='outlined'
-            inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+            multiline
+            inputProps={{
+              style: { minHeight: '100px', maxHeight: '100px', padding: '0' }
+            }}
           />
         </Stack>
       )}

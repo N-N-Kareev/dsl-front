@@ -15,7 +15,7 @@ export const getWidgetTemplatesRequest = async (
   const updatedPage = page - 1;
 
   if (!accessToken) {
-    window.open(redirectUrl);
+    //window.open(redirectUrl);
     return null;
   } else {
     const headers = {

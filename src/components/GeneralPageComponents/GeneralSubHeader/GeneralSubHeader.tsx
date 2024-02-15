@@ -12,6 +12,8 @@ import { checkRole } from '@/src/requests/checkRole';
 import { Company } from '@/src/store/counter/companySlice';
 import { CreateCompanyModal } from '../../AllModals/CreateCompanyModal/CreateCompanyModal';
 import { createCompanyDraft } from '@/src/requests/createCompanyDraft';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
 
 export const GeneralSubHeader = ({
   name,
@@ -24,28 +26,8 @@ export const GeneralSubHeader = ({
 }) => {
   const [openDashboardModal, setOpenDashboardModal] = useState<boolean>(false);
   const [openEditCompany, setEditCompany] = useState<boolean>(false);
-  const [role, setRole] = useState<string>('');
-  const [roleId, setRoleId] = useState<string>('');
 
-  useEffect(() => {
-    const idRole = sessionStorage.getItem('roleId');
-    if (idRole) {
-      setRoleId(idRole);
-    }
-  }, [sessionStorage.getItem('roleId')]);
-
-  useEffect(() => {
-    if (roleId) {
-      const asyncCheckRole = async () => {
-        const data = await checkRole(roleId);
-        if (data) {
-          setRole(data.name);
-        }
-      };
-
-      asyncCheckRole();
-    }
-  }, [roleId]);
+  const role = useSelector((state: State) => state.userRole);
 
   const handleDasahboardModalOpen = () => {
     setOpenDashboardModal(true);
@@ -106,7 +88,7 @@ export const GeneralSubHeader = ({
           </TypographyMontserrat500>
         </Stack>
       </Stack>
-      {role === 'Administrator' && (
+      {role.name === 'Administrator' && (
         <Stack
           direction='row'
           gap='14px'

@@ -45,7 +45,8 @@ const ScheduleMenu = ({
         disableTouchRipple={true}
         sx={{
           height: '100%',
-          width: '250px',
+          width: '759px',
+
           backgroundColor: '#2c3138',
           borderRadius: anchorElMenu ? '4px 4px 0 0' : '4px',
           alignItems: 'center',
@@ -93,7 +94,7 @@ const ScheduleMenu = ({
         sx={{
           '& .MuiPaper-root': {
             backgroundColor: '#2c3138',
-            width: '250px',
+            width: '759px',
             pt: '0'
           },
           fontStyle: ''

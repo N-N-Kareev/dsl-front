@@ -43,7 +43,13 @@ const WidgetsTable = ({
   const handleDescriptionClose = () => {
     setOpenedDescriptionIndex(null);
   };
-
+  // 'Name',
+  // 'Created date',
+  // 'Modified date',
+  // 'Modified by',
+  // 'Description',
+  // 'Group',
+  // 'Components'
   return (
     <TableWrapperBox>
       <TableContainer
@@ -54,13 +60,13 @@ const WidgetsTable = ({
         <TableStyled sx={{ borderSpacing: '0' }}>
           <TableHead>
             <TableRowStyled sx={{ height: '44px' }}>
-              {titles.map((fieldName, key) =>
+              {/* {titles.map((fieldName, key) =>
                 key === 0 ? (
                   <TableCellLeft
                     key={key}
                     sx={{
                       textTransform: 'initial',
-                      width: '25%'
+                      width: '15%'
                     }}
                   >
                     <TypographyMontserrat500
@@ -87,7 +93,7 @@ const WidgetsTable = ({
                     align='center'
                     sx={{
                       textTransform: 'initial',
-                      width: '12%'
+                      width: '13%'
                     }}
                   >
                     <TypographyMontserrat500
@@ -97,7 +103,99 @@ const WidgetsTable = ({
                     </TypographyMontserrat500>
                   </TableCellStyled>
                 )
-              )}
+              )} */}
+              <TableCellLeft
+                sx={{
+                  textTransform: 'initial',
+                  width: '15%'
+                }}
+              >
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  {'Name'}
+                </TypographyMontserrat500>
+              </TableCellLeft>
+              <TableCellStyled
+                align='center'
+                sx={{
+                  textTransform: 'initial',
+                  width: '17%'
+                }}
+              >
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  {'Created date'}
+                </TypographyMontserrat500>
+              </TableCellStyled>
+              <TableCellStyled
+                align='center'
+                sx={{
+                  textTransform: 'initial',
+                  width: '17%'
+                }}
+              >
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  {'Modified date'}
+                </TypographyMontserrat500>
+              </TableCellStyled>
+              <TableCellStyled
+                align='center'
+                sx={{
+                  textTransform: 'initial',
+                  width: '15%'
+                }}
+              >
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  {'Modified by'}
+                </TypographyMontserrat500>
+              </TableCellStyled>
+              <TableCellStyled
+                align='center'
+                sx={{
+                  textTransform: 'initial',
+                  width: '12%'
+                }}
+              >
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  {'Description'}
+                </TypographyMontserrat500>
+              </TableCellStyled>
+
+              <TableCellStyled
+                align='center'
+                sx={{
+                  textTransform: 'initial',
+                  width: '12%'
+                }}
+              >
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  {'Group'}
+                </TypographyMontserrat500>
+              </TableCellStyled>
+              <TableCellRight
+                align='center'
+                sx={{
+                  textTransform: 'initial',
+                  width: '12%',
+                  pl: '0'
+                }}
+              >
+                <TypographyMontserrat500
+                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                >
+                  {'Components'}
+                </TypographyMontserrat500>
+              </TableCellRight>
             </TableRowStyled>
           </TableHead>
         </TableStyled>
@@ -125,7 +223,9 @@ const WidgetsTable = ({
           <TableBody>
             {pageData?.map((row, key) => (
               <TableRowStyled key={key}>
-                <TableCellStyled sx={{ width: '25%', height: '64px' }}>
+                <TableCellStyled
+                  sx={{ width: '15%', height: '64px', maxWidth: '150px' }}
+                >
                   <Stack
                     flexDirection={'row'}
                     sx={{
@@ -155,7 +255,7 @@ const WidgetsTable = ({
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ width: '12%', height: '64px' }}
+                  sx={{ width: '17%', height: '64px' }}
                 >
                   <TypographyMontserrat500
                     sx={{ fontSize: '16px', color: '#D3D6E7' }}
@@ -170,7 +270,7 @@ const WidgetsTable = ({
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ width: '12%', height: '64px' }}
+                  sx={{ width: '17%', height: '64px' }}
                 >
                   <TypographyMontserrat500
                     sx={{ fontSize: '16px', color: '#D3D6E7' }}
@@ -185,7 +285,7 @@ const WidgetsTable = ({
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ width: '12%', height: '64px' }}
+                  sx={{ width: '15%', height: '64px' }}
                 >
                   <TypographyMontserrat500
                     sx={{ fontSize: '16px', color: '#D3D6E7' }}
@@ -225,7 +325,7 @@ const WidgetsTable = ({
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ width: '15%', height: '64px' }}
+                  sx={{ width: '12%', height: '64px' }}
                 >
                   <GridBox>
                     <NumberBox>{row.componentCount}</NumberBox>

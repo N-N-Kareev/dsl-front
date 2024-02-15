@@ -16,7 +16,7 @@ import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { Box, Stack } from '@mui/system';
 import { MyProfileLogsList } from './Common/MyProfileLogsList';
 import { sanitizePath } from '@/src/helpers/basePrefix';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { store } from '@/src/store/store';
 import { getCompany } from '@/src/store/actions/getCompany';
 import { getUser } from '@/src/store/actions/getUser';
@@ -24,37 +24,15 @@ import { getActivities } from '@/src/store/actions/getActivities';
 import { ActivitieData } from '@/src/store/counter/activitiesSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
-import { checkRole } from '@/src/requests/checkRole';
 
 export const MyProfileLogs = () => {
-  const [role, setRole] = useState<string>('');
-  const [roleId, setRoleId] = useState<string>('');
-
-  useEffect(() => {
-    const idRole = sessionStorage.getItem('roleId');
-    if (idRole) {
-      setRoleId(idRole);
-    }
-  }, [sessionStorage.getItem('roleId')]);
-
-  useEffect(() => {
-    if (roleId) {
-      const asyncCheckRole = async () => {
-        const data = await checkRole(roleId);
-        if (data) {
-          setRole(data.name);
-        }
-      };
-
-      asyncCheckRole();
-    }
-  }, [roleId]);
+  const role = useSelector((state: State) => state.userRole);
 
   useEffect(() => {
     store.dispatch(getCompany(false));
     store.dispatch(getUser());
     store.dispatch(
-      getActivities(1, role === 'Administrator', 'ALL', '', '', '', '')
+      getActivities(1, role.name === 'Administrator', 'ALL', '', '', '', '')
     );
   }, []);
 
@@ -78,7 +56,7 @@ export const MyProfileLogs = () => {
           <BlueLink
             sx={{ '&:hover': { cursor: 'pointer' } }}
             href={sanitizePath(
-              role === 'Administrator'
+              role.name === 'Administrator'
                 ? '/activities'
                 : '/my_profile/activities'
             )}

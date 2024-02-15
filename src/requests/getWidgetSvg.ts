@@ -15,7 +15,7 @@ export const getWidgetSvg = async (
 //     setUserAvatar('')
 // }
   if (!accessToken) {
-    window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
+    //window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
     return null;
   } else {
     const headers = {
@@ -31,7 +31,6 @@ export const getWidgetSvg = async (
       );
 
       const data = await response.json();
-      console.log(data)
       if (response.ok) {
         if (!data.content.length) {
             setUserAvatar('')

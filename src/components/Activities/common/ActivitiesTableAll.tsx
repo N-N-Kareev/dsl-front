@@ -122,7 +122,7 @@ export const ActivitiesTableAll = ({
                   sx={{
                     pl: '34px',
                     width: '15%',
-                    maxWidth: '200px'
+                    maxWidth: '150px'
                   }}
                 >
                   <BlueLink

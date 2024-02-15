@@ -7,7 +7,7 @@ export const createScriptDraftRequest = async (departmentId: string) => {
   const accessToken = sessionStorage.getItem('accessToken');
 
   if (!accessToken) {
-    window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
+    //window.open(process.env.NEXT_PUBLIC_REDIRECT_URL);
     return null;
   } else {
     const headers = {

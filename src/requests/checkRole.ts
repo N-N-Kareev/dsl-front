@@ -9,7 +9,7 @@ export const checkRole = async (roleId: string) => {
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   if (!accessToken) {
-    window.open(redirectUrl);
+    //window.open(redirectUrl);
   } else {
     const headers = {
       Authorization: `Bearer ${accessToken}`
@@ -22,7 +22,6 @@ export const checkRole = async (roleId: string) => {
       });
 
       const data = await response.json();
-
       if (response.ok) {
         return data;
       }

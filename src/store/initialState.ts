@@ -46,7 +46,8 @@ export interface State {
   activityMetadata: ActivityMetadata;
   groups: GroupData;
   componentList: Component[];
-  component:  Component
+  component:  Component;
+  userRole: Role;
 }
 
 export const initialState: State = {
@@ -73,5 +74,6 @@ export const initialState: State = {
   activityMetadata: {} as ActivityMetadata,
   groups: {} as GroupData,
   componentList: [],
-  component: {} as Component
+  component: {} as Component,
+  userRole:{} as Role
 };

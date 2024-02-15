@@ -39,6 +39,7 @@ export const Header = ({
   const [filter, setFilter] = useState<Filter[] | null>(null);
   const [path, setPath] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState<string | null>(null);
+  const company = useSelector((state: State) => state.company);
 
   const router = useRouter();
 
@@ -74,8 +75,10 @@ export const Header = ({
   };
 
   useEffect(() => {
-    store.dispatch(getDepartments());
-    setDepartmentId(searchParams.get('departmentId'));
+    if (company.id) {
+      store.dispatch(getDepartments());
+      setDepartmentId(searchParams.get('departmentId'));
+    }
   }, [searchParams]);
 
   useEffect(() => {
