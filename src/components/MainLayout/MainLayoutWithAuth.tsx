@@ -3,16 +3,13 @@ import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from 'react-query';
-import { Provider, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { Loading } from '../Loading/Loading';
 import { MainLayout } from './MainLayout';
-import { getCsrfToken, signIn, useSession } from 'next-auth/react';
-import { Button } from '@mui/material';
+import { signIn, useSession } from 'next-auth/react';
 import { getUser } from '@/src/store/actions/getUser';
 import { getCompany } from '@/src/store/actions/getCompany';
 import { getDepartments } from '@/src/store/actions/getDepartments';
-import { getRoleFull } from '@/src/store/actions/setRoleName';
 import { State } from '@/src/store/initialState';
 import { getUserRole } from '@/src/store/actions/getUserRole';
 
