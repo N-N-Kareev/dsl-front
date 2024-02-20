@@ -17,7 +17,7 @@ import { Access } from '@/app/access_settings/interfaces';
 import { DoneIcon } from '@/public/icons/Done.icon';
 
 interface DataAccessTableRowProps {
-  children: Dashboard;
+  departmentItem: Dashboard;
   padding: number;
   dashboardDataAccess: Access[] | null;
   setDashboardDataAccess: React.Dispatch<React.SetStateAction<Access[] | null>>;
@@ -26,7 +26,7 @@ interface DataAccessTableRowProps {
 }
 
 export const DataAccessTableDashboardRow = ({
-  children,
+  departmentItem,
   padding,
   dashboardDataAccess,
   setDashboardDataAccess,
@@ -42,21 +42,21 @@ export const DataAccessTableDashboardRow = ({
 
   useEffect(() => {
     setRead(
-      dashboardDataAccess?.find((dash) => dash.id === children.id)?.access ===
-        'READ'
+      dashboardDataAccess?.find((dash) => dash.id === departmentItem.id)
+        ?.access === 'READ'
     );
     setWrite(
-      dashboardDataAccess?.find((dash) => dash.id === children.id)?.access ===
-        'WRITE'
+      dashboardDataAccess?.find((dash) => dash.id === departmentItem.id)
+        ?.access === 'WRITE'
     );
   }, [dashboardDataAccess]);
 
   const handleReadDashboardDataAccess = () => {
     if (dashboardDataAccess) {
-      if (dashboardDataAccess?.find((dash) => dash.id === children.id)) {
+      if (dashboardDataAccess?.find((dash) => dash.id === departmentItem.id)) {
         const modifiedDashboardDataAccess = dashboardDataAccess.map(
           (dashboard) => {
-            if (dashboard.id === children.id) {
+            if (dashboard.id === departmentItem.id) {
               const updatedDashboard = { ...dashboard, access: 'READ' };
               setRead(true);
               setWrite(false);
@@ -69,7 +69,7 @@ export const DataAccessTableDashboardRow = ({
         setDashboardDataAccess(() => modifiedDashboardDataAccess);
       } else {
         const createdDashboardDataAccess = {
-          id: children.id,
+          id: departmentItem.id,
           access: 'READ'
         };
         dashboardDataAccess = [
@@ -85,10 +85,10 @@ export const DataAccessTableDashboardRow = ({
 
   const handleWriteDashboardDataAccess = () => {
     if (dashboardDataAccess) {
-      if (dashboardDataAccess?.find((dash) => dash.id === children.id)) {
+      if (dashboardDataAccess?.find((dash) => dash.id === departmentItem.id)) {
         const modifiedDashboardDataAccess = dashboardDataAccess.map(
           (dashboard) => {
-            if (dashboard.id === children.id) {
+            if (dashboard.id === departmentItem.id) {
               const updatedDashboard = { ...dashboard, access: 'WRITE' };
               setRead(false);
               setWrite(true);
@@ -101,7 +101,7 @@ export const DataAccessTableDashboardRow = ({
         setDashboardDataAccess(() => modifiedDashboardDataAccess);
       } else {
         const createdDashboardDataAccess = {
-          id: children.id,
+          id: departmentItem.id,
           access: 'WRITE'
         };
         dashboardDataAccess = [
@@ -132,7 +132,7 @@ export const DataAccessTableDashboardRow = ({
               sx={{ height: '20px' }}
               onClick={async () => {
                 setOpen((prev) => !prev);
-                setDashboards(await getWidgetsRequest(children.id));
+                setDashboards(await getWidgetsRequest(departmentItem.id));
               }}
             >
               {open ? (
@@ -142,7 +142,7 @@ export const DataAccessTableDashboardRow = ({
               )}
             </IconButton>
             <TypographyMontserrat500 sx={{ fontSize: '16px', color: 'white' }}>
-              {children.name}
+              {departmentItem.name}
             </TypographyMontserrat500>
           </Stack>
         </TableCellStyled>
@@ -210,7 +210,7 @@ export const DataAccessTableDashboardRow = ({
           {dashboards
             ? dashboards?.content?.map((item, index) => (
                 <DataAccessTableWidgetRow
-                  children={item}
+                  departmentItem={item}
                   key={item.id}
                   padding={20 + paddingLeft}
                   widgetDataAccess={widgetDataAccess}

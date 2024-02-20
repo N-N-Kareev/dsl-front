@@ -18,7 +18,7 @@ import { Access } from '@/app/access_settings/interfaces';
 import { DoneIcon } from '@/public/icons/Done.icon';
 
 interface DataAccessTableRowProps {
-  children: Department;
+  departmentItem: Department;
   padding: number;
   departmentDataAccess: Access[] | null;
   setDepartmentDataAccess: React.Dispatch<
@@ -31,7 +31,7 @@ interface DataAccessTableRowProps {
 }
 
 export const DataAccessTableRow = ({
-  children,
+  departmentItem,
   padding,
   departmentDataAccess,
   setDepartmentDataAccess,
@@ -50,21 +50,21 @@ export const DataAccessTableRow = ({
 
   useEffect(() => {
     setRead(
-      departmentDataAccess?.find((dep) => dep.id === children.id)?.access ===
-        'READ'
+      departmentDataAccess?.find((dep) => dep.id === departmentItem.id)
+        ?.access === 'READ'
     );
     setWrite(
-      departmentDataAccess?.find((dep) => dep.id === children.id)?.access ===
-        'WRITE'
+      departmentDataAccess?.find((dep) => dep.id === departmentItem.id)
+        ?.access === 'WRITE'
     );
   }, [departmentDataAccess]);
 
   const handleReadDepartmentDataAccess = () => {
     if (departmentDataAccess) {
-      if (departmentDataAccess?.find((dep) => dep.id === children.id)) {
+      if (departmentDataAccess?.find((dep) => dep.id === departmentItem.id)) {
         const modifiedDepartmentDataAccess = departmentDataAccess.map(
           (department) => {
-            if (department.id === children.id) {
+            if (department.id === departmentItem.id) {
               const updatedDepartment = { ...department, access: 'READ' };
               setRead(true);
               setWrite(false);
@@ -77,7 +77,7 @@ export const DataAccessTableRow = ({
         setDepartmentDataAccess(() => modifiedDepartmentDataAccess);
       } else {
         const createdDepartmentDataAccess = {
-          id: children.id,
+          id: departmentItem.id,
           access: 'READ'
         };
         departmentDataAccess = [
@@ -93,10 +93,10 @@ export const DataAccessTableRow = ({
 
   const handleWriteDepartmentDataAccess = () => {
     if (departmentDataAccess) {
-      if (departmentDataAccess?.find((dep) => dep.id === children.id)) {
+      if (departmentDataAccess?.find((dep) => dep.id === departmentItem.id)) {
         const modifiedDepartmentDataAccess = departmentDataAccess.map(
           (department) => {
-            if (department.id === children.id) {
+            if (department.id === departmentItem.id) {
               const updatedDepartment = { ...department, access: 'WRITE' };
               setRead(false);
               setWrite(true);
@@ -109,7 +109,7 @@ export const DataAccessTableRow = ({
         setDepartmentDataAccess(() => modifiedDepartmentDataAccess);
       } else {
         const createdDepartmentDataAccess = {
-          id: children.id,
+          id: departmentItem.id,
           access: 'WRITE'
         };
         departmentDataAccess = [
@@ -146,7 +146,7 @@ export const DataAccessTableRow = ({
               onClick={async () => {
                 setOpen((prev) => !prev);
                 setDashboards(
-                  await getDashboardsRequest(0, children.id, '', 9999)
+                  await getDashboardsRequest(0, departmentItem.id, '', 9999)
                 );
               }}
             >
@@ -160,7 +160,7 @@ export const DataAccessTableRow = ({
               sx={{ fontSize: '16px', color: 'white' }}
               noWrap
             >
-              {children.name}
+              {departmentItem.name}
             </TypographyMontserrat500>
           </Stack>
         </TableCellStyled>
@@ -228,7 +228,7 @@ export const DataAccessTableRow = ({
           {dashboards
             ? dashboards?.content?.map((item, index) => (
                 <DataAccessTableDashboardRow
-                  children={item}
+                  departmentItem={item}
                   key={item.id}
                   padding={20 + paddingLeft}
                   dashboardDataAccess={dashboardDataAccess}

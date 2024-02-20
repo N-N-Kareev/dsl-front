@@ -40,26 +40,25 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
     }
   }, [pathname]);
 
-  useEffect(() => {
-    setIsLoading(false);
-  }, [slicedPathname]);
+  // useEffect(() => {
+  //   setIsLoading(false);
+  // }, [slicedPathname]);
   const { data: session, status, update } = useSession();
   useEffect(() => {
     if (status === 'unauthenticated') {
       signIn('keycloak');
     }
   }, [status]);
-
-  console.log(session, status);
   useEffect(() => {
     if (user.roleId) {
       store.dispatch(getUserRole(user.roleId));
     }
   }, [user]);
-  console.log(company);
   useEffect(() => {
     if (status === 'authenticated' && session) {
       sessionStorage.setItem('accessToken', session?.user.access_token);
+      setIsLoading(false);
+
       store.dispatch(getUser());
       store.dispatch(getCompany(false));
       if (company.id) {
@@ -67,7 +66,7 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
       }
     }
   }, [session?.expires, status]);
-  if (status === 'loading') {
+  if (status === 'loading' || isLoading) {
     return <Loading />;
   }
 

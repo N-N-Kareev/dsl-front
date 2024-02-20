@@ -426,7 +426,14 @@ export const EditProfileModal = ({
             gap={'14px'}
             justifyContent={'flex-end'}
           >
-            <BackMUIButton onClick={handleClose}>
+            <BackMUIButton
+              onClick={() => {
+                setCheckName(false);
+                setCheckLastName(false);
+                setCheckPhone(false);
+                handleClose();
+              }}
+            >
               <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
                 {'Back'}
               </TypographyMontserrat500>

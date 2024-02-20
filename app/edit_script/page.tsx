@@ -209,7 +209,6 @@ export default function EditScript() {
       store.dispatch(scriptOneReset());
     };
   }, []);
-
   return (
     <>
       <ScriptEditorSubHeader
