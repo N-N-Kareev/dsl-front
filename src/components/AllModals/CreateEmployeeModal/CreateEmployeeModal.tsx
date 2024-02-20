@@ -300,10 +300,10 @@ export const CreateEmployeeModal = ({
                 handleClose();
               }
 
-              if (firstName.length < 2) {
+              if (firstName.length <= 2) {
                 setErrorFirstName(true);
               }
-              if (lastName.length < 2) {
+              if (lastName.length <= 2) {
                 setErrorLastName(true);
               }
               if (!emailRegexp.test(email)) {

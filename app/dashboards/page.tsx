@@ -50,7 +50,6 @@ export default function ListOfDashboards(): JSX.Element {
   const dashboards: DashboardsData = useSelector(
     (state: State) => state.dashboards
   );
-
   useEffect(() => {
     setFilteredData(dashboards.content);
   }, [dashboards.content]);

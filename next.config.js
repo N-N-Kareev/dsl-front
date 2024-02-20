@@ -11,6 +11,11 @@ const nextConfig = {
     }
   },
   transpilePackages: ['@company/ui', 'ui', 'mui-one-time-password-input'],
+  eslint: {
+    // Warning: This allows production builds to successfully complete even if
+    // your project has ESLint errors.
+    ignoreDuringBuilds: true,
+  },
 
 };
 

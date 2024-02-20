@@ -1,5 +1,7 @@
+import { ReactNode } from 'react';
+
 export interface SetupButtonProps {
-  children: JSX.Element | string;
+  children: ReactNode;
   styles?: any;
   disabled?: boolean;
   action: () => void;

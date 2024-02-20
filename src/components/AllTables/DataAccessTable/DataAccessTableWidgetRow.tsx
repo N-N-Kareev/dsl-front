@@ -11,14 +11,14 @@ import { DoneIcon } from '@/public/icons/Done.icon';
 import { Dashboard } from '@/src/store/counter/dashboardsSlice';
 
 interface DataAccessTableRowProps {
-  children: Dashboard;
+  departmentItem: Dashboard;
   padding: number;
   widgetDataAccess: Access[] | null;
   setWidgetDataAccess: React.Dispatch<React.SetStateAction<Access[] | null>>;
 }
 
 export const DataAccessTableWidgetRow = ({
-  children,
+  departmentItem,
   padding,
   widgetDataAccess,
   setWidgetDataAccess
@@ -30,19 +30,20 @@ export const DataAccessTableWidgetRow = ({
 
   useEffect(() => {
     setRead(
-      widgetDataAccess?.find((wid) => wid.id === children.id)?.access === 'READ'
+      widgetDataAccess?.find((wid) => wid.id === departmentItem.id)?.access ===
+        'READ'
     );
     setWrite(
-      widgetDataAccess?.find((wid) => wid.id === children.id)?.access ===
+      widgetDataAccess?.find((wid) => wid.id === departmentItem.id)?.access ===
         'WRITE'
     );
   }, [widgetDataAccess]);
 
   const handleReadWidgetDataAccess = () => {
     if (widgetDataAccess) {
-      if (widgetDataAccess?.find((wid) => wid.id === children.id)) {
+      if (widgetDataAccess?.find((wid) => wid.id === departmentItem.id)) {
         const modifiedWidgetDataAccess = widgetDataAccess.map((widget) => {
-          if (widget.id === children.id) {
+          if (widget.id === departmentItem.id) {
             const updatedWidget = { ...widget, access: 'READ' };
             setRead(true);
             setWrite(false);
@@ -54,7 +55,7 @@ export const DataAccessTableWidgetRow = ({
         setWidgetDataAccess(() => modifiedWidgetDataAccess);
       } else {
         const createdWidgetDataAccess = {
-          id: children.id,
+          id: departmentItem.id,
           access: 'READ'
         };
         widgetDataAccess = [...widgetDataAccess, createdWidgetDataAccess];
@@ -67,9 +68,9 @@ export const DataAccessTableWidgetRow = ({
 
   const handleWriteWidgetDataAccess = () => {
     if (widgetDataAccess) {
-      if (widgetDataAccess?.find((wid) => wid.id === children.id)) {
+      if (widgetDataAccess?.find((wid) => wid.id === departmentItem.id)) {
         const modifiedWidgetDataAccess = widgetDataAccess.map((widget) => {
-          if (widget.id === children.id) {
+          if (widget.id === departmentItem.id) {
             const updatedWidget = { ...widget, access: 'WRITE' };
             setRead(false);
             setWrite(true);
@@ -81,7 +82,7 @@ export const DataAccessTableWidgetRow = ({
         setWidgetDataAccess(() => modifiedWidgetDataAccess);
       } else {
         const createdWidgetDataAccess = {
-          id: children.id,
+          id: departmentItem.id,
           access: 'WRITE'
         };
         widgetDataAccess = [...widgetDataAccess, createdWidgetDataAccess];
@@ -117,7 +118,7 @@ export const DataAccessTableWidgetRow = ({
                 <ArrowRightIcon sx={{ color: 'white' }} />
               )}
             </IconButton>
-            {children.name}
+            {departmentItem.name}
           </Stack>
         </TableCellStyled>
         <TableCellStyled

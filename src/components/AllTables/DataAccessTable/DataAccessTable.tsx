@@ -140,7 +140,7 @@ export const DataAccessTable = ({
               {departments.map((item) => {
                 return (
                   <DataAccessTableRow
-                    children={item}
+                    departmentItem={item}
                     key={item.id}
                     padding={20}
                     departmentDataAccess={departmentDataAccess}
