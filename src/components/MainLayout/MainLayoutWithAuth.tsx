@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from 'react-query';
 import { Provider, useSelector } from 'react-redux';
 import { Loading } from '../Loading/Loading';
 import { MainLayout } from './MainLayout';
-import { signIn, useSession } from 'next-auth/react';
+import { getCsrfToken, signIn, useSession } from 'next-auth/react';
 import { Button } from '@mui/material';
 import { getUser } from '@/src/store/actions/getUser';
 import { getCompany } from '@/src/store/actions/getCompany';
@@ -31,7 +31,6 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
   const [slicedPathname, setSlicedPathname] = useState<string>('');
   const user = useSelector((state: State) => state.user);
   const company = useSelector((state: State) => state.company);
-
   const pathname = usePathname();
 
   useEffect(() => {
@@ -47,16 +46,16 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
   useEffect(() => {
     setIsLoading(false);
   }, [slicedPathname]);
-  const { data: session, status } = useSession();
+  const { data: session, status, update } = useSession();
   useEffect(() => {
-    if (session === null) {
+    if (status === 'unauthenticated') {
       signIn('keycloak');
     }
-  }, [session, status]);
+  }, [status]);
+
   console.log(session, status);
   useEffect(() => {
     if (user.roleId) {
-      // store.dispatch(getRoleFull(user.roleId));
       store.dispatch(getUserRole(user.roleId));
     }
   }, [user]);

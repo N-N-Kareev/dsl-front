@@ -120,6 +120,7 @@ const WidgetEditorSubHeader = ({
           groupId
         )
       );
+      setOpenInfoModal(false);
       if (!widgetTemplateId) {
         router.push(sanitizePath(`/widgets?departmentId=${departmentId}`));
       }
@@ -175,7 +176,11 @@ const WidgetEditorSubHeader = ({
           <CopyIcon />
         </SimpleMUIButton>
 
-        <BackMUIButton onClick={() => router.back()}>
+        <BackMUIButton
+          onClick={() =>
+            router.push(sanitizePath(`/widgets?departmentId=${departmentId}`))
+          }
+        >
           <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
             Back
           </TypographyMontserrat500>

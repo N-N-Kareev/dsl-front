@@ -55,7 +55,7 @@ const ScriptTerminal = ({
               key={key}
               sx={{
                 fontSize: '14px',
-                color: mode === 'logs' ? '#FFFFFF26' : '#BA584F',
+                color: mode === 'logs' ? '#FFFFFF80' : '#BA584F',
                 whiteSpace: 'pre'
               }}
             >
@@ -66,7 +66,7 @@ const ScriptTerminal = ({
           <TypographyMontserrat500
             sx={{
               fontSize: '14px',
-              color: mode === 'logs' ? '#FFFFFF26' : '#BA584F',
+              color: mode === 'logs' ? '#FFFFFF80' : '#BA584F',
               whiteSpace: 'pre'
             }}
           >
