@@ -45,10 +45,14 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
   // }, [slicedPathname]);
   const { data: session, status, update } = useSession();
   useEffect(() => {
-    if (status === 'unauthenticated') {
+    if (
+      status === 'unauthenticated' ||
+      session?.user?.error === 'RefreshAccessTokenError'
+    ) {
       signIn('keycloak');
     }
   }, [status]);
+  console.log(session, status);
   useEffect(() => {
     if (user.roleId) {
       store.dispatch(getUserRole(user.roleId));

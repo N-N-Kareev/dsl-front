@@ -7,6 +7,7 @@ import { ReactNode, useState } from 'react';
 import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { Stack } from '@mui/material';
 import CustomizedSnackbars from '../Snackbar/Snackbar';
+import { Sidebar } from '../SidebarTest/Sidebar';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -44,7 +45,7 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
 
   return (
     <WrapperBox>
-      <SidebarProcedural
+      <Sidebar
         pathname={pathname}
         barOpen={barOpen}
         setBarOpen={setBarOpen}
