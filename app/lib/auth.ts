@@ -32,7 +32,7 @@ export const authOptions: AuthOptions = {secret:`${process.env.NEXTAUTH_SECRET}`
     KeycloakProvider({
       clientId: `${process.env.DEMO_FRONTEND_CLIENT_ID}`,
       clientSecret: `${process.env.DEMO_FRONTEND_CLIENT_SECRET}`,
-      issuer: process.env.AUTH_ISSUER
+      issuer: process.env.AUTH_ISSUER,
     })
   ],
   callbacks: {
@@ -80,7 +80,20 @@ export const authOptions: AuthOptions = {secret:`${process.env.NEXTAUTH_SECRET}`
       ) {
         // cookies().set('refresh_token', token.refresh_token);
       }
-
+    console.log({
+      NEXT_PUBLIC_API_URL: `${process.env.NEXT_PUBLIC_API_URL}`,
+NEXT_PUBLIC_WIZQUANT_URL: `${process.env.NEXT_PUBLIC_WIZQUANT_URL}`,
+NEXT_PUBLIC_CLIENT_ID: `${process.env.NEXT_PUBLIC_CLIENT_ID}`,
+NEXT_PUBLIC_REDIRECT_URL: `${process.env.NEXT_PUBLIC_REDIRECT_URL}`,
+NEXT_PUBLIC_LOGIN_URL: `${process.env.NEXT_PUBLIC_LOGIN_URL}`,
+NEXT_PUBLIC_LOGOUT: `${process.env.NEXT_PUBLIC_LOGOUT}`,
+DEMO_FRONTEND_CLIENT_ID: `${process.env.DEMO_FRONTEND_CLIENT_ID}`,
+DEMO_FRONTEND_CLIENT_SECRET: `${process.env.DEMO_FRONTEND_CLIENT_SECRET}`,
+AUTH_ISSUER: `${process.env.AUTH_ISSUER}`,
+NEXTAUTH_URL: `${process.env.NEXTAUTH_URL}`,
+NEXTAUTH_SECRET : `${process.env.NEXTAUTH_SECRET}`,
+REFRESH_TOKEN_URL: `${process.env.REFRESH_TOKEN_URL}`,
+    })
       return session;
 
     }

@@ -79,7 +79,7 @@ export const Header = ({
       store.dispatch(getDepartments());
       setDepartmentId(searchParams.get('departmentId'));
     }
-  }, [searchParams]);
+  }, [searchParams, company]);
 
   useEffect(() => {
     setPath(window.location.pathname);

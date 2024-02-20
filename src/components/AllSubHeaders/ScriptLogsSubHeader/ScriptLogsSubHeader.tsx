@@ -71,7 +71,9 @@ const ScriptLogsSubHeader = ({
           <BigGreyButton
             disableTouchRipple={true}
             onClick={() => {
-              router.back();
+              router.push(
+                sanitizePath(`/scripts?departmentId=${departmentId}`)
+              );
             }}
           >
             Back

@@ -27,8 +27,7 @@ export default function GeneralPage(): JSX.Element {
   }, []);
 
   const user: User = useSelector((state: State) => state.user);
-  const company: Company = useSelector((state: State) => state.company);
-
+  const company = useSelector((state: State) => state.company);
   return (
     <>
       <Grid
