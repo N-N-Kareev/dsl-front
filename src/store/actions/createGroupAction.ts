@@ -12,7 +12,6 @@ export const createGroupAction =
   async (dispatch): Promise<void | unknown> => {
     try {
       const data = await createGroupRequest(name, groupType, departmentId);
-      console.log(data)
       if (data) {
         dispatch(createGroupReducer(data));
       }

@@ -104,7 +104,6 @@ export const Header = ({
   }, [departments, userRole]);
   useEffect(() => {
     if (path && !departmentId) {
-      console.log(window.location.search);
       router.push(
         window.location.search
           ? `${path}${window.location.search}&departmentId=${fiteredDepartment[0]?.id}`
