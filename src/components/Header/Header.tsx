@@ -40,7 +40,7 @@ export const Header = ({
   const [path, setPath] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState<string | null>(null);
   const company = useSelector((state: State) => state.company);
-
+  const [fiteredDepartment, setFilteredDepartment] = useState<Department[]>([]);
   const router = useRouter();
 
   const searchParams = useSearchParams();
@@ -88,16 +88,30 @@ export const Header = ({
   const departments: Department[] = useSelector(
     (state: State) => state.departments
   );
+  const userRole = useSelector((state: State) => state.userRole);
 
   useEffect(() => {
+    if (userRole.departmentDataAccess) {
+      const filterDepartment = departments.filter((item) => {
+        const hasRole = userRole.departmentDataAccess.find(
+          (roleItem) =>
+            roleItem.id === item.id || userRole.name === 'Administrator'
+        );
+        return hasRole;
+      });
+      setFilteredDepartment(filterDepartment);
+    }
+  }, [departments, userRole]);
+  useEffect(() => {
     if (path && !departmentId) {
+      console.log(window.location.search);
       router.push(
         window.location.search
-          ? `${path}${window.location.search}&departmentId=${departments[0]?.id}`
-          : `${path}?departmentId=${departments[0]?.id}`
+          ? `${path}${window.location.search}&departmentId=${fiteredDepartment[0]?.id}`
+          : `${path}?departmentId=${fiteredDepartment[0]?.id}`
       );
     }
-  }, [departments[0]?.id, path]);
+  }, [departmentId, fiteredDepartment, path, router]);
 
   return (
     <Stack
@@ -193,7 +207,7 @@ export const Header = ({
               )}
 
               <DepartmentMenu
-                departments={departments}
+                departments={fiteredDepartment}
                 departmentId={departmentId}
                 setDepartmentId={setDepartmentId}
               />

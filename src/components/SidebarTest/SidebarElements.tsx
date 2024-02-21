@@ -57,12 +57,16 @@ export const SidebarItems = (
       title: 'Employee',
       children: null
     },
-    {
-      href: '/access_settings',
-      icon: <SettingsIcon />,
-      title: 'Access settings',
-      children: null
-    },
+    ...(userRole?.name === 'Administrator'
+      ? [
+          {
+            href: '/access_settings',
+            icon: <SettingsIcon />,
+            title: 'Access settings',
+            children: null
+          }
+        ]
+      : []),
     {
       href: '/general',
       icon: <HomeIcon />,
@@ -75,12 +79,16 @@ export const SidebarItems = (
       title: 'Flowchart',
       children: null
     },
-    {
-      href: '/activities',
-      icon: <ActivitiesClock />,
-      title: 'Activities',
-      children: null
-    },
+    ...(userRole?.name === 'Administrator'
+      ? [
+          {
+            href: '/activities',
+            icon: <ActivitiesClock />,
+            title: 'Activities',
+            children: null
+          }
+        ]
+      : []),
     {
       href: '/404',
       icon: <DocsIcon />,
@@ -113,133 +121,140 @@ export const SidebarItems = (
         }
       ]
     },
-    {
-      href: '/404',
-      icon: <CreateIcon />,
-      title: 'Create a department',
-      children: null
-    },
-    ...(departments
-      ? departments.map((item) => {
-          const currentDashboardWithDepartment = dashboardsWithDepartment?.find(
-            (dashboardItem) => dashboardItem.departmentId === item.id
-          );
-          return {
+    ...(userRole?.departmentAccess
+      ? [
+          {
             href: '/404',
-            icon: <DepartmentIcon />,
-            title: item.name,
-            isDepartment: true,
-            deparrmentId: item.id,
-            children: true
-              ? [
-                  ...(currentDashboardWithDepartment
-                    ? currentDashboardWithDepartment?.content
-                        .filter((item) => {
-                          const access = userRole?.dashboardDataAccess.find(
-                            (access) => access.id === item.id
-                          );
-                          return access;
-                        })
-                        .map((dashboard) => {
-                          return {
-                            href: `/viewing_dashboard_page/${dashboard.id}?departmentId=${item.id}`,
-                            icon: <AgreementIcon />,
-                            title: dashboard.name,
-                            dashboardId: dashboard.id,
-                            children: null
-                          };
-                        })
-                    : []),
-                  {
-                    href: `/script_editor/?departmentId=${item.id}`,
-                    icon: <AddDatabaseIcon />,
-                    title: 'Create a script',
-                    children: []
-                  },
-                  {
-                    href: `/widget_editor/?departmentId=${item.id}`,
-                    icon: <AddChartIcon />,
-                    title: 'Create a widget',
-                    children: []
-                  },
-                  {
-                    href: '/404',
-                    icon: <HeroIcon />,
-                    title: 'Create a template',
-                    children: []
-                  },
-                  {
-                    href: '/404',
-                    icon: <AddWidgetIcon />,
-                    title: 'Create a dashboard',
-                    children: []
-                  },
-                  {
-                    href: '/404',
-                    icon: <DataPlusIcon />,
-                    title: 'Create storage',
-                    children: []
-                  },
-                  {
-                    href: `/scripts/?departmentId=${item.id}`,
-                    icon: <DatabaseIcon />,
-                    title: 'List of scripts',
-                    children: []
-                  },
-                  {
-                    href: `/widgets/?departmentId=${item.id}`,
-                    icon: <ChartIcon />,
-                    title: 'List of widgets',
-                    children: []
-                  },
-                  // {
-                  //   href: '/404',
-                  //   icon: <ProjectIcon />,
-                  //   title: 'List of template',
-                  //   position: 2,
-                  //   children: []
-                  // },
-                  {
-                    href: `/dashboards/?departmentId=${item.id}`,
-                    icon: <WidgetsIcon />,
-                    title: 'List of dashboards',
-                    children: []
-                  },
-                  {
-                    href: `/404`,
-                    icon: <LibraryIcon />,
-                    title: 'Library',
-                    children: []
-                  },
-                  {
-                    href: `/storage_list/?departmentId=${item.id}`,
-                    icon: <DataIcon />,
-                    title: 'Storage',
-                    children: []
-                  }
-                ]
-              : [
-                  {
-                    href: '/404',
-                    icon: <AgreementIcon />,
-                    title: 'Dashboard 1 (Agreements)',
-                    children: []
-                  },
-                  {
-                    href: '/404',
-                    icon: <ShakeHandsIcon />,
-                    title: 'Dashboard 2 (Transacrions)',
-                    children: []
-                  },
-                  {
-                    href: `/storage_list/?departmentId=${item.id}`,
-                    icon: <DataIcon />,
-                    title: 'Storage',
-                    children: []
-                  }
-                ]
-          };
-        })
+            icon: <CreateIcon />,
+            title: 'Create a department',
+            children: null
+          }
+        ]
+      : []),
+    ...(departments
+      ? departments
+          .filter((filterItem) => {
+            if (!userRole?.departmentDataAccess) return;
+            if (userRole.name === 'Administrator') return true;
+            return userRole?.departmentDataAccess.find(
+              (departmentDataAccess) =>
+                departmentDataAccess.id === filterItem.id
+            )?.access;
+          })
+          .map((item) => {
+            const currentDashboardWithDepartment =
+              dashboardsWithDepartment?.find(
+                (dashboardItem) => dashboardItem.departmentId === item.id
+              );
+
+            const departmentAccess =
+              userRole?.name &&
+              userRole?.departmentDataAccess.find(
+                (departmentDataAccess) => departmentDataAccess.id === item.id
+              )?.access;
+
+            return {
+              href: '/404',
+              icon: <DepartmentIcon />,
+              title: item.name,
+              isDepartment: true,
+              deparrmentId: item.id,
+              children: [
+                ...(currentDashboardWithDepartment
+                  ? currentDashboardWithDepartment?.content
+                      .filter((item) => {
+                        const access = userRole?.dashboardDataAccess.find(
+                          (access) => access.id === item.id
+                        );
+                        return access;
+                      })
+                      .map((dashboard) => {
+                        return {
+                          href: `/viewing_dashboard_page/${dashboard.id}?departmentId=${item.id}`,
+                          icon: <AgreementIcon />,
+                          title: dashboard.name,
+                          dashboardId: dashboard.id,
+                          children: null
+                        };
+                      })
+                  : []),
+                ...(userRole
+                  ? userRole.name === 'Administrator' ||
+                    departmentAccess === 'WRITE'
+                    ? [
+                        {
+                          href: `/script_editor/?departmentId=${item.id}`,
+                          icon: <AddDatabaseIcon />,
+                          title: 'Create a script',
+                          children: []
+                        },
+                        {
+                          href: `/widget_editor/?departmentId=${item.id}`,
+                          icon: <AddChartIcon />,
+                          title: 'Create a widget',
+                          children: []
+                        },
+                        {
+                          href: '/404',
+                          icon: <HeroIcon />,
+                          title: 'Create a template',
+                          children: []
+                        },
+                        {
+                          href: '/404',
+                          icon: <AddWidgetIcon />,
+                          title: 'Create a dashboard',
+                          children: []
+                        },
+                        {
+                          href: '/404',
+                          icon: <DataPlusIcon />,
+                          title: 'Create storage',
+                          children: []
+                        },
+                        {
+                          href: `/scripts/?departmentId=${item.id}`,
+                          icon: <DatabaseIcon />,
+                          title: 'List of scripts',
+                          children: []
+                        },
+                        {
+                          href: `/widgets/?departmentId=${item.id}`,
+                          icon: <ChartIcon />,
+                          title: 'List of widgets',
+                          children: []
+                        },
+                        {
+                          href: `/dashboards/?departmentId=${item.id}`,
+                          icon: <WidgetsIcon />,
+                          title: 'List of dashboards',
+                          children: []
+                        },
+                        {
+                          href: `/404`,
+                          icon: <LibraryIcon />,
+                          title: 'Library',
+                          children: []
+                        }
+                      ]
+                    : []
+                  : []),
+
+                ...(departmentAccess === 'READ' ||
+                departmentAccess === 'WRITE' ||
+                userRole?.name === 'Administrator'
+                  ? [
+                      {
+                        href: `/storage_list/?departmentId=${item.id}`,
+                        icon: <DataIcon />,
+                        title: 'Storage',
+                        children: []
+                      }
+                    ]
+                  : [])
+              ]
+            };
+          })
       : [])
   ];
 };

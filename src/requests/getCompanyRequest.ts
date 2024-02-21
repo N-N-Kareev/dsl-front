@@ -18,7 +18,6 @@ export const getCompanyRequest = async (redirect: boolean) => {
       });
 
       const data = await response.json();
-      console.log(data)
       if (response.ok) {
         if (redirect) {
           window.location.href = `${redirectUrl}general`;

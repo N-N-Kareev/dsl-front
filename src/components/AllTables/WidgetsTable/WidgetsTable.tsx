@@ -24,6 +24,7 @@ import { sanitizePath } from '@/src/helpers/basePrefix';
 import { WidgetTemplate } from '@/src/store/counter/widgetTemplatesSlice';
 import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
 import { titles } from './constants';
+import Link from 'next/link';
 
 const WidgetsTable = ({
   pageData,
@@ -235,14 +236,31 @@ const WidgetsTable = ({
                     }}
                   >
                     <ChartOutlinedIcon />
-                    <BlueLink
+                    {/* <BlueLink
                       sx={{ '&:hover': { cursor: 'pointer' } }}
                       href={sanitizePath(
                         `/edit_widget?widgetTemplateId=${row.id}&departmentId=${departmentId}`
                       )}
                     >
                       {row.name}
-                    </BlueLink>
+                    </BlueLink> */}
+                    <Link
+                      href={sanitizePath(
+                        `/edit_widget?widgetTemplateId=${row.id}&departmentId=${departmentId}`
+                      )}
+                      style={{ textDecoration: 'none' }}
+                    >
+                      <TypographyMontserrat500
+                        sx={{
+                          fontSize: '16px',
+                          width: '100%',
+                          color: '#4170FF'
+                        }}
+                        noWrap
+                      >
+                        {row.name}
+                      </TypographyMontserrat500>
+                    </Link>
                     <CustomTooltip
                       title='Виджет с бар-чартами (данные статичны)'
                       placement='right'

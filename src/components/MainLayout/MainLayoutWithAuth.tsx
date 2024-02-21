@@ -52,7 +52,6 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
       signIn('keycloak');
     }
   }, [status]);
-  console.log(session, status);
   useEffect(() => {
     if (user.roleId) {
       store.dispatch(getUserRole(user.roleId));

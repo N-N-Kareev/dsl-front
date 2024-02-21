@@ -23,6 +23,7 @@ import { store } from '@/src/store/store';
 import { pauseScript } from '@/src/store/actions/pauseScript';
 import { stopScript } from '@/src/store/actions/stopScript';
 import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
+import Link from 'next/link';
 
 export const ScriptsTable = ({
   departmentId,
@@ -171,14 +172,31 @@ export const ScriptsTable = ({
                       }}
                     >
                       <GroupIcon />
-                      <BlueLink
+                      {/* <BlueLink
                         padding='4px'
                         href={sanitizePath(
                           `/script_editor/logs?scriptId=${scriptItem.id}&departmentId=${departmentId}`
                         )}
                       >
                         {scriptItem.name}
-                      </BlueLink>
+                      </BlueLink> */}
+                      <Link
+                        href={sanitizePath(
+                          `/script_editor/logs?scriptId=${scriptItem.id}&departmentId=${departmentId}`
+                        )}
+                        style={{ textDecoration: 'none' }}
+                      >
+                        <TypographyMontserrat500
+                          sx={{
+                            fontSize: '16px',
+                            width: '100%',
+                            color: '#4170FF'
+                          }}
+                          noWrap
+                        >
+                          {scriptItem.name}
+                        </TypographyMontserrat500>
+                      </Link>
                     </Stack>
                   </TableCellStyled>
                   <TableCellStyled

@@ -53,6 +53,7 @@ export const MyProfileLogs = () => {
           <TypographyMontserrat500 sx={{ fontSize: '20px' }}>
             Actions
           </TypographyMontserrat500>
+
           <BlueLink
             sx={{ '&:hover': { cursor: 'pointer' } }}
             href={sanitizePath(
