@@ -8,7 +8,8 @@ declare module "next-auth" {
     user: {
       /** The user's postal address. */
       access_token:string
-      userId: string
+      userId: string,
+      error: string
     }
   }
 }

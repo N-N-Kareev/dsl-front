@@ -75,12 +75,12 @@ export const authOptions: AuthOptions = {secret:`${process.env.NEXTAUTH_SECRET}`
       }
 
       if (
-        typeof token.refresh_token === 'string' &&
-        typeof token.refresh_expires_in === 'number'
+        typeof token.error === 'string' 
+        
       ) {
-        // cookies().set('refresh_token', token.refresh_token);
+      session.user.error = token.error;  
       }
-  
+      
       return session;
 
     }
