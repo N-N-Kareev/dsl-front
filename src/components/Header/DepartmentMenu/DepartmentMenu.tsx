@@ -8,6 +8,15 @@ import { Avatar, Button, Menu, Stack } from '@mui/material';
 import { Box } from '@mui/system';
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+const privateWritePath = [
+  '/scripts',
+  '/widgets',
+  '/dashboards',
+  '/widget_editor',
+  '/script_editor'
+];
 
 const DepartmentMenu = ({
   departments,
@@ -60,7 +69,16 @@ const DepartmentMenu = ({
   const handleMenuClose = () => {
     setAnchorElMenu(null);
   };
+  const userRole = useSelector((state: State) => state.userRole);
 
+  const accessWritePath = departments.filter((item) => {
+    if (userRole.name === 'Administrator') return true;
+    const hasRole = userRole.departmentDataAccess.find(
+      (roleItem) => roleItem.id === item.id && roleItem.access === 'WRITE'
+    );
+    return hasRole;
+  });
+  console.log(accessWritePath);
   return (
     <Stack sx={{ height: '44px' }}>
       <Button
@@ -173,6 +191,14 @@ const DepartmentMenu = ({
                 setMenuOption(department.name);
                 if (department.logoUrl) {
                   setOptionLogoUrl(department.logoUrl);
+                }
+                if (
+                  privateWritePath.includes(path) &&
+                  !accessWritePath.find((item) => item.id === department.id)
+                ) {
+                  router.push(`/storage_list?departmentId=${department.id}`);
+                  handleMenuClose();
+                  return;
                 }
                 router.push(`${path}?departmentId=${department.id}`);
                 handleMenuClose();

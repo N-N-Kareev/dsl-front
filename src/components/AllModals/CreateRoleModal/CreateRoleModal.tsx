@@ -130,12 +130,12 @@ export const CreateRoleModal = ({
           </BigGreyButton>
           <BigBlueButton
             onClick={() => {
-              if (roleName.length > 0 && departmentId) {
-                store.dispatch(createRole(roleName, departmentId));
+              if (roleName.trim().length > 0 && departmentId) {
+                store.dispatch(createRole(roleName.trim(), departmentId));
                 handleClose();
               }
 
-              if (roleName.length < 2) {
+              if (roleName.trim().length < 2) {
                 setCheckRole(true);
               }
             }}

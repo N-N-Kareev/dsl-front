@@ -14,6 +14,9 @@ export default function RootLayout({
   const session = getSession();
   return (
     <SessionProvider
+      basePath={
+        process.env.NODE_ENV === 'production' ? '/lowcode/api/auth' : undefined
+      }
       refetchInterval={1600}
       refetchOnWindowFocus={true}
     >
