@@ -10,6 +10,7 @@ import {
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { TableContainer, TableHead, TableBody } from '@mui/material';
+import Link from 'next/link';
 
 export const ActivitiesTableAll = ({
   isAdmin,
@@ -125,7 +126,7 @@ export const ActivitiesTableAll = ({
                     maxWidth: '150px'
                   }}
                 >
-                  <BlueLink
+                  {/* <BlueLink
                     href={sanitizePath('/404')}
                     sx={{ width: '100%' }}
                   >
@@ -135,7 +136,18 @@ export const ActivitiesTableAll = ({
                     >
                       {item.entityName}
                     </TypographyMontserrat500>
-                  </BlueLink>
+                  </BlueLink> */}
+                  <Link
+                    href={sanitizePath('/404')}
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', width: '100%', color: '#4170FF' }}
+                      noWrap
+                    >
+                      {item.entityName}
+                    </TypographyMontserrat500>
+                  </Link>
                 </TableCellStyled>
                 <TableCellStyled
                   sx={{

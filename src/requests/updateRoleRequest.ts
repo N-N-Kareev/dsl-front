@@ -10,7 +10,6 @@ export const updateRoleRequest = async (
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
-
   if (!accessToken) {
     //window.open(redirectUrl);
     return null;

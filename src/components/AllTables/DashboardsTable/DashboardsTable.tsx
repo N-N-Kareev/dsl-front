@@ -24,6 +24,7 @@ import { GridModal } from '../../AllModals/GridModal/GridModal';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Dashboard } from '@/src/store/counter/dashboardsSlice';
 import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
+import Link from 'next/link';
 
 export const DashboardsTable = ({
   dataPage,
@@ -123,15 +124,28 @@ export const DashboardsTable = ({
                 key={index}
                 sx={{ height: '64px' }}
               >
-                <TableCellStyled sx={{ width: '17%' }}>
-                  <BlueLink
+                <TableCellStyled sx={{ width: '17%', padding: '0 0 0 37px' }}>
+                  {/* <BlueLink
                     padding='24px'
                     href={sanitizePath(
                       `/viewing_dashboard_page/1?departmentId=${departmentId}`
                     )}
                   >
                     {row.name}
-                  </BlueLink>
+                  </BlueLink> */}
+                  <Link
+                    href={sanitizePath(
+                      `/viewing_dashboard_page/1?departmentId=${departmentId}`
+                    )}
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', width: '100%', color: '#4170FF' }}
+                      noWrap
+                    >
+                      {row.name}
+                    </TypographyMontserrat500>
+                  </Link>
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'

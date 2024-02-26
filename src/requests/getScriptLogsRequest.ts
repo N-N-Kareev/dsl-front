@@ -33,7 +33,7 @@ export const getScriptLogsRequest = async (scriptId: string) => {
       store.dispatch(
         openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
       );
-      throw new Error();
+      console.log(e)
     }
   }
 };

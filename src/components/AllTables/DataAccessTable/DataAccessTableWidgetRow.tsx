@@ -25,72 +25,57 @@ export const DataAccessTableWidgetRow = ({
 }: DataAccessTableRowProps) => {
   const [open, setOpen] = useState(false);
   const paddingLeft = padding + 20;
-  const [read, setRead] = useState(false);
-  const [write, setWrite] = useState(false);
+
+  const [checkBox, setCheckBox] = useState<'READ' | 'WRITE' | ''>('');
 
   useEffect(() => {
-    setRead(
-      widgetDataAccess?.find((wid) => wid.id === departmentItem.id)?.access ===
-        'READ'
-    );
-    setWrite(
-      widgetDataAccess?.find((wid) => wid.id === departmentItem.id)?.access ===
-        'WRITE'
-    );
-  }, [widgetDataAccess]);
-
-  const handleReadWidgetDataAccess = () => {
-    if (widgetDataAccess) {
-      if (widgetDataAccess?.find((wid) => wid.id === departmentItem.id)) {
-        const modifiedWidgetDataAccess = widgetDataAccess.map((widget) => {
-          if (widget.id === departmentItem.id) {
-            const updatedWidget = { ...widget, access: 'READ' };
-            setRead(true);
-            setWrite(false);
-            return updatedWidget;
-          }
-          return widget;
-        });
-
-        setWidgetDataAccess(() => modifiedWidgetDataAccess);
-      } else {
-        const createdWidgetDataAccess = {
-          id: departmentItem.id,
-          access: 'READ'
-        };
-        widgetDataAccess = [...widgetDataAccess, createdWidgetDataAccess];
-        setWidgetDataAccess(widgetDataAccess);
-        setRead(true);
-        setWrite(false);
-      }
+    if (
+      widgetDataAccess?.find((dep) => dep.id === departmentItem.id)?.access ===
+      'READ'
+    ) {
+      setCheckBox('READ');
+      return;
     }
-  };
-
-  const handleWriteWidgetDataAccess = () => {
-    if (widgetDataAccess) {
-      if (widgetDataAccess?.find((wid) => wid.id === departmentItem.id)) {
-        const modifiedWidgetDataAccess = widgetDataAccess.map((widget) => {
-          if (widget.id === departmentItem.id) {
-            const updatedWidget = { ...widget, access: 'WRITE' };
-            setRead(false);
-            setWrite(true);
-            return updatedWidget;
-          }
-          return widget;
-        });
-
-        setWidgetDataAccess(() => modifiedWidgetDataAccess);
-      } else {
-        const createdWidgetDataAccess = {
-          id: departmentItem.id,
-          access: 'WRITE'
-        };
-        widgetDataAccess = [...widgetDataAccess, createdWidgetDataAccess];
-        setWidgetDataAccess(widgetDataAccess);
-        setRead(false);
-        setWrite(true);
-      }
+    if (
+      widgetDataAccess?.find((dep) => dep.id === departmentItem.id)?.access ===
+      'WRITE'
+    ) {
+      setCheckBox('WRITE');
+      return;
     }
+    setCheckBox('');
+  }, [widgetDataAccess, departmentItem.id]);
+  const handleCheck = (check: 'READ' | 'WRITE') => {
+    if (!widgetDataAccess) return;
+    if (checkBox !== check) {
+      if (widgetDataAccess?.find((dep) => dep.id === departmentItem.id)) {
+        const modifiedDepartmentDataAccess = widgetDataAccess.map(
+          (department) => {
+            if (department.id === departmentItem.id) {
+              const updatedDepartment = { ...department, access: check };
+              return updatedDepartment;
+            }
+            return department;
+          }
+        );
+        setWidgetDataAccess(() => modifiedDepartmentDataAccess);
+      } else {
+        const createdDepartmentDataAccess = {
+          id: departmentItem.id,
+          access: check
+        };
+        widgetDataAccess = [...widgetDataAccess, createdDepartmentDataAccess];
+        setWidgetDataAccess(widgetDataAccess);
+      }
+      setCheckBox(check);
+      return;
+    }
+    const modifiedDepartmentDataAccess = widgetDataAccess.filter(
+      (dep) => dep.id !== departmentItem.id
+    );
+
+    setWidgetDataAccess(modifiedDepartmentDataAccess);
+    setCheckBox('');
   };
 
   return (
@@ -127,23 +112,23 @@ export const DataAccessTableWidgetRow = ({
         >
           <IconButton
             disableTouchRipple={true}
-            onClick={handleReadWidgetDataAccess}
+            onClick={() => handleCheck('READ')}
             sx={{
               width: '24px',
               height: '24px',
-              backgroundColor: read ? '#4170FF' : 'transparent',
-              border: read ? 'none' : '1px solid #FFFFFF26',
+              backgroundColor: checkBox === 'READ' ? '#4170FF' : 'transparent',
+              border: checkBox === 'READ' ? 'none' : '1px solid #FFFFFF26',
               borderRadius: '2px',
               padding: 0,
               '&:hover': {
-                backgroundColor: read ? '#4170FF' : 'transparent'
+                backgroundColor: checkBox === 'READ' ? '#4170FF' : 'transparent'
               },
               '&:active': {
-                backgroundColor: read ? '#4170FF' : 'transparent'
+                backgroundColor: checkBox === 'READ' ? '#4170FF' : 'transparent'
               }
             }}
           >
-            {read && (
+            {checkBox === 'READ' && (
               <Box>
                 <DoneIcon />
               </Box>
@@ -156,23 +141,25 @@ export const DataAccessTableWidgetRow = ({
         >
           <IconButton
             disableTouchRipple={true}
-            onClick={handleWriteWidgetDataAccess}
+            onClick={() => handleCheck('WRITE')}
             sx={{
               width: '24px',
               height: '24px',
-              backgroundColor: read ? '#4170FF' : 'transparent',
-              border: read ? 'none' : '1px solid #FFFFFF26',
+              backgroundColor: checkBox === 'WRITE' ? '#4170FF' : 'transparent',
+              border: checkBox === 'WRITE' ? 'none' : '1px solid #FFFFFF26',
               borderRadius: '2px',
               padding: 0,
               '&:hover': {
-                backgroundColor: read ? '#4170FF' : 'transparent'
+                backgroundColor:
+                  checkBox === 'WRITE' ? '#4170FF' : 'transparent'
               },
               '&:active': {
-                backgroundColor: read ? '#4170FF' : 'transparent'
+                backgroundColor:
+                  checkBox === 'WRITE' ? '#4170FF' : 'transparent'
               }
             }}
           >
-            {read && (
+            {checkBox === 'WRITE' && (
               <Box>
                 <DoneIcon />
               </Box>

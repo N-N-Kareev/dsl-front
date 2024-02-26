@@ -11,7 +11,6 @@ export const getDashboardsForDepartment = async (
   const accessToken = sessionStorage.getItem('accessToken');
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
-console.log(dashboards)
   if (!accessToken) {
     //window.open(redirectUrl);
     return null;
@@ -28,7 +27,6 @@ console.log(dashboards)
           headers
         }
       );   
-      console.log(response)
       if (!response.ok) {
         throw new Error('Request failed');
       }

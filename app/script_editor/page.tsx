@@ -177,7 +177,7 @@ const ScriptEditor = () => {
         scriptDraft.draftId
       );
       store.dispatch(
-        openSnackBarAction(SnackType.success, 'Файл обновился', true)
+        openSnackBarAction(SnackType.success, 'File updated', true)
       );
     }, 500);
 

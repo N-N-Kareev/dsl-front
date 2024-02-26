@@ -1,3 +1,4 @@
+'use client';
 import { store } from '@/src/store/store';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -52,7 +53,6 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
       signIn('keycloak');
     }
   }, [status]);
-  console.log(session, status);
   useEffect(() => {
     if (user.roleId) {
       store.dispatch(getUserRole(user.roleId));

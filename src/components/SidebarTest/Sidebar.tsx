@@ -66,15 +66,18 @@ export const Sidebar = ({
   const handleCloseDepartmentModal = () => {
     setOpenDepartmentModal(false);
   };
+  if (!departments && !dashboardsWithDepartment && !role) {
+    return <>loading</>;
+  }
+
   return (
     <>
-      {' '}
       <AddDepartmentModal
         title='Create a new department'
         openModal={openDepartmentModal}
         departmnetDraftId={departmnetDraftId}
         handleCloseModal={handleCloseDepartmentModal}
-      />{' '}
+      />
       <Stack
         flexDirection={'column'}
         sx={{
@@ -152,7 +155,6 @@ export const Sidebar = ({
             gap: '1px'
           }}
         >
-          {' '}
           {sidebarElements.map((item, index) => (
             <SidebarSingleElement
               departmentId={depId}

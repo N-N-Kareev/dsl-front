@@ -190,7 +190,7 @@ export default function EditScript() {
       );
 
       store.dispatch(
-        openSnackBarAction(SnackType.success, 'Файл обновился', true)
+        openSnackBarAction(SnackType.success, 'File updated', true)
       );
     }, 500);
 

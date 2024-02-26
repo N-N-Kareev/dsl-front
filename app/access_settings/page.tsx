@@ -75,7 +75,6 @@ export default function AccessSettings(): JSX.Element {
   const handleCloseCreateRoleModal = () => {
     setCreateRole(false);
   };
-  const [openModal, setOpenModal] = useState(false);
 
   useEffect(() => {
     setDepartmentAccess(activeRole.departmentAccess);

@@ -13,6 +13,7 @@ import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Storage } from '@/src/store/counter/storagesSlice';
 import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
+import Link from 'next/link';
 
 export const StorageListTable = ({
   dataPage,
@@ -129,13 +130,30 @@ export const StorageListTable = ({
                     }}
                   >
                     <ChartOutlinedIcon />
-                    <BlueLink
+                    {/* <BlueLink
                       href={sanitizePath(
                         `/viewing_dashboard_page/1?departmentId=${departmentId}`
                       )}
                     >
                       {row.name}
-                    </BlueLink>
+                    </BlueLink> */}
+                    <Link
+                      href={sanitizePath(
+                        `/viewing_dashboard_page/1?departmentId=${departmentId}`
+                      )}
+                      style={{ textDecoration: 'none' }}
+                    >
+                      <TypographyMontserrat500
+                        sx={{
+                          fontSize: '16px',
+                          width: '100%',
+                          color: '#4170FF'
+                        }}
+                        noWrap
+                      >
+                        {row.name}
+                      </TypographyMontserrat500>
+                    </Link>
                   </Stack>
                 </TableCellStyled>
                 <TableCellStyled

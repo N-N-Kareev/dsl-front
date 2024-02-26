@@ -21,6 +21,7 @@ import { useState } from 'react';
 import WidgetConfigurationModal from '../WidgetConfigurationModal/WidgetConfigurationModal';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Dashboard } from '@/src/store/counter/dashboardsSlice';
+import Link from 'next/link';
 
 export const ModalDashboardTable = ({
   dataPage,
@@ -99,13 +100,24 @@ export const ModalDashboardTable = ({
                   align='left'
                   sx={{ padding: '0 40px' }}
                 >
-                  <BlueLink
+                  {/* <BlueLink
                     href={sanitizePath(
                       `/viewing_dashboard_page/1?departmentId=${departmentId}`
                     )}
                   >
                     {row.name}
-                  </BlueLink>
+                  </BlueLink> */}
+                  <Link
+                    href={sanitizePath('/404')}
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <TypographyMontserrat500
+                      sx={{ fontSize: '16px', width: '100%', color: '#4170FF' }}
+                      noWrap
+                    >
+                      {row.name}
+                    </TypographyMontserrat500>
+                  </Link>
                 </TableCellStyled>
                 <TableCellStyled align='center'>
                   <SmallIconButton

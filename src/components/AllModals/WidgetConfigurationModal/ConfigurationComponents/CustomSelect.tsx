@@ -64,6 +64,7 @@ interface ActivitiesMenuProps {
   register?: UseFormRegister<Component>;
 }
 
+// eslint-disable-next-line react/display-name
 export const CustomSelect = forwardRef((props: ActivitiesMenuProps, ref) => {
   const { selected, menuItem, ...other } = props;
   const [open, setOpen] = useState(false);

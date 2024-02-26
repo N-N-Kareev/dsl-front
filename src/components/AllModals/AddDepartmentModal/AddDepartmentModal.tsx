@@ -20,6 +20,7 @@ import { addDepartmentLogo } from '@/src/requests/addDepartmentLogo';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { editDepartmentAction } from '@/src/store/actions/editDepartmentAction';
+import { SubmitHandler, useForm } from 'react-hook-form';
 
 const AddDepartmentModal = ({
   title,
@@ -38,6 +39,10 @@ const AddDepartmentModal = ({
   const [checkName, setCheckName] = useState<boolean>(false);
 
   const handleChangeName = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.value.length === 1) {
+      setName(e.target.value.trim());
+      return;
+    }
     setName(e.target.value);
     setCheckName(false);
   };
@@ -76,6 +81,14 @@ const AddDepartmentModal = ({
       }
     }
   }, [departments, departmentId]);
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors }
+  } = useForm<{ name: string }>();
+
+  const onSubmit: SubmitHandler<{ name: string }> = (data) => console.log(data);
 
   return (
     <Modal
@@ -270,12 +283,15 @@ const AddDepartmentModal = ({
                   }
                   if (departmentId) {
                     store.dispatch(
-                      editDepartmentAction(name, departmnetDraftId)
+                      editDepartmentAction(name.trim(), departmnetDraftId)
                     );
                   } else {
-                    store.dispatch(createDepartment(name, departmnetDraftId));
+                    store.dispatch(
+                      createDepartment(name.trim(), departmnetDraftId)
+                    );
                     setName('');
                   }
+
                   setAvatar(null);
                   handleCloseModal();
                 }

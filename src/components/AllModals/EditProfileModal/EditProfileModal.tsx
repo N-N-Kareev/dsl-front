@@ -444,7 +444,7 @@ export const EditProfileModal = ({
                 if (
                   name.length >= 2 &&
                   lastName.length >= 2 &&
-                  phone.length >= 11
+                  phone.length >= 18
                 ) {
                   store.dispatch(
                     updateUser({
@@ -466,7 +466,7 @@ export const EditProfileModal = ({
                   setCheckLastName(true);
                 }
 
-                if (phone.length < 11) {
+                if (phone.length < 18) {
                   setCheckPhone(true);
                 }
               }}

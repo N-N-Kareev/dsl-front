@@ -41,7 +41,6 @@ export const SidebarSingleElement = ({
     'Create storage',
     'Library'
   ];
-  console.log(departmentId, item.deparrmentId);
   useEffect(() => {
     if (item.title !== 'Document flow') {
       setToggle(false);
@@ -49,7 +48,6 @@ export const SidebarSingleElement = ({
 
     if (departmentId === item.deparrmentId) {
       setToggle(true);
-      console.log('qweqwe');
       return;
     }
   }, [departmentId, item]);
@@ -89,6 +87,7 @@ export const SidebarSingleElement = ({
         item.title === 'Create a department' ||
         item.title === 'Document flow' ? (
           <Button
+            disabled={disabledTabs.includes(item.title)}
             disableTouchRipple
             sx={{
               display: 'flex',
@@ -187,7 +186,9 @@ export const SidebarSingleElement = ({
                 width: '100%',
                 gap: '10px',
                 //   pr: `${padding}px`,
-                background: activeTab ? 'rgba(42, 43, 107, 0.6)' : '',
+                background:
+                  barOpen && activeTab ? 'rgba(42, 43, 107, 0.6)' : '',
+
                 position: 'relative',
                 height: '34px',
                 justifyContent: 'start',
