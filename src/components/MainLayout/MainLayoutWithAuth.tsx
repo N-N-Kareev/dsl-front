@@ -1,3 +1,4 @@
+'use client';
 import { store } from '@/src/store/store';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
