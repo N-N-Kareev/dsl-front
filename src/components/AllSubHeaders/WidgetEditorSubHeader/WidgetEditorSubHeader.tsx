@@ -74,7 +74,7 @@ const WidgetEditorSubHeader = ({
     if (!name) {
       setCheckName(true);
       store.dispatch(
-        openSnackBarAction(SnackType.warning, 'Enter a wiget name!', true)
+        openSnackBarAction(SnackType.warning, 'Enter a widget name!', true)
       );
     } else {
       widgetTemplateFiles.content.map(async (file) => {

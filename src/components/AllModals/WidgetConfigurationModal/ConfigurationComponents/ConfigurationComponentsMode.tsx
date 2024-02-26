@@ -75,42 +75,6 @@ const ConfigurationComponentsMode = ({
             gap={'24px'}
             sx={{ pt: '10px' }}
           >
-            <Stack
-              direction={'row'}
-              justifyContent={'space-between'}
-            >
-              <TypographyMontserrat500 fontSize={'16px'}>
-                Widgets
-              </TypographyMontserrat500>
-              <Stack
-                direction={'row'}
-                gap={'14px'}
-              >
-                <MediumMUIButton
-                  sx={{ borderRadius: '6px' }}
-                  onClick={async () => {
-                    await saveWidgetTemplate(widgetTemplateDraft.draftId);
-                    if (depId && widgetId) {
-                      store.dispatch(
-                        createWidgetTemplateDraft(depId, widgetId)
-                      );
-                    }
-                  }}
-                >
-                  <TypographyMontserrat500 fontSize={'16px'}>
-                    Save
-                  </TypographyMontserrat500>
-                </MediumMUIButton>
-                <SimpleMUIButton
-                  isicon
-                  verysmall
-                  onClick={() => handleClose()}
-                >
-                  <CrossIcon />
-                </SimpleMUIButton>
-              </Stack>
-            </Stack>
-
             <Stack>
               <TypographyMontserrat500
                 fontSize={'14px'}

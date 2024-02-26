@@ -40,7 +40,7 @@ export const postScriptStartRequest = async (scriptId: string) => {
           store.dispatch(
             openSnackBarAction(
               SnackType.success,
-              'The script was successfully paused',
+              'The script was successfully started',
               true
             )
           );
