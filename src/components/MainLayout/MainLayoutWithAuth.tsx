@@ -53,11 +53,13 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
       signIn('keycloak');
     }
   }, [status]);
+
   useEffect(() => {
-    if (user.roleId) {
+    if (user?.roleId) {
       store.dispatch(getUserRole(user.roleId));
     }
   }, [user]);
+
   useEffect(() => {
     if (status === 'authenticated' && session) {
       sessionStorage.setItem('accessToken', session?.user.access_token);
@@ -70,6 +72,7 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
       }
     }
   }, [session?.expires, status]);
+
   if (status === 'loading' || isLoading) {
     return <Loading />;
   }

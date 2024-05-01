@@ -24,6 +24,9 @@ import { groupsSlice } from './counter/groupSlice';
 import { ComponentListSlice } from './counter/componentListSlice';
 import { ComponentSlice } from './counter/componentSlice';
 import { userRoleSlice } from './counter/userRoleSlice';
+import {baseAPI} from "@/src/store/api/baseAPI";
+import {appSlice} from "@/src/store/slices/app.slice";
+import {dashboardSlice} from "@/src/store/slices/dashboard.slice";
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -50,5 +53,8 @@ export const rootReducer = combineReducers({
   groups: groupsSlice.reducer,
   componentList: ComponentListSlice.reducer,
   component:ComponentSlice.reducer,
-  userRole: userRoleSlice.reducer
+  userRole: userRoleSlice.reducer,
+  [baseAPI.reducerPath]: baseAPI.reducer,
+  common: appSlice.reducer,
+  dashboard: dashboardSlice.reducer,
 });

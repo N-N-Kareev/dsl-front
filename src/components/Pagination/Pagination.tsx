@@ -1,5 +1,4 @@
 import {
-  CenterBox,
   PaginationStyled,
   theme
 } from '@/src/styles/muiStyledGlobal';
@@ -14,10 +13,6 @@ export const Pagination = ({
   page
 }: Props): JSX.Element => {
   const pageCount = totalElements ? Math.ceil(totalElements / 10) : 0;
-
-  if (pageCount <= 1) {
-    return <></>;
-  }
 
   return (
     <Stack

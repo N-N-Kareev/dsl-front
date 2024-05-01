@@ -11,7 +11,7 @@ body {
   background-size: cover;
   background: linear-gradient(72deg, #0a0f18 0%, #373b44 100%);
   overflow: hidden;
-  font-family: 'Montserrat, sans-serif';
+  font-family: Montserrat, sans-serif;
 }
 
 .monaco-editor {

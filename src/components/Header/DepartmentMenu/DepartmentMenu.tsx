@@ -78,7 +78,7 @@ const DepartmentMenu = ({
     );
     return hasRole;
   });
-  console.log(accessWritePath);
+
   return (
     <Stack sx={{ height: '44px' }}>
       <Button

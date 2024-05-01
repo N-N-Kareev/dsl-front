@@ -86,8 +86,8 @@ const GridBox = styled(Box)(({}) => ({
 }));
 
 const NumberBox = styled(Box)(({}) => ({
-  width: '24px',
-  height: '22px',
+  width: '28px',
+  height: '28px',
   borderRadius: '3px',
   border: '2px solid #3D3AB8',
   textAlign: 'center',

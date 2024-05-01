@@ -1,4 +1,5 @@
 import './globals.css';
+import '../src/styles/global.css';
 import { MainLayoutWithAuth } from '@/src/components/MainLayout/MainLayoutWithAuth';
 import { ReduxProvider } from '@/src/components/Providers/ReduxProvider';
 import { SessionProviderWrapper } from '@/src/components/Providers/SessionProviderWrapper';
