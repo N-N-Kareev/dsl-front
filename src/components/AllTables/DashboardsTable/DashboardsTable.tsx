@@ -15,12 +15,10 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { TextIcon } from '@/public/icons/Text.icon';
-import { QuestionIcon } from '@/public/icons/Question.icon';
 import { titles } from './constants';
 import { useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
-import { GridModal } from '../../AllModals/GridModal/GridModal';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Dashboard } from '@/src/store/counter/dashboardsSlice';
 import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
@@ -154,6 +152,7 @@ export const DashboardsTable = ({
                   {openedDescriptionIndex === index && (
                     <DescriptionModal
                       title={row.description}
+                      logoUrl={row?.logoUrl ?? undefined}
                       openDescriptionModal={true}
                       handleDescriptionModal={handleDescriptionClose}
                     />

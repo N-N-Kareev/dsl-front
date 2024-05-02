@@ -9,20 +9,22 @@ import {
   BlueLink,
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
-import { TableContainer, TableHead, TableBody } from '@mui/material';
+import {TableContainer, TableHead, TableBody, SxProps} from '@mui/material';
 import Link from 'next/link';
 
 export const ActivitiesTableAll = ({
   isAdmin,
+  sx,
   dataPage
 }: {
   dataPage: Activitie[];
   isAdmin: boolean;
+  sx?: SxProps
 }) => {
   const rowCount = isAdmin ? 4 : 3;
 
   return (
-    <TableWrapperBox>
+    <TableWrapperBox sx={sx}>
       <TableContainer>
         <TableStyled sx={{ borderSpacing: '0' }}>
           <TableHead>

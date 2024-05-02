@@ -1,18 +1,20 @@
 'use client';
 
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { Popover, IconButton } from '@mui/material';
-import { Stack } from '@mui/system';
-import { useState } from 'react';
-import { ActivitiesFilterPopover } from './ActivitiesFilterPopover';
-import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
-import { FilterIcon } from '@/public/icons/Filter.icon';
-import { ActivatesButtonList } from './ActivatesButtonList';
+import {TypographyMontserrat500} from '@/src/styles/muiStyledGlobal';
+import {Popover, IconButton, SxProps} from '@mui/material';
+import {Stack} from '@mui/system';
+import {useState} from 'react';
+import {ActivitiesFilterPopover} from './ActivitiesFilterPopover';
+import {ArrowUpIcon} from '@/public/icons/ArrowUp.icon';
+import {FilterIcon} from '@/public/icons/Filter.icon';
+import {ActivatesButtonList} from './ActivatesButtonList';
 
 interface ActivitiesHeaderProps {
   name: string;
   filter: string;
   isAllActivities: boolean;
+  showTitle?: boolean;
+  stackSX?: SxProps;
   componentList: string[];
   setFilter: React.Dispatch<React.SetStateAction<string>>;
   type: string;
@@ -32,26 +34,28 @@ interface ActivitiesHeaderProps {
 }
 
 export const ActivitiesHeader = ({
-  isAllActivities,
-  name,
-  filter,
-  setFilter,
-  componentList,
-  type,
-  setType,
-  action,
-  setAction,
-  employee,
-  setEmployee,
-  fromDate,
-  setFromDate,
-  toDate,
-  setToDate,
-  employeeId,
-  setEmployeeId,
-  page,
-  setPage
-}: ActivitiesHeaderProps) => {
+                                   isAllActivities,
+                                   name,
+                                   filter,
+                                   setFilter,
+                                   componentList,
+                                   showTitle = true,
+                                   type,
+                                   setType,
+                                   action,
+                                   setAction,
+                                   employee,
+                                   stackSX,
+                                   setEmployee,
+                                   fromDate,
+                                   setFromDate,
+                                   toDate,
+                                   setToDate,
+                                   employeeId,
+                                   setEmployeeId,
+                                   page,
+                                   setPage
+                                 }: ActivitiesHeaderProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(anchorEl ? null : event.currentTarget);
@@ -64,11 +68,12 @@ export const ActivitiesHeader = ({
   const id = open ? 'simple-popper' : undefined;
   return (
     <Stack
+      sx={stackSX}
       direction={'row'}
       justifyContent={'space-between'}
     >
-      <Stack>
-        <TypographyMontserrat500 sx={{ fontSize: '32px' }}>
+      {showTitle ? <Stack>
+        <TypographyMontserrat500 sx={{fontSize: '32px'}}>
           {isAllActivities ? 'All Activities' : `${name} Activities`}
         </TypographyMontserrat500>
         <TypographyMontserrat500
@@ -82,17 +87,11 @@ export const ActivitiesHeader = ({
             ? `${filter} `
             : `${filter} Activities`}
         </TypographyMontserrat500>
-      </Stack>
+      </Stack> : null}
       <Stack
         direction={'row'}
         gap={'24px'}
       >
-        {/* <ActivatesButtonList
-          setFilter={setFilter}
-          componentList={componentList}
-          filter={filter}
-        /> */}
-
         <IconButton
           onClick={(e) => handleClick(e)}
           disableTouchRipple
@@ -110,8 +109,8 @@ export const ActivitiesHeader = ({
             gap: '8px'
           }}
         >
-          <FilterIcon />
-          <ArrowUpIcon />
+          <FilterIcon/>
+          <ArrowUpIcon/>
         </IconButton>
         <Popover
           id={id}

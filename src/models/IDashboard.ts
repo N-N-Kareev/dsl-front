@@ -5,6 +5,7 @@ export interface IDashboard {
   columns: number;
   rows: number;
   groupId?: string;
+  file?: any;
   lastModifiedTimestamp: string;
   lastModifiedById: string;
   createdTimestamp: string;
