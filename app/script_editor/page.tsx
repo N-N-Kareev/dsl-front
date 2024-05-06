@@ -2,7 +2,7 @@
 
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { Box, Grid, Stack } from '@mui/material';
-import { ChangeEvent, useEffect, useState } from 'react';
+import { ChangeEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
@@ -20,8 +20,6 @@ import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCu
 import { createScriptFile } from '@/src/store/actions/createScriptFile';
 import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 import { updateScriptFile } from '@/src/requests/updateScriptFile';
-import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
-import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
 import { TabScriptItem } from './interfaces';
@@ -36,9 +34,19 @@ const ScriptEditor = () => {
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
   const scriptList = useSelector((state: State) => state.scriptList);
-  const scriptInfo = scriptList.find((item) => item.id === currentId);
+  let scriptInfo = scriptList.find((item) => item.id === currentId);
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(true);
+
+  useLayoutEffect(() => {
+    if (currentId || scriptInfo) {
+      let scriptInfo = scriptList.find((item) => item.name === 'run.py');
+      if (scriptInfo) {
+        setCurrentId(scriptInfo.id);
+      }
+    }
+  }, [scriptList]);
+
 
   useEffect(() => {
     if (departmentId) {
@@ -46,23 +54,66 @@ const ScriptEditor = () => {
     }
   }, [departmentId]);
 
+
+
+
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
     const scriptExist = openScripts.find((item) => item.id === currentId);
     const findScriptByPath = openScripts.find(
       (item) => scriptInfo && item.path === scriptInfo?.path + scriptInfo?.name
     );
-
     if (!scriptExist && scriptInfo) {
-      setOpenScript((prev) => [
-        ...prev,
-        {
-          id: scriptInfo.id,
-          name: scriptInfo.name,
-          path: scriptInfo.path + scriptInfo.name
+      setOpenScript((prev) => {
+        const index = prev.findIndex((item) => item.path === scriptInfo.path + scriptInfo.name);
+        if (index !== -1) {
+          return [
+            ...prev.slice(0, index),
+            {
+              id: scriptInfo.id,
+              name: scriptInfo.name,
+              path: scriptInfo.path + scriptInfo.name
+            },
+            ...prev.slice(index + 1)
+          ];
+        } else {
+          return [
+            ...prev,
+            {
+              id: scriptInfo.id,
+              name: scriptInfo.name,
+              path: scriptInfo.path + scriptInfo.name
+            }
+          ];
         }
-      ]);
-    }
+      });
+
+      if (findScriptByPath && scriptInfo) {
+        const newScriptList = openScripts.map((item) => {
+          if (item.path === scriptInfo.path + scriptInfo.name) {
+            return {
+              ...item,
+              id: scriptInfo.id
+            };
+          }
+          return item;
+        });
+        setOpenScript(newScriptList);
+      }
+
+      if (data !== null && data !== undefined) {
+        if (
+          scriptInfo &&
+          scriptInfo.contentType.includes('image') &&
+          !scriptInfo.contentType.includes('svg')
+        ) {
+          setJsContent('This type of file cannot be edited');
+          return;
+        }
+        setJsContent(data);
+      }
+    };
+
 
     if (findScriptByPath && scriptInfo) {
       const newScriptList = openScripts.map((item) => {
@@ -96,7 +147,6 @@ const ScriptEditor = () => {
     let fileContent: string | ArrayBuffer | null = '';
     if (event.target.files) {
       const file = event.target.files[0];
-
       store.dispatch(
         createScriptFile(
           file,
@@ -161,6 +211,7 @@ const ScriptEditor = () => {
     }
   }, [searchParams]);
 
+
   const jsContentChange = (value: string) => {
     setJsContent(value);
     if (!scriptInfo?.name) return;
@@ -176,10 +227,7 @@ const ScriptEditor = () => {
         scriptInfo?.path,
         scriptDraft.draftId
       );
-      store.dispatch(
-        openSnackBarAction(SnackType.success, 'File updated', true)
-      );
-    }, 500);
+    }, 50);
 
     setTimerId(newTimerId);
   };
@@ -206,7 +254,7 @@ const ScriptEditor = () => {
           setOpenScript,
           setCurrentId,
           openScripts,
-          scriptDraft.sourceId
+          scriptDraft.sourceId,
         )
       );
     }
