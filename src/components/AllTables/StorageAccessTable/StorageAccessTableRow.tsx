@@ -34,8 +34,9 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
     padding,
     isHighlighted
   } = props;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const paddingLeft = padding + 20;
+
   return (
     <>
       <TableRowStyled>
@@ -47,7 +48,7 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
             height: '64px'
           }}
         >
-          {chidlren && (
+          {chidlren ? (
             <IconButton
               sx={{
                 height: '20px',
@@ -64,7 +65,8 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
                     sx={{
                       fontSize: '16px',
                       border: isHighlighted ? '1px solid white' : '',
-                      padding: '4px 6px 4px 6px'
+                      padding: '4px 6px 4px 6px',
+                      marginLeft: isHighlighted ? '5px' : ''
                     }}
                   >
                     {object}
@@ -85,6 +87,16 @@ export const StorageAccessTableRow = (props: DataTableProps) => {
                 </>
               )}
             </IconButton>
+          ) : (
+            <TypographyMontserrat500
+              sx={{
+                fontSize: '16px',
+                border: isHighlighted ? '1px solid white' : '',
+                padding: '4px 6px 4px 6px'
+              }}
+            >
+              {object}
+            </TypographyMontserrat500>
           )}
         </TableCellStyled>
         <TableCellStyled

@@ -38,7 +38,7 @@ export const dataTable: DataTable[] = [
                 children: null
               },
               {
-                object: 'Column Name 1',
+                object: 'Column Name 2',
                 isImport: true,
                 isExport: true,
                 add: true,
@@ -49,38 +49,23 @@ export const dataTable: DataTable[] = [
             ]
           }
         ]
-      }
-    ]
-  },
-  {
-    object: 'Card Type ',
-    isImport: true,
-    isExport: true,
-    add: true,
-    write: true,
-    read: true,
-    children: [
+      },
       {
-        object: 'Card Name 1',
-        isHighlighted: true,
+        object: 'Card Type ',
+        isImport: true,
+        isExport: true,
+        add: true,
         write: true,
         read: true,
+        isHighlighted: true,
         children: [
           {
-            object: 'asdasd 1',
+            object: 'Card Name 1',
             write: true,
             read: true,
             children: [
               {
-                object: 'asdasd 1',
-
-                write: true,
-                read: true,
-                children: null
-              },
-              {
-                object: 'asdasdasdName 1',
-
+                object: 'Sections Name 1',
                 write: true,
                 read: true,
                 children: null
@@ -90,23 +75,5 @@ export const dataTable: DataTable[] = [
         ]
       }
     ]
-  },
-  {
-    object: 'Widget',
-    isImport: true,
-    isExport: true,
-    add: true,
-    write: true,
-    read: true,
-    children: []
-  },
-  {
-    object: 'Components',
-    isImport: true,
-    isExport: true,
-    add: true,
-    write: true,
-    read: true,
-    children: []
   }
 ];
