@@ -60,40 +60,47 @@ const ScriptEditor = () => {
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
     const scriptExist = openScripts.find((item) => item.id === currentId);
+
+    // Проверяем, определён ли scriptInfo перед его использованием
+    let scriptInfo = scriptList.find((item) => item.id === currentId);
+    if (!scriptInfo) return;
+
     const findScriptByPath = openScripts.find(
-      (item) => scriptInfo && item.path === scriptInfo?.path + scriptInfo?.name
+      (item) => scriptInfo && item.path === scriptInfo.path + scriptInfo.name
     );
-    if (!scriptExist && scriptInfo) {
+
+    if (!scriptExist) {
       setOpenScript((prev) => {
-        const index = prev.findIndex((item) => item.path === scriptInfo.path + scriptInfo.name);
+        const index = prev.findIndex((item) => scriptInfo && item.path === scriptInfo.path + scriptInfo.name);
+
         if (index !== -1) {
           return [
             ...prev.slice(0, index),
             {
-              id: scriptInfo.id,
-              name: scriptInfo.name,
-              path: scriptInfo.path + scriptInfo.name
+              id: `${scriptInfo?.id}`,
+              name: `${scriptInfo?.name}`,
+              path: `${scriptInfo?.path}` + `${scriptInfo?.name}`,
             },
-            ...prev.slice(index + 1)
+            ...prev.slice(index + 1),
           ];
         } else {
           return [
             ...prev,
             {
-              id: scriptInfo.id,
-              name: scriptInfo.name,
-              path: scriptInfo.path + scriptInfo.name
-            }
+              id: `${scriptInfo?.id}`,
+              name: `${scriptInfo?.name}`,
+              path: `${scriptInfo?.path}` + `${scriptInfo?.name}`,
+            },
           ];
         }
       });
 
-      if (findScriptByPath && scriptInfo) {
+      if (findScriptByPath) {
         const newScriptList = openScripts.map((item) => {
-          if (item.path === scriptInfo.path + scriptInfo.name) {
+          if (scriptInfo && item.path === scriptInfo.path + scriptInfo.name) {
             return {
               ...item,
-              id: scriptInfo.id
+              id: `${scriptInfo?.id}`,
             };
           }
           return item;
@@ -102,25 +109,20 @@ const ScriptEditor = () => {
       }
 
       if (data !== null && data !== undefined) {
-        if (
-          scriptInfo &&
-          scriptInfo.contentType.includes('image') &&
-          !scriptInfo.contentType.includes('svg')
-        ) {
+        if (scriptInfo.contentType.includes('image') && !scriptInfo.contentType.includes('svg')) {
           setJsContent('This type of file cannot be edited');
           return;
         }
         setJsContent(data);
       }
-    };
+    }
 
-
-    if (findScriptByPath && scriptInfo) {
+    if (findScriptByPath) {
       const newScriptList = openScripts.map((item) => {
-        if (item.path === scriptInfo.path + scriptInfo.name) {
+        if (scriptInfo && item.path === scriptInfo.path + scriptInfo.name) {
           return {
             ...item,
-            id: scriptInfo.id
+            id: `${scriptInfo?.id}`,
           };
         }
         return item;
@@ -129,11 +131,7 @@ const ScriptEditor = () => {
     }
 
     if (data !== null && data !== undefined) {
-      if (
-        scriptInfo &&
-        scriptInfo.contentType.includes('image') &&
-        !scriptInfo.contentType.includes('svg')
-      ) {
+      if (scriptInfo.contentType.includes('image') && !scriptInfo.contentType.includes('svg')) {
         setJsContent('This type of file cannot be edited');
         return;
       }

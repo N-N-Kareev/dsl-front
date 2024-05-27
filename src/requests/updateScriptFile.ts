@@ -1,8 +1,8 @@
 export const updateScriptFile = async (
   content: string,
-  fileName: string,
+  fileName: string | undefined,
   id: string,
-  filePath: string,
+  filePath: string | undefined,
   currentDraft?: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
