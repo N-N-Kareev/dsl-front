@@ -25,6 +25,8 @@ export const getWidgetTemlateFiles =
       if (data !== null) {
         dispatch(widgetTemplateFilesGet(data));
       }
+
+      return data
     } catch (e) {
       return console.log(e);
     }

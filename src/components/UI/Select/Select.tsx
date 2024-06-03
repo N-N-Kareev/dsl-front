@@ -4,6 +4,7 @@ import React from 'react';
 import { AddCircleOutlineIcon, ShevronDownIcon } from '@/assets/icons';
 import classNames from 'classnames';
 import { Button } from '../Button/Button';
+import clsx from "clsx";
 
 export interface OptionType {
   value: string;
@@ -24,6 +25,7 @@ interface SelectProps {
   label?: string;
   placeholder?: string;
   extendable?: ExtendableType;
+  className?: string;
   color?: 'primary' | 'secondary';
 }
 
@@ -33,6 +35,7 @@ export const Select: React.FC<SelectProps> = ({
   onChange = () => {},
   disabled,
   size = 'md',
+  className,
   label,
   placeholder,
   extendable,
@@ -56,7 +59,12 @@ export const Select: React.FC<SelectProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={
+      clsx(
+        "flex flex-col gap-1.5",
+        className
+      )
+    }>
       {label ? <div className="text-sm font-medium">{label}</div> : null}
       <div className={classNames({ 'opacity-50 pointer-events-none': disabled }, 'relative z-30')}>
         <button

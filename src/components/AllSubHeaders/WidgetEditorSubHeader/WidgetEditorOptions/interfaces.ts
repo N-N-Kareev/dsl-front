@@ -19,4 +19,5 @@ export interface Props {
   checkName: boolean;
   setCheckName: React.Dispatch<React.SetStateAction<boolean>>;
   handleSave: () => void;
+  onDelete: () => void;
 }

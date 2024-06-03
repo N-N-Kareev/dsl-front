@@ -11,6 +11,7 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import {TableContainer, TableHead, TableBody, SxProps} from '@mui/material';
 import Link from 'next/link';
+import {useSearchParams} from "next/navigation";
 
 export const ActivitiesTableAll = ({
   isAdmin,
@@ -22,6 +23,8 @@ export const ActivitiesTableAll = ({
   sx?: SxProps
 }) => {
   const rowCount = isAdmin ? 4 : 3;
+  const depParams = useSearchParams();
+  const depId = depParams.get('departmentId');
 
   return (
     <TableWrapperBox sx={sx}>
@@ -140,7 +143,9 @@ export const ActivitiesTableAll = ({
                     </TypographyMontserrat500>
                   </BlueLink> */}
                   <Link
-                    href={sanitizePath('/404')}
+                    href={item.entity === 'SCRIPT' ?  sanitizePath(
+                      `/script_editor/logs?scriptId=${item.entityId}&departmentId=${depId}`
+                    ) : sanitizePath('/404')}
                     style={{ textDecoration: 'none' }}
                   >
                     <TypographyMontserrat500

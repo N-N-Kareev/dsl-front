@@ -1,12 +1,14 @@
-import React from 'react';
+import React, {ReactNode} from 'react';
 import classNames from 'classnames';
-import {IconType} from "@/src/models/IWidgetTemplate";
+import {IconType, ImgType} from "@/src/models/IWidgetTemplate";
 
 export type ButtonProps = {
-  icon?: IconType;
-  children?: string;
+  icon?: IconType | ImgType;
+  children?: string | ReactNode;
+  url?: string;
   color?: 'primary' | 'secondary' | 'dark';
   disabled?: boolean;
+    active?: boolean;
   size?: 'sm' | 'md';
   align?: 'left' | 'center' | 'right';
   fitContent?: boolean;
@@ -19,6 +21,8 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   color = 'primary',
   size = 'md',
+                                                  active = false,
+  url,
   align = 'center',
   fitContent = false,
   fontWeight = 'normal',
@@ -56,11 +60,14 @@ export const Button: React.FC<ButtonProps> = ({
           'bg-dsl-purple-700 hover:bg-dsl-purple-600 active:bg-dsl-purple-500': isPrimary,
           'bg-dsl-gray-600 hover:bg-dsl-gray-500 active:bg-dsl-gray-400': isSecondary,
           'text-dsl-gray-100 bg-black hover:bg-dsl-purple-600 active:bg-dsl-purple-500': isDark,
+            '!bg-dsl-purple-600': active,
           'opacity-50 pointer-events-none': disabled,
+          '!min-w-fit': url,
         },
         'flex items-center gap-2 rounded-md'
       )}
     >
+      {url ? <img className="text-white h-[32px] w-[32px]" src={url} alt="icon" width={size === 'md' ? `32px` : `24px`} height={size === 'md' ? `32px` : `24px`} /> : null}
       {Icon ? <Icon className="text-white" width={size === 'md' ? 32 : 24} height={size === 'md' ? 32 : 24} /> : null}
       {children}
     </button>

@@ -1,6 +1,8 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import {IStorage} from "@/src/models/IStorage";
+import {createSlice, PayloadAction} from '@reduxjs/toolkit';
+import { IStorageTemp} from "@/src/models/IStorage";
 import {IWidgetTemplate} from "@/src/models/IWidgetTemplate";
+import {IDashboard, PopupProps} from "@/src/models/IDashboard";
+import {IDraftDashboard} from "@/src/models/IDraftDashboard";
 
 type WidgetType = 'PIE_CHART' | 'LINE_CHART' | 'BAR_CHART' | 'TABLE' | 'INFO_BLOCK';
 
@@ -12,25 +14,43 @@ export interface DashboardWidget {
   y: number;
   w: number;
   h: number;
+  widgetTemplateId: string;
   type: WidgetType;
   preferredWidth: number;
   preferredHeight: number;
+  sourceId?: string;
 }
+
+type CREATED_DASH = Pick<IDashboard, 'description' | 'name' | 'file' | 'rows' | 'columns' | 'groupId' | 'modalWidth' | 'modalHeight'>
 
 interface DashboardState {
   draggingWidgetTemplate: Omit<IWidgetTemplate, 'icon'> | null;
+  dashboard: IDashboard | null;
+  popup: PopupProps | null;
   widgets: DashboardWidget[];
+  tempWidgets: DashboardWidget[];
+  createdDashboard: null | CREATED_DASH;
+  tempDashboard: null | IDraftDashboard;
+  viewDashboardId: null | string;
   view: ViewType;
-  draggingStorage: Omit<IStorage, 'groupId' | 'groupName'> | null;
-  currentStorage: Omit<IStorage, 'groupId' | 'groupName'> | null;
+  widgetsDeleted: string[],
+  draggingStorage: IStorageTemp | null;
+  currentStorage: IStorageTemp | null;
 }
 
 const initialState: DashboardState = {
   draggingWidgetTemplate: null,
   widgets: [],
+  tempWidgets: [],
   view: 'DASHBOARD',
+  widgetsDeleted: [],
+  dashboard: null,
   currentStorage: null,
+  popup: null,
+  tempDashboard: null,
   draggingStorage: null,
+  createdDashboard: null,
+  viewDashboardId: null,
 };
 
 export const dashboardSlice = createSlice({
@@ -43,19 +63,57 @@ export const dashboardSlice = createSlice({
     addWidget(state, action: PayloadAction<DashboardWidget>) {
       state.widgets.push(action.payload);
     },
-    updateWidget(state, action: PayloadAction<Omit<DashboardWidget, 'type' | 'preferredWidth' | 'preferredHeight'>>) {
+    addWidgets(state, action: PayloadAction<DashboardWidget[]>) {
+      state.widgets = action.payload;
+      state.tempWidgets = action.payload;
+    },
+    updateWidget(state, action: PayloadAction<any>) {
       const widgetIndex = state.widgets.findIndex((widget) => widget.id === action.payload.id);
       if (widgetIndex === -1) return;
-      state.widgets[widgetIndex] = { ...state.widgets[widgetIndex], ...action.payload };
+      state.widgets[widgetIndex] = {...state.widgets[widgetIndex], ...action.payload};
+    },
+    removeWidget(state, action: PayloadAction<string>) {
+      state.widgets = [...state.widgets.filter(el => el.id !== action.payload)];
+      state.widgetsDeleted.push(action.payload)
+    },
+    clearWidgets(state) {
+      state.widgets = [];
     },
     setView(state, action: PayloadAction<ViewType>) {
       state.view = action.payload;
     },
-    setDraggingStorage(state, action: PayloadAction<Omit<IStorage, 'groupId' | 'groupName'> | null>) {
+    setPopup(state, action: PayloadAction<PopupProps | null>) {
+      state.popup = action.payload;
+    },
+    setViewDashboardId(state, action: PayloadAction<string | null>) {
+      state.viewDashboardId = action.payload;
+    },
+    setDraggingStorage(state, action: PayloadAction<IStorageTemp | null>) {
+    // setDraggingStorage(state, action: PayloadAction<IStorageTemp | null>) {
+
+      if (action.payload === null) {
+        state.currentStorage = state.draggingStorage
+      }
+
       state.draggingStorage = action.payload;
     },
-    setCurrentStorage(state, action: PayloadAction<Omit<IStorage, 'groupId' | 'groupName'> | null>) {
+    // setCurrentStorage(state, action: PayloadAction<IStorageTemp | null>) {
+    setCurrentStorage(state, action: PayloadAction<IStorageTemp | null>) {
+
+      if (action.payload === null) {
+        state.view = 'DASHBOARD'
+      }
+
       state.currentStorage = action.payload;
+    },
+    setCreatedDashboard(state, action: PayloadAction<any>) {
+      state.createdDashboard = action.payload;
+    },
+    setTempDashboard(state, action: PayloadAction<IDraftDashboard | null>) {
+      state.tempDashboard = action.payload;
+    },
+    setDashboard(state, action: PayloadAction<IDashboard | null>) {
+      state.dashboard = action.payload;
     },
   },
 });

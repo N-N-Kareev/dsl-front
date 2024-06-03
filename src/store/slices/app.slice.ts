@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import React from 'react';
+import {IStorage} from "@/src/models/IStorage";
 
 type SectionType = 'components' | 'css' | 'filter';
 
@@ -14,22 +15,26 @@ export type ToolbarState = {
   order: 'grid' | 'list';
   settings: SettingsState | null;
   extended: boolean;
+  widget: IStorage | null
 };
 
 export interface AppState {
   isSidebarFullOpened: boolean;
   modalContent: React.ReactNode | null;
   toolbar: ToolbarState;
+  css: object;
   isFullscreenMode: boolean;
 }
 
 const initialState: AppState = {
   isSidebarFullOpened: false,
   modalContent: null,
+  css: {},
   toolbar: {
     order: 'grid',
     settings: null,
     extended: false,
+    widget: null
   },
   isFullscreenMode: false,
 };
@@ -50,8 +55,13 @@ export const appSlice = createSlice({
     clearModalContent(state) {
       state.modalContent = null;
     },
-    setToolbarOrder(state, action: PayloadAction<'grid' | 'list'>) {
-      state.toolbar.order = action.payload;
+    setToolbarOrder(state, action: PayloadAction<{type: 'grid' | 'list', widget?: IStorage}>) {
+      state.toolbar.order = action.payload.type;
+
+      if (action.payload?.widget) {
+        state.toolbar.widget = action.payload.widget
+      }
+
     },
     openToolbarSettings(state) {
       state.toolbar.settings = {
@@ -73,6 +83,12 @@ export const appSlice = createSlice({
     },
     setToolbarExtended(state, action: PayloadAction<boolean>) {
       state.toolbar.extended = action.payload;
+    },
+    setCSS(state, action: PayloadAction<{key: string, value: string}>) {
+      state.css = {
+        ...state.css,
+        [action.payload.key]: action.payload.value
+      };
     },
   },
 });

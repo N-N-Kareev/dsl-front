@@ -1,26 +1,35 @@
 'use client';
 
-import React from 'react';
-import { Header } from '@/app/dashboards/[id]/components/Header/Header';
-import { Dashboard } from '@/app/dashboards/[id]/components/Dashboard/Dashboard';
-import { EditWidgetData } from '@/app/dashboards/[id]/components/EditWidgetData/ViewWidgetData';
-import { Sidebar } from '@/app/dashboards/[id]/components/Sidebar/Sidebar';
+import React, {useEffect} from 'react';
+import {Header} from '@/src/components/Dashboards/Header/Header';
+import {Dashboard} from '@/src/components/Dashboards/Dashboard/Dashboard';
+import {EditWidgetData} from '@/src/components/Dashboards/EditWidgetData/ViewWidgetData';
+import {Sidebar} from '@/src/components/Dashboards/Sidebar/Sidebar';
 import {useAppSelector} from "@/src/hooks/typedAsyncThunk";
+import {dashboardActions} from "@/src/store/slices/dashboard.slice";
+import {useDispatch} from "react-redux";
 
-export const DashboardView: React.FC = () => {
-  const { isFullscreenMode } = useAppSelector((state) => state.common);
-  const { view } = useAppSelector((state) => state.dashboard);
+export const DashboardView = ({create}: { create?: boolean }) => {
+  const {isFullscreenMode} = useAppSelector((state) => state.common);
+  const {view} = useAppSelector((state) => state.dashboard);
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    if (create) {
+      dispatch(dashboardActions.clearWidgets())
+    }
+  }, [create]);
 
   return (
     <div className="flex h-full gap-2">
       <div className="flex flex-col w-full shrink">
-        {isFullscreenMode ? null : <Header />}
+        {isFullscreenMode ? null : <Header create={create || false}/>}
         <div className="grow h-full">
-          {view === 'DASHBOARD' ? <Dashboard /> : null}
-          {view === 'EDIT_WIDGET_DATA' ? <EditWidgetData widgetName="Widget name" /> : null}
+          {view === 'DASHBOARD' ? <Dashboard create={create}/> : null}
+          {view === 'EDIT_WIDGET_DATA' ? <EditWidgetData widgetName="Widget name"/> : null}
         </div>
       </div>
-      {isFullscreenMode ? null : <Sidebar />}
+      {isFullscreenMode ? null : <Sidebar/>}
     </div>
   );
 };

@@ -22,6 +22,7 @@ const config: Config = {
         'dsl-gray-600': '#727170',
         'dsl-gray-800': '#3F444A',
         'dsl-gray-900': '#2e3033',
+        'dsl-dark': '#10161C80',
       },
       backgroundImage: {
         'custom-linear-gradient': 'linear-gradient(45deg, rgba(10,15,24,1) 0%, rgba(55,59,68,1) 100%)',

@@ -1,17 +1,26 @@
 'use client';
 
 import React from 'react';
-import { DashboardView } from '@/app/dashboards/[id]/dashboard.view';
+import {DashboardView} from '@/app/dashboards/[id]/dashboard.view';
 import classNames from "classnames";
+import {useParams} from "next/navigation";
+import {dashboardsAPI} from "@/src/store/api/dashboardsAPI";
+import PageTransitionEffect
+  from "@/src/components/Dashboards/Dashboard/components/PageTransitionEffect/PageTransitionEffect";
 
 export default function Page() {
+  const params = useParams<{ id: string }>();
+  const dashboardId = params?.id as string;
+
+  const {data: dashboard} = dashboardsAPI.useGetDashboardByIdQuery(dashboardId);
+
   return (
-    <div className="w-full flex h-screen bg-custom-linear-gradient overflow-hidden">
-      <div className={classNames({ 'pb-8': false }, 'flex flex-col flex-grow w-full')}>
+    <PageTransitionEffect start={false} dashboard={dashboard}>
+      <div className={classNames({'pb-8': false}, 'flex flex-col flex-grow w-full')}>
         <div className="flex-grow">
-          <DashboardView />
+          <DashboardView/>
         </div>
       </div>
-    </div>
+    </PageTransitionEffect>
   );
 }

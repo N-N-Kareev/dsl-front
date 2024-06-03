@@ -4,7 +4,7 @@ import { store } from '../store/store';
 
 export const getCodeFromWidgetTemplateFile = async (
   fileId: string,
-  setCodeInFile: React.Dispatch<React.SetStateAction<string>>
+  setCodeInFile?: React.Dispatch<React.SetStateAction<string>>
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -25,9 +25,11 @@ export const getCodeFromWidgetTemplateFile = async (
       });
 
       const data = await response.text();
-      if (response.ok) {
+      if (response.ok && setCodeInFile) {
         setCodeInFile(data);
       }
+
+      return  data
     } catch (e) {
       store.dispatch(
         openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)

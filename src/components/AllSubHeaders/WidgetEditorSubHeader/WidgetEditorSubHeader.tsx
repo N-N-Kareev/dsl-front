@@ -10,17 +10,23 @@ import {
   BackMUIButton,
   MediumMUIButton
 } from '@/src/styles/muiButtonStyles';
-import { useRouter } from 'next/navigation';
+import {useRouter, useSearchParams} from 'next/navigation';
 import { Props } from './interfaces';
 import { store } from '@/src/store/store';
 import { updateWidgetTemplateDraft } from '@/src/store/actions/updateWidgetTemplateDraft';
 import { uploadWidgetTemplateFileRequest } from '@/src/requests/uploadWidgetTemplateFileRequest';
 import { sanitizePath } from '@/src/helpers/basePrefix';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
+import {appActions} from "@/src/store/slices/app.slice";
+import {RemoveModal} from "@/src/components/Modal/DashboardsModal/RemoveModal";
+import {useAppDispatch} from "@/src/hooks/typedAsyncThunk";
+import {deleteWidgetTemplateRequest} from "@/src/requests/deleteWidgetTemplateRequest";
+import {getRoles} from "@/src/store/actions/getRoles";
+import {getWidgetsRequest} from "@/src/requests/getWidgetsRequest";
 
 const WidgetEditorSubHeader = ({
   pageName,
@@ -50,6 +56,10 @@ const WidgetEditorSubHeader = ({
   const [groupId, setGroupId] = useState<string>('');
   const [groupName, setGroupName] = useState<string>('');
   const [checkName, setCheckName] = useState<boolean>(false);
+  const searchParams = useSearchParams()
+  const department = searchParams.get('departmentId');
+  const {push} = useRouter()
+  const dispatch = useAppDispatch();
 
   const groups = useSelector((state: State) => state.groups);
 
@@ -70,6 +80,25 @@ const WidgetEditorSubHeader = ({
   }, [groups, widgetTemplateDraft]);
 
   const router = useRouter();
+
+  const onDelete = async () => {
+
+    if (department) {
+      dispatch(
+        appActions.setModalContent(
+          <RemoveModal onSuccess={async () => {
+
+            await deleteWidgetTemplateRequest(widgetTemplateId)
+            push(sanitizePath(`/widgets?departmentId=${department}`))
+
+          }}
+          />
+        )
+      )
+    }
+  }
+
+
   const handleSave = () => {
     if (!name) {
       setCheckName(true);
@@ -165,6 +194,7 @@ const WidgetEditorSubHeader = ({
           openInfoModal={openInfoModal}
           setOpenInfoModal={setOpenInfoModal}
           isNew={isNew}
+          onDelete={onDelete}
           handleSave={handleSave}
         />
       </Stack>

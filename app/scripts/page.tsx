@@ -68,7 +68,7 @@ export default function Scripts(): JSX.Element {
   };
 
   if (!departmentId) {
-    return <Loading />;
+      return <Loading />;
   }
   return (
     <Stack sx={{ height: 'calc(100vh - 81px)' }}>

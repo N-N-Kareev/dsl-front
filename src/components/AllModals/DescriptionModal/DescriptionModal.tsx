@@ -30,8 +30,8 @@ export const DescriptionModal = ({
           left: '50%',
           transform: 'translate(-50%, -50%)',
           width: '480px',
-          height: '431px',
           justifyContent: 'space-between',
+          gap: 4,
           padding: '24px',
           border: '1px solid rgba(255, 255, 255, 0.15)',
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
@@ -76,7 +76,6 @@ export const DescriptionModal = ({
             backgroundPosition: 'center',
             backgroundSize: 'contain',
             backgroundColor: 'rgba(255, 255, 255, 0.15)',
-            margin: '34px 0 28px 0'
           }}
         >
         </Box> : null}
@@ -101,7 +100,7 @@ export const DescriptionModal = ({
               color: '#FFF'
             }}
           >
-            {title}
+            {!!title ? title : 'No description'}
           </Typography>
         </Box>
       </Stack>

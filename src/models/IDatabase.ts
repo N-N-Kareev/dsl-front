@@ -1,4 +1,4 @@
-import { IDatabaseTable } from '@/models/IDatabaseTable';
+import {IDatabaseTable} from "@/src/models/IDatabaseTable";
 
 export interface IDatabase {
   id: string;

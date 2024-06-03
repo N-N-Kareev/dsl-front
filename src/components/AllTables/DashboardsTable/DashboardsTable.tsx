@@ -151,6 +151,7 @@ export const DashboardsTable = ({
                   </SmallIconButton>
                   {openedDescriptionIndex === index && (
                     <DescriptionModal
+                      name={row.name}
                       title={row.description}
                       logoUrl={row?.logoUrl ?? undefined}
                       openDescriptionModal={true}

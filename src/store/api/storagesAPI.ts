@@ -18,10 +18,10 @@ interface GetAllStoragesResponseBody {
 export const storagesAPI = baseAPI.injectEndpoints({
   endpoints: (builder) => ({
     getAllStorages: builder.query<GetAllStoragesResponseBody, GetAllStoragesArgs>({
-      query: ({ departmentId, page = 0, size = 20, sort = 'asc', groupId }) => ({
+      query: ({ departmentId, page = 0, size = 20 }) => ({
         url: '/storages',
         method: 'GET',
-        params: { departmentId, page, size, sort, groupId },
+        params: { departmentId, page, size },
       }),
       providesTags: ['Storages'],
     }),

@@ -12,10 +12,8 @@ import {store} from "@/src/store/store";
 import {getGroupsAction} from "@/src/store/actions/getGroupsAction";
 import {State} from "@/src/store/initialState";
 import {CreateGroupModal} from "@/src/components/AllModals/CreateGroupModal/CreateGroupModal";
-import backgroundImage from "@/public/images/dashedBorder.png";
-import {UploadPhotoIcon} from "@/public/icons/UploadPhoto.icon";
-import {Stack} from "@mui/material";
-import {useDropzone} from "react-dropzone";
+import FileUI from "@/src/components/UI/File/FileUI";
+import {onImageEdit} from "@/src/helpers/file";
 
 interface FormValues {
   name: string;
@@ -25,30 +23,26 @@ interface FormValues {
 }
 
 interface DashboardSettingsModalProps {
-  initialValues?: IDashboard;
+  initialValues?: any;
   departmentId?: string | undefined
   onSubmit?: (values: FormValues) => void;
 }
 
-export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({initialValues, departmentId, onSubmit}) => {
+export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
+                                                                                initialValues,
+                                                                                departmentId,
+                                                                                onSubmit
+                                                                              }) => {
   const dispatch = useDispatch();
   const [file, setFile] = useState<File | null>(null)
+  const [defaulthValues, setInitialValues] = useState<Omit<FormValues, 'file'>>( {
+    name: '',
+    description: '',
+    group: null
+  } )
+
   const groups = useSelector((state: State) => state.groups);
   const [openCreateGroup, setOpenCreateGroup] = useState<boolean>(false);
-
-  const {getRootProps, getInputProps} = useDropzone({
-    maxFiles: 1, multiple: false,
-    onDrop: acceptedFiles1 => {
-      setFile(acceptedFiles1[0])
-    },
-    useFsAccessApi: false,
-    accept: {
-      'image/png': ['.png'],
-      'image/jpeg': ['.jpeg'],
-    },
-    maxSize: 10485760
-  });
-
 
   useEffect(() => {
     if (departmentId) {
@@ -77,17 +71,45 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({i
     close();
   };
 
+  useEffect(() => {
+    if (initialValues) {
+
+      setInitialValues({
+        name: initialValues.name,
+        group: '',
+        description: initialValues.description ?? '',
+      })
+
+      if (initialValues.logoUrl) {
+        onImageEdit(initialValues.logoUrl).then(res => {
+          setFile(res)
+        })
+      }
+
+    }
+  }, [initialValues, groups])
+
+  useEffect(() => {
+    if (initialValues?.groupId && groups.content?.length) {
+
+      const group = initialValues.groupId ? groups.content.find(el => el.id === initialValues.groupId) : ''
+
+      setInitialValues(prev => {
+        return {
+          ...prev,
+          group
+        }
+      })
+
+    }
+  }, [initialValues, groups]);
+
   return (
     <div
       className="relative z-10 bg-custom-linear-gradient mx-auto p-6 rounded-xl border border-dsl-gray-800 max-w-lg w-full">
       <Formik
-        initialValues={
-          {
-            name: initialValues?.name ?? '',
-            description: initialValues?.description ?? '',
-            group: null,
-          } as FormValues
-        }
+        initialValues={defaulthValues as FormValues}
+        enableReinitialize
         onSubmit={onSubmitForm}
       >
         {({values, setFieldValue, handleSubmit}) => {
@@ -100,45 +122,7 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({i
                   <Button onClick={close} size="sm" icon={CrossIcon}/>
                 </div>
               </div>
-              <div {...getRootProps()} className="flex flex-col items-center gap-y-[12px] w-full">
-                <input {...getInputProps()} type="file" className="hidden"/>
-                <div className="text-[14px] text-white">
-                  {file ? "File uploaded" : "Upload one file"}
-                </div>
-                {file ? <Stack
-                  flexDirection={'row'}
-                  alignSelf="center"
-                  component="button"
-                  type="button"
-                  sx={{
-                    width: '117px',
-                    height: '117px', mx: 'auto',
-                    mb: 2,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundPosition: 'center',
-                    backgroundRepeat: 'no-repeat',
-                    backgroundSize: 'cover',
-                    backgroundImage: `url(${URL.createObjectURL(file)})`
-                  }}
-                >
-                </Stack> : <Stack
-                  flexDirection={'row'}
-                  alignSelf="center"
-                  component="button"
-                  type="button"
-                  sx={{
-                    width: '117px',
-                    height: '117px', mx: 'auto',
-                    mb: 2,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: `url(${backgroundImage.src})`
-                  }}
-                >
-                  <UploadPhotoIcon />
-                </Stack>}
-              </div>
+              <FileUI file={file} setFile={setFile}/>
               <div className="flex flex-col gap-6 mb-6">
                 <Input
                   name="name"
@@ -157,7 +141,7 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({i
                   label="Group"
                   size="sm"
                   placeholder="Choose group..."
-                  options={ groups.content?.map(el => {
+                  options={groups.content?.map(el => {
                     return {
                       label: el.name,
                       value: el.id

@@ -5,6 +5,8 @@ export interface IDraftDashboard {
   groupId?: string;
   description?: string;
   columns: number;
+  modalHeight: number;
+  modalWidth: number;
   rows: number;
   lastModifiedTimestamp: string;
   lastModifiedById: string;

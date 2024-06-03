@@ -102,15 +102,6 @@ export const Header = ({
       setFilteredDepartment(filterDepartment);
     }
   }, [departments, userRole]);
-  useEffect(() => {
-    if (path && !departmentId) {
-      router.push(
-        window.location.search
-          ? `${path}${window.location.search}&departmentId=${fiteredDepartment[0]?.id}`
-          : `${path}?departmentId=${fiteredDepartment[0]?.id}`
-      );
-    }
-  }, [departmentId, fiteredDepartment, path, router]);
 
   return (
     <Stack
