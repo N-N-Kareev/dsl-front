@@ -2,7 +2,13 @@
 
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { Box, Grid, Stack } from '@mui/material';
-import { ChangeEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  ChangeEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState
+} from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
@@ -45,17 +51,14 @@ const ScriptEditor = () => {
         setCurrentId(scriptInfo.id);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptList]);
-
 
   useEffect(() => {
     if (departmentId) {
       store.dispatch(getGroupsAction(departmentId, 'SCRIPT'));
     }
   }, [departmentId]);
-
-
-
 
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
@@ -71,7 +74,10 @@ const ScriptEditor = () => {
 
     if (!scriptExist) {
       setOpenScript((prev) => {
-        const index = prev.findIndex((item) => scriptInfo && item.path === scriptInfo.path + scriptInfo.name);
+        const index = prev.findIndex(
+          (item) =>
+            scriptInfo && item.path === scriptInfo.path + scriptInfo.name
+        );
 
         if (index !== -1) {
           return [
@@ -79,9 +85,9 @@ const ScriptEditor = () => {
             {
               id: `${scriptInfo?.id}`,
               name: `${scriptInfo?.name}`,
-              path: `${scriptInfo?.path}` + `${scriptInfo?.name}`,
+              path: `${scriptInfo?.path}` + `${scriptInfo?.name}`
             },
-            ...prev.slice(index + 1),
+            ...prev.slice(index + 1)
           ];
         } else {
           return [
@@ -89,8 +95,8 @@ const ScriptEditor = () => {
             {
               id: `${scriptInfo?.id}`,
               name: `${scriptInfo?.name}`,
-              path: `${scriptInfo?.path}` + `${scriptInfo?.name}`,
-            },
+              path: `${scriptInfo?.path}` + `${scriptInfo?.name}`
+            }
           ];
         }
       });
@@ -100,7 +106,7 @@ const ScriptEditor = () => {
           if (scriptInfo && item.path === scriptInfo.path + scriptInfo.name) {
             return {
               ...item,
-              id: `${scriptInfo?.id}`,
+              id: `${scriptInfo?.id}`
             };
           }
           return item;
@@ -109,7 +115,10 @@ const ScriptEditor = () => {
       }
 
       if (data !== null && data !== undefined) {
-        if (scriptInfo.contentType.includes('image') && !scriptInfo.contentType.includes('svg')) {
+        if (
+          scriptInfo.contentType.includes('image') &&
+          !scriptInfo.contentType.includes('svg')
+        ) {
           setJsContent('This type of file cannot be edited');
           return;
         }
@@ -122,7 +131,7 @@ const ScriptEditor = () => {
         if (scriptInfo && item.path === scriptInfo.path + scriptInfo.name) {
           return {
             ...item,
-            id: `${scriptInfo?.id}`,
+            id: `${scriptInfo?.id}`
           };
         }
         return item;
@@ -131,7 +140,10 @@ const ScriptEditor = () => {
     }
 
     if (data !== null && data !== undefined) {
-      if (scriptInfo.contentType.includes('image') && !scriptInfo.contentType.includes('svg')) {
+      if (
+        scriptInfo.contentType.includes('image') &&
+        !scriptInfo.contentType.includes('svg')
+      ) {
         setJsContent('This type of file cannot be edited');
         return;
       }
@@ -139,9 +151,7 @@ const ScriptEditor = () => {
     }
   };
 
-  const handleFileInputChange = async (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleFileInputChange = async (event: ChangeEvent) => {
     let fileContent: string | ArrayBuffer | null = '';
     if (event.target.files) {
       const file = event.target.files[0];
@@ -161,6 +171,7 @@ const ScriptEditor = () => {
   useEffect(() => {
     if (!currentId) return;
     getScript();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentId]);
 
   useEffect(() => {
@@ -185,6 +196,7 @@ const ScriptEditor = () => {
       };
       fetchData();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
 
   const createFile = async (name: string) => {
@@ -208,7 +220,6 @@ const ScriptEditor = () => {
       setDepartmentId(department);
     }
   }, [searchParams]);
-
 
   const jsContentChange = (value: string) => {
     setJsContent(value);
@@ -252,10 +263,11 @@ const ScriptEditor = () => {
           setOpenScript,
           setCurrentId,
           openScripts,
-          scriptDraft.sourceId,
+          scriptDraft.sourceId
         )
       );
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptDraft.createdTimestamp]);
 
   return (

@@ -44,6 +44,7 @@ const ScriptEditorSubHeader = ({
       }
       setName(scriptOne.name);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptOne]);
 
   const [groupId, setGroupId] = useState<string>('');
