@@ -12,7 +12,7 @@ import {
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { InfoIcon } from '@/public/icons/Info.icon';
-import { dataTable, titles } from './constants';
+import { dataTable, titles } from './__mocks__';
 import { AccessSettingsTableRow } from './AccessSettingsTableRow';
 
 export const AccessSettingsTable = (): JSX.Element => {

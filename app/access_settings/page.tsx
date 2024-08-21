@@ -121,7 +121,7 @@ export default function AccessSettings(): JSX.Element {
           direction={'row'}
           sx={{
             paddingBottom: '4px',
-            borderBottom: '1px solid #FFFFFF26'
+            borderBottom: '1px solid #596471'
           }}
         >
           <Stack

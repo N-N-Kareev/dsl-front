@@ -4,6 +4,7 @@ import {
   TypographyMontserrat500
 } from '@/src/styles/muiStyledGlobal';
 import { CustomCheckbox } from '../../CustomChecbox/CustomCheckbox';
+import { NewCheckbox } from '@/src/components';
 import { DataTable } from './interfaces';
 import { IconButton } from '@mui/material';
 import { useState } from 'react';
@@ -101,25 +102,25 @@ export const AccessSettingsTableRow = (props: DataTableProps) => {
           align='center'
           sx={{ width: '16.5%', height: '64px' }}
         >
-          {isRead && <CustomCheckbox />}
+          <NewCheckbox activeCheckbox={!!isRead} />
         </TableCellStyled>
         <TableCellStyled
           align='center'
           sx={{ width: '16.5%', height: '64px' }}
         >
-          {isWrite && <CustomCheckbox />}
+          <NewCheckbox activeCheckbox={!!isWrite} />
         </TableCellStyled>
         <TableCellStyled
           align='center'
           sx={{ width: '16.5%', height: '64px' }}
         >
-          {isCreate && <CustomCheckbox />}
+          <NewCheckbox activeCheckbox={!!isCreate} />
         </TableCellStyled>
         <TableCellStyled
           align='center'
           sx={{ width: '16.5%', height: '64px' }}
         >
-          {isFull && <CustomCheckbox />}
+          <NewCheckbox activeCheckbox={!!isFull} />
         </TableCellStyled>
       </TableRowStyled>
       {open && (

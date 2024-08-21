@@ -1,21 +1,21 @@
-import { DataTable } from './interfaces';
+import { DataTable } from '../interfaces';
 
 export const titles = ['Read', 'Write', 'Create', 'Full'];
 
 export const dataTable: DataTable[] = [
   {
     object: 'Department1',
-    isRead: true,
-    isWrite: true,
-    isCreate: true,
+    isRead: false,
+    isWrite: false,
+    isCreate: false,
     isFull: true,
     children: [
       {
         object: 'Dashboard',
-        isRead: true,
-        isWrite: true,
-        isCreate: true,
-        isFull: true,
+        isRead: false,
+        isWrite: false,
+        isCreate: false,
+        isFull: false,
         isHighlighted: true,
         children: [
           {
@@ -56,10 +56,10 @@ export const dataTable: DataTable[] = [
       },
       {
         object: 'Tables',
-        isRead: true,
-        isWrite: true,
-        isCreate: true,
-        isFull: true,
+        isRead: false,
+        isWrite: false,
+        isCreate: false,
+        isFull: false,
         isHighlighted: true,
         children: [
           {
