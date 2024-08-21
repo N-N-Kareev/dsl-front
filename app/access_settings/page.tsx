@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { DataAccessTable } from '@/src/components/AllTables/DataAccessTable/DataAccessTable';
 import { ComponentAccessTable } from '@/src/components/AllTables/ComponentAccessTable/ComponentAccessTable';
-import { StorageAccessTable } from '@/src/components/AllTables/StorageAccessTable/StorageAccessTable';
+import { AccessSettingsTable } from '@/src/components/AllTables/AccessSettingsTable/AccessSettingsTable';
 import { store } from '@/src/store/store';
 import { getCompany } from '@/src/store/actions/getCompany';
 import { Company } from '@/src/store/counter/companySlice';
@@ -99,7 +99,7 @@ export default function AccessSettings(): JSX.Element {
   }
 
   return (
-    <div style={{ overflowY: 'scroll' }}>
+    <div style={{ overflowY: 'scroll', marginBottom: '40px' }}>
       <CreateRoleModal
         open={createRole}
         handleClose={handleCloseCreateRoleModal}
@@ -220,10 +220,10 @@ export default function AccessSettings(): JSX.Element {
             flexDirection={'row'}
             sx={{
               width: '100%',
-              height: 'calc(50% - 12px)'
+              minHeight: 'calc(50% - 12px)'
             }}
           >
-            <StorageAccessTable />
+            <AccessSettingsTable />
           </Stack>
         </Stack>
       </Stack>

@@ -25,21 +25,8 @@ export const StorageAccessTable = (): JSX.Element => {
       }}
     >
       <Stack
-        direction={'row'}
-        sx={{
-          width: '100%',
-          justifyContent: 'start',
-          alignItems: 'center',
-          height: '40px'
-        }}
-      >
-        <TypographyMontserrat500 sx={{ fontSize: '20px' }}>
-          Storage Access
-        </TypographyMontserrat500>
-      </Stack>
-      <Stack
         flexDirection={'column'}
-        sx={{ height: 'calc(100% - 40px - 30px)' }}
+        sx={{ minHeight: 'calc(100% - 40px - 30px)' }}
       >
         <Table>
           <TableHead>
