@@ -55,7 +55,8 @@ export default function AccessSettings(): JSX.Element {
       }
       store.dispatch(getRoleAction(roles.content[0].id));
     }
-  }, [roles]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roles.content]);
 
   const activeRole = useSelector((state: State) => state.role);
   const departments = useSelector((state: State) => state.departments);
@@ -98,13 +99,12 @@ export default function AccessSettings(): JSX.Element {
   }
 
   return (
-    <>
+    <div style={{ overflowY: 'scroll' }}>
       <CreateRoleModal
         open={createRole}
         handleClose={handleCloseCreateRoleModal}
       />
       <AccessSettingsSubHeader
-        companyName={company.name}
         activeRole={activeRole}
         updatedRole={updatedRole}
       />
@@ -114,7 +114,7 @@ export default function AccessSettings(): JSX.Element {
           justifyContent: 'start',
           gap: '24px',
           padding: '0 40px',
-          height: 'calc(100% - 161px)'
+          minHeight: 'calc(100% - 161px)'
         }}
       >
         <Stack
@@ -227,6 +227,6 @@ export default function AccessSettings(): JSX.Element {
           </Stack>
         </Stack>
       </Stack>
-    </>
+    </div>
   );
 }
