@@ -192,7 +192,7 @@ export default function AccessSettings(): JSX.Element {
             height: 'calc(100% - 24px)'
           }}
         >
-          <Stack
+          {/* <Stack
             direction={'row'}
             sx={{
               width: '100%',
@@ -215,7 +215,7 @@ export default function AccessSettings(): JSX.Element {
               dashboardAccess={dashboardAccess}
               setDashboardAccess={setDashboardAccess}
             />
-          </Stack>
+          </Stack> */}
           <Stack
             flexDirection={'row'}
             sx={{
