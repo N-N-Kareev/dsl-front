@@ -17,7 +17,7 @@ export default function RootLayout({
           content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
         />
       </head>
-      <body>
+      <body suppressHydrationWarning={true}>
         <ReduxProvider>
           <SessionProviderWrapper>
             <MainLayoutWithAuth>{children}</MainLayoutWithAuth>
