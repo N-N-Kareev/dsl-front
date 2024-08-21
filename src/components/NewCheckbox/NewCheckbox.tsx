@@ -5,6 +5,7 @@ import { NewCheckboxProps } from './NewCheckbox.props';
 
 export const NewCheckbox = ({
   activeCheckbox,
+  name,
   ...props
 }: NewCheckboxProps): JSX.Element => {
   const [active, setActive] = useState(false);
@@ -16,10 +17,25 @@ export const NewCheckbox = ({
   return (
     <div
       {...props}
-      role='button'
-      onClick={() => setActive(!active)}
+      // role='button'
+      // onClick={() => setActive(!active)}
+      style={{ position: 'relative' }}
     >
-      {active ? <CheckboxCheckedIcon /> : <CheckboxUncheckedIcon />}
+      <label
+        htmlFor={name}
+        className='new-checkbox_label'
+      >
+        {active ? <CheckboxCheckedIcon /> : <CheckboxUncheckedIcon />}
+      </label>
+      <input
+        id={name}
+        type='checkbox'
+        checked={active}
+        onChange={(e) => {
+          e.stopPropagation();
+          setActive(!active);
+        }}
+      />
     </div>
   );
 };

@@ -100,6 +100,7 @@ export const AccessSettingsTable = (): JSX.Element => {
                   chidlren={item.children}
                   padding={0}
                   key={index}
+                  nameKey={index}
                 />
               ))}
             </TableBody>

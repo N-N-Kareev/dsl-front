@@ -66,14 +66,92 @@ export const dataTable: DataTable[] = [
             object: 'Table Type',
             isRead: true,
             isWrite: true,
-            isCreate: true,
+            isCreate: false,
             isFull: true,
             children: [
               {
                 object: 'Table 1',
                 isRead: true,
                 isWrite: true,
-                isCreate: true,
+                isCreate: false,
+                isFull: true,
+                children: null
+              },
+              {
+                object: 'Column',
+                isRead: true,
+                isWrite: true,
+                isCreate: false,
+                isFull: true,
+                children: null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        object: 'Documents',
+        isRead: false,
+        isWrite: false,
+        isCreate: false,
+        isFull: false,
+        isHighlighted: true,
+        children: [
+          {
+            object: 'Documents Type',
+            isRead: true,
+            isWrite: true,
+            isCreate: false,
+            isFull: true,
+            children: [
+              {
+                object: 'Documents 1',
+                isRead: true,
+                isWrite: true,
+                isCreate: false,
+                isFull: true,
+                children: null
+              },
+              {
+                object: 'Documents 2',
+                isRead: true,
+                isWrite: true,
+                isCreate: false,
+                isFull: true,
+                children: null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        object: 'Tasks',
+        isRead: false,
+        isWrite: false,
+        isCreate: false,
+        isFull: false,
+        isHighlighted: true,
+        children: [
+          {
+            object: 'Task Type',
+            isRead: false,
+            isWrite: false,
+            isCreate: false,
+            isFull: false,
+            children: [
+              {
+                object: 'Task 1',
+                isRead: true,
+                isWrite: true,
+                isCreate: false,
+                isFull: true,
+                children: null
+              },
+              {
+                object: 'Task 2',
+                isRead: true,
+                isWrite: true,
+                isCreate: false,
                 isFull: true,
                 children: null
               }

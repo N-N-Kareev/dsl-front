@@ -20,6 +20,7 @@ export interface DataTableProps {
   chidlren: DataTable[] | null;
   padding: number;
   isHighlighted?: boolean;
+  nameKey: number;
 }
 
 export const AccessSettingsTableRow = (props: DataTableProps) => {
@@ -31,7 +32,8 @@ export const AccessSettingsTableRow = (props: DataTableProps) => {
     isFull,
     chidlren,
     padding,
-    isHighlighted
+    isHighlighted,
+    nameKey
   } = props;
   const [open, setOpen] = useState(true);
   const paddingLeft = padding + 20;
@@ -55,7 +57,10 @@ export const AccessSettingsTableRow = (props: DataTableProps) => {
                   background: 'none'
                 }
               }}
-              onClick={() => setOpen((prev) => !prev)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpen((prev) => !prev);
+              }}
             >
               {open ? (
                 <>
@@ -102,25 +107,37 @@ export const AccessSettingsTableRow = (props: DataTableProps) => {
           align='center'
           sx={{ width: '16.5%', height: '64px' }}
         >
-          <NewCheckbox activeCheckbox={!!isRead} />
+          <NewCheckbox
+            activeCheckbox={!!isRead}
+            name={`read-${object}-${nameKey}`}
+          />
         </TableCellStyled>
         <TableCellStyled
           align='center'
           sx={{ width: '16.5%', height: '64px' }}
         >
-          <NewCheckbox activeCheckbox={!!isWrite} />
+          <NewCheckbox
+            activeCheckbox={!!isWrite}
+            name={`write-${object}-${nameKey}`}
+          />
         </TableCellStyled>
         <TableCellStyled
           align='center'
           sx={{ width: '16.5%', height: '64px' }}
         >
-          <NewCheckbox activeCheckbox={!!isCreate} />
+          <NewCheckbox
+            activeCheckbox={!!isCreate}
+            name={`create-${object}-${nameKey}`}
+          />
         </TableCellStyled>
         <TableCellStyled
           align='center'
           sx={{ width: '16.5%', height: '64px' }}
         >
-          <NewCheckbox activeCheckbox={!!isFull} />
+          <NewCheckbox
+            activeCheckbox={!!isFull}
+            name={`full-${object}-${nameKey}`}
+          />
         </TableCellStyled>
       </TableRowStyled>
       {open && (
@@ -137,6 +154,7 @@ export const AccessSettingsTableRow = (props: DataTableProps) => {
                 isHighlighted={item.isHighlighted}
                 padding={20 + paddingLeft}
                 key={index}
+                nameKey={index}
               />
             ))}
         </>
