@@ -126,6 +126,7 @@ export default function EditScript() {
   useEffect(() => {
     if (!currentId) return;
     getScript();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentId]);
 
   useEffect(() => {
@@ -150,6 +151,7 @@ export default function EditScript() {
       };
       fetchData();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
   const createFile = async (name: string) => {
     try {

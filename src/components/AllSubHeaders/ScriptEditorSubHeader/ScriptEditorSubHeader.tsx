@@ -83,6 +83,7 @@ const ScriptEditorSubHeader = ({
         scriptDraft.draftId,
         description
       );
+      // console.log('updateScriptDraft', id);
       setOpenInfoModal(false);
       if (id?.sourceId) {
         store.dispatch(getScriptOne(id.sourceId));

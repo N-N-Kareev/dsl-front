@@ -1,0 +1,33 @@
+.folderAction_item {
+  display: flex;
+  flex-flow: row nowrap;
+  width: 138px;
+  height: 40px;
+  cursor: pointer;
+}
+
+.folderAction_item_left {
+  width: 8px;
+  height: 40px;
+  transition: all 0.25s ease-out 0.25s;
+}
+
+.folderAction_item:hover .folderAction_item_left {
+  background-color: rgba(61, 58, 184, 1);
+}
+
+.folderAction_item_right {
+  display: flex;
+  padding-left: 10px;
+  align-items: center;
+  height: 40px;
+  width: 130px;
+  transition: all 0.25s ease-out 0.25s;
+  font-family: 'Montserrat';
+  font-weight: 500;
+  line-height: 17.07px;
+}
+
+.folderAction_item:hover .folderAction_item_right {
+  background-color: rgba(42, 43, 107, 1);
+}

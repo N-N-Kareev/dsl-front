@@ -13,6 +13,7 @@ import { YellowFolderIcon } from '@/public/icons/YellowFolder.ion';
 import PythonFileIcon from '@/public/icons/scriptsLibrary/PythonFile.icon';
 import { useEffect, useState } from 'react';
 import { ButtonListNestedProps, ButtonListProps } from './interfaces';
+import styles from './ButtonList.module.css';
 
 export default function ButtonList({
   scriptList,
@@ -79,10 +80,12 @@ const ButtonListItem = ({
   currentPath
 }: ButtonListNestedProps) => {
   const [open, setOpen] = useState(true);
+  const [openMenu, setOpenMenu] = useState(false);
 
   const handleClick = () => {
     setOpen(!open);
     setCurrentPath(transformed.breadСrumbs);
+    setOpenMenu(!openMenu);
   };
   return Array.isArray(transformed) ? (
     transformed.map((item) => (
@@ -96,11 +99,12 @@ const ButtonListItem = ({
       />
     ))
   ) : transformed.type ? (
-    <>
+    <div style={{ position: 'relative' }}>
       <ListItemButton
         onClick={handleClick}
         disableTouchRipple
         sx={{
+          position: 'relative',
           background:
             currentPath === transformed.breadСrumbs ? '#10161C90' : '',
           pt: 0,
@@ -114,6 +118,7 @@ const ButtonListItem = ({
         )}
 
         <YellowFolderIcon />
+
         <TypographyMontserrat500
           sx={{
             ml: '4px',
@@ -156,7 +161,53 @@ const ButtonListItem = ({
           </ListItemButton>
         </List>
       </Collapse>
-    </>
+      {openMenu && (
+        <div
+          style={{
+            position: 'absolute',
+            display: 'flex',
+            flexFlow: 'column nowrap',
+            maxWidth: '150px',
+            maxHeight: '184px',
+            height: '184px',
+            top: '0px',
+            left: '440px',
+            backgroundColor: 'rgba(16, 22, 28, 1)',
+            color: '#fff',
+            zIndex: 10,
+            border: '1px solid rgba(255, 255, 255, 0.15)',
+            borderRadius: '8px',
+            padding: '12px 6px',
+            boxSizing: 'border-box'
+          }}
+        >
+          <div className={styles.folderAction_item}>
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Add script</p>
+            </div>
+          </div>
+          <div className={styles.folderAction_item}>
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Add folder</p>
+            </div>
+          </div>
+          <div className={styles.folderAction_item}>
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Remove</p>
+            </div>
+          </div>
+          <div className={styles.folderAction_item}>
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Rename</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   ) : (
     <>
       <ListItemButton
