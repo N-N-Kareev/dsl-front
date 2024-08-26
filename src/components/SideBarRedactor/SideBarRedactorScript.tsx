@@ -217,6 +217,7 @@ export const SideBarRedactorScript = ({
                 setCurrentId={setCurrentId}
                 setCurrentPath={setCurrentPath}
                 currentPath={currentPath}
+                createFile={createFile}
               />
             </Stack>
           )}

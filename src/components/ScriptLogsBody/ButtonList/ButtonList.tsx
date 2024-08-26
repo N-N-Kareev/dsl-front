@@ -19,7 +19,8 @@ export default function ButtonList({
   scriptList,
   setCurrentId,
   setCurrentPath,
-  currentPath
+  currentPath,
+  createFile
 }: ButtonListProps) {
   const [transformed, setTransformed] = useState<NestedStructure>([]);
 
@@ -38,6 +39,7 @@ export default function ButtonList({
       transformed={transformed}
       setCurrentId={setCurrentId}
       currentPath={currentPath}
+      createFile={createFile}
     />
   );
 }
@@ -47,7 +49,8 @@ const ButtonListNested = ({
   setCurrentId,
   arr,
   setCurrentPath,
-  currentPath
+  currentPath,
+  createFile
 }: ButtonListNestedProps) => {
   return (
     <List
@@ -67,6 +70,7 @@ const ButtonListNested = ({
         currentPath={currentPath}
         transformed={transformed}
         setCurrentId={setCurrentId}
+        createFile={createFile}
       />
     </List>
   );
@@ -77,10 +81,13 @@ const ButtonListItem = ({
   setCurrentId,
   arr,
   setCurrentPath,
-  currentPath
+  currentPath,
+  createFile
 }: ButtonListNestedProps) => {
   const [open, setOpen] = useState(true);
   const [openMenu, setOpenMenu] = useState(false);
+  const [createNewFile, setCreateNewFile] = useState(false);
+  const [fileName, setFileName] = useState('');
 
   const handleClick = () => {
     setOpen(!open);
@@ -95,6 +102,7 @@ const ButtonListItem = ({
         currentPath={currentPath}
         transformed={item}
         setCurrentId={setCurrentId}
+        createFile={createFile}
       />
     ))
   ) : transformed.type ? (
@@ -105,6 +113,7 @@ const ButtonListItem = ({
           e.preventDefault();
           e.stopPropagation();
           setOpenMenu(!openMenu);
+          setCurrentPath(transformed.breadСrumbs);
         }}
         disableTouchRipple
         sx={{
@@ -161,6 +170,7 @@ const ButtonListItem = ({
               currentPath={currentPath}
               transformed={transformed.children}
               setCurrentId={setCurrentId}
+              createFile={createFile}
             />
           </ListItemButton>
         </List>
@@ -186,11 +196,31 @@ const ButtonListItem = ({
           <div
             className={styles.folderAction_item}
             role='button'
+            onClick={() => setCreateNewFile(!createNewFile)}
           >
             <div className={styles.folderAction_item_left}></div>
             <div className={styles.folderAction_item_right}>
               <p>Add script</p>
             </div>
+            {createNewFile && (
+              <div
+                className={styles.folderAction_item_inputContainer}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <input
+                  type='text'
+                  onChange={(e) => setFileName(e.target.value)}
+                  value={fileName}
+                />
+                <button
+                  onClick={() => {
+                    createFile(fileName);
+                  }}
+                >
+                  Файл
+                </button>
+              </div>
+            )}
           </div>
           <div
             className={styles.folderAction_item}

@@ -5,6 +5,7 @@ export interface ButtonListProps {
   setCurrentId: (value: string) => void;
   setCurrentPath: (value: string) => void;
   currentPath: string;
+  createFile: (name: string) => void;
 }
 export interface ButtonListNestedProps {
   transformed: any;
@@ -12,4 +13,5 @@ export interface ButtonListNestedProps {
   arr: ScriptList[];
   currentPath: string;
   setCurrentPath: (value: string) => void;
+  createFile: (name: string) => void;
 }

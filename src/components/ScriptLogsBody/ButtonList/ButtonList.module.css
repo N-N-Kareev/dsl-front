@@ -1,4 +1,5 @@
 .folderAction_item {
+  position: relative;
   display: flex;
   flex-flow: row nowrap;
   width: 138px;
@@ -30,4 +31,10 @@
 
 .folderAction_item:hover .folderAction_item_right {
   background-color: rgba(42, 43, 107, 1);
+}
+
+.folderAction_item_inputContainer {
+  position: absolute;
+  top: 0px;
+  left: 140px;
 }
