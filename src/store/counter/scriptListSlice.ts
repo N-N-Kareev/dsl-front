@@ -19,7 +19,7 @@ export const scriptListSlice = createSlice({
     },
     addScript: (state, action: PayloadAction<ScriptList[] | ScriptList>) => {
       const { payload } = action;
-      console.log('addScript', payload);
+      console.log('addScript', action);
       if (Array.isArray(payload)) {
         state = [...state, ...payload];
         return state;
