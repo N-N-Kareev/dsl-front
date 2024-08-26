@@ -7,7 +7,9 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState
+  MouseEvent,
+  useState,
+  MouseEventHandler
 } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
@@ -151,7 +153,9 @@ const ScriptEditor = () => {
     }
   };
 
-  const handleFileInputChange = async (event: ChangeEvent) => {
+  const handleFileInputChange = async (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
     let fileContent: string | ArrayBuffer | null = '';
     if (event.target.files) {
       const file = event.target.files[0];

@@ -45,11 +45,13 @@ export const SideBarRedactorScript = ({
   const [value, setValue] = useState('');
   const [createNewFile, setCreateNewFile] = useState(false);
   const [fileName, setFileName] = useState('');
+
   useEffect(() => {
     setHeight(window.innerWidth);
   }, []);
 
   const scriptList = useSelector((state: State) => state.scriptList);
+
   return (
     <Grid
       sx={{
@@ -143,6 +145,7 @@ export const SideBarRedactorScript = ({
                 >
                   <FileIcon />
                 </IconButtonWithoutBackground>
+
                 <IconButtonWithoutBackground
                   onClick={() => {
                     setCreateFolder((prev) => !prev);
@@ -150,6 +153,7 @@ export const SideBarRedactorScript = ({
                 >
                   <FolderIcon />
                 </IconButtonWithoutBackground>
+
                 <label
                   htmlFor='jsFile'
                   style={{ cursor: 'pointer' }}
@@ -213,6 +217,7 @@ export const SideBarRedactorScript = ({
                 setCurrentId={setCurrentId}
                 setCurrentPath={setCurrentPath}
                 currentPath={currentPath}
+                createFile={createFile}
               />
             </Stack>
           )}

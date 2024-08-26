@@ -1,9 +1,13 @@
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
+import { State } from '@/src/store/initialState';
+import { deleteScriptFile } from '@/src/requests';
 import {
   NestedStructure,
   convertToNestedStructure
@@ -11,14 +15,15 @@ import {
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { YellowFolderIcon } from '@/public/icons/YellowFolder.ion';
 import PythonFileIcon from '@/public/icons/scriptsLibrary/PythonFile.icon';
-import { useEffect, useState } from 'react';
 import { ButtonListNestedProps, ButtonListProps } from './interfaces';
+import styles from './ButtonList.module.css';
 
 export default function ButtonList({
   scriptList,
   setCurrentId,
   setCurrentPath,
-  currentPath
+  currentPath,
+  createFile
 }: ButtonListProps) {
   const [transformed, setTransformed] = useState<NestedStructure>([]);
 
@@ -37,6 +42,7 @@ export default function ButtonList({
       transformed={transformed}
       setCurrentId={setCurrentId}
       currentPath={currentPath}
+      createFile={createFile}
     />
   );
 }
@@ -46,7 +52,8 @@ const ButtonListNested = ({
   setCurrentId,
   arr,
   setCurrentPath,
-  currentPath
+  currentPath,
+  createFile
 }: ButtonListNestedProps) => {
   return (
     <List
@@ -66,6 +73,7 @@ const ButtonListNested = ({
         currentPath={currentPath}
         transformed={transformed}
         setCurrentId={setCurrentId}
+        createFile={createFile}
       />
     </List>
   );
@@ -76,14 +84,36 @@ const ButtonListItem = ({
   setCurrentId,
   arr,
   setCurrentPath,
-  currentPath
+  currentPath,
+  createFile
 }: ButtonListNestedProps) => {
   const [open, setOpen] = useState(true);
+  const [openMenu, setOpenMenu] = useState(false);
+  const [createNewFile, setCreateNewFile] = useState(false);
+  const [fileName, setFileName] = useState('');
+
+  const scriptDraft = useSelector((state: State) => state.scriptDraft);
 
   const handleClick = () => {
     setOpen(!open);
     setCurrentPath(transformed.breadСrumbs);
   };
+
+  const deleteFile = async (transId: string) => {
+    try {
+      const response = await deleteScriptFile(
+        scriptDraft.sourceId,
+        scriptDraft.draftId,
+        transId
+      );
+
+      if (response) {
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return Array.isArray(transformed) ? (
     transformed.map((item) => (
       <ButtonListItem
@@ -93,14 +123,22 @@ const ButtonListItem = ({
         currentPath={currentPath}
         transformed={item}
         setCurrentId={setCurrentId}
+        createFile={createFile}
       />
     ))
   ) : transformed.type ? (
-    <>
+    <div style={{ position: 'relative' }}>
       <ListItemButton
         onClick={handleClick}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpenMenu(!openMenu);
+          setCurrentPath(transformed.breadСrumbs);
+        }}
         disableTouchRipple
         sx={{
+          position: 'relative',
           background:
             currentPath === transformed.breadСrumbs ? '#10161C90' : '',
           pt: 0,
@@ -114,6 +152,7 @@ const ButtonListItem = ({
         )}
 
         <YellowFolderIcon />
+
         <TypographyMontserrat500
           sx={{
             ml: '4px',
@@ -152,13 +191,100 @@ const ButtonListItem = ({
               currentPath={currentPath}
               transformed={transformed.children}
               setCurrentId={setCurrentId}
+              createFile={createFile}
             />
           </ListItemButton>
         </List>
       </Collapse>
-    </>
+      {openMenu && (
+        <div
+          style={{
+            position: 'absolute',
+            display: 'flex',
+            flexFlow: 'column nowrap',
+            maxWidth: '150px',
+            top: '0px',
+            left: '440px',
+            backgroundColor: 'rgba(16, 22, 28, 1)',
+            color: '#fff',
+            zIndex: 10,
+            border: '1px solid rgba(255, 255, 255, 0.15)',
+            borderRadius: '8px',
+            padding: '12px 6px',
+            boxSizing: 'border-box'
+          }}
+        >
+          <div
+            className={styles.folderAction_item}
+            role='button'
+            onClick={() => setCreateNewFile(!createNewFile)}
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Add script</p>
+            </div>
+            {createNewFile && (
+              <div
+                className={styles.folderAction_item_inputContainer}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <input
+                  type='text'
+                  onChange={(e) => setFileName(e.target.value)}
+                  value={fileName}
+                />
+                <button
+                  onClick={() => {
+                    createFile(fileName);
+                  }}
+                >
+                  Файл
+                </button>
+              </div>
+            )}
+          </div>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Add folder</p>
+            </div>
+          </div>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Remove</p>
+            </div>
+          </div>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Rename</p>
+            </div>
+          </div>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+            onClick={() => setOpenMenu(false)}
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Cancel</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   ) : (
-    <>
+    <div style={{ position: 'relative' }}>
       <ListItemButton
         disableTouchRipple
         onClick={() => {
@@ -170,6 +296,12 @@ const ButtonListItem = ({
           pl: '74px',
           pb: 0
         }}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpenMenu(!openMenu);
+          setCurrentPath(transformed.breadСrumbs);
+        }}
       >
         <ListItemIcon>
           <PythonFileIcon />
@@ -178,6 +310,55 @@ const ButtonListItem = ({
           </TypographyMontserrat500>
         </ListItemIcon>
       </ListItemButton>
-    </>
+      {openMenu && (
+        <div
+          style={{
+            position: 'absolute',
+            display: 'flex',
+            flexFlow: 'column nowrap',
+            maxWidth: '150px',
+            top: '0px',
+            left: '440px',
+            backgroundColor: 'rgba(16, 22, 28, 1)',
+            color: '#fff',
+            zIndex: 10,
+            border: '1px solid rgba(255, 255, 255, 0.15)',
+            borderRadius: '8px',
+            padding: '12px 6px',
+            boxSizing: 'border-box'
+          }}
+        >
+          <div
+            className={styles.folderAction_item}
+            role='button'
+            onClick={async () => await deleteFile(transformed.id)}
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Remove</p>
+            </div>
+          </div>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Rename</p>
+            </div>
+          </div>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+            onClick={() => setOpenMenu(false)}
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Cancel</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };

@@ -1,17 +1,16 @@
 'use client';
-
-import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
-import { Box, Grid, Stack } from '@mui/material';
 import { ChangeEvent, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useSelector } from 'react-redux';
+import { Box, Grid, Stack } from '@mui/material';
+import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';
 import { getScriptOne } from '@/src/store/actions/getScriptOne';
 import { ScriptOne, scriptOneReset } from '@/src/store/counter/scriptOneSlice';
-import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
 import { addScriptFile } from '@/src/requests/addScriptFile';
@@ -126,6 +125,7 @@ export default function EditScript() {
   useEffect(() => {
     if (!currentId) return;
     getScript();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentId]);
 
   useEffect(() => {
@@ -150,7 +150,9 @@ export default function EditScript() {
       };
       fetchData();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
+
   const createFile = async (name: string) => {
     try {
       const emptyFile = new File([], name, { type: 'text/javascript' });
@@ -161,8 +163,11 @@ export default function EditScript() {
         scriptDraft.draftId
       );
       store.dispatch(addScript(response.content[0]));
-    } catch (error) {}
+    } catch (error) {
+      console.error(error);
+    }
   };
+
   useEffect(() => {
     const department = searchParams.get('departmentId');
     if (department) {
