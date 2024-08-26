@@ -85,7 +85,6 @@ const ButtonListItem = ({
   const handleClick = () => {
     setOpen(!open);
     setCurrentPath(transformed.breadСrumbs);
-    setOpenMenu(!openMenu);
   };
   return Array.isArray(transformed) ? (
     transformed.map((item) => (
@@ -102,6 +101,11 @@ const ButtonListItem = ({
     <div style={{ position: 'relative' }}>
       <ListItemButton
         onClick={handleClick}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpenMenu(!openMenu);
+        }}
         disableTouchRipple
         sx={{
           position: 'relative',
@@ -168,8 +172,6 @@ const ButtonListItem = ({
             display: 'flex',
             flexFlow: 'column nowrap',
             maxWidth: '150px',
-            maxHeight: '184px',
-            height: '184px',
             top: '0px',
             left: '440px',
             backgroundColor: 'rgba(16, 22, 28, 1)',
@@ -181,28 +183,50 @@ const ButtonListItem = ({
             boxSizing: 'border-box'
           }}
         >
-          <div className={styles.folderAction_item}>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+          >
             <div className={styles.folderAction_item_left}></div>
             <div className={styles.folderAction_item_right}>
               <p>Add script</p>
             </div>
           </div>
-          <div className={styles.folderAction_item}>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+          >
             <div className={styles.folderAction_item_left}></div>
             <div className={styles.folderAction_item_right}>
               <p>Add folder</p>
             </div>
           </div>
-          <div className={styles.folderAction_item}>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+          >
             <div className={styles.folderAction_item_left}></div>
             <div className={styles.folderAction_item_right}>
               <p>Remove</p>
             </div>
           </div>
-          <div className={styles.folderAction_item}>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+          >
             <div className={styles.folderAction_item_left}></div>
             <div className={styles.folderAction_item_right}>
               <p>Rename</p>
+            </div>
+          </div>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+            onClick={() => setOpenMenu(false)}
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Cancel</p>
             </div>
           </div>
         </div>

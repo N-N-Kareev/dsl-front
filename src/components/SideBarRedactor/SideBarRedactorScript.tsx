@@ -45,17 +45,12 @@ export const SideBarRedactorScript = ({
   const [value, setValue] = useState('');
   const [createNewFile, setCreateNewFile] = useState(false);
   const [fileName, setFileName] = useState('');
-  const [openFolderActions, setOpenFolderActions] = useState(true);
+
   useEffect(() => {
     setHeight(window.innerWidth);
   }, []);
 
   const scriptList = useSelector((state: State) => state.scriptList);
-
-  const handleFolderAction = (e: any) => {
-    e.stopPropagation();
-    setOpenFolderActions(!openFolderActions);
-  };
 
   return (
     <Grid
