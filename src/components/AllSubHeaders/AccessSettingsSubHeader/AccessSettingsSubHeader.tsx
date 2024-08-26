@@ -1,8 +1,10 @@
+import { useRouter } from 'next/navigation';
 import {
   TypographyMontserrat500,
   TypographyMontserrat600
 } from '@/src/styles/muiStyledGlobal';
 import { BigLightBlueButton } from '@/src/styles/muiStyledGlobal';
+import { BackMUIButton } from '@/src/styles/muiButtonStyles';
 import { Stack } from '@mui/material';
 import { CreateRoleModal } from '../../AllModals/CreateRoleModal/CreateRoleModal';
 import { Props } from './interfaces';
@@ -13,11 +15,11 @@ import { State } from '@/src/store/initialState';
 import { useSelector } from 'react-redux';
 
 export const AccessSettingsSubHeader = ({
-  companyName,
   activeRole,
   updatedRole
 }: Props): JSX.Element => {
   const userRole = useSelector((state: State) => state.userRole);
+  const router = useRouter();
 
   return (
     <Stack
@@ -39,28 +41,31 @@ export const AccessSettingsSubHeader = ({
         >
           Access settings
         </TypographyMontserrat500>
-        <Stack
-          direction={'row'}
-          sx={{ gap: '5px' }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
-            Company:
-          </TypographyMontserrat500>
-          <TypographyMontserrat600 sx={{ fontSize: '16px' }}>
-            {companyName}
-          </TypographyMontserrat600>
-        </Stack>
       </Stack>
-      <BigLightBlueButton
-        disableTouchRipple={true}
-        onClick={() => {
-          store.dispatch(
-            updateRoleAction(activeRole.id, updatedRole, userRole.id)
-          );
-        }}
+      <Stack
+        direction={'row'}
+        sx={{ gap: '15px' }}
       >
-        Save
-      </BigLightBlueButton>
+        <BackMUIButton
+          onClick={() => {
+            router.back();
+          }}
+        >
+          <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
+            Back
+          </TypographyMontserrat500>
+        </BackMUIButton>
+        <BigLightBlueButton
+          disableTouchRipple={true}
+          onClick={() => {
+            store.dispatch(
+              updateRoleAction(activeRole.id, updatedRole, userRole.id)
+            );
+          }}
+        >
+          Save
+        </BigLightBlueButton>
+      </Stack>
     </Stack>
   );
 };

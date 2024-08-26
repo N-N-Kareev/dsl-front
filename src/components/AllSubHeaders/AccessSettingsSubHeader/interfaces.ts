@@ -10,7 +10,6 @@ export interface UpdatedRole {
 }
 
 export interface Props {
-  companyName: string;
   activeRole: Role;
   updatedRole: UpdatedRole;
 }

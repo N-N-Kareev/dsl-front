@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { DataAccessTable } from '@/src/components/AllTables/DataAccessTable/DataAccessTable';
 import { ComponentAccessTable } from '@/src/components/AllTables/ComponentAccessTable/ComponentAccessTable';
-import { StorageAccessTable } from '@/src/components/AllTables/StorageAccessTable/StorageAccessTable';
+import { AccessSettingsTable } from '@/src/components/AllTables/AccessSettingsTable/AccessSettingsTable';
 import { store } from '@/src/store/store';
 import { getCompany } from '@/src/store/actions/getCompany';
 import { Company } from '@/src/store/counter/companySlice';
@@ -55,7 +55,8 @@ export default function AccessSettings(): JSX.Element {
       }
       store.dispatch(getRoleAction(roles.content[0].id));
     }
-  }, [roles]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roles.content]);
 
   const activeRole = useSelector((state: State) => state.role);
   const departments = useSelector((state: State) => state.departments);
@@ -98,13 +99,12 @@ export default function AccessSettings(): JSX.Element {
   }
 
   return (
-    <>
+    <div style={{ overflowY: 'scroll', marginBottom: '40px' }}>
       <CreateRoleModal
         open={createRole}
         handleClose={handleCloseCreateRoleModal}
       />
       <AccessSettingsSubHeader
-        companyName={company.name}
         activeRole={activeRole}
         updatedRole={updatedRole}
       />
@@ -114,14 +114,14 @@ export default function AccessSettings(): JSX.Element {
           justifyContent: 'start',
           gap: '24px',
           padding: '0 40px',
-          height: 'calc(100% - 161px)'
+          minHeight: 'calc(100% - 161px)'
         }}
       >
         <Stack
           direction={'row'}
           sx={{
             paddingBottom: '4px',
-            borderBottom: '1px solid #FFFFFF26'
+            borderBottom: '1px solid #596471'
           }}
         >
           <Stack
@@ -192,7 +192,7 @@ export default function AccessSettings(): JSX.Element {
             height: 'calc(100% - 24px)'
           }}
         >
-          <Stack
+          {/* <Stack
             direction={'row'}
             sx={{
               width: '100%',
@@ -215,18 +215,18 @@ export default function AccessSettings(): JSX.Element {
               dashboardAccess={dashboardAccess}
               setDashboardAccess={setDashboardAccess}
             />
-          </Stack>
+          </Stack> */}
           <Stack
             flexDirection={'row'}
             sx={{
               width: '100%',
-              height: 'calc(50% - 12px)'
+              minHeight: 'calc(50% - 12px)'
             }}
           >
-            <StorageAccessTable />
+            <AccessSettingsTable />
           </Stack>
         </Stack>
       </Stack>
-    </>
+    </div>
   );
 }
