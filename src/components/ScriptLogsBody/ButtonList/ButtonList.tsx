@@ -1,9 +1,13 @@
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
+import { State } from '@/src/store/initialState';
+import { deleteScriptFile } from '@/src/requests';
 import {
   NestedStructure,
   convertToNestedStructure
@@ -11,7 +15,6 @@ import {
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { YellowFolderIcon } from '@/public/icons/YellowFolder.ion';
 import PythonFileIcon from '@/public/icons/scriptsLibrary/PythonFile.icon';
-import { useEffect, useState } from 'react';
 import { ButtonListNestedProps, ButtonListProps } from './interfaces';
 import styles from './ButtonList.module.css';
 
@@ -89,10 +92,28 @@ const ButtonListItem = ({
   const [createNewFile, setCreateNewFile] = useState(false);
   const [fileName, setFileName] = useState('');
 
+  const scriptDraft = useSelector((state: State) => state.scriptDraft);
+
   const handleClick = () => {
     setOpen(!open);
     setCurrentPath(transformed.breadСrumbs);
   };
+
+  const deleteFile = async (transId: string) => {
+    try {
+      const response = await deleteScriptFile(
+        scriptDraft.sourceId,
+        scriptDraft.draftId,
+        transId
+      );
+
+      if (response) {
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return Array.isArray(transformed) ? (
     transformed.map((item) => (
       <ButtonListItem
@@ -263,7 +284,7 @@ const ButtonListItem = ({
       )}
     </div>
   ) : (
-    <>
+    <div style={{ position: 'relative' }}>
       <ListItemButton
         disableTouchRipple
         onClick={() => {
@@ -275,6 +296,12 @@ const ButtonListItem = ({
           pl: '74px',
           pb: 0
         }}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpenMenu(!openMenu);
+          setCurrentPath(transformed.breadСrumbs);
+        }}
       >
         <ListItemIcon>
           <PythonFileIcon />
@@ -283,6 +310,55 @@ const ButtonListItem = ({
           </TypographyMontserrat500>
         </ListItemIcon>
       </ListItemButton>
-    </>
+      {openMenu && (
+        <div
+          style={{
+            position: 'absolute',
+            display: 'flex',
+            flexFlow: 'column nowrap',
+            maxWidth: '150px',
+            top: '0px',
+            left: '440px',
+            backgroundColor: 'rgba(16, 22, 28, 1)',
+            color: '#fff',
+            zIndex: 10,
+            border: '1px solid rgba(255, 255, 255, 0.15)',
+            borderRadius: '8px',
+            padding: '12px 6px',
+            boxSizing: 'border-box'
+          }}
+        >
+          <div
+            className={styles.folderAction_item}
+            role='button'
+            onClick={async () => await deleteFile(transformed.id)}
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Remove</p>
+            </div>
+          </div>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Rename</p>
+            </div>
+          </div>
+          <div
+            className={styles.folderAction_item}
+            role='button'
+            onClick={() => setOpenMenu(false)}
+          >
+            <div className={styles.folderAction_item_left}></div>
+            <div className={styles.folderAction_item_right}>
+              <p>Cancel</p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };

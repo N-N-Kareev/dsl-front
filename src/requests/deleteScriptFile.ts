@@ -3,10 +3,9 @@ import { SnackType } from '../store/counter/snackBarSlice';
 import { store } from '../store/store';
 
 export const deleteScriptFile = async (
-  file: File,
   id: string,
-  filePath: string,
-  currentDraft?: string
+  currentDraft: string,
+  fileId: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
@@ -21,18 +20,16 @@ export const deleteScriptFile = async (
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/assets/SCRIPT/${id}/drafts/${
-          currentDraft || id
-        }/FILES?replace=false&path=${filePath}`,
+        `${API_URL}/assets/SCRIPT/${id}/drafts/${currentDraft}?id=${fileId}`,
         {
           method: 'DELETE',
           headers
         }
       );
 
-      const data = await response.json();
       if (response.ok) {
-        return data;
+        console.log('ok!');
+        return true;
       }
     } catch (e) {
       store.dispatch(
