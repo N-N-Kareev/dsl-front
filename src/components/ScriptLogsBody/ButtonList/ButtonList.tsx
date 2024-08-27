@@ -185,7 +185,12 @@ const ButtonListItem = ({
         >
           <ListItemButton
             disableTouchRipple
-            sx={{ '&:hover': { backgroundColor: 'transparent' }, pt: 0, pb: 0 }}
+            sx={{
+              '&:hover': { backgroundColor: 'transparent' },
+              pt: 0,
+              pb: 0,
+              flexDirection: 'column'
+            }}
           >
             <ButtonListNested
               setCurrentPath={setCurrentPath}
@@ -195,27 +200,28 @@ const ButtonListItem = ({
               setCurrentId={setCurrentId}
               createFile={createFile}
             />
+            {createNewFile && (
+              <div
+                className={styles.folderAction_item_inputContainer}
+                onClick={(e) => e.stopPropagation()}
+                style={{ marginLeft: '-120px' }}
+              >
+                <input
+                  className={styles.fileInput}
+                  type='text'
+                  onChange={(e) => setFileName(e.target.value)}
+                  value={fileName}
+                  onContextMenu={async (e) => {
+                    e.preventDefault();
+                    await createFile(fileName);
+                    setFileName('');
+                    setCreateNewFile(false);
+                    setOpenMenu(false);
+                  }}
+                />
+              </div>
+            )}
           </ListItemButton>
-          {createNewFile && (
-            <div
-              className={styles.folderAction_item_inputContainer}
-              onClick={(e) => e.stopPropagation()}
-              style={{ paddingLeft: '90px' }}
-            >
-              <input
-                className={styles.fileInput}
-                type='text'
-                onChange={(e) => setFileName(e.target.value)}
-                value={fileName}
-                onContextMenu={async (e) => {
-                  e.preventDefault();
-                  await createFile(fileName);
-                  setCreateNewFile(false);
-                  setOpenMenu(false);
-                }}
-              />
-            </div>
-          )}
         </List>
       </Collapse>
       {openMenu && (
