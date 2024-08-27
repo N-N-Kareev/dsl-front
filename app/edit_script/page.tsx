@@ -294,18 +294,60 @@ export default function EditScript() {
                 }}
               >
                 {openScripts.map((item) => (
-                  <TabMUIButton
-                    selected={currentId === item.id}
+                  <div
                     key={item.id}
-                    onClick={() => setCurrentId(item.id)}
+                    style={{ position: 'relative' }}
                   >
-                    <TypographyMontserrat500
-                      sx={{ fontSize: '14px' }}
-                      noWrap
+                    <div
+                      onClick={() => {
+                        setJsContent('');
+                        setOpenScript(
+                          openScripts.filter((s) => s.id !== item.id)
+                        );
+                      }}
+                      style={{
+                        position: 'absolute',
+                        backgroundColor: '#10161C',
+                        color: '#fff',
+                        width: '16px',
+                        height: '16px',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        zIndex: 10,
+                        borderRadius: '50%',
+                        top: '-3px',
+                        left: 'auto',
+                        right: '-3px',
+                        cursor: 'pointer',
+                        border: '1px solid #fff',
+                        boxSizing: 'border-box'
+                      }}
                     >
-                      {item.name}
-                    </TypographyMontserrat500>
-                  </TabMUIButton>
+                      <p
+                        style={{
+                          lineHeight: 0.5,
+                          padding: 0,
+                          margin: 0,
+                          paddingBottom: '3px',
+                          fontSize: '12px'
+                        }}
+                      >
+                        x
+                      </p>
+                    </div>
+                    <TabMUIButton
+                      selected={currentId === item.id}
+                      onClick={() => setCurrentId(item.id)}
+                    >
+                      <TypographyMontserrat500
+                        sx={{ fontSize: '14px' }}
+                        noWrap
+                      >
+                        {item.name}
+                      </TypographyMontserrat500>
+                    </TabMUIButton>
+                  </div>
                 ))}
               </Stack>
               <Stack
