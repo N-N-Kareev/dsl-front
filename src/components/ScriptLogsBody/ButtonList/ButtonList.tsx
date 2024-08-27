@@ -194,6 +194,26 @@ const ButtonListItem = ({
               createFile={createFile}
             />
           </ListItemButton>
+          {createNewFile && (
+            <div
+              className={styles.folderAction_item_inputContainer}
+              onClick={(e) => e.stopPropagation()}
+              style={{ paddingLeft: '90px' }}
+            >
+              <input
+                className={styles.fileInput}
+                type='text'
+                onChange={(e) => setFileName(e.target.value)}
+                value={fileName}
+                onContextMenu={async (e) => {
+                  e.preventDefault();
+                  await createFile(fileName);
+                  setCreateNewFile(false);
+                  setOpenMenu(false);
+                }}
+              />
+            </div>
+          )}
         </List>
       </Collapse>
       {openMenu && (
@@ -223,7 +243,7 @@ const ButtonListItem = ({
             <div className={styles.folderAction_item_right}>
               <p>Add script</p>
             </div>
-            {createNewFile && (
+            {/* {createNewFile && (
               <div
                 className={styles.folderAction_item_inputContainer}
                 onClick={(e) => e.stopPropagation()}
@@ -241,7 +261,7 @@ const ButtonListItem = ({
                   Файл
                 </button>
               </div>
-            )}
+            )} */}
           </div>
           <div
             className={styles.folderAction_item}

@@ -34,7 +34,18 @@
 }
 
 .folderAction_item_inputContainer {
-  position: absolute;
-  top: 0px;
-  left: 140px;
+  position: relative;
+  top: auto;
+  bottom: 0;
+}
+
+.fileInput {
+  background-color: #000;
+  border: none;
+  color: #fff;
+
+  &:focus-visible {
+    border: none;
+    outline-style: none;
+  }
 }
