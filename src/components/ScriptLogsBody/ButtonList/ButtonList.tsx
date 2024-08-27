@@ -8,6 +8,7 @@ import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import { State } from '@/src/store/initialState';
 import { store } from '@/src/store/store';
+import { addScript } from '@/src/store/counter/scriptListSlice';
 import { deleteScriptFile } from '@/src/requests';
 import {
   NestedStructure,
@@ -189,7 +190,8 @@ const ButtonListItem = ({
               '&:hover': { backgroundColor: 'transparent' },
               pt: 0,
               pb: 0,
-              flexDirection: 'column'
+              flexDirection: 'column',
+              alignItems: 'flex-start'
             }}
           >
             <ButtonListNested
@@ -204,7 +206,7 @@ const ButtonListItem = ({
               <div
                 className={styles.folderAction_item_inputContainer}
                 onClick={(e) => e.stopPropagation()}
-                style={{ marginLeft: '-120px' }}
+                style={{ marginLeft: '70px' }}
               >
                 <input
                   className={styles.fileInput}
@@ -217,6 +219,54 @@ const ButtonListItem = ({
                     setFileName('');
                     setCreateNewFile(false);
                     setOpenMenu(false);
+                  }}
+                  onKeyDown={async (e) => {
+                    if (e.code === 'Enter') {
+                      e.preventDefault();
+                      await createFile(fileName);
+                      setFileName('');
+                      setCreateNewFile(false);
+                      setOpenMenu(false);
+                    }
+                  }}
+                />
+              </div>
+            )}
+            {createNewFolder && (
+              <div
+                className={styles.folderAction_item_inputContainer}
+                onClick={(e) => e.stopPropagation()}
+                style={{ marginLeft: '70px' }}
+              >
+                <input
+                  className={styles.fileInput}
+                  type='text'
+                  onChange={(e) => setFileName(e.target.value)}
+                  value={fileName}
+                  onContextMenu={async (e) => {
+                    e.preventDefault();
+                    store.dispatch(
+                      addScript({
+                        isFolder: true,
+                        name: fileName,
+                        path: `${currentPath + fileName}/`,
+                        contentLength: 0,
+                        contentType: '',
+                        id: ''
+                      })
+                    );
+                    setFileName('');
+                    setCreateNewFolder(false);
+                    setOpenMenu(false);
+                  }}
+                  onKeyDown={async (e) => {
+                    if (e.code === 'Enter') {
+                      e.preventDefault();
+                      await createFile(fileName);
+                      setFileName('');
+                      setCreateNewFile(false);
+                      setOpenMenu(false);
+                    }
                   }}
                 />
               </div>
@@ -283,7 +333,11 @@ const ButtonListItem = ({
           <div
             className={styles.folderAction_item}
             role='button'
-            onClick={() => setOpenMenu(false)}
+            onClick={() => {
+              setCreateNewFolder(false);
+              setCreateNewFile(false);
+              setOpenMenu(false);
+            }}
           >
             <div className={styles.folderAction_item_left}></div>
             <div className={styles.folderAction_item_right}>
