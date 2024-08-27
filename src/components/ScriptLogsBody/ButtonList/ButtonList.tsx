@@ -7,6 +7,8 @@ import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import { State } from '@/src/store/initialState';
+import { store } from '@/src/store/store';
+import { addScript } from '@/src/store/counter/scriptListSlice';
 import { deleteScriptFile } from '@/src/requests';
 import {
   NestedStructure,
@@ -91,6 +93,7 @@ const ButtonListItem = ({
   const [openMenu, setOpenMenu] = useState(false);
   const [createNewFile, setCreateNewFile] = useState(false);
   const [fileName, setFileName] = useState('');
+  const [createNewFolder, setCreateNewFolder] = useState(false);
 
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
 
@@ -183,7 +186,13 @@ const ButtonListItem = ({
         >
           <ListItemButton
             disableTouchRipple
-            sx={{ '&:hover': { backgroundColor: 'transparent' }, pt: 0, pb: 0 }}
+            sx={{
+              '&:hover': { backgroundColor: 'transparent' },
+              pt: 0,
+              pb: 0,
+              flexDirection: 'column',
+              alignItems: 'flex-start'
+            }}
           >
             <ButtonListNested
               setCurrentPath={setCurrentPath}
@@ -193,6 +202,75 @@ const ButtonListItem = ({
               setCurrentId={setCurrentId}
               createFile={createFile}
             />
+            {createNewFile && (
+              <div
+                className={styles.folderAction_item_inputContainer}
+                onClick={(e) => e.stopPropagation()}
+                style={{ marginLeft: '70px' }}
+              >
+                <input
+                  className={styles.fileInput}
+                  type='text'
+                  onChange={(e) => setFileName(e.target.value)}
+                  value={fileName}
+                  onContextMenu={async (e) => {
+                    e.preventDefault();
+                    await createFile(fileName);
+                    setFileName('');
+                    setCreateNewFile(false);
+                    setOpenMenu(false);
+                  }}
+                  onKeyDown={async (e) => {
+                    if (e.code === 'Enter') {
+                      e.preventDefault();
+                      await createFile(fileName);
+                      setFileName('');
+                      setCreateNewFile(false);
+                      setOpenMenu(false);
+                    }
+                  }}
+                />
+              </div>
+            )}
+            {createNewFolder && (
+              <div
+                className={styles.folderAction_item_inputContainer}
+                onClick={(e) => e.stopPropagation()}
+                style={{ marginLeft: '70px' }}
+              >
+                <input
+                  className={styles.fileInput}
+                  type='text'
+                  onChange={(e) => setFileName(e.target.value)}
+                  value={fileName}
+                  onContextMenu={async (e) => {
+                    e.preventDefault();
+                    store.dispatch(
+                      addScript({
+                        isFolder: true,
+                        name: fileName,
+                        path: `${currentPath + fileName}/`,
+                        contentLength: 0,
+                        contentType: '',
+                        id: ''
+                      })
+                    );
+                    setFileName('');
+                    setCreateNewFolder(false);
+                    setOpenMenu(false);
+                  }}
+                  onKeyDown={async (e) => {
+                    if (e.code === 'Enter') {
+                      e.preventDefault();
+                      await createFile(fileName);
+                      setFileName('');
+                      setCreateNewFile(false);
+                      setOpenMenu(false);
+                    }
+                  }}
+                />
+              </div>
+            )}
           </ListItemButton>
         </List>
       </Collapse>
@@ -223,29 +301,11 @@ const ButtonListItem = ({
             <div className={styles.folderAction_item_right}>
               <p>Add script</p>
             </div>
-            {createNewFile && (
-              <div
-                className={styles.folderAction_item_inputContainer}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <input
-                  type='text'
-                  onChange={(e) => setFileName(e.target.value)}
-                  value={fileName}
-                />
-                <button
-                  onClick={() => {
-                    createFile(fileName);
-                  }}
-                >
-                  Файл
-                </button>
-              </div>
-            )}
           </div>
           <div
             className={styles.folderAction_item}
             role='button'
+            onClick={() => setCreateNewFolder(!createNewFolder)}
           >
             <div className={styles.folderAction_item_left}></div>
             <div className={styles.folderAction_item_right}>
@@ -273,7 +333,11 @@ const ButtonListItem = ({
           <div
             className={styles.folderAction_item}
             role='button'
-            onClick={() => setOpenMenu(false)}
+            onClick={() => {
+              setCreateNewFolder(false);
+              setCreateNewFile(false);
+              setOpenMenu(false);
+            }}
           >
             <div className={styles.folderAction_item_left}></div>
             <div className={styles.folderAction_item_right}>
