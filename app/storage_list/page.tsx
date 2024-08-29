@@ -52,6 +52,7 @@ export default function StorageList(): JSX.Element {
 
   useEffect(() => {
     setDataPage(storages?.content);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
@@ -67,7 +68,16 @@ export default function StorageList(): JSX.Element {
 
   return (
     <>
-      <PageSubHeader
+      <iframe
+        src='https://storage.gromov.dev/storages/1'
+        height={`100%`}
+        width={`100%`}
+        frameBorder='no'
+      >
+        <span>not iframe</span>
+      </iframe>
+
+      {/* <PageSubHeader
         pageName='Storage List'
         filter={filter}
         setFilter={setFilter}
@@ -88,7 +98,7 @@ export default function StorageList(): JSX.Element {
         ) : (
           <NoData />
         )
-      ) : null}
+      ) : null} */}
     </>
   );
 }

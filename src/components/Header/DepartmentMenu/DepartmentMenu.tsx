@@ -36,6 +36,7 @@ const DepartmentMenu = ({
   useEffect(() => {
     setPath(window.location.pathname);
     setDepartmentId(searchParams.get('departmentId'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   const [menuOption, setMenuOption] = useState<string | undefined>('');
@@ -78,7 +79,7 @@ const DepartmentMenu = ({
     );
     return hasRole;
   });
-  console.log(accessWritePath);
+
   return (
     <Stack sx={{ height: '44px' }}>
       <Button
