@@ -206,8 +206,9 @@ const ButtonListItem = ({
               <div
                 className={styles.folderAction_item_inputContainer}
                 onClick={(e) => e.stopPropagation()}
-                style={{ marginLeft: '70px' }}
+                style={{ marginLeft: '92px' }}
               >
+                <PythonFileIcon />
                 <input
                   className={styles.fileInput}
                   type='text'
@@ -236,8 +237,9 @@ const ButtonListItem = ({
               <div
                 className={styles.folderAction_item_inputContainer}
                 onClick={(e) => e.stopPropagation()}
-                style={{ marginLeft: '70px' }}
+                style={{ marginLeft: '92px' }}
               >
+                <YellowFolderIcon />
                 <input
                   className={styles.fileInput}
                   type='text'
@@ -262,9 +264,18 @@ const ButtonListItem = ({
                   onKeyDown={async (e) => {
                     if (e.code === 'Enter') {
                       e.preventDefault();
-                      await createFile(fileName);
+                      store.dispatch(
+                        addScript({
+                          isFolder: true,
+                          name: fileName,
+                          path: `${currentPath + fileName}/`,
+                          contentLength: 0,
+                          contentType: '',
+                          id: ''
+                        })
+                      );
                       setFileName('');
-                      setCreateNewFile(false);
+                      setCreateNewFolder(false);
                       setOpenMenu(false);
                     }
                   }}
