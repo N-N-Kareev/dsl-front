@@ -24,6 +24,7 @@ import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
 import { TabScriptItem } from '../script_editor/interfaces';
+import { CloseCrossIcon } from '@/public/icons';
 
 export default function EditScript() {
   const [jsContent, setJsContent] = useState<string>('');
@@ -307,7 +308,7 @@ export default function EditScript() {
                       }}
                       style={{
                         position: 'absolute',
-                        backgroundColor: '#10161C',
+                        backgroundColor: 'transparent',
                         color: '#fff',
                         width: '16px',
                         height: '16px',
@@ -315,26 +316,14 @@ export default function EditScript() {
                         justifyContent: 'center',
                         alignItems: 'center',
                         zIndex: 10,
-                        borderRadius: '50%',
-                        top: '-3px',
+                        top: '10px',
                         left: 'auto',
-                        right: '-3px',
+                        right: '4px',
                         cursor: 'pointer',
-                        border: '1px solid #fff',
                         boxSizing: 'border-box'
                       }}
                     >
-                      <p
-                        style={{
-                          lineHeight: 0.5,
-                          padding: 0,
-                          margin: 0,
-                          paddingBottom: '3px',
-                          fontSize: '12px'
-                        }}
-                      >
-                        x
-                      </p>
+                      <CloseCrossIcon />
                     </div>
                     <TabMUIButton
                       selected={currentId === item.id}

@@ -15,7 +15,7 @@ import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { CloudIcon } from '@/public/icons/Cloud.icon';
 import { HousesIcon } from '@/public/icons/Houses.icon';
 
-import ButtonList from '../ScriptLogsBody/ButtonList/ButtonList';
+import ButtonList from '../ButtonList/ButtonList';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { addScript } from '@/src/store/counter/scriptListSlice';
