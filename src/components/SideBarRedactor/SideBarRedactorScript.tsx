@@ -1,22 +1,22 @@
 'use client';
-
+import { ChangeEvent, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useReactiveVar } from '@apollo/client';
+import { Grid, Typography } from '@mui/material';
+import { createNewFileVar, createNewFolderVar } from '@/src/cache';
 import { FileIcon } from '@/public/icons/File.icon';
 import { FolderIcon } from '@/public/icons/Folder.icon';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
-import { Grid, Typography } from '@mui/material';
 import { LibraryList } from '../LibraryList/LibraryList';
 import { library, otherList } from '@/app/widget_editor/const';
-import { ChangeEvent, useEffect, useState } from 'react';
 import { Stack } from '@mui/system';
 import { Resizable } from 're-resizable';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { CloudIcon } from '@/public/icons/Cloud.icon';
 import { HousesIcon } from '@/public/icons/Houses.icon';
-
 import ButtonList from '../ButtonList/ButtonList';
-import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { addScript } from '@/src/store/counter/scriptListSlice';
 import { store } from '@/src/store/store';
@@ -45,6 +45,8 @@ export const SideBarRedactorScript = ({
   const [value, setValue] = useState('');
   const [createNewFile, setCreateNewFile] = useState(false);
   const [fileName, setFileName] = useState('');
+  const parentFolder = useReactiveVar(createNewFolderVar);
+  const parentFile = useReactiveVar(createNewFileVar);
 
   useEffect(() => {
     setHeight(window.innerWidth);
@@ -141,6 +143,7 @@ export const SideBarRedactorScript = ({
                 <IconButtonWithoutBackground
                   onClick={() => {
                     setCreateNewFile((prev) => !prev);
+                    createNewFileVar(!parentFile);
                   }}
                 >
                   <FileIcon />
@@ -149,6 +152,7 @@ export const SideBarRedactorScript = ({
                 <IconButtonWithoutBackground
                   onClick={() => {
                     setCreateFolder((prev) => !prev);
+                    createNewFolderVar(!parentFolder);
                   }}
                 >
                   <FolderIcon />

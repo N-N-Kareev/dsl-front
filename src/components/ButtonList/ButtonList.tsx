@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useReactiveVar } from '@apollo/client';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
+import { createNewFileVar, createNewFolderVar } from '@/src/cache';
 import { State } from '@/src/store/initialState';
 import { store } from '@/src/store/store';
 import { addScript } from '@/src/store/counter/scriptListSlice';
@@ -57,6 +59,9 @@ const ButtonListNested = ({
   currentPath,
   createFile
 }: ButtonListNestedProps) => {
+  const parentFolder = useReactiveVar(createNewFolderVar);
+  const parentFile = useReactiveVar(createNewFileVar);
+
   return (
     <List
       sx={{
@@ -77,6 +82,86 @@ const ButtonListNested = ({
         setCurrentId={setCurrentId}
         createFile={createFile}
       />
+      {parentFile && (
+        <div
+          className={styles.folderAction_item_inputContainer}
+          onClick={(e) => e.stopPropagation()}
+          style={{ marginLeft: '74px' }}
+        >
+          <PythonFileIcon />
+          <input
+            className={styles.fileInput}
+            type='text'
+            // onChange={(e) => setFileName(e.target.value)}
+            // value={fileName}
+            // onContextMenu={async (e) => {
+            //   e.preventDefault();
+            //   await createFile(fileName);
+            //   setFileName('');
+            //   setCreateNewFile(false);
+            //   setOpenMenu(false);
+            // }}
+            // onKeyDown={async (e) => {
+            //   if (e.code === 'Enter') {
+            //     e.preventDefault();
+            //     await createFile(fileName);
+            //     setFileName('');
+            //     setCreateNewFile(false);
+            //     setOpenMenu(false);
+            //   }
+            // }}
+          />
+        </div>
+      )}
+      {parentFolder && (
+        <div
+          className={styles.folderAction_item_inputContainer}
+          onClick={(e) => e.stopPropagation()}
+          style={{ marginLeft: '74px' }}
+        >
+          <YellowFolderIcon />
+          <input
+            className={styles.fileInput}
+            type='text'
+            // onChange={(e) => setFileName(e.target.value)}
+            // value={fileName}
+            // onContextMenu={async (e) => {
+            //   e.preventDefault();
+            //   store.dispatch(
+            //     addScript({
+            //       isFolder: true,
+            //       name: fileName,
+            //       path: `${currentPath + fileName}/`,
+            //       contentLength: 0,
+            //       contentType: '',
+            //       id: ''
+            //     })
+            //   );
+            //   setFileName('');
+            //   setCreateNewFolder(false);
+            //   setOpenMenu(false);
+            // }}
+            // onKeyDown={async (e) => {
+            //   if (e.code === 'Enter') {
+            //     e.preventDefault();
+            //     store.dispatch(
+            //       addScript({
+            //         isFolder: true,
+            //         name: fileName,
+            //         path: `${currentPath + fileName}/`,
+            //         contentLength: 0,
+            //         contentType: '',
+            //         id: ''
+            //       })
+            //     );
+            //     setFileName('');
+            //     setCreateNewFolder(false);
+            //     setOpenMenu(false);
+            //   }
+            // }}
+          />
+        </div>
+      )}
     </List>
   );
 };
@@ -206,7 +291,7 @@ const ButtonListItem = ({
               <div
                 className={styles.folderAction_item_inputContainer}
                 onClick={(e) => e.stopPropagation()}
-                style={{ marginLeft: '92px' }}
+                style={{ marginLeft: '74px' }}
               >
                 <PythonFileIcon />
                 <input
@@ -237,7 +322,7 @@ const ButtonListItem = ({
               <div
                 className={styles.folderAction_item_inputContainer}
                 onClick={(e) => e.stopPropagation()}
-                style={{ marginLeft: '92px' }}
+                style={{ marginLeft: '74px' }}
               >
                 <YellowFolderIcon />
                 <input
