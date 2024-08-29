@@ -1,25 +1,24 @@
 'use client';
 import { ChangeEvent, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useReactiveVar } from '@apollo/client';
-import { Grid, Typography } from '@mui/material';
-import { createNewFileVar, createNewFolderVar } from '@/src/cache';
+import { Grid } from '@mui/material';
+import { Stack } from '@mui/system';
+import { Resizable } from 're-resizable';
 import { FileIcon } from '@/public/icons/File.icon';
 import { FolderIcon } from '@/public/icons/Folder.icon';
 import { PlusIcon } from '@/public/icons/Plus.icon';
 import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
 import { LibraryList } from '../LibraryList/LibraryList';
 import { library, otherList } from '@/app/widget_editor/const';
-import { Stack } from '@mui/system';
-import { Resizable } from 're-resizable';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { CloudIcon } from '@/public/icons/Cloud.icon';
-import { HousesIcon } from '@/public/icons/Houses.icon';
-import ButtonList from '../ButtonList/ButtonList';
+import { ButtonList } from '@/src/components';
 import { State } from '@/src/store/initialState';
 import { addScript } from '@/src/store/counter/scriptListSlice';
 import { store } from '@/src/store/store';
+import PythonFileIcon from '@/public/icons/scriptsLibrary/PythonFile.icon';
+import { YellowFolderIcon } from '@/public/icons/YellowFolder.ion';
+import styles from './SideBarRedactorScript.module.css';
 
 interface SideBarRedactorProps {
   title?: string;
@@ -31,7 +30,6 @@ interface SideBarRedactorProps {
 }
 
 export const SideBarRedactorScript = ({
-  title,
   handleFileInputChange,
   setCurrentId,
   createFile,
@@ -42,11 +40,8 @@ export const SideBarRedactorScript = ({
   const [width, setWidth] = useState(502);
   const [height, setHeight] = useState(0);
   const [createFolder, setCreateFolder] = useState(false);
-  const [value, setValue] = useState('');
   const [createNewFile, setCreateNewFile] = useState(false);
   const [fileName, setFileName] = useState('');
-  const parentFolder = useReactiveVar(createNewFolderVar);
-  const parentFile = useReactiveVar(createNewFileVar);
 
   useEffect(() => {
     setHeight(window.innerWidth);
@@ -142,8 +137,8 @@ export const SideBarRedactorScript = ({
               >
                 <IconButtonWithoutBackground
                   onClick={() => {
+                    setCurrentPath('/');
                     setCreateNewFile((prev) => !prev);
-                    createNewFileVar(!parentFile);
                   }}
                 >
                   <FileIcon />
@@ -151,8 +146,8 @@ export const SideBarRedactorScript = ({
 
                 <IconButtonWithoutBackground
                   onClick={() => {
+                    setCurrentPath('/');
                     setCreateFolder((prev) => !prev);
-                    createNewFolderVar(!parentFolder);
                   }}
                 >
                   <FolderIcon />
@@ -173,56 +168,94 @@ export const SideBarRedactorScript = ({
                   name='jsFile'
                   accept='image/*, text/*'
                 />
-                {createFolder && (
-                  <>
+              </Stack>
+              <div>
+                <ButtonList
+                  scriptList={scriptList}
+                  setCurrentId={setCurrentId}
+                  setCurrentPath={setCurrentPath}
+                  currentPath={currentPath}
+                  createFile={createFile}
+                  style={{ paddingBottom: '0px' }}
+                />
+                {createNewFile && (
+                  <div
+                    className={styles.folderAction_item_inputContainer}
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ marginLeft: '74px' }}
+                  >
+                    <PythonFileIcon />
                     <input
+                      className={styles.fileInput}
                       type='text'
-                      onChange={(e) => setValue(e.target.value)}
-                      value={value}
+                      onChange={(e) => setFileName(e.target.value)}
+                      value={fileName}
+                      onContextMenu={async (e) => {
+                        e.preventDefault();
+                        await createFile(fileName);
+                        setFileName('');
+                        setCreateNewFile(false);
+                      }}
+                      onKeyDown={async (e) => {
+                        if (e.code === 'Enter') {
+                          e.preventDefault();
+                          await createFile(fileName);
+                          setFileName('');
+                          setCreateNewFile(false);
+                        }
+                      }}
                     />
-                    <button
-                      onClick={() => {
+                  </div>
+                )}
+                {createFolder && (
+                  <div
+                    className={styles.folderAction_item_inputContainer}
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ marginLeft: '74px' }}
+                  >
+                    <YellowFolderIcon />
+                    <input
+                      className={styles.fileInput}
+                      type='text'
+                      onChange={(e) => setFileName(e.target.value)}
+                      value={fileName}
+                      onContextMenu={async (e) => {
+                        e.preventDefault();
                         store.dispatch(
                           addScript({
                             isFolder: true,
-                            name: value,
-                            path: `${currentPath + value}/`,
+                            name: fileName,
+                            path: `${currentPath + fileName}/`,
                             contentLength: 0,
                             contentType: '',
                             id: ''
                           })
                         );
+                        setFileName('');
+                        setCreateFolder(false);
                       }}
-                    >
-                      Папка
-                    </button>
-                  </>
-                )}
-                {createNewFile && (
-                  <>
-                    <input
-                      type='text'
-                      onChange={(e) => setFileName(e.target.value)}
-                      value={fileName}
-                    />
-                    <button
-                      onClick={() => {
-                        createFile(fileName);
-                      }}
-                    >
-                      Файл
-                    </button>
-                  </>
-                )}
-              </Stack>
+                      onKeyDown={async (e) => {
+                        if (e.code === 'Enter') {
+                          e.preventDefault();
 
-              <ButtonList
-                scriptList={scriptList}
-                setCurrentId={setCurrentId}
-                setCurrentPath={setCurrentPath}
-                currentPath={currentPath}
-                createFile={createFile}
-              />
+                          store.dispatch(
+                            addScript({
+                              isFolder: true,
+                              name: fileName,
+                              path: `${currentPath + fileName}/`,
+                              contentLength: 0,
+                              contentType: '',
+                              id: ''
+                            })
+                          );
+                          setFileName('');
+                          setCreateFolder(false);
+                        }
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
             </Stack>
           )}
 
