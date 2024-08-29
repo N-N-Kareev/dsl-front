@@ -1,13 +1,15 @@
+// import { DetailedHTMLProps, HTMLAttributes } from 'react';
 import { ScriptList } from '@/src/store/counter/scriptListSlice';
 
-export interface ButtonListProps {
+type T = any;
+export interface ButtonListProps extends T {
   scriptList: ScriptList[];
   setCurrentId: (value: string) => void;
   setCurrentPath: (value: string) => void;
   currentPath: string;
   createFile: (name: string) => void;
 }
-export interface ButtonListNestedProps {
+export interface ButtonListNestedProps extends T {
   transformed: any;
   setCurrentId: (value: string) => void;
   arr: ScriptList[];
