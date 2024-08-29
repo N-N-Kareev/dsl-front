@@ -262,9 +262,18 @@ const ButtonListItem = ({
                   onKeyDown={async (e) => {
                     if (e.code === 'Enter') {
                       e.preventDefault();
-                      await createFile(fileName);
+                      store.dispatch(
+                        addScript({
+                          isFolder: true,
+                          name: fileName,
+                          path: `${currentPath + fileName}/`,
+                          contentLength: 0,
+                          contentType: '',
+                          id: ''
+                        })
+                      );
                       setFileName('');
-                      setCreateNewFile(false);
+                      setCreateNewFolder(false);
                       setOpenMenu(false);
                     }
                   }}
