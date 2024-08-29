@@ -52,6 +52,7 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
     ) {
       signIn('keycloak');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
   useEffect(() => {
     if (user.roleId) {
@@ -69,6 +70,7 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
         store.dispatch(getDepartments());
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.expires, status]);
   if (status === 'loading' || isLoading) {
     return <Loading />;
