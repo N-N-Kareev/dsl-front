@@ -1,6 +1,7 @@
 import {baseAPI} from "@/src/store/api/baseAPI";
-import {IStorage} from "@/src/models/IStorage";
 import {DashboardWidget} from "@/src/store/slices/dashboard.slice";
+import {Component} from "@/src/store/counter/componentSlice";
+import {IStorage} from "@/src/models/IStorage";
 
 interface GetAllStoragesArgs {
   departmentId: string;
@@ -27,6 +28,11 @@ interface CreateWidgetArgs {
 
 interface GetAllStoragesResponseBody {
   content: IStorage[];
+  totalElements: number;
+}
+
+interface GetAllComponentsResponseBody {
+  content: Component[];
   totalElements: number;
 }
 
@@ -68,13 +74,28 @@ export const widgetsAPI = baseAPI.injectEndpoints({
       },
       providesTags: ['Widgets'],
     }),
-    getWidgets: builder.query<GetAllStoragesResponseBody, GetAllStoragesArgs>({
-      query: ({departmentId, page = 0, size = 20}) => ({
-        url: '/widgets',
+    getWidgetComponents: builder.mutation<GetAllComponentsResponseBody, {
+      widgetId: string;
+      variant: 'widget_templates' | 'widgets'
+    }>({
+      query: ({widgetId, variant}) => ({
+        url: `/${variant}/${widgetId}/components`,
         method: 'GET',
-        params: {dashboardId: 'c733d5f5-4d0c-476a-aa65-97e791749e20'},
       }),
-      providesTags: ['Widgets'],
+      invalidatesTags: ['WidgetComponents'],
+    }),
+    addWidgetActions: builder.mutation<GetAllComponentsResponseBody, {
+      widgetId: string;
+      componentId: string,
+      targetId: string,
+      action: string
+    }>({
+      query: ({widgetId, action, targetId, componentId}) => ({
+        url: `/widgets/${widgetId}/components/${componentId}`,
+        method: 'PATCH',
+        body: {action, targetId},
+      }),
+      invalidatesTags: ['Widgets'],
     }),
     saveWidgets: builder.mutation<GetAllStoragesResponseBody, CreateWidgetArgs>({
       query: ({dashboardId, widgetTemplateId, widget}) => ({

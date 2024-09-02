@@ -50,11 +50,13 @@ export const WidgetsSection: React.FC = () => {
   };
 
   const onDragStart = (widget: IStorage) => {
+
     dispatch(dashboardActions.setDraggingWidgetTemplate({
       ...widget,
       widgetTemplateId: widget.id,
       preferredWidth: 200,
       preferredHeight: 200,
+      widgetId: widget.id,
       type: 'INFO_BLOCK'
     }));
   };

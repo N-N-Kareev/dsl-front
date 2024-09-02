@@ -12,7 +12,6 @@ import {
   TextElementIcon,
   TimerOutlineIcon,
 } from '@/assets/icons';
-import {ChartIcon} from "@/public/icons/Chart.icon";
 
 export type WidgetType = 'PIE_CHART' | 'LINE_CHART' | 'BAR_CHART' | 'TABLE' | 'INFO_BLOCK';
 
@@ -22,6 +21,7 @@ export interface IWidgetTemplate {
   widgetTemplateId?: string;
   preferredWidth: number;
   preferredHeight: number;
+  widgetId?: string
 }
 
 export const widgets: IWidgetTemplate[] = [

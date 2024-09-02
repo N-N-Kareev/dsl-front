@@ -3,6 +3,7 @@ import { IStorageTemp} from "@/src/models/IStorage";
 import {IWidgetTemplate} from "@/src/models/IWidgetTemplate";
 import {IDashboard, PopupProps} from "@/src/models/IDashboard";
 import {IDraftDashboard} from "@/src/models/IDraftDashboard";
+import {Component} from "@/src/store/counter/componentSlice";
 
 type WidgetType = 'PIE_CHART' | 'LINE_CHART' | 'BAR_CHART' | 'TABLE' | 'INFO_BLOCK';
 
@@ -17,8 +18,10 @@ export interface DashboardWidget {
   widgetTemplateId: string;
   type: WidgetType;
   preferredWidth: number;
+  name: string;
   preferredHeight: number;
   sourceId?: string;
+  widgetId?: string;
 }
 
 type CREATED_DASH = Pick<IDashboard, 'description' | 'name' | 'file' | 'rows' | 'columns' | 'groupId' | 'modalWidth' | 'modalHeight'>
@@ -36,6 +39,7 @@ interface DashboardState {
   widgetsDeleted: string[],
   draggingStorage: IStorageTemp | null;
   currentStorage: IStorageTemp | null;
+  components: Component[]
 }
 
 const initialState: DashboardState = {
@@ -51,6 +55,7 @@ const initialState: DashboardState = {
   draggingStorage: null,
   createdDashboard: null,
   viewDashboardId: null,
+  components: []
 };
 
 export const dashboardSlice = createSlice({
@@ -96,6 +101,9 @@ export const dashboardSlice = createSlice({
       }
 
       state.draggingStorage = action.payload;
+    },
+    setComponents(state, action: PayloadAction<Component[]>) {
+      state.components = action.payload;
     },
     // setCurrentStorage(state, action: PayloadAction<IStorageTemp | null>) {
     setCurrentStorage(state, action: PayloadAction<IStorageTemp | null>) {

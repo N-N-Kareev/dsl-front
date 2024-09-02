@@ -2,6 +2,7 @@ import { GroupData } from '@/src/store/counter/groupSlice';
 
 export interface Props {
   name: string;
+  openMappingEditor: () => void;
   setName: React.Dispatch<React.SetStateAction<string>>;
   description: string;
   setDescription: React.Dispatch<React.SetStateAction<string>>;

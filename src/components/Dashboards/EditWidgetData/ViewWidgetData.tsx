@@ -24,16 +24,12 @@ export const EditWidgetData: React.FC<EditWidgetDataProps> = ({ widgetName }) =>
   //     skip: !currentStorage,
   //   }
   // );
-  // const { data: tableData } = databaseAPI.useGetTableDataQuery(
-  //   { databaseId: currentStorage?.databaseId as string, storageId: currentStorage?.id as string },
-  //   {
-  //     skip: !currentStorage,
-  //   }
-  // );
-  //
-  // if (!currentStorage || !dbStructure?.tables.length) return;
-  //
-  // const [, , ...headerColumns] = dbStructure.tables[0].columns;
+  const { data: tableData } = databaseAPI.useGetTableDataQuery(
+    { databaseId: currentStorage?.databaseId as string, storageId: currentStorage?.id as string },
+    {
+      skip: !currentStorage,
+    }
+  );
 
   return (
     <div className="flex h-full gap-1">
@@ -44,6 +40,8 @@ export const EditWidgetData: React.FC<EditWidgetDataProps> = ({ widgetName }) =>
             <p className="text-xs font-medium">Storage section</p>
           </div>
           <StorageTable
+
+            // @ts-ignore
             type={currentStorage?.type || 'Data'}
           />
         </div> : null

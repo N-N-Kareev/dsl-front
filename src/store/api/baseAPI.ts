@@ -12,5 +12,5 @@ export const baseAPI = createApi({
     },
   }),
   endpoints: () => ({}),
-  tagTypes: ['Users', 'Departments', 'Dashboards', 'Dashboard', 'Storages', 'Databases', 'DatabaseTableData', 'Widgets', 'Activies'],
+  tagTypes: ['Users', 'Departments', 'Dashboards', 'Dashboard', 'Storages', 'Databases', 'DatabaseTableData', 'Widgets', 'Activies', 'WidgetComponents'],
 });

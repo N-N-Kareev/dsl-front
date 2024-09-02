@@ -10,21 +10,24 @@ export enum action {
 
 export interface Component {
     draftId: string,
+    id: string,
     sourceId: string,
+    targetId?: string,
     widgetTemplateId: string,
     name: string,
     description: string,
     selector: string,
+    action: string,
     handler: string,
     cssClass: string,
     data: string,
-    generators: 
+    generators:
       {
         eventType: eventType.CLICK | '',
         action: action.SERVER_EVENT | '',
         selector: string
       }[]
-    
+
 }
 
 export const ComponentSlice = createSlice({

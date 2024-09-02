@@ -1,27 +1,30 @@
 'use client';
 
 import WidgetEditorSubHeader from '@/src/components/AllSubHeaders/WidgetEditorSubHeader/WidgetEditorSubHeader';
-import { Box, Stack } from '@mui/system';
-import { useEffect, useState } from 'react';
-import { Grid } from '@mui/material';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import {Box, Stack} from '@mui/system';
+import {useEffect, useState} from 'react';
+import {Grid} from '@mui/material';
+import {TypographyMontserrat500} from '@/src/styles/muiStyledGlobal';
 import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
-import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
+import {SideBarRedactor} from '@/src/components/SideBarRedactor/SideBarRedactor';
 import CodeMirrorComponentTiled from '@/src/components/CodeMirror/CodeMirrorComponentTiled';
 import TabSign from '@/src/components/CodeEditorLayout/TabSign';
 import CssIcon from '@/public/icons/widgetEditor/Css.icon';
 import HtmlIcon from '@/public/icons/widgetEditor/Html.icon';
 import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
-import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { useSearchParams } from 'next/navigation';
-import { store } from '@/src/store/store';
-import { useDispatch, useSelector } from 'react-redux';
-import { State } from '@/src/store/initialState';
-import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
-import { getWidgetTemlateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
-import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
-import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
-import { widgetTemplateDraftReset } from '@/src/store/counter/widgetTemplateDraftSlice';
+import {TabMUIButton} from '@/src/styles/muiButtonStyles';
+import {useSearchParams} from 'next/navigation';
+import {store} from '@/src/store/store';
+import {useDispatch, useSelector} from 'react-redux';
+import {State} from '@/src/store/initialState';
+import {createWidgetTemplateDraft} from '@/src/store/actions/createWidgetTemplateDraft';
+import {getWidgetTemlateFiles} from '@/src/store/actions/getWidgetTemplateFiles';
+import {getCodeFromWidgetTemplateFile} from '@/src/requests/getCodeFromWidgetTemplateFile';
+import {getGroupsAction} from '@/src/store/actions/getGroupsAction';
+import {widgetTemplateDraftReset} from '@/src/store/counter/widgetTemplateDraftSlice';
+import MappingEditor from "@/app/edit_widget/components/MappingEditor";
+import {FormProvider, useForm} from "react-hook-form";
+import {getWidgetMapping} from "@/src/requests/Components/getWidgetMapping";
 
 export default function EditWidget() {
   const dispatch = useDispatch();
@@ -34,7 +37,7 @@ export default function EditWidget() {
   const [editorType, setEditorType] = useState<string>('');
   const [html, setHtml] = useState(1);
   const [css, setCss] = useState(1);
-  const [js, setJs] = useState(1);
+  const [modeMapping, setModeMapping] = useState<boolean>(false);
 
   const [name, setName] = useState<string>('');
   const [description, setDescription] = useState<string>('');
@@ -47,6 +50,12 @@ export default function EditWidget() {
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
 
   const searchParams = useSearchParams();
+
+  const methods = useForm({
+    defaultValues: {
+      items: []
+    }
+  })
 
   useEffect(() => {
     const widgetId = searchParams.get('widgetTemplateId');
@@ -74,6 +83,14 @@ export default function EditWidget() {
   const widgetTemplateDraft = useSelector(
     (state: State) => state.widgetTemplateDraft
   );
+
+  useEffect(() => {
+    if (widgetTemplateDraft.draftId) {
+      getWidgetMapping(widgetTemplateDraft.draftId).then((data) => {
+        console.log('data', data)
+      });
+    }
+  }, [widgetTemplateDraft]);
 
   useEffect(() => {
     if (widgetTemplateDraft.name) {
@@ -119,8 +136,9 @@ export default function EditWidget() {
     };
   }, []);
   return (
-    <>
+    <FormProvider {...methods}>
       <WidgetEditorSubHeader
+        openMappingEditor={() => setModeMapping(true)}
         pageName={`Edit widget: "${widgetTemplateDraft.name}"`}
         name={name}
         setName={setName}
@@ -145,6 +163,11 @@ export default function EditWidget() {
         setOpenInfoModal={setOpenInfoModal}
         isNew={false}
       />
+      {
+        modeMapping ?
+          <MappingEditor close={() => setModeMapping(false)}/>
+          : null
+      }
       {displaysOption ? (
         <Box
           sx={{
@@ -192,8 +215,8 @@ export default function EditWidget() {
                         selected={html === 1}
                         onClick={() => setHtml(1)}
                       >
-                        <HtmlIcon />
-                        <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                        <HtmlIcon/>
+                        <TypographyMontserrat500 sx={{fontSize: '14px'}}>
                           {file.name}
                         </TypographyMontserrat500>
                       </TabMUIButton>
@@ -230,8 +253,8 @@ export default function EditWidget() {
                         selected={html === 1}
                         onClick={() => setCss(1)}
                       >
-                        <CssIcon />
-                        <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                        <CssIcon/>
+                        <TypographyMontserrat500 sx={{fontSize: '14px'}}>
                           {file.name}
                         </TypographyMontserrat500>
                       </TabMUIButton>
@@ -276,8 +299,8 @@ export default function EditWidget() {
                         selected={html === 1}
                         onClick={() => setCss(1)}
                       >
-                        <JavascriptIcon />
-                        <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                        <JavascriptIcon/>
+                        <TypographyMontserrat500 sx={{fontSize: '14px'}}>
                           {file.name}
                         </TypographyMontserrat500>
                       </TabMUIButton>
@@ -322,7 +345,7 @@ export default function EditWidget() {
                     width={'100%'}
                     src={widgetTemplateDraft.htmlRootUrl}
                     onLoad={() => console.log('wait')}
-                    style={{ border: 'none' }}
+                    style={{border: 'none'}}
                   />
                 </Stack>
               </Grid>
@@ -350,9 +373,9 @@ export default function EditWidget() {
             }}
           >
             <Box>
-              <SideBarRedactor />
+              <SideBarRedactor/>
             </Box>
-            <Box sx={{ height: '100%' }}>
+            <Box sx={{height: '100%'}}>
               <Grid
                 sx={{
                   height: '100%',
@@ -388,12 +411,12 @@ export default function EditWidget() {
                         setEditorType(file.contentType);
                       }}
                     >
-                      {file.contentType === 'text/html' ? <HtmlIcon /> : null}
+                      {file.contentType === 'text/html' ? <HtmlIcon/> : null}
                       {file.contentType === 'text/javascript' ? (
-                        <JavascriptIcon />
+                        <JavascriptIcon/>
                       ) : null}
-                      {file.contentType === 'text/css' ? <CssIcon /> : null}
-                      <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                      {file.contentType === 'text/css' ? <CssIcon/> : null}
+                      <TypographyMontserrat500 sx={{fontSize: '14px'}}>
                         {file.name}
                       </TypographyMontserrat500>
                     </TabMUIButton>
@@ -405,7 +428,7 @@ export default function EditWidget() {
                       setEditorType('Visualization');
                     }}
                   >
-                    <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                    <TypographyMontserrat500 sx={{fontSize: '14px'}}>
                       Visualization
                     </TypographyMontserrat500>
                   </TabMUIButton>
@@ -450,6 +473,6 @@ export default function EditWidget() {
           </Grid>
         </Box>
       )}
-    </>
+    </FormProvider>
   );
 }

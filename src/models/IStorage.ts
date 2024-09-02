@@ -25,8 +25,9 @@ export type BodyValuesSQL = {
 export type IBODYValues = string[] | { icon: IconType, name: string }[] | BodyValuesSQL[]
 
 export interface IStorageTemp {
-  id: number
+  id: number | string
   name: string
+  databaseId?: string
   type: "DATA" | "SQL" | "CARD",
   bodyValues: IBODYValues
 }

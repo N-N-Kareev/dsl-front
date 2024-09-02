@@ -3,10 +3,6 @@ import {CrossIcon} from '@/assets/icons';
 import {useAppDispatch} from "@/src/hooks/typedAsyncThunk";
 import {appActions} from "@/src/store/slices/app.slice";
 import {Button} from '../../UI/Button/Button';
-import {useRouter} from "next/navigation";
-import {sanitizePath} from "@/src/helpers/basePrefix";
-import {dashboardActions} from "@/src/store/slices/dashboard.slice";
-import {CreateGroupModal} from "@/src/components/AllModals/CreateGroupModal/CreateGroupModal";
 import { Formik } from 'formik';
 import {Input} from "@/src/components/UI/Input/Input";
 

@@ -12,6 +12,7 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Props } from './interfaces';
 
 const WidgetEditorOptions = ({
+                               openMappingEditor,
   marginRight,
   displaysOption,
   setDisplaysOption,
@@ -178,6 +179,14 @@ const WidgetEditorOptions = ({
         <OptionsMenuItem onClick={onDelete} >
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             Remove
+          </TypographyMontserrat500>
+        </OptionsMenuItem>
+        <OptionsMenuItem onClick={() => {
+          handleClose()
+          openMappingEditor()
+        }} >
+          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+            Add Mapping Inputs
           </TypographyMontserrat500>
         </OptionsMenuItem>
       </Menu>

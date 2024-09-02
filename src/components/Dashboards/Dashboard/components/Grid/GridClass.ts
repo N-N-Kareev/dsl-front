@@ -20,6 +20,7 @@ interface IObjectData {
   objectType: 'widget' | 'hover';
   widgetType: WidgetType;
   preferredWidth: number;
+  widgetId?: string;
   preferredHeight: number;
   prevState: {
     width: number;
@@ -64,7 +65,7 @@ export class GridClass {
     this._canvas.on('mouse:dblclick', (e) => {
 
       if (e.target) {
-        this._onSetCoords(e.target.aCoords?.br, e.target?.data)
+        this._onSetCoords({x: e.e.x, y: e.e.y}, e.target?.data)
       } else
         this._onSetCoords(null, null)
     });
@@ -330,6 +331,7 @@ export class GridClass {
       objectType: 'widget',
       preferredWidth: draggingWidgetRef.current.preferredWidth,
       preferredHeight: draggingWidgetRef.current.preferredHeight,
+      widgetId: draggingWidgetRef.current?.widgetId as string ?? '',
       prevState: {
         left,
         top,
@@ -411,6 +413,7 @@ export class GridClass {
         objectType: 'widget',
         preferredWidth: widget.preferredWidth,
         preferredHeight: widget.preferredHeight,
+        widgetId: widget?.widgetId,
         prevState: {
           left,
           top,

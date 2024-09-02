@@ -61,50 +61,6 @@ const WidgetsTable = ({
         <TableStyled sx={{ borderSpacing: '0' }}>
           <TableHead>
             <TableRowStyled sx={{ height: '44px' }}>
-              {/* {titles.map((fieldName, key) =>
-                key === 0 ? (
-                  <TableCellLeft
-                    key={key}
-                    sx={{
-                      textTransform: 'initial',
-                      width: '15%'
-                    }}
-                  >
-                    <TypographyMontserrat500
-                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
-                    >
-                      {fieldName}
-                    </TypographyMontserrat500>
-                  </TableCellLeft>
-                ) : key === titles.length - 1 ? (
-                  <TableCellRight
-                    key={key}
-                    align='center'
-                    sx={{ textTransform: 'initial', width: '15%', pl: '0' }}
-                  >
-                    <TypographyMontserrat500
-                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
-                    >
-                      {fieldName}
-                    </TypographyMontserrat500>
-                  </TableCellRight>
-                ) : (
-                  <TableCellStyled
-                    key={key}
-                    align='center'
-                    sx={{
-                      textTransform: 'initial',
-                      width: '13%'
-                    }}
-                  >
-                    <TypographyMontserrat500
-                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
-                    >
-                      {fieldName}
-                    </TypographyMontserrat500>
-                  </TableCellStyled>
-                )
-              )} */}
               <TableCellLeft
                 sx={{
                   textTransform: 'initial',
@@ -235,15 +191,7 @@ const WidgetsTable = ({
                       marginLeft: '25px'
                     }}
                   >
-                    <ChartOutlinedIcon />
-                    {/* <BlueLink
-                      sx={{ '&:hover': { cursor: 'pointer' } }}
-                      href={sanitizePath(
-                        `/edit_widget?widgetTemplateId=${row.id}&departmentId=${departmentId}`
-                      )}
-                    >
-                      {row.name}
-                    </BlueLink> */}
+                    <ChartOutlinedIcon className="text-white" />
                     <Link
                       href={sanitizePath(
                         `/edit_widget?widgetTemplateId=${row.id}&departmentId=${departmentId}`
@@ -254,7 +202,7 @@ const WidgetsTable = ({
                         sx={{
                           fontSize: '16px',
                           width: '100%',
-                          color: '#4170FF'
+                          color: 'white'
                         }}
                         noWrap
                       >

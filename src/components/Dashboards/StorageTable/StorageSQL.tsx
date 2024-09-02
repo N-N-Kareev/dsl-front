@@ -1,7 +1,6 @@
 import React from 'react';
 import {TypographyMontserrat600} from "@/src/styles/muiStyledGlobal";
 import {BodyValuesSQL} from "@/src/models/IStorage";
-import classNames from "classnames";
 import {PrimaryKeyIcon, ShevronDownIcon} from "@/assets/icons";
 import {useBoolean} from "usehooks-ts";
 import clsx from "clsx";

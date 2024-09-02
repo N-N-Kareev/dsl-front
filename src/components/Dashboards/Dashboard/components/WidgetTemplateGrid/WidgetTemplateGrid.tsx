@@ -14,7 +14,6 @@ interface WidgetTemplateGridProps {
   cellSize: number
 }
 
-
 const WidgetTemplateGrid = ({widget, cellSize}: WidgetTemplateGridProps) => {
 
   const { isFullscreenMode } = useAppSelector((state) => state.common);
@@ -42,23 +41,17 @@ const WidgetTemplateGrid = ({widget, cellSize}: WidgetTemplateGridProps) => {
     dispatch(dashboardActions.setPopup(popup));
   }
 
-
   useEffect(() => {
     if (widget?.htmlRootUrl && isFullscreenMode) {
-
-      const {
-        apiKey, sessionId
-      } = getQueryParams(widget?.htmlRootUrl);
-
+      const { apiKey, sessionId } = getQueryParams(widget?.htmlRootUrl);
       connectWebSocket(sessionId, apiKey, switchDashboard, showWidgetInPopup);
-
     }
+
   }, [widget?.htmlRootUrl, isFullscreenMode])
 
   if (!templateHTMl) {
     return <div>loading...</div>
   }
-
 
   return (
     <iframe

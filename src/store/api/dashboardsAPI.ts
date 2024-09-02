@@ -8,7 +8,7 @@ interface GetAllArgs {
   size?: number;
 }
 
-interface WidgetDraft {
+export interface WidgetDraft {
   dashboardDraftId: string
   draftId: string
   id: string

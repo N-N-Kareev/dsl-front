@@ -11,4 +11,5 @@ export interface IWidgetTemplate {
   widgetTemplateId: string;
   preferredWidth: number;
   preferredHeight: number;
+  widgetId?: string;
 }

@@ -38,7 +38,7 @@ export const updateWidgetTemplateDraftRequest = async (
 
       const data = await response.json();
 
-      if (response.ok && departmentId) {
+      if (response.status !== 500 && response.ok && departmentId) {
         const draftData = await createWidgetTemplateDraftRequest(
           departmentId,
           data.sourceId

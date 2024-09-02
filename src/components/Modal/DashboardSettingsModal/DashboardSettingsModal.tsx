@@ -2,7 +2,6 @@ import React, {useEffect, useState} from 'react';
 import {CrossIcon} from '@/assets/icons';
 import {useDispatch, useSelector} from 'react-redux';
 import {Formik} from 'formik';
-import {IDashboard} from '@/src/models/IDashboard';
 import {appActions} from '@/src/store/slices/app.slice';
 import {Button} from '../../UI/Button/Button';
 import {Input} from "@/src/components/UI/Input/Input";
