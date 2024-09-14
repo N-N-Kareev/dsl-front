@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { StorageListTable } from '@/src/components/AllTables/StorageListTable/StorageListTable';
 import { useSearchParams } from 'next/navigation';
@@ -20,6 +20,21 @@ export default function StorageList(): JSX.Element {
   const [filteredData, setFilteredData] = useState<any[] | []>([]);
   const [departmentId, setDepartmentId] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
+
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  window.addEventListener('message', (e) => {
+    if (e.data === 'tokens_request' && iframeRef.current) {
+      iframeRef.current!.contentWindow!.postMessage(
+        {
+          authToken: 'Bearer ...',
+          departmentId: departmentId
+        },
+        {
+          targetOrigin: '*'
+        }
+      );
+    }
+  });
 
   const searchParams = useSearchParams();
 
@@ -72,7 +87,9 @@ export default function StorageList(): JSX.Element {
         src='https://storage.gromov.dev/storages/1'
         height={`100%`}
         width={`100%`}
+        ref={iframeRef}
         frameBorder='no'
+        sandbox='allow-same-origin allow-scripts allow-popups allow-forms'
       >
         <span>not iframe</span>
       </iframe>
