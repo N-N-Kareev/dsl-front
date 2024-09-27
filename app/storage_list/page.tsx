@@ -84,7 +84,7 @@ export default function StorageList(): JSX.Element {
   return (
     <>
       <iframe
-        src='https://storage.gromov.dev/storages/1'
+        src='http://192.168.88.72:3000/storages/1'
         height={`100%`}
         width={`100%`}
         ref={iframeRef}
