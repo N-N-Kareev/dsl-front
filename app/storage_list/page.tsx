@@ -24,9 +24,10 @@ export default function StorageList(): JSX.Element {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   window.addEventListener('message', (e) => {
     if (e.data === 'tokens_request' && iframeRef.current) {
+      const token = sessionStorage.getItem('accessToken');
       iframeRef.current!.contentWindow!.postMessage(
         {
-          authToken: 'Bearer ...',
+          authToken: `Bearer ${token}`,
           departmentId: departmentId
         },
         {
@@ -48,6 +49,16 @@ export default function StorageList(): JSX.Element {
   useEffect(() => {
     if (departmentId) {
       store.dispatch(getGroupsAction(departmentId, 'STORAGE'));
+      const token = sessionStorage.getItem('accessToken');
+      iframeRef.current!.contentWindow!.postMessage(
+        {
+          authToken: `Bearer ${token}`,
+          departmentId: departmentId
+        },
+        {
+          targetOrigin: '*'
+        }
+      );
     }
   }, [departmentId]);
 
@@ -84,7 +95,7 @@ export default function StorageList(): JSX.Element {
   return (
     <>
       <iframe
-        src='http://192.168.88.72:3000/storages/1'
+        src='http://192.168.88.72:3000/storage'
         height={`100%`}
         width={`100%`}
         ref={iframeRef}
