@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { StorageListTable } from '@/src/components/AllTables/StorageListTable/StorageListTable';
 import { useSearchParams } from 'next/navigation';
@@ -21,6 +21,22 @@ export default function StorageList(): JSX.Element {
   const [departmentId, setDepartmentId] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
 
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  window.addEventListener('message', (e) => {
+    if (e.data === 'tokens_request' && iframeRef.current) {
+      const token = sessionStorage.getItem('accessToken');
+      iframeRef.current!.contentWindow!.postMessage(
+        {
+          authToken: `Bearer ${token}`,
+          departmentId: departmentId
+        },
+        {
+          targetOrigin: '*'
+        }
+      );
+    }
+  });
+
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -33,6 +49,16 @@ export default function StorageList(): JSX.Element {
   useEffect(() => {
     if (departmentId) {
       store.dispatch(getGroupsAction(departmentId, 'STORAGE'));
+      const token = sessionStorage.getItem('accessToken');
+      iframeRef.current!.contentWindow!.postMessage(
+        {
+          authToken: `Bearer ${token}`,
+          departmentId: departmentId
+        },
+        {
+          targetOrigin: '*'
+        }
+      );
     }
   }, [departmentId]);
 
@@ -52,6 +78,7 @@ export default function StorageList(): JSX.Element {
 
   useEffect(() => {
     setDataPage(storages?.content);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filteredData]);
 
   const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
@@ -67,7 +94,19 @@ export default function StorageList(): JSX.Element {
 
   return (
     <>
-      <PageSubHeader
+      <iframe
+        src='http://192.168.88.72:3000/storage'
+        // key={departmentId}
+        height={`100%`}
+        width={`100%`}
+        ref={iframeRef}
+        frameBorder='no'
+        sandbox='allow-same-origin allow-scripts allow-popups allow-forms'
+      >
+        <span>not iframe</span>
+      </iframe>
+
+      {/* <PageSubHeader
         pageName='Storage List'
         filter={filter}
         setFilter={setFilter}
@@ -88,7 +127,7 @@ export default function StorageList(): JSX.Element {
         ) : (
           <NoData />
         )
-      ) : null}
+      ) : null} */}
     </>
   );
 }

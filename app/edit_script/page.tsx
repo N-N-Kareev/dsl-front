@@ -1,17 +1,16 @@
 'use client';
-
-import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
-import { Box, Grid, Stack } from '@mui/material';
 import { ChangeEvent, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useSelector } from 'react-redux';
+import { Box, Grid, Stack } from '@mui/material';
+import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';
 import { getScriptOne } from '@/src/store/actions/getScriptOne';
 import { ScriptOne, scriptOneReset } from '@/src/store/counter/scriptOneSlice';
-import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
 import { addScriptFile } from '@/src/requests/addScriptFile';
@@ -25,6 +24,7 @@ import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
 import { TabScriptItem } from '../script_editor/interfaces';
+import { CloseCrossIcon } from '@/public/icons';
 
 export default function EditScript() {
   const [jsContent, setJsContent] = useState<string>('');
@@ -126,6 +126,7 @@ export default function EditScript() {
   useEffect(() => {
     if (!currentId) return;
     getScript();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentId]);
 
   useEffect(() => {
@@ -150,7 +151,9 @@ export default function EditScript() {
       };
       fetchData();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
+
   const createFile = async (name: string) => {
     try {
       const emptyFile = new File([], name, { type: 'text/javascript' });
@@ -161,8 +164,11 @@ export default function EditScript() {
         scriptDraft.draftId
       );
       store.dispatch(addScript(response.content[0]));
-    } catch (error) {}
+    } catch (error) {
+      console.error(error);
+    }
   };
+
   useEffect(() => {
     const department = searchParams.get('departmentId');
     if (department) {
@@ -289,18 +295,48 @@ export default function EditScript() {
                 }}
               >
                 {openScripts.map((item) => (
-                  <TabMUIButton
-                    selected={currentId === item.id}
+                  <div
                     key={item.id}
-                    onClick={() => setCurrentId(item.id)}
+                    style={{ position: 'relative' }}
                   >
-                    <TypographyMontserrat500
-                      sx={{ fontSize: '14px' }}
-                      noWrap
+                    <div
+                      onClick={() => {
+                        setJsContent('');
+                        setOpenScript(
+                          openScripts.filter((s) => s.id !== item.id)
+                        );
+                      }}
+                      style={{
+                        position: 'absolute',
+                        backgroundColor: 'transparent',
+                        color: '#fff',
+                        width: '16px',
+                        height: '16px',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        zIndex: 10,
+                        top: '10px',
+                        left: 'auto',
+                        right: '4px',
+                        cursor: 'pointer',
+                        boxSizing: 'border-box'
+                      }}
                     >
-                      {item.name}
-                    </TypographyMontserrat500>
-                  </TabMUIButton>
+                      <CloseCrossIcon />
+                    </div>
+                    <TabMUIButton
+                      selected={currentId === item.id}
+                      onClick={() => setCurrentId(item.id)}
+                    >
+                      <TypographyMontserrat500
+                        sx={{ fontSize: '14px' }}
+                        noWrap
+                      >
+                        {item.name}
+                      </TypographyMontserrat500>
+                    </TabMUIButton>
+                  </div>
                 ))}
               </Stack>
               <Stack

@@ -33,7 +33,8 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
     '/scripts',
     '/widgets',
     '/dashboards',
-    '/storage_list'
+    '/storage_list',
+    '/access_settings'
   ];
 
   const addDepartmentButtonPath = [
@@ -42,7 +43,8 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
     '/employee',
     '/scripts',
     '/widgets',
-    '/storage_list'
+    '/storage_list',
+    '/access_settings'
   ];
 
   return (

@@ -8,6 +8,7 @@ export const addScriptFile = async (
   filePath: string,
   currentDraft?: string
 ) => {
+  console.log(id, currentDraft);
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
 

@@ -1,4 +1,6 @@
-export const FolderIcon = (): JSX.Element => {
+import { SvgIconProps } from '@mui/material';
+
+export const FolderIcon = (props: SvgIconProps): JSX.Element => {
   return (
     <svg
       width='24'
@@ -6,6 +8,7 @@ export const FolderIcon = (): JSX.Element => {
       fill='none'
       viewBox='0 0 24 24'
       xmlns='http://www.w3.org/2000/svg'
+      {...props}
     >
       <path
         fill='white'

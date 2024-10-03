@@ -36,6 +36,7 @@ const DepartmentMenu = ({
   useEffect(() => {
     setPath(window.location.pathname);
     setDepartmentId(searchParams.get('departmentId'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   const [menuOption, setMenuOption] = useState<string | undefined>('');
