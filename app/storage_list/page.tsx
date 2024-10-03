@@ -96,7 +96,7 @@ export default function StorageList(): JSX.Element {
     <>
       <iframe
         src='http://192.168.88.72:3000/storage'
-        key={departmentId}
+        // key={departmentId}
         height={`100%`}
         width={`100%`}
         ref={iframeRef}
