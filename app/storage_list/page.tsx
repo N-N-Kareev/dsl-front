@@ -95,7 +95,7 @@ export default function StorageList(): JSX.Element {
   return (
     <>
       <iframe
-        src='http://192.168.88.72:3000/storage'
+        src='https://app.wizquant.com/storage'
         // key={departmentId}
         height={`100%`}
         width={`100%`}
