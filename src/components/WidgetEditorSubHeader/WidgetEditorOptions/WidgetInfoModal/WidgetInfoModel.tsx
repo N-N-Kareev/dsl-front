@@ -197,7 +197,7 @@ export const WidgetInfoModal = ({
               Download SVG
             </TypographyMontserrat400>
 
-            <Box>
+            <Box sx={{width: '100%', display: 'flex', justifyContent: 'center'}}>
               {avatarId ? (
                 <Avatar
                   src={avatarId}
@@ -224,8 +224,8 @@ export const WidgetInfoModal = ({
             </Box>
           </Button>
         </Stack>
-        <Box sx={{ mt: '24px' }}>
-          <Box sx={{ mb: '20px', width: '432px', position: 'relative' }}>
+        <Stack gap={1} sx={{ mt: '24px', width: '100%' }}>
+          <Box sx={{ mb: '20px', width: '100%', position: 'relative' }}>
             <TypographyMontserrat500 fontSize={'14px'}>
               {'Name'}
             </TypographyMontserrat500>
@@ -262,7 +262,7 @@ export const WidgetInfoModal = ({
             )}
           </Box>
 
-          <Box sx={{ mb: '14px', width: '432px' }}>
+          <Box sx={{ mb: '14px', width: '100%' }}>
             <TypographyMontserrat500 fontSize={'14px'}>
               {'Description'}
             </TypographyMontserrat500>
@@ -279,7 +279,7 @@ export const WidgetInfoModal = ({
               size='small'
             />
           </Box>
-          <Stack sx={{ mb: '14px', width: '432px', gap: '6px' }}>
+          <Stack sx={{ mb: '14px', width: '100%', gap: '6px' }}>
             <TypographyMontserrat500 fontSize={'14px'}>
               {'Group'}
             </TypographyMontserrat500>
@@ -371,6 +371,7 @@ export const WidgetInfoModal = ({
               <Stack
                 alignItems={'center'}
                 marginTop='10px'
+                width={'100%'}
               >
                 <MediumMUIButton
                   sx={{
@@ -407,7 +408,7 @@ export const WidgetInfoModal = ({
               </TypographyMontserrat500>
             </MediumMUIButton>
           </Stack>
-        </Box>
+        </Stack>
       </Box>
     </Modal>
   );

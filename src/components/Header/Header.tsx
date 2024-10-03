@@ -103,15 +103,6 @@ export const Header = ({
       setFilteredDepartment(filterDepartment);
     }
   }, [departments, userRole]);
-  useEffect(() => {
-    if (path && !departmentId) {
-      router.push(
-        window.location.search
-          ? `${path}${window.location.search}&departmentId=${fiteredDepartment[0]?.id}`
-          : `${path}?departmentId=${fiteredDepartment[0]?.id}`
-      );
-    }
-  }, [departmentId, fiteredDepartment, path, router]);
 
   return (
     <Stack
@@ -124,7 +115,6 @@ export const Header = ({
         borderBottom: '1px solid rgba(255, 255, 255, 0.15)',
         borderLeft: '1px solid rgba(255, 255, 255, 0.15)',
         paddingRight: '69px',
-
         paddingLeft: '36px'
       }}
     >
@@ -183,7 +173,6 @@ export const Header = ({
           justifyContent: 'center',
           alignItems: 'center',
           gap: '24px',
-          marginRight: '69px'
         }}
       >
         <Stack

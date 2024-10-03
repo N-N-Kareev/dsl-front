@@ -1,0 +1,317 @@
+'use client';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {fabric} from 'fabric';
+import {useParams} from 'next/navigation';
+import {GridClass, IObjectCords} from '@/src/components/Dashboards/Dashboard/components/Grid/GridClass';
+import {dashboardActions} from "@/src/store/slices/dashboard.slice";
+import {dashboardsAPI} from "@/src/store/api/dashboardsAPI";
+import {useAppDispatch, useAppSelector} from "@/src/hooks/typedAsyncThunk";
+import {IStorageTemp} from "@/src/models/IStorage";
+import WidgetTemplateGrid from "@/src/components/Dashboards/Dashboard/components/WidgetTemplateGrid/WidgetTemplateGrid";
+import {Menu, MenuItem, Box, Modal} from "@mui/material";
+import {TypographyMontserrat500} from "@/src/styles/muiStyledGlobal";
+import {OptionsMenuItem} from "@/src/styles/muiEditorStyles";
+import RectLoading from "@/src/components/Dashboards/Dashboard/components/Rect/RectLoading";
+import PerfectScrollbar from 'react-perfect-scrollbar';
+import 'react-perfect-scrollbar/dist/css/styles.css';
+import {widgetsAPI} from "@/src/store/api/widgetsAPI";
+import {Component} from '@/src/store/counter/componentSlice';
+import ComponentsModal from "@/src/components/AllModals/ComponentsModal/ComponentsModal";
+import {appActions} from "@/src/store/slices/app.slice";
+import {useCounter} from "usehooks-ts";
+
+interface ICanvasGridProps {
+  width: number;
+  height: number;
+
+  onStorage(): void;
+
+  onDashboard(): void;
+
+  onWidget(): void;
+
+  create?: boolean;
+  activeEl: any | null;
+  setActiveEl: React.Dispatch<React.SetStateAction<any | null>>;
+  seeSwitchDashboard: Component | undefined;
+  seeShowPopup: Component | undefined;
+  setSwitchDashboard: React.Dispatch<React.SetStateAction<Component | undefined>>;
+  setShowPopup: React.Dispatch<React.SetStateAction<Component | undefined>>;
+}
+
+const Grid: React.FC<ICanvasGridProps> = ({
+                                            width,
+                                            height,
+                                            onDashboard,
+                                            onStorage,
+                                            create,
+                                            seeSwitchDashboard,
+                                            seeShowPopup,
+                                            setSwitchDashboard,
+                                            setShowPopup,
+                                            activeEl,
+                                            setActiveEl,
+                                            onWidget
+                                          }) => {
+  const adjustedWidth = useMemo(() => width - 15, [width]);
+  const adjustedHeight = useMemo(() => height - 15, [height]);
+  const params = useParams<{ id: string }>();
+  const [gridClass, setGridClass] = useState<GridClass | null>(null);
+  const [firstInit, setFirstInit] = useState<boolean>(false);
+  const [cellSize, setCellSize] = useState<number>(0);
+  const [coordsMenu, setCoordsMenu] = useState<null | { x: number, y: number }>(null);
+  const [coordsHover, setCoordsHover] = useState<null | {
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    status: 'success' | 'error'
+  }>(null);
+  const stateRef = useRef<any>(null);
+  stateRef.current = coordsHover;
+  const {count, increment} = useCounter(0)
+
+  const draggingWidgetRef = useRef<any | null>(null);
+  const draggingStorageRef = useRef<IStorageTemp | null>(null);
+  const dispatch = useAppDispatch();
+  const {isFullscreenMode} = useAppSelector((state) => state.common);
+  const {
+    draggingWidgetTemplate,
+    widgets,
+    createdDashboard,
+    draggingStorage,
+  } = useAppSelector((state) => state.dashboard);
+
+  const {data} = dashboardsAPI.useGetDashboardByIdQuery(params?.id as string);
+  const [getWidgetComponents] = widgetsAPI.useGetWidgetComponentsMutation();
+
+  const onAddWidgetHandle = useCallback(
+    (id: string, x: number, y: number, w: number, h: number) => {
+      if (!draggingWidgetRef.current) return;
+      const widget = {
+        id,
+        type: draggingWidgetRef.current.type,
+        preferredWidth: draggingWidgetRef.current.preferredWidth,
+        preferredHeight: draggingWidgetRef.current.preferredHeight,
+        name: draggingWidgetRef.current.name,
+        widgetTemplateId: draggingWidgetRef.current.widgetTemplateId ?? '',
+        widgetId: draggingWidgetRef.current?.widgetId ?? '',
+        x,
+        y,
+        w,
+        h,
+      };
+      dispatch(dashboardActions.addWidget(widget));
+    },
+    [dispatch]
+  );
+
+  const onUpdateWidgetHandle = useCallback(
+    (id: string, data: IObjectCords) => {
+      dispatch(dashboardActions.updateWidget({id, ...data}));
+    },
+    [dispatch]
+  );
+
+  const onSetCoords = useCallback((coords: { x: number; y: number } | null, values?: any) => {
+    setCoordsMenu(coords);
+    setActiveEl(values ? values : null);
+  }, []);
+
+  const onSetHover = (coords: { x: number; y: number; width: number; height: number } | null, isFail?: boolean) => {
+    const prev = {...stateRef.current};
+    if (coords === null) setCoordsHover(null);
+    if ((prev?.x !== coords?.x || prev?.y !== coords?.y) && typeof isFail === 'boolean') {
+      setCoordsHover({...coords, status: isFail ? 'error' : 'success'} as any);
+    } else if (coords === null || typeof isFail !== 'boolean') {
+      setCoordsHover(null);
+    }
+  };
+
+  const onSetStorage = useCallback(() => {
+    if (!draggingStorageRef.current) return;
+    dispatch(dashboardActions.setCurrentStorage(draggingStorageRef.current));
+    dispatch(dashboardActions.setView('EDIT_WIDGET_DATA'));
+  }, [dispatch]);
+
+  const onRemoveWidget = useCallback(() => {
+    if (activeEl) {
+      dispatch(dashboardActions.removeWidget(activeEl.id));
+      setActiveEl(null);
+      setCoordsMenu(null);
+      setShowPopup(undefined);
+      setSwitchDashboard(undefined);
+    }
+  }, [activeEl, dispatch]);
+
+  const onOpenComponents = () => {
+    setCoordsMenu(null)
+    setCoordsMenu(null)
+    dispatch(
+      appActions.setModalContent(
+        <ComponentsModal count={count} increment={increment} activeEl={activeEl} />
+      )
+    )
+  }
+
+  const onStorageConnect = useCallback(() => {
+    if (activeEl) {
+      onStorage();
+    }
+  }, [activeEl, onStorage]);
+
+  useEffect(() => {
+    if (activeEl?.widgetId || activeEl?.id) {
+      getWidgetComponents({
+        widgetId: activeEl?.widgetId || activeEl?.id,
+        variant: activeEl?.widgetId ? 'widget_templates' : 'widgets',
+      }).unwrap()
+        .then(({content}) => {
+
+          const switchDashboard = content.find((c) => c.name === 'switchDashboard');
+          const showPopup = content.find((c) => c.name === 'showPopup');
+          if (switchDashboard) setSwitchDashboard(switchDashboard);
+          if (showPopup) setShowPopup(showPopup);
+          dispatch(dashboardActions.setComponents(content));
+        });
+    }
+  }, [activeEl, getWidgetComponents]);
+
+  useEffect(() => {
+    draggingWidgetRef.current = draggingWidgetTemplate;
+  }, [draggingWidgetTemplate]);
+
+  useEffect(() => {
+    draggingStorageRef.current = draggingStorage;
+  }, [draggingStorage]);
+
+  useEffect(() => {
+    if (!create && data) {
+      let {rows, columns} = data;
+      if (createdDashboard?.rows) rows = Number(createdDashboard?.rows);
+      if (createdDashboard?.columns) columns = Number(createdDashboard?.columns);
+      if (!firstInit) {
+        const cellSize = adjustedWidth / columns;
+        const canvasHeight = rows * cellSize;
+        const canvas = new fabric.Canvas('grid', {width: adjustedWidth, height: canvasHeight});
+        const grid = new GridClass(canvas, draggingWidgetRef, onSetCoords, onSetHover);
+        canvas.selection = false;
+        grid.onAddHandler = onAddWidgetHandle;
+        grid.onUpdateWidgetHandle = onUpdateWidgetHandle;
+        grid.onSetStorage = onSetStorage;
+        grid.widgets = widgets;
+        grid.init(adjustedWidth, columns, rows);
+        setCellSize(grid.cellSize);
+        setGridClass(grid);
+        setFirstInit(true);
+        return;
+      }
+      if (!gridClass) return;
+      gridClass.widgets = widgets;
+      gridClass.viewOnly = isFullscreenMode;
+      gridClass.init(adjustedWidth, columns, rows);
+      setCellSize(gridClass.cellSize);
+    } else if (create && createdDashboard?.rows && createdDashboard?.columns) {
+      const rows = Number(createdDashboard?.rows);
+      const columns = Number(createdDashboard?.columns);
+      if (!firstInit) {
+        const cellSize = adjustedWidth / columns;
+        const canvasHeight = rows * cellSize;
+        const canvas = new fabric.Canvas('grid', {width: adjustedWidth, height: canvasHeight});
+        const grid = new GridClass(canvas, draggingWidgetRef, onSetCoords, onSetHover);
+        canvas.selection = false;
+        grid.onAddHandler = onAddWidgetHandle;
+        grid.onUpdateWidgetHandle = onUpdateWidgetHandle;
+        grid.onSetStorage = onSetStorage;
+        grid.widgets = widgets;
+        grid.init(adjustedWidth, columns, rows);
+        setCellSize(grid.cellSize);
+        setGridClass(grid);
+        setFirstInit(true);
+        return;
+      }
+      if (!gridClass) return;
+      gridClass.widgets = widgets;
+      gridClass.viewOnly = isFullscreenMode;
+      gridClass.init(adjustedWidth, columns, rows);
+      setCellSize(gridClass.cellSize);
+    }
+  }, [
+    adjustedWidth,
+    create,
+    createdDashboard?.columns,
+    createdDashboard?.rows,
+    data,
+    firstInit,
+    gridClass,
+    isFullscreenMode,
+    onAddWidgetHandle,
+    onSetCoords,
+    onSetHover,
+    onSetStorage,
+    onUpdateWidgetHandle,
+    widgets,
+  ]);
+
+  return (
+    <>
+      <PerfectScrollbar className="relative overflow-y-auto"
+                        style={{maxHeight: adjustedHeight + 15, width: adjustedWidth + 15}}>
+        <canvas className="relative border-r-dsl-gray-900 z-10" id="grid"></canvas>
+        {gridClass?.cellSize && widgets.map((widget: any) => (
+          <WidgetTemplateGrid key={widget.id} widget={widget} cellSize={cellSize}/>
+        ))}
+        {coordsMenu && (
+          <Menu
+            onClose={() => {
+              setCoordsMenu(null);
+              setShowPopup(undefined);
+              setSwitchDashboard(undefined);
+            }}
+            open
+            anchorReference="anchorPosition"
+            anchorPosition={{
+              left: coordsMenu.x,
+              top: coordsMenu.y,
+            }}
+            sx={{
+              '& .MuiPaper-root': {
+                backgroundColor: '#10161C',
+                borderRadius: '10px',
+                border: '1px solid white',
+                width: '250px',
+                pt: '0',
+              },
+            }}
+            elevation={0}
+          >
+            <OptionsMenuItem onClick={onRemoveWidget} sx={{height: '40px'}}>
+              <TypographyMontserrat500 sx={{fontSize: '14px'}}>Delete</TypographyMontserrat500>
+            </OptionsMenuItem>
+            <OptionsMenuItem sx={{height: '40px'}}>
+              <TypographyMontserrat500 sx={{fontSize: '14px'}}>Connect to Flowchart</TypographyMontserrat500>
+            </OptionsMenuItem>
+            <OptionsMenuItem onClick={onStorageConnect} sx={{height: '40px'}}>
+              <TypographyMontserrat500 sx={{fontSize: '14px'}}>Connect to Storage</TypographyMontserrat500>
+            </OptionsMenuItem>
+            <OptionsMenuItem onClick={onOpenComponents} sx={{height: '40px'}}>
+              <TypographyMontserrat500 sx={{fontSize: '14px'}}>Components</TypographyMontserrat500>
+            </OptionsMenuItem>
+          </Menu>
+        )}
+        {coordsHover && (
+          <RectLoading
+            height={coordsHover.height}
+            width={coordsHover.width}
+            status={coordsHover.status}
+            x={coordsHover.x}
+            widgetName={draggingWidgetRef?.current?.name ?? undefined}
+            y={coordsHover.y}
+          />
+        )}
+      </PerfectScrollbar>
+    </>
+  );
+};
+
+export const MemoGrid = React.memo(Grid);

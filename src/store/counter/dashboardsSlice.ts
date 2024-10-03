@@ -32,7 +32,7 @@ export const dashboardsSlice = createSlice({
     dashboardsGet: (state, action: PayloadAction<DashboardsData>) => {
       const { payload } = action;
       return (state = { ...payload });
-    }
+    },
   }
 });
 

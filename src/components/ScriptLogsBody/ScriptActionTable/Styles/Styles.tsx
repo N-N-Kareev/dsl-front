@@ -20,31 +20,5 @@ export const TableCellStyle = {
   borderColor: 'rgba(16, 22, 28, 0.50)'
 };
 
-export const BodyCellStyle = {
-  ...TableCellStyle,
-  height: '64px',
-  borderRadius: '0',
-  borderBottom: '4px solid'
-};
 
-export const CancelButtonStyle = {
-  display: 'flex',
-  width: '128px',
-  height: '24px',
-  minWidth: '128px',
-  minHeight: '24px',
-  maxWidth: '128px',
-  maxHeight: '24px',
-  borderRadius: '3px',
-  background: '#4170FF',
-  backdropFilter: 'blur(2px)'
-};
 
-export const TextButtonStyle = {
-  fontFamily: 'Montserrat',
-  fontSize: '12px',
-  fontStyle: 'normal',
-  fontWeight: '500',
-  color: '#FFF',
-  textTransform: 'none'
-};

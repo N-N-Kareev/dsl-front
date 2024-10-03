@@ -11,7 +11,7 @@ export const Loading = (): JSX.Element => {
         alignItems: 'center'
       }}
     >
-      <span className='loader'></span>
+      <CircularProgress/>
     </Stack>
   );
 };

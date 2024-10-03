@@ -4,7 +4,6 @@ import { GeneralSubHeader } from '@/src/components/GeneralPageComponents/General
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Grid, Stack } from '@mui/material';
 import { useEffect } from 'react';
-
 import GeneralPageTable from '@/src/components/GeneralPageComponents/GeneralPageTable/GeneralPageTable';
 import { generalTableData } from './const';
 
@@ -12,7 +11,6 @@ import GeneralPagePieChart from '@/src/components/GeneralPageComponents/GeneralP
 import GeneralPageBarChart from '@/src/components/GeneralPageComponents/GeneralPageBarChart/GeneralPageBarChart';
 import { store } from '@/src/store/store';
 import { getCompany } from '@/src/store/actions/getCompany';
-import { Company } from '@/src/store/counter/companySlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { getUser } from '@/src/store/actions/getUser';
@@ -28,6 +26,7 @@ export default function GeneralPage(): JSX.Element {
 
   const user: User = useSelector((state: State) => state.user);
   const company = useSelector((state: State) => state.company);
+
   return (
     <>
       <Grid
@@ -133,40 +132,7 @@ export default function GeneralPage(): JSX.Element {
               height: '100%'
             }}
           >
-            <Grid
-              display={'grid'}
-              gridTemplateRows={'44px 1fr'}
-              sx={{
-                backgroundColor: '#10161C80',
-                borderRadius: '14px',
-                overflow: 'hidden'
-              }}
-            >
-              <Stack
-                flexDirection={'row'}
-                sx={{
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-              >
-                <TypographyMontserrat500 fontSize={'20px'}>
-                  {'Table'}
-                </TypographyMontserrat500>
-              </Stack>
-              <Stack
-                flexDirection={'row'}
-                sx={{
-                  overflowY: 'auto',
-                  scrollbarWidth: 'none',
-                  msOverflowStyle: 'none',
-                  '&::-webkit-scrollbar': {
-                    display: 'none'
-                  }
-                }}
-              >
-                <GeneralPageTable generalTableData={generalTableData} />
-              </Stack>
-            </Grid>
+            <GeneralPageTable generalTableData={generalTableData}/>
             <Stack
               sx={{
                 height: '100%',

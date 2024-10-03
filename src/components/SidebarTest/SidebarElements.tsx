@@ -201,7 +201,7 @@ export const SidebarItems = (
                           children: []
                         },
                         {
-                          href: '/404',
+                          href: `/dashboards/create?departmentId=${item.id}`,
                           icon: <AddWidgetIcon />,
                           title: 'Create a dashboard',
                           children: []

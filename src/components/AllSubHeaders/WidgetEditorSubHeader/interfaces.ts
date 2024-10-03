@@ -23,6 +23,7 @@ export interface Props {
   widgetTemplateFiles: WidgetTemplateFileContent;
   departmentId: string | null;
   openInfoModal: boolean;
+  openMappingEditor: () => void,
   setOpenInfoModal: React.Dispatch<React.SetStateAction<boolean>>;
   isNew:boolean
 }

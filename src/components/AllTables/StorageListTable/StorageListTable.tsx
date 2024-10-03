@@ -1,5 +1,4 @@
 import {
-  BlueLink,
   TableCellLeft,
   TableCellRight,
   TableCellStyled,
@@ -10,16 +9,16 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { Stack, TableBody, TableContainer, TableHead } from '@mui/material';
 import { ChartOutlinedIcon } from '@/public/icons/widgets/ChartOutlined.icon';
-import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Storage } from '@/src/store/counter/storagesSlice';
 import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
-import Link from 'next/link';
 
 export const StorageListTable = ({
   dataPage,
+                                   onStorageClose,
   departmentId
 }: {
   departmentId: string;
+  onStorageClose?(row: Storage): void;
   dataPage: Storage[] | null;
 }): JSX.Element => {
   return (
@@ -122,7 +121,10 @@ export const StorageListTable = ({
               >
                 <TableCellStyled>
                   <Stack
-                    direction={'row'}
+                    direction={'row'} onClick={() => {
+                      if (onStorageClose)
+                        onStorageClose(row)
+                  }}
                     sx={{
                       alignItems: 'center',
                       gap: '6px',
@@ -130,19 +132,6 @@ export const StorageListTable = ({
                     }}
                   >
                     <ChartOutlinedIcon />
-                    {/* <BlueLink
-                      href={sanitizePath(
-                        `/viewing_dashboard_page/1?departmentId=${departmentId}`
-                      )}
-                    >
-                      {row.name}
-                    </BlueLink> */}
-                    <Link
-                      href={sanitizePath(
-                        `/viewing_dashboard_page/1?departmentId=${departmentId}`
-                      )}
-                      style={{ textDecoration: 'none' }}
-                    >
                       <TypographyMontserrat500
                         sx={{
                           fontSize: '16px',
@@ -153,7 +142,6 @@ export const StorageListTable = ({
                       >
                         {row.name}
                       </TypographyMontserrat500>
-                    </Link>
                   </Stack>
                 </TableCellStyled>
                 <TableCellStyled

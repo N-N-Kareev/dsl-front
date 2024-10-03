@@ -249,7 +249,6 @@ export const EditConfigurationComponents = (
                         borderRadius: '6px',
                         padding: '14px',
                         backgroundColor: '#FFFFFF26',
-                        maxHeight: '227px'
                       }}
                     >
                       <Stack

@@ -1,0 +1,161 @@
+import React from 'react';
+import {DetailedIcon} from '@/assets/icons';
+import {
+  DashboardGridConfigurationModal
+} from '@/src/components/Dashboards/DashboardGridConfigurationModal/DashboardGridConfigurationModal';
+import {useParams, useRouter, useSearchParams} from 'next/navigation';
+import {useAppDispatch, useAppSelector} from "@/src/hooks/typedAsyncThunk";
+import {dashboardsAPI} from "@/src/store/api/dashboardsAPI";
+import {appActions} from "@/src/store/slices/app.slice";
+import {Button} from '@/src/components/UI/Button/Button';
+import {DashboardSettingsModal} from "@/src/components/Modal/DashboardSettingsModal/DashboardSettingsModal";
+import {dashboardActions} from "@/src/store/slices/dashboard.slice";
+import {RemoveModal} from "@/src/components/Modal/DashboardsModal/RemoveModal";
+import {sanitizePath} from "@/src/helpers/basePrefix";
+
+export const DetailedDropdown = ({create}: { create?: boolean }) => {
+  const dispatch = useAppDispatch();
+  const router = useRouter();
+  const {createdDashboard} = useAppSelector((state) => state.dashboard);
+  const [isOpen, setIsOpen] = React.useState<boolean>(false);
+  const params = useParams<{ id: string }>();
+  const dashboardId = params?.id as string;
+
+  const {data: dashboard} = dashboardsAPI.useGetDashboardByIdQuery(dashboardId);
+  const [deleteDashboard] = dashboardsAPI.useDeleteDashboardByIdMutation();
+  const searchParams = useSearchParams()
+  const department = searchParams.get('departmentId');
+
+  const onUpdateDashboardSubmit = async (values: any) => {
+
+    try {
+      dispatch(dashboardActions.setCreatedDashboard({
+        ...createdDashboard,
+        name: values.name,
+        description: values.description,
+        file: values.file,
+        groupId: values.groupId,
+        columns: values.columns,
+        rows: values.rows,
+        ...(values.modalWidth
+          && {
+            modalWidth: values.modalWidth
+          }),
+        ...(values.modalHeight
+          && {
+            modalHeight: values.modalHeight
+          }),
+      }))
+
+    } catch (e) {
+    }
+  };
+
+  const onDescriptionModalOpen = () => {
+
+    dispatch(
+      appActions.setModalContent(
+        <DashboardSettingsModal
+          initialValues={dashboard || createdDashboard}
+          departmentId={department ?? undefined}
+          onSubmit={async (values) => {
+
+            await onUpdateDashboardSubmit({
+              ...dashboard,
+              ...createdDashboard,
+              groupId: values.group?.id ?? null,
+              name: values.name ?? '',
+              description: values.description ?? '',
+              file: values.file ?? null
+            })
+          }
+          }
+        />
+      )
+    );
+  };
+
+  const onScaleConfigurationModalOpen = () => {
+
+    dispatch(
+      appActions.setModalContent(
+        <DashboardGridConfigurationModal
+          initialValues={dashboard || createdDashboard ? {
+            columns: createdDashboard?.columns ?? dashboard?.columns ?? 0,
+            rows: createdDashboard?.rows ?? dashboard?.rows ?? 0,
+            modalHeight: createdDashboard?.modalHeight ?? dashboard?.modalHeight ?? 0,
+            modalWidth: createdDashboard?.modalWidth ?? dashboard?.modalWidth ?? 0
+          } : undefined}
+          onSubmit={(values) => {
+
+            onUpdateDashboardSubmit({
+              ...dashboard,
+              ...createdDashboard,
+              columns: values.columns,
+              rows: values.rows,
+              ...(values.modalWidth
+                && {
+                  modalWidth: values.modalWidth
+                }),
+              ...(values.modalHeight
+                && {
+                  modalHeight: values.modalHeight
+                }),
+            })
+          }
+          }
+        />
+      )
+    );
+  };
+
+  const onDeleteClick = async () => {
+    const department = searchParams.get('departmentId');
+
+    if (department) {
+      dispatch(
+        appActions.setModalContent(
+          <RemoveModal onSuccess={async () => {
+            await deleteDashboard(dashboardId);
+            router.push(sanitizePath(`/dashboards?departmentId=${department}`))
+          }}
+          />
+        )
+      )
+    }
+
+  };
+
+  const onMouseEnter = () => {
+    setIsOpen(true);
+  };
+  const onMouseLeave = () => {
+    setIsOpen(false);
+  };
+
+  return (
+    <div className="relative z-50">
+      <div className="relative z-10" onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+        <Button icon={DetailedIcon}/>
+      </div>
+      {isOpen ? (
+        <div
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={onMouseLeave}
+          className="absolute left-0 top-full px-1.5 py-3 bg-black rounded-lg border border-white border-opacity-10 text-sm min-w-56"
+        >
+          <button className="py-3 !px-4 active-option w-full text-left" onClick={onDescriptionModalOpen}>
+            Description
+          </button>
+          <button className="py-3 !px-4 active-option w-full text-left" onClick={onScaleConfigurationModalOpen}>
+            Scale Configuration
+          </button>
+          {!create ?
+            <button disabled={create} className="py-3 !px-4 active-option w-full text-left" onClick={onDeleteClick}>
+              Remove
+            </button> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+};

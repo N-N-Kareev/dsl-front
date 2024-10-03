@@ -71,7 +71,7 @@ const DepartmentSubElementsConstructor = ({
           subElements: []
         },
         {
-          path: '/404',
+          path: `/dashboards/create?departmentId=${departmentItem.id}`,
           icon: <AddWidgetIcon />,
           title: 'Create a dashboard',
           position: 2,

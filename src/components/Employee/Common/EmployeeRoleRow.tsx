@@ -51,7 +51,7 @@ export const EmployeeRoleRow = (props: EmployeeRoleRowProps) => {
       name: 'Remove',
       function: async () => {
         await deleteRole(roleId);
-        store.dispatch(getRoles(departmentId));
+        store.dispatch(getRoles(departmentId))
       }
     }
   ];

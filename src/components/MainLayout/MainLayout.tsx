@@ -4,10 +4,11 @@ import { Header } from '@/src/components/Header/Header';
 
 import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
 import { ReactNode, useState } from 'react';
-import { SidebarProcedural } from '@/src/components/SidebarProcedural/SidebarProcedural';
 import { Stack } from '@mui/material';
 import CustomizedSnackbars from '../Snackbar/Snackbar';
 import { Sidebar } from '../SidebarTest/Sidebar';
+import {useAppSelector} from "@/src/hooks/typedAsyncThunk";
+import { Modal } from '../Modal/Modal';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -16,6 +17,7 @@ interface MainLayoutProps {
 
 export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
   const [barOpen, setBarOpen] = useState<boolean>(true);
+  const { modalContent } = useAppSelector((state) => state.common);
 
   const openSearchPath = [
     '/activities',
@@ -63,12 +65,13 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
           flexDirection={'column'}
           sx={{
             height: 'calc(100vh - 81px)',
-            width: `calc(100vw - ${barOpen ? '310px' : '120px'})`
+            width: '100%'
           }}
         >
           <CustomizedSnackbars>{children}</CustomizedSnackbars>
         </Stack>
       </ContentWrapper>
+      {modalContent ? <Modal>{modalContent}</Modal> : null}
     </WrapperBox>
   );
 };

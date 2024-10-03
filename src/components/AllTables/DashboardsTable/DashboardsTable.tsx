@@ -15,12 +15,10 @@ import {
 } from '@/src/styles/muiStyledGlobal';
 import { TableBody, TableContainer, TableHead } from '@mui/material';
 import { TextIcon } from '@/public/icons/Text.icon';
-import { QuestionIcon } from '@/public/icons/Question.icon';
 import { titles } from './constants';
 import { useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
-import { GridModal } from '../../AllModals/GridModal/GridModal';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 import { Dashboard } from '@/src/store/counter/dashboardsSlice';
 import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
@@ -125,17 +123,9 @@ export const DashboardsTable = ({
                 sx={{ height: '64px' }}
               >
                 <TableCellStyled sx={{ width: '17%', padding: '0 0 0 37px' }}>
-                  {/* <BlueLink
-                    padding='24px'
-                    href={sanitizePath(
-                      `/viewing_dashboard_page/1?departmentId=${departmentId}`
-                    )}
-                  >
-                    {row.name}
-                  </BlueLink> */}
                   <Link
                     href={sanitizePath(
-                      `/viewing_dashboard_page/1?departmentId=${departmentId}`
+                      `/dashboards/${row.id}?departmentId=${departmentId}`
                     )}
                     style={{ textDecoration: 'none' }}
                   >
@@ -161,7 +151,9 @@ export const DashboardsTable = ({
                   </SmallIconButton>
                   {openedDescriptionIndex === index && (
                     <DescriptionModal
+                      name={row.name}
                       title={row.description}
+                      logoUrl={row?.logoUrl ?? undefined}
                       openDescriptionModal={true}
                       handleDescriptionModal={handleDescriptionClose}
                     />
@@ -177,15 +169,7 @@ export const DashboardsTable = ({
                       color: '#D3D6E7'
                     }}
                   >
-                    {formatedDate(row.createdTimestamp)}
-                  </TypographyMontserrat500>
-                  <TypographyMontserrat500
-                    sx={{
-                      fontSize: '16px',
-                      color: '#D3D6E7'
-                    }}
-                  >
-                    {formatedTime(row.createdTimestamp)}
+                    {formatedDate(row.createdTimestamp, 'DD/MM/YYYY')}
                   </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
@@ -195,12 +179,7 @@ export const DashboardsTable = ({
                   <TypographyMontserrat500
                     sx={{ fontSize: '16px', color: '#D3D6E7' }}
                   >
-                    {formatedDate(row.lastModifiedTimestamp)}
-                  </TypographyMontserrat500>
-                  <TypographyMontserrat500
-                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
-                  >
-                    {formatedTime(row.lastModifiedTimestamp)}
+                    {formatedDate(row.lastModifiedTimestamp, 'DD/MM/YYYY')}
                   </TypographyMontserrat500>
                 </TableCellStyled>
                 <TableCellStyled
@@ -225,36 +204,6 @@ export const DashboardsTable = ({
                 </TableCellStyled>
                 <TableCellStyled
                   align='center'
-                  sx={{ width: '10.5%' }}
-                >
-                  <GridBox>
-                    <NumberBox>{row.rows}</NumberBox>
-                    <TypographyMontserrat500
-                      sx={{ fontSize: '16px', color: '#D3D6E7' }}
-                    >
-                      x
-                    </TypographyMontserrat500>
-                    <NumberBox>{row.columns}</NumberBox>
-                    <IconButtonWithoutBackground
-                      onClick={() => {
-                        handleGridOpen(index);
-                      }}
-                      disableTouchRipple={true}
-                    >
-                      <QuestionIcon />
-                    </IconButtonWithoutBackground>
-                    {openedGridIndex === index && (
-                      <GridModal
-                        x={row.rows}
-                        y={row.columns}
-                        openGridModal={true}
-                        handleGridModal={handleGridClose}
-                      />
-                    )}
-                  </GridBox>
-                </TableCellStyled>
-                <TableCellStyled
-                  align='center'
                   sx={{ width: '14%' }}
                 >
                   <GridBox>
@@ -263,7 +212,7 @@ export const DashboardsTable = ({
                         disableTouchRipple={true}
                         sx={{ cursor: 'auto' }}
                       >
-                        <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+                        <TypographyMontserrat500 sx={{ fontSize: '16px', lineHeight: '14px' }}>
                           {row.widgetCount}
                         </TypographyMontserrat500>
                       </IconButtonWithoutBackground>

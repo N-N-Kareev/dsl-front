@@ -4,7 +4,7 @@ import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
 import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
 import { Button, Menu } from '@mui/material';
 import { Box } from '@mui/system';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import DisplaysOption from './DisplaysOption/DisplaysOption';
 import WidgetConfigurationModal from '../../../AllModals/WidgetConfigurationModal/WidgetConfigurationModal';
 import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
@@ -12,6 +12,7 @@ import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Props } from './interfaces';
 
 const WidgetEditorOptions = ({
+                               openMappingEditor,
   marginRight,
   displaysOption,
   setDisplaysOption,
@@ -29,10 +30,12 @@ const WidgetEditorOptions = ({
   isNew,
   handleSave,
   checkName,
+  onDelete,
   setCheckName
 }: Props) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
+
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
   };
@@ -125,7 +128,7 @@ const WidgetEditorOptions = ({
         sx={{
           '& .MuiPaper-root': {
             backgroundColor: 'rgba(16, 22, 28)',
-            width: '190px',
+            width: '210px',
             borderRadius: '10px',
             border: '1px solid rgba(255, 255, 255, 0.15)',
             padding: '6px 6px'
@@ -173,9 +176,17 @@ const WidgetEditorOptions = ({
             setDisplaysOption={setDisplaysOption}
           />
         </OptionsMenuItem>
-        <OptionsMenuItem disabled>
+        <OptionsMenuItem onClick={onDelete} >
           <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
             Remove
+          </TypographyMontserrat500>
+        </OptionsMenuItem>
+        <OptionsMenuItem onClick={() => {
+          handleClose()
+          openMappingEditor()
+        }} >
+          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+            Add Mapping Inputs
           </TypographyMontserrat500>
         </OptionsMenuItem>
       </Menu>

@@ -1,19 +1,20 @@
-import { Box, Modal, Typography } from '@mui/material';
+import {Box, Modal, Typography} from '@mui/material';
 
-import { Props } from './interfaces';
+import {Props} from './interfaces';
 
-import { CrossIcon } from '@/public/icons/Cross.icon';
-import { PictureIcon } from '@/public/icons/Picture.icon';
+import {CrossIcon} from '@/public/icons/Cross.icon';
+import {PictureIcon} from '@/public/icons/Picture.icon';
 
-import { StyledBackdrop } from '@/public/style';
-import { BlueButton } from '@/src/styles/muiStyledGlobal';
-import { Stack } from '@mui/system';
+import {StyledBackdrop} from '@/public/style';
+import {BlueButton} from '@/src/styles/muiStyledGlobal';
+import {Stack} from '@mui/system';
 
 export const DescriptionModal = ({
-  title,
-  openDescriptionModal,
-  handleDescriptionModal
-}: Props): JSX.Element => {
+                                   title,
+                                   openDescriptionModal,
+                                   logoUrl,
+                                   handleDescriptionModal
+                                 }: Props): JSX.Element => {
   return (
     <Modal
       open={openDescriptionModal}
@@ -29,8 +30,8 @@ export const DescriptionModal = ({
           left: '50%',
           transform: 'translate(-50%, -50%)',
           width: '480px',
-          height: '431px',
-
+          justifyContent: 'space-between',
+          gap: 4,
           padding: '24px',
           border: '1px solid rgba(255, 255, 255, 0.15)',
           background: 'linear-gradient(72deg, #0A0F18 0%, #373B44 100%)',
@@ -59,10 +60,10 @@ export const DescriptionModal = ({
             disableTouchRipple={true}
             onClick={handleDescriptionModal}
           >
-            <CrossIcon />
+            <CrossIcon/>
           </BlueButton>
         </Box>
-        <Box
+        {logoUrl ? <Box
           sx={{
             display: 'flex',
             justifyContent: 'center',
@@ -70,12 +71,14 @@ export const DescriptionModal = ({
             width: '100%',
             height: '183px',
             borderRadius: '6px',
+            backgroundImage: `url(${logoUrl})`,
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'center',
+            backgroundSize: 'contain',
             backgroundColor: 'rgba(255, 255, 255, 0.15)',
-            margin: '34px 0 28px 0'
           }}
         >
-          <PictureIcon />
-        </Box>
+        </Box> : null}
         <Box
           sx={{
             display: 'flex',
@@ -97,7 +100,7 @@ export const DescriptionModal = ({
               color: '#FFF'
             }}
           >
-            {title}
+            {!!title ? title : 'No description'}
           </Typography>
         </Box>
       </Stack>

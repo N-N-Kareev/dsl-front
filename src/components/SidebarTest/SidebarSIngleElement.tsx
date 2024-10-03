@@ -37,7 +37,6 @@ export const SidebarSingleElement = ({
     'Dashboard 1 (Agreements)',
     'Dashboard 2 (Transacrion)',
     'Create a template',
-    'Create a dashboard',
     'Create storage',
     'Library'
   ];

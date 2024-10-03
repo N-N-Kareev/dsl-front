@@ -1,4 +1,3 @@
-import { UpdatedRole } from '../components/AllSubHeaders/AccessSettingsSubHeader/interfaces';
 import { openSnackBarAction } from '../store/actions/openSnackBar';
 import { SnackType } from '../store/counter/snackBarSlice';
 import { store } from '../store/store';
@@ -8,7 +7,6 @@ export const deleteRole = async (
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem('accessToken');
-  const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   if (!accessToken) {
     //window.open(redirectUrl);

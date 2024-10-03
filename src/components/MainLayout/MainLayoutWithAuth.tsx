@@ -54,11 +54,13 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
+
   useEffect(() => {
-    if (user.roleId) {
+    if (user?.roleId) {
       store.dispatch(getUserRole(user.roleId));
     }
   }, [user]);
+
   useEffect(() => {
     if (status === 'authenticated' && session) {
       sessionStorage.setItem('accessToken', session?.user.access_token);
@@ -72,6 +74,7 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.expires, status]);
+
   if (status === 'loading' || isLoading) {
     return <Loading />;
   }
