@@ -3,9 +3,8 @@
 const isProd = process.env.NODE_ENV === 'production'
 
 const nextConfig = {
+  output: "standalone",
   assetPrefix: isProd ? '/lowcode/' : undefined,
-  // basePath: '/lowcode',
-  //don't delete this line ^^^^
   reactStrictMode: false,
   compiler: {
     styledComponents: {

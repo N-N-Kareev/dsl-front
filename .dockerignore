@@ -1,0 +1,7 @@
+
+node_modules
+.next
+Dockerfile
+dsl_front.tar
+deploy.sh
+.git
