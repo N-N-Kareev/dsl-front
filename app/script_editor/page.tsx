@@ -2,15 +2,7 @@
 
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { Box, Grid, Stack } from '@mui/material';
-import {
-  ChangeEvent,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  MouseEvent,
-  useState,
-  MouseEventHandler
-} from 'react';
+import { ChangeEvent, useEffect, useLayoutEffect, useState } from 'react';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
@@ -27,7 +19,6 @@ import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarR
 import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
 import { createScriptFile } from '@/src/store/actions/createScriptFile';
 import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
-import { updateScriptFile } from '@/src/requests/updateScriptFile';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
 import { TabScriptItem } from './interfaces';
@@ -40,7 +31,6 @@ const ScriptEditor = () => {
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
   const [currentPath, setCurrentPath] = useState('/');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
-  const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
   const scriptList = useSelector((state: State) => state.scriptList);
   let scriptInfo = scriptList.find((item) => item.id === currentId);
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
@@ -66,7 +56,6 @@ const ScriptEditor = () => {
     const data = await getCurrentScript(currentId);
     const scriptExist = openScripts.find((item) => item.id === currentId);
 
-    // Проверяем, определён ли scriptInfo перед его использованием
     let scriptInfo = scriptList.find((item) => item.id === currentId);
     if (!scriptInfo) return;
 
@@ -227,31 +216,7 @@ const ScriptEditor = () => {
 
   const jsContentChange = (value: string) => {
     setJsContent(value);
-    if (!scriptInfo?.name) return;
-
-    if (timerId) {
-      clearTimeout(timerId);
-    }
-    const newTimerId = setTimeout(() => {
-      updateScriptFile(
-        jsContent,
-        scriptInfo?.name,
-        scriptDraft.sourceId || scriptDraft.draftId,
-        scriptInfo?.path,
-        scriptDraft.draftId
-      );
-    }, 50);
-
-    setTimerId(newTimerId);
   };
-
-  useEffect(() => {
-    return () => {
-      if (timerId) {
-        clearTimeout(timerId);
-      }
-    };
-  }, [timerId]);
 
   useEffect(() => {
     if (departmentId) {
@@ -283,6 +248,8 @@ const ScriptEditor = () => {
         openInfoModal={openInfoModal}
         setOpenInfoModal={setOpenInfoModal}
         isNew={true}
+        scriptInfo={scriptInfo}
+        scriptDraft={scriptDraft}
       />
       <Box
         sx={{

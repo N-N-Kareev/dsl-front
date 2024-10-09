@@ -6,7 +6,6 @@ import { Box, Grid, Stack } from '@mui/material';
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
-import { DocumentRegularIcon } from '@/public/icons/DocumentRegular.icon';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { store } from '@/src/store/store';
 import { getScriptOne } from '@/src/store/actions/getScriptOne';
@@ -15,12 +14,9 @@ import { State } from '@/src/store/initialState';
 import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
 import { addScriptFile } from '@/src/requests/addScriptFile';
 import { getCurrentScript } from '@/src/requests/getCurrentScript';
-import { updateScriptFile } from '@/src/requests/updateScriptFile';
 import { createScriptFile } from '@/src/store/actions/createScriptFile';
 import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
-import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { addScript } from '@/src/store/counter/scriptListSlice';
-import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
 import { TabScriptItem } from '../script_editor/interfaces';
@@ -35,7 +31,6 @@ export default function EditScript() {
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
   const [currentPath, setCurrentPath] = useState('/');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
-  const [timerId, setTimerId] = useState<NodeJS.Timeout | null>(null);
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
 
@@ -181,34 +176,7 @@ export default function EditScript() {
 
   const jsContentChange = (value: string) => {
     setJsContent(value);
-    if (!scriptInfo?.name) return;
-
-    if (timerId) {
-      clearTimeout(timerId);
-    }
-    const newTimerId = setTimeout(() => {
-      updateScriptFile(
-        jsContent,
-        scriptInfo?.name,
-        scriptDraft.sourceId,
-        scriptInfo?.path,
-        scriptDraft.draftId
-      );
-
-      store.dispatch(
-        openSnackBarAction(SnackType.success, 'File updated', true)
-      );
-    }, 500);
-
-    setTimerId(newTimerId);
   };
-  useEffect(() => {
-    return () => {
-      if (timerId) {
-        clearTimeout(timerId);
-      }
-    };
-  }, [timerId]);
 
   useEffect(() => {
     return () => {
@@ -225,6 +193,8 @@ export default function EditScript() {
         openInfoModal={openInfoModal}
         setOpenInfoModal={setOpenInfoModal}
         isNew={false}
+        scriptInfo={scriptInfo}
+        scriptDraft={scriptDraft}
       />
       <Box
         sx={{
