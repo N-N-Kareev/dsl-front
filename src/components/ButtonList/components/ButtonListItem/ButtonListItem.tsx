@@ -62,7 +62,7 @@ export const ButtonListItem = ({
         createFile={createFile}
       />
     ))
-  ) : transformed.type ? (
+  ) : transformed?.type ? (
     <div style={{ position: 'relative' }}>
       <ListItemButton
         onClick={handleClick}
@@ -97,7 +97,7 @@ export const ButtonListItem = ({
               currentPath === transformed.breadСrumbs ? '#10161C90' : ''
           }}
         >
-          {transformed.name}
+          {transformed?.name}
         </TypographyMontserrat500>
         <ListItemIcon></ListItemIcon>
       </ListItemButton>
@@ -314,7 +314,7 @@ export const ButtonListItem = ({
         <ListItemIcon>
           <PythonFileIcon />
           <TypographyMontserrat500 sx={{ fontSize: '14px', ml: '4px' }}>
-            {transformed.name}
+            {transformed?.name}
           </TypographyMontserrat500>
         </ListItemIcon>
       </ListItemButton>
