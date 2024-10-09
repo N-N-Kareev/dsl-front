@@ -3,7 +3,6 @@
 import { Stack, Typography } from '@mui/material';
 import { Box } from '@mui/system';
 import ScriptEditorOptions from './Buttons/ScriptEditorOptions/ScriptEditorOptions';
-import ScriptEditorCollaboration from './Buttons/ScriptEditorCollaboration/ScriptEditorCollaboration';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import {
   BackMUIButton,
@@ -21,6 +20,7 @@ import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { ScriptEditorSubHeaderProps } from './interfaces';
 import { useRouter } from 'next/navigation';
+import { updateScriptFile } from '@/src/requests/updateScriptFile';
 
 const ScriptEditorSubHeader = ({
   pageName,
@@ -28,9 +28,10 @@ const ScriptEditorSubHeader = ({
   editMode = false,
   openInfoModal,
   setOpenInfoModal,
-  isNew
+  isNew,
+  scriptInfo,
+  scriptDraft
 }: ScriptEditorSubHeaderProps) => {
-  const scriptDraft = useSelector((state: State) => state.scriptDraft);
   const [name, setName] = useState<string>('');
   const [checkName, setCheckName] = useState<boolean>(false);
 
@@ -69,6 +70,18 @@ const ScriptEditorSubHeader = ({
   }, [groups, scriptDraft]);
 
   const router = useRouter();
+
+  const handleSaveName = async () => {
+    if (!name) {
+      setCheckName(true);
+      store.dispatch(
+        openSnackBarAction(SnackType.warning, 'Enter a script name!', true)
+      );
+    } else {
+      setOpenInfoModal(false);
+    }
+  };
+
   const handleSave = async () => {
     if (!name) {
       setCheckName(true);
@@ -76,6 +89,14 @@ const ScriptEditorSubHeader = ({
         openSnackBarAction(SnackType.warning, 'Enter a script name!', true)
       );
     } else {
+      updateScriptFile(
+        content,
+        scriptInfo?.name,
+        scriptDraft.sourceId || scriptDraft.draftId,
+        scriptInfo?.path,
+        scriptDraft.draftId
+      );
+
       const id = await updateScriptDraft(
         name,
         scriptDraft.draftId,
@@ -83,13 +104,13 @@ const ScriptEditorSubHeader = ({
         scriptDraft.draftId,
         description
       );
-      // console.log('updateScriptDraft', id);
       setOpenInfoModal(false);
       if (id?.sourceId) {
         store.dispatch(getScriptOne(id.sourceId));
       }
     }
   };
+
   return (
     <Box
       sx={{
@@ -125,7 +146,8 @@ const ScriptEditorSubHeader = ({
           description={description}
           setDescription={setDescription}
           isNew={isNew}
-          handleSave={handleSave}
+          // handleSave={handleSave}
+          handleSave={handleSaveName}
           checkName={checkName}
           setCheckName={setCheckName}
         />
