@@ -17,8 +17,8 @@ export const LogoutModal = ({
   const logout = async () => {
     const logout = String(process.env.NEXT_PUBLIC_LOGOUT);
     sessionStorage.clear();
-    signOut();
-    // await keycloakSessionLogOut();
+    // signOut();
+    await keycloakSessionLogOut();
     window.location.href = logout;
   };
   return (

@@ -89,24 +89,26 @@ const ScriptEditorSubHeader = ({
         openSnackBarAction(SnackType.warning, 'Enter a script name!', true)
       );
     } else {
-      updateScriptFile(
-        content,
-        scriptInfo?.name,
-        scriptDraft.sourceId || scriptDraft.draftId,
-        scriptInfo?.path,
-        scriptDraft.draftId
-      );
-
-      const id = await updateScriptDraft(
-        name,
-        scriptDraft.draftId,
-        groupId,
-        scriptDraft.draftId,
-        description
-      );
-      setOpenInfoModal(false);
-      if (id?.sourceId) {
-        store.dispatch(getScriptOne(id.sourceId));
+      if (scriptDraft.draftId || scriptDraft.sourceId) {
+        await updateScriptFile(
+          content,
+          scriptInfo?.name,
+          scriptDraft.sourceId || scriptDraft.draftId,
+          scriptInfo?.path,
+          scriptDraft.draftId
+        );
+        const id = await updateScriptDraft(
+          name,
+          scriptDraft.draftId,
+          groupId,
+          description
+        );
+        setOpenInfoModal(false);
+        if (id?.sourceId) {
+          store.dispatch(getScriptOne(id.sourceId));
+        }
+      } else {
+        console.log('пупупупу');
       }
     }
   };

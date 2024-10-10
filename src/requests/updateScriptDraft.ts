@@ -6,7 +6,6 @@ export const updateScriptDraft = async (
   name: string,
   draftId: string,
   groupId: string,
-  currentDraft?: string,
   description?: string
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
