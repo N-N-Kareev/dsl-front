@@ -1,4 +1,5 @@
 'use client';
+import { isProduction } from '@/src/helpers/isProduction';
 import { getCompany } from '@/src/store/actions/getCompany';
 import { getDepartments } from '@/src/store/actions/getDepartments';
 import { getUser } from '@/src/store/actions/getUser';
@@ -32,11 +33,11 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== 'production') {
+    if (!isProduction()) {
       setSlicedPathname(pathname);
     }
 
-    if (process.env.NODE_ENV === 'production') {
+    if (isProduction()) {
       setSlicedPathname(pathname.replace('/lowcode', ''));
     }
   }, [pathname]);

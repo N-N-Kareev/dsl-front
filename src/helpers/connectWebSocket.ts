@@ -1,6 +1,7 @@
+import { isProduction } from '@/src/helpers/isProduction';
 import { PopupProps } from "../models/IDashboard";
 
-let wsUrl = process.env.NODE_ENV === 'production' ? 'wss://app.wizquant.com/lowcode/dashboard-service' : 'ws://app.wizquant.com/lowcode/dashboard-service';
+let wsUrl = isProduction() ? 'wss://app.wizquant.com/lowcode/dashboard-service' : 'ws://app.wizquant.com/lowcode/dashboard-service';
 
 const connectWebSocket = (sessionId: string, apiKey: string, switchDashboard: (data: any) => void, showWidgetInPopup: (data: PopupProps) => void) => {
   let url = `${wsUrl}/ws/dashboard_sessions/${sessionId}/dashboard`;

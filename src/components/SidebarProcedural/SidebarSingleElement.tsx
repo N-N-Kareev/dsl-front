@@ -1,5 +1,6 @@
 'use client';
 
+import { isProduction } from '@/src/helpers/isProduction';
 import { TypographyMontserrat400 } from '@/src/styles/muiStyledGlobal';
 import { Button, Stack } from '@mui/material';
 import { SidebarElementInterface } from './interfaces';
@@ -84,11 +85,11 @@ export const SidebarSingleElement = ({
   const router = useRouter();
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== 'production') {
+    if (!isProduction()) {
       setSlicedPathName(pathname);
     }
 
-    if (process.env.NODE_ENV === 'production') {
+    if (isProduction()) {
       setSlicedPathName(pathname.replace('/lowcode', ''));
     }
   }, [pathname, sidebarElement]);

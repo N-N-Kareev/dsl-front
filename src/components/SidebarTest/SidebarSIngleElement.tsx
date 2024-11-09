@@ -1,3 +1,4 @@
+import { isProduction } from '@/src/helpers/isProduction';
 import { Box, Stack } from '@mui/system';
 import { SidebarElementsInteraface } from './SidebarElements';
 import Link from 'next/link';
@@ -52,11 +53,11 @@ export const SidebarSingleElement = ({
   }, [departmentId, item]);
   const [slicedPathName, setSlicedPathName] = useState<string>('');
   useEffect(() => {
-    if (process.env.NODE_ENV !== 'production') {
+    if (!isProduction()) {
       setSlicedPathName(pathname);
     }
 
-    if (process.env.NODE_ENV === 'production') {
+    if (isProduction()) {
       setSlicedPathName(pathname.replace('/lowcode', ''));
     }
   }, [pathname, item]);
