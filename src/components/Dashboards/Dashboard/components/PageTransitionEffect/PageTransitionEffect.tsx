@@ -20,7 +20,7 @@ const PageTransitionEffect = ({ children, start, dashboard }: { children: React.
           clsx(
             "w-full flex h-screen bg-custom-linear-gradient overflow-hidden",
             isFullscreenMode && 'absolute left-0 top-0',
-            isFullscreenMode && 'top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2',
+            isFullscreenMode && 'transform',
           )
         } style={{
         width: isFullscreenMode && dashboard?.modalWidth ? dashboard?.modalWidth : '100%',

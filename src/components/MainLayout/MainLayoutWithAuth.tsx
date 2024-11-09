@@ -1,18 +1,18 @@
 'use client';
+import { getCompany } from '@/src/store/actions/getCompany';
+import { getDepartments } from '@/src/store/actions/getDepartments';
+import { getUser } from '@/src/store/actions/getUser';
+import { getUserRole } from '@/src/store/actions/getUserRole';
+import { State } from '@/src/store/initialState';
 import { store } from '@/src/store/store';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { signIn, useSession } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect, ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Loading } from '../Loading/Loading';
 import { MainLayout } from './MainLayout';
-import { signIn, useSession } from 'next-auth/react';
-import { getUser } from '@/src/store/actions/getUser';
-import { getCompany } from '@/src/store/actions/getCompany';
-import { getDepartments } from '@/src/store/actions/getDepartments';
-import { State } from '@/src/store/initialState';
-import { getUserRole } from '@/src/store/actions/getUserRole';
 
 interface MainLayoutWithAuthProps {
   children: ReactNode;
@@ -79,16 +79,37 @@ export const MainLayoutWithAuth = ({ children }: MainLayoutWithAuthProps) => {
     return <Loading />;
   }
 
+  const isMainLayoutNeeded = () => {
+    if (
+      [
+        '/create_company',
+        '/404',
+        '/',
+        'viewing_dashboard_full',
+      ].includes(slicedPathname)
+    ) {
+      return false;
+    }
+
+    if (!slicedPathname){
+      return false
+    }
+
+    if (slicedPathname.split('/')[1].includes('pure')){
+      return false
+    }
+
+    return true;
+  };
+
   return (
     <>
-      {['/create_company', '/404', '/', 'viewing_dashboard_full'].includes(
-        slicedPathname
-      ) || !slicedPathname ? (
-        <>{children}</>
-      ) : (
+      {isMainLayoutNeeded() ? (
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <MainLayout pathname={slicedPathname}>{children}</MainLayout>
         </LocalizationProvider>
+      ) : (
+        <>{children}</>
       )}
     </>
   );

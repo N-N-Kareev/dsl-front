@@ -3,7 +3,7 @@
 const isProd = process.env.NODE_ENV === 'production'
 
 const nextConfig = {
-  output: "standalone",
+  output: 'standalone',
   assetPrefix: isProd ? '/lowcode/' : undefined,
   reactStrictMode: false,
   compiler: {
@@ -22,11 +22,11 @@ const nextConfig = {
     config.externals.push({
       'utf-8-validate': 'commonjs utf-8-validate',
       bufferutil: 'commonjs bufferutil',
-      canvas: 'commonjs canvas',
+      canvas: 'commonjs canvas'
     });
     // config.infrastructureLogging = { debug: /PackFileCache/ };
     return config;
-  },
+  }
 };
 
 module.exports = nextConfig;

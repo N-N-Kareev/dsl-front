@@ -23,13 +23,9 @@ import {useCounter} from "usehooks-ts";
 interface ICanvasGridProps {
   width: number;
   height: number;
-
   onStorage(): void;
-
   onDashboard(): void;
-
   onWidget(): void;
-
   create?: boolean;
   activeEl: any | null;
   setActiveEl: React.Dispatch<React.SetStateAction<any | null>>;
@@ -256,7 +252,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
   return (
     <>
       <PerfectScrollbar className="relative overflow-y-auto"
-                        style={{maxHeight: adjustedHeight + 15, width: adjustedWidth + 15}}>
+                        style={{maxHeight: adjustedHeight + 15, width: adjustedWidth + 15, overflow:'hidden'}}>
         <canvas className="relative border-r-dsl-gray-900 z-10" id="grid"></canvas>
         {gridClass?.cellSize && widgets.map((widget: any) => (
           <WidgetTemplateGrid key={widget.id} widget={widget} cellSize={cellSize}/>
