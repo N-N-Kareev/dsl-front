@@ -1,73 +1,121 @@
-import { useEffect, useState } from 'react';
-import List from '@mui/material/List';
+import { ButtonListItem } from '@/src/components/ButtonList/components';
 import {
-  NestedStructure,
-  convertToNestedStructure
-} from './convertToNestedStructure';
-import { ButtonListItem } from './components';
-import { ButtonListNestedProps, ButtonListProps } from './interfaces';
+  findNodeById,
+  ITreeNode,
+  pathToNode
+} from '@/src/components/ButtonList/treeUtils';
+import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine';
+import {
+  dropTargetForElements,
+  monitorForElements
+} from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
+import React, { useEffect, useRef } from 'react';
 
-export function ButtonList({
-  scriptList,
-  setCurrentId,
-  setCurrentPath,
-  currentPath,
-  createFile,
-  ...props
-}: ButtonListProps) {
-  const [transformed, setTransformed] = useState<NestedStructure>([]);
-
-  useEffect(() => {
-    if (scriptList.length) {
-      const array = [...scriptList];
-      const trans = convertToNestedStructure(array.reverse());
-      setTransformed(trans);
-    }
-  }, [scriptList]);
-
-  return (
-    <ButtonListNested
-      arr={scriptList}
-      setCurrentPath={setCurrentPath}
-      transformed={transformed}
-      setCurrentId={setCurrentId}
-      currentPath={currentPath}
-      createFile={createFile}
-      {...props}
-    />
-  );
+export enum ENodeType {
+  FOLDER = 'FOLDER',
+  FILE = 'FILE'
 }
 
-export const ButtonListNested = ({
-  transformed,
-  setCurrentId,
-  arr,
-  setCurrentPath,
-  currentPath,
-  createFile,
-  ...props
-}: ButtonListNestedProps) => {
-  return (
-    <List
-      sx={{
-        width: '100%',
+export interface INode {
+  id: string;
+  name: string;
+  path: string;
+  type: ENodeType;
+  contentType?: string;
+  contentLength?: number;
+}
 
-        display: 'flex',
-        flexDirection: 'column',
-        color: 'white'
+interface ButtonListProps {
+  tree: ITreeNode;
+  setTree: (tree: ITreeNode) => void;
+  toggleFolder: (folder: ITreeNode) => void;
+  addItemToNode: (node: ITreeNode, newItemType: ENodeType) => void;
+  changeItemName: (node: ITreeNode, newName: string) => void;
+  moveItem: (nodeId: string, targetId: string) => void;
+  removeItem: (nodeId: string) => void;
+  setCurrentId: (value: string) => void;
+  currentId: string;
+}
+
+export function ButtonList({
+  tree: ___tree,
+  toggleFolder,
+  addItemToNode,
+  changeItemName,
+  moveItem,
+  removeItem,
+  setCurrentId,
+  currentId
+}: ButtonListProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const treeRef = useRef(___tree);
+  treeRef.current = ___tree;
+
+  const getTree = () => {
+    return treeRef.current;
+  };
+
+  useEffect(() => {
+    if (!rootRef.current) {
+      return;
+    }
+
+    return combine(
+      monitorForElements({
+        onDrop: ({ source, location }) => {
+          const tree = treeRef.current;
+
+          if (!location.current.dropTargets.length) {
+            console.log('not drop target');
+            return;
+          }
+          const sourceId = source.data.id as string;
+          const dropTarget = location.current.dropTargets.find(
+            (target) => target.data.type === ENodeType.FOLDER
+          )!.data;
+
+          const sourceNode = findNodeById(tree, sourceId)!;
+          const targetNode = findNodeById(tree, dropTarget.id as string)!;
+
+          if (pathToNode(sourceNode, targetNode).length) {
+            return;
+          }
+
+          moveItem(sourceId, dropTarget.id as string);
+        }
+      }),
+      dropTargetForElements({
+        element: rootRef.current,
+        getData: () => {
+          return {
+            id: getTree().id,
+            targetName: getTree().name,
+            type: getTree().type
+          };
+        }
+      })
+    );
+  }, [rootRef, treeRef]);
+
+  return (
+    <div
+      ref={rootRef}
+      style={{ height: '100%' }}
+      onContextMenu={(e) => {
+        e.preventDefault();
       }}
-      component='nav'
-      aria-labelledby='nested-list-subheader'
-      {...props}
     >
       <ButtonListItem
-        setCurrentPath={setCurrentPath}
-        arr={arr}
-        currentPath={currentPath}
-        transformed={transformed}
+        toggleFolder={toggleFolder}
+        rootNode={getTree()}
+        transformed={getTree()}
+        depth={-1}
+        addItemToNode={addItemToNode}
+        changeItemName={changeItemName}
+        removeItem={removeItem}
         setCurrentId={setCurrentId}
-        createFile={createFile}
+        currentId={currentId}
       />
-    </List>
+    </div>
   );
-};
+}

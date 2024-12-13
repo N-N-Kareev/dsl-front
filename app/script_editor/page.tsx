@@ -1,26 +1,23 @@
 'use client';
 
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
-import { Box, Grid, Stack } from '@mui/material';
-import { ChangeEvent, useEffect, useLayoutEffect, useState } from 'react';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
-import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { useSearchParams } from 'next/navigation';
-import { store } from '@/src/store/store';
-import { createScriptDraft } from '@/src/store/actions/createScriptDraft';
-import { addScriptFile } from '@/src/requests/addScriptFile';
-import { useSelector } from 'react-redux';
-import { State } from '@/src/store/initialState';
-import { getCurrentScript } from '@/src/requests/getCurrentScript';
-import { getScriptList } from '@/src/store/actions/getScriptList';
-import { addScript } from '@/src/store/counter/scriptListSlice';
 import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
-import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
-import { createScriptFile } from '@/src/store/actions/createScriptFile';
-import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
-import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { getCurrentScript } from '@/src/requests/getCurrentScript';
+import { createScriptDraft } from '@/src/store/actions/createScriptDraft';
 import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { getScriptList } from '@/src/store/actions/getScriptList';
+import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
+import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
+import { State } from '@/src/store/initialState';
+import { store } from '@/src/store/store';
+import { TabMUIButton } from '@/src/styles/muiButtonStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { Box, Grid, Stack } from '@mui/material';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { TabScriptItem } from './interfaces';
 
 const ScriptEditor = () => {
@@ -29,12 +26,11 @@ const ScriptEditor = () => {
   const searchParams = useSearchParams();
   const [currentId, setCurrentId] = useState('');
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
-  const [currentPath, setCurrentPath] = useState('/');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const scriptList = useSelector((state: State) => state.scriptList);
   let scriptInfo = scriptList.find((item) => item.id === currentId);
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
-  const [openInfoModal, setOpenInfoModal] = useState<boolean>(true);
+  const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
 
   useLayoutEffect(() => {
     if (currentId || scriptInfo) {
@@ -43,7 +39,6 @@ const ScriptEditor = () => {
         setCurrentId(scriptInfo.id);
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptList]);
 
   useEffect(() => {
@@ -142,29 +137,28 @@ const ScriptEditor = () => {
     }
   };
 
-  const handleFileInputChange = async (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
-    let fileContent: string | ArrayBuffer | null = '';
-    if (event.target.files) {
-      const file = event.target.files[0];
-      store.dispatch(
-        createScriptFile(
-          file,
-          scriptDraft.sourceId || scriptDraft.draftId,
-          currentPath,
-          setCurrentId,
-          setOpenScript,
-          scriptDraft.draftId
-        )
-      );
-    }
-  };
+  // const handleFileInputChange = async (
+  //   event: ChangeEvent<HTMLInputElement>
+  // ) => {
+  //   let fileContent: string | ArrayBuffer | null = '';
+  //   if (event.target.files) {
+  //     const file = event.target.files[0];
+  //     store.dispatch(
+  //       createScriptFile(
+  //         file,
+  //         scriptDraft.sourceId || scriptDraft.draftId,
+  //         currentPath,
+  //         setCurrentId,
+  //         setOpenScript,
+  //         scriptDraft.draftId
+  //       )
+  //     );
+  //   }
+  // };
 
   useEffect(() => {
     if (!currentId) return;
     getScript();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentId]);
 
   useEffect(() => {
@@ -191,21 +185,6 @@ const ScriptEditor = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
-
-  const createFile = async (name: string) => {
-    try {
-      const emptyFile = new File([], name, { type: 'text/javascript' });
-      const response = await addScriptFile(
-        emptyFile,
-        scriptDraft.sourceId || scriptDraft.draftId,
-        currentPath,
-        scriptDraft.draftId
-      );
-      store.dispatch(addScript(response.content[0]));
-    } catch (error) {
-      return console.log(error);
-    }
-  };
 
   useEffect(() => {
     const department = searchParams.get('departmentId');
@@ -272,13 +251,15 @@ const ScriptEditor = () => {
         >
           <SideBarRedactorScript
             setCurrentId={setCurrentId}
-            handleFileInputChange={handleFileInputChange}
-            createFile={createFile}
-            setCurrentPath={setCurrentPath}
-            currentPath={currentPath}
-            title='Script source code'
+            currentId={currentId}
+            handleFileInputChange={() => void 0}
           />
-          <Box sx={{ height: '100%', width: '100%' }}>
+          <Box
+            sx={{
+              height: '100%',
+              width: '100%'
+            }}
+          >
             <Grid
               sx={{
                 width: '100%',

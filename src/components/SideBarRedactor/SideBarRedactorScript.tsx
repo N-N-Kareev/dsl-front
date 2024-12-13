@@ -1,53 +1,228 @@
 'use client';
-import { ChangeEvent, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { Grid } from '@mui/material';
-import { Stack } from '@mui/system';
-import { Resizable } from 're-resizable';
+
+import { library, otherList } from '@/app/widget_editor/const';
 import { FileIcon } from '@/public/icons/File.icon';
 import { FolderIcon } from '@/public/icons/Folder.icon';
 import { PlusIcon } from '@/public/icons/Plus.icon';
-import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
-import { LibraryList } from '../LibraryList/LibraryList';
-import { library, otherList } from '@/app/widget_editor/const';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { ButtonList } from '@/src/components';
+import {
+  buildTree,
+  ButtonList,
+  ENodeType,
+  findNodeById,
+  findParent,
+  getAllNodesOf,
+  INode,
+  removeFromTree,
+  sortChildren
+} from '@/src/components';
+import { addScriptFile } from '@/src/requests/addScriptFile';
+import { addScriptFolder } from '@/src/requests/addScriptFolder';
+import { removeAsset } from '@/src/requests/removeAsset';
+import { updateAsset } from '@/src/requests/updateAsset';
+import {
+  addScript,
+  removeScripts,
+  setList
+} from '@/src/store/counter/scriptListSlice';
 import { State } from '@/src/store/initialState';
-import { addScript } from '@/src/store/counter/scriptListSlice';
 import { store } from '@/src/store/store';
-import PythonFileIcon from '@/public/icons/scriptsLibrary/PythonFile.icon';
-import { YellowFolderIcon } from '@/public/icons/YellowFolder.ion';
-import styles from './SideBarRedactorScript.module.css';
+import { TabMUIButton } from '@/src/styles/muiButtonStyles';
+import {
+  IconButtonWithoutBackground,
+  TypographyMontserrat500
+} from '@/src/styles/muiStyledGlobal';
+import { Grid } from '@mui/material';
+import { Stack } from '@mui/system';
+import { Resizable } from 're-resizable';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
+import {
+  getPathTo,
+  ITreeNode,
+  removeFromList,
+  synchronizeTrees
+} from '../ButtonList/treeUtils';
+import { LibraryList } from '../LibraryList/LibraryList';
 
 interface SideBarRedactorProps {
-  title?: string;
   handleFileInputChange: (event: ChangeEvent<HTMLInputElement>) => void;
   setCurrentId: (value: string) => void;
-  createFile: (value: string) => void;
-  setCurrentPath: (value: string) => void;
-  currentPath: string;
+  currentId: string;
 }
 
 export const SideBarRedactorScript = ({
   handleFileInputChange,
   setCurrentId,
-  createFile,
-  setCurrentPath,
-  currentPath
+  currentId
 }: SideBarRedactorProps) => {
   const [sidebarMode, setSidebarMode] = useState<string>('Current Script');
   const [width, setWidth] = useState(502);
   const [height, setHeight] = useState(0);
-  const [createFolder, setCreateFolder] = useState(false);
-  const [createNewFile, setCreateNewFile] = useState(false);
-  const [fileName, setFileName] = useState('');
+  const scriptList = useSelector((state: State) => state.scriptList) as INode[];
+  const [___tree, setTree] = useState(() => buildTree(scriptList));
+  const scriptDraft = useSelector((state: State) => state.scriptDraft);
+  const treeRef = useRef(___tree);
+  const scriptListRef = useRef(scriptList);
+  treeRef.current = ___tree;
+  scriptListRef.current = scriptList;
+
+  const getTree = () => {
+    return treeRef.current;
+  };
+
+  const getScriptList = () => {
+    return scriptListRef.current;
+  };
+
+  const resetTreeFromRaw = () => {
+    setTree((oldTree) => synchronizeTrees(oldTree, buildTree(getScriptList())));
+  };
+
+  useEffect(() => {
+    resetTreeFromRaw();
+  }, [scriptListRef.current]);
+
+  const toggleFolder = (treeItem: ITreeNode) => {
+    setTree((tree) => {
+      const newTree = structuredClone(tree);
+      const treeItemCopy = findNodeById(newTree, treeItem.id)!;
+
+      if (!treeItemCopy.isOpen) {
+        treeItemCopy.isOpen = true;
+      } else {
+        for (let treeNode of getAllNodesOf(treeItemCopy)) {
+          treeNode.isOpen = false;
+        }
+      }
+
+      return newTree;
+    });
+  };
+
+  const addItemToNode = (node: ITreeNode, newItemType: ENodeType) => {
+    setTree((tree) => {
+      const newTree = structuredClone(tree);
+      const treeItemCopy = findNodeById(newTree, node.id)!;
+      treeItemCopy.isOpen = true;
+      treeItemCopy.children.push({
+        id: 'draft',
+        type: newItemType,
+        name: '',
+        isOpen: false,
+        children: []
+      });
+
+      return newTree;
+    });
+  };
+
+  const moveItem = async (nodeId: string, targetId: string) => {
+    const oldTree = getTree();
+    const newTree = structuredClone(oldTree);
+    const nodeToMove = findNodeById(newTree, nodeId)!;
+    const oldParentFolder = findParent(newTree, nodeId)!;
+    const newParentFolder = findNodeById(newTree, targetId)!;
+
+    removeFromList(oldParentFolder.children, nodeToMove);
+    newParentFolder.children.push(nodeToMove);
+
+    sortChildren(newParentFolder);
+    setTree(newTree);
+
+    try {
+      const response = await updateAsset(
+        nodeToMove.id,
+        getPathTo(newTree, nodeToMove.id),
+        nodeToMove.name
+      );
+
+      store.dispatch(setList(response));
+    } catch (e) {
+      resetTreeFromRaw();
+    }
+  };
+
+  const changeItemName = async (oldNode: ITreeNode, newName: string) => {
+    if (oldNode.id === 'draft') {
+      if (newName) {
+        const newTree = structuredClone(getTree());
+        const updatedNode = findNodeById(newTree, oldNode.id)!;
+        updatedNode.name = newName;
+        setTree(newTree);
+        await createFileRequest(newTree, updatedNode);
+      } else {
+        setTree(removeFromTree(getTree(), oldNode.id));
+      }
+
+      return;
+    }
+
+    const newTree = structuredClone(getTree());
+    const updatedNode = findNodeById(newTree, oldNode.id)!;
+    updatedNode.name = newName;
+    setTree(newTree);
+
+    const updated = await updateAsset(
+      updatedNode.id,
+      getPathTo(newTree, updatedNode.id),
+      updatedNode.name
+    );
+
+    store.dispatch(setList(updated));
+  };
+
+  const createFileRequest = async (root: ITreeNode, node: ITreeNode) => {
+    try {
+      if (node.type === ENodeType.FILE) {
+        const emptyFile = new File([], node.name, { type: 'text/javascript' });
+
+        const response = await addScriptFile(
+          emptyFile,
+          scriptDraft.sourceId || scriptDraft.draftId,
+          getPathTo(root, node.id),
+          scriptDraft.draftId
+        );
+
+        store.dispatch(addScript(response.content[0]));
+      } else {
+        const response = await addScriptFolder(
+          scriptDraft.sourceId || scriptDraft.draftId,
+          node.name,
+          getPathTo(root, node.id),
+          scriptDraft.draftId
+        );
+        store.dispatch(addScript(response.content[0]));
+      }
+    } catch (e) {
+      resetTreeFromRaw();
+    }
+  };
+
+  const removeItemRequest = async (nodeId: string) => {
+    const nodeToRemove = findNodeById(getTree(), nodeId)!;
+    const allNodes = getAllNodesOf(nodeToRemove);
+    const tree = getTree();
+
+    console.log(nodeToRemove);
+
+    setTree(removeFromTree(tree, nodeId));
+
+    try {
+      await removeAsset({
+        ids: allNodes.map((node) => node.id),
+        draftId: scriptDraft.draftId,
+        resourceId: scriptDraft.sourceId || scriptDraft.draftId,
+        assetType: 'SCRIPT'
+      });
+      store.dispatch(removeScripts(allNodes.map((node) => node.id)));
+    } catch (e) {
+      resetTreeFromRaw();
+    }
+  };
 
   useEffect(() => {
     setHeight(window.innerWidth);
   }, []);
-
-  const scriptList = useSelector((state: State) => state.scriptList);
 
   return (
     <Grid
@@ -58,7 +233,10 @@ export const SideBarRedactorScript = ({
       }}
     >
       <Stack
-        sx={{ padding: '14px 0 4px 0', position: 'absolute' }}
+        sx={{
+          padding: '14px 0 4px 0',
+          position: 'absolute'
+        }}
         flexDirection={'row'}
         gap={'4px'}
       >
@@ -70,24 +248,6 @@ export const SideBarRedactorScript = ({
             Current Script
           </TypographyMontserrat500>
         </TabMUIButton>
-        {/* <TabMUIButton
-          selected={sidebarMode === 'Library'}
-          onClick={() => setSidebarMode('Library')}
-        >
-          <CloudIcon />
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            Library
-          </TypographyMontserrat500>
-        </TabMUIButton>
-        <TabMUIButton
-          selected={sidebarMode === 'Other'}
-          onClick={() => setSidebarMode('Other')}
-        >
-          <HousesIcon />
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-            Other
-          </TypographyMontserrat500>
-        </TabMUIButton> */}
       </Stack>
       <Resizable
         style={{
@@ -98,7 +258,10 @@ export const SideBarRedactorScript = ({
           backgroundColor: 'transparent',
           marginTop: '50px'
         }}
-        size={{ width, height }}
+        size={{
+          width,
+          height
+        }}
         onResize={(event, direction, ref, d) => {
           setWidth(width + d.width);
         }}
@@ -106,6 +269,10 @@ export const SideBarRedactorScript = ({
         minHeight={height}
         maxWidth={502}
         maxHeight={height}
+        enable={{
+          top: false,
+          topRight: false
+        }}
       >
         <Stack
           sx={{
@@ -124,7 +291,8 @@ export const SideBarRedactorScript = ({
             <Stack
               sx={{
                 flexDirection: 'column',
-                gap: '12px'
+                gap: '12px',
+                height: '100%'
               }}
             >
               <Stack
@@ -137,8 +305,7 @@ export const SideBarRedactorScript = ({
               >
                 <IconButtonWithoutBackground
                   onClick={() => {
-                    setCurrentPath('/');
-                    setCreateNewFile((prev) => !prev);
+                    addItemToNode(getTree(), ENodeType.FILE);
                   }}
                 >
                   <FileIcon />
@@ -146,8 +313,7 @@ export const SideBarRedactorScript = ({
 
                 <IconButtonWithoutBackground
                   onClick={() => {
-                    setCurrentPath('/');
-                    setCreateFolder((prev) => !prev);
+                    addItemToNode(getTree(), ENodeType.FOLDER);
                   }}
                 >
                   <FolderIcon />
@@ -169,92 +335,22 @@ export const SideBarRedactorScript = ({
                   accept='image/*, text/*'
                 />
               </Stack>
-              <div>
+              <div
+                style={{
+                  height: '100%'
+                }}
+              >
                 <ButtonList
-                  scriptList={scriptList}
+                  tree={getTree()}
+                  setTree={setTree}
+                  toggleFolder={toggleFolder}
+                  addItemToNode={addItemToNode}
+                  changeItemName={changeItemName}
+                  moveItem={moveItem}
+                  removeItem={removeItemRequest}
                   setCurrentId={setCurrentId}
-                  setCurrentPath={setCurrentPath}
-                  currentPath={currentPath}
-                  createFile={createFile}
-                  style={{ paddingBottom: '0px' }}
+                  currentId={currentId}
                 />
-                {createNewFile && (
-                  <div
-                    className={styles.folderAction_item_inputContainer}
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ marginLeft: '74px' }}
-                  >
-                    <PythonFileIcon />
-                    <input
-                      className={styles.fileInput}
-                      type='text'
-                      onChange={(e) => setFileName(e.target.value)}
-                      value={fileName}
-                      onContextMenu={async (e) => {
-                        e.preventDefault();
-                        await createFile(fileName);
-                        setFileName('');
-                        setCreateNewFile(false);
-                      }}
-                      onKeyDown={async (e) => {
-                        if (e.code === 'Enter') {
-                          e.preventDefault();
-                          await createFile(fileName);
-                          setFileName('');
-                          setCreateNewFile(false);
-                        }
-                      }}
-                    />
-                  </div>
-                )}
-                {createFolder && (
-                  <div
-                    className={styles.folderAction_item_inputContainer}
-                    onClick={(e) => e.stopPropagation()}
-                    style={{ marginLeft: '74px' }}
-                  >
-                    <YellowFolderIcon />
-                    <input
-                      className={styles.fileInput}
-                      type='text'
-                      onChange={(e) => setFileName(e.target.value)}
-                      value={fileName}
-                      onContextMenu={async (e) => {
-                        e.preventDefault();
-                        store.dispatch(
-                          addScript({
-                            isFolder: true,
-                            name: fileName,
-                            path: `${currentPath + fileName}/`,
-                            contentLength: 0,
-                            contentType: '',
-                            id: ''
-                          })
-                        );
-                        setFileName('');
-                        setCreateFolder(false);
-                      }}
-                      onKeyDown={async (e) => {
-                        if (e.code === 'Enter') {
-                          e.preventDefault();
-
-                          store.dispatch(
-                            addScript({
-                              isFolder: true,
-                              name: fileName,
-                              path: `${currentPath + fileName}/`,
-                              contentLength: 0,
-                              contentType: '',
-                              id: ''
-                            })
-                          );
-                          setFileName('');
-                          setCreateFolder(false);
-                        }
-                      }}
-                    />
-                  </div>
-                )}
               </div>
             </Stack>
           )}

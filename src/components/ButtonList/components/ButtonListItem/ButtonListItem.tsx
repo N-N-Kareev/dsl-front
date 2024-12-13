@@ -1,371 +1,346 @@
-import { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { deleteScriptFile } from '@/src/requests';
-import { State } from '@/src/store/initialState';
-import { Collapse, List, ListItemButton, ListItemIcon } from '@mui/material';
-import ExpandLess from '@mui/icons-material/ExpandLess';
-import ExpandMore from '@mui/icons-material/ExpandMore';
-import { YellowFolderIcon } from '@/public/icons/YellowFolder.ion';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
+import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
 import PythonFileIcon from '@/public/icons/scriptsLibrary/PythonFile.icon';
-import { store } from '@/src/store/store';
-import { addScript } from '@/src/store/counter/scriptListSlice';
-import { ButtonListNested } from '@/src/components';
-import { ButtonListItemProps } from './ButtonListItem.props';
+import { YellowFolderIcon } from '@/public/icons/YellowFolder.ion';
+import { ENodeType } from '@/src/components';
+import { useBackdropClick } from '@/src/hooks/useBackdropClick';
+import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine';
+import {
+  draggable,
+  dropTargetForElements,
+  monitorForElements
+} from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
+import { pointerOutsideOfPreview } from '@atlaskit/pragmatic-drag-and-drop/element/pointer-outside-of-preview';
+import { setCustomNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview';
+import { Menu, MenuItem } from '@mui/material';
+import Collapse from '@mui/material/Collapse';
+import List from '@mui/material/List';
+import classNames from 'classnames';
+import React, { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ITreeNode } from '../../treeUtils';
 import styles from './ButtonListItem.module.css';
+
+export interface ButtonListItemProps {
+  transformed: ITreeNode;
+  depth: number;
+  rootNode: ITreeNode;
+  toggleFolder: (folder: ITreeNode) => void;
+  addItemToNode: (node: ITreeNode, newItemType: ENodeType) => void;
+  changeItemName: (node: ITreeNode, newName: string) => void;
+  removeItem: (nodeId: string) => void;
+  setCurrentId: (value: string) => void;
+  currentId: string;
+}
+
+const ItemPreview = ({ type, name }: ITreeNode) => {
+  return (
+    <div className={styles.item_preview}>
+      {type === ENodeType.FOLDER ? <YellowFolderIcon /> : <PythonFileIcon />}
+
+      {name}
+    </div>
+  );
+};
 
 export const ButtonListItem = ({
   transformed,
+  depth,
+  rootNode,
+  toggleFolder,
+  addItemToNode,
+  changeItemName,
+  removeItem,
   setCurrentId,
-  arr,
-  setCurrentPath,
-  currentPath,
-  createFile
+  currentId
 }: ButtonListItemProps) => {
-  const [open, setOpen] = useState(true);
-  const [openMenu, setOpenMenu] = useState(false);
-  const [createNewFile, setCreateNewFile] = useState(false);
-  const [fileName, setFileName] = useState('');
-  const [createNewFolder, setCreateNewFolder] = useState(false);
+  const itemRef = useRef<HTMLDivElement>(null);
+  const dragHandleRef = useRef<HTMLDivElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const [iAmHovered, setIamHovered] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isNameEditing, setIsNameEditing] = useState(
+    transformed.id === 'draft'
+  );
+  const [iAmDragging, setIAmDragging] = useState(false);
+  const [editedItemName, setEditedItemName] = useState(transformed.name);
 
-  const scriptDraft = useSelector((state: State) => state.scriptDraft);
+  useEffect(() => {
+    if (transformed.type === ENodeType.FOLDER && iAmHovered) {
+      const timoutId = setTimeout(() => {
+        if (!transformed.isOpen) {
+          toggleFolder(transformed);
+        }
+      }, 500);
 
-  const handleClick = () => {
-    setOpen(!open);
-    setCurrentPath(transformed.breadСrumbs);
-  };
-
-  const deleteFile = async (transId: string) => {
-    try {
-      const response = await deleteScriptFile(
-        scriptDraft.sourceId,
-        scriptDraft.draftId,
-        transId
-      );
-
-      if (response) {
-      }
-    } catch (error) {
-      console.error(error);
+      return () => {
+        clearTimeout(timoutId);
+      };
     }
+
+    return () => {};
+  }, [transformed.id, iAmHovered]);
+
+  const toggleItemMenu = () => {
+    setIsMenuOpen((isOpen) => !isOpen);
   };
 
-  return Array.isArray(transformed) ? (
-    transformed.map((item) => (
-      <ButtonListItem
-        key={item.id || item.name}
-        setCurrentPath={setCurrentPath}
-        arr={arr}
-        currentPath={currentPath}
-        transformed={item}
-        setCurrentId={setCurrentId}
-        createFile={createFile}
-      />
-    ))
-  ) : transformed?.type ? (
-    <div style={{ position: 'relative' }}>
-      <ListItemButton
-        onClick={handleClick}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setOpenMenu(!openMenu);
-          setCurrentPath(transformed.breadСrumbs);
-        }}
-        disableTouchRipple
-        sx={{
-          position: 'relative',
-          background:
-            currentPath === transformed.breadСrumbs ? '#10161C90' : '',
-          pt: 0,
-          pb: 0
-        }}
-      >
-        {open ? (
-          <ExpandLess sx={{ pr: '34px' }} />
-        ) : (
-          <ExpandMore sx={{ pr: '34px' }} />
-        )}
+  const addScript = () => {
+    addItemToNode(transformed, ENodeType.FILE);
+  };
+  const addFolder = () => {
+    addItemToNode(transformed, ENodeType.FOLDER);
+  };
 
-        <YellowFolderIcon />
+  const renameItem = () => {
+    setIsNameEditing(true);
+  };
 
-        <TypographyMontserrat500
-          sx={{
-            ml: '4px',
-            fontSize: '14px',
-            background:
-              currentPath === transformed.breadСrumbs ? '#10161C90' : ''
-          }}
-        >
-          {transformed?.name}
-        </TypographyMontserrat500>
-        <ListItemIcon></ListItemIcon>
-      </ListItemButton>
-      <Collapse
-        in={open}
-        timeout='auto'
-        unmountOnExit
-        sx={{
-          pt: 0,
-          pb: 0,
-          '& nav': {
-            p: 0
+  useBackdropClick(
+    nameInputRef,
+    () => {
+      setIsNameEditing(false);
+      changeItemName(transformed, editedItemName);
+    },
+    isNameEditing
+  );
+
+  useEffect(() => {
+    setEditedItemName(transformed.name);
+  }, [transformed.name]);
+
+  useEffect(() => {
+    if (!itemRef.current || !dragHandleRef.current) {
+      return;
+    }
+
+    return combine(
+      dropTargetForElements({
+        element: itemRef.current,
+        getData: () => {
+          return {
+            id: transformed.id,
+            targetName: transformed.name,
+            type: transformed.type
+          };
+        },
+        onDragLeave: () => {
+          setIamHovered(false);
+        },
+        onDrop: () => {
+          // cancelExpand();
+        },
+        onDragEnter: ({ source }) => {
+          if (source.data.id !== transformed.id) {
+            setIamHovered(true);
           }
-        }}
-      >
-        <List
-          disablePadding
-          sx={{ pt: 0, pb: 0 }}
-        >
-          <ListItemButton
-            disableTouchRipple
-            sx={{
-              '&:hover': { backgroundColor: 'transparent' },
-              pt: 0,
-              pb: 0,
-              flexDirection: 'column',
-              alignItems: 'flex-start'
-            }}
-          >
-            <ButtonListNested
-              setCurrentPath={setCurrentPath}
-              arr={arr}
-              currentPath={currentPath}
-              transformed={transformed.children}
-              setCurrentId={setCurrentId}
-              createFile={createFile}
-            />
-            {createNewFile && (
-              <div
-                className={styles.folderAction_item_inputContainer}
-                onClick={(e) => e.stopPropagation()}
-                style={{ marginLeft: '74px' }}
-              >
-                <PythonFileIcon />
-                <input
-                  className={styles.fileInput}
-                  type='text'
-                  onChange={(e) => setFileName(e.target.value)}
-                  value={fileName}
-                  onContextMenu={async (e) => {
-                    e.preventDefault();
-                    await createFile(fileName);
-                    setFileName('');
-                    setCreateNewFile(false);
-                    setOpenMenu(false);
-                  }}
-                  onKeyDown={async (e) => {
-                    if (e.code === 'Enter') {
-                      e.preventDefault();
-                      await createFile(fileName);
-                      setFileName('');
-                      setCreateNewFile(false);
-                      setOpenMenu(false);
-                    }
-                  }}
-                />
-              </div>
-            )}
-            {createNewFolder && (
-              <div
-                className={styles.folderAction_item_inputContainer}
-                onClick={(e) => e.stopPropagation()}
-                style={{ marginLeft: '74px' }}
-              >
-                <YellowFolderIcon />
-                <input
-                  className={styles.fileInput}
-                  type='text'
-                  onChange={(e) => setFileName(e.target.value)}
-                  value={fileName}
-                  onContextMenu={async (e) => {
-                    e.preventDefault();
-                    store.dispatch(
-                      addScript({
-                        isFolder: true,
-                        name: fileName,
-                        path: `${currentPath + fileName}/`,
-                        contentLength: 0,
-                        contentType: '',
-                        id: ''
-                      })
-                    );
-                    setFileName('');
-                    setCreateNewFolder(false);
-                    setOpenMenu(false);
-                  }}
-                  onKeyDown={async (e) => {
-                    if (e.code === 'Enter') {
-                      e.preventDefault();
-                      store.dispatch(
-                        addScript({
-                          isFolder: true,
-                          name: fileName,
-                          path: `${currentPath + fileName}/`,
-                          contentLength: 0,
-                          contentType: '',
-                          id: ''
-                        })
-                      );
-                      setFileName('');
-                      setCreateNewFolder(false);
-                      setOpenMenu(false);
-                    }
-                  }}
-                />
-              </div>
-            )}
-          </ListItemButton>
-        </List>
-      </Collapse>
-      {openMenu && (
+        }
+      }),
+      draggable({
+        element: itemRef.current,
+        dragHandle: dragHandleRef.current,
+        canDrag: () => transformed.id !== 'draft',
+        getInitialData: () => ({
+          id: transformed.id,
+          type: transformed.type
+        }),
+        onDragStart: () => {
+          setIAmDragging(true);
+        },
+        onDrop: () => {
+          setIAmDragging(false);
+        },
+        onGenerateDragPreview: ({ nativeSetDragImage }) => {
+          setCustomNativeDragPreview({
+            getOffset: pointerOutsideOfPreview({
+              x: '10px',
+              y: '0px'
+            }),
+            render: ({ container }) => {
+              const component = createRoot(container);
+              component.render(<ItemPreview {...transformed} />);
+              return () => component.unmount();
+            },
+            nativeSetDragImage
+          });
+        }
+      }),
+      monitorForElements({
+        canMonitor: () => transformed.type === ENodeType.FOLDER
+      })
+    );
+  }, [itemRef, dragHandleRef]);
+
+  return (
+    <div
+      className={styles.folder}
+      ref={itemRef}
+    >
+      {transformed.id !== 'root' && (
         <div
+          className={styles.item}
+          ref={dragHandleRef}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            setIsMenuOpen((isOpen) => !isOpen);
+          }}
+          onClick={() => {
+            if (transformed.type === ENodeType.FOLDER) {
+              toggleFolder(transformed);
+            } else {
+              setCurrentId(transformed.id);
+            }
+          }}
           style={{
-            position: 'absolute',
-            display: 'flex',
-            flexFlow: 'column nowrap',
-            maxWidth: '150px',
-            top: '0px',
-            left: '440px',
-            backgroundColor: 'rgba(16, 22, 28, 1)',
-            color: '#fff',
-            zIndex: 10,
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            borderRadius: '8px',
-            padding: '12px 6px',
-            boxSizing: 'border-box'
+            paddingLeft: depth * 20 + 'px',
+            backgroundColor: currentId == transformed.id ? '#3D3AB8' : ''
           }}
         >
           <div
-            className={styles.folderAction_item}
-            role='button'
-            onClick={() => setCreateNewFile(!createNewFile)}
-          >
-            <div className={styles.folderAction_item_left}></div>
-            <div className={styles.folderAction_item_right}>
-              <p>Add script</p>
-            </div>
-          </div>
-          <div
-            className={styles.folderAction_item}
-            role='button'
-            onClick={() => setCreateNewFolder(!createNewFolder)}
-          >
-            <div className={styles.folderAction_item_left}></div>
-            <div className={styles.folderAction_item_right}>
-              <p>Add folder</p>
-            </div>
-          </div>
-          <div
-            className={styles.folderAction_item}
-            role='button'
-          >
-            <div className={styles.folderAction_item_left}></div>
-            <div className={styles.folderAction_item_right}>
-              <p>Remove</p>
-            </div>
-          </div>
-          <div
-            className={styles.folderAction_item}
-            role='button'
-          >
-            <div className={styles.folderAction_item_left}></div>
-            <div className={styles.folderAction_item_right}>
-              <p>Rename</p>
-            </div>
-          </div>
-          <div
-            className={styles.folderAction_item}
-            role='button'
-            onClick={() => {
-              setCreateNewFolder(false);
-              setCreateNewFile(false);
-              setOpenMenu(false);
+            style={{
+              width: '20px'
             }}
           >
-            <div className={styles.folderAction_item_left}></div>
-            <div className={styles.folderAction_item_right}>
-              <p>Cancel</p>
-            </div>
+            {!!transformed.children.length &&
+              transformed.type === ENodeType.FOLDER &&
+              (transformed.isOpen ? <ArrowUpIcon /> : <ArrowRightIcon />)}
           </div>
+
+          {transformed.type === ENodeType.FOLDER ? (
+            <YellowFolderIcon />
+          ) : (
+            <PythonFileIcon />
+          )}
+          {isNameEditing ? (
+            <input
+              autoFocus
+              className={styles.name_input}
+              ref={nameInputRef}
+              value={editedItemName}
+              onChange={(e) => {
+                setEditedItemName(e.target.value);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  setIsNameEditing(false);
+                  changeItemName(transformed, editedItemName);
+                }
+              }}
+            />
+          ) : (
+            <span> {transformed.name}</span>
+          )}
         </div>
       )}
-    </div>
-  ) : (
-    <div style={{ position: 'relative' }}>
-      <ListItemButton
-        disableTouchRipple
-        onClick={() => {
-          setCurrentId(transformed.id), setCurrentPath(transformed.path);
+
+      <Menu
+        onClose={() => {
+          setIsMenuOpen(false);
         }}
-        sx={{
-          '&:hover': { backgroundColor: 'transparent' },
-          pt: 0,
-          pl: '74px',
-          pb: 0
+        open={isMenuOpen}
+        aria-hidden={false}
+        anchorEl={dragHandleRef.current}
+        style={{ backgroundColor: 'transparent' }}
+        classes={{
+          list: styles.menu_list,
+          paper: styles.menu_list__paper
         }}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setOpenMenu(!openMenu);
-          setCurrentPath(transformed.breadСrumbs);
+        transformOrigin={{
+          horizontal: 'left',
+          vertical: 'top'
+        }}
+        anchorOrigin={{
+          horizontal: 'left',
+          vertical: 'bottom'
         }}
       >
-        <ListItemIcon>
-          <PythonFileIcon />
-          <TypographyMontserrat500 sx={{ fontSize: '14px', ml: '4px' }}>
-            {transformed?.name}
-          </TypographyMontserrat500>
-        </ListItemIcon>
-      </ListItemButton>
-      {openMenu && (
-        <div
-          style={{
-            position: 'absolute',
-            display: 'flex',
-            flexFlow: 'column nowrap',
-            maxWidth: '150px',
-            top: '0px',
-            left: '440px',
-            backgroundColor: 'rgba(16, 22, 28, 1)',
-            color: '#fff',
-            zIndex: 10,
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            borderRadius: '8px',
-            padding: '12px 6px',
-            boxSizing: 'border-box'
+        {transformed.type === ENodeType.FOLDER && (
+          <MenuItem
+            className={styles.menu_item}
+            onClick={() => {
+              toggleItemMenu();
+              addScript();
+            }}
+          >
+            Add script
+          </MenuItem>
+        )}
+
+        {transformed.type === ENodeType.FOLDER && (
+          <MenuItem
+            className={styles.menu_item}
+            onClick={() => {
+              toggleItemMenu();
+              addFolder();
+            }}
+          >
+            Add folder
+          </MenuItem>
+        )}
+
+        <MenuItem
+          className={styles.menu_item}
+          onClick={() => {
+            toggleItemMenu();
+            renameItem();
           }}
         >
-          <div
-            className={styles.folderAction_item}
-            role='button'
-            onClick={async () => await deleteFile(transformed.id)}
+          Rename
+        </MenuItem>
+
+        <MenuItem
+          className={styles.menu_item}
+          onClick={() => {
+            toggleItemMenu();
+            removeItem(transformed.id);
+          }}
+        >
+          Remove
+        </MenuItem>
+      </Menu>
+
+      {transformed.type === ENodeType.FOLDER && (
+        <Collapse
+          in={transformed.isOpen && !iAmDragging}
+          timeout='auto'
+          sx={{
+            pt: 0,
+            pb: 0,
+            '& nav': {
+              p: 0
+            }
+          }}
+        >
+          <List
+            disablePadding
+            sx={{
+              pt: 0,
+              pb: 0
+            }}
           >
-            <div className={styles.folderAction_item_left}></div>
-            <div className={styles.folderAction_item_right}>
-              <p>Remove</p>
-            </div>
-          </div>
-          <div
-            className={styles.folderAction_item}
-            role='button'
-          >
-            <div className={styles.folderAction_item_left}></div>
-            <div className={styles.folderAction_item_right}>
-              <p>Rename</p>
-            </div>
-          </div>
-          <div
-            className={styles.folderAction_item}
-            role='button'
-            onClick={() => setOpenMenu(false)}
-          >
-            <div className={styles.folderAction_item_left}></div>
-            <div className={styles.folderAction_item_right}>
-              <p>Cancel</p>
-            </div>
-          </div>
-        </div>
+            {transformed.children?.map((item, newIndex) => {
+              return (
+                <div
+                  className={classNames(styles.folder)}
+                  key={item.id}
+                >
+                  <ButtonListItem
+                    key={transformed.id}
+                    transformed={item}
+                    depth={depth + 1}
+                    toggleFolder={toggleFolder}
+                    rootNode={rootNode}
+                    addItemToNode={addItemToNode}
+                    changeItemName={changeItemName}
+                    removeItem={removeItem}
+                    currentId={currentId}
+                    setCurrentId={setCurrentId}
+                  />
+                </div>
+              );
+            })}
+          </List>
+        </Collapse>
       )}
     </div>
   );

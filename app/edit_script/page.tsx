@@ -1,26 +1,23 @@
 'use client';
-import { ChangeEvent, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { useSelector } from 'react-redux';
-import { Box, Grid, Stack } from '@mui/material';
+import { CloseCrossIcon } from '@/public/icons';
 import ScriptEditorSubHeader from '@/src/components/AllSubHeaders/ScriptEditorSubHeader/ScriptEditorSubHeader';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
-import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { store } from '@/src/store/store';
+import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
+import { getCurrentScript } from '@/src/requests/getCurrentScript';
+import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
 import { getScriptOne } from '@/src/store/actions/getScriptOne';
 import { ScriptOne, scriptOneReset } from '@/src/store/counter/scriptOneSlice';
 import { State } from '@/src/store/initialState';
-import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
-import { addScriptFile } from '@/src/requests/addScriptFile';
-import { getCurrentScript } from '@/src/requests/getCurrentScript';
-import { createScriptFile } from '@/src/store/actions/createScriptFile';
-import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
-import { addScript } from '@/src/store/counter/scriptListSlice';
-import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
-import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
+import { store } from '@/src/store/store';
+import { TabMUIButton } from '@/src/styles/muiButtonStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { Box, Grid, Stack } from '@mui/material';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { TabScriptItem } from '../script_editor/interfaces';
-import { CloseCrossIcon } from '@/public/icons';
 
 export default function EditScript() {
   const [jsContent, setJsContent] = useState<string>('');
@@ -29,12 +26,11 @@ export default function EditScript() {
   const [departmentId, setDepartmentId] = useState<string>('');
   const [currentId, setCurrentId] = useState('');
   const scriptDraft = useSelector((state: State) => state.scriptDraft);
-  const [currentPath, setCurrentPath] = useState('/');
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
-
   const [groupId, setGroupId] = useState<string>('');
+
   useEffect(() => {
     if (departmentId) {
       store.dispatch(getGroupsAction(departmentId, 'SCRIPT'));
@@ -93,31 +89,31 @@ export default function EditScript() {
       setJsContent(data);
     }
   };
-  const handleFileInputChange = async (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
-    let fileContent: string | ArrayBuffer | null = '';
-    if (event.target.files) {
-      const file = event.target.files[0];
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        if (!e.target) return;
-        fileContent = e.target.result;
-        setJsContent(fileContent as string);
-      };
-      reader.readAsText(file);
-      store.dispatch(
-        createScriptFile(
-          file,
-          scriptDraft.sourceId,
-          currentPath,
-          setCurrentId,
-          setOpenScript,
-          scriptDraft.draftId
-        )
-      );
-    }
-  };
+  // const handleFileInputChange = async (
+  //   event: ChangeEvent<HTMLInputElement>
+  // ) => {
+  //   let fileContent: string | ArrayBuffer | null = '';
+  //   if (event.target.files) {
+  //     const file = event.target.files[0];
+  //     const reader = new FileReader();
+  //     reader.onload = (e) => {
+  //       if (!e.target) return;
+  //       fileContent = e.target.result;
+  //       setJsContent(fileContent as string);
+  //     };
+  //     reader.readAsText(file);
+  //     store.dispatch(
+  //       createScriptFile(
+  //         file,
+  //         scriptDraft.sourceId,
+  //         currentPath,
+  //         setCurrentId,
+  //         setOpenScript,
+  //         scriptDraft.draftId
+  //       )
+  //     );
+  //   }
+  // };
   useEffect(() => {
     if (!currentId) return;
     getScript();
@@ -146,23 +142,7 @@ export default function EditScript() {
       };
       fetchData();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
-
-  const createFile = async (name: string) => {
-    try {
-      const emptyFile = new File([], name, { type: 'text/javascript' });
-      const response = await addScriptFile(
-        emptyFile,
-        scriptDraft.sourceId,
-        currentPath,
-        scriptDraft.draftId
-      );
-      store.dispatch(addScript(response.content[0]));
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   useEffect(() => {
     const department = searchParams.get('departmentId');
@@ -217,13 +197,15 @@ export default function EditScript() {
         >
           <SideBarRedactorScript
             setCurrentId={setCurrentId}
-            handleFileInputChange={handleFileInputChange}
-            createFile={createFile}
-            setCurrentPath={setCurrentPath}
-            currentPath={currentPath}
-            title='Script source code'
+            currentId={currentId}
+            handleFileInputChange={() => void 0}
           />
-          <Box sx={{ height: '100%', width: '100%' }}>
+          <Box
+            sx={{
+              height: '100%',
+              width: '100%'
+            }}
+          >
             <Grid
               sx={{
                 width: '100%',
