@@ -24,7 +24,7 @@
   height: 40px;
   width: 130px;
   transition: all 0.25s ease-out 0.25s;
-  font-family: 'Montserrat';
+  font-family: 'Montserrat', sans-serif;
   font-weight: 500;
   line-height: 17.07px;
 }

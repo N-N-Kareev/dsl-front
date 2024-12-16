@@ -249,44 +249,38 @@ export default function EditScript() {
                 {openScripts.map((item) => (
                   <div
                     key={item.id}
-                    style={{ position: 'relative' }}
+                    style={{
+                      position: 'relative',
+                      width: 'fit-content'
+                    }}
                   >
-                    <div
-                      onClick={() => {
-                        setJsContent('');
-                        setOpenScript(
-                          openScripts.filter((s) => s.id !== item.id)
-                        );
-                      }}
-                      style={{
-                        position: 'absolute',
-                        backgroundColor: 'transparent',
-                        color: '#fff',
-                        width: '16px',
-                        height: '16px',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        zIndex: 10,
-                        top: '10px',
-                        left: 'auto',
-                        right: '4px',
-                        cursor: 'pointer',
-                        boxSizing: 'border-box'
-                      }}
-                    >
-                      <CloseCrossIcon />
-                    </div>
                     <TabMUIButton
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        gap: '10px'
+                      }}
                       selected={currentId === item.id}
                       onClick={() => setCurrentId(item.id)}
                     >
+                      <div />
                       <TypographyMontserrat500
                         sx={{ fontSize: '14px' }}
                         noWrap
                       >
                         {item.name}
                       </TypographyMontserrat500>
+                      <div
+                        onClick={() => {
+                          setJsContent('');
+                          setOpenScript(
+                            openScripts.filter((s) => s.id !== item.id)
+                          );
+                        }}
+                      >
+                        <CloseCrossIcon />
+                      </div>
                     </TabMUIButton>
                   </div>
                 ))}

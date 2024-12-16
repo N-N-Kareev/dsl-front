@@ -203,8 +203,6 @@ export const SideBarRedactorScript = ({
     const allNodes = getAllNodesOf(nodeToRemove);
     const tree = getTree();
 
-    console.log(nodeToRemove);
-
     setTree(removeFromTree(tree, nodeId));
 
     try {
