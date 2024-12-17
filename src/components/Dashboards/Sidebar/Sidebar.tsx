@@ -1,16 +1,16 @@
-import React from 'react';
-import { ShevronLeftIcon, ShevronRightIcon } from '@/assets/icons';
-import { Toolbar } from '@/src/components/Dashboards/Sidebar/components/Toolbar/Toolbar';
-import { Settings } from '@/src/components/Dashboards/Sidebar/components/Settings/Settings';
-import { Transition } from 'react-transition-group';
+import React from "react";
+import { ShevronLeftIcon, ShevronRightIcon } from "@/assets/icons";
+import { Toolbar } from "@/src/components/Dashboards/Sidebar/components/Toolbar/Toolbar";
+import { Settings } from "@/src/components/Dashboards/Sidebar/components/Settings/Settings";
+import { Transition } from "react-transition-group";
 import {
   getDefaultSettingsStyle,
   getDefaultToolbarStyles,
   getTransitionSettingsStyles,
   getTransitionToolbarStyles,
-} from '@/src/components/Dashboards/Sidebar/helpers';
-import {useAppDispatch, useAppSelector} from "@/src/hooks/typedAsyncThunk";
-import {appActions} from "@/src/store/slices/app.slice";
+} from "@/src/components/Dashboards/Sidebar/helpers";
+import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { appActions } from "@/src/store/slices/app.slice";
 
 export const Sidebar: React.FC = () => {
   const [toolbarHeight, setToolbarHeight] = React.useState<number>(0);
@@ -19,10 +19,16 @@ export const Sidebar: React.FC = () => {
   const dispatch = useAppDispatch();
   const { toolbar } = useAppSelector((state) => state.common);
 
-  const isOrderGrid = toolbar.order === 'grid';
+  const isOrderGrid = toolbar.order === "grid";
 
-  const defaultToolbarStyles = getDefaultToolbarStyles(isOrderGrid, toolbar.extended);
-  const transitionToolbarStyles = getTransitionToolbarStyles(isOrderGrid, toolbar.extended);
+  const defaultToolbarStyles = getDefaultToolbarStyles(
+    isOrderGrid,
+    toolbar.extended,
+  );
+  const transitionToolbarStyles = getTransitionToolbarStyles(
+    isOrderGrid,
+    toolbar.extended,
+  );
   const defaultSettingsStyle = getDefaultSettingsStyle();
   const transitionSettingsStyles = getTransitionSettingsStyles();
 
@@ -35,7 +41,11 @@ export const Sidebar: React.FC = () => {
   }, [toolbarRef]);
 
   return (
-    <Transition in={Boolean(toolbar.settings)} nodeRef={transitionRef} timeout={0}>
+    <Transition
+      in={Boolean(toolbar.settings)}
+      nodeRef={transitionRef}
+      timeout={0}
+    >
       {(state) => (
         <div
           className="flex relative max-h-full h-full shrink-0 z-30"
