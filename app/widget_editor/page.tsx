@@ -22,6 +22,7 @@ import { getWidgetTemlateFiles } from '@/src/store/actions/getWidgetTemplateFile
 import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
 import { FormProvider, useForm } from 'react-hook-form';
+import WidgetSettingsBuilder from '@/src/components/WidgetSettingsBuilder/WidgetSettingsBuilder';
 
 export default function WidgetEditor() {
   const [jsContent, setJsContent] = useState<string>('');
@@ -51,7 +52,7 @@ export default function WidgetEditor() {
     defaultValues: {
       items: []
     }
-  })
+  });
 
   useEffect(() => {
     const widgetId = searchParams.get('widgetTemplateId');
@@ -127,7 +128,11 @@ export default function WidgetEditor() {
         openInfoModal={openInfoModal}
         setOpenInfoModal={setOpenInfoModal}
         isNew={true}
-        openMappingEditor={() =>{}}
+        openMappingEditor={() => {}}
+      />
+      <WidgetSettingsBuilder
+        widgetTemplateId={widgetTemplateId}
+        departmentId={departmentId}
       />
       {displaysOption ? (
         <Box

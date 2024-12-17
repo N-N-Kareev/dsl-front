@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { AddCircleOutlineIcon, ShevronDownIcon } from '@/assets/icons';
-import classNames from 'classnames';
-import { Button } from '../Button/Button';
+import React from "react";
+import { AddCircleOutlineIcon, ShevronDownIcon } from "@/assets/icons";
+import classNames from "classnames";
+import { Button } from "../Button/Button";
 import clsx from "clsx";
 
 export interface OptionType {
@@ -21,12 +21,12 @@ interface SelectProps {
   onChange?: (option: OptionType) => void;
   activeOption?: OptionType;
   disabled?: boolean;
-  size?: 'sm' | 'md';
+  size?: "sm" | "md";
   label?: string;
   placeholder?: string;
   extendable?: ExtendableType;
   className?: string;
-  color?: 'primary' | 'secondary';
+  color?: "primary" | "secondary";
 }
 
 export const Select: React.FC<SelectProps> = ({
@@ -34,20 +34,20 @@ export const Select: React.FC<SelectProps> = ({
   activeOption,
   onChange = () => {},
   disabled,
-  size = 'md',
+  size = "md",
   className,
   label,
   placeholder,
   extendable,
-  color = 'secondary',
+  color = "secondary",
 }: SelectProps) => {
-  const isSmall = size === 'sm';
-  const isMedium = size === 'md';
+  const isSmall = size === "sm";
+  const isMedium = size === "md";
 
   const [open, setOpen] = React.useState<boolean>(false);
 
-  const primaryStyles = 'bg-dsl-purple-700';
-  const secondaryStyles = 'bg-white bg-opacity-10';
+  const primaryStyles = "bg-dsl-purple-700";
+  const secondaryStyles = "bg-white bg-opacity-10";
 
   const onCloseSelect = () => setOpen(false);
   const onChangeSelectOption = (option: OptionType) => {
@@ -59,31 +59,37 @@ export const Select: React.FC<SelectProps> = ({
   };
 
   return (
-    <div className={
-      clsx(
-        "flex flex-col gap-1.5",
-        className
-      )
-    }>
+    <div
+      className={clsx("flex flex-col gap-1.5", className)}
+      style={{ minWidth: "180px" }}
+    >
       {label ? <div className="text-sm font-medium">{label}</div> : null}
-      <div className={classNames({ 'opacity-50 pointer-events-none': disabled }, 'relative z-30')}>
+      <div
+        className={classNames(
+          { "opacity-50 pointer-events-none": disabled },
+          "relative z-30",
+        )}
+      >
         <button
           className={classNames(
             {
-              'rounded-b-md': !open,
-              'py-3 text-sm': isMedium,
-              'py-1.5 text-xs': isSmall,
-              [primaryStyles]: color === 'primary',
-              [secondaryStyles]: color === 'secondary',
+              "rounded-b-md": !open,
+              "py-3 text-sm": isMedium,
+              "py-1.5 text-xs": isSmall,
+              [primaryStyles]: color === "primary",
+              [secondaryStyles]: color === "secondary",
             },
-            'flex items-center justify-between  gap-4 px-4  w-full rounded-t-md leading-none'
+            "flex items-center justify-between  gap-4 px-4  w-full rounded-t-md leading-none",
           )}
           type="button"
           onClick={onBodyOpenToggle}
         >
-          {
-            // @ts-ignore
-            activeOption ? activeOption?.name ?? activeOption.label : placeholder ? placeholder : 'Select option...'}
+          {activeOption
+            ? // @ts-ignore
+              (activeOption?.name ?? activeOption.label)
+            : placeholder
+              ? placeholder
+              : "Select option..."}
           <ShevronDownIcon stroke="white" />
         </button>
         {open ? (
@@ -93,10 +99,10 @@ export const Select: React.FC<SelectProps> = ({
                 <button
                   className={classNames(
                     {
-                      'py-2': isSmall,
-                      'py-3': isMedium,
+                      "py-2": isSmall,
+                      "py-3": isMedium,
                     },
-                    'active-option flex !px-5 text-sm'
+                    "active-option flex !px-5 text-sm",
                   )}
                   type="button"
                   key={option.value + option.label}
@@ -110,7 +116,12 @@ export const Select: React.FC<SelectProps> = ({
             })}
             {extendable ? (
               <div className="px-4 mt-2">
-                <Button type="button" icon={AddCircleOutlineIcon} size="sm" onClick={extendable.onClick}>
+                <Button
+                  type="button"
+                  icon={AddCircleOutlineIcon}
+                  size="sm"
+                  onClick={extendable.onClick}
+                >
                   {extendable.label}
                 </Button>
               </div>
@@ -118,7 +129,12 @@ export const Select: React.FC<SelectProps> = ({
           </div>
         ) : null}
       </div>
-      {open ? <div className="fixed left-0 top-0 w-screen h-screen z-20" onClick={onCloseSelect}></div> : null}
+      {open ? (
+        <div
+          className="fixed left-0 top-0 w-screen h-screen z-20"
+          onClick={onCloseSelect}
+        ></div>
+      ) : null}
     </div>
   );
 };

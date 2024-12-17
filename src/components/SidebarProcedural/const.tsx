@@ -1,34 +1,34 @@
-import { ActivitiesClock } from '@/public/icons/ActivitiesClock.icon';
-import { AgreementIcon } from '@/public/icons/Agreement.icon';
-import { DocsIcon } from '@/public/icons/Docs.icon';
-import { HomeIcon } from '@/public/icons/Home.icon';
-import { PeopleIcon } from '@/public/icons/People.icon';
-import { PeoplesIcon } from '@/public/icons/Peoples.icon';
-import { SettingsIcon } from '@/public/icons/Settings.icon';
-import { ShakeHandsIcon } from '@/public/icons/ShakeHands.icon';
-import { TaskListIcon } from '@/public/icons/TaskList.icon';
-import { TemplatesIcon } from '@/public/icons/Templates.icon';
-import { TwoDocs } from '@/public/icons/TwoDocs.icon';
-import { SidebarElementInterface } from './interfaces';
-import { DepartmentIcon } from '@/public/icons/Department.icon';
-import { CreateIcon } from '@/public/icons/Create.icon';
-import { Department } from '@/src/store/counter/departmentsSlice';
-import { AddDatabaseIcon } from '@/public/icons/AddDatabase.icon';
-import { AddChartIcon } from '@/public/icons/AddChart.icon';
-import { HeroIcon } from '@/public/icons/HeroIcon.icon';
-import { AddWidgetIcon } from '@/public/icons/AddWidget.icon';
-import { DataPlusIcon } from '@/public/icons/DataPlus.icon';
-import { DatabaseIcon } from '@/public/icons/Database.icon';
-import { ChartIcon } from '@/public/icons/Chart.icon';
-import { WidgetsIcon } from '@/public/icons/Widgets.icon';
-import { LibraryIcon } from '@/public/icons/Library.icon';
-import { DataIcon } from '@/public/icons/Data.icon';
-import { FlowChartIcon } from '@/public/icons/FlowChart.icon';
-import { TagsIcon } from '@/public/icons/Tags.icon';
+import { ActivitiesClock } from "@/public/icons/ActivitiesClock.icon";
+import { AgreementIcon } from "@/public/icons/Agreement.icon";
+import { DocsIcon } from "@/public/icons/Docs.icon";
+import { HomeIcon } from "@/public/icons/Home.icon";
+import { PeopleIcon } from "@/public/icons/People.icon";
+import { PeoplesIcon } from "@/public/icons/Peoples.icon";
+import { SettingsIcon } from "@/public/icons/Settings.icon";
+import { ShakeHandsIcon } from "@/public/icons/ShakeHands.icon";
+import { TaskListIcon } from "@/public/icons/TaskList.icon";
+import { TemplatesIcon } from "@/public/icons/Templates.icon";
+import { TwoDocs } from "@/public/icons/TwoDocs.icon";
+import { SidebarElementInterface } from "./interfaces";
+import { DepartmentIcon } from "@/public/icons/Department.icon";
+import { CreateIcon } from "@/public/icons/Create.icon";
+import { Department } from "@/src/store/counter/departmentsSlice";
+import { AddDatabaseIcon } from "@/public/icons/AddDatabase.icon";
+import { AddChartIcon } from "@/public/icons/AddChart.icon";
+import { HeroIcon } from "@/public/icons/HeroIcon.icon";
+import { AddWidgetIcon } from "@/public/icons/AddWidget.icon";
+import { DataPlusIcon } from "@/public/icons/DataPlus.icon";
+import { DatabaseIcon } from "@/public/icons/Database.icon";
+import { ChartIcon } from "@/public/icons/Chart.icon";
+import { WidgetsIcon } from "@/public/icons/Widgets.icon";
+import { LibraryIcon } from "@/public/icons/Library.icon";
+import { DataIcon } from "@/public/icons/Data.icon";
+import { FlowChartIcon } from "@/public/icons/FlowChart.icon";
+import { TagsIcon } from "@/public/icons/Tags.icon";
 
 const DepartmentSubElementsConstructor = ({
   departmentItem,
-  isAdmin
+  isAdmin,
 }: {
   isAdmin: boolean;
   departmentItem: Department;
@@ -36,67 +36,67 @@ const DepartmentSubElementsConstructor = ({
   const departmentSubElement: SidebarElementInterface[] = isAdmin
     ? [
         {
-          path: '/404',
+          path: "/404",
           icon: <AgreementIcon />,
-          title: 'Dashboard 1 (Agreements)',
+          title: "Dashboard 1 (Agreements)",
           subElements: [],
-          position: 2
+          position: 2,
         },
         {
-          path: '/404',
+          path: "/404",
           icon: <ShakeHandsIcon />,
-          title: 'Dashboard 2 (Transacrion)',
+          title: "Dashboard 2 (Transacrion)",
           subElements: [],
-          position: 2
+          position: 2,
         },
         {
           path: `/script_editor/?departmentId=${departmentItem.id}`,
           icon: <AddDatabaseIcon />,
-          title: 'Create a script',
+          title: "Create a script",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         {
           path: `/widget_editor/?departmentId=${departmentItem.id}`,
           icon: <AddChartIcon />,
-          title: 'Create a widget',
+          title: "Create a widget",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         {
-          path: '/404',
+          path: "/404",
           icon: <HeroIcon />,
-          title: 'Create a template',
+          title: "Create a template",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         {
           path: `/dashboards/create?departmentId=${departmentItem.id}`,
           icon: <AddWidgetIcon />,
-          title: 'Create a dashboard',
+          title: "Create a dashboard",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         {
-          path: '/404',
+          path: "/404",
           icon: <DataPlusIcon />,
-          title: 'Create storage',
+          title: "Create storage",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         {
           path: `/scripts/?departmentId=${departmentItem.id}`,
           icon: <DatabaseIcon />,
-          title: 'List of scripts',
+          title: "List of scripts",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         {
           path: `/widgets/?departmentId=${departmentItem.id}`,
           icon: <ChartIcon />,
-          title: 'List of widgets',
+          title: "List of widgets",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         // {
         //   path: '/404',
@@ -108,47 +108,47 @@ const DepartmentSubElementsConstructor = ({
         {
           path: `/dashboards/?departmentId=${departmentItem.id}`,
           icon: <WidgetsIcon />,
-          title: 'List of dashboards',
+          title: "List of dashboards",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         {
           path: `scripts_library/?departmentId=${departmentItem.id}`,
           icon: <LibraryIcon />,
-          title: 'Library',
+          title: "Library",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         {
           path: `/storage_list/?departmentId=${departmentItem.id}`,
           icon: <DataIcon />,
-          title: 'Storage',
+          title: "Storage",
           position: 2,
-          subElements: []
-        }
+          subElements: [],
+        },
       ]
     : [
         {
-          path: '/404',
+          path: "/404",
           icon: <AgreementIcon />,
-          title: 'Dashboard 1 (Agreements)',
+          title: "Dashboard 1 (Agreements)",
           subElements: [],
-          position: 2
+          position: 2,
         },
         {
-          path: '/404',
+          path: "/404",
           icon: <ShakeHandsIcon />,
-          title: 'Dashboard 2 (Transacrions)',
+          title: "Dashboard 2 (Transacrions)",
           subElements: [],
-          position: 2
+          position: 2,
         },
         {
           path: `/storage_list/?departmentId=${departmentItem.id}`,
           icon: <DataIcon />,
-          title: 'Storage',
+          title: "Storage",
           position: 2,
-          subElements: []
-        }
+          subElements: [],
+        },
       ];
 
   return departmentSubElement;
@@ -156,14 +156,14 @@ const DepartmentSubElementsConstructor = ({
 
 const FetchedDepartmentConstructor = ({
   departments,
-  isAdmin
+  isAdmin,
 }: {
   isAdmin: boolean;
   departments: Department[];
 }) => {
   const combinedDepartments = departments.map((departmentItem) => {
     const newDepartment: SidebarElementInterface = {
-      path: '/404',
+      path: "/404",
       icon: <DepartmentIcon />,
       id: departmentItem.id,
       title: departmentItem.name,
@@ -171,8 +171,8 @@ const FetchedDepartmentConstructor = ({
       department: true,
       subElements: DepartmentSubElementsConstructor({
         departmentItem: departmentItem,
-        isAdmin
-      })
+        isAdmin,
+      }),
     };
 
     return newDepartment;
@@ -182,13 +182,13 @@ const FetchedDepartmentConstructor = ({
 
 export const SidebarElementsConstructor: ({
   isAdmin,
-  departments
+  departments,
 }: {
   isAdmin: boolean;
   departments: Department[];
 }) => SidebarElementInterface[] | undefined = ({
   isAdmin,
-  departments
+  departments,
 }: {
   isAdmin: boolean;
   departments: Department[];
@@ -196,175 +196,175 @@ export const SidebarElementsConstructor: ({
   if (isAdmin) {
     return [
       {
-        path: '/my_profile',
+        path: "/my_profile",
         icon: <PeopleIcon />,
-        title: 'My profile',
+        title: "My profile",
         subElements: [],
         redirectOnClick: true,
-        position: 1
+        position: 1,
       },
       {
-        path: '/employee',
+        path: "/employee",
         icon: <PeoplesIcon />,
-        title: 'Employee',
+        title: "Employee",
         subElements: [],
         redirectOnClick: true,
-        position: 1
+        position: 1,
       },
       {
-        path: '/access_settings',
-        icon: <SettingsIcon />,
-        title: 'Access settings',
+        path: "/access_settings",
+        icon: <SettingsIcon color="white" />,
+        title: "Access settings",
         subElements: [],
         redirectOnClick: true,
-        position: 1
+        position: 1,
       },
       {
-        path: '/general',
+        path: "/general",
         icon: <HomeIcon />,
-        title: 'General page',
+        title: "General page",
         subElements: [],
         redirectOnClick: true,
-        position: 1
+        position: 1,
       },
       {
-        path: '/404',
+        path: "/404",
         icon: <FlowChartIcon />,
-        title: 'Flowchart',
+        title: "Flowchart",
         subElements: [],
         redirectOnClick: false,
-        position: 1
+        position: 1,
       },
       {
-        path: '/activities',
+        path: "/activities",
         icon: <ActivitiesClock />,
-        title: 'Activities',
+        title: "Activities",
         subElements: [],
         redirectOnClick: true,
-        position: 1
+        position: 1,
       },
       {
-        path: '/404',
+        path: "/404",
         icon: <DocsIcon />,
-        title: 'Document flow',
+        title: "Document flow",
         opened: true,
         redirectOnClick: false,
         position: 1,
         subElements: [
           {
-            path: '/404',
+            path: "/404",
             icon: <TaskListIcon />,
-            title: 'Tasks',
+            title: "Tasks",
             position: 2,
-            subElements: []
+            subElements: [],
           },
           {
-            path: '/404',
+            path: "/404",
             icon: <TwoDocs />,
-            title: 'Documents',
+            title: "Documents",
             position: 2,
-            subElements: []
+            subElements: [],
           },
           {
-            path: '/404',
+            path: "/404",
             icon: <TagsIcon />,
-            title: 'Tags',
+            title: "Tags",
             position: 2,
-            subElements: []
+            subElements: [],
           },
           {
-            path: '/404',
+            path: "/404",
             icon: <TemplatesIcon />,
-            title: 'Templates',
+            title: "Templates",
             position: 2,
-            subElements: []
-          }
-        ]
+            subElements: [],
+          },
+        ],
       },
       {
-        path: '/404',
+        path: "/404",
         icon: <CreateIcon />,
-        title: 'Create a department',
+        title: "Create a department",
         position: 1,
-        subElements: []
+        subElements: [],
       },
       ...(departments
         ? FetchedDepartmentConstructor({ departments, isAdmin })
-        : [])
+        : []),
     ];
   }
   return [
     {
-      path: '/my_profile',
+      path: "/my_profile",
       icon: <PeopleIcon />,
-      title: 'My profile',
+      title: "My profile",
       subElements: [],
       redirectOnClick: true,
-      position: 1
+      position: 1,
     },
     {
-      path: '/general',
+      path: "/general",
       icon: <HomeIcon />,
-      title: 'General page',
+      title: "General page",
       subElements: [],
       redirectOnClick: true,
-      position: 1
+      position: 1,
     },
     {
-      path: '/404',
+      path: "/404",
       icon: <FlowChartIcon />,
-      title: 'Flowchart',
+      title: "Flowchart",
       subElements: [],
       redirectOnClick: false,
-      position: 1
+      position: 1,
     },
     {
-      path: '/404',
+      path: "/404",
       icon: <DocsIcon />,
-      title: 'Document flow',
+      title: "Document flow",
       opened: true,
       redirectOnClick: false,
       position: 1,
       subElements: [
         {
-          path: '/404',
+          path: "/404",
           icon: <TaskListIcon />,
-          title: 'Tasks',
+          title: "Tasks",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         {
-          path: '/404',
+          path: "/404",
           icon: <TwoDocs />,
-          title: 'Documents',
+          title: "Documents",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         {
-          path: '/404',
+          path: "/404",
           icon: <TagsIcon />,
-          title: 'Tags',
+          title: "Tags",
           position: 2,
-          subElements: []
+          subElements: [],
         },
         {
-          path: '/404',
+          path: "/404",
           icon: <TemplatesIcon />,
-          title: 'Templates',
+          title: "Templates",
           position: 2,
-          subElements: []
-        }
-      ]
+          subElements: [],
+        },
+      ],
     },
     {
-      path: '/404',
+      path: "/404",
       icon: <CreateIcon />,
-      title: 'Create a department',
+      title: "Create a department",
       position: 1,
-      subElements: []
+      subElements: [],
     },
     ...(departments
       ? FetchedDepartmentConstructor({ departments, isAdmin })
-      : [])
+      : []),
   ];
 };

@@ -1,24 +1,26 @@
-'use client';
-import { ChangeEvent, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import { Grid } from '@mui/material';
-import { Stack } from '@mui/system';
-import { Resizable } from 're-resizable';
-import { FileIcon } from '@/public/icons/File.icon';
-import { FolderIcon } from '@/public/icons/Folder.icon';
-import { PlusIcon } from '@/public/icons/Plus.icon';
-import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
-import { LibraryList } from '../LibraryList/LibraryList';
-import { library, otherList } from '@/app/widget_editor/const';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { ButtonList } from '@/src/components';
-import { State } from '@/src/store/initialState';
-import { addScript } from '@/src/store/counter/scriptListSlice';
-import { store } from '@/src/store/store';
-import PythonFileIcon from '@/public/icons/scriptsLibrary/PythonFile.icon';
-import { YellowFolderIcon } from '@/public/icons/YellowFolder.ion';
-import styles from './SideBarRedactorScript.module.css';
+"use client";
+import { ChangeEvent, useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { Grid } from "@mui/material";
+import { Stack } from "@mui/system";
+import { Resizable } from "re-resizable";
+import { FileIcon } from "@/public/icons/File.icon";
+import { FolderIcon } from "@/public/icons/Folder.icon";
+import { PlusIcon } from "@/public/icons/Plus.icon";
+import { IconButtonWithoutBackground } from "@/src/styles/muiStyledGlobal";
+import { LibraryList } from "../LibraryList/LibraryList";
+import { library, otherList } from "@/app/widget_editor/const";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import { TabMUIButton } from "@/src/styles/muiButtonStyles";
+import { ButtonList } from "@/src/components";
+import { State } from "@/src/store/initialState";
+import { addScript } from "@/src/store/counter/scriptListSlice";
+import { store } from "@/src/store/store";
+import PythonFileIcon from "@/public/icons/scriptsLibrary/PythonFile.icon";
+import { YellowFolderIcon } from "@/public/icons/YellowFolder.ion";
+import styles from "./SideBarRedactorScript.module.css";
+import { CloudIcon } from "@/public/icons/Cloud.icon";
+import { HousesIcon } from "@/public/icons/Houses.icon";
 
 interface SideBarRedactorProps {
   title?: string;
@@ -34,14 +36,14 @@ export const SideBarRedactorScript = ({
   setCurrentId,
   createFile,
   setCurrentPath,
-  currentPath
+  currentPath,
 }: SideBarRedactorProps) => {
-  const [sidebarMode, setSidebarMode] = useState<string>('Current Script');
+  const [sidebarMode, setSidebarMode] = useState<string>("Current Script");
   const [width, setWidth] = useState(502);
   const [height, setHeight] = useState(0);
   const [createFolder, setCreateFolder] = useState(false);
   const [createNewFile, setCreateNewFile] = useState(false);
-  const [fileName, setFileName] = useState('');
+  const [fileName, setFileName] = useState("");
 
   useEffect(() => {
     setHeight(window.innerWidth);
@@ -52,51 +54,52 @@ export const SideBarRedactorScript = ({
   return (
     <Grid
       sx={{
-        height: '100%',
-        display: 'grid',
-        gridTemplateRows: '52px 1fr'
+        height: "100%",
+        display: "grid",
+        gridTemplateRows: "52px 1fr",
+        position: "relative",
       }}
     >
       <Stack
-        sx={{ padding: '14px 0 4px 0', position: 'absolute' }}
-        flexDirection={'row'}
-        gap={'4px'}
+        sx={{ padding: "14px 0 4px 0", position: "absolute" }}
+        flexDirection={"row"}
+        gap={"4px"}
       >
         <TabMUIButton
-          selected={sidebarMode === 'Current Script'}
-          onClick={() => setSidebarMode('Current Script')}
+          selected={sidebarMode === "Current Script"}
+          onClick={() => setSidebarMode("Current Script")}
         >
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Current Script
           </TypographyMontserrat500>
         </TabMUIButton>
-        {/* <TabMUIButton
-          selected={sidebarMode === 'Library'}
-          onClick={() => setSidebarMode('Library')}
+        <TabMUIButton
+          selected={sidebarMode === "Library"}
+          onClick={() => setSidebarMode("Library")}
         >
           <CloudIcon />
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Library
           </TypographyMontserrat500>
         </TabMUIButton>
         <TabMUIButton
-          selected={sidebarMode === 'Other'}
-          onClick={() => setSidebarMode('Other')}
+          selected={sidebarMode === "Other"}
+          onClick={() => setSidebarMode("Other")}
         >
           <HousesIcon />
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Other
           </TypographyMontserrat500>
-        </TabMUIButton> */}
+        </TabMUIButton>
       </Stack>
       <Resizable
         style={{
-          border: '1px solid transparent',
-          width: width + 'px',
+          border: "1px solid transparent",
+          width: width + "px",
           height: height,
           zIndex: 5,
-          backgroundColor: 'transparent',
-          marginTop: '50px'
+          backgroundColor: "transparent",
+          marginTop: "50px",
         }}
         size={{ width, height }}
         onResize={(event, direction, ref, d) => {
@@ -109,35 +112,35 @@ export const SideBarRedactorScript = ({
       >
         <Stack
           sx={{
-            width: '100%',
-            height: '100%',
-            flexDirection: 'column',
-            gap: '12px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.15)',
-            borderRight: '1px solid rgba(255, 255, 255, 0.15)',
-            marginBottom: '-10px',
-            padding: '14px 22px',
-            boxSizing: 'border-box'
+            width: "100%",
+            height: "100%",
+            flexDirection: "column",
+            gap: "12px",
+            borderTop: "1px solid rgba(255, 255, 255, 0.15)",
+            borderRight: "1px solid rgba(255, 255, 255, 0.15)",
+            marginBottom: "-10px",
+            padding: "14px 22px",
+            boxSizing: "border-box",
           }}
         >
-          {sidebarMode === 'Current Script' && (
+          {sidebarMode === "Current Script" && (
             <Stack
               sx={{
-                flexDirection: 'column',
-                gap: '12px'
+                flexDirection: "column",
+                gap: "12px",
               }}
             >
               <Stack
-                flexDirection={'row'}
+                flexDirection={"row"}
                 sx={{
-                  justifyContent: 'start',
-                  alignItems: 'center',
-                  gap: '14px'
+                  justifyContent: "start",
+                  alignItems: "center",
+                  gap: "14px",
                 }}
               >
                 <IconButtonWithoutBackground
                   onClick={() => {
-                    setCurrentPath('/');
+                    setCurrentPath("/");
                     setCreateNewFile((prev) => !prev);
                   }}
                 >
@@ -146,27 +149,24 @@ export const SideBarRedactorScript = ({
 
                 <IconButtonWithoutBackground
                   onClick={() => {
-                    setCurrentPath('/');
+                    setCurrentPath("/");
                     setCreateFolder((prev) => !prev);
                   }}
                 >
                   <FolderIcon />
                 </IconButtonWithoutBackground>
 
-                <label
-                  htmlFor='jsFile'
-                  style={{ cursor: 'pointer' }}
-                >
+                <label htmlFor="jsFile" style={{ cursor: "pointer" }}>
                   <PlusIcon />
                 </label>
 
                 <input
-                  style={{ display: 'none' }}
+                  style={{ display: "none" }}
                   onChange={handleFileInputChange}
-                  type='file'
-                  id='jsFile'
-                  name='jsFile'
-                  accept='image/*, text/*'
+                  type="file"
+                  id="jsFile"
+                  name="jsFile"
+                  accept="image/*, text/*"
                 />
               </Stack>
               <div>
@@ -176,31 +176,31 @@ export const SideBarRedactorScript = ({
                   setCurrentPath={setCurrentPath}
                   currentPath={currentPath}
                   createFile={createFile}
-                  style={{ paddingBottom: '0px' }}
+                  style={{ paddingBottom: "0px" }}
                 />
                 {createNewFile && (
                   <div
                     className={styles.folderAction_item_inputContainer}
                     onClick={(e) => e.stopPropagation()}
-                    style={{ marginLeft: '74px' }}
+                    style={{ marginLeft: "74px" }}
                   >
                     <PythonFileIcon />
                     <input
                       className={styles.fileInput}
-                      type='text'
+                      type="text"
                       onChange={(e) => setFileName(e.target.value)}
                       value={fileName}
                       onContextMenu={async (e) => {
                         e.preventDefault();
                         await createFile(fileName);
-                        setFileName('');
+                        setFileName("");
                         setCreateNewFile(false);
                       }}
                       onKeyDown={async (e) => {
-                        if (e.code === 'Enter') {
+                        if (e.code === "Enter") {
                           e.preventDefault();
                           await createFile(fileName);
-                          setFileName('');
+                          setFileName("");
                           setCreateNewFile(false);
                         }
                       }}
@@ -211,12 +211,12 @@ export const SideBarRedactorScript = ({
                   <div
                     className={styles.folderAction_item_inputContainer}
                     onClick={(e) => e.stopPropagation()}
-                    style={{ marginLeft: '74px' }}
+                    style={{ marginLeft: "74px" }}
                   >
                     <YellowFolderIcon />
                     <input
                       className={styles.fileInput}
-                      type='text'
+                      type="text"
                       onChange={(e) => setFileName(e.target.value)}
                       value={fileName}
                       onContextMenu={async (e) => {
@@ -227,15 +227,15 @@ export const SideBarRedactorScript = ({
                             name: fileName,
                             path: `${currentPath + fileName}/`,
                             contentLength: 0,
-                            contentType: '',
-                            id: ''
-                          })
+                            contentType: "",
+                            id: "",
+                          }),
                         );
-                        setFileName('');
+                        setFileName("");
                         setCreateFolder(false);
                       }}
                       onKeyDown={async (e) => {
-                        if (e.code === 'Enter') {
+                        if (e.code === "Enter") {
                           e.preventDefault();
 
                           store.dispatch(
@@ -244,11 +244,11 @@ export const SideBarRedactorScript = ({
                               name: fileName,
                               path: `${currentPath + fileName}/`,
                               contentLength: 0,
-                              contentType: '',
-                              id: ''
-                            })
+                              contentType: "",
+                              id: "",
+                            }),
                           );
-                          setFileName('');
+                          setFileName("");
                           setCreateFolder(false);
                         }
                       }}
@@ -259,8 +259,8 @@ export const SideBarRedactorScript = ({
             </Stack>
           )}
 
-          {sidebarMode === 'Library' && <LibraryList libraryList={library} />}
-          {sidebarMode === 'Other' && <LibraryList libraryList={otherList} />}
+          {sidebarMode === "Library" && <LibraryList libraryList={library} />}
+          {sidebarMode === "Other" && <LibraryList libraryList={otherList} />}
         </Stack>
       </Resizable>
     </Grid>
