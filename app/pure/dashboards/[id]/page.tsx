@@ -28,8 +28,11 @@ export default function PureDashboardPage() {
 
   const fetchWidgets = useCallback(
     async (dashboardId: string, sessionId: string) => {
-      setIsLoading(true)
-      const { content } = await getWidgets({ dashboardId, sessionId }).unwrap();
+      setIsLoading(true);
+      const { content } = await getWidgets({
+        dashboardId,
+        sessionId
+      }).unwrap();
 
       const widgets: DashboardWidget[] = content.map((widget) => ({
         id: widget.id,
@@ -48,8 +51,7 @@ export default function PureDashboardPage() {
 
       dispatch(dashboardActions.addWidgets(widgets));
 
-      setIsLoading(false)
-
+      setIsLoading(false);
     },
     [dispatch, getWidgets]
   );
@@ -60,37 +62,39 @@ export default function PureDashboardPage() {
     }
   }, [viewDashboardId, dashboard, fetchWidgets]);
 
-  return (
-    <PageTransitionEffect
-      dashboard={undefined}
-    >
+  useEffect(() => {
+    window.top!.postMessage(
+      { dashboardInfo: dashboard },
       {
-        !isLoading ? <div className='relative h-full bg-black bg-opacity-50'>
+        targetOrigin: '*'
+      }
+    );
+  }, [dashboard]);
+
+  return (
+    <PageTransitionEffect dashboard={undefined}>
+      {!isLoading ? (
+        <div className='relative h-full bg-black bg-opacity-50'>
           <div className='absolute left-0 top-0 w-full h-full max-h-[100vh]'>
             <MemoGrid
               activeEl={null}
-              setActiveEl={() => {
-              }}
-              setSwitchDashboard={() => {
-              }}
-              setShowPopup={() => {
-              }}
-              onDashboard={() => {
-              }}
-              onWidget={() => {
-              }}
+              setActiveEl={() => {}}
+              setSwitchDashboard={() => {}}
+              setShowPopup={() => {}}
+              onDashboard={() => {}}
+              onWidget={() => {}}
               create={false}
-              onStorage={() => {
-              }}
+              onStorage={() => {}}
               width={width}
               seeShowPopup={undefined}
               seeSwitchDashboard={undefined}
               height={height}
             />
           </div>
-        </div>:
-          <Loading/>
-      }
+        </div>
+      ) : (
+        <Loading />
+      )}
     </PageTransitionEffect>
   );
 }
