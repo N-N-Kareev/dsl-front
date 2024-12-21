@@ -1,21 +1,22 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import React from 'react';
-import {IStorage} from "@/src/models/IStorage";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import React from "react";
+import { IStorage } from "@/src/models/IStorage";
 
-type SectionType = 'components' | 'css' | 'filter';
+type SectionType = "components" | "css" | "filter";
 
 export interface SettingsState {
-  section: 'components' | 'css' | 'filter';
+  section: "components" | "css" | "filter";
   name: string;
   data: string;
   selector: string;
+  widgetTemplateId: string;
 }
 
 export type ToolbarState = {
-  order: 'grid' | 'list';
+  order: "grid" | "list";
   settings: SettingsState | null;
   extended: boolean;
-  widget: IStorage | null
+  widget: IStorage | null;
 };
 
 export interface AppState {
@@ -31,16 +32,16 @@ const initialState: AppState = {
   modalContent: null,
   css: {},
   toolbar: {
-    order: 'grid',
+    order: "grid",
     settings: null,
     extended: false,
-    widget: null
+    widget: null,
   },
   isFullscreenMode: false,
 };
 
 export const appSlice = createSlice({
-  name: 'app',
+  name: "app",
   initialState,
   reducers: {
     openSidebar(state) {
@@ -55,20 +56,23 @@ export const appSlice = createSlice({
     clearModalContent(state) {
       state.modalContent = null;
     },
-    setToolbarOrder(state, action: PayloadAction<{type: 'grid' | 'list', widget?: IStorage}>) {
+    setToolbarOrder(
+      state,
+      action: PayloadAction<{ type: "grid" | "list"; widget?: IStorage }>,
+    ) {
       state.toolbar.order = action.payload.type;
 
       if (action.payload?.widget) {
-        state.toolbar.widget = action.payload.widget
+        state.toolbar.widget = action.payload.widget;
       }
-
     },
-    openToolbarSettings(state) {
+    openToolbarSettings(state, action: PayloadAction<string>) {
       state.toolbar.settings = {
-        name: '',
-        section: 'components',
-        data: '',
-        selector: '',
+        name: "",
+        section: "components",
+        data: "",
+        selector: "",
+        widgetTemplateId: action.payload,
       };
     },
     setToolbarSettingsSection(state, action: PayloadAction<SectionType>) {
@@ -84,10 +88,10 @@ export const appSlice = createSlice({
     setToolbarExtended(state, action: PayloadAction<boolean>) {
       state.toolbar.extended = action.payload;
     },
-    setCSS(state, action: PayloadAction<{key: string, value: string}>) {
+    setCSS(state, action: PayloadAction<{ key: string; value: string }>) {
       state.css = {
         ...state.css,
-        [action.payload.key]: action.payload.value
+        [action.payload.key]: action.payload.value,
       };
     },
   },

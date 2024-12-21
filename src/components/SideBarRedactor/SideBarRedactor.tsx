@@ -1,21 +1,20 @@
-'use client';
+"use client";
 
-import { FileIcon } from '@/public/icons/File.icon';
-import { FolderIcon } from '@/public/icons/Folder.icon';
-import { PlusIcon } from '@/public/icons/Plus.icon';
-import { IconButtonWithoutBackground } from '@/src/styles/muiStyledGlobal';
-import { Grid, Typography } from '@mui/material';
-import { LibraryList } from '../LibraryList/LibraryList';
-import { library, otherList } from '@/app/widget_editor/const';
-import { useEffect, useState } from 'react';
-import { Stack } from '@mui/system';
-import { Resizable } from 're-resizable';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { CloudIcon } from '@/public/icons/Cloud.icon';
-import { HousesIcon } from '@/public/icons/Houses.icon';
+import { FileIcon } from "@/public/icons/File.icon";
+import { FolderIcon } from "@/public/icons/Folder.icon";
+import { PlusIcon } from "@/public/icons/Plus.icon";
+import { IconButtonWithoutBackground } from "@/src/styles/muiStyledGlobal";
+import { Grid } from "@mui/material";
+import { LibraryList } from "../LibraryList/LibraryList";
+import { library, otherList } from "@/app/widget_editor/const";
+import { useEffect, useState } from "react";
+import { Stack } from "@mui/system";
+import { Resizable } from "re-resizable";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import { TabMUIButton } from "@/src/styles/muiButtonStyles";
+
 export const SideBarRedactor = () => {
-  const [sidebarMode, setSidebarMode] = useState<string>('Current Script');
+  const [sidebarMode, setSidebarMode] = useState<string>("Current Script");
   const [width, setWidth] = useState(502);
   const [height, setHeight] = useState(0);
 
@@ -26,21 +25,22 @@ export const SideBarRedactor = () => {
   return (
     <Grid
       sx={{
-        height: '100%',
-        display: 'grid',
-        gridTemplateRows: '52px 1fr'
+        height: "100%",
+        display: "grid",
+        gridTemplateRows: "52px 1fr",
+        position: "relative",
       }}
     >
       <Stack
-        sx={{ padding: '14px 0 4px 0', position: 'absolute' }}
-        flexDirection={'row'}
-        gap={'4px'}
+        sx={{ padding: "14px 0 4px 0", position: "absolute" }}
+        flexDirection={"row"}
+        gap={"4px"}
       >
         <TabMUIButton
-          selected={sidebarMode === 'Current Script'}
-          onClick={() => setSidebarMode('Current Script')}
+          selected={sidebarMode === "Current Script"}
+          onClick={() => setSidebarMode("Current Script")}
         >
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Current Script
           </TypographyMontserrat500>
         </TabMUIButton>
@@ -65,12 +65,12 @@ export const SideBarRedactor = () => {
       </Stack>
       <Resizable
         style={{
-          border: '1px solid transparent',
-          width: width + 'px',
+          border: "1px solid transparent",
+          width: width + "px",
           height: height,
           zIndex: 5,
-          backgroundColor: 'transparent',
-          marginTop: '50px'
+          backgroundColor: "transparent",
+          marginTop: "50px",
         }}
         size={{ width, height }}
         onResize={(event, direction, ref, d) => {
@@ -83,30 +83,30 @@ export const SideBarRedactor = () => {
       >
         <Stack
           sx={{
-            width: '100%',
-            height: '100%',
-            flexDirection: 'column',
-            gap: '12px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.15)',
-            borderRight: '1px solid rgba(255, 255, 255, 0.15)',
-            marginBottom: '-10px',
-            padding: '14px 22px',
-            boxSizing: 'border-box'
+            width: "100%",
+            height: "100%",
+            flexDirection: "column",
+            gap: "12px",
+            borderTop: "1px solid rgba(255, 255, 255, 0.15)",
+            borderRight: "1px solid rgba(255, 255, 255, 0.15)",
+            marginBottom: "-10px",
+            padding: "14px 22px",
+            boxSizing: "border-box",
           }}
         >
-          {sidebarMode === 'Current Script' && (
+          {sidebarMode === "Current Script" && (
             <Stack
               sx={{
-                flexDirection: 'column',
-                gap: '12px'
+                flexDirection: "column",
+                gap: "12px",
               }}
             >
               <Stack
-                flexDirection={'row'}
+                flexDirection={"row"}
                 sx={{
-                  justifyContent: 'start',
-                  alignItems: 'center',
-                  gap: '14px'
+                  justifyContent: "start",
+                  alignItems: "center",
+                  gap: "14px",
                 }}
               >
                 <IconButtonWithoutBackground>
@@ -121,8 +121,8 @@ export const SideBarRedactor = () => {
               </Stack>
             </Stack>
           )}
-          {sidebarMode === 'Library' && <LibraryList libraryList={library} />}
-          {sidebarMode === 'Other' && <LibraryList libraryList={otherList} />}
+          {sidebarMode === "Library" && <LibraryList libraryList={library} />}
+          {sidebarMode === "Other" && <LibraryList libraryList={otherList} />}
         </Stack>
       </Resizable>
     </Grid>

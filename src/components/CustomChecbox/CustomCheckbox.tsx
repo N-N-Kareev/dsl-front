@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { DoneIcon } from '@/public/icons/Done.icon';
-import { Box, IconButton } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { DoneIcon } from "@/public/icons/Done.icon";
+import { IconButton } from "@mui/material";
+import { useEffect, useState } from "react";
 
 export const CustomCheckbox = ({
   scriptItem,
   disabled,
   activeCheckbox,
-  method
+  method,
 }: {
   scriptItem?: boolean;
   disabled?: boolean;
@@ -38,25 +38,24 @@ export const CustomCheckbox = ({
       disableTouchRipple={true}
       onClick={handleClick}
       sx={{
-        width: '24px',
-        height: '24px',
-        backgroundColor: active ? '#4170FF' : 'transparent',
-        border: active ? 'none' : '1px solid #FFFFFF26',
-        borderRadius: '2px',
+        width: "24px",
+        height: "24px",
+        backgroundColor: active ? "#4170FF" : "transparent",
+        border: active ? "none" : "1px solid #FFFFFF26",
+        borderRadius: "2px",
         padding: 0,
-        '&:hover': {
-          backgroundColor: active ? '#4170FF' : 'transparent'
+        "&:hover": {
+          backgroundColor: active ? "#4170FF" : "transparent",
         },
-        '&:active': {
-          backgroundColor: active ? '#4170FF' : 'transparent'
-        }
+        "&:active": {
+          backgroundColor: active ? "#4170FF" : "transparent",
+        },
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
       }}
     >
-      {active && (
-        <Box>
-          <DoneIcon />
-        </Box>
-      )}
+      {active && <DoneIcon />}
     </IconButton>
   );
 };

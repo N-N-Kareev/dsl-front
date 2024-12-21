@@ -21,6 +21,8 @@ import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTempl
 import { getWidgetTemlateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
 import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { FormProvider, useForm } from 'react-hook-form';
+import WidgetSettingsBuilder from '@/src/components/WidgetSettingsBuilder/WidgetSettingsBuilder';
 
 export default function WidgetEditor() {
   const [jsContent, setJsContent] = useState<string>('');
@@ -45,6 +47,12 @@ export default function WidgetEditor() {
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(true);
 
   const searchParams = useSearchParams();
+
+  const methods = useForm({
+    defaultValues: {
+      items: []
+    }
+  });
 
   useEffect(() => {
     const widgetId = searchParams.get('widgetTemplateId');
@@ -95,7 +103,7 @@ export default function WidgetEditor() {
   }, [widgetTemplateFiles.content]);
 
   return (
-    <>
+    <FormProvider {...methods}>
       <WidgetEditorSubHeader
         pageName='Widgets'
         name={name}
@@ -120,6 +128,11 @@ export default function WidgetEditor() {
         openInfoModal={openInfoModal}
         setOpenInfoModal={setOpenInfoModal}
         isNew={true}
+        openMappingEditor={() => {}}
+      />
+      <WidgetSettingsBuilder
+        widgetTemplateId={widgetTemplateId}
+        departmentId={departmentId}
       />
       {displaysOption ? (
         <Box
@@ -425,6 +438,6 @@ export default function WidgetEditor() {
           </Grid>
         </Box>
       )}
-    </>
+    </FormProvider>
   );
 }

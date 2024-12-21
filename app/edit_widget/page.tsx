@@ -1,30 +1,31 @@
 'use client';
 
 import WidgetEditorSubHeader from '@/src/components/AllSubHeaders/WidgetEditorSubHeader/WidgetEditorSubHeader';
-import {Box, Stack} from '@mui/system';
-import {useEffect, useState} from 'react';
-import {Grid} from '@mui/material';
-import {TypographyMontserrat500} from '@/src/styles/muiStyledGlobal';
+import { Box, Stack } from '@mui/system';
+import { useEffect, useState } from 'react';
+import { Grid } from '@mui/material';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
-import {SideBarRedactor} from '@/src/components/SideBarRedactor/SideBarRedactor';
+import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 import CodeMirrorComponentTiled from '@/src/components/CodeMirror/CodeMirrorComponentTiled';
 import TabSign from '@/src/components/CodeEditorLayout/TabSign';
 import CssIcon from '@/public/icons/widgetEditor/Css.icon';
 import HtmlIcon from '@/public/icons/widgetEditor/Html.icon';
 import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
-import {TabMUIButton} from '@/src/styles/muiButtonStyles';
-import {useSearchParams} from 'next/navigation';
-import {store} from '@/src/store/store';
-import {useDispatch, useSelector} from 'react-redux';
-import {State} from '@/src/store/initialState';
-import {createWidgetTemplateDraft} from '@/src/store/actions/createWidgetTemplateDraft';
-import {getWidgetTemlateFiles} from '@/src/store/actions/getWidgetTemplateFiles';
-import {getCodeFromWidgetTemplateFile} from '@/src/requests/getCodeFromWidgetTemplateFile';
-import {getGroupsAction} from '@/src/store/actions/getGroupsAction';
-import {widgetTemplateDraftReset} from '@/src/store/counter/widgetTemplateDraftSlice';
-import MappingEditor from "@/app/edit_widget/components/MappingEditor";
-import {FormProvider, useForm} from "react-hook-form";
-import {getWidgetMapping} from "@/src/requests/Components/getWidgetMapping";
+import { TabMUIButton } from '@/src/styles/muiButtonStyles';
+import { useSearchParams } from 'next/navigation';
+import { store } from '@/src/store/store';
+import { useDispatch, useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
+import { getWidgetTemlateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
+import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { widgetTemplateDraftReset } from '@/src/store/counter/widgetTemplateDraftSlice';
+import MappingEditor from '@/app/edit_widget/components/MappingEditor';
+import { FormProvider, useForm } from 'react-hook-form';
+import { getWidgetMapping } from '@/src/requests/Components/getWidgetMapping';
+import WidgetSettingsBuilder from '@/src/components/WidgetSettingsBuilder/WidgetSettingsBuilder';
 
 export default function EditWidget() {
   const dispatch = useDispatch();
@@ -55,7 +56,7 @@ export default function EditWidget() {
     defaultValues: {
       items: []
     }
-  })
+  });
 
   useEffect(() => {
     const widgetId = searchParams.get('widgetTemplateId');
@@ -87,7 +88,7 @@ export default function EditWidget() {
   useEffect(() => {
     if (widgetTemplateDraft.draftId) {
       getWidgetMapping(widgetTemplateDraft.draftId).then((data) => {
-        console.log('data', data)
+        console.log('data', data);
       });
     }
   }, [widgetTemplateDraft]);
@@ -137,342 +138,347 @@ export default function EditWidget() {
   }, []);
   return (
     <FormProvider {...methods}>
-      <WidgetEditorSubHeader
-        openMappingEditor={() => setModeMapping(true)}
-        pageName={`Edit widget: "${widgetTemplateDraft.name}"`}
-        name={name}
-        setName={setName}
-        description={description}
-        setDescription={setDescription}
-        cssClass={cssClass}
-        setCssClass={setCssClass}
-        data={data}
-        setData={setData}
-        displaysOption={displaysOption}
-        setDisplaysOption={setDisplaysOption}
-        svg={svg}
-        setSvg={setSvg}
-        html={htmlContent}
-        js={jsContent}
-        cssContent={cssContent}
-        widgetTemplateId={widgetTemplateId}
-        widgetTemplateFiles={widgetTemplateFiles}
-        widgetTemplateDraft={widgetTemplateDraft}
-        departmentId={departmentId}
-        openInfoModal={openInfoModal}
-        setOpenInfoModal={setOpenInfoModal}
-        isNew={false}
-      />
-      {
-        modeMapping ?
-          <MappingEditor close={() => setModeMapping(false)}/>
-          : null
-      }
-      {displaysOption ? (
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'left',
-            margin: '0 40px 40px 40px',
-            width: 'calc(100% - 80px)',
-            height: '100%',
-
-            overflow: 'hidden'
-          }}
-        >
-          <Grid
+      <Box sx={{ width: '100%', height: '100%', overflowY: 'scroll' }}>
+        <WidgetEditorSubHeader
+          openMappingEditor={() => setModeMapping(true)}
+          pageName={`Edit widget: "${widgetTemplateDraft.name}"`}
+          name={name}
+          setName={setName}
+          description={description}
+          setDescription={setDescription}
+          cssClass={cssClass}
+          setCssClass={setCssClass}
+          data={data}
+          setData={setData}
+          displaysOption={displaysOption}
+          setDisplaysOption={setDisplaysOption}
+          svg={svg}
+          setSvg={setSvg}
+          html={htmlContent}
+          js={jsContent}
+          cssContent={cssContent}
+          widgetTemplateId={widgetTemplateId}
+          widgetTemplateFiles={widgetTemplateFiles}
+          widgetTemplateDraft={widgetTemplateDraft}
+          departmentId={departmentId}
+          openInfoModal={openInfoModal}
+          setOpenInfoModal={setOpenInfoModal}
+          isNew={false}
+        />
+        <WidgetSettingsBuilder
+          widgetTemplateId={widgetTemplateId}
+          departmentId={departmentId}
+        />
+        {modeMapping ? (
+          <MappingEditor close={() => setModeMapping(false)} />
+        ) : null}
+        {displaysOption ? (
+          <Box
             sx={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              width: '100%',
-              gap: '14px'
+              display: 'flex',
+              justifyContent: 'left',
+              margin: '0 40px 40px 40px',
+              width: 'calc(100% - 80px)',
+              height: '100%',
+
+              overflow: 'hidden'
             }}
           >
             <Grid
               sx={{
                 display: 'grid',
-                gridTemplateRows: '1fr 1fr'
+                gridTemplateColumns: '1fr 1fr',
+                width: '100%',
+                gap: '14px'
               }}
             >
               <Grid
                 sx={{
                   display: 'grid',
-                  gridTemplateRows: '34px 1fr',
-                  width: '100%',
-                  height: '96.5%',
-                  gap: '4px'
+                  gridTemplateRows: '1fr 1fr'
                 }}
               >
-                <Stack
-                  flexDirection={'row'}
-                  gap={'2px'}
-                >
-                  {widgetTemplateFiles.content
-                    .filter((file) => file.contentType === 'text/html')
-                    .map((file) => (
-                      <TabMUIButton
-                        key={file.id}
-                        selected={html === 1}
-                        onClick={() => setHtml(1)}
-                      >
-                        <HtmlIcon/>
-                        <TypographyMontserrat500 sx={{fontSize: '14px'}}>
-                          {file.name}
-                        </TypographyMontserrat500>
-                      </TabMUIButton>
-                    ))}
-                </Stack>
-                <CodeMirrorComponentTiled
-                  language={'HTML'}
-                  visualistation={widgetTemplateDraft.htmlRootUrl}
-                  setJsContent={setJsContent}
-                  setCssContent={setCssContent}
-                  setHtmlContent={setHtmlContent}
-                  editorType='text/html'
-                  codeInFile={htmlContent}
-                />
-              </Grid>
-              <Grid
-                sx={{
-                  display: 'grid',
-                  gridTemplateRows: '34px 1fr',
-                  width: '100%',
-                  height: '96.5%',
-                  gap: '4px'
-                }}
-              >
-                <Stack
-                  flexDirection={'row'}
-                  gap={'2px'}
-                >
-                  {widgetTemplateFiles.content
-                    .filter((file) => file.contentType === 'text/css')
-                    .map((file) => (
-                      <TabMUIButton
-                        key={file.id}
-                        selected={html === 1}
-                        onClick={() => setCss(1)}
-                      >
-                        <CssIcon/>
-                        <TypographyMontserrat500 sx={{fontSize: '14px'}}>
-                          {file.name}
-                        </TypographyMontserrat500>
-                      </TabMUIButton>
-                    ))}
-                </Stack>
-
-                <CodeMirrorComponentTiled
-                  language={'CSS'}
-                  setJsContent={setJsContent}
-                  setCssContent={setCssContent}
-                  setHtmlContent={setHtmlContent}
-                  visualistation={widgetTemplateDraft.htmlRootUrl}
-                  codeInFile={cssContent}
-                  editorType='text/css'
-                />
-              </Grid>
-            </Grid>
-            <Grid
-              sx={{
-                display: 'grid',
-                gridTemplateRows: '1fr 1fr'
-              }}
-            >
-              <Grid
-                sx={{
-                  display: 'grid',
-                  gridTemplateRows: '34px 1fr',
-                  width: '100%',
-                  height: '96.5%',
-                  gap: '4px'
-                }}
-              >
-                <Stack
-                  flexDirection={'row'}
-                  gap={'2px'}
-                >
-                  {widgetTemplateFiles.content
-                    .filter((file) => file.contentType === 'text/javascript')
-                    .map((file) => (
-                      <TabMUIButton
-                        key={file.id}
-                        selected={html === 1}
-                        onClick={() => setCss(1)}
-                      >
-                        <JavascriptIcon/>
-                        <TypographyMontserrat500 sx={{fontSize: '14px'}}>
-                          {file.name}
-                        </TypographyMontserrat500>
-                      </TabMUIButton>
-                    ))}
-                </Stack>
-
-                <CodeMirrorComponentTiled
-                  language={'JavaScript'}
-                  setJsContent={setJsContent}
-                  setCssContent={setCssContent}
-                  setHtmlContent={setHtmlContent}
-                  visualistation={widgetTemplateDraft.htmlRootUrl}
-                  codeInFile={jsContent}
-                  editorType='text/javascript'
-                />
-              </Grid>
-              <Grid
-                sx={{
-                  display: 'grid',
-                  gridTemplateRows: '34px 1fr',
-                  width: '100%',
-                  height: '96.5%',
-                  gap: '4px'
-                }}
-              >
-                <Stack flexDirection={'row'}>
-                  <TabSign
-                    TabName='Visualization'
-                    useInTile
-                  />
-                </Stack>
-                <Stack
-                  flexDirection={'row'}
+                <Grid
                   sx={{
-                    backgroundColor: '#10161C80',
-                    borderRadius: '6px',
-                    overflow: 'hidden'
-                  }}
-                >
-                  <iframe
-                    height={'100%'}
-                    width={'100%'}
-                    src={widgetTemplateDraft.htmlRootUrl}
-                    onLoad={() => console.log('wait')}
-                    style={{border: 'none'}}
-                  />
-                </Stack>
-              </Grid>
-            </Grid>
-          </Grid>
-        </Box>
-      ) : (
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'left',
-            margin: '0 40px 40px 40px',
-            backgroundColor: '#10161C80',
-            borderRadius: '6px',
-            width: 'calc(100% - 80px)',
-            height: '100%',
-            overflow: 'hidden'
-          }}
-        >
-          <Grid
-            sx={{
-              display: 'inline-grid',
-              width: '100%',
-              gridTemplateColumns: '1fr 5fr'
-            }}
-          >
-            <Box>
-              <SideBarRedactor/>
-            </Box>
-            <Box sx={{height: '100%'}}>
-              <Grid
-                sx={{
-                  height: '100%',
-                  gridTemplateRows: '52px 38px 1fr',
-                  display: 'grid'
-                }}
-              >
-                <Stack
-                  flexDirection={'row'}
-                  sx={{
-                    padding: '0 12px',
-                    alignItems: 'center'
-                  }}
-                >
-                  <TypographyMontserrat500 fontSize={'16px'}>
-                    Widget code
-                  </TypographyMontserrat500>
-                </Stack>
-                <Stack
-                  flexDirection={'row'}
-                  sx={{
-                    height: '34px',
-                    padding: '4px 4px 0px 4px',
+                    display: 'grid',
+                    gridTemplateRows: '34px 1fr',
+                    width: '100%',
+                    height: '96.5%',
                     gap: '4px'
                   }}
                 >
-                  {widgetTemplateFiles?.content?.map((file) => (
-                    <TabMUIButton
-                      key={file.id}
-                      selected={editorMode === file.id}
-                      onClick={async () => {
-                        setEditorMode(file.id);
-                        setEditorType(file.contentType);
-                      }}
-                    >
-                      {file.contentType === 'text/html' ? <HtmlIcon/> : null}
-                      {file.contentType === 'text/javascript' ? (
-                        <JavascriptIcon/>
-                      ) : null}
-                      {file.contentType === 'text/css' ? <CssIcon/> : null}
-                      <TypographyMontserrat500 sx={{fontSize: '14px'}}>
-                        {file.name}
-                      </TypographyMontserrat500>
-                    </TabMUIButton>
-                  ))}
-                  <TabMUIButton
-                    selected={editorMode === 'Visualization'}
-                    onClick={() => {
-                      setEditorMode('Visualization');
-                      setEditorType('Visualization');
-                    }}
+                  <Stack
+                    flexDirection={'row'}
+                    gap={'2px'}
                   >
-                    <TypographyMontserrat500 sx={{fontSize: '14px'}}>
-                      Visualization
-                    </TypographyMontserrat500>
-                  </TabMUIButton>
-                </Stack>
-                <Stack
+                    {widgetTemplateFiles.content
+                      .filter((file) => file.contentType === 'text/html')
+                      .map((file) => (
+                        <TabMUIButton
+                          key={file.id}
+                          selected={html === 1}
+                          onClick={() => setHtml(1)}
+                        >
+                          <HtmlIcon />
+                          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                            {file.name}
+                          </TypographyMontserrat500>
+                        </TabMUIButton>
+                      ))}
+                  </Stack>
+                  <CodeMirrorComponentTiled
+                    language={'HTML'}
+                    visualistation={widgetTemplateDraft.htmlRootUrl}
+                    setJsContent={setJsContent}
+                    setCssContent={setCssContent}
+                    setHtmlContent={setHtmlContent}
+                    editorType='text/html'
+                    codeInFile={htmlContent}
+                  />
+                </Grid>
+                <Grid
                   sx={{
-                    borderTop: '1px solid #FFFFFF26',
-                    width: 'calc(100% - 40px)',
-                    padding: '20px'
+                    display: 'grid',
+                    gridTemplateRows: '34px 1fr',
+                    width: '100%',
+                    height: '96.5%',
+                    gap: '4px'
                   }}
                 >
-                  <Box
+                  <Stack
+                    flexDirection={'row'}
+                    gap={'2px'}
+                  >
+                    {widgetTemplateFiles.content
+                      .filter((file) => file.contentType === 'text/css')
+                      .map((file) => (
+                        <TabMUIButton
+                          key={file.id}
+                          selected={html === 1}
+                          onClick={() => setCss(1)}
+                        >
+                          <CssIcon />
+                          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                            {file.name}
+                          </TypographyMontserrat500>
+                        </TabMUIButton>
+                      ))}
+                  </Stack>
+
+                  <CodeMirrorComponentTiled
+                    language={'CSS'}
+                    setJsContent={setJsContent}
+                    setCssContent={setCssContent}
+                    setHtmlContent={setHtmlContent}
+                    visualistation={widgetTemplateDraft.htmlRootUrl}
+                    codeInFile={cssContent}
+                    editorType='text/css'
+                  />
+                </Grid>
+              </Grid>
+              <Grid
+                sx={{
+                  display: 'grid',
+                  gridTemplateRows: '1fr 1fr'
+                }}
+              >
+                <Grid
+                  sx={{
+                    display: 'grid',
+                    gridTemplateRows: '34px 1fr',
+                    width: '100%',
+                    height: '96.5%',
+                    gap: '4px'
+                  }}
+                >
+                  <Stack
+                    flexDirection={'row'}
+                    gap={'2px'}
+                  >
+                    {widgetTemplateFiles.content
+                      .filter((file) => file.contentType === 'text/javascript')
+                      .map((file) => (
+                        <TabMUIButton
+                          key={file.id}
+                          selected={html === 1}
+                          onClick={() => setCss(1)}
+                        >
+                          <JavascriptIcon />
+                          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                            {file.name}
+                          </TypographyMontserrat500>
+                        </TabMUIButton>
+                      ))}
+                  </Stack>
+
+                  <CodeMirrorComponentTiled
+                    language={'JavaScript'}
+                    setJsContent={setJsContent}
+                    setCssContent={setCssContent}
+                    setHtmlContent={setHtmlContent}
+                    visualistation={widgetTemplateDraft.htmlRootUrl}
+                    codeInFile={jsContent}
+                    editorType='text/javascript'
+                  />
+                </Grid>
+                <Grid
+                  sx={{
+                    display: 'grid',
+                    gridTemplateRows: '34px 1fr',
+                    width: '100%',
+                    height: '96.5%',
+                    gap: '4px'
+                  }}
+                >
+                  <Stack flexDirection={'row'}>
+                    <TabSign
+                      TabName='Visualization'
+                      useInTile
+                    />
+                  </Stack>
+                  <Stack
+                    flexDirection={'row'}
                     sx={{
-                      width: '100%',
-                      height: '100%',
-                      backgroundColor: '#10161C',
-                      borderRadius: '6px'
+                      backgroundColor: '#10161C80',
+                      borderRadius: '6px',
+                      overflow: 'hidden'
                     }}
                   >
-                    <CodeMirrorComponent
-                      visualistation={widgetTemplateDraft.htmlRootUrl}
-                      language={editorMode}
-                      editorType={editorType}
-                      tiled={false}
-                      codeInFile={
-                        editorType === 'text/html'
-                          ? htmlContent
-                          : editorType === 'text/css'
-                            ? cssContent
-                            : jsContent
-                      }
-                      setJsContent={setJsContent}
-                      setCssContent={setCssContent}
-                      setHtmlContent={setHtmlContent}
-                      widgetTemplateDraft={widgetTemplateDraft}
-                      widgetTemplateFiles={widgetTemplateFiles}
+                    <iframe
+                      height={'100%'}
+                      width={'100%'}
+                      src={widgetTemplateDraft.htmlRootUrl}
+                      onLoad={() => console.log('wait')}
+                      style={{ border: 'none' }}
                     />
-                  </Box>
-                </Stack>
+                  </Stack>
+                </Grid>
               </Grid>
-            </Box>
-          </Grid>
-        </Box>
-      )}
+            </Grid>
+          </Box>
+        ) : (
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'left',
+              margin: '0 40px 40px 40px',
+              backgroundColor: '#10161C80',
+              borderRadius: '6px',
+              width: 'calc(100% - 80px)',
+              height: '100%',
+              overflow: 'hidden'
+            }}
+          >
+            <Grid
+              sx={{
+                display: 'inline-grid',
+                width: '100%',
+                gridTemplateColumns: '1fr 5fr'
+              }}
+            >
+              <Box>
+                <SideBarRedactor />
+              </Box>
+              <Box sx={{ height: '100%' }}>
+                <Grid
+                  sx={{
+                    height: '100%',
+                    gridTemplateRows: '52px 38px 1fr',
+                    display: 'grid'
+                  }}
+                >
+                  <Stack
+                    flexDirection={'row'}
+                    sx={{
+                      padding: '0 12px',
+                      alignItems: 'center'
+                    }}
+                  >
+                    <TypographyMontserrat500 fontSize={'16px'}>
+                      Widget code
+                    </TypographyMontserrat500>
+                  </Stack>
+                  <Stack
+                    flexDirection={'row'}
+                    sx={{
+                      height: '34px',
+                      padding: '4px 4px 0px 4px',
+                      gap: '4px'
+                    }}
+                  >
+                    {widgetTemplateFiles?.content?.map((file) => (
+                      <TabMUIButton
+                        key={file.id}
+                        selected={editorMode === file.id}
+                        onClick={async () => {
+                          setEditorMode(file.id);
+                          setEditorType(file.contentType);
+                        }}
+                      >
+                        {file.contentType === 'text/html' ? <HtmlIcon /> : null}
+                        {file.contentType === 'text/javascript' ? (
+                          <JavascriptIcon />
+                        ) : null}
+                        {file.contentType === 'text/css' ? <CssIcon /> : null}
+                        <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                          {file.name}
+                        </TypographyMontserrat500>
+                      </TabMUIButton>
+                    ))}
+                    <TabMUIButton
+                      selected={editorMode === 'Visualization'}
+                      onClick={() => {
+                        setEditorMode('Visualization');
+                        setEditorType('Visualization');
+                      }}
+                    >
+                      <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+                        Visualization
+                      </TypographyMontserrat500>
+                    </TabMUIButton>
+                  </Stack>
+                  <Stack
+                    sx={{
+                      borderTop: '1px solid #FFFFFF26',
+                      // width: 'calc(100% - 40px)',
+                      width: 'calc(100%)',
+                      padding: '20px'
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: '100%',
+                        height: '100%',
+                        backgroundColor: '#10161C',
+                        borderRadius: '6px'
+                      }}
+                    >
+                      <CodeMirrorComponent
+                        visualistation={widgetTemplateDraft.htmlRootUrl}
+                        language={editorMode}
+                        editorType={editorType}
+                        tiled={false}
+                        codeInFile={
+                          editorType === 'text/html'
+                            ? htmlContent
+                            : editorType === 'text/css'
+                              ? cssContent
+                              : jsContent
+                        }
+                        setJsContent={setJsContent}
+                        setCssContent={setCssContent}
+                        setHtmlContent={setHtmlContent}
+                        widgetTemplateDraft={widgetTemplateDraft}
+                        widgetTemplateFiles={widgetTemplateFiles}
+                      />
+                    </Box>
+                  </Stack>
+                </Grid>
+              </Box>
+            </Grid>
+          </Box>
+        )}
+      </Box>
     </FormProvider>
   );
 }

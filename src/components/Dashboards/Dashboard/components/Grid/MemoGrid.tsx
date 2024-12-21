@@ -1,24 +1,33 @@
-'use client';
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {fabric} from 'fabric';
-import {useParams} from 'next/navigation';
-import {GridClass, IObjectCords} from '@/src/components/Dashboards/Dashboard/components/Grid/GridClass';
-import {dashboardActions} from "@/src/store/slices/dashboard.slice";
-import {dashboardsAPI} from "@/src/store/api/dashboardsAPI";
-import {useAppDispatch, useAppSelector} from "@/src/hooks/typedAsyncThunk";
-import {IStorageTemp} from "@/src/models/IStorage";
+"use client";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { fabric } from "fabric";
+import { useParams } from "next/navigation";
+import {
+  GridClass,
+  IObjectCords,
+} from "@/src/components/Dashboards/Dashboard/components/Grid/GridClass";
+import { dashboardActions } from "@/src/store/slices/dashboard.slice";
+import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
+import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { IStorageTemp } from "@/src/models/IStorage";
 import WidgetTemplateGrid from "@/src/components/Dashboards/Dashboard/components/WidgetTemplateGrid/WidgetTemplateGrid";
-import {Menu, MenuItem, Box, Modal} from "@mui/material";
-import {TypographyMontserrat500} from "@/src/styles/muiStyledGlobal";
-import {OptionsMenuItem} from "@/src/styles/muiEditorStyles";
+import { Menu } from "@mui/material";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import { OptionsMenuItem } from "@/src/styles/muiEditorStyles";
 import RectLoading from "@/src/components/Dashboards/Dashboard/components/Rect/RectLoading";
-import PerfectScrollbar from 'react-perfect-scrollbar';
-import 'react-perfect-scrollbar/dist/css/styles.css';
-import {widgetsAPI} from "@/src/store/api/widgetsAPI";
-import {Component} from '@/src/store/counter/componentSlice';
+import PerfectScrollbar from "react-perfect-scrollbar";
+import "react-perfect-scrollbar/dist/css/styles.css";
+import { widgetsAPI } from "@/src/store/api/widgetsAPI";
+import { Component } from "@/src/store/counter/componentSlice";
 import ComponentsModal from "@/src/components/AllModals/ComponentsModal/ComponentsModal";
-import {appActions} from "@/src/store/slices/app.slice";
-import {useCounter} from "usehooks-ts";
+import { appActions } from "@/src/store/slices/app.slice";
+import { useCounter } from "usehooks-ts";
 
 interface ICanvasGridProps {
   width: number;
@@ -31,54 +40,56 @@ interface ICanvasGridProps {
   setActiveEl: React.Dispatch<React.SetStateAction<any | null>>;
   seeSwitchDashboard: Component | undefined;
   seeShowPopup: Component | undefined;
-  setSwitchDashboard: React.Dispatch<React.SetStateAction<Component | undefined>>;
+  setSwitchDashboard: React.Dispatch<
+    React.SetStateAction<Component | undefined>
+  >;
   setShowPopup: React.Dispatch<React.SetStateAction<Component | undefined>>;
 }
 
 const Grid: React.FC<ICanvasGridProps> = ({
-                                            width,
-                                            height,
-                                            onDashboard,
-                                            onStorage,
-                                            create,
-                                            seeSwitchDashboard,
-                                            seeShowPopup,
-                                            setSwitchDashboard,
-                                            setShowPopup,
-                                            activeEl,
-                                            setActiveEl,
-                                            onWidget
-                                          }) => {
+  width,
+  height,
+  onDashboard,
+  onStorage,
+  create,
+  seeSwitchDashboard,
+  seeShowPopup,
+  setSwitchDashboard,
+  setShowPopup,
+  activeEl,
+  setActiveEl,
+  onWidget,
+}) => {
   const adjustedWidth = useMemo(() => width - 15, [width]);
   const adjustedHeight = useMemo(() => height - 15, [height]);
   const params = useParams<{ id: string }>();
   const [gridClass, setGridClass] = useState<GridClass | null>(null);
   const [firstInit, setFirstInit] = useState<boolean>(false);
   const [cellSize, setCellSize] = useState<number>(0);
-  const [coordsMenu, setCoordsMenu] = useState<null | { x: number, y: number }>(null);
+  const [coordsMenu, setCoordsMenu] = useState<null | { x: number; y: number }>(
+    null,
+  );
   const [coordsHover, setCoordsHover] = useState<null | {
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-    status: 'success' | 'error'
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    status: "success" | "error";
   }>(null);
   const stateRef = useRef<any>(null);
   stateRef.current = coordsHover;
-  const {count, increment} = useCounter(0)
+  const { count, increment } = useCounter(0);
 
   const draggingWidgetRef = useRef<any | null>(null);
   const draggingStorageRef = useRef<IStorageTemp | null>(null);
   const dispatch = useAppDispatch();
-  const {isFullscreenMode} = useAppSelector((state) => state.common);
-  const {
-    draggingWidgetTemplate,
-    widgets,
-    createdDashboard,
-    draggingStorage,
-  } = useAppSelector((state) => state.dashboard);
+  const { isFullscreenMode } = useAppSelector((state) => state.common);
+  const { draggingWidgetTemplate, widgets, createdDashboard, draggingStorage } =
+    useAppSelector((state) => state.dashboard);
 
-  const {data} = dashboardsAPI.useGetDashboardByIdQuery(params?.id as string);
+  const { toolbar } = useAppSelector((state) => state.common);
+
+  const { data } = dashboardsAPI.useGetDashboardByIdQuery(params?.id as string);
   const [getWidgetComponents] = widgetsAPI.useGetWidgetComponentsMutation();
 
   const onAddWidgetHandle = useCallback(
@@ -90,8 +101,8 @@ const Grid: React.FC<ICanvasGridProps> = ({
         preferredWidth: draggingWidgetRef.current.preferredWidth,
         preferredHeight: draggingWidgetRef.current.preferredHeight,
         name: draggingWidgetRef.current.name,
-        widgetTemplateId: draggingWidgetRef.current.widgetTemplateId ?? '',
-        widgetId: draggingWidgetRef.current?.widgetId ?? '',
+        widgetTemplateId: draggingWidgetRef.current.widgetTemplateId ?? "",
+        widgetId: draggingWidgetRef.current?.widgetId ?? "",
         x,
         y,
         w,
@@ -99,27 +110,39 @@ const Grid: React.FC<ICanvasGridProps> = ({
       };
       dispatch(dashboardActions.addWidget(widget));
     },
-    [dispatch]
+    [dispatch],
   );
 
   const onUpdateWidgetHandle = useCallback(
     (id: string, data: IObjectCords) => {
-      dispatch(dashboardActions.updateWidget({id, ...data}));
+      dispatch(dashboardActions.updateWidget({ id, ...data }));
     },
-    [dispatch]
+    [dispatch],
   );
 
-  const onSetCoords = useCallback((coords: { x: number; y: number } | null, values?: any) => {
-    setCoordsMenu(coords);
-    setActiveEl(values ? values : null);
-  }, []);
+  const onSetCoords = useCallback(
+    (coords: { x: number; y: number } | null, values?: any) => {
+      setCoordsMenu(coords);
+      setActiveEl(values ? values : null);
+    },
+    [],
+  );
 
-  const onSetHover = (coords: { x: number; y: number; width: number; height: number } | null, isFail?: boolean) => {
-    const prev = {...stateRef.current};
+  const onSetHover = (
+    coords: { x: number; y: number; width: number; height: number } | null,
+    isFail?: boolean,
+  ) => {
+    const prev = { ...stateRef.current };
     if (coords === null) setCoordsHover(null);
-    if ((prev?.x !== coords?.x || prev?.y !== coords?.y) && typeof isFail === 'boolean') {
-      setCoordsHover({...coords, status: isFail ? 'error' : 'success'} as any);
-    } else if (coords === null || typeof isFail !== 'boolean') {
+    if (
+      (prev?.x !== coords?.x || prev?.y !== coords?.y) &&
+      typeof isFail === "boolean"
+    ) {
+      setCoordsHover({
+        ...coords,
+        status: isFail ? "error" : "success",
+      } as any);
+    } else if (coords === null || typeof isFail !== "boolean") {
       setCoordsHover(null);
     }
   };
@@ -127,7 +150,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const onSetStorage = useCallback(() => {
     if (!draggingStorageRef.current) return;
     dispatch(dashboardActions.setCurrentStorage(draggingStorageRef.current));
-    dispatch(dashboardActions.setView('EDIT_WIDGET_DATA'));
+    dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
   }, [dispatch]);
 
   const onRemoveWidget = useCallback(() => {
@@ -141,14 +164,18 @@ const Grid: React.FC<ICanvasGridProps> = ({
   }, [activeEl, dispatch]);
 
   const onOpenComponents = () => {
-    setCoordsMenu(null)
-    setCoordsMenu(null)
+    setCoordsMenu(null);
+    setCoordsMenu(null);
     dispatch(
       appActions.setModalContent(
-        <ComponentsModal count={count} increment={increment} activeEl={activeEl} />
-      )
-    )
-  }
+        <ComponentsModal
+          count={count}
+          increment={increment}
+          activeEl={activeEl}
+        />,
+      ),
+    );
+  };
 
   const onStorageConnect = useCallback(() => {
     if (activeEl) {
@@ -160,12 +187,14 @@ const Grid: React.FC<ICanvasGridProps> = ({
     if (activeEl?.widgetId || activeEl?.id) {
       getWidgetComponents({
         widgetId: activeEl?.widgetId || activeEl?.id,
-        variant: activeEl?.widgetId ? 'widget_templates' : 'widgets',
-      }).unwrap()
-        .then(({content}) => {
-
-          const switchDashboard = content.find((c) => c.name === 'switchDashboard');
-          const showPopup = content.find((c) => c.name === 'showPopup');
+        variant: activeEl?.widgetId ? "widget_templates" : "widgets",
+      })
+        .unwrap()
+        .then(({ content }) => {
+          const switchDashboard = content.find(
+            (c) => c.name === "switchDashboard",
+          );
+          const showPopup = content.find((c) => c.name === "showPopup");
           if (switchDashboard) setSwitchDashboard(switchDashboard);
           if (showPopup) setShowPopup(showPopup);
           dispatch(dashboardActions.setComponents(content));
@@ -183,14 +212,23 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
   useEffect(() => {
     if (!create && data) {
-      let {rows, columns} = data;
+      let { rows, columns } = data;
       if (createdDashboard?.rows) rows = Number(createdDashboard?.rows);
-      if (createdDashboard?.columns) columns = Number(createdDashboard?.columns);
+      if (createdDashboard?.columns)
+        columns = Number(createdDashboard?.columns);
       if (!firstInit) {
         const cellSize = adjustedWidth / columns;
         const canvasHeight = rows * cellSize;
-        const canvas = new fabric.Canvas('grid', {width: adjustedWidth, height: canvasHeight});
-        const grid = new GridClass(canvas, draggingWidgetRef, onSetCoords, onSetHover);
+        const canvas = new fabric.Canvas("grid", {
+          width: adjustedWidth,
+          height: canvasHeight,
+        });
+        const grid = new GridClass(
+          canvas,
+          draggingWidgetRef,
+          onSetCoords,
+          onSetHover,
+        );
         canvas.selection = false;
         grid.onAddHandler = onAddWidgetHandle;
         grid.onUpdateWidgetHandle = onUpdateWidgetHandle;
@@ -213,8 +251,16 @@ const Grid: React.FC<ICanvasGridProps> = ({
       if (!firstInit) {
         const cellSize = adjustedWidth / columns;
         const canvasHeight = rows * cellSize;
-        const canvas = new fabric.Canvas('grid', {width: adjustedWidth, height: canvasHeight});
-        const grid = new GridClass(canvas, draggingWidgetRef, onSetCoords, onSetHover);
+        const canvas = new fabric.Canvas("grid", {
+          width: adjustedWidth,
+          height: canvasHeight,
+        });
+        const grid = new GridClass(
+          canvas,
+          draggingWidgetRef,
+          onSetCoords,
+          onSetHover,
+        );
         canvas.selection = false;
         grid.onAddHandler = onAddWidgetHandle;
         grid.onUpdateWidgetHandle = onUpdateWidgetHandle;
@@ -251,12 +297,36 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
   return (
     <>
-      <PerfectScrollbar className="relative overflow-y-auto"
-                        style={{maxHeight: adjustedHeight + 15, width: adjustedWidth + 15, overflow:'hidden'}}>
-        <canvas className="relative border-r-dsl-gray-900 z-10" id="grid"></canvas>
-        {gridClass?.cellSize && widgets.map((widget: any) => (
-          <WidgetTemplateGrid key={widget.id} widget={widget} cellSize={cellSize}/>
-        ))}
+      <PerfectScrollbar
+        className="relative overflow-y-auto"
+        style={{
+          maxHeight: adjustedHeight + 15,
+          width: adjustedWidth + 15,
+          overflow: "hidden",
+        }}
+        onClick={() => {
+          console.log("click");
+          dispatch(appActions.openToolbarSettings(widgets[0].widgetTemplateId));
+          dispatch(
+            appActions.setToolbarOrder({
+              type: "list",
+            }),
+          );
+          dispatch(appActions.setToolbarSettingsSection("css"));
+        }}
+      >
+        <canvas
+          className="relative border-r-dsl-gray-900 z-10"
+          id="grid"
+        ></canvas>
+        {gridClass?.cellSize &&
+          widgets.map((widget: any) => (
+            <WidgetTemplateGrid
+              key={widget.id}
+              widget={widget}
+              cellSize={cellSize}
+            />
+          ))}
         {coordsMenu && (
           <Menu
             onClose={() => {
@@ -271,27 +341,35 @@ const Grid: React.FC<ICanvasGridProps> = ({
               top: coordsMenu.y,
             }}
             sx={{
-              '& .MuiPaper-root': {
-                backgroundColor: '#10161C',
-                borderRadius: '10px',
-                border: '1px solid white',
-                width: '250px',
-                pt: '0',
+              "& .MuiPaper-root": {
+                backgroundColor: "#10161C",
+                borderRadius: "10px",
+                border: "1px solid white",
+                width: "250px",
+                pt: "0",
               },
             }}
             elevation={0}
           >
-            <OptionsMenuItem onClick={onRemoveWidget} sx={{height: '40px'}}>
-              <TypographyMontserrat500 sx={{fontSize: '14px'}}>Delete</TypographyMontserrat500>
+            <OptionsMenuItem onClick={onRemoveWidget} sx={{ height: "40px" }}>
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                Delete
+              </TypographyMontserrat500>
             </OptionsMenuItem>
-            <OptionsMenuItem sx={{height: '40px'}}>
-              <TypographyMontserrat500 sx={{fontSize: '14px'}}>Connect to Flowchart</TypographyMontserrat500>
+            <OptionsMenuItem sx={{ height: "40px" }}>
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                Connect to Flowchart
+              </TypographyMontserrat500>
             </OptionsMenuItem>
-            <OptionsMenuItem onClick={onStorageConnect} sx={{height: '40px'}}>
-              <TypographyMontserrat500 sx={{fontSize: '14px'}}>Connect to Storage</TypographyMontserrat500>
+            <OptionsMenuItem onClick={onStorageConnect} sx={{ height: "40px" }}>
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                Connect to Storage
+              </TypographyMontserrat500>
             </OptionsMenuItem>
-            <OptionsMenuItem onClick={onOpenComponents} sx={{height: '40px'}}>
-              <TypographyMontserrat500 sx={{fontSize: '14px'}}>Components</TypographyMontserrat500>
+            <OptionsMenuItem onClick={onOpenComponents} sx={{ height: "40px" }}>
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                Components
+              </TypographyMontserrat500>
             </OptionsMenuItem>
           </Menu>
         )}
