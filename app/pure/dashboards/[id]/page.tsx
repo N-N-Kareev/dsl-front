@@ -63,7 +63,7 @@ export default function PureDashboardPage() {
   }, [viewDashboardId, dashboard, fetchWidgets]);
 
   useEffect(() => {
-    window.top!.postMessage(
+    window.parent!.postMessage(
       { dashboardInfo: dashboard },
       {
         targetOrigin: '*'
