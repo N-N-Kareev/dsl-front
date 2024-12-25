@@ -1,19 +1,19 @@
-import { ButtonListItem } from '@/src/components/ButtonList/components';
+import { ButtonListItem } from "@/src/components/ButtonList/components";
 import {
   findNodeById,
   ITreeNode,
-  pathToNode
-} from '@/src/components/ButtonList/treeUtils';
-import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine';
+  pathToNode,
+} from "@/src/components/ButtonList/treeUtils";
+import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import {
   dropTargetForElements,
-  monitorForElements
-} from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
-import React, { useEffect, useRef } from 'react';
+  monitorForElements,
+} from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
+import React, { useEffect, useRef } from "react";
 
 export enum ENodeType {
-  FOLDER = 'FOLDER',
-  FILE = 'FILE'
+  FOLDER = "FOLDER",
+  FILE = "FILE",
 }
 
 export interface INode {
@@ -35,6 +35,7 @@ interface ButtonListProps {
   removeItem: (nodeId: string) => void;
   setCurrentId: (value: string) => void;
   currentId: string;
+  getItemById: (id: string) => INode;
 }
 
 export function ButtonList({
@@ -45,7 +46,8 @@ export function ButtonList({
   moveItem,
   removeItem,
   setCurrentId,
-  currentId
+  currentId,
+  getItemById,
 }: ButtonListProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const treeRef = useRef(___tree);
@@ -66,12 +68,12 @@ export function ButtonList({
           const tree = treeRef.current;
 
           if (!location.current.dropTargets.length) {
-            console.log('not drop target');
+            console.log("not drop target");
             return;
           }
           const sourceId = source.data.id as string;
           const dropTarget = location.current.dropTargets.find(
-            (target) => target.data.type === ENodeType.FOLDER
+            (target) => target.data.type === ENodeType.FOLDER,
           )!.data;
 
           const sourceNode = findNodeById(tree, sourceId)!;
@@ -82,7 +84,7 @@ export function ButtonList({
           }
 
           moveItem(sourceId, dropTarget.id as string);
-        }
+        },
       }),
       dropTargetForElements({
         element: rootRef.current,
@@ -90,17 +92,17 @@ export function ButtonList({
           return {
             id: getTree().id,
             targetName: getTree().name,
-            type: getTree().type
+            type: getTree().type,
           };
-        }
-      })
+        },
+      }),
     );
   }, [rootRef, treeRef]);
 
   return (
     <div
       ref={rootRef}
-      style={{ height: '100%' }}
+      style={{ height: "100%" }}
       onContextMenu={(e) => {
         e.preventDefault();
       }}
@@ -115,6 +117,7 @@ export function ButtonList({
         removeItem={removeItem}
         setCurrentId={setCurrentId}
         currentId={currentId}
+        getItemById={getItemById}
       />
     </div>
   );

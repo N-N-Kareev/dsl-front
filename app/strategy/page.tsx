@@ -4,8 +4,17 @@ import EditStrategySubHeader from '@/src/components/AllSubHeaders/EditStrategySu
 import CodeMirrorScriptComponent from '@/src/components/CodeMirror/CodeMirrorScriptComponent';
 import EditStrategySettings from '@/src/components/EditStrategyComponents/EditStrategySettings/EditStrategySettings';
 import { SideBarRedactorScript } from '@/src/components/SideBarRedactor/SideBarRedactorScript';
+import { getCurrentScript } from '@/src/requests/getCurrentScript';
+import { createScriptDraft } from '@/src/store/actions/createScriptDraft';
+import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
+import { createScriptFile } from '@/src/store/actions/createScriptFile';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { getScriptList } from '@/src/store/actions/getScriptList';
+import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
 import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 import { State } from '@/src/store/initialState';
+import { store } from '@/src/store/store';
+import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Grid } from '@mui/material';
 import { Box, Stack } from '@mui/system';
@@ -18,17 +27,6 @@ import React, {
 } from 'react';
 import { useSelector } from 'react-redux';
 import { TabScriptItem } from '../script_editor/interfaces';
-import { store } from '@/src/store/store';
-import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
-import { getCurrentScript } from '@/src/requests/getCurrentScript';
-import { createScriptFile } from '@/src/store/actions/createScriptFile';
-import { createScriptDraftById } from '@/src/store/actions/createScriptDraftById';
-import { getScriptListCurrentVersion } from '@/src/store/actions/getScriptListCurrentVersion';
-import { addScriptFile } from '@/src/requests/addScriptFile';
-import { addScript } from '@/src/store/counter/scriptListSlice';
-import { createScriptDraft } from '@/src/store/actions/createScriptDraft';
-import { getScriptList } from '@/src/store/actions/getScriptList';
-import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 
 const StrategyPage = () => {
   const [jsContent, setJsContent] = useState('');
@@ -198,21 +196,6 @@ const StrategyPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptData.fileVersion, scriptData.lastModifiedTimestamp]);
 
-  const createFile = async (name: string) => {
-    try {
-      const emptyFile = new File([], name, { type: 'text/javascript' });
-      const response = await addScriptFile(
-        emptyFile,
-        scriptDraft.sourceId || scriptDraft.draftId,
-        currentPath,
-        scriptDraft.draftId
-      );
-      store.dispatch(addScript(response.content[0]));
-    } catch (error) {
-      return console.log(error);
-    }
-  };
-
   useEffect(() => {
     const department = searchParams.get('departmentId');
     if (department) {
@@ -277,13 +260,15 @@ const StrategyPage = () => {
         >
           <SideBarRedactorScript
             setCurrentId={setCurrentId}
-            handleFileInputChange={handleFileInputChange}
-            createFile={createFile}
-            setCurrentPath={setCurrentPath}
-            currentPath={currentPath}
-            title='Script source code'
+            currentId={currentId}
+            handleFileInputChange={() => void 0}
           />
-          <Box sx={{ height: '100%', width: '100%' }}>
+          <Box
+            sx={{
+              height: '100%',
+              width: '100%'
+            }}
+          >
             <Grid
               sx={{
                 width: '100%',

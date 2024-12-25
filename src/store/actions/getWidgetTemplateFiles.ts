@@ -1,32 +1,34 @@
-import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
-import { RooteState } from '../store';
+import { getWidgetTemplateFilesRequest } from "@/src/requests/getWidgetTemplateFilesRequest";
+import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";
 import {
-  WidgetTemplateFileContent,
-  widgetTemplateFilesGet
-} from '../counter/widgetTemplateFilesSlice';
-import { getWidgetTemplateFilesRequest } from '@/src/requests/getWidgetTemplateFilesRequest';
+  WidgetTemplateFile,
+  widgetTemplateFilesGet,
+} from "../counter/widgetTemplateFilesSlice";
+import { RooteState } from "../store";
 
-export const getWidgetTemlateFiles =
+export const getWidgetTemplateFiles =
   (
     widgetTemplateDraftId: string,
-    widgetTemplateId?: string
+    widgetTemplateId?: string,
   ): ThunkAction<
     void,
     RooteState,
     unknown,
-    PayloadAction<WidgetTemplateFileContent>
+    PayloadAction<WidgetTemplateFile[]>
   > =>
   async (dispatch): Promise<void | unknown> => {
     try {
       const data = await getWidgetTemplateFilesRequest(
         widgetTemplateDraftId,
-        widgetTemplateId
+        widgetTemplateId,
       );
-      if (data !== null) {
-        dispatch(widgetTemplateFilesGet(data));
+      if (data && data.content) {
+        dispatch(widgetTemplateFilesGet(data.content));
+
+        return data.content;
       }
 
-      return data
+      return data;
     } catch (e) {
       return console.log(e);
     }

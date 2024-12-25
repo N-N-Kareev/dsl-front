@@ -1,5 +1,6 @@
-import { WidgetTemplateDraft } from '@/src/store/counter/widgetTemplateDraftSlice';
-import { WidgetTemplateFileContent } from '@/src/store/counter/widgetTemplateFilesSlice';
+import { WidgetTemplateDraft } from "@/src/store/counter/widgetTemplateDraftSlice";
+import { WidgetTemplateFile } from "@/src/store/counter/widgetTemplateFilesSlice";
+import React from "react";
 
 export interface Props {
   cssContent: string;
@@ -20,10 +21,10 @@ export interface Props {
   js: string;
   widgetTemplateId: string | null;
   widgetTemplateDraft: WidgetTemplateDraft;
-  widgetTemplateFiles: WidgetTemplateFileContent;
+  widgetTemplateFiles: WidgetTemplateFile[];
   departmentId: string | null;
   openInfoModal: boolean;
-  openMappingEditor: () => void,
+  openMappingEditor: () => void;
   setOpenInfoModal: React.Dispatch<React.SetStateAction<boolean>>;
-  isNew:boolean
+  isNew: boolean;
 }

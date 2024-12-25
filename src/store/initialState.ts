@@ -1,26 +1,26 @@
-import { ActivitieData } from './counter/activitiesSlice';
-import { ActivityMetadata } from './counter/activityMetadataSlice';
-import { Company } from './counter/companySlice';
-import { Component } from './counter/componentSlice';
-import { DashboardsData } from './counter/dashboardsSlice';
-import { Department } from './counter/departmentsSlice';
-import { GroupData } from './counter/groupSlice';
-import { Role } from './counter/roleSlice';
-import { RolesData } from './counter/rolesSlice';
-import { ScriptDraft } from './counter/scriptDraft';
-import { ScriptList } from './counter/scriptListSlice';
-import { LogsData } from './counter/scriptLogsSlice';
-import { ScriptOne } from './counter/scriptOneSlice';
-import { ScriptsData } from './counter/scriptsSlice';
-import { SnackBar } from './counter/snackBarSlice';
-import { StoragesData } from './counter/storagesSlice';
-import { UserDraft } from './counter/userDraftSlice';
-import { User } from './counter/userSlice';
-import { UsersData } from './counter/usersSlice';
-import { WidgetTemplateOne } from './counter/widgetTemlateOneSlice';
-import { WidgetTemplateDraft } from './counter/widgetTemplateDraftSlice';
-import { WidgetTemplateFileContent } from './counter/widgetTemplateFilesSlice';
-import { WidgetTemplatesData } from './counter/widgetTemplatesSlice';
+import { ActivitieData } from "./counter/activitiesSlice";
+import { ActivityMetadata } from "./counter/activityMetadataSlice";
+import { Company } from "./counter/companySlice";
+import { Component } from "./counter/componentSlice";
+import { DashboardsData } from "./counter/dashboardsSlice";
+import { Department } from "./counter/departmentsSlice";
+import { GroupData } from "./counter/groupSlice";
+import { Role } from "./counter/roleSlice";
+import { RolesData } from "./counter/rolesSlice";
+import { ScriptDraft } from "./counter/scriptDraft";
+import { ScriptList } from "./counter/scriptListSlice";
+import { LogsData } from "./counter/scriptLogsSlice";
+import { ScriptOne } from "./counter/scriptOneSlice";
+import { ScriptsData } from "./counter/scriptsSlice";
+import { SnackBar } from "./counter/snackBarSlice";
+import { StoragesData } from "./counter/storagesSlice";
+import { UserDraft } from "./counter/userDraftSlice";
+import { User } from "./counter/userSlice";
+import { UsersData } from "./counter/usersSlice";
+import { WidgetTemplateOne } from "./counter/widgetTemlateOneSlice";
+import { WidgetTemplateDraft } from "./counter/widgetTemplateDraftSlice";
+import { WidgetTemplateFile } from "./counter/widgetTemplateFilesSlice";
+import { WidgetTemplatesData } from "./counter/widgetTemplatesSlice";
 
 export interface State {
   company: Company;
@@ -39,14 +39,14 @@ export interface State {
   userDraft: UserDraft;
   scriptDraft: ScriptDraft;
   widgetTemplateDraft: WidgetTemplateDraft;
-  widgetTemplateFiles: WidgetTemplateFileContent;
+  widgetTemplateFiles: WidgetTemplateFile[];
   scriptList: ScriptList[];
   snackBar: SnackBar;
   role: Role;
   activityMetadata: ActivityMetadata;
   groups: GroupData;
   componentList: Component[];
-  component:  Component;
+  component: Component;
   userRole: Role;
 }
 
@@ -67,7 +67,7 @@ export const initialState: State = {
   userDraft: {} as UserDraft,
   scriptDraft: {} as ScriptDraft,
   widgetTemplateDraft: {} as WidgetTemplateDraft,
-  widgetTemplateFiles: {} as WidgetTemplateFileContent,
+  widgetTemplateFiles: [],
   scriptList: [],
   snackBar: {} as SnackBar,
   role: {} as Role,
@@ -75,5 +75,5 @@ export const initialState: State = {
   groups: {} as GroupData,
   componentList: [],
   component: {} as Component,
-  userRole:{} as Role
+  userRole: {} as Role,
 };

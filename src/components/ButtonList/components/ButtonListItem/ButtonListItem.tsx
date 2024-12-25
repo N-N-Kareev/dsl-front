@@ -1,25 +1,31 @@
-import { ArrowRightIcon } from '@/public/icons/ArrowRight.icon';
-import { ArrowUpIcon } from '@/public/icons/ArrowUp.icon';
-import PythonFileIcon from '@/public/icons/scriptsLibrary/PythonFile.icon';
-import { YellowFolderIcon } from '@/public/icons/YellowFolder.ion';
-import { ENodeType } from '@/src/components';
-import { useBackdropClick } from '@/src/hooks/useBackdropClick';
-import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine';
+import { FileIcon } from "@/assets/icons";
+import { ArrowRightIcon } from "@/public/icons/ArrowRight.icon";
+import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
+import PythonFileIcon from "@/public/icons/scriptsLibrary/PythonFile.icon";
+import CssIcon from "@/public/icons/widgetEditor/Css.icon";
+import HtmlIcon from "@/public/icons/widgetEditor/Html.icon";
+import JavascriptIcon from "@/public/icons/widgetEditor/Javascript.icon";
+import { TxtIcon } from "@/public/icons/widgetEditor/Txt.icon";
+import { YellowFolderIcon } from "@/public/icons/YellowFolder.ion";
+import { ENodeType, INode } from "@/src/components";
+import { mimeTypes } from "@/src/helpers/mimeTypes";
+import { useBackdropClick } from "@/src/hooks/useBackdropClick";
+import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import {
   draggable,
   dropTargetForElements,
-  monitorForElements
-} from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
-import { pointerOutsideOfPreview } from '@atlaskit/pragmatic-drag-and-drop/element/pointer-outside-of-preview';
-import { setCustomNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview';
-import { Menu, MenuItem } from '@mui/material';
-import Collapse from '@mui/material/Collapse';
-import List from '@mui/material/List';
-import classNames from 'classnames';
-import React, { useEffect, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
-import { ITreeNode } from '../../treeUtils';
-import styles from './ButtonListItem.module.css';
+  monitorForElements,
+} from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
+import { pointerOutsideOfPreview } from "@atlaskit/pragmatic-drag-and-drop/element/pointer-outside-of-preview";
+import { setCustomNativeDragPreview } from "@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview";
+import { Menu, MenuItem } from "@mui/material";
+import Collapse from "@mui/material/Collapse";
+import List from "@mui/material/List";
+import classNames from "classnames";
+import React, { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { ITreeNode } from "../../treeUtils";
+import styles from "./ButtonListItem.module.css";
 
 export interface ButtonListItemProps {
   transformed: ITreeNode;
@@ -31,6 +37,7 @@ export interface ButtonListItemProps {
   removeItem: (nodeId: string) => void;
   setCurrentId: (value: string) => void;
   currentId: string;
+  getItemById: (id: string) => INode;
 }
 
 const ItemPreview = ({ type, name }: ITreeNode) => {
@@ -52,7 +59,8 @@ export const ButtonListItem = ({
   changeItemName,
   removeItem,
   setCurrentId,
-  currentId
+  currentId,
+  getItemById,
 }: ButtonListItemProps) => {
   const itemRef = useRef<HTMLDivElement>(null);
   const dragHandleRef = useRef<HTMLDivElement>(null);
@@ -60,7 +68,7 @@ export const ButtonListItem = ({
   const [iAmHovered, setIamHovered] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isNameEditing, setIsNameEditing] = useState(
-    transformed.id === 'draft'
+    transformed.id === "draft",
   );
   const [iAmDragging, setIAmDragging] = useState(false);
   const [editedItemName, setEditedItemName] = useState(transformed.name);
@@ -102,7 +110,7 @@ export const ButtonListItem = ({
       setIsNameEditing(false);
       changeItemName(transformed, editedItemName);
     },
-    isNameEditing
+    isNameEditing,
   );
 
   useEffect(() => {
@@ -121,7 +129,7 @@ export const ButtonListItem = ({
           return {
             id: transformed.id,
             targetName: transformed.name,
-            type: transformed.type
+            type: transformed.type,
           };
         },
         onDragLeave: () => {
@@ -134,15 +142,15 @@ export const ButtonListItem = ({
           if (source.data.id !== transformed.id) {
             setIamHovered(true);
           }
-        }
+        },
       }),
       draggable({
         element: itemRef.current,
         dragHandle: dragHandleRef.current,
-        canDrag: () => transformed.id !== 'draft',
+        canDrag: () => transformed.id !== "draft",
         getInitialData: () => ({
           id: transformed.id,
-          type: transformed.type
+          type: transformed.type,
         }),
         onDragStart: () => {
           setIAmDragging(true);
@@ -153,30 +161,45 @@ export const ButtonListItem = ({
         onGenerateDragPreview: ({ nativeSetDragImage }) => {
           setCustomNativeDragPreview({
             getOffset: pointerOutsideOfPreview({
-              x: '10px',
-              y: '0px'
+              x: "10px",
+              y: "0px",
             }),
             render: ({ container }) => {
               const component = createRoot(container);
               component.render(<ItemPreview {...transformed} />);
               return () => component.unmount();
             },
-            nativeSetDragImage
+            nativeSetDragImage,
           });
-        }
+        },
       }),
       monitorForElements({
-        canMonitor: () => transformed.type === ENodeType.FOLDER
-      })
+        canMonitor: () => transformed.type === ENodeType.FOLDER,
+      }),
     );
   }, [itemRef, dragHandleRef]);
 
+  const getFileIcon = (file: INode) => {
+    const extension = mimeTypes.getExtension(file?.contentType || "");
+    switch (extension) {
+      case "js":
+        return <JavascriptIcon />;
+      case "css":
+        return <CssIcon />;
+      case "html":
+        return <HtmlIcon />;
+      case "py":
+        return <PythonFileIcon />;
+      case "txt":
+        return <TxtIcon />;
+      default:
+        return <FileIcon />;
+    }
+  };
+
   return (
-    <div
-      className={styles.folder}
-      ref={itemRef}
-    >
-      {transformed.id !== 'root' && (
+    <div className={styles.folder} ref={itemRef}>
+      {transformed.id !== "root" && (
         <div
           className={styles.item}
           ref={dragHandleRef}
@@ -192,13 +215,13 @@ export const ButtonListItem = ({
             }
           }}
           style={{
-            paddingLeft: depth * 20 + 'px',
-            backgroundColor: currentId == transformed.id ? '#3D3AB8' : ''
+            paddingLeft: depth * 20 + "px",
+            backgroundColor: currentId == transformed.id ? "#3D3AB8" : "",
           }}
         >
           <div
             style={{
-              width: '20px'
+              width: "20px",
             }}
           >
             {!!transformed.children.length &&
@@ -209,7 +232,7 @@ export const ButtonListItem = ({
           {transformed.type === ENodeType.FOLDER ? (
             <YellowFolderIcon />
           ) : (
-            <PythonFileIcon />
+            getFileIcon(getItemById(transformed.id))
           )}
           {isNameEditing ? (
             <input
@@ -221,7 +244,7 @@ export const ButtonListItem = ({
                 setEditedItemName(e.target.value);
               }}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') {
+                if (event.key === "Enter") {
                   setIsNameEditing(false);
                   changeItemName(transformed, editedItemName);
                 }
@@ -240,18 +263,18 @@ export const ButtonListItem = ({
         open={isMenuOpen}
         aria-hidden={false}
         anchorEl={dragHandleRef.current}
-        style={{ backgroundColor: 'transparent' }}
+        style={{ backgroundColor: "transparent" }}
         classes={{
           list: styles.menu_list,
-          paper: styles.menu_list__paper
+          paper: styles.menu_list__paper,
         }}
         transformOrigin={{
-          horizontal: 'left',
-          vertical: 'top'
+          horizontal: "left",
+          vertical: "top",
         }}
         anchorOrigin={{
-          horizontal: 'left',
-          vertical: 'bottom'
+          horizontal: "left",
+          vertical: "bottom",
         }}
       >
         {transformed.type === ENodeType.FOLDER && (
@@ -302,28 +325,25 @@ export const ButtonListItem = ({
       {transformed.type === ENodeType.FOLDER && (
         <Collapse
           in={transformed.isOpen && !iAmDragging}
-          timeout='auto'
+          timeout="auto"
           sx={{
             pt: 0,
             pb: 0,
-            '& nav': {
-              p: 0
-            }
+            "& nav": {
+              p: 0,
+            },
           }}
         >
           <List
             disablePadding
             sx={{
               pt: 0,
-              pb: 0
+              pb: 0,
             }}
           >
             {transformed.children?.map((item, newIndex) => {
               return (
-                <div
-                  className={classNames(styles.folder)}
-                  key={item.id}
-                >
+                <div className={classNames(styles.folder)} key={item.id}>
                   <ButtonListItem
                     key={transformed.id}
                     transformed={item}
@@ -335,6 +355,7 @@ export const ButtonListItem = ({
                     removeItem={removeItem}
                     currentId={currentId}
                     setCurrentId={setCurrentId}
+                    getItemById={getItemById}
                   />
                 </div>
               );

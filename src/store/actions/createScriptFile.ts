@@ -1,8 +1,9 @@
-import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
-import { RooteState } from '../store';
-import { ScriptList, addScript } from '../counter/scriptListSlice';
-import { addScriptFile } from '@/src/requests/addScriptFile';
-import { TabScriptItem } from '@/app/script_editor/interfaces';
+import { TabScriptItem } from "@/app/script_editor/interfaces";
+import { addAssetFile } from "@/src/requests/addAssetFile";
+import { EAssetResourceType } from "@/types/apiTypes";
+import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";
+import { addScript, ScriptList } from "../counter/scriptListSlice";
+import { RooteState } from "../store";
 
 export const createScriptFile =
   (
@@ -11,7 +12,7 @@ export const createScriptFile =
     filePath: string,
     setCurrentId: React.Dispatch<React.SetStateAction<string>>,
     setOpenScript: React.Dispatch<React.SetStateAction<TabScriptItem[]>>,
-    currentDraft?: string
+    currentDraft?: string,
   ): ThunkAction<
     void,
     RooteState,
@@ -20,7 +21,13 @@ export const createScriptFile =
   > =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await addScriptFile(file, id, filePath, currentDraft);
+      const data = await addAssetFile({
+        resourceType: EAssetResourceType.SCRIPT,
+        file: file,
+        resourceId: id,
+        filePath: filePath,
+        draftId: currentDraft,
+      });
       if (data !== null) {
         dispatch(addScript(data.content));
         setCurrentId(data.content[0].id);
@@ -29,8 +36,8 @@ export const createScriptFile =
           {
             id: data.content[0].id,
             name: data.content[0].name,
-            path: data.content[0].path + data.content[0].name
-          }
+            path: data.content[0].path + data.content[0].name,
+          },
         ]);
       }
     } catch (e) {

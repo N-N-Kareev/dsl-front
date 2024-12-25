@@ -70,7 +70,8 @@
     "terminal-in-react": "^4.3.1",
     "usehooks-ts": "^3.1.0",
     "uuid": "^9.0.1",
-    "yup": "^1.4.0"
+    "yup": "^1.4.0",
+    "mime": "^4.0.6"
   },
   "devDependencies": {
     "@types/fabric": "^5.3.7",

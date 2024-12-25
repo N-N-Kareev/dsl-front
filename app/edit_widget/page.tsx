@@ -1,31 +1,38 @@
 'use client';
 
-import WidgetEditorSubHeader from '@/src/components/AllSubHeaders/WidgetEditorSubHeader/WidgetEditorSubHeader';
-import { Box, Stack } from '@mui/system';
-import { useEffect, useState } from 'react';
-import { Grid } from '@mui/material';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
-import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
-import CodeMirrorComponentTiled from '@/src/components/CodeMirror/CodeMirrorComponentTiled';
-import TabSign from '@/src/components/CodeEditorLayout/TabSign';
+import MappingEditor from '@/app/edit_widget/components/MappingEditor';
 import CssIcon from '@/public/icons/widgetEditor/Css.icon';
 import HtmlIcon from '@/public/icons/widgetEditor/Html.icon';
 import JavascriptIcon from '@/public/icons/widgetEditor/Javascript.icon';
-import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { useSearchParams } from 'next/navigation';
-import { store } from '@/src/store/store';
-import { useDispatch, useSelector } from 'react-redux';
-import { State } from '@/src/store/initialState';
-import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
-import { getWidgetTemlateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
-import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
-import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
-import { widgetTemplateDraftReset } from '@/src/store/counter/widgetTemplateDraftSlice';
-import MappingEditor from '@/app/edit_widget/components/MappingEditor';
-import { FormProvider, useForm } from 'react-hook-form';
-import { getWidgetMapping } from '@/src/requests/Components/getWidgetMapping';
+import { INode } from '@/src/components';
+import WidgetEditorSubHeader from '@/src/components/AllSubHeaders/WidgetEditorSubHeader/WidgetEditorSubHeader';
+import TabSign from '@/src/components/CodeEditorLayout/TabSign';
+import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent';
+import CodeMirrorComponentTiled from '@/src/components/CodeMirror/CodeMirrorComponentTiled';
+import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 import WidgetSettingsBuilder from '@/src/components/WidgetSettingsBuilder/WidgetSettingsBuilder';
+import { getWidgetMapping } from '@/src/requests/Components/getWidgetMapping';
+import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
+import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
+import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
+import { getWidgetTemplateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
+import { widgetTemplateDraftReset } from '@/src/store/counter/widgetTemplateDraftSlice';
+import {
+  addWidgetTemplateFiles,
+  removeWidgetTemplateFiles,
+  setWidgetTemplateFiles
+} from '@/src/store/counter/widgetTemplateFilesSlice';
+import { State } from '@/src/store/initialState';
+import { store } from '@/src/store/store';
+import { TabMUIButton } from '@/src/styles/muiButtonStyles';
+import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { EAssetResourceType } from '@/types/apiTypes';
+import { Grid } from '@mui/material';
+import { Box, Stack } from '@mui/system';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { FormProvider, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
 
 export default function EditWidget() {
   const dispatch = useDispatch();
@@ -103,7 +110,7 @@ export default function EditWidget() {
   useEffect(() => {
     if (widgetTemplateDraft.draftId) {
       store.dispatch(
-        getWidgetTemlateFiles(
+        getWidgetTemplateFiles(
           widgetTemplateDraft.draftId,
           widgetTemplateDraft.sourceId
         )
@@ -116,8 +123,8 @@ export default function EditWidget() {
   );
 
   useEffect(() => {
-    if (widgetTemplateFiles.content) {
-      widgetTemplateFiles.content.map(async (file) => {
+    if (widgetTemplateFiles) {
+      widgetTemplateFiles.map(async (file) => {
         if (file.contentType === 'text/html') {
           await getCodeFromWidgetTemplateFile(file.id, setHtmlContent);
         }
@@ -129,16 +136,23 @@ export default function EditWidget() {
         }
       });
     }
-  }, [widgetTemplateFiles.content]);
+  }, [widgetTemplateFiles]);
 
   useEffect(() => {
     return () => {
       dispatch(widgetTemplateDraftReset());
     };
   }, []);
+
   return (
     <FormProvider {...methods}>
-      <Box sx={{ width: '100%', height: '100%', overflowY: 'scroll' }}>
+      <Box
+        sx={{
+          width: '100%',
+          height: '100%',
+          overflowY: 'scroll'
+        }}
+      >
         <WidgetEditorSubHeader
           openMappingEditor={() => setModeMapping(true)}
           pageName={`Edit widget: "${widgetTemplateDraft.name}"`}
@@ -172,6 +186,7 @@ export default function EditWidget() {
         {modeMapping ? (
           <MappingEditor close={() => setModeMapping(false)} />
         ) : null}
+
         {displaysOption ? (
           <Box
             sx={{
@@ -211,7 +226,7 @@ export default function EditWidget() {
                     flexDirection={'row'}
                     gap={'2px'}
                   >
-                    {widgetTemplateFiles.content
+                    {widgetTemplateFiles
                       .filter((file) => file.contentType === 'text/html')
                       .map((file) => (
                         <TabMUIButton
@@ -249,7 +264,7 @@ export default function EditWidget() {
                     flexDirection={'row'}
                     gap={'2px'}
                   >
-                    {widgetTemplateFiles.content
+                    {widgetTemplateFiles
                       .filter((file) => file.contentType === 'text/css')
                       .map((file) => (
                         <TabMUIButton
@@ -295,7 +310,7 @@ export default function EditWidget() {
                     flexDirection={'row'}
                     gap={'2px'}
                   >
-                    {widgetTemplateFiles.content
+                    {widgetTemplateFiles
                       .filter((file) => file.contentType === 'text/javascript')
                       .map((file) => (
                         <TabMUIButton
@@ -376,8 +391,27 @@ export default function EditWidget() {
                 gridTemplateColumns: '1fr 5fr'
               }}
             >
-              <Box>
-                <SideBarRedactor />
+              <Box sx={{ position: 'relative' }}>
+                <SideBarRedactor
+                  setCurrentId={setEditorMode}
+                  currentId={editorMode}
+                  handleFileInputChange={() => void 0}
+                  assetList={(widgetTemplateFiles as INode[]) || []}
+                  instanceInfo={{
+                    draftId: widgetTemplateDraft.draftId,
+                    sourceId: widgetTemplateDraft.sourceId,
+                    type: EAssetResourceType.WIDGET_TEMPLATE
+                  }}
+                  addItemToList={(item) =>
+                    store.dispatch(addWidgetTemplateFiles(item))
+                  }
+                  removeItemsFromList={(itemsIds) =>
+                    store.dispatch(removeWidgetTemplateFiles(itemsIds))
+                  }
+                  setAssetList={(newList) =>
+                    store.dispatch(setWidgetTemplateFiles(newList))
+                  }
+                />
               </Box>
               <Box sx={{ height: '100%' }}>
                 <Grid
@@ -406,7 +440,7 @@ export default function EditWidget() {
                       gap: '4px'
                     }}
                   >
-                    {widgetTemplateFiles?.content?.map((file) => (
+                    {widgetTemplateFiles?.map((file) => (
                       <TabMUIButton
                         key={file.id}
                         selected={editorMode === file.id}

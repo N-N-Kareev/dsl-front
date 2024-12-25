@@ -1,5 +1,5 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { initialState } from '../initialState';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { initialState } from "../initialState";
 
 export interface ScriptList {
   contentLength: number;
@@ -11,7 +11,7 @@ export interface ScriptList {
 }
 
 export const scriptListSlice = createSlice({
-  name: 'scriptList',
+  name: "scriptList",
   initialState: initialState.scriptList,
   reducers: {
     scriptListGet: (_, { payload }: PayloadAction<ScriptList[]>) => {
@@ -19,7 +19,6 @@ export const scriptListSlice = createSlice({
     },
     addScript: (state, action: PayloadAction<ScriptList[] | ScriptList>) => {
       const { payload } = action;
-      console.log('addScript', action);
       if (Array.isArray(payload)) {
         state = [...state, ...payload];
         return state;
@@ -36,8 +35,8 @@ export const scriptListSlice = createSlice({
     },
     removeScripts(state, { payload }: PayloadAction<string[]>) {
       return state.filter((script) => !payload.find((id) => id === script.id));
-    }
-  }
+    },
+  },
 });
 
 export const {
@@ -45,5 +44,5 @@ export const {
   addScript,
   updateScript,
   setList,
-  removeScripts
+  removeScripts,
 } = scriptListSlice.actions;

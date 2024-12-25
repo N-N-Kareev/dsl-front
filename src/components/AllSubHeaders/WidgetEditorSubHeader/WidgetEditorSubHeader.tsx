@@ -1,35 +1,32 @@
 "use client";
 
-import { Typography } from "@mui/material";
-import { Box, Stack } from "@mui/system";
-import WidgetEditorOptions from "./WidgetEditorOptions/WidgetEditorOptions";
-import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import CopyIcon from "@/public/icons/scriptEditor/Copy.icon";
+import { RemoveModal } from "@/src/components/Modal/DashboardsModal/RemoveModal";
+import { sanitizePath } from "@/src/helpers/basePrefix";
+import { useAppDispatch } from "@/src/hooks/typedAsyncThunk";
+import { addWidgetMapping } from "@/src/requests/Components/addWidgetMapping";
+import { deleteWidgetTemplateRequest } from "@/src/requests/deleteWidgetTemplateRequest";
+import { uploadWidgetTemplateFileRequest } from "@/src/requests/uploadWidgetTemplateFileRequest";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { updateWidgetTemplateDraft } from "@/src/store/actions/updateWidgetTemplateDraft";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { State } from "@/src/store/initialState";
+import { appActions } from "@/src/store/slices/app.slice";
+import { store } from "@/src/store/store";
 import {
-  SimpleMUIButton,
   BackMUIButton,
   MediumMUIButton,
+  SimpleMUIButton,
 } from "@/src/styles/muiButtonStyles";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import { Typography } from "@mui/material";
+import { Box, Stack } from "@mui/system";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Props } from "./interfaces";
-import { store } from "@/src/store/store";
-import { updateWidgetTemplateDraft } from "@/src/store/actions/updateWidgetTemplateDraft";
-import { uploadWidgetTemplateFileRequest } from "@/src/requests/uploadWidgetTemplateFileRequest";
-import { sanitizePath } from "@/src/helpers/basePrefix";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
-import { State } from "@/src/store/initialState";
-import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
-import { SnackType } from "@/src/store/counter/snackBarSlice";
-import { appActions } from "@/src/store/slices/app.slice";
-import { RemoveModal } from "@/src/components/Modal/DashboardsModal/RemoveModal";
-import { useAppDispatch } from "@/src/hooks/typedAsyncThunk";
-import { deleteWidgetTemplateRequest } from "@/src/requests/deleteWidgetTemplateRequest";
-import { getRoles } from "@/src/store/actions/getRoles";
-import { getWidgetsRequest } from "@/src/requests/getWidgetsRequest";
 import { useFormContext } from "react-hook-form";
-import { addWidgetMapping } from "@/src/requests/Components/addWidgetMapping";
-import { saveWidgetTemplate } from "@/src/requests/Components/saveWidgetTemplate";
+import { useSelector } from "react-redux";
+import { Props } from "./interfaces";
+import WidgetEditorOptions from "./WidgetEditorOptions/WidgetEditorOptions";
 
 const WidgetEditorSubHeader = ({
   pageName,
@@ -109,7 +106,7 @@ const WidgetEditorSubHeader = ({
         openSnackBarAction(SnackType.warning, "Enter a widget name!", true),
       );
     } else {
-      widgetTemplateFiles.content.map(async (file) => {
+      widgetTemplateFiles.map(async (file) => {
         if (file.contentType === "text/html") {
           await uploadWidgetTemplateFileRequest(
             html,
@@ -225,12 +222,22 @@ const WidgetEditorSubHeader = ({
             router.push(sanitizePath(`/widgets?departmentId=${departmentId}`))
           }
         >
-          <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
+          <TypographyMontserrat500
+            sx={{
+              color: "white",
+              fontSize: "16px",
+            }}
+          >
             Back
           </TypographyMontserrat500>
         </BackMUIButton>
         <MediumMUIButton onClick={handleSave}>
-          <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
+          <TypographyMontserrat500
+            sx={{
+              color: "white",
+              fontSize: "16px",
+            }}
+          >
             Save
           </TypographyMontserrat500>
         </MediumMUIButton>
