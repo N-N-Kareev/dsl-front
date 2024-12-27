@@ -28,6 +28,9 @@ export default function StorageList(): JSX.Element {
     null
   ) as MutableRefObject<HTMLIFrameElement | null>;
 
+  const searchParamsRef = useRef(searchParams);
+  searchParamsRef.current = searchParams;
+
   const setVariablesFromMessage = (e: MessageEvent) => {
     if (e.data === 'tokens_request' && iframeRef.current) {
       const token = sessionStorage.getItem('accessToken');
@@ -53,16 +56,22 @@ export default function StorageList(): JSX.Element {
     if (e.data?.push_path) {
       const pushPath = e.data?.push_path;
 
-      window.history.pushState(null, '', `${pushPath}?${searchParams}`);
+      window.history.pushState(
+        null,
+        '',
+        `${pushPath}?${searchParamsRef.current}`
+      );
     }
 
     if (e.data?.replace_path) {
       const replacePath = e.data?.replace_path;
-      window.history.replaceState(null, '', `${replacePath}?${searchParams}`);
+      window.history.replaceState(
+        null,
+        '',
+        `${replacePath}?${searchParamsRef.current}`
+      );
     }
   };
-
-  useListener('message', setVariablesFromMessage);
 
   useEffect(() => {
     const newDepartmentId = searchParams.get('departmentId');
@@ -74,6 +83,7 @@ export default function StorageList(): JSX.Element {
   useEffect(() => {
     if (departmentId.length) {
       const token = sessionStorage.getItem('accessToken');
+
       iframeRef.current!.contentWindow!.postMessage(
         {
           authToken: `Bearer ${token}`,
@@ -85,6 +95,8 @@ export default function StorageList(): JSX.Element {
       );
     }
   }, [departmentId]);
+
+  useListener('message', setVariablesFromMessage);
 
   const notifyPathChanged = () => {
     iframeRef.current?.contentWindow?.postMessage(
@@ -99,7 +111,7 @@ export default function StorageList(): JSX.Element {
 
   return (
     <iframe
-      src='https://app.wizquant.com/storage'
+      src='http://localhost:3000/storage'
       allow='*'
       height='100%'
       width='100%'
