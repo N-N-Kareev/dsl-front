@@ -1,0 +1,129 @@
+"use client";
+import CrossWithBorder from "@/public/icons/CrossWithBorder.icon";
+import ComponentRepo from "@/public/icons/ComponentRepo.icon";
+import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { appActions } from "@/src/store/slices/app.slice";
+import { LightBlueIconButton } from "@/src/styles/muiButtonStyles";
+import {
+  BigLightBlueButton,
+  IconButtonWithoutBackground,
+  TypographyMontserrat500,
+} from "@/src/styles/muiStyledGlobal";
+import { Popover } from "@mui/material";
+import { Stack } from "@mui/system";
+import React, { useState } from "react";
+import { useDispatch } from "react-redux";
+
+const TransitionToPageOrModal = () => {
+  const [openModal, setOpenModal] = useState(false);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+  const dispatch = useDispatch();
+
+  const { widgets } = useAppSelector((state) => state.dashboard);
+
+  const onCloseClick = () => {
+    dispatch(appActions.openTransition(false));
+    dispatch(appActions.closeToolbarSettings());
+  };
+
+  const openTransitionToPage = () => {
+    dispatch(appActions.openTransitionToPageOrModal(false));
+    dispatch(appActions.openTransitionToPage(true));
+  };
+  const openTransitionToModal = () => {
+    dispatch(appActions.openTransitionToPageOrModal(false));
+    dispatch(appActions.openTransitionToModal(true));
+  };
+
+  return (
+    <div
+      className="p-4 bg-black bg-opacity-50 h-full"
+      style={{
+        backgroundColor: "rgb(35, 40, 49)",
+        display: "flex",
+        flexDirection: "column",
+        gap: "22px",
+      }}
+    >
+      <Stack direction="row" justifyContent="space-between">
+        <Stack direction="row" gap="8px">
+          <ComponentRepo />
+          <TypographyMontserrat500 fontSize={16}>
+            Components
+          </TypographyMontserrat500>
+        </Stack>
+        <IconButtonWithoutBackground onClick={onCloseClick}>
+          <CrossWithBorder />
+        </IconButtonWithoutBackground>
+      </Stack>
+      <Stack direction="column" gap="14px">
+        {widgets.map((widget, index) => (
+          <Stack direction="row" justifyContent="space-between">
+            <TypographyMontserrat500 fontSize="13px">
+              {widget.name}
+            </TypographyMontserrat500>
+            <LightBlueIconButton
+              disableTouchRipple={true}
+              onClick={(event) => {
+                setAnchorEl(event.currentTarget);
+                setOpenModal(true);
+              }}
+            >
+              <TypographyMontserrat500
+                sx={{ fontSize: "16px", color: "#D3D6E7" }}
+              >
+                ...
+              </TypographyMontserrat500>
+            </LightBlueIconButton>
+          </Stack>
+        ))}
+      </Stack>
+      <Popover
+        open={openModal}
+        anchorEl={anchorEl}
+        onClose={(e) => setOpenModal(false)}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "left",
+        }}
+        transformOrigin={{
+          vertical: "top",
+          horizontal: "center",
+        }}
+        PaperProps={{
+          sx: {
+            backgroundColor: "transparent",
+          },
+        }}
+        sx={{
+          marginTop: "10px",
+        }}
+      >
+        <Stack
+          flexDirection={"column"}
+          sx={{
+            padding: "12px 6px",
+            borderRadius: "10px",
+            backgroundColor: "rgba(16, 22, 28)",
+            border: "1px solid rgba(255, 255, 255, 0.15)",
+            gap: "10px",
+          }}
+        >
+          <BigLightBlueButton onClick={openTransitionToPage}>
+            <TypographyMontserrat500 fontSize="16px">
+              Add Page
+            </TypographyMontserrat500>
+          </BigLightBlueButton>
+          <BigLightBlueButton onClick={openTransitionToModal}>
+            <TypographyMontserrat500 fontSize="16px">
+              Add Modal
+            </TypographyMontserrat500>
+          </BigLightBlueButton>
+        </Stack>
+      </Popover>
+    </div>
+  );
+};
+
+export default TransitionToPageOrModal;

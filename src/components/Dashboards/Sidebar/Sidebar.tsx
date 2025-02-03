@@ -11,6 +11,10 @@ import {
 } from "@/src/components/Dashboards/Sidebar/helpers";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { appActions } from "@/src/store/slices/app.slice";
+import TransitionToPageOrModal from "./components/Transition/TransitionToPageOrModal";
+import TransitionToPage from "./components/Transition/TransitionToPage";
+import TransitionToModal from "./components/Transition/TransitionToModal";
+import TransitionParameters from "./components/Transition/TransitionParameters";
 
 export const Sidebar: React.FC = () => {
   const [toolbarHeight, setToolbarHeight] = React.useState<number>(0);
@@ -18,7 +22,7 @@ export const Sidebar: React.FC = () => {
   const toolbarRef = React.useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const { toolbar } = useAppSelector((state) => state.common);
-
+  const { transitionToPageOrModal } = useAppSelector((state) => state.common);
   const isOrderGrid = toolbar.order === "grid";
 
   const defaultToolbarStyles = getDefaultToolbarStyles(
@@ -68,16 +72,37 @@ export const Sidebar: React.FC = () => {
             </button>
           ) : null}
           <Toolbar height={toolbarHeight} />
-          <div
-            ref={transitionRef}
-            className="h-full transition-all"
-            style={{
-              ...defaultSettingsStyle,
-              ...transitionSettingsStyles[state],
-            }}
-          >
-            <Settings />
-          </div>
+          {transitionToPageOrModal.isOpen ? (
+            <div
+              style={{
+                ...defaultSettingsStyle,
+                ...transitionSettingsStyles[state],
+              }}
+              ref={transitionRef}
+            >
+              {transitionToPageOrModal.transitionToPageOrModal && (
+                <TransitionToPageOrModal />
+              )}
+              {transitionToPageOrModal.transitionToPage && <TransitionToPage />}
+              {transitionToPageOrModal.transitionToModal && (
+                <TransitionToModal />
+              )}
+              {transitionToPageOrModal.transitionParameters && (
+                <TransitionParameters />
+              )}
+            </div>
+          ) : (
+            <div
+              ref={transitionRef}
+              className="h-full transition-all"
+              style={{
+                ...defaultSettingsStyle,
+                ...transitionSettingsStyles[state],
+              }}
+            >
+              <Settings />
+            </div>
+          )}
         </div>
       )}
     </Transition>

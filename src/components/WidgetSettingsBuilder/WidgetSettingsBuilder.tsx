@@ -8,9 +8,11 @@ import WidgetSettingsBuilderCSSUI from "./WidgetSettingsBuilderCSSUI/WidgetSetti
 import WidgetSettingsBuilderMapping from "./WidgetSettingsBuilderMapping/WidgetSettingsBuilderMapping";
 
 const WidgetSettingsBuilder = ({
+  widgetTemplateDraftId,
   widgetTemplateId,
   departmentId,
 }: {
+  widgetTemplateDraftId: string;
   widgetTemplateId: string;
   departmentId: string;
 }) => {
@@ -74,6 +76,7 @@ const WidgetSettingsBuilder = ({
           <WidgetSettingsBuilderCSSUI />
         ) : (
           <WidgetSettingsBuilderMapping
+            widgetTemplateDraftId={widgetTemplateDraftId}
             widgetTemplateId={widgetTemplateId}
             departmentId={departmentId}
           />

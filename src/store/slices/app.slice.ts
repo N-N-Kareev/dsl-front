@@ -25,10 +25,24 @@ export interface AppState {
   toolbar: ToolbarState;
   css: object;
   isFullscreenMode: boolean;
+  transitionToPageOrModal: {
+    isOpen: boolean;
+    transitionToPageOrModal: boolean;
+    transitionToPage: boolean;
+    transitionToModal: boolean;
+    transitionParameters: boolean;
+  };
 }
 
 const initialState: AppState = {
   isSidebarFullOpened: false,
+  transitionToPageOrModal: {
+    isOpen: false,
+    transitionToPageOrModal: false,
+    transitionToPage: false,
+    transitionToModal: false,
+    transitionParameters: false,
+  },
   modalContent: null,
   css: {},
   toolbar: {
@@ -93,6 +107,21 @@ export const appSlice = createSlice({
         ...state.css,
         [action.payload.key]: action.payload.value,
       };
+    },
+    openTransition(state, action: PayloadAction<boolean>) {
+      state.transitionToPageOrModal.isOpen = action.payload;
+    },
+    openTransitionToPageOrModal(state, action: PayloadAction<boolean>) {
+      state.transitionToPageOrModal.transitionToPageOrModal = action.payload;
+    },
+    openTransitionToPage(state, action: PayloadAction<boolean>) {
+      state.transitionToPageOrModal.transitionToPage = action.payload;
+    },
+    openTransitionToModal(state, action: PayloadAction<boolean>) {
+      state.transitionToPageOrModal.transitionToModal = action.payload;
+    },
+    openTransitionParameters(state, action: PayloadAction<boolean>) {
+      state.transitionToPageOrModal.transitionParameters = action.payload;
     },
   },
 });
