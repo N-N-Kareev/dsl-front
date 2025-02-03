@@ -1,43 +1,59 @@
-import { AddCircleOutlineIcon, CrossIcon } from "@/assets/icons";
-import { LightBlueIconButton } from "@/src/styles/muiButtonStyles";
-import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import { Popover, TextField } from "@mui/material";
-import { Box, Stack } from "@mui/system";
-import React from "react";
+import { Button, Popover, Box, Stack, TextField } from "@mui/material";
+import React, { useState } from "react";
+import { CustomInput } from "../../common/CustomInput/CustomInput";
+import {
+  BigLightBlueButton,
+  TypographyMontserrat500,
+} from "@/src/styles/muiStyledGlobal";
 
-const FilterModal = ({
-  openModal,
-  anchorEl,
-  setOpenModal,
-}: {
+interface FilterModalProps {
   openModal: boolean;
   anchorEl: HTMLElement | null;
   setOpenModal: React.Dispatch<React.SetStateAction<boolean>>;
+  setCompareType: React.Dispatch<React.SetStateAction<string>>;
+  setValue: React.Dispatch<React.SetStateAction<string>>;
+  onChange: (compareType: string, value: string) => void;
+  compareType: string;
+  value: string;
+  items: {
+    name: string;
+    value: string;
+  }[];
+}
+
+const FilterModal: React.FC<FilterModalProps> = ({
+  openModal,
+  anchorEl,
+  setOpenModal,
+  setCompareType,
+  onChange,
+  compareType,
+  items,
 }) => {
-  const items = [
-    {
-      name: "Greater Than",
-      quantity: 1,
-    },
-    {
-      name: "Smaller Than",
-      quantity: 1,
-    },
-    {
-      name: "Equal",
-      quantity: 1,
-    },
-    {
-      name: "Between",
-      quantity: 2,
-    },
-  ];
+  const [inputValues, setInputValues] = useState<{ [key: string]: string }>({});
+
+  const handleInputChange = (
+    key: string,
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    setInputValues((prevValues) => ({
+      ...prevValues,
+      [key]: e.target.value,
+    }));
+  };
+
+  const handleSave = () => {
+    if (compareType && inputValues[compareType]) {
+      onChange(compareType, inputValues[compareType]);
+      setOpenModal(false);
+    }
+  };
 
   return (
     <Popover
       open={openModal}
       anchorEl={anchorEl}
-      onClose={(e) => setOpenModal(false)}
+      onClose={() => setOpenModal(false)}
       anchorOrigin={{
         vertical: "top",
         horizontal: "center",
@@ -56,56 +72,56 @@ const FilterModal = ({
       }}
     >
       <Stack
-        flexDirection={"column"}
+        flexDirection="column"
         sx={{
           width: "400px",
           padding: "12px 36px",
           borderRadius: "10px",
-          backgroundColor: "rgba(16, 22, 28)",
+          backgroundColor: "rgba(16, 22, 28, 1)",
           border: "1px solid rgba(255, 255, 255, 0.15)",
         }}
         gap="6px"
       >
         {items.map((item) => (
           <Stack
+            key={item.value}
             direction="row"
             justifyContent="space-between"
             alignItems="center"
           >
-            <TypographyMontserrat500 fontSize={14}>
-              {item.name}
-            </TypographyMontserrat500>
-            {item.quantity === 1 ? (
-              <Box
-                sx={{
-                  width: "100px",
-                  height: "40px",
-                  borderRadius: "6px",
-                  background: "gray",
-                }}
+            <Button
+              sx={{
+                background: compareType === item.value ? "#4170FF" : "",
+                color: "#fff",
+              }}
+              onClick={() => setCompareType(item.value)}
+            >
+              <TypographyMontserrat500 fontSize={14}>
+                {item.name}
+              </TypographyMontserrat500>
+            </Button>
+            <Box
+              sx={{
+                width: "84px",
+                height: "34px",
+              }}
+            >
+              <CustomInput
+                title=""
+                placeholder="Value"
+                value={inputValues[item.value] || ""}
+                error={false}
+                handleChange={(e) => handleInputChange(item.value, e)}
               />
-            ) : (
-              <Stack direction="row" gap="12px">
-                <Box
-                  sx={{
-                    width: "100px",
-                    height: "40px",
-                    borderRadius: "6px",
-                    background: "gray",
-                  }}
-                />
-                <Box
-                  sx={{
-                    width: "100px",
-                    height: "40px",
-                    borderRadius: "6px",
-                    background: "gray",
-                  }}
-                />
-              </Stack>
-            )}
+            </Box>
           </Stack>
         ))}
+        <BigLightBlueButton
+          disabled={!compareType || !inputValues[compareType]}
+          onClick={handleSave}
+        >
+          <TypographyMontserrat500>Save</TypographyMontserrat500>
+        </BigLightBlueButton>
       </Stack>
     </Popover>
   );

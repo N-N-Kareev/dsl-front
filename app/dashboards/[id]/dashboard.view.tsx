@@ -11,7 +11,7 @@ import { useDispatch } from 'react-redux';
 
 export const DashboardView = ({ create }: { create?: boolean }) => {
   const { isFullscreenMode } = useAppSelector((state) => state.common);
-  const { view } = useAppSelector((state) => state.dashboard);
+  const { view, widgets } = useAppSelector((state) => state.dashboard);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -20,18 +20,23 @@ export const DashboardView = ({ create }: { create?: boolean }) => {
     }
   }, [create]);
 
+  console.log('view', view);
+
   return (
     <div className='flex h-full gap-2'>
       <div className='flex flex-col w-full shrink'>
         {isFullscreenMode ? null : <Header create={create || false} />}
         <div className='grow h-full'>
-          {view === 'DASHBOARD' ? <Dashboard create={create} /> : null}
-          {view === 'EDIT_WIDGET_DATA' ? (
-            <EditWidgetData widgetName='Widget name' />
+          {view === 'DASHBOARD' ? (
+            <Dashboard create={create} />
+          ) : view === 'EDIT_WIDGET_DATA' ? (
+            <EditWidgetData
+              widgetName={widgets[0] ? widgets[0].name : 'Widget name'}
+            />
           ) : null}
         </div>
       </div>
-      {isFullscreenMode ? null : <Sidebar />}
+      {!isFullscreenMode && <Sidebar />}
     </div>
   );
 };

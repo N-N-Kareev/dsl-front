@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import { StorageTable } from "@/src/components/Dashboards/StorageTable/StorageTable";
 import { databaseAPI } from "@/src/store/api/databaseAPI";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
-import { useSearchParams } from "next/navigation";
-import { widgetsAPI } from "@/src/store/api/widgetsAPI";
 import WidgetTable from "@/src/components/Dashboards/WidgetTable/WidgetTable";
 import { Box } from "@mui/system";
 
@@ -14,11 +12,14 @@ interface EditWidgetDataProps {
 export const EditWidgetData: React.FC<EditWidgetDataProps> = ({
   widgetName,
 }) => {
-  const { currentStorage } = useAppSelector((state) => state.dashboard);
+  const { currentStorage, tempWidgets, dashboard } = useAppSelector(
+    (state) => state.dashboard,
+  );
+
+  const [draggedItem, setDraggedItem] = useState<any | null>(null);
 
   const [openMenu, setOpenMenu] = useState<boolean>(false);
 
-  console.log("currentStorage", currentStorage);
   //
   // const { data: dbStructure } = databaseAPI.useGetDatabaseQuery(
   //   {
@@ -40,7 +41,7 @@ export const EditWidgetData: React.FC<EditWidgetDataProps> = ({
   );
 
   return (
-    <div className="flex h-full gap-1">
+    <div className="flex h-full gap-1" style={{ zIndex: "1000" }}>
       {currentStorage ? (
         <div className="basis-1/2 relative flex items-center justify-center p-3 h-full bg-black bg-opacity-50">
           <div className="absolute left-3 top-3">
@@ -52,17 +53,13 @@ export const EditWidgetData: React.FC<EditWidgetDataProps> = ({
           <StorageTable
             // @ts-ignore
             type={currentStorage?.type || "Data"}
+            currentStorage={currentStorage}
+            draggedItem={draggedItem}
+            setDraggedItem={setDraggedItem}
           />
         </div>
       ) : null}
-      <div
-        // style={{
-        //   height: "calc(100vh - 200px)",
-        //   overflowY: "scroll",
-        //   gap: "35px",
-        // }}
-        className="basis-1/2 flex flex-col p-3 h-full bg-black bg-opacity-50 overflow-y-scroll gap-5"
-      >
+      <div className="basis-1/2 flex flex-col p-3 h-full bg-black bg-opacity-50 overflow-y-scroll gap-5">
         <div className="left-3 top-3">
           <h2 className="text-base font-medium mb-0.5">{widgetName}</h2>
           <p className="text-xs font-medium">Widget section</p>
@@ -77,7 +74,13 @@ export const EditWidgetData: React.FC<EditWidgetDataProps> = ({
             overflowY: "scroll",
           }}
         >
-          <WidgetTable openMenu={openMenu} setOpenMenu={setOpenMenu} />
+          <WidgetTable
+            openMenu={openMenu}
+            setOpenMenu={setOpenMenu}
+            draggedItem={draggedItem}
+            setDraggedItem={setDraggedItem}
+            currentStorage={currentStorage}
+          />
         </Box>
       </div>
     </div>

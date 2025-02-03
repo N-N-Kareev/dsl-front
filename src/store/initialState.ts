@@ -20,6 +20,7 @@ import { UsersData } from "./counter/usersSlice";
 import { WidgetTemplateOne } from "./counter/widgetTemlateOneSlice";
 import { WidgetTemplateDraft } from "./counter/widgetTemplateDraftSlice";
 import { WidgetTemplateFile } from "./counter/widgetTemplateFilesSlice";
+import { WidgetTemplateDraftMappings } from "./counter/widgetTemplateDraftMappingsSlice";
 import { WidgetTemplatesData } from "./counter/widgetTemplatesSlice";
 
 export interface State {
@@ -48,6 +49,7 @@ export interface State {
   componentList: Component[];
   component: Component;
   userRole: Role;
+  widgetTemplateDraftMappings: WidgetTemplateDraftMappings;
 }
 
 export const initialState: State = {
@@ -76,4 +78,5 @@ export const initialState: State = {
   componentList: [],
   component: {} as Component,
   userRole: {} as Role,
+  widgetTemplateDraftMappings: {} as WidgetTemplateDraftMappings,
 };

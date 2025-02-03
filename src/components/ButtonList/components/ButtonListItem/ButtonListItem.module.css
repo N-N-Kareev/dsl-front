@@ -46,7 +46,7 @@
   color: #fff;
   margin-left: 4px;
 
-  &:focus-visible {
+  &.fileInput_focusVisible:focus-visible  {
     border: none;
     outline-style: none;
   }

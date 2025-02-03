@@ -177,6 +177,17 @@ const Grid: React.FC<ICanvasGridProps> = ({
     );
   };
 
+  const onOpenTransitionToPageOrModal = () => {
+    dispatch(appActions.openToolbarSettings(widgets[0].widgetTemplateId));
+    dispatch(
+      appActions.setToolbarOrder({
+        type: "list",
+      }),
+    );
+    dispatch(appActions.openTransition(true));
+    dispatch(appActions.openTransitionToPageOrModal(true));
+  };
+
   const onStorageConnect = useCallback(() => {
     if (activeEl) {
       onStorage();
@@ -369,6 +380,14 @@ const Grid: React.FC<ICanvasGridProps> = ({
             <OptionsMenuItem onClick={onOpenComponents} sx={{ height: "40px" }}>
               <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
                 Components
+              </TypographyMontserrat500>
+            </OptionsMenuItem>
+            <OptionsMenuItem
+              onClick={onOpenTransitionToPageOrModal}
+              sx={{ height: "40px" }}
+            >
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                Transition to Page/Modal
               </TypographyMontserrat500>
             </OptionsMenuItem>
           </Menu>

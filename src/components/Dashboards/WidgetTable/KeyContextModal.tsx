@@ -1,20 +1,35 @@
-import { AddCircleOutlineIcon, CrossIcon } from "@/assets/icons";
+import { CrossIcon } from "@/assets/icons";
+import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { deleteDashboardDraftParametersAction } from "@/src/store/actions/deleteDashboardDraftParametersAction";
+import { store } from "@/src/store/store";
 import { LightBlueIconButton } from "@/src/styles/muiButtonStyles";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import { Popover, TextField } from "@mui/material";
+import { Button, Popover, TextField } from "@mui/material";
 import { Stack } from "@mui/system";
-import React from "react";
+import React, { useState } from "react";
 
 const KeyContextModal = ({
   openModal,
   anchorEl,
   setOpenModal,
+  onFilterParameterChange,
+  activeParameterName,
+  setActiveParameterName,
 }: {
   openModal: boolean;
   anchorEl: HTMLElement | null;
   setOpenModal: React.Dispatch<React.SetStateAction<boolean>>;
+  onFilterParameterChange: (dashboardParameterDraftId: string) => void;
+  activeParameterName: string | undefined;
+  setActiveParameterName: React.Dispatch<
+    React.SetStateAction<string | undefined>
+  >;
 }) => {
-  const items = ["Key1", "Key2", "Key3"];
+  const { dashboardDraftParameters } = useAppSelector(
+    (state) => state.dashboard,
+  );
+
+  const [activeParameter, setActiveParameter] = useState<string>();
 
   return (
     <Popover
@@ -49,32 +64,52 @@ const KeyContextModal = ({
         }}
         gap="6px"
       >
-        <TextField
+        {/* <TextField
           sx={{
             width: "163px",
             height: "30px",
             borderRadius: "10px",
             backgroundColor: "rgba(217, 217, 217, 1)",
           }}
-        />
-        {items.map((item) => (
+        /> */}
+        {dashboardDraftParameters?.content.map((item, index) => (
           <Stack
+            key={index}
             direction="row"
             justifyContent="space-between"
             alignItems="center"
           >
-            <TypographyMontserrat500 fontSize={14}>
-              {item}
-            </TypographyMontserrat500>
-            <LightBlueIconButton sx={{ width: "30px", height: "30px" }}>
+            <Button
+              sx={{
+                background: activeParameter === item.draftId ? "#4170FF" : "",
+                color: "#fff",
+              }}
+              onClick={() => {
+                setActiveParameter(item.draftId);
+                setActiveParameterName(item.name);
+                onFilterParameterChange(item.draftId);
+              }}
+            >
+              <TypographyMontserrat500 fontSize={14}>
+                {item.name}
+              </TypographyMontserrat500>
+            </Button>
+            <LightBlueIconButton
+              sx={{ width: "30px", height: "30px" }}
+              onClick={() =>
+                store.dispatch(
+                  deleteDashboardDraftParametersAction(item.draftId),
+                )
+              }
+            >
               <CrossIcon color="rgba(255, 255, 255, 1)" />
             </LightBlueIconButton>
           </Stack>
         ))}
-        <LightBlueIconButton sx={{ width: "100%", height: "30px", gap: "8px" }}>
+        {/* <LightBlueIconButton sx={{ width: "100%", height: "30px", gap: "8px" }}>
           <AddCircleOutlineIcon color="rgba(255, 255, 255, 1)" />
           <TypographyMontserrat500 fontSize={14}>Key</TypographyMontserrat500>
-        </LightBlueIconButton>
+        </LightBlueIconButton> */}
       </Stack>
     </Popover>
   );

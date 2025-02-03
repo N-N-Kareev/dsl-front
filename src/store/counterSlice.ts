@@ -1,32 +1,33 @@
-import { combineReducers } from '@reduxjs/toolkit';
-import { companySlice } from './counter/companySlice';
-import { userSlice } from './counter/userSlice';
-import { departmentSlice } from './counter/departmentsSlice';
-import { dashboardsSlice } from './counter/dashboardsSlice';
-import { widgetTemplatesSlice } from './counter/widgetTemplatesSlice';
-import { scriptsSlice } from './counter/scriptsSlice';
-import { widgetTemlateOneSlice } from './counter/widgetTemlateOneSlice';
-import { activitiesSlice } from './counter/activitiesSlice';
-import { scriptLogsSlice } from './counter/scriptLogsSlice';
-import { usersSlice } from './counter/usersSlice';
-import { rolesSlice } from './counter/rolesSlice';
-import { storagesSlice } from './counter/storagesSlice';
-import { scriptOneSlice } from './counter/scriptOneSlice';
-import { userDraftSlice } from './counter/userDraftSlice';
-import { scriptDraftSlice } from './counter/scriptDraft';
-import { widgetTemplateDraftSlice } from './counter/widgetTemplateDraftSlice';
-import { widgetTemplateFilesSlice } from './counter/widgetTemplateFilesSlice';
-import { scriptListSlice } from './counter/scriptListSlice';
-import { snackBarSlice } from './counter/snackBarSlice';
-import { roleSlice } from './counter/roleSlice';
-import { activityMetadataSlice } from './counter/activityMetadataSlice';
-import { groupsSlice } from './counter/groupSlice';
-import { ComponentListSlice } from './counter/componentListSlice';
-import { ComponentSlice } from './counter/componentSlice';
-import { userRoleSlice } from './counter/userRoleSlice';
-import {baseAPI} from "@/src/store/api/baseAPI";
-import {appSlice} from "@/src/store/slices/app.slice";
-import {dashboardSlice} from "@/src/store/slices/dashboard.slice";
+import { combineReducers } from "@reduxjs/toolkit";
+import { companySlice } from "./counter/companySlice";
+import { userSlice } from "./counter/userSlice";
+import { departmentSlice } from "./counter/departmentsSlice";
+import { dashboardsSlice } from "./counter/dashboardsSlice";
+import { widgetTemplatesSlice } from "./counter/widgetTemplatesSlice";
+import { scriptsSlice } from "./counter/scriptsSlice";
+import { widgetTemlateOneSlice } from "./counter/widgetTemlateOneSlice";
+import { activitiesSlice } from "./counter/activitiesSlice";
+import { scriptLogsSlice } from "./counter/scriptLogsSlice";
+import { usersSlice } from "./counter/usersSlice";
+import { rolesSlice } from "./counter/rolesSlice";
+import { storagesSlice } from "./counter/storagesSlice";
+import { scriptOneSlice } from "./counter/scriptOneSlice";
+import { userDraftSlice } from "./counter/userDraftSlice";
+import { scriptDraftSlice } from "./counter/scriptDraft";
+import { widgetTemplateDraftSlice } from "./counter/widgetTemplateDraftSlice";
+import { widgetTemplateFilesSlice } from "./counter/widgetTemplateFilesSlice";
+import { scriptListSlice } from "./counter/scriptListSlice";
+import { snackBarSlice } from "./counter/snackBarSlice";
+import { roleSlice } from "./counter/roleSlice";
+import { activityMetadataSlice } from "./counter/activityMetadataSlice";
+import { groupsSlice } from "./counter/groupSlice";
+import { ComponentListSlice } from "./counter/componentListSlice";
+import { ComponentSlice } from "./counter/componentSlice";
+import { userRoleSlice } from "./counter/userRoleSlice";
+import { baseAPI } from "@/src/store/api/baseAPI";
+import { appSlice } from "@/src/store/slices/app.slice";
+import { dashboardSlice } from "@/src/store/slices/dashboard.slice";
+import { widgetTemplateDraftMappingsSlice } from "./counter/widgetTemplateDraftMappingsSlice";
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -52,9 +53,10 @@ export const rootReducer = combineReducers({
   activityMetadata: activityMetadataSlice.reducer,
   groups: groupsSlice.reducer,
   componentList: ComponentListSlice.reducer,
-  component:ComponentSlice.reducer,
+  component: ComponentSlice.reducer,
   userRole: userRoleSlice.reducer,
   [baseAPI.reducerPath]: baseAPI.reducer,
   common: appSlice.reducer,
   dashboard: dashboardSlice.reducer,
+  widgetTemplateDraftMappings: widgetTemplateDraftMappingsSlice.reducer,
 });

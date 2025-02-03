@@ -11,7 +11,6 @@ import CodeMirrorComponent from '@/src/components/CodeMirror/CodeMirrorComponent
 import CodeMirrorComponentTiled from '@/src/components/CodeMirror/CodeMirrorComponentTiled';
 import { SideBarRedactor } from '@/src/components/SideBarRedactor/SideBarRedactor';
 import WidgetSettingsBuilder from '@/src/components/WidgetSettingsBuilder/WidgetSettingsBuilder';
-import { getWidgetMapping } from '@/src/requests/Components/getWidgetMapping';
 import { getCodeFromWidgetTemplateFile } from '@/src/requests/getCodeFromWidgetTemplateFile';
 import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
 import { getGroupsAction } from '@/src/store/actions/getGroupsAction';
@@ -33,6 +32,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
+import { getWidgetTemplateDraftMappingsAction } from '@/src/store/actions/getWidgetTemplateDraftMappingsAction';
 
 export default function EditWidget() {
   const dispatch = useDispatch();
@@ -65,6 +65,8 @@ export default function EditWidget() {
     }
   });
 
+  const componentList = useSelector((state: State) => state.componentList);
+
   useEffect(() => {
     const widgetId = searchParams.get('widgetTemplateId');
     const depId = searchParams.get('departmentId');
@@ -94,11 +96,11 @@ export default function EditWidget() {
 
   useEffect(() => {
     if (widgetTemplateDraft.draftId) {
-      getWidgetMapping(widgetTemplateDraft.draftId).then((data) => {
-        console.log('data', data);
-      });
+      store.dispatch(
+        getWidgetTemplateDraftMappingsAction(widgetTemplateDraft.draftId)
+      );
     }
-  }, [widgetTemplateDraft]);
+  }, [widgetTemplateDraft, componentList]);
 
   useEffect(() => {
     if (widgetTemplateDraft.name) {
@@ -180,6 +182,7 @@ export default function EditWidget() {
           isNew={false}
         />
         <WidgetSettingsBuilder
+          widgetTemplateDraftId={widgetTemplateDraft.draftId}
           widgetTemplateId={widgetTemplateId}
           departmentId={departmentId}
         />
