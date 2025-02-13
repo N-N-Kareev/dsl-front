@@ -49,7 +49,7 @@ export default function PureDashboardPage() {
         preferredHeight: 200
       }));
 
-      dispatch(dashboardActions.addWidgets(widgets));
+      dispatch(dashboardActions.(widgets));
 
       setIsLoading(false);
     },

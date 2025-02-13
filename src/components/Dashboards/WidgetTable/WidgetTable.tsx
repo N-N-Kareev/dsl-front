@@ -94,6 +94,7 @@ const WidgetTable = ({
   console.log("widgets", widgets);
   console.log("widgetMappings", widgetMappings);
   console.log("widgetTemplateMappings", widgetTemplateMappings);
+  console.log("draggingOverIndex", draggingOverIndex);
 
   useEffect(() => {
     store.dispatch(
@@ -162,7 +163,9 @@ const WidgetTable = ({
           sx={{
             width: "100%",
             border:
-              draggingOverIndex === axis.sourceId ? "2px solid red" : "none",
+              draggingOverIndex === axis.sourceId && axis.sourceId
+                ? "2px solid red"
+                : "none",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",

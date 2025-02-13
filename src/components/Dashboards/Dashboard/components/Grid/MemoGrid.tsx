@@ -28,6 +28,7 @@ import { Component } from "@/src/store/counter/componentSlice";
 import ComponentsModal from "@/src/components/AllModals/ComponentsModal/ComponentsModal";
 import { appActions } from "@/src/store/slices/app.slice";
 import { useCounter } from "usehooks-ts";
+import { createWidgetDraftRequest } from "@/src/requests/Mapping/createWidgetDraftRequest";
 
 interface ICanvasGridProps {
   width: number;
@@ -84,34 +85,62 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const draggingStorageRef = useRef<IStorageTemp | null>(null);
   const dispatch = useAppDispatch();
   const { isFullscreenMode } = useAppSelector((state) => state.common);
-  const { draggingWidgetTemplate, widgets, createdDashboard, draggingStorage } =
-    useAppSelector((state) => state.dashboard);
+  const {
+    draggingWidgetTemplate,
+    widgets,
+    createdDashboard,
+    draggingStorage,
+    tempDashboard,
+  } = useAppSelector((state) => state.dashboard);
+  useEffect(() => {
+    if (tempDashboard) {
+      localStorage.setItem("dashboardDraftId", tempDashboard.draftId);
+    }
+  }, [tempDashboard]);
 
+  const idDash = tempDashboard?.draftId;
   const { toolbar } = useAppSelector((state) => state.common);
-
   const { data } = dashboardsAPI.useGetDashboardByIdQuery(params?.id as string);
   const [getWidgetComponents] = widgetsAPI.useGetWidgetComponentsMutation();
 
-  const onAddWidgetHandle = useCallback(
-    (id: string, x: number, y: number, w: number, h: number) => {
-      if (!draggingWidgetRef.current) return;
-      const widget = {
-        id,
-        type: draggingWidgetRef.current.type,
-        preferredWidth: draggingWidgetRef.current.preferredWidth,
-        preferredHeight: draggingWidgetRef.current.preferredHeight,
-        name: draggingWidgetRef.current.name,
-        widgetTemplateId: draggingWidgetRef.current.widgetTemplateId ?? "",
-        widgetId: draggingWidgetRef.current?.widgetId ?? "",
-        x,
-        y,
-        w,
-        h,
-      };
-      dispatch(dashboardActions.addWidget(widget));
-    },
-    [dispatch],
-  );
+  const onAddWidgetHandle = async (
+    id: string,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ) => {
+    if (!draggingWidgetRef.current) return;
+    const dashboardDraftId = localStorage.getItem("dashboardDraftId") || "";
+
+    const content = await createWidgetDraftRequest(
+      dashboardDraftId,
+      draggingWidgetRef.current.widgetTemplateId,
+      draggingWidgetRef.current.name,
+      x,
+      y,
+      width,
+      height,
+      draggingWidgetRef.current.cssClass,
+      draggingWidgetRef.current.data,
+    );
+
+    const widget = {
+      id,
+      type: content.type,
+      preferredWidth: content.preferredWidth,
+      preferredHeight: content.preferredHeight,
+      name: content.name,
+      widgetTemplateId: content.widgetTemplateId ?? "",
+      widgetId: content.widgetId ?? "",
+      sourceId: content.draftId,
+      x,
+      y,
+      w,
+      h,
+    };
+    dispatch(dashboardActions.addWidget(widget));
+  };
 
   const onUpdateWidgetHandle = useCallback(
     (id: string, data: IObjectCords) => {
