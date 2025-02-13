@@ -1,12 +1,12 @@
-import {fabric} from 'fabric';
+import { fabric } from "fabric";
 import {
   IWidgetTemplate,
   WidgetType,
-} from '@/src/components/Dashboards/Sidebar/components/Toolbar/Sections/const';
-import React from 'react';
-import toast from 'react-hot-toast';
-import {IEvent, Object as FabricObject} from 'fabric/fabric-impl';
-import {DashboardWidget} from "@/src/store/slices/dashboard.slice";
+} from "@/src/components/Dashboards/Sidebar/components/Toolbar/Sections/const";
+import React from "react";
+import toast from "react-hot-toast";
+import { IEvent, Object as FabricObject } from "fabric/fabric-impl";
+import { DashboardWidget } from "@/src/store/slices/dashboard.slice";
 
 type Obj = {
   left: number;
@@ -17,7 +17,7 @@ type Obj = {
 
 interface IObjectData {
   id: string;
-  objectType: 'widget' | 'hover';
+  objectType: "widget" | "hover";
   widgetType: WidgetType;
   preferredWidth: number;
   widgetId?: string;
@@ -52,8 +52,15 @@ export class GridClass {
   private _rows: number = 2;
   private _draggingWidgetCords: IDraggingWidgetCords;
 
-  constructor(canvas: fabric.Canvas, draggingWidgetRef: React.MutableRefObject<Omit<IWidgetTemplate, 'icon'> | null>, onSetCoords: (data: any, values?: any) => void,
-              onSetHover: (data: any, isFail?: boolean) => void) {
+  constructor(
+    canvas: fabric.Canvas,
+    draggingWidgetRef: React.MutableRefObject<Omit<
+      IWidgetTemplate,
+      "icon"
+    > | null>,
+    onSetCoords: (data: any, values?: any) => void,
+    onSetHover: (data: any, isFail?: boolean) => void,
+  ) {
     this._canvas = canvas;
     this._onSetCoords = onSetCoords;
     this._onSetHover = onSetHover;
@@ -62,20 +69,22 @@ export class GridClass {
       y: 0,
     };
 
-    this._canvas.on('mouse:dblclick', (e) => {
-
+    this._canvas.on("mouse:dblclick", (e) => {
       if (e.target) {
-        this._onSetCoords({x: e.e.x, y: e.e.y}, e.target?.data)
-      } else
-        this._onSetCoords(null, null)
+        this._onSetCoords({ x: e.e.x, y: e.e.y }, e.target?.data);
+      } else this._onSetCoords(null, null);
     });
-    this._canvas.on('dragover', (e) => {
-      return this.onDragOverHandle(e, draggingWidgetRef)
+    this._canvas.on("dragover", (e) => {
+      return this.onDragOverHandle(e, draggingWidgetRef);
     });
-    this._canvas.on('drop', () => this.onDropHandle(draggingWidgetRef));
-    this._canvas.on('object:moving', (e) => (e.target ? this.onObjectMovingHandle(e.target) : {}));
-    this._canvas.on('object:modified', (e) => (e.target ? this.onObjectModifiedHandle(e.target) : {}));
-    this._canvas.on('dragleave', () => this.onDragLeaveHandle());
+    this._canvas.on("drop", () => this.onDropHandle(draggingWidgetRef));
+    this._canvas.on("object:moving", (e) =>
+      e.target ? this.onObjectMovingHandle(e.target) : {},
+    );
+    this._canvas.on("object:modified", (e) =>
+      e.target ? this.onObjectModifiedHandle(e.target) : {},
+    );
+    this._canvas.on("dragleave", () => this.onDragLeaveHandle());
   }
 
   private _cellSize: number = 10;
@@ -93,10 +102,18 @@ export class GridClass {
     this._viewOnly = value;
   }
 
-  private _onAddHandler?: (id: string, x: number, y: number, w: number, h: number) => void;
-  set onAddHandler(value: (id: string, x: number, y: number, w: number, h: number) => void) {
+  private _onAddHandler?: (
+    id: string,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ) => void;
+  set onAddHandler(
+    value: (id: string, x: number, y: number, w: number, h: number) => void,
+  ) {
     this._onAddHandler = value;
-    this._onSetHover(null)
+    this._onSetHover(null);
   }
 
   private _onUpdateWidgetHandle?: (id: string, data: IObjectCords) => void;
@@ -127,13 +144,15 @@ export class GridClass {
 
   private onDragOverHandle(
     e: IEvent<globalThis.MouseEvent>,
-    draggingWidgetRef: React.MutableRefObject<Omit<IWidgetTemplate, 'icon'> | null>
+    draggingWidgetRef: React.MutableRefObject<Omit<
+      IWidgetTemplate,
+      "icon"
+    > | null>,
   ) {
     if (!draggingWidgetRef.current) {
-      this._onSetHover(null)
-      return
+      this._onSetHover(null);
+      return;
     }
-    ;
     this.removeHoverObjects();
 
     this._draggingWidgetCords.x = Math.floor(e.e.offsetX / this._cellSize);
@@ -141,20 +160,30 @@ export class GridClass {
 
     const left = this.snapToGridFloor(e.e.offsetX);
     const top = this.snapToGridFloor(e.e.offsetY);
-    const {width, height} = this.calculateWidgetSize(
+    const { width, height } = this.calculateWidgetSize(
       draggingWidgetRef.current.preferredWidth,
       draggingWidgetRef.current.preferredHeight,
       this._cellSize,
-      true
+      true,
     );
     const endX = left + width;
     const endY = top + height;
     const fill =
-      endX > (this._canvas.width as number) || endY > (this._canvas.height as number) ? '#f34c4c' : '#959595';
+      endX > (this._canvas.width as number) ||
+      endY > (this._canvas.height as number)
+        ? "#f34c4c"
+        : "#959595";
 
-    this._onSetHover({
-      x: left, y: top, width, height
-    }, endX > (this._canvas.width as number) || endY > (this._canvas.height as number))
+    this._onSetHover(
+      {
+        x: left,
+        y: top,
+        width,
+        height,
+      },
+      endX > (this._canvas.width as number) ||
+        endY > (this._canvas.height as number),
+    );
   }
 
   private onObjectMovingHandle(obj: FabricObject) {
@@ -181,7 +210,7 @@ export class GridClass {
     obj.set({
       left,
       top,
-      data: {...obj.data, left, top},
+      data: { ...obj.data, left, top },
     });
   }
 
@@ -209,7 +238,7 @@ export class GridClass {
       height,
       scaleX: 1,
       scaleY: 1,
-      data: {...obj.data},
+      data: { ...obj.data },
     };
 
     let resetToPrevState = false;
@@ -217,13 +246,13 @@ export class GridClass {
       resetToPrevState = true;
       newObj.width = this.snapToGridCeil(obj.data.preferredWidth);
       newObj.left = obj.data.prevState.left;
-      toast.error('Widget is smaller than recommended width');
+      toast.error("Widget is smaller than recommended width");
     }
     if (height < obj.data.preferredHeight) {
       resetToPrevState = true;
       newObj.height = this.snapToGridCeil(obj.data.preferredHeight);
       newObj.top = obj.data.prevState.top;
-      toast.error('Widget is smaller than recommended height');
+      toast.error("Widget is smaller than recommended height");
     }
 
     if (
@@ -233,7 +262,7 @@ export class GridClass {
       resetToPrevState = true;
       newObj.width = obj.width as number;
       newObj.height = obj.height as number;
-      toast.error('Widget is out of bounds');
+      toast.error("Widget is out of bounds");
     }
 
     if (left < 0 || top < 0) {
@@ -242,27 +271,30 @@ export class GridClass {
       newObj.top = obj.data.prevState.top;
       newObj.width = obj.width;
       newObj.height = obj.height;
-      toast.error('Widget is out of bounds');
+      toast.error("Widget is out of bounds");
     }
 
     const anotherWidgets = this._canvas
       .getObjects()
-      .filter((o) => o.type === 'rectangle' && o.data.objectType === 'widget' && o.data.id !== newObj.data.id);
+      .filter(
+        (o) =>
+          o.type === "rectangle" &&
+          o.data.objectType === "widget" &&
+          o.data.id !== newObj.data.id,
+      );
 
-    const isIntersectsWithAnotherWidgets = anotherWidgets.some((anotherWidget) =>
-      this.isObjectsIntersects(newObj as Obj, anotherWidget as Obj)
+    const isIntersectsWithAnotherWidgets = anotherWidgets.some(
+      (anotherWidget) =>
+        this.isObjectsIntersects(newObj as Obj, anotherWidget as Obj),
     );
 
     if (isIntersectsWithAnotherWidgets) {
-
-      let widgetAnother = anotherWidgets.filter((anotherWidget) =>
-        {
-          if (this.isObjectsIntersects(newObj as Obj, anotherWidget as Obj)) {
-            return true
-          }
-          return fabric
+      let widgetAnother = anotherWidgets.filter((anotherWidget) => {
+        if (this.isObjectsIntersects(newObj as Obj, anotherWidget as Obj)) {
+          return true;
         }
-      )
+        return fabric;
+      });
 
       if (widgetAnother[0]) {
         if (this._onUpdateWidgetHandle) {
@@ -271,7 +303,7 @@ export class GridClass {
             y: ((widgetAnother[0]?.top ?? 0) + 1) as number,
             w: (widgetAnother[0]?.width ?? 1) / this._cellSize,
             h: (widgetAnother[0]?.height ?? 1) / this._cellSize,
-          })
+          });
         }
       }
     }
@@ -299,7 +331,12 @@ export class GridClass {
     }
   }
 
-  private onDropHandle(draggingWidgetRef: React.MutableRefObject<Omit<IWidgetTemplate, 'icon'> | null>) {
+  private onDropHandle(
+    draggingWidgetRef: React.MutableRefObject<Omit<
+      IWidgetTemplate,
+      "icon"
+    > | null>,
+  ) {
     this.removeHoverObjects();
     if (this._onSetStorage) this._onSetStorage();
 
@@ -307,19 +344,26 @@ export class GridClass {
 
     const left = this._draggingWidgetCords.x * this._cellSize;
     const top = this._draggingWidgetCords.y * this._cellSize;
-    const {width, height} = this.calculateWidgetSize(
+    const { width, height } = this.calculateWidgetSize(
       draggingWidgetRef.current.preferredWidth,
       draggingWidgetRef.current.preferredHeight,
       this._cellSize,
-      true
+      true,
     );
     const endX = left + width;
     const endY = top + height;
-    const widthInCells = Math.ceil(draggingWidgetRef.current.preferredWidth / this._cellSize);
-    const heightInCells = Math.ceil(draggingWidgetRef.current.preferredHeight / this._cellSize);
+    const widthInCells = Math.ceil(
+      draggingWidgetRef.current.preferredWidth / this._cellSize,
+    );
+    const heightInCells = Math.ceil(
+      draggingWidgetRef.current.preferredHeight / this._cellSize,
+    );
 
-    if (endX > (this._canvas.width as number) || endY > (this._canvas.height as number)) {
-      toast.error('Widget is out of bounds');
+    if (
+      endX > (this._canvas.width as number) ||
+      endY > (this._canvas.height as number)
+    ) {
+      toast.error("Widget is out of bounds");
       return;
     }
 
@@ -328,10 +372,10 @@ export class GridClass {
     const data: IObjectData = {
       id,
       widgetType: draggingWidgetRef.current.type,
-      objectType: 'widget',
+      objectType: "widget",
       preferredWidth: draggingWidgetRef.current.preferredWidth,
       preferredHeight: draggingWidgetRef.current.preferredHeight,
-      widgetId: draggingWidgetRef.current?.widgetId as string ?? '',
+      widgetId: (draggingWidgetRef.current?.widgetId as string) ?? "",
       prevState: {
         left,
         top,
@@ -345,53 +389,79 @@ export class GridClass {
       top,
       width,
       height,
-      type: 'rectangle',
-      fill: 'transparent',
+      type: "rectangle",
+      fill: "transparent",
       data,
       lockSkewingX: true,
       lockSkewingY: true,
     });
     rect.controls = {
       ...fabric.Rect.prototype.controls,
-      mtr: new fabric.Control({visible: false}),
+      mtr: new fabric.Control({ visible: false }),
     };
-    const rects = this._canvas.getObjects().filter((o) => o.type === 'rectangle');
-    const isIntersectsWithAnotherWidgets = rects.some((r) => this.isObjectsIntersects(rect as Obj, r as Obj));
+    const rects = this._canvas
+      .getObjects()
+      .filter((o) => o.type === "rectangle");
+    const isIntersectsWithAnotherWidgets = rects.some((r) =>
+      this.isObjectsIntersects(rect as Obj, r as Obj),
+    );
     if (isIntersectsWithAnotherWidgets) {
-      toast.error('Widget intersects with another widgets');
+      toast.error("Widget intersects with another widgets");
       return;
     }
 
     this._canvas.add(rect);
     if (this._onAddHandler) {
-      this._onAddHandler(id, this._draggingWidgetCords.x, this._draggingWidgetCords.y, widthInCells, heightInCells);
-      this._onSetHover(null)
+      this._onAddHandler(
+        id,
+        this._draggingWidgetCords.x,
+        this._draggingWidgetCords.y,
+        widthInCells,
+        heightInCells,
+      );
+      this._onSetHover(null);
     }
   }
 
   private onDragLeaveHandle() {
     this.removeHoverObjects();
-    this._onSetHover(null)
+    this._onSetHover(null);
   }
 
   private renderGrid() {
     this.removeGrid();
 
     for (let i = 0; i < this._columns; i++) {
-      const line = new fabric.Line([i * this._cellSize, 0, i * this._cellSize, this._canvasHeight as number], {
-        type: 'line',
-        stroke: '#2e3033',
-        selectable: false,
-      });
+      const line = new fabric.Line(
+        [
+          i * this._cellSize,
+          0,
+          i * this._cellSize,
+          this._canvasHeight as number,
+        ],
+        {
+          type: "line",
+          stroke: "#2e3033",
+          selectable: false,
+        },
+      );
       this._canvas.add(line);
     }
     for (let i = 0; i < this._rows; i++) {
       this._canvas.add(
-        new fabric.Line([0, i * this._cellSize, this._canvas.width as number, i * this._cellSize], {
-          type: 'line',
-          stroke: '#2e3033',
-          selectable: false,
-        })
+        new fabric.Line(
+          [
+            0,
+            i * this._cellSize,
+            this._canvas.width as number,
+            i * this._cellSize,
+          ],
+          {
+            type: "line",
+            stroke: "#2e3033",
+            selectable: false,
+          },
+        ),
       );
     }
   }
@@ -410,7 +480,7 @@ export class GridClass {
       const data: IObjectData = {
         id: widget.id,
         widgetType: widget.type,
-        objectType: 'widget',
+        objectType: "widget",
         preferredWidth: widget.preferredWidth,
         preferredHeight: widget.preferredHeight,
         widgetId: widget?.widgetId,
@@ -426,8 +496,8 @@ export class GridClass {
         top,
         width,
         height,
-        type: 'rectangle',
-        fill: 'transparent',
+        type: "rectangle",
+        fill: "transparent",
         data,
         lockSkewingX: true,
         lockSkewingY: true,
@@ -435,14 +505,14 @@ export class GridClass {
 
       rect.controls = {
         ...fabric.Rect.prototype.controls,
-        mtr: new fabric.Control({visible: false}),
+        mtr: new fabric.Control({ visible: false }),
       };
 
       if (this._viewOnly) {
         rect.selectable = false;
         rect.lockMovementX = true;
         rect.lockMovementY = true;
-        rect.hoverCursor = 'default';
+        rect.hoverCursor = "default";
       }
 
       this._canvas.add(rect);
@@ -450,15 +520,23 @@ export class GridClass {
   }
 
   private removeGrid() {
-    this._canvas.remove(...this._canvas.getObjects('line'));
+    this._canvas.remove(...this._canvas.getObjects("line"));
   }
 
   private removeWidgets() {
-    this._canvas.remove(...this._canvas.getObjects('rectangle').filter((o) => o.data.objectType === 'widget'));
+    this._canvas.remove(
+      ...this._canvas
+        .getObjects("rectangle")
+        .filter((o) => o.data.objectType === "widget"),
+    );
   }
 
   private removeHoverObjects() {
-    this._canvas.remove(...this._canvas.getObjects('rectangle').filter((o) => o.data.objectType === 'hover'));
+    this._canvas.remove(
+      ...this._canvas
+        .getObjects("rectangle")
+        .filter((o) => o.data.objectType === "hover"),
+    );
   }
 
   private generateObjectId() {
@@ -480,7 +558,12 @@ export class GridClass {
     return Math.floor(cord / this._cellSize) * this._cellSize;
   }
 
-  private calculateWidgetSize(widthInCells: number, heightInCells: number, cellSize: number, isMinWidth = false) {
+  private calculateWidgetSize(
+    widthInCells: number,
+    heightInCells: number,
+    cellSize: number,
+    isMinWidth = false,
+  ) {
     if (isMinWidth) {
       return {
         width: this.snapToGridCeil(widthInCells),

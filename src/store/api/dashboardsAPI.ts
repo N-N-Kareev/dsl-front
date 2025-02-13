@@ -1,6 +1,6 @@
-import {IDraftDashboard} from "@/src/models/IDraftDashboard";
-import {baseAPI} from "@/src/store/api/baseAPI";
-import {IDashboard} from "@/src/models/IDashboard";
+import { IDraftDashboard } from "@/src/models/IDraftDashboard";
+import { baseAPI } from "@/src/store/api/baseAPI";
+import { IDashboard } from "@/src/models/IDashboard";
 
 interface GetAllArgs {
   departmentId: string;
@@ -9,17 +9,17 @@ interface GetAllArgs {
 }
 
 export interface WidgetDraft {
-  dashboardDraftId: string
-  draftId: string
-  id: string
-  height: number
-  htmlRootUrl: string
-  name: string
-  sourceId: string
-  widgetTemplateId: string
-  width: number
-  x: number
-  y: number
+  dashboardDraftId: string;
+  draftId: string;
+  id: string;
+  height: number;
+  htmlRootUrl: string;
+  name: string;
+  sourceId: string;
+  widgetTemplateId: string;
+  width: number;
+  x: number;
+  y: number;
 }
 
 interface GetAllResponseBody {
@@ -27,9 +27,14 @@ interface GetAllResponseBody {
   totalElements: number;
 }
 
-type CreateDraftDto = Pick<IDraftDashboard, 'rows' | 'columns' | 'name'> & { departmentId: string };
+type CreateDraftDto = Pick<IDraftDashboard, "rows" | "columns" | "name"> & {
+  departmentId: string;
+};
 
-type CreateDraftWidgetDto = Pick<IDraftDashboard, 'rows' | 'columns' | 'name'> & { departmentId: string };
+type CreateDraftWidgetDto = Pick<
+  IDraftDashboard,
+  "rows" | "columns" | "name"
+> & { departmentId: string };
 
 type CreateDraftFromDashboardDto = { sourceId: string };
 
@@ -37,99 +42,127 @@ export type UpdateDraftDto = any;
 
 export const dashboardsAPI = baseAPI.injectEndpoints({
   endpoints: (builder) => ({
-    createDraft: builder.mutation<Omit<IDraftDashboard, 'description'>, CreateDraftDto>({
+    createDraft: builder.mutation<
+      Omit<IDraftDashboard, "description">,
+      CreateDraftDto
+    >({
       query: (body) => ({
-        url: '/dashboard_drafts',
-        method: 'POST',
+        url: "/dashboard_drafts",
+        method: "POST",
         body,
       }),
     }),
-    createWidgetDraft: builder.mutation<Omit<IDraftDashboard, 'description'>, any>({
+    createWidgetDraft: builder.mutation<
+      Omit<IDraftDashboard, "description">,
+      any
+    >({
       query: ({ draftId, ...body }) => ({
         url: `/dashboard_drafts/${draftId}/widgets`,
-        method: 'POST',
+        method: "POST",
         body,
       }),
     }),
-    updateWidgetDraft: builder.mutation<Omit<IDraftDashboard, 'description'>, any>({
+    updateWidgetDraft: builder.mutation<
+      Omit<IDraftDashboard, "description">,
+      any
+    >({
       query: ({ sourceId, ...body }) => ({
         url: `/widget_drafts/${sourceId}`,
-        method: 'PUT',
+        method: "PUT",
         body,
       }),
     }),
-    deleteWidgetDraft: builder.mutation<Omit<IDraftDashboard, 'description'>, string>({
+    deleteWidgetDraft: builder.mutation<
+      Omit<IDraftDashboard, "description">,
+      string
+    >({
       query: (sourceId) => ({
         url: `/widget_drafts/${sourceId}`,
-        method: 'DELETE',
+        method: "DELETE",
       }),
     }),
-    getWidgetDraft: builder.mutation<{ content: WidgetDraft[] }, { dashboardId: string }>({
+    getWidgetDraft: builder.mutation<
+      { content: WidgetDraft[] },
+      { dashboardId: string }
+    >({
       query: ({ dashboardId }) => ({
         url: `/dashboard_drafts/${dashboardId}/widgets`,
-        method: 'GET',
+        method: "GET",
       }),
     }),
-    getWidgets: builder.mutation<{ content: WidgetDraft[] }, { dashboardId: string, sessionId: string }>({
+    getWidgets: builder.mutation<
+      { content: WidgetDraft[] },
+      { dashboardId: string; sessionId: string }
+    >({
       query: ({ dashboardId, sessionId }) => ({
         url: `/widgets`,
-        method: 'GET',
+        method: "GET",
         params: {
-          dashboardId, sessionId
-        }
+          dashboardId,
+          sessionId,
+        },
       }),
     }),
-    createDraftFromDashboard: builder.mutation<IDraftDashboard, CreateDraftFromDashboardDto>({
+    createDraftFromDashboard: builder.mutation<
+      IDraftDashboard,
+      CreateDraftFromDashboardDto
+    >({
       query: (body) => ({
-        url: '/dashboard_drafts',
-        method: 'POST',
+        url: "/dashboard_drafts",
+        method: "POST",
         body,
       }),
     }),
-    updateDraft: builder.mutation<Omit<IDraftDashboard, 'sourceId'>, UpdateDraftDto>({
+    updateDraft: builder.mutation<
+      Omit<IDraftDashboard, "sourceId">,
+      UpdateDraftDto
+    >({
       query: ({ draftId, ...body }) => ({
         url: `/dashboard_drafts/${draftId}`,
-        method: 'PUT',
+        method: "PUT",
         body,
       }),
     }),
-    publishDraft: builder.mutation<Pick<IDraftDashboard, 'sourceId'>, UpdateDraftDto>({
+    publishDraft: builder.mutation<
+      Pick<IDraftDashboard, "sourceId">,
+      UpdateDraftDto
+    >({
       query: ({ draftId, ...body }) => ({
         url: `/dashboard_drafts/${draftId}`,
-        method: 'PUT',
+        method: "PUT",
         body,
         params: { publish: true },
       }),
-      invalidatesTags: ['Dashboards', 'Dashboard'],
+      invalidatesTags: ["Dashboards", "Dashboard"],
     }),
     getAllDashboards: builder.query<GetAllResponseBody, GetAllArgs>({
       query: ({ departmentId, page = 1, size = 10 }) => ({
-        url: '/dashboards',
-        method: 'GET',
+        url: "/dashboards",
+        method: "GET",
         params: { departmentId, page, size },
       }),
-      providesTags: ['Dashboards'],
+      providesTags: ["Dashboards"],
     }),
     getDashboardById: builder.query<IDashboard, string>({
       query: (id) => ({
         url: `/dashboards/${id}`,
       }),
-      providesTags: ['Dashboard'],
+      providesTags: ["Dashboard"],
     }),
     deleteDashboardById: builder.mutation<void, string>({
       query: (id) => ({
         url: `/dashboards/${id}`,
-        method: 'DELETE',
+        method: "DELETE",
       }),
-      invalidatesTags: ['Dashboards'],
+      invalidatesTags: ["Dashboards"],
     }),
     createDashboard: builder.mutation<void, any>({
       query: (body) => ({
         url: `/dashboards`,
         body,
-        method: 'POST',
+        method: "POST",
       }),
-      invalidatesTags: ['Dashboards'],
+      invalidatesTags: ["Dashboards"],
     }),
   }),
 });
