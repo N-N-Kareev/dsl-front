@@ -1,5 +1,5 @@
 "use client";
-import ComponentRepo from "@/public/icons/componentRepo.icon";
+import ComponentRepo from "@/public/icons/ComponentRepo.icon";
 import CrossWithBorder from "@/public/icons/CrossWithBorder.icon";
 import { Select } from "@/src/components/UI/Select/Select";
 import { appActions } from "@/src/store/slices/app.slice";
