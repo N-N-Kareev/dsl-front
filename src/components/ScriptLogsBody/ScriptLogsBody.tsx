@@ -1,24 +1,24 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Stack } from '@mui/material';
-import ScriptActionTable from './ScriptActionTable/ScriptActionTable';
-import ScriptTerminal from './ScriptTerminal/ScriptTerminal';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { LogsModal } from './LogsModal/LogsModal';
-import { TabMUIButton } from '@/src/styles/muiButtonStyles';
-import { Log } from '@/src/store/counter/scriptLogsSlice';
-import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
+import { useState } from "react";
+import { Stack } from "@mui/material";
+import ScriptActionTable from "./ScriptActionTable/ScriptActionTable";
+import ScriptTerminal from "./ScriptTerminal/ScriptTerminal";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import { LogsModal } from "./LogsModal/LogsModal";
+import { TabMUIButton } from "@/src/styles/muiButtonStyles";
+import { Log } from "@/src/store/counter/scriptLogsSlice";
+import { ScriptOne } from "@/src/store/counter/scriptOneSlice";
 
 const ScriptLogsBody = ({
   scriptLogs,
-  scriptData
+  scriptData,
 }: {
   scriptLogs: Log[];
   scriptData: ScriptOne;
 }): JSX.Element => {
-  const [stateButton, setStateButton] = useState('Logs');
-  const [buttons, setButtons] = useState(['Logs', 'Action', 'Errors']);
+  const [stateButton, setStateButton] = useState("Logs");
+  const [buttons, setButtons] = useState(["Logs", "Action", "Errors"]);
   const [open, setOpen] = useState(false);
   const [openModal, setOpenModal] = useState(false);
 
@@ -27,48 +27,48 @@ const ScriptLogsBody = ({
   };
 
   const logs = scriptLogs?.filter(
-    (item) => item.streamType === 'STDOUT' || item.streamType === 'STDIN'
+    (item) => item.streamType === "STDOUT" || item.streamType === "STDIN",
   );
 
-  const errorLogs = scriptLogs?.filter((item) => item.streamType === 'STDERR');
+  const errorLogs = scriptLogs?.filter((item) => item.streamType === "STDERR");
   return (
     <Stack
-      direction={'column'}
+      direction={"column"}
       sx={{
-        borderRadius: '6px',
-        width: '100%',
-        height: '100%',
-        marginTop: '4px',
-        marginBottom: '100px'
+        borderRadius: "6px",
+        width: "100%",
+        height: "100%",
+        marginTop: "4px",
+        marginBottom: "100px",
       }}
     >
       <LogsModal
         type={stateButton}
         open={openModal}
-        scriptLogs={stateButton === 'Logs' ? logs : errorLogs}
+        scriptLogs={stateButton === "Logs" ? logs : errorLogs}
         scriptData={scriptData}
         toggleModal={toggleModal}
       />
 
       <Stack
-        direction={'row'}
+        direction={"row"}
         sx={{
-          paddingTop: '14px',
-          paddingBottom: '4px',
-          background: 'rgba(16, 22, 28, 0.50)',
-          gap: '4px',
-          borderRadius: '6px 6px 0px 0px'
+          paddingTop: "14px",
+          paddingBottom: "4px",
+          background: "rgba(16, 22, 28, 0.50)",
+          gap: "4px",
+          borderRadius: "6px 6px 0px 0px",
         }}
       >
         {buttons.map((button, index) => {
           return (
             <TabMUIButton
-              sx={{ width: '200px', height: '34px' }}
+              sx={{ width: "200px", height: "34px" }}
               selected={stateButton === button}
               onClick={() => setStateButton(button)}
               key={index}
             >
-              <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
                 {button}
               </TypographyMontserrat500>
             </TabMUIButton>
@@ -76,30 +76,30 @@ const ScriptLogsBody = ({
         })}
       </Stack>
       <Stack
-        direction={'row'}
+        direction={"row"}
         sx={{
-          justifyContent: 'center',
-          alignItems: 'center',
-          marginTop: '2px',
-          background: 'rgba(16, 22, 28, 0.50)',
-          borderRadius: '0px 0px 6px 6px',
-          padding: '14px',
-          height: '60vh'
+          justifyContent: "center",
+          alignItems: "center",
+          marginTop: "2px",
+          background: "rgba(16, 22, 28, 0.50)",
+          borderRadius: "0px 0px 6px 6px",
+          padding: "14px",
+          height: "60vh",
         }}
       >
-        {stateButton === 'Logs' ? (
+        {stateButton === "Logs" ? (
           <ScriptTerminal
-            mode='logs'
+            mode="logs"
             open={openModal}
             toggleModal={toggleModal}
             scriptLogs={logs}
             scriptData={scriptData}
           />
-        ) : stateButton === 'Action' ? (
+        ) : stateButton === "Action" ? (
           <ScriptActionTable />
         ) : (
           <ScriptTerminal
-            mode='errors'
+            mode="errors"
             open={openModal}
             toggleModal={toggleModal}
             scriptLogs={errorLogs}

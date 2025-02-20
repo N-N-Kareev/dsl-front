@@ -1,5 +1,5 @@
-import { PayloadAction, createSlice } from '@reduxjs/toolkit';
-import { initialState } from '../initialState';
+import { PayloadAction, createSlice } from "@reduxjs/toolkit";
+import { initialState } from "../initialState";
 
 export interface ScriptInterface {
   id: string;
@@ -16,11 +16,13 @@ export interface ScriptInterface {
   logoUrl: string;
   groupId: string;
   groupName: string;
+  // instanceId?: string;
 }
 
 export interface ScriptAction {
   id: string;
   containerStatus: string;
+  // instanceId?: string;
 }
 
 export interface ScriptsData {
@@ -29,7 +31,7 @@ export interface ScriptsData {
 }
 
 export const scriptsSlice = createSlice({
-  name: 'scripts',
+  name: "scripts",
   initialState: initialState.scripts,
   reducers: {
     scriptsGet: (state, action: PayloadAction<ScriptsData>) => {
@@ -42,7 +44,7 @@ export const scriptsSlice = createSlice({
         if (script.id === payload.id) {
           return {
             ...script,
-            containerStatus: payload.containerStatus
+            containerStatus: payload.containerStatus,
           };
         }
         return script;
@@ -54,7 +56,7 @@ export const scriptsSlice = createSlice({
         if (script.id === payload.id) {
           return {
             ...script,
-            containerStatus: payload.containerStatus
+            containerStatus: payload.containerStatus,
           };
         }
         return script;
@@ -66,13 +68,13 @@ export const scriptsSlice = createSlice({
         if (script.id === payload.id) {
           return {
             ...script,
-            containerStatus: payload.containerStatus
+            containerStatus: payload.containerStatus,
           };
         }
         return script;
       });
-    }
-  }
+    },
+  },
 });
 
 export const { scriptsGet, scriptStart, scriptPause, scriptStop } =

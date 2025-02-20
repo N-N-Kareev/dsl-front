@@ -1,57 +1,64 @@
-import { openSnackBarAction } from '../store/actions/openSnackBar';
-import { SnackType } from '../store/counter/snackBarSlice';
-import { store } from '../store/store';
+import { openSnackBarAction } from "../store/actions/openSnackBar";
+import { SnackType } from "../store/counter/snackBarSlice";
+import { store } from "../store/store";
 
 export const postScriptStartRequest = async (scriptId: string) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
-  const accessToken = sessionStorage.getItem('accessToken');
+  const accessToken = sessionStorage.getItem("accessToken");
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
-  if (!accessToken) {
-    //window.open(redirectUrl);
-    return null;
-  } else {
-    const headers = {
-      Authorization: `Bearer ${accessToken}`,
-      'Content-Type': 'application/json'
-    };
+  if (!accessToken) return null;
 
-    try {
-      const response: Response = await fetch(
-        `${API_URL}/scripts/${scriptId}/start`,
-        {
-          method: 'POST',
-          headers
-        }
-      );
+  const headers = {
+    Authorization: `Bearer ${accessToken}`,
+    "Content-Type": "application/json",
+  };
 
-      if (response.status === 202) {
-        const getScriptResponse: Response = await fetch(
-          `${API_URL}/scripts/${scriptId}`,
-          {
-            method: 'GET',
-            headers
-          }
-        );
+  try {
+    const response: Response = await fetch(
+      `${API_URL}/scripts/${scriptId}/instances?startImmediately=true`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          executionType: "ONCE",
+          inputs: [],
+        }),
+      },
+    );
 
-        const data = await getScriptResponse.json();
-
-        if (getScriptResponse.ok) {
-          store.dispatch(
-            openSnackBarAction(
-              SnackType.success,
-              'The script was successfully started',
-              true
-            )
-          );
-          return { id: data.id, containerStatus: data.containerStatus };
-        }
-      }
-    } catch (e) {
-      store.dispatch(
-        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
-      );
-      return console.log(e);
+    if (!response.ok) {
+      throw new Error(`Failed to start script, status: ${response.status}`);
     }
+
+    const data = await response.json();
+
+    const instanceId: string = data.id;
+    if (!instanceId) {
+      throw new Error("Execution ID not found in response");
+    }
+
+    // Тут статически присваиваем статус
+    const containerStatus = "RUNNING";
+
+    store.dispatch(
+      openSnackBarAction(
+        SnackType.success,
+        "The script was successfully started",
+        true,
+      ),
+    );
+
+    return {
+      id: scriptId,
+      containerStatus,
+      instanceId: instanceId,
+    };
+  } catch (e) {
+    store.dispatch(
+      openSnackBarAction(SnackType.error, "Oops, something went wrong!", true),
+    );
+    console.error(e);
+    return null;
   }
 };

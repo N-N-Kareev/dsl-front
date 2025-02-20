@@ -1,5 +1,5 @@
-import { PayloadAction, createSlice } from '@reduxjs/toolkit';
-import { initialState } from '../initialState';
+import { PayloadAction, createSlice } from "@reduxjs/toolkit";
+import { initialState } from "../initialState";
 
 export interface ScriptOne {
   id: string;
@@ -16,15 +16,17 @@ export interface ScriptOne {
   fileVersion: string;
   groupId: string;
   description?: string;
+  instanceId: string | null;
 }
 
 export interface ScriptAction {
   id: string;
   containerStatus: string;
+  instanceId: string | null;
 }
 
 export const scriptOneSlice = createSlice({
-  name: 'scriptOne',
+  name: "scriptOne",
   initialState: initialState.scriptOne,
   reducers: {
     scriptOneGet: (state, action: PayloadAction<ScriptOne>) => {
@@ -34,6 +36,7 @@ export const scriptOneSlice = createSlice({
     scriptOneStart: (state, action: PayloadAction<ScriptAction>) => {
       const { payload } = action;
       state.containerStatus = payload.containerStatus;
+      state.instanceId = payload.instanceId;
     },
     scriptOnePause: (state, action: PayloadAction<ScriptAction>) => {
       const { payload } = action;
@@ -45,8 +48,8 @@ export const scriptOneSlice = createSlice({
     },
     scriptOneReset: (state) => {
       return (state = {} as ScriptOne);
-    }
-  }
+    },
+  },
 });
 
 export const {
@@ -54,5 +57,5 @@ export const {
   scriptOneStart,
   scriptOnePause,
   scriptOneStop,
-  scriptOneReset
+  scriptOneReset,
 } = scriptOneSlice.actions;
