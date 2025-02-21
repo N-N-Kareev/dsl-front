@@ -28,6 +28,7 @@ export const WidgetsSection: React.FC = () => {
     { departmentId: department as string },
     { skip: !departments },
   );
+  console.log("widgetTemplates", widgetTemplates);
 
   const isOrderGrid = order === "grid";
   const isOrderList = order === "list";
@@ -145,7 +146,12 @@ export const WidgetsSection: React.FC = () => {
                       widgetTemplates?.content
                         .filter((el) => el.groupName === group)
                         .map((widget, i) => (
-                          <div key={i} className="basis-8">
+                          <div
+                            key={i}
+                            className={classNames("basis-8", {
+                              "flex flex-col items-center": isOrderList,
+                            })}
+                          >
                             <Button
                               draggable
                               active={widget.id === widgetActive?.id}
@@ -156,7 +162,30 @@ export const WidgetsSection: React.FC = () => {
                               icon={!widget.logoUrl ? WidgetIcon : undefined}
                               url={widget.logoUrl}
                               size="sm"
+                              tooltip={isOrderGrid ? widget.name : undefined}
                             />
+                            {isOrderList ? (
+                              <TypographyMontserrat600
+                                sx={{
+                                  fontSize: "12px",
+                                  textAlign: "center",
+                                  maxWidth: "100px",
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  display: "block",
+                                  position: "relative",
+                                  "&:hover": {
+                                    animation:
+                                      widget.name.length > 10
+                                        ? "marquee 5s linear infinite"
+                                        : "none",
+                                  },
+                                }}
+                              >
+                                {widget.name}
+                              </TypographyMontserrat600>
+                            ) : null}
                           </div>
                         ))
                     )}
