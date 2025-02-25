@@ -140,6 +140,7 @@ export default function WidgetEditor() {
       <WidgetSettingsBuilder
         widgetTemplateId={widgetTemplateId}
         departmentId={departmentId}
+        widgetTemplateDraftId={widgetTemplateDraft.draftId}
       />
       {displaysOption ? (
         <Box

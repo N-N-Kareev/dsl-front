@@ -28,18 +28,9 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
   const [deleteDashboard] = dashboardsAPI.useDeleteDashboardByIdMutation();
   const searchParams = useSearchParams();
   const department = searchParams.get("departmentId");
-  const [updateDraft] = dashboardsAPI.useUpdateDraftMutation();
   const [publish] = dashboardsAPI.usePublishDraftMutation();
   const [createDashboard, { isLoading: isLoadingCreate }] =
     dashboardsAPI.useCreateDraftMutation();
-  console.log(
-    "dashboard",
-    dashboard,
-    "createdDashboard",
-    createdDashboard,
-    "tempDashboard",
-    tempDashboard,
-  );
 
   const onUpdateDashboardSubmit = async (values: any) => {
     try {
@@ -71,8 +62,6 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
           departmentId={department ?? undefined}
           onSubmit={async (values) => {
             if (create) {
-              console.log("create");
-
               await onUpdateDashboardSubmit({
                 ...dashboard,
                 ...createdDashboard,
@@ -82,22 +71,13 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
                 file: values.file ?? null,
               });
 
-              // console.log(
-              //   "createdDashboard",
-              //   createdDashboard,
-              //   "tempDashboard",
-              //   tempDashboard,
-              // );
-
               (async (data?: any) => {
                 const res = await createDashboard({
-                  name: data?.name ?? createdDashboard?.name ?? "",
+                  name: values?.name ?? "",
                   departmentId: department!,
                   columns: createdDashboard?.columns || 1,
                   rows: createdDashboard?.rows || 1,
                 }).unwrap();
-
-                console.log("");
 
                 if (createdDashboard?.file) {
                   await addDashboardFile(
@@ -107,20 +87,20 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
                   );
                 }
 
-                // router.push(
-                //   sanitizePath(
-                //     `/dashboards/${res.draftId}?departmentId=${department}`,
-                //   ),
-                // );
+                router.push(
+                  sanitizePath(
+                    `/dashboards/${res.draftId}?departmentId=${department}`,
+                  ),
+                );
 
-                // await publish({
-                //   draftId: res.draftId,
-                //   name: data?.name ?? createdDashboard?.name ?? "",
-                //   groupId: createdDashboard?.groupId,
-                //   description: createdDashboard?.description,
-                //   columns: res.columns,
-                //   rows: res.rows,
-                // });
+                await publish({
+                  draftId: res.draftId,
+                  name: res.name,
+                  groupId: createdDashboard?.groupId,
+                  description: createdDashboard?.description,
+                  columns: res.columns,
+                  rows: res.rows,
+                });
               })();
             } else {
               await onUpdateDashboardSubmit({

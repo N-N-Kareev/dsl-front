@@ -12,9 +12,7 @@ interface EditWidgetDataProps {
 export const EditWidgetData: React.FC<EditWidgetDataProps> = ({
   widgetName,
 }) => {
-  const { currentStorage, tempWidgets, dashboard } = useAppSelector(
-    (state) => state.dashboard,
-  );
+  const { currentStorage } = useAppSelector((state) => state.dashboard);
 
   const [draggedItem, setDraggedItem] = useState<any | null>(null);
 

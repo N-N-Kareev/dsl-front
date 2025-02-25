@@ -42,7 +42,8 @@ type CREATED_DASH = Pick<
 >;
 
 export interface WidgetTemplateMappings {
-  id: string;
+  draftId: string;
+  sourceId: string;
   name: string;
   types: string[];
   multiple: boolean;
