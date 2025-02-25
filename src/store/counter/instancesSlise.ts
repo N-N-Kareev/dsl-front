@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export interface Instance {
+  id: string;
   lastModifiedTimestamp: string;
   lastModifiedById: string;
   createdTimestamp: string;
