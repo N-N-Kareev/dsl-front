@@ -1,4 +1,9 @@
-export const getWidgetTemplateMapping = async (widgetTemplateId: string) => {
+import { getWidgetTemplateDraftId } from "./getWidgetTemplateDraftId";
+
+export const getWidgetTemplateMapping = async (
+  widgetTemplateId: string,
+  setWidgetTemplateDraftId: React.Dispatch<React.SetStateAction<string>>,
+) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem("accessToken");
 
@@ -8,21 +13,28 @@ export const getWidgetTemplateMapping = async (widgetTemplateId: string) => {
   } else {
     const headers = {
       Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
     };
 
     try {
-      const response: Response = await fetch(
-        `${API_URL}/widget_templates/${widgetTemplateId}`,
-        {
-          method: "GET",
-          headers,
-        },
-      );
-      const data = await response.json();
-      console.log("getWidgetTemplateMappingId", data);
+      const widgetTemplateDraftId =
+        await getWidgetTemplateDraftId(widgetTemplateId);
 
-      if (response.ok) {
-        return data.mappings;
+      if (widgetTemplateDraftId) {
+        setWidgetTemplateDraftId(widgetTemplateDraftId);
+
+        const response: Response = await fetch(
+          `${API_URL}/widget_template_drafts/${widgetTemplateDraftId}`,
+          {
+            method: "GET",
+            headers,
+          },
+        );
+        const data = await response.json();
+
+        if (response.ok) {
+          return data.mappings;
+        }
       }
     } catch (e) {
       return console.log(e);

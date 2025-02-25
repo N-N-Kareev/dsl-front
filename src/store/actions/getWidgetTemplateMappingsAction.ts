@@ -9,6 +9,7 @@ import { getWidgetTemplateMapping } from "@/src/requests/Mapping/getWidgetTempla
 export const getWidgetTemplateMappingsAction =
   (
     widgetTemplateId: string,
+    setWidgetTemplateDraftId: React.Dispatch<React.SetStateAction<string>>,
   ): ThunkAction<
     void,
     RooteState,
@@ -17,12 +18,13 @@ export const getWidgetTemplateMappingsAction =
   > =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await getWidgetTemplateMapping(widgetTemplateId);
+      const data = await getWidgetTemplateMapping(
+        widgetTemplateId,
+        setWidgetTemplateDraftId,
+      );
       if (data !== null) {
         dispatch(dashboardActions.getWidgetTemplateMappings(data));
       }
-
-      console.log("getWidgetTemplateMappingsId", data);
 
       return data;
     } catch (e) {

@@ -23,7 +23,11 @@ import { getComponents } from "@/src/store/actions/Component/getComponents";
 import { deleteComponentDraft } from "@/src/requests/Components/deleteComponent";
 import { SubmitHandler, useFieldArray, useForm } from "react-hook-form";
 import { CustomSelect } from "./CustomSelect";
-import { Component } from "@/src/store/counter/componentSlice";
+import {
+  action,
+  Component,
+  eventType,
+} from "@/src/store/counter/componentSlice";
 import { PopoverComponentButton } from "./PopoverButton";
 import { ErrorTypography } from "@/src/components/common/CustomInput/ErrorTypography";
 
@@ -31,12 +35,13 @@ interface EditConfigurationComponentsProps {
   draftId: string;
   openModal: boolean;
   handleCloseModal: () => void;
+  widgetTemplateDraftId: string;
 }
 
 export const EditConfigurationComponents = (
   props: EditConfigurationComponentsProps,
 ) => {
-  const { draftId, handleCloseModal, openModal } = props;
+  const { draftId, handleCloseModal, openModal, widgetTemplateDraftId } = props;
 
   const [removeModal, setRemoveModal] = useState(false);
   const [firstOpenTextarea, setFirstOpenTextArea] = useState<boolean>(true);
@@ -62,17 +67,14 @@ export const EditConfigurationComponents = (
         ? component.generators
         : [
             {
-              eventType: "",
-              action: "",
+              eventType: eventType.CLICK,
+              action: action.SERVER_EVENT,
               selector: "",
             },
           ],
     },
   });
 
-  const widgetTemplateDraft = useSelector(
-    (state: State) => state.widgetTemplateDraft,
-  );
   useEffect(() => {
     reset(component);
   }, [component]);
@@ -89,22 +91,22 @@ export const EditConfigurationComponents = (
       const ok = await updateComponentDraft(draftId, data);
       if (ok) {
         store.dispatch(getCurrentComponent(draftId));
-        store.dispatch(getComponents(widgetTemplateDraft.draftId));
+        store.dispatch(getComponents(widgetTemplateDraftId));
         handleCloseModal();
         return;
       }
     }
 
-    const ok = await createComponentDraft(widgetTemplateDraft.draftId, data);
+    const ok = await createComponentDraft(widgetTemplateDraftId, data);
     if (ok) {
-      store.dispatch(getComponents(widgetTemplateDraft.draftId));
+      store.dispatch(getComponents(widgetTemplateDraftId));
       handleCloseModal();
     }
   };
   const handleDelete = async () => {
     if (draftId) {
       await deleteComponentDraft(draftId);
-      store.dispatch(getComponents(widgetTemplateDraft.draftId));
+      store.dispatch(getComponents(widgetTemplateDraftId));
       handleCloseModal();
     }
   };

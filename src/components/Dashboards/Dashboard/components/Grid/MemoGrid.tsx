@@ -98,7 +98,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
     }
   }, [tempDashboard]);
 
-  const idDash = tempDashboard?.draftId;
   const { toolbar } = useAppSelector((state) => state.common);
   const { data } = dashboardsAPI.useGetDashboardByIdQuery(params?.id as string);
   const [getWidgetComponents] = widgetsAPI.useGetWidgetComponentsMutation();

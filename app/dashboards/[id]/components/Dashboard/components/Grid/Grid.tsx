@@ -1,14 +1,16 @@
 'use client';
-import React from 'react';
-import { fabric } from 'fabric';
+import React, { useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
-import { IWidgetTemplate } from '@/app/dashboards/[id]/components/Sidebar/components/Toolbar/Sections/const';
-import { GridClass, IObjectCords } from '@/app/dashboards/[id]/components/Dashboard/components/Grid/GridClass';
+import {
+  GridClass,
+  IObjectCords
+} from '@/app/dashboards/[id]/components/Dashboard/components/Grid/GridClass';
 import classNames from 'classnames';
-import {dashboardActions} from "@/src/store/slices/dashboard.slice";
-import {dashboardsAPI} from "@/src/store/api/dashboardsAPI";
-import {useAppDispatch, useAppSelector} from "@/src/hooks/typedAsyncThunk";
-import {IStorage} from "@/src/models/IStorage";
+import { dashboardActions } from '@/src/store/slices/dashboard.slice';
+import { dashboardsAPI } from '@/src/store/api/dashboardsAPI';
+import { useAppDispatch, useAppSelector } from '@/src/hooks/typedAsyncThunk';
+import { IStorageTemp } from '@/src/models/IStorage';
+import { createWidgetDraftRequest } from '@/src/requests/Mapping/createWidgetDraftRequest';
 
 interface ICanvasGridProps {
   width: number;
@@ -22,39 +24,67 @@ export const Grid: React.FC<ICanvasGridProps> = ({ width, height }) => {
   const [gridClass, setGridClass] = React.useState<GridClass | null>(null);
   const [firstInit, setFirstInit] = React.useState<boolean>(false);
   const [cellSize, setCellSize] = React.useState<number>(0);
-  const draggingWidgetRef = React.useRef<Omit<IWidgetTemplate, 'icon'> | null>(null);
-  const draggingStorageRef = React.useRef<Omit<IStorage, 'groupId' | 'groupName'> | null>(null);
+  const draggingWidgetRef = useRef<any | null>(null);
+  const draggingStorageRef = useRef<IStorageTemp | null>(null);
+
   const dispatch = useAppDispatch();
   const { isFullscreenMode } = useAppSelector((state) => state.common);
-  const { draggingWidgetTemplate, widgets, draggingStorage } = useAppSelector((state) => state.dashboard);
+  const { draggingWidgetTemplate, widgets, draggingStorage, tempDashboard } =
+    useAppSelector((state) => state.dashboard);
+
+  console.log('tempDashboard', tempDashboard);
+
+  useEffect(() => {
+    if (tempDashboard) {
+      localStorage.setItem('dashboardDraftId', tempDashboard.draftId);
+    }
+  }, [tempDashboard]);
 
   const { data } = dashboardsAPI.useGetDashboardByIdQuery(params?.id as string);
 
-  const onAddWidgetHandle = React.useCallback(
-    (id: string, x: number, y: number, w: number, h: number) => {
-      if (!draggingWidgetRef.current) return;
+  const onAddWidgetHandle = async (
+    id: string,
+    x: number,
+    y: number,
+    w: number,
+    h: number
+  ) => {
+    if (!draggingWidgetRef.current) return;
+    const dashboardDraftId = localStorage.getItem('dashboardDraftId') || '';
+    const content = await createWidgetDraftRequest(
+      dashboardDraftId,
+      draggingWidgetRef.current.widgetTemplateId,
+      draggingWidgetRef.current.name,
+      x,
+      y,
+      width,
+      height,
+      draggingWidgetRef.current.cssClass,
+      draggingWidgetRef.current.data
+    );
 
-      dispatch(
-        dashboardActions.addWidget({
-          id,
-          type: draggingWidgetRef.current.type,
-          preferredWidth: draggingWidgetRef.current.preferredWidth,
-          preferredHeight: draggingWidgetRef.current.preferredHeight,
-          x,
-          y,
-          w,
-          h,
-        })
-      );
-    },
-    [dispatch]
-  );
+    const widget = {
+      id,
+      type: content.type,
+      preferredWidth: content.preferredWidth,
+      preferredHeight: content.preferredHeight,
+      name: content.name,
+      widgetTemplateId: content.widgetTemplateId ?? '',
+      widgetId: content.widgetId ?? '',
+      sourceId: content.draftId,
+      x,
+      y,
+      w,
+      h
+    };
+    dispatch(dashboardActions.addWidget(widget));
+  };
   const onUpdateWidgetHandle = React.useCallback(
     (id: string, data: IObjectCords) => {
       dispatch(
         dashboardActions.updateWidget({
           id,
-          ...data,
+          ...data
         })
       );
     },
@@ -113,23 +143,29 @@ export const Grid: React.FC<ICanvasGridProps> = ({ width, height }) => {
     onAddWidgetHandle,
     onUpdateWidgetHandle,
     onSetStorage,
-    isFullscreenMode,
+    isFullscreenMode
   ]);
 
   return (
-    <div className="relative overflow-y-auto" style={{ maxHeight: height + 15, width: width + 15 }}>
-      <canvas className="relative border-r-dsl-gray-900 z-10" id="grid"></canvas>
+    <div
+      className='relative overflow-y-auto'
+      style={{ maxHeight: height + 15, width: width + 15 }}
+    >
+      <canvas
+        className='relative border-r-dsl-gray-900 z-10'
+        id='grid'
+      ></canvas>
       {gridClass?.cellSize
         ? widgets.map((widget: any) => (
             <iframe
               key={widget.id}
               className={classNames({ 'z-30': isFullscreenMode }, 'absolute')}
-              src="http://en.wikipedia.org/w/index.php?title=Gamergate_controversy&diff=650003294&oldid=649972067"
+              src='http://en.wikipedia.org/w/index.php?title=Gamergate_controversy&diff=650003294&oldid=649972067'
               style={{
                 left: widget.x * cellSize,
                 top: widget.y * cellSize,
                 width: widget.w * cellSize,
-                height: widget.h * cellSize,
+                height: widget.h * cellSize
               }}
             ></iframe>
           ))

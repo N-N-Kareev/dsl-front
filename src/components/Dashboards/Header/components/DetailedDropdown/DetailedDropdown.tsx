@@ -11,11 +11,14 @@ import { dashboardActions } from "@/src/store/slices/dashboard.slice";
 import { RemoveModal } from "@/src/components/Modal/DashboardsModal/RemoveModal";
 import { sanitizePath } from "@/src/helpers/basePrefix";
 import { AddSliceWidgetModal } from "@/src/components/Modal/DashboardsModal/AddSliceWidgetModal";
+import { addDashboardFile } from "@/src/requests/addDashboardFile";
 
 export const DetailedDropdown = ({ create }: { create?: boolean }) => {
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const { createdDashboard } = useAppSelector((state) => state.dashboard);
+  const { createdDashboard, tempDashboard } = useAppSelector(
+    (state) => state.dashboard,
+  );
   const [isOpen, setIsOpen] = React.useState<boolean>(false);
   const params = useParams<{ id: string }>();
   const dashboardId = params?.id as string;
@@ -25,6 +28,9 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
   const [deleteDashboard] = dashboardsAPI.useDeleteDashboardByIdMutation();
   const searchParams = useSearchParams();
   const department = searchParams.get("departmentId");
+  const [publish] = dashboardsAPI.usePublishDraftMutation();
+  const [createDashboard, { isLoading: isLoadingCreate }] =
+    dashboardsAPI.useCreateDraftMutation();
 
   const onUpdateDashboardSubmit = async (values: any) => {
     try {
@@ -55,14 +61,57 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
           initialValues={dashboard || createdDashboard}
           departmentId={department ?? undefined}
           onSubmit={async (values) => {
-            await onUpdateDashboardSubmit({
-              ...dashboard,
-              ...createdDashboard,
-              groupId: values.group?.id ?? null,
-              name: values.name ?? "",
-              description: values.description ?? "",
-              file: values.file ?? null,
-            });
+            if (create) {
+              await onUpdateDashboardSubmit({
+                ...dashboard,
+                ...createdDashboard,
+                groupId: values.group?.id ?? null,
+                name: values.name ?? "",
+                description: values.description ?? "",
+                file: values.file ?? null,
+              });
+
+              (async (data?: any) => {
+                const res = await createDashboard({
+                  name: values?.name ?? "",
+                  departmentId: department!,
+                  columns: createdDashboard?.columns || 1,
+                  rows: createdDashboard?.rows || 1,
+                }).unwrap();
+
+                if (createdDashboard?.file) {
+                  await addDashboardFile(
+                    createdDashboard?.file,
+                    res.draftId,
+                    res.draftId,
+                  );
+                }
+
+                router.push(
+                  sanitizePath(
+                    `/dashboards/${res.draftId}?departmentId=${department}`,
+                  ),
+                );
+
+                await publish({
+                  draftId: res.draftId,
+                  name: res.name,
+                  groupId: createdDashboard?.groupId,
+                  description: createdDashboard?.description,
+                  columns: res.columns,
+                  rows: res.rows,
+                });
+              })();
+            } else {
+              await onUpdateDashboardSubmit({
+                ...dashboard,
+                ...createdDashboard,
+                groupId: values.group?.id ?? null,
+                name: values.name ?? "",
+                description: values.description ?? "",
+                file: values.file ?? null,
+              });
+            }
           }}
         />,
       ),
