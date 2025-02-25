@@ -121,13 +121,13 @@ export const Button: React.FC<ButtonProps> = ({
           className={classNames(
             "absolute bottom-full mb-2 p-2 bg-gray-800 text-white rounded-md text-xs whitespace-nowrap",
             {
-              "left-0 transform -translate-x-8": tooltipPosition === "left", // БОЛЬШЕ СДВИГАЕМ ВЛЕВО
-              "right-0 transform translate-x-4": tooltipPosition === "right", // ЧУТЬ ВПРАВО, ЧТОБЫ НЕ ЗАЛАЗИЛО НА КРАЙ
+              "left-0 transform -translate-x-8": tooltipPosition === "left",
+              "right-0 transform translate-x-8": tooltipPosition === "right",
               "left-1/2 transform -translate-x-1/2":
                 tooltipPosition === "center",
             },
           )}
-          style={{ zIndex: 999 }}
+          style={{ zIndex: 31 }}
         >
           {tooltip}
         </div>

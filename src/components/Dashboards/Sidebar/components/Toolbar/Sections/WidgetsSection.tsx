@@ -148,9 +148,12 @@ export const WidgetsSection: React.FC = () => {
                         .map((widget, i) => (
                           <div
                             key={i}
-                            className={classNames("basis-8", {
-                              "flex flex-col items-center": isOrderList,
-                            })}
+                            className={classNames(
+                              "flex items-center gap-1 w-full justify-start basis-8",
+                              {
+                                "flex flex-row items-center": isOrderList,
+                              },
+                            )}
                           >
                             <Button
                               draggable
@@ -168,13 +171,15 @@ export const WidgetsSection: React.FC = () => {
                               <TypographyMontserrat600
                                 sx={{
                                   fontSize: "12px",
-                                  textAlign: "center",
                                   maxWidth: "100px",
                                   whiteSpace: "nowrap",
+                                  textAlign: "left",
                                   overflow: "hidden",
                                   textOverflow: "ellipsis",
                                   display: "block",
                                   position: "relative",
+                                  marginLeft: "5px",
+                                  flexShrink: 0,
                                   "&:hover": {
                                     animation:
                                       widget.name.length > 10
