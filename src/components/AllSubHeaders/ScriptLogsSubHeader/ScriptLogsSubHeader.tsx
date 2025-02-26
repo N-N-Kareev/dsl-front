@@ -30,6 +30,7 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import { Instance } from "@/src/store/counter/instancesSlise";
+import ExpandMore from "@mui/icons-material/ExpandMore";
 const ScriptLogsSubHeader = ({
   pageName,
   scriptData,
@@ -260,11 +261,31 @@ const ScriptLogsSubHeader = ({
               Select Instances
             </TypographyMontserrat500>
 
-            <div className="relative z-40 mb-3">
-              <FormControl sx={{ minWidth: 200 }}>
+            <Stack className="relative z-40 mb-3 flex">
+              <FormControl
+                sx={{
+                  width: "30vh",
+                  minWidth: "150px",
+                  maxWidth: "353px",
+                }}
+              >
                 <Select
                   value={selectedInstance}
-                  onChange={handleInstanceChange}
+                  // onChange={handleInstanceChange}
+                  displayEmpty
+                  renderValue={(selected) => {
+                    if (!selected) {
+                      return (
+                        <span style={{ color: "#ffffff80" }}>
+                          Instance_name
+                        </span>
+                      );
+                    }
+                    return selected;
+                  }}
+                  IconComponent={(props) => (
+                    <ExpandMore {...props} sx={{ color: "#000000" }} />
+                  )}
                   sx={{
                     backgroundColor: "#373B44",
                     color: "#ffffff",
@@ -326,7 +347,7 @@ const ScriptLogsSubHeader = ({
                   )}
                 </Select>
               </FormControl>
-            </div>
+            </Stack>
           </Stack>
         </Stack>
       </Stack>
