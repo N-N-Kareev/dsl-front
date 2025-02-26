@@ -5,7 +5,7 @@ import {
   InputLabel,
   MenuItem,
   OutlinedInput,
-  Select,
+  // Select,
   Stack,
 } from "@mui/material";
 
@@ -31,6 +31,7 @@ import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import { Instance } from "@/src/store/counter/instancesSlise";
 import ExpandMore from "@mui/icons-material/ExpandMore";
+import { Select } from "../../UI/Select/Select";
 const ScriptLogsSubHeader = ({
   pageName,
   scriptData,
@@ -60,6 +61,13 @@ const ScriptLogsSubHeader = ({
   const updated = `${formatedDate(
     scriptData.lastModifiedTimestamp,
   )} ${formatedTime(scriptData.lastModifiedTimestamp)}`;
+
+  const instanceOptions = instances
+    ? instances.map((instance) => ({
+        value: instance.id,
+        label: instance.id,
+      }))
+    : [];
 
   return (
     <Stack
@@ -249,6 +257,9 @@ const ScriptLogsSubHeader = ({
             direction="column"
             sx={{
               alignItems: "left",
+              width: "30vh",
+              minWidth: "150px",
+              maxWidth: "353px",
             }}
           >
             <TypographyMontserrat500
@@ -262,91 +273,16 @@ const ScriptLogsSubHeader = ({
             </TypographyMontserrat500>
 
             <Stack className="relative z-40 mb-3 flex">
-              <FormControl
-                sx={{
-                  width: "30vh",
-                  minWidth: "150px",
-                  maxWidth: "353px",
-                }}
-              >
-                <Select
-                  value={selectedInstance}
-                  // onChange={handleInstanceChange}
-                  displayEmpty
-                  renderValue={(selected) => {
-                    if (!selected) {
-                      return (
-                        <span style={{ color: "#ffffff80" }}>
-                          Instance_name
-                        </span>
-                      );
-                    }
-                    return selected;
-                  }}
-                  IconComponent={(props) => (
-                    <ExpandMore {...props} sx={{ color: "#000000" }} />
-                  )}
-                  sx={{
-                    backgroundColor: "#373B44",
-                    color: "#ffffff",
-                    border: "none",
-                    borderRadius: "6px",
-                    fontSize: "14px",
-                  }}
-                  input={
-                    <OutlinedInput
-                      sx={{
-                        backgroundColor: "#373B44",
-                        borderColor: "rgba(16, 22, 28, 0.50)",
-                      }}
-                    />
-                  }
-                  MenuProps={{
-                    PaperProps: {
-                      style: {
-                        backgroundColor: "#373B44",
-                      },
-                    },
-                  }}
-                >
-                  {instances && instances.length > 0 ? (
-                    instances.map((instance) => (
-                      <MenuItem
-                        key={instance.id}
-                        value={instance.id}
-                        sx={{
-                          backgroundColor: "#373B44",
-                          color: "#ffffff",
-                          "&:hover": {
-                            backgroundColor: "#4a4f58",
-                          },
-                          "&.Mui-selected": {
-                            backgroundColor: "rgba(16, 22, 28, 0.50)",
-                          },
-                        }}
-                      >
-                        {instance.id}
-                      </MenuItem>
-                    ))
-                  ) : (
-                    <MenuItem
-                      sx={{
-                        backgroundColor: "#373B44",
-                        color: "#ffffff",
-                        "&:hover": {
-                          backgroundColor: "#4a4f58",
-                        },
-                        "&.Mui-selected": {
-                          backgroundColor: "rgba(16, 22, 28, 0.50)",
-                        },
-                      }}
-                      disabled
-                    >
-                      No instances available
-                    </MenuItem>
-                  )}
-                </Select>
-              </FormControl>
+              <Select
+                options={instanceOptions}
+                activeOption={instanceOptions.find(
+                  (opt) => opt.value === selectedInstance,
+                )}
+                onChange={(option) => setSelectedInstance(option.value)}
+                placeholder="Instance_name"
+                color="secondary"
+                className="bg-[#373B44] text-white rounded-md"
+              />
             </Stack>
           </Stack>
         </Stack>

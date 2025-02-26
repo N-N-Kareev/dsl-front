@@ -14,7 +14,6 @@ export const getUserRequest = async () => {
     const headers = {
       Authorization: `Bearer ${accessToken}`,
     };
-    console.log("auth");
     try {
       const response: Response = await fetch(`${API_URL}/users/me`, {
         method: "GET",
