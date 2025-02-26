@@ -22,6 +22,7 @@ import { getScripts } from '@/src/store/actions/getScripts';
 import { State } from '@/src/store/initialState';
 import { Instance } from '@/src/store/counter/instancesSlise';
 import { ScriptsData } from '@/src/store/counter/scriptsSlice';
+import InstanceSettings from '@/src/components/AllTables/InstanceSettings/InstanceSettings';
 
 const WS_URL =
   process.env.NEXT_PUBLIC_WS_URL ||
@@ -37,6 +38,7 @@ const ScriptLogs = () => {
   const [departmentId, setDepartmentId] = useState<string>('');
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [instances, setInstances] = useState<Instance[] | null>(null);
+  const [selectedInstance, setSelectedInstance] = useState<string>('');
 
   // Fetch scripts only if scriptId and departmentId change, or scripts.content is empty
   useEffect(() => {
@@ -103,14 +105,31 @@ const ScriptLogs = () => {
 
   return (
     <>
-      <Box sx={{ paddingLeft: '30px', paddingRight: '30px' }}>
+      <Box
+        sx={{
+          paddingLeft: '30px',
+          paddingRight: '30px',
+          height: '100vh',
+          overflowY: 'auto'
+        }}
+      >
         <ScriptLogsSubHeader
           scriptId={scriptId}
           departmentId={departmentId}
           pageName='Script'
           scriptData={scriptData}
           instances={instances}
+          setSelectedInstance={setSelectedInstance}
         />
+        <InstanceSettings
+          selectedInstance={selectedInstance}
+          instance={
+            instances
+              ? instances.find((inst) => inst.id === selectedInstance) || null
+              : null
+          }
+        />
+
         <ScriptLogsBody
           scriptData={scriptData}
           scriptLogs={scriptLogs.content}

@@ -38,16 +38,18 @@ const ScriptLogsSubHeader = ({
   scriptId,
   departmentId,
   instances,
+  setSelectedInstance,
 }: {
   pageName: string;
   scriptData: ScriptOne;
   scriptId: string | null;
   departmentId: string;
   instances: Instance[] | null;
+  setSelectedInstance: React.Dispatch<React.SetStateAction<string>>;
 }) => {
   const router = useRouter();
 
-  const [selectedInstance, setSelectedInstance] = useState<string>("");
+  // const [selectedInstance, setSelectedInstance] = useState<string>("");
 
   const handleInstanceChange = (
     event: React.ChangeEvent<{ value: unknown }>,
@@ -74,7 +76,7 @@ const ScriptLogsSubHeader = ({
       direction={"column"}
       sx={{
         justifyContent: "start",
-        marginTop: "50px",
+        marginTop: 0,
       }}
     >
       <Stack
@@ -275,9 +277,6 @@ const ScriptLogsSubHeader = ({
             <Stack className="relative z-40 mb-3 flex">
               <Select
                 options={instanceOptions}
-                activeOption={instanceOptions.find(
-                  (opt) => opt.value === selectedInstance,
-                )}
                 onChange={(option) => setSelectedInstance(option.value)}
                 placeholder="Instance_name"
                 color="secondary"
