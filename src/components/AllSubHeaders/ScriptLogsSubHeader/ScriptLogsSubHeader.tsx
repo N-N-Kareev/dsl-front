@@ -49,12 +49,14 @@ const ScriptLogsSubHeader = ({
 }) => {
   const router = useRouter();
 
-  // const [selectedInstance, setSelectedInstance] = useState<string>("");
+  const [selectedItem, setSelectedItem] = useState<{
+    value: string;
+    label: string;
+  }>();
 
-  const handleInstanceChange = (
-    event: React.ChangeEvent<{ value: unknown }>,
-  ) => {
-    setSelectedInstance(event.target.value as string);
+  const handleInstanceChange = (props: { value: string; label: string }) => {
+    setSelectedInstance(props.value as string);
+    setSelectedItem(props);
   };
 
   const created = `${formatedDate(scriptData.createdTimestamp)} ${formatedTime(
@@ -277,7 +279,8 @@ const ScriptLogsSubHeader = ({
             <Stack className="relative z-40 mb-3 flex">
               <Select
                 options={instanceOptions}
-                onChange={(option) => setSelectedInstance(option.value)}
+                onChange={(option) => handleInstanceChange(option)}
+                activeOption={selectedItem}
                 placeholder="Instance_name"
                 color="secondary"
                 className="bg-[#373B44] text-white rounded-md"
