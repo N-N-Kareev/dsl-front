@@ -281,6 +281,10 @@ const ScriptLogsSubHeader = ({
                 placeholder="Instance_name"
                 color="secondary"
                 className="bg-[#373B44] text-white rounded-md"
+                sx={{
+                  maxHeight: "300px",
+                  overflowY: "auto",
+                }}
               />
             </Stack>
           </Stack>
