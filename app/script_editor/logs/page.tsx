@@ -62,7 +62,6 @@ const ScriptLogs = () => {
       }
     }
   }, [scripts.content, scriptId]);
-
   useEffect(() => {
     const department = searchParams.get('departmentId');
     const scriptId = searchParams.get('scriptId');
@@ -91,7 +90,7 @@ const ScriptLogs = () => {
     }
   }, [scriptId]);
 
-  const wss = useWebSocket(scriptId, scriptData?.instanceId, apiKey);
+  const wss = useWebSocket(scriptId, selectedInstance, apiKey);
 
   useEffect(() => {
     if (scriptId) {
