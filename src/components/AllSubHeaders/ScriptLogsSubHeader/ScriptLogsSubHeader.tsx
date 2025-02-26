@@ -49,14 +49,22 @@ const ScriptLogsSubHeader = ({
 }) => {
   const router = useRouter();
 
+  const instanceOptions = instances
+    ? instances.map((instance) => ({
+        value: instance.id,
+        label: instance.id,
+      }))
+    : [];
+
   const [selectedItem, setSelectedItem] = useState<{
     value: string;
     label: string;
   }>();
 
-  const handleInstanceChange = (props: { value: string; label: string }) => {
-    setSelectedInstance(props.value as string);
-    setSelectedItem(props);
+  const handleInstanceChange = (option: { value: string; label: string }) => {
+    if (!option) return;
+    setSelectedInstance(option.value);
+    setSelectedItem(option);
   };
 
   const created = `${formatedDate(scriptData.createdTimestamp)} ${formatedTime(
@@ -65,13 +73,6 @@ const ScriptLogsSubHeader = ({
   const updated = `${formatedDate(
     scriptData.lastModifiedTimestamp,
   )} ${formatedTime(scriptData.lastModifiedTimestamp)}`;
-
-  const instanceOptions = instances
-    ? instances.map((instance) => ({
-        value: instance.id,
-        label: instance.id,
-      }))
-    : [];
 
   return (
     <Stack
@@ -171,7 +172,12 @@ const ScriptLogsSubHeader = ({
                 <GreenButton
                   disableTouchRipple={true}
                   onClick={() => {
-                    store.dispatch(startScriptOne(scriptData.id));
+                    store.dispatch(
+                      startScriptOne(
+                        scriptData.id,
+                        selectedItem ? selectedItem.value : null,
+                      ),
+                    );
                   }}
                 >
                   <ArrowLeftIcon />
@@ -219,7 +225,12 @@ const ScriptLogsSubHeader = ({
                 <GreenButton
                   disableTouchRipple={true}
                   onClick={() => {
-                    store.dispatch(startScriptOne(scriptData.id));
+                    store.dispatch(
+                      startScriptOne(
+                        scriptData.id,
+                        selectedItem ? selectedItem.value : null,
+                      ),
+                    );
                   }}
                 >
                   <ArrowLeftIcon />
@@ -227,6 +238,7 @@ const ScriptLogsSubHeader = ({
                 <GreenButton
                   disableTouchRipple={true}
                   onClick={() => {
+                    // store.dispatch(stopScriptOne(scriptData.id, selectedItem?.value));
                     store.dispatch(stopScriptOne(scriptData.id));
                   }}
                 >

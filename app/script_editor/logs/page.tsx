@@ -43,7 +43,6 @@ const ScriptLogs = () => {
   // Fetch scripts only if scriptId and departmentId change, or scripts.content is empty
   useEffect(() => {
     const fetchScripts = () => {
-      console.log('reFETCH');
       store.dispatch(getScripts(1, departmentId, scriptData.groupId));
     };
 
@@ -90,13 +89,7 @@ const ScriptLogs = () => {
     }
   }, [scriptId]);
 
-  const wss = useWebSocket(scriptId, selectedInstance, apiKey);
-
-  useEffect(() => {
-    if (scriptId) {
-      setTimeout(() => store.dispatch(getScriptLogs(scriptId)));
-    }
-  }, [wss]);
+  useWebSocket(scriptId, selectedInstance, apiKey);
 
   if (!scriptLogs || !scriptData) {
     return <Loading />;

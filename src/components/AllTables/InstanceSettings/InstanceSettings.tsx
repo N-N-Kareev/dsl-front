@@ -7,7 +7,6 @@ import {
 } from "@/src/styles/muiStyledGlobal";
 import { Input } from "../../UI/Input/Input";
 
-// Первичный тип данных для инстансСеттинг
 export interface InstanceSettings {
   id: string;
   lastModifiedTimestamp: string;
@@ -19,11 +18,10 @@ export interface InstanceSettings {
   containerStatus: string;
 }
 type InstanceSettingsProps = {
-  instance: InstanceSettings | null; // Получаем только один инстанс
-  selectedInstance: string; // ID выбранного инстанса
+  instance: InstanceSettings | null;
+  selectedInstance: string;
 };
 
-// InstanceSettings компонент
 const InstanceSettings: React.FC<InstanceSettingsProps> = ({
   instance,
   selectedInstance,
@@ -61,7 +59,6 @@ const InstanceSettings: React.FC<InstanceSettingsProps> = ({
         marginTop: "8px",
       }}
     >
-      {/* Табы */}
       <Stack
         direction={"row"}
         sx={{
@@ -86,7 +83,6 @@ const InstanceSettings: React.FC<InstanceSettingsProps> = ({
         ))}
       </Stack>
 
-      {/* Контент Таба */}
       <Stack
         direction={"column"}
         sx={{
@@ -160,7 +156,6 @@ const InstanceSettings: React.FC<InstanceSettingsProps> = ({
           </Stack>
         )}
 
-        {/* Inputs вкладка */}
         {stateButton === "Inputs" && (
           <Grid container spacing={4}>
             {inputKeys.map((key, index) => (
@@ -188,7 +183,6 @@ const InstanceSettings: React.FC<InstanceSettingsProps> = ({
           </Grid>
         )}
 
-        {/* Outputs вкладка */}
         {stateButton === "Outputs" && (
           <Stack>
             <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
@@ -197,13 +191,12 @@ const InstanceSettings: React.FC<InstanceSettingsProps> = ({
           </Stack>
         )}
 
-        {/* Кнопка Save, расположенная внизу справа */}
         {stateButton === "Inputs" && (
           <Stack
             direction="row"
             sx={{
               margin: "20px",
-              justifyContent: "flex-end", // Выравнивание кнопки справа
+              justifyContent: "flex-end",
             }}
           >
             <BigLightBlueButton
