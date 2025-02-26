@@ -1,5 +1,6 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 import { initialState } from "../initialState";
+import { Instance } from "./instancesSlise";
 
 export interface ScriptInterface {
   id: string;
@@ -16,13 +17,13 @@ export interface ScriptInterface {
   logoUrl: string;
   groupId: string;
   groupName: string;
-  // instanceId?: string;
+  publicAccess: boolean;
+  instances: Instance[]; // Массив инстансов
 }
 
 export interface ScriptAction {
   id: string;
   containerStatus: string;
-  // instanceId?: string;
 }
 
 export interface ScriptsData {
@@ -74,8 +75,53 @@ export const scriptsSlice = createSlice({
         return script;
       });
     },
+    addInstanceToScript: (
+      state,
+      action: PayloadAction<{ scriptId: string; instance: Instance }>,
+    ) => {
+      const { scriptId, instance } = action.payload;
+      const script = state.content.find((script) => script.id === scriptId);
+      if (script) {
+        script.instances.push(instance);
+      }
+    },
+    updateInstanceInScript: (
+      state,
+      action: PayloadAction<{ scriptId: string; instance: Instance }>,
+    ) => {
+      const { scriptId, instance } = action.payload;
+      const script = state.content.find((script) => script.id === scriptId);
+      if (script) {
+        const index = script.instances.findIndex(
+          (inst) => inst.createdById === instance.createdById,
+        );
+        if (index !== -1) {
+          script.instances[index] = instance;
+        }
+      }
+    },
+    removeInstanceFromScript: (
+      state,
+      action: PayloadAction<{ scriptId: string; instanceId: string }>,
+    ) => {
+      const { scriptId, instanceId } = action.payload;
+      const script = state.content.find((script) => script.id === scriptId);
+      if (script) {
+        script.instances = script.instances.filter(
+          (inst) => inst.createdById !== instanceId,
+        );
+      }
+    },
   },
 });
 
-export const { scriptsGet, scriptStart, scriptPause, scriptStop } =
-  scriptsSlice.actions;
+export const {
+  scriptsGet,
+  scriptStart,
+  scriptPause,
+  scriptStop,
+  addInstanceToScript,
+  updateInstanceInScript,
+  removeInstanceFromScript,
+} = scriptsSlice.actions;
+export default scriptsSlice.reducer;

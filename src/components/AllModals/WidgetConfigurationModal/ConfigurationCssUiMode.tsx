@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
-import { ItalicIcon } from '@/public/icons/widgetEditor/configurationOption/Italic.icon';
-import { OpChickSmallIcon } from '@/public/icons/widgetEditor/configurationOption/OpChickSmall.icon';
-import { UnderlineIcon } from '@/public/icons/widgetEditor/configurationOption/Underline.icon';
-import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
-import { Box, Button, Menu, Stack } from '@mui/material';
-import { useState } from 'react';
+import OptionsOpenIcon from "@/public/icons/scriptEditor/OptionsOpen.icon";
+import { ItalicIcon } from "@/public/icons/widgetEditor/configurationOption/Italic.icon";
+import { OpChickSmallIcon } from "@/public/icons/widgetEditor/configurationOption/OpChickSmall.icon";
+import { UnderlineIcon } from "@/public/icons/widgetEditor/configurationOption/Underline.icon";
+import { OptionsMenuItem } from "@/src/styles/muiEditorStyles";
+import { Box, Button, Menu, Stack } from "@mui/material";
+import { useState } from "react";
 
-import { fontSizes } from './ fakeData';
+import { fontSizes } from "./ fakeData";
 import {
   TypographyMontserrat500,
-  TypographyMontserrat600
-} from '@/src/styles/muiStyledGlobal';
+  TypographyMontserrat600,
+} from "@/src/styles/muiStyledGlobal";
 
 const ConfigurationCssUiMode = () => {
   const [fontSizeIndex, setFontSizeIndex] = useState<number>(6);
@@ -32,7 +32,7 @@ const ConfigurationCssUiMode = () => {
   const [anchorElStyle, setAnchorElStyle] = useState<null | HTMLElement>(null);
   const openStyle = Boolean(anchorElStyle);
 
-  const [styleOption, setStyleOption] = useState<string>('normal');
+  const [styleOption, setStyleOption] = useState<string>("normal");
 
   const handleStyleOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorElStyle(event.currentTarget);
@@ -45,216 +45,204 @@ const ConfigurationCssUiMode = () => {
   return (
     <Box
       sx={{
-        height: '100%',
-        borderRadius: '6px',
-        background: '#10161C80',
-        padding: '16px 20px'
+        height: "100%",
+        borderRadius: "6px",
+        background: "#10161C80",
+        padding: "16px 20px",
       }}
     >
-      <Stack flexDirection={'column'}>
+      <Stack flexDirection={"column"}>
         <Stack
-          flexDirection={'row'}
+          flexDirection={"row"}
           sx={{
-            justifyContent: 'space-between',
-            marginBottom: '3px'
+            justifyContent: "space-between",
+            marginBottom: "3px",
           }}
         >
-          <TypographyMontserrat600 sx={{ fontSize: '16px' }}>
-            {'Font'}
+          <TypographyMontserrat600 sx={{ fontSize: "16px" }}>
+            {"Font"}
           </TypographyMontserrat600>
-          <Box sx={{ display: 'flex', '&:hover': { cursor: 'pointer' } }}>
+          <Box sx={{ display: "flex", "&:hover": { cursor: "pointer" } }}>
             <OptionsOpenIcon />
           </Box>
         </Stack>
         <Box
           sx={{
-            width: '100%',
-            height: '1px',
-            background: 'rgba(255, 255, 255, 0.15)',
-            marginBottom: '14px'
+            width: "100%",
+            height: "1px",
+            background: "rgba(255, 255, 255, 0.15)",
+            marginBottom: "14px",
           }}
         />
-        <Stack
-          flexDirection={'row'}
-          sx={{ gap: '12px', marginBottom: '14px' }}
-        >
-          <TypographyMontserrat600 sx={{ fontSize: '14px' }}>
-            {'Font:'}
+        <Stack flexDirection={"row"} sx={{ gap: "12px", marginBottom: "14px" }}>
+          <TypographyMontserrat600 sx={{ fontSize: "14px" }}>
+            {"Font:"}
           </TypographyMontserrat600>
           <TypographyMontserrat600
-            sx={{ color: '#4170FF', '&:hover': { cursor: 'pointer' } }}
+            sx={{ color: "#4170FF", "&:hover": { cursor: "pointer" } }}
           >
-            {'SourceSansPro'}
+            {"SourceSansPro"}
           </TypographyMontserrat600>
         </Stack>
         <Stack
-          flexDirection={'row'}
+          flexDirection={"row"}
           sx={{
-            height: '34px',
-            alignItems: 'center',
-            marginBottom: '14px'
+            height: "34px",
+            alignItems: "center",
+            marginBottom: "14px",
           }}
         >
           <TypographyMontserrat600
-            sx={{ fontSize: '14px', marginRight: '10px' }}
+            sx={{ fontSize: "14px", marginRight: "10px" }}
           >
-            {'Style:'}
+            {"Style:"}
           </TypographyMontserrat600>
           <Button
-            id='optionsCssUiStyle-btn'
+            id="optionsCssUiStyle-btn"
             onClick={handleStyleOpen}
-            aria-controls={openStyle ? 'optionsCssUiStyle-menu' : undefined}
-            aria-haspopup='true'
-            aria-expanded={openStyle ? 'true' : undefined}
+            aria-controls={openStyle ? "optionsCssUiStyle-menu" : undefined}
+            aria-haspopup="true"
+            aria-expanded={openStyle ? "true" : undefined}
             disableTouchRipple={true}
             sx={{
-              height: '100%',
-              width: '180px',
-              backgroundColor: '#FFFFFF1A',
-              borderRadius: '4px',
-              alignItems: 'center',
-              padding: '0 18px',
-              justifyContent: 'space-between',
-              '&:hover': { cursor: 'pointer' },
-              marginRight: '5px'
+              height: "100%",
+              width: "180px",
+              backgroundColor: "#FFFFFF1A",
+              borderRadius: "4px",
+              alignItems: "center",
+              padding: "0 18px",
+              justifyContent: "space-between",
+              "&:hover": { cursor: "pointer" },
+              marginRight: "5px",
             }}
           >
             <TypographyMontserrat500
-              sx={{ fontSize: '14px', textTransform: 'lowercase' }}
+              sx={{ fontSize: "14px", textTransform: "lowercase" }}
             >
               {styleOption}
             </TypographyMontserrat500>
-            <Box sx={{ display: 'flex' }}>
+            <Box sx={{ display: "flex" }}>
               <OptionsOpenIcon />
             </Box>
           </Button>
           <Menu
-            id='optionsCssUiStyle-menu'
+            id="optionsCssUiStyle-menu"
             anchorEl={anchorElStyle}
             anchorOrigin={{
-              vertical: 'bottom',
-              horizontal: 'center'
+              vertical: "bottom",
+              horizontal: "center",
             }}
             transformOrigin={{
-              vertical: 'top',
-              horizontal: 'center'
+              vertical: "top",
+              horizontal: "center",
             }}
             open={openStyle}
             onClose={handleStyleClose}
-            MenuListProps={{ 'aria-labelledby': 'optionsCssUiStyle-btn' }}
+            MenuListProps={{ "aria-labelledby": "optionsCssUiStyle-btn" }}
             sx={{
-              '& .MuiPaper-root': {
-                backgroundColor: '#2c3138',
-                width: '144px',
-                borderRadius: '4px',
-                border: '1px solid rgba(255, 255, 255, 0.15)'
+              "& .MuiPaper-root": {
+                backgroundColor: "#2c3138",
+                width: "144px",
+                borderRadius: "4px",
+                border: "1px solid rgba(255, 255, 255, 0.15)",
               },
-              fontStyle: ''
+              fontStyle: "",
             }}
             elevation={0}
           >
             <OptionsMenuItem
-              sx={{ height: '34px' }}
+              sx={{ height: "34px" }}
               onClick={() => {
-                setStyleOption('normal');
+                setStyleOption("normal");
               }}
             >
-              <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                {'normal'}
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                {"normal"}
               </TypographyMontserrat500>
             </OptionsMenuItem>
             <OptionsMenuItem
-              sx={{ height: '34px' }}
+              sx={{ height: "34px" }}
               onClick={() => {
-                setStyleOption('bold');
+                setStyleOption("bold");
               }}
             >
-              <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-                {'bold'}
+              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                {"bold"}
               </TypographyMontserrat500>
             </OptionsMenuItem>
           </Menu>
           <Button
             sx={{
-              backgroundColor: 'rgba(255, 255, 255, 0.15)',
-              minHeight: '100%',
-              maxHeight: '100%',
-              minWidth: '34px',
-              maxWidth: '34px',
-              marginRight: '5px'
+              backgroundColor: "rgba(255, 255, 255, 0.15)",
+              minHeight: "100%",
+              maxHeight: "100%",
+              minWidth: "34px",
+              maxWidth: "34px",
+              marginRight: "5px",
             }}
           >
             <ItalicIcon />
           </Button>
           <Button
             sx={{
-              backgroundColor: 'rgba(255, 255, 255, 0.15)',
-              minHeight: '100%',
-              maxHeight: '100%',
-              minWidth: '34px',
-              maxWidth: '34px'
+              backgroundColor: "rgba(255, 255, 255, 0.15)",
+              minHeight: "100%",
+              maxHeight: "100%",
+              minWidth: "34px",
+              maxWidth: "34px",
             }}
           >
             <UnderlineIcon />
           </Button>
         </Stack>
-        <Stack
-          flexDirection={'row'}
-          sx={{ marginBottom: '26px' }}
-        >
-          <Stack
-            flexDirection={'column'}
-            sx={{ marginRight: '20px' }}
-          >
+        <Stack flexDirection={"row"} sx={{ marginBottom: "26px" }}>
+          <Stack flexDirection={"column"} sx={{ marginRight: "20px" }}>
             <TypographyMontserrat600
-              sx={{ fontSize: '14px', marginBottom: '4px' }}
+              sx={{ fontSize: "14px", marginBottom: "4px" }}
             >
-              {'Font Size:'}
+              {"Font Size:"}
             </TypographyMontserrat600>
             <Stack
-              flexDirection={'row'}
+              flexDirection={"row"}
               sx={{
-                height: '34px',
-                width: '150px',
-                backgroundColor: '#FFFFFF1A',
-                borderRadius: '4px',
-                alignItems: 'center',
-                overflow: 'hidden'
+                height: "34px",
+                width: "150px",
+                backgroundColor: "#FFFFFF1A",
+                borderRadius: "4px",
+                alignItems: "center",
+                overflow: "hidden",
               }}
             >
               <Stack
-                flexDirection={'row'}
+                flexDirection={"row"}
                 sx={{
-                  width: '100%',
-                  height: '100%',
-                  paddingLeft: '18px',
-                  alignItems: 'center',
-                  marginRight: '8px'
+                  width: "100%",
+                  height: "100%",
+                  paddingLeft: "18px",
+                  alignItems: "center",
+                  marginRight: "8px",
                 }}
               >
                 <TypographyMontserrat500
-                  sx={{ fontSize: '14px', textTransform: 'lowercase' }}
+                  sx={{ fontSize: "14px", textTransform: "lowercase" }}
                 >
                   {fontSizes[fontSizeIndex]}
                 </TypographyMontserrat500>
               </Stack>
 
-              <Stack
-                flexDirection={'column'}
-                sx={{ paddingRight: '18px' }}
-              >
+              <Stack flexDirection={"column"} sx={{ paddingRight: "18px" }}>
                 <Stack
                   sx={{
-                    transform: 'rotate(180deg)',
-                    '&:hover': { cursor: 'pointer' },
-                    userSelect: 'none'
+                    transform: "rotate(180deg)",
+                    "&:hover": { cursor: "pointer" },
+                    userSelect: "none",
                   }}
                   onClick={handleFontSizeIncrease}
                 >
                   <OpChickSmallIcon />
                 </Stack>
                 <Stack
-                  sx={{ '&:hover': { cursor: 'pointer' }, userSelect: 'none' }}
+                  sx={{ "&:hover": { cursor: "pointer" }, userSelect: "none" }}
                   onClick={handleFontSizeDecrease}
                 >
                   <OpChickSmallIcon />
@@ -262,112 +250,112 @@ const ConfigurationCssUiMode = () => {
               </Stack>
             </Stack>
           </Stack>
-          <Stack flexDirection={'column'}>
+          <Stack flexDirection={"column"}>
             <TypographyMontserrat600
-              sx={{ fontSize: '14px', marginBottom: '4px' }}
+              sx={{ fontSize: "14px", marginBottom: "4px" }}
             >
-              {'Font Color:'}
+              {"Font Color:"}
             </TypographyMontserrat600>
             <Box
               sx={{
-                width: '34px',
-                height: '34px',
-                overflow: 'hidden',
-                borderRadius: '4px',
-                border: '1px solid #D3D6E7'
+                width: "34px",
+                height: "34px",
+                overflow: "hidden",
+                borderRadius: "4px",
+                border: "1px solid #D3D6E7",
               }}
             >
               <Box
                 sx={{
-                  backgroundColor: '#1E1E1E',
-                  width: '100%',
-                  height: '100%'
+                  backgroundColor: "#1E1E1E",
+                  width: "100%",
+                  height: "100%",
                 }}
               />
             </Box>
           </Stack>
         </Stack>
         <Stack
-          flexDirection={'row'}
-          sx={{ justifyContent: 'space-between', marginBottom: '5px' }}
+          flexDirection={"row"}
+          sx={{ justifyContent: "space-between", marginBottom: "5px" }}
         >
-          <TypographyMontserrat600 fontSize={'16px'}>
-            {'Background'}
+          <TypographyMontserrat600 fontSize={"16px"}>
+            {"Background"}
           </TypographyMontserrat600>
           <OptionsOpenIcon />
         </Stack>
         <Box
           sx={{
-            width: '100%',
-            height: '1px',
-            background: 'rgba(255, 255, 255, 0.15)',
-            marginBottom: '15px'
+            width: "100%",
+            height: "1px",
+            background: "rgba(255, 255, 255, 0.15)",
+            marginBottom: "15px",
           }}
         />
         <Stack
-          flexDirection={'row'}
+          flexDirection={"row"}
           sx={{
-            height: '34px',
-            alignItems: 'center',
-            marginBottom: '14px'
+            height: "34px",
+            alignItems: "center",
+            marginBottom: "14px",
           }}
         >
           <TypographyMontserrat600
-            fontSize={'14px'}
-            sx={{ marginRight: '10px' }}
+            fontSize={"14px"}
+            sx={{ marginRight: "10px" }}
           >
-            {'Fill Type:'}
+            {"Fill Type:"}
           </TypographyMontserrat600>
           <Button
             sx={{
-              height: '100%',
-              width: '180px',
-              backgroundColor: '#FFFFFF1A',
-              borderRadius: '4px',
-              alignItems: 'center',
-              padding: '0 18px',
-              justifyContent: 'space-between',
-              '&:hover': { cursor: 'pointer' },
-              marginRight: '5px'
+              height: "100%",
+              width: "180px",
+              backgroundColor: "#FFFFFF1A",
+              borderRadius: "4px",
+              alignItems: "center",
+              padding: "0 18px",
+              justifyContent: "space-between",
+              "&:hover": { cursor: "pointer" },
+              marginRight: "5px",
             }}
           >
             <TypographyMontserrat500
               sx={{
-                fontSize: '14px',
-                textTransform: 'initial'
+                fontSize: "14px",
+                textTransform: "initial",
               }}
             >
-              {'Solid'}
+              {"Solid"}
             </TypographyMontserrat500>
-            <Box sx={{ display: 'flex' }}>
+            <Box sx={{ display: "flex" }}>
               <OptionsOpenIcon />
             </Box>
           </Button>
         </Stack>
         <Stack
-          flexDirection={'row'}
-          sx={{ height: '34px', alignItems: 'center' }}
+          flexDirection={"row"}
+          sx={{ height: "34px", alignItems: "center" }}
         >
           <TypographyMontserrat600
-            fontSize={'14px'}
-            sx={{ marginRight: '10px' }}
+            fontSize={"14px"}
+            sx={{ marginRight: "10px" }}
           >
-            {'Fill Type Color:'}
+            {"Fill Type Color:"}
           </TypographyMontserrat600>
           <Box
             sx={{
-              width: '34px',
-              height: '34px',
-              overflow: 'hidden',
-              borderRadius: '4px',
-              border: '1px solid #D3D6E7'
+              width: "34px",
+              height: "34px",
+              overflow: "hidden",
+              borderRadius: "4px",
+              border: "1px solid #D3D6E7",
             }}
           >
             <Box
               sx={{
-                backgroundColor: '#1E1E1E',
-                width: '100%',
-                height: '100%'
+                backgroundColor: "#1E1E1E",
+                width: "100%",
+                height: "100%",
               }}
             />
           </Box>
