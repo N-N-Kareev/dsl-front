@@ -133,11 +133,7 @@ const WidgetTable = ({
                 alignItems: "center",
                 justifyContent: "space-between",
                 width: "100%",
-                backgroundColor:
-                  widgetTemplateMappings &&
-                  widgetTemplateMappings[0].twoWayBinding
-                    ? "rgba(250, 0, 14, 1)"
-                    : "rgba(61, 58, 184, 1)",
+                backgroundColor: "rgba(61, 58, 184, 1)",
                 paddingLeft: "19px",
                 paddingRight: "11px",
               }}
