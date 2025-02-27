@@ -75,10 +75,7 @@ export const Header = ({ create }: { create?: boolean }) => {
     if (!createdDashboard && department) {
       dispatch(
         appActions.setModalContent(
-          <NameModal
-            departmentId={department}
-            onSuccess={onSuccessCreateDashboard}
-          />,
+          <NameModal onSuccess={onSuccessCreateDashboard} />,
         ),
       );
       return;

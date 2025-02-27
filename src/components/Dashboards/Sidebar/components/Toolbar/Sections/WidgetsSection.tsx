@@ -13,7 +13,14 @@ import { Group } from "@/src/components/Group/Group";
 import { IStorage } from "@/src/models/IStorage";
 import { TypographyMontserrat600 } from "@/src/styles/muiStyledGlobal";
 import { getCodeFromWidgetTemplateFile } from "@/src/requests/getCodeFromWidgetTemplateFile";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { NameModal } from "@/src/components/Modal/DashboardsModal/NameModal";
+import { sanitizePath } from "@/src/helpers/basePrefix";
+import { store } from "@/src/store/store";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
+import { addDashboardFile } from "@/src/requests/addDashboardFile";
 
 export const WidgetsSection: React.FC = () => {
   const dispatch = useDispatch();
@@ -28,6 +35,15 @@ export const WidgetsSection: React.FC = () => {
     { departmentId: department as string },
     { skip: !departments },
   );
+
+  const [publish] = dashboardsAPI.usePublishDraftMutation();
+  const [createDashboard, { isLoading: isLoadingCreate }] =
+    dashboardsAPI.useCreateDraftMutation();
+  const [createWidgetDraft] = dashboardsAPI.useCreateWidgetDraftMutation();
+  const { tempDashboard, createdDashboard, widgets } = useAppSelector(
+    (state) => state.dashboard,
+  );
+  const router = useRouter();
 
   const isOrderGrid = order === "grid";
   const isOrderList = order === "list";
@@ -56,17 +72,68 @@ export const WidgetsSection: React.FC = () => {
     );
   };
 
-  const onDragStart = (widget: IStorage) => {
-    dispatch(
-      dashboardActions.setDraggingWidgetTemplate({
-        ...widget,
-        widgetTemplateId: widget.id,
-        preferredWidth: 200,
-        preferredHeight: 200,
-        widgetId: widget.id,
-        type: "INFO_BLOCK",
-      }),
+  const onSuccessCreateDashboard = async (data?: any) => {
+    const res = await createDashboard({
+      name: data?.name ?? createdDashboard?.name ?? "",
+      departmentId: department!,
+      columns: createdDashboard?.columns || 1,
+      rows: createdDashboard?.rows || 1,
+    }).unwrap();
+
+    if (createdDashboard?.file) {
+      await addDashboardFile(createdDashboard?.file, res.draftId, res.draftId);
+    }
+
+    for (const el of widgets) {
+      await createWidgetDraft({
+        ...el,
+        draftId: res.draftId,
+        height: el.h,
+        width: el.w,
+      }).unwrap();
+    }
+
+    await publish({
+      draftId: res.draftId,
+      name: data?.name ?? createdDashboard?.name ?? "",
+      groupId: createdDashboard?.groupId,
+      description: createdDashboard?.description,
+      columns: res.columns,
+      rows: res.rows,
+    });
+
+    router.push(
+      sanitizePath(`/dashboards/${res.draftId}?departmentId=${department}`),
     );
+
+    store.dispatch(
+      openSnackBarAction(
+        SnackType.success,
+        "The dashboard has been created",
+        true,
+      ),
+    );
+  };
+
+  const onDragStart = (widget: IStorage) => {
+    if (!tempDashboard) {
+      dispatch(
+        appActions.setModalContent(
+          <NameModal onSuccess={onSuccessCreateDashboard} />,
+        ),
+      );
+    } else {
+      dispatch(
+        dashboardActions.setDraggingWidgetTemplate({
+          ...widget,
+          widgetTemplateId: widget.id,
+          preferredWidth: 200,
+          preferredHeight: 200,
+          widgetId: widget.id,
+          type: "INFO_BLOCK",
+        }),
+      );
+    }
   };
 
   const onDragEnd = () => {
