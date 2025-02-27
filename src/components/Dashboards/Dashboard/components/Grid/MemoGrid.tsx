@@ -343,16 +343,16 @@ const Grid: React.FC<ICanvasGridProps> = ({
           width: adjustedWidth + 15,
           overflow: "hidden",
         }}
-        onClick={() => {
-          console.log("click");
-          dispatch(appActions.openToolbarSettings(widgets[0].widgetTemplateId));
-          dispatch(
-            appActions.setToolbarOrder({
-              type: "list",
-            }),
-          );
-          dispatch(appActions.setToolbarSettingsSection("css"));
-        }}
+        // onClick={() => {
+        //   console.log("click");
+        //   dispatch(appActions.openToolbarSettings(widgets[0].widgetTemplateId));
+        //   dispatch(
+        //     appActions.setToolbarOrder({
+        //       type: "list",
+        //     }),
+        //   );
+        //   dispatch(appActions.setToolbarSettingsSection("css"));
+        // }}
       >
         <canvas
           className="relative border-r-dsl-gray-900 z-10"
