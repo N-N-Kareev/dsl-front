@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { ScriptsTable } from '@/src/components/AllTables/ScriptsTable/ScriptsTable';
 import { Pagination } from '@/src/components/Pagination/Pagination';
 import { Loading } from '@/src/components/Loading/Loading';
-import { store } from '@/src/store/store';
+import { RooteState, store } from '@/src/store/store';
 import { getScripts } from '@/src/store/actions/getScripts';
 import { ScriptInterface, ScriptsData } from '@/src/store/counter/scriptsSlice';
 import { useSelector } from 'react-redux';
@@ -26,7 +26,10 @@ export default function Scripts(): JSX.Element {
   const [loading, setLoading] = useState<boolean>(true);
 
   const searchParams = useSearchParams();
-
+  const instances = useSelector(
+    (state: RooteState) => state.instances.instances
+  );
+  console.log('instances::', instances);
   useEffect(() => {
     const department = searchParams.get('departmentId');
     if (department) {
@@ -52,6 +55,8 @@ export default function Scripts(): JSX.Element {
     (state: State) => state.scripts
   );
 
+  console.log('scriptsReduxData', scriptsReduxData);
+
   useEffect(() => {
     setFilteredData(scriptsReduxData.content);
   }, [scriptsReduxData.content]);
@@ -68,7 +73,7 @@ export default function Scripts(): JSX.Element {
   };
 
   if (!departmentId) {
-      return <Loading />;
+    return <Loading />;
   }
   return (
     <Stack sx={{ height: 'calc(100vh - 81px)' }}>

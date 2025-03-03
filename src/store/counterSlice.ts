@@ -28,6 +28,7 @@ import { baseAPI } from "@/src/store/api/baseAPI";
 import { appSlice } from "@/src/store/slices/app.slice";
 import { dashboardSlice } from "@/src/store/slices/dashboard.slice";
 import { widgetTemplateDraftMappingsSlice } from "./counter/widgetTemplateDraftMappingsSlice";
+import instancesReducer from "./counter/instancesSlise";
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -59,4 +60,5 @@ export const rootReducer = combineReducers({
   common: appSlice.reducer,
   dashboard: dashboardSlice.reducer,
   widgetTemplateDraftMappings: widgetTemplateDraftMappingsSlice.reducer,
+  instances: instancesReducer,
 });

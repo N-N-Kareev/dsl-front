@@ -35,6 +35,7 @@ export const WidgetsSection: React.FC = () => {
     { departmentId: department as string },
     { skip: !departments },
   );
+  console.log("widgetTemplates", widgetTemplates);
 
   const [publish] = dashboardsAPI.usePublishDraftMutation();
   const [createDashboard, { isLoading: isLoadingCreate }] =
@@ -214,7 +215,15 @@ export const WidgetsSection: React.FC = () => {
                       widgetTemplates?.content
                         .filter((el) => el.groupName === group)
                         .map((widget, i) => (
-                          <div key={i} className="basis-8">
+                          <div
+                            key={i}
+                            className={classNames(
+                              "flex items-center gap-1 w-full justify-start basis-8",
+                              {
+                                "flex flex-row items-center": isOrderList,
+                              },
+                            )}
+                          >
                             <Button
                               draggable
                               active={widget.id === widgetActive?.id}
@@ -225,7 +234,32 @@ export const WidgetsSection: React.FC = () => {
                               icon={!widget.logoUrl ? WidgetIcon : undefined}
                               url={widget.logoUrl}
                               size="sm"
+                              tooltip={isOrderGrid ? widget.name : undefined}
                             />
+                            {isOrderList ? (
+                              <TypographyMontserrat600
+                                sx={{
+                                  fontSize: "12px",
+                                  maxWidth: "100px",
+                                  whiteSpace: "nowrap",
+                                  textAlign: "left",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  display: "block",
+                                  position: "relative",
+                                  marginLeft: "5px",
+                                  flexShrink: 0,
+                                  "&:hover": {
+                                    animation:
+                                      widget.name.length > 10
+                                        ? "marquee 5s linear infinite"
+                                        : "none",
+                                  },
+                                }}
+                              >
+                                {widget.name}
+                              </TypographyMontserrat600>
+                            ) : null}
                           </div>
                         ))
                     )}

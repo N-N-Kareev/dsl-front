@@ -11,8 +11,7 @@ export interface LogsData {
   content: Log[];
   totalElements: number;
 }
-// ДОПИСАТЬ SET_SCRIPT_LOGS для добавления скрипта в стейт!!!!!
-// потом возвращаемся в ScriptLogs и вызываем метод этот. тестим скрипт логи на сокетах
+
 export const scriptLogsSlice = createSlice({
   name: "scriptLogs",
   initialState: initialState.scriptLogs,
@@ -22,7 +21,7 @@ export const scriptLogsSlice = createSlice({
       return (state = { ...payload });
     },
     scriptLogsSet: (state, action: PayloadAction<Log>) => {
-      state.content = [...(state.content || []), action.payload];
+      state.content = [action.payload, ...(state.content || [])];
       state.totalElements = state.totalElements + 1;
     },
   },

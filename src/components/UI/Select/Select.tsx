@@ -27,6 +27,7 @@ interface SelectProps {
   extendable?: ExtendableType;
   className?: string;
   color?: "primary" | "secondary";
+  sx?: React.CSSProperties;
 }
 
 export const Select: React.FC<SelectProps> = ({
@@ -40,6 +41,7 @@ export const Select: React.FC<SelectProps> = ({
   placeholder,
   extendable,
   color = "secondary",
+  sx,
 }: SelectProps) => {
   const isSmall = size === "sm";
   const isMedium = size === "md";
@@ -93,7 +95,14 @@ export const Select: React.FC<SelectProps> = ({
           <ShevronDownIcon stroke="white" />
         </button>
         {open ? (
-          <div className="border border-dsl-gray-800 absolute left-0 top-full w-full flex flex-col pt-1 pb-2 bg-black rounded-b-md overflow-hidden">
+          <div
+            className="border border-dsl-gray-800 absolute left-0 top-full w-full flex flex-col pt-1 pb-2 bg-black rounded-b-md overflow-hidden"
+            style={{
+              // maxHeight: "300px",
+              // overflowY: "auto",
+              ...sx,
+            }}
+          >
             {options.map((option) => {
               return (
                 <button

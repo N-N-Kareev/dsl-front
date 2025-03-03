@@ -18,7 +18,11 @@ const ScriptLogsBody = ({
   scriptData: ScriptOne;
 }): JSX.Element => {
   const [stateButton, setStateButton] = useState("Logs");
-  const [buttons, setButtons] = useState(["Logs", "Action", "Errors"]);
+  const [buttons, setButtons] = useState([
+    "Logs",
+    // "Action",
+    "Errors",
+  ]);
   const [open, setOpen] = useState(false);
   const [openModal, setOpenModal] = useState(false);
 
@@ -95,9 +99,11 @@ const ScriptLogsBody = ({
             scriptLogs={logs}
             scriptData={scriptData}
           />
-        ) : stateButton === "Action" ? (
-          <ScriptActionTable />
         ) : (
+          // :
+          // stateButton === "Action" ? (
+          //   <ScriptActionTable />
+          // )
           <ScriptTerminal
             mode="errors"
             open={openModal}

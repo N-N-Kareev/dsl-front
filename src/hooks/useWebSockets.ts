@@ -14,28 +14,15 @@ export const useWebSocket = (
   const wsRef = useRef<WebSocket | null>(null);
   const [ws, setWs] = useState<WebSocket | null>(null);
 
-  console.log(
-    "лог 1) scriptId, instanceId, apiKey",
-    scriptId,
-    instanceId,
-    apiKey,
-  );
-
   useEffect(() => {
     if (wsRef.current) {
-      console.log("🛑 Закрытие предыдущего WebSocket");
+      console.warn("🛑 Закрытие предыдущего WebSocket");
       wsRef.current.close();
     }
   }, [scriptId]);
 
   useEffect(() => {
     if (!scriptId || !instanceId || !apiKey) return;
-    console.log(
-      "лог 2) scriptId, instanceId, apiKey",
-      scriptId,
-      instanceId,
-      apiKey,
-    );
 
     const url = `${WS_URL}/scripts/${scriptId}/instances/${instanceId}/logs`;
     console.log("🔗 Подключение к WebSocket:", url);
