@@ -106,40 +106,42 @@ const WidgetEditorSubHeader = ({
         openSnackBarAction(SnackType.warning, "Enter a widget name!", true),
       );
     } else {
-      widgetTemplateFiles.map(async (file) => {
-        if (file.contentType === "text/html") {
-          await uploadWidgetTemplateFileRequest(
-            html,
-            widgetTemplateDraft.draftId,
-            file.contentType,
-            file.name,
-            file.path,
-            widgetTemplateDraft.sourceId,
-          );
-        }
+      await Promise.all(
+        widgetTemplateFiles.map(async (file) => {
+          if (file.contentType === "text/html") {
+            await uploadWidgetTemplateFileRequest(
+              html,
+              widgetTemplateDraft.draftId,
+              file.contentType,
+              file.name,
+              file.path,
+              widgetTemplateDraft.sourceId,
+            );
+          }
 
-        if (file.contentType === "text/javascript") {
-          await uploadWidgetTemplateFileRequest(
-            js,
-            widgetTemplateDraft.draftId,
-            file.contentType,
-            file.name,
-            file.path,
-            widgetTemplateDraft.sourceId,
-          );
-        }
+          if (file.contentType === "text/javascript") {
+            await uploadWidgetTemplateFileRequest(
+              js,
+              widgetTemplateDraft.draftId,
+              file.contentType,
+              file.name,
+              file.path,
+              widgetTemplateDraft.sourceId,
+            );
+          }
 
-        if (file.contentType === "text/css") {
-          await uploadWidgetTemplateFileRequest(
-            cssContent,
-            widgetTemplateDraft.draftId,
-            file.contentType,
-            file.name,
-            file.path,
-            widgetTemplateDraft.sourceId,
-          );
-        }
-      });
+          if (file.contentType === "text/css") {
+            await uploadWidgetTemplateFileRequest(
+              cssContent,
+              widgetTemplateDraft.draftId,
+              file.contentType,
+              file.name,
+              file.path,
+              widgetTemplateDraft.sourceId,
+            );
+          }
+        }),
+      );
 
       const items = getValues("items");
 

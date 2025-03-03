@@ -118,11 +118,13 @@ export const WidgetsSection: React.FC = () => {
 
   const onDragStart = (widget: IStorage) => {
     if (!tempDashboard) {
-      dispatch(
-        appActions.setModalContent(
-          <NameModal onSuccess={onSuccessCreateDashboard} />,
-        ),
-      );
+      setTimeout(() => {
+        dispatch(
+          appActions.setModalContent(
+            <NameModal onSuccess={onSuccessCreateDashboard} />,
+          ),
+        );
+      }, 1000);
     } else {
       dispatch(
         dashboardActions.setDraggingWidgetTemplate({

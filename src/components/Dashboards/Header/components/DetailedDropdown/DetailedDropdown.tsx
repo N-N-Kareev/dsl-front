@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { DetailedIcon } from "@/assets/icons";
 import { DashboardGridConfigurationModal } from "@/src/components/Dashboards/DashboardGridConfigurationModal/DashboardGridConfigurationModal";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -117,6 +117,72 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
       ),
     );
   };
+
+  useEffect(() => {
+    if (dashboard || createdDashboard) {
+      dispatch(
+        appActions.setModalContent(
+          <DashboardSettingsModal
+            initialValues={dashboard || createdDashboard}
+            departmentId={department ?? undefined}
+            onSubmit={async (values) => {
+              if (create) {
+                await onUpdateDashboardSubmit({
+                  ...dashboard,
+                  ...createdDashboard,
+                  groupId: values.group?.id ?? null,
+                  name: values.name ?? "",
+                  description: values.description ?? "",
+                  file: values.file ?? null,
+                });
+
+                (async (data?: any) => {
+                  const res = await createDashboard({
+                    name: values?.name ?? "",
+                    departmentId: department!,
+                    columns: createdDashboard?.columns || 1,
+                    rows: createdDashboard?.rows || 1,
+                  }).unwrap();
+
+                  if (createdDashboard?.file) {
+                    await addDashboardFile(
+                      createdDashboard?.file,
+                      res.draftId,
+                      res.draftId,
+                    );
+                  }
+
+                  router.push(
+                    sanitizePath(
+                      `/dashboards/${res.draftId}?departmentId=${department}`,
+                    ),
+                  );
+
+                  await publish({
+                    draftId: res.draftId,
+                    name: res.name,
+                    groupId: createdDashboard?.groupId,
+                    description: createdDashboard?.description,
+                    columns: res.columns,
+                    rows: res.rows,
+                  });
+                })();
+              } else {
+                await onUpdateDashboardSubmit({
+                  ...dashboard,
+                  ...createdDashboard,
+                  groupId: values.group?.id ?? null,
+                  name: values.name ?? "",
+                  description: values.description ?? "",
+                  file: values.file ?? null,
+                });
+              }
+            }}
+          />,
+        ),
+      );
+    }
+  }, [dashboard, createdDashboard]);
 
   const onScaleConfigurationModalOpen = () => {
     dispatch(

@@ -190,7 +190,7 @@ export const SidebarItems = (
                         },
 
                         {
-                          href: `/widget_editor/?departmentId=${item.id}`,
+                          href: `/create_widget/?departmentId=${item.id}`,
                           icon: <AddChartIcon />,
                           title: "Create a widget",
                           children: [],

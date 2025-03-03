@@ -13,6 +13,7 @@ import { State } from "@/src/store/initialState";
 import { CreateGroupModal } from "@/src/components/AllModals/CreateGroupModal/CreateGroupModal";
 import FileUI from "@/src/components/UI/File/FileUI";
 import { onImageEdit } from "@/src/helpers/file";
+import { IconButton } from "@mui/material";
 
 interface FormValues {
   name: string;
@@ -119,7 +120,18 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
               <div className="flex justify-between items-center mb-6">
                 <div className="font-medium">Description</div>
                 <div>
-                  <Button onClick={close} size="sm" icon={CrossIcon} />
+                  <IconButton
+                    onClick={close}
+                    sx={{
+                      width: "24px",
+                      height: "24px",
+                      background: "rgba(61, 58, 184, 1)",
+                      padding: "2px",
+                      borderRadius: "3px",
+                    }}
+                  >
+                    <CrossIcon color="white" />
+                  </IconButton>
                 </div>
               </div>
               <FileUI file={file} setFile={setFile} />
