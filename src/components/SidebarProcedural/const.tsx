@@ -57,7 +57,7 @@ const DepartmentSubElementsConstructor = ({
           subElements: [],
         },
         {
-          path: `/widget_editor/?departmentId=${departmentItem.id}`,
+          path: `/create_widget/?departmentId=${departmentItem.id}`,
           icon: <AddChartIcon />,
           title: "Create a widget",
           position: 2,

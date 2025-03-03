@@ -76,7 +76,7 @@ const Widgets = () => {
         pageName='Widgets'
         filter={filter}
         setFilter={setFilter}
-        createUrl={`/widget_editor?departmentId=${departmentId}`}
+        createUrl={`/create_widget?departmentId=${departmentId}`}
         groups={groups}
       />
       {!loading ? (

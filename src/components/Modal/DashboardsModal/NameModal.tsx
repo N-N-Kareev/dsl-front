@@ -5,6 +5,7 @@ import { appActions } from "@/src/store/slices/app.slice";
 import { Button } from "../../UI/Button/Button";
 import { Formik } from "formik";
 import { Input } from "@/src/components/UI/Input/Input";
+import { IconButton } from "@mui/material";
 
 interface NameModalProps {
   onSuccess: (data: any) => Promise<void>;
@@ -38,7 +39,21 @@ export const NameModal: React.FC<NameModalProps> = ({ onSuccess }) => {
               <div className="flex justify-between items-center mb-6">
                 <div className="font-medium">Create a name</div>
                 <div>
-                  <Button onClick={close} size="sm" icon={CrossIcon} />
+                  {/* <Button onClick={close} size="sm" sx={{}}>
+                    <CrossIcon color="white" />
+                  </Button> */}
+                  <IconButton
+                    onClick={close}
+                    sx={{
+                      width: "24px",
+                      height: "24px",
+                      background: "rgba(61, 58, 184, 1)",
+                      padding: "2px",
+                      borderRadius: "3px",
+                    }}
+                  >
+                    <CrossIcon color="white" />
+                  </IconButton>
                 </div>
               </div>
               <div className="font-medium mt-2 mb-8">

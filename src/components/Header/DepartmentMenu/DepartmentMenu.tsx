@@ -1,27 +1,27 @@
-'use client';
+"use client";
 
-import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
-import { Department } from '@/src/store/counter/departmentsSlice';
-import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { Avatar, Button, Menu, Stack } from '@mui/material';
-import { Box } from '@mui/system';
-import { useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useSelector } from 'react-redux';
-import { State } from '@/src/store/initialState';
+import OptionsOpenIcon from "@/public/icons/scriptEditor/OptionsOpen.icon";
+import { Department } from "@/src/store/counter/departmentsSlice";
+import { OptionsMenuItem } from "@/src/styles/muiEditorStyles";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import { Avatar, Button, Menu, Stack } from "@mui/material";
+import { Box } from "@mui/system";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
 const privateWritePath = [
-  '/scripts',
-  '/widgets',
-  '/dashboards',
-  '/widget_editor',
-  '/script_editor'
+  "/scripts",
+  "/widgets",
+  "/dashboards",
+  "/create_widget",
+  "/script_editor",
 ];
 
 const DepartmentMenu = ({
   departments,
   departmentId,
-  setDepartmentId
+  setDepartmentId,
 }: {
   departments: Department[];
   departmentId: string | null;
@@ -35,12 +35,12 @@ const DepartmentMenu = ({
 
   useEffect(() => {
     setPath(window.location.pathname);
-    setDepartmentId(searchParams.get('departmentId'));
+    setDepartmentId(searchParams.get("departmentId"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
-  const [menuOption, setMenuOption] = useState<string | undefined>('');
-  const [optionLogoUrl, setOptionLogoUrl] = useState<string>('');
+  const [menuOption, setMenuOption] = useState<string | undefined>("");
+  const [optionLogoUrl, setOptionLogoUrl] = useState<string>("");
 
   useEffect(() => {
     if (departmentId) {
@@ -48,14 +48,14 @@ const DepartmentMenu = ({
       if (activeOption?.logoUrl) {
         setOptionLogoUrl(activeOption?.logoUrl);
       } else {
-        setOptionLogoUrl('');
+        setOptionLogoUrl("");
       }
       setMenuOption(activeOption?.name);
     } else {
       if (departments[0]?.logoUrl) {
         setOptionLogoUrl(departments[0].logoUrl);
       } else {
-        setOptionLogoUrl('');
+        setOptionLogoUrl("");
       }
       setMenuOption(departments[0]?.name);
     }
@@ -73,50 +73,44 @@ const DepartmentMenu = ({
   const userRole = useSelector((state: State) => state.userRole);
 
   const accessWritePath = departments.filter((item) => {
-    if (userRole.name === 'Administrator') return true;
+    if (userRole.name === "Administrator") return true;
     const hasRole = userRole.departmentDataAccess.find(
-      (roleItem) => roleItem.id === item.id && roleItem.access === 'WRITE'
+      (roleItem) => roleItem.id === item.id && roleItem.access === "WRITE",
     );
     return hasRole;
   });
 
   return (
-    <Stack sx={{ height: '44px' }}>
+    <Stack sx={{ height: "44px" }}>
       <Button
-        id='optionsWidgetsMenu-btn'
+        id="optionsWidgetsMenu-btn"
         onClick={handleMenuOpen}
-        aria-controls={openMenu ? 'optionsWidgetsMenu-menu' : undefined}
-        aria-haspopup='true'
-        aria-expanded={openMenu ? 'true' : undefined}
+        aria-controls={openMenu ? "optionsWidgetsMenu-menu" : undefined}
+        aria-haspopup="true"
+        aria-expanded={openMenu ? "true" : undefined}
         disableTouchRipple={true}
         sx={{
-          height: '100%',
-          width: '250px',
-          backgroundColor: '#10161C66',
-          borderRadius: '4px',
-          alignItems: 'center',
-          padding: '0 18px',
-          justifyContent: 'space-between',
-          '&:hover': { cursor: 'pointer' },
-          marginRight: '5px'
+          height: "100%",
+          width: "250px",
+          backgroundColor: "#10161C66",
+          borderRadius: "4px",
+          alignItems: "center",
+          padding: "0 18px",
+          justifyContent: "space-between",
+          "&:hover": { cursor: "pointer" },
+          marginRight: "5px",
         }}
       >
-        <Stack
-          flexDirection={'row'}
-          sx={{ gap: '8px' }}
-        >
+        <Stack flexDirection={"row"} sx={{ gap: "8px" }}>
           {optionLogoUrl ? (
-            <Avatar
-              src={optionLogoUrl}
-              sx={{ width: 20, height: 20 }}
-            />
+            <Avatar src={optionLogoUrl} sx={{ width: 20, height: 20 }} />
           ) : (
             <Box
               sx={{
-                height: '18px',
-                width: '18px',
-                backgroundColor: '#D9D9D9',
-                borderRadius: '9px'
+                height: "18px",
+                width: "18px",
+                backgroundColor: "#D9D9D9",
+                borderRadius: "9px",
               }}
             />
           )}
@@ -124,69 +118,69 @@ const DepartmentMenu = ({
           <TypographyMontserrat500
             noWrap
             sx={{
-              alignItems: 'flex-start',
-              fontSize: '14px',
-              textTransform: 'initial',
-              maxWidth: '175px'
+              alignItems: "flex-start",
+              fontSize: "14px",
+              textTransform: "initial",
+              maxWidth: "175px",
             }}
           >
             {menuOption}
           </TypographyMontserrat500>
         </Stack>
 
-        <Box sx={{ display: 'flex' }}>
+        <Box sx={{ display: "flex" }}>
           <OptionsOpenIcon />
         </Box>
       </Button>
       <Menu
-        id='optionsWidgetsMenu-menu'
+        id="optionsWidgetsMenu-menu"
         anchorEl={anchorElMenu}
         anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'center'
+          vertical: "bottom",
+          horizontal: "center",
         }}
         transformOrigin={{
-          vertical: 'top',
-          horizontal: 'center'
+          vertical: "top",
+          horizontal: "center",
         }}
         open={openMenu}
         onClose={handleMenuClose}
         slotProps={{
           paper: {
             sx: {
-              '&::-webkit-scrollbar': {
-                width: '4px'
+              "&::-webkit-scrollbar": {
+                width: "4px",
               },
-              '&::-webkit-scrollbar-track': {
-                background: 'transparent'
+              "&::-webkit-scrollbar-track": {
+                background: "transparent",
               },
-              '&::-webkit-scrollbar-thumb': {
-                backgroundColor: '#D9D9D9',
-                borderRadius: '8px'
+              "&::-webkit-scrollbar-thumb": {
+                backgroundColor: "#D9D9D9",
+                borderRadius: "8px",
               },
-              scrollbarWidth: 'thin',
-              scrollbarColor: 'rgba(0,0,0,.1) transparent'
-            }
-          }
+              scrollbarWidth: "thin",
+              scrollbarColor: "rgba(0,0,0,.1) transparent",
+            },
+          },
         }}
-        MenuListProps={{ 'aria-labelledby': 'optionsWidgetsMenu-btn' }}
+        MenuListProps={{ "aria-labelledby": "optionsWidgetsMenu-btn" }}
         sx={{
-          '& .MuiPaper-root': {
-            backgroundColor: '#2c3138',
-            width: '250px',
-            maxHeight: '140px',
-            borderRadius: '4px',
-            border: '1px solid rgba(255, 255, 255, 0.15)'
+          "& .MuiPaper-root": {
+            backgroundColor: "#2c3138",
+            width: "250px",
+            maxHeight: "140px",
+            borderRadius: "4px",
+            border: "1px solid rgba(255, 255, 255, 0.15)",
           },
 
-          fontStyle: ''
+          fontStyle: "",
         }}
         elevation={0}
       >
         {departments.map((department) => (
           <OptionsMenuItem
             key={department.id}
-            sx={{ height: '34px' }}
+            sx={{ height: "34px" }}
             onClick={() => {
               if (path) {
                 setMenuOption(department.name);
@@ -214,17 +208,14 @@ const DepartmentMenu = ({
             ) : (
               <Box
                 sx={{
-                  height: '18px',
-                  width: '18px',
-                  backgroundColor: '#D9D9D9',
-                  borderRadius: '9px'
+                  height: "18px",
+                  width: "18px",
+                  backgroundColor: "#D9D9D9",
+                  borderRadius: "9px",
                 }}
               />
             )}
-            <TypographyMontserrat500
-              noWrap
-              sx={{ fontSize: '14px' }}
-            >
+            <TypographyMontserrat500 noWrap sx={{ fontSize: "14px" }}>
               {department.name}
             </TypographyMontserrat500>
           </OptionsMenuItem>

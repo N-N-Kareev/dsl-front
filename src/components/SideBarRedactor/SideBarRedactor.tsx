@@ -1,4 +1,4 @@
-import { library, otherList } from "@/app/widget_editor/const";
+import { library, otherList } from "@/app/create_widget/const";
 import { FileIcon } from "@/public/icons/File.icon";
 import { FolderIcon } from "@/public/icons/Folder.icon";
 import { PlusIcon } from "@/public/icons/Plus.icon";

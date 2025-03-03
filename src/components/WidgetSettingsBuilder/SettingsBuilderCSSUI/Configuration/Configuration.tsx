@@ -32,7 +32,7 @@ const Configuration = ({
           display: "flex",
           justifyContent: "start",
           alignItems: "start",
-          rowGap: "40px",
+          rowGap: "14px",
           columnGap: "14px",
           flexWrap: "wrap",
           width: "100%",
