@@ -39,7 +39,7 @@ export const postScriptStartRequest = async (scriptId: string) => {
     }
 
     // Тут статически присваиваем статус
-    const containerStatus = "RUNNING";
+    const containerStatus = "READY";
 
     store.dispatch(
       openSnackBarAction(

@@ -26,12 +26,16 @@ import { stopScriptOne } from "@/src/store/actions/stopScriptOne";
 import { formatedDate, formatedTime } from "@/src/helpers/formatedDate";
 import { useRouter } from "next/navigation";
 import { sanitizePath } from "@/src/helpers/basePrefix";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import { Instance } from "@/src/store/counter/instancesSlise";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import { Select } from "../../UI/Select/Select";
+import { fetchApiKey } from "@/src/requests/getApiKey";
+import { useWebSocketStatus } from "@/src/hooks/useGetStatusScriptsWS";
+import { EditableSelect } from "../../UI/EditableSelect/EditableSelect";
+
 const ScriptLogsSubHeader = ({
   pageName,
   scriptData,
@@ -39,6 +43,7 @@ const ScriptLogsSubHeader = ({
   departmentId,
   instances,
   setSelectedInstance,
+  apiKey,
 }: {
   pageName: string;
   scriptData: ScriptOne;
@@ -46,6 +51,7 @@ const ScriptLogsSubHeader = ({
   departmentId: string;
   instances: Instance[] | null;
   setSelectedInstance: React.Dispatch<React.SetStateAction<string>>;
+  apiKey: string | null;
 }) => {
   const router = useRouter();
 
@@ -61,6 +67,8 @@ const ScriptLogsSubHeader = ({
     label: string;
   }>();
 
+  console.log("prop status header:", scriptData.containerStatus);
+
   const handleInstanceChange = (option: { value: string; label: string }) => {
     if (!option) return;
     setSelectedInstance(option.value);
@@ -73,6 +81,13 @@ const ScriptLogsSubHeader = ({
   const updated = `${formatedDate(
     scriptData.lastModifiedTimestamp,
   )} ${formatedTime(scriptData.lastModifiedTimestamp)}`;
+
+  useWebSocketStatus(
+    departmentId,
+    apiKey,
+    scriptId,
+    selectedItem?.value || null,
+  );
 
   return (
     <Stack
@@ -289,7 +304,7 @@ const ScriptLogsSubHeader = ({
             </TypographyMontserrat500>
 
             <Stack className="relative z-40 mb-3 flex">
-              <Select
+              <EditableSelect
                 options={instanceOptions}
                 onChange={(option) => handleInstanceChange(option)}
                 activeOption={selectedItem}

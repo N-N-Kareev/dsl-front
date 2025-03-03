@@ -25,14 +25,12 @@ export const useWebSocket = (
     if (!scriptId || !instanceId || !apiKey) return;
 
     const url = `${WS_URL}/scripts/${scriptId}/instances/${instanceId}/logs`;
-    console.log("🔗 Подключение к WebSocket:", url);
 
     const socket = new WebSocket(url);
     wsRef.current = socket;
     setWs(socket);
 
     socket.onopen = () => {
-      console.log("✅ WebSocket подключен");
       socket.send(JSON.stringify({ type: "AUTH", apiKey }));
     };
 
@@ -46,28 +44,24 @@ export const useWebSocket = (
       }
     };
 
+    socket.onclose = (e) => {
+      console.log("🔴 WebSocket закрыт. ", e.reason);
+      // setTimeout(() => {
+      //   if (wsRef.current === socket) {
+      //     wsRef.current = new WebSocket(url);
+      //     setWs(wsRef.current);
+      //   }
+      // }, 3000);
+    };
     socket.onerror = (error) => {
       console.error("❌ Ошибка WebSocket:", error);
-    };
-
-    socket.onclose = (e) => {
-      console.log(
-        "🔴 WebSocket закрыт. Переподключение через 3 секунды...",
-        e.reason,
-      );
-      setTimeout(() => {
-        if (wsRef.current === socket) {
-          wsRef.current = new WebSocket(url);
-          setWs(wsRef.current);
-        }
-      }, 3000);
     };
 
     return () => {
       console.log("🛑 Закрытие WebSocket перед размонтированием");
       socket.close();
     };
-  }, [instanceId, apiKey]); // WebSocket перезапускается только при изменении scriptId
+  }, [instanceId, apiKey]);
 
   return ws;
 };

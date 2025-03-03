@@ -24,3 +24,14 @@
 Стиль table предварительно(?) более не требуется.
 
 reverted to Header and SideBar with no errors: 473d7c8d4f85a113ff4770ae398ef25f4d7907bf
+
+--------------------------------------------------------------------------------------------------------------
+Структура веток для 3-ого спринта:
+
+
+    SP3-name_of_task-type
+     \         \        \ ____ {type of the task}  - feature( new ) / bugfix / refactor
+      \         \
+       \         \___ { name } - Brief_description_of_the_task (lower_case)
+        \
+         \___ main branch of 3 sprint
