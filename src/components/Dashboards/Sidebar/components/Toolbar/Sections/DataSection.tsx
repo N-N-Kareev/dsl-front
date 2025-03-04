@@ -47,20 +47,19 @@ export const DataSection: React.FC<DataSectionProps> = () => {
   return (
     <div
       className={classNames(
-        { "border-b border-white": isOrderList },
-        "flex flex-col gap-6 pt-6 pb-5",
+        // { "border-b": isOrderList },
+        "flex flex-col gap-2 pt-3 pb-5",
       )}
     >
-      {isOrderGrid ? (
-        <h3 className="text-center font-semibold text-xs">Data</h3>
-      ) : null}
+      <h3 className="text-center font-semibold text-xs">Data</h3>
+
       <div className="flex flex-col gap-1">
         {groupedStorages.map((groupStorage) => (
           <Group
             key={groupStorage.groupId}
             size={isOrderList ? "sm" : "md"}
             isFullWidth={isOrderGrid}
-            label={groupStorage.groupName}
+            label={groupStorage.groupName || "unknown"}
           >
             <div
               className={classNames(
@@ -100,11 +99,13 @@ export const DataSection: React.FC<DataSectionProps> = () => {
             onDragStart={() => onDragStart(storage)}
             onDragEnd={onDragEnd}
           >
-            {isOrderGrid ? (
-              <span className="whitespace-nowrap text-ellipsis overflow-hidden ">
-                {storage.name}
-              </span>
-            ) : undefined}
+            {/* {isOrderGrid ? ( */}
+            <span className="whitespace-nowrap text-ellipsis overflow-hidden ">
+              {storage.name.length > 15
+                ? `${storage.name.slice(0, 12)}...`
+                : storage.name}
+            </span>
+            {/* ) : undefined} */}
           </Button>
         ))}
       </div>
