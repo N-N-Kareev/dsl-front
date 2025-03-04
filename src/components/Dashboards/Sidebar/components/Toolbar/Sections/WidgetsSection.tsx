@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { GridIcon, ListIcon, WidgetIcon } from "@/assets/icons";
 import { useDispatch } from "react-redux";
 import classNames from "classnames";
@@ -13,14 +13,7 @@ import { Group } from "@/src/components/Group/Group";
 import { IStorage } from "@/src/models/IStorage";
 import { TypographyMontserrat600 } from "@/src/styles/muiStyledGlobal";
 import { getCodeFromWidgetTemplateFile } from "@/src/requests/getCodeFromWidgetTemplateFile";
-import { useRouter, useSearchParams } from "next/navigation";
-import { NameModal } from "@/src/components/Modal/DashboardsModal/NameModal";
-import { sanitizePath } from "@/src/helpers/basePrefix";
-import { store } from "@/src/store/store";
-import { SnackType } from "@/src/store/counter/snackBarSlice";
-import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
-import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
-import { addDashboardFile } from "@/src/requests/addDashboardFile";
+import { useSearchParams } from "next/navigation";
 
 export const WidgetsSection: React.FC = () => {
   const dispatch = useDispatch();
@@ -35,19 +28,15 @@ export const WidgetsSection: React.FC = () => {
     { departmentId: department as string },
     { skip: !departments },
   );
-  console.log("widgetTemplates", widgetTemplates);
-
-  const [publish] = dashboardsAPI.usePublishDraftMutation();
-  const [createDashboard, { isLoading: isLoadingCreate }] =
-    dashboardsAPI.useCreateDraftMutation();
-  const [createWidgetDraft] = dashboardsAPI.useCreateWidgetDraftMutation();
-  const { tempDashboard, createdDashboard, widgets } = useAppSelector(
-    (state) => state.dashboard,
-  );
-  const router = useRouter();
 
   const isOrderGrid = order === "grid";
   const isOrderList = order === "list";
+
+  const [tooltip, setTooltip] = useState<{
+    text: string;
+    x: number;
+    y: number;
+  } | null>(null);
 
   const onOrderChange = (order: "grid" | "list") => {
     dispatch(appActions.setToolbarOrder({ type: order }));
@@ -73,70 +62,17 @@ export const WidgetsSection: React.FC = () => {
     );
   };
 
-  const onSuccessCreateDashboard = async (data?: any) => {
-    const res = await createDashboard({
-      name: data?.name ?? createdDashboard?.name ?? "",
-      departmentId: department!,
-      columns: createdDashboard?.columns || 1,
-      rows: createdDashboard?.rows || 1,
-    }).unwrap();
-
-    if (createdDashboard?.file) {
-      await addDashboardFile(createdDashboard?.file, res.draftId, res.draftId);
-    }
-
-    for (const el of widgets) {
-      await createWidgetDraft({
-        ...el,
-        draftId: res.draftId,
-        height: el.h,
-        width: el.w,
-      }).unwrap();
-    }
-
-    await publish({
-      draftId: res.draftId,
-      name: data?.name ?? createdDashboard?.name ?? "",
-      groupId: createdDashboard?.groupId,
-      description: createdDashboard?.description,
-      columns: res.columns,
-      rows: res.rows,
-    });
-
-    router.push(
-      sanitizePath(`/dashboards/${res.draftId}?departmentId=${department}`),
-    );
-
-    store.dispatch(
-      openSnackBarAction(
-        SnackType.success,
-        "The dashboard has been created",
-        true,
-      ),
-    );
-  };
-
   const onDragStart = (widget: IStorage) => {
-    if (!tempDashboard) {
-      setTimeout(() => {
-        dispatch(
-          appActions.setModalContent(
-            <NameModal onSuccess={onSuccessCreateDashboard} />,
-          ),
-        );
-      }, 1000);
-    } else {
-      dispatch(
-        dashboardActions.setDraggingWidgetTemplate({
-          ...widget,
-          widgetTemplateId: widget.id,
-          preferredWidth: 200,
-          preferredHeight: 200,
-          widgetId: widget.id,
-          type: "INFO_BLOCK",
-        }),
-      );
-    }
+    dispatch(
+      dashboardActions.setDraggingWidgetTemplate({
+        ...widget,
+        widgetTemplateId: widget.id,
+        preferredWidth: 200,
+        preferredHeight: 200,
+        widgetId: widget.id,
+        type: "INFO_BLOCK",
+      }),
+    );
   };
 
   const onDragEnd = () => {
@@ -153,21 +89,10 @@ export const WidgetsSection: React.FC = () => {
   }, [widgetTemplates]);
 
   return (
-    <div
-      className={classNames(
-        { "border-b border-white": isOrderList },
-        "flex flex-col gap-6 pt-6 pb-5",
-      )}
-    >
-      {isOrderGrid ? (
-        <h3 className="text-center font-semibold text-xs">Widgets</h3>
-      ) : null}
-      <div
-        className={classNames(
-          { "flex-col items-center": isOrderList },
-          "flex gap-1 justify-center",
-        )}
-      >
+    <div className={classNames("flex flex-col gap-6 pt-6 pb-5")}>
+      <h3 className="text-center font-semibold text-xs">Widgets</h3>
+
+      <div className={classNames("items-center flex gap-1 justify-end")}>
         <div>
           <Button
             onClick={() => onOrderChange("grid")}
@@ -192,16 +117,25 @@ export const WidgetsSection: React.FC = () => {
           ? groups.map((group) => {
               return (
                 <Group
-                  size={isOrderList ? "sm" : "md"}
-                  isFullWidth={isOrderGrid}
+                  size={"md"}
+                  isFullWidth
                   key={group}
-                  label={group ?? "No name"}
+                  label={group || "No name"}
                 >
                   <div
                     className={classNames(
-                      { "flex-col items-center": isOrderList },
-                      "flex flex-wrap justify-start gap-1",
+                      {
+                        "flex-col items-center ": isOrderList,
+                        "grid grid-cols-3 gap-0.2": isOrderGrid,
+                      },
+                      "justify-start overflow-y-auto",
                     )}
+                    style={{
+                      maxHeight: "29vh",
+                      overflowY: "auto",
+                      scrollbarWidth: "none",
+                      msOverflowStyle: "none",
+                    }}
                   >
                     {!widgetTemplates?.content?.length ? (
                       <TypographyMontserrat600
@@ -223,8 +157,15 @@ export const WidgetsSection: React.FC = () => {
                                 "flex flex-row items-center": isOrderList,
                               },
                             )}
+                            style={{
+                              margin: "2px",
+                              backgroundColor: isOrderList ? "#10161C80" : "",
+                              borderRadius: "10px",
+                              marginLeft: isOrderList ? "2px" : "8px",
+                            }}
                           >
                             <Button
+                              key={widget.id}
                               draggable
                               active={widget.id === widgetActive?.id}
                               onDragStart={() => onDragStart(widget)}
@@ -233,7 +174,7 @@ export const WidgetsSection: React.FC = () => {
                               color="dark"
                               icon={!widget.logoUrl ? WidgetIcon : undefined}
                               url={widget.logoUrl}
-                              size="sm"
+                              size="md"
                               tooltip={isOrderGrid ? widget.name : undefined}
                             />
                             {isOrderList ? (

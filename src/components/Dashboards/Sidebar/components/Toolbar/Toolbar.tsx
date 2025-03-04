@@ -18,13 +18,12 @@ export const Toolbar: React.FC<ToolbarProps> = ({ height }) => {
     <div
       className={classNames(
         {
-          "px-4": isOrderGrid,
           "pl-1 pr-3.5": isOrderList,
           "blur-sm pointer-events-none": view === "EDIT_WIDGET_DATA",
         },
         "overflow-y-auto w-full z-20 !h-full",
       )}
-      style={{ height, backgroundColor: "#232831" }}
+      style={{ height, backgroundColor: "#10161C80", paddingLeft: "6px" }}
     >
       <WidgetsSection />
       <DataSection />

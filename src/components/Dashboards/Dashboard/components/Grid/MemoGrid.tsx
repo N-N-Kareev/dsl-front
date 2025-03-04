@@ -345,13 +345,17 @@ const Grid: React.FC<ICanvasGridProps> = ({
         }}
         onClick={() => {
           console.log("click");
-          dispatch(appActions.openToolbarSettings(widgets[0].widgetTemplateId));
-          dispatch(
-            appActions.setToolbarOrder({
-              type: "list",
-            }),
-          );
-          dispatch(appActions.setToolbarSettingsSection("css"));
+          if (widgets) {
+            dispatch(
+              appActions.openToolbarSettings(widgets[0].widgetTemplateId),
+            );
+            dispatch(
+              appActions.setToolbarOrder({
+                type: "list",
+              }),
+            );
+            dispatch(appActions.setToolbarSettingsSection("css"));
+          }
         }}
       >
         <canvas

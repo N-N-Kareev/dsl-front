@@ -1,6 +1,7 @@
-import React, { ReactNode } from "react";
+import React, { ReactNode, useEffect, useRef, useState } from "react";
 import classNames from "classnames";
 import { IconType, ImgType } from "@/src/models/IWidgetTemplate";
+import { createPortal } from "react-dom";
 
 export type ButtonProps = {
   icon?: IconType | ImgType;
@@ -13,6 +14,7 @@ export type ButtonProps = {
   align?: "left" | "center" | "right";
   fitContent?: boolean;
   fontWeight?: "normal" | "semibold" | "bold";
+  tooltip?: string; // Новое свойство для tooltip
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 export const Button: React.FC<ButtonProps> = ({
@@ -26,6 +28,7 @@ export const Button: React.FC<ButtonProps> = ({
   align = "center",
   fitContent = false,
   fontWeight = "normal",
+  tooltip,
   ...props
 }) => {
   const isPrimary = color === "primary";
@@ -42,51 +45,102 @@ export const Button: React.FC<ButtonProps> = ({
   }
 
   const Icon = icon;
+  const [isHovered, setIsHovered] = useState(false);
+  const [tooltipPosition, setTooltipPosition] = useState<
+    "left" | "right" | "center"
+  >("center");
+  const [tooltipStyle, setTooltipStyle] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isHovered && buttonRef.current) {
+      const buttonRect = buttonRef.current.getBoundingClientRect();
+      const tooltipWidth = 80;
+      const tooltipHeight = 32;
+      const margin = 8;
+
+      let left = buttonRect.left + buttonRect.width / 2 - tooltipWidth / 2;
+      let top = buttonRect.top - tooltipHeight - margin;
+
+      if (left < 8) left = 8;
+      if (left + tooltipWidth > window.innerWidth - 8) {
+        left = window.innerWidth - tooltipWidth - 8;
+      }
+
+      if (top < 0) top = buttonRect.bottom + margin;
+
+      setTooltipStyle({ left, top });
+    }
+  }, [isHovered]);
 
   return (
-    <button
-      {...props}
-      className={classNames(
-        {
+    <div className="relative">
+      <button
+        ref={buttonRef}
+        {...props}
+        className={classNames("flex items-center gap-2 rounded-md", {
           "justify-start text-left": align === "left",
           "justify-center text-center": align === "center",
           "justify-end text-right": align === "right",
           "min-w-32 w-full": !fitContent,
-          "p-1 text-sm": isSmall || (isMedium && !children),
-          "p-2.5": isMedium && children,
-          "font-normal": isNormal,
-          "font-semibold": isSemibold,
-          "font-bold": isBold,
+          "p-1 text-sm": size === "sm" || (size === "md" && !children),
+          "p-2.5": size === "md" && children,
+          "font-normal": fontWeight === "normal",
+          "font-semibold": fontWeight === "semibold",
+          "font-bold": fontWeight === "bold",
           "bg-dsl-purple-700 hover:bg-dsl-purple-600 active:bg-dsl-purple-500":
-            isPrimary,
+            color === "primary",
           "bg-dsl-gray-600 hover:bg-dsl-gray-500 active:bg-dsl-gray-400":
-            isSecondary,
+            color === "secondary",
           "text-dsl-gray-100 bg-black hover:bg-dsl-purple-600 active:bg-dsl-purple-500":
-            isDark,
+            color === "dark",
           "!bg-dsl-purple-600": active,
           "opacity-50 pointer-events-none": disabled,
           "!min-w-fit": url,
-        },
-        `flex items-center gap-2 rounded-md ${props?.className || ""}`,
-      )}
-    >
-      {url ? (
-        <img
-          className="text-white h-[32px] w-[32px]"
-          src={url}
-          alt="icon"
-          width={size === "md" ? `32px` : `24px`}
-          height={size === "md" ? `32px` : `24px`}
-        />
-      ) : null}
-      {Icon ? (
-        <Icon
-          className="text-white"
-          width={size === "md" ? 32 : 24}
-          height={size === "md" ? 32 : 24}
-        />
-      ) : null}
-      {children}
-    </button>
+        })}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        {url ? (
+          <img
+            className="text-white h-[32px] w-[32px]"
+            src={url}
+            alt="icon"
+            width={size === "md" ? 32 : 24}
+            height={size === "md" ? 32 : 24}
+          />
+        ) : null}
+        {Icon ? (
+          <Icon
+            className="text-white"
+            width={size === "md" ? 32 : 24}
+            height={size === "md" ? 32 : 24}
+          />
+        ) : null}
+        {children}
+      </button>
+
+      {/* Tooltip */}
+      {tooltip &&
+        isHovered &&
+        createPortal(
+          <div
+            className="fixed p-2 bg-gray-800 text-white text-xs rounded-md shadow-lg whitespace-nowrap"
+            style={{
+              top: tooltipStyle?.top,
+              left: tooltipStyle?.left,
+              position: "absolute",
+              zIndex: 50,
+            }}
+          >
+            {tooltip}
+          </div>,
+          document.body,
+        )}
+    </div>
   );
 };
