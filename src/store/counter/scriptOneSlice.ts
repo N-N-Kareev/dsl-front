@@ -25,6 +25,12 @@ export interface ScriptAction {
   instanceId: string | null;
 }
 
+export interface ScriptStatus {
+  scriptId: string;
+  scriptInstanceId: string;
+  containerStatus: string;
+}
+
 export const scriptOneSlice = createSlice({
   name: "scriptOne",
   initialState: initialState.scriptOne,
@@ -35,12 +41,14 @@ export const scriptOneSlice = createSlice({
     },
     scriptOneStart: (state, action: PayloadAction<ScriptAction>) => {
       const { payload } = action;
-      state.containerStatus = payload.containerStatus;
-      state.instanceId = payload.instanceId;
+      // state.containerStatus = payload.containerStatus;
+      // state.instanceId = payload.instanceId;
     },
     scriptOnePause: (state, action: PayloadAction<ScriptAction>) => {
       const { payload } = action;
-      state.containerStatus = payload.containerStatus;
+      if (state.containerStatus) {
+        state.containerStatus = payload.containerStatus;
+      }
     },
     scriptOneStop: (state, action: PayloadAction<ScriptAction>) => {
       const { payload } = action;
@@ -48,6 +56,11 @@ export const scriptOneSlice = createSlice({
     },
     scriptOneReset: (state) => {
       return (state = {} as ScriptOne);
+    },
+    scriptOneUpdStatus: (state, action: PayloadAction<ScriptStatus>) => {
+      const { payload } = action;
+      console.log("UpdStatus", payload.containerStatus);
+      state.containerStatus = payload.containerStatus;
     },
   },
 });
@@ -58,4 +71,5 @@ export const {
   scriptOnePause,
   scriptOneStop,
   scriptOneReset,
+  scriptOneUpdStatus,
 } = scriptOneSlice.actions;

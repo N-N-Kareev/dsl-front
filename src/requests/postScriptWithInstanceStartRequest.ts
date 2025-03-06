@@ -36,7 +36,7 @@ export const postScriptWithInstanceStartRequest = async (
 
     const data = await response.json();
 
-    const containerStatus = "RUNNING";
+    const containerStatus = "....";
 
     store.dispatch(
       openSnackBarAction(

@@ -112,6 +112,7 @@ const ScriptLogs = () => {
           scriptData={scriptData}
           instances={instances}
           setSelectedInstance={setSelectedInstance}
+          apiKey={apiKey}
         />
         <InstanceSettings
           selectedInstance={selectedInstance}

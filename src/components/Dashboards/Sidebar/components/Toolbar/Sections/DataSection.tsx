@@ -51,7 +51,12 @@ export const DataSection: React.FC<DataSectionProps> = () => {
         "flex flex-col gap-2 pt-3 pb-5",
       )}
     >
-      <h3 className="text-center font-semibold text-xs">Data</h3>
+      <h3
+        className="text-center font-semibold text-xs"
+        style={{ marginRight: isOrderGrid ? "13px" : "" }}
+      >
+        Data
+      </h3>
 
       <div className="flex flex-col gap-1">
         {groupedStorages.map((groupStorage) => (
