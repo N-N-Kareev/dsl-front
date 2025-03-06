@@ -89,11 +89,21 @@ export const WidgetsSection: React.FC = () => {
   }, [widgetTemplates]);
 
   return (
-    <div className={classNames("flex flex-col gap-6 pt-6 pb-5")}>
-      <h3 className="text-center font-semibold text-xs">Widgets</h3>
+    <div className={classNames("flex flex-col gap-6 pt-6 pb-6")}>
+      <h3
+        className="text-center font-semibold text-xs"
+        style={{ marginRight: isOrderGrid ? "13px" : "" }}
+      >
+        Widgets
+      </h3>
 
-      <div className={classNames("items-center flex gap-1 justify-end")}>
-        <div>
+      <div
+        className={classNames("items-center flex gap-1 justify-end")}
+        style={{ marginRight: isOrderGrid ? "14px" : "" }}
+      >
+        <div
+        // style={{ marginRight: isOrderGrid ? "6px" : "" }}
+        >
           <Button
             onClick={() => onOrderChange("grid")}
             fitContent
@@ -112,7 +122,10 @@ export const WidgetsSection: React.FC = () => {
           />
         </div>
       </div>
-      <div className="flex flex-col gap-1">
+      <div
+        className="flex flex-col gap-1"
+        style={{ marginRight: isOrderGrid ? "14px" : "" }}
+      >
         {groups?.length
           ? groups.map((group) => {
               return (

@@ -1,5 +1,5 @@
 export const TOOLBAR_TRANSITION_MS = 150;
-export const LIST_TOOLBAR_WIDTH = 156;
+export const LIST_TOOLBAR_WIDTH = 160;
 export const SETTINGS_TOOLBAR_WIDTH = 350;
 export const MAX_RESIZED_TOOLBAR_WIDTH = 320;
 export const BASE_GRID_ORDER_TOOLBAR_WIDTH = 160;
