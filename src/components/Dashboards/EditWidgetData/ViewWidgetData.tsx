@@ -3,7 +3,8 @@ import { StorageTable } from "@/src/components/Dashboards/StorageTable/StorageTa
 import { databaseAPI } from "@/src/store/api/databaseAPI";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import WidgetTable from "@/src/components/Dashboards/WidgetTable/WidgetTable";
-import { Box } from "@mui/system";
+import { Box, Stack, Paper } from "@mui/material";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 
 interface EditWidgetDataProps {
   widgetName: string;
@@ -13,21 +14,9 @@ export const EditWidgetData: React.FC<EditWidgetDataProps> = ({
   widgetName,
 }) => {
   const { currentStorage } = useAppSelector((state) => state.dashboard);
-
   const [draggedItem, setDraggedItem] = useState<any | null>(null);
-
   const [openMenu, setOpenMenu] = useState<boolean>(false);
 
-  //
-  // const { data: dbStructure } = databaseAPI.useGetDatabaseQuery(
-  //   {
-  //     databaseId: currentStorage?.databaseId as string,
-  //     storageId: currentStorage?.id as string,
-  //   },
-  //   {
-  //     skip: !currentStorage,
-  //   }
-  // );
   const { data: tableData } = databaseAPI.useGetTableDataQuery(
     {
       databaseId: currentStorage?.databaseId as string,
@@ -39,15 +28,27 @@ export const EditWidgetData: React.FC<EditWidgetDataProps> = ({
   );
 
   return (
-    <div className="flex h-full gap-1" style={{ zIndex: "1000" }}>
-      {currentStorage ? (
-        <div className="basis-1/2 relative flex items-center justify-center p-3 h-full bg-black bg-opacity-50">
-          <div className="absolute left-3 top-3">
-            <h2 className="text-base font-medium mb-0.5">
+    <Stack direction="row" height="100%" gap={1} sx={{ zIndex: 1000 }}>
+      {currentStorage && (
+        <Paper
+          sx={{
+            flexBasis: "50%",
+            display: "flex",
+            flexDirection: "column",
+            p: 3,
+            height: "100%",
+            backgroundColor: "rgba(16, 22, 28, 0.5)",
+            gap: 2,
+          }}
+        >
+          <Box>
+            <TypographyMontserrat500 variant="h6" fontWeight={500} mb={0.5}>
               {currentStorage.name}
-            </h2>
-            <p className="text-xs font-medium">Storage section</p>
-          </div>
+            </TypographyMontserrat500>
+            <TypographyMontserrat500 variant="body2" fontWeight={500}>
+              Storage section
+            </TypographyMontserrat500>
+          </Box>
           <StorageTable
             // @ts-ignore
             type={currentStorage?.type || "Data"}
@@ -55,21 +56,39 @@ export const EditWidgetData: React.FC<EditWidgetDataProps> = ({
             draggedItem={draggedItem}
             setDraggedItem={setDraggedItem}
           />
-        </div>
-      ) : null}
-      <div className="basis-1/2 flex flex-col p-3 h-full bg-black bg-opacity-50 overflow-y-scroll gap-5">
-        <div className="left-3 top-3">
-          <h2 className="text-base font-medium mb-0.5">{widgetName}</h2>
-          <p className="text-xs font-medium">Widget section</p>
-        </div>
+        </Paper>
+      )}
+      <Paper
+        sx={{
+          flexBasis: "50%",
+          display: "flex",
+          flexDirection: "column",
+          p: 3,
+          height: "100%",
+          backgroundColor: "rgba(16, 22, 28, 0.5)",
+          overflowY: "auto",
+          gap: 2,
+        }}
+      >
+        <Box>
+          <TypographyMontserrat500 variant="h6" fontWeight={500} mb={0.5}>
+            {widgetName}
+          </TypographyMontserrat500>
+          <TypographyMontserrat500 variant="body2" fontWeight={500}>
+            Widget section
+          </TypographyMontserrat500>
+        </Box>
         <Box
           sx={{
             display: "flex",
             justifyContent: "center",
-            alignItems: openMenu ? "start" : "center",
+            alignItems: "start",
             width: "100%",
             height: "calc(100vh - 360px)",
             overflowY: "scroll",
+            "&::-webkit-scrollbar": {
+              display: "none",
+            },
           }}
         >
           <WidgetTable
@@ -80,7 +99,7 @@ export const EditWidgetData: React.FC<EditWidgetDataProps> = ({
             currentStorage={currentStorage}
           />
         </Box>
-      </div>
-    </div>
+      </Paper>
+    </Stack>
   );
 };

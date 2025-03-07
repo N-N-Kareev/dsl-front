@@ -65,7 +65,9 @@ export const Select: React.FC<SelectProps> = ({
       className={clsx("flex flex-col gap-1.5", className)}
       style={{ minWidth: "180px" }}
     >
-      {label ? <div className="text-sm font-medium">{label}</div> : null}
+      {label ? (
+        <div className="text-sm font-medium text-white">{label}</div>
+      ) : null}
       <div
         className={classNames(
           { "opacity-50 pointer-events-none": disabled },
@@ -81,18 +83,18 @@ export const Select: React.FC<SelectProps> = ({
               [primaryStyles]: color === "primary",
               [secondaryStyles]: color === "secondary",
             },
-            "flex items-center justify-between  gap-4 px-4  w-full rounded-t-md leading-none",
+            "flex items-center justify-between  gap-4 px-4  w-full rounded-t-md leading-none text-white",
           )}
           type="button"
           onClick={onBodyOpenToggle}
         >
           {activeOption
             ? // @ts-ignore
-              (activeOption?.name ?? activeOption.label)
+              activeOption?.name ?? activeOption.label
             : placeholder
               ? placeholder
               : "Select option..."}
-          <ShevronDownIcon stroke="white" />
+          <ShevronDownIcon stroke="white" color="white" />
         </button>
         {open ? (
           <div

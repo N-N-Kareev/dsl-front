@@ -54,7 +54,7 @@ const ComponentsForm = ({
                   <CalendarIcon width={19} height={18} />
                 </div>
                 <div className={classNames({ "-rotate-90": !isDataOpen })}>
-                  <ShevronDownIcon width={18} height={18} />
+                  <ShevronDownIcon width={18} height={18} color="white" />
                 </div>
               </div>
               {isDataOpen ? (

@@ -2,19 +2,22 @@ import React from 'react';
 import { ItalicFontIcon, UnderlineFontIcon } from '@/assets/icons';
 import {
   backgroundFillTypeOptions,
-  fontOptions,
+  fontOptions
 } from '@/app/dashboards/[id]/components/Sidebar/components/Settings/const';
 import { CssAccordion } from '@/app/dashboards/[id]/components/Sidebar/components/Settings/components/CssAccordion';
 import { Select } from '@/src/components/UI/Select/Select';
 import { NumberInput } from '@/src/components/UI/NumberInput/NumberInput';
-import {ColorPicker} from "@/src/components/UI/ColorPicker/ColorPicker";
+import { ColorPicker } from '@/src/components/UI/ColorPicker/ColorPicker';
 
 export const CssSection: React.FC = () => {
   const [font, setFont] = React.useState<any>(fontOptions[0]);
   const [frontColor, setFrontColor] = React.useState<string>('#000000');
   const [frontSize, setFrontSize] = React.useState<number>(14);
-  const [backgroundFillType, setBackgroundFillType] = React.useState<any>(backgroundFillTypeOptions[0]);
-  const [backgroundFillTypeColor, setBackgroundFillTypeColor] = React.useState<string>('#000000');
+  const [backgroundFillType, setBackgroundFillType] = React.useState<any>(
+    backgroundFillTypeOptions[0]
+  );
+  const [backgroundFillTypeColor, setBackgroundFillTypeColor] =
+    React.useState<string>('#000000');
 
   const onFontChange = (option: any) => {
     setFont(option);
@@ -43,64 +46,88 @@ export const CssSection: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <CssAccordion label="Font" initialOpen>
-        <div className="flex flex-col gap-3.5">
-          <div className="flex justify-between items-center">
-            <div className="text-sm font-medium">Font</div>
-            <div className="font-semibold text-dsl-purple-700 text-sm cursor-pointer">SourceSansPro</div>
+    <div className='flex flex-col gap-6'>
+      <CssAccordion
+        label='Font'
+        initialOpen
+      >
+        <div className='flex flex-col gap-3.5'>
+          <div className='flex justify-between items-center'>
+            <div className='text-sm font-medium'>Font</div>
+            <div className='font-semibold text-dsl-purple-700 text-sm cursor-pointer'>
+              SourceSansPro
+            </div>
           </div>
           <div>
-            <div className="text-sm font-medium mb-1.5">Style</div>
-            <div className="flex items-center gap-1">
-              <div className="flex-grow">
+            <div className='text-sm font-medium mb-1.5'>Style</div>
+            <div className='flex items-center gap-1'>
+              <div className='flex-grow'>
                 <Select
                   onChange={onFontChange}
-                  size="sm"
+                  size='sm'
                   options={fontOptions}
                   activeOption={font}
-                  placeholder="Font"
+                  placeholder='Font'
                 ></Select>
               </div>
-              <button className="p-2 bg-white bg-opacity-15 rounded" color="secondary">
-                <ItalicFontIcon width={20} height={20} />
+              <button
+                className='p-2 bg-white bg-opacity-15 rounded'
+                color='secondary'
+              >
+                <ItalicFontIcon
+                  width={20}
+                  height={20}
+                  color='white'
+                />
               </button>
-              <button className="p-2 bg-white bg-opacity-15 rounded">
-                <UnderlineFontIcon width={20} height={20} />
+              <button className='p-2 bg-white bg-opacity-15 rounded'>
+                <UnderlineFontIcon
+                  width={20}
+                  height={20}
+                />
               </button>
             </div>
           </div>
-          <div className="flex gap-3">
+          <div className='flex gap-3'>
             <div>
-              <div className="text-sm mb-1.5 font-medium">Front size:</div>
+              <div className='text-sm mb-1.5 font-medium'>Front size:</div>
               <NumberInput
                 onDecreaseClick={onFrontSizeDecrease}
                 onIncreaseClick={onFrontSizeIncrease}
                 value={frontSize}
-                onChange={(e) => onFrontSizeChange(parseInt(e.currentTarget.value))}
-                type="number"
+                onChange={(e) =>
+                  onFrontSizeChange(parseInt(e.currentTarget.value))
+                }
+                type='number'
               />
             </div>
-            <div className="flex flex-col items-start pr-6">
-              <div className="text-sm mb-1.5 font-medium">Front color:</div>
-              <ColorPicker position="bottom-right" value={frontColor} onChange={onFrontColorChange} />
+            <div className='flex flex-col items-start pr-6'>
+              <div className='text-sm mb-1.5 font-medium'>Front color:</div>
+              <ColorPicker
+                position='bottom-right'
+                value={frontColor}
+                onChange={onFrontColorChange}
+              />
             </div>
           </div>
         </div>
       </CssAccordion>
-      <CssAccordion label="Background" initialOpen>
-        <div className="flex flex-col gap-3.5">
+      <CssAccordion
+        label='Background'
+        initialOpen
+      >
+        <div className='flex flex-col gap-3.5'>
           <Select
-            label="Fill type"
+            label='Fill type'
             onChange={onBackgroundFillTypeChange}
             options={backgroundFillTypeOptions}
             activeOption={backgroundFillType}
-            size="sm"
+            size='sm'
           />
           <div>
-            <div className="text-sm font-medium mb-1.5">Fill Type Color:</div>
+            <div className='text-sm font-medium mb-1.5'>Fill Type Color:</div>
             <ColorPicker
-              position="bottom-left"
+              position='bottom-left'
               value={backgroundFillTypeColor}
               onChange={onBackgroundFillTypeColorChange}
             />

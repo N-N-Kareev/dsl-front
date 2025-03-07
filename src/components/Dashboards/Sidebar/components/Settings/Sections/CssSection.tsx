@@ -56,14 +56,17 @@ export const CssSection = ({ widget }: { widget?: boolean }) => {
               widget ? "gap-x-[12px]" : "justify-between",
             )}
           >
-            <div className="text-sm font-medium">Font</div>
+            <div className="text-sm font-medium text-white">Font</div>
             <div className="font-semibold text-dsl-purple-700 text-sm cursor-pointer">
               SourceSansPro
             </div>
           </div>
           <div className={clsx(widget && "flex items-center gap-x-[10px]")}>
             <div
-              className={clsx("text-sm font-medium ", widget ? "" : "mb-1.5")}
+              className={clsx(
+                "text-sm font-medium text-white",
+                widget ? "" : "mb-1.5",
+              )}
             >
               Style
             </div>
@@ -81,16 +84,18 @@ export const CssSection = ({ widget }: { widget?: boolean }) => {
                 className="p-2 bg-white bg-opacity-15 rounded"
                 color="secondary"
               >
-                <ItalicFontIcon width={20} height={20} />
+                <ItalicFontIcon width={20} height={20} color="white" />
               </button>
               <button className="p-2 bg-white bg-opacity-15 rounded">
-                <UnderlineFontIcon width={20} height={20} />
+                <UnderlineFontIcon width={20} height={20} color="white" />
               </button>
             </div>
           </div>
           <div className="flex gap-3">
             <div>
-              <div className="text-sm mb-1.5 font-medium">Front size:</div>
+              <div className="text-sm mb-1.5 font-medium text-white">
+                Front size:
+              </div>
               <NumberInput
                 onDecreaseClick={onFrontSizeDecrease}
                 onIncreaseClick={onFrontSizeIncrease}
@@ -102,7 +107,9 @@ export const CssSection = ({ widget }: { widget?: boolean }) => {
               />
             </div>
             <div className="flex flex-col items-start pr-6">
-              <div className="text-sm mb-1.5 font-medium">Front color:</div>
+              <div className="text-sm mb-1.5 font-medium text-white">
+                Front color:
+              </div>
               <ColorPicker
                 position="bottom-right"
                 value={frontColor}
@@ -123,7 +130,9 @@ export const CssSection = ({ widget }: { widget?: boolean }) => {
             size="sm"
           />
           <div className={clsx(widget && "flex gap-x-[14px] items-center")}>
-            <div className="text-sm font-medium mb-1.5">Fill Type Color:</div>
+            <div className="text-sm font-medium mb-1.5 text-white">
+              Fill Type Color:
+            </div>
             <ColorPicker
               position={widget ? "top" : "bottom-left"}
               value={backgroundFillTypeColor}

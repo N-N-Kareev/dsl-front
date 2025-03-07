@@ -6,7 +6,7 @@ import { componentsOptions } from '@/app/dashboards/[id]/components/Sidebar/comp
 import { Select } from '@/src/components/UI/Select/Select';
 import { Button } from '@/src/components/UI/Button/Button';
 import { Input } from '@/src/components/UI/Input/Input';
-import {Textarea} from "@/src/components/UI/Textarea/Textarea";
+import { Textarea } from '@/src/components/UI/Textarea/Textarea';
 
 export const ComponentsSection: React.FC = () => {
   const [activeOption, setActiveOption] = React.useState(componentsOptions[0]);
@@ -18,40 +18,62 @@ export const ComponentsSection: React.FC = () => {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-4">
+      <div className='flex justify-between items-center mb-4'>
         <Select
-          color="primary"
-          size="sm"
+          color='primary'
+          size='sm'
           options={componentsOptions}
           activeOption={activeOption}
           onChange={onOptionChange}
         ></Select>
         <div>
-          <Button icon={DetailedIcon} size="sm" />
+          <Button
+            icon={DetailedIcon}
+            size='sm'
+          />
         </div>
       </div>
-      <Formik initialValues={{}} onSubmit={() => {}}>
+      <Formik
+        initialValues={{}}
+        onSubmit={() => {}}
+      >
         {({ handleSubmit }) => (
           <form onSubmit={handleSubmit}>
-            <div className="flex flex-col gap-3 mb-6">
-              <Input label="Name" placeholder="Enter name" />
+            <div className='flex flex-col gap-3 mb-6'>
+              <Input
+                label='Name'
+                placeholder='Enter name'
+              />
               <div>
-                <div className="flex justify-between items-center gap-2 cursor-pointer mb-1" onClick={onDataToggle}>
-                  <div className="flex  items-center gap-1 ">
+                <div
+                  className='flex justify-between items-center gap-2 cursor-pointer mb-1'
+                  onClick={onDataToggle}
+                >
+                  <div className='flex  items-center gap-1 '>
                     <div>Data</div>
-                    <CalendarIcon width={19} height={18} />
+                    <CalendarIcon
+                      width={19}
+                      height={18}
+                    />
                   </div>
                   <div className={classNames({ '-rotate-90': !isDataOpen })}>
-                    <ShevronDownIcon width={18} height={18} />
+                    <ShevronDownIcon
+                      width={18}
+                      height={18}
+                      color='white'
+                    />
                   </div>
                 </div>
-                {isDataOpen ? <Textarea placeholder="Enter data" /> : null}
+                {isDataOpen ? <Textarea placeholder='Enter data' /> : null}
               </div>
-              <Input label="Selector" placeholder="Enter selector" />
+              <Input
+                label='Selector'
+                placeholder='Enter selector'
+              />
             </div>
-            <div className="flex justify-end">
+            <div className='flex justify-end'>
               <div>
-                <Button type="submit">Save</Button>
+                <Button type='submit'>Save</Button>
               </div>
             </div>
           </form>

@@ -13,9 +13,14 @@ import { useDispatch } from "react-redux";
 interface WidgetTemplateGridProps {
   widget: any;
   cellSize: number;
+  handleSetHoveredWidgetId: (id: string) => void;
 }
 
-const WidgetTemplateGrid = ({ widget, cellSize }: WidgetTemplateGridProps) => {
+const WidgetTemplateGrid = ({
+  widget,
+  cellSize,
+  handleSetHoveredWidgetId,
+}: WidgetTemplateGridProps) => {
   const { isFullscreenMode } = useAppSelector((state) => state.common);
   const { controls } = useDashboardAnimationContext();
   const dispatch = useDispatch();
@@ -54,28 +59,40 @@ const WidgetTemplateGrid = ({ widget, cellSize }: WidgetTemplateGridProps) => {
   }
 
   return (
-    <>
+    <button
+      onClick={() => {
+        handleSetHoveredWidgetId(widget.id);
+      }}
+      style={{
+        width: "100%",
+        height: "100%",
+        zIndex: 100,
+      }}
+    >
       {widget?.htmlRootUrl || templateHTMl.htmlRootUrl ? (
-        <iframe
-          key={widget.id}
-          className={classNames({ "z-30": isFullscreenMode }, "absolute")}
-          src={widget?.htmlRootUrl ?? templateHTMl.htmlRootUrl}
-          style={{
-            left: widget.x * cellSize,
-            top: widget.y * cellSize,
-            maxWidth: "100vw",
-            maxHeight: "100vh",
-            width: isFullscreenMode
-              ? widget.w * cellSize + 15
-              : widget.w * cellSize,
-            height: widget.h * cellSize,
-          }}
-        />
+        <div style={{ pointerEvents: "none" }}>
+          <iframe
+            key={widget.id}
+            className={classNames({ "z-30": isFullscreenMode }, "absolute")}
+            src={widget?.htmlRootUrl ?? templateHTMl.htmlRootUrl}
+            style={{
+              // border: "2px solid green",
+              left: widget.x * cellSize,
+              top: widget.y * cellSize,
+              maxWidth: "100vw",
+              maxHeight: "100vh",
+              width: isFullscreenMode
+                ? widget.w * cellSize + 15
+                : widget.w * cellSize,
+              height: widget.h * cellSize,
+            }}
+          />
+        </div>
       ) : (
         <Loading />
       )}
-    </>
+    </button>
   );
 };
 
-export default memo(WidgetTemplateGrid);
+export default WidgetTemplateGrid;

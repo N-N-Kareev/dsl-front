@@ -63,7 +63,7 @@ const StorageSql = ({ row, draggedItem, setDraggedItem }: StorageSqlProps) => {
             "absolute top-[5px] left-[10px]",
           )}
         >
-          <ShevronDownIcon width={18} height={18} />
+          <ShevronDownIcon width={18} height={18} color="white" />
         </div>
         <BarChartOutlineIcon width={24} height={24} />
         <TypographyMontserrat600 sx={{ fontSize: "16px" }}>
