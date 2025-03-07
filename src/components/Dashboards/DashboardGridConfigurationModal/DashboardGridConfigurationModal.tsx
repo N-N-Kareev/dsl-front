@@ -1,11 +1,11 @@
-import React from 'react';
-import { CrossIcon } from '@/assets/icons';
-import { Formik } from 'formik';
-import { useDispatch } from 'react-redux';
-import { updateDashboardScaleConfigurationSchema } from '@/src/components/Dashboards/DashboardGridConfigurationModal/validation';
-import {appActions} from "@/src/store/slices/app.slice";
-import { Input } from '@/src/components/UI/Input/Input';
-import { Button } from '@/src/components/UI/Button/Button';
+import React from "react";
+import { CrossIcon } from "@/assets/icons";
+import { Formik } from "formik";
+import { useDispatch } from "react-redux";
+import { updateDashboardScaleConfigurationSchema } from "@/src/components/Dashboards/DashboardGridConfigurationModal/validation";
+import { appActions } from "@/src/store/slices/app.slice";
+import { Input } from "@/src/components/UI/Input/Input";
+import { Button } from "@/src/components/UI/Button/Button";
 
 interface FormValues {
   rows: number;
@@ -19,12 +19,13 @@ interface DashboardGridConfigurationModalProps {
   onSubmit?: (values: FormValues) => void;
 }
 
-export const DashboardGridConfigurationModal: React.FC<DashboardGridConfigurationModalProps> = ({
-  initialValues = {} as FormValues,
-  onSubmit,
-}) => {
+export const DashboardGridConfigurationModal: React.FC<
+  DashboardGridConfigurationModalProps
+> = ({ initialValues = {} as FormValues, onSubmit }) => {
   const dispatch = useDispatch();
   const close = () => {
+    console.log("close");
+
     dispatch(appActions.clearModalContent());
   };
 
@@ -32,7 +33,7 @@ export const DashboardGridConfigurationModal: React.FC<DashboardGridConfiguratio
     if (onSubmit) {
       onSubmit(values);
     }
-    close();
+    dispatch(appActions.clearModalContent());
   };
 
   return (
@@ -55,7 +56,7 @@ export const DashboardGridConfigurationModal: React.FC<DashboardGridConfiguratio
                 name="rows"
                 label="Number of rows"
                 value={values.rows}
-                onInput={(e) => setFieldValue('rows', e.currentTarget.value)}
+                onInput={(e) => setFieldValue("rows", e.currentTarget.value)}
                 placeholder="Enter number of rows"
                 type="number"
                 error={errors.rows}
@@ -64,7 +65,7 @@ export const DashboardGridConfigurationModal: React.FC<DashboardGridConfiguratio
                 name="columns"
                 label="Number of Columns"
                 value={values.columns}
-                onInput={(e) => setFieldValue('columns', e.currentTarget.value)}
+                onInput={(e) => setFieldValue("columns", e.currentTarget.value)}
                 placeholder="Enter number of Columns"
                 type="number"
                 error={errors.columns}
@@ -78,7 +79,9 @@ export const DashboardGridConfigurationModal: React.FC<DashboardGridConfiguratio
                 name="heigth"
                 label="Heigth"
                 value={values.modalHeight}
-                onInput={(e) => setFieldValue('modalHeight', e.currentTarget.value)}
+                onInput={(e) =>
+                  setFieldValue("modalHeight", e.currentTarget.value)
+                }
                 placeholder="Enter heigth"
                 type="number"
                 error={errors.modalHeight}
@@ -87,7 +90,9 @@ export const DashboardGridConfigurationModal: React.FC<DashboardGridConfiguratio
                 name="width"
                 label="Width"
                 value={values.modalWidth}
-                onInput={(e) => setFieldValue('modalWidth', e.currentTarget.value)}
+                onInput={(e) =>
+                  setFieldValue("modalWidth", e.currentTarget.value)
+                }
                 placeholder="Enter width"
                 type="number"
                 error={errors.modalWidth}

@@ -82,7 +82,7 @@ export const Button: React.FC<ButtonProps> = ({
       <button
         ref={buttonRef}
         {...props}
-        className={classNames("flex items-center gap-2 rounded-md", {
+        className={classNames("flex items-center gap-2 rounded-md text-white", {
           "justify-start text-left": align === "left",
           "justify-center text-center": align === "center",
           "justify-end text-right": align === "right",

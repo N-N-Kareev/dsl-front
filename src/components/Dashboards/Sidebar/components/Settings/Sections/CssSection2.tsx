@@ -83,10 +83,10 @@ export const CssSection2: React.FC = () => {
                 className="p-2 bg-white bg-opacity-15 rounded"
                 color="secondary"
               >
-                <ItalicFontIcon width={20} height={20} />
+                <ItalicFontIcon width={20} height={20} color="white" />
               </button>
               <button className="p-2 bg-white bg-opacity-15 rounded">
-                <UnderlineFontIcon width={20} height={20} />
+                <UnderlineFontIcon width={20} height={20} color="white" />
               </button>
             </div>
           </div>

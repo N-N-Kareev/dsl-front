@@ -1,17 +1,19 @@
-'use client';
+"use client";
 
-import CodeMirror from '@uiw/react-codemirror';
-import { javascript } from '@codemirror/lang-javascript';
-import React, { SetStateAction, useCallback } from 'react';
+import CodeMirror from "@uiw/react-codemirror";
+import { javascript } from "@codemirror/lang-javascript";
+import { html } from "@codemirror/lang-html";
+import { css } from "@codemirror/lang-css";
+import React, { SetStateAction, useCallback } from "react";
 
-import { ViewUpdate } from '@codemirror/view';
+import { ViewUpdate } from "@codemirror/view";
 
-import { Box, Stack } from '@mui/material';
-import { jsCodeTheme } from './CustomThemes/CodeMirrorJsTheme';
-import { htmlCodeTheme } from './CustomThemes/CodeMirrorHtmlTheme';
-import { cssCodeTheme } from './CustomThemes/CodeMirrorCssTheme';
-import { WidgetTemplateDraft } from '@/src/store/counter/widgetTemplateDraftSlice';
-import { WidgetTemplateFileContent } from '@/src/store/counter/widgetTemplateFilesSlice';
+import { Box, Stack } from "@mui/material";
+import { jsCodeTheme } from "./CustomThemes/CodeMirrorJsTheme";
+import { htmlCodeTheme } from "./CustomThemes/CodeMirrorHtmlTheme";
+import { cssCodeTheme } from "./CustomThemes/CodeMirrorCssTheme";
+import { WidgetTemplateDraft } from "@/src/store/counter/widgetTemplateDraftSlice";
+import { WidgetTemplateFile } from "@/src/store/counter/widgetTemplateFilesSlice";
 
 const CodeMirrorComponent = ({
   language,
@@ -24,7 +26,7 @@ const CodeMirrorComponent = ({
   setHtmlContent,
   visualistation,
   widgetTemplateDraft,
-  widgetTemplateFiles
+  widgetTemplateFiles,
 }: {
   language: string;
   tiled: boolean;
@@ -36,7 +38,7 @@ const CodeMirrorComponent = ({
   setHtmlContent: React.Dispatch<SetStateAction<string>>;
   visualistation: string;
   widgetTemplateDraft?: WidgetTemplateDraft;
-  widgetTemplateFiles?: WidgetTemplateFileContent;
+  widgetTemplateFiles?: WidgetTemplateFile[];
 }) => {
   const onChangeJs = useCallback((val: string, viewUpdate: ViewUpdate) => {
     setJsContent(val);
@@ -52,11 +54,11 @@ const CodeMirrorComponent = ({
   return (
     <Box
       sx={{
-        padding: tiled || language === 'Visualization' ? '0' : '20px 0 0 0 ',
-        height: '100%'
+        padding: tiled || language === "Visualization" ? "0" : "20px 0 0 0 ",
+        height: "100%",
       }}
     >
-      {editorType === 'text/javascript' && (
+      {editorType === "text/javascript" && (
         <CodeMirror
           value={codeInFile}
           extensions={[javascript({ jsx: true })]}
@@ -66,56 +68,56 @@ const CodeMirrorComponent = ({
             fixedHeight !== undefined
               ? fixedHeight
               : tiled
-                ? 'calc(calc(100vh - 335px) / 2)'
-                : 'calc(100vh - 405px)'
+                ? "calc(calc(100vh - 335px) / 2)"
+                : "calc(100vh - 405px)"
           }
         />
       )}
-      {editorType === 'text/html' && (
+      {editorType === "text/html" && (
         <CodeMirror
           value={codeInFile}
           theme={htmlCodeTheme}
           onChange={onChangeHtml}
-          extensions={[]}
+          extensions={[html()]}
           height={
             fixedHeight !== undefined
               ? fixedHeight
               : tiled
-                ? 'calc(calc(100vh - 335px) / 2)'
-                : 'calc(100vh - 405px)'
+                ? "calc(calc(100vh - 335px) / 2)"
+                : "calc(100vh - 405px)"
           }
         />
       )}
-      {editorType === 'text/css' && (
+      {editorType === "text/css" && (
         <CodeMirror
           value={codeInFile}
           theme={cssCodeTheme}
           onChange={onChangeCss}
-          extensions={[]}
+          extensions={[css()]}
           height={
             fixedHeight !== undefined
               ? fixedHeight
               : tiled
-                ? 'calc(calc(100vh - 335px) / 2)'
-                : 'calc(100vh - 405px)'
+                ? "calc(calc(100vh - 335px) / 2)"
+                : "calc(100vh - 405px)"
           }
         />
       )}
-      {language === 'Visualization' && (
+      {language === "Visualization" && (
         <Stack
-          flexDirection={'row'}
+          flexDirection={"row"}
           sx={{
-            width: '100%',
-            height: '100%',
-            overflow: 'hidden'
+            width: "100%",
+            height: "100%",
+            overflow: "hidden",
           }}
         >
           <iframe
-            height={'100%'}
-            width={'100%'}
+            height={"100%"}
+            width={"100%"}
             src={visualistation}
-            onLoad={() => console.log('wait')}
-            style={{ border: 'none' }}
+            onLoad={() => console.log("wait")}
+            style={{ border: "none" }}
           ></iframe>
         </Stack>
       )}

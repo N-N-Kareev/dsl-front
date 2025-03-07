@@ -22,6 +22,8 @@ export const ComponentsSection: React.FC = () => {
   const [departmentId, setDepartmentId] = useState<string>("");
   const [openCreateComponetModal, setOpenCreateComponetModal] = useState(false);
 
+  console.log("settings", settings?.widgetTemplateId);
+
   const searchParams = useSearchParams();
 
   useEffect(() => {

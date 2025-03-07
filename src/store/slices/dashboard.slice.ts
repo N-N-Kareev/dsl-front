@@ -173,6 +173,10 @@ export const dashboardSlice = createSlice({
     setTempDashboard(state, action: PayloadAction<IDraftDashboard | null>) {
       state.tempDashboard = action.payload;
     },
+    clearTempDashboard(state) {
+      state.tempDashboard = null;
+      state.createdDashboard = null;
+    },
     setDashboard(state, action: PayloadAction<IDashboard | null>) {
       state.dashboard = action.payload;
     },

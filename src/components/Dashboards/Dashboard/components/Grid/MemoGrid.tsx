@@ -206,14 +206,16 @@ const Grid: React.FC<ICanvasGridProps> = ({
   };
 
   const onOpenTransitionToPageOrModal = () => {
-    dispatch(appActions.openToolbarSettings(widgets[0].widgetTemplateId));
-    dispatch(
-      appActions.setToolbarOrder({
-        type: "list",
-      }),
-    );
-    dispatch(appActions.openTransition(true));
-    dispatch(appActions.openTransitionToPageOrModal(true));
+    if (widgets) {
+      dispatch(appActions.openToolbarSettings(widgets[0].widgetTemplateId));
+      dispatch(
+        appActions.setToolbarOrder({
+          type: "list",
+        }),
+      );
+      dispatch(appActions.openTransition(true));
+      dispatch(appActions.openTransitionToPageOrModal(true));
+    }
   };
 
   const onStorageConnect = useCallback(() => {
@@ -334,6 +336,21 @@ const Grid: React.FC<ICanvasGridProps> = ({
     widgets,
   ]);
 
+  const handleSetHoveredWidgetId = (id: string) => {
+    if (widgets && id) {
+      const findWidget = widgets.find((item) => item.id === id);
+      if (findWidget) {
+        dispatch(appActions.openToolbarSettings(findWidget.widgetTemplateId));
+      }
+      dispatch(
+        appActions.setToolbarOrder({
+          type: "list",
+        }),
+      );
+      dispatch(appActions.setToolbarSettingsSection("components"));
+    }
+  };
+
   return (
     <>
       <PerfectScrollbar
@@ -343,31 +360,18 @@ const Grid: React.FC<ICanvasGridProps> = ({
           width: adjustedWidth + 15,
           overflow: "hidden",
         }}
-        onClick={() => {
-          console.log("click");
-          if (widgets) {
-            dispatch(
-              appActions.openToolbarSettings(widgets[0].widgetTemplateId),
-            );
-            dispatch(
-              appActions.setToolbarOrder({
-                type: "list",
-              }),
-            );
-            dispatch(appActions.setToolbarSettingsSection("css"));
-          }
-        }}
       >
-        <canvas
+        {/* <canvas
           className="relative border-r-dsl-gray-900 z-10"
           id="grid"
-        ></canvas>
+        ></canvas> */}
         {gridClass?.cellSize &&
           widgets.map((widget: any) => (
             <WidgetTemplateGrid
               key={widget.id}
               widget={widget}
               cellSize={cellSize}
+              handleSetHoveredWidgetId={handleSetHoveredWidgetId}
             />
           ))}
         {coordsMenu && (
@@ -439,4 +443,4 @@ const Grid: React.FC<ICanvasGridProps> = ({
   );
 };
 
-export const MemoGrid = React.memo(Grid);
+export const MemoGrid = Grid;
