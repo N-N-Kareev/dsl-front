@@ -206,14 +206,16 @@ const Grid: React.FC<ICanvasGridProps> = ({
   };
 
   const onOpenTransitionToPageOrModal = () => {
-    dispatch(appActions.openToolbarSettings(widgets[0].widgetTemplateId));
-    dispatch(
-      appActions.setToolbarOrder({
-        type: "list",
-      }),
-    );
-    dispatch(appActions.openTransition(true));
-    dispatch(appActions.openTransitionToPageOrModal(true));
+    if (widgets) {
+      dispatch(appActions.openToolbarSettings(widgets[0].widgetTemplateId));
+      dispatch(
+        appActions.setToolbarOrder({
+          type: "list",
+        }),
+      );
+      dispatch(appActions.openTransition(true));
+      dispatch(appActions.openTransitionToPageOrModal(true));
+    }
   };
 
   const onStorageConnect = useCallback(() => {
@@ -344,7 +346,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
           overflow: "hidden",
         }}
         onClick={() => {
-          console.log("click");
           if (widgets) {
             dispatch(
               appActions.openToolbarSettings(widgets[0].widgetTemplateId),
