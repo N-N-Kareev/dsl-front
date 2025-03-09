@@ -237,6 +237,10 @@ const WidgetsTable = ({
                           fontSize: "16px",
                           width: "100%",
                           color: "white",
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          maxWidth: "150px",
                         }}
                         noWrap
                       >
