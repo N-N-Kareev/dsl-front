@@ -191,6 +191,15 @@ const WidgetEditorOptions = ({
             Add Mapping Inputs
           </TypographyMontserrat500>
         </OptionsMenuItem>
+        <OptionsMenuItem
+          onClick={() => {
+            console.log("Click on Create a Configuration");
+          }}
+        >
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+            Create a Configuration
+          </TypographyMontserrat500>
+        </OptionsMenuItem>
       </Menu>
     </Box>
   );
