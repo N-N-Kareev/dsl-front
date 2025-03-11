@@ -6,7 +6,6 @@ import { WrapperBox, ContentWrapper } from "@/src/styles/muiStyledGlobal";
 import { ReactNode, useState } from "react";
 import { Stack } from "@mui/material";
 import CustomizedSnackbars from "../Snackbar/Snackbar";
-import { Sidebar } from "../SidebarTest/Sidebar";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { Modal } from "../Modal/Modal";
 import { MainSidebar } from "../SideBarUPD/MainSidebar";
@@ -50,11 +49,6 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
 
   return (
     <WrapperBox>
-      {/* <Sidebar
-        pathname={pathname}
-        barOpen={barOpen}
-        setBarOpen={setBarOpen}
-      /> */}
       <MainSidebar
         pathname={pathname}
         barOpen={barOpen}

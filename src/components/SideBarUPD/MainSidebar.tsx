@@ -8,18 +8,17 @@ import {
 } from "@/src/styles/muiStyledGlobal";
 import { IconButton } from "@mui/material";
 import { Stack } from "@mui/system";
-import { useState, useEffect, SetStateAction } from "react";
+import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 
 import { State } from "@/src/store/initialState";
 import { getDashboardsForDepartment } from "@/src/requests/getDashboardsForDepartment";
 import { Dashboard } from "@/src/store/counter/dashboardsSlice";
-import { useSearchParams } from "next/navigation";
 import AddDepartmentModal from "../AllModals/AddDepartmentModal/AddDepartmentModal";
 import SliceItemSection, {
   MainSidebarElementsInteraface,
-} from "./components/SliceItemSections";
-import { SidebarItems } from "./components/SidebarElements";
+} from "../SideBarUPD/components/SliceItemSections";
+import { SidebarItems } from "../SideBarUPD/components/SidebarElements";
 export interface DashboardsWithDepartment {
   departmentId: string;
   content: Dashboard[];

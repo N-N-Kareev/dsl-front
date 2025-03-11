@@ -53,7 +53,6 @@ const DynamicItems = ({
   const [groupedItems, setGroupedItems] = useState<
     MainSidebarElementsInteraface[]
   >([]);
-
   useEffect(() => {
     const updatedItems = items.map((item) => {
       if (item.children && item.children.length > 0) {

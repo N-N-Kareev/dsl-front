@@ -104,13 +104,11 @@ export const DataSection: React.FC<DataSectionProps> = () => {
             onDragStart={() => onDragStart(storage)}
             onDragEnd={onDragEnd}
           >
-            {/* {isOrderGrid ? ( */}
             <span className="whitespace-nowrap text-ellipsis overflow-hidden ">
               {storage.name.length > 15
                 ? `${storage.name.slice(0, 12)}...`
                 : storage.name}
             </span>
-            {/* ) : undefined} */}
           </Button>
         ))}
       </div>
