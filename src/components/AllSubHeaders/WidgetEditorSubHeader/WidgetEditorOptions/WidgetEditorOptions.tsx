@@ -45,6 +45,13 @@ const WidgetEditorOptions = ({
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
   const [optionsMenuItems, setOptionsMenuItems] = useState<
     OptionsMenuItemType[]
   >([
@@ -98,13 +105,6 @@ const WidgetEditorOptions = ({
       },
     },
   ]);
-
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
 
   const [openedOption, setOpenedOption] = useState<string | null>(null);
 
@@ -200,10 +200,11 @@ const WidgetEditorOptions = ({
         }}
         elevation={0}
       >
-        {optionsMenuItems.map((optionsMenuItem) => {
-          return (
-            <>
+        {optionsMenuItems.map(
+          (optionsMenuItem: OptionsMenuItemType, index: number) => {
+            return (
               <OptionsMenuItem
+                key={index}
                 onClick={optionsMenuItem.action}
                 disabled={optionsMenuItem.disabled || false}
               >
@@ -217,10 +218,9 @@ const WidgetEditorOptions = ({
                   />
                 )}
               </OptionsMenuItem>
-              ;
-            </>
-          );
-        })}
+            );
+          },
+        )}
       </Menu>
     </Box>
   );
