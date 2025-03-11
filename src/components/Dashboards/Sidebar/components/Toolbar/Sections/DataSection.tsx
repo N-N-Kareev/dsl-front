@@ -45,12 +45,7 @@ export const DataSection: React.FC<DataSectionProps> = () => {
   };
 
   return (
-    <div
-      className={classNames(
-        // { "border-b": isOrderList },
-        "flex flex-col gap-2 pt-3 pb-5",
-      )}
-    >
+    <div className={classNames("flex flex-col gap-2 pt-3 pb-5")}>
       <h3
         className="text-center font-semibold text-xs"
         style={{ marginRight: isOrderGrid ? "13px" : "" }}
@@ -58,7 +53,14 @@ export const DataSection: React.FC<DataSectionProps> = () => {
         Data
       </h3>
 
-      <div className="flex flex-col gap-1">
+      <div
+        className="flex flex-col gap-1"
+        style={{
+          minHeight: "100px",
+          maxHeight: isOrderGrid ? "52vh" : "46vh",
+          overflowY: "auto",
+        }}
+      >
         {groupedStorages.map((groupStorage) => (
           <Group
             key={groupStorage.groupId}
@@ -71,6 +73,11 @@ export const DataSection: React.FC<DataSectionProps> = () => {
                 { "items-center": isOrderList },
                 "flex flex-col gap-1",
               )}
+              style={{
+                minHeight: "100px",
+                maxHeight: "50vh",
+                overflowY: "auto",
+              }}
             >
               {groupStorage.storages.map((storage) => (
                 <Button
