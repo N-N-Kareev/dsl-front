@@ -2,14 +2,23 @@
 
 import OptionsOpenIcon from "@/public/icons/scriptEditor/OptionsOpen.icon";
 import { OptionsMenuItem } from "@/src/styles/muiEditorStyles";
-import { Button, Menu } from "@mui/material";
-import { Box } from "@mui/system";
+import { Button, Menu, Theme } from "@mui/material";
+import { Box, SxProps } from "@mui/system";
 import React, { useState } from "react";
 import DisplaysOption from "./DisplaysOption/DisplaysOption";
 import WidgetConfigurationModal from "../../../AllModals/WidgetConfigurationModal/WidgetConfigurationModal";
 import { WidgetInfoModal } from "@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { Props } from "./interfaces";
+
+type OptionsMenuItemType = {
+  content: string;
+  styles?: SxProps<Theme> | undefined;
+  typographyStyles?: SxProps<Theme> | undefined;
+  disabled?: boolean;
+  displaedOptions?: boolean;
+  action?: () => void;
+};
 
 const WidgetEditorOptions = ({
   openMappingEditor,
@@ -35,6 +44,60 @@ const WidgetEditorOptions = ({
 }: Props) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
+
+  const [optionsMenuItems, setOptionsMenuItems] = useState<
+    OptionsMenuItemType[]
+  >([
+    {
+      content: "Info",
+      styles: undefined,
+      typographyStyles: { fontSize: "14px" },
+      action: () => setOpenInfoModal(true),
+    },
+    {
+      content: "Configuration",
+      styles: undefined,
+      typographyStyles: { fontSize: "14px" },
+      action: () => {
+        setOpenedOption("Configuration");
+      },
+    },
+    {
+      content: "Versions",
+      styles: undefined,
+      disabled: true,
+      typographyStyles: { fontSize: "14px" },
+    },
+    {
+      content: "Displays",
+      styles: undefined,
+      typographyStyles: { fontSize: "14px" },
+      displaedOptions: true,
+    },
+    {
+      content: "Remove",
+      styles: undefined,
+      typographyStyles: { fontSize: "14px" },
+      action: () => onDelete(),
+    },
+    {
+      content: "Add Mapping Inputs",
+      styles: undefined,
+      typographyStyles: { fontSize: "14px" },
+      action: () => {
+        handleClose();
+        openMappingEditor();
+      },
+    },
+    {
+      content: "Create a Configuration",
+      styles: undefined,
+      typographyStyles: { fontSize: "14px" },
+      action: () => {
+        console.log("Click on Create a Configuration");
+      },
+    },
+  ]);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -137,69 +200,27 @@ const WidgetEditorOptions = ({
         }}
         elevation={0}
       >
-        <OptionsMenuItem
-          onClick={() => {
-            setOpenInfoModal(true);
-          }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-            Info
-          </TypographyMontserrat500>
-        </OptionsMenuItem>
-        <OptionsMenuItem
-          onClick={() => {
-            setOpenedOption("Configuration");
-          }}
-        >
-          <Box
-            sx={{
-              justifyContent: "start",
-              width: "100%",
-            }}
-          >
-            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-              Configuration
-            </TypographyMontserrat500>
-          </Box>
-        </OptionsMenuItem>
-        <OptionsMenuItem disabled>
-          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-            Versions
-          </TypographyMontserrat500>
-        </OptionsMenuItem>
-        <OptionsMenuItem>
-          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-            Displays
-          </TypographyMontserrat500>
-          <DisplaysOption
-            displaysOption={displaysOption}
-            setDisplaysOption={setDisplaysOption}
-          />
-        </OptionsMenuItem>
-        <OptionsMenuItem onClick={onDelete}>
-          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-            Remove
-          </TypographyMontserrat500>
-        </OptionsMenuItem>
-        <OptionsMenuItem
-          onClick={() => {
-            handleClose();
-            openMappingEditor();
-          }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-            Add Mapping Inputs
-          </TypographyMontserrat500>
-        </OptionsMenuItem>
-        <OptionsMenuItem
-          onClick={() => {
-            console.log("Click on Create a Configuration");
-          }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-            Create a Configuration
-          </TypographyMontserrat500>
-        </OptionsMenuItem>
+        {optionsMenuItems.map((optionsMenuItem) => {
+          return (
+            <>
+              <OptionsMenuItem
+                onClick={optionsMenuItem.action}
+                disabled={optionsMenuItem.disabled || false}
+              >
+                <TypographyMontserrat500 sx={optionsMenuItem.typographyStyles}>
+                  {optionsMenuItem.content}
+                </TypographyMontserrat500>
+                {optionsMenuItem.displaedOptions && (
+                  <DisplaysOption
+                    displaysOption={displaysOption}
+                    setDisplaysOption={setDisplaysOption}
+                  />
+                )}
+              </OptionsMenuItem>
+              ;
+            </>
+          );
+        })}
       </Menu>
     </Box>
   );
