@@ -24,8 +24,8 @@ import { TemplatesIcon } from "@/public/icons/Templates.icon";
 import { TwoDocs } from "@/public/icons/TwoDocs.icon";
 import { WidgetsIcon } from "@/public/icons/Widgets.icon";
 import { Department } from "@/src/store/counter/departmentsSlice";
-import { DashboardsWithDepartment } from "./Sidebar";
 import { Role } from "@/src/store/counter/roleSlice";
+import { DashboardsWithDepartment } from "../MainSidebar";
 
 export interface SidebarElementsInteraface {
   href: string;

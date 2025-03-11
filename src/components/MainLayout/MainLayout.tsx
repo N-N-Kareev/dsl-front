@@ -1,14 +1,15 @@
-'use client';
+"use client";
 
-import { Header } from '@/src/components/Header/Header';
+import { Header } from "@/src/components/Header/Header";
 
-import { WrapperBox, ContentWrapper } from '@/src/styles/muiStyledGlobal';
-import { ReactNode, useState } from 'react';
-import { Stack } from '@mui/material';
-import CustomizedSnackbars from '../Snackbar/Snackbar';
-import { Sidebar } from '../SidebarTest/Sidebar';
-import {useAppSelector} from "@/src/hooks/typedAsyncThunk";
-import { Modal } from '../Modal/Modal';
+import { WrapperBox, ContentWrapper } from "@/src/styles/muiStyledGlobal";
+import { ReactNode, useState } from "react";
+import { Stack } from "@mui/material";
+import CustomizedSnackbars from "../Snackbar/Snackbar";
+import { Sidebar } from "../SidebarTest/Sidebar";
+import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { Modal } from "../Modal/Modal";
+import { MainSidebar } from "../SideBarUPD/MainSidebar";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -20,36 +21,41 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
   const { modalContent } = useAppSelector((state) => state.common);
 
   const openSearchPath = [
-    '/activities',
-    '/script_editor',
-    '/script_editor/logs',
-    '/scripts_library',
-    '/my_profile/activities'
+    "/activities",
+    "/script_editor",
+    "/script_editor/logs",
+    "/scripts_library",
+    "/my_profile/activities",
   ];
 
   const useDepartmentMenuPath = [
-    '/employee',
-    '/general',
-    '/scripts',
-    '/widgets',
-    '/dashboards',
-    '/storage_list',
-    '/access_settings'
+    "/employee",
+    "/general",
+    "/scripts",
+    "/widgets",
+    "/dashboards",
+    "/storage_list",
+    "/access_settings",
   ];
 
   const addDepartmentButtonPath = [
-    '/general',
-    '/dashboards',
-    '/employee',
-    '/scripts',
-    '/widgets',
-    '/storage_list',
-    '/access_settings'
+    "/general",
+    "/dashboards",
+    "/employee",
+    "/scripts",
+    "/widgets",
+    "/storage_list",
+    "/access_settings",
   ];
 
   return (
     <WrapperBox>
-      <Sidebar
+      {/* <Sidebar
+        pathname={pathname}
+        barOpen={barOpen}
+        setBarOpen={setBarOpen}
+      /> */}
+      <MainSidebar
         pathname={pathname}
         barOpen={barOpen}
         setBarOpen={setBarOpen}
@@ -62,10 +68,10 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
           addDepartmentButton={addDepartmentButtonPath.includes(pathname)}
         />
         <Stack
-          flexDirection={'column'}
+          flexDirection={"column"}
           sx={{
-            height: 'calc(100vh - 81px)',
-            width: '100%'
+            height: "calc(100vh - 81px)",
+            width: "100%",
           }}
         >
           <CustomizedSnackbars>{children}</CustomizedSnackbars>

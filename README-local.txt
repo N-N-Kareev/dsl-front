@@ -29,7 +29,7 @@ reverted to Header and SideBar with no errors: 473d7c8d4f85a113ff4770ae398ef25f4
 Структура веток для 3-ого спринта:
 
 
-    SP3-name_of_task-type
+    SP3-number_of_task-type
      \         \        \ ____ {type of the task}  - feature( new ) / bugfix / refactor
       \         \
        \         \___ { name } - Brief_description_of_the_task (lower_case)
