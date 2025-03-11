@@ -76,7 +76,6 @@ const WidgetTemplateGrid = ({
             className={classNames({ "z-30": isFullscreenMode }, "absolute")}
             src={widget?.htmlRootUrl ?? templateHTMl.htmlRootUrl}
             style={{
-              // border: "2px solid green",
               left: widget.x * cellSize,
               top: widget.y * cellSize,
               maxWidth: "100vw",

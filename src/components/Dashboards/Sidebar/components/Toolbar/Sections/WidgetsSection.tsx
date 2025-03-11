@@ -52,8 +52,6 @@ export const WidgetsSection: React.FC = () => {
       "8768cd4d-463e-41e1-a981-0236109da7c8",
     );
 
-    console.log(css);
-
     dispatch(
       appActions.setToolbarOrder({
         type: "list",
