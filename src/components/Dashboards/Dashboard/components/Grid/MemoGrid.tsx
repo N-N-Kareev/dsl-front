@@ -92,6 +92,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
     draggingStorage,
     tempDashboard,
   } = useAppSelector((state) => state.dashboard);
+
   useEffect(() => {
     if (tempDashboard) {
       localStorage.setItem("dashboardDraftId", tempDashboard.draftId);
@@ -109,7 +110,11 @@ const Grid: React.FC<ICanvasGridProps> = ({
     w: number,
     h: number,
   ) => {
-    if (!draggingWidgetRef.current) return;
+    if (!draggingWidgetRef.current) {
+      console.log("!draggingWidgetRef.current");
+
+      return;
+    }
     const dashboardDraftId = localStorage.getItem("dashboardDraftId") || "";
 
     const content = await createWidgetDraftRequest(
@@ -352,94 +357,104 @@ const Grid: React.FC<ICanvasGridProps> = ({
   };
 
   return (
-    <>
-      <PerfectScrollbar
-        className="relative overflow-y-auto"
-        style={{
-          maxHeight: adjustedHeight + 15,
-          width: adjustedWidth + 15,
-          overflow: "hidden",
-        }}
-      >
-        {/* <canvas
-          className="relative border-r-dsl-gray-900 z-10"
-          id="grid"
-        ></canvas> */}
-        {gridClass?.cellSize &&
-          widgets.map((widget: any) => (
-            <WidgetTemplateGrid
-              key={widget.id}
-              widget={widget}
-              cellSize={cellSize}
-              handleSetHoveredWidgetId={handleSetHoveredWidgetId}
-            />
-          ))}
-        {coordsMenu && (
-          <Menu
-            onClose={() => {
-              setCoordsMenu(null);
-              setShowPopup(undefined);
-              setSwitchDashboard(undefined);
-            }}
-            open
-            anchorReference="anchorPosition"
-            anchorPosition={{
-              left: coordsMenu.x,
-              top: coordsMenu.y,
-            }}
-            sx={{
-              "& .MuiPaper-root": {
-                backgroundColor: "#10161C",
-                borderRadius: "10px",
-                border: "1px solid white",
-                width: "250px",
-                pt: "0",
-              },
-            }}
-            elevation={0}
-          >
-            <OptionsMenuItem onClick={onRemoveWidget} sx={{ height: "40px" }}>
-              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                Delete
-              </TypographyMontserrat500>
-            </OptionsMenuItem>
-            <OptionsMenuItem sx={{ height: "40px" }}>
-              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                Connect to Flowchart
-              </TypographyMontserrat500>
-            </OptionsMenuItem>
-            <OptionsMenuItem onClick={onStorageConnect} sx={{ height: "40px" }}>
-              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                Connect to Storage
-              </TypographyMontserrat500>
-            </OptionsMenuItem>
-            <OptionsMenuItem onClick={onOpenComponents} sx={{ height: "40px" }}>
-              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                Components
-              </TypographyMontserrat500>
-            </OptionsMenuItem>
-            <OptionsMenuItem
-              onClick={onOpenTransitionToPageOrModal}
-              sx={{ height: "40px" }}
-            >
-              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                Transition to Page/Modal
-              </TypographyMontserrat500>
-            </OptionsMenuItem>
-          </Menu>
-        )}
-        {coordsHover && (
-          <RectLoading
-            height={coordsHover.height}
-            width={coordsHover.width}
-            status={coordsHover.status}
-            x={coordsHover.x}
-            widgetName={draggingWidgetRef?.current?.name ?? undefined}
-            y={coordsHover.y}
+    // <div
+    //   className="relative overflow-y-auto"
+    //   style={{
+    //     maxHeight: adjustedHeight + 15,
+    //     width: adjustedWidth + 15,
+    //     // overflow: "hidden",
+    //     // pointerEvents: "none",
+    //   }}
+    // >
+    <PerfectScrollbar
+      className="relative overflow-y-auto"
+      style={{
+        maxHeight: adjustedHeight + 15,
+        width: adjustedWidth + 15,
+        overflow: "hidden",
+        // pointerEvents: "none",
+      }}
+    >
+      <canvas
+        className="relative border-r-dsl-gray-900 z-10"
+        id="grid"
+        style={{ pointerEvents: "all" }}
+      ></canvas>
+      {gridClass?.cellSize &&
+        widgets.map((widget: any) => (
+          <WidgetTemplateGrid
+            key={widget.id}
+            widget={widget}
+            cellSize={cellSize}
+            handleSetHoveredWidgetId={handleSetHoveredWidgetId}
           />
-        )}
-      </PerfectScrollbar>
-    </>
+        ))}
+      {coordsMenu && (
+        <Menu
+          onClose={() => {
+            setCoordsMenu(null);
+            setShowPopup(undefined);
+            setSwitchDashboard(undefined);
+          }}
+          open
+          anchorReference="anchorPosition"
+          anchorPosition={{
+            left: coordsMenu.x,
+            top: coordsMenu.y,
+          }}
+          sx={{
+            "& .MuiPaper-root": {
+              backgroundColor: "#10161C",
+              borderRadius: "10px",
+              border: "1px solid white",
+              width: "250px",
+              pt: "0",
+            },
+          }}
+          elevation={0}
+        >
+          <OptionsMenuItem onClick={onRemoveWidget} sx={{ height: "40px" }}>
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              Delete
+            </TypographyMontserrat500>
+          </OptionsMenuItem>
+          <OptionsMenuItem sx={{ height: "40px" }}>
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              Connect to Flowchart
+            </TypographyMontserrat500>
+          </OptionsMenuItem>
+          <OptionsMenuItem onClick={onStorageConnect} sx={{ height: "40px" }}>
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              Connect to Storage
+            </TypographyMontserrat500>
+          </OptionsMenuItem>
+          <OptionsMenuItem onClick={onOpenComponents} sx={{ height: "40px" }}>
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              Components
+            </TypographyMontserrat500>
+          </OptionsMenuItem>
+          <OptionsMenuItem
+            onClick={onOpenTransitionToPageOrModal}
+            sx={{ height: "40px" }}
+          >
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              Transition to Page/Modal
+            </TypographyMontserrat500>
+          </OptionsMenuItem>
+        </Menu>
+      )}
+      {coordsHover && (
+        <RectLoading
+          height={coordsHover.height}
+          width={coordsHover.width}
+          status={coordsHover.status}
+          x={coordsHover.x}
+          widgetName={draggingWidgetRef?.current?.name ?? undefined}
+          y={coordsHover.y}
+        />
+      )}
+    </PerfectScrollbar>
+    //  </div>
   );
 };
 
