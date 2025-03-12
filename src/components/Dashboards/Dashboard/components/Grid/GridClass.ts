@@ -7,6 +7,8 @@ import React from "react";
 import toast from "react-hot-toast";
 import { IEvent, Object as FabricObject } from "fabric/fabric-impl";
 import { DashboardWidget } from "@/src/store/slices/dashboard.slice";
+import { store } from "@/src/store/store";
+import { appActions } from "@/src/store/slices/app.slice";
 
 type Obj = {
   left: number;
@@ -51,6 +53,7 @@ export class GridClass {
   private _columns: number = 2;
   private _rows: number = 2;
   private _draggingWidgetCords: IDraggingWidgetCords;
+  private clickTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     canvas: fabric.Canvas,
@@ -69,11 +72,45 @@ export class GridClass {
       y: 0,
     };
 
-    this._canvas.on("mouse:dblclick", (e) => {
-      if (e.target) {
-        this._onSetCoords({ x: e.e.x, y: e.e.y }, e.target?.data);
-      } else this._onSetCoords(null, null);
+    this._canvas.on("mouse:down", (e) => {
+      if (this.clickTimeout) {
+        clearTimeout(this.clickTimeout);
+        this.clickTimeout = null;
+        return;
+      }
+
+      this.clickTimeout = setTimeout(() => {
+        this.clickTimeout = null;
+
+        if (e.target && "data" in e.target && e.target.data?.id) {
+          const findWidget = this._widgets.find(
+            (item) => item.id === e.target?.data.id,
+          );
+
+          if (findWidget) {
+            store.dispatch(
+              appActions.openToolbarSettings(findWidget.widgetTemplateId),
+            );
+            store.dispatch(appActions.setToolbarOrder({ type: "list" }));
+            store.dispatch(appActions.setToolbarSettingsSection("components"));
+          }
+        }
+      }, 250);
     });
+
+    this._canvas.on("mouse:dblclick", (e) => {
+      if (this.clickTimeout) {
+        clearTimeout(this.clickTimeout);
+        this.clickTimeout = null;
+      }
+
+      if (e.target && "data" in e.target) {
+        this._onSetCoords({ x: e.e.x, y: e.e.y }, e.target.data);
+      } else {
+        this._onSetCoords(null, null);
+      }
+    });
+
     this._canvas.on("dragover", (e) => {
       return this.onDragOverHandle(e, draggingWidgetRef);
     });
