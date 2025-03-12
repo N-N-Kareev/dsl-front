@@ -7,7 +7,7 @@ import React, {
   useState,
 } from "react";
 import { fabric } from "fabric";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import {
   GridClass,
   IObjectCords,
@@ -29,6 +29,11 @@ import ComponentsModal from "@/src/components/AllModals/ComponentsModal/Componen
 import { appActions } from "@/src/store/slices/app.slice";
 import { useCounter } from "usehooks-ts";
 import { createWidgetDraftRequest } from "@/src/requests/Mapping/createWidgetDraftRequest";
+import { store } from "@/src/store/store";
+import { getWidgetTemplateMappingsAction } from "@/src/store/actions/getWidgetTemplateMappingsAction";
+import { getWidgetMappigsAction } from "@/src/store/actions/getWidgetMappigsAction";
+import { getMappingsWidget } from "@/src/requests/Mapping/getMappingsWidget";
+import { storagesAPI } from "@/src/store/api/storagesAPI";
 
 interface ICanvasGridProps {
   width: number;
@@ -92,6 +97,16 @@ const Grid: React.FC<ICanvasGridProps> = ({
     draggingStorage,
     tempDashboard,
   } = useAppSelector((state) => state.dashboard);
+
+  const [departmentId, setDepartmentId] = useState<string>("");
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const department = searchParams.get("departmentId");
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (tempDashboard) {
@@ -341,38 +356,19 @@ const Grid: React.FC<ICanvasGridProps> = ({
     widgets,
   ]);
 
-  const handleSetHoveredWidgetId = (id: string) => {
-    if (widgets && id) {
-      const findWidget = widgets.find((item) => item.id === id);
-      if (findWidget) {
-        dispatch(appActions.openToolbarSettings(findWidget.widgetTemplateId));
-      }
-      dispatch(
-        appActions.setToolbarOrder({
-          type: "list",
-        }),
-      );
-      dispatch(appActions.setToolbarSettingsSection("components"));
-    }
-  };
+  const { data: storages } = storagesAPI.useGetAllStoragesQuery(
+    { departmentId: departmentId ?? "" },
+    { skip: !departmentId },
+  );
 
   return (
-    // <div
-    //   className="relative overflow-y-auto"
-    //   style={{
-    //     maxHeight: adjustedHeight + 15,
-    //     width: adjustedWidth + 15,
-    //     // overflow: "hidden",
-    //     // pointerEvents: "none",
-    //   }}
-    // >
     <PerfectScrollbar
       className="relative overflow-y-auto"
       style={{
         maxHeight: adjustedHeight + 15,
         width: adjustedWidth + 15,
         overflow: "hidden",
-        // pointerEvents: "none",
+        pointerEvents: "none",
       }}
     >
       <canvas
@@ -386,7 +382,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
             key={widget.id}
             widget={widget}
             cellSize={cellSize}
-            handleSetHoveredWidgetId={handleSetHoveredWidgetId}
           />
         ))}
       {coordsMenu && (
@@ -441,6 +436,31 @@ const Grid: React.FC<ICanvasGridProps> = ({
               Transition to Page/Modal
             </TypographyMontserrat500>
           </OptionsMenuItem>
+          <OptionsMenuItem
+            onClick={async () => {
+              const findWidget = widgets.find(
+                (widgetItem) => widgetItem.id === activeEl.id,
+              );
+              if (findWidget) {
+                const widgetMappings = await getMappingsWidget(findWidget.id);
+                if (widgetMappings.mappings) {
+                  const findStorage: any = storages?.content.find(
+                    (storageItem) =>
+                      storageItem.id === widgetMappings.mappings[0].storageId,
+                  );
+                  if (findStorage) {
+                    dispatch(dashboardActions.setCurrentStorage(findStorage));
+                    dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
+                  }
+                }
+              }
+            }}
+            sx={{ height: "40px" }}
+          >
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              Mapping
+            </TypographyMontserrat500>
+          </OptionsMenuItem>
         </Menu>
       )}
       {coordsHover && (
@@ -454,7 +474,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
         />
       )}
     </PerfectScrollbar>
-    //  </div>
   );
 };
 
