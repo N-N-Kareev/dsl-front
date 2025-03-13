@@ -32,6 +32,8 @@ const WidgetEditorOptions = ({
   checkName,
   onDelete,
   setCheckName,
+  publicOrAutorization,
+  setPublicOrAutorization,
 }: Props) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -80,6 +82,8 @@ const WidgetEditorOptions = ({
         setGroupName={setGroupName}
         isNew={isNew}
         handleSave={handleSave}
+        publicOrAutorization={publicOrAutorization}
+        setPublicOrAutorization={setPublicOrAutorization}
       />
       <Button
         id="widgetEditorOptions-btn"

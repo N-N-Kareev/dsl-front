@@ -1,26 +1,26 @@
-'use client';
+"use client";
 
-import { Stack, Typography } from '@mui/material';
-import { Box } from '@mui/system';
-import ScriptEditorOptions from './Buttons/ScriptEditorOptions/ScriptEditorOptions';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import { Stack, Typography } from "@mui/material";
+import { Box } from "@mui/system";
+import ScriptEditorOptions from "./Buttons/ScriptEditorOptions/ScriptEditorOptions";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import {
   BackMUIButton,
   MediumMUIButton,
-  SimpleMUIButton
-} from '@/src/styles/muiButtonStyles';
-import CopyIcon from '@/public/icons/scriptEditor/Copy.icon';
-import { useEffect, useState } from 'react';
-import { updateScriptDraft } from '@/src/requests/updateScriptDraft';
-import { useSelector } from 'react-redux';
-import { State } from '@/src/store/initialState';
-import { store } from '@/src/store/store';
-import { getScriptOne } from '@/src/store/actions/getScriptOne';
-import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
-import { SnackType } from '@/src/store/counter/snackBarSlice';
-import { ScriptEditorSubHeaderProps } from './interfaces';
-import { useRouter } from 'next/navigation';
-import { updateScriptFile } from '@/src/requests/updateScriptFile';
+  SimpleMUIButton,
+} from "@/src/styles/muiButtonStyles";
+import CopyIcon from "@/public/icons/scriptEditor/Copy.icon";
+import { useEffect, useState } from "react";
+import { updateScriptDraft } from "@/src/requests/updateScriptDraft";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
+import { store } from "@/src/store/store";
+import { getScriptOne } from "@/src/store/actions/getScriptOne";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { ScriptEditorSubHeaderProps } from "./interfaces";
+import { useRouter } from "next/navigation";
+import { updateScriptFile } from "@/src/requests/updateScriptFile";
 
 const ScriptEditorSubHeader = ({
   pageName,
@@ -30,12 +30,12 @@ const ScriptEditorSubHeader = ({
   setOpenInfoModal,
   isNew,
   scriptInfo,
-  scriptDraft
+  scriptDraft,
 }: ScriptEditorSubHeaderProps) => {
-  const [name, setName] = useState<string>('');
+  const [name, setName] = useState<string>("");
   const [checkName, setCheckName] = useState<boolean>(false);
 
-  const [description, setDescription] = useState<string>('');
+  const [description, setDescription] = useState<string>("");
   const scriptOne = useSelector((state: State) => state.scriptOne);
 
   useEffect(() => {
@@ -48,8 +48,8 @@ const ScriptEditorSubHeader = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scriptOne]);
 
-  const [groupId, setGroupId] = useState<string>('');
-  const [groupName, setGroupName] = useState<string>('');
+  const [groupId, setGroupId] = useState<string>("");
+  const [groupName, setGroupName] = useState<string>("");
 
   const groups = useSelector((state: State) => state.groups);
 
@@ -61,7 +61,7 @@ const ScriptEditorSubHeader = ({
     if (groups.content?.length && scriptDraft.groupId) {
       setGroupId(scriptDraft.groupId);
       const foundGroup = groups.content.find(
-        (group) => group.id === scriptDraft.groupId
+        (group) => group.id === scriptDraft.groupId,
       );
       if (foundGroup) {
         setGroupName(foundGroup.name);
@@ -75,18 +75,21 @@ const ScriptEditorSubHeader = ({
     if (!name) {
       setCheckName(true);
       store.dispatch(
-        openSnackBarAction(SnackType.warning, 'Enter a script name!', true)
+        openSnackBarAction(SnackType.warning, "Enter a script name!", true),
       );
     } else {
       setOpenInfoModal(false);
     }
   };
 
+  const [publicOrAutorization, setPublicOrAutorization] =
+    useState<boolean>(true);
+
   const handleSave = async () => {
     if (!name) {
       setCheckName(true);
       store.dispatch(
-        openSnackBarAction(SnackType.warning, 'Enter a script name!', true)
+        openSnackBarAction(SnackType.warning, "Enter a script name!", true),
       );
     } else {
       if (scriptDraft.draftId || scriptDraft.sourceId) {
@@ -95,20 +98,21 @@ const ScriptEditorSubHeader = ({
           scriptInfo?.name,
           scriptDraft.sourceId || scriptDraft.draftId,
           scriptInfo?.path,
-          scriptDraft.draftId
+          scriptDraft.draftId,
         );
         const id = await updateScriptDraft(
           name,
           scriptDraft.draftId,
           groupId,
-          description
+          publicOrAutorization,
+          description,
         );
         setOpenInfoModal(false);
         if (id?.sourceId) {
           store.dispatch(getScriptOne(id.sourceId));
         }
       } else {
-        console.log('пупупупу');
+        console.log("пупупупу");
       }
     }
   };
@@ -116,20 +120,20 @@ const ScriptEditorSubHeader = ({
   return (
     <Box
       sx={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '42px 40px 43px 40px'
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        padding: "42px 40px 43px 40px",
       }}
     >
-      <Stack sx={{ flexDirection: 'row' }}>
+      <Stack sx={{ flexDirection: "row" }}>
         <Typography
           sx={{
-            fontFamily: 'Montserrat',
-            fontSize: '32px',
-            fontWeight: '500',
-            color: '#FFFFFF',
-            marginRight: '42px'
+            fontFamily: "Montserrat",
+            fontSize: "32px",
+            fontWeight: "500",
+            color: "#FFFFFF",
+            marginRight: "42px",
           }}
         >
           {pageName}
@@ -144,7 +148,7 @@ const ScriptEditorSubHeader = ({
           setGroupName={setGroupName}
           name={name}
           setName={setName}
-          marginRight={'16px'}
+          marginRight={"16px"}
           description={description}
           setDescription={setDescription}
           isNew={isNew}
@@ -152,20 +156,19 @@ const ScriptEditorSubHeader = ({
           handleSave={handleSaveName}
           checkName={checkName}
           setCheckName={setCheckName}
+          publicOrAutorization={publicOrAutorization}
+          setPublicOrAutorization={setPublicOrAutorization}
         />
         <Box
           sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: '14px'
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "14px",
           }}
         ></Box>
       </Stack>
-      <Stack
-        flexDirection={'row'}
-        gap={'14px'}
-      >
+      <Stack flexDirection={"row"} gap={"14px"}>
         <SimpleMUIButton isicon>
           <CopyIcon />
         </SimpleMUIButton>
@@ -175,12 +178,12 @@ const ScriptEditorSubHeader = ({
             router.back();
           }}
         >
-          <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
+          <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
             Back
           </TypographyMontserrat500>
         </BackMUIButton>
         <MediumMUIButton onClick={handleSave}>
-          <TypographyMontserrat500 sx={{ color: 'white', fontSize: '16px' }}>
+          <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
             Save
           </TypographyMontserrat500>
         </MediumMUIButton>

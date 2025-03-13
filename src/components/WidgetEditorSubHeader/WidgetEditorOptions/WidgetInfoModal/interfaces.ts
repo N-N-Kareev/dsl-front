@@ -1,4 +1,4 @@
-import { GroupData } from '@/src/store/counter/groupSlice';
+import { GroupData } from "@/src/store/counter/groupSlice";
 
 export interface ModalProps {
   openModal: boolean;
@@ -18,4 +18,6 @@ export interface ModalProps {
   checkName: boolean;
   setCheckName: React.Dispatch<React.SetStateAction<boolean>>;
   handleSave: () => void;
+  publicOrAutorization: boolean;
+  setPublicOrAutorization: React.Dispatch<React.SetStateAction<boolean>>;
 }

@@ -143,7 +143,7 @@ export const ScriptsTable = ({
                       <GroupIcon />
                       <Link
                         href={sanitizePath(
-                          `/script_editor/logs?scriptId=${scriptItem.id}&departmentId=${departmentId}`,
+                          `/create_script/logs?scriptId=${scriptItem.id}&departmentId=${departmentId}`,
                         )}
                         style={{ textDecoration: "none" }}
                       >

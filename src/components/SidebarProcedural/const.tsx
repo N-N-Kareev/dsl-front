@@ -50,7 +50,7 @@
 //           position: 2,
 //         },
 //         {
-//           path: `/script_editor/?departmentId=${departmentItem.id}`,
+//           path: `/create_script/?departmentId=${departmentItem.id}`,
 //           icon: <AddDatabaseIcon />,
 //           title: "Create a script",
 //           position: 2,

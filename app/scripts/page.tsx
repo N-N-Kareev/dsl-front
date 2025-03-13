@@ -29,7 +29,7 @@ export default function Scripts(): JSX.Element {
   const instances = useSelector(
     (state: RooteState) => state.instances.instances
   );
-  console.log('instances::', instances);
+
   useEffect(() => {
     const department = searchParams.get('departmentId');
     if (department) {
@@ -54,8 +54,6 @@ export default function Scripts(): JSX.Element {
   const scriptsReduxData: ScriptsData = useSelector(
     (state: State) => state.scripts
   );
-
-  console.log('scriptsReduxData', scriptsReduxData);
 
   useEffect(() => {
     setFilteredData(scriptsReduxData.content);
@@ -82,7 +80,7 @@ export default function Scripts(): JSX.Element {
         filter={filter}
         setFilter={setFilter}
         customPadding='42px 40px 0px 40px'
-        createUrl={`/script_editor?departmentId=${departmentId}`}
+        createUrl={`/create_script?departmentId=${departmentId}`}
         groups={groups}
       />
       <Stack

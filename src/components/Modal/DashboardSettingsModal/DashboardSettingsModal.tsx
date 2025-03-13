@@ -14,6 +14,7 @@ import { CreateGroupModal } from "@/src/components/AllModals/CreateGroupModal/Cr
 import FileUI from "@/src/components/UI/File/FileUI";
 import { onImageEdit } from "@/src/helpers/file";
 import { IconButton } from "@mui/material";
+import PublicOrAutorization from "../../PublicOrAutorization/PublicOrAutorization";
 
 interface FormValues {
   name: string;
@@ -107,6 +108,9 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
     }
   }, [initialValues, groups]);
 
+  const [publicOrAutorization, setPublicOrAutorization] =
+    useState<boolean>(true);
+
   return (
     <div className="relative z-10 bg-custom-linear-gradient mx-auto p-6 rounded-xl border border-dsl-gray-800 max-w-lg w-full">
       <Formik
@@ -181,6 +185,12 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
                   }}
                 ></Select>
               </div>
+              <PublicOrAutorization
+                isColumn={true}
+                title="Dashboard"
+                publicOrAutorization={publicOrAutorization}
+                setPublicOrAutorization={setPublicOrAutorization}
+              />
               <div className="flex justify-end gap-3">
                 <div>
                   <Button onClick={close} color="secondary">

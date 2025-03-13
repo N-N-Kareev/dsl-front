@@ -1,10 +1,10 @@
-import { PayloadAction, ThunkAction } from '@reduxjs/toolkit';
-import { RooteState } from '../store';
-import { updateWidgetTemplateDraftRequest } from '@/src/requests/updateWidgetTemplateDraftRquest';
+import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";
+import { RooteState } from "../store";
+import { updateWidgetTemplateDraftRequest } from "@/src/requests/updateWidgetTemplateDraftRquest";
 import {
   WidgetTemplateDraft,
-  widgetTemplateDraftUpdate
-} from '../counter/widgetTemplateDraftSlice';
+  widgetTemplateDraftUpdate,
+} from "../counter/widgetTemplateDraftSlice";
 
 export const updateWidgetTemplateDraft =
   (
@@ -12,7 +12,8 @@ export const updateWidgetTemplateDraft =
     name: string,
     description: string,
     departmentId: string | null,
-    groupId: string
+    groupId: string,
+    publicOrAutorization: boolean,
   ): ThunkAction<
     void,
     RooteState,
@@ -26,7 +27,8 @@ export const updateWidgetTemplateDraft =
         name,
         description,
         departmentId,
-        groupId
+        groupId,
+        publicOrAutorization,
       );
 
       if (data !== null) {

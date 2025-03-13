@@ -17,7 +17,7 @@ import { Box, Grid, Stack } from '@mui/material';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { TabScriptItem } from '../script_editor/interfaces';
+import { TabScriptItem } from '../create_script/interfaces';
 
 export default function EditScript() {
   const [jsContent, setJsContent] = useState<string>('');
@@ -30,6 +30,7 @@ export default function EditScript() {
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
   const [groupId, setGroupId] = useState<string>('');
+  console.log('scriptDraft', scriptDraft);
 
   useEffect(() => {
     if (departmentId) {

@@ -1,4 +1,4 @@
-import { GroupData } from '@/src/store/counter/groupSlice';
+import { GroupData } from "@/src/store/counter/groupSlice";
 
 export interface Props {
   name: string;
@@ -21,4 +21,6 @@ export interface Props {
   setCheckName: React.Dispatch<React.SetStateAction<boolean>>;
   handleSave: () => void;
   onDelete: () => void;
+  publicOrAutorization: boolean;
+  setPublicOrAutorization: React.Dispatch<React.SetStateAction<boolean>>;
 }

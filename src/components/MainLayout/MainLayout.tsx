@@ -21,8 +21,8 @@ export const MainLayout = ({ children, pathname }: MainLayoutProps) => {
 
   const openSearchPath = [
     "/activities",
-    "/script_editor",
-    "/script_editor/logs",
+    "/create_script",
+    "/create_script/logs",
     "/scripts_library",
     "/my_profile/activities",
   ];
