@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import InfoIcon from '@/public/icons/scriptEditor/Info.icon';
-import OptionsOpenIcon from '@/public/icons/scriptEditor/OptionsOpen.icon';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
+import InfoIcon from "@/public/icons/scriptEditor/Info.icon";
+import OptionsOpenIcon from "@/public/icons/scriptEditor/OptionsOpen.icon";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 
-import { OptionsMenuItem } from '@/src/styles/muiEditorStyles';
-import { Button, Box, Menu } from '@mui/material';
-import { useEffect, useState } from 'react';
-import ScriptConfigurationModal from '../../../../AllModals/ScriptConfigurationModal/ScriptConfigurationModal';
-import { WidgetInfoModal } from '@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel';
-import { GroupData } from '@/src/store/counter/groupSlice';
+import { OptionsMenuItem } from "@/src/styles/muiEditorStyles";
+import { Button, Box, Menu } from "@mui/material";
+import { useEffect, useState } from "react";
+import ScriptConfigurationModal from "../../../../AllModals/ScriptConfigurationModal/ScriptConfigurationModal";
+import { WidgetInfoModal } from "@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel";
+import { GroupData } from "@/src/store/counter/groupSlice";
 
 const ScriptEditorSelect = ({
   marginRight,
@@ -27,7 +27,9 @@ const ScriptEditorSelect = ({
   isNew,
   handleSave,
   checkName,
-  setCheckName
+  setCheckName,
+  publicOrAutorization,
+  setPublicOrAutorization,
 }: {
   name: string;
   marginRight: string;
@@ -45,6 +47,8 @@ const ScriptEditorSelect = ({
   checkName: boolean;
   setCheckName: React.Dispatch<React.SetStateAction<boolean>>;
   handleSave: () => void;
+  publicOrAutorization: boolean;
+  setPublicOrAutorization: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -69,14 +73,14 @@ const ScriptEditorSelect = ({
 
   return (
     <Box sx={{ marginRight: `${marginRight}` }}>
-      {openedOption === 'Configuration' && (
+      {openedOption === "Configuration" && (
         <ScriptConfigurationModal
           openModal={true}
           handleCloseModal={handleOptionClose}
         />
       )}
       <WidgetInfoModal
-        groupType='SCRIPT'
+        groupType="SCRIPT"
         groupId={groupId}
         groups={groups}
         groupName={groupName}
@@ -93,59 +97,61 @@ const ScriptEditorSelect = ({
         handleSave={handleSave}
         checkName={checkName}
         setCheckName={setCheckName}
+        publicOrAutorization={publicOrAutorization}
+        setPublicOrAutorization={setPublicOrAutorization}
       />
       <Button
-        id='scriptEditorOptions-btn'
+        id="scriptEditorOptions-btn"
         onClick={handleClick}
-        aria-controls={open ? 'scriptEditorOptions-menu' : undefined}
-        aria-haspopup='true'
-        aria-expanded={open ? 'true' : undefined}
+        aria-controls={open ? "scriptEditorOptions-menu" : undefined}
+        aria-haspopup="true"
+        aria-expanded={open ? "true" : undefined}
         disableTouchRipple={true}
         sx={{
-          backgroundColor: 'rgba(16, 22, 28)',
-          height: '44px',
-          width: '202px',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 16px',
-          borderRadius: '6px',
-          '&:hover': {
-            backgroundColor: 'rgba(16, 22, 28)'
+          backgroundColor: "rgba(16, 22, 28)",
+          height: "44px",
+          width: "202px",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 16px",
+          borderRadius: "6px",
+          "&:hover": {
+            backgroundColor: "rgba(16, 22, 28)",
           },
-          '&:active': {
-            backgroundColor: 'rgba(16, 22, 28)'
-          }
+          "&:active": {
+            backgroundColor: "rgba(16, 22, 28)",
+          },
         }}
       >
         <TypographyMontserrat500
-          sx={{ textTransform: 'initial', fontSize: '14px' }}
+          sx={{ textTransform: "initial", fontSize: "14px" }}
         >
           Info
         </TypographyMontserrat500>
         <OptionsOpenIcon />
       </Button>
       <Menu
-        id='scriptEditorOptions-menu'
+        id="scriptEditorOptions-menu"
         anchorEl={anchorEl}
         anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'center'
+          vertical: "bottom",
+          horizontal: "center",
         }}
         transformOrigin={{
-          vertical: 'top',
-          horizontal: 'center'
+          vertical: "top",
+          horizontal: "center",
         }}
         open={open}
         onClose={handleClose}
-        MenuListProps={{ 'aria-labelledby': 'scriptEditorOptions-btn' }}
+        MenuListProps={{ "aria-labelledby": "scriptEditorOptions-btn" }}
         sx={{
-          '& .MuiPaper-root': {
-            backgroundColor: 'rgba(16, 22, 28)',
-            width: '190px',
-            borderRadius: '10px',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
-            padding: '6px 6px'
-          }
+          "& .MuiPaper-root": {
+            backgroundColor: "rgba(16, 22, 28)",
+            width: "190px",
+            borderRadius: "10px",
+            border: "1px solid rgba(255, 255, 255, 0.15)",
+            padding: "6px 6px",
+          },
         }}
         elevation={0}
       >
@@ -155,29 +161,29 @@ const ScriptEditorSelect = ({
             setOpenInfoModal(true);
           }}
         >
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Info
           </TypographyMontserrat500>
           <InfoIcon />
         </OptionsMenuItem>
         <OptionsMenuItem
           onClick={() => {
-            setOpenedOption('Configuration');
+            setOpenedOption("Configuration");
           }}
         >
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Configuration
           </TypographyMontserrat500>
           <InfoIcon />
         </OptionsMenuItem>
         <OptionsMenuItem disabled>
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Versions
           </TypographyMontserrat500>
           <InfoIcon />
         </OptionsMenuItem>
         <OptionsMenuItem disabled>
-          <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Remove
           </TypographyMontserrat500>
         </OptionsMenuItem>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { CrossIcon } from "@/assets/icons";
 import { Formik } from "formik";
 import { useDispatch } from "react-redux";
@@ -6,6 +6,8 @@ import { updateDashboardScaleConfigurationSchema } from "@/src/components/Dashbo
 import { appActions } from "@/src/store/slices/app.slice";
 import { Input } from "@/src/components/UI/Input/Input";
 import { Button } from "@/src/components/UI/Button/Button";
+import PublicOrAutorization from "../../PublicOrAutorization/PublicOrAutorization";
+import { SimpleMUIButton } from "@/src/styles/muiButtonStyles";
 
 interface FormValues {
   rows: number;
@@ -36,6 +38,9 @@ export const DashboardGridConfigurationModal: React.FC<
     dispatch(appActions.clearModalContent());
   };
 
+  const [publicOrAutorization, setPublicOrAutorization] =
+    useState<boolean>(true);
+
   return (
     <div className="relative z-10 bg-custom-linear-gradient mx-auto p-6 rounded-xl border border-dsl-gray-800 max-w-lg w-full">
       <Formik
@@ -48,10 +53,18 @@ export const DashboardGridConfigurationModal: React.FC<
             <div className="flex justify-between items-center mb-6">
               <div className="font-medium">Configuration grid</div>
               <div>
-                <Button onClick={close} size="sm" icon={CrossIcon} />
+                <SimpleMUIButton isicon verysmall onClick={close}>
+                  <CrossIcon color="white" />
+                </SimpleMUIButton>
               </div>
             </div>
             <div className="flex flex-col gap-6 mb-6">
+              <PublicOrAutorization
+                isColumn={false}
+                title="Dashboard"
+                publicOrAutorization={publicOrAutorization}
+                setPublicOrAutorization={setPublicOrAutorization}
+              />
               <Input
                 name="rows"
                 label="Number of rows"

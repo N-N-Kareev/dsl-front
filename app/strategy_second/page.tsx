@@ -26,7 +26,7 @@ import React, {
   useState
 } from 'react';
 import { useSelector } from 'react-redux';
-import { TabScriptItem } from '../script_editor/interfaces';
+import { TabScriptItem } from '../create_script/interfaces';
 
 const StrategySecondPage = () => {
   const [jsContent, setJsContent] = useState('');

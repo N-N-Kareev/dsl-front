@@ -1,4 +1,4 @@
-import { TabScriptItem } from "@/app/script_editor/interfaces";
+import { TabScriptItem } from "@/app/create_script/interfaces";
 import { addAssetFile } from "@/src/requests/addAssetFile";
 import { EAssetResourceType } from "@/types/apiTypes";
 import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";

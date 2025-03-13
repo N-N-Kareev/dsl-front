@@ -183,7 +183,7 @@ export const SidebarItems = (
                     departmentAccess === "WRITE"
                     ? [
                         {
-                          href: `/script_editor/?departmentId=${item.id}`,
+                          href: `/create_script/?departmentId=${item.id}`,
                           icon: <AddDatabaseIcon />,
                           title: "Create a script",
                           children: [],

@@ -99,6 +99,9 @@ const WidgetEditorSubHeader = ({
     }
   };
 
+  const [publicOrAutorization, setPublicOrAutorization] =
+    useState<boolean>(true);
+
   const handleSave = async () => {
     if (!name) {
       setCheckName(true);
@@ -161,6 +164,7 @@ const WidgetEditorSubHeader = ({
           description,
           departmentId,
           groupId,
+          publicOrAutorization,
         ),
       );
       setOpenInfoModal(false);
@@ -212,6 +216,8 @@ const WidgetEditorSubHeader = ({
           onDelete={onDelete}
           openMappingEditor={openMappingEditor}
           handleSave={handleSave}
+          publicOrAutorization={publicOrAutorization}
+          setPublicOrAutorization={setPublicOrAutorization}
         />
       </Stack>
       <Stack flexDirection={"row"} gap={"14px"}>

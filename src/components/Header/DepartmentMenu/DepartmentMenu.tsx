@@ -15,7 +15,7 @@ const privateWritePath = [
   "/widgets",
   "/dashboards",
   "/create_widget",
-  "/script_editor",
+  "/create_script",
 ];
 
 const DepartmentMenu = ({
