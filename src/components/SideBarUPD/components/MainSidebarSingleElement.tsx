@@ -12,6 +12,8 @@ import Link from "next/link";
 import { MainSidebarElementsInteraface } from "./SliceItemSections";
 import { useSearchParams } from "next/navigation";
 import MainSidebarChildren from "./MainSidebarChildren";
+import { useRouter } from "next/navigation";
+import { sanitizePath } from "@/src/helpers/basePrefix";
 
 const MainSidebarSingleElement = ({
   item,
@@ -27,9 +29,10 @@ const MainSidebarSingleElement = ({
   setOpenDepartmentModal: (state: boolean) => void;
 }) => {
   const [open, setOpen] = useState(false);
-  const isActive = pathname === item.href;
+  // const isActive = pathname === item.href;
   const depParams = useSearchParams();
   const departmentId = depParams.get("departmentId");
+  const router = useRouter();
 
   useEffect(() => {
     if (item.deparrmentId && item.deparrmentId === departmentId) {
@@ -42,9 +45,12 @@ const MainSidebarSingleElement = ({
       setOpenDepartmentModal(true);
       return;
     }
-
     if (item.children && item.children.length > 0) {
       setOpen(!open);
+    }
+    if (!item.children && item.href) {
+      console.log("item.href", item.href);
+      router.push(sanitizePath(item.href));
     }
   };
 
