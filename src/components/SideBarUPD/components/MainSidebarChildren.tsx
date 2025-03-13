@@ -10,6 +10,7 @@ import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import { useState } from "react";
 import Link from "next/link";
 import { MainSidebarElementsInteraface } from "./SliceItemSections";
+import { sanitizePath } from "@/src/helpers/basePrefix";
 
 const MainSidebarChildren = ({
   groupedItems,
@@ -35,7 +36,11 @@ const MainSidebarChildren = ({
           <Collapse in={openGroups[group.title]} timeout="auto" unmountOnExit>
             <Stack pl={4}>
               {group.children?.map((child, idx) => (
-                <Link key={idx} href={child.href || "#"} passHref>
+                <Link
+                  key={idx}
+                  href={child.href ? sanitizePath(child.href) : "#"}
+                  passHref
+                >
                   <ListItemButton>
                     {child.icon && <ListItemIcon>{child.icon}</ListItemIcon>}
                     <ListItemText primary={child.title} />
