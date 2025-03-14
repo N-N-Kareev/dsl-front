@@ -2,12 +2,23 @@ import { useState, useEffect } from "react";
 import { Stack } from "@mui/material";
 import { MainSidebarElementsInteraface } from "./SliceItemSections";
 import MainSidebarSingleElement from "./MainSidebarSingleElement";
+import { ScriptGroupIcon } from "../../../../public/icons/Groups/ScriptGroup";
+import { WidgetGroupIcon } from "../../../../public/icons/Groups/WidgetGroup";
+import { DashboardGroupIcon } from "../../../../public/icons/Groups/DashboardGroup";
+import { StorageGroupIcon } from "../../../../public/icons/Groups/StorageGroup";
+import { ComponentGroupIcon } from "../../../../public/icons/Groups/ComponentGroup";
+import { EDMGroupIcon } from "../../../../public/icons/Groups/EDMGroup";
+import { FlowChartGroupIcon } from "../../../../public/icons/Groups/FlowChartGroup";
+import { GroupIcon } from "../../../../public/icons/Groups/Group";
+import { PieChartIcon } from "@/public/icons/PieChart.icon";
 
 const categoryMapping: Record<string, string> = {
-  Tasks: "Task",
-  Documents: "Document",
+  Tasks: "EDM",
+  Documents: "EDM",
   Tags: "Metadata",
   Templates: "Components",
+  "Create a template": "Components",
+  Library: "Components",
   "Create a script": "Script",
   "List of scripts": "Script",
   "Create a widget": "Widget",
@@ -18,8 +29,6 @@ const categoryMapping: Record<string, string> = {
   Storage: "Storage",
   Strategy: "Strategy",
   "Strategy Second": "Strategy",
-  "Create a template": "Components",
-  Library: "Components",
 };
 
 // Функция группировки
@@ -35,6 +44,17 @@ const groupItemsByCategory = (items: MainSidebarElementsInteraface[]) => {
     },
     {} as Record<string, MainSidebarElementsInteraface[]>,
   );
+};
+
+const categoryIcons: Record<string, JSX.Element> = {
+  Components: <ComponentGroupIcon />,
+  Dashboard: <DashboardGroupIcon />,
+  EDM: <EDMGroupIcon />,
+  FlowChart: <FlowChartGroupIcon />,
+  Script: <ScriptGroupIcon />,
+  Storage: <StorageGroupIcon />,
+  Widget: <WidgetGroupIcon />,
+  Group: <GroupIcon />,
 };
 
 const DynamicItems = ({
@@ -53,6 +73,7 @@ const DynamicItems = ({
   const [groupedItems, setGroupedItems] = useState<
     MainSidebarElementsInteraface[]
   >([]);
+
   useEffect(() => {
     const updatedItems = items.map((item) => {
       if (item.children && item.children.length > 0) {
@@ -62,7 +83,7 @@ const DynamicItems = ({
           ([category, children]) =>
             ({
               title: category,
-              icon: <></>,
+              icon: categoryIcons[category] || <PieChartIcon />,
               children,
             }) as MainSidebarElementsInteraface,
         );
@@ -79,7 +100,7 @@ const DynamicItems = ({
   }, [items]);
 
   return (
-    <Stack flexDirection="column" gap={1}>
+    <Stack flexDirection="column">
       {groupedItems.map((item, index) => (
         <MainSidebarSingleElement
           key={index}

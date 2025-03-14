@@ -16,7 +16,7 @@ const StaticItems = ({
   setOpenDepartmentModal: (state: boolean) => void;
 }) => {
   return (
-    <Stack flexDirection="column" gap={1}>
+    <Stack flexDirection="column">
       {items.map((item, index) => (
         <MainSidebarSingleElement
           key={index}

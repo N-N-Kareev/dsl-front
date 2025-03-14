@@ -49,7 +49,6 @@ const MainSidebarSingleElement = ({
       setOpen(!open);
     }
     if (!item.children && item.href) {
-      console.log("item.href", item.href);
       router.push(sanitizePath(item.href));
     }
   };
@@ -57,11 +56,19 @@ const MainSidebarSingleElement = ({
   return (
     <>
       <ListItemButton onClick={handleClick} sx={{ pl: barOpen ? 2 : 1 }}>
-        {item.icon && <ListItemIcon>{item.icon}</ListItemIcon>}
+        {item.icon && (
+          <ListItemIcon sx={{ minWidth: "30px", mr: 1 }}>
+            {item.icon}
+          </ListItemIcon>
+        )}
         {barOpen && <ListItemText primary={item.title} />}
         {item.children &&
           item.children.length > 0 &&
-          (open ? <ExpandLessIcon /> : <ExpandMoreIcon />)}
+          (open ? (
+            <ExpandMoreIcon sx={{ transform: "rotate(-90deg)" }} />
+          ) : (
+            <ExpandMoreIcon />
+          ))}
       </ListItemButton>
 
       {item.children && item.children.length > 0 && (
