@@ -20,8 +20,6 @@ export const DashboardView = ({ create }: { create?: boolean }) => {
     }
   }, [create]);
 
-  console.log('view', view);
-
   return (
     <div className='flex h-full gap-2'>
       <div className='flex flex-col w-full shrink'>

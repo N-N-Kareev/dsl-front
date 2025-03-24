@@ -32,8 +32,6 @@ export const Grid: React.FC<ICanvasGridProps> = ({ width, height }) => {
   const { draggingWidgetTemplate, widgets, draggingStorage, tempDashboard } =
     useAppSelector((state) => state.dashboard);
 
-  console.log('tempDashboard', tempDashboard);
-
   useEffect(() => {
     if (tempDashboard) {
       localStorage.setItem('dashboardDraftId', tempDashboard.draftId);
