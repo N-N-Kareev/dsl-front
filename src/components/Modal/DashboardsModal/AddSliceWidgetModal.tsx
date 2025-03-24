@@ -44,8 +44,6 @@ export const AddSliceWidgetModal = ({
     dispatch(appActions.clearModalContent());
   };
 
-  console.log(widgets);
-
   const popoverButtons = [
     {
       title: "Remove",

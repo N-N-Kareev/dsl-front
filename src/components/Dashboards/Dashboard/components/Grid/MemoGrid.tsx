@@ -110,7 +110,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
     }
   }, [tempDashboard]);
 
-  const { toolbar } = useAppSelector((state) => state.common);
+  // const { toolbar } = useAppSelector((state) => state.common);
   const { data } = dashboardsAPI.useGetDashboardByIdQuery(params?.id as string);
   const [getWidgetComponents] = widgetsAPI.useGetWidgetComponentsMutation();
 
@@ -121,6 +121,8 @@ const Grid: React.FC<ICanvasGridProps> = ({
     w: number,
     h: number,
   ) => {
+    console.log("draggingWidgetRef.current", draggingWidgetRef.current);
+
     if (!draggingWidgetRef.current) {
       console.log("!draggingWidgetRef.current - No widget to add");
       return;
@@ -138,16 +140,13 @@ const Grid: React.FC<ICanvasGridProps> = ({
         draggingWidgetRef.current.cssClass,
         draggingWidgetRef.current.data,
       );
-      console.log("Widget draft created:", content);
-
       const widget = {
         id,
-        type: content.type,
+        type: content.type ?? "INFO_BLOCK",
         preferredWidth: content.preferredWidth,
         preferredHeight: content.preferredHeight,
         name: content.name,
         widgetTemplateId: content.widgetTemplateId ?? "",
-        widgetId: content.widgetId ?? "",
         sourceId: content.draftId,
         x,
         y,
@@ -243,10 +242,12 @@ const Grid: React.FC<ICanvasGridProps> = ({
   }, [activeEl, onStorage]);
 
   useEffect(() => {
-    if (activeEl?.widgetId || activeEl?.id) {
+    console.log("activeEl", activeEl);
+
+    if (activeEl?.id || activeEl?.id) {
       getWidgetComponents({
-        widgetId: activeEl?.widgetId || activeEl?.id,
-        variant: activeEl?.widgetId ? "widget_templates" : "widgets",
+        widgetId: activeEl?.id || activeEl?.id,
+        variant: activeEl?.id ? "widget_templates" : "widgets",
       })
         .unwrap()
         .then(({ content }) => {
@@ -287,7 +288,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
     grid.onUpdateWidgetHandle = onUpdateWidgetHandle;
     grid.onSetStorage = onSetStorage;
     grid.widgets = [...widgets];
-    console.log(" grid.widgets", grid.widgets);
     grid.init(adjustedWidth, columns, rows);
     setCellSize(grid.cellSize);
     setGridClass(grid);
@@ -296,28 +296,20 @@ const Grid: React.FC<ICanvasGridProps> = ({
   useEffect(() => {
     if (!create && data) {
       let { rows, columns } = data;
-      if (!widgets.length) {
-        initializeGrid(widgets.length + 1, columns + 1);
-      } else {
-        initializeGrid(widgets.length + 1, widgets.length + 1);
-      }
+      initializeGrid(rows + 1, columns + 1);
+
       if (createdDashboard?.rows) rows = Number(createdDashboard?.rows);
       if (createdDashboard?.columns)
         columns = Number(createdDashboard?.columns);
     } else if (create && createdDashboard?.rows && createdDashboard?.columns) {
       const rows = Number(createdDashboard?.rows);
       const columns = Number(createdDashboard?.columns);
-      if (!widgets.length) {
-        initializeGrid(rows, columns + 1);
-      } else {
-        initializeGrid(rows, widgets.length + 1);
-      }
+      initializeGrid(rows + 1, columns + 1);
     }
+    console.log("widgets", widgets);
 
-    if (gridClass && data) {
-      let { rows, columns } = data;
-
-      initializeGrid(rows, widgets.length + 1);
+    if (gridClass) {
+      gridClass.widgets = [...widgets];
     }
   }, [
     adjustedWidth,

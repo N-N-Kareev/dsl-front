@@ -61,6 +61,8 @@ export const WidgetsSection: React.FC = () => {
   };
 
   const onDragStart = (widget: IStorage) => {
+    console.log("widget Id::: drag-start", widget.id);
+
     dispatch(
       dashboardActions.setDraggingWidgetTemplate({
         ...widget,

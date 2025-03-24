@@ -113,13 +113,10 @@ export const dashboardSlice = createSlice({
       state,
       action: PayloadAction<Omit<IWidgetTemplate, "icon"> | null>,
     ) {
-      console.log("Setting draggingWidgetTemplate to:", action.payload);
       state.draggingWidgetTemplate = action.payload;
     },
     addWidget(state, action: PayloadAction<DashboardWidget>) {
-      console.log("Adding widget:", action.payload);
       state.widgets = [...state.widgets, action.payload];
-      console.log("Widgets after push:", state.widgets);
     },
     addWidgets(state, action: PayloadAction<DashboardWidget[]>) {
       state.widgets = action.payload;
