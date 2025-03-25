@@ -32,8 +32,6 @@ export const Dashboard = ({ create }: { create?: boolean }) => {
     (state) => state.dashboard,
   );
 
-  console.log("tempDashboard", tempDashboard);
-
   const gridWrapperRef = useRef<HTMLDivElement>(null);
   const [gridWidth, setGridWidth] = useState<number>(0);
   const [gridHeight, setGridHeight] = useState<number>(0);

@@ -24,8 +24,6 @@ export const ModalWidgets = ({
   const searchParams = useSearchParams();
   const { widgets } = useAppSelector((state) => state.dashboard);
 
-  console.log("widgets", widgets);
-
   useEffect(() => {
     const department = searchParams.get("departmentId");
     if (department) {

@@ -116,7 +116,7 @@ export const dashboardSlice = createSlice({
       state.draggingWidgetTemplate = action.payload;
     },
     addWidget(state, action: PayloadAction<DashboardWidget>) {
-      state.widgets.push(action.payload);
+      state.widgets = [...state.widgets, action.payload];
     },
     addWidgets(state, action: PayloadAction<DashboardWidget[]>) {
       state.widgets = action.payload;

@@ -16,8 +16,6 @@ interface WidgetTemplateGridProps {
 }
 
 const WidgetTemplateGrid = ({ widget, cellSize }: WidgetTemplateGridProps) => {
-  console.log("WidgetTemplateGrid", widget);
-
   const { isFullscreenMode } = useAppSelector((state) => state.common);
   const { controls } = useDashboardAnimationContext();
   const dispatch = useDispatch();
@@ -80,4 +78,4 @@ const WidgetTemplateGrid = ({ widget, cellSize }: WidgetTemplateGridProps) => {
   );
 };
 
-export default memo(WidgetTemplateGrid);
+export default WidgetTemplateGrid;
