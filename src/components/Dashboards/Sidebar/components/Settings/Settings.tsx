@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { MenuOpenIcon } from "@/assets/icons";
+import CloseIcon from "@mui/icons-material/Close";
 import { useDispatch } from "react-redux";
 import {
   nameToSectionMap,
@@ -8,10 +9,13 @@ import {
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { appActions } from "@/src/store/slices/app.slice";
 import { Select } from "@/src/components/UI/Select/Select";
+import { IconButton } from "@mui/material";
+import { ScriptList } from "../Toolbar/Sections/SidebarWidgets/SidebarComponents/ScriptList";
 
 export const Settings: React.FC = () => {
   const dispatch = useDispatch();
   const { settings } = useAppSelector((state) => state.common.toolbar);
+  const [isElementOpen, setElementOpen] = useState(false);
 
   if (!settings) return null;
 
@@ -19,14 +23,12 @@ export const Settings: React.FC = () => {
     dispatch(appActions.closeToolbarSettings());
   };
 
+  const onClose = () => {
+    setElementOpen(false);
+  };
+
   const onOptionChange = (option: any) => {
-    if (option.value === "components") {
-      dispatch(appActions.setToolbarSettingsSection("components"));
-    } else if (option.value === "css") {
-      dispatch(appActions.setToolbarSettingsSection("css"));
-    } else if (option.value === "filter") {
-      dispatch(appActions.setToolbarSettingsSection("filter"));
-    }
+    dispatch(appActions.setToolbarSettingsSection(option.value));
   };
 
   const Section = nameToSectionMap[settings.section];
@@ -36,22 +38,33 @@ export const Settings: React.FC = () => {
       className="p-4 bg-black bg-opacity-50 h-full"
       style={{ backgroundColor: "rgb(35, 40, 49)" }}
     >
-      <div className="flex gap-2 mb-6">
-        <button className="flex-shrink" onClick={onCloseClick}>
-          <MenuOpenIcon />
-        </button>
-        <div className="flex-grow text-center pr-8">Widgets</div>
-      </div>
-      <div className="relative z-40 mb-3">
-        <Select
-          onChange={onOptionChange}
-          options={sectionOptions}
-          activeOption={sectionOptions.find(
-            (s) => s.value === settings.section,
-          )}
-        />
-      </div>
-      <Section />
+      {isElementOpen ? (
+        <ScriptList onClose={() => setElementOpen(false)} />
+      ) : (
+        <>
+          <div className="flex gap-2 mb-6 items-center">
+            <button className="flex-shrink" onClick={onCloseClick}>
+              <MenuOpenIcon />
+            </button>
+            <div className="flex-grow text-center pr-8">Widgets</div>
+            {isElementOpen && (
+              <IconButton onClick={onClose} sx={{ color: "#ffffff" }}>
+                <CloseIcon />
+              </IconButton>
+            )}
+          </div>
+          <div className="relative z-40 mb-3">
+            <Select
+              onChange={onOptionChange}
+              options={sectionOptions}
+              activeOption={sectionOptions.find(
+                (s) => s.value === settings.section,
+              )}
+            />
+          </div>
+          <Section setIsScriptListOpen={setElementOpen} />
+        </>
+      )}
     </div>
   );
 };

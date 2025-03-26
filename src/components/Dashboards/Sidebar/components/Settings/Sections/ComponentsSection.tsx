@@ -17,7 +17,9 @@ import CreateComponentDraftModal from "@/src/components/AllModals/CreateComponen
 import ComponentsForm from "../components/ComponentsForm";
 import { updateComponentDraft } from "@/src/store/actions/updateComponentDraft";
 
-export const ComponentsSection: React.FC = () => {
+export const ComponentsSection: React.FC<{
+  setIsScriptListOpen: (value: boolean) => void;
+}> = ({ setIsScriptListOpen }) => {
   const { settings } = useAppSelector((state) => state.common.toolbar);
   const [departmentId, setDepartmentId] = useState<string>("");
   const [openCreateComponetModal, setOpenCreateComponetModal] = useState(false);
@@ -173,6 +175,7 @@ export const ComponentsSection: React.FC = () => {
         handleChangeData={handleChangeData}
         selector={selector}
         handleChangeSelector={handleChangeSelector}
+        setIsScriptListOpen={setIsScriptListOpen}
       />
       <Popover
         open={openModal}

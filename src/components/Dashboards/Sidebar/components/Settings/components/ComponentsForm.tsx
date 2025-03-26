@@ -16,6 +16,7 @@ const ComponentsForm = ({
   handleChangeData,
   selector,
   handleChangeSelector,
+  setIsScriptListOpen,
 }: {
   onSaveSetting: () => void;
   name: string;
@@ -24,6 +25,7 @@ const ComponentsForm = ({
   handleChangeData: (event: React.ChangeEvent<HTMLTextAreaElement>) => void;
   selector: string;
   handleChangeSelector: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  setIsScriptListOpen: (props: boolean) => void;
 }) => {
   const [isDataOpen, setIsDataOpen] = useState<boolean>(true);
   const onDataToggle = () => setIsDataOpen((prev) => !prev);
@@ -45,16 +47,23 @@ const ComponentsForm = ({
               onChange={(e) => handleChangeName(e)}
             />
             <div>
-              <div
-                className="flex justify-between items-center gap-2 cursor-pointer mb-1"
-                onClick={onDataToggle}
-              >
+              <div className="flex justify-between items-center gap-2 mb-1">
                 <div className="flex items-center gap-1 ">
                   <div>Data</div>
-                  <CalendarIcon width={19} height={18} />
+                  <div
+                    className="cursor-pointer"
+                    onClick={() => setIsScriptListOpen(true)}
+                  >
+                    <CalendarIcon width={19} height={18} />
+                  </div>
                 </div>
-                <div className={classNames({ "-rotate-90": !isDataOpen })}>
-                  <ShevronDownIcon width={18} height={18} color="white" />
+                <div className="cursor-pointer">
+                  <div
+                    onClick={onDataToggle}
+                    className={classNames({ "-rotate-90": !isDataOpen })}
+                  >
+                    <ShevronDownIcon width={18} height={18} color="white" />
+                  </div>
                 </div>
               </div>
               {isDataOpen ? (

@@ -61,12 +61,13 @@ export const ScriptList: React.FC<ScriptListProps> = ({ onClose }) => {
 
   return (
     <Stack
+      className="p-4 bg-black bg-opacity-50 h-full"
       sx={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
+        position: "relative",
+        top: -15,
+        left: -15,
+        width: "110%",
+        minHheight: "100%",
         backgroundColor: "#1a1d24",
         color: "#ffffff",
         padding: 3,
