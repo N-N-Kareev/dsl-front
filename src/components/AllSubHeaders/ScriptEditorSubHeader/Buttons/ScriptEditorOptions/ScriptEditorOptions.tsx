@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import ScriptConfigurationModal from "../../../../AllModals/ScriptConfigurationModal/ScriptConfigurationModal";
 import { WidgetInfoModal } from "@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel";
 import { GroupData } from "@/src/store/counter/groupSlice";
+import { useSearchParams, useRouter } from "next/navigation";
 
 const ScriptEditorSelect = ({
   marginRight,
@@ -51,7 +52,23 @@ const ScriptEditorSelect = ({
   setPublicOrAutorization: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [widgetTemplateId, setWidgetTemplateId] = useState<string>("");
+  const [departmentId, setDepartmentId] = useState<string>("");
   const open = Boolean(anchorEl);
+  const router = useRouter();
+
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const widgetId = searchParams.get("widgetTemplateId");
+    const depId = searchParams.get("departmentId");
+    if (widgetId) {
+      setWidgetTemplateId(widgetId);
+    }
+    if (depId) {
+      setDepartmentId(depId);
+    }
+  }, [searchParams]);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -186,6 +203,37 @@ const ScriptEditorSelect = ({
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Remove
           </TypographyMontserrat500>
+        </OptionsMenuItem>
+
+        <OptionsMenuItem
+          onClick={() => {
+            router.push(
+              `/create_a_flowchart_block?widgetTemplateId=${widgetTemplateId}&departmentId=${departmentId}`,
+            );
+          }}
+        >
+          <TypographyMontserrat500
+            sx={{
+              fontSize: "14px",
+              overflow: "hidden",
+              whiteSpace: "nowrap",
+              maxWidth: "120px",
+              position: "relative",
+              display: "block",
+              "&:hover span": {
+                animation: "marquee 5s linear infinite",
+              },
+              "@keyframes marquee": {
+                "0%": { transform: "translateX(100%)" },
+                "100%": { transform: "translateX(-100%)" },
+              },
+            }}
+          >
+            <span style={{ display: "inline-block", minWidth: "100%" }}>
+              Create a Flowchart Block
+            </span>
+          </TypographyMontserrat500>
+          <InfoIcon />
         </OptionsMenuItem>
       </Menu>
     </Box>
