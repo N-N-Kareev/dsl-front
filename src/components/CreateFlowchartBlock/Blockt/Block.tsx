@@ -167,7 +167,7 @@ export const Block = ({
               <InfoOutlinedIcon sx={{ fontSize: 18 }} />
             </div>
             {showTooltip && (
-              <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 bg-white text-gray-700 text-xs rounded shadow whitespace-nowrap z-50">
+              <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-black text-xs rounded shadow whitespace-nowrap z-50">
                 <TypographyMontserrat400>
                   {block.description ?? "Описание отсутствует"}
                 </TypographyMontserrat400>
