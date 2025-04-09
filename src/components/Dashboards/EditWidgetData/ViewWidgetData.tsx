@@ -13,7 +13,9 @@ interface EditWidgetDataProps {
 export const EditWidgetData: React.FC<EditWidgetDataProps> = ({
   widgetName,
 }) => {
-  const { currentStorage } = useAppSelector((state) => state.dashboard);
+  const { currentStorage, targetWidget } = useAppSelector(
+    (state) => state.dashboard,
+  );
   const [draggedItem, setDraggedItem] = useState<any | null>(null);
   const [openMenu, setOpenMenu] = useState<boolean>(false);
 
@@ -72,7 +74,7 @@ export const EditWidgetData: React.FC<EditWidgetDataProps> = ({
       >
         <Box>
           <TypographyMontserrat500 variant="h6" fontWeight={500} mb={0.5}>
-            {widgetName}
+            {targetWidget?.name}
           </TypographyMontserrat500>
           <TypographyMontserrat500 variant="body2" fontWeight={500}>
             Widget section

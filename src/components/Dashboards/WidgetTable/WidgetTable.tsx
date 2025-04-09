@@ -51,38 +51,40 @@ const WidgetTable = ({
   const [tableName, setTableName] = useState<string>();
   const [columnName, setColumnName] = useState<string>();
 
-  const { widgets, widgetTemplateMappings, widgetMappings } = useAppSelector(
-    (state) => state.dashboard,
-  );
+  const { widgets, widgetTemplateMappings, widgetMappings, targetWidget } =
+    useAppSelector((state) => state.dashboard);
 
   const [isOpenAxis, setIsOpenAxis] = useState<string[]>([]);
-
   const [isOpenWidgetTemplateMapping, setIsOpenWidgetTemplateMapping] =
     useState<string[]>([]);
   const [isOpenStylisation, setIsOpenStylisation] = useState<
     string | undefined
   >();
   const [isOpenFilter, setIsOpenFilter] = useState<string | undefined>();
-
   const [widgetTemplateDraftId, setWidgetTemplateDraftId] = useState("");
 
   useEffect(() => {
-    setIsOpenAxis(widgets.map((i) => i.id));
+    // Инициализируем только для targetWidget, если он есть
+    if (targetWidget) {
+      setIsOpenAxis([targetWidget.id]);
+    }
     if (widgetTemplateMappings) {
       setIsOpenWidgetTemplateMapping(
-        widgetTemplateMappings?.map((i) => i.draftId),
+        widgetTemplateMappings.map((i) => i.draftId),
       );
     }
-  }, [widgets, widgetTemplateMappings]);
+  }, [targetWidget, widgetTemplateMappings]);
 
   useEffect(() => {
-    store.dispatch(
-      getWidgetTemplateMappingsAction(
-        widgets[0].widgetTemplateId,
-        setWidgetTemplateDraftId,
-      ),
-    );
-  }, [widgets]);
+    if (targetWidget) {
+      store.dispatch(
+        getWidgetTemplateMappingsAction(
+          targetWidget.widgetTemplateId,
+          setWidgetTemplateDraftId,
+        ),
+      );
+    }
+  }, [targetWidget]);
 
   const handleDragOver = (
     index: string | undefined,
@@ -119,6 +121,9 @@ const WidgetTable = ({
     setDraggingOverIndex(undefined);
   };
 
+  // Фильтруем widgets, чтобы отображать только targetWidget
+  const filteredWidgets = targetWidget ? [targetWidget] : [];
+
   return (
     <Box
       sx={{
@@ -129,7 +134,7 @@ const WidgetTable = ({
         width: "100%",
       }}
     >
-      {widgets.map((axis, index) => (
+      {filteredWidgets.map((axis, index) => (
         <Box
           key={index}
           sx={{
@@ -289,7 +294,7 @@ const WidgetTable = ({
                               {(widgetTemplateMapping.required ||
                                 (widgetTemplateMapping.required &&
                                   widgetTemplateMapping.multiple &&
-                                  widgets.indexOf(axis) === 0)) && (
+                                  filteredWidgets.indexOf(axis) === 0)) && (
                                 <span style={{ color: "red" }}>*</span>
                               )}
                             </TypographyMontserrat600>
@@ -316,7 +321,6 @@ const WidgetTable = ({
                                   <TypographyMontserrat500
                                     sx={{ fontSize: "16px" }}
                                   >
-                                    {/* {widgetMappings.mappings[0].columnName} */}
                                     {filterWidgetMappings?.columnName}
                                   </TypographyMontserrat500>
                                 </Box>
@@ -373,12 +377,8 @@ const WidgetTable = ({
                                   onClick={() => {
                                     if (
                                       isOpenWidgetTemplateMapping.find(
-                                        (itm) => {
-                                          return (
-                                            itm ===
-                                            widgetTemplateMapping.draftId
-                                          );
-                                        },
+                                        (itm) =>
+                                          itm === widgetTemplateMapping.draftId,
                                       )
                                     ) {
                                       setIsOpenWidgetTemplateMapping((prev) => [
@@ -542,7 +542,6 @@ const WidgetTable = ({
                         />
                       </Box>
                     );
-                    // }
                   })}
                 </Box>
               )}
