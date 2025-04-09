@@ -82,6 +82,10 @@ interface DashboardState {
   widgetTemplateMappings: WidgetTemplateMappings[] | null;
   storageData: StorageData | null;
   dashboardDraftParameters: DashboardDraftParameters | null;
+  coordsMenu: { x: number; y: number } | null; // Добавлено для меню
+  activeEl: DashboardWidget | null; // Добавлено для активного элемента
+  dragOverWidgetId: string | null; // Добавлено для перетаскивания
+  targetWidget: DashboardWidget | null; // Добавлено для целевого виджета
 }
 
 const initialState: DashboardState = {
@@ -103,12 +107,29 @@ const initialState: DashboardState = {
   widgetTemplateMappings: null,
   storageData: null,
   dashboardDraftParameters: null,
+  coordsMenu: null,
+  activeEl: null,
+  dragOverWidgetId: null,
+  targetWidget: null,
 };
 
 export const dashboardSlice = createSlice({
   name: "dashboard",
   initialState,
   reducers: {
+    setCoordsMenu(state, action) {
+      state.coordsMenu = action.payload;
+    },
+    setActiveEl(state, action) {
+      state.activeEl = action.payload;
+    },
+    setDragOverWidgetId(state, action) {
+      state.dragOverWidgetId = action.payload;
+    },
+    linkStorageToWidget(state, action) {
+      const { widgetId, storageId } = action.payload;
+      console.log(`Linked storage ${storageId} to widget ${widgetId}`);
+    },
     setDraggingWidgetTemplate(
       state,
       action: PayloadAction<Omit<IWidgetTemplate, "icon"> | null>,
@@ -141,21 +162,11 @@ export const dashboardSlice = createSlice({
     clearWidgets(state) {
       state.widgets = [];
     },
-    setView(state, action: PayloadAction<ViewType>) {
-      state.view = action.payload;
-    },
     setPopup(state, action: PayloadAction<PopupProps | null>) {
       state.popup = action.payload;
     },
     setViewDashboardId(state, action: PayloadAction<string | null>) {
       state.viewDashboardId = action.payload;
-    },
-    setDraggingStorage(state, action: PayloadAction<IStorageTemp | null>) {
-      if (action.payload === null) {
-        state.currentStorage = state.draggingStorage;
-      }
-
-      state.draggingStorage = action.payload;
     },
     setComponents(state, action: PayloadAction<Component[]>) {
       state.components = action.payload;
@@ -237,6 +248,26 @@ export const dashboardSlice = createSlice({
       action: PayloadAction<DashboardDraftParameters | null>,
     ) {
       state.dashboardDraftParameters = action.payload;
+    },
+    setDraggingStorage: (state, action: PayloadAction<IStorageTemp | null>) => {
+      console.log("Redux - Setting draggingStorage:", action.payload);
+      state.draggingStorage = action.payload;
+    },
+    setView: (state, action: PayloadAction<ViewType>) => {
+      console.log("Redux - Setting view:", action.payload);
+      state.view = action.payload;
+    },
+    setTargetWidget: (state, action: PayloadAction<any>) => {
+      console.log("Redux - Setting targetWidget:", action.payload);
+      state.targetWidget = action.payload;
+    },
+    resetDraggingState: (state) => {
+      console.log("Redux - Resetting draggingStorage");
+      state.draggingStorage = null;
+    },
+    resetState: (state) => {
+      console.log("Redux - Resetting state");
+      return initialState;
     },
   },
 });

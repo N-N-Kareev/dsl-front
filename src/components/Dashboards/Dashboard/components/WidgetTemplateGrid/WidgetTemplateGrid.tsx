@@ -1,81 +1,66 @@
-import { useDashboardAnimationContext } from "@/src/components/Dashboards/Dashboard/DashboardAnimationContext";
-import { Loading } from "@/src/components/Loading/Loading";
-import { connectWebSocket } from "@/src/helpers/connectWebSocket";
-import { getQueryParams } from "@/src/helpers/getQueryParams";
+"use client";
+import React, { memo, useCallback, useState } from "react";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
-import { PopupProps } from "@/src/models/IDashboard";
 import { widgetsAPI } from "@/src/store/api/widgetsAPI";
-import { dashboardActions } from "@/src/store/slices/dashboard.slice";
-import classNames from "classnames";
-import React, { memo, useEffect } from "react";
-import { useDispatch } from "react-redux";
 
 interface WidgetTemplateGridProps {
   widget: any;
   cellSize: number;
 }
 
-const WidgetTemplateGrid = ({ widget, cellSize }: WidgetTemplateGridProps) => {
-  const { isFullscreenMode } = useAppSelector((state) => state.common);
-  const { controls } = useDashboardAnimationContext();
-  const dispatch = useDispatch();
-  const { dashboard } = useAppSelector((state) => state.dashboard);
-
-  const { data: templateHTMl } = widgetsAPI.useGetWidgetTemplateHTMLQuery({
-    widgetTemplateId: widget.widgetTemplateId ?? "",
-    sessionId: dashboard?.sessionId ?? "",
-  });
-
-  const switchDashboard = (newDashboardId: string) => {
-    dispatch(dashboardActions.setViewDashboardId(newDashboardId));
-    controls.start({ left: -1000, opacity: 0 }).then(() => {
-      controls.start({ left: 1000 }).then(() => {
-        controls.start({
-          left: "50%",
-          opacity: 1,
-        });
-      });
+const WidgetTemplateGrid = memo(
+  ({ widget, cellSize }: WidgetTemplateGridProps) => {
+    const [isDraggingOver, setIsDraggingOver] = useState(false);
+    const { dashboard } = useAppSelector((state) => state.dashboard);
+    const { data: templateHTMl } = widgetsAPI.useGetWidgetTemplateHTMLQuery({
+      widgetTemplateId: widget.widgetTemplateId ?? "",
+      sessionId: dashboard?.sessionId ?? "",
     });
-  };
 
-  const showWidgetInPopup = (popup: PopupProps) => {
-    dispatch(dashboardActions.setPopup(popup));
-  };
+    const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      setIsDraggingOver(true);
+    }, []);
 
-  useEffect(() => {
-    if (widget?.htmlRootUrl && isFullscreenMode) {
-      const { apiKey, sessionId } = getQueryParams(widget?.htmlRootUrl);
-      connectWebSocket(sessionId, apiKey, switchDashboard, showWidgetInPopup);
-    }
-  }, [widget?.htmlRootUrl, isFullscreenMode]);
+    const handleDragLeave = useCallback(
+      (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        setIsDraggingOver(false);
+      },
+      [],
+    );
 
-  if (!templateHTMl) {
-    return <div>loading...</div>;
-  }
+    if (!templateHTMl) return <div>loading...</div>;
 
-  return (
-    <>
-      {widget?.htmlRootUrl || templateHTMl.htmlRootUrl ? (
+    return (
+      <div
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        style={{
+          position: "absolute",
+          left: widget.x * cellSize,
+          top: widget.y * cellSize,
+          width: widget.w * cellSize,
+          height: widget.h * cellSize,
+          background: isDraggingOver ? "rgba(0, 255, 0, 0.2)" : "transparent",
+          pointerEvents: "all",
+          zIndex: 2,
+        }}
+      >
         <iframe
-          key={widget.id}
-          className={classNames({ "z-30": isFullscreenMode }, "absolute")}
           src={widget?.htmlRootUrl ?? templateHTMl.htmlRootUrl}
           style={{
-            left: widget.x * cellSize,
-            top: widget.y * cellSize,
-            maxWidth: "100vw",
-            maxHeight: "100vh",
-            width: isFullscreenMode
-              ? widget.w * cellSize + 15
-              : widget.w * cellSize,
-            height: widget.h * cellSize,
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+            border: "none",
           }}
         />
-      ) : (
-        <Loading />
-      )}
-    </>
-  );
-};
+      </div>
+    );
+  },
+);
+
+WidgetTemplateGrid.displayName = "WidgetTemplateGrid";
 
 export default WidgetTemplateGrid;
