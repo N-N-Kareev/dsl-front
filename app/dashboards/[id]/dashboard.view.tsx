@@ -27,11 +27,9 @@ export const DashboardView = ({ create }: { create?: boolean }) => {
         <div className='grow h-full'>
           {view === 'DASHBOARD' ? (
             <Dashboard create={create} />
-          ) : view === 'EDIT_WIDGET_DATA' ? (
-            <EditWidgetData
-              widgetName={widgets[0] ? widgets[0].name : 'Widget name'}
-            />
-          ) : null}
+          ) : (
+            view === 'EDIT_WIDGET_DATA' && <EditWidgetData />
+          )}
         </div>
       </div>
       {!isFullscreenMode && <Sidebar />}

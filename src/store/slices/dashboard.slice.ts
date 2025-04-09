@@ -107,10 +107,10 @@ const initialState: DashboardState = {
   widgetTemplateMappings: null,
   storageData: null,
   dashboardDraftParameters: null,
-  coordsMenu: null, // Инициализация для меню
-  activeEl: null, // Инициализация для активного элемента
-  dragOverWidgetId: null, // Инициализация для перетаскивания
-  targetWidget: null, // Инициализация для целевого виджета
+  coordsMenu: null,
+  activeEl: null,
+  dragOverWidgetId: null,
+  targetWidget: null,
 };
 
 export const dashboardSlice = createSlice({
@@ -126,12 +126,8 @@ export const dashboardSlice = createSlice({
     setDragOverWidgetId(state, action) {
       state.dragOverWidgetId = action.payload;
     },
-    setTargetWidget(state, action) {
-      state.targetWidget = action.payload;
-    },
     linkStorageToWidget(state, action) {
       const { widgetId, storageId } = action.payload;
-      // Здесь можно добавить логику связывания storage с widget, если нужно
       console.log(`Linked storage ${storageId} to widget ${widgetId}`);
     },
     setDraggingWidgetTemplate(
@@ -166,21 +162,11 @@ export const dashboardSlice = createSlice({
     clearWidgets(state) {
       state.widgets = [];
     },
-    setView(state, action: PayloadAction<ViewType>) {
-      state.view = action.payload;
-    },
     setPopup(state, action: PayloadAction<PopupProps | null>) {
       state.popup = action.payload;
     },
     setViewDashboardId(state, action: PayloadAction<string | null>) {
       state.viewDashboardId = action.payload;
-    },
-    setDraggingStorage(state, action: PayloadAction<IStorageTemp | null>) {
-      if (action.payload === null) {
-        state.currentStorage = state.draggingStorage;
-      }
-
-      state.draggingStorage = action.payload;
     },
     setComponents(state, action: PayloadAction<Component[]>) {
       state.components = action.payload;
@@ -262,6 +248,26 @@ export const dashboardSlice = createSlice({
       action: PayloadAction<DashboardDraftParameters | null>,
     ) {
       state.dashboardDraftParameters = action.payload;
+    },
+    setDraggingStorage: (state, action: PayloadAction<IStorageTemp | null>) => {
+      console.log("Redux - Setting draggingStorage:", action.payload);
+      state.draggingStorage = action.payload;
+    },
+    setView: (state, action: PayloadAction<ViewType>) => {
+      console.log("Redux - Setting view:", action.payload);
+      state.view = action.payload;
+    },
+    setTargetWidget: (state, action: PayloadAction<any>) => {
+      console.log("Redux - Setting targetWidget:", action.payload);
+      state.targetWidget = action.payload;
+    },
+    resetDraggingState: (state) => {
+      console.log("Redux - Resetting draggingStorage");
+      state.draggingStorage = null;
+    },
+    resetState: (state) => {
+      console.log("Redux - Resetting state");
+      return initialState;
     },
   },
 });
