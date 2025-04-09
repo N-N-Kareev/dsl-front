@@ -82,6 +82,10 @@ interface DashboardState {
   widgetTemplateMappings: WidgetTemplateMappings[] | null;
   storageData: StorageData | null;
   dashboardDraftParameters: DashboardDraftParameters | null;
+  coordsMenu: { x: number; y: number } | null; // Добавлено для меню
+  activeEl: DashboardWidget | null; // Добавлено для активного элемента
+  dragOverWidgetId: string | null; // Добавлено для перетаскивания
+  targetWidget: DashboardWidget | null; // Добавлено для целевого виджета
 }
 
 const initialState: DashboardState = {
@@ -103,12 +107,33 @@ const initialState: DashboardState = {
   widgetTemplateMappings: null,
   storageData: null,
   dashboardDraftParameters: null,
+  coordsMenu: null, // Инициализация для меню
+  activeEl: null, // Инициализация для активного элемента
+  dragOverWidgetId: null, // Инициализация для перетаскивания
+  targetWidget: null, // Инициализация для целевого виджета
 };
 
 export const dashboardSlice = createSlice({
   name: "dashboard",
   initialState,
   reducers: {
+    setCoordsMenu(state, action) {
+      state.coordsMenu = action.payload;
+    },
+    setActiveEl(state, action) {
+      state.activeEl = action.payload;
+    },
+    setDragOverWidgetId(state, action) {
+      state.dragOverWidgetId = action.payload;
+    },
+    setTargetWidget(state, action) {
+      state.targetWidget = action.payload;
+    },
+    linkStorageToWidget(state, action) {
+      const { widgetId, storageId } = action.payload;
+      // Здесь можно добавить логику связывания storage с widget, если нужно
+      console.log(`Linked storage ${storageId} to widget ${widgetId}`);
+    },
     setDraggingWidgetTemplate(
       state,
       action: PayloadAction<Omit<IWidgetTemplate, "icon"> | null>,
