@@ -11,6 +11,7 @@ import {
   TypographyMontserrat400,
   TypographyMontserrat600,
 } from "@/src/styles/muiStyledGlobal";
+import { getIconById } from "@/src/helpers/getIconsHelper";
 
 interface BlockProps {
   block: BlockData;
@@ -136,6 +137,8 @@ export const Block = ({
     300,
   );
 
+  const IconComponent = block.icon ? getIconById(block.icon) : null;
+
   return (
     <div className="flex justify-center items-center w-full h-full p-6">
       <div className="rounded-2xl shadow-lg overflow-hidden">
@@ -146,7 +149,7 @@ export const Block = ({
 
           {/* Icon */}
           <div className="w-5 h-5 flex items-center justify-center text-[#3D3AB8] text-s font-bold">
-            {block.icon ?? "📦"}
+            {IconComponent ? <IconComponent /> : "📦"}
           </div>
 
           {/* Title */}
