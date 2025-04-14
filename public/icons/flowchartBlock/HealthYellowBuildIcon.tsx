@@ -1,12 +1,13 @@
 import React from 'react';
 
-const HealthYellowBuildIcon = () => (
+const HealthYellowBuildIcon: React.FC = (props) => (
   <svg
-    width='55'
-    height='45'
-    viewBox='0 0 55 45'
+    width='60'
+    height='60'
+    viewBox='0 0 60 60'
     fill='none'
     xmlns='http://www.w3.org/2000/svg'
+    {...props}
   >
     <g
       id='y9zjtw1m'

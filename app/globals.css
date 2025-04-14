@@ -70,3 +70,24 @@ body {
     transform: translateX(-100%);
   }
 }
+
+.resize-handle {
+  width: 16px;
+  height: 16px;
+  background: repeating-linear-gradient(
+    135deg,
+    #cccccc62,
+    #cccccc59 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  clip-path: polygon(100% 100%, 100% 0%, 0% 100%);
+  border: 1px solid #99999963;
+  background-color: #ffffff65;
+}
+
+.resize-handle:hover {
+  background-color: #e2e8f0;
+  border-color: #3d3ab8;
+  transition: all 0.2s ease;
+}

@@ -1,12 +1,13 @@
 import React from 'react';
 
-const BookIcon2 = () => (
+const BookIcon2: React.FC = (props) => (
   <svg
     width='60'
     height='60'
     viewBox='0 0 60 60'
     fill='none'
     xmlns='http://www.w3.org/2000/svg'
+    {...props}
   >
     <g id='u8s9yfwl'>
       <path

@@ -1,6 +1,4 @@
-"use client";
-
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { CreateFlowchartHeader } from "./CreateBlockHeader/CreateFlowchartHeader";
 import { Sidebar } from "./CreateBlockSidebar/CreateBlockSidebar";
 import { Block } from "./Blockt/Block";
@@ -8,6 +6,7 @@ import { BlockData, ElementType, BlockSection, BlockTab } from "./types/types";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import { v4 as uuidv4 } from "uuid";
+import { SettingSidebar } from "./SettingSideBar/SettingSidebar";
 
 export const CreateFlowchartBlockView = ({
   create,
@@ -16,16 +15,25 @@ export const CreateFlowchartBlockView = ({
   create?: boolean;
   name: string;
 }) => {
-  // инициализация начального блока
+  // Инициализация начального блока
   const initialBlock: BlockData = {
     id: uuidv4(),
-    type: "FLOWCHART",
-    title: name || "Без названия",
-    description: "Сюда можно перетаскивать элементы",
+    type: "BLOCK",
+    title: name || "No name",
+    description: "Some inf",
     icon: "📦",
     content: {},
     fileVersion: "1.0.0",
-    io: [],
+    io: [
+      {
+        id: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        index: 0,
+        type: "INPUT",
+        color: "#000000",
+        label: "INPUT_1",
+        fileVersion: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      },
+    ],
     blockSections: [
       {
         id: uuidv4(),
@@ -49,25 +57,41 @@ export const CreateFlowchartBlockView = ({
 
   const [blockData, setBlockData] = useState<BlockData>(initialBlock);
 
-  const addElement = (el: ElementType) => {
-    const newBlock = { ...blockData };
-    const elements = newBlock.blockSections[0]?.tabs[0]?.elements ?? [];
+  const [showSettingSidebar, setShowSettingSidebar] = useState(false);
 
-    elements.push(el);
-    setBlockData(newBlock);
+  const toggleSettingSidebar = () => {
+    setShowSettingSidebar((prev) => !prev);
+  };
+
+  const addElement = (el: ElementType) => {
+    console.log("add el:", el);
+
+    setBlockData((prevBlockData) => {
+      const newBlock = { ...prevBlockData };
+      const elements = newBlock.blockSections[0]?.tabs[0]?.elements ?? [];
+
+      elements.push(el);
+
+      newBlock.blockSections[0].tabs[0].elements = elements;
+      return newBlock;
+    });
   };
 
   const updateElements = (updated: ElementType[]) => {
-    const newBlock = { ...blockData };
-    if (newBlock.blockSections[0] && newBlock.blockSections[0].tabs[0]) {
-      newBlock.blockSections[0].tabs[0].elements = updated;
-    }
-    setBlockData(newBlock);
+    setBlockData((prevBlockData) => {
+      const newBlock = { ...prevBlockData };
+
+      if (newBlock.blockSections[0] && newBlock.blockSections[0].tabs[0]) {
+        newBlock.blockSections[0].tabs[0].elements = updated;
+      }
+
+      return newBlock;
+    });
   };
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="flex h-full gap-2">
+      <div className="flex h-full gap">
         <div className="flex flex-col w-full shrink">
           <CreateFlowchartHeader name={name || "Unknown"} create={create} />
           <div className="h-full flex items-center justify-center">
@@ -75,9 +99,24 @@ export const CreateFlowchartBlockView = ({
               block={blockData}
               onDropElement={addElement}
               onUpdateElements={updateElements}
+              toggleSettingSidebar={toggleSettingSidebar}
             />
           </div>
         </div>
+        {showSettingSidebar && (
+          <div
+            style={{
+              minWidth: "14vw",
+              maxHeight: "94vh",
+              overflowY: "auto",
+            }}
+          >
+            <SettingSidebar
+              data={blockData}
+              onUpdate={(updated) => setBlockData(updated)}
+            />
+          </div>
+        )}
         <Sidebar />
       </div>
     </DndProvider>

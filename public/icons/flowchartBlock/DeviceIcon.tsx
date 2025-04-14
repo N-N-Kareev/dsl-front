@@ -1,6 +1,6 @@
 import React from 'react';
 
-const DeviceIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+const DeviceIcon: React.FC = (props) => (
   <svg
     width='60'
     height='60'

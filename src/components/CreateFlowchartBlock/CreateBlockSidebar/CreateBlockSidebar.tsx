@@ -2,6 +2,7 @@
 import React, { useRef, useEffect } from "react";
 import { useDrag } from "react-dnd";
 import { ElementType } from "../types/types";
+import { TypographyMontserrat400 } from "@/src/styles/muiStyledGlobal";
 
 const sidebarItems: Omit<ElementType, "x" | "y">[] = [
   {
@@ -37,7 +38,9 @@ const sidebarItems: Omit<ElementType, "x" | "y">[] = [
 export const Sidebar = () => {
   return (
     <div className="w-40 p-4 border-r border-gray-700 bg-gray-900 text-white">
-      <h3 className="text-sm font-bold mb-4">Components</h3>
+      <TypographyMontserrat400 textAlign="center">
+        Components
+      </TypographyMontserrat400>
       {sidebarItems.map((item) => (
         <DraggableItem key={item.id} item={item} />
       ))}
@@ -62,7 +65,7 @@ const DraggableItem = ({ item }: { item: Omit<ElementType, "x" | "y"> }) => {
   return (
     <div
       ref={ref}
-      className="cursor-move p-2 mb-2 bg-gray-700 rounded hover:bg-gray-600"
+      className="cursor-move p-2 mt-2 bg-gray-700 rounded hover:bg-gray-600"
     >
       {item.type}
     </div>

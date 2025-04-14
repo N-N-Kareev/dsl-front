@@ -1,6 +1,6 @@
 import React from 'react';
 
-const BookIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+const BookIcon: React.FC = (props) => (
   <svg
     width='60'
     height='60'

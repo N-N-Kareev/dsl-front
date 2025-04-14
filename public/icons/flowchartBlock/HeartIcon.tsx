@@ -2,7 +2,7 @@ import React from 'react';
 
 interface IconProps extends React.SVGProps<SVGSVGElement> {}
 
-const HeartIcon: React.FC<IconProps> = (props) => (
+const HeartIcon: React.FC = (props) => (
   <svg
     width={60}
     height={60}

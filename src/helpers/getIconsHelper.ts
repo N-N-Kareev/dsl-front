@@ -182,6 +182,16 @@ export const getAllIcons = () => {
 export const getIconById = (id: string) => {
   const iconMeta = iconsStore.find((icon) => icon.id === id);
   if (!iconMeta) return null;
-  const IconComponent = AllIcons[iconMeta.name as keyof typeof AllIcons];
-  return IconComponent || null;
+
+  try {
+    const IconComponent = AllIcons[iconMeta.name as keyof typeof AllIcons];
+    if (!IconComponent) {
+      console.error(`Icon ${iconMeta.name} not found`);
+      return null;
+    }
+    return IconComponent;
+  } catch (error) {
+    console.error(`Error loading icon ${iconMeta.name}:`, error);
+    return null;
+  }
 };

@@ -1,12 +1,13 @@
 import React from 'react';
 
-const HdmiIcon: React.FC = () => (
+const HdmiIcon: React.FC = (props) => (
   <svg
-    width='34'
+    width='60'
     height='60'
-    viewBox='0 0 34 60'
+    viewBox='0 0 60 60'
     fill='none'
     xmlns='http://www.w3.org/2000/svg'
+    {...props}
   >
     <g id='g12ymu3d'>
       <path
