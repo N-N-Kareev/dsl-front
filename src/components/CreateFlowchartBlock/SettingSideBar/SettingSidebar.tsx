@@ -22,11 +22,15 @@ import { IconPickerModal } from "../IconPickerModal/IconPickerModal";
 interface SettingSidebarProps {
   data: BlockData;
   onUpdate: (updated: BlockData) => void;
+  showConfig: boolean;
+  onToggleConfig: () => void;
 }
 
 export const SettingSidebar: React.FC<SettingSidebarProps> = ({
   data,
   onUpdate,
+  showConfig,
+  onToggleConfig,
 }) => {
   const [isIconModalOpen, setIsIconModalOpen] = React.useState(false);
 
@@ -196,13 +200,15 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
       <FormControlLabel
         control={
           <Switch
-            checked={(data.content as any)?.showConfig || false}
-            onChange={(e) =>
-              handleChange("content", {
-                ...(data.content || {}),
-                showConfig: e.target.checked,
-              })
-            }
+            // checked={(data.content as any)?.showConfig || false}
+            // onChange={(e) =>
+            //   handleChange("content", {
+            //     ...(data.content || {}),
+            //     showConfig: e.target.checked,
+            //   })
+            // }
+            checked={showConfig}
+            onChange={onToggleConfig}
           />
         }
         label="Show Config"

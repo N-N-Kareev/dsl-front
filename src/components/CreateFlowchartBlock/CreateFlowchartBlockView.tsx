@@ -7,6 +7,8 @@ import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import { v4 as uuidv4 } from "uuid";
 import { SettingSidebar } from "./SettingSideBar/SettingSidebar";
+import { ConfigModeModal } from "./ConfigModeModel/ConfigModeModel";
+import { ConfigurationModalSidebar } from "./ConfigurationModalSidebar/ConfigurationModalSidebar";
 
 export const CreateFlowchartBlockView = ({
   create,
@@ -56,8 +58,10 @@ export const CreateFlowchartBlockView = ({
   };
 
   const [blockData, setBlockData] = useState<BlockData>(initialBlock);
-
   const [showSettingSidebar, setShowSettingSidebar] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [configMode, setConfigMode] = useState<"RIGHT" | "CENTER">("CENTER");
+  const [showConfigSidebar, setShowConfigSidebar] = useState(false);
 
   const toggleSettingSidebar = () => {
     setShowSettingSidebar((prev) => !prev);
@@ -100,9 +104,15 @@ export const CreateFlowchartBlockView = ({
               onDropElement={addElement}
               onUpdateElements={updateElements}
               toggleSettingSidebar={toggleSettingSidebar}
+              onOpenModal={() => setShowModal(true)}
             />
           </div>
         </div>
+        <ConfigurationModalSidebar
+          isOpen={showConfigSidebar}
+          mode={configMode}
+          onClose={() => setShowConfigSidebar(false)}
+        />
         {showSettingSidebar && (
           <div
             style={{
@@ -114,10 +124,18 @@ export const CreateFlowchartBlockView = ({
             <SettingSidebar
               data={blockData}
               onUpdate={(updated) => setBlockData(updated)}
+              showConfig={showConfigSidebar}
+              onToggleConfig={() => setShowConfigSidebar((prev) => !prev)}
             />
           </div>
         )}
         <Sidebar />
+        <ConfigModeModal
+          isOpen={showModal}
+          mode={configMode}
+          onChangeMode={setConfigMode}
+          onClose={() => setShowModal(false)}
+        />
       </div>
     </DndProvider>
   );

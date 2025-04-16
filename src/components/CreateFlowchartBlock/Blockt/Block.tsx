@@ -18,6 +18,7 @@ interface BlockProps {
   onDropElement: (el: ElementType) => void;
   onUpdateElements: (els: ElementType[]) => void;
   toggleSettingSidebar: () => void;
+  onOpenModal: () => void;
 }
 
 export const Block = ({
@@ -25,6 +26,7 @@ export const Block = ({
   onDropElement,
   onUpdateElements,
   toggleSettingSidebar,
+  onOpenModal,
 }: BlockProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [contextMenu, setContextMenu] = useState<{
@@ -330,7 +332,10 @@ export const Block = ({
               <PlayArrowOutlinedIcon sx={{ fontSize: 24 }} />
             </div> */}
               {/* Settings */}
-              <div className="w-6 h-6 flex items-center justify-center cursor-pointer">
+              <div
+                className="w-6 h-6 flex items-center justify-center cursor-pointer"
+                onClick={onOpenModal}
+              >
                 <SettingsOutlinedIcon sx={{ fontSize: 24 }} />
               </div>
               {/* Transparent end dot */}
