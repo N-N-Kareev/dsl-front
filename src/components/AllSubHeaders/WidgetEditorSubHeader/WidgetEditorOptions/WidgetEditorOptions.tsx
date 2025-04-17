@@ -10,6 +10,7 @@ import WidgetConfigurationModal from "../../../AllModals/WidgetConfigurationModa
 import { WidgetInfoModal } from "@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { Props } from "./interfaces";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const WidgetEditorOptions = ({
   openMappingEditor,
@@ -37,6 +38,10 @@ const WidgetEditorOptions = ({
 }: Props) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const widgetTemplateId = searchParams.get("widgetTemplateId");
+  const departmentId = searchParams.get("departmentId");
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -193,6 +198,18 @@ const WidgetEditorOptions = ({
         >
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Add Mapping Inputs
+          </TypographyMontserrat500>
+        </OptionsMenuItem>
+        <OptionsMenuItem
+          onClick={() => {
+            handleClose();
+            router.push(
+              `/widget_configuration?widgetTemplateId=${widgetTemplateId}&departmentId=${departmentId}`,
+            );
+          }}
+        >
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+            Create Style UI
           </TypographyMontserrat500>
         </OptionsMenuItem>
       </Menu>
