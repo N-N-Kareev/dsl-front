@@ -77,5 +77,20 @@ export interface BlockData {
   fileVersion: string;
   io: IOItem[];
   blockSections: BlockSection[];
-  configurationSections: BlockSection[];
+  configurationSections: ConfigurationSectionDTO[];
 }
+
+export type ConfigurationSectionDTO = {
+  id: string;
+  type: string; // "BLOCK"
+  index: number;
+  name: string; // это заголовок
+  columns: number;
+  rows: number;
+  tabs: {
+    id: string;
+    index: number;
+    name: string; // это название таба
+    elements: Array<any>;
+  }[];
+};

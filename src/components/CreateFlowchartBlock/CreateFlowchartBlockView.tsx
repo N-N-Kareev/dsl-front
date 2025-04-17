@@ -112,7 +112,15 @@ export const CreateFlowchartBlockView = ({
           isOpen={showConfigSidebar}
           mode={configMode}
           onClose={() => setShowConfigSidebar(false)}
+          configurationSections={blockData.configurationSections}
+          onUpdateConfigurationSections={(updatedSections) =>
+            setBlockData((prev) => ({
+              ...prev,
+              configurationSections: updatedSections,
+            }))
+          }
         />
+
         {showSettingSidebar && (
           <div
             style={{
