@@ -4,7 +4,7 @@ export interface Template {
   category?: string;
   html: string;
   attributes?: Record<string, string>;
-  icon?: string; // URL изображения или SVG
+  icon?: string;
 }
 
 export interface Component {
@@ -13,7 +13,7 @@ export interface Component {
   category?: string;
   html: string;
   attributes?: Record<string, string>;
-  icon?: string; // URL изображения или SVG
+  icon?: string;
   traits?: Array<{
     name: string;
     type: string;
@@ -45,7 +45,7 @@ export const templates: Template[] = [
       </div>
     `,
     attributes: { class: 'template-grid-2col' },
-    icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="3" y="3" width="9" height="18" rx="1"/%3E%3Crect x="12" y="3" width="9" height="18" rx="1"/%3E%3C/svg%3E' // SVG для двух колонок
+    icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="3" y="3" width="9" height="18" rx="1"/%3E%3Crect x="12" y="3" width="9" height="18" rx="1"/%3E%3C/svg%3E'
   },
   {
     id: 'grid-3col',
@@ -59,7 +59,7 @@ export const templates: Template[] = [
       </div>
     `,
     attributes: { class: 'template-grid-3col' },
-    icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="2" y="3" width="6" height="18" rx="1"/%3E%3Crect x="9" y="3" width="6" height="18" rx="1"/%3E%3Crect x="16" y="3" width="6" height="18" rx="1"/%3E%3C/svg%3E' // SVG для трёх колонок
+    icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="2" y="3" width="6" height="18" rx="1"/%3E%3Crect x="9" y="3" width="6" height="18" rx="1"/%3E%3Crect x="16" y="3" width="6" height="18" rx="1"/%3E%3C/svg%3E'
   },
   {
     id: 'flex-row',
@@ -72,7 +72,6 @@ export const templates: Template[] = [
       </div>
     `,
     attributes: { class: 'template-flex-row' }
-    // icon не указан, будет использоваться заглушка
   }
 ];
 
@@ -81,114 +80,63 @@ export const components: Component[] = [
     id: 'button',
     name: 'Button',
     category: 'Components',
-    html: `<button data-component-id="button">Click me</button>`,
+    html: `<button data-component-id="button" class="component-button">Enter text</button>`,
     attributes: { class: 'component-button' },
-    icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="4" y="6" width="16" height="12" rx="2"/%3E%3Ctext x="8" y="14" fill="%23ffffff" font-size="8" font-family="Arial" text-anchor="middle"%3EClick%3C/text%3E%3C/svg%3E', // SVG для кнопки
+    icon: "data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z' fill='%23ffffff'/%3E%3C/svg%3E",
     traits: [
+      {
+        name: 'text',
+        type: 'text',
+        label: 'Header',
+        value: 'Enter text'
+      },
       {
         name: 'type',
         type: 'select',
-        label: 'Type',
+        label: 'Axis',
+        value: 'Horizontal',
         options: [
-          { id: 'button', value: 'button', name: 'Button' },
-          { id: 'submit', value: 'submit', name: 'Submit' },
-          { id: 'reset', value: 'reset', name: 'Reset' }
+          { id: 'horizontal', value: 'Horizontal', name: 'Horizontal' },
+          { id: 'vertical', value: 'Vertical', name: 'Vertical' }
         ]
       },
-      { name: 'text', type: 'text', label: 'Text', value: 'Click me' },
-      { name: 'disabled', type: 'checkbox', label: 'Disabled' }
+      {
+        name: 'disabled',
+        type: 'select',
+        label: 'Button Position',
+        value: 'right',
+        options: [
+          { id: 'left', value: 'left', name: 'left' },
+          { id: 'right', value: 'right', name: 'right' },
+          { id: 'top', value: 'top', name: 'top' },
+          { id: 'bottom', value: 'bottom', name: 'bottom' }
+        ]
+      }
     ],
     styleConfig: {
       sectors: [
         {
-          name: 'General',
+          name: 'Style',
           properties: [
-            { name: 'margin', type: 'stack' },
-            { name: 'padding', type: 'stack' },
-            { name: 'width', type: 'number' }
+            { name: 'border-color', type: 'color' },
+            { name: 'gap', type: 'number' },
+            { name: 'background-color', type: 'color' }
           ]
         },
         {
-          name: 'Appearance',
+          name: 'Size',
           properties: [
-            { name: 'background-color', type: 'color' },
-            { name: 'color', type: 'color' },
-            { name: 'border-radius', type: 'number' }
+            { name: 'width', type: 'number' },
+            { name: 'height', type: 'number' },
+            { name: 'min-width', type: 'number' },
+            { name: 'min-height', type: 'number' }
           ]
-        }
-      ]
-    }
-  },
-  {
-    id: 'label',
-    name: 'Label',
-    category: 'Components',
-    html: `<label data-component-id="label">Label</label>`,
-    attributes: { class: 'component-label' },
-    traits: [
-      { name: 'text', type: 'text', label: 'Text', value: 'Label' },
-      { name: 'for', type: 'text', label: 'For' }
-    ],
-    styleConfig: {
-      sectors: [
+        },
         {
           name: 'Text',
           properties: [
             { name: 'font-size', type: 'number' },
-            { name: 'color', type: 'color' },
-            {
-              name: 'font-family',
-              type: 'select',
-              options: [
-                { value: 'Arial', name: 'Arial' },
-                { value: 'Helvetica', name: 'Helvetica' },
-                { value: 'Times New Roman', name: 'Times New Roman' },
-                { value: 'Courier New', name: 'Courier New' }
-              ]
-            }
-          ]
-        },
-        {
-          name: 'Layout',
-          properties: [
-            { name: 'margin', type: 'stack' },
-            { name: 'padding', type: 'stack' }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    id: 'input',
-    name: 'Text Input',
-    category: 'Components',
-    html: `<input type="text" data-component-id="input" placeholder="Enter text">`,
-    attributes: { class: 'component-input' },
-    icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="4" y="8" width="16" height="8" rx="2"/%3E%3Cline x1="8" y1="12" x2="16" y2="12"/%3E%3C/svg%3E', // SVG для input
-    traits: [
-      {
-        name: 'placeholder',
-        type: 'text',
-        label: 'Placeholder',
-        value: 'Enter text'
-      },
-      { name: 'required', type: 'checkbox', label: 'Required' }
-    ],
-    styleConfig: {
-      sectors: [
-        {
-          name: 'General',
-          properties: [
-            { name: 'width', type: 'number' },
-            { name: 'padding', type: 'stack' }
-          ]
-        },
-        {
-          name: 'Appearance',
-          properties: [
-            { name: 'border', type: 'stack' },
-            { name: 'border-radius', type: 'number' },
-            { name: 'background-color', type: 'color' }
+            { name: 'color', type: 'color' }
           ]
         }
       ]
@@ -198,73 +146,592 @@ export const components: Component[] = [
     id: 'checkbox',
     name: 'Checkbox',
     category: 'Components',
-    html: `<input type="checkbox" data-component-id="checkbox">`,
+    html: `<label class="component-checkbox"><input type="checkbox" data-component-id="checkbox"> Checkbox</label>`,
     attributes: { class: 'component-checkbox' },
+    icon: "data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M15 1H5C2.79086 1 1 2.79086 1 5V15C1 17.2091 2.79086 19 5 19H15C17.2091 19 19 17.2091 19 15V5C19 2.79086 17.2091 1 15 1Z' stroke='%23ffffff' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'/%3E%3Cpath d='M7 10L9.25 12L13 8' stroke='%23ffffff' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'/%3E%3C/svg%3E",
     traits: [
-      { name: 'checked', type: 'checkbox', label: 'Checked' },
-      { name: 'name', type: 'text', label: 'Name' }
+      {
+        name: 'label',
+        type: 'text',
+        label: 'Label text',
+        value: 'Checkbox'
+      },
+      {
+        name: 'checked',
+        type: 'select',
+        label: 'Checked',
+        value: 'false',
+        options: [
+          { id: 'true', value: 'true', name: 'True' },
+          { id: 'false', value: 'false', name: 'False' }
+        ]
+      },
+      {
+        name: 'disabled',
+        type: 'select',
+        label: 'Disabled',
+        value: 'false',
+        options: [
+          { id: 'true', value: 'true', name: 'True' },
+          { id: 'false', value: 'false', name: 'False' }
+        ]
+      }
     ],
     styleConfig: {
       sectors: [
         {
-          name: 'General',
-          properties: [{ name: 'margin', type: 'stack' }]
+          name: 'Style',
+          properties: [
+            { name: 'row-gap', type: 'number' },
+            { name: 'column-gap', type: 'number' },
+            { name: 'background-color', type: 'color' },
+            { name: 'border-color', type: 'color' }
+          ]
+        },
+        {
+          name: 'Checkbox Dimension',
+          properties: [
+            { name: 'width', type: 'number' },
+            { name: 'height', type: 'number' },
+            { name: 'min-width', type: 'number' },
+            { name: 'min-height', type: 'number' },
+            { name: 'max-width', type: 'number' },
+            { name: 'max-height', type: 'number' }
+          ]
+        },
+        {
+          name: 'Checkbox Text',
+          properties: [
+            { name: 'font-size', type: 'number' },
+            { name: 'color', type: 'color' }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'input',
+    name: 'Input',
+    category: 'Components',
+    html: `<input type="text" data-component-id="input" class="component-input" placeholder="Введите текст...">`,
+    attributes: { class: 'component-input' },
+    icon: "data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M6 1C6 0.44772 6.44772 0 7 0H13C13.5523 0 14 0.44772 14 1C14 1.55229 13.5523 2 13 2H11V18H13C13.5523 18 14 18.4477 14 19C14 19.5523 13.5523 20 13 20H7C6.44772 20 6 19.5523 6 19C6 18.4477 6.44772 18 7 18H9V2H7C6.44772 2 6 1.55228 6 1ZM5.788 4H6C6.55229 4 7 4.44772 7 5C7 5.55228 6.55229 6 6 6H5.83C4.95898 6 4.36686 6.0008 3.90945 6.03879C3.46401 6.07578 3.23663 6.1428 3.07805 6.22517C2.71277 6.41492 2.41493 6.71276 2.22517 7.07805C2.1428 7.23663 2.07578 7.46401 2.03879 7.90945C2.0008 8.3669 2 8.959 2 9.83V10.17C2 11.041 2.0008 11.6331 2.03879 12.0905C2.07578 12.536 2.1428 12.7634 2.22517 12.9219C2.41493 13.2872 2.71277 13.5851 3.07805 13.7748C3.23663 13.8572 3.46402 13.9242 3.90945 13.9612C4.36686 13.9992 4.95898 14 5.83 14H6C6.55229 14 7 14.4477 7 15C7 15.5523 6.55229 16 6 16H5.78798C4.96946 16 4.29393 16 3.74393 15.9543C3.17258 15.9069 2.64774 15.805 2.1561 15.5497C1.42553 15.1702 0.82985 14.5745 0.45035 13.8439C0.19496 13.3523 0.0931003 12.8274 0.0456503 12.2561C-1.96993e-05 11.7061 -9.70409e-06 11.0305 2.95911e-07 10.212V9.788C-9.70409e-06 8.9695 -1.96993e-05 8.2939 0.0456503 7.74393C0.0931003 7.17258 0.19496 6.64774 0.45035 6.1561C0.82985 5.42553 1.42553 4.82985 2.1561 4.45035C2.64774 4.19496 3.17258 4.0931 3.74393 4.04565C4.29393 3.99998 4.96947 3.99999 5.788 4ZM16.0905 6.03879C15.6331 6.0008 15.041 6 14.17 6H14C13.4477 6 13 5.55228 13 5C13 4.44772 13.4477 4 14 4H14.212C15.0305 3.99999 15.7061 3.99998 16.2561 4.04565C16.8274 4.0931 17.3523 4.19496 17.8439 4.45035C18.5745 4.82985 19.1702 5.42553 19.5497 6.1561C19.805 6.64774 19.9069 7.17258 19.9543 7.74393C20 8.2939 20 8.9695 20 9.788V10.212C20 11.0305 20 11.7061 19.9543 12.2561C19.9069 12.8274 19.805 13.3523 19.5497 13.8439C19.1702 14.5745 18.5745 15.1702 17.8439 15.5497C17.3523 15.805 16.8274 15.9069 16.2561 15.9543C15.7061 16 15.0305 16 14.212 16H14C13.4477 16 13 15.5523 13 15C13 14.4477 13.4477 14 14 14H14.17C15.041 14 15.6331 13.9992 16.0905 13.9612C16.536 13.9242 16.7634 13.8572 16.9219 13.7748C17.2872 13.5851 17.5851 13.2872 17.7748 12.9219C17.8572 12.7634 17.9242 12.536 17.9612 12.0905C17.9992 11.6331 18 11.041 18 10.17V9.83C18 8.959 17.9992 8.3669 17.9612 7.90945C17.9242 7.46401 17.8572 7.23663 17.7748 7.07805C17.5851 6.71277 17.2872 6.41492 16.9219 6.22517C16.7634 6.1428 16.536 6.07578 16.0905 6.03879Z' fill='%23ffffff'/%3E%3C/svg%3E",
+    traits: [
+      {
+        name: 'type',
+        type: 'select',
+        label: 'Тип поля',
+        value: 'text',
+        options: [
+          { id: 'text', value: 'text', name: 'Text' },
+          { id: 'email', value: 'email', name: 'Email' },
+          { id: 'password', value: 'password', name: 'Password' },
+          { id: 'number', value: 'number', name: 'Number' },
+          { id: 'tel', value: 'tel', name: 'Tel' },
+          { id: 'url', value: 'url', name: 'URL' }
+        ]
+      },
+      {
+        name: 'placeholder',
+        type: 'text',
+        label: 'Подсказка',
+        value: 'Введите текст...'
+      },
+      {
+        name: 'value',
+        type: 'text',
+        label: 'Значение',
+        value: ''
+      },
+      {
+        name: 'disabled',
+        type: 'select',
+        label: 'Отключен',
+        value: 'false',
+        options: [
+          { id: 'true', value: 'true', name: 'True' },
+          { id: 'false', value: 'false', name: 'False' }
+        ]
+      }
+    ],
+    styleConfig: {
+      sectors: [
+        {
+          name: 'Размеры',
+          properties: [
+            { name: 'width', type: 'text' },
+            { name: 'height', type: 'text' },
+            { name: 'padding', type: 'text' },
+            { name: 'margin', type: 'text' }
+          ]
+        },
+        {
+          name: 'Границы',
+          properties: [
+            { name: 'border-width', type: 'text' },
+            { name: 'border-color', type: 'color' },
+            { name: 'border-radius', type: 'text' }
+          ]
+        },
+        {
+          name: 'Цвета',
+          properties: [
+            { name: 'color', type: 'color' },
+            { name: 'background-color', type: 'color' }
+          ]
+        },
+        {
+          name: 'Текст',
+          properties: [
+            { name: 'font-size', type: 'text' },
+            { name: 'font-family', type: 'text' }
+          ]
+        },
+        {
+          name: 'Фокус',
+          properties: [
+            { name: 'box-shadow', type: 'text' },
+            { name: 'outline', type: 'text' }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'label',
+    name: 'Label Text',
+    category: 'Components',
+    html: `<label data-component-id="label" class="component-label">Some content</label>`,
+    attributes: { class: 'component-label' },
+    icon: "data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6.01902 5.55209L5.31202 4.84509M8.98002 18.1941L1.68202 10.8961C1.31202 10.5261 1.10202 10.0261 1.09502 9.50409L1.00002 2.01509C0.998277 1.88131 1.02334 1.74854 1.07373 1.6246C1.12412 1.50067 1.19882 1.38808 1.29342 1.29348C1.38802 1.19888 1.50061 1.12418 1.62454 1.07379C1.74848 1.0234 1.88125 0.998338 2.01502 1.00009L9.50402 1.09509C10.0268 1.10178 10.5263 1.31241 10.896 1.68209L18.194 8.98008C18.868 9.65308 19.386 10.9391 18.618 11.7071L11.708 18.6171C10.939 19.3861 9.65302 18.8671 8.98002 18.1941Z' stroke='%23ffffff' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round'/%3E%3C/svg%3E",
+    traits: [
+      {
+        name: 'text',
+        type: 'text',
+        label: 'Text content',
+        value: 'Some content'
+      }
+    ],
+    styleConfig: {
+      sectors: [
+        {
+          name: 'Style',
+          properties: [
+            { name: 'color', type: 'color' },
+            { name: 'border-color', type: 'color' }
+          ]
+        },
+        {
+          name: 'Dimension',
+          properties: [
+            { name: 'width', type: 'number' },
+            { name: 'height', type: 'number' },
+            { name: 'min-width', type: 'number' },
+            { name: 'max-width', type: 'number' }
+          ]
+        },
+        {
+          name: 'Label Text',
+          properties: [
+            { name: 'font-size', type: 'number' },
+            { name: 'color', type: 'color' }
+          ]
         }
       ]
     }
   },
   {
     id: 'radio',
-    name: 'Radio Button',
+    name: 'Radio',
     category: 'Components',
-    html: `<input type="radio" data-component-id="radio">`,
+    html: `<label class="component-radio"><input type="radio" data-component-id="radio" name="radio-group"> Radio option</label>`,
     attributes: { class: 'component-radio' },
+    icon: "data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 22.5C6.21 22.5 1.5 17.79 1.5 12C1.5 6.21 6.21 1.5 12 1.5C17.79 1.5 22.5 6.21 22.5 12C22.5 17.79 17.79 22.5 12 22.5ZM12 3C7.035 3 3 7.035 3 12C3 16.965 7.035 21 12 21C16.965 21 21 16.965 21 12C21 7.035 16.965 3 12 3Z' fill='%23ffffff'/%3E%3Cpath d='M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z' fill='%23ffffff'/%3E%3C/svg%3E",
     traits: [
-      { name: 'checked', type: 'checkbox', label: 'Checked' },
-      { name: 'name', type: 'text', label: 'Name' }
+      {
+        name: 'label',
+        type: 'text',
+        label: 'Label text',
+        value: 'Radio option'
+      },
+      {
+        name: 'checked',
+        type: 'select',
+        label: 'Checked',
+        value: 'false',
+        options: [
+          { id: 'true', value: 'true', name: 'True' },
+          { id: 'false', value: 'false', name: 'False' }
+        ]
+      },
+      {
+        name: 'name',
+        type: 'text',
+        label: 'Group name',
+        value: 'radio-group'
+      }
     ],
     styleConfig: {
       sectors: [
         {
-          name: 'General',
-          properties: [{ name: 'margin', type: 'stack' }]
+          name: 'Style',
+          properties: [
+            { name: 'row-gap', type: 'number' },
+            { name: 'column-gap', type: 'number' },
+            { name: 'background-color', type: 'color' },
+            { name: 'border-color', type: 'color' }
+          ]
+        },
+        {
+          name: 'Radio Dimension',
+          properties: [
+            { name: 'width', type: 'number' },
+            { name: 'height', type: 'number' },
+            { name: 'min-width', type: 'number' },
+            { name: 'min-height', type: 'number' },
+            { name: 'max-width', type: 'number' },
+            { name: 'max-height', type: 'number' }
+          ]
+        },
+        {
+          name: 'Radio Text',
+          properties: [
+            { name: 'font-size', type: 'number' },
+            { name: 'color', type: 'color' }
+          ]
         }
       ]
     }
   },
   {
     id: 'select',
-    name: 'Select Dropdown',
+    name: 'Select',
     category: 'Components',
-    html: `
-      <select data-component-id="select">
-        <option value="">Select an option</option>
-        <option value="1">Option 1</option>
-        <option value="2">Option 2</option>
-      </select>
-    `,
+    html: `<select data-component-id="select" class="component-select"><option value="">Option 1</option><option value="2">Option 2</option><option value="3">Option 3</option></select>`,
     attributes: { class: 'component-select' },
+    icon: "data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg clip-path='url(%23clip0_99_11489)'%3E%3Cpath d='M4.605 0H19.395C21.9295 0 24 2.21695 24 4.9303V19.0697C24 21.7825 21.9291 24 19.395 24H4.605C2.07047 24 0 21.783 0 19.0697V4.9303C0 2.22247 2.07609 0 4.605 0ZM11.5228 15.0935L7.81125 10.8925C7.56234 10.6105 7.57359 10.1653 7.83703 9.89824C7.96406 9.76975 8.12672 9.7055 8.28844 9.7055V9.70199H15.7116C16.0763 9.70199 16.372 10.0187 16.372 10.4092C16.372 10.6235 16.2825 10.8157 16.1414 10.9457L12.4772 15.0935C12.2283 15.3761 11.812 15.3882 11.5486 15.1211L11.5228 15.0935ZM19.395 2.26313H4.605C3.23109 2.26313 2.11359 3.45969 2.11359 4.9303V19.0697C2.11359 20.5343 3.23719 21.7369 4.605 21.7369H19.395C20.7623 21.7369 21.8864 20.5333 21.8864 19.0697V4.9303C21.8864 3.46571 20.7628 2.26313 19.395 2.26313Z' fill='%23ffffff'/%3E%3C/g%3E%3Cdefs%3E%3CclipPath id='clip0_99_11489'%3E%3Crect width='24' height='24' fill='%23ffffff'/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E",
     traits: [
-      { name: 'name', type: 'text', label: 'Name' },
-      { name: 'required', type: 'checkbox', label: 'Required' }
+      {
+        name: 'options',
+        type: 'text',
+        label: 'Options',
+        value: 'Option 1,Option 2,Option 3'
+      },
+      {
+        name: 'disabled',
+        type: 'select',
+        label: 'Disabled',
+        value: 'false',
+        options: [
+          { id: 'true', value: 'true', name: 'True' },
+          { id: 'false', value: 'false', name: 'False' }
+        ]
+      },
+      {
+        name: 'multiple',
+        type: 'checkbox',
+        label: 'Multiple Select',
+        value: false
+      }
     ],
     styleConfig: {
       sectors: [
         {
-          name: 'General',
+          name: 'Select Dimension',
           properties: [
+            { name: 'border-width', type: 'number' },
             { name: 'width', type: 'number' },
-            { name: 'padding', type: 'stack' }
+            { name: 'height', type: 'number' }
           ]
         },
         {
-          name: 'Appearance',
+          name: 'Dimension',
           properties: [
-            { name: 'border', type: 'stack' },
-            { name: 'background-color', type: 'color' }
+            { name: 'width', type: 'number' },
+            { name: 'height', type: 'number' },
+            { name: 'min-width', type: 'number' },
+            { name: 'max-width', type: 'number' }
+          ]
+        },
+        {
+          name: 'Select Text',
+          properties: [
+            { name: 'font-size', type: 'number' },
+            { name: 'color', type: 'color' }
           ]
         }
       ]
     }
   }
 ];
+
+// export interface Template {
+//   id: string;
+//   name: string;
+//   category?: string;
+//   html: string;
+//   attributes?: Record<string, string>;
+//   icon?: string; // URL изображения или SVG
+// }
+
+// export interface Component {
+//   id: string;
+//   name: string;
+//   category?: string;
+//   html: string;
+//   attributes?: Record<string, string>;
+//   icon?: string; // URL изображения или SVG
+//   traits?: Array<{
+//     name: string;
+//     type: string;
+//     label: string;
+//     value?: string | boolean;
+//     options?: Array<{ id: string; value: string; name: string }>;
+//   }>;
+//   styleConfig: {
+//     sectors: Array<{
+//       name: string;
+//       properties: Array<{
+//         name: string;
+//         type: string;
+//         options?: Array<{ value: string; name: string }>;
+//       }>;
+//     }>;
+//   };
+// }
+
+// export const templates: Template[] = [
+//   {
+//     id: 'grid-2col',
+//     name: '2 Column Grid',
+//     category: 'Grid Templates',
+//     html: `
+//       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px;">
+//         <div class="grid-cell" style="min-height: 100px;"></div>
+//         <div class="grid-cell" style="min-height: 100px;"></div>
+//       </div>
+//     `,
+//     attributes: { class: 'template-grid-2col' },
+//     icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="3" y="3" width="9" height="18" rx="1"/%3E%3Crect x="12" y="3" width="9" height="18" rx="1"/%3E%3C/svg%3E' // SVG для двух колонок
+//   },
+//   {
+//     id: 'grid-3col',
+//     name: '3 Column Grid',
+//     category: 'Grid Templates',
+//     html: `
+//       <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; padding: 20px;">
+//         <div class="grid-cell" style="min-height: 100px;"></div>
+//         <div class="grid-cell" style="min-height: 100px;"></div>
+//         <div class="grid-cell" style="min-height: 100px;"></div>
+//       </div>
+//     `,
+//     attributes: { class: 'template-grid-3col' },
+//     icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="2" y="3" width="6" height="18" rx="1"/%3E%3Crect x="9" y="3" width="6" height="18" rx="1"/%3E%3Crect x="16" y="3" width="6" height="18" rx="1"/%3E%3C/svg%3E' // SVG для трёх колонок
+//   },
+//   {
+//     id: 'flex-row',
+//     name: 'Flex Row',
+//     category: 'Grid Templates',
+//     html: `
+//       <div style="display: flex; gap: 20px; padding: 20px;">
+//         <div class="grid-cell" style="flex: 1; min-height: 100px;"></div>
+//         <div class="grid-cell" style="flex: 1; min-height: 100px;"></div>
+//       </div>
+//     `,
+//     attributes: { class: 'template-flex-row' }
+//     // icon не указан, будет использоваться заглушка
+//   }
+// ];
+
+// export const components: Component[] = [
+//   {
+//     id: 'button',
+//     name: 'Button',
+//     category: 'Components',
+//     html: `<button data-component-id="button">Click me</button>`,
+//     attributes: { class: 'component-button' },
+//     icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="4" y="6" width="16" height="12" rx="2"/%3E%3Ctext x="8" y="14" fill="%23ffffff" font-size="8" font-family="Arial" text-anchor="middle"%3EClick%3C/text%3E%3C/svg%3E', // SVG для кнопки
+//     traits: [
+//       {
+//         name: 'type',
+//         type: 'select',
+//         label: 'Type',
+//         options: [
+//           { id: 'button', value: 'button', name: 'Button' },
+//           { id: 'submit', value: 'submit', name: 'Submit' },
+//           { id: 'reset', value: 'reset', name: 'Reset' }
+//         ]
+//       },
+//       { name: 'text', type: 'text', label: 'Text', value: 'Click me' },
+//       { name: 'disabled', type: 'checkbox', label: 'Disabled' }
+//     ],
+//     styleConfig: {
+//       sectors: [
+//         {
+//           name: 'General',
+//           properties: [
+//             { name: 'margin', type: 'stack' },
+//             { name: 'padding', type: 'stack' },
+//             { name: 'width', type: 'number' }
+//           ]
+//         },
+//         {
+//           name: 'Appearance',
+//           properties: [
+//             { name: 'background-color', type: 'color' },
+//             { name: 'color', type: 'color' },
+//             { name: 'border-radius', type: 'number' }
+//           ]
+//         }
+//       ]
+//     }
+//   },
+//   {
+//     id: 'label',
+//     name: 'Label',
+//     category: 'Components',
+//     html: `<label data-component-id="label">Label</label>`,
+//     attributes: { class: 'component-label' },
+//     traits: [
+//       { name: 'text', type: 'text', label: 'Text', value: 'Label' },
+//       { name: 'for', type: 'text', label: 'For' }
+//     ],
+//     styleConfig: {
+//       sectors: [
+//         {
+//           name: 'Text',
+//           properties: [
+//             { name: 'font-size', type: 'number' },
+//             { name: 'color', type: 'color' },
+//             {
+//               name: 'font-family',
+//               type: 'select',
+//               options: [
+//                 { value: 'Arial', name: 'Arial' },
+//                 { value: 'Helvetica', name: 'Helvetica' },
+//                 { value: 'Times New Roman', name: 'Times New Roman' },
+//                 { value: 'Courier New', name: 'Courier New' }
+//               ]
+//             }
+//           ]
+//         },
+//         {
+//           name: 'Layout',
+//           properties: [
+//             { name: 'margin', type: 'stack' },
+//             { name: 'padding', type: 'stack' }
+//           ]
+//         }
+//       ]
+//     }
+//   },
+//   {
+//     id: 'input',
+//     name: 'Text Input',
+//     category: 'Components',
+//     html: `<input type="text" data-component-id="input" placeholder="Enter text">`,
+//     attributes: { class: 'component-input' },
+//     icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="4" y="8" width="16" height="8" rx="2"/%3E%3Cline x1="8" y1="12" x2="16" y2="12"/%3E%3C/svg%3E', // SVG для input
+//     traits: [
+//       {
+//         name: 'placeholder',
+//         type: 'text',
+//         label: 'Placeholder',
+//         value: 'Enter text'
+//       },
+//       { name: 'required', type: 'checkbox', label: 'Required' }
+//     ],
+//     styleConfig: {
+//       sectors: [
+//         {
+//           name: 'General',
+//           properties: [
+//             { name: 'width', type: 'number' },
+//             { name: 'padding', type: 'stack' }
+//           ]
+//         },
+//         {
+//           name: 'Appearance',
+//           properties: [
+//             { name: 'border', type: 'stack' },
+//             { name: 'border-radius', type: 'number' },
+//             { name: 'background-color', type: 'color' }
+//           ]
+//         }
+//       ]
+//     }
+//   },
+//   {
+//     id: 'checkbox',
+//     name: 'Checkbox',
+//     category: 'Components',
+//     html: `<input type="checkbox" data-component-id="checkbox">`,
+//     attributes: { class: 'component-checkbox' },
+//     traits: [
+//       { name: 'checked', type: 'checkbox', label: 'Checked' },
+//       { name: 'name', type: 'text', label: 'Name' }
+//     ],
+//     styleConfig: {
+//       sectors: [
+//         {
+//           name: 'General',
+//           properties: [{ name: 'margin', type: 'stack' }]
+//         }
+//       ]
+//     }
+//   },
+//   {
+//     id: 'radio',
+//     name: 'Radio Button',
+//     category: 'Components',
+//     html: `<input type="radio" data-component-id="radio">`,
+//     attributes: { class: 'component-radio' },
+//     traits: [
+//       { name: 'checked', type: 'checkbox', label: 'Checked' },
+//       { name: 'name', type: 'text', label: 'Name' }
+//     ],
+//     styleConfig: {
+//       sectors: [
+//         {
+//           name: 'General',
+//           properties: [{ name: 'margin', type: 'stack' }]
+//         }
+//       ]
+//     }
+//   },
+//   {
+//     id: 'select',
+//     name: 'Select Dropdown',
+//     category: 'Components',
+//     html: `
+//       <select data-component-id="select">
+//         <option value="">Select an option</option>
+//         <option value="1">Option 1</option>
+//         <option value="2">Option 2</option>
+//       </select>
+//     `,
+//     attributes: { class: 'component-select' },
+//     traits: [
+//       { name: 'name', type: 'text', label: 'Name' },
+//       { name: 'required', type: 'checkbox', label: 'Required' }
+//     ],
+//     styleConfig: {
+//       sectors: [
+//         {
+//           name: 'General',
+//           properties: [
+//             { name: 'width', type: 'number' },
+//             { name: 'padding', type: 'stack' }
+//           ]
+//         },
+//         {
+//           name: 'Appearance',
+//           properties: [
+//             { name: 'border', type: 'stack' },
+//             { name: 'background-color', type: 'color' }
+//           ]
+//         }
+//       ]
+//     }
+//   }
+// ];

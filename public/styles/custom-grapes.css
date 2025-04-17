@@ -2,18 +2,18 @@
 
 /* Общие настройки */
 :root {
-  --gjs-canvas-bg: #363a42; /* Фон редактора */
-  --gjs-canvas-border: #8996a2; /* Бордюр канваса */
-  --gjs-template-block-bg: #4a4e56; /* Фон невыделенной ячейки шаблона */
-  --gjs-template-block-border: #636b74; /* Бордюр невыделенной ячейки шаблона */
-  --gjs-template-selected-bg: #373a5a; /* Фон выделенной ячейки шаблона */
-  --gjs-template-selected-border: #3a3a92; /* Бордюр выделенной ячейки шаблона */
-  --gjs-font-color: #ffffff; /* Цвет текста */
-  --gjs-font-color-active: #f8f8f8; /* Цвет активных элементов */
-  --gjs-main-dark-color: rgba(0, 0, 0, 0.3); /* Тёмная тень */
-  --gjs-main-light-color: rgba(255, 255, 255, 0.1); /* Светлая тень */
-  --gjs-main-font: 'Inter', 'Roboto', Helvetica, sans-serif; /* Шрифт */
-  --gjs-font-size: 0.85rem; /* Размер шрифта */
+  --gjs-canvas-bg: #363a42;
+  --gjs-canvas-border: #8996a2;
+  --gjs-template-block-bg: #4a4e56;
+  --gjs-template-block-border: #636b74;
+  --gjs-template-selected-bg: #373a5a;
+  --gjs-template-selected-border: #3a3a92;
+  --gjs-font-color: #ffffff;
+  --gjs-font-color-active: #f8f8f8;
+  --gjs-main-dark-color: rgba(0, 0, 0, 0.3);
+  --gjs-main-light-color: rgba(255, 255, 255, 0.1);
+  --gjs-main-font: 'Inter', 'Roboto', Helvetica, sans-serif;
+  --gjs-font-size: 0.85rem;
 }
 
 /* Контейнер редактора */
@@ -85,8 +85,8 @@
   width: 24px !important;
   height: 24px !important;
   margin-right: 8px !important;
-  display: block !important; /* Убедимся, что img виден */
-  object-fit: contain !important; /* Для SVG */
+  display: block !important;
+  object-fit: contain !important;
 }
 
 /* Скрываем текстовое содержимое media, если оно рендерится */
@@ -117,35 +117,133 @@
   font-family: var(--gjs-main-font) !important;
 }
 
-/* Специфические стили для компонентов */
+/* Стили для компонента Button */
 .component-button {
-  background: #007bff !important;
+  display: inline-block !important;
+  cursor: pointer !important;
+  width: 200px !important;
+  height: 40px !important;
   color: #ffffff !important;
-  padding: 8px 16px !important;
-  border: none !important;
+  background: #2c387e !important;
+  border: solid 2px #2c387e !important;
   border-radius: 4px !important;
+  touch-action: manipulation !important;
+  transition: all 0.2s ease !important;
+}
+
+.component-button:hover {
+  opacity: 0.9 !important;
+  transform: scale(1.02) !important;
+}
+
+.component-button:active {
+  transform: scale(0.98) !important;
+}
+
+/* Стили для компонента Checkbox */
+.component-checkbox {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
   cursor: pointer !important;
 }
 
-.component-label {
-  color: var(--gjs-font-color) !important;
-  font-size: 1rem !important;
+.component-checkbox:hover {
+  opacity: 0.8 !important;
 }
 
-.component-input,
-.component-select {
-  background: #222 !important;
-  color: var(--gjs-font-color) !important;
-  border: 1px solid #636b74 !important;
-  padding: 8px !important;
+.component-checkbox input {
+  width: 18px !important;
+  height: 18px !important;
+  border: 1px solid #ccc !important;
+  background-color: #fff !important;
+}
+
+.component-checkbox input:checked {
+  background-color: #3f51b5 !important;
+}
+
+/* Стили для компонента Input */
+.component-input {
+  display: block !important;
+  width: 100% !important;
+  padding: 8px 12px !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  color: #495057 !important;
+  background-color: #fff !important;
+  border: 1px solid #ced4da !important;
   border-radius: 4px !important;
-  min-width: 150px !important;
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out !important;
 }
 
-.component-checkbox,
+.component-input:focus {
+  border-color: #80bdff !important;
+  outline: 0 !important;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25) !important;
+}
+
+.component-input:disabled {
+  background-color: #e9ecef !important;
+  opacity: 1 !important;
+}
+
+/* Стили для компонента Label */
+.component-label {
+  display: inline-block !important;
+  text-align: center !important;
+  font-size: 14px !important;
+  color: #3f51b5 !important;
+  border: solid 2px #3f51b5 !important;
+  margin: 4px 0 !important;
+  cursor: pointer !important;
+}
+
+.component-label:hover {
+  color: #000000 !important;
+}
+
+/* Стили для компонента Radio */
 .component-radio {
-  width: 20px !important;
-  height: 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+}
+
+.component-radio:hover {
+  opacity: 0.8 !important;
+}
+
+.component-radio input {
+  width: 18px !important;
+  height: 18px !important;
+  border: 1px solid #ccc !important;
+  background-color: #fff !important;
+}
+
+.component-radio input:checked {
+  background-color: #3f51b5 !important;
+}
+
+/* Стили для компонента Select */
+.component-select {
+  display: block !important;
+  width: 200px !important;
+  height: 40px !important;
+  padding: 8px 12px !important;
+  border: 1px solid #ccc !important;
+  border-radius: 4px !important;
+  background-color: #fff !important;
+  font-size: 14px !important;
+}
+
+.component-select:focus {
+  border-color: #3f51b5 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(63, 81, 181, 0.2) !important;
 }
 
 /* Панели */
