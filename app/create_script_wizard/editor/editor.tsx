@@ -1,0 +1,327 @@
+'use client';
+
+import { useRef } from 'react';
+import GjsEditor from '@grapesjs/react';
+import { Editor, Component as GrapesComponent } from 'grapesjs';
+
+import '/public/styles/grapes.min.css';
+import '/public/styles/custom-grapes.css';
+
+import { templates, components, Template, Component } from '../data/elements';
+import styles from './editor.module.css';
+
+const EditorPage = () => {
+  const editorRef = useRef<Editor | null>(null);
+
+  const onEditor = (editor: Editor) => {
+    editorRef.current = editor;
+
+    // Отладка и стилизация канваса
+    editor.on('load', () => {
+      const canvas = editor.Canvas.getElement() as HTMLElement;
+      canvas.style.background = '#363a42';
+      canvas.style.border = '1px solid #8996A2';
+
+      // Проверяем дочерние элементы
+      const frames = canvas.querySelector(
+        '.gjs-cv-canvas__frames'
+      ) as HTMLElement | null;
+      if (frames) {
+        frames.style.background = 'transparent';
+        console.log('Frames styles:', window.getComputedStyle(frames));
+      }
+
+      // Проверяем iframe
+      const iframe = canvas.querySelector('iframe') as HTMLIFrameElement | null;
+      if (iframe && iframe.contentDocument) {
+        const iframeBody = iframe.contentDocument.body as HTMLElement;
+        iframeBody.style.background = 'transparent';
+        console.log('Iframe body styles:', window.getComputedStyle(iframeBody));
+      }
+
+      // Проверяем контейнер #gjs-editor
+      const editorContainer = document.querySelector(
+        '#gjs-editor'
+      ) as HTMLElement | null;
+      if (editorContainer) {
+        editorContainer.style.background = 'transparent';
+        console.log(
+          'Editor container styles:',
+          window.getComputedStyle(editorContainer)
+        );
+      }
+
+      console.log(
+        'Canvas element:',
+        canvas,
+        'Styles:',
+        window.getComputedStyle(canvas)
+      );
+    });
+
+    // Программное добавление стилей
+    editor.Css.setRule('.gjs-cv-canvas', {
+      background: '#363a42',
+      border: '1px solid #8996A2'
+    });
+
+    editor.Css.setRule('.gjs-cv-canvas__frames', {
+      background: 'transparent'
+    });
+
+    editor.Css.setRule('#gjs-editor', {
+      background: 'transparent'
+    });
+
+    // Стили для невыделенных ячеек шаблонов
+    editor.Css.setRule('.gjs-block.template-block', {
+      background: '#4a4e56',
+      border: '1px solid #636b74'
+    });
+
+    // Стили для выделенных ячеек шаблонов
+    editor.Css.setRule(
+      '.gjs-block.template-block:hover, .gjs-block.template-block.gjs-selected',
+      {
+        background: '#373a5a',
+        border: '1px solid #3a3a92'
+      }
+    );
+
+    // Стили для невыделенных ячеек компонентов
+    editor.Css.setRule('.gjs-block.component-block', {
+      background: '#4a4e56',
+      border: '1px solid #636b74'
+    });
+
+    // Стили для выделенных ячеек компонентов
+    editor.Css.setRule(
+      '.gjs-block.component-block:hover, .gjs-block.component-block.gjs-selected',
+      {
+        background: '#373a5a',
+        border: '1px solid #3a3a92'
+      }
+    );
+
+    // Стили для выбранного контейнера на канвасе
+    editor.Css.setRule('.gjs-selected', {
+      background: '#373a5a',
+      border: '1px solid #3a3a92'
+    });
+
+    // Стили для компонентов на канвасе
+    editor.Css.setRule('.canvas-component', {
+      border: '2px dashed #007bff',
+      padding: '10px',
+      background: 'rgba(255, 255, 255, 0.05)',
+      borderRadius: '3px',
+      display: 'inline-block',
+      minWidth: '100px'
+    });
+
+    // Стили для ячеек шаблонов на канвасе
+    editor.Css.setRule('.grid-cell', {
+      background: 'transparent',
+      minHeight: '100px',
+      border: '1px solid #636b74'
+    });
+
+    // Сбрасываем существующие блоки
+    editor.BlockManager.getAll().reset();
+
+    // Иконка-заглушка
+    const placeholderIcon =
+      'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="3" y="3" width="18" height="18" rx="2"/%3E%3Cpath d="M12 8v8M8 12h8"/%3E%3C/svg%3E';
+
+    // Добавление шаблонов
+    templates.forEach((template: Template) => {
+      console.log('Template icon:', template.icon || placeholderIcon); // Отладка
+      editor.BlockManager.add(template.id, {
+        label: template.name,
+        category: template.category || 'Grid Templates',
+        content: template.html,
+        media: `<img src="${template.icon || placeholderIcon}" class="gjs-block-img" alt="${template.name} icon" />`, // HTML для иконки
+        attributes: {
+          ...template.attributes,
+          class: `gjs-block ${template.attributes?.class || ''} template-block`
+        },
+        select: true
+      });
+    });
+
+    // Добавление компонентов
+    components.forEach((component: Component) => {
+      console.log('Component icon:', component.icon || placeholderIcon); // Отладка
+      editor.Components.addType(component.id, {
+        model: {
+          defaults: {
+            tagName: component.html.match(/<([a-zA-Z]+)/)?.[1] || 'div',
+            content: component.html,
+            traits: component.traits || [],
+            attributes: {
+              'data-component-id': component.id,
+              class: `canvas-component component-${component.id}`
+            }
+          }
+        }
+      });
+
+      editor.BlockManager.add(component.id, {
+        label: component.name,
+        category: component.category || 'Components',
+        content: component.html,
+        media: `<img src="${component.icon || placeholderIcon}" class="gjs-block-img" alt="${component.name} icon" />`, // HTML для иконки
+        attributes: {
+          ...component.attributes,
+          class: `gjs-block ${component.attributes?.class || ''} component-block component-${component.id}`
+        },
+        select: true
+      });
+    });
+
+    // Обновление StyleManager
+    const updateStyleManager = (selectedComponent: GrapesComponent | null) => {
+      const styleManagerContainer = document.querySelector(
+        '#style-manager'
+      ) as HTMLElement;
+      const blocksContainers = document.querySelectorAll(
+        `.${styles.blocksContainer}`
+      );
+
+      editor.StyleManager.getSectors().reset();
+
+      if (selectedComponent) {
+        const componentId =
+          selectedComponent.getAttributes()['data-component-id'];
+        const component = components.find((c) => c.id === componentId);
+
+        if (component) {
+          component.styleConfig.sectors.forEach((sector) => {
+            editor.StyleManager.addSector(`${component.id}-${sector.name}`, {
+              name: sector.name,
+              open: false,
+              properties: sector.properties.map((prop) => ({
+                name: prop.name,
+                property: prop.name,
+                type: prop.type,
+                ...(prop.options && {
+                  options: prop.options.map((opt) => ({
+                    id: opt.value,
+                    value: opt.value,
+                    name: opt.name
+                  }))
+                })
+              }))
+            });
+          });
+
+          styleManagerContainer.classList.add(styles.active);
+          blocksContainers.forEach(
+            (c) => ((c as HTMLElement).style.display = 'none')
+          );
+        } else {
+          styleManagerContainer.classList.remove(styles.active);
+          blocksContainers.forEach(
+            (c) => ((c as HTMLElement).style.display = 'block')
+          );
+        }
+      } else {
+        styleManagerContainer.classList.remove(styles.active);
+        blocksContainers.forEach(
+          (c) => ((c as HTMLElement).style.display = 'block')
+        );
+      }
+    };
+
+    editor.on('component:selected', updateStyleManager);
+    editor.on('component:add', updateStyleManager);
+    editor.on('component:deselected', () => updateStyleManager(null));
+
+    // Кнопка "Back to Blocks"
+    const backButton = document.createElement('button');
+    backButton.textContent = 'Back to Blocks';
+    backButton.className = styles.backButton;
+    backButton.onclick = () => {
+      editor.select();
+      updateStyleManager(null);
+    };
+
+    const styleManagerContainer = document.querySelector('#style-manager');
+    styleManagerContainer?.prepend(backButton);
+
+    // Команда для отладки
+    editor.Commands.add('show-json', {
+      run: (editor) => {
+        alert(JSON.stringify(editor.getConfig()));
+      }
+    });
+  };
+
+  return (
+    <div className={styles.editorContainer}>
+      <div className={styles.leftPanel}>
+        <h3>Layers</h3>
+        <div
+          id='layers'
+          className={styles.layers}
+        ></div>
+      </div>
+      <div className={styles.mainContent}>
+        <GjsEditor
+          className='gjs-custom-editor text-white bg-slate-900'
+          grapesjs='https://unpkg.com/grapesjs'
+          plugins={[
+            {
+              id: 'gjs-blocks-basic',
+              src: 'https://unpkg.com/grapesjs-blocks-basic'
+            }
+          ]}
+          options={{
+            height: '100vh',
+            width: '100%',
+            container: '#gjs-editor',
+            storageManager: false,
+            showToolbar: false,
+            panels: { defaults: [] },
+            canvas: {
+              styles: []
+            },
+            blockManager: {
+              appendTo: '#template-blocks'
+            },
+            styleManager: {
+              appendTo: '#style-manager'
+            },
+            layerManager: {
+              appendTo: '#layers',
+              sortable: true
+            }
+          }}
+          onEditor={onEditor}
+        />
+      </div>
+      <div className={styles.rightPanel}>
+        <div className={styles.blocksContainer}>
+          <div
+            id='template-blocks'
+            className={styles.blocks}
+          ></div>
+        </div>
+        <div
+          id='style-manager'
+          className={styles.styleManager}
+        ></div>
+        <div
+          id='traits'
+          className={styles.traits}
+        ></div>
+        <div
+          id='selectors'
+          className={styles.selectors}
+        ></div>
+      </div>
+    </div>
+  );
+};
+
+export default EditorPage;

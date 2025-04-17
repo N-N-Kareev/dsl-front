@@ -1,0 +1,254 @@
+/* custom-grapes.css - Кастомные стили для GrapesJS */
+
+/* Общие настройки */
+:root {
+  --gjs-canvas-bg: #363a42; /* Фон редактора */
+  --gjs-canvas-border: #8996a2; /* Бордюр канваса */
+  --gjs-template-block-bg: #4a4e56; /* Фон невыделенной ячейки шаблона */
+  --gjs-template-block-border: #636b74; /* Бордюр невыделенной ячейки шаблона */
+  --gjs-template-selected-bg: #373a5a; /* Фон выделенной ячейки шаблона */
+  --gjs-template-selected-border: #3a3a92; /* Бордюр выделенной ячейки шаблона */
+  --gjs-font-color: #ffffff; /* Цвет текста */
+  --gjs-font-color-active: #f8f8f8; /* Цвет активных элементов */
+  --gjs-main-dark-color: rgba(0, 0, 0, 0.3); /* Тёмная тень */
+  --gjs-main-light-color: rgba(255, 255, 255, 0.1); /* Светлая тень */
+  --gjs-main-font: 'Inter', 'Roboto', Helvetica, sans-serif; /* Шрифт */
+  --gjs-font-size: 0.85rem; /* Размер шрифта */
+}
+
+/* Контейнер редактора */
+#gjs-editor {
+  background: transparent !important;
+}
+
+/* Фон и бордюр канваса */
+.gjs-editor .gjs-cv-canvas {
+  background: var(--gjs-canvas-bg) !important;
+  border: 1px solid var(--gjs-canvas-border) !important;
+}
+
+.gjs-cv-canvas-bg {
+  background: transparent !important;
+}
+
+/* Дочерние элементы канваса */
+.gjs-cv-canvas__frames {
+  background: transparent !important;
+}
+
+.gjs-cv-canvas__frames iframe {
+  background: transparent !important;
+}
+
+.gjs-cv-canvas__frames iframe body {
+  background: transparent !important;
+}
+
+/* Стили для выбранного контейнера на канвасе */
+.gjs-selected {
+  background: var(--gjs-template-selected-bg) !important;
+  border: 1px solid var(--gjs-template-selected-border) !important;
+  transition:
+    background 0.2s ease,
+    border 0.2s ease !important;
+}
+
+/* Стили для ячеек шаблонов и компонентов */
+.gjs-block.template-block,
+.gjs-block.component-block {
+  background: var(--gjs-template-block-bg) !important;
+  border: 1px solid var(--gjs-template-block-border) !important;
+  border-radius: 5px !important;
+  padding: 8px 12px !important;
+  width: 100% !important;
+  margin: 4px 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  min-height: 40px !important;
+  transition:
+    background 0.2s ease,
+    border 0.2s ease,
+    transform 0.2s ease !important;
+}
+
+.gjs-block.template-block:hover,
+.gjs-block.template-block.gjs-selected,
+.gjs-block.component-block:hover,
+.gjs-block.component-block.gjs-selected {
+  background: var(--gjs-template-selected-bg) !important;
+  border: 1px solid var(--gjs-template-selected-border) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Стили для иконок */
+.gjs-block-img {
+  width: 24px !important;
+  height: 24px !important;
+  margin-right: 8px !important;
+  display: block !important; /* Убедимся, что img виден */
+  object-fit: contain !important; /* Для SVG */
+}
+
+/* Скрываем текстовое содержимое media, если оно рендерится */
+.gjs-block-label:not(:first-child) {
+  color: var(--gjs-font-color) !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  flex: 1 !important;
+}
+
+/* Стили для ячеек шаблонов на канвасе */
+.grid-cell {
+  background: transparent !important;
+  min-height: 100px !important;
+  border: 1px solid var(--gjs-template-block-border) !important;
+  border-radius: 3px !important;
+}
+
+/* Стили компонентов на канвасе */
+.canvas-component {
+  border: 2px dashed #007bff !important;
+  padding: 10px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: 3px !important;
+  display: inline-block !important;
+  min-width: 100px !important;
+  color: var(--gjs-font-color) !important;
+  font-family: var(--gjs-main-font) !important;
+}
+
+/* Специфические стили для компонентов */
+.component-button {
+  background: #007bff !important;
+  color: #ffffff !important;
+  padding: 8px 16px !important;
+  border: none !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+}
+
+.component-label {
+  color: var(--gjs-font-color) !important;
+  font-size: 1rem !important;
+}
+
+.component-input,
+.component-select {
+  background: #222 !important;
+  color: var(--gjs-font-color) !important;
+  border: 1px solid #636b74 !important;
+  padding: 8px !important;
+  border-radius: 4px !important;
+  min-width: 150px !important;
+}
+
+.component-checkbox,
+.component-radio {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Панели */
+.gjs-pn-panel {
+  background: #555 !important;
+  color: var(--gjs-font-color) !important;
+  border: none !important;
+}
+
+.gjs-pn-commands,
+.gjs-pn-options,
+.gjs-pn-views {
+  box-shadow: 0 2px 4px var(--gjs-main-dark-color) !important;
+}
+
+/* Слои */
+.gjs-layers {
+  background: #555 !important;
+}
+
+.gjs-layer {
+  background: transparent !important;
+}
+
+.gjs-layer-item {
+  background: #333 !important;
+  color: var(--gjs-font-color) !important;
+  border-bottom: 1px solid var(--gjs-main-dark-color) !important;
+  padding: 8px 12px !important;
+}
+
+.gjs-layer.gjs-selected .gjs-layer-item {
+  background: #007bff !important;
+  color: #fff !important;
+}
+
+/* Менеджер стилей */
+.gjs-sm-sector {
+  background: #555 !important;
+}
+
+.gjs-sm-sector-title {
+  background: #333 !important;
+  color: var(--gjs-font-color) !important;
+  padding: 10px 15px !important;
+}
+
+.gjs-sm-properties {
+  background: #1a1a1a !important;
+  padding: 10px !important;
+}
+
+.gjs-sm-field {
+  background: var(--gjs-main-dark-color) !important;
+  border: 1px solid #555 !important;
+  border-radius: 3px !important;
+  color: var(--gjs-font-color) !important;
+}
+
+.gjs-sm-field input,
+.gjs-sm-field select {
+  color: var(--gjs-font-color) !important;
+}
+
+/* Кнопки */
+.gjs-pn-btn {
+  background: #333 !important;
+  color: var(--gjs-font-color) !important;
+  border-radius: 3px !important;
+  padding: 6px !important;
+}
+
+.gjs-pn-btn.gjs-pn-active {
+  background: #007bff !important;
+}
+
+/* Placeholder */
+.gjs-placeholder {
+  border-color: #28a745 !important;
+}
+
+.gjs-placeholder-int {
+  background-color: #28a745 !important;
+}
+
+/* Скроллбары */
+.gjs-editor-cont ::-webkit-scrollbar {
+  width: 10px !important;
+}
+
+.gjs-editor-cont ::-webkit-scrollbar-track {
+  background: var(--gjs-main-dark-color) !important;
+}
+
+.gjs-editor-cont ::-webkit-scrollbar-thumb {
+  background: #555 !important;
+  border-radius: 5px !important;
+}
+
+/* Стили для traits и selectors */
+#traits,
+#selectors {
+  background: #222 !important;
+  color: #fff !important;
+  padding: 10px !important;
+}

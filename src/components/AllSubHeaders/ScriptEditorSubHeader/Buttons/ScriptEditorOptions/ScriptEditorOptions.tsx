@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import ScriptConfigurationModal from "../../../../AllModals/ScriptConfigurationModal/ScriptConfigurationModal";
 import { WidgetInfoModal } from "@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel";
 import { GroupData } from "@/src/store/counter/groupSlice";
+import { useRouter } from "next/navigation";
 
 const ScriptEditorSelect = ({
   marginRight,
@@ -51,6 +52,8 @@ const ScriptEditorSelect = ({
   setPublicOrAutorization: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const router = useRouter();
+
   const open = Boolean(anchorEl);
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -185,6 +188,15 @@ const ScriptEditorSelect = ({
         <OptionsMenuItem disabled>
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Remove
+          </TypographyMontserrat500>
+        </OptionsMenuItem>
+        <OptionsMenuItem
+          onClick={() => {
+            router.push(`/create_script_wizard`);
+          }}
+        >
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+            Create a Script Wizard
           </TypographyMontserrat500>
         </OptionsMenuItem>
       </Menu>

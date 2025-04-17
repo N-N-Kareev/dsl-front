@@ -1,0 +1,74 @@
+/* editor.module.css */
+.editorContainer {
+  display: flex;
+  height: 100vh;
+  background: #363a42; /* Фон редактора */
+}
+
+.leftPanel {
+  width: 250px;
+  background: #222;
+  color: #fff;
+  padding: 10px;
+}
+
+.mainContent {
+  flex: 1;
+  background: transparent !important;
+}
+
+.gjs-custom-editor {
+  background: transparent !important;
+}
+
+.rightPanel {
+  width: 300px;
+  background: #222;
+  color: #fff;
+}
+
+.blocksContainer {
+  padding: 10px;
+  background: #222;
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column; /* Вертикальный список */
+  gap: 8px; /* Отступ между строками */
+}
+
+.styleManager {
+  display: none;
+  padding: 10px;
+  background: #222;
+}
+
+.styleManager.active {
+  display: block;
+}
+
+.layers {
+  padding: 10px;
+  background: #222;
+}
+
+.backButton {
+  padding: 5px 10px;
+  background: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.traits {
+  padding: 10px;
+  background: #222;
+}
+
+.selectors {
+  padding: 10px;
+  background: #222;
+}
