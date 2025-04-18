@@ -38,17 +38,6 @@ const EditorPage = () => {
         console.log('Iframe body styles:', window.getComputedStyle(iframeBody));
       }
 
-      const editorContainer = document.querySelector(
-        '#gjs-editor'
-      ) as HTMLElement | null;
-      if (editorContainer) {
-        editorContainer.style.background = 'transparent';
-        console.log(
-          'Editor container styles:',
-          window.getComputedStyle(editorContainer)
-        );
-      }
-
       console.log(
         'Custom CSS loaded:',
         document.querySelector('link[href="/styles/custom-grapes.css"]')
@@ -59,20 +48,11 @@ const EditorPage = () => {
       background: '#363a42',
       border: '1px solid #8996A2'
     });
-
-    editor.Css.setRule('.gjs-cv-canvas__frames', {
-      background: 'transparent'
-    });
-
-    editor.Css.setRule('#gjs-editor', {
-      background: 'transparent'
-    });
-
+    editor.Css.setRule('.gjs-cv-canvas__frames', { background: 'transparent' });
     editor.Css.setRule('.gjs-block.template-block', {
       background: '#1E1E1E',
       border: '1px solid #636b74'
     });
-
     editor.Css.setRule(
       '.gjs-block.template-block:hover, .gjs-block.template-block.gjs-selected',
       {
@@ -80,12 +60,10 @@ const EditorPage = () => {
         border: '1px solid #3a3a92'
       }
     );
-
     editor.Css.setRule('.gjs-block.component-block', {
       background: '#1E1E1E',
       border: '1px solid #636b74'
     });
-
     editor.Css.setRule(
       '.gjs-block.component-block:hover, .gjs-block.component-block.gjs-selected',
       {
@@ -93,12 +71,10 @@ const EditorPage = () => {
         border: '1px solid #3a3a92'
       }
     );
-
     editor.Css.setRule('.gjs-selected', {
       background: '#2A2A2A',
       border: '1px solid #3a3a92'
     });
-
     editor.Css.setRule('.canvas-component', {
       border: '2px dashed #007bff',
       padding: '10px',
@@ -107,33 +83,23 @@ const EditorPage = () => {
       display: 'inline-block',
       minWidth: '100px'
     });
-
     editor.Css.setRule('.grid-cell', {
       background: 'transparent',
       minHeight: '100px',
       border: '1px solid #636b74'
     });
-
-    editor.Css.setRule('.gjs-sm-sector', {
-      background: '#1E1E1E'
-    });
-
-    editor.Css.setRule('.gjs-sm-sector__title', {
-      background: '#1E1E1E'
-    });
-
+    editor.Css.setRule('.gjs-sm-sector', { background: '#1E1E1E' });
+    editor.Css.setRule('.gjs-sm-sector__title', { background: '#1E1E1E' });
     editor.Css.setRule('.gjs-sm-properties', {
       background: '#1E1E1E !important'
     });
-
     editor.Css.setRule('.gjs-sm-elements', {
       background: '#1E1E1E',
       padding: '10px',
       color: '#ffffff',
       minHeight: '50px',
-      border: '2px solid red' // Для отладки
+      border: '2px solid red'
     });
-
     editor.Css.setRule('.gjs-sm-elements button', {
       background: '#2A2A2A',
       color: '#ffffff',
@@ -143,18 +109,15 @@ const EditorPage = () => {
       cursor: 'pointer',
       marginLeft: '5px'
     });
-
     editor.Css.setRule('.gjs-sm-elements button:hover', {
       background: '#3a3a92',
       borderColor: '#3a3a92'
     });
-
     editor.Css.setRule('.gjs-sm-elements ul', {
       listStyle: 'none',
       padding: '0',
       margin: '10px 0 0 0'
     });
-
     editor.Css.setRule('.gjs-sm-elements li', {
       padding: '5px',
       color: '#ffffff',
@@ -162,10 +125,7 @@ const EditorPage = () => {
       display: 'flex',
       alignItems: 'center'
     });
-
-    editor.Css.setRule('.gjs-sm-elements li:hover', {
-      background: '#2A2A2A'
-    });
+    editor.Css.setRule('.gjs-sm-elements li:hover', { background: '#2A2A2A' });
 
     editor.BlockManager.getAll().reset();
 
@@ -269,27 +229,88 @@ const EditorPage = () => {
           properties: []
         });
 
-        // Рендеринг Elements сектора
-        editor.on('styleManager:render', () => {
-          console.log('StyleManager render event');
-          const elementsSector = document.querySelector(
-            '.gjs-sm-sector[data-id="elements"] .gjs-sm-properties'
-          );
-          if (elementsSector) {
-            console.log('Found Elements sector container:', elementsSector);
-            elementsSector.innerHTML = ''; // Очищаем
-            const container = document.createElement('div');
-            container.className = 'gjs-sm-elements';
-            container.innerHTML = '<p>Test Elements Sector</p>'; // Тестовое содержимое
-            elementsSector.appendChild(container);
-            console.log(
-              'Elements sector element:',
-              document.querySelector('.gjs-sm-elements')
-            );
-          } else {
-            console.warn('Elements sector container not found');
+        // Вставка содержимого Elements напрямую
+        // const renderElementsSector = () => {
+        //   console.log('Rendering Elements sector');
+        //   let elementsContainer =
+        //     styleManagerContainer.querySelector('.gjs-sm-elements');
+        //   if (!elementsContainer) {
+        //     elementsContainer = document.createElement('div');
+        //     elementsContainer.className = 'gjs-sm-elements';
+        //     styleManagerContainer.appendChild(elementsContainer);
+        //   }
+        //   elementsContainer.innerHTML = '<p>Test Elements Sector</p>'; // Тестовое содержимое
+        //   console.log('Elements sector element:', elementsContainer);
+        // };
+        const renderElementsSector = () => {
+          console.log('Rendering Elements sector');
+          let elementsContainer =
+            styleManagerContainer.querySelector('.gjs-sm-elements');
+          if (!elementsContainer) {
+            elementsContainer = document.createElement('div');
+            elementsContainer.className = 'gjs-sm-elements';
+            styleManagerContainer.appendChild(elementsContainer);
           }
-        });
+          elementsContainer.innerHTML = '';
+
+          const list = document.createElement('ul');
+          const original = selectedComponent;
+          const siblings =
+            selectedComponent
+              .parent()
+              ?.components()
+              .filter((comp) =>
+                comp.attributes['data-component-id']?.startsWith(componentId)
+              ) || [];
+
+          const originalLi = document.createElement('li');
+          const originalEl = original.getEl();
+          originalLi.textContent = `Original (${originalEl?.textContent || component.name})`;
+          originalLi.onclick = () => {
+            editor.select(original);
+          };
+
+          const addButton = document.createElement('button');
+          addButton.textContent = '+';
+          addButton.onclick = () => {
+            const parent = selectedComponent.parent();
+            if (parent) {
+              const clone = selectedComponent.clone();
+              clone.attributes['data-component-id'] =
+                `${componentId}-clone-${Date.now()}`;
+              const selectedEl = selectedComponent.getEl();
+              const index = selectedEl
+                ? selectedEl.index + 1
+                : parent.components().length;
+              parent.append(clone, { at: index });
+              console.log('Cloned component:', clone);
+              updateStyleManager(selectedComponent);
+            } else {
+              console.error('No parent found for cloning');
+            }
+          };
+          originalLi.appendChild(addButton);
+          list.appendChild(originalLi);
+
+          siblings.forEach((comp, index) => {
+            if (comp.attributes['data-component-id'] !== componentId) {
+              const li = document.createElement('li');
+              const compEl = comp.getEl();
+              li.textContent = `Clone ${index + 1} (${compEl?.textContent || component.name})`;
+              li.onclick = () => {
+                editor.select(comp);
+              };
+              list.appendChild(li);
+            }
+          });
+
+          elementsContainer.appendChild(list);
+          console.log('Elements sector element:', elementsContainer);
+        };
+
+        // Вызываем сразу и при обновлении StyleManager
+        renderElementsSector();
+        editor.on('styleManager:render', renderElementsSector);
 
         component.styleConfig.sectors.forEach((sector) => {
           editor.StyleManager.addSector(`${component.id}-${sector.name}`, {
@@ -398,19 +419,10 @@ const EditorPage = () => {
             storageManager: false,
             showToolbar: false,
             panels: { defaults: [] },
-            canvas: {
-              styles: ['/styles/custom-grapes.css']
-            },
-            blockManager: {
-              appendTo: '#template-blocks'
-            },
-            styleManager: {
-              appendTo: '#style-manager'
-            },
-            layerManager: {
-              appendTo: '#layers',
-              sortable: true
-            }
+            canvas: { styles: ['/styles/custom-grapes.css'] },
+            blockManager: { appendTo: '#template-blocks' },
+            styleManager: { appendTo: '#style-manager' },
+            layerManager: { appendTo: '#layers', sortable: true }
           }}
           onEditor={onEditor}
         />
