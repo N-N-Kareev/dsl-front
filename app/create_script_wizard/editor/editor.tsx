@@ -1,14 +1,16 @@
 'use client';
 
 import { useRef } from 'react';
+import { components, templates } from '../data/elements';
+
+import styles from './editor.module.css';
+import 'grapesjs/dist/css/grapes.min.css';
+import '/public/styles/custom-grapes.css';
+
 import GjsEditor from '@grapesjs/react';
 import { Editor, Component as GrapesComponent } from 'grapesjs';
 
-import '/public/styles/grapes.min.css';
-import '/public/styles/custom-grapes.css';
-
-import { templates, components, Template, Component } from '../data/elements';
-import styles from './editor.module.css';
+import { Template, Component } from '../data/elements';
 
 const EditorPage = () => {
   const editorRef = useRef<Editor | null>(null);
@@ -16,13 +18,11 @@ const EditorPage = () => {
   const onEditor = (editor: Editor) => {
     editorRef.current = editor;
 
-    // Отладка и стилизация канваса
     editor.on('load', () => {
       const canvas = editor.Canvas.getElement() as HTMLElement;
       canvas.style.background = '#363a42';
       canvas.style.border = '1px solid #8996A2';
 
-      // Проверяем дочерние элементы
       const frames = canvas.querySelector(
         '.gjs-cv-canvas__frames'
       ) as HTMLElement | null;
@@ -31,7 +31,6 @@ const EditorPage = () => {
         console.log('Frames styles:', window.getComputedStyle(frames));
       }
 
-      // Проверяем iframe
       const iframe = canvas.querySelector('iframe') as HTMLIFrameElement | null;
       if (iframe && iframe.contentDocument) {
         const iframeBody = iframe.contentDocument.body as HTMLElement;
@@ -39,7 +38,6 @@ const EditorPage = () => {
         console.log('Iframe body styles:', window.getComputedStyle(iframeBody));
       }
 
-      // Проверяем контейнер #gjs-editor
       const editorContainer = document.querySelector(
         '#gjs-editor'
       ) as HTMLElement | null;
@@ -52,14 +50,11 @@ const EditorPage = () => {
       }
 
       console.log(
-        'Canvas element:',
-        canvas,
-        'Styles:',
-        window.getComputedStyle(canvas)
+        'Custom CSS loaded:',
+        document.querySelector('link[href="/styles/custom-grapes.css"]')
       );
     });
 
-    // Программное добавление стилей
     editor.Css.setRule('.gjs-cv-canvas', {
       background: '#363a42',
       border: '1px solid #8996A2'
@@ -73,43 +68,37 @@ const EditorPage = () => {
       background: 'transparent'
     });
 
-    // Стили для невыделенных ячеек шаблонов
     editor.Css.setRule('.gjs-block.template-block', {
-      background: '#4a4e56',
+      background: '#1E1E1E',
       border: '1px solid #636b74'
     });
 
-    // Стили для выделенных ячеек шаблонов
     editor.Css.setRule(
       '.gjs-block.template-block:hover, .gjs-block.template-block.gjs-selected',
       {
-        background: '#373a5a',
+        background: '#2A2A2A',
         border: '1px solid #3a3a92'
       }
     );
 
-    // Стили для невыделенных ячеек компонентов
     editor.Css.setRule('.gjs-block.component-block', {
-      background: '#4a4e56',
+      background: '#1E1E1E',
       border: '1px solid #636b74'
     });
 
-    // Стили для выделенных ячеек компонентов
     editor.Css.setRule(
       '.gjs-block.component-block:hover, .gjs-block.component-block.gjs-selected',
       {
-        background: '#373a5a',
+        background: '#2A2A2A',
         border: '1px solid #3a3a92'
       }
     );
 
-    // Стили для выбранного контейнера на канвасе
     editor.Css.setRule('.gjs-selected', {
-      background: '#373a5a',
+      background: '#2A2A2A',
       border: '1px solid #3a3a92'
     });
 
-    // Стили для компонентов на канвасе
     editor.Css.setRule('.canvas-component', {
       border: '2px dashed #007bff',
       padding: '10px',
@@ -119,28 +108,77 @@ const EditorPage = () => {
       minWidth: '100px'
     });
 
-    // Стили для ячеек шаблонов на канвасе
     editor.Css.setRule('.grid-cell', {
       background: 'transparent',
       minHeight: '100px',
       border: '1px solid #636b74'
     });
 
-    // Сбрасываем существующие блоки
+    editor.Css.setRule('.gjs-sm-sector', {
+      background: '#1E1E1E'
+    });
+
+    editor.Css.setRule('.gjs-sm-sector__title', {
+      background: '#1E1E1E'
+    });
+
+    editor.Css.setRule('.gjs-sm-properties', {
+      background: '#1E1E1E !important'
+    });
+
+    editor.Css.setRule('.gjs-sm-elements', {
+      background: '#1E1E1E',
+      padding: '10px',
+      color: '#ffffff',
+      minHeight: '50px',
+      border: '2px solid red' // Для отладки
+    });
+
+    editor.Css.setRule('.gjs-sm-elements button', {
+      background: '#2A2A2A',
+      color: '#ffffff',
+      border: '1px solid #636b74',
+      padding: '5px 10px',
+      borderRadius: '3px',
+      cursor: 'pointer',
+      marginLeft: '5px'
+    });
+
+    editor.Css.setRule('.gjs-sm-elements button:hover', {
+      background: '#3a3a92',
+      borderColor: '#3a3a92'
+    });
+
+    editor.Css.setRule('.gjs-sm-elements ul', {
+      listStyle: 'none',
+      padding: '0',
+      margin: '10px 0 0 0'
+    });
+
+    editor.Css.setRule('.gjs-sm-elements li', {
+      padding: '5px',
+      color: '#ffffff',
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center'
+    });
+
+    editor.Css.setRule('.gjs-sm-elements li:hover', {
+      background: '#2A2A2A'
+    });
+
     editor.BlockManager.getAll().reset();
 
-    // Иконка-заглушка
     const placeholderIcon =
       'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23ffffff" stroke-width="2"%3E%3Crect x="3" y="3" width="18" height="18" rx="2"/%3E%3Cpath d="M12 8v8M8 12h8"/%3E%3C/svg%3E';
 
-    // Добавление шаблонов
     templates.forEach((template: Template) => {
-      console.log('Template icon:', template.icon || placeholderIcon); // Отладка
+      console.log('Adding template:', template.id);
       editor.BlockManager.add(template.id, {
         label: template.name,
         category: template.category || 'Grid Templates',
         content: template.html,
-        media: `<img src="${template.icon || placeholderIcon}" class="gjs-block-img" alt="${template.name} icon" />`, // HTML для иконки
+        media: `<img src="${template.icon || placeholderIcon}" class="gjs-block-img" alt="${template.name} icon" />`,
         attributes: {
           ...template.attributes,
           class: `gjs-block ${template.attributes?.class || ''} template-block`
@@ -149,9 +187,8 @@ const EditorPage = () => {
       });
     });
 
-    // Добавление компонентов
     components.forEach((component: Component) => {
-      console.log('Component icon:', component.icon || placeholderIcon); // Отладка
+      console.log('Adding component:', component.id);
       editor.Components.addType(component.id, {
         model: {
           defaults: {
@@ -170,7 +207,7 @@ const EditorPage = () => {
         label: component.name,
         category: component.category || 'Components',
         content: component.html,
-        media: `<img src="${component.icon || placeholderIcon}" class="gjs-block-img" alt="${component.name} icon" />`, // HTML для иконки
+        media: `<img src="${component.icon || placeholderIcon}" class="gjs-block-img" alt="${component.name} icon" />`,
         attributes: {
           ...component.attributes,
           class: `gjs-block ${component.attributes?.class || ''} component-block component-${component.id}`
@@ -179,7 +216,6 @@ const EditorPage = () => {
       });
     });
 
-    // Обновление StyleManager
     const updateStyleManager = (selectedComponent: GrapesComponent | null) => {
       const styleManagerContainer = document.querySelector(
         '#style-manager'
@@ -188,21 +224,81 @@ const EditorPage = () => {
         `.${styles.blocksContainer}`
       );
 
+      console.log(
+        'StyleManager container:',
+        styleManagerContainer,
+        'Classes:',
+        styleManagerContainer.className,
+        'Active class:',
+        styleManagerContainer.classList.contains(styles.active)
+      );
+
       editor.StyleManager.getSectors().reset();
 
-      if (selectedComponent) {
-        const componentId =
-          selectedComponent.getAttributes()['data-component-id'];
-        const component = components.find((c) => c.id === componentId);
+      if (!selectedComponent) {
+        console.log('No component selected');
+        styleManagerContainer.classList.remove(styles.active);
+        blocksContainers.forEach(
+          (c) => ((c as HTMLElement).style.display = 'block')
+        );
+        return;
+      }
 
-        if (component) {
-          component.styleConfig.sectors.forEach((sector) => {
-            editor.StyleManager.addSector(`${component.id}-${sector.name}`, {
-              name: sector.name,
-              open: false,
-              properties: sector.properties.map((prop) => ({
+      const componentId =
+        selectedComponent.getAttributes()['data-component-id'];
+      console.log('Selected component ID:', componentId);
+
+      if (!componentId) {
+        console.warn('No data-component-id found for selected component');
+        styleManagerContainer.classList.remove(styles.active);
+        blocksContainers.forEach(
+          (c) => ((c as HTMLElement).style.display = 'block')
+        );
+        return;
+      }
+
+      const component = components.find((c) => c.id === componentId);
+      console.log('Found component:', component);
+
+      if (component) {
+        console.log('Adding Elements sector for component:', componentId);
+        editor.StyleManager.addSector('elements', {
+          name: 'Elements',
+          open: true,
+          buildProps: [],
+          properties: []
+        });
+
+        // Рендеринг Elements сектора
+        editor.on('styleManager:render', () => {
+          console.log('StyleManager render event');
+          const elementsSector = document.querySelector(
+            '.gjs-sm-sector[data-id="elements"] .gjs-sm-properties'
+          );
+          if (elementsSector) {
+            console.log('Found Elements sector container:', elementsSector);
+            elementsSector.innerHTML = ''; // Очищаем
+            const container = document.createElement('div');
+            container.className = 'gjs-sm-elements';
+            container.innerHTML = '<p>Test Elements Sector</p>'; // Тестовое содержимое
+            elementsSector.appendChild(container);
+            console.log(
+              'Elements sector element:',
+              document.querySelector('.gjs-sm-elements')
+            );
+          } else {
+            console.warn('Elements sector container not found');
+          }
+        });
+
+        component.styleConfig.sectors.forEach((sector) => {
+          editor.StyleManager.addSector(`${component.id}-${sector.name}`, {
+            name: sector.name,
+            open: false,
+            properties: sector.properties.map((prop) => {
+              const enhancedProp = {
                 name: prop.name,
-                property: prop.name,
+                property: prop.property || prop.name,
                 type: prop.type,
                 ...(prop.options && {
                   options: prop.options.map((opt) => ({
@@ -210,22 +306,34 @@ const EditorPage = () => {
                     value: opt.value,
                     name: opt.name
                   }))
-                })
-              }))
-            });
+                }),
+                ...(prop.units && { units: prop.units }),
+                ...(prop.default && { default: prop.default })
+              };
+              console.log(
+                'Property:',
+                prop.name,
+                'Type:',
+                prop.type,
+                'Units:',
+                prop.units,
+                'Default:',
+                prop.default
+              );
+              return enhancedProp;
+            })
           });
+        });
 
-          styleManagerContainer.classList.add(styles.active);
-          blocksContainers.forEach(
-            (c) => ((c as HTMLElement).style.display = 'none')
-          );
-        } else {
-          styleManagerContainer.classList.remove(styles.active);
-          blocksContainers.forEach(
-            (c) => ((c as HTMLElement).style.display = 'block')
-          );
-        }
+        styleManagerContainer.classList.add(styles.active);
+        blocksContainers.forEach(
+          (c) => ((c as HTMLElement).style.display = 'none')
+        );
       } else {
+        console.warn(
+          'Component not found in elements.tsx for ID:',
+          componentId
+        );
         styleManagerContainer.classList.remove(styles.active);
         blocksContainers.forEach(
           (c) => ((c as HTMLElement).style.display = 'block')
@@ -233,11 +341,19 @@ const EditorPage = () => {
       }
     };
 
-    editor.on('component:selected', updateStyleManager);
-    editor.on('component:add', updateStyleManager);
-    editor.on('component:deselected', () => updateStyleManager(null));
+    editor.on('component:selected', (comp) => {
+      console.log('Component selected:', comp);
+      updateStyleManager(comp);
+    });
+    editor.on('component:add', (comp) => {
+      console.log('Component added:', comp);
+      updateStyleManager(comp);
+    });
+    editor.on('component:deselected', () => {
+      console.log('Component deselected');
+      updateStyleManager(null);
+    });
 
-    // Кнопка "Back to Blocks"
     const backButton = document.createElement('button');
     backButton.textContent = 'Back to Blocks';
     backButton.className = styles.backButton;
@@ -249,7 +365,6 @@ const EditorPage = () => {
     const styleManagerContainer = document.querySelector('#style-manager');
     styleManagerContainer?.prepend(backButton);
 
-    // Команда для отладки
     editor.Commands.add('show-json', {
       run: (editor) => {
         alert(JSON.stringify(editor.getConfig()));
@@ -284,7 +399,7 @@ const EditorPage = () => {
             showToolbar: false,
             panels: { defaults: [] },
             canvas: {
-              styles: []
+              styles: ['/styles/custom-grapes.css']
             },
             blockManager: {
               appendTo: '#template-blocks'

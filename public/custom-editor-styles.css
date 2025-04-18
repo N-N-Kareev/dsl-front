@@ -1,4 +1,4 @@
-/* editor.module.css */
+editor.module.css
 
 /* Основной контейнер */
 .editorContainer {
@@ -113,7 +113,7 @@
 }
 
 #gjs-editor .gjs-sm-property {
-  padding: 5px 10px;
+  /* padding: 5px 10px; */
   background: #333; /* Тёмный фон для свойств */
   border-bottom: 1px solid #444; /* Тёмная граница */
   color: #d1d5db; /* Светлый текст */

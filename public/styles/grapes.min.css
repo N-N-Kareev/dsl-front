@@ -3749,3 +3749,7 @@ span.CodeMirror-selectedtext {
   background: var(--gjs-secondary-color) !important;
   border-radius: 5px !important;
 }
+
+.gjs-sm-properties {
+  background: #1e1e1e !important;
+}

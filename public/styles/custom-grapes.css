@@ -53,22 +53,40 @@
     border 0.2s ease !important;
 }
 
+/* Контейнер списка шаблонов и компонентов */
+#template-blocks {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 10px !important;
+  min-width: 200px !important; /* Минимальная ширина для предотвращения сжатия */
+  max-width: 300px !important; /* Ограничение максимальной ширины */
+  box-sizing: border-box !important;
+}
+
 /* Стили для ячеек шаблонов и компонентов */
 .gjs-block.template-block,
 .gjs-block.component-block {
+  display: flex !important;
+  flex-direction: row !important; /* Явное горизонтальное расположение */
+  align-items: center !important; /* Вертикальное центрирование */
+  justify-content: flex-start !important; /* Выравнивание слева */
+  gap: 8px !important; /* Отступ между иконкой и текстом */
   background: var(--gjs-template-block-bg) !important;
   border: 1px solid var(--gjs-template-block-border) !important;
   border-radius: 5px !important;
   padding: 8px 12px !important;
   width: 100% !important;
-  margin: 4px 0 !important;
-  display: flex !important;
-  align-items: center !important;
+  margin: 0 !important; /* Убраны внешние отступы */
   min-height: 40px !important;
+  box-sizing: border-box !important;
   transition:
     background 0.2s ease,
     border 0.2s ease,
     transform 0.2s ease !important;
+  white-space: nowrap !important; /* Предотвращение переноса текста */
+  overflow: hidden !important; /* Скрытие переполнения */
+  text-overflow: ellipsis !important; /* Эллипсис для длинного текста */
 }
 
 .gjs-block.template-block:hover,
@@ -84,17 +102,25 @@
 .gjs-block-img {
   width: 24px !important;
   height: 24px !important;
-  margin-right: 8px !important;
+  flex-shrink: 0 !important; /* Предотвращение сжатия иконки */
   display: block !important;
   object-fit: contain !important;
 }
 
-/* Скрываем текстовое содержимое media, если оно рендерится */
-.gjs-block-label:not(:first-child) {
+/* Стили для текста */
+.gjs-block-label {
   color: var(--gjs-font-color) !important;
   font-size: 0.9rem !important;
   font-weight: 500 !important;
-  flex: 1 !important;
+  flex: 1 !important; /* Текст занимает оставшееся пространство */
+  white-space: nowrap !important; /* Предотвращение переноса текста */
+  overflow: hidden !important; /* Скрытие переполнения */
+  text-overflow: ellipsis !important; /* Эллипсис для длинного текста */
+}
+
+/* Скрываем текстовое содержимое media, если оно рендерится неправильно */
+.gjs-block-label:not(:first-child) {
+  display: inline-block !important;
 }
 
 /* Стили для ячеек шаблонов на канвасе */
@@ -349,4 +375,84 @@
   background: #222 !important;
   color: #fff !important;
   padding: 10px !important;
+}
+
+.gjs-block.template-block {
+  background: #1e1e1e !important;
+  border: 1px solid #636b74;
+  color: #ffffff;
+}
+
+.gjs-block.component-block {
+  background: #1e1e1e !important;
+  border: 1px solid #636b74;
+  color: #ffffff;
+}
+
+.gjs-block.template-block:hover,
+.gjs-block.template-block.gjs-selected {
+  background: #2a2a2a !important;
+  border: 1px solid #3a3a92;
+}
+
+.gjs-block.component-block:hover,
+.gjs-block.component-block.gjs-selected {
+  background: #2a2a2a !important;
+  border: 1px solid #3a3a92;
+}
+
+.gjs-sm-properties {
+  background: #1e1e1e !important;
+}
+
+.gjs-sm-field.gjs-sm-number {
+  display: flex;
+  align-items: center;
+}
+
+.gjs-sm-unit {
+  margin-left: 5px;
+  background: #2a2a2a;
+  color: #ffffff;
+  border: 1px solid #636b74;
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+
+.gjs-sm-elements {
+  background: #1e1e1e;
+  padding: 10px;
+}
+
+.gjs-sm-elements button {
+  background: #2a2a2a;
+  color: #ffffff;
+  border: 1px solid #636b74;
+  padding: 5px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  margin-left: 5px;
+}
+
+.gjs-sm-elements button:hover {
+  background: #3a3a92;
+  border-color: #3a3a92;
+}
+
+.gjs-sm-elements ul {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0 0;
+}
+
+.gjs-sm-elements li {
+  padding: 5px;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.gjs-sm-elements li:hover {
+  background: #2a2a2a;
 }

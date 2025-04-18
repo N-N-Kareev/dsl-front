@@ -84,15 +84,5 @@ export default function ScriptWizardPage() {
     <Loading />;
   }
 
-  return (
-    <>
-      <Head>
-        <link
-          rel='stylesheet'
-          href='/custom-grapes.css'
-        />
-      </Head>
-      <EditorPage />
-    </>
-  );
+  return <EditorPage />;
 }

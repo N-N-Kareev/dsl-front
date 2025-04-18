@@ -72,3 +72,11 @@
   padding: 10px;
   background: #222;
 }
+
+.styleManager {
+  background: #1e1e1e;
+}
+
+.styleManager.active {
+  background: #1e1e1e;
+}
