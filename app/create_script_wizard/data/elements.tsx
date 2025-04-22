@@ -34,6 +34,7 @@ export interface Component {
       }>;
     }>;
   };
+  defaultStyles?: Record<string, string>; // Новое поле для дефолтных стилей
 }
 
 export const templates: Template[] = [
@@ -701,6 +702,168 @@ export const components: Component[] = [
           ]
         }
       ]
+    }
+  },
+  {
+    id: 'switch',
+    name: 'Switch',
+    category: 'Components',
+    html: `<label class="component-switch" style="display: inline-flex; align-items: center; position: relative; cursor: pointer;"><input type="checkbox" data-component-id="switch" style="opacity: 0; width: 0; height: 0;" /><span class="switch-track"></span><span class="switch-thumb"></label>`,
+    attributes: { class: 'component-switch' },
+    icon: "data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M17 7H7C4.79086 7 3 8.79086 3 11V13C3 15.2091 4.79086 17 7 17H17C19.2091 17 21 15.2091 21 13V11C21 8.79086 19.2091 7 17 7Z' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M17 15C18.1046 15 19 14.1046 19 13C19 11.8954 18.1046 11 17 11C15.8954 11 15 11.8954 15 13C15 14.1046 15.8954 15 17 15Z' fill='%23ffffff'/%3E%3C/svg%3E",
+    traits: [
+      {
+        name: 'label',
+        type: 'text',
+        label: 'Label text',
+        value: 'Switch'
+      },
+      {
+        name: 'checked',
+        type: 'select',
+        label: 'Checked',
+        value: 'false',
+        options: [
+          { id: 'true', value: 'true', name: 'True' },
+          { id: 'false', value: 'false', name: 'False' }
+        ]
+      },
+      {
+        name: 'disabled',
+        type: 'select',
+        label: 'Disabled',
+        value: 'false',
+        options: [
+          { id: 'true', value: 'true', name: 'True' },
+          { id: 'false', value: 'false', name: 'False' }
+        ]
+      }
+    ],
+    styleConfig: {
+      sectors: [
+        {
+          name: 'Style',
+          properties: [
+            {
+              name: 'track-color-off',
+              type: 'color',
+              property: 'background-color',
+              default: '#bdbdbd' // Серый трек в выключенном состоянии (MUI)
+            },
+            {
+              name: 'track-color-on',
+              type: 'color',
+              property: 'background-color',
+              default: '#1976d2' // Голубой трек в включённом состоянии (MUI)
+            },
+            {
+              name: 'thumb-color',
+              type: 'color',
+              property: 'background-color',
+              default: '#ffffff' // Белый ползунок (MUI)
+            },
+            {
+              name: 'speed-switching',
+              type: 'number',
+              property: 'transition-duration',
+              units: ['ms'],
+              default: '300ms' // Длительность анимации
+            }
+          ]
+        },
+        {
+          name: 'Dimension',
+          properties: [
+            {
+              name: 'track-width',
+              type: 'number',
+              property: 'width',
+              units: ['px', '%', 'rem'],
+              default: '40px' // Ширина трека
+            },
+            {
+              name: 'track-height',
+              type: 'number',
+              property: 'height',
+              units: ['px', '%', 'rem'],
+              default: '20px' // Высота трека
+            },
+            {
+              name: 'thumb-size',
+              type: 'number',
+              property: 'width',
+              units: ['px', 'rem'],
+              default: '16px' // Диаметр ползунка
+            },
+            {
+              name: 'min-width',
+              type: 'number',
+              property: 'min-width',
+              units: ['px', 'rem'],
+              default: '0px'
+            },
+            {
+              name: 'min-height',
+              type: 'number',
+              property: 'min-height',
+              units: ['px', 'rem'],
+              default: '0px'
+            },
+            {
+              name: 'max-width',
+              type: 'number',
+              property: 'max-width',
+              units: ['px', 'rem'],
+              default: 'none'
+            },
+            {
+              name: 'max-height',
+              type: 'number',
+              property: 'max-height',
+              units: ['px', 'rem'],
+              default: 'none'
+            }
+          ]
+        },
+        {
+          name: 'Label Text',
+          properties: [
+            {
+              name: 'font-size',
+              type: 'number',
+              property: 'font-size',
+              units: ['px', 'rem', 'em'],
+              default: '16px'
+            },
+            {
+              name: 'color',
+              type: 'color',
+              property: 'color',
+              default: '#000000'
+            }
+          ]
+        }
+      ]
+    },
+    defaultStyles: {
+      '.component-switch':
+        'display: inline-flex; align-items: center; position: relative; cursor: pointer; user-select: none;',
+      '.component-switch input[type="checkbox"]':
+        'position: absolute; opacity: 0; width: 0; height: 0;',
+      '.component-switch .switch-track':
+        'display: inline-block; width: var(--track-width, 40px); height: var(--track-height, 20px); background-color: var(--track-color-off, #bdbdbd); border-radius: calc(var(--track-height, 20px) / 2); transition: background-color var(--speed-switching, 300ms);',
+      '.component-switch .switch-thumb':
+        'position: absolute; top: 2px; left: 2px; width: var(--thumb-size, 16px); height: var(--thumb-size, 16px); background-color: var(--thumb-color, #ffffff); border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); transition: transform var(--speed-switching, 300ms);',
+      '.component-switch input[type="checkbox"]:checked ~ .switch-track':
+        'background-color: var(--track-color-on, #1976d2);',
+      '.component-switch input[type="checkbox"]:checked ~ .switch-thumb':
+        'transform: translateX(calc(var(--track-width, 40px) - var(--thumb-size, 16px) - 4px));',
+      '.component-switch input[type="checkbox"]:disabled ~ .switch-track':
+        'background-color: #e0e0e0; cursor: not-allowed;',
+      '.component-switch input[type="checkbox"]:disabled ~ .switch-thumb':
+        'background-color: #f5f5f5; box-shadow: none;',
+      '.component-switch .switch-label':
+        'margin-left: 8px; font-size: var(--font-size, 16px); color: var(--label-color, #000000);'
     }
   }
 ];

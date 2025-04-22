@@ -44,6 +44,7 @@ const EditorPage = () => {
       );
     });
 
+    // Существующие CSS-правила
     editor.Css.setRule('.gjs-cv-canvas', {
       background: '#363a42',
       border: '1px solid #8996A2'
@@ -149,6 +150,7 @@ const EditorPage = () => {
 
     components.forEach((component: Component) => {
       console.log('Adding component:', component.id);
+      // Регистрация типа компонента
       editor.Components.addType(component.id, {
         model: {
           defaults: {
@@ -158,11 +160,48 @@ const EditorPage = () => {
             attributes: {
               'data-component-id': component.id,
               class: `canvas-component component-${component.id}`
-            }
+            },
+            // Добавляем инлайн-стили для CSS-переменных из styleConfig
+            styles: `
+              .component-${component.id} {
+                ${component.styleConfig.sectors
+                  .flatMap((sector) => sector.properties)
+                  .filter((prop) => prop.default)
+                  .map(
+                    (prop) =>
+                      `--${prop.property || prop.name}: ${prop.default};`
+                  )
+                  .join(' ')}
+              }
+            `
           }
         }
       });
 
+      // Применение defaultStyles, если они есть
+      if (component.defaultStyles) {
+        Object.entries(component.defaultStyles).forEach(
+          ([selector, styles]) => {
+            // Парсим стили из строки в объект
+            const styleObject = styles
+              .split(';')
+              .filter((style) => style.trim())
+              .reduce(
+                (acc, style) => {
+                  const [property, value] = style
+                    .split(':')
+                    .map((s) => s.trim());
+                  acc[property] = value;
+                  return acc;
+                },
+                {} as Record<string, string>
+              );
+            editor.Css.setRule(selector, styleObject);
+          }
+        );
+      }
+
+      // Регистрация блока
       editor.BlockManager.add(component.id, {
         label: component.name,
         category: component.category || 'Components',
@@ -229,19 +268,6 @@ const EditorPage = () => {
           properties: []
         });
 
-        // Вставка содержимого Elements напрямую
-        // const renderElementsSector = () => {
-        //   console.log('Rendering Elements sector');
-        //   let elementsContainer =
-        //     styleManagerContainer.querySelector('.gjs-sm-elements');
-        //   if (!elementsContainer) {
-        //     elementsContainer = document.createElement('div');
-        //     elementsContainer.className = 'gjs-sm-elements';
-        //     styleManagerContainer.appendChild(elementsContainer);
-        //   }
-        //   elementsContainer.innerHTML = '<p>Test Elements Sector</p>'; // Тестовое содержимое
-        //   console.log('Elements sector element:', elementsContainer);
-        // };
         const renderElementsSector = () => {
           console.log('Rendering Elements sector');
           let elementsContainer =
@@ -308,7 +334,6 @@ const EditorPage = () => {
           console.log('Elements sector element:', elementsContainer);
         };
 
-        // Вызываем сразу и при обновлении StyleManager
         renderElementsSector();
         editor.on('styleManager:render', renderElementsSector);
 
@@ -328,7 +353,7 @@ const EditorPage = () => {
                     name: opt.name
                   }))
                 }),
-                ...(prop.units && { units: prop.units }),
+                ...(prop.units && { unit: prop.units }),
                 ...(prop.default && { default: prop.default })
               };
               console.log(
