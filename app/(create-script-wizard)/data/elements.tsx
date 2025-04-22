@@ -710,7 +710,7 @@ export const components: Component[] = [
     category: 'Components',
     html: `<label class="component-switch" style="display: inline-flex; align-items: center; position: relative; cursor: pointer;"><input type="checkbox" data-component-id="switch" style="opacity: 0; width: 0; height: 0;" /><span class="switch-track"></span><span class="switch-thumb"></label>`,
     attributes: { class: 'component-switch' },
-    icon: "data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M17 7H7C4.79086 7 3 8.79086 3 11V13C3 15.2091 4.79086 17 7 17H17C19.2091 17 21 15.2091 21 13V11C21 8.79086 19.2091 7 17 7Z' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M17 15C18.1046 15 19 14.1046 19 13C19 11.8954 18.1046 11 17 11C15.8954 11 15 11.8954 15 13C15 14.1046 15.8954 15 17 15Z' fill='%23ffffff'/%3E%3C/svg%3E",
+    icon: "data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M17.25 18C20.5637 18 23.25 15.3137 23.25 12C23.25 8.68629 20.5637 6 17.25 6C13.9363 6 11.25 8.68629 11.25 12C11.25 15.3137 13.9363 18 17.25 18Z' stroke='%23ffffff' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M17.25 6H6.75C3.43629 6 0.75 8.68629 0.75 12C0.75 15.3137 3.43629 18 6.75 18H17.25C20.5637 18 23.25 15.3137 23.25 12C23.25 8.68629 20.5637 6 17.25 6Z' stroke='%23ffffff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E",
     traits: [
       {
         name: 'label',
@@ -864,6 +864,185 @@ export const components: Component[] = [
         'background-color: #f5f5f5; box-shadow: none;',
       '.component-switch .switch-label':
         'margin-left: 8px; font-size: var(--font-size, 16px); color: var(--label-color, #000000);'
+    }
+  },
+  {
+    id: 'number',
+    name: 'Number Input',
+    category: 'Components',
+    html: `<input type="number" class="component-number" data-component-id="number" placeholder="Enter number" />`,
+    attributes: { class: 'component-number' },
+    icon: "data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 9L12 5L16 9M16 15L12 19L8 15' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+    traits: [
+      {
+        name: 'min',
+        type: 'number',
+        label: 'Min Value',
+        value: ''
+      },
+      {
+        name: 'max',
+        type: 'number',
+        label: 'Max Value',
+        value: ''
+      },
+      {
+        name: 'step',
+        type: 'number',
+        label: 'Step',
+        value: '1'
+      },
+      {
+        name: 'text-mask',
+        type: 'text',
+        label: 'Text Mask',
+        value: ''
+      }
+    ],
+    styleConfig: {
+      sectors: [
+        {
+          name: 'Style',
+          properties: [
+            {
+              name: 'border-color',
+              type: 'color',
+              property: 'border-color',
+              default: '#d1d5db' // Серый цвет границы (аналог MUI)
+            },
+            {
+              name: 'color',
+              type: 'color',
+              property: 'color',
+              default: '#000000' // Чёрный цвет текста
+            }
+          ]
+        },
+        {
+          name: 'Dimension',
+          properties: [
+            {
+              name: 'width',
+              type: 'number',
+              property: 'width',
+              units: ['px', '%', 'rem'],
+              default: '100%'
+            },
+            {
+              name: 'height',
+              type: 'number',
+              property: 'height',
+              units: ['px', '%', 'rem'],
+              default: '40px'
+            },
+            {
+              name: 'min-width',
+              type: 'number',
+              property: 'min-width',
+              units: ['px', 'rem'],
+              default: '0px'
+            },
+            {
+              name: 'min-height',
+              type: 'number',
+              property: 'min-height',
+              units: ['px', 'rem'],
+              default: '0px'
+            },
+            {
+              name: 'max-width',
+              type: 'number',
+              property: 'max-width',
+              units: ['px', 'rem'],
+              default: 'none'
+            },
+            {
+              name: 'max-height',
+              type: 'number',
+              property: 'max-height',
+              units: ['px', 'rem'],
+              default: 'none'
+            }
+          ]
+        },
+        {
+          name: 'Number Text',
+          properties: [
+            {
+              name: 'font-size',
+              type: 'number',
+              property: 'font-size',
+              units: ['px', 'rem', 'em'],
+              default: '16px'
+            },
+            {
+              name: 'color',
+              type: 'color',
+              property: 'color',
+              default: '#000000'
+            }
+          ]
+        }
+      ]
+    },
+    defaultStyles: {
+      '.component-number':
+        'display: inline-block; padding: 8px 12px; border: 1px solid var(--border-color, #d1d5db); border-radius: 4px; background-color: #ffffff; color: var(--color, #000000); font-size: var(--font-size, 16px); width: var(--width, 100%); height: var(--height, 40px); min-width: var(--min-width, 0px); min-height: var(--min-height, 0px); max-width: var(--max-width, none); max-height: var(--max-height, none); box-sizing: border-box; outline: none; transition: border-color 0.2s ease-in-out;',
+      '.component-number:focus':
+        'border-color: #1976d2; box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.2);',
+      '.component-number:disabled':
+        'background-color: #f5f5f5; border-color: #e0e0e0; color: #a0a0a0; cursor: not-allowed;'
+    }
+  },
+  {
+    id: 'link',
+    name: 'Link',
+    category: 'Components',
+    html: `<a href="#" class="component-link" data-component-id="link">Link</a>`,
+    attributes: { class: 'component-link' },
+    icon: "data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 18C5.17157 18 3.75736 18 2.87868 17.1213C2 16.2426 2 14.8284 2 12C2 9.17157 2 7.75736 2.87868 6.87868C3.75736 6 5.17157 6 8 6C10.8284 6 12.2426 6 13.1213 6.87868C14 7.75736 14 9.17157 14 12' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M10 12C10 14.8284 10 16.2426 10.8787 17.1213C11.7574 18 13.1716 18 16 18C18.8284 18 20.2426 18 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+    traits: [
+      {
+        name: 'href',
+        type: 'text',
+        label: 'URL',
+        value: '#'
+      },
+      {
+        name: 'value',
+        type: 'text',
+        label: 'Value',
+        value: 'Link'
+      }
+    ],
+    styleConfig: {
+      sectors: [
+        {
+          name: 'Link Text',
+          properties: [
+            {
+              name: 'font-size',
+              type: 'number',
+              property: 'font-size',
+              units: ['px', 'rem', 'em'],
+              default: '16px'
+            },
+            {
+              name: 'color',
+              type: 'color',
+              property: 'color',
+              default: '#1976d2' // Голубой, как в MUI
+            }
+          ]
+        }
+      ]
+    },
+    defaultStyles: {
+      '.component-link':
+        'display: inline-block; font-size: var(--font-size, 16px); color: var(--color, #1976d2); text-decoration: none; transition: color 0.2s ease-in-out, text-decoration 0.2s ease-in-out;',
+      '.component-link:hover': 'text-decoration: underline; color: #1565c0;', // Темнее голубой при наведении
+      '.component-link:visited': 'color: #6b21a8;', // Пурпурный для посещённых ссылок
+      '.component-link:active': 'color: #0d47a1;' // Ещё темнее при клике
     }
   }
 ];

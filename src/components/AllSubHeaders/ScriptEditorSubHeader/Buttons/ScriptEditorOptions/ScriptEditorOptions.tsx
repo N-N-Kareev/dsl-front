@@ -192,7 +192,7 @@ const ScriptEditorSelect = ({
         </OptionsMenuItem>
         <OptionsMenuItem
           onClick={() => {
-            router.push(`/create_script_wizard`);
+            router.push(`/editor`);
           }}
         >
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>

@@ -1,3 +1,4 @@
+// app/(script-wizard)/editor/page.tsx
 'use client';
 import { ActivitiesHeader } from '@/src/components/Activities/ActivitiesHeader';
 import { ActivitiesTableAll } from '@/src/components/Activities/common/ActivitiesTableAll';
@@ -15,11 +16,10 @@ import { Loading } from '@/src/components/Loading/Loading';
 import { getActivityMetadataAction } from '@/src/store/actions/getActivityMetadataAction';
 import { getUsers } from '@/src/store/actions/getUsers';
 import { useSearchParams } from 'next/navigation';
-import Editor from './editor/editor';
-import EditorPage from './editor/editor';
+import Editor from './editor/page'; // Предполагается, что это ваш компонент Editor
 import Head from 'next/head';
 
-export default function ScriptWizardPage() {
+export default function EditorPage() {
   const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('ALL');
   const [type, setType] = useState<string>('ALL');
@@ -58,6 +58,7 @@ export default function ScriptWizardPage() {
       store.dispatch(getActivityMetadataAction(role.name === 'Administrator'));
     }
   }, [role]);
+
   useEffect(() => {
     if (role) {
       store.dispatch(
@@ -81,8 +82,8 @@ export default function ScriptWizardPage() {
   );
 
   if (!activities) {
-    <Loading />;
+    return <Loading />;
   }
 
-  return <EditorPage />;
+  return <Editor />; // Рендерим компонент Editor
 }
