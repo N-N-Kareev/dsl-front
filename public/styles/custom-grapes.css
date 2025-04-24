@@ -456,3 +456,112 @@
 .gjs-sm-elements li:hover {
   background: #2a2a2a;
 }
+
+/* Стили для секции Traits */
+#traits {
+  background: #222 !important;
+  color: var(--gjs-font-color) !important;
+  padding: 10px !important;
+  font-family: var(--gjs-main-font) !important;
+  font-size: var(--gjs-font-size) !important;
+}
+
+/* Заголовок секции Traits */
+#traits .gjs-trt-title,
+#traits .gjs-traits-label {
+  color: #4170ff !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  padding: 8px 0 !important;
+  margin-bottom: 10px !important;
+}
+
+/* Стили для отдельных элементов traits */
+.gjs-trt-trait {
+  margin-bottom: 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+
+/* Лейблы для traits */
+.gjs-trt-trait .gjs-label {
+  color: var(--gjs-font-color) !important;
+  font-size: 0.85rem !important;
+  font-weight: 500 !important;
+}
+
+/* Поля ввода для traits */
+.gjs-trt-trait input,
+.gjs-trt-trait select,
+.gjs-trt-trait textarea {
+  background: var(--gjs-main-dark-color) !important;
+  border: 1px solid #555 !important;
+  border-radius: 3px !important;
+  color: var(--gjs-font-color) !important;
+  padding: 6px 10px !important;
+  font-size: 0.85rem !important;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease !important;
+}
+
+.gjs-trt-trait input:focus,
+.gjs-trt-trait select:focus,
+.gjs-trt-trait textarea:focus {
+  border-color: #4170ff !important;
+  box-shadow: 0 0 0 2px rgba(65, 112, 255, 0.2) !important;
+  outline: none !important;
+}
+
+/* Стили для заголовков секторов в Style Manager */
+.gjs-sm-sector-title {
+  background: #333 !important;
+  color: #4170ff !important; /* Цвет заголовков секторов */
+  padding: 10px 15px !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  border-bottom: 1px solid var(--gjs-main-dark-color) !important;
+}
+
+/* Обеспечение единообразия для активных секторов */
+.gjs-sm-sector.gjs-sm-open .gjs-sm-sector-title {
+  background: #2a2a2a !important;
+  color: #4170ff !important;
+}
+
+/* Стили для контейнера Style Manager */
+.gjs-sm-sector {
+  background: #555 !important;
+  border: none !important;
+}
+
+/* Стили для полей в Style Manager */
+.gjs-sm-properties {
+  background: #1e1e1e !important;
+  padding: 10px !important;
+}
+
+.gjs-sm-field {
+  background: var(--gjs-main-dark-color) !important;
+  border: 1px solid #555 !important;
+  border-radius: 3px !important;
+  color: var(--gjs-font-color) !important;
+}
+
+.gjs-sm-field input,
+.gjs-sm-field select {
+  color: var(--gjs-font-color) !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Стили для единиц измерения */
+.gjs-sm-unit {
+  margin-left: 5px !important;
+  background: #2a2a2a !important;
+  color: var(--gjs-font-color) !important;
+  border: 1px solid #636b74 !important;
+  padding: 2px 5px !important;
+  border-radius: 3px !important;
+}
