@@ -1,0 +1,73 @@
+/* src/style.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.gjs-custom-editor {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.gjs-custom-editor-canvas {
+  flex-grow: 1;
+}
+
+/* Стили для BlockManager */
+#blocks .gjs-block {
+  background: #4a5568;
+  color: white;
+  padding: 8px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  cursor: grab;
+}
+
+#blocks .gjs-block:hover {
+  background: #718096;
+}
+
+/* Стили для LayerManager */
+#layers .gjs-layer {
+  padding: 8px;
+  border-bottom: 1px solid #4a5568;
+}
+
+#layers .gjs-layer:hover {
+  background: #2d3748;
+}
+
+/* Стили для DeviceManager */
+#devices .gjs-device {
+  padding: 8px;
+  cursor: pointer;
+}
+
+#devices .gjs-device:hover {
+  background: #2d3748;
+}
+
+/* Стили для SelectorManager */
+#selector-manager .gjs-sm-sector {
+  margin-bottom: 16px;
+}
+
+/* Стили для StyleManager */
+#style-manager .gjs-sm-sector {
+  margin-bottom: 16px;
+}
+
+#style-manager .gjs-sm-sector-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* Стили для TraitManager */
+#trait-manager .gjs-trt-trait {
+  margin-bottom: 12px;
+}
+
+#trait-manager .gjs-trt-trait__label {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
