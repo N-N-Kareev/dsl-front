@@ -27,6 +27,7 @@ import type {
   PropertyStack
 } from 'grapesjs';
 import { BTN_CLS, ROUND_BORDER_COLOR, cx } from './common';
+import ColorElement from './ColorPicker';
 
 interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
   prop: Property;
@@ -37,19 +38,32 @@ export default function StylePropertyField({
   ...rest
 }: StylePropertyFieldProps) {
   const editor = useEditor();
-  const handleChange = (value: string) => {
-    prop.upValue(value);
+
+  const handleChange = (value: string | number) => {
+    prop.upValue(value.toString());
   };
 
-  const onChange = (ev: any) => {
-    handleChange(ev.target.value);
+  const onChange = (
+    ev:
+      | React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+      | number
+      | string
+  ) => {
+    let value: string | number;
+    if (typeof ev === 'string' || typeof ev === 'number') {
+      // Прямое значение (например, от ColorElement или Slider)
+      value = ev;
+    } else {
+      // Событие от TextField, Select, или Radio
+      value = ev.target.value;
+    }
+    handleChange(value);
   };
 
   const openAssets = () => {
     const { Assets } = editor;
     Assets.open({
       select: (asset, complete) => {
-        console.log({ complete });
         prop.upValue(asset.getSrc(), { partial: !complete });
         complete && Assets.close();
       },
@@ -62,15 +76,53 @@ export default function StylePropertyField({
   const defValue = prop.getDefaultValue();
   const canClear = prop.canClear();
   const hasValue = prop.hasValue();
-  const value = prop.getValue();
+  const value = prop.getValue() as string;
   const valueString = hasValue ? value : '';
   const valueWithDef = hasValue ? value : defValue;
+
+  const units = prop.getUnits?.() || [];
+  const hasUnits = units.length > 0;
+
+  // Вспомогательные состояния для значения и единицы
+  const extractValueAndUnit = (val: unknown) => {
+    const str = String(val ?? ''); // Превращаем любое значение в строку
+    const match = str.match(/^(-?\d*\.?\d*)(\D+)?$/);
+    return {
+      number: match?.[1] || '',
+      unit: match?.[2] || units[0] || ''
+    };
+  };
+
+  const { number: numberValue, unit: selectedUnit } =
+    extractValueAndUnit(valueString);
+
+  const [currentValue, setCurrentValue] = React.useState<string>(numberValue);
+  const [currentUnit, setCurrentUnit] = React.useState<string>(selectedUnit);
+
+  React.useEffect(() => {
+    // Обновлять локальное состояние если prop поменялся снаружи
+    const { number, unit } = extractValueAndUnit(valueString);
+    setCurrentValue(number);
+    setCurrentUnit(unit);
+  }, [valueString]);
+
+  const handleNumberChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
+    const newValue = ev.target.value;
+    setCurrentValue(newValue);
+    handleChange(newValue + currentUnit);
+  };
+
+  const handleUnitChange = (ev: React.ChangeEvent<{ value: unknown }>) => {
+    const newUnit = ev.target.value as string;
+    setCurrentUnit(newUnit);
+    handleChange(currentValue + newUnit);
+  };
 
   let inputToRender = (
     <TextField
       placeholder={defValue}
       value={valueString}
-      onChange={onChange}
+      onChange={(e) => onChange(e)}
       size='small'
       fullWidth
     />
@@ -83,7 +135,7 @@ export default function StylePropertyField({
         inputToRender = (
           <RadioGroup
             value={value}
-            onChange={onChange}
+            onChange={(e) => onChange(e)}
             row
           >
             {radioProp.getOptions().map((option) => (
@@ -108,7 +160,7 @@ export default function StylePropertyField({
           >
             <Select
               value={value}
-              onChange={onChange}
+              onChange={(e) => onChange(e)}
             >
               {selectProp.getOptions().map((option) => (
                 <MenuItem
@@ -126,29 +178,9 @@ export default function StylePropertyField({
     case 'color':
       {
         inputToRender = (
-          <TextField
-            fullWidth
-            placeholder={defValue}
+          <ColorElement
             value={valueString}
             onChange={onChange}
-            size='small'
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position='start'>
-                  <div
-                    className={`w-[15px] h-[15px] ${ROUND_BORDER_COLOR}`}
-                    style={{ backgroundColor: valueWithDef }}
-                  >
-                    <input
-                      type='color'
-                      className='w-[15px] h-[15px] cursor-pointer opacity-0'
-                      value={valueWithDef}
-                      onChange={(ev) => handleChange(ev.target.value)}
-                    />
-                  </div>
-                </InputAdornment>
-              )
-            }}
           />
         );
       }
@@ -159,11 +191,11 @@ export default function StylePropertyField({
         inputToRender = (
           <Slider
             size='small'
-            value={parseFloat(value)}
+            value={parseFloat(value) || sliderProp.getMin()}
             min={sliderProp.getMin()}
             max={sliderProp.getMax()}
             step={sliderProp.getStep()}
-            onChange={onChange}
+            onChange={(_, newValue) => onChange(newValue as number)}
             valueLabelDisplay='auto'
           />
         );
@@ -288,6 +320,49 @@ export default function StylePropertyField({
         );
       }
       break;
+  }
+
+  if (hasUnits) {
+    inputToRender = (
+      <TextField
+        type='number'
+        value={currentValue}
+        onChange={handleNumberChange}
+        size='small'
+        fullWidth
+        InputProps={{
+          endAdornment: (
+            <InputAdornment
+              position='end'
+              sx={{ marginRight: '10px' }}
+            >
+              <Select
+                value={currentUnit}
+                onChange={handleUnitChange}
+                variant='standard'
+                disableUnderline
+                sx={{
+                  '& .MuiSelect-select': {
+                    padding: '0 5px',
+                    fontSize: '0.8rem'
+                  },
+                  minWidth: '40px'
+                }}
+              >
+                {units.map((unit: string) => (
+                  <MenuItem
+                    key={unit}
+                    value={unit}
+                  >
+                    {unit}
+                  </MenuItem>
+                ))}
+              </Select>
+            </InputAdornment>
+          )
+        }}
+      />
+    );
   }
 
   return (

@@ -71,3 +71,71 @@
   font-size: 14px;
   margin-bottom: 4px;
 }
+
+.gjs-custom-editor .form-switch {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+
+.gjs-custom-editor .form-switch input[type='checkbox'] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.gjs-custom-editor .form-switch .switch-track {
+  display: inline-block;
+  width: var(--track-width, 40px);
+  height: var(--track-height, 20px);
+  background-color: var(--track-color-off, #bdbdbd);
+  border-radius: calc(var(--track-height, 20px) / 2);
+  transition: background-color var(--speed-switching, 300ms);
+}
+
+.gjs-custom-editor .form-switch .switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: var(--thumb-size, 16px);
+  height: var(--thumb-size, 16px);
+  background-color: var(--thumb-color, #ffffff);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform var(--speed-switching, 300ms);
+}
+
+.gjs-custom-editor .form-switch input[type='checkbox']:checked ~ .switch-track {
+  background-color: var(--track-color-on, #1976d2);
+}
+
+.gjs-custom-editor .form-switch input[type='checkbox']:checked ~ .switch-thumb {
+  transform: translateX(
+    calc(var(--track-width, 40px) - var(--thumb-size, 16px) - 4px)
+  );
+}
+
+.gjs-custom-editor
+  .form-switch
+  input[type='checkbox']:disabled
+  ~ .switch-track {
+  background-color: #e0e0e0;
+  cursor: not-allowed;
+}
+
+.gjs-custom-editor
+  .form-switch
+  input[type='checkbox']:disabled
+  ~ .switch-thumb {
+  background-color: #f5f5f5;
+  box-shadow: none;
+}
+
+.gjs-custom-editor .form-switch span:not(.switch-track):not(.switch-thumb) {
+  margin-left: 8px;
+  font-size: var(--font-size, 16px);
+  color: var(--color, #000000);
+}
