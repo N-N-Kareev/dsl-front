@@ -2484,8 +2484,8 @@ export const components: ComponentConfig[] = [
     },
     traits: [
       {
-        type: 'text',
-        label: 'Image URL',
+        type: 'file',
+        label: 'select image',
         name: 'src',
         id: 'image-url'
       },
