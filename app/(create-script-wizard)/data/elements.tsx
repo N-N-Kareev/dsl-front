@@ -2615,5 +2615,534 @@ export const components: ComponentConfig[] = [
         }
       ]
     }
+  },
+  {
+    id: 'view-doc',
+    label: 'View Document',
+    type: 'view-doc',
+    category: 'Components',
+    icon: '/path/to/view-doc-icon.svg',
+    attributes: {
+      class: 'view-doc'
+    },
+    content: {
+      tagName: 'div',
+      attributes: {
+        class: 'flex flex-col gap-4 p-4 bg-gray-800 rounded-lg'
+      },
+      components: [
+        {
+          tagName: 'div',
+          attributes: {
+            class: 'flex items-center gap-4'
+          },
+          components: [
+            {
+              tagName: 'span',
+              attributes: {
+                class: 'file-icon text-2xl'
+              },
+              content: '📄'
+            },
+            {
+              tagName: 'span',
+              attributes: {
+                class: 'file-name text-white'
+              },
+              content: 'Document'
+            },
+            {
+              tagName: 'a',
+              attributes: {
+                href: '#',
+                class:
+                  'download-btn flex items-center gap-2 text-white bg-blue-600 px-4 py-2 rounded'
+              },
+              components: [
+                {
+                  tagName: 'span',
+                  attributes: {
+                    class: 'download-icon text-lg'
+                  },
+                  content: '⬇'
+                },
+                {
+                  tagName: 'span',
+                  content: 'Download'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          tagName: 'iframe',
+          attributes: {
+            class: 'file-viewer w-full h-96',
+            src: ''
+          }
+        },
+        {
+          tagName: 'pre',
+          attributes: {
+            class: 'file-text hidden text-white bg-gray-900 p-4 rounded',
+            style: 'white-space: pre-wrap;'
+          },
+          content: ''
+        }
+      ]
+    },
+    traits: [
+      {
+        type: 'file',
+        label: 'Document File',
+        name: 'href',
+        id: 'doc-file',
+        accept: '.pdf,.doc,.docx,.txt'
+      },
+      {
+        type: 'text',
+        label: 'File Name',
+        name: 'file-name',
+        id: 'file-name'
+        // default: 'Document'
+      },
+      {
+        type: 'select',
+        label: 'Type',
+        name: 'type',
+        id: 'doc-type',
+        options: [
+          { id: 'pdf', value: 'pdf', name: 'PDF' },
+          { id: 'doc', value: 'doc', name: 'Word Document' },
+          { id: 'txt', value: 'txt', name: 'Text File' }
+        ]
+        // default: 'pdf'
+      },
+      {
+        type: 'select',
+        label: 'Button Position',
+        name: 'button-position',
+        id: 'button-position',
+        options: [
+          { id: 'left', value: 'left', name: 'Left' },
+          { id: 'right', value: 'right', name: 'Right' },
+          { id: 'top', value: 'top', name: 'Top' },
+          { id: 'bottom', value: 'bottom', name: 'Bottom' }
+        ]
+        // default: 'right'
+      },
+      {
+        type: 'select',
+        label: 'File Icon',
+        name: 'file-icon',
+        id: 'file-icon',
+        options: [
+          { id: 'file', value: '📄', name: 'File' },
+          { id: 'pdf', value: '📕', name: 'PDF' },
+          { id: 'doc', value: '📜', name: 'Document' }
+        ]
+        // default: '📄'
+      },
+      {
+        type: 'select',
+        label: 'Download Icon',
+        name: 'download-icon',
+        id: 'download-icon',
+        options: [
+          { id: 'download', value: '⬇', name: 'Download Arrow' },
+          { id: 'cloud', value: '☁', name: 'Cloud' },
+          { id: 'save', value: '💾', name: 'Save' }
+        ]
+        // default: '⬇'
+      }
+    ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'file-icon-dimensions',
+          name: 'File Icon Dimensions',
+          open: true,
+          properties: [
+            {
+              id: 'file-icon-width',
+              name: 'Width',
+              property: 'width',
+              type: 'text',
+              units: ['px', 'rem', 'em'],
+              default: '24px'
+            },
+            {
+              id: 'file-icon-height',
+              name: 'Height',
+              property: 'height',
+              type: 'text',
+              units: ['px', 'rem', 'em'],
+              default: '24px'
+            }
+          ]
+        },
+        {
+          id: 'download-icon-dimensions',
+          name: 'Download Icon Dimensions',
+          open: true,
+          properties: [
+            {
+              id: 'download-icon-width',
+              name: 'Width',
+              property: 'width',
+              type: 'text',
+              units: ['px', 'rem', 'em'],
+              default: '18px'
+            },
+            {
+              id: 'download-icon-height',
+              name: 'Height',
+              property: 'height',
+              type: 'text',
+              units: ['px', 'rem', 'em'],
+              default: '18px'
+            }
+          ]
+        },
+        {
+          id: 'dimensions',
+          name: 'Dimensions',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: 'none'
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: 'none'
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: 'auto'
+            }
+          ]
+        },
+        {
+          id: 'text',
+          name: 'Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'text',
+              units: ['px', 'rem', 'em'],
+              default: '16px'
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#ffffff'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'custon-icon',
+    label: 'Icon',
+    type: 'custom Icon',
+    category: 'Components',
+    icon: '/path/to/circle-image-icon.svg', // замени на свой путь к иконке
+    attributes: {
+      class: 'icon'
+    },
+    content: {
+      tagName: 'img',
+      attributes: {
+        src: '', // будет выбран через trait
+        alt: 'Icon',
+        class: 'rounded-full object-cover' // tailwind классы для круглого изображения
+      }
+    },
+    traits: [
+      {
+        type: 'file',
+        label: 'select icon',
+        name: 'src',
+        id: 'image-url'
+      }
+    ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'dimensions',
+          name: 'Dimensions',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: '75px'
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: '75px'
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: '75px'
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: '75px'
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: '75px'
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: '75px'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'progress',
+    label: 'Progress Bar',
+    type: 'progress',
+    category: 'Components',
+    icon: '/path/to/progress-component-icon.svg',
+    attributes: { class: 'progress' },
+    content: {
+      tagName: 'div',
+      attributes: { class: 'progress flex flex-col gap-2' },
+      components: [
+        {
+          tagName: 'h3',
+          attributes: { class: 'progress-header text-lg font-semibold' },
+          content: 'Progress'
+        },
+        {
+          tagName: 'div',
+          attributes: { class: 'progress-bar bg-gray-300 h-6 rounded' },
+          components: [
+            {
+              tagName: 'div',
+              attributes: {
+                class: 'progress-fill bg-blue-500 h-full rounded',
+                style: 'width: 50%;'
+              }
+            }
+          ]
+        },
+        {
+          tagName: 'span',
+          attributes: { class: 'progress-percent text-sm' },
+          content: '50%'
+        }
+      ]
+    },
+    traits: [
+      {
+        type: 'number',
+        label: 'Value Percent %',
+        name: 'value',
+        id: 'value-percent',
+        min: 0,
+        max: 100,
+        default: 50
+      },
+      {
+        type: 'select',
+        label: 'Type',
+        name: 'type',
+        id: 'progress-type',
+        options: [
+          { id: 'linear', value: 'linear', name: 'Linear' },
+          { id: 'circular', value: 'circular', name: 'Circular' }
+        ],
+        value: 'linear'
+      },
+      {
+        type: 'text',
+        label: 'Header',
+        name: 'header',
+        id: 'header-text',
+        value: 'Progress'
+      }
+    ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'dimensions',
+          name: 'Dimensions',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: '100%'
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: 'none'
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: 'none'
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'text',
+              units: ['px', 'rem', 'em', '%'],
+              default: 'auto'
+            }
+          ]
+        },
+        {
+          id: 'header-text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'header-font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'text',
+              units: ['px', 'rem', 'em'],
+              default: '18px'
+            },
+            {
+              id: 'header-color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#ffffff'
+            }
+          ]
+        },
+        {
+          id: 'percent-text',
+          name: 'Percent Text',
+          open: true,
+          properties: [
+            {
+              id: 'percent-text',
+              name: 'Enter Text',
+              property: 'percent-text',
+              type: 'text',
+              default: '%'
+            },
+            {
+              id: 'percent-font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'text',
+              units: ['px', 'rem', 'em'],
+              default: '14px'
+            },
+            {
+              id: 'percent-color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#ffffff'
+            }
+          ]
+        }
+      ]
+    }
   }
 ];
