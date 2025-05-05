@@ -1,4 +1,4 @@
-import React from "react";
+import React, { ChangeEvent, useState } from "react";
 import {
   Box,
   Typography,
@@ -14,16 +14,26 @@ import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
 import { IOField } from "./IOField/IOField";
 import { BlockData, IOItem } from "../types/types";
 import {
+  BigLightBlueButton,
   TypographyMontserrat400,
-  TypographyMontserrat600,
 } from "@/src/styles/muiStyledGlobal";
 import { IconPickerModal } from "../IconPickerModal/IconPickerModal";
+import { ScriptBlockDraft } from "@/src/store/counter/scriptBlockDraftSlice";
+import { Stack } from "@mui/system";
+import { store } from "@/src/store/store";
+import { updateBlockContentAction } from "@/src/store/actions/ScriptBlockDraft/updateBlockContentAction";
+import { createIODraftAction } from "@/src/store/actions/ScriptBlockDraft/createIODraftAction";
+import { updateIODraftAction } from "@/src/store/actions/ScriptBlockDraft/updateIODraftAction";
+import { deleteIODraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteIODraftAction";
+import { deleteScriptBlockDraftRequest } from "@/src/requests/ScriptBlockDraft/deleteScriptBlockDraftRequest";
+import { createBlockDraftAction } from "@/src/store/actions/ScriptBlockDraft/createBlockDraftAction";
 
 interface SettingSidebarProps {
-  data: BlockData;
-  onUpdate: (updated: BlockData) => void;
+  data: ScriptBlockDraft;
+  onUpdate: (updated: ScriptBlockDraft) => void;
   showConfig: boolean;
   onToggleConfig: () => void;
+  scriptDraftId: string;
 }
 
 export const SettingSidebar: React.FC<SettingSidebarProps> = ({
@@ -31,51 +41,91 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
   onUpdate,
   showConfig,
   onToggleConfig,
+  scriptDraftId,
 }) => {
   const [isIconModalOpen, setIsIconModalOpen] = React.useState(false);
+  const [title, setTitle] = useState<string>("");
+  const [subtitle, setSubtitle] = useState<string>("");
+  const [text, setText] = useState<string>("");
 
   const inputs = data.io.filter((el) => el.type === "INPUT");
   const outputs = data.io.filter((el) => el.type === "OUTPUT");
 
   const updateIO = (updatedIO: IOItem[]) => {
-    onUpdate({ ...data, io: updatedIO });
+    // onUpdate({ ...data, io: updatedIO });
   };
 
   const addIO = (type: "INPUT" | "OUTPUT") => {
-    const newIO: IOItem = {
-      id: crypto.randomUUID(),
-      index: data.io.length,
-      type,
-      color: "#3b82f6",
-      label: `${type}_${data.io.length + 1}`,
-      fileVersion: "1.0.0",
-    };
-    updateIO([...data.io, newIO]);
+    // const newIO: IOItem = {
+    //   id: crypto.randomUUID(),
+    //   index: data.io.length,
+    //   type,
+    //   color: "#3b82f6",
+    //   label: `${type}_${data.io.length + 1}`,
+    //   fileVersion: "1.0.0",
+    // };
+    // updateIO([...data.io, newIO]);
+
+    store.dispatch(createIODraftAction(data.draftId, 1, "#3b82f6", "", type));
   };
 
   const removeIO = (id: string) => {
-    updateIO(data.io.filter((el) => el.id !== id));
+    // updateIO(data.io.filter((el) => el.id !== id));
+    store.dispatch(deleteIODraftAction(data.draftId, id));
   };
 
-  const handleColorChange = (id: string, color: string) => {
-    updateIO(data.io.map((el) => (el.id === id ? { ...el, color } : el)));
+  const handleColorChange = (
+    id: string,
+    index: number,
+    color: string,
+    label: string,
+  ) => {
+    // updateIO(data.io.map((el) => (el.id === id ? { ...el, color } : el)));
+    store.dispatch(updateIODraftAction(data.draftId, id, index, color, label));
   };
 
   const handleChange = (field: keyof BlockData, value: any) => {
-    console.log("field", field, "value", value);
     onUpdate({ ...data, [field]: value });
   };
 
-  const handleLabelChange = (id: string, newLabel: string) => {
-    updateIO(
-      data.io.map((el) => (el.id === id ? { ...el, label: newLabel } : el)),
+  const handleChangeType = async (value: string) => {
+    await deleteScriptBlockDraftRequest(data.draftId);
+    store.dispatch(createBlockDraftAction(scriptDraftId, value));
+  };
+
+  const handleTitleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setTitle(e.target.value);
+  };
+
+  const handleSubtitleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setSubtitle(e.target.value);
+  };
+  const handleTextChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setText(e.target.value);
+  };
+
+  const handleLabelChange = (
+    id: string,
+    index: number,
+    color: string,
+    newLabel: string,
+  ) => {
+    // updateIO();
+    // data.io.map((el) => (el.id === id ? { ...el, label: newLabel } : el)),
+    store.dispatch(
+      updateIODraftAction(data.draftId, id, index, color, newLabel),
+    );
+  };
+
+  const handleSave = () => {
+    store.dispatch(
+      updateBlockContentAction(data.draftId, title, subtitle, text, data.type),
     );
   };
 
   return (
     <Box
       sx={{
-        width: 300,
         height: "100%",
         bgcolor: "#10161C80",
         p: 2,
@@ -97,7 +147,8 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
       <Select
         fullWidth
         value={data.type}
-        onChange={(e) => handleChange("type", e.target.value)}
+        // onChange={(e) => handleChange("type", e.target.value)}
+        onChange={(e) => handleChangeType(e.target.value)}
         sx={{
           height: 36,
           fontSize: 14,
@@ -117,7 +168,8 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
           },
         }}
       >
-        <MenuItem value="BLOCK">Block</MenuItem>
+        <MenuItem value="INPUT">Input</MenuItem>
+        <MenuItem value="TWIN">Twin</MenuItem>
         <MenuItem value="RHOMBUS">Rhombus</MenuItem>
       </Select>
 
@@ -130,8 +182,9 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
           Header Text
         </Typography>
         <TextField
-          value={data.title}
-          onChange={(e) => handleChange("title", e.target.value)}
+          value={data.content?.title}
+          // onChange={(e) => handleChange("title", e.target.value)}
+          onChange={handleTitleChange}
           fullWidth
           size="small"
           sx={{
@@ -147,13 +200,14 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
           Sub-header Text
         </Typography>
         <TextField
-          value={(data.content as any)?.subHeader || ""}
-          onChange={(e) =>
-            handleChange("content", {
-              ...(data.content || {}),
-              subHeader: e.target.value,
-            })
-          }
+          value={data.content?.subTitle}
+          // onChange={(e) =>
+          //   handleChange("content", {
+          //     ...(data.content || {}),
+          //     subHeader: e.target.value,
+          //   })
+          // }
+          onChange={handleSubtitleChange}
           fullWidth
           size="small"
           sx={{
@@ -169,8 +223,9 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
           Description
         </Typography>
         <TextField
-          value={data.description}
-          onChange={(e) => handleChange("description", e.target.value)}
+          value={data.content?.text}
+          // onChange={(e) => handleChange("description", e.target.value)}
+          onChange={handleTextChange}
           fullWidth
           multiline
           rows={3}
@@ -181,7 +236,6 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
           }}
         />
       </Box>
-
       <FormControlLabel
         control={
           <Switch
@@ -213,6 +267,9 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
         }
         label="Show Config"
       />
+      <Stack direction="row" justifyContent="end">
+        <BigLightBlueButton onClick={handleSave}>Save</BigLightBlueButton>
+      </Stack>
 
       <Divider sx={{ borderColor: "#ffffff22" }} />
 
@@ -222,12 +279,15 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
       </Typography>
       {inputs.map((input, index) => (
         <IOField
-          key={input.id}
-          id={input.id}
+          key={input.draftId}
+          id={input.draftId}
           label={input.label}
           color={input.color}
+          index={input.index}
           isLast={index === inputs.length - 1}
-          onColorChange={(id, color) => handleColorChange(id, color)}
+          onColorChange={(id, index, color, label) =>
+            handleColorChange(id, index, color, label)
+          }
           onRemove={(id) => removeIO(id)}
           onAdd={() => addIO("INPUT")}
           onLabelChange={handleLabelChange}
@@ -258,12 +318,15 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
       </Typography>
       {outputs.map((output, index) => (
         <IOField
-          key={output.id}
-          id={output.id}
+          key={output.draftId}
+          id={output.draftId}
           label={output.label}
           color={output.color}
+          index={output.index}
           isLast={index === outputs.length - 1}
-          onColorChange={(id, color) => handleColorChange(id, color)}
+          onColorChange={(id, index, color, label) =>
+            handleColorChange(id, index, color, label)
+          }
           onRemove={(id) => removeIO(id)}
           onAdd={() => addIO("OUTPUT")}
           onLabelChange={handleLabelChange}
@@ -315,7 +378,8 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
       </Button>
       <IconPickerModal
         open={isIconModalOpen}
-        selectedId={data.icon}
+        // selectedId={data.icon}
+        selectedId="📦"
         onClose={() => setIsIconModalOpen(false)}
         onSelect={(iconId) => handleChange("icon", iconId)}
       />

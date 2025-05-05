@@ -1,0 +1,151 @@
+import { PayloadAction, createSlice } from "@reduxjs/toolkit";
+import { initialState } from "../initialState";
+
+interface InputOrOutput {
+  draftId: string;
+  sourceId: string;
+  index: number;
+  type: "INPUT" | "OUTPUT";
+  color: string;
+  label: string;
+}
+
+export interface TabElement {
+  draftId: string;
+  sourceId: string;
+  type: "LABEL";
+  metadata: { text: string };
+  value: {};
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+interface Tab {
+  draftId: string;
+  sourceId: string;
+  index: number;
+  name: string;
+  elements: TabElement[];
+}
+
+export interface BlockSection {
+  draftId: string;
+  sourceId: string;
+  type: "BLOCK";
+  index: number;
+  name: string;
+  columns: number;
+  rows: number;
+  tabs: Tab[];
+}
+
+interface Content {
+  title: string;
+  subTitle: string;
+  text: string;
+}
+
+export interface ScriptBlockDraft {
+  draftId: string;
+  sourceId: string;
+  type: "TWIN" | "INPUT" | "RHOMBUS" | "TEXT" | "SCRIPT_GENERATOR";
+  content: Content | null;
+  fileVersion?: string;
+  io: InputOrOutput[];
+  blockSections: BlockSection[];
+  configurationSections: BlockSection[];
+}
+
+export const scriptBlockDraftSlice = createSlice({
+  name: "scriptBlockDraft",
+  initialState: initialState.scriptBlockDraft,
+  reducers: {
+    createScriptBlockDraft: (
+      state,
+      action: PayloadAction<ScriptBlockDraft>,
+    ) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    createInputBlockDraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    createIODraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    putConfElement: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    updateIODraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    deleteIODraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    creareSectionDraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    updateSectionDraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    updateBlockContentDraft: (
+      state,
+      action: PayloadAction<ScriptBlockDraft>,
+    ) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    updateElementTabDraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    deleteSectionDraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    createTabDraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    updateTabDraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    deleteTabDraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+    getScriptBlockDraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
+      const { payload } = action;
+      return (state = payload);
+    },
+  },
+});
+
+export const {
+  createScriptBlockDraft,
+  createInputBlockDraft,
+  createIODraft,
+  updateIODraft,
+  deleteIODraft,
+  creareSectionDraft,
+  updateSectionDraft,
+  deleteSectionDraft,
+  createTabDraft,
+  updateTabDraft,
+  deleteTabDraft,
+  putConfElement,
+  updateBlockContentDraft,
+  updateElementTabDraft,
+  getScriptBlockDraft,
+} = scriptBlockDraftSlice.actions;

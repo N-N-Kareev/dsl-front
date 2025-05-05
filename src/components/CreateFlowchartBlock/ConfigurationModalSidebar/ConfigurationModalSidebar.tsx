@@ -4,6 +4,13 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
+import { BlockSection } from "@/src/store/counter/scriptBlockDraftSlice";
+import { store } from "@/src/store/store";
+import { createSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/createSectionDraftAction";
+import { deleteSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteSectionDraftAction";
+import { createTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/createTabDraftAction";
+import { updateTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateTabDraftAction";
+import { updateSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateSectionDraftAction";
 
 interface TabDTO {
   id: string;
@@ -31,16 +38,18 @@ type SectionUIState = {
 };
 
 interface ConfigurationModalSidebarProps {
+  scriptBlockDraftId: string;
   isOpen: boolean;
   mode: "CENTER" | "RIGHT";
   onClose: () => void;
-  configurationSections: ConfigurationSectionDTO[];
-  onUpdateConfigurationSections: (updated: ConfigurationSectionDTO[]) => void;
+  configurationSections: BlockSection[];
+  onUpdateConfigurationSections: (updated: BlockSection[]) => void;
 }
 
 export const ConfigurationModalSidebar: React.FC<
   ConfigurationModalSidebarProps
 > = ({
+  scriptBlockDraftId,
   isOpen,
   mode,
   onClose,
@@ -53,15 +62,17 @@ export const ConfigurationModalSidebar: React.FC<
 
   useEffect(() => {
     const initialUI: Record<string, SectionUIState> = {};
-    configurationSections.forEach((s) => {
-      initialUI[s.id] = initialUI[s.id] || {
-        isExpanded: true,
-        activeTabIndex: 0,
-        editingHeader: false,
-        editingTabIndex: null,
-        editingTabValue: "",
-      };
-    });
+    if (configurationSections) {
+      configurationSections.forEach((s) => {
+        initialUI[s.draftId] = initialUI[s.draftId] || {
+          isExpanded: true,
+          activeTabIndex: 0,
+          editingHeader: false,
+          editingTabIndex: null,
+          editingTabValue: "",
+        };
+      });
+    }
     setSectionUIStates(initialUI);
   }, [configurationSections]);
 
@@ -73,6 +84,8 @@ export const ConfigurationModalSidebar: React.FC<
       [id]: { ...prev[id], ...updates },
     }));
   };
+
+  const [updateUITab, setUpdateUITab] = useState<string>("");
 
   const createNewTab = (): TabDTO => ({
     id: crypto.randomUUID(),
@@ -92,62 +105,64 @@ export const ConfigurationModalSidebar: React.FC<
   });
 
   const addSection = () => {
-    const newSection = createNewSection();
-    onUpdateConfigurationSections([...configurationSections, newSection]);
-    setSectionUIStates((prev) => ({
-      ...prev,
-      [newSection.id]: {
-        isExpanded: true,
-        activeTabIndex: 0,
-        editingHeader: false,
-        editingTabIndex: null,
-        editingTabValue: "",
-      },
-    }));
+    // const newSection = createNewSection();
+    // onUpdateConfigurationSections([...configurationSections, newSection]);
+    // setSectionUIStates((prev) => ({
+    //   ...prev,
+    //   [newSection.id]: {
+    //     isExpanded: true,
+    //     activeTabIndex: 0,
+    //     editingHeader: false,
+    //     editingTabIndex: null,
+    //     editingTabValue: "",
+    //   },
+    // }));
+    store.dispatch(
+      createSectionDraftAction(scriptBlockDraftId, "BLOCK", 1, "", 2, 2),
+    );
   };
 
   const deleteSection = (sectionId: string) => {
-    onUpdateConfigurationSections(
-      configurationSections.filter((s) => s.id !== sectionId),
-    );
-    setSectionUIStates((prev) => {
-      const copy = { ...prev };
-      delete copy[sectionId];
-      return copy;
-    });
+    // onUpdateConfigurationSections(
+    //   configurationSections.filter((s) => s.draftId !== sectionId),
+    // );
+    // setSectionUIStates((prev) => {
+    //   const copy = { ...prev };
+    //   delete copy[sectionId];
+    //   return copy;
+    // });
+    store.dispatch(deleteSectionDraftAction(scriptBlockDraftId, sectionId));
   };
 
   const addTab = (sectionId: string) => {
-    const section = configurationSections.find((s) => s.id === sectionId);
-    if (!section) return;
-
-    const updated = configurationSections.map((s) =>
-      s.id === sectionId
-        ? {
-            ...s,
-            tabs: [
-              ...s.tabs,
-              {
-                ...createNewTab(),
-                index: s.tabs.length,
-                name: `Tab ${s.tabs.length + 1}`,
-              },
-            ],
-          }
-        : s,
-    );
-
-    onUpdateConfigurationSections(updated);
-
-    updateUI(sectionId, {
-      activeTabIndex: section.tabs.length,
-    });
+    // const section = configurationSections.find((s) => s.draftId === sectionId);
+    // if (!section) return;
+    // const updated = configurationSections.map((s) =>
+    //   s.draftId === sectionId
+    //     ? {
+    //         ...s,
+    //         tabs: [
+    //           ...s.tabs,
+    //           {
+    //             ...createNewTab(),
+    //             index: s.tabs.length,
+    //             name: `Tab ${s.tabs.length + 1}`,
+    //           },
+    //         ],
+    //       }
+    //     : s,
+    // );
+    // onUpdateConfigurationSections(updated);
+    // updateUI(sectionId, {
+    //   activeTabIndex: section.tabs.length,
+    // });
+    store.dispatch(createTabDraftAction(scriptBlockDraftId, sectionId, "", 1));
   };
 
   const deleteTab = (sectionId: string, tabIndex: number) => {
     onUpdateConfigurationSections(
       configurationSections.map((section) => {
-        if (section.id !== sectionId) return section;
+        if (section.draftId !== sectionId) return section;
         const newTabs = section.tabs.filter((_, i) => i !== tabIndex);
         return {
           ...section,
@@ -158,22 +173,29 @@ export const ConfigurationModalSidebar: React.FC<
     updateUI(sectionId, { activeTabIndex: 0 });
   };
 
-  const renameTab = (sectionId: string, tabIndex: number, newName: string) => {
-    onUpdateConfigurationSections(
-      configurationSections.map((section) => {
-        if (section.id !== sectionId) return section;
-        const updatedTabs = [...section.tabs];
-        updatedTabs[tabIndex] = { ...updatedTabs[tabIndex], name: newName };
-        return { ...section, tabs: updatedTabs };
-      }),
+  const renameTab = (tabId: string, tabIndex: number, newName: string) => {
+    // onUpdateConfigurationSections(
+    //   configurationSections.map((section) => {
+    //     if (section.draftId !== sectionId) return section;
+    //     const updatedTabs = [...section.tabs];
+    //     updatedTabs[tabIndex] = { ...updatedTabs[tabIndex], name: newName };
+    //     return { ...section, tabs: updatedTabs };
+    //   }),
+    // );
+
+    store.dispatch(
+      updateTabDraftAction(scriptBlockDraftId, tabId, newName, tabIndex),
     );
   };
 
   const renameSection = (sectionId: string, newName: string) => {
-    onUpdateConfigurationSections(
-      configurationSections.map((s) =>
-        s.id === sectionId ? { ...s, name: newName } : s,
-      ),
+    // onUpdateConfigurationSections(
+    //   configurationSections.map((s) =>
+    //     s.draftId === sectionId ? { ...s, name: newName } : s,
+    //   ),
+    // );
+    store.dispatch(
+      updateSectionDraftAction(scriptBlockDraftId, sectionId, 2, newName, 2, 2),
     );
   };
 
@@ -204,12 +226,12 @@ export const ConfigurationModalSidebar: React.FC<
       </div>
 
       {configurationSections.map((section) => {
-        const ui = sectionUIStates[section.id];
+        const ui = sectionUIStates[section.draftId];
         if (!ui) return null;
 
         return (
           <div
-            key={section.id}
+            key={section.draftId}
             className="flex mt-5 flex-col border"
             style={{ borderColor: "#3D3AB8", backgroundColor: "#3D3AB82B" }}
           >
@@ -222,16 +244,18 @@ export const ConfigurationModalSidebar: React.FC<
                   autoFocus
                   value={ui.editingTabValue}
                   onChange={(e) =>
-                    updateUI(section.id, { editingTabValue: e.target.value })
+                    updateUI(section.draftId, {
+                      editingTabValue: e.target.value,
+                    })
                   }
                   onBlur={() => {
-                    renameSection(section.id, ui.editingTabValue);
-                    updateUI(section.id, { editingHeader: false });
+                    renameSection(section.draftId, ui.editingTabValue);
+                    updateUI(section.draftId, { editingHeader: false });
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
-                      renameSection(section.id, ui.editingTabValue);
-                      updateUI(section.id, { editingHeader: false });
+                      renameSection(section.draftId, ui.editingTabValue);
+                      updateUI(section.draftId, { editingHeader: false });
                     }
                   }}
                   className="bg-transparent border-b border-white outline-none text-white font-medium"
@@ -240,20 +264,20 @@ export const ConfigurationModalSidebar: React.FC<
                 <span
                   className="font-medium text-white cursor-pointer"
                   onDoubleClick={() =>
-                    updateUI(section.id, {
+                    updateUI(section.draftId, {
                       editingHeader: true,
                       editingTabValue: section.name,
                     })
                   }
                 >
-                  {section.name}
+                  {section.name ? section.name : "Без имени"}
                 </span>
               )}
 
               <div className="flex gap-2">
                 <button
                   onClick={() =>
-                    updateUI(section.id, { isExpanded: !ui.isExpanded })
+                    updateUI(section.draftId, { isExpanded: !ui.isExpanded })
                   }
                 >
                   {ui.isExpanded ? (
@@ -277,29 +301,34 @@ export const ConfigurationModalSidebar: React.FC<
                   {section.tabs.map((tab, i) =>
                     ui.editingTabIndex === i ? (
                       <input
-                        key={tab.id}
+                        key={tab.draftId}
                         autoFocus
                         value={ui.editingTabValue}
                         className="bg-[#5D5AE0] text-white px-2 py-1 text-sm rounded"
                         onChange={(e) =>
-                          updateUI(section.id, {
-                            editingTabValue: e.target.value,
-                          })
+                          // updateUI(tab.draftId, {
+                          //   editingTabValue: e.target.value,
+                          // })
+                          setUpdateUITab(e.target.value)
                         }
                         onBlur={() => {
-                          renameTab(section.id, i, ui.editingTabValue);
-                          updateUI(section.id, { editingTabIndex: null });
+                          renameTab(tab.draftId, i, updateUITab);
+                          // updateUI(tab.draftId, { editingTabIndex: null });
+                          setUpdateUITab("");
                         }}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
-                            renameTab(section.id, i, ui.editingTabValue);
-                            updateUI(section.id, { editingTabIndex: null });
+                            renameTab(tab.draftId, i, updateUITab);
+                            // updateUI(tab.draftId, {
+                            //   editingTabIndex: null,
+                            // });
+                            setUpdateUITab("");
                           }
                         }}
                       />
                     ) : (
                       <div
-                        key={tab.id}
+                        key={tab.draftId}
                         className={classNames(
                           "flex items-center gap-1 px-3 py-1 cursor-pointer text-sm whitespace-nowrap mb-0 rounded-t-md",
                           ui.activeTabIndex === i
@@ -307,20 +336,20 @@ export const ConfigurationModalSidebar: React.FC<
                             : "bg-transparent text-white",
                         )}
                         onClick={() =>
-                          updateUI(section.id, { activeTabIndex: i })
+                          updateUI(section.draftId, { activeTabIndex: i })
                         }
                         onDoubleClick={() =>
-                          updateUI(section.id, {
+                          updateUI(section.draftId, {
                             editingTabIndex: i,
                             editingTabValue: tab.name,
                           })
                         }
                       >
-                        <span>{tab.name}</span>
+                        <span>{tab.name ?? "Без имени"}</span>
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            deleteTab(section.id, i);
+                            deleteTab(section.draftId, i);
                           }}
                         >
                           <CloseIcon fontSize="small" />
@@ -330,7 +359,7 @@ export const ConfigurationModalSidebar: React.FC<
                   )}
 
                   <button
-                    onClick={() => addTab(section.id)}
+                    onClick={() => addTab(section.draftId)}
                     className="text-white text-sm px-2"
                   >
                     + Tab
@@ -370,7 +399,7 @@ export const ConfigurationModalSidebar: React.FC<
                       className="w-8 h-8 flex items-center justify-center text-white bg-[#4170FF] rounded hover:opacity-90"
                       title="Remove section"
                       style={{ backgroundColor: "#563dff" }}
-                      onClick={() => deleteSection(section.id)}
+                      onClick={() => deleteSection(section.draftId)}
                     >
                       <CloseIcon className="text-white" fontSize="small" />
                     </button>

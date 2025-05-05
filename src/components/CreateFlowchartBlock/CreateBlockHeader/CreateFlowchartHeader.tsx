@@ -24,13 +24,16 @@ import {
 import { CustomCheckbox, SimpleMUIButton } from "@/src/styles/muiButtonStyles";
 import { InfoIcon } from "@/public/icons/Info.icon";
 import TextLineIcon from "@/public/icons/TextLine.icon";
+import { publishScriptBlockDraftRequest } from "@/src/requests/ScriptBlockDraft/publishScriptBlockDraftRequest";
 
 export const CreateFlowchartHeader = ({
   create,
   name,
+  scriptDraftId,
 }: {
   create?: boolean;
   name: string;
+  scriptDraftId: string;
 }) => {
   const dispatch = useAppDispatch();
   const searchParams = useSearchParams();
@@ -68,6 +71,11 @@ export const CreateFlowchartHeader = ({
   const onStorageDataSaveClick = useCallback(() => {
     dispatch(dashboardActions.setCurrentStorage(null));
   }, [dispatch]);
+
+  const handleSave = async () => {
+    await publishScriptBlockDraftRequest(scriptDraftId, name);
+    router.back();
+  };
 
   return (
     <div className="flex justify-between items-center w-full p-10">
@@ -111,7 +119,7 @@ export const CreateFlowchartHeader = ({
           <Button onClick={() => router.back()} color="secondary">
             Back
           </Button>
-          <Button disabled={isLoadingCreate} onClick={() => router.back()}>
+          <Button disabled={isLoadingCreate} onClick={handleSave}>
             Save Data
           </Button>
         </div>
