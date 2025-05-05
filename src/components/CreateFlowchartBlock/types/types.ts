@@ -94,3 +94,13 @@ export type ConfigurationSectionDTO = {
     elements: Array<any>;
   }[];
 };
+
+export interface DropElement {
+  type: string;
+  text: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}

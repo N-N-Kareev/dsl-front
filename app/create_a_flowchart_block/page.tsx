@@ -6,47 +6,59 @@ import clsx from 'clsx';
 import { useAppSelector } from '@/src/hooks/typedAsyncThunk';
 import { useSearchParams } from 'next/navigation';
 import { store } from '@/src/store/store';
-import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
-import { WidgetView } from '@/src/components/WidgetConfigurationComponents/WidgetView';
 import { CreateFlowchartBlockView } from '@/src/components/CreateFlowchartBlock/CreateFlowchartBlockView';
+import { createBlockDraftAction } from '@/src/store/actions/ScriptBlockDraft/createBlockDraftAction';
+import { getScriptDraftById } from '@/src/store/actions/getScriptDraftById';
+import { getScriptBlockDraftAction } from '@/src/store/actions/ScriptBlockDraft/getScriptBlockDraftAction';
 
 const CreateFlowchartBlock = () => {
   const { isFullscreenMode } = useAppSelector((state) => state.common);
 
-  const [widgetTemplateId, setWidgetTemplateId] = useState<string>('');
-  const [departmentId, setDepartmentId] = useState<string>('');
+  const [scriptDraftId, setScripDraftId] = useState<string>('');
+  const [scriptBlockDraftId, setScripBlockDraftId] = useState<string>('');
   const [name, setName] = useState<string>('');
 
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const widgetId = searchParams.get('widgetTemplateId');
-    const depId = searchParams.get('departmentId');
-    if (widgetId) {
-      setWidgetTemplateId(widgetId);
+    const scriptId = searchParams.get('scriptDraftId');
+    const blockId = searchParams.get('scriptBlockDraftId');
+
+    if (scriptId) {
+      setScripDraftId(scriptId);
     }
-    if (depId) {
-      setDepartmentId(depId);
+
+    if (blockId) {
+      setScripBlockDraftId(blockId);
     }
   }, [searchParams]);
 
   useEffect(() => {
-    if (departmentId && widgetTemplateId) {
-      store.dispatch(createWidgetTemplateDraft(departmentId, widgetTemplateId));
-    }
-  }, [departmentId, widgetTemplateId]);
+    if (scriptDraftId) {
+      const fetchScriptDraft = async () => {
+        const draft = await getScriptDraftById(scriptDraftId);
+        if (draft) {
+          setName(draft.name);
+        }
+      };
 
-  const widgetTemplateDraft = useSelector(
-    (state: State) => state.widgetTemplateDraft
-  );
+      fetchScriptDraft();
+    }
+  }, [scriptDraftId]);
 
   useEffect(() => {
-    if (widgetTemplateDraft.name) {
-      setName(widgetTemplateDraft.name);
+    if (scriptDraftId && scriptBlockDraftId) {
+      store.dispatch(getScriptBlockDraftAction(scriptBlockDraftId));
+    } else if (scriptDraftId && !scriptBlockDraftId) {
+      store.dispatch(createBlockDraftAction(scriptDraftId, 'INPUT'));
     }
-  }, [widgetTemplateDraft]);
+  }, [scriptDraftId, scriptBlockDraftId]);
+
+  const scriptBlockDraft = useSelector(
+    (state: State) => state.scriptBlockDraft
+  );
 
   return (
     <div
@@ -68,6 +80,8 @@ const CreateFlowchartBlock = () => {
           <CreateFlowchartBlockView
             create
             name={name}
+            scriptDraftId={scriptDraftId}
+            scriptBlockDraft={scriptBlockDraft}
           />
         </div>
       </div>

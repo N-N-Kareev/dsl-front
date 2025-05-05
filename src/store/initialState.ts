@@ -22,6 +22,7 @@ import { WidgetTemplateDraft } from "./counter/widgetTemplateDraftSlice";
 import { WidgetTemplateFile } from "./counter/widgetTemplateFilesSlice";
 import { WidgetTemplateDraftMappings } from "./counter/widgetTemplateDraftMappingsSlice";
 import { WidgetTemplatesData } from "./counter/widgetTemplatesSlice";
+import { ScriptBlockDraft } from "./counter/scriptBlockDraftSlice";
 
 export interface State {
   company: Company;
@@ -50,6 +51,7 @@ export interface State {
   component: Component;
   userRole: Role;
   widgetTemplateDraftMappings: WidgetTemplateDraftMappings;
+  scriptBlockDraft: ScriptBlockDraft;
 }
 
 export const initialState: State = {
@@ -79,4 +81,5 @@ export const initialState: State = {
   component: {} as Component,
   userRole: {} as Role,
   widgetTemplateDraftMappings: {} as WidgetTemplateDraftMappings,
+  scriptBlockDraft: {} as ScriptBlockDraft,
 };
