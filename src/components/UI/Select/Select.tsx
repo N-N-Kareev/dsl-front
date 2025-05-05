@@ -80,52 +80,39 @@ export const Select: React.FC<SelectProps> = ({
               "rounded-b-md": !open,
               "py-3 text-sm": isMedium,
               "py-1.5 text-xs": isSmall,
-              [primaryStyles]: color === "primary",
-              [secondaryStyles]: color === "secondary",
+              [primaryStyles]: color === "primary" && !sx?.backgroundColor, //Приоритет sx
+              [secondaryStyles]: color === "secondary" && !sx?.backgroundColor,
             },
-            "flex items-center justify-between  gap-4 px-4  w-full rounded-t-md leading-none text-white",
+            "flex items-center justify-between gap-4 px-4 w-full rounded-t-md leading-none text-white",
           )}
           type="button"
           onClick={onBodyOpenToggle}
+          style={sx}
         >
           {activeOption
-            ? // @ts-ignore
-              activeOption?.name ?? activeOption.label
-            : placeholder
-              ? placeholder
-              : "Select option..."}
+            ? activeOption.label
+            : placeholder || "Select option..."}
           <ShevronDownIcon stroke="white" color="white" />
         </button>
         {open ? (
           <div
             className="border border-dsl-gray-800 absolute left-0 top-full w-full flex flex-col pt-1 pb-2 bg-black rounded-b-md overflow-hidden"
-            style={{
-              // maxHeight: "300px",
-              // overflowY: "auto",
-              ...sx,
-            }}
+            style={sx}
           >
-            {options.map((option) => {
-              return (
-                <button
-                  className={classNames(
-                    {
-                      "py-2": isSmall,
-                      "py-3": isMedium,
-                    },
-                    "active-option flex !px-5 text-sm",
-                  )}
-                  type="button"
-                  key={option.value + option.label}
-                  onClick={() => {
-                    onChangeSelectOption(option);
-                  }}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-            {extendable ? (
+            {options.map((option) => (
+              <button
+                className={classNames(
+                  { "py-2": isSmall, "py-3": isMedium },
+                  "active-option flex !px-5 text-sm",
+                )}
+                type="button"
+                key={option.value}
+                onClick={() => onChangeSelectOption(option)}
+              >
+                {option.label}
+              </button>
+            ))}
+            {extendable && (
               <div className="px-4 mt-2">
                 <Button
                   type="button"
@@ -136,7 +123,7 @@ export const Select: React.FC<SelectProps> = ({
                   {extendable.label}
                 </Button>
               </div>
-            ) : null}
+            )}
           </div>
         ) : null}
       </div>

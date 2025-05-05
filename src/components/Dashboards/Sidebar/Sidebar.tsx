@@ -71,7 +71,7 @@ export const Sidebar: React.FC = () => {
               )}
             </button>
           ) : null}
-          <Toolbar height={toolbarHeight} />
+          <Toolbar height={toolbarHeight} onToggleSidebar={onExtendedToolbar} />
           {transitionToPageOrModal.isOpen ? (
             <div
               style={{
