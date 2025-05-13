@@ -19,7 +19,10 @@ export const sectionOptions: any[] = [
 
 export const nameToSectionMap: Record<
   string,
-  React.FC<{ setIsScriptListOpen: (value: boolean) => void }>
+  React.FC<{
+    setIsScriptListOpen: (value: boolean) => void;
+    setComponentId: React.Dispatch<React.SetStateAction<string | null>>;
+  }>
 > = {
   components: (props) => ComponentsSection({ ...props }),
   css: CssSection2,

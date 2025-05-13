@@ -1,5 +1,15 @@
-import { PayloadAction, createSlice } from '@reduxjs/toolkit';
-import { initialState } from '../initialState';
+import { PayloadAction, createSlice } from "@reduxjs/toolkit";
+import { initialState } from "../initialState";
+
+interface Mapping {
+  draftId: string;
+  sourceId: string;
+  name: string;
+  types: string[];
+  multiple: boolean;
+  twoWayBinding: boolean;
+  required: boolean;
+}
 
 export interface WidgetTemplateDraft {
   draftId: string;
@@ -17,34 +27,35 @@ export interface WidgetTemplateDraft {
   createdById?: string;
   htmlRootUrl: string;
   groupId?: string;
+  mappings: Mapping[];
 }
 
 export const widgetTemplateDraftSlice = createSlice({
-  name: 'widgetTemplateDraft',
+  name: "widgetTemplateDraft",
   initialState: initialState.widgetTemplateDraft,
   reducers: {
     widgetTemplateDraftCreate: (
       state,
-      action: PayloadAction<WidgetTemplateDraft>
+      action: PayloadAction<WidgetTemplateDraft>,
     ): WidgetTemplateDraft => {
       const { payload } = action;
       return (state = payload);
     },
     widgetTemplateDraftUpdate: (
       state,
-      action: PayloadAction<WidgetTemplateDraft>
+      action: PayloadAction<WidgetTemplateDraft>,
     ) => {
       const { payload } = action;
       return (state = { ...payload });
     },
-    widgetTemplateDraftReset: (
-      state,
-    ) => {
+    widgetTemplateDraftReset: (state) => {
       return (state = {} as WidgetTemplateDraft);
-    }
-
-  }
+    },
+  },
 });
 
-export const { widgetTemplateDraftCreate, widgetTemplateDraftUpdate, widgetTemplateDraftReset } =
-  widgetTemplateDraftSlice.actions;
+export const {
+  widgetTemplateDraftCreate,
+  widgetTemplateDraftUpdate,
+  widgetTemplateDraftReset,
+} = widgetTemplateDraftSlice.actions;

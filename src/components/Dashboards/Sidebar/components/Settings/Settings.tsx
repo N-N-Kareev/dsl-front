@@ -16,6 +16,7 @@ export const Settings: React.FC = () => {
   const dispatch = useDispatch();
   const { settings } = useAppSelector((state) => state.common.toolbar);
   const [isElementOpen, setElementOpen] = useState(false);
+  const [componentId, setComponentId] = useState<string | null>(null);
 
   if (!settings) return null;
 
@@ -39,7 +40,11 @@ export const Settings: React.FC = () => {
       style={{ backgroundColor: "rgb(35, 40, 49)" }}
     >
       {isElementOpen ? (
-        <ScriptList onClose={() => setElementOpen(false)} />
+        <ScriptList
+          componentId={componentId}
+          widgetDraftId={settings.widgetId}
+          onClose={() => setElementOpen(false)}
+        />
       ) : (
         <>
           <div className="flex gap-2 mb-6 items-center">
@@ -62,7 +67,10 @@ export const Settings: React.FC = () => {
               )}
             />
           </div>
-          <Section setIsScriptListOpen={setElementOpen} />
+          <Section
+            setComponentId={setComponentId}
+            setIsScriptListOpen={setElementOpen}
+          />
         </>
       )}
     </div>

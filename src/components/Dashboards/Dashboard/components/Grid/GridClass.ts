@@ -87,9 +87,12 @@ export class GridClass {
             (item) => item.id === e.target?.data.id,
           );
 
-          if (findWidget) {
+          if (findWidget?.widgetTemplateId && findWidget.sourceId) {
             store.dispatch(
-              appActions.openToolbarSettings(findWidget.widgetTemplateId),
+              appActions.openToolbarSettings({
+                widgetTemplateId: findWidget.widgetTemplateId,
+                widgetId: findWidget.sourceId,
+              }),
             );
             store.dispatch(appActions.setToolbarOrder({ type: "list" }));
             store.dispatch(appActions.setToolbarSettingsSection("components"));

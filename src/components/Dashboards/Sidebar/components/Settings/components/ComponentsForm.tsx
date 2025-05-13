@@ -7,6 +7,7 @@ import { Textarea } from "@/src/components/UI/Textarea/Textarea";
 import classNames from "classnames";
 import { Formik } from "formik";
 import React, { useState } from "react";
+import LinkIcon from "@mui/icons-material/Link";
 
 const ComponentsForm = ({
   onSaveSetting,
@@ -48,13 +49,23 @@ const ComponentsForm = ({
             />
             <div>
               <div className="flex justify-between items-center gap-2 mb-1">
-                <div className="flex items-center gap-1 ">
+                <div className="flex items-center" style={{ gap: "13px" }}>
                   <div>Data</div>
                   <div
                     className="cursor-pointer"
-                    onClick={() => setIsScriptListOpen(true)}
+                    style={{
+                      borderRadius: "6px",
+                      background: "#3D3AB8",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      padding: "5px",
+                    }}
+                    onClick={() => {
+                      setIsScriptListOpen(true);
+                    }}
                   >
-                    <CalendarIcon width={19} height={18} />
+                    <LinkIcon width={19} height={18} />
                   </div>
                 </div>
                 <div className="cursor-pointer">

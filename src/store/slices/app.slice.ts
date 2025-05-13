@@ -10,6 +10,7 @@ export interface SettingsState {
   data: string;
   selector: string;
   widgetTemplateId: string;
+  widgetId: string;
 }
 
 export type ToolbarState = {
@@ -80,13 +81,17 @@ export const appSlice = createSlice({
         state.toolbar.widget = action.payload.widget;
       }
     },
-    openToolbarSettings(state, action: PayloadAction<string>) {
+    openToolbarSettings(
+      state,
+      action: PayloadAction<{ widgetTemplateId: string; widgetId: string }>,
+    ) {
       state.toolbar.settings = {
         name: "",
         section: "components",
         data: "",
         selector: "",
-        widgetTemplateId: action.payload,
+        widgetTemplateId: action.payload.widgetTemplateId,
+        widgetId: action.payload.widgetId,
       };
     },
     setToolbarSettingsSection(state, action: PayloadAction<SectionType>) {
