@@ -1,69 +1,31 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Stack, IconButton, Typography } from "@mui/material";
 import { Button } from "@/src/components/UI/Button/Button";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CloseIcon from "@mui/icons-material/Close";
 import { TypographyMontserrat400 } from "@/src/styles/muiStyledGlobal";
-import { OptionType, Select } from "../UIComponents/Select";
+import { OptionType } from "../UIComponents/Select";
 import { SetEvent } from "./ScriptEvent";
-
-interface Instance {
-  id: string;
-  name: string;
-  description: string;
-  parametersInputs: OptionType[];
-  parametersOutputs: OptionType[];
-}
-
-const mockInstances: Instance[] = [
-  {
-    id: "1",
-    name: "Instance A",
-    description: "Description for Instance A",
-    parametersInputs: [
-      { value: "input1", label: "Input 1" },
-      { value: "input2", label: "Input 2" },
-    ],
-    parametersOutputs: [
-      { value: "output1", label: "Output 1" },
-      { value: "output2", label: "Output 2" },
-    ],
-  },
-  {
-    id: "2",
-    name: "Instance B",
-    description: "Description for Instance B",
-    parametersInputs: [
-      { value: "input3", label: "Input 3" },
-      { value: "input4", label: "Input 4" },
-    ],
-    parametersOutputs: [
-      { value: "output3", label: "Output 3" },
-      { value: "output4", label: "Output 4" },
-    ],
-  },
-  {
-    id: "3",
-    name: "Instance C",
-    description: "Description for Instance C",
-    parametersInputs: [
-      { value: "input5", label: "Input 5" },
-      { value: "input6", label: "Input 6" },
-    ],
-    parametersOutputs: [
-      { value: "output5", label: "Output 5" },
-      { value: "output6", label: "Output 6" },
-    ],
-  },
-];
+import { store } from "@/src/store/store";
+import { getScriptInstanceAction } from "@/src/store/actions/Script/getScriptInstanceAction";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
+import { getIOScriptAction } from "@/src/store/actions/Script/getIOScriptAction";
+import { Select } from "@/src/components/UI/Select/Select";
 
 interface ScriptInstanceDetailsProps {
+  scriptId: string;
+  widgetDraftId: string;
+  componentId: string | null;
   onClose: () => void;
   onBack: () => void;
 }
 
 export const ScriptInstanceDetails: React.FC<ScriptInstanceDetailsProps> = ({
+  scriptId,
+  widgetDraftId,
+  componentId,
   onClose,
   onBack,
 }) => {
@@ -81,163 +43,206 @@ export const ScriptInstanceDetails: React.FC<ScriptInstanceDetailsProps> = ({
     setExpandedInstance(expandedInstance === id ? null : id);
   };
 
-  return (
-    <Stack
-      className="p-4 bg-black bg-opacity-50 h-full"
-      sx={{
-        position: "relative",
-        top: -15,
-        left: -15,
-        width: "110%",
-        minHheight: "100%",
-        backgroundColor: "#1a1d24",
-        color: "#ffffff",
-        padding: 3,
-        zIndex: 10,
-      }}
-    >
-      {/* Заголовок */}
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
-        <TypographyMontserrat400 sx={{ fontSize: "15px" }}>
-          Scripts
-        </TypographyMontserrat400>
-        <IconButton onClick={onClose} sx={{ color: "#ffffff" }}>
-          <CloseIcon />
-        </IconButton>
-      </Stack>
+  useEffect(() => {
+    store.dispatch(getScriptInstanceAction(scriptId));
+    store.dispatch(getIOScriptAction(scriptId));
+  }, [scriptId]);
 
-      {/* Контент (инстансы) */}
+  const scriptInstances = useSelector((state: State) => state.scriptInstances);
+
+  const ioScript = useSelector((state: State) => state.ioScript);
+
+  const inputs: OptionType[] =
+    ioScript?.io
+      ?.filter((io) => io.type === "INPUT")
+      .map((io) => ({
+        value: io.id,
+        label: `Input ${io.id?.slice(0, 10)}`,
+      })) ?? [];
+
+  const outputs: OptionType[] =
+    ioScript?.io
+      ?.filter((io) => io.type === "OUTPUT")
+      .map((io) => ({
+        value: io.id,
+        label: `Output ${io.id?.slice(0, 10)}`,
+      })) ?? [];
+
+  return (
+    scriptInstances.content && (
       <Stack
+        className="p-4 bg-black bg-opacity-50 h-full"
         sx={{
-          flex: 1,
-          overflowY: "auto",
-          marginTop: 2,
-          flexDirection: "column",
+          position: "relative",
+          top: -15,
+          left: -15,
+          width: "110%",
+          minHheight: "100%",
+          backgroundColor: "#1a1d24",
+          color: "#ffffff",
+          padding: 3,
+          zIndex: 10,
         }}
       >
-        <Stack>
-          {mockInstances.map((instance) => (
-            <Stack key={instance.id} sx={{ paddingY: 1 }}>
-              <Stack
-                direction="row"
-                alignItems="center"
-                justifyContent={"space-between"}
-              >
-                <Typography
-                  sx={{ fontSize: "16px", color: "#FFFFFF", cursor: "pointer" }}
-                  onClick={() =>
-                    console.log("Open instance details", instance.id)
-                  }
-                >
-                  {instance.name}
-                </Typography>
-                <IconButton
-                  onClick={() => toggleExpand(instance.id)}
-                  sx={{ color: "#ffffff" }}
-                >
-                  {expandedInstance === instance.id ? (
-                    <ExpandLessIcon />
-                  ) : (
-                    <ExpandMoreIcon />
-                  )}
-                </IconButton>
+        {isEventOpen && selectedOutput && selectedInput && expandedInstance ? (
+          <SetEvent
+            widgetDraftId={widgetDraftId}
+            componentId={componentId}
+            scriptInstanceId={expandedInstance}
+            outputScriptBlockIoId={selectedOutput.value}
+            inputScriptBlockIoId={selectedInput?.value}
+            onClose={() => onClose()}
+            onBack={() => setEventOpen(false)}
+          />
+        ) : (
+          <>
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              <TypographyMontserrat400 sx={{ fontSize: "15px" }}>
+                Scripts
+              </TypographyMontserrat400>
+              <IconButton onClick={onClose} sx={{ color: "#ffffff" }}>
+                <CloseIcon />
+              </IconButton>
+            </Stack>
+
+            {/* Контент (инстансы) */}
+            <Stack
+              sx={{
+                flex: 1,
+                overflowY: "auto",
+                marginTop: 2,
+                flexDirection: "column",
+              }}
+            >
+              <Stack>
+                {scriptInstances.content.map((instance, index) => (
+                  <Stack key={index} sx={{ paddingY: 1 }}>
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      justifyContent={"space-between"}
+                    >
+                      <Typography
+                        sx={{
+                          fontSize: "16px",
+                          color: "#FFFFFF",
+                          cursor: "pointer",
+                        }}
+                        onClick={() =>
+                          console.log("Open instance details", instance.id)
+                        }
+                      >
+                        Instance {instance.id.slice(0, 22)}
+                      </Typography>
+                      <IconButton
+                        onClick={() => toggleExpand(instance.id)}
+                        sx={{ color: "#ffffff" }}
+                      >
+                        {expandedInstance === instance.id ? (
+                          <ExpandLessIcon />
+                        ) : (
+                          <ExpandMoreIcon />
+                        )}
+                      </IconButton>
+                    </Stack>
+
+                    {expandedInstance === instance.id && (
+                      <Stack
+                        sx={{
+                          backgroundColor: "#2F3033",
+                          padding: 2,
+                          borderRadius: "8px",
+                          marginTop: 1,
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontSize: "14px",
+                            color: "#cccccc",
+                            marginBottom: 2,
+                          }}
+                        >
+                          Choice Parameters Inputs
+                        </Typography>
+                        <Select
+                          options={inputs}
+                          activeOption={selectedInput}
+                          placeholder="Select input..."
+                          onChange={(option) => {
+                            console.log("Выбранный input:", option);
+                            setSelectedInput(option);
+                          }}
+                        />
+                        <Typography
+                          sx={{
+                            fontSize: "14px",
+                            color: "#cccccc",
+                            marginTop: 2,
+                            marginBottom: 2,
+                          }}
+                        >
+                          Choice Parameters Outputs
+                        </Typography>
+                        <Select
+                          options={outputs}
+                          activeOption={selectedOutput}
+                          placeholder="Select output..."
+                          onChange={(option) => {
+                            console.log("Выбранный output:", option);
+                            setSelectedOutput(option);
+                          }}
+                        />
+                      </Stack>
+                    )}
+                  </Stack>
+                ))}
               </Stack>
-
-              {expandedInstance === instance.id && (
+              <Stack
+                sx={{
+                  paddingTop: 2,
+                  flexDirection: "column",
+                  justifyContent: "flex-end",
+                  marginTop: "10vh",
+                }}
+              >
                 <Stack
-                  sx={{
-                    backgroundColor: "#2F3033",
-                    padding: 2,
-                    borderRadius: "8px",
-                    marginTop: 1,
-                  }}
+                  direction="row"
+                  sx={{ paddingTop: 2, justifyContent: "space-around" }}
                 >
-                  <Typography
-                    sx={{ fontSize: "14px", color: "#cccccc", marginBottom: 2 }}
-                  >
-                    Choice Parameters Inputs
-                  </Typography>
-                  <Select
-                    options={instance.parametersInputs}
-                    activeOption={selectedInput}
-                    onChange={(option) => setSelectedInput(option)}
-                    placeholder="Select input..."
-                  />
-
-                  <Typography
-                    sx={{
-                      fontSize: "14px",
-                      color: "#cccccc",
-                      marginTop: 2,
-                      marginBottom: 2,
+                  <Button
+                    style={{
+                      backgroundColor: "#6C757D",
+                      width: "48%",
+                    }}
+                    onClick={() => {
+                      onBack();
                     }}
                   >
-                    Choice Parameters Outputs
-                  </Typography>
-                  <Select
-                    options={instance.parametersOutputs}
-                    activeOption={selectedOutput}
-                    onChange={(option) => setSelectedOutput(option)}
-                    placeholder="Select output..."
-                  />
-
-                  <Stack direction="row" justifyContent="flex-end">
-                    <Button
-                      style={{
-                        backgroundColor: "#3D8BFF",
-                        marginTop: "4vh",
-                        width: "50%",
-                      }}
-                    >
-                      <TypographyMontserrat400>Connect</TypographyMontserrat400>
-                    </Button>
-                  </Stack>
+                    <TypographyMontserrat400>Back</TypographyMontserrat400>
+                  </Button>
+                  <Button
+                    style={{
+                      backgroundColor: "#3D8BFF",
+                      width: "48%",
+                    }}
+                    onClick={() => {
+                      if (selectedOutput && selectedInput && expandedInstance) {
+                        setEventOpen(true);
+                      }
+                    }}
+                  >
+                    <TypographyMontserrat400>Next</TypographyMontserrat400>
+                  </Button>
                 </Stack>
-              )}
+              </Stack>
             </Stack>
-          ))}
-        </Stack>
-        <Stack
-          sx={{
-            paddingTop: 2,
-            flexDirection: "column",
-            justifyContent: "flex-end",
-            marginTop: "10vh",
-          }}
-        >
-          <Stack
-            direction="row"
-            sx={{ paddingTop: 2, justifyContent: "space-around" }}
-          >
-            <Button
-              style={{
-                backgroundColor: "#6C757D",
-                width: "48%",
-              }}
-              onClick={() => {
-                onBack();
-              }}
-            >
-              <TypographyMontserrat400>Back</TypographyMontserrat400>
-            </Button>
-            <Button
-              style={{
-                backgroundColor: "#3D8BFF",
-                width: "48%",
-              }}
-              onClick={() => setEventOpen(true)}
-            >
-              <TypographyMontserrat400>Next</TypographyMontserrat400>
-            </Button>
-          </Stack>
-        </Stack>
+          </>
+        )}
       </Stack>
-      {isEventOpen && (
-        <SetEvent
-          onClose={() => onClose()}
-          onBack={() => setEventOpen(false)}
-        />
-      )}
-    </Stack>
+    )
   );
 };

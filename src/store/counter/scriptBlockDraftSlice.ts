@@ -1,7 +1,7 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 import { initialState } from "../initialState";
 
-interface InputOrOutput {
+export interface InputOrOutput {
   draftId: string;
   sourceId: string;
   index: number;

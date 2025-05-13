@@ -1,27 +1,46 @@
 import React, { useState } from "react";
-import { Stack, Typography, IconButton } from "@mui/material";
+import { Stack, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { Button } from "@/src/components/UI/Button/Button";
-import { Select } from "../UIComponents/Select";
 import { TypographyMontserrat400 } from "@/src/styles/muiStyledGlobal";
+import { Select } from "@/src/components/UI/Select/Select";
+import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
+import { saveConnectionScriptAndComponentRequest } from "@/src/requests/Script/saveConnectionScriptAndComponentRequest";
 
 interface OptionType {
   value: string;
   label: string;
 }
 
-const selectOptions: OptionType[] = [
-  { value: "option1", label: "Option 1" },
-  { value: "option2", label: "Option 2" },
-  { value: "option3", label: "Option 3" },
+const selectInitiatorAction: OptionType[] = [
+  { value: "NONE", label: "NONE" },
+  {
+    value: "START_SCRIPT_INSTANCE_BY_CLICK",
+    label: "START_SCRIPT_INSTANCE_BY_CLICK",
+  },
 ];
 
 interface SetEventProps {
+  widgetDraftId: string;
+  componentId: string | null;
   onClose: () => void;
   onBack: () => void;
+  scriptInstanceId: string;
+  outputScriptBlockIoId: string;
+  inputScriptBlockIoId: string;
 }
 
-export const SetEvent: React.FC<SetEventProps> = ({ onClose, onBack }) => {
+export const SetEvent: React.FC<SetEventProps> = ({
+  widgetDraftId,
+  componentId,
+  onClose,
+  onBack,
+  scriptInstanceId,
+  outputScriptBlockIoId,
+  inputScriptBlockIoId,
+}) => {
   const [selectedTrigger, setSelectedTrigger] = useState<
     OptionType | undefined
   >(undefined);
@@ -31,6 +50,35 @@ export const SetEvent: React.FC<SetEventProps> = ({ onClose, onBack }) => {
   const [selectedComponent, setSelectedComponent] = useState<
     OptionType | undefined
   >(undefined);
+
+  const { widgets } = useAppSelector((state) => state.dashboard);
+
+  const selectWidgets = widgets.map((widget) => ({
+    value: String(widget.sourceId),
+    label: widget.name,
+  }));
+
+  const components = useSelector((state: State) => state.componentList);
+
+  const selectComponents = components.map((component) => ({
+    value: component?.sourceId,
+    label: component?.name,
+  }));
+
+  const onConnect = async () => {
+    if (selectedTrigger && selectedWidget && selectedComponent && componentId) {
+      await saveConnectionScriptAndComponentRequest(
+        widgetDraftId,
+        componentId,
+        scriptInstanceId,
+        outputScriptBlockIoId,
+        selectedTrigger.value,
+        selectedWidget.value,
+        selectedComponent.value,
+        inputScriptBlockIoId,
+      );
+    }
+  };
 
   return (
     <Stack
@@ -73,7 +121,7 @@ export const SetEvent: React.FC<SetEventProps> = ({ onClose, onBack }) => {
           Event Trigger
         </TypographyMontserrat400>
         <Select
-          options={selectOptions}
+          options={selectInitiatorAction}
           activeOption={selectedTrigger}
           onChange={setSelectedTrigger}
           placeholder="Select Event Trigger..."
@@ -84,7 +132,7 @@ export const SetEvent: React.FC<SetEventProps> = ({ onClose, onBack }) => {
           Widget Name
         </TypographyMontserrat400>
         <Select
-          options={selectOptions}
+          options={selectWidgets}
           activeOption={selectedWidget}
           onChange={setSelectedWidget}
           placeholder="Select Widget Name..."
@@ -95,7 +143,7 @@ export const SetEvent: React.FC<SetEventProps> = ({ onClose, onBack }) => {
           Component Name
         </TypographyMontserrat400>
         <Select
-          options={selectOptions}
+          options={selectComponents}
           activeOption={selectedComponent}
           onChange={setSelectedComponent}
           placeholder="Select Component Name..."
@@ -130,9 +178,9 @@ export const SetEvent: React.FC<SetEventProps> = ({ onClose, onBack }) => {
               backgroundColor: "#3D8BFF",
               width: "48%",
             }}
-            onClick={() => console.log("NEXT")}
+            onClick={() => onConnect()}
           >
-            <TypographyMontserrat400>Next</TypographyMontserrat400>
+            <TypographyMontserrat400>Save</TypographyMontserrat400>
           </Button>
         </Stack>
       </Stack>

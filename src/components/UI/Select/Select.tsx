@@ -71,7 +71,7 @@ export const Select: React.FC<SelectProps> = ({
       <div
         className={classNames(
           { "opacity-50 pointer-events-none": disabled },
-          "relative z-30",
+          "relative",
         )}
       >
         <button
@@ -80,7 +80,7 @@ export const Select: React.FC<SelectProps> = ({
               "rounded-b-md": !open,
               "py-3 text-sm": isMedium,
               "py-1.5 text-xs": isSmall,
-              [primaryStyles]: color === "primary" && !sx?.backgroundColor, //Приоритет sx
+              [primaryStyles]: color === "primary" && !sx?.backgroundColor,
               [secondaryStyles]: color === "secondary" && !sx?.backgroundColor,
             },
             "flex items-center justify-between gap-4 px-4 w-full rounded-t-md leading-none text-white",
@@ -96,7 +96,9 @@ export const Select: React.FC<SelectProps> = ({
         </button>
         {open ? (
           <div
-            className="border border-dsl-gray-800 absolute left-0 top-full w-full flex flex-col pt-1 pb-2 bg-black rounded-b-md overflow-hidden"
+            className={classNames(
+              "border border-dsl-gray-800 absolute left-0 top-full w-full flex flex-col pt-1 pb-2 bg-black rounded-b-md overflow-hidden z-30",
+            )}
             style={sx}
           >
             {options.map((option) => (
@@ -129,7 +131,7 @@ export const Select: React.FC<SelectProps> = ({
       </div>
       {open ? (
         <div
-          className="fixed left-0 top-0 w-screen h-screen z-20"
+          className="fixed left-0 top-0 w-screen h-screen z-10"
           onClick={onCloseSelect}
         ></div>
       ) : null}

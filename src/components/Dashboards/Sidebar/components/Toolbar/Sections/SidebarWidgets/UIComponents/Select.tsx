@@ -14,7 +14,7 @@ export interface OptionType {
 
 interface SelectProps {
   options: OptionType[];
-  onChange?: (option: OptionType) => void;
+  onChange: (option: OptionType) => void;
   activeOption?: OptionType;
   disabled?: boolean;
   label?: string;
@@ -27,7 +27,7 @@ interface SelectProps {
 export const Select: React.FC<SelectProps> = ({
   options,
   activeOption,
-  onChange = () => {},
+  onChange,
   disabled,
   className,
   label,
@@ -52,8 +52,10 @@ export const Select: React.FC<SelectProps> = ({
   const secondaryStyles = "bg-white bg-opacity-10";
 
   const handleSelectOption = (option: OptionType) => {
+    console.log("aaa");
+
     onChange(option);
-    setOpen(false);
+    // setOpen(false);
   };
 
   const handleToggleDropdown = () => {
