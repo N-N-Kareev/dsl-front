@@ -21,6 +21,7 @@ import BlockSettingsPanel from "./BlockSettingsPanel/BlockSettingsPanel";
 //   direction: "left" | "right" | "up" | "down";
 //   percent: number;
 // }
+
 export type Side = "top" | "bottom" | "left" | "right";
 
 export interface SideSettings {
@@ -146,13 +147,13 @@ const ManualBlockCanvas: React.FC = () => {
     for (let y = 0; y < ctx.canvas.height; y += GRID_SIZE) {
       ctx.beginPath();
       ctx.moveTo(0, y);
-      ctx.lineTo(ctx.canvas.width, y);
+      ctx.lineTo(ctx.canvas?.width, y);
       ctx.stroke();
     }
 
     // блоки
     blocks.forEach((b) => {
-      ctx.fillStyle = "#000"; // чёрный фон
+      ctx.fillStyle = "#000"; // фон
       ctx.fillRect(b.x, b.y, b.width, b.height);
 
       ctx.strokeStyle = b.id === activeBlockId ? "red" : "#fff";
@@ -186,7 +187,7 @@ const ManualBlockCanvas: React.FC = () => {
   };
 
   const handleCloseModal = () => {
-    setIsModalOpen(false); // Закрыть модальное окно
+    setIsModalOpen(false);
   };
 
   useEffect(() => {

@@ -1,62 +1,109 @@
 "use client";
-import React, { memo, useCallback, useState } from "react";
-import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import React, { memo, useState } from "react";
+import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { widgetsAPI } from "@/src/store/api/widgetsAPI";
+import { dashboardActions } from "@/src/store/slices/dashboard.slice";
+import Draggable from "react-draggable";
+import { ResizableBox } from "react-resizable";
+import "react-resizable/css/styles.css";
 
 interface WidgetTemplateGridProps {
   widget: any;
   cellSize: number;
 }
 
+const MIN_SIZE = 30;
+
 const WidgetTemplateGrid = memo(
   ({ widget, cellSize }: WidgetTemplateGridProps) => {
-    const [isDraggingOver, setIsDraggingOver] = useState(false);
+    const dispatch = useAppDispatch();
     const { dashboard } = useAppSelector((state) => state.dashboard);
-    const { data: templateHTMl } = widgetsAPI.useGetWidgetTemplateHTMLQuery({
+
+    const { data: templateHTML } = widgetsAPI.useGetWidgetTemplateHTMLQuery({
       widgetTemplateId: widget.widgetTemplateId ?? "",
       sessionId: dashboard?.sessionId ?? "",
     });
 
-    const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
-      e.preventDefault();
-      setIsDraggingOver(true);
-    }, []);
+    const [isResizing, setIsResizing] = useState(false);
 
-    const handleDragLeave = useCallback(
-      (e: React.DragEvent<HTMLDivElement>) => {
-        e.preventDefault();
-        setIsDraggingOver(false);
-      },
-      [],
-    );
+    const handleDragStop = (e: any, data: any) => {
+      if (isResizing) return; // игнорируем драг при ресайзе
 
-    if (!templateHTMl) return <div>loading...</div>;
+      const newX = Math.round(data.x);
+      const newY = Math.round(data.y);
+
+      dispatch(
+        dashboardActions.updateWidget({
+          id: widget.id,
+          x: newX,
+          y: newY,
+        }),
+      );
+    };
+
+    const handleResizeStart = () => {
+      setIsResizing(true);
+    };
+
+    const handleResizeStop = (e: any, { size }: any) => {
+      setIsResizing(false);
+
+      const newW = Math.max(Math.round(size.width / cellSize), 1);
+      const newH = Math.max(Math.round(size.height / cellSize), 1);
+
+      dispatch(
+        dashboardActions.updateWidget({
+          id: widget.id,
+          w: newW,
+          h: newH,
+        }),
+      );
+    };
+
+    if (!templateHTML) return <div>loading...</div>;
 
     return (
-      <div
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        style={{
-          position: "absolute",
-          left: widget.x * cellSize,
-          top: widget.y * cellSize,
-          width: widget.w * cellSize,
-          height: widget.h * cellSize,
-          background: isDraggingOver ? "rgba(0, 255, 0, 0.2)" : "transparent",
-          pointerEvents: "all",
-          zIndex: 2,
-        }}
+      <Draggable
+        position={{ x: widget.x, y: widget.y }}
+        grid={[1, 1]}
+        onStop={handleDragStop}
+        cancel=".react-resizable-handle" // <== вот эта строчка
+        disabled={isResizing}
+        bounds="parent"
       >
-        <iframe
-          src={widget?.htmlRootUrl ?? templateHTMl.htmlRootUrl}
-          style={{
-            width: "100%",
-            height: "100%",
-            pointerEvents: "none",
-            border: "none",
-          }}
-        />
-      </div>
+        <div style={{ position: "absolute" }}>
+          <ResizableBox
+            key={`${widget.id}-${widget.w}-${widget.h}`}
+            width={Math.max(widget.w * cellSize, MIN_SIZE)}
+            height={Math.max(widget.h * cellSize, MIN_SIZE)}
+            minConstraints={[MIN_SIZE, MIN_SIZE]}
+            onResizeStart={handleResizeStart}
+            onResizeStop={handleResizeStop}
+            resizeHandles={["se"]}
+          >
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                position: "relative",
+                background: "transparent",
+                pointerEvents: "all",
+                overflow: "hidden",
+              }}
+            >
+              <iframe
+                src={widget?.htmlRootUrl ?? templateHTML.htmlRootUrl}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  border: "none",
+                  pointerEvents: "none",
+                }}
+              />
+            </div>
+          </ResizableBox>
+        </div>
+      </Draggable>
     );
   },
 );
