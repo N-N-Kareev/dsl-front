@@ -22,6 +22,7 @@ import { MAIN_BORDER_COLOR, cx } from './common';
 import CustomSelectorManager from './CustomSelectorManager';
 import CustomStyleManager from './CustomStyleManager';
 import CustomTraitManager from './CustomTraitManager';
+import { Editor } from 'grapesjs';
 
 const defaultTabProps = {
   className: '!min-w-0'

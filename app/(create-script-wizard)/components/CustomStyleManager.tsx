@@ -19,7 +19,10 @@ export default function CustomStyleManager({
   sectors
 }: Omit<StylesResultProps, 'Container'>) {
   return (
-    <div className='gjs-custom-style-manager text-left'>
+    <div
+      className='gjs-custom-style-manager text-left'
+      style={{ height: '100%', overflowY: 'scroll' }}
+    >
       {sectors.map((sector) => (
         <Accordion
           key={sector.getId()}
