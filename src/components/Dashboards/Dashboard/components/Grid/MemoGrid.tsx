@@ -539,7 +539,7 @@
 // =================================================================================================================================================================================
 
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { dashboardActions } from "@/src/store/slices/dashboard.slice";
 import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
@@ -555,6 +555,29 @@ import { useCounter } from "usehooks-ts";
 import { getMappingsWidget } from "@/src/requests/Mapping/getMappingsWidget";
 import { storagesAPI } from "@/src/store/api/storagesAPI";
 import { useSearchParams } from "next/navigation";
+import { IWidgetTemplate } from "@/src/models/IWidgetTemplate";
+import { IStorageTemp } from "@/src/models/IStorage";
+import { store } from "@/src/store/store";
+
+function generateUniqueName(
+  baseName: string,
+  existingItems: { name: string }[],
+): string {
+  const regex = new RegExp(`^${baseName}(?:_(\\d+))?$`);
+
+  let maxIndex = 0;
+
+  for (const item of existingItems) {
+    const match = item.name.match(regex);
+    if (match) {
+      const index = match[1] ? parseInt(match[1], 10) : 0;
+      maxIndex = Math.max(maxIndex, index);
+    }
+  }
+
+  const nextIndex = maxIndex + 1;
+  return nextIndex === 1 ? `${baseName}_1` : `${baseName}_${nextIndex}`;
+}
 
 interface ICanvasGridProps {
   width: number;
@@ -571,6 +594,23 @@ interface ICanvasGridProps {
   setShowPopup: React.Dispatch<React.SetStateAction<any>>;
 }
 
+export interface IWidgetTemplateFull extends IWidgetTemplate {
+  id: string;
+  name: string;
+  description: string;
+  lastModifiedTimestamp: string;
+  lastModifiedById: string;
+  createdTimestamp: string;
+  createdById: string;
+  componentCount: number;
+  lastModifiedByName: string;
+  createdByName: string;
+  fileVersion: string;
+  groupId: string;
+  groupName: string;
+  publicAccess: boolean;
+}
+
 const Grid: React.FC<ICanvasGridProps> = ({
   width,
   height,
@@ -583,19 +623,36 @@ const Grid: React.FC<ICanvasGridProps> = ({
   setSwitchDashboard,
 }) => {
   const dispatch = useAppDispatch();
-  const { widgets, draggingWidgetTemplate } = useAppSelector(
-    (s) => s.dashboard,
-  );
+  const {
+    draggingWidgetTemplate,
+    widgets,
+    createdDashboard,
+    draggingStorage,
+    tempDashboard,
+    view,
+    currentStorage,
+    contextMenuCoords,
+    menuTargetEl,
+  } = useAppSelector((state) => state.dashboard);
 
-  console.log("widgets on dashboard::", widgets);
-  console.log("dragging widget or template:", draggingWidgetTemplate);
+  const dashboardDraftId = localStorage.getItem("dashboardDraftId") || "";
+  // console.warn(
+  //   "В localStorage хранится устаревший dashboardDraftId:",
+  //   dashboardDraftId,
+  // );
+  console.log("draggingStorage", draggingStorage);
   const [showGrid, setShowGrid] = useState(true);
   const [coordsMenu, setCoordsMenu] = useState<{ x: number; y: number } | null>(
+    null,
+  );
+  const [coordsDrop, setCoordsDrop] = useState<{ x: number; y: number } | null>(
     null,
   );
   const [coordsHover, setCoordsHover] = useState<any>(null);
   const { count, increment } = useCounter(0);
   const cellSize = 1;
+  const draggingWidgetRef = useRef<any | null>(null);
+  const draggingStorageRef = useRef<IStorageTemp | null>(null);
 
   const [departmentId, setDepartmentId] = useState<string>("");
   const searchParams = useSearchParams();
@@ -614,39 +671,37 @@ const Grid: React.FC<ICanvasGridProps> = ({
     const rect = e.currentTarget.getBoundingClientRect();
     const x = Math.floor((e.clientX - rect.left) / cellSize);
     const y = Math.floor((e.clientY - rect.top) / cellSize);
-
+    setCoordsDrop({ x, y });
     // Добавление нового виджета по дропу шаблона
     if (draggingWidgetTemplate) {
-      const dashboardDraftId = localStorage.getItem("dashboardDraftId") || "";
-
       try {
         const content = await createWidgetDraftRequest(
-          dashboardDraftId,
-          draggingWidgetTemplate.widgetTemplateId,
-          "Widget",
+          tempDashboard?.draftId,
+          draggingWidgetRef.current.widgetTemplateId,
+          draggingWidgetRef.current.name,
           x,
           y,
           draggingWidgetTemplate.preferredWidth || 2,
           draggingWidgetTemplate.preferredHeight || 2,
-          "",
-          "",
+          draggingWidgetRef.current.cssClass,
+          draggingWidgetRef.current.data,
         );
 
-        console.log("content::::::::::::::::::", content);
-
         const widget = {
-          id: String(Date.now()),
-          type: content.type ?? "INFO_BLOCK",
-          preferredWidth: content.preferredWidth ?? 2,
-          preferredHeight: content.preferredHeight ?? 2,
-          name: content.name ?? "Widget",
-          widgetTemplateId: content.widgetTemplateId ?? "",
-          sourceId: content.draftId ?? "",
+          id: crypto.randomUUID(),
+          type: draggingWidgetTemplate.type,
+          preferredWidth: content.preferredWidth || content.width,
+          preferredHeight: content.preferredHeight || content.height,
+          name: generateUniqueName(content.name, widgets),
+          widgetTemplateId: content.widgetTemplateId,
+          sourceId: content.draftId,
           x,
           y,
-          w: content.preferredWidth ?? 2,
-          h: content.preferredHeight ?? 2,
+          w: content.width,
+          h: content.height,
         };
+
+        console.log("NewWidget", widget);
 
         dispatch(dashboardActions.addWidget(widget));
         dispatch(dashboardActions.setDraggingWidgetTemplate(null));
@@ -669,6 +724,9 @@ const Grid: React.FC<ICanvasGridProps> = ({
     }
   };
 
+  useEffect(() => {
+    console.log("activeEl", activeEl);
+  }, [activeEl]);
   // Обработчик для mouse up - если перемещение реализовано через mouse events
   const handleMouseUpWidgetMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!activeEl) return;
@@ -676,7 +734,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
     const rect = e.currentTarget.getBoundingClientRect();
     const x = Math.floor((e.clientX - rect.left) / cellSize);
     const y = Math.floor((e.clientY - rect.top) / cellSize);
-
     dispatch(
       dashboardActions.updateWidget({
         ...activeEl,
@@ -729,30 +786,102 @@ const Grid: React.FC<ICanvasGridProps> = ({
   // ===========================================================================================
   // new::::
 
+  const onSetStorage = useCallback(() => {
+    console.log(
+      "onSetStorage called, draggingStorageRef:",
+      draggingStorageRef.current,
+    );
+    if (!draggingStorageRef.current) {
+      console.log("No draggingStorageRef.current, skipping setCurrentStorage");
+      return;
+    }
+    console.log("Setting currentStorage:", draggingStorageRef.current);
+    dispatch(dashboardActions.setCurrentStorage(draggingStorageRef.current));
+    // Даем Redux время обработать setCurrentStorage
+    setTimeout(() => {
+      dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
+      dispatch(dashboardActions.setDraggingStorage(null));
+      setCoordsDrop(null);
+      console.log("Switched to EDIT_WIDGET_DATA and cleared draggingStorage");
+    }, 0);
+  }, [dispatch]);
+
+  useEffect(() => {
+    draggingStorageRef.current = draggingStorage;
+    console.log("Dragging storage updated:", draggingStorageRef.current);
+    if (draggingStorage) {
+      //ищем координаты дропа
+      const dropX = coordsDrop?.x;
+      const dropY = coordsDrop?.y;
+      if (dropX === undefined || dropY === undefined) {
+        console.log("Drop coordinates are undefined");
+        return;
+      }
+
+      // const targetWidget = "тут нужно определить виджет по координатам";
+      // Например, если у вас есть массив виджетов и вы хотите найти виджет по координатам
+      const targetWidget = widgets.find(
+        (widget) =>
+          dropX >= widget.x &&
+          dropX <= widget.x + widget.w * cellSize &&
+          dropY >= widget.y &&
+          dropY <= widget.y + widget.h * cellSize,
+      );
+
+      if (targetWidget) {
+        console.log(
+          "Drop on widget:",
+          targetWidget.id,
+          "Storage:",
+          draggingStorage,
+        );
+        store.dispatch(dashboardActions.setTargetWidget(targetWidget));
+        store.dispatch(
+          dashboardActions.linkStorageToWidget({
+            widgetId: targetWidget.id,
+            storageId: draggingStorage.id,
+          }),
+        );
+        console.log(
+          "Storage linked to widget:",
+          targetWidget.id,
+          draggingStorage.id,
+        );
+        store.dispatch(dashboardActions.setDraggingStorage(null));
+        onSetStorage();
+      } else {
+        console.log("No widget found at drop coordinates:", dropX, dropY);
+        store.dispatch(dashboardActions.setDraggingStorage(null));
+      }
+      return;
+    }
+  }, [coordsDrop, draggingStorage]);
+
   const onStorageConnect = useCallback(() => {
-    if (activeEl) {
+    if (menuTargetEl) {
       onStorage();
     }
-  }, [activeEl, onStorage]);
+  }, [menuTargetEl, onStorage]);
 
   const onOpenComponents = () => {
-    setCoordsMenu(null);
+    dispatch(dashboardActions.setContextMenuCoords(null));
     dispatch(
       appActions.setModalContent(
         <ComponentsModal
           count={count}
           increment={increment}
-          activeEl={activeEl}
+          activeEl={menuTargetEl}
         />,
       ),
     );
   };
 
   const onRemoveWidget = () => {
-    if (activeEl) {
-      dispatch(dashboardActions.removeWidget(activeEl.id));
+    console.log("onRemoveWidget called with activeEl:", menuTargetEl);
+    if (menuTargetEl) {
+      dispatch(dashboardActions.removeWidget(menuTargetEl.id));
       setActiveEl(null);
-      setCoordsMenu(null);
+      dispatch(dashboardActions.setContextMenuCoords(null));
       setShowPopup(undefined);
       setSwitchDashboard(undefined);
     }
@@ -795,7 +924,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
           cursor: "pointer",
         }}
       >
-        {showGrid ? "Add Block Grid" : "none"}
+        {showGrid ? "Show Grid" : "Hide Grid"}
       </button>
 
       {showGrid ? (
@@ -818,18 +947,18 @@ const Grid: React.FC<ICanvasGridProps> = ({
               cellSize={cellSize}
             />
           ))}
-          {coordsMenu && (
+          {contextMenuCoords && (
             <Menu
               onClose={() => {
-                setCoordsMenu(null);
+                dispatch(dashboardActions.setContextMenuCoords(null));
                 setShowPopup(undefined);
                 setSwitchDashboard(undefined);
               }}
               open
               anchorReference="anchorPosition"
               anchorPosition={{
-                left: coordsMenu.x,
-                top: coordsMenu.y,
+                left: contextMenuCoords.x,
+                top: contextMenuCoords.y,
               }}
               sx={{
                 "& .MuiPaper-root": {
@@ -879,7 +1008,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
               <OptionsMenuItem
                 onClick={async () => {
                   const findWidget = widgets.find(
-                    (widgetItem) => widgetItem.id === activeEl.id,
+                    (widgetItem) => widgetItem.id === menuTargetEl.id,
                   );
                   if (findWidget) {
                     const widgetMappings = await getMappingsWidget(

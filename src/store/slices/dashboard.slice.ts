@@ -86,6 +86,8 @@ interface DashboardState {
   activeEl: DashboardWidget | null; // Добавлено для активного элемента
   dragOverWidgetId: string | null; // Добавлено для перетаскивания
   targetWidget: DashboardWidget | null; // Добавлено для целевого виджета
+  contextMenuCoords: { x: number; y: number } | null; // Добавлено для контекстного меню
+  menuTargetEl: any | null; // Добавлено для целевого элемента контекстного меню
 }
 
 const initialState: DashboardState = {
@@ -111,6 +113,8 @@ const initialState: DashboardState = {
   activeEl: null,
   dragOverWidgetId: null,
   targetWidget: null,
+  contextMenuCoords: null,
+  menuTargetEl: null,
 };
 
 export const dashboardSlice = createSlice({
@@ -248,6 +252,15 @@ export const dashboardSlice = createSlice({
       action: PayloadAction<DashboardDraftParameters | null>,
     ) {
       state.dashboardDraftParameters = action.payload;
+    },
+    setContextMenuCoords: (
+      state,
+      action: PayloadAction<{ x: number; y: number } | null>,
+    ) => {
+      state.contextMenuCoords = action.payload;
+    },
+    setMenuTargetEl: (state, action: PayloadAction<any | null>) => {
+      state.menuTargetEl = action.payload;
     },
     setDraggingStorage: (state, action: PayloadAction<IStorageTemp | null>) => {
       console.log("Redux - Setting draggingStorage:", action.payload);

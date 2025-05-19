@@ -67,11 +67,19 @@ const WidgetTemplateGrid = memo(
         position={{ x: widget.x, y: widget.y }}
         grid={[1, 1]}
         onStop={handleDragStop}
-        cancel=".react-resizable-handle" // <== вот эта строчка
+        cancel=".react-resizable-handle"
         disabled={isResizing}
         bounds="parent"
       >
-        <div style={{ position: "absolute" }}>
+        <div
+          onDoubleClick={(e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+            dispatch(dashboardActions.setMenuTargetEl(widget));
+            dispatch(dashboardActions.setContextMenuCoords({ x, y }));
+          }}
+          style={{ position: "absolute" }}
+        >
           <ResizableBox
             key={`${widget.id}-${widget.w}-${widget.h}`}
             width={Math.max(widget.w * cellSize, MIN_SIZE)}
