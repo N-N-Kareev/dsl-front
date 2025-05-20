@@ -1,30 +1,15 @@
 import * as React from 'react';
-import {
-  BlocksProvider,
-  LayersProvider,
-  PagesProvider,
-  SelectorsProvider,
-  StylesProvider,
-  TraitsProvider
-} from '@grapesjs/react';
-import {
-  mdiBrush,
-  mdiLayers,
-  mdiViewGridPlus,
-  mdiTextBoxMultiple,
-  mdiCog
-} from '@mdi/js';
-import Icon from '@mdi/react';
+import { LayersProvider } from '@grapesjs/react';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import { useState } from 'react';
-import CustomBlockManager from './CustomBlockManager';
-import { MAIN_BORDER_COLOR, cx } from './common';
-import CustomPageManager from './CustomPageManager';
+import { MAIN_BG_COLOR, MAIN_TXT_COLOR, MAIN_BORDER_COLOR, cx } from './common';
 import CustomLayerManager from './CustomLayerManager';
-import CustomSelectorManager from './CustomSelectorManager';
-import CustomStyleManager from './CustomStyleManager';
-import CustomTraitManager from './CustomTraitManager';
+import TreeIcon from '../icons/Tree.icon';
+import { DatabaseIcon } from '@/public/icons/Databases.icon';
+import MapIcon from '../icons/Map.icon';
+import { JavascriptIcon } from '@/public/icons/Javascript.icon';
+import { SettingIcon } from '@/public/icons/Setting.icon';
 
 const defaultTabProps = {
   className: '!min-w-0'
@@ -36,91 +21,70 @@ export default function LeftSidebar({
   const [selectedTab, setSelectedTab] = useState(0);
 
   return (
-    <div className={cx('gjs-right-sidebar flex flex-col', className)}>
+    <div
+      className={cx(
+        'gjs-right-sidebar flex flex-col',
+        MAIN_BG_COLOR,
+        MAIN_TXT_COLOR,
+        'p-2.5 rounded border',
+        MAIN_BORDER_COLOR,
+        className
+      )}
+      style={{ background: 'rgba(22, 27, 36, 1)' }}
+    >
       <Tabs
+        style={{ gap: '8px' }}
         value={selectedTab}
         onChange={(_, v) => setSelectedTab(v)}
         variant='fullWidth'
+        className={cx(MAIN_TXT_COLOR)}
+        sx={{
+          '& .MuiTab-root': {
+            background: 'rgba(255, 255, 255, 0.1)',
+            borderRadius: '6px',
+            width: '56px',
+            height: '56px',
+            margin: '0 4px',
+            border: '1px solid transparent'
+          },
+          '& .MuiTab-root.Mui-selected': {
+            background: 'rgba(42, 43, 107, 1)',
+            border: '1px solid rgba(65, 112, 255, 1)'
+          }
+        }}
       >
         <Tab
           {...defaultTabProps}
-          label={
-            <Icon
-              size={1}
-              path={mdiLayers}
-            />
-          }
+          label={<TreeIcon />}
         />
         <Tab
           {...defaultTabProps}
-          label={
-            <Icon
-              size={1}
-              path={mdiCog}
-            />
-          }
+          label={<MapIcon />}
         />
         <Tab
           {...defaultTabProps}
-          label={
-            <Icon
-              size={1}
-              path={mdiTextBoxMultiple}
-            />
-          }
+          label={<DatabaseIcon />}
         />
         <Tab
           {...defaultTabProps}
-          label={
-            <Icon
-              size={1}
-              path={mdiViewGridPlus}
-            />
-          }
+          label={<JavascriptIcon />}
         />
         <Tab
           {...defaultTabProps}
-          label={
-            <Icon
-              size={1}
-              path={mdiBrush}
-            />
-          }
+          label={<SettingIcon />}
         />
       </Tabs>
       <div
-        className={cx('overflow-y-auto flex-grow border-t', MAIN_BORDER_COLOR)}
+        className={cx(
+          'overflow-y-auto flex-grow border-t rounded',
+          MAIN_BORDER_COLOR
+        )}
       >
-        {/* {selectedTab === 0 && (
-          <>
-            <SelectorsProvider>
-              {(props) => <CustomSelectorManager {...props} />}
-            </SelectorsProvider>
-            <StylesProvider>
-              {(props) => <CustomStyleManager {...props} />}
-            </StylesProvider>
-          </>
-        )} */}
-        {/* {selectedTab === 4 && (
-          <TraitsProvider>
-            {(props) => <CustomTraitManager {...props} />}
-          </TraitsProvider>
-        )} */}
         {selectedTab === 0 && (
           <LayersProvider>
             {(props) => <CustomLayerManager {...props} />}
           </LayersProvider>
         )}
-        {/* {selectedTab === 3 && (
-          <BlocksProvider>
-            {(props) => <CustomBlockManager {...props} />}
-          </BlocksProvider>
-        )} */}
-        {/* {selectedTab === 1 && (
-          <PagesProvider>
-            {(props) => <CustomPageManager {...props} />}
-          </PagesProvider>
-        )} */}
       </div>
     </div>
   );

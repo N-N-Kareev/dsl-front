@@ -158,6 +158,1072 @@ export function isComponentContent(
 
 // Компоненты
 export const components: ComponentConfig[] = [
+  {
+    id: 'container',
+    type: 'container',
+    label: 'Container',
+    category: 'Templates',
+    content: {
+      tagName: 'div',
+      attributes: { class: 'container-wrapper' },
+      components: [],
+      droppable: true,
+      editable: true,
+      selectable: true
+    },
+    block: true,
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="16" height="16" rx="1" stroke="white" stroke-width="2"/></svg>',
+    traits: [
+      {
+        id: 'maxWidth',
+        name: 'maxWidth',
+        label: 'Max Width (px)',
+        type: 'number',
+        changeProp: true,
+        min: 100,
+        value: 1200
+      },
+      {
+        id: 'align',
+        name: 'align',
+        label: 'Content Alignment',
+        type: 'select',
+        options: [
+          { value: 'flex-start', name: 'Left', id: 'Left' },
+          { value: 'center', name: 'Center', id: 'Center' },
+          { value: 'flex-end', name: 'Right', id: 'Right' }
+        ],
+        changeProp: true,
+        value: 'center'
+      }
+    ],
+    styles: `
+      .container-wrapper {
+        max-width: var(--max-width, 1200px);
+        margin: 0 auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: var(--align, center);
+        align-items: var(--align, center);
+        box-sizing: border-box;
+        min-height: 100px;
+        background-color: #3D3AB899;
+      }
+    `,
+    script: `
+      function updateContainer(model) {
+        console.log('updateContainer called:', model.changed);
+        const wrapper = model.getEl();
+        if (!wrapper) return;
+        const maxWidth = model.getTrait('maxWidth')?.getValue() || 1200;
+        const align = model.getTrait('align')?.getValue() || 'center';
+        wrapper.style.setProperty('--max-width', \`\${maxWidth}px\`);
+        wrapper.style.setProperty('--align', align);
+      }
+      if (model && model.getEl()) updateContainer(model);
+      model.on('change:maxWidth change:align', () => updateContainer(model));
+    `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'container-styles',
+          name: 'Container Styles',
+          open: true,
+          properties: [
+            {
+              id: 'padding',
+              name: 'Padding',
+              property: 'padding',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 16
+            },
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#3D3AB899'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'section',
+    type: 'section',
+    label: 'Section',
+    category: 'Templates',
+    content: {
+      tagName: 'section',
+      attributes: { class: 'section-wrapper' },
+      components: [],
+      droppable: true,
+      editable: true,
+      selectable: true
+    },
+    block: true,
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="2" stroke="white" stroke-width="2"/></svg>',
+    traits: [
+      {
+        id: 'bgColor',
+        name: 'bgColor',
+        label: 'Background Color',
+        type: 'color',
+        changeProp: true,
+        value: '#3D3AB899'
+      },
+      {
+        id: 'padding',
+        name: 'padding',
+        label: 'Padding (px)',
+        type: 'number',
+        changeProp: true,
+        min: 0,
+        value: 16
+      }
+    ],
+    styles: `
+      .section-wrapper {
+        background-color: var(--bg-color, #3D3AB899);
+        padding: var(--padding, 16px);
+        margin: 10px 0;
+        border-radius: 4px;
+        min-height: 100px;
+        box-sizing: border-box;
+      }
+    `,
+    script: `
+      function updateSection(model) {
+        console.log('updateSection called:', model.changed);
+        const wrapper = model.getEl();
+        if (!wrapper) return;
+        const bgColor = model.getTrait('bgColor')?.getValue() || '#3D3AB899';
+        const padding = model.getTrait('padding')?.getValue() || 16;
+        wrapper.style.setProperty('--bg-color', bgColor);
+        wrapper.style.setProperty('--padding', \`\${padding}px\`);
+      }
+      if (model && model.getEl()) updateSection(model);
+      model.on('change:bgColor change:padding', () => updateSection(model));
+    `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'section-styles',
+          name: 'Section Styles',
+          open: true,
+          properties: [
+            {
+              id: 'padding',
+              name: 'Padding',
+              property: 'padding',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 16
+            },
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#3D3AB899'
+            },
+            {
+              id: 'border-radius',
+              name: 'Border Radius',
+              property: 'border-radius',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 4
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    id: 'column',
+    type: 'column',
+    label: 'Column',
+    category: 'Templates',
+    content: {
+      tagName: 'div',
+      attributes: {
+        class: 'mui-column-wrapper',
+        'data-component-id': 'column'
+      },
+      components: [],
+      droppable: true,
+      editable: true,
+      selectable: true
+    },
+    block: true,
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><path d="M12 2V22" stroke="#ffffff" stroke-width="2"/></svg>',
+    traits: [
+      {
+        id: 'subcolumns',
+        name: 'subcolumns',
+        type: 'number',
+        label: 'Number of Sub-Columns',
+        min: 1,
+        max: 12,
+        value: 1,
+        changeProp: true
+      },
+      {
+        id: 'spacing',
+        name: 'spacing',
+        type: 'number',
+        label: 'Spacing',
+        min: 0,
+        max: 32,
+        value: 16,
+        changeProp: true
+      },
+      {
+        id: 'scrollable',
+        name: 'scrollable',
+        type: 'checkbox',
+        label: 'Scrollable',
+        value: false,
+        changeProp: true
+      },
+      {
+        id: 'addSubcolumn',
+        name: 'addSubcolumn',
+        label: 'Add Sub-Column',
+        type: 'button',
+        command: 'add-column-subcolumn'
+      },
+      {
+        id: 'removeSubcolumn',
+        name: 'removeSubcolumn',
+        label: 'Remove Sub-Column',
+        type: 'button',
+        command: 'remove-column-subcolumn'
+      }
+    ],
+    styles: `
+      .mui-column-wrapper {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: var(--spacing, 16px);
+        padding: 16px;
+        background-color: #3D3AB899;
+        border-radius: 8px;
+        min-height: 120px;
+        width: 100%;
+        box-sizing: border-box;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        font-family: 'Roboto', sans-serif;
+        overflow-x: var(--scrollable, hidden);
+      }
+      .mui-column-subcolumn {
+        background-color: #3D3AB899;
+        color: #ffffff;
+        padding: 16px;
+        border-radius: 4px;
+        min-height: 80px;
+        box-sizing: border-box;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s, box-shadow 0.2s;
+        flex: 1;
+      }
+      .mui-column-subcolumn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+      }
+      @media (max-width: 600px) {
+        .mui-column-wrapper {
+          flex-direction: column;
+          gap: calc(var(--spacing, 16px) / 2);
+        }
+      }
+    `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'column-styles',
+          name: 'Column Styles',
+          open: true,
+          properties: [
+            {
+              id: 'spacing',
+              name: 'Spacing',
+              property: 'gap',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 16
+            },
+            {
+              id: 'padding',
+              name: 'Padding',
+              property: 'padding',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 16
+            },
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#3D3AB899'
+            },
+            {
+              id: 'border-radius',
+              name: 'Border Radius',
+              property: 'border-radius',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 8
+            }
+          ]
+        },
+        {
+          id: 'subcolumn-styles',
+          name: 'Sub-Column Styles',
+          open: false,
+          properties: [
+            {
+              id: 'subcolumn-background-color',
+              name: 'Sub-Column Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#3D3AB899',
+              selector: '.mui-column-subcolumn'
+            },
+            {
+              id: 'subcolumn-padding',
+              name: 'Sub-Column Padding',
+              property: 'padding',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 16,
+              selector: '.mui-column-subcolumn'
+            },
+            {
+              id: 'subcolumn-border-radius',
+              name: 'Sub-Column Border Radius',
+              property: 'border-radius',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 4,
+              selector: '.mui-column-subcolumn'
+            }
+          ]
+        }
+      ]
+    },
+    script: `
+      let subcolumnCounter = 0;
+      function updateColumn(model) {
+        console.log('updateColumn called:', model.changed);
+        const wrapper = model.getEl();
+        if (!wrapper) {
+          console.error('Wrapper element not found');
+          return;
+        }
+        const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '1');
+        const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+        const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+        console.log('Column config:', { subcolumns, spacing, scrollable });
+        wrapper.style.gap = \`\${spacing}px\`;
+        wrapper.style.overflowX = scrollable;
+        const currentSubcolumns = model.find('.mui-column-subcolumn').length;
+        console.log('Current subcolumns:', currentSubcolumns);
+        if (subcolumns > currentSubcolumns) {
+          for (let i = currentSubcolumns; i < subcolumns; i++) {
+            subcolumnCounter++;
+            model.append({
+              type: 'column-subcolumn',
+              tagName: 'div',
+              attributes: {
+                class: 'mui-column-subcolumn',
+                'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`
+              },
+              draggable: true,
+              droppable: true,
+              editable: true,
+              selectable: true
+            });
+            console.log('Added subcolumn:', subcolumnCounter);
+          }
+        } else if (subcolumns < currentSubcolumns) {
+          const subcolumnsToRemove = model.find('.mui-column-subcolumn').slice(subcolumns);
+          subcolumnsToRemove.forEach(subcol => subcol.remove());
+          console.log('Removed subcolumns:', currentSubcolumns - subcolumns);
+        }
+      }
+      function addColumnSubcolumn({ component, editor }) {
+        console.log('add-column-subcolumn command triggered');
+        if (!component || component.get('type') !== 'column') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
+          return;
+        }
+        const subcolumnsTrait = component.getTrait('subcolumns');
+        const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
+        subcolumnsTrait.setValue(currentSubcolumns + 1);
+        console.log('Incremented subcolumns to:', currentSubcolumns + 1);
+        updateColumn(component);
+        editor.Modal.open({ title: 'Success', content: 'Sub-Column added successfully!' });
+      }
+      function removeColumnSubcolumn({ component, editor }) {
+        console.log('remove-column-subcolumn command triggered');
+        if (!component || component.get('type') !== 'column') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
+          return;
+        }
+        const subcolumnsTrait = component.getTrait('subcolumns');
+        const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
+        if (currentSubcolumns <= 1) {
+          editor.Modal.open({ title: 'Warning', content: 'At least one sub-column is required.' });
+          return;
+        }
+        subcolumnsTrait.setValue(currentSubcolumns - 1);
+        console.log('Decremented subcolumns to:', currentSubcolumns - 1);
+        updateColumn(component);
+        editor.Modal.open({ title: 'Success', content: 'Sub-Column removed successfully!' });
+      }
+      editor.Components.addType('column-subcolumn', {
+        model: {
+          defaults: {
+            type: 'column-subcolumn',
+            tagName: 'div',
+            attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': '' },
+            draggable: true,
+            droppable: true,
+            editable: true,
+            selectable: true
+          }
+        }
+      });
+      editor.Commands.add('add-column-subcolumn', {
+        run: (editor, sender, options = {}) => {
+          const component = options.component || editor.getSelected();
+          addColumnSubcolumn({ component, editor });
+        }
+      });
+      editor.Commands.add('remove-column-subcolumn', {
+        run: (editor, sender, options = {}) => {
+          const component = options.component || editor.getSelected();
+          removeColumnSubcolumn({ component, editor });
+        }
+      });
+      if (model && model.getEl()) {
+        console.log('Initial updateColumn call');
+        updateColumn(model);
+      }
+      model.on('change:subcolumns change:spacing change:scrollable', () => {
+        console.log('Trait changed, updating column');
+        updateColumn(model);
+      });
+    `
+  },
+  {
+    id: 'row',
+    type: 'row',
+    label: 'Row',
+    category: 'Templates',
+    content: {
+      tagName: 'div',
+      attributes: {
+        class: 'mui-row-wrapper',
+        'data-component-id': 'row'
+      },
+      components: [],
+      droppable: true,
+      editable: true,
+      selectable: true
+    },
+    block: true,
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><path d="M2 12H22" stroke="#ffffff" stroke-width="2"/></svg>',
+    traits: [
+      {
+        id: 'columns',
+        name: 'columns',
+        type: 'number',
+        label: 'Number of Columns',
+        min: 1,
+        max: 12,
+        value: 1,
+        changeProp: true
+      },
+      {
+        id: 'spacing',
+        name: 'spacing',
+        type: 'number',
+        label: 'Spacing',
+        min: 0,
+        max: 32,
+        value: 16,
+        changeProp: true
+      },
+      {
+        id: 'scrollable',
+        name: 'scrollable',
+        type: 'checkbox',
+        label: 'Scrollable',
+        value: false,
+        changeProp: true
+      },
+      {
+        id: 'addColumn',
+        name: 'addColumn',
+        label: 'Add Column',
+        type: 'button',
+        command: 'add-row-column'
+      },
+      {
+        id: 'removeColumn',
+        name: 'removeColumn',
+        label: 'Remove Column',
+        type: 'button',
+        command: 'remove-row-column'
+      }
+    ],
+    styles: `
+      .mui-row-wrapper {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: var(--spacing, 16px);
+        padding: 16px;
+        background-color: #3D3AB899;
+        border-radius: 8px;
+        min-height: 120px;
+        width: 100%;
+        box-sizing: border-box;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        font-family: 'Roboto', sans-serif;
+        overflow-y: var(--scrollable, hidden);
+      }
+      .mui-row-column {
+        background-color: #3D3AB899;
+        color: #ffffff;
+        padding: 16px;
+        border-radius: 4px;
+        min-height: 80px;
+        box-sizing: border-box;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .mui-row-column:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+      }
+      @media (max-width: 600px) {
+        .mui-row-wrapper {
+          gap: calc(var(--spacing, 16px) / 2);
+        }
+      }
+    `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'row-styles',
+          name: 'Row Styles',
+          open: true,
+          properties: [
+            {
+              id: 'spacing',
+              name: 'Spacing',
+              property: 'gap',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 16
+            },
+            {
+              id: 'padding',
+              name: 'Padding',
+              property: 'padding',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 16
+            },
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#3D3AB899'
+            },
+            {
+              id: 'border-radius',
+              name: 'Border Radius',
+              property: 'border-radius',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 8
+            }
+          ]
+        },
+        {
+          id: 'column-styles',
+          name: 'Column Styles',
+          open: false,
+          properties: [
+            {
+              id: 'column-background-color',
+              name: 'Column Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#3D3AB899',
+              selector: '.mui-row-column'
+            },
+            {
+              id: 'column-padding',
+              name: 'Column Padding',
+              property: 'padding',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 16,
+              selector: '.mui-row-column'
+            },
+            {
+              id: 'column-border-radius',
+              name: 'Column Border Radius',
+              property: 'border-radius',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 4,
+              selector: '.mui-row-column'
+            }
+          ]
+        }
+      ]
+    },
+    script: `
+      let columnCounter = 0;
+      function updateRow(model) {
+        console.log('updateRow called:', model.changed);
+        const wrapper = model.getEl();
+        if (!wrapper) {
+          console.error('Wrapper element not found');
+          return;
+        }
+        const columns = parseInt(model.getTrait('columns')?.getValue() || '1');
+        const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+        const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+        console.log('Row config:', { columns, spacing, scrollable });
+        wrapper.style.gap = \`\${spacing}px\`;
+        wrapper.style.overflowY = scrollable;
+        const currentColumns = model.find('.mui-row-column').length;
+        console.log('Current columns:', currentColumns);
+        if (columns > currentColumns) {
+          for (let i = currentColumns; i < columns; i++) {
+            columnCounter++;
+            model.append({
+              type: 'row-column',
+              tagName: 'div',
+              attributes: {
+                class: 'mui-row-column',
+                'data-column-id': \`column-\${columnCounter}\`
+              },
+              draggable: true,
+              droppable: true,
+              editable: true,
+              selectable: true
+            });
+            console.log('Added column:', columnCounter);
+          }
+        } else if (columns < currentColumns) {
+          const columnsToRemove = model.find('.mui-row-column').slice(columns);
+          columnsToRemove.forEach(col => col.remove());
+          console.log('Removed columns:', currentColumns - columns);
+        }
+      }
+      function addRowColumn({ component, editor }) {
+        console.log('add-row-column command triggered');
+        if (!component || component.get('type') !== 'row') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
+          return;
+        }
+        const columnsTrait = component.getTrait('columns');
+        const currentColumns = parseInt(columnsTrait.getValue() || '0');
+        columnsTrait.setValue(currentColumns + 1);
+        console.log('Incremented columns to:', currentColumns + 1);
+        updateRow(component);
+        editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
+      }
+      function removeRowColumn({ component, editor }) {
+        console.log('remove-row-column command triggered');
+        if (!component || component.get('type') !== 'row') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
+          return;
+        }
+        const columnsTrait = component.getTrait('columns');
+        const currentColumns = parseInt(columnsTrait.getValue() || '0');
+        if (currentColumns <= 1) {
+          editor.Modal.open({ title: 'Warning', content: 'At least one column is required.' });
+          return;
+        }
+        columnsTrait.setValue(currentColumns - 1);
+        console.log('Decremented columns to:', currentColumns - 1);
+        updateRow(component);
+        editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
+      }
+      editor.Components.addType('row-column', {
+        model: {
+          defaults: {
+            type: 'row-column',
+            tagName: 'div',
+            attributes: { class: 'mui-row-column', 'data-column-id': '' },
+            draggable: true,
+            droppable: true,
+            editable: true,
+            selectable: true
+          }
+        }
+      });
+      editor.Commands.add('add-row-column', {
+        run: (editor, sender, options = {}) => {
+          const component = options.component || editor.getSelected();
+          addRowColumn({ component, editor });
+        }
+      });
+      editor.Commands.add('remove-row-column', {
+        run: (editor, sender, options = {}) => {
+          const component = options.component || editor.getSelected();
+          removeRowColumn({ component, editor });
+        }
+      });
+      if (model && model.getEl()) {
+        console.log('Initial updateRow call');
+        updateRow(model);
+      }
+      model.on('change:columns change:spacing change:scrollable', () => {
+        console.log('Trait changed, updating row');
+        updateRow(model);
+      });
+    `
+  },
+  {
+    id: 'grid',
+    type: 'grid',
+    label: 'Grid',
+    category: 'Templates',
+    content: {
+      tagName: 'div',
+      attributes: {
+        class: 'mui-grid-wrapper',
+        'data-component-id': 'grid'
+      },
+      components: [],
+      droppable: true,
+      editable: true,
+      selectable: true
+    },
+    block: true,
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><rect x="6" y="6" width="6" height="6" rx="1" stroke="#ffffff" stroke-width="2"/><rect x="12" y="12" width="6" height="6" rx="1" stroke="#ffffff" stroke-width="2"/></svg>',
+    traits: [
+      {
+        id: 'columns',
+        name: 'columns',
+        type: 'number',
+        label: 'Columns',
+        min: 1,
+        max: 12,
+        value: 2,
+        changeProp: true
+      },
+      {
+        id: 'rows',
+        name: 'rows',
+        type: 'number',
+        label: 'Rows',
+        min: 1,
+        max: 12,
+        value: 2,
+        changeProp: true
+      },
+      {
+        id: 'spacing',
+        name: 'spacing',
+        type: 'number',
+        label: 'Spacing',
+        min: 0,
+        max: 32,
+        value: 16,
+        changeProp: true
+      },
+      {
+        id: 'cells',
+        name: 'cells',
+        type: 'number',
+        label: 'Number of Cells',
+        min: 0,
+        value: 0,
+        changeProp: true
+      },
+      {
+        id: 'addCell',
+        name: 'addCell',
+        label: 'Add Cell',
+        type: 'button',
+        command: 'add-grid-cell'
+      },
+      {
+        id: 'removeCell',
+        name: 'removeCell',
+        label: 'Remove Cell',
+        type: 'button',
+        command: 'remove-grid-cell'
+      }
+    ],
+    styles: `
+      .mui-grid-wrapper {
+        display: grid;
+        grid-template-columns: var(--grid-template-columns, repeat(2, 1fr));
+        grid-template-rows: var(--grid-template-rows, repeat(2, 1fr));
+        gap: var(--spacing, 16px);
+        padding: var(--padding, 16px);
+        background-color: #3D3AB899 !important;
+        border-radius: 8px;
+        min-height: 120px;
+        width: 100%;
+        box-sizing: border-box;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        font-family: 'Roboto', sans-serif;
+      }
+      .mui-grid-cell {
+        background-color: #3D3AB899;
+        color: #ffffff;
+        padding: 16px;
+        border-radius: 4px;
+        min-height: 80px;
+        box-sizing: border-box;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .mui-grid-cell:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+      }
+      @media (max-width: 600px) {
+        .mui-grid-wrapper {
+          grid-template-columns: repeat(1, 1fr);
+        }
+      }
+    `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'grid-styles',
+          name: 'Grid Styles',
+          open: true,
+          properties: [
+            {
+              id: 'spacing',
+              name: 'Spacing',
+              property: 'gap',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 16
+            },
+            {
+              id: 'padding',
+              name: 'Padding',
+              property: 'padding',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 16
+            },
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#3D3AB899'
+            },
+            {
+              id: 'border-radius',
+              name: 'Border Radius',
+              property: 'border-radius',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 8
+            }
+          ]
+        },
+        {
+          id: 'grid-layout',
+          name: 'Grid Layout',
+          open: false,
+          properties: [
+            {
+              id: 'justify-items',
+              name: 'Justify Items',
+              property: 'justify-items',
+              type: 'select',
+              options: [
+                { id: 'start', name: 'Start', value: 'start' },
+                { id: 'center', name: 'Center', value: 'center' },
+                { id: 'end', name: 'End', value: 'end' },
+                { id: 'stretch', name: 'Stretch', value: 'stretch' }
+              ],
+              default: 'stretch'
+            },
+            {
+              id: 'align-items',
+              name: 'Align Items',
+              property: 'align-items',
+              type: 'select',
+              options: [
+                { id: 'start', name: 'Start', value: 'start' },
+                { id: 'center', name: 'Center', value: 'center' },
+                { id: 'end', name: 'End', value: 'end' },
+                { id: 'stretch', name: 'Stretch', value: 'stretch' }
+              ],
+              default: 'stretch'
+            }
+          ]
+        },
+        {
+          id: 'cell-styles',
+          name: 'Cell Styles',
+          open: false,
+          properties: [
+            {
+              id: 'cell-background-color',
+              name: 'Cell Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#3D3AB899',
+              selector: '.mui-grid-cell'
+            },
+            {
+              id: 'cell-padding',
+              name: 'Cell Padding',
+              property: 'padding',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 16,
+              selector: '.mui-grid-cell'
+            },
+            {
+              id: 'cell-border-radius',
+              name: 'Cell Border Radius',
+              property: 'border-radius',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 4,
+              selector: '.mui-grid-cell'
+            }
+          ]
+        }
+      ]
+    },
+    script: `
+      let cellCounter = 0;
+      function updateGrid(model) {
+        console.log('updateGrid called:', model.changed);
+        const wrapper = model.getEl();
+        if (!wrapper) {
+          console.error('Wrapper element not found');
+          return;
+        }
+        const columns = parseInt(model.getTrait('columns')?.getValue() || '2');
+        const rows = parseInt(model.getTrait('rows')?.getValue() || '2');
+        const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+        const cells = parseInt(model.getTrait('cells')?.getValue() || '0');
+        console.log('Grid config:', { columns, rows, spacing, cells });
+        wrapper.style.gridTemplateColumns = \`repeat(\${columns}, 1fr)\`;
+        wrapper.style.gridTemplateRows = \`repeat(\${rows}, 1fr)\`;
+        wrapper.style.gap = \`\${spacing}px\`;
+        const currentCells = model.find('.mui-grid-cell').length;
+        console.log('Current cells:', currentCells);
+        if (cells > currentCells) {
+          for (let i = currentCells; i < cells; i++) {
+            cellCounter++;
+            model.append({
+              type: 'grid-cell',
+              tagName: 'div',
+              attributes: {
+                class: 'mui-grid-cell',
+                'data-cell-id': \`cell-\${cellCounter}\`
+              },
+              draggable: true,
+              droppable: true,
+              editable: true,
+              selectable: true
+            });
+            console.log('Added cell:', cellCounter);
+          }
+        } else if (cells < currentCells) {
+          const cellsToRemove = model.find('.mui-grid-cell').slice(cells);
+          cellsToRemove.forEach(cell => cell.remove());
+          console.log('Removed cells:', currentCells - cells);
+        }
+      }
+      function addGridCell({ component, editor }) {
+        console.log('add-grid-cell command triggered');
+        if (!component || component.get('type') !== 'grid') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+          return;
+        }
+        const cellsTrait = component.getTrait('cells');
+        const currentCells = parseInt(cellsTrait.getValue() || '0');
+        cellsTrait.setValue(currentCells + 1);
+        console.log('Incremented cells to:', currentCells + 1);
+        updateGrid(component);
+        editor.Modal.open({ title: 'Success', content: 'Cell added successfully!' });
+      }
+      function removeGridCell({ component, editor }) {
+        console.log('remove-grid-cell command triggered');
+        if (!component || component.get('type') !== 'grid') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+          return;
+        }
+        const cellsTrait = component.getTrait('cells');
+        const currentCells = parseInt(cellsTrait.getValue() || '0');
+        if (currentCells === 0) {
+          editor.Modal.open({ title: 'Warning', content: 'No cells to remove.' });
+          return;
+        }
+        cellsTrait.setValue(currentCells - 1);
+        console.log('Decremented cells to:', currentCells - 1);
+        updateGrid(component);
+        editor.Modal.open({ title: 'Success', content: 'Cell removed successfully!' });
+      }
+      editor.Components.addType('grid-cell', {
+        model: {
+          defaults: {
+            type: 'grid-cell',
+            tagName: 'div',
+            attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
+            draggable: true,
+            droppable: true,
+            editable: true,
+            selectable: true
+          }
+        }
+      });
+      editor.Commands.add('add-grid-cell', {
+        run: (editor, sender, options = {}) => {
+          const component = options.component || editor.getSelected();
+          addGridCell({ component, editor });
+        }
+      });
+      editor.Commands.add('remove-grid-cell', {
+        run: (editor, sender, options = {}) => {
+          const component = options.component || editor.getSelected();
+          removeGridCell({ component, editor });
+        }
+      });
+      if (model && model.getEl()) {
+        console.log('Initial updateGrid call');
+        updateGrid(model);
+      }
+      model.on('change:columns change:rows change:spacing change:cells', () => {
+        console.log('Trait changed, updating grid');
+        updateGrid(model);
+      });
+    `
+  },
   // Button Component
   {
     id: 'button',
@@ -411,246 +1477,6 @@ export const components: ComponentConfig[] = [
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0_99_11489)"><path d="M4.605 0H19.395C21.9295 0 24 2.21695 24 4.9303V19.0697C24 21.7825 21.9291 24 19.395 24H4.605C2.07047 24 0 21.783 0 19.0697V4.9303C0 2.22247 2.07609 0 4.605 0ZM11.5228 15.0935L7.81125 10.8925C7.56234 10.6105 7.57359 10.1653 7.83703 9.89824C7.96406 9.76975 8.12672 9.7055 8.28844 9.7055V9.70199H15.7116C16.0763 9.70199 16.372 10.0187 16.372 10.4092C16.372 10.6235 16.2825 10.8157 16.1414 10.9457L12.4772 15.0935C12.2283 15.3761 11.812 15.3882 11.5486 15.1211L11.5228 15.0935ZM19.395 2.26313H4.605C3.23109 2.26313 2.11359 3.45969 2.11359 4.9303V19.0697C2.11359 20.5343 3.23719 21.7369 4.605 21.7369H19.395C20.7623 21.7369 21.8864 20.5333 21.8864 19.0697V4.9303C21.8864 3.46571 20.7628 2.26313 19.395 2.26313Z" fill="#ffffff"/></g><defs><clipPath id="clip0_99_11489"><rect width="24" height="24" fill="#ffffff"/></clipPath></defs></svg>`,
     attributes: { class: 'component-select', 'data-component-id': '6' }
   },
-  // Switch Component
-  // {
-  //   id: '7',
-  //   type: 'custom-switch',
-  //   label: 'Switch',
-  //   category: 'Components',
-  //   content: {
-  //     tagName: 'label',
-  //     attributes: {
-  //       class: 'form-switch',
-  //       style:
-  //         'display: inline-flex; align-items: center; position: relative; cursor: pointer;'
-  //     },
-  //     components: [
-  //       {
-  //         tagName: 'input',
-  //         attributes: {
-  //           type: 'checkbox',
-  //           style: 'opacity: 0; width: 0; height: 0;',
-  //           class: 'form-switch'
-  //         },
-  //         droppable: false
-  //       },
-  //       {
-  //         tagName: 'span',
-  //         attributes: { class: 'switch-track' },
-  //         droppable: false
-  //       },
-  //       {
-  //         tagName: 'span',
-  //         attributes: { class: 'switch-thumb' },
-  //         droppable: false
-  //       },
-  //       {
-  //         tagName: 'span',
-  //         content: 'Switch',
-  //         droppable: false
-  //       }
-  //     ],
-  //     droppable: false
-  //   },
-  //   styleConfig: {
-  //     sectors: [
-  //       {
-  //         id: 'Styles',
-  //         name: 'Style',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'track-color-off',
-  //             name: 'Track Color Off',
-  //             property: '--track-color-off',
-  //             type: 'color',
-  //             default: '#bdbdbd'
-  //           },
-  //           {
-  //             id: 'track-color-on',
-  //             name: 'Track Color On',
-  //             property: '--track-color-on',
-  //             type: 'color',
-  //             default: '#1976d2'
-  //           },
-  //           {
-  //             id: 'thumb-color',
-  //             name: 'Thumb Color',
-  //             property: '--thumb-color',
-  //             type: 'color',
-  //             default: '#ffffff'
-  //           },
-  //           {
-  //             id: 'speed-switching',
-  //             name: 'Speed Switching',
-  //             property: '--speed-switching',
-  //             type: 'text',
-  //             default: '300ms'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'Dimension',
-  //         name: 'Dimension',
-  //         open: false,
-  //         properties: [
-  //           {
-  //             id: 'track-width',
-  //             name: 'Track Width',
-  //             property: '--track-width',
-  //             type: 'text',
-  //             default: '40px'
-  //           },
-  //           {
-  //             id: 'track-height',
-  //             name: 'Track Height',
-  //             property: '--track-height',
-  //             type: 'text',
-  //             default: '20px'
-  //           },
-  //           {
-  //             id: 'thumb-size',
-  //             name: 'Thumb Size',
-  //             property: '--thumb-size',
-  //             type: 'text',
-  //             default: '16px'
-  //           },
-  //           {
-  //             id: 'min-width',
-  //             name: 'Min Width',
-  //             property: 'min-width',
-  //             type: 'text',
-  //             default: '0px'
-  //           },
-  //           {
-  //             id: 'min-height',
-  //             name: 'Min Height',
-  //             property: 'min-height',
-  //             type: 'text',
-  //             default: '0px'
-  //           },
-  //           {
-  //             id: 'max-width',
-  //             name: 'Max Width',
-  //             property: 'max-width',
-  //             type: 'text',
-  //             default: 'none'
-  //           },
-  //           {
-  //             id: 'max-height',
-  //             name: 'Max Height',
-  //             property: 'max-height',
-  //             type: 'text',
-  //             default: 'none'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'Label Text',
-  //         name: 'Label Text',
-  //         open: false,
-  //         properties: [
-  //           {
-  //             id: 'font-size',
-  //             name: 'Font Size',
-  //             property: '--font-size',
-  //             type: 'text',
-  //             default: '16px'
-  //           },
-  //           {
-  //             id: 'color',
-  //             name: 'Color',
-  //             property: '--color',
-  //             type: 'color',
-  //             default: '#000000'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   },
-  //   traits: [
-  //     {
-  //       id: 'label',
-  //       name: 'label',
-  //       type: 'text',
-  //       label: 'Label Text',
-  //       changeProp: true,
-  //       value: 'Switch'
-  //     },
-  //     {
-  //       id: 'checked',
-  //       name: 'checked',
-  //       type: 'checkbox',
-  //       label: 'Checked',
-  //       changeProp: true,
-  //       value: false
-  //     },
-  //     {
-  //       id: 'disabled',
-  //       name: 'disabled',
-  //       type: 'checkbox',
-  //       label: 'Disabled',
-  //       changeProp: true,
-  //       value: false
-  //     }
-  //   ],
-  //   styles: `
-  //       .form-switch {
-  //         display: inline-flex !important;
-  //         align-items: center !important;
-  //         position: relative !important;
-  //         cursor: pointer !important;
-  //         user-select: none !important;
-  //       }
-  //       .form-switch input[type="checkbox"] {
-  //         position: absolute !important;
-  //         opacity: 0 !important;
-  //         width: 0 !important;
-  //         height: 0 !important;
-  //       }
-  //       .form-switch .switch-track {
-  //         display: inline-block !important;
-  //         width: var(--track-width, 40px) !important;
-  //         height: var(--track-height, 20px) !important;
-  //         background-color: var(--track-color-off, #bdbdbd) !important;
-  //         border-radius: calc(var(--track-height, 20px) / 2) !important;
-  //         transition: background-color var(--speed-switching, 300ms) !important;
-  //       }
-  //       .form-switch .switch-thumb {
-  //         position: absolute !important;
-  //         top: 2px !important;
-  //         left: 2px !important;
-  //         width: var(--thumb-size, 16px) !important;
-  //         height: var(--thumb-size, 16px) !important;
-  //         background-color: var(--thumb-color, #ffffff) !important;
-  //         border-radius: 50% !important;
-  //         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
-  //         transition: transform var(--speed-switching, 300ms) !important;
-  //       }
-  //       .form-switch input[type="checkbox"]:checked ~ .switch-track {
-  //         background-color: var(--track-color-on, #1976d2) !important;
-  //       }
-  //       .form-switch input[type="checkbox"]:checked ~ .switch-thumb {
-  //         transform: translateX(calc(var(--track-width, 40px) - var(--thumb-size, 16px) - 4px)) !important;
-  //       }
-  //       .form-switch input[type="checkbox"]:disabled ~ .switch-track {
-  //         background-color: #e0e0e0 !important;
-  //         cursor: not-allowed !important;
-  //       }
-  //       .form-switch input[type="checkbox"]:disabled ~ .switch-thumb {
-  //         background-color: #f5f5f5 !important;
-  //         box-shadow: none !important;
-  //       }
-  //       .form-switch span:not(.switch-track):not(.switch-thumb) {
-  //         margin-left: 8px !important;
-  //         font-size: var(--font-size, 16px) !important;
-  //         color: var(--color, #000000) !important;
-  //       }
-  //     `,
-  //   block: true,
-  //   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17.25 18C20.5637 18 23.25 15.3137 23.25 12C23.25 8.68629 20.5637 6 17.25 6C13.9363 6 11.25 8.68629 11.25 12C11.25 15.3137 13.9363 18 17.25 18Z" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/><path d="M17.25 6H6.75C3.43629 6 0.75 8.68629 0.75 12C0.75 15.3137 3.43629 18 6.75 18H17.25C20.5637 18 23.25 15.3137 23.25 12C23.25 8.68629 20.5637 6 17.25 6Z" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
-  //   attributes: { class: 'form-switch' }
-  // },
   // Number Input Component
   {
     id: '8',
@@ -2001,1258 +2827,993 @@ export const components: ComponentConfig[] = [
       sectors: []
     }
   },
-  //   {
-  //     id: 'view-document',
-  //     type: 'view-document',
-  //     label: 'View Document',
-  //     category: 'Basic',
-  //     icon: '<svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H14V8H18V20Z"/></svg>',
-  //     content: {
-  //       tagName: 'div',
-  //       attributes: { class: 'view-document' },
-  //       components: [
-  //         {
-  //           tagName: 'input',
-  //           attributes: {
-  //             type: 'file',
-  //             class: 'view-document-input',
-  //             accept: 'application/pdf,image/png,image/jpeg,image/gif',
-  //             style: 'display: none;'
-  //           },
-  //           editable: false,
-  //           selectable: false
-  //         },
-  //         {
-  //           tagName: 'button',
-  //           attributes: { class: 'upload-button' },
-  //           content: 'Upload File'
-  //         },
-  //         {
-  //           tagName: 'span',
-  //           attributes: { class: 'file-name' },
-  //           content: 'No file selected'
-  //         },
-  //         {
-  //           tagName: 'iframe',
-  //           attributes: {
-  //             class: 'view-document-iframe',
-  //             style: 'width: 100%; height: 500px; border: none;'
-  //           }
-  //         }
-  //       ]
+  // {
+  //   id: 'grid',
+  //   type: 'grid',
+  //   label: 'Grid',
+  //   category: 'Layout',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'mui-grid-wrapper',
+  //       'data-component-id': 'grid'
   //     },
-  //     traits: [
+  //     components: [
   //       {
-  //         id: 'file-name',
-  //         name: 'file-name',
-  //         label: 'File Name',
-  //         type: 'text',
-  //         changeProp: true,
-  //         value: 'No file selected'
-  //       },
-  //       {
-  //         id: 'multiple',
-  //         name: 'multiple',
-  //         label: 'Allow Multiple Files',
-  //         type: 'checkbox',
-  //         changeProp: true,
-  //         value: false
-  //       },
-  //       {
-  //         id: 'fileType',
-  //         name: 'fileType',
-  //         label: 'File Type',
-  //         type: 'select',
-  //         options: [
-  //           {
-  //             value: 'application/pdf,.pdf,image/png,image/jpeg,image/gif',
-  //             name: 'PDF & Images',
-  //             id: ''
-  //           },
-  //           {
-  //             value: 'application/pdf,.pdf',
-  //             name: 'PDF Only',
-  //             id: ''
-  //           },
-  //           {
-  //             value: 'image/png,image/jpeg,image/gif',
-  //             name: 'Images Only',
-  //             id: ''
-  //           }
-  //         ],
-  //         changeProp: true,
-  //         value: 'application/pdf,.pdf,image/png,image/jpeg,image/gif'
-  //       },
-  //       {
-  //         id: 'trigger-upload',
-  //         name: 'trigger-upload',
-  //         label: 'Upload File',
-  //         type: 'button',
-  //         command: 'trigger-upload'
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: {
+  //           class: 'mui-grid-cell',
+  //           'data-cell-id': 'cell-1'
+  //         },
+  //         content: 'Cell 1',
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
   //       }
   //     ],
-  //     styles: `
-  //     .view-document { padding: 16px; background-color: #f3f4f6; }
-  //     .upload-button {
-  //       padding: 8px 16px;
-  //       background-color: #3b82f6;
-  //       color: white;
-  //       border: none;
-  //       border-radius: 4px;
-  //       cursor: pointer;
+  //     droppable: true,
+  //     editable: true,
+  //     selectable: true
+  //   },
+  //   block: true,
+  //   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><rect x="6" y="6" width="6" height="6" rx="1" stroke="#ffffff" stroke-width="2"/><rect x="12" y="12" width="6" height="6" rx="1" stroke="#ffffff" stroke-width="2"/></svg>',
+  //   traits: [
+  //     {
+  //       id: 'columns',
+  //       name: 'columns',
+  //       type: 'number',
+  //       label: 'Columns',
+  //       min: 1,
+  //       max: 12,
+  //       value: 2,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'rows',
+  //       name: 'rows',
+  //       type: 'number',
+  //       label: 'Rows',
+  //       min: 1,
+  //       max: 12,
+  //       value: 2,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'spacing',
+  //       name: 'spacing',
+  //       type: 'number',
+  //       label: 'Spacing',
+  //       min: 0,
+  //       max: 32,
+  //       value: 16,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'cells',
+  //       name: 'cells',
+  //       type: 'number',
+  //       label: 'Number of Cells',
+  //       min: 0,
+  //       value: 1,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'addCell',
+  //       name: 'addCell',
+  //       label: 'Add Cell',
+  //       type: 'button',
+  //       command: 'add-grid-cell'
+  //     },
+  //     {
+  //       id: 'removeCell',
+  //       name: 'removeCell',
+  //       label: 'Remove Cell',
+  //       type: 'button',
+  //       command: 'remove-grid-cell'
   //     }
-  //     .upload-button:hover { background-color: #2563eb; }
-  //     .file-name { display: block; margin: 8px 0; }
-  //     .view-document-iframe { margin-top: 8px; }
-  //   `,
-  //     script: `
-  //   function initializeViewDocument(model) {
-  //     // Проверяем, инициализирован ли уже компонент
-  //     if (model.get('script-initialized')) {
-  //       console.log('view-document script already initialized, skipping');
-  //       return;
-  //     }
-  //     model.set('script-initialized', true);
-  //     console.log('Initializing view-document script');
-
-  //     const input = model.getEl().querySelector('.view-document-input');
-  //     const button = model.getEl().querySelector('.upload-button');
-  //     const iframe = model.getEl().querySelector('.view-document-iframe');
-  //     const fileNameSpan = model.getEl().querySelector('.file-name');
-
-  //     if (!input || !button || !iframe || !fileNameSpan) {
-  //       console.error('Required elements not found in view-document:', {
-  //         input: !!input,
-  //         button: !!button,
-  //         iframe: !!iframe,
-  //         fileNameSpan: !!fileNameSpan
-  //       });
-  //       return;
-  //     }
-
-  //     input.multiple = model.get('multiple') || false;
-  //     input.accept = model.get('fileType') || 'application/pdf,image/png,image/jpeg,image/gif';
-
-  //     // Очистка предыдущих обработчиков
-  //     const newButton = button.cloneNode(true);
-  //     button.parentNode.replaceChild(newButton, button);
-
-  //     newButton.addEventListener('click', (event) => {
-  //       console.log('Upload button clicked');
-  //       console.log('Input element:', input);
-  //       console.log('Input attributes:', {
-  //         type: input.type,
-  //         accept: input.accept,
-  //         disabled: input.disabled,
-  //         inDOM: document.body.contains(input)
-  //       });
-  //       event.stopPropagation();
-  //       event.preventDefault();
-
-  //       const testInput = document.createElement('input');
-  //       testInput.type = 'file';
-  //       testInput.accept = input.accept || 'application/pdf,image/png,image/jpeg,image/gif';
-  //       testInput.multiple = input.multiple;
-  //       document.body.appendChild(testInput);
-
-  //       testInput.addEventListener('change', (event) => {
-  //         console.log('Test input changed', event.target.files);
-  //         const files = event.target.files;
-  //         if (files.length > 0) {
-  //           input.files = files;
-  //           const changeEvent = new Event('change', { bubbles: true });
-  //           input.dispatchEvent(changeEvent);
-  //         } else {
-  //           console.log('No files selected in test input');
-  //         }
-  //         testInput.remove();
-  //       });
-
-  //       testInput.click();
-  //       console.log('testInput.click() called');
-  //     });
-
-  //     input.addEventListener('change', (event) => {
-  //       console.log('File input changed', event.target.files);
-  //       const file = event.target.files[0];
-  //       if (file) {
-  //         const url = URL.createObjectURL(file);
-  //         model.set('selectedFile', { name: file.name, url: url, type: file.type });
-  //         fileNameSpan.textContent = file.name;
-  //         model.set('file-name', file.name);
-
-  //         if (file.type.startsWith('image/')) {
-  //           const img = document.createElement('img');
-  //           img.src = url;
-  //           img.style.maxWidth = '100%';
-  //           img.style.height = 'auto';
-  //           iframe.parentNode.replaceChild(img, iframe);
-  //         } else if (file.type === 'application/pdf') {
-  //           iframe.src = url;
-  //         } else {
-  //           console.warn('File type not supported:', file.type);
-  //           iframe.src = '';
-  //           fileNameSpan.textContent = file.name + ' (Preview not available)';
-  //         }
-  //         console.log('File selected:', file.name, 'URL:', url);
-  //       } else {
-  //         console.log('No file selected in original input');
-  //         model.set('selectedFile', null);
-  //         iframe.src = '';
-  //         fileNameSpan.textContent = 'No file selected';
-  //         model.set('file-name', 'No file selected');
-  //       }
-  //     });
-
-  //     model.on('change:multiple', () => {
-  //       input.multiple = model.get('multiple') || false;
-  //       console.log('Multiple changed to:', input.multiple);
-  //     });
-
-  //     model.on('change:fileType', () => {
-  //       const fileType = model.get('fileType') || 'application/pdf,image/png,image/jpeg,image/gif';
-  //       input.accept = fileType;
-  //       console.log('FileType changed to:', fileType);
-  //     });
-
-  //     model.on('change:file-name', () => {
-  //       fileNameSpan.textContent = model.get('file-name') || 'No file selected';
-  //       console.log('File name changed to:', fileNameSpan.textContent);
-  //       const selectedFile = model.get('selectedFile');
-  //       if (selectedFile) {
-  //         if (selectedFile.type.startsWith('image/')) {
-  //           if (iframe.tagName !== 'IMG') {
-  //             const img = document.createElement('img');
-  //             img.src = selectedFile.url;
-  //             img.style.maxWidth = '100%';
-  //             img.style.height = 'auto';
-  //             iframe.parentNode.replaceChild(img, iframe);
-  //           }
-  //         } else if (selectedFile.type === 'application/pdf') {
-  //           if (iframe.tagName === 'IMG') {
-  //             const newIframe = document.createElement('iframe');
-  //             newIframe.className = 'view-document-iframe';
-  //             newIframe.style.width = '100%';
-  //             newIframe.style.height = '500px';
-  //             newIframe.style.border = 'none';
-  //             iframe.parentNode.replaceChild(newIframe, iframe);
-  //             newIframe.src = selectedFile.url;
-  //           } else {
-  //             iframe.src = selectedFile.url;
-  //           }
-  //         }
-  //       }
-  //     });
-
-  //     // Инициализация предпросмотра при загрузке
-  //     const selectedFile = model.get('selectedFile');
-  //     if (selectedFile) {
-  //       fileNameSpan.textContent = selectedFile.name;
-  //       if (selectedFile.type.startsWith('image/')) {
-  //         const img = document.createElement('img');
-  //         img.src = selectedFile.url;
-  //         img.style.maxWidth = '100%';
-  //         img.style.height = 'auto';
-  //         iframe.parentNode.replaceChild(img, iframe);
-  //       } else if (selectedFile.type === 'application/pdf') {
-  //         iframe.src = selectedFile.url;
-  //       }
+  //   ],
+  //   styles: `
+  //   .mui-grid-wrapper {
+  //     display: grid;
+  //     grid-template-columns: var(--grid-template-columns, repeat(2, 1fr));
+  //     grid-template-rows: var(--grid-template-rows, repeat(2, 1fr));
+  //     gap: var(--spacing, 16px);
+  //     padding: var(--padding, 16px);
+  //     background-color: #121212;
+  //     border-radius: 8px;
+  //     min-height: 120px;
+  //     width: 100%;
+  //     box-sizing: border-box;
+  //     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  //     font-family: 'Roboto', sans-serif;
+  //   }
+  //   .mui-grid-cell {
+  //     background-color: #3D3AB8;
+  //     color: #ffffff;
+  //     padding: 16px;
+  //     border-radius: 4px;
+  //     min-height: 80px;
+  //     box-sizing: border-box;
+  //     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //     transition: transform 0.2s, box-shadow 0.2s;
+  //   }
+  //   .mui-grid-cell:hover {
+  //     transform: translateY(-2px);
+  //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  //   }
+  //   .mui-grid-cell:empty::before {
+  //     content: 'Drag components here';
+  //     color: #b0b0ff;
+  //     font-size: 14px;
+  //     display: flex;
+  //     align-items: center;
+  //     justify-content: center;
+  //     height: 100%;
+  //   }
+  //   @media (max-width: 600px) {
+  //     .mui-grid-wrapper {
+  //       grid-template-columns: repeat(1, 1fr);
   //     }
   //   }
-
-  //   initializeViewDocument(model);
   // `,
-  //     styleConfig: {
-  //       sectors: []
-  //     }
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'grid-styles',
+  //         name: 'Grid Styles',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'spacing',
+  //             name: 'Spacing',
+  //             property: 'gap',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'padding',
+  //             name: 'Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'background-color',
+  //             name: 'Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#121212'
+  //           },
+  //           {
+  //             id: 'border-radius',
+  //             name: 'Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 8
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'grid-layout',
+  //         name: 'Grid Layout',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'justify-items',
+  //             name: 'Justify Items',
+  //             property: 'justify-items',
+  //             type: 'select',
+  //             options: [
+  //               { id: 'start', name: 'Start', value: 'start' },
+  //               { id: 'center', name: 'Center', value: 'center' },
+  //               { id: 'end', name: 'End', value: 'end' },
+  //               { id: 'stretch', name: 'Stretch', value: 'stretch' }
+  //             ],
+  //             default: 'stretch'
+  //           },
+  //           {
+  //             id: 'align-items',
+  //             name: 'Align Items',
+  //             property: 'align-items',
+  //             type: 'select',
+  //             options: [
+  //               { id: 'start', name: 'Start', value: 'start' },
+  //               { id: 'center', name: 'Center', value: 'center' },
+  //               { id: 'end', name: 'End', value: 'end' },
+  //               { id: 'stretch', name: 'Stretch', value: 'stretch' }
+  //             ],
+  //             default: 'stretch'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'cell-styles',
+  //         name: 'Cell Styles',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'cell-background-color',
+  //             name: 'Cell Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#3D3AB8',
+  //             selector: '.mui-grid-cell'
+  //           },
+  //           {
+  //             id: 'cell-padding',
+  //             name: 'Cell Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16,
+  //             selector: '.mui-grid-cell'
+  //           },
+  //           {
+  //             id: 'cell-border-radius',
+  //             name: 'Cell Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 4,
+  //             selector: '.mui-grid-cell'
+  //           }
+  //         ]
+  //       }
+  //     ]
   //   },
-  {
-    id: 'grid',
-    type: 'grid',
-    label: 'MUI Grid',
-    category: 'Layout',
-    content: {
-      tagName: 'div',
-      attributes: {
-        class: 'mui-grid-wrapper',
-        'data-component-id': 'grid'
-      },
-      components: [
-        {
-          type: 'grid-cell',
-          tagName: 'div',
-          attributes: {
-            class: 'mui-grid-cell',
-            'data-cell-id': 'cell-1'
-          },
-          content: 'Cell 1',
-          draggable: true,
-          droppable: true,
-          editable: true,
-          selectable: true
-        }
-      ],
-      droppable: true,
-      editable: true,
-      selectable: true
-    },
-    block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><rect x="6" y="6" width="6" height="6" rx="1" stroke="#ffffff" stroke-width="2"/><rect x="12" y="12" width="6" height="6" rx="1" stroke="#ffffff" stroke-width="2"/></svg>',
-    traits: [
-      {
-        id: 'columns',
-        name: 'columns',
-        type: 'number',
-        label: 'Columns',
-        min: 1,
-        max: 12,
-        value: 2,
-        changeProp: true
-      },
-      {
-        id: 'rows',
-        name: 'rows',
-        type: 'number',
-        label: 'Rows',
-        min: 1,
-        max: 12,
-        value: 2,
-        changeProp: true
-      },
-      {
-        id: 'spacing',
-        name: 'spacing',
-        type: 'number',
-        label: 'Spacing',
-        min: 0,
-        max: 32,
-        value: 16,
-        changeProp: true
-      },
-      {
-        id: 'cells',
-        name: 'cells',
-        type: 'number',
-        label: 'Number of Cells',
-        min: 0,
-        value: 1,
-        changeProp: true
-      },
-      {
-        id: 'addCell',
-        name: 'addCell',
-        label: 'Add Cell',
-        type: 'button',
-        command: 'add-grid-cell'
-      },
-      {
-        id: 'removeCell',
-        name: 'removeCell',
-        label: 'Remove Cell',
-        type: 'button',
-        command: 'remove-grid-cell'
-      }
-    ],
-    styles: `
-    .mui-grid-wrapper {
-      display: grid;
-      grid-template-columns: var(--grid-template-columns, repeat(2, 1fr));
-      grid-template-rows: var(--grid-template-rows, repeat(2, 1fr));
-      gap: var(--spacing, 16px);
-      padding: var(--padding, 16px);
-      background-color: #121212;
-      border-radius: 8px;
-      min-height: 120px;
-      width: 100%;
-      box-sizing: border-box;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-      font-family: 'Roboto', sans-serif;
-    }
-    .mui-grid-cell {
-      background-color: #3D3AB8;
-      color: #ffffff;
-      padding: 16px;
-      border-radius: 4px;
-      min-height: 80px;
-      box-sizing: border-box;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .mui-grid-cell:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    }
-    .mui-grid-cell:empty::before {
-      content: 'Drag components here';
-      color: #b0b0ff;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-    }
-    @media (max-width: 600px) {
-      .mui-grid-wrapper {
-        grid-template-columns: repeat(1, 1fr);
-      }
-    }
-  `,
-    styleConfig: {
-      sectors: [
-        {
-          id: 'grid-styles',
-          name: 'Grid Styles',
-          open: true,
-          properties: [
-            {
-              id: 'spacing',
-              name: 'Spacing',
-              property: 'gap',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
-            },
-            {
-              id: 'padding',
-              name: 'Padding',
-              property: 'padding',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
-            },
-            {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#121212'
-            },
-            {
-              id: 'border-radius',
-              name: 'Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 8
-            }
-          ]
-        },
-        {
-          id: 'grid-layout',
-          name: 'Grid Layout',
-          open: false,
-          properties: [
-            {
-              id: 'justify-items',
-              name: 'Justify Items',
-              property: 'justify-items',
-              type: 'select',
-              options: [
-                { id: 'start', name: 'Start', value: 'start' },
-                { id: 'center', name: 'Center', value: 'center' },
-                { id: 'end', name: 'End', value: 'end' },
-                { id: 'stretch', name: 'Stretch', value: 'stretch' }
-              ],
-              default: 'stretch'
-            },
-            {
-              id: 'align-items',
-              name: 'Align Items',
-              property: 'align-items',
-              type: 'select',
-              options: [
-                { id: 'start', name: 'Start', value: 'start' },
-                { id: 'center', name: 'Center', value: 'center' },
-                { id: 'end', name: 'End', value: 'end' },
-                { id: 'stretch', name: 'Stretch', value: 'stretch' }
-              ],
-              default: 'stretch'
-            }
-          ]
-        },
-        {
-          id: 'cell-styles',
-          name: 'Cell Styles',
-          open: false,
-          properties: [
-            {
-              id: 'cell-background-color',
-              name: 'Cell Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#3D3AB8',
-              selector: '.mui-grid-cell'
-            },
-            {
-              id: 'cell-padding',
-              name: 'Cell Padding',
-              property: 'padding',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16,
-              selector: '.mui-grid-cell'
-            },
-            {
-              id: 'cell-border-radius',
-              name: 'Cell Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 4,
-              selector: '.mui-grid-cell'
-            }
-          ]
-        }
-      ]
-    },
-    script: `
-    let cellCounter = 1;
-    function updateGrid(model) {
-      console.log('updateGrid called:', model.changed);
-      const wrapper = model.getEl();
-      if (!wrapper) {
-        console.error('Wrapper element not found');
-        return;
-      }
-      const columns = parseInt(model.getTrait('columns')?.getValue() || '2');
-      const rows = parseInt(model.getTrait('rows')?.getValue() || '2');
-      const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
-      const cells = parseInt(model.getTrait('cells')?.getValue() || '0');
-      console.log('Grid config:', { columns, rows, spacing, cells });
-      wrapper.style.gridTemplateColumns = \`repeat(\${columns}, 1fr)\`;
-      wrapper.style.gridTemplateRows = \`repeat(\${rows}, 1fr)\`;
-      wrapper.style.gap = \`\${spacing}px\`;
-      const currentCells = model.find('.mui-grid-cell').length;
-      console.log('Current cells:', currentCells);
-      if (cells > currentCells) {
-        for (let i = currentCells; i < cells; i++) {
-          cellCounter++;
-          model.append({
-            type: 'grid-cell',
-            tagName: 'div',
-            attributes: {
-              class: 'mui-grid-cell',
-              'data-cell-id': \`cell-\${cellCounter}\`
-            },
-            content: \`Cell \${cellCounter}\`,
-            draggable: true,
-            droppable: true,
-            editable: true,
-            selectable: true
-          });
-          console.log('Added cell:', cellCounter);
-        }
-      } else if (cells < currentCells) {
-        const cellsToRemove = model.find('.mui-grid-cell').slice(cells);
-        cellsToRemove.forEach(cell => cell.remove());
-        console.log('Removed cells:', currentCells - cells);
-      }
-    }
-    function addGridCell({ component, editor }) {
-      console.log('add-grid-cell command triggered');
-      if (!component || component.get('type') !== 'grid') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
-        return;
-      }
-      const cellsTrait = component.getTrait('cells');
-      const currentCells = parseInt(cellsTrait.getValue() || '0');
-      cellsTrait.setValue(currentCells + 1);
-      console.log('Incremented cells to:', currentCells + 1);
-      updateGrid(component);
-      editor.Modal.open({ title: 'Success', content: 'Cell added successfully!' });
-    }
-    function removeGridCell({ component, editor }) {
-      console.log('remove-grid-cell command triggered');
-      if (!component || component.get('type') !== 'grid') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
-        return;
-      }
-      const cellsTrait = component.getTrait('cells');
-      const currentCells = parseInt(cellsTrait.getValue() || '0');
-      if (currentCells === 0) {
-        editor.Modal.open({ title: 'Warning', content: 'No cells to remove.' });
-        return;
-      }
-      cellsTrait.setValue(currentCells - 1);
-      console.log('Decremented cells to:', currentCells - 1);
-      updateGrid(component);
-      editor.Modal.open({ title: 'Success', content: 'Cell removed successfully!' });
-    }
-    editor.Components.addType('grid-cell', {
-      model: {
-        defaults: {
-          type: 'grid-cell',
-          tagName: 'div',
-          attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
-          draggable: true,
-          droppable: true,
-          editable: true,
-          selectable: true,
-          styles: \`
-            .mui-grid-cell {
-              background-color: #3D3AB8;
-              color: #ffffff;
-              padding: 16px;
-              border-radius: 4px;
-              min-height: 80px;
-              box-sizing: border-box;
-              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-            }
-          \`
-        }
-      }
-    });
-    editor.Commands.add('add-grid-cell', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        addGridCell({ component, editor });
-      }
-    });
-    editor.Commands.add('remove-grid-cell', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        removeGridCell({ component, editor });
-      }
-    });
-    if (model && model.getEl()) {
-      console.log('Initial updateGrid call');
-      updateGrid(model);
-    }
-    model.on('change:columns change:rows change:spacing change:cells', () => {
-      console.log('Trait changed, updating grid');
-      updateGrid(model);
-    });
-  `
-  },
-  {
-    id: 'row',
-    type: 'row',
-    label: 'MUI Row',
-    category: 'Layout',
-    content: {
-      tagName: 'div',
-      attributes: {
-        class: 'mui-row-wrapper',
-        'data-component-id': 'row'
-      },
-      components: [
-        {
-          type: 'row-column',
-          tagName: 'div',
-          attributes: {
-            class: 'mui-row-column',
-            'data-column-id': 'column-1'
-          },
-          content: 'Column 1',
-          draggable: true,
-          droppable: true,
-          editable: true,
-          selectable: true
-        }
-      ],
-      droppable: true,
-      editable: true,
-      selectable: true
-    },
-    block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><path d="M2 12H22" stroke="#ffffff" stroke-width="2"/></svg>',
-    traits: [
-      {
-        id: 'columns',
-        name: 'columns',
-        type: 'number',
-        label: 'Number of Columns',
-        min: 1,
-        max: 12,
-        value: 1,
-        changeProp: true
-      },
-      {
-        id: 'spacing',
-        name: 'spacing',
-        type: 'number',
-        label: 'Spacing',
-        min: 0,
-        max: 32,
-        value: 16,
-        changeProp: true
-      },
-      {
-        id: 'scrollable',
-        name: 'scrollable',
-        type: 'checkbox',
-        label: 'Scrollable',
-        value: false,
-        changeProp: true
-      },
-      {
-        id: 'addColumn',
-        name: 'addColumn',
-        label: 'Add Column',
-        type: 'button',
-        command: 'add-row-column'
-      },
-      {
-        id: 'removeColumn',
-        name: 'removeColumn',
-        label: 'Remove Column',
-        type: 'button',
-        command: 'remove-row-column'
-      }
-    ],
-    styles: `
-    .mui-row-wrapper {
-      display: flex;
-      flex-direction: column;
-      flex-wrap: nowrap;
-      gap: var(--spacing, 16px);
-      padding: 16px;
-      background-color: #121212;
-      border-radius: 8px;
-      min-height: 120px;
-      width: 100%;
-      box-sizing: border-box;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-      font-family: 'Roboto', sans-serif;
-      overflow-y: var(--scrollable, hidden);
-    }
-    .mui-row-column {
-      background-color: #3D3AB8;
-      color: #ffffff;
-      padding: 16px;
-      border-radius: 4px;
-      min-height: 80px;
-      box-sizing: border-box;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .mui-row-column:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    }
-    .mui-row-column:empty::before {
-      content: 'Drag components here';
-      color: #b0b0ff;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-    }
-    @media (max-width: 600px) {
-      .mui-row-wrapper {
-        gap: calc(var(--spacing, 16px) / 2);
-      }
-    }
-  `,
-    styleConfig: {
-      sectors: [
-        {
-          id: 'row-styles',
-          name: 'Row Styles',
-          open: true,
-          properties: [
-            {
-              id: 'spacing',
-              name: 'Spacing',
-              property: 'gap',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
-            },
-            {
-              id: 'padding',
-              name: 'Padding',
-              property: 'padding',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
-            },
-            {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#121212'
-            },
-            {
-              id: 'border-radius',
-              name: 'Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 8
-            }
-          ]
-        },
-        {
-          id: 'column-styles',
-          name: 'Column Styles',
-          open: false,
-          properties: [
-            {
-              id: 'column-background-color',
-              name: 'Column Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#3D3AB8',
-              selector: '.mui-row-column'
-            },
-            {
-              id: 'column-padding',
-              name: 'Column Padding',
-              property: 'padding',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16,
-              selector: '.mui-row-column'
-            },
-            {
-              id: 'column-border-radius',
-              name: 'Column Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 4,
-              selector: '.mui-row-column'
-            }
-          ]
-        }
-      ]
-    },
-    script: `
-    let columnCounter = 1;
-    function updateRow(model) {
-      console.log('updateRow called:', model.changed);
-      const wrapper = model.getEl();
-      if (!wrapper) {
-        console.error('Wrapper element not found');
-        return;
-      }
-      const columns = parseInt(model.getTrait('columns')?.getValue() || '1');
-      const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
-      const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-      console.log('Row config:', { columns, spacing, scrollable });
-      wrapper.style.gap = \`\${spacing}px\`;
-      wrapper.style.overflowY = scrollable;
-      const currentColumns = model.find('.mui-row-column').length;
-      console.log('Current columns:', currentColumns);
-      if (columns > currentColumns) {
-        for (let i = currentColumns; i < columns; i++) {
-          columnCounter++;
-          model.append({
-            type: 'row-column',
-            tagName: 'div',
-            attributes: {
-              class: 'mui-row-column',
-              'data-column-id': \`column-\${columnCounter}\`
-            },
-            content: \`Column \${columnCounter}\`,
-            draggable: true,
-            droppable: true,
-            editable: true,
-            selectable: true
-          });
-          console.log('Added column:', columnCounter);
-        }
-      } else if (columns < currentColumns) {
-        const columnsToRemove = model.find('.mui-row-column').slice(columns);
-        columnsToRemove.forEach(col => col.remove());
-        console.log('Removed columns:', currentColumns - columns);
-      }
-    }
-    function addRowColumn({ component, editor }) {
-      console.log('add-row-column command triggered');
-      if (!component || component.get('type') !== 'row') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
-        return;
-      }
-      const columnsTrait = component.getTrait('columns');
-      const currentColumns = parseInt(columnsTrait.getValue() || '0');
-      columnsTrait.setValue(currentColumns + 1);
-      console.log('Incremented columns to:', currentColumns + 1);
-      updateRow(component);
-      editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
-    }
-    function removeRowColumn({ component, editor }) {
-      console.log('remove-row-column command triggered');
-      if (!component || component.get('type') !== 'row') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
-        return;
-      }
-      const columnsTrait = component.getTrait('columns');
-      const currentColumns = parseInt(columnsTrait.getValue() || '0');
-      if (currentColumns === 0) {
-        editor.Modal.open({ title: 'Warning', content: 'No columns to remove.' });
-        return;
-      }
-      columnsTrait.setValue(currentColumns - 1);
-      console.log('Decremented columns to:', currentColumns - 1);
-      updateRow(component);
-      editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
-    }
-    editor.Components.addType('row-column', {
-      model: {
-        defaults: {
-          type: 'row-column',
-          tagName: 'div',
-          attributes: { class: 'mui-row-column', 'data-column-id': '' },
-          draggable: true,
-          droppable: true,
-          editable: true,
-          selectable: true,
-          styles: \`
-            .mui-row-column {
-              background-color: #3D3AB8;
-              color: #ffffff;
-              padding: 16px;
-              border-radius: 4px;
-              min-height: 80px;
-              box-sizing: border-box;
-              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-            }
-          \`
-        }
-      }
-    });
-    editor.Commands.add('add-row-column', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        addRowColumn({ component, editor });
-      }
-    });
-    editor.Commands.add('remove-row-column', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        removeRowColumn({ component, editor });
-      }
-    });
-    if (model && model.getEl()) {
-      console.log('Initial updateRow call');
-      updateRow(model);
-    }
-    model.on('change:columns change:spacing change:scrollable', () => {
-      console.log('Trait changed, updating row');
-      updateRow(model);
-    });
-  `
-  },
-  {
-    id: 'column',
-    type: 'column',
-    label: 'MUI Column',
-    category: 'Layout',
-    content: {
-      tagName: 'div',
-      attributes: {
-        class: 'mui-column-wrapper',
-        'data-component-id': 'column'
-      },
-      components: [
-        {
-          type: 'column-subcolumn',
-          tagName: 'div',
-          attributes: {
-            class: 'mui-column-subcolumn',
-            'data-subcolumn-id': 'subcolumn-1'
-          },
-          content: 'Sub-Column 1',
-          draggable: true,
-          droppable: true,
-          editable: true,
-          selectable: true
-        }
-      ],
-      droppable: true,
-      editable: true,
-      selectable: true
-    },
-    block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><path d="M12 2V22" stroke="#ffffff" stroke-width="2"/></svg>',
-    traits: [
-      {
-        id: 'subcolumns',
-        name: 'subcolumns',
-        type: 'number',
-        label: 'Number of Sub-Columns',
-        min: 1,
-        max: 12,
-        value: 1,
-        changeProp: true
-      },
-      {
-        id: 'spacing',
-        name: 'spacing',
-        type: 'number',
-        label: 'Spacing',
-        min: 0,
-        max: 32,
-        value: 16,
-        changeProp: true
-      },
-      {
-        id: 'scrollable',
-        name: 'scrollable',
-        type: 'checkbox',
-        label: 'Scrollable',
-        value: false,
-        changeProp: true
-      },
-      {
-        id: 'addSubcolumn',
-        name: 'addSubcolumn',
-        label: 'Add Sub-Column',
-        type: 'button',
-        command: 'add-column-subcolumn'
-      },
-      {
-        id: 'removeSubcolumn',
-        name: 'removeSubcolumn',
-        label: 'Remove Sub-Column',
-        type: 'button',
-        command: 'remove-column-subcolumn'
-      }
-    ],
-    styles: `
-    .mui-column-wrapper {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      gap: var(--spacing, 16px);
-      padding: 16px;
-      background-color: #121212;
-      border-radius: 8px;
-      min-height: 120px;
-      width: 100%;
-      box-sizing: border-box;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-      font-family: 'Roboto', sans-serif;
-      overflow-x: var(--scrollable, hidden);
-    }
-    .mui-column-subcolumn {
-      background-color: #3D3AB8;
-      color: #ffffff;
-      padding: 16px;
-      border-radius: 4px;
-      min-height: 80px;
-      box-sizing: border-box;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s, box-shadow 0.2s;
-      flex: 1;
-    }
-    .mui-column-subcolumn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    }
-    .mui-column-subcolumn:empty::before {
-      content: 'Drag components here';
-      color: #b0b0ff;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-    }
-    @media (max-width: 600px) {
-      .mui-column-wrapper {
-        flex-direction: column;
-        gap: calc(var(--spacing, 16px) / 2);
-      }
-    }
-  `,
-    styleConfig: {
-      sectors: [
-        {
-          id: 'column-styles',
-          name: 'Column Styles',
-          open: true,
-          properties: [
-            {
-              id: 'spacing',
-              name: 'Spacing',
-              property: 'gap',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
-            },
-            {
-              id: 'padding',
-              name: 'Padding',
-              property: 'padding',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
-            },
-            {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#121212'
-            },
-            {
-              id: 'border-radius',
-              name: 'Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 8
-            }
-          ]
-        },
-        {
-          id: 'subcolumn-styles',
-          name: 'Sub-Column Styles',
-          open: false,
-          properties: [
-            {
-              id: 'subcolumn-background-color',
-              name: 'Sub-Column Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#3D3AB8',
-              selector: '.mui-column-subcolumn'
-            },
-            {
-              id: 'subcolumn-padding',
-              name: 'Sub-Column Padding',
-              property: 'padding',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16,
-              selector: '.mui-column-subcolumn'
-            },
-            {
-              id: 'subcolumn-border-radius',
-              name: 'Sub-Column Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 4,
-              selector: '.mui-column-subcolumn'
-            }
-          ]
-        }
-      ]
-    },
-    script: `
-    let subcolumnCounter = 1;
-    function updateColumn(model) {
-      console.log('updateColumn called:', model.changed);
-      const wrapper = model.getEl();
-      if (!wrapper) {
-        console.error('Wrapper element not found');
-        return;
-      }
-      const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '1');
-      const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
-      const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-      console.log('Column config:', { subcolumns, spacing, scrollable });
-      wrapper.style.gap = \`\${spacing}px\`;
-      wrapper.style.overflowX = scrollable;
-      const currentSubcolumns = model.find('.mui-column-subcolumn').length;
-      console.log('Current subcolumns:', currentSubcolumns);
-      if (subcolumns > currentSubcolumns) {
-        for (let i = currentSubcolumns; i < subcolumns; i++) {
-          subcolumnCounter++;
-          model.append({
-            type: 'column-subcolumn',
-            tagName: 'div',
-            attributes: {
-              class: 'mui-column-subcolumn',
-              'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`
-            },
-            content: \`Sub-Column \${subcolumnCounter}\`,
-            draggable: true,
-            droppable: true,
-            editable: true,
-            selectable: true
-          });
-          console.log('Added subcolumn:', subcolumnCounter);
-        }
-      } else if (subcolumns < currentSubcolumns) {
-        const subcolumnsToRemove = model.find('.mui-column-subcolumn').slice(subcolumns);
-        subcolumnsToRemove.forEach(subcol => subcol.remove());
-        console.log('Removed subcolumns:', currentSubcolumns - subcolumns);
-      }
-    }
-    function addColumnSubcolumn({ component, editor }) {
-      console.log('add-column-subcolumn command triggered');
-      if (!component || component.get('type') !== 'column') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
-        return;
-      }
-      const subcolumnsTrait = component.getTrait('subcolumns');
-      const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
-      subcolumnsTrait.setValue(currentSubcolumns + 1);
-      console.log('Incremented subcolumns to:', currentSubcolumns + 1);
-      updateColumn(component);
-      editor.Modal.open({ title: 'Success', content: 'Sub-Column added successfully!' });
-    }
-    function removeColumnSubcolumn({ component, editor }) {
-      console.log('remove-column-subcolumn command triggered');
-      if (!component || component.get('type') !== 'column') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
-        return;
-      }
-      const subcolumnsTrait = component.getTrait('subcolumns');
-      const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
-      if (currentSubcolumns === 0) {
-        editor.Modal.open({ title: 'Warning', content: 'No sub-columns to remove.' });
-        return;
-      }
-      subcolumnsTrait.setValue(currentSubcolumns - 1);
-      console.log('Decremented subcolumns to:', currentSubcolumns - 1);
-      updateColumn(component);
-      editor.Modal.open({ title: 'Success', content: 'Sub-Column removed successfully!' });
-    }
-    editor.Components.addType('column-subcolumn', {
-      model: {
-        defaults: {
-          type: 'column-subcolumn',
-          tagName: 'div',
-          attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': '' },
-          draggable: true,
-          droppable: true,
-          editable: true,
-          selectable: true,
-          styles: \`
-            .mui-column-subcolumn {
-              background-color: #3D3AB8;
-              color: #ffffff;
-              padding: 16px;
-              border-radius: 4px;
-              min-height: 80px;
-              box-sizing: border-box;
-              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-              flex: 1;
-            }
-          \`
-        }
-      }
-    });
-    editor.Commands.add('add-column-subcolumn', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        addColumnSubcolumn({ component, editor });
-      }
-    });
-    editor.Commands.add('remove-column-subcolumn', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        removeColumnSubcolumn({ component, editor });
-      }
-    });
-    if (model && model.getEl()) {
-      console.log('Initial updateColumn call');
-      updateColumn(model);
-    }
-    model.on('change:subcolumns change:spacing change:scrollable', () => {
-      console.log('Trait changed, updating column');
-      updateColumn(model);
-    });
-  `
-  },
+  //   script: `
+  //   let cellCounter = 1;
+  //   function updateGrid(model) {
+  //     console.log('updateGrid called:', model.changed);
+  //     const wrapper = model.getEl();
+  //     if (!wrapper) {
+  //       console.error('Wrapper element not found');
+  //       return;
+  //     }
+  //     const columns = parseInt(model.getTrait('columns')?.getValue() || '2');
+  //     const rows = parseInt(model.getTrait('rows')?.getValue() || '2');
+  //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+  //     const cells = parseInt(model.getTrait('cells')?.getValue() || '0');
+  //     console.log('Grid config:', { columns, rows, spacing, cells });
+  //     wrapper.style.gridTemplateColumns = \`repeat(\${columns}, 1fr)\`;
+  //     wrapper.style.gridTemplateRows = \`repeat(\${rows}, 1fr)\`;
+  //     wrapper.style.gap = \`\${spacing}px\`;
+  //     const currentCells = model.find('.mui-grid-cell').length;
+  //     console.log('Current cells:', currentCells);
+  //     if (cells > currentCells) {
+  //       for (let i = currentCells; i < cells; i++) {
+  //         cellCounter++;
+  //         model.append({
+  //           type: 'grid-cell',
+  //           tagName: 'div',
+  //           attributes: {
+  //             class: 'mui-grid-cell',
+  //             'data-cell-id': \`cell-\${cellCounter}\`
+  //           },
+  //           content: \`Cell \${cellCounter}\`,
+  //           draggable: true,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true
+  //         });
+  //         console.log('Added cell:', cellCounter);
+  //       }
+  //     } else if (cells < currentCells) {
+  //       const cellsToRemove = model.find('.mui-grid-cell').slice(cells);
+  //       cellsToRemove.forEach(cell => cell.remove());
+  //       console.log('Removed cells:', currentCells - cells);
+  //     }
+  //   }
+  //   function addGridCell({ component, editor }) {
+  //     console.log('add-grid-cell command triggered');
+  //     if (!component || component.get('type') !== 'grid') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //       return;
+  //     }
+  //     const cellsTrait = component.getTrait('cells');
+  //     const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //     cellsTrait.setValue(currentCells + 1);
+  //     console.log('Incremented cells to:', currentCells + 1);
+  //     updateGrid(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Cell added successfully!' });
+  //   }
+  //   function removeGridCell({ component, editor }) {
+  //     console.log('remove-grid-cell command triggered');
+  //     if (!component || component.get('type') !== 'grid') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //       return;
+  //     }
+  //     const cellsTrait = component.getTrait('cells');
+  //     const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //     if (currentCells === 0) {
+  //       editor.Modal.open({ title: 'Warning', content: 'No cells to remove.' });
+  //       return;
+  //     }
+  //     cellsTrait.setValue(currentCells - 1);
+  //     console.log('Decremented cells to:', currentCells - 1);
+  //     updateGrid(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Cell removed successfully!' });
+  //   }
+  //   editor.Components.addType('grid-cell', {
+  //     model: {
+  //       defaults: {
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true,
+  //         styles: \`
+  //           .mui-grid-cell {
+  //             background-color: #3D3AB8;
+  //             color: #ffffff;
+  //             padding: 16px;
+  //             border-radius: 4px;
+  //             min-height: 80px;
+  //             box-sizing: border-box;
+  //             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //           }
+  //         \`
+  //       }
+  //     }
+  //   });
+  //   editor.Commands.add('add-grid-cell', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       addGridCell({ component, editor });
+  //     }
+  //   });
+  //   editor.Commands.add('remove-grid-cell', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       removeGridCell({ component, editor });
+  //     }
+  //   });
+  //   if (model && model.getEl()) {
+  //     console.log('Initial updateGrid call');
+  //     updateGrid(model);
+  //   }
+  //   model.on('change:columns change:rows change:spacing change:cells', () => {
+  //     console.log('Trait changed, updating grid');
+  //     updateGrid(model);
+  //   });
+  // `
+  // },
+  // {
+  //   id: 'row',
+  //   type: 'row',
+  //   label: 'MUI Row',
+  //   category: 'Layout',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'mui-row-wrapper',
+  //       'data-component-id': 'row'
+  //     },
+  //     components: [
+  //       {
+  //         type: 'row-column',
+  //         tagName: 'div',
+  //         attributes: {
+  //           class: 'mui-row-column',
+  //           'data-column-id': 'column-1'
+  //         },
+  //         content: 'Column 1',
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       }
+  //     ],
+  //     droppable: true,
+  //     editable: true,
+  //     selectable: true
+  //   },
+  //   block: true,
+  //   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><path d="M2 12H22" stroke="#ffffff" stroke-width="2"/></svg>',
+  //   traits: [
+  //     {
+  //       id: 'columns',
+  //       name: 'columns',
+  //       type: 'number',
+  //       label: 'Number of Columns',
+  //       min: 1,
+  //       max: 12,
+  //       value: 1,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'spacing',
+  //       name: 'spacing',
+  //       type: 'number',
+  //       label: 'Spacing',
+  //       min: 0,
+  //       max: 32,
+  //       value: 16,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'scrollable',
+  //       name: 'scrollable',
+  //       type: 'checkbox',
+  //       label: 'Scrollable',
+  //       value: false,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'addColumn',
+  //       name: 'addColumn',
+  //       label: 'Add Column',
+  //       type: 'button',
+  //       command: 'add-row-column'
+  //     },
+  //     {
+  //       id: 'removeColumn',
+  //       name: 'removeColumn',
+  //       label: 'Remove Column',
+  //       type: 'button',
+  //       command: 'remove-row-column'
+  //     }
+  //   ],
+  //   styles: `
+  //   .mui-row-wrapper {
+  //     display: flex;
+  //     flex-direction: column;
+  //     flex-wrap: nowrap;
+  //     gap: var(--spacing, 16px);
+  //     padding: 16px;
+  //     background-color: #121212;
+  //     border-radius: 8px;
+  //     min-height: 120px;
+  //     width: 100%;
+  //     box-sizing: border-box;
+  //     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  //     font-family: 'Roboto', sans-serif;
+  //     overflow-y: var(--scrollable, hidden);
+  //   }
+  //   .mui-row-column {
+  //     background-color: #3D3AB8;
+  //     color: #ffffff;
+  //     padding: 16px;
+  //     border-radius: 4px;
+  //     min-height: 80px;
+  //     box-sizing: border-box;
+  //     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //     transition: transform 0.2s, box-shadow 0.2s;
+  //   }
+  //   .mui-row-column:hover {
+  //     transform: translateY(-2px);
+  //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  //   }
+  //   .mui-row-column:empty::before {
+  //     content: 'Drag components here';
+  //     color: #b0b0ff;
+  //     font-size: 14px;
+  //     display: flex;
+  //     align-items: center;
+  //     justify-content: center;
+  //     height: 100%;
+  //   }
+  //   @media (max-width: 600px) {
+  //     .mui-row-wrapper {
+  //       gap: calc(var(--spacing, 16px) / 2);
+  //     }
+  //   }
+  // `,
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'row-styles',
+  //         name: 'Row Styles',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'spacing',
+  //             name: 'Spacing',
+  //             property: 'gap',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'padding',
+  //             name: 'Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'background-color',
+  //             name: 'Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#121212'
+  //           },
+  //           {
+  //             id: 'border-radius',
+  //             name: 'Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 8
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'column-styles',
+  //         name: 'Column Styles',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'column-background-color',
+  //             name: 'Column Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#3D3AB8',
+  //             selector: '.mui-row-column'
+  //           },
+  //           {
+  //             id: 'column-padding',
+  //             name: 'Column Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16,
+  //             selector: '.mui-row-column'
+  //           },
+  //           {
+  //             id: 'column-border-radius',
+  //             name: 'Column Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 4,
+  //             selector: '.mui-row-column'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   script: `
+  //   let columnCounter = 1;
+  //   function updateRow(model) {
+  //     console.log('updateRow called:', model.changed);
+  //     const wrapper = model.getEl();
+  //     if (!wrapper) {
+  //       console.error('Wrapper element not found');
+  //       return;
+  //     }
+  //     const columns = parseInt(model.getTrait('columns')?.getValue() || '1');
+  //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+  //     const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+  //     console.log('Row config:', { columns, spacing, scrollable });
+  //     wrapper.style.gap = \`\${spacing}px\`;
+  //     wrapper.style.overflowY = scrollable;
+  //     const currentColumns = model.find('.mui-row-column').length;
+  //     console.log('Current columns:', currentColumns);
+  //     if (columns > currentColumns) {
+  //       for (let i = currentColumns; i < columns; i++) {
+  //         columnCounter++;
+  //         model.append({
+  //           type: 'row-column',
+  //           tagName: 'div',
+  //           attributes: {
+  //             class: 'mui-row-column',
+  //             'data-column-id': \`column-\${columnCounter}\`
+  //           },
+  //           content: \`Column \${columnCounter}\`,
+  //           draggable: true,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true
+  //         });
+  //         console.log('Added column:', columnCounter);
+  //       }
+  //     } else if (columns < currentColumns) {
+  //       const columnsToRemove = model.find('.mui-row-column').slice(columns);
+  //       columnsToRemove.forEach(col => col.remove());
+  //       console.log('Removed columns:', currentColumns - columns);
+  //     }
+  //   }
+  //   function addRowColumn({ component, editor }) {
+  //     console.log('add-row-column command triggered');
+  //     if (!component || component.get('type') !== 'row') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
+  //       return;
+  //     }
+  //     const columnsTrait = component.getTrait('columns');
+  //     const currentColumns = parseInt(columnsTrait.getValue() || '0');
+  //     columnsTrait.setValue(currentColumns + 1);
+  //     console.log('Incremented columns to:', currentColumns + 1);
+  //     updateRow(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
+  //   }
+  //   function removeRowColumn({ component, editor }) {
+  //     console.log('remove-row-column command triggered');
+  //     if (!component || component.get('type') !== 'row') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
+  //       return;
+  //     }
+  //     const columnsTrait = component.getTrait('columns');
+  //     const currentColumns = parseInt(columnsTrait.getValue() || '0');
+  //     if (currentColumns === 0) {
+  //       editor.Modal.open({ title: 'Warning', content: 'No columns to remove.' });
+  //       return;
+  //     }
+  //     columnsTrait.setValue(currentColumns - 1);
+  //     console.log('Decremented columns to:', currentColumns - 1);
+  //     updateRow(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
+  //   }
+  //   editor.Components.addType('row-column', {
+  //     model: {
+  //       defaults: {
+  //         type: 'row-column',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-row-column', 'data-column-id': '' },
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true,
+  //         styles: \`
+  //           .mui-row-column {
+  //             background-color: #3D3AB8;
+  //             color: #ffffff;
+  //             padding: 16px;
+  //             border-radius: 4px;
+  //             min-height: 80px;
+  //             box-sizing: border-box;
+  //             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //           }
+  //         \`
+  //       }
+  //     }
+  //   });
+  //   editor.Commands.add('add-row-column', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       addRowColumn({ component, editor });
+  //     }
+  //   });
+  //   editor.Commands.add('remove-row-column', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       removeRowColumn({ component, editor });
+  //     }
+  //   });
+  //   if (model && model.getEl()) {
+  //     console.log('Initial updateRow call');
+  //     updateRow(model);
+  //   }
+  //   model.on('change:columns change:spacing change:scrollable', () => {
+  //     console.log('Trait changed, updating row');
+  //     updateRow(model);
+  //   });
+  // `
+  // },
+  // {
+  //   id: 'column',
+  //   type: 'column',
+  //   label: 'MUI Column',
+  //   category: 'Layout',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'mui-column-wrapper',
+  //       'data-component-id': 'column'
+  //     },
+  //     components: [
+  //       {
+  //         type: 'column-subcolumn',
+  //         tagName: 'div',
+  //         attributes: {
+  //           class: 'mui-column-subcolumn',
+  //           'data-subcolumn-id': 'subcolumn-1'
+  //         },
+  //         content: 'Sub-Column 1',
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       }
+  //     ],
+  //     droppable: true,
+  //     editable: true,
+  //     selectable: true
+  //   },
+  //   block: true,
+  //   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><path d="M12 2V22" stroke="#ffffff" stroke-width="2"/></svg>',
+  //   traits: [
+  //     {
+  //       id: 'subcolumns',
+  //       name: 'subcolumns',
+  //       type: 'number',
+  //       label: 'Number of Sub-Columns',
+  //       min: 1,
+  //       max: 12,
+  //       value: 1,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'spacing',
+  //       name: 'spacing',
+  //       type: 'number',
+  //       label: 'Spacing',
+  //       min: 0,
+  //       max: 32,
+  //       value: 16,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'scrollable',
+  //       name: 'scrollable',
+  //       type: 'checkbox',
+  //       label: 'Scrollable',
+  //       value: false,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'addSubcolumn',
+  //       name: 'addSubcolumn',
+  //       label: 'Add Sub-Column',
+  //       type: 'button',
+  //       command: 'add-column-subcolumn'
+  //     },
+  //     {
+  //       id: 'removeSubcolumn',
+  //       name: 'removeSubcolumn',
+  //       label: 'Remove Sub-Column',
+  //       type: 'button',
+  //       command: 'remove-column-subcolumn'
+  //     }
+  //   ],
+  //   styles: `
+  //   .mui-column-wrapper {
+  //     display: flex;
+  //     flex-direction: row;
+  //     flex-wrap: nowrap;
+  //     gap: var(--spacing, 16px);
+  //     padding: 16px;
+  //     background-color: #121212;
+  //     border-radius: 8px;
+  //     min-height: 120px;
+  //     width: 100%;
+  //     box-sizing: border-box;
+  //     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  //     font-family: 'Roboto', sans-serif;
+  //     overflow-x: var(--scrollable, hidden);
+  //   }
+  //   .mui-column-subcolumn {
+  //     background-color: #3D3AB8;
+  //     color: #ffffff;
+  //     padding: 16px;
+  //     border-radius: 4px;
+  //     min-height: 80px;
+  //     box-sizing: border-box;
+  //     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //     transition: transform 0.2s, box-shadow 0.2s;
+  //     flex: 1;
+  //   }
+  //   .mui-column-subcolumn:hover {
+  //     transform: translateY(-2px);
+  //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  //   }
+  //   .mui-column-subcolumn:empty::before {
+  //     content: 'Drag components here';
+  //     color: #b0b0ff;
+  //     font-size: 14px;
+  //     display: flex;
+  //     align-items: center;
+  //     justify-content: center;
+  //     height: 100%;
+  //   }
+  //   @media (max-width: 600px) {
+  //     .mui-column-wrapper {
+  //       flex-direction: column;
+  //       gap: calc(var(--spacing, 16px) / 2);
+  //     }
+  //   }
+  // `,
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'column-styles',
+  //         name: 'Column Styles',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'spacing',
+  //             name: 'Spacing',
+  //             property: 'gap',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'padding',
+  //             name: 'Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'background-color',
+  //             name: 'Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#121212'
+  //           },
+  //           {
+  //             id: 'border-radius',
+  //             name: 'Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 8
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'subcolumn-styles',
+  //         name: 'Sub-Column Styles',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'subcolumn-background-color',
+  //             name: 'Sub-Column Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#3D3AB8',
+  //             selector: '.mui-column-subcolumn'
+  //           },
+  //           {
+  //             id: 'subcolumn-padding',
+  //             name: 'Sub-Column Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16,
+  //             selector: '.mui-column-subcolumn'
+  //           },
+  //           {
+  //             id: 'subcolumn-border-radius',
+  //             name: 'Sub-Column Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 4,
+  //             selector: '.mui-column-subcolumn'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   script: `
+  //   let subcolumnCounter = 1;
+  //   function updateColumn(model) {
+  //     console.log('updateColumn called:', model.changed);
+  //     const wrapper = model.getEl();
+  //     if (!wrapper) {
+  //       console.error('Wrapper element not found');
+  //       return;
+  //     }
+  //     const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '1');
+  //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+  //     const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+  //     console.log('Column config:', { subcolumns, spacing, scrollable });
+  //     wrapper.style.gap = \`\${spacing}px\`;
+  //     wrapper.style.overflowX = scrollable;
+  //     const currentSubcolumns = model.find('.mui-column-subcolumn').length;
+  //     console.log('Current subcolumns:', currentSubcolumns);
+  //     if (subcolumns > currentSubcolumns) {
+  //       for (let i = currentSubcolumns; i < subcolumns; i++) {
+  //         subcolumnCounter++;
+  //         model.append({
+  //           type: 'column-subcolumn',
+  //           tagName: 'div',
+  //           attributes: {
+  //             class: 'mui-column-subcolumn',
+  //             'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`
+  //           },
+  //           content: \`Sub-Column \${subcolumnCounter}\`,
+  //           draggable: true,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true
+  //         });
+  //         console.log('Added subcolumn:', subcolumnCounter);
+  //       }
+  //     } else if (subcolumns < currentSubcolumns) {
+  //       const subcolumnsToRemove = model.find('.mui-column-subcolumn').slice(subcolumns);
+  //       subcolumnsToRemove.forEach(subcol => subcol.remove());
+  //       console.log('Removed subcolumns:', currentSubcolumns - subcolumns);
+  //     }
+  //   }
+  //   function addColumnSubcolumn({ component, editor }) {
+  //     console.log('add-column-subcolumn command triggered');
+  //     if (!component || component.get('type') !== 'column') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
+  //       return;
+  //     }
+  //     const subcolumnsTrait = component.getTrait('subcolumns');
+  //     const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
+  //     subcolumnsTrait.setValue(currentSubcolumns + 1);
+  //     console.log('Incremented subcolumns to:', currentSubcolumns + 1);
+  //     updateColumn(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Sub-Column added successfully!' });
+  //   }
+  //   function removeColumnSubcolumn({ component, editor }) {
+  //     console.log('remove-column-subcolumn command triggered');
+  //     if (!component || component.get('type') !== 'column') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
+  //       return;
+  //     }
+  //     const subcolumnsTrait = component.getTrait('subcolumns');
+  //     const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
+  //     if (currentSubcolumns === 0) {
+  //       editor.Modal.open({ title: 'Warning', content: 'No sub-columns to remove.' });
+  //       return;
+  //     }
+  //     subcolumnsTrait.setValue(currentSubcolumns - 1);
+  //     console.log('Decremented subcolumns to:', currentSubcolumns - 1);
+  //     updateColumn(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Sub-Column removed successfully!' });
+  //   }
+  //   editor.Components.addType('column-subcolumn', {
+  //     model: {
+  //       defaults: {
+  //         type: 'column-subcolumn',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': '' },
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true,
+  //         styles: \`
+  //           .mui-column-subcolumn {
+  //             background-color: #3D3AB8;
+  //             color: #ffffff;
+  //             padding: 16px;
+  //             border-radius: 4px;
+  //             min-height: 80px;
+  //             box-sizing: border-box;
+  //             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //             flex: 1;
+  //           }
+  //         \`
+  //       }
+  //     }
+  //   });
+  //   editor.Commands.add('add-column-subcolumn', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       addColumnSubcolumn({ component, editor });
+  //     }
+  //   });
+  //   editor.Commands.add('remove-column-subcolumn', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       removeColumnSubcolumn({ component, editor });
+  //     }
+  //   });
+  //   if (model && model.getEl()) {
+  //     console.log('Initial updateColumn call');
+  //     updateColumn(model);
+  //   }
+  //   model.on('change:subcolumns change:spacing change:scrollable', () => {
+  //     console.log('Trait changed, updating column');
+  //     updateColumn(model);
+  //   });
+  // `
+  // },
   {
     id: 'chart',
     type: 'chart',
@@ -5306,7 +5867,7 @@ export const components: ComponentConfig[] = [
     id: 'road-map',
     type: 'road-map',
     label: 'Road Map',
-    category: 'Layout',
+    category: 'Data Visualization',
     icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 4h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg>`,
     traits: [
       {
@@ -9781,133 +10342,133 @@ export const components: ComponentConfig[] = [
     styleConfig: { sectors: [] }
   },
   // Section
-  {
-    id: 'section',
-    type: 'section',
-    label: 'Section',
-    category: 'Layout',
-    content: {
-      tagName: 'section',
-      attributes: { class: 'section-wrapper' },
-      components: [
-        {
-          tagName: 'div',
-          content: 'Section Content'
-        }
-      ]
-    },
-    block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="2" stroke="white" stroke-width="2"/></svg>',
-    traits: [
-      {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
-        changeProp: true,
-        value: '#ffffff'
-      },
-      {
-        id: 'padding',
-        name: 'padding',
-        label: 'Padding (px)',
-        type: 'number',
-        changeProp: true,
-        min: 0,
-        value: 16
-      }
-    ],
-    styles: `
-      .section-wrapper {
-        background-color: var(--bg-color, #ffffff);
-        padding: var(--padding, 16px);
-        margin: 10px 0;
-        border-radius: 4px;
-      }
-    `,
-    script: `
-      function updateSection(model) {
-        console.log('updateSection called:', model.changed);
-        const wrapper = model.getEl();
-        if (!wrapper) return;
-        const bgColor = model.getTrait('bgColor')?.getValue() || '#ffffff';
-        const padding = model.getTrait('padding')?.getValue() || 16;
-        wrapper.style.setProperty('--bg-color', bgColor);
-        wrapper.style.setProperty('--padding', \`\${padding}px\`);
-      }
-      if (model && model.getEl()) updateSection(model);
-      model.on('change:bgColor change:padding', () => updateSection(model));
-    `,
-    styleConfig: {
-      sectors: []
-    }
-  },
+  // {
+  //   id: 'section',
+  //   type: 'section',
+  //   label: 'Section',
+  //   category: 'Layout',
+  //   content: {
+  //     tagName: 'section',
+  //     attributes: { class: 'section-wrapper' },
+  //     components: [
+  //       {
+  //         tagName: 'div',
+  //         content: 'Section Content'
+  //       }
+  //     ]
+  //   },
+  //   block: true,
+  //   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="2" stroke="white" stroke-width="2"/></svg>',
+  //   traits: [
+  //     {
+  //       id: 'bgColor',
+  //       name: 'bgColor',
+  //       label: 'Background Color',
+  //       type: 'color',
+  //       changeProp: true,
+  //       value: '#ffffff'
+  //     },
+  //     {
+  //       id: 'padding',
+  //       name: 'padding',
+  //       label: 'Padding (px)',
+  //       type: 'number',
+  //       changeProp: true,
+  //       min: 0,
+  //       value: 16
+  //     }
+  //   ],
+  //   styles: `
+  //     .section-wrapper {
+  //       background-color: var(--bg-color, #ffffff);
+  //       padding: var(--padding, 16px);
+  //       margin: 10px 0;
+  //       border-radius: 4px;
+  //     }
+  //   `,
+  //   script: `
+  //     function updateSection(model) {
+  //       console.log('updateSection called:', model.changed);
+  //       const wrapper = model.getEl();
+  //       if (!wrapper) return;
+  //       const bgColor = model.getTrait('bgColor')?.getValue() || '#ffffff';
+  //       const padding = model.getTrait('padding')?.getValue() || 16;
+  //       wrapper.style.setProperty('--bg-color', bgColor);
+  //       wrapper.style.setProperty('--padding', \`\${padding}px\`);
+  //     }
+  //     if (model && model.getEl()) updateSection(model);
+  //     model.on('change:bgColor change:padding', () => updateSection(model));
+  //   `,
+  //   styleConfig: {
+  //     sectors: []
+  //   }
+  // },
   // Container
-  {
-    id: 'container',
-    type: 'container',
-    label: 'Container',
-    category: 'Layout',
-    content: {
-      tagName: 'div',
-      attributes: { class: 'container-wrapper' },
-      components: [
-        {
-          tagName: 'div',
-          content: 'Container Content'
-        }
-      ]
-    },
-    block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="16" height="16" rx="1" stroke="white" stroke-width="2"/></svg>',
-    traits: [
-      {
-        id: 'maxWidth',
-        name: 'maxWidth',
-        label: 'Max Width (px)',
-        type: 'number',
-        changeProp: true,
-        min: 100,
-        value: 1200
-      },
-      {
-        id: 'align',
-        name: 'align',
-        label: 'Content Alignment',
-        type: 'select',
-        options: [
-          { value: 'flex-start', label: 'Left' },
-          { value: 'center', label: 'Center' },
-          { value: 'flex-end', label: 'Right' }
-        ],
-        changeProp: true,
-        value: 'center'
-      }
-    ],
-    styles: `
-      .container-wrapper {
-        max-width: var(--max-width, 1200px);
-        margin: 0 auto;
-        padding: 16px;
-        display: flex;
-        justify-content: var(--align, center);
-        box-sizing: border-box;
-      }
-    `,
-    script: `
-      function updateContainer(model) {
-        console.log('updateContainer called:', model.changed);
-        const wrapper = model.getEl();
-        if (!wrapper) return;
-        const maxWidth = model.getTrait('maxWidth')?.getValue() || 1200;
-        const align = model.getTrait('align')?.getValue() || 'center';
-        wrapper.style.setProperty('--max-width', \`\${maxWidth}px\`);
-        wrapper.style.setProperty('--align', align);
-      }
-      if (model && model.getEl()) updateContainer(model);
-      model.on('change:maxWidth change:align', () => updateContainer(model));
-    `
-  },
+  // {
+  //   id: 'container',
+  //   type: 'container',
+  //   label: 'Container',
+  //   category: 'Layout',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: { class: 'container-wrapper' },
+  //     components: [
+  //       {
+  //         tagName: 'div',
+  //         content: 'Container Content'
+  //       }
+  //     ]
+  //   },
+  //   block: true,
+  //   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="16" height="16" rx="1" stroke="white" stroke-width="2"/></svg>',
+  //   traits: [
+  //     {
+  //       id: 'maxWidth',
+  //       name: 'maxWidth',
+  //       label: 'Max Width (px)',
+  //       type: 'number',
+  //       changeProp: true,
+  //       min: 100,
+  //       value: 1200
+  //     },
+  //     {
+  //       id: 'align',
+  //       name: 'align',
+  //       label: 'Content Alignment',
+  //       type: 'select',
+  //       options: [
+  //         { value: 'flex-start', label: 'Left' },
+  //         { value: 'center', label: 'Center' },
+  //         { value: 'flex-end', label: 'Right' }
+  //       ],
+  //       changeProp: true,
+  //       value: 'center'
+  //     }
+  //   ],
+  //   styles: `
+  //     .container-wrapper {
+  //       max-width: var(--max-width, 1200px);
+  //       margin: 0 auto;
+  //       padding: 16px;
+  //       display: flex;
+  //       justify-content: var(--align, center);
+  //       box-sizing: border-box;
+  //     }
+  //   `,
+  //   script: `
+  //     function updateContainer(model) {
+  //       console.log('updateContainer called:', model.changed);
+  //       const wrapper = model.getEl();
+  //       if (!wrapper) return;
+  //       const maxWidth = model.getTrait('maxWidth')?.getValue() || 1200;
+  //       const align = model.getTrait('align')?.getValue() || 'center';
+  //       wrapper.style.setProperty('--max-width', \`\${maxWidth}px\`);
+  //       wrapper.style.setProperty('--align', align);
+  //     }
+  //     if (model && model.getEl()) updateContainer(model);
+  //     model.on('change:maxWidth change:align', () => updateContainer(model));
+  //   `
+  // },
   // Icon
   {
     id: 'icon',
@@ -9995,7 +10556,7 @@ export const components: ComponentConfig[] = [
     id: 'panel',
     type: 'panel',
     label: 'Panel',
-    category: 'Layout',
+    category: 'Data Visualization',
     content: {
       tagName: 'div',
       attributes: { class: 'panel-wrapper' },
@@ -10597,7 +11158,7 @@ export const components: ComponentConfig[] = [
     id: 'grouper',
     type: 'grouper',
     label: 'Grouper',
-    category: 'Layout',
+    category: 'Data Visualization',
     content: {
       tagName: 'div',
       attributes: { class: 'grouper-wrapper' },

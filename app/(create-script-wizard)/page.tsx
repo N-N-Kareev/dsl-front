@@ -1,10 +1,6 @@
-// app/(script-wizard)/editor/page.tsx
 'use client';
-import { ActivitiesHeader } from '@/src/components/Activities/ActivitiesHeader';
-import { ActivitiesTableAll } from '@/src/components/Activities/common/ActivitiesTableAll';
-import { Stack } from '@mui/system';
+
 import { useState, useEffect } from 'react';
-import { Pagination } from '@/src/components/Pagination/Pagination';
 import { store } from '@/src/store/store';
 import { getCompany } from '@/src/store/actions/getCompany';
 import { getUser } from '@/src/store/actions/getUser';
@@ -17,7 +13,6 @@ import { getActivityMetadataAction } from '@/src/store/actions/getActivityMetada
 import { getUsers } from '@/src/store/actions/getUsers';
 import { useSearchParams } from 'next/navigation';
 import Editor from './editor/page'; // Предполагается, что это ваш компонент Editor
-import Head from 'next/head';
 
 export default function EditorPage() {
   const [page, setPage] = useState<number>(1);

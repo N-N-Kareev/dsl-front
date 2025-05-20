@@ -1,28 +1,18 @@
-import * as React from 'react';
 import {
   BlocksProvider,
-  LayersProvider,
-  PagesProvider,
   SelectorsProvider,
   StylesProvider,
   TraitsProvider
 } from '@grapesjs/react';
-import {
-  mdiBrush,
-  mdiLayers,
-  mdiViewGridPlus,
-  mdiTextBoxMultiple,
-  mdiCog
-} from '@mdi/js';
+import { mdiBrush, mdiViewGridPlus } from '@mdi/js';
 import Icon from '@mdi/react';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import CustomBlockManager from './CustomBlockManager';
-import { MAIN_BORDER_COLOR, cx } from './common';
+import { MAIN_BG_COLOR, MAIN_TXT_COLOR, MAIN_BORDER_COLOR, cx } from './common';
 import CustomSelectorManager from './CustomSelectorManager';
 import CustomStyleManager from './CustomStyleManager';
 import CustomTraitManager from './CustomTraitManager';
-import { Editor } from 'grapesjs';
 
 const defaultTabProps = {
   className: '!min-w-0'
@@ -40,11 +30,22 @@ export default function RightSidebar({
   onTabChange
 }: RightSidebarProps) {
   return (
-    <div className={cx('gjs-right-sidebar flex flex-col', className)}>
+    <div
+      className={cx(
+        'gjs-right-sidebar flex flex-col',
+        !!activeTab ? ' w-[200px]' : 'w-[300px]',
+        MAIN_BG_COLOR,
+        MAIN_TXT_COLOR,
+        'rounded border',
+        MAIN_BORDER_COLOR
+        // className
+      )}
+    >
       <Tabs
         value={activeTab}
         onChange={(_, v) => onTabChange(v)}
         variant='fullWidth'
+        className={cx(MAIN_TXT_COLOR)}
       >
         <Tab
           {...defaultTabProps}
@@ -65,9 +66,7 @@ export default function RightSidebar({
           }
         />
       </Tabs>
-      <div
-        className={cx('overflow-y-auto flex-grow border-t', MAIN_BORDER_COLOR)}
-      >
+      <div className={cx('overflow-y-auto flex-grow rounded')}>
         {activeTab === 0 && (
           <>
             <SelectorsProvider>

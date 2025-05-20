@@ -64,9 +64,12 @@ const ListSelector: React.FC<ListSelectorProps> = ({
   );
 
   return (
-    <div className='flex gap-2'>
+    <div
+      className='flex gap-2'
+      style={{ background: 'rgba(255, 255, 255, 0.1)' }}
+    >
       <SquareButton
-        size={size}
+        size={'md'}
         onClick={isLeftNotActive ? undefined : onLeftClick}
       >
         <div
@@ -81,11 +84,11 @@ const ListSelector: React.FC<ListSelectorProps> = ({
           <ArrowRightIcon />
         </div>
       </SquareButton>
-      <SquareButton size={size}>
+      <SquareButton size={'md'}>
         {`${selectedItem} / ${allItemsCount}`}
       </SquareButton>
       <SquareButton
-        size={size}
+        size={'md'}
         onClick={isRightNotActive ? undefined : onRightClick}
       >
         <div
@@ -176,6 +179,11 @@ export default function CustomPageManager({
               type='button'
               className={cx(BTN_CLS, 'w-10 h-10')}
               onClick={addNewPage}
+              style={{
+                background: 'rgba(255, 255, 255, 0.1)',
+                width: '44px',
+                height: '44px'
+              }}
             >
               +
             </button>

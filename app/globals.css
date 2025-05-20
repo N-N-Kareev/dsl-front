@@ -70,3 +70,7 @@ body {
     transform: translateX(-100%);
   }
 }
+
+/* .gjs-frame {
+  background: red !important;
+} */
