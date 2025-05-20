@@ -53,6 +53,8 @@ export interface State {
   component: Component;
   userRole: Role;
   widgetTemplateDraftMappings: WidgetTemplateDraftMappings;
+  contextMenuCoords: { x: number; y: number } | null;
+  menuTargetEl: any | null; // Добавлено для целевого элемента контекстного меню
   scriptBlockDraft: ScriptBlockDraft;
   scriptInstances: ScriptInstances;
   ioScript: IOScript;
@@ -85,6 +87,8 @@ export const initialState: State = {
   component: {} as Component,
   userRole: {} as Role,
   widgetTemplateDraftMappings: {} as WidgetTemplateDraftMappings,
+  contextMenuCoords: null /* Добавлено для контекстного меню */,
+  menuTargetEl: null, // Добавлено для целевого элемента контекстного меню
   scriptBlockDraft: {} as ScriptBlockDraft,
   scriptInstances: {} as ScriptInstances,
   ioScript: {} as IOScript,
