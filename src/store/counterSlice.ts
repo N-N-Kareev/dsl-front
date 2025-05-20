@@ -29,6 +29,9 @@ import { appSlice } from "@/src/store/slices/app.slice";
 import { dashboardSlice } from "@/src/store/slices/dashboard.slice";
 import { widgetTemplateDraftMappingsSlice } from "./counter/widgetTemplateDraftMappingsSlice";
 import instancesReducer from "./counter/instancesSlise";
+import { scriptBlockDraftSlice } from "./counter/scriptBlockDraftSlice";
+import { scriptInstancesSlice } from "./counter/scriptInstancesSlice";
+import { ioScriptSlice } from "./counter/ioScriptSlice";
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -61,4 +64,7 @@ export const rootReducer = combineReducers({
   dashboard: dashboardSlice.reducer,
   widgetTemplateDraftMappings: widgetTemplateDraftMappingsSlice.reducer,
   instances: instancesReducer,
+  scriptBlockDraft: scriptBlockDraftSlice.reducer,
+  scriptInstances: scriptInstancesSlice.reducer,
+  ioScript: ioScriptSlice.reducer,
 });

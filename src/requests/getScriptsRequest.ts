@@ -1,15 +1,16 @@
-import { openSnackBarAction } from '../store/actions/openSnackBar';
-import { SnackType } from '../store/counter/snackBarSlice';
-import { store } from '../store/store';
+import { openSnackBarAction } from "../store/actions/openSnackBar";
+import { SnackType } from "../store/counter/snackBarSlice";
+import { store } from "../store/store";
 
 export const getScriptsRequest = async (
   page: number,
   departmentId: string,
-  groupId: string,
-  setLoading?: React.Dispatch<React.SetStateAction<boolean>>
+  groupId?: string,
+  setLoading?: React.Dispatch<React.SetStateAction<boolean>>,
+  isDashboard?: boolean,
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
-  const accessToken = sessionStorage.getItem('accessToken');
+  const accessToken = sessionStorage.getItem("accessToken");
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   const updatedPage = page - 1;
@@ -19,29 +20,35 @@ export const getScriptsRequest = async (
     return null;
   } else {
     const headers = {
-      Authorization: `Bearer ${accessToken}`
+      Authorization: `Bearer ${accessToken}`,
     };
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/scripts?departmentId=${departmentId}&size=10&page=${updatedPage}&groupId=${groupId}`,
+        isDashboard
+          ? `${API_URL}/scripts?page=0&size=20&departmentId=${departmentId}`
+          : `${API_URL}/scripts?departmentId=${departmentId}&size=10&page=${updatedPage}&groupId=${groupId}`,
         {
-          method: 'GET',
-          headers
-        }
+          method: "GET",
+          headers,
+        },
       );
 
       const data = await response.json();
-      if (response.ok ) {
+      if (response.ok) {
         if (setLoading) {
           setLoading(false);
         }
-        
+
         return data;
       }
     } catch (e) {
       store.dispatch(
-        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+        openSnackBarAction(
+          SnackType.error,
+          "Oops, something went wrong!",
+          true,
+        ),
       );
       return console.log(e);
     }

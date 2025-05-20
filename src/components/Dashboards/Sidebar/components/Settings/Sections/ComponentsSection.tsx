@@ -16,8 +16,12 @@ import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import CreateComponentDraftModal from "@/src/components/AllModals/CreateComponentDraftModal/CreateComponentDraftModal";
 import ComponentsForm from "../components/ComponentsForm";
 import { updateComponentDraft } from "@/src/store/actions/updateComponentDraft";
+import { getComponents } from "@/src/store/actions/Component/getComponents";
 
-export const ComponentsSection: React.FC = () => {
+export const ComponentsSection: React.FC<{
+  setComponentId: React.Dispatch<React.SetStateAction<string | null>>;
+  setIsScriptListOpen: (value: boolean) => void;
+}> = ({ setComponentId, setIsScriptListOpen }) => {
   const { settings } = useAppSelector((state) => state.common.toolbar);
   const [departmentId, setDepartmentId] = useState<string>("");
   const [openCreateComponetModal, setOpenCreateComponetModal] = useState(false);
@@ -45,7 +49,12 @@ export const ComponentsSection: React.FC = () => {
     (state: State) => state.widgetTemplateDraft,
   );
 
+  useEffect(() => {
+    store.dispatch(getComponents(widgetTemplateDraft.draftId));
+  }, [widgetTemplateDraft.draftId]);
+
   const components = useSelector((state: State) => state.componentList);
+
   const [disabledSelect, setDisabledSelect] = useState<boolean>(
     components.length > 0 ? false : true,
   );
@@ -77,11 +86,6 @@ export const ComponentsSection: React.FC = () => {
 
   const [openModal, setOpenModal] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-
-  const handleOpenModal = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-    setOpenModal(true);
-  };
 
   const handleCloseModal = () => {
     setOpenModal(false);
@@ -148,6 +152,13 @@ export const ComponentsSection: React.FC = () => {
       components.find((component) => component.draftId === activeOption?.value)
         ?.selector || "",
     );
+    if (activeOption) {
+      setComponentId(
+        components.find(
+          (component) => component.draftId === activeOption?.value,
+        )?.sourceId || "",
+      );
+    }
   }, [activeOption]);
 
   return (
@@ -162,7 +173,7 @@ export const ComponentsSection: React.FC = () => {
           disabled={disabledSelect}
         />
         <div>
-          <Button icon={DetailedIcon} size="sm" onClick={handleOpenModal} />
+          <Button icon={DetailedIcon} size="sm" />
         </div>
       </div>
       <ComponentsForm
@@ -173,6 +184,7 @@ export const ComponentsSection: React.FC = () => {
         handleChangeData={handleChangeData}
         selector={selector}
         handleChangeSelector={handleChangeSelector}
+        setIsScriptListOpen={setIsScriptListOpen}
       />
       <Popover
         open={openModal}
@@ -226,11 +238,6 @@ export const ComponentsSection: React.FC = () => {
           ))}
         </Stack>
       </Popover>
-      <CreateComponentDraftModal
-        openModal={openCreateComponetModal}
-        widgetTemplateDraftId={widgetTemplateDraft.draftId}
-        handleCloseModal={handleCloseCreateComponentModal}
-      />
     </div>
   );
 };

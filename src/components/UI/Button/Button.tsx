@@ -102,6 +102,7 @@ export const Button: React.FC<ButtonProps> = ({
           "opacity-50 pointer-events-none": disabled,
           "!min-w-fit": url,
         })}
+        onClick={props.onClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >

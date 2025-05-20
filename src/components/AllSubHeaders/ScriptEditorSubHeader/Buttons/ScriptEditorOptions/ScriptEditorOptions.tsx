@@ -11,6 +11,7 @@ import ScriptConfigurationModal from "../../../../AllModals/ScriptConfigurationM
 import { WidgetInfoModal } from "@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel";
 import { GroupData } from "@/src/store/counter/groupSlice";
 import { useSearchParams, useRouter } from "next/navigation";
+import { ScriptDraft } from "@/src/store/counter/scriptDraft";
 
 const ScriptEditorSelect = ({
   marginRight,
@@ -31,6 +32,7 @@ const ScriptEditorSelect = ({
   setCheckName,
   publicOrAutorization,
   setPublicOrAutorization,
+  scriptDraft,
 }: {
   name: string;
   marginRight: string;
@@ -50,9 +52,9 @@ const ScriptEditorSelect = ({
   handleSave: () => void;
   publicOrAutorization: boolean;
   setPublicOrAutorization: React.Dispatch<React.SetStateAction<boolean>>;
+  scriptDraft: ScriptDraft;
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [widgetTemplateId, setWidgetTemplateId] = useState<string>("");
   const [departmentId, setDepartmentId] = useState<string>("");
   const open = Boolean(anchorEl);
   const router = useRouter();
@@ -60,11 +62,7 @@ const ScriptEditorSelect = ({
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const widgetId = searchParams.get("widgetTemplateId");
     const depId = searchParams.get("departmentId");
-    if (widgetId) {
-      setWidgetTemplateId(widgetId);
-    }
     if (depId) {
       setDepartmentId(depId);
     }
@@ -207,9 +205,15 @@ const ScriptEditorSelect = ({
 
         <OptionsMenuItem
           onClick={() => {
-            router.push(
-              `/create_a_flowchart_block?widgetTemplateId=${widgetTemplateId}&departmentId=${departmentId}`,
-            );
+            if (scriptDraft.scriptBlockDraftId) {
+              router.push(
+                `/create_a_flowchart_block?scriptDraftId=${scriptDraft.draftId}&scriptBlockDraftId=${scriptDraft.scriptBlockDraftId}&departmentId=${departmentId}`,
+              );
+            } else {
+              router.push(
+                `/create_a_flowchart_block?scriptDraftId=${scriptDraft.draftId}&departmentId=${departmentId}`,
+              );
+            }
           }}
         >
           <TypographyMontserrat500

@@ -336,7 +336,12 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
   const onOpenTransitionToPageOrModal = () => {
     if (widgets) {
-      dispatch(appActions.openToolbarSettings(widgets[0].widgetTemplateId));
+      dispatch(
+        appActions.openToolbarSettings({
+          widgetTemplateId: widgets[0].widgetTemplateId,
+          widgetId: widgets[0].sourceId ?? "",
+        }),
+      );
       dispatch(
         appActions.setToolbarOrder({
           type: "list",
