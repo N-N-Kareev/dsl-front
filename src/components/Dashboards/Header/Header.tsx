@@ -183,6 +183,7 @@ export const Header = ({ create }: { create?: boolean }) => {
   ]);
 
   const onWidgetSaveClick = useCallback(async () => {
+    console.log("save Widget");
     if (
       !dashboard ||
       (!widgets.length && !widgetsDeleted.length) ||
@@ -262,6 +263,7 @@ export const Header = ({ create }: { create?: boolean }) => {
         true,
       ),
     );
+    dispatch(dashboardActions.clearTempDashboard());
   }, [
     createdDashboard,
     dashboard,

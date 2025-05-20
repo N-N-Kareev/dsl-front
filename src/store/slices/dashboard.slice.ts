@@ -140,6 +140,12 @@ export const dashboardSlice = createSlice({
     ) {
       state.draggingWidgetTemplate = action.payload;
     },
+    applyWidgetDragWithCollision: (
+      state,
+      action: PayloadAction<DashboardWidget[]>,
+    ) => {
+      state.widgets = action.payload;
+    },
     addWidget(state, action: PayloadAction<DashboardWidget>) {
       state.widgets = [...state.widgets, action.payload];
     },
