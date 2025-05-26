@@ -67,11 +67,12 @@ export default function TopbarButtons({
   }, []);
 
   return (
-    <div className={cx('flex gap-3', className)}>
+    <div className={cx('flex gap-2', className)}>
       {cmdButtons.map(({ id, iconPath, disabled, options = {} }) => (
         <button
           style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.1)'
+            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+            height: '44px'
           }}
           key={id}
           type='button'

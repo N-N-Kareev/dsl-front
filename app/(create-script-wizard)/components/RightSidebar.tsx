@@ -38,8 +38,12 @@ export default function RightSidebar({
         MAIN_TXT_COLOR,
         'rounded border',
         MAIN_BORDER_COLOR
-        // className
       )}
+      style={{
+        overflowY: 'scroll',
+        height: '100vh',
+        paddingBottom: '90px'
+      }}
     >
       <Tabs
         value={activeTab}

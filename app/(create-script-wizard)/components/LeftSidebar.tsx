@@ -30,7 +30,7 @@ export default function LeftSidebar({
         MAIN_BORDER_COLOR,
         className
       )}
-      style={{ background: 'rgba(22, 27, 36, 1)' }}
+      style={{ background: 'rgba(22, 27, 36, 1)', width: 'auto' }}
     >
       <Tabs
         style={{ gap: '8px' }}
@@ -39,13 +39,15 @@ export default function LeftSidebar({
         variant='fullWidth'
         className={cx(MAIN_TXT_COLOR)}
         sx={{
+          '& .MuiTabs-indicator': {
+            display: 'none' // Это скроет индикатор (нижнюю полоску)
+          },
           '& .MuiTab-root': {
             background: 'rgba(255, 255, 255, 0.1)',
             borderRadius: '6px',
             width: '56px',
             height: '56px',
-            margin: '0 4px',
-            border: '1px solid transparent'
+            margin: '0 4px'
           },
           '& .MuiTab-root.Mui-selected': {
             background: 'rgba(42, 43, 107, 1)',
@@ -75,10 +77,7 @@ export default function LeftSidebar({
         />
       </Tabs>
       <div
-        className={cx(
-          'overflow-y-auto flex-grow border-t rounded',
-          MAIN_BORDER_COLOR
-        )}
+        className={cx('overflow-y-auto flex-grow rounded', MAIN_BORDER_COLOR)}
       >
         {selectedTab === 0 && (
           <LayersProvider>

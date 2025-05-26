@@ -15,10 +15,11 @@ export default function CustomBlockManager({
   return (
     <div
       className={cx(
-        'gjs-custom-block-manager p-2.5 w-[180px]',
+        'gjs-custom-block-manager p-0 w-[auto]',
         MAIN_BG_COLOR,
         MAIN_TXT_COLOR
       )}
+      style={{ height: '100vh', overflowY: 'auto' }}
     >
       {Array.from(mapCategoryBlocks).map(([category, blocks]) => (
         <div key={category}>
@@ -60,7 +61,7 @@ export default function CustomBlockManager({
       ))}
       <style jsx>{`
         .gjs-custom-block-manager {
-          max-height: calc(100vh - 150px); /* Adjust based on your layout */
+          max-height: calc(100vh - 180px); /* Adjust based on your layout */
           overflow-y: auto;
           margin-bottom: 100px;
           position: relative;

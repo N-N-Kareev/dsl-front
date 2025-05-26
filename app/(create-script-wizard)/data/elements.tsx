@@ -172,7 +172,10 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="16" height="16" rx="1" stroke="white" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 4H7.2C6.0799 4 5.51984 4 5.09202 4.21799C4.71569 4.40973 4.40973 4.71569 4.21799 5.09202C4 5.51984 4 6.07989 4 7.2V8M4 11V13M4 16V16.8C4 17.9201 4 18.4802 4.21799 18.908C4.40973 19.2843 4.71569 19.5903 5.09202 19.782C5.51984 20 6.07989 20 7.2 20H8M11 20H13M16 20H16.8C17.9201 20 18.4802 20 18.908 19.782C19.2843 19.5903 19.5903 19.2843 19.782 18.908C20 18.4802 20 17.9201 20 16.8V16M20 13V11M20 8V7.2C20 6.0799 20 5.51984 19.782 5.09202C19.5903 4.71569 19.2843 4.40973 18.908 4.21799C18.4802 4 17.9201 4 16.8 4H16M13 4H11" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'maxWidth',
@@ -265,7 +268,14 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="2" stroke="white" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M21.9699 13.4769H18.2776C17.6776 13.4769 17.1699 12.9692 17.1699 12.3692V11.6308C17.1699 11.0308 17.6776 10.5231 18.2776 10.5231H21.9699C22.5699 10.5231 23.0776 11.0308 23.0776 11.6308V12.3692C23.0776 12.9692 22.5699 13.4769 21.9699 13.4769Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M13.8469 13.4769H10.1546C9.55457 13.4769 9.04688 12.9692 9.04688 12.3692V11.6308C9.04688 11.0308 9.55457 10.5231 10.1546 10.5231H13.8469C14.4469 10.5231 14.9546 11.0308 14.9546 11.6308V12.3692C14.9546 12.9692 14.4469 13.4769 13.8469 13.4769Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M5.72383 13.4769H2.03152C1.38537 13.4769 0.923828 12.9692 0.923828 12.3692V11.6308C0.923828 11.0308 1.43152 10.5231 2.03152 10.5231H5.72383C6.32383 10.5231 6.83152 11.0308 6.83152 11.6308V12.3692C6.83152 12.9692 6.32383 13.4769 5.72383 13.4769Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M20.1235 15.6923H3.87731C3.04654 15.6923 2.40039 16.3384 2.40039 17.1692V20.8615C2.40039 21.6923 3.04654 22.3384 3.87731 22.3384H20.1235C20.9542 22.3384 21.6004 21.6923 21.6004 20.8615V17.1692C21.6004 16.3384 20.9081 15.6923 20.1235 15.6923ZM19.385 19.7538C19.385 19.9384 19.2004 20.123 19.0158 20.123H4.98501C4.80039 20.123 4.61578 19.9384 4.61578 19.7538V18.2769C4.61578 18.0923 4.80039 17.9076 4.98501 17.9076H19.0158C19.2004 17.9076 19.385 18.0923 19.385 18.2769V19.7538Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M20.1235 1.6615H3.87731C3.04654 1.6615 2.40039 2.30765 2.40039 3.13842V6.83073C2.40039 7.6615 3.04654 8.30765 3.87731 8.30765H20.1235C20.9542 8.30765 21.6004 7.6615 21.6004 6.83073V3.13842C21.6004 2.30765 20.9081 1.6615 20.1235 1.6615ZM19.385 5.72304C19.385 5.90765 19.2004 6.09227 19.0158 6.09227H4.98501C4.80039 6.09227 4.61578 5.90765 4.61578 5.72304V4.24611C4.61578 4.0615 4.80039 3.87688 4.98501 3.87688H19.0158C19.2004 3.87688 19.385 4.0615 19.385 4.24611V5.72304Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'bgColor',
@@ -360,7 +370,11 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><path d="M12 2V22" stroke="#ffffff" stroke-width="2"/></svg>',
+    icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.9 1L3.1 1C1.6 1 1 1.64 1 3.23L1 7.27C1 8.86 1.6 9.5 3.1 9.5L18.9 9.5C20.4 9.5 21 8.86 21 7.27V3.23C21 1.64 20.4 1 18.9 1Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'subcolumns',
@@ -640,7 +654,11 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><path d="M2 12H22" stroke="#ffffff" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M10.5 19.9V4.1C10.5 2.6 9.86 2 8.27 2H4.23C2.64 2 2 2.6 2 4.1V19.9C2 21.4 2.64 22 4.23 22H8.27C9.86 22 10.5 21.4 10.5 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 19.9V4.1C22 2.6 21.36 2 19.77 2H15.73C14.14 2 13.5 2.6 13.5 4.1V19.9C13.5 21.4 14.14 22 15.73 22H19.77C21.36 22 22 21.4 22 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'columns',
@@ -918,7 +936,10 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><rect x="6" y="6" width="6" height="6" rx="1" stroke="#ffffff" stroke-width="2"/><rect x="12" y="12" width="6" height="6" rx="1" stroke="#ffffff" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M15.6 21.6H21.6V15.6H15.6V21.6ZM13.2 24H24V13.2H13.2V24ZM2.4 21.6H8.4V15.6H2.4V21.6ZM0 24H10.8V13.2H0V24ZM15.6 8.4H21.6V2.4H15.6V8.4ZM13.2 10.8H24V0H13.2V10.8ZM2.4 8.4H8.4V2.4H2.4V8.4ZM0 10.8H10.8V0H0V10.8Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'columns',
@@ -1249,26 +1270,95 @@ export const components: ComponentConfig[] = [
           open: true,
           properties: [
             {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
+              id: 'active-border-color',
+              name: 'Active Border Color',
+              property: 'border-color',
               type: 'color',
               default: '#2563eb'
             },
             {
-              id: 'color',
-              name: 'Text Color',
-              property: 'color',
+              id: 'gap',
+              name: 'Gap',
+              property: 'gap',
+              type: 'number',
+              default: 10,
+              units: ['px', '%', 'auto', 'vw']
+            },
+            {
+              id: 'background-color',
+              name: 'Active Color',
+              property: 'background-color',
               type: 'color',
-              default: '#ffffff'
+              default: '#2563eb'
             },
             {
               id: 'border-radius',
               name: 'Border Radius',
               property: 'border-radius',
               type: 'number',
-              units: ['px'],
-              default: 4
+              units: ['px', 'rem', 'em'],
+              default: 6
+            }
+          ]
+        },
+        {
+          id: 'size',
+          name: 'Size',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 90,
+              units: ['px', '%', 'auto', 'vw']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 40,
+              units: ['px', '%', 'auto', 'vh']
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              default: 90,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              default: 40,
+              units: ['px', '%', 'vh']
+            }
+          ]
+        },
+        {
+          id: 'header-text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 12,
+              units: ['px', '%', 'auto', 'vw']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF'
             }
           ]
         }
@@ -1279,17 +1369,41 @@ export const components: ComponentConfig[] = [
         id: 'text',
         name: 'text',
         type: 'text',
-        label: 'Text',
+        label: 'Header',
         changeProp: true,
         value: 'Enter text'
+      },
+      {
+        id: 'axis',
+        name: 'Axis',
+        type: 'select',
+        label: 'Axis',
+        changeProp: true,
+        value: 'row',
+        options: [
+          {
+            id: 'row',
+            name: 'Horizontal',
+            value: 'row'
+          },
+          {
+            id: 'column',
+            name: 'Vertical',
+            value: 'column'
+          }
+        ]
       }
     ],
     styles: `
       .component-button {
         padding: 8px 16px;
-        border: none;
+        border: 2px solid #1d4ed8;
+        display: flex;
+      flex-direction: var(--flex-direction, row);
+      align-self: var(--button-align, flex-start);
         border-radius: var(--border-radius, 4px);
         background-color: var(--background-color, #2563eb);
+        border-color: var(--active-border-color, #1d4ed8);
         color: var(--color, #ffffff);
         cursor: pointer;
         transition: background-color 0.2s;
@@ -1299,33 +1413,39 @@ export const components: ComponentConfig[] = [
       }
     `,
     block: true,
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/></svg>`
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
+</svg>
+`
   },
   // Select Component
   {
-    id: '6',
+    id: 'custom-select',
     type: 'custom-select',
     label: 'Select',
     category: 'Components',
     content: {
       tagName: 'select',
-      attributes: { class: 'component-select', 'data-component-id': '6' },
+      attributes: {
+        class: 'custom-select',
+        'data-component-id': 'custom-select'
+      },
       components: [
         {
           tagName: 'option',
-          attributes: { value: '' },
+          attributes: { value: 'option1' },
           content: 'Option 1',
           droppable: false
         },
         {
           tagName: 'option',
-          attributes: { value: '2' },
+          attributes: { value: 'option2' },
           content: 'Option 2',
           droppable: false
         },
         {
           tagName: 'option',
-          attributes: { value: '3' },
+          attributes: { value: 'option3' },
           content: 'Option 3',
           droppable: false
         }
@@ -1343,22 +1463,25 @@ export const components: ComponentConfig[] = [
               id: 'border-width',
               name: 'Border Width',
               property: 'border-width',
-              type: 'text',
-              default: '1px'
+              type: 'number',
+              default: '1',
+              units: ['px']
             },
             {
               id: 'width',
               name: 'Width',
               property: 'width',
-              type: 'text',
-              default: '100%'
+              type: 'number',
+              default: '100',
+              units: ['px', '%']
             },
             {
               id: 'height',
               name: 'Height',
               property: 'height',
-              type: 'text',
-              default: '40px'
+              type: 'number',
+              default: '40',
+              units: ['px']
             }
           ]
         },
@@ -1368,50 +1491,39 @@ export const components: ComponentConfig[] = [
           open: false,
           properties: [
             {
-              id: 'width',
-              name: 'Width',
-              property: 'width',
-              type: 'text',
-              default: '100%'
-            },
-            {
-              id: 'height',
-              name: 'Height',
-              property: 'height',
-              type: 'text',
-              default: '40px'
-            },
-            {
               id: 'min-width',
               name: 'Min Width',
               property: 'min-width',
-              type: 'text',
-              default: '0px'
+              type: 'number',
+              default: '150',
+              units: ['px', '%']
             },
             {
               id: 'max-width',
               name: 'Max Width',
               property: 'max-width',
-              type: 'text',
-              default: 'none'
+              type: 'number',
+              default: 'none',
+              units: ['px', '%']
             }
           ]
         },
         {
           id: 'Select Text',
           name: 'Select Text',
-          open: false,
+          open: true,
           properties: [
             {
               id: 'font-size',
               name: 'Font Size',
               property: 'font-size',
-              type: 'text',
-              default: '16px'
+              type: 'number',
+              default: '16',
+              units: ['px']
             },
             {
               id: 'color',
-              name: 'Color',
+              name: 'Text Color',
               property: 'color',
               type: 'color',
               default: '#000000'
@@ -1424,10 +1536,14 @@ export const components: ComponentConfig[] = [
       {
         id: 'options',
         name: 'options',
-        type: 'text',
-        label: 'Options (comma-separated)',
+        type: 'custom-options',
+        label: 'Options',
         changeProp: true,
-        value: 'Option 1,Option 2,Option 3'
+        value: [
+          { value: 'option1', label: 'Option 1' },
+          { value: 'option2', label: 'Option 2' },
+          { value: 'option3', label: 'Option 3' }
+        ]
       },
       {
         id: 'disabled',
@@ -1447,41 +1563,306 @@ export const components: ComponentConfig[] = [
       }
     ],
     styles: `
-        .component-select {
-          display: block;
-          width: var(--width, 100%);
-          height: var(--height, 40px);
-          padding: 8px;
-          border: var(--border-width, 1px) solid #d1d5db;
-          border-radius: 4px;
-          background-color: #ffffff;
-          color: var(--color, #000000);
-          font-size: var(--font-size, 16px);
-          box-sizing: border-box;
-          cursor: pointer;
-          transition: border-color 0.2s ease-in-out;
+    .custom-select {
+      display: block;
+      width: var(--width, 100%);
+      height: var(--height, 40px);
+      padding: 8px;
+      border: var(--border-width, 1px) solid #d1d5db;
+      border-radius: 4px;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--color, #000000);
+      font-size: var(--font-size, 16px);
+      box-sizing: border-box;
+      cursor: pointer;
+      transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+      backdrop-filter: blur(2px);
+    }
+    .custom-select:focus {
+      border-color: #1976d2;
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.2);
+      outline: none;
+    }
+    .custom-select:disabled {
+      background-color: rgba(245, 245, 245, 0.5);
+      border-color: #e0e0e0;
+      color: #a0a0a0;
+      cursor: not-allowed;
+    }
+    .custom-select[multiple] {
+      height: auto;
+      min-height: var(--height, 40px);
+    }
+  `,
+    script: `
+    function updateSelectField(model) {
+      console.log('updateSelectField called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or select element');
+        return;
+      }
+      const selectEl = model.getEl();
+      const traits = model.getTraits();
+      try {
+        // Обновление атрибутов select
+        const disabled = traits.find(t => t.getName() === 'disabled')?.getValue() || false;
+        const multiple = traits.find(t => t.getName() === 'multiple')?.getValue() || false;
+        selectEl.disabled = disabled;
+        selectEl.multiple = multiple;
+        if (multiple) {
+          selectEl.setAttribute('size', selectEl.options.length || 3);
+        } else {
+          selectEl.removeAttribute('size');
         }
-        .component-select:focus {
-          border-color: #1976d2;
-          box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.2);
-          outline: none;
+        // Обновление опций
+        const optionsTrait = traits.find(t => t.getName() === 'options');
+        const options = optionsTrait?.getValue() || [];
+        const currentOptions = Array.from(selectEl.options).map(opt => ({
+          value: opt.value,
+          label: opt.text
+        }));
+        if (JSON.stringify(options) !== JSON.stringify(currentOptions)) {
+          while (selectEl.firstChild) {
+            selectEl.removeChild(selectEl.firstChild);
+          }
+          options.forEach(opt => {
+            const optionEl = document.createElement('option');
+            optionEl.value = opt.value;
+            optionEl.text = opt.label;
+            selectEl.appendChild(optionEl);
+          });
+          console.log('Options updated:', options);
         }
-        .component-select:disabled {
-          background-color: #f5f5f5;
-          border-color: #e0e0e0;
-          color: #a0a0a0;
-          cursor: not-allowed;
+        // Обновление стилей из styleConfig
+        const styles = model.getStyle();
+        if (styles['font-size']) {
+          selectEl.style.setProperty('--font-size', styles['font-size']);
         }
-      `,
+        if (styles.color) {
+          selectEl.style.setProperty('--color', styles.color);
+        }
+        if (styles['border-width']) {
+          selectEl.style.setProperty('--border-width', styles['border-width']);
+        }
+        if (styles.width) {
+          selectEl.style.setProperty('--width', styles.width);
+        }
+        if (styles.height) {
+          selectEl.style.setProperty('--height', styles.height);
+        }
+        console.log('Select updated:', { disabled, multiple });
+        // Принудительное обновление DOM
+        selectEl.style.display = 'none';
+        setTimeout(() => {
+          selectEl.style.display = 'block';
+        }, 10);
+      } catch (e) {
+        console.error('Error updating select field:', e);
+      }
+    }
+    if (model && model.getEl()) {
+      updateSelectField(model);
+    } else {
+      console.error('Model or element not available');
+    }
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateSelectField(model);
+    });
+    model.on('style:property:change', () => {
+      console.log('Style property changed');
+      updateSelectField(model);
+    });
+  `,
     block: true,
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0_99_11489)"><path d="M4.605 0H19.395C21.9295 0 24 2.21695 24 4.9303V19.0697C24 21.7825 21.9291 24 19.395 24H4.605C2.07047 24 0 21.783 0 19.0697V4.9303C0 2.22247 2.07609 0 4.605 0ZM11.5228 15.0935L7.81125 10.8925C7.56234 10.6105 7.57359 10.1653 7.83703 9.89824C7.96406 9.76975 8.12672 9.7055 8.28844 9.7055V9.70199H15.7116C16.0763 9.70199 16.372 10.0187 16.372 10.4092C16.372 10.6235 16.2825 10.8157 16.1414 10.9457L12.4772 15.0935C12.2283 15.3761 11.812 15.3882 11.5486 15.1211L11.5228 15.0935ZM19.395 2.26313H4.605C3.23109 2.26313 2.11359 3.45969 2.11359 4.9303V19.0697C2.11359 20.5343 3.23719 21.7369 4.605 21.7369H19.395C20.7623 21.7369 21.8864 20.5333 21.8864 19.0697V4.9303C21.8864 3.46571 20.7628 2.26313 19.395 2.26313Z" fill="#ffffff"/></g><defs><clipPath id="clip0_99_11489"><rect width="24" height="24" fill="#ffffff"/></clipPath></defs></svg>`,
-    attributes: { class: 'component-select', 'data-component-id': '6' }
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M4.605 0H19.395C21.9295 0 24 2.21695 24 4.9303V19.0697C24 21.7825 21.9291 24 19.395 24H4.605C2.07047 24 0 21.783 0 19.0697V4.9303C0 2.22247 2.07609 0 4.605 0ZM11.5228 15.0935L7.81125 10.8925C7.56234 10.6105 7.57359 10.1653 7.83703 9.89824C7.96406 9.76975 8.12672 9.7055 8.28844 9.7055V9.70199H15.7116C16.0763 9.70199 16.372 10.0187 16.372 10.4092C16.372 10.6235 16.2825 10.8157 16.1414 10.9457L12.4772 15.0935C12.2283 15.3761 11.812 15.3882 11.5486 15.1211L11.5228 15.0935ZM19.395 2.26313H4.605C3.23109 2.26313 2.11359 3.45969 2.11359 4.9303V19.0697C2.11359 20.5343 3.23719 21.7369 4.605 21.7369H19.395C20.7623 21.7369 21.8864 20.5333 21.8864 19.0697V4.9303C21.8864 3.46571 20.7628 2.26313 19.395 2.26313Z" fill="white"/>
+</svg>`,
+    attributes: { class: 'custom-select', 'data-component-id': 'custom-select' }
   },
+  //   {
+  //     id: '6',
+  //     type: 'custom-select',
+  //     label: 'Select',
+  //     category: 'Components',
+  //     content: {
+  //       tagName: 'select',
+  //       attributes: { class: 'component-select', 'data-component-id': '6' },
+  //       components: [
+  //         {
+  //           tagName: 'option',
+  //           attributes: { value: '' },
+  //           content: 'Option 1',
+  //           droppable: false
+  //         },
+  //         {
+  //           tagName: 'option',
+  //           attributes: { value: '2' },
+  //           content: 'Option 2',
+  //           droppable: false
+  //         },
+  //         {
+  //           tagName: 'option',
+  //           attributes: { value: '3' },
+  //           content: 'Option 3',
+  //           droppable: false
+  //         }
+  //       ],
+  //       droppable: false
+  //     },
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'Select Dimension',
+  //           name: 'Select Dimension',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'border-width',
+  //               name: 'Border Width',
+  //               property: 'border-width',
+  //               type: 'text',
+  //               default: '1px'
+  //             },
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'text',
+  //               default: '100%'
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'text',
+  //               default: '40px'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'Dimension',
+  //           name: 'Dimension',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'text',
+  //               default: '100%'
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'text',
+  //               default: '40px'
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min Width',
+  //               property: 'min-width',
+  //               type: 'text',
+  //               default: '0px'
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max Width',
+  //               property: 'max-width',
+  //               type: 'text',
+  //               default: 'none'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'Select Text',
+  //           name: 'Select Text',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'font-size',
+  //               name: 'Font Size',
+  //               property: 'font-size',
+  //               type: 'text',
+  //               default: '16px'
+  //             },
+  //             {
+  //               id: 'color',
+  //               name: 'Color',
+  //               property: 'color',
+  //               type: 'color',
+  //               default: '#000000'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+  //     traits: [
+  //       {
+  //         id: 'options',
+  //         name: 'options',
+  //         type: 'text',
+  //         label: 'Options (comma-separated)',
+  //         changeProp: true,
+  //         value: 'Option 1,Option 2,Option 3'
+  //       },
+  //       {
+  //         id: 'disabled',
+  //         name: 'disabled',
+  //         type: 'checkbox',
+  //         label: 'Disabled',
+  //         changeProp: true,
+  //         value: false
+  //       },
+  //       {
+  //         id: 'multiple',
+  //         name: 'multiple',
+  //         type: 'checkbox',
+  //         label: 'Multiple Select',
+  //         changeProp: true,
+  //         value: false
+  //       }
+  //     ],
+  //     styles: `
+  //         .component-select {
+  //           display: block;
+  //           width: var(--width, 100%);
+  //           height: var(--height, 40px);
+  //           padding: 8px;
+  //           border: var(--border-width, 1px) solid #d1d5db;
+  //           border-radius: 4px;
+  //           background-color: #ffffff;
+  //           color: var(--color, #000000);
+  //           font-size: var(--font-size, 16px);
+  //           box-sizing: border-box;
+  //           cursor: pointer;
+  //           transition: border-color 0.2s ease-in-out;
+  //         }
+  //         .component-select:focus {
+  //           border-color: #1976d2;
+  //           box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.2);
+  //           outline: none;
+  //         }
+  //         .component-select:disabled {
+  //           background-color: #f5f5f5;
+  //           border-color: #e0e0e0;
+  //           color: #a0a0a0;
+  //           cursor: not-allowed;
+  //         }
+  //       `,
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M4.605 0H19.395C21.9295 0 24 2.21695 24 4.9303V19.0697C24 21.7825 21.9291 24 19.395 24H4.605C2.07047 24 0 21.783 0 19.0697V4.9303C0 2.22247 2.07609 0 4.605 0ZM11.5228 15.0935L7.81125 10.8925C7.56234 10.6105 7.57359 10.1653 7.83703 9.89824C7.96406 9.76975 8.12672 9.7055 8.28844 9.7055V9.70199H15.7116C16.0763 9.70199 16.372 10.0187 16.372 10.4092C16.372 10.6235 16.2825 10.8157 16.1414 10.9457L12.4772 15.0935C12.2283 15.3761 11.812 15.3882 11.5486 15.1211L11.5228 15.0935ZM19.395 2.26313H4.605C3.23109 2.26313 2.11359 3.45969 2.11359 4.9303V19.0697C2.11359 20.5343 3.23719 21.7369 4.605 21.7369H19.395C20.7623 21.7369 21.8864 20.5333 21.8864 19.0697V4.9303C21.8864 3.46571 20.7628 2.26313 19.395 2.26313Z" fill="white"/>
+  // </svg>
+  // `,
+  //     attributes: { class: 'component-select', 'data-component-id': '6' }
+  //   },
   // Number Input Component
   {
     id: '8',
     type: 'Number',
-    label: 'Number Input',
+    label: 'Number',
     category: 'Basic',
     content: {
       tagName: 'input',
@@ -1496,7 +1877,10 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 9L12 5L16 9M16 15L12 19L8 15" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 9L12 5L16 9M16 15L12 19L8 15" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'value',
@@ -1705,7 +2089,7 @@ export const components: ComponentConfig[] = [
   {
     id: '9',
     type: 'mui-link',
-    label: 'MUI Link',
+    label: 'Link',
     category: 'Basic',
     content: {
       tagName: 'a',
@@ -1720,7 +2104,11 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 18C5.17157 18 3.75736 18 2.87868 17.1213C2 16.2426 2 14.8284 2 12C2 9.17157 2 7.75736 2.87868 6.87868C3.75736 6 5.17157 6 8 6C10.8284 6 12.2426 6 13.1213 6.87868C14 7.75736 14 9.17157 14 12" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 12C10 14.8284 10 16.2426 10.8787 17.1213C11.7574 18 13.1716 18 16 18C18.8284 18 20.2426 18 21.1213 17.1213C22 16.2426 22 14.8284 22 12C22 9.17157 22 7.75736 21.1213 6.87868C20.2426 6 18.8284 6 16 6" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    icon: `<svg width="22" height="14" viewBox="0 0 22 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M7 13C4.17157 13 2.75736 13 1.87868 12.1213C1 11.2426 1 9.8284 1 7C1 4.17157 1 2.75736 1.87868 1.87868C2.75736 1 4.17157 1 7 1C9.8284 1 11.2426 1 12.1213 1.87868C13 2.75736 13 4.17157 13 7" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 7C9 9.8284 9 11.2426 9.8787 12.1213C10.7574 13 12.1716 13 15 13C17.8284 13 19.2426 13 20.1213 12.1213C21 11.2426 21 9.8284 21 7C21 4.17157 21 2.75736 20.1213 1.87868C19.2426 1 17.8284 1 15 1" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'href',
@@ -1861,7 +2249,7 @@ export const components: ComponentConfig[] = [
   {
     id: '10',
     type: 'mui-download',
-    label: 'MUI Download',
+    label: 'Download',
     category: 'Basic',
     content: {
       tagName: 'div',
@@ -1881,7 +2269,10 @@ export const components: ComponentConfig[] = [
       droppable: false
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 9L3 5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3L19 3C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5L21 9M7 16L12 21M12 21L17 16M12 21L12 9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 9L3 5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3L19 3C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5L21 9M7 16L12 21M12 21L17 16M12 21L12 9" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'buttonText',
@@ -2061,7 +2452,7 @@ export const components: ComponentConfig[] = [
   {
     id: '11',
     type: 'mui-upload',
-    label: 'MUI Upload',
+    label: 'Upload',
     category: 'Basic',
     content: {
       tagName: 'div',
@@ -2104,7 +2495,10 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 15L3 19C3 19.5304 3.21071 20.0391 3.58579 20.4142C3.96086 20.7893 4.46957 21 5 21L19 21C19.5304 21 20.0391 20.7893 20.4142 20.4142C20.7893 20.0391 21 19.5304 21 19L21 15M7 8L12 3M12 3L17 8M12 3L12 15" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 9L3 5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3L19 3C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5L21 9M7 16L12 21M12 21L17 16M12 21L12 9" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'buttonText',
@@ -2317,9 +2711,15 @@ export const components: ComponentConfig[] = [
   {
     id: 'view-document',
     type: 'view-document',
-    label: 'View Document',
+    label: 'View Doc',
     category: 'Basic',
-    icon: '<svg viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H14V8H18V20Z"/></svg>',
+    icon: `<svg width="20" height="22" viewBox="0 0 20 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6 11H7M14 11H10" stroke="white" stroke-linecap="round"/>
+<path d="M14 7H13M10 7H6" stroke="white" stroke-linecap="round"/>
+<path d="M6 15H11" stroke="white" stroke-linecap="round"/>
+<path d="M1 13V9C1 5.22876 1 3.34315 2.17157 2.17157C3.34315 1 5.22876 1 9 1H11C14.7712 1 16.6569 1 17.8284 2.17157C18.4816 2.82476 18.7706 3.69989 18.8985 5M19 9V13C19 16.7712 19 18.6569 17.8284 19.8284C16.6569 21 14.7712 21 11 21H9C5.22876 21 3.34315 21 2.17157 19.8284C1.51839 19.1752 1.22937 18.3001 1.10149 17" stroke="white" stroke-linecap="round"/>
+</svg>
+`,
     content: {
       tagName: 'div',
       attributes: { class: 'view-document' },
@@ -2827,993 +3227,6 @@ export const components: ComponentConfig[] = [
       sectors: []
     }
   },
-  // {
-  //   id: 'grid',
-  //   type: 'grid',
-  //   label: 'Grid',
-  //   category: 'Layout',
-  //   content: {
-  //     tagName: 'div',
-  //     attributes: {
-  //       class: 'mui-grid-wrapper',
-  //       'data-component-id': 'grid'
-  //     },
-  //     components: [
-  //       {
-  //         type: 'grid-cell',
-  //         tagName: 'div',
-  //         attributes: {
-  //           class: 'mui-grid-cell',
-  //           'data-cell-id': 'cell-1'
-  //         },
-  //         content: 'Cell 1',
-  //         draggable: true,
-  //         droppable: true,
-  //         editable: true,
-  //         selectable: true
-  //       }
-  //     ],
-  //     droppable: true,
-  //     editable: true,
-  //     selectable: true
-  //   },
-  //   block: true,
-  //   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><rect x="6" y="6" width="6" height="6" rx="1" stroke="#ffffff" stroke-width="2"/><rect x="12" y="12" width="6" height="6" rx="1" stroke="#ffffff" stroke-width="2"/></svg>',
-  //   traits: [
-  //     {
-  //       id: 'columns',
-  //       name: 'columns',
-  //       type: 'number',
-  //       label: 'Columns',
-  //       min: 1,
-  //       max: 12,
-  //       value: 2,
-  //       changeProp: true
-  //     },
-  //     {
-  //       id: 'rows',
-  //       name: 'rows',
-  //       type: 'number',
-  //       label: 'Rows',
-  //       min: 1,
-  //       max: 12,
-  //       value: 2,
-  //       changeProp: true
-  //     },
-  //     {
-  //       id: 'spacing',
-  //       name: 'spacing',
-  //       type: 'number',
-  //       label: 'Spacing',
-  //       min: 0,
-  //       max: 32,
-  //       value: 16,
-  //       changeProp: true
-  //     },
-  //     {
-  //       id: 'cells',
-  //       name: 'cells',
-  //       type: 'number',
-  //       label: 'Number of Cells',
-  //       min: 0,
-  //       value: 1,
-  //       changeProp: true
-  //     },
-  //     {
-  //       id: 'addCell',
-  //       name: 'addCell',
-  //       label: 'Add Cell',
-  //       type: 'button',
-  //       command: 'add-grid-cell'
-  //     },
-  //     {
-  //       id: 'removeCell',
-  //       name: 'removeCell',
-  //       label: 'Remove Cell',
-  //       type: 'button',
-  //       command: 'remove-grid-cell'
-  //     }
-  //   ],
-  //   styles: `
-  //   .mui-grid-wrapper {
-  //     display: grid;
-  //     grid-template-columns: var(--grid-template-columns, repeat(2, 1fr));
-  //     grid-template-rows: var(--grid-template-rows, repeat(2, 1fr));
-  //     gap: var(--spacing, 16px);
-  //     padding: var(--padding, 16px);
-  //     background-color: #121212;
-  //     border-radius: 8px;
-  //     min-height: 120px;
-  //     width: 100%;
-  //     box-sizing: border-box;
-  //     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  //     font-family: 'Roboto', sans-serif;
-  //   }
-  //   .mui-grid-cell {
-  //     background-color: #3D3AB8;
-  //     color: #ffffff;
-  //     padding: 16px;
-  //     border-radius: 4px;
-  //     min-height: 80px;
-  //     box-sizing: border-box;
-  //     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  //     transition: transform 0.2s, box-shadow 0.2s;
-  //   }
-  //   .mui-grid-cell:hover {
-  //     transform: translateY(-2px);
-  //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-  //   }
-  //   .mui-grid-cell:empty::before {
-  //     content: 'Drag components here';
-  //     color: #b0b0ff;
-  //     font-size: 14px;
-  //     display: flex;
-  //     align-items: center;
-  //     justify-content: center;
-  //     height: 100%;
-  //   }
-  //   @media (max-width: 600px) {
-  //     .mui-grid-wrapper {
-  //       grid-template-columns: repeat(1, 1fr);
-  //     }
-  //   }
-  // `,
-  //   styleConfig: {
-  //     sectors: [
-  //       {
-  //         id: 'grid-styles',
-  //         name: 'Grid Styles',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'spacing',
-  //             name: 'Spacing',
-  //             property: 'gap',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 16
-  //           },
-  //           {
-  //             id: 'padding',
-  //             name: 'Padding',
-  //             property: 'padding',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 16
-  //           },
-  //           {
-  //             id: 'background-color',
-  //             name: 'Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: '#121212'
-  //           },
-  //           {
-  //             id: 'border-radius',
-  //             name: 'Border Radius',
-  //             property: 'border-radius',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 8
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'grid-layout',
-  //         name: 'Grid Layout',
-  //         open: false,
-  //         properties: [
-  //           {
-  //             id: 'justify-items',
-  //             name: 'Justify Items',
-  //             property: 'justify-items',
-  //             type: 'select',
-  //             options: [
-  //               { id: 'start', name: 'Start', value: 'start' },
-  //               { id: 'center', name: 'Center', value: 'center' },
-  //               { id: 'end', name: 'End', value: 'end' },
-  //               { id: 'stretch', name: 'Stretch', value: 'stretch' }
-  //             ],
-  //             default: 'stretch'
-  //           },
-  //           {
-  //             id: 'align-items',
-  //             name: 'Align Items',
-  //             property: 'align-items',
-  //             type: 'select',
-  //             options: [
-  //               { id: 'start', name: 'Start', value: 'start' },
-  //               { id: 'center', name: 'Center', value: 'center' },
-  //               { id: 'end', name: 'End', value: 'end' },
-  //               { id: 'stretch', name: 'Stretch', value: 'stretch' }
-  //             ],
-  //             default: 'stretch'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'cell-styles',
-  //         name: 'Cell Styles',
-  //         open: false,
-  //         properties: [
-  //           {
-  //             id: 'cell-background-color',
-  //             name: 'Cell Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: '#3D3AB8',
-  //             selector: '.mui-grid-cell'
-  //           },
-  //           {
-  //             id: 'cell-padding',
-  //             name: 'Cell Padding',
-  //             property: 'padding',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 16,
-  //             selector: '.mui-grid-cell'
-  //           },
-  //           {
-  //             id: 'cell-border-radius',
-  //             name: 'Cell Border Radius',
-  //             property: 'border-radius',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 4,
-  //             selector: '.mui-grid-cell'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   },
-  //   script: `
-  //   let cellCounter = 1;
-  //   function updateGrid(model) {
-  //     console.log('updateGrid called:', model.changed);
-  //     const wrapper = model.getEl();
-  //     if (!wrapper) {
-  //       console.error('Wrapper element not found');
-  //       return;
-  //     }
-  //     const columns = parseInt(model.getTrait('columns')?.getValue() || '2');
-  //     const rows = parseInt(model.getTrait('rows')?.getValue() || '2');
-  //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
-  //     const cells = parseInt(model.getTrait('cells')?.getValue() || '0');
-  //     console.log('Grid config:', { columns, rows, spacing, cells });
-  //     wrapper.style.gridTemplateColumns = \`repeat(\${columns}, 1fr)\`;
-  //     wrapper.style.gridTemplateRows = \`repeat(\${rows}, 1fr)\`;
-  //     wrapper.style.gap = \`\${spacing}px\`;
-  //     const currentCells = model.find('.mui-grid-cell').length;
-  //     console.log('Current cells:', currentCells);
-  //     if (cells > currentCells) {
-  //       for (let i = currentCells; i < cells; i++) {
-  //         cellCounter++;
-  //         model.append({
-  //           type: 'grid-cell',
-  //           tagName: 'div',
-  //           attributes: {
-  //             class: 'mui-grid-cell',
-  //             'data-cell-id': \`cell-\${cellCounter}\`
-  //           },
-  //           content: \`Cell \${cellCounter}\`,
-  //           draggable: true,
-  //           droppable: true,
-  //           editable: true,
-  //           selectable: true
-  //         });
-  //         console.log('Added cell:', cellCounter);
-  //       }
-  //     } else if (cells < currentCells) {
-  //       const cellsToRemove = model.find('.mui-grid-cell').slice(cells);
-  //       cellsToRemove.forEach(cell => cell.remove());
-  //       console.log('Removed cells:', currentCells - cells);
-  //     }
-  //   }
-  //   function addGridCell({ component, editor }) {
-  //     console.log('add-grid-cell command triggered');
-  //     if (!component || component.get('type') !== 'grid') {
-  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
-  //       return;
-  //     }
-  //     const cellsTrait = component.getTrait('cells');
-  //     const currentCells = parseInt(cellsTrait.getValue() || '0');
-  //     cellsTrait.setValue(currentCells + 1);
-  //     console.log('Incremented cells to:', currentCells + 1);
-  //     updateGrid(component);
-  //     editor.Modal.open({ title: 'Success', content: 'Cell added successfully!' });
-  //   }
-  //   function removeGridCell({ component, editor }) {
-  //     console.log('remove-grid-cell command triggered');
-  //     if (!component || component.get('type') !== 'grid') {
-  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
-  //       return;
-  //     }
-  //     const cellsTrait = component.getTrait('cells');
-  //     const currentCells = parseInt(cellsTrait.getValue() || '0');
-  //     if (currentCells === 0) {
-  //       editor.Modal.open({ title: 'Warning', content: 'No cells to remove.' });
-  //       return;
-  //     }
-  //     cellsTrait.setValue(currentCells - 1);
-  //     console.log('Decremented cells to:', currentCells - 1);
-  //     updateGrid(component);
-  //     editor.Modal.open({ title: 'Success', content: 'Cell removed successfully!' });
-  //   }
-  //   editor.Components.addType('grid-cell', {
-  //     model: {
-  //       defaults: {
-  //         type: 'grid-cell',
-  //         tagName: 'div',
-  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
-  //         draggable: true,
-  //         droppable: true,
-  //         editable: true,
-  //         selectable: true,
-  //         styles: \`
-  //           .mui-grid-cell {
-  //             background-color: #3D3AB8;
-  //             color: #ffffff;
-  //             padding: 16px;
-  //             border-radius: 4px;
-  //             min-height: 80px;
-  //             box-sizing: border-box;
-  //             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  //           }
-  //         \`
-  //       }
-  //     }
-  //   });
-  //   editor.Commands.add('add-grid-cell', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       addGridCell({ component, editor });
-  //     }
-  //   });
-  //   editor.Commands.add('remove-grid-cell', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       removeGridCell({ component, editor });
-  //     }
-  //   });
-  //   if (model && model.getEl()) {
-  //     console.log('Initial updateGrid call');
-  //     updateGrid(model);
-  //   }
-  //   model.on('change:columns change:rows change:spacing change:cells', () => {
-  //     console.log('Trait changed, updating grid');
-  //     updateGrid(model);
-  //   });
-  // `
-  // },
-  // {
-  //   id: 'row',
-  //   type: 'row',
-  //   label: 'MUI Row',
-  //   category: 'Layout',
-  //   content: {
-  //     tagName: 'div',
-  //     attributes: {
-  //       class: 'mui-row-wrapper',
-  //       'data-component-id': 'row'
-  //     },
-  //     components: [
-  //       {
-  //         type: 'row-column',
-  //         tagName: 'div',
-  //         attributes: {
-  //           class: 'mui-row-column',
-  //           'data-column-id': 'column-1'
-  //         },
-  //         content: 'Column 1',
-  //         draggable: true,
-  //         droppable: true,
-  //         editable: true,
-  //         selectable: true
-  //       }
-  //     ],
-  //     droppable: true,
-  //     editable: true,
-  //     selectable: true
-  //   },
-  //   block: true,
-  //   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><path d="M2 12H22" stroke="#ffffff" stroke-width="2"/></svg>',
-  //   traits: [
-  //     {
-  //       id: 'columns',
-  //       name: 'columns',
-  //       type: 'number',
-  //       label: 'Number of Columns',
-  //       min: 1,
-  //       max: 12,
-  //       value: 1,
-  //       changeProp: true
-  //     },
-  //     {
-  //       id: 'spacing',
-  //       name: 'spacing',
-  //       type: 'number',
-  //       label: 'Spacing',
-  //       min: 0,
-  //       max: 32,
-  //       value: 16,
-  //       changeProp: true
-  //     },
-  //     {
-  //       id: 'scrollable',
-  //       name: 'scrollable',
-  //       type: 'checkbox',
-  //       label: 'Scrollable',
-  //       value: false,
-  //       changeProp: true
-  //     },
-  //     {
-  //       id: 'addColumn',
-  //       name: 'addColumn',
-  //       label: 'Add Column',
-  //       type: 'button',
-  //       command: 'add-row-column'
-  //     },
-  //     {
-  //       id: 'removeColumn',
-  //       name: 'removeColumn',
-  //       label: 'Remove Column',
-  //       type: 'button',
-  //       command: 'remove-row-column'
-  //     }
-  //   ],
-  //   styles: `
-  //   .mui-row-wrapper {
-  //     display: flex;
-  //     flex-direction: column;
-  //     flex-wrap: nowrap;
-  //     gap: var(--spacing, 16px);
-  //     padding: 16px;
-  //     background-color: #121212;
-  //     border-radius: 8px;
-  //     min-height: 120px;
-  //     width: 100%;
-  //     box-sizing: border-box;
-  //     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  //     font-family: 'Roboto', sans-serif;
-  //     overflow-y: var(--scrollable, hidden);
-  //   }
-  //   .mui-row-column {
-  //     background-color: #3D3AB8;
-  //     color: #ffffff;
-  //     padding: 16px;
-  //     border-radius: 4px;
-  //     min-height: 80px;
-  //     box-sizing: border-box;
-  //     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  //     transition: transform 0.2s, box-shadow 0.2s;
-  //   }
-  //   .mui-row-column:hover {
-  //     transform: translateY(-2px);
-  //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-  //   }
-  //   .mui-row-column:empty::before {
-  //     content: 'Drag components here';
-  //     color: #b0b0ff;
-  //     font-size: 14px;
-  //     display: flex;
-  //     align-items: center;
-  //     justify-content: center;
-  //     height: 100%;
-  //   }
-  //   @media (max-width: 600px) {
-  //     .mui-row-wrapper {
-  //       gap: calc(var(--spacing, 16px) / 2);
-  //     }
-  //   }
-  // `,
-  //   styleConfig: {
-  //     sectors: [
-  //       {
-  //         id: 'row-styles',
-  //         name: 'Row Styles',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'spacing',
-  //             name: 'Spacing',
-  //             property: 'gap',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 16
-  //           },
-  //           {
-  //             id: 'padding',
-  //             name: 'Padding',
-  //             property: 'padding',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 16
-  //           },
-  //           {
-  //             id: 'background-color',
-  //             name: 'Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: '#121212'
-  //           },
-  //           {
-  //             id: 'border-radius',
-  //             name: 'Border Radius',
-  //             property: 'border-radius',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 8
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'column-styles',
-  //         name: 'Column Styles',
-  //         open: false,
-  //         properties: [
-  //           {
-  //             id: 'column-background-color',
-  //             name: 'Column Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: '#3D3AB8',
-  //             selector: '.mui-row-column'
-  //           },
-  //           {
-  //             id: 'column-padding',
-  //             name: 'Column Padding',
-  //             property: 'padding',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 16,
-  //             selector: '.mui-row-column'
-  //           },
-  //           {
-  //             id: 'column-border-radius',
-  //             name: 'Column Border Radius',
-  //             property: 'border-radius',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 4,
-  //             selector: '.mui-row-column'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   },
-  //   script: `
-  //   let columnCounter = 1;
-  //   function updateRow(model) {
-  //     console.log('updateRow called:', model.changed);
-  //     const wrapper = model.getEl();
-  //     if (!wrapper) {
-  //       console.error('Wrapper element not found');
-  //       return;
-  //     }
-  //     const columns = parseInt(model.getTrait('columns')?.getValue() || '1');
-  //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
-  //     const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-  //     console.log('Row config:', { columns, spacing, scrollable });
-  //     wrapper.style.gap = \`\${spacing}px\`;
-  //     wrapper.style.overflowY = scrollable;
-  //     const currentColumns = model.find('.mui-row-column').length;
-  //     console.log('Current columns:', currentColumns);
-  //     if (columns > currentColumns) {
-  //       for (let i = currentColumns; i < columns; i++) {
-  //         columnCounter++;
-  //         model.append({
-  //           type: 'row-column',
-  //           tagName: 'div',
-  //           attributes: {
-  //             class: 'mui-row-column',
-  //             'data-column-id': \`column-\${columnCounter}\`
-  //           },
-  //           content: \`Column \${columnCounter}\`,
-  //           draggable: true,
-  //           droppable: true,
-  //           editable: true,
-  //           selectable: true
-  //         });
-  //         console.log('Added column:', columnCounter);
-  //       }
-  //     } else if (columns < currentColumns) {
-  //       const columnsToRemove = model.find('.mui-row-column').slice(columns);
-  //       columnsToRemove.forEach(col => col.remove());
-  //       console.log('Removed columns:', currentColumns - columns);
-  //     }
-  //   }
-  //   function addRowColumn({ component, editor }) {
-  //     console.log('add-row-column command triggered');
-  //     if (!component || component.get('type') !== 'row') {
-  //       editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
-  //       return;
-  //     }
-  //     const columnsTrait = component.getTrait('columns');
-  //     const currentColumns = parseInt(columnsTrait.getValue() || '0');
-  //     columnsTrait.setValue(currentColumns + 1);
-  //     console.log('Incremented columns to:', currentColumns + 1);
-  //     updateRow(component);
-  //     editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
-  //   }
-  //   function removeRowColumn({ component, editor }) {
-  //     console.log('remove-row-column command triggered');
-  //     if (!component || component.get('type') !== 'row') {
-  //       editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
-  //       return;
-  //     }
-  //     const columnsTrait = component.getTrait('columns');
-  //     const currentColumns = parseInt(columnsTrait.getValue() || '0');
-  //     if (currentColumns === 0) {
-  //       editor.Modal.open({ title: 'Warning', content: 'No columns to remove.' });
-  //       return;
-  //     }
-  //     columnsTrait.setValue(currentColumns - 1);
-  //     console.log('Decremented columns to:', currentColumns - 1);
-  //     updateRow(component);
-  //     editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
-  //   }
-  //   editor.Components.addType('row-column', {
-  //     model: {
-  //       defaults: {
-  //         type: 'row-column',
-  //         tagName: 'div',
-  //         attributes: { class: 'mui-row-column', 'data-column-id': '' },
-  //         draggable: true,
-  //         droppable: true,
-  //         editable: true,
-  //         selectable: true,
-  //         styles: \`
-  //           .mui-row-column {
-  //             background-color: #3D3AB8;
-  //             color: #ffffff;
-  //             padding: 16px;
-  //             border-radius: 4px;
-  //             min-height: 80px;
-  //             box-sizing: border-box;
-  //             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  //           }
-  //         \`
-  //       }
-  //     }
-  //   });
-  //   editor.Commands.add('add-row-column', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       addRowColumn({ component, editor });
-  //     }
-  //   });
-  //   editor.Commands.add('remove-row-column', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       removeRowColumn({ component, editor });
-  //     }
-  //   });
-  //   if (model && model.getEl()) {
-  //     console.log('Initial updateRow call');
-  //     updateRow(model);
-  //   }
-  //   model.on('change:columns change:spacing change:scrollable', () => {
-  //     console.log('Trait changed, updating row');
-  //     updateRow(model);
-  //   });
-  // `
-  // },
-  // {
-  //   id: 'column',
-  //   type: 'column',
-  //   label: 'MUI Column',
-  //   category: 'Layout',
-  //   content: {
-  //     tagName: 'div',
-  //     attributes: {
-  //       class: 'mui-column-wrapper',
-  //       'data-component-id': 'column'
-  //     },
-  //     components: [
-  //       {
-  //         type: 'column-subcolumn',
-  //         tagName: 'div',
-  //         attributes: {
-  //           class: 'mui-column-subcolumn',
-  //           'data-subcolumn-id': 'subcolumn-1'
-  //         },
-  //         content: 'Sub-Column 1',
-  //         draggable: true,
-  //         droppable: true,
-  //         editable: true,
-  //         selectable: true
-  //       }
-  //     ],
-  //     droppable: true,
-  //     editable: true,
-  //     selectable: true
-  //   },
-  //   block: true,
-  //   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="2" stroke="#ffffff" stroke-width="2"/><path d="M12 2V22" stroke="#ffffff" stroke-width="2"/></svg>',
-  //   traits: [
-  //     {
-  //       id: 'subcolumns',
-  //       name: 'subcolumns',
-  //       type: 'number',
-  //       label: 'Number of Sub-Columns',
-  //       min: 1,
-  //       max: 12,
-  //       value: 1,
-  //       changeProp: true
-  //     },
-  //     {
-  //       id: 'spacing',
-  //       name: 'spacing',
-  //       type: 'number',
-  //       label: 'Spacing',
-  //       min: 0,
-  //       max: 32,
-  //       value: 16,
-  //       changeProp: true
-  //     },
-  //     {
-  //       id: 'scrollable',
-  //       name: 'scrollable',
-  //       type: 'checkbox',
-  //       label: 'Scrollable',
-  //       value: false,
-  //       changeProp: true
-  //     },
-  //     {
-  //       id: 'addSubcolumn',
-  //       name: 'addSubcolumn',
-  //       label: 'Add Sub-Column',
-  //       type: 'button',
-  //       command: 'add-column-subcolumn'
-  //     },
-  //     {
-  //       id: 'removeSubcolumn',
-  //       name: 'removeSubcolumn',
-  //       label: 'Remove Sub-Column',
-  //       type: 'button',
-  //       command: 'remove-column-subcolumn'
-  //     }
-  //   ],
-  //   styles: `
-  //   .mui-column-wrapper {
-  //     display: flex;
-  //     flex-direction: row;
-  //     flex-wrap: nowrap;
-  //     gap: var(--spacing, 16px);
-  //     padding: 16px;
-  //     background-color: #121212;
-  //     border-radius: 8px;
-  //     min-height: 120px;
-  //     width: 100%;
-  //     box-sizing: border-box;
-  //     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  //     font-family: 'Roboto', sans-serif;
-  //     overflow-x: var(--scrollable, hidden);
-  //   }
-  //   .mui-column-subcolumn {
-  //     background-color: #3D3AB8;
-  //     color: #ffffff;
-  //     padding: 16px;
-  //     border-radius: 4px;
-  //     min-height: 80px;
-  //     box-sizing: border-box;
-  //     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  //     transition: transform 0.2s, box-shadow 0.2s;
-  //     flex: 1;
-  //   }
-  //   .mui-column-subcolumn:hover {
-  //     transform: translateY(-2px);
-  //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-  //   }
-  //   .mui-column-subcolumn:empty::before {
-  //     content: 'Drag components here';
-  //     color: #b0b0ff;
-  //     font-size: 14px;
-  //     display: flex;
-  //     align-items: center;
-  //     justify-content: center;
-  //     height: 100%;
-  //   }
-  //   @media (max-width: 600px) {
-  //     .mui-column-wrapper {
-  //       flex-direction: column;
-  //       gap: calc(var(--spacing, 16px) / 2);
-  //     }
-  //   }
-  // `,
-  //   styleConfig: {
-  //     sectors: [
-  //       {
-  //         id: 'column-styles',
-  //         name: 'Column Styles',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'spacing',
-  //             name: 'Spacing',
-  //             property: 'gap',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 16
-  //           },
-  //           {
-  //             id: 'padding',
-  //             name: 'Padding',
-  //             property: 'padding',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 16
-  //           },
-  //           {
-  //             id: 'background-color',
-  //             name: 'Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: '#121212'
-  //           },
-  //           {
-  //             id: 'border-radius',
-  //             name: 'Border Radius',
-  //             property: 'border-radius',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 8
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'subcolumn-styles',
-  //         name: 'Sub-Column Styles',
-  //         open: false,
-  //         properties: [
-  //           {
-  //             id: 'subcolumn-background-color',
-  //             name: 'Sub-Column Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: '#3D3AB8',
-  //             selector: '.mui-column-subcolumn'
-  //           },
-  //           {
-  //             id: 'subcolumn-padding',
-  //             name: 'Sub-Column Padding',
-  //             property: 'padding',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 16,
-  //             selector: '.mui-column-subcolumn'
-  //           },
-  //           {
-  //             id: 'subcolumn-border-radius',
-  //             name: 'Sub-Column Border Radius',
-  //             property: 'border-radius',
-  //             type: 'number',
-  //             units: ['px', 'rem'],
-  //             default: 4,
-  //             selector: '.mui-column-subcolumn'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   },
-  //   script: `
-  //   let subcolumnCounter = 1;
-  //   function updateColumn(model) {
-  //     console.log('updateColumn called:', model.changed);
-  //     const wrapper = model.getEl();
-  //     if (!wrapper) {
-  //       console.error('Wrapper element not found');
-  //       return;
-  //     }
-  //     const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '1');
-  //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
-  //     const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-  //     console.log('Column config:', { subcolumns, spacing, scrollable });
-  //     wrapper.style.gap = \`\${spacing}px\`;
-  //     wrapper.style.overflowX = scrollable;
-  //     const currentSubcolumns = model.find('.mui-column-subcolumn').length;
-  //     console.log('Current subcolumns:', currentSubcolumns);
-  //     if (subcolumns > currentSubcolumns) {
-  //       for (let i = currentSubcolumns; i < subcolumns; i++) {
-  //         subcolumnCounter++;
-  //         model.append({
-  //           type: 'column-subcolumn',
-  //           tagName: 'div',
-  //           attributes: {
-  //             class: 'mui-column-subcolumn',
-  //             'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`
-  //           },
-  //           content: \`Sub-Column \${subcolumnCounter}\`,
-  //           draggable: true,
-  //           droppable: true,
-  //           editable: true,
-  //           selectable: true
-  //         });
-  //         console.log('Added subcolumn:', subcolumnCounter);
-  //       }
-  //     } else if (subcolumns < currentSubcolumns) {
-  //       const subcolumnsToRemove = model.find('.mui-column-subcolumn').slice(subcolumns);
-  //       subcolumnsToRemove.forEach(subcol => subcol.remove());
-  //       console.log('Removed subcolumns:', currentSubcolumns - subcolumns);
-  //     }
-  //   }
-  //   function addColumnSubcolumn({ component, editor }) {
-  //     console.log('add-column-subcolumn command triggered');
-  //     if (!component || component.get('type') !== 'column') {
-  //       editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
-  //       return;
-  //     }
-  //     const subcolumnsTrait = component.getTrait('subcolumns');
-  //     const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
-  //     subcolumnsTrait.setValue(currentSubcolumns + 1);
-  //     console.log('Incremented subcolumns to:', currentSubcolumns + 1);
-  //     updateColumn(component);
-  //     editor.Modal.open({ title: 'Success', content: 'Sub-Column added successfully!' });
-  //   }
-  //   function removeColumnSubcolumn({ component, editor }) {
-  //     console.log('remove-column-subcolumn command triggered');
-  //     if (!component || component.get('type') !== 'column') {
-  //       editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
-  //       return;
-  //     }
-  //     const subcolumnsTrait = component.getTrait('subcolumns');
-  //     const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
-  //     if (currentSubcolumns === 0) {
-  //       editor.Modal.open({ title: 'Warning', content: 'No sub-columns to remove.' });
-  //       return;
-  //     }
-  //     subcolumnsTrait.setValue(currentSubcolumns - 1);
-  //     console.log('Decremented subcolumns to:', currentSubcolumns - 1);
-  //     updateColumn(component);
-  //     editor.Modal.open({ title: 'Success', content: 'Sub-Column removed successfully!' });
-  //   }
-  //   editor.Components.addType('column-subcolumn', {
-  //     model: {
-  //       defaults: {
-  //         type: 'column-subcolumn',
-  //         tagName: 'div',
-  //         attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': '' },
-  //         draggable: true,
-  //         droppable: true,
-  //         editable: true,
-  //         selectable: true,
-  //         styles: \`
-  //           .mui-column-subcolumn {
-  //             background-color: #3D3AB8;
-  //             color: #ffffff;
-  //             padding: 16px;
-  //             border-radius: 4px;
-  //             min-height: 80px;
-  //             box-sizing: border-box;
-  //             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  //             flex: 1;
-  //           }
-  //         \`
-  //       }
-  //     }
-  //   });
-  //   editor.Commands.add('add-column-subcolumn', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       addColumnSubcolumn({ component, editor });
-  //     }
-  //   });
-  //   editor.Commands.add('remove-column-subcolumn', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       removeColumnSubcolumn({ component, editor });
-  //     }
-  //   });
-  //   if (model && model.getEl()) {
-  //     console.log('Initial updateColumn call');
-  //     updateColumn(model);
-  //   }
-  //   model.on('change:subcolumns change:spacing change:scrollable', () => {
-  //     console.log('Trait changed, updating column');
-  //     updateColumn(model);
-  //   });
-  // `
-  // },
   {
     id: 'chart',
     type: 'chart',
@@ -3830,7 +3243,10 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 21H21V3H3V21Z" stroke="white" stroke-width="2"/><path d="M7 15V9" stroke="white" stroke-width="2"/><path d="M12 15V6" stroke="white" stroke-width="2"/><path d="M17 15V12" stroke="white" stroke-width="2"/></svg>',
+    icon: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.76 19.24L11.56 10.6L16.36 15.4L23.08 3.88M1 1V25H25" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'chart-type',
@@ -4394,7 +3810,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm2 2h10v2H7V7zm0 4h10v2H7v-2zm0 4h10v2H7v-2z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 18.385V5.615C4 5.171 4.15833 4.791 4.475 4.475C4.791 4.15833 5.171 4 5.615 4H18.385C18.829 4 19.209 4.15833 19.525 4.475C19.8417 4.791 20 5.171 20 5.615V18.385C20 18.829 19.8417 19.209 19.525 19.525C19.209 19.8417 18.829 20 18.385 20H5.615C5.171 20 4.791 19.8417 4.475 19.525C4.15833 19.209 4 18.829 4 18.385ZM5 9.154H19V5.615C19 5.43567 18.9423 5.28833 18.827 5.173C18.7117 5.05767 18.5643 5 18.385 5H5.615C5.43567 5 5.28833 5.05767 5.173 5.173C5.05767 5.28833 5 5.43567 5 5.615V9.154ZM9.998 14.077H14.002V10.154H9.998V14.077ZM9.998 19H14.002V15.077H9.998V19ZM5 14.077H8.998V10.154H5V14.077ZM15.002 14.077H19V10.154H15.002V14.077ZM5.615 19H8.998V15.077H5V18.385C5 18.5643 5.05767 18.7117 5.173 18.827C5.28833 18.9423 5.43567 19 5.615 19ZM15.002 19H18.385C18.5643 19 18.7117 18.9423 18.827 18.827C18.9423 18.7117 19 18.5643 19 18.385V15.077H15.002V19Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'columns',
@@ -4622,7 +4041,7 @@ export const components: ComponentConfig[] = [
   {
     id: 'circle-chart',
     type: 'circle-chart',
-    label: 'Circle Chart',
+    label: 'Pie-Chart',
     category: 'Data Visualization',
     content: {
       tagName: 'canvas',
@@ -4635,7 +4054,10 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="white" stroke-width="2"/><path d="M12 2V12L19.07 15.5" stroke="white" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M11.25 0V12.975L23.2103 16.563C23.676 15.4072 24 14.016 24 12.4282C24 5.56425 17.5898 0 11.25 0ZM9.75 2.25C4.52175 2.796 0 7.5195 0 13.125C0 19.131 4.869 24 10.875 24C15.2977 24 19.0973 21.3555 20.7968 17.5635L9.75 14.25V2.25Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'chart-type',
@@ -5121,7 +4543,7 @@ export const components: ComponentConfig[] = [
   {
     id: 'bar-chart',
     type: 'bar-chart',
-    label: 'Bar Chart',
+    label: 'BarChart',
     category: 'Data Visualization',
     content: {
       tagName: 'canvas',
@@ -5134,7 +4556,13 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="12" width="4" height="9" stroke="white" stroke-width="2"/><rect x="10" y="6" width="4" height="15" stroke="white" stroke-width="2"/><rect x="17" y="9" width="4" height="12" stroke="white" stroke-width="2"/><path d="M3 21H21" stroke="white" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M10 4H14V20H10V4Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 9H18V20H14V9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6 13H10V20H6V13Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 20H21" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'chart-type',
@@ -5640,7 +5068,7 @@ export const components: ComponentConfig[] = [
   {
     id: 'progress-bar',
     type: 'progress-bar',
-    label: 'Progress Bar',
+    label: 'Progress',
     category: 'Basic',
     content: {
       tagName: 'div',
@@ -5668,7 +5096,10 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="8" width="20" height="8" fill="#e0e0e0"/><rect x="2" y="8" width="12" height="8" fill="#4caf50"/></svg>',
+    icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.00002 18.777C7.12963 18.5796 6.2937 18.253 5.52002 17.808M12 1.22302C13.9882 1.67709 15.7633 2.79271 17.0347 4.38723C18.3061 5.98174 18.9985 7.96067 18.9985 10C18.9985 12.0394 18.3061 14.0183 17.0347 15.6128C15.7633 17.2073 13.9882 18.323 12 18.777M2.57902 15.093C2.03353 14.3005 1.61922 13.4253 1.35202 12.501M1.12402 8.50002C1.28402 7.55002 1.59202 6.65002 2.02402 5.82502L2.19302 5.52002M4.90702 2.57902C5.84268 1.93492 6.89234 1.47474 8.00002 1.22302" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'value',
@@ -5868,7 +5299,13 @@ export const components: ComponentConfig[] = [
     type: 'road-map',
     label: 'Road Map',
     category: 'Data Visualization',
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 4h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg>`,
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M16.5 10.5H18.3C19.4201 10.5 19.9802 10.5 20.408 10.718C20.7843 10.9097 21.0903 11.2157 21.282 11.592C21.5 12.0198 21.5 12.5799 21.5 13.7V17.3C21.5 18.4201 21.5 18.9802 21.282 19.408C21.0903 19.7843 20.7843 20.0903 20.408 20.282C19.9802 20.5 19.4201 20.5 18.3 20.5H5.7C4.5799 20.5 4.01984 20.5 3.59202 20.282C3.21569 20.0903 2.90973 19.7843 2.71799 19.408C2.5 18.9802 2.5 18.4201 2.5 17.3V13.7C2.5 12.5799 2.5 12.0198 2.71799 11.592C2.90973 11.2157 3.21569 10.9097 3.59202 10.718C4.01984 10.5 4.5799 10.5 5.7 10.5H7.5" stroke="white" stroke-linecap="round"/>
+<path d="M5.5 20.5L7.5 10.5M18.5 20.5L16.5 10.5" stroke="white" stroke-linecap="round"/>
+<path d="M12 17.5V15.5" stroke="white" stroke-linecap="round"/>
+<path d="M12 7.5V4C12 3.7643 12 3.64645 12.0732 3.57322C12.1464 3.5 12.2643 3.5 12.5 3.5H18.5L16.5 5.5L18.5 7.5H12ZM12 7.5V12" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'type',
@@ -6648,7 +6085,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM16 13H13V16H11V13H8V11H11V8H13V11H16V13Z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M21.6 0H15.6C14.9635 0 14.353 0.31607 13.9029 0.87868C13.4529 1.44129 13.2 2.20435 13.2 3V21C13.2 21.7957 13.4529 22.5587 13.9029 23.1213C14.353 23.6839 14.9635 24 15.6 24H21.6C22.2365 24 22.847 23.6839 23.2971 23.1213C23.7471 22.5587 24 21.7957 24 21V3C24 2.20435 23.7471 1.44129 23.2971 0.87868C22.847 0.31607 22.2365 0 21.6 0ZM21.6 21H15.6V3H21.6V21ZM10.8 3V21C10.8 21.7957 10.5471 22.5587 10.0971 23.1213C9.64697 23.6839 9.03652 24 8.4 24H1.2C0.88174 24 0.576515 23.842 0.351472 23.5607C0.126428 23.2794 0 22.8978 0 22.5C0 22.1022 0.126428 21.7206 0.351472 21.4393C0.576515 21.158 0.88174 21 1.2 21H8.4V13.5H2.4C2.08174 13.5 1.77652 13.342 1.55147 13.0607C1.32643 12.7794 1.2 12.3978 1.2 12C1.2 11.6022 1.32643 11.2206 1.55147 10.9393C1.77652 10.658 2.08174 10.5 2.4 10.5H8.4V3H1.2C0.88174 3 0.576515 2.84196 0.351472 2.56066C0.126428 2.27936 0 1.89782 0 1.5C0 1.10218 0.126428 0.720645 0.351472 0.43934C0.576515 0.158036 0.88174 0 1.2 0H8.4C9.03652 0 9.64697 0.31607 10.0971 0.87868C10.5471 1.44129 10.8 2.20435 10.8 3Z" fill="#EC1313"/>
+</svg>
+`,
     traits: [
       {
         id: 'label',
@@ -6829,7 +6269,7 @@ export const components: ComponentConfig[] = [
   {
     id: 'image-icon',
     type: 'image-icon',
-    label: 'Image Icon',
+    label: 'Icon',
     category: 'Decorative',
     content: {
       tagName: 'div',
@@ -6855,7 +6295,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M20.0409 0L12.0941 2.46463L3.95909 0C1.77248 0 0 2.91155 0 6.50005V17.5C0 21.0885 1.77248 24 3.95909 24L12.0941 21.7698L20.0409 24C22.2275 24 24 21.0885 24 17.5V6.50005C24 2.91155 22.2275 0 20.0409 0ZM14.8003 13.401L11.0279 17.6007C10.4015 18.2996 9.52952 18.2952 8.89252 17.592L8.93619 6.41022C9.56717 5.71136 10.3593 5.92387 10.9963 6.63149L14.7927 10.8597C15.4282 11.5629 15.4313 12.7021 14.8003 13.401Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'label',
@@ -7035,7 +6478,7 @@ export const components: ComponentConfig[] = [
   {
     id: 'password',
     type: 'password',
-    label: 'Password Field',
+    label: 'Password',
     category: 'Form',
     content: {
       tagName: 'div',
@@ -7079,7 +6522,13 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.9983 10V14M10.2659 11L13.73 13M13.7297 11L10.2656 13" stroke="white" stroke-linecap="round"/>
+<path d="M6.73265 10V14M5.00023 11L8.46433 13M8.4641 11L5 13" stroke="white" stroke-linecap="round"/>
+<path d="M17.2679 10V14M15.5354 11L18.9995 13M18.9993 11L15.5352 13" stroke="white" stroke-linecap="round"/>
+<path d="M22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C21.4816 5.82475 21.7706 6.69989 21.8985 8" stroke="white" stroke-linecap="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'label',
@@ -7227,7 +6676,7 @@ export const components: ComponentConfig[] = [
   {
     id: 'email',
     type: 'email',
-    label: 'Email Field',
+    label: 'Email Input',
     category: 'Form',
     content: {
       tagName: 'div',
@@ -7250,7 +6699,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" fill="white"/></svg>',
+    icon: `<svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M12 14.9688L0 4.37878V18H24V4.37878L12 14.9688ZM12.0012 11.7744L0 1.17722V0H24V1.17722L12.0012 11.7744Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'label',
@@ -7348,7 +6800,7 @@ export const components: ComponentConfig[] = [
   {
     id: 'phone',
     type: 'phone',
-    label: 'Phone Field',
+    label: 'Telephone Input',
     category: 'Form',
     content: {
       tagName: 'div',
@@ -7371,7 +6823,18 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.24 1.02l-2.2 2.2z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1.27396 3.94072C3.01237 2.88646 6.8401 1.00024 12 1.00024C17.1599 1.00024 20.9876 2.88646 22.726 3.94072C23.7251 4.54659 24.1355 5.69142 23.9609 6.75162L23.5032 9.531C23.2353 11.1572 21.704 12.247 20.101 11.9521L17.6354 11.4984C16.5887 11.3058 15.8888 10.2986 16.0637 9.23676L16.2935 7.84151C15.7061 7.49353 14.3714 6.90907 12 6.90907C9.62863 6.90907 8.29388 7.49353 7.70655 7.84151L7.93635 9.23676C8.11123 10.2986 7.41126 11.3058 6.36463 11.4984L3.89895 11.9521C2.29601 12.247 0.764683 11.1572 0.496841 9.531L0.0390735 6.75162C-0.135542 5.69142 0.274923 4.54659 1.27396 3.94072ZM12 2.96985C7.30768 2.96985 3.82761 4.68829 2.27451 5.63017C2.04751 5.76783 1.8986 6.06129 1.95897 6.42782L2.41674 9.2072C2.50602 9.74928 3.01646 10.1125 3.55077 10.0142L6.01645 9.56056L5.76984 8.06327C5.66906 7.45138 5.85834 6.69991 6.51793 6.26936C7.34118 5.73198 9.06148 4.93946 12 4.93946C14.9385 4.93946 16.6588 5.73198 17.4821 6.26936C18.1417 6.69991 18.3309 7.45138 18.2302 8.06327L17.9836 9.56056L20.4492 10.0142C20.9835 10.1125 21.494 9.74928 21.5833 9.2072L22.041 6.42782C22.1014 6.06129 21.9525 5.76783 21.7255 5.63017C20.1724 4.68829 16.6923 2.96985 12 2.96985Z" fill="white"/>
+<path d="M4 22.0002C4 21.448 4.44772 21.0002 5 21.0002H19C19.5523 21.0002 20 21.448 20 22.0002C20 22.5525 19.5523 23.0002 19 23.0002H5C4.44772 23.0002 4 22.5525 4 22.0002Z" fill="white"/>
+<path d="M2 18.0002C1.44772 18.0002 1 18.448 1 19.0002C1 19.5525 1.44772 20.0002 2 20.0002H4C4.55228 20.0002 5 19.5525 5 19.0002C5 18.448 4.55228 18.0002 4 18.0002H2Z" fill="white"/>
+<path d="M19 19.0002C19 18.448 19.4477 18.0002 20 18.0002H22C22.5523 18.0002 23 18.448 23 19.0002C23 19.5525 22.5523 20.0002 22 20.0002H20C19.4477 20.0002 19 19.5525 19 19.0002Z" fill="white"/>
+<path d="M17 15.0002C16.4477 15.0002 16 15.448 16 16.0002C16 16.5525 16.4477 17.0002 17 17.0002H19C19.5523 17.0002 20 16.5525 20 16.0002C20 15.448 19.5523 15.0002 19 15.0002H17Z" fill="white"/>
+<path d="M7 19.0002C7 18.448 7.44771 18.0002 8 18.0002H10C10.5523 18.0002 11 18.448 11 19.0002C11 19.5525 10.5523 20.0002 10 20.0002H8C7.44771 20.0002 7 19.5525 7 19.0002Z" fill="white"/>
+<path d="M5 15.0002C4.44772 15.0002 4 15.448 4 16.0002C4 16.5525 4.44772 17.0002 5 17.0002H7C7.55229 17.0002 8 16.5525 8 16.0002C8 15.448 7.55229 15.0002 7 15.0002H5Z" fill="white"/>
+<path d="M13 19.0002C13 18.448 13.4477 18.0002 14 18.0002H16C16.5523 18.0002 17 18.448 17 19.0002C17 19.5525 16.5523 20.0002 16 20.0002H14C13.4477 20.0002 13 19.5525 13 19.0002Z" fill="white"/>
+<path d="M11 15.0002C10.4477 15.0002 10 15.448 10 16.0002C10 16.5525 10.4477 17.0002 11 17.0002H13C13.5523 17.0002 14 16.5525 14 16.0002C14 15.448 13.5523 15.0002 13 15.0002H11Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'label',
@@ -7465,11 +6928,10 @@ export const components: ComponentConfig[] = [
     `,
     styleConfig: { sectors: [] }
   },
-  // Range Component
   {
     id: 'range',
     type: 'range',
-    label: 'Range Slider',
+    label: 'Range',
     category: 'Form',
     content: {
       tagName: 'div',
@@ -7488,141 +6950,358 @@ export const components: ComponentConfig[] = [
             id: 'range-input',
             min: '0',
             max: '100',
-            value: '50'
+            value: '50',
+            step: '1'
           }
+        },
+        {
+          tagName: 'div',
+          attributes: { class: 'range-progress' },
+          components: [
+            {
+              tagName: 'div',
+              attributes: { class: 'range-progress-bar' }
+            },
+            {
+              tagName: 'span',
+              attributes: { class: 'range-progress-text' },
+              content: '50%'
+            }
+          ]
         }
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 13H3v-2h18v2zm-6-8H9v6h6V5zm-2 4h-2V7h2v2zm-4 8h6v6H9v-6zm2 4h2v-2h-2v2z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M24 7.5C24 6.6 23.4 6 22.5 6H1.5C0.6 6 0 6.6 0 7.5V16.5C0 17.4 0.6 18 1.5 18H22.5C23.4 18 24 17.4 24 16.5V7.5ZM22.5 16.5H1.5V7.5H22.5V16.5Z" fill="white"/>
+<path d="M3 9H4.5V15H3V9Z" fill="white"/>
+</svg>`,
     traits: [
-      {
-        id: 'label',
-        name: 'label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Range'
-      },
       {
         id: 'min',
         name: 'min',
-        label: 'Min',
+        label: 'Min value',
         type: 'number',
         changeProp: true,
         value: 0
       },
       {
+        id: 'text',
+        name: 'text',
+        label: 'Text',
+        type: 'text',
+        changeProp: true,
+        value: 'Range'
+      },
+      {
         id: 'max',
         name: 'max',
-        label: 'Max',
+        label: 'Max value',
         type: 'number',
         changeProp: true,
         value: 100
       },
       {
+        id: 'color',
+        name: 'color',
+        label: 'Color',
+        type: 'color',
+        changeProp: true,
+        value: '#3182ce'
+      },
+      {
+        id: 'step',
+        name: 'step',
+        label: 'Step',
+        type: 'number',
+        changeProp: true,
+        value: 1,
+        min: 0.1
+      },
+      {
         id: 'value',
         name: 'value',
-        label: 'Default Value',
+        label: 'Default value',
         type: 'number',
         changeProp: true,
         value: 50
       },
       {
-        id: 'required',
-        name: 'required',
-        label: 'Required',
-        type: 'checkbox',
+        id: 'type',
+        name: 'type',
+        label: 'Type',
+        type: 'select',
         changeProp: true,
-        value: false
+        value: 'basic',
+        options: [
+          { id: 'basic', name: 'Basic', value: 'basic' },
+          { id: 'filled-text', name: 'Progress Bar', value: 'filled-text' }
+        ]
       }
     ],
     styles: `
-      .range-wrapper {
-        max-width: 300px;
-        padding: 16px;
-        background-color: #f7fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 4px;
-        text-align: left;
-      }
-      .range-label {
-        display: block;
-        font-size: 14px;
-        font-weight: bold;
-        color: #1a202c;
-        margin-bottom: 8px;
-      }
-      .range-input {
-        width: 100%;
-        padding: 0;
-      }
-      .range-input::-webkit-slider-thumb {
-        background: #3182ce;
-        cursor: pointer;
-      }
-      .range-input::-moz-range-thumb {
-        background: #3182ce;
-        cursor: pointer;
-      }
-    `,
+    .range-wrapper {
+      max-width: var(--max-width, 300px);
+      width: var(--width, 100%);
+      height: var(--height, auto);
+      min-width: var(--min-width, 150px);
+      min-height: var(--min-height, 50px);
+      max-height: var(--max-height, none);
+      padding: 16px;
+      background-color: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      text-align: left;
+      box-sizing: border-box;
+      position: relative;
+      --thumb-color: #3182ce;
+    }
+    .range-label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      color: #1a202c;
+      margin-bottom: 8px;
+    }
+    .range-input {
+      width: 100%;
+      padding: 0;
+      background: transparent;
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      appearance: none !important;
+      outline: none;
+    }
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none !important;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--thumb-color) !important;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      margin-top: -6px;
+    }
+    .range-input::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--thumb-color) !important;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .range-input::-webkit-slider-runnable-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+    }
+    .range-input::-moz-range-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+    }
+    .range-progress {
+      display: none;
+      position: relative;
+      height: 30px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .range-progress-bar {
+      height: 100%;
+      background: var(--thumb-color);
+      transition: width 0.2s ease;
+    }
+    .range-progress-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .range-wrapper.filled-text .range-progress {
+      display: block;
+    }
+    .range-wrapper.filled-text .range-input {
+      display: none;
+    }
+  `,
     script: `
-      function updateRangeField(model) {
-        console.log('updateRangeField called:', model.changed);
-        if (!model || !model.getEl()) {
-          console.error('No model or wrapper element');
-          return;
-        }
-        const wrapper = model.getEl();
-        const traits = model.getTraits();
-        try {
-          const labelEl = wrapper.querySelector('.range-label');
-          if (labelEl) {
-            const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Range';
-            labelEl.textContent = label;
-          }
-          const inputEl = wrapper.querySelector('.range-input');
-          if (inputEl) {
-            const min = traits.find(t => t.getName() === 'min')?.getValue() || 0;
-            const max = traits.find(t => t.getName() === 'max')?.getValue() || 100;
-            const value = traits.find(t => t.getName() === 'value')?.getValue() || 50;
-            const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-            inputEl.min = min;
-            inputEl.max = max;
-            inputEl.value = value;
-            inputEl.required = required;
-          }
-        } catch (e) {
-          console.error('Error updating range field:', e);
-        }
+    function updateRangeField(model) {
+      console.log('updateRangeField called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or wrapper element');
+        return;
       }
-      if (model && model.getEl()) {
-        updateRangeField(model);
-      } else {
-        console.error('Model or element not available');
+      const wrapper = model.getEl();
+      const traits = model.getTraits();
+      try {
+        // Обновление label
+        const labelEl = wrapper.querySelector('.range-label');
+        if (labelEl) {
+          const label = traits.find(t => t.getName() === 'text')?.getValue() || 'Range';
+          labelEl.textContent = label;
+        }
+        // Обновление input
+        const inputEl = wrapper.querySelector('.range-input');
+        if (inputEl) {
+          const min = parseFloat(traits.find(t => t.getName() === 'min')?.getValue() || 0);
+          const max = parseFloat(traits.find(t => t.getName() === 'max')?.getValue() || 100);
+          const step = parseFloat(traits.find(t => t.getName() === 'step')?.getValue() || 1);
+          const defaultValue = parseFloat(traits.find(t => t.getName() === 'value')?.getValue() || 50);
+          inputEl.setAttribute('type', 'range');
+          inputEl.min = min;
+          inputEl.max = max;
+          inputEl.step = step;
+          inputEl.value = Math.max(min, Math.min(max, defaultValue));
+          // Принудительное восстановление стилей
+          inputEl.style.width = '100%';
+          inputEl.style.padding = '0';
+          inputEl.style.background = 'transparent';
+          inputEl.style.webkitAppearance = 'none';
+          inputEl.style.mozAppearance = 'none';
+          inputEl.style.appearance = 'none';
+          // Обновление события input
+          const updateEvent = new Event('input', { bubbles: true });
+          inputEl.dispatchEvent(updateEvent);
+        }
+        // Обновление цвета
+        const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
+        wrapper.style.setProperty('--thumb-color', color);
+        // Принудительное обновление стилей для прогресс-бара и ползунка
+        const progressBar = wrapper.querySelector('.range-progress-bar');
+        if (progressBar) {
+          progressBar.style.background = color;
+        }
+        if (inputEl && model.get('type') === 'basic') {
+          // Принудительное обновление стилей ползунка
+          inputEl.style.display = 'none';
+          setTimeout(() => {
+            inputEl.style.display = 'block';
+            inputEl.style.background = 'transparent';
+            inputEl.style.webkitAppearance = 'none';
+            inputEl.style.mozAppearance = 'none';
+            inputEl.style.appearance = 'none';
+            const updateEvent = new Event('input', { bubbles: true });
+            inputEl.dispatchEvent(updateEvent);
+          }, 0);
+        }
+        // Обновление типа верстки
+        const type = traits.find(t => t.getName() === 'type')?.getValue() || 'basic';
+        wrapper.classList.remove('filled-text');
+        if (type === 'filled-text') {
+          wrapper.classList.add('filled-text');
+          const progressText = wrapper.querySelector('.range-progress-text');
+          if (inputEl && progressBar && progressText) {
+            const updateProgress = () => {
+              const min = parseFloat(inputEl.min) || 0;
+              const max = parseFloat(inputEl.max) || 100;
+              const value = parseFloat(inputEl.value) || defaultValue;
+              const percentage = ((value - min) / (max - min)) * 100;
+              progressBar.style.width = \`\${percentage}%\`;
+              progressBar.style.background = color;
+              progressText.textContent = \`\${Math.round(percentage)}%\`;
+            };
+            updateProgress();
+            inputEl.removeEventListener('input', updateProgress);
+            inputEl.addEventListener('input', updateProgress);
+          }
+        } else {
+          inputEl.style.display = 'block';
+        }
+        // Принудительное обновление DOM
+        wrapper.style.display = 'none';
+        setTimeout(() => wrapper.style.display = 'block', 0);
+      } catch (e) {
+        console.error('Error updating range field:', e);
       }
-      model.on('change', () => {
-        console.log('Model changed:', model.changed);
-        updateRangeField(model);
-      });
-    `,
-    styleConfig: { sectors: [] }
+    }
+    if (model && model.getEl()) {
+      updateRangeField(model);
+    } else {
+      console.error('Model or element not available');
+    }
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateRangeField(model);
+    });
+  `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 100,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 0,
+              units: ['px', '%', 'vh']
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              default: 150,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              default: 50,
+              units: ['px', '%', 'vh']
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 300,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: 0,
+              units: ['px', '%', 'vh']
+            }
+          ]
+        }
+      ]
+    }
   },
   // Radio Component
   {
     id: 'single-radio',
     type: 'single-radio',
-    label: 'Single Radio',
+    label: 'Radio',
     category: 'Form',
     content: {
       tagName: 'div',
-      attributes: { class: 'radio-wrapper' },
+      attributes: { class: 'radio-wrapper label-position-right' },
       components: [
-        {
-          tagName: 'label',
-          attributes: { class: 'radio-label', for: 'radio-input' },
-          content: 'Radio'
-        },
         {
           tagName: 'input',
           attributes: {
@@ -7630,11 +7309,19 @@ export const components: ComponentConfig[] = [
             class: 'radio-input',
             id: 'radio-input'
           }
+        },
+        {
+          tagName: 'label',
+          attributes: { class: 'radio-label', for: 'radio-input' },
+          content: 'Radio'
         }
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 22.5C6.21 22.5 1.5 17.79 1.5 12C1.5 6.21 6.21 1.5 12 1.5C17.79 1.5 22.5 6.21 22.5 12C22.5 17.79 17.79 22.5 12 22.5ZM12 3C7.035 3 3 7.035 3 12C3 16.965 7.035 21 12 21C16.965 21 21 16.965 21 12C21 7.035 16.965 3 12 3Z" fill="white"/>
+<path d="M12 18C15.3137 18 18 15.2727 18 12C18 8.72727 15.3137 6 12 6C8.68629 6 6 8.72727 6 12C6 15.2727 8.68629 18 12 18Z" fill="white"/>
+</svg>`,
     traits: [
       {
         id: 'label',
@@ -7653,54 +7340,77 @@ export const components: ComponentConfig[] = [
         value: false
       },
       {
-        id: 'required',
-        name: 'required',
-        label: 'Required',
-        type: 'checkbox',
-        changeProp: true,
-        value: false
-      },
-      {
-        id: 'size',
-        name: 'size',
-        label: 'Size (px)',
-        type: 'number',
-        changeProp: true,
-        min: 10,
-        value: 20
-      },
-      {
         id: 'color',
         name: 'color',
         label: 'Color',
         type: 'color',
         changeProp: true,
         value: '#3182ce'
+      },
+      {
+        id: 'label-position',
+        name: 'label-position',
+        label: 'Label Position',
+        type: 'select',
+        changeProp: true,
+        value: 'right',
+        options: [
+          { id: 'left', name: 'Left', value: 'left' },
+          { id: 'right', name: 'Right', value: 'right' },
+          { id: 'top', name: 'Top', value: 'top' },
+          { id: 'bottom', name: 'Bottom', value: 'bottom' }
+        ]
       }
     ],
     styles: `
     .radio-wrapper {
-      max-width: 300px;
+      max-width: var(--max-width, 300px);
+      width: var(--width, 100%);
+      height: var(--height, auto);
+      min-width: var(--min-width, 150px);
+      min-height: var(--min-height, 50px);
+      max-height: var(--max-height, none);
       padding: 16px;
       background-color: #f7fafc;
       border: 1px solid #e2e8f0;
       border-radius: 4px;
       text-align: left;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      --label-color: #1a202c;
+      --radio-color: #3182ce;
+      --radio-width: 20px;
+      --radio-height: 20px;
     }
     .radio-label {
-      display: block;
-      font-size: 14px;
+      font-size: var(--font-size, 14px);
       font-weight: bold;
-      color: #1a202c;
-      margin-bottom: 8px;
+      color: var(--label-color);
+      cursor: pointer;
     }
     .radio-input {
       margin: 0;
       cursor: pointer;
       transition: all 0.2s;
+      width: var(--radio-width, 20px);
+      height: var(--radio-height, 20px);
+      accent-color: var(--radio-color);
     }
     .radio-input:focus {
-      outline: 2px solid #3182ce;
+      outline: 2px solid var(--radio-color);
+    }
+    .radio-wrapper.label-position-left {
+      flex-direction: row-reverse;
+    }
+    .radio-wrapper.label-position-top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .radio-wrapper.label-position-bottom {
+      flex-direction: column-reverse;
+      align-items: flex-start;
     }
   `,
     script: `
@@ -7713,24 +7423,47 @@ export const components: ComponentConfig[] = [
       const wrapper = model.getEl();
       const traits = model.getTraits();
       try {
+        // Обновление label
         const labelEl = wrapper.querySelector('.radio-label');
         if (labelEl) {
           const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Radio';
           labelEl.textContent = label;
           console.log('Label updated:', label);
         }
+        // Обновление input
         const inputEl = wrapper.querySelector('.radio-input');
         if (inputEl) {
           const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
           const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-          const size = traits.find(t => t.getName() === 'size')?.getValue() || 20;
           const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
+          const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
           inputEl.checked = checked;
           inputEl.required = required;
-          inputEl.style.width = \`\${size}px\`;
-          inputEl.style.height = \`\${size}px\`;
           inputEl.style.accentColor = color;
-          console.log('Radio updated:', { checked, required, size, color });
+          wrapper.style.setProperty('--radio-color', color);
+          // Обновление позиции label
+          wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
+          wrapper.classList.add(\`label-position-\${labelPosition}\`);
+          // Обновление стилей из styleConfig
+          const styles = model.getStyle();
+          if (styles['font-size']) {
+            wrapper.style.setProperty('--font-size', styles['font-size']);
+          }
+          if (styles.color) {
+            wrapper.style.setProperty('--label-color', styles.color);
+          }
+          if (styles['radio-width']) {
+            wrapper.style.setProperty('--radio-width', styles['radio-width']);
+          }
+          if (styles['radio-height']) {
+            wrapper.style.setProperty('--radio-height', styles['radio-height']);
+          }
+          console.log('Radio updated:', { checked, required, color, labelPosition });
+          // Принудительное обновление DOM
+          inputEl.style.display = 'none';
+          setTimeout(() => {
+            inputEl.style.display = 'block';
+          }, 10);
         } else {
           console.error('No .radio-input element found');
         }
@@ -7747,24 +7480,126 @@ export const components: ComponentConfig[] = [
       console.log('Model changed:', model.changed);
       updateRadioField(model);
     });
+    model.on('style:property:change', () => {
+      console.log('Style property changed');
+      updateRadioField(model);
+    });
   `,
-    styleConfig: { sectors: [] }
+    styleConfig: {
+      sectors: [
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 100,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 0,
+              units: ['px', '%', 'vh']
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              default: 150,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              default: 50,
+              units: ['px', '%', 'vh']
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 300,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: 0,
+              units: ['px', '%', 'vh']
+            }
+          ]
+        },
+        {
+          id: 'radio-text',
+          name: 'Radio Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 14,
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Text Color',
+              property: 'color',
+              type: 'color',
+              default: '#1a202c'
+            }
+          ]
+        },
+        {
+          id: 'radio-dimension',
+          name: 'Radio Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'radio-width',
+              name: 'Radio Width',
+              property: 'radio-width',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            },
+            {
+              id: 'radio-height',
+              name: 'Radio Height',
+              property: 'radio-height',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            }
+          ]
+        }
+      ]
+    }
   },
   // Checkbox Component
   {
     id: 'single-checkbox',
     type: 'single-checkbox',
-    label: 'Single Checkbox',
+    label: 'Checkbox',
     category: 'Form',
     content: {
       tagName: 'div',
-      attributes: { class: 'checkbox-wrapper' },
+      attributes: { class: 'checkbox-wrapper label-position-right' },
       components: [
-        {
-          tagName: 'label',
-          attributes: { class: 'checkbox-label', for: 'checkbox-input' },
-          content: 'Checkbox'
-        },
         {
           tagName: 'input',
           attributes: {
@@ -7772,11 +7607,18 @@ export const components: ComponentConfig[] = [
             class: 'checkbox-input',
             id: 'checkbox-input'
           }
+        },
+        {
+          tagName: 'label',
+          attributes: { class: 'checkbox-label', for: 'checkbox-input' },
+          content: 'Checkbox'
         }
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19 3H5c-1.11 0-2 .89-2 2v14c0 1.11.89 2 2 2h14c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 12L11 15L16 9M4 16.8002V7.2002C4 6.08009 4 5.51962 4.21799 5.0918C4.40973 4.71547 4.71547 4.40973 5.0918 4.21799C5.51962 4 6.08009 4 7.2002 4H16.8002C17.9203 4 18.4796 4 18.9074 4.21799C19.2837 4.40973 19.5905 4.71547 19.7822 5.0918C20 5.5192 20 6.07899 20 7.19691V16.8036C20 17.9215 20 18.4805 19.7822 18.9079C19.5905 19.2842 19.2837 19.5905 18.9074 19.7822C18.48 20 17.921 20 16.8031 20H7.19691C6.07899 20 5.5192 20 5.0918 19.7822C4.71547 19.5905 4.40973 19.2842 4.21799 18.9079C4 18.4801 4 17.9203 4 16.8002Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`,
     traits: [
       {
         id: 'label',
@@ -7795,54 +7637,77 @@ export const components: ComponentConfig[] = [
         value: false
       },
       {
-        id: 'required',
-        name: 'required',
-        label: 'Required',
-        type: 'checkbox',
-        changeProp: true,
-        value: false
-      },
-      {
-        id: 'size',
-        name: 'size',
-        label: 'Size (px)',
-        type: 'number',
-        changeProp: true,
-        min: 10,
-        value: 20
-      },
-      {
         id: 'color',
         name: 'color',
-        label: 'Color',
+        label: 'Checkbox Color',
         type: 'color',
         changeProp: true,
         value: '#3182ce'
+      },
+      {
+        id: 'label-position',
+        name: 'label-position',
+        label: 'Label Position',
+        type: 'select',
+        changeProp: true,
+        value: 'right',
+        options: [
+          { id: 'left', name: 'Left', value: 'left' },
+          { id: 'right', name: 'Right', value: 'right' },
+          { id: 'top', name: 'Top', value: 'top' },
+          { id: 'bottom', name: 'Bottom', value: 'bottom' }
+        ]
       }
     ],
     styles: `
     .checkbox-wrapper {
-      max-width: 300px;
+      max-width: var(--max-width, 300px);
+      width: var(--width, 100%);
+      height: var(--height, auto);
+      min-width: var(--min-width, 150px);
+      min-height: var(--min-height, 50px);
+      max-height: var(--max-height, none);
       padding: 16px;
       background-color: #f7fafc;
       border: 1px solid #e2e8f0;
       border-radius: 4px;
       text-align: left;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      --label-color: #1a202c;
+      --checkbox-color: #3182ce;
+      --checkbox-width: 20px;
+      --checkbox-height: 20px;
     }
     .checkbox-label {
-      display: block;
-      font-size: 14px;
+      font-size: var(--font-size, 14px);
       font-weight: bold;
-      color: #1a202c;
-      margin-bottom: 8px;
+      color: var(--label-color);
+      cursor: pointer;
     }
     .checkbox-input {
       margin: 0;
       cursor: pointer;
       transition: all 0.2s;
+      width: var(--checkbox-width, 20px);
+      height: var(--checkbox-height, 20px);
+      accent-color: var(--checkbox-color);
     }
     .checkbox-input:focus {
-      outline: 2px solid #3182ce;
+      outline: 2px solid var(--checkbox-color);
+    }
+    .checkbox-wrapper.label-position-left {
+      flex-direction: row-reverse;
+    }
+    .checkbox-wrapper.label-position-top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .checkbox-wrapper.label-position-bottom {
+      flex-direction: column-reverse;
+      align-items: flex-start;
     }
   `,
     script: `
@@ -7855,24 +7720,45 @@ export const components: ComponentConfig[] = [
       const wrapper = model.getEl();
       const traits = model.getTraits();
       try {
+        // Обновление label
         const labelEl = wrapper.querySelector('.checkbox-label');
         if (labelEl) {
           const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Checkbox';
           labelEl.textContent = label;
           console.log('Label updated:', label);
         }
+        // Обновление input
         const inputEl = wrapper.querySelector('.checkbox-input');
         if (inputEl) {
           const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
-          const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-          const size = traits.find(t => t.getName() === 'size')?.getValue() || 20;
           const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
+          const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
           inputEl.checked = checked;
-          inputEl.required = required;
-          inputEl.style.width = \`\${size}px\`;
-          inputEl.style.height = \`\${size}px\`;
           inputEl.style.accentColor = color;
-          console.log('Checkbox updated:', { checked, required, size, color });
+          wrapper.style.setProperty('--checkbox-color', color);
+          // Обновление позиции label
+          wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
+          wrapper.classList.add(\`label-position-\${labelPosition}\`);
+          // Обновление стилей из styleConfig
+          const styles = model.getStyle();
+          if (styles['font-size']) {
+            wrapper.style.setProperty('--font-size', styles['font-size']);
+          }
+          if (styles.color) {
+            wrapper.style.setProperty('--label-color', styles.color);
+          }
+          if (styles['checkbox-width']) {
+            wrapper.style.setProperty('--checkbox-width', styles['checkbox-width']);
+          }
+          if (styles['checkbox-height']) {
+            wrapper.style.setProperty('--checkbox-height', styles['checkbox-height']);
+          }
+          console.log('Checkbox updated:', { checked, color, labelPosition });
+          // Принудительное обновление DOM
+          inputEl.style.display = 'none';
+          setTimeout(() => {
+            inputEl.style.display = 'block';
+          }, 10);
         } else {
           console.error('No .checkbox-input element found');
         }
@@ -7889,8 +7775,115 @@ export const components: ComponentConfig[] = [
       console.log('Model changed:', model.changed);
       updateCheckboxField(model);
     });
+    model.on('style:property:change', () => {
+      console.log('Style property changed');
+      updateCheckboxField(model);
+    });
   `,
-    styleConfig: { sectors: [] }
+    styleConfig: {
+      sectors: [
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 100,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 0,
+              units: ['px', '%', 'vh']
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              default: 150,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              default: 50,
+              units: ['px', '%', 'vh']
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 300,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: 0,
+              units: ['px', '%', 'vh']
+            }
+          ]
+        },
+        {
+          id: 'checkbox-text',
+          name: 'Checkbox Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 14,
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Text Color',
+              property: 'color',
+              type: 'color',
+              default: '#1a202c'
+            }
+          ]
+        },
+        {
+          id: 'checkbox-dimension',
+          name: 'Check-box Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'checkbox-width',
+              name: 'Checkbox Width',
+              property: 'checkbox-width',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-height',
+              name: 'Checkbox Height',
+              property: 'checkbox-height',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     id: 'switch',
@@ -7927,7 +7920,11 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17 7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h10c2.76 0 5-2.24 5-5s-2.24-5-5-5zm0 8c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M17.25 18C20.5637 18 23.25 15.3137 23.25 12C23.25 8.68629 20.5637 6 17.25 6C13.9363 6 11.25 8.68629 11.25 12C11.25 15.3137 13.9363 18 17.25 18Z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M17.25 6H6.75C3.43629 6 0.75 8.68629 0.75 12C0.75 15.3137 3.43629 18 6.75 18H17.25C20.5637 18 23.25 15.3137 23.25 12C23.25 8.68629 20.5637 6 17.25 6Z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'label',
@@ -8099,7 +8096,11 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="white" stroke-width="2"/><path d="M3 12h18M12 3v18" stroke="white" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 13.5C14.0711 13.5 15.75 11.8211 15.75 9.75C15.75 7.67894 14.0711 6 12 6C9.92894 6 8.25 7.67894 8.25 9.75C8.25 11.8211 9.92894 13.5 12 13.5Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M12 24C18.6275 24 24 18.6275 24 12C24 5.37258 18.6275 0 12 0C5.37258 0 0 5.37258 0 12C0 18.6275 5.37258 24 12 24ZM9 15C7.20436 15 5.65436 16.0518 4.9324 17.5728C3.72227 16.0401 3 14.1044 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 14.1044 20.2778 16.0401 19.0676 17.5728C18.3456 16.0518 16.7957 15 15 15H9Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'selectImage',
@@ -8213,7 +8214,13 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13h14v-2H5v2zm-2 8h18v-2H3v2zM3 5v2h18V5H3z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 0C5.38319 0 0 5.38319 0 12C0 15.3348 1.40487 18.5466 3.85435 20.8119C4.05239 20.9951 4.36139 20.9829 4.54454 20.785C4.72768 20.5868 4.71564 20.2779 4.51751 20.0948C2.2673 18.0137 0.976794 15.0633 0.976794 12C0.976794 5.92182 5.92182 0.976794 12 0.976794C18.0782 0.976794 23.0232 5.92182 23.0232 12C23.0232 18.0782 18.0782 23.0232 12 23.0232C11.7303 23.0232 11.5116 23.2419 11.5116 23.5116C11.5116 23.7813 11.7303 24 12 24C18.6169 24 24 18.6168 24 12C24 5.38319 18.6169 0 12 0Z" fill="white"/>
+<path d="M6.85168 7.34093H17.1465C17.4162 7.34093 17.6349 7.12221 17.6349 6.85253C17.6349 6.58286 17.4162 6.36414 17.1465 6.36414H6.85168C6.582 6.36414 6.36328 6.58286 6.36328 6.85253C6.36328 7.12221 6.582 7.34093 6.85168 7.34093Z" fill="white"/>
+<path d="M6.85168 12.4878H17.1465C17.4162 12.4878 17.6349 12.2691 17.6349 11.9994C17.6349 11.7297 17.4162 11.511 17.1465 11.511H6.85168C6.582 11.511 6.36328 11.7297 6.36328 11.9994C6.36328 12.2691 6.582 12.4878 6.85168 12.4878Z" fill="white"/>
+<path d="M17.6349 17.1478C17.6349 16.8781 17.4162 16.6594 17.1465 16.6594H6.85168C6.582 16.6594 6.36328 16.8781 6.36328 17.1478C6.36328 17.4175 6.582 17.6362 6.85168 17.6362H17.1465C17.4162 17.6362 17.6349 17.4175 17.6349 17.1478Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'label',
@@ -8348,7 +8355,7 @@ export const components: ComponentConfig[] = [
   {
     id: 'iframe',
     type: 'iframe',
-    label: 'Iframe',
+    label: 'iFrame',
     category: 'Media',
     content: {
       tagName: 'div',
@@ -8365,7 +8372,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 7h10v2H7V7zm0 4h10v2H7v-2zm0 4h7v2H7v-2z" fill="white"/></svg>',
+    icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M16.0006 6.9997C18.2101 6.9997 20.0013 8.7909 20.0013 11.0003C20.0013 12.0154 19.6232 12.9422 19.0003 13.6475L19.0002 18.2484C19.0002 18.8192 18.3957 19.1678 17.9101 18.9173L17.8206 18.8632L16.0003 17.5909L14.1806 18.8632C13.7127 19.1901 13.0807 18.8943 13.008 18.3527L13.0011 18.2484L13.0001 13.6465C12.3777 12.9413 12 12.0149 12 11.0003C12 8.7909 13.7911 6.9997 16.0006 6.9997ZM17.4994 14.7108C17.0365 14.8979 16.5306 15.001 16.0006 15.001C15.4699 15.001 14.9633 14.8976 14.4999 14.71L14.5003 16.8089L15.5711 16.0618C15.7968 15.9041 16.0878 15.8844 16.3298 16.0027L16.4302 16.0618L17.4993 16.8089L17.4994 14.7108ZM17.25 0.00390625C18.7125 0.00390625 19.9084 1.14561 19.995 2.58638L20 2.75391L20.0014 7.9998C19.5971 7.4616 19.0867 7.0076 18.5013 6.66887L18.5 2.75391C18.5 2.1067 18.0081 1.57437 17.3778 1.51036L17.25 1.50391H2.75C2.10279 1.50391 1.57047 1.99578 1.50645 2.6261L1.5 2.75391V12.2539C1.5 12.9011 1.99187 13.4334 2.62219 13.4975L2.75 13.5039L11.6716 13.5051L11.7955 13.7076L11.9291 13.9043L12 13.9977L11.999 15.0039H2.75C1.28747 15.0039 0.0915999 13.8622 0.0050199 12.4214L0 12.2539V2.75391C0 1.29137 1.1417 0.0954961 2.58248 0.00891614L2.75 0.00390625H17.25ZM16.0006 8.4997C14.6196 8.4997 13.5 9.6193 13.5 11.0003C13.5 12.3814 14.6196 13.501 16.0006 13.501C17.3817 13.501 18.5013 12.3814 18.5013 11.0003C18.5013 9.6193 17.3817 8.4997 16.0006 8.4997ZM9.25 9.4997C9.6642 9.4997 10 9.8355 10 10.2497C10 10.6294 9.7178 10.9432 9.3518 10.9929L9.25 10.9997H4.75C4.33579 10.9997 4 10.6639 4 10.2497C4 9.87 4.28215 9.5562 4.64823 9.5065L4.75 9.4997H9.25ZM15.25 3.9997C15.6642 3.9997 16 4.33549 16 4.7497C16 5.1294 15.7178 5.44319 15.3518 5.49286L15.25 5.4997H4.75C4.33579 5.4997 4 5.16392 4 4.7497C4 4.37001 4.28215 4.05621 4.64823 4.00655L4.75 3.9997H15.25Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'src',
@@ -8486,7 +8496,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 5h4v14h-4V5zm-6 6h4v6H4v-6zm12 0h4v6h-4v-6z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M14 6H16V8H21C21.2652 8 21.5196 8.10536 21.7071 8.29289C21.8946 8.48043 22 8.73478 22 9V16.5L16 13L16.036 21.062L18.259 18.912L20.041 22H9C8.73478 22 8.48043 21.8946 8.29289 21.7071C8.10536 21.5196 8 21.2652 8 21V16H6V14H8V9C8 8.73478 8.10536 8.48043 8.29289 8.29289C8.48043 8.10536 8.73478 8 9 8H14V6ZM22 17.338V21C22.0001 21.1042 21.9839 21.2078 21.952 21.307L19.992 17.913L22 17.338ZM4 14V16H2V14H4ZM4 10V12H2V10H4ZM4 6V8H2V6H4ZM4 2V4H2V2H4ZM8 2V4H6V2H8ZM12 2V4H10V2H12ZM16 2V4H14V2H16Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'content',
@@ -8610,7 +8623,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3h18v18H3V3zm16 16V5H5v14h14z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M16.0275 12.8199L24 17.5539L20.5964 18.5446L23.0292 22.8346L21.0464 24L18.6136 19.7112L16.0687 22.2169L16.0275 12.8199ZM13.7378 2.33089H16.0275V6.99267H21.7516C22.0552 6.99267 22.3464 7.11545 22.5611 7.33402C22.7758 7.55258 22.8964 7.84902 22.8964 8.15811V12.8199H20.6068V9.32356H9.15856V20.978H13.7378V23.3089H8.01374C7.71011 23.3089 7.41892 23.1861 7.20423 22.9675C6.98953 22.749 6.86892 22.4525 6.86892 22.1434V16.3162H4.57928V13.9853L5.60962 11.8875L6.86892 8.15811C6.86892 7.84902 6.98953 7.55258 7.20423 7.33402C7.41892 7.11545 13.4342 2.33089 13.7378 2.33089ZM4.57928 13.9853V16.3162H0V13.9853H4.57928ZM6.86892 9.32356L4.57928 13.9853H0V9.32356H6.86892ZM2.28964 2.33089H13.7378L6.86892 9.32356H0V2.33089H2.28964ZM4.57928 0V2.33089H0V0H4.57928ZM9.15856 0V2.33089H4.57928V0H9.15856ZM13.7378 0V2.33089H9.15856V0H13.7378ZM16.0275 0V2.33089H13.7378V0H16.0275Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'width',
@@ -8764,7 +8780,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 7h10v2H7V7zm0 4h10v6H7v-6z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M21.2727 24H2.72727C2.00396 24 1.31026 23.7252 0.7988 23.2359C0.287337 22.7467 0 22.0832 0 21.3913V0.521739C0 0.383365 0.0574673 0.250659 0.15976 0.152814C0.262052 0.0549688 0.400791 0 0.545455 0H19.0909C19.2356 0 19.3743 0.0549688 19.4766 0.152814C19.5789 0.250659 19.6364 0.383365 19.6364 0.521739V7.82609H23.4545C23.5992 7.82609 23.7379 7.88106 23.8402 7.9789C23.9425 8.07675 24 8.20945 24 8.34783V21.3913C24 22.0832 23.7127 22.7467 23.2012 23.2359C22.6897 23.7252 21.996 24 21.2727 24ZM18.5455 21.3913V1.04348H1.09091V21.3913C1.09091 21.8064 1.26331 22.2045 1.57019 22.4981C1.87707 22.7916 2.29328 22.9565 2.72727 22.9565H19.1029C18.7432 22.5071 18.5474 21.9573 18.5455 21.3913ZM22.9091 8.86957H19.6364V21.3913C19.6364 21.8064 19.8088 22.2045 20.1156 22.4981C20.4225 22.7916 20.8387 22.9565 21.2727 22.9565C21.7067 22.9565 22.1229 22.7916 22.4298 22.4981C22.7367 22.2045 22.9091 21.8064 22.9091 21.3913V8.86957ZM2.72727 20.3478C2.72727 20.2095 2.78474 20.0767 2.88703 19.9789C2.98933 19.8811 3.12806 19.8261 3.27273 19.8261H8.18182C8.32648 19.8261 8.46522 19.8811 8.56751 19.9789C8.66981 20.0767 8.72727 20.2095 8.72727 20.3478C8.72727 20.4862 8.66981 20.6189 8.56751 20.7168C8.46522 20.8146 8.32648 20.8696 8.18182 20.8696H3.27273C3.12806 20.8696 2.98933 20.8146 2.88703 20.7168C2.78474 20.6189 2.72727 20.4862 2.72727 20.3478ZM5.27236 11.8513C5.2235 11.9011 5.16467 11.941 5.09937 11.9686C5.03407 11.9962 4.96364 12.011 4.89225 12.0121C4.82086 12.0132 4.74998 12.0005 4.6838 11.9749C4.61763 11.9492 4.55751 11.9111 4.50703 11.8628C4.45654 11.8146 4.41671 11.7571 4.38991 11.6938C4.36311 11.6305 4.34988 11.5627 4.35101 11.4944C4.35213 11.4261 4.36759 11.3587 4.39646 11.2963C4.42534 11.2338 4.46704 11.1775 4.51909 11.1308L7.74 8.04991C7.75471 8.0235 7.77206 7.99851 7.79182 7.9753C7.8976 7.88071 8.03701 7.82809 8.18182 7.82809C8.32663 7.82809 8.46603 7.88071 8.57182 7.9753C8.59139 7.99864 8.60873 8.02361 8.62364 8.04991L10.9091 10.236L12.1036 9.09339C12.1183 9.06698 12.1357 9.04199 12.1555 9.01878C12.2074 8.95721 12.2745 8.9089 12.3507 8.87816C12.4269 8.84741 12.5099 8.83519 12.5923 8.84258C12.6747 8.84997 12.7538 8.87673 12.8227 8.9205C12.8917 8.96426 12.9482 9.02366 12.9873 9.09339L15.1173 11.1308C15.1693 11.1775 15.211 11.2338 15.2399 11.2963C15.2688 11.3587 15.2842 11.4261 15.2854 11.4944C15.2865 11.5627 15.2733 11.6305 15.2465 11.6938C15.2196 11.7571 15.1798 11.8146 15.1293 11.8628C15.0789 11.9111 15.0187 11.9492 14.9526 11.9749C14.8864 12.0005 14.8155 12.0132 14.7441 12.0121C14.6727 12.011 14.6023 11.9962 14.537 11.9686C14.4717 11.941 14.4129 11.9011 14.364 11.8513L12.5455 10.1118L11.6624 10.9565L11.8445 11.1308C11.8966 11.1775 11.9383 11.2338 11.9672 11.2963C11.996 11.3587 12.0115 11.4261 12.0126 11.4944C12.0138 11.5627 12.0005 11.6305 11.9737 11.6938C11.9469 11.7571 11.9071 11.8146 11.8566 11.8628C11.8061 11.9111 11.746 11.9492 11.6798 11.9749C11.6137 12.0005 11.5428 12.0132 11.4714 12.0121C11.4 12.011 11.3296 11.9962 11.2643 11.9686C11.199 11.941 11.1401 11.9011 11.0913 11.8513L8.18182 9.06835L5.27236 11.8513ZM11.4545 14.6087H16.3636C16.5083 14.6087 16.647 14.6637 16.7493 14.7615C16.8516 14.8594 16.9091 14.9921 16.9091 15.1304C16.9091 15.2688 16.8516 15.4015 16.7493 15.4994C16.647 15.5972 16.5083 15.6522 16.3636 15.6522H11.4545C11.3099 15.6522 11.1711 15.5972 11.0689 15.4994C10.9666 15.4015 10.9091 15.2688 10.9091 15.1304C10.9091 14.9921 10.9666 14.8594 11.0689 14.7615C11.1711 14.6637 11.3099 14.6087 11.4545 14.6087ZM11.4545 17.2174H16.3636C16.5083 17.2174 16.647 17.2724 16.7493 17.3702C16.8516 17.4681 16.9091 17.6008 16.9091 17.7391C16.9091 17.8775 16.8516 18.0102 16.7493 18.1081C16.647 18.2059 16.5083 18.2609 16.3636 18.2609H11.4545C11.3099 18.2609 11.1711 18.2059 11.0689 18.1081C10.9666 18.0102 10.9091 17.8775 10.9091 17.7391C10.9091 17.6008 10.9666 17.4681 11.0689 17.3702C11.1711 17.2724 11.3099 17.2174 11.4545 17.2174ZM11.4545 19.8261H16.3636C16.5083 19.8261 16.647 19.8811 16.7493 19.9789C16.8516 20.0767 16.9091 20.2095 16.9091 20.3478C16.9091 20.4862 16.8516 20.6189 16.7493 20.7168C16.647 20.8146 16.5083 20.8696 16.3636 20.8696H11.4545C11.3099 20.8696 11.1711 20.8146 11.0689 20.7168C10.9666 20.6189 10.9091 20.4862 10.9091 20.3478C10.9091 20.2095 10.9666 20.0767 11.0689 19.9789C11.1711 19.8811 11.3099 19.8261 11.4545 19.8261ZM12 7.56522C12 7.72 11.952 7.87131 11.8621 8.00001C11.7722 8.12871 11.6444 8.22902 11.4949 8.28825C11.3454 8.34749 11.1809 8.36299 11.0222 8.33279C10.8635 8.30259 10.7177 8.22806 10.6033 8.1186C10.4889 8.00916 10.4109 7.86971 10.3794 7.7179C10.3478 7.56609 10.364 7.40873 10.4259 7.26573C10.4878 7.12272 10.5927 7.0005 10.7273 6.9145C10.8618 6.82851 11.02 6.78261 11.1818 6.78261C11.3988 6.78261 11.6069 6.86506 11.7604 7.01183C11.9138 7.1586 12 7.35766 12 7.56522ZM13.6364 4.69565H6C5.85534 4.69565 5.7166 4.64068 5.61431 4.54284C5.51201 4.44499 5.45455 4.31229 5.45455 4.17391C5.45455 4.03554 5.51201 3.90283 5.61431 3.80499C5.7166 3.70714 5.85534 3.65217 6 3.65217H13.6364C13.781 3.65217 13.9198 3.70714 14.0221 3.80499C14.1244 3.90283 14.1818 4.03554 14.1818 4.17391C14.1818 4.31229 14.1244 4.44499 14.0221 4.54284C13.9198 4.64068 13.781 4.69565 13.6364 4.69565ZM3.27273 17.2174H8.18182C8.32648 17.2174 8.46522 17.2724 8.56751 17.3702C8.66981 17.4681 8.72727 17.6008 8.72727 17.7391C8.72727 17.8775 8.66981 18.0102 8.56751 18.1081C8.46522 18.2059 8.32648 18.2609 8.18182 18.2609H3.27273C3.12806 18.2609 2.98933 18.2059 2.88703 18.1081C2.78474 18.0102 2.72727 17.8775 2.72727 17.7391C2.72727 17.6008 2.78474 17.4681 2.88703 17.3702C2.98933 17.2724 3.12806 17.2174 3.27273 17.2174ZM8.72727 15.1304C8.72727 15.2688 8.66981 15.4015 8.56751 15.4994C8.46522 15.5972 8.32648 15.6522 8.18182 15.6522H3.27273C3.12806 15.6522 2.98933 15.5972 2.88703 15.4994C2.78474 15.4015 2.72727 15.2688 2.72727 15.1304C2.72727 14.9921 2.78474 14.8594 2.88703 14.7615C2.98933 14.6637 3.12806 14.6087 3.27273 14.6087H8.18182C8.32648 14.6087 8.46522 14.6637 8.56751 14.7615C8.66981 14.8594 8.72727 14.9921 8.72727 15.1304Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'title',
@@ -8905,7 +8924,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3h18v18H3V3zm16 16V5H5v14h14zM7 7h10v2H7V7zm0 4h10v2H7v-2zm0 4h7v2H7v-2z" fill="white"/></svg>',
+    icon: `<svg width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M4.5 8.443C4.29913 8.63027 4.06315 8.77591 3.8057 8.87151C3.54825 8.96711 3.27442 9.01078 3 9V8C3.74 8 3.948 7.583 4 7.429V4.569C3.952 4.426 3.749 4 3 4V3C3.27442 2.98922 3.54825 3.03289 3.8057 3.12849C4.06315 3.22409 4.29913 3.36973 4.5 3.557C4.70087 3.36973 4.93685 3.22409 5.1943 3.12849C5.45175 3.03289 5.72558 2.98922 6 3V4C5.26 4 5.052 4.417 5 4.571V7.431C5.048 7.574 5.251 8 6 8V9C5.72558 9.01078 5.45175 8.96711 5.1943 8.87151C4.93685 8.77591 4.70087 8.63027 4.5 8.443ZM22 1.5V16.5C21.9995 16.8977 21.8413 17.2789 21.5601 17.5601C21.2789 17.8413 20.8977 17.9995 20.5 18H1.5C1.10234 17.9995 0.721114 17.8413 0.439924 17.5601C0.158734 17.2789 0.000529159 16.8977 0 16.5V1.5C0.000529159 1.10234 0.158734 0.721114 0.439924 0.439924C0.721114 0.158734 1.10234 0.000529159 1.5 0H20.5C20.8977 0.000529159 21.2789 0.158734 21.5601 0.439924C21.8413 0.721114 21.9995 1.10234 22 1.5ZM21 1.5C21 1.36739 20.9473 1.24021 20.8536 1.14645C20.7598 1.05268 20.6326 1 20.5 1H1.5C1.36739 1 1.24021 1.05268 1.14645 1.14645C1.05268 1.24021 1 1.36739 1 1.5V16.5C1 16.6326 1.05268 16.7598 1.14645 16.8536C1.24021 16.9473 1.36739 17 1.5 17H20.5C20.6326 17 20.7598 16.9473 20.8536 16.8536C20.9473 16.7598 21 16.6326 21 16.5V1.5ZM12 9H13V8H12V9ZM8 9H9V8H8V9ZM14 9H15V8H14V9ZM10 9H11V8H10V9ZM18 9H19V8H18V9ZM16 9H17V8H16V9ZM6 15H7V14H6V15ZM8 15H9V14H8V15ZM10 15H11V14H10V15ZM4 15H5V14H4V15ZM12 15H13V14H12V15ZM18 15H19V14H18V15ZM16 15H17V14H16V15ZM14 15H15V14H14V15Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'action',
@@ -9044,7 +9066,12 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M18.2984 13.65V6.71018C18.2984 4.97112 16.8758 3.54846 15.1367 3.54846H4.64609C2.90703 3.54846 1.48438 4.97112 1.48438 6.71018V13.65C1.48438 15.3024 2.76875 16.6664 4.38594 16.8C4.38594 16.8 3.91719 20.4422 4.50078 20.4422C5.08437 20.4422 8.91641 16.8117 8.91641 16.8117H15.1344C16.8758 16.8117 18.2984 15.3891 18.2984 13.65ZM8.35859 15.4055L7.95078 15.7899C7.94375 15.7969 7.14219 16.5563 6.23516 17.3625C6.03594 17.5383 5.85547 17.6977 5.68906 17.843C5.73359 17.3532 5.78047 16.9852 5.78047 16.9805L5.96797 15.5203L4.50078 15.3985C3.59844 15.3235 2.89062 14.5547 2.89062 13.65V6.71018C2.89062 6.24377 3.07344 5.80549 3.40859 5.47268C3.74141 5.13987 4.18203 4.95471 4.64609 4.95471H15.1367C15.6031 4.95471 16.0414 5.13752 16.3742 5.47268C16.707 5.80549 16.8922 6.24612 16.8922 6.71018V13.65C16.8922 14.1164 16.7094 14.5547 16.3742 14.8875C16.0414 15.2203 15.6008 15.4055 15.1367 15.4055H8.35859Z" fill="white"/>
+<path d="M19.4605 7.91959C19.0809 7.84224 18.7082 8.08599 18.6309 8.46568C18.5535 8.84537 18.7973 9.21803 19.177 9.29537C20.091 9.48287 20.7543 10.2962 20.7543 11.229V15.3774C20.7543 16.3524 20.0254 17.1938 19.0598 17.3321L18.2934 17.4422L18.4762 18.1946C18.523 18.3844 18.5676 18.5883 18.6121 18.7876C18.1996 18.4032 17.7379 17.9626 17.3184 17.5524L17.1144 17.3508H13.184C12.6707 17.3508 12.3262 17.318 12.0777 17.1493C11.7566 16.9313 11.3184 17.0133 11.1004 17.3344C10.8824 17.6555 10.9645 18.0938 11.2855 18.3118C11.8879 18.7219 12.5816 18.7571 13.184 18.7571H16.5402C16.7746 18.9844 17.1801 19.3735 17.5949 19.7602C17.9746 20.1141 18.2887 20.3954 18.5277 20.6016C18.9965 21.0001 19.2144 21.143 19.5027 21.143C19.7301 21.143 19.941 21.0399 20.084 20.8594C20.3207 20.5571 20.323 20.1774 20.0957 19.0149C20.0629 18.8462 20.0277 18.6821 19.9949 18.5321C21.2699 18.0376 22.1605 16.7907 22.1605 15.3774V11.229C22.1629 9.63521 21.0262 8.24303 19.4605 7.91959Z" fill="white"/>
+<path d="M10.1859 14.1281C9.34453 14.1281 8.52187 13.7274 7.87031 13.0008C7.29375 12.3563 6.94922 11.5571 6.94922 10.8586V10.1625L7.64531 10.1555C7.65469 10.1555 8.49375 10.1461 9.88125 10.1461C10.2703 10.1461 10.5844 10.4602 10.5844 10.8492C10.5844 11.2383 10.2703 11.5524 9.88125 11.5524C9.35859 11.5524 8.91562 11.5547 8.56406 11.5547C8.65312 11.7211 8.77031 11.8946 8.91797 12.061C9.29297 12.4805 9.75469 12.7196 10.1859 12.7196C10.6172 12.7196 11.0789 12.4781 11.4539 12.061C11.6062 11.8899 11.7258 11.7117 11.8148 11.5406C11.4937 11.475 11.25 11.1891 11.2523 10.8492C11.2547 10.4625 11.5687 10.1485 11.9555 10.1485H11.9578C12.593 10.1508 12.7195 10.1531 12.7453 10.1555L13.4227 10.1813V10.8586C13.4227 11.5571 13.0781 12.3563 12.5016 13.0008C11.8477 13.7274 11.0273 14.1281 10.1859 14.1281Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'placeholder',
@@ -9191,7 +9218,22 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4h2v2H3V4zm0 6h2v2H3v-2zm0 6h2v2H3v-2zm4 0h14v2H7v-2zm0-6h14v2H7v-2zm0-6h14v2H7V4z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_47_4612)">
+<path d="M3.47396 7.4467C4.21034 7.4467 4.80729 6.84974 4.80729 6.11336C4.80729 5.37698 4.21034 4.78003 3.47396 4.78003C2.73758 4.78003 2.14062 5.37698 2.14062 6.11336C2.14062 6.84974 2.73758 7.4467 3.47396 7.4467Z" fill="white"/>
+<path d="M3.47396 12.7799C4.21034 12.7799 4.80729 12.183 4.80729 11.4466C4.80729 10.7102 4.21034 10.1133 3.47396 10.1133C2.73758 10.1133 2.14062 10.7102 2.14062 11.4466C2.14062 12.183 2.73758 12.7799 3.47396 12.7799Z" fill="white"/>
+<path d="M3.47396 18.1134C4.21034 18.1134 4.80729 17.5165 4.80729 16.7801C4.80729 16.0437 4.21034 15.4468 3.47396 15.4468C2.73758 15.4468 2.14062 16.0437 2.14062 16.7801C2.14062 17.5165 2.73758 18.1134 3.47396 18.1134Z" fill="white"/>
+<path d="M21.6127 5.99992C21.6127 5.82311 21.5424 5.65354 21.4174 5.52851C21.2924 5.40349 21.1228 5.33325 20.946 5.33325H6.66602V6.66659H20.946C21.1228 6.66659 21.2924 6.59635 21.4174 6.47132C21.5424 6.3463 21.6127 6.17673 21.6127 5.99992Z" fill="white"/>
+<path d="M20.946 10.6667H6.66602V12.0001H20.946C21.1228 12.0001 21.2924 11.9298 21.4174 11.8048C21.5424 11.6798 21.6127 11.5102 21.6127 11.3334C21.6127 11.1566 21.5424 10.987 21.4174 10.862C21.2924 10.737 21.1228 10.6667 20.946 10.6667Z" fill="white"/>
+<path d="M20.946 16H6.66602V17.3333H20.946C21.1228 17.3333 21.2924 17.2631 21.4174 17.1381C21.5424 17.013 21.6127 16.8435 21.6127 16.6667C21.6127 16.4899 21.5424 16.3203 21.4174 16.1953C21.2924 16.0702 21.1228 16 20.946 16Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_47_4612">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+`,
     traits: [
       {
         id: 'items',
@@ -9338,7 +9380,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3h18v18H3V3zm16 16V7H5v12h14zm-12-8h10V9H7v2z" fill="white"/></svg>',
+    icon: `<svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M5.75 3.5C5.02065 3.5 4.32118 3.78973 3.80546 4.30546C3.28973 4.82118 3 5.52065 3 6.25V18.75C3 19.4793 3.28973 20.1788 3.80546 20.6945C4.32118 21.2103 5.02065 21.5 5.75 21.5H18.25C18.9793 21.5 19.6788 21.2103 20.1945 20.6945C20.7103 20.1788 21 19.4793 21 18.75V6.25C21 5.52065 20.7103 4.82118 20.1945 4.30546C19.6788 3.78973 18.9793 3.5 18.25 3.5H5.75ZM11 5V6.25C11 6.84674 11.2371 7.41903 11.659 7.84099C12.081 8.26295 12.6533 8.5 13.25 8.5H19.5V18.75C19.5 19.44 18.94 20 18.25 20H5.75C5.06 20 4.5 19.44 4.5 18.75V6.25C4.5 5.56 5.06 5 5.75 5H11ZM19.5 7H13.25C13.0511 7 12.8603 6.92098 12.7197 6.78033C12.579 6.63968 12.5 6.44891 12.5 6.25V5H18.25C18.94 5 19.5 5.56 19.5 6.25V7Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'tabs',
@@ -9585,7 +9630,21 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-6 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" fill="#ffffff"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_131_18050)">
+<path d="M9.99935 21.3334H7.33268C7.15587 21.3334 6.9863 21.2631 6.86128 21.1381C6.73625 21.0131 6.66602 20.8435 6.66602 20.6667V18C6.66602 17.8232 6.73625 17.6537 6.86128 17.5286C6.9863 17.4036 7.15587 17.3334 7.33268 17.3334H9.99935C10.1762 17.3334 10.3457 17.4036 10.4708 17.5286C10.5958 17.6537 10.666 17.8232 10.666 18V20.6667C10.666 20.8435 10.5958 21.0131 10.4708 21.1381C10.3457 21.2631 10.1762 21.3334 9.99935 21.3334ZM7.99935 20H9.33268V18.6667H7.99935V20Z" fill="white"/>
+<path d="M10.0007 10.6667H7.33398C7.15717 10.6667 6.9876 10.7369 6.86258 10.8619C6.73756 10.987 6.66732 11.1565 6.66732 11.3333V12.1333H3.86732V8H4.66732C4.84413 8 5.0137 7.92976 5.13872 7.80474C5.26375 7.67971 5.33398 7.51014 5.33398 7.33333V4.66667C5.33398 4.48986 5.26375 4.32029 5.13872 4.19526C5.0137 4.07024 4.84413 4 4.66732 4H2.00065C1.82384 4 1.65427 4.07024 1.52925 4.19526C1.40422 4.32029 1.33398 4.48986 1.33398 4.66667V7.33333C1.33398 7.51014 1.40422 7.67971 1.52925 7.80474C1.65427 7.92976 1.82384 8 2.00065 8H2.80065V19.8667H7.04065C7.1821 19.8667 7.31776 19.8105 7.41777 19.7105C7.51779 19.6104 7.57398 19.4748 7.57398 19.3333C7.57398 19.1919 7.51779 19.0562 7.41777 18.9562C7.31776 18.8562 7.1821 18.8 7.04065 18.8H3.86732V13.2H6.66732V14C6.66732 14.1768 6.73756 14.3464 6.86258 14.4714C6.9876 14.5964 7.15717 14.6667 7.33398 14.6667H10.0007C10.1775 14.6667 10.347 14.5964 10.4721 14.4714C10.5971 14.3464 10.6673 14.1768 10.6673 14V11.3333C10.6673 11.1565 10.5971 10.987 10.4721 10.8619C10.347 10.7369 10.1775 10.6667 10.0007 10.6667ZM2.66732 5.33333H4.00065V6.66667H2.66732V5.33333ZM9.33398 13.3333H8.00065V12H9.33398V13.3333Z" fill="white"/>
+<path d="M22.666 6.00004C22.666 5.82323 22.5958 5.65366 22.4708 5.52864C22.3457 5.40361 22.1762 5.33337 21.9993 5.33337H6.66602V6.66671H21.9993C22.1762 6.66671 22.3457 6.59647 22.4708 6.47145C22.5958 6.34642 22.666 6.17685 22.666 6.00004Z" fill="white"/>
+<path d="M22 12H12V13.3333H22C22.1768 13.3333 22.3464 13.2631 22.4714 13.1381C22.5964 13.013 22.6667 12.8435 22.6667 12.6667C22.6667 12.4899 22.5964 12.3203 22.4714 12.1953C22.3464 12.0702 22.1768 12 22 12Z" fill="white"/>
+<path d="M22 18.6666H12V20H22C22.1768 20 22.3464 19.9297 22.4714 19.8047C22.5964 19.6797 22.6667 19.5101 22.6667 19.3333C22.6667 19.1565 22.5964 18.9869 22.4714 18.8619C22.3464 18.7369 22.1768 18.6666 22 18.6666Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_131_18050">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+`,
     traits: [
       {
         id: 'nodes',
@@ -9866,7 +9925,7 @@ export const components: ComponentConfig[] = [
   {
     id: 'carousel',
     type: 'carousel',
-    label: 'Carousel',
+    label: 'Carusel',
     category: 'Interactive',
     content: {
       tagName: 'div',
@@ -9904,7 +9963,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 5h18v14H3V5zm2 2v10h14V7H5zm14-2l4 4-4 4V5zm-14 0v8l-4-4 4-4z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M16.5 19.5H7.5C7.10218 19.5 6.72064 19.342 6.43934 19.0607C6.15804 18.7794 6 18.3978 6 18V6C6 5.60218 6.15804 5.22064 6.43934 4.93934C6.72064 4.65804 7.10218 4.5 7.5 4.5H16.5C16.8978 4.5 17.2794 4.65804 17.5607 4.93934C17.842 5.22064 18 5.60218 18 6V18C18 18.3978 17.842 18.7794 17.5607 19.0607C17.2794 19.342 16.8978 19.5 16.5 19.5ZM7.5 6V18H16.5V6H7.5ZM3 18H0V16.5H3V7.5H0V6H3C3.39782 6 3.77936 6.15804 4.06066 6.43934C4.34196 6.72064 4.5 7.10218 4.5 7.5V16.5C4.5 16.8978 4.34196 17.2794 4.06066 17.5607C3.77936 17.842 3.39782 18 3 18ZM24 18H21C20.6022 18 20.2206 17.842 19.9393 17.5607C19.658 17.2794 19.5 16.8978 19.5 16.5V7.5C19.5 7.10218 19.658 6.72064 19.9393 6.43934C20.2206 6.15804 20.6022 6 21 6H24V7.5H21V16.5H24V18Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'slides',
@@ -10166,7 +10228,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3h6v18H3V3zm8 0h10v2H11V3zm0 4h10v2H11V7zm0 4h10v2H11v-2zm0 4h10v2H11v-2zm0 4h10v2H11v-2z" fill="white"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 3H21C21.2652 3 21.5196 3.10536 21.7071 3.29289C21.8946 3.48043 22 3.73478 22 4V20C22 20.2652 21.8946 20.5196 21.7071 20.7071C21.5196 20.8946 21.2652 21 21 21H3C2.73478 21 2.48043 20.8946 2.29289 20.7071C2.10536 20.5196 2 20.2652 2 20V4C2 3.73478 2.10536 3.48043 2.29289 3.29289C2.48043 3.10536 2.73478 3 3 3ZM9 5V19H20V5H9Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'items',
@@ -10341,216 +10406,6 @@ export const components: ComponentConfig[] = [
   `,
     styleConfig: { sectors: [] }
   },
-  // Section
-  // {
-  //   id: 'section',
-  //   type: 'section',
-  //   label: 'Section',
-  //   category: 'Layout',
-  //   content: {
-  //     tagName: 'section',
-  //     attributes: { class: 'section-wrapper' },
-  //     components: [
-  //       {
-  //         tagName: 'div',
-  //         content: 'Section Content'
-  //       }
-  //     ]
-  //   },
-  //   block: true,
-  //   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="2" stroke="white" stroke-width="2"/></svg>',
-  //   traits: [
-  //     {
-  //       id: 'bgColor',
-  //       name: 'bgColor',
-  //       label: 'Background Color',
-  //       type: 'color',
-  //       changeProp: true,
-  //       value: '#ffffff'
-  //     },
-  //     {
-  //       id: 'padding',
-  //       name: 'padding',
-  //       label: 'Padding (px)',
-  //       type: 'number',
-  //       changeProp: true,
-  //       min: 0,
-  //       value: 16
-  //     }
-  //   ],
-  //   styles: `
-  //     .section-wrapper {
-  //       background-color: var(--bg-color, #ffffff);
-  //       padding: var(--padding, 16px);
-  //       margin: 10px 0;
-  //       border-radius: 4px;
-  //     }
-  //   `,
-  //   script: `
-  //     function updateSection(model) {
-  //       console.log('updateSection called:', model.changed);
-  //       const wrapper = model.getEl();
-  //       if (!wrapper) return;
-  //       const bgColor = model.getTrait('bgColor')?.getValue() || '#ffffff';
-  //       const padding = model.getTrait('padding')?.getValue() || 16;
-  //       wrapper.style.setProperty('--bg-color', bgColor);
-  //       wrapper.style.setProperty('--padding', \`\${padding}px\`);
-  //     }
-  //     if (model && model.getEl()) updateSection(model);
-  //     model.on('change:bgColor change:padding', () => updateSection(model));
-  //   `,
-  //   styleConfig: {
-  //     sectors: []
-  //   }
-  // },
-  // Container
-  // {
-  //   id: 'container',
-  //   type: 'container',
-  //   label: 'Container',
-  //   category: 'Layout',
-  //   content: {
-  //     tagName: 'div',
-  //     attributes: { class: 'container-wrapper' },
-  //     components: [
-  //       {
-  //         tagName: 'div',
-  //         content: 'Container Content'
-  //       }
-  //     ]
-  //   },
-  //   block: true,
-  //   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="16" height="16" rx="1" stroke="white" stroke-width="2"/></svg>',
-  //   traits: [
-  //     {
-  //       id: 'maxWidth',
-  //       name: 'maxWidth',
-  //       label: 'Max Width (px)',
-  //       type: 'number',
-  //       changeProp: true,
-  //       min: 100,
-  //       value: 1200
-  //     },
-  //     {
-  //       id: 'align',
-  //       name: 'align',
-  //       label: 'Content Alignment',
-  //       type: 'select',
-  //       options: [
-  //         { value: 'flex-start', label: 'Left' },
-  //         { value: 'center', label: 'Center' },
-  //         { value: 'flex-end', label: 'Right' }
-  //       ],
-  //       changeProp: true,
-  //       value: 'center'
-  //     }
-  //   ],
-  //   styles: `
-  //     .container-wrapper {
-  //       max-width: var(--max-width, 1200px);
-  //       margin: 0 auto;
-  //       padding: 16px;
-  //       display: flex;
-  //       justify-content: var(--align, center);
-  //       box-sizing: border-box;
-  //     }
-  //   `,
-  //   script: `
-  //     function updateContainer(model) {
-  //       console.log('updateContainer called:', model.changed);
-  //       const wrapper = model.getEl();
-  //       if (!wrapper) return;
-  //       const maxWidth = model.getTrait('maxWidth')?.getValue() || 1200;
-  //       const align = model.getTrait('align')?.getValue() || 'center';
-  //       wrapper.style.setProperty('--max-width', \`\${maxWidth}px\`);
-  //       wrapper.style.setProperty('--align', align);
-  //     }
-  //     if (model && model.getEl()) updateContainer(model);
-  //     model.on('change:maxWidth change:align', () => updateContainer(model));
-  //   `
-  // },
-  // Icon
-  {
-    id: 'icon',
-    type: 'icon',
-    label: 'Icon',
-    category: 'Media',
-    content: {
-      tagName: 'div',
-      attributes: { class: 'icon-wrapper' },
-      components: [
-        {
-          tagName: 'i',
-          attributes: { class: 'fas fa-star' }
-        }
-      ]
-    },
-    block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="white" stroke-width="2"/></svg>',
-    traits: [
-      {
-        id: 'icon',
-        name: 'icon',
-        label: 'Select Icon',
-        type: 'select',
-        options: [
-          { value: 'fas fa-star', label: 'Star' },
-          { value: 'fas fa-heart', label: 'Heart' },
-          { value: 'fas fa-user', label: 'User' },
-          { value: 'fas fa-home', label: 'Home' },
-          { value: 'fas fa-bell', label: 'Bell' }
-        ],
-        changeProp: true,
-        value: 'fas fa-star'
-      },
-      {
-        id: 'size',
-        name: 'size',
-        label: 'Size (px)',
-        type: 'number',
-        changeProp: true,
-        min: 10,
-        value: 24
-      },
-      {
-        id: 'color',
-        name: 'color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#4a5568'
-      }
-    ],
-    styles: `
-      .icon-wrapper {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 8px;
-      }
-      .icon-wrapper i {
-        font-size: var(--size, 24px);
-        color: var(--color, #4a5568);
-      }
-    `,
-    script: `
-      function updateIcon(model) {
-        console.log('updateIcon called:', model.changed);
-        const wrapper = model.getEl();
-        if (!wrapper) return;
-        const iconEl = wrapper.querySelector('i');
-        if (!iconEl) return;
-        const icon = model.getTrait('icon')?.getValue() || 'fas fa-star';
-        const size = model.getTrait('size')?.getValue() || 24;
-        const color = model.getTrait('color')?.getValue() || '#4a5568';
-        iconEl.className = icon;
-        wrapper.style.setProperty('--size', \`\${size}px\`);
-        wrapper.style.setProperty('--color', color);
-      }
-      if (model && model.getEl()) updateIcon(model);
-      model.on('change:icon change:size change:color', () => updateIcon(model));
-    `
-  },
   // Panel
   {
     id: 'panel',
@@ -10594,7 +10449,18 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="8" height="8" stroke="white" stroke-width="2"/><rect x="13" y="3" width="8" height="8" stroke="white" stroke-width="2"/><rect x="3" y="13" width="8" height="8" stroke="white" stroke-width="2"/><rect x="13" y="13" width="8" height="8" stroke="white" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_47_4502)">
+<path d="M22.9809 5.04459H20.1274V2.03823H22.9299C23.4904 2.03823 24 1.57963 24 1.01914C24 0.458647 23.5414 0 22.9809 0H1.01909C0.458599 0 0 0.458599 0 1.01909C0 1.57959 0.458599 2.03818 1.01909 2.03818H3.82166V5.04459H1.01909C0.458599 5.04459 0 5.50318 0 6.06368V22.9809C0 23.5414 0.458599 24 1.01909 24H22.9299C23.4904 24 23.949 23.5414 24 23.0318V6.06368C24 5.50318 23.5414 5.04459 22.9809 5.04459ZM5.85989 2.03823H18.0892V5.04459H5.85989V2.03823ZM21.9618 22.0127H1.98726V7.03185H21.9618V22.0127Z" fill="white"/>
+<path d="M17.0697 13.1975L12.6875 9.07014C12.2799 8.71344 11.7194 8.71344 11.3117 9.07014L6.9296 13.1975C6.52197 13.6052 6.52197 14.2166 6.87863 14.6243C7.2863 15.0319 7.89777 15.0319 8.30539 14.6753L10.9551 12.1275V19.2103C10.9551 19.7708 11.4137 20.2294 11.9742 20.2294C12.5347 20.2294 12.9933 19.8218 12.9933 19.2103V12.1275L15.6939 14.6752C15.8468 14.8281 16.1015 14.93 16.3563 14.93C16.6111 14.93 16.8659 14.8281 17.1207 14.6242C17.4774 14.2166 17.4774 13.5542 17.0697 13.1975Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_47_4502">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+`,
     traits: [
       {
         id: 'columns',
@@ -10757,7 +10623,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="8" width="16" height="8" rx="4" stroke="white" stroke-width="2"/><circle cx="18" cy="8" r="4" fill="white"/></svg>',
+    icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.5 10.5L8.0089 12.0089C8.3526 12.3526 8.5245 12.5245 8.7198 12.5822C8.8914 12.6328 9.0749 12.6245 9.2412 12.5585C9.4305 12.4834 9.5861 12.2967 9.8973 11.9232L14 7M14.3287 2.75855C15.0676 2.77963 15.8001 3.07212 16.364 3.636C16.9278 4.19989 17.2203 4.9324 17.2414 5.67121C17.2623 6.40232 17.2727 6.76787 17.2942 6.85296C17.3401 7.0351 17.2867 6.90625 17.383 7.06752C17.428 7.14286 17.6792 7.40876 18.1814 7.94045C18.6889 8.4778 19 9.2026 19 10C19 10.7974 18.6889 11.5222 18.1814 12.0595C17.6792 12.5912 17.428 12.8571 17.383 12.9325C17.2867 13.0937 17.3401 12.9649 17.2942 13.147C17.2727 13.2321 17.2623 13.5977 17.2414 14.3288C17.2203 15.0676 16.9278 15.8001 16.364 16.364C15.8001 16.9279 15.0676 17.2204 14.3287 17.2414C13.5976 17.2623 13.2321 17.2727 13.147 17.2942C12.9649 17.3401 13.0937 17.2868 12.9325 17.3831C12.8571 17.4281 12.5912 17.6792 12.0595 18.1814C11.5222 18.6889 10.7974 19 10 19C9.2026 19 8.4778 18.6889 7.94047 18.1814C7.40874 17.6792 7.14287 17.4281 7.06753 17.3831C6.90626 17.2868 7.0351 17.3401 6.85296 17.2942C6.76788 17.2727 6.40225 17.2623 5.67121 17.2414C4.93238 17.2204 4.19986 16.9279 3.63597 16.364C3.07207 15.8001 2.77959 15.0676 2.75852 14.3287C2.73766 13.5976 2.72724 13.2321 2.70578 13.147C2.65985 12.9649 2.71322 13.0937 2.61691 12.9324C2.57192 12.8571 2.32082 12.5912 1.81862 12.0595C1.31113 11.5222 1 10.7974 1 10C1 9.2026 1.31113 8.4778 1.81862 7.94048C2.32082 7.40876 2.57192 7.14289 2.61691 7.06755C2.71322 6.90628 2.65985 7.03512 2.70578 6.85299C2.72724 6.7679 2.73766 6.40235 2.75852 5.67126C2.77959 4.93243 3.07207 4.1999 3.63597 3.636C4.19986 3.07211 4.93238 2.77963 5.67121 2.75855C6.40232 2.73769 6.76788 2.72727 6.85296 2.70581C7.0351 2.65988 6.90626 2.71325 7.06753 2.61694C7.14287 2.57195 7.40876 2.32082 7.94047 1.81863C8.4778 1.31113 9.2026 1 10 1C10.7974 1 11.5222 1.31114 12.0595 1.81864C12.5913 2.32084 12.8571 2.57194 12.9325 2.61693C13.0937 2.71324 12.9649 2.65988 13.147 2.70581C13.2321 2.72726 13.5976 2.73769 14.3287 2.75855Z" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'text',
@@ -10898,7 +10767,10 @@ export const components: ComponentConfig[] = [
       content: 'Label'
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 18h18M3 6h18M3 12h18" stroke="white" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.01899 7.55196L7.31199 6.84496M10.98 20.194L3.68199 12.896C3.31199 12.526 3.10199 12.026 3.09499 11.504L2.99999 4.01496C2.99825 3.88119 3.02331 3.74842 3.0737 3.62448C3.12409 3.50055 3.19879 3.38796 3.29339 3.29336C3.38799 3.19876 3.50058 3.12406 3.62451 3.07367C3.74845 3.02328 3.88122 2.99822 4.01499 2.99996L11.504 3.09496C12.0268 3.10166 12.5263 3.31229 12.896 3.68196L20.194 10.98C20.868 11.653 21.386 12.939 20.618 13.707L13.708 20.617C12.939 21.386 11.653 20.867 10.98 20.194Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+`,
     traits: [
       {
         id: 'text',
@@ -10974,7 +10846,10 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="9" width="18" height="6" rx="1" stroke="white" stroke-width="2"/><path d="M6 12h12" stroke="white" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M8 3C8 2.44772 8.44772 2 9 2H15C15.5523 2 16 2.44772 16 3C16 3.55229 15.5523 4 15 4H13V20H15C15.5523 20 16 20.4477 16 21C16 21.5523 15.5523 22 15 22H9C8.44772 22 8 21.5523 8 21C8 20.4477 8.44772 20 9 20H11V4H9C8.44772 4 8 3.55228 8 3ZM7.788 6H8C8.55229 6 9 6.44772 9 7C9 7.55228 8.55229 8 8 8H7.83C6.95898 8 6.36686 8.0008 5.90945 8.03879C5.46401 8.07578 5.23663 8.1428 5.07805 8.22517C4.71277 8.41492 4.41493 8.71276 4.22517 9.07805C4.1428 9.23663 4.07578 9.46401 4.03879 9.90945C4.0008 10.3669 4 10.959 4 11.83V12.17C4 13.041 4.0008 13.6331 4.03879 14.0905C4.07578 14.536 4.1428 14.7634 4.22517 14.9219C4.41493 15.2872 4.71277 15.5851 5.07805 15.7748C5.23663 15.8572 5.46402 15.9242 5.90945 15.9612C6.36686 15.9992 6.95898 16 7.83 16H8C8.55229 16 9 16.4477 9 17C9 17.5523 8.55229 18 8 18H7.78798C6.96946 18 6.29393 18 5.74393 17.9543C5.17258 17.9069 4.64774 17.805 4.1561 17.5497C3.42553 17.1702 2.82985 16.5745 2.45035 15.8439C2.19496 15.3523 2.0931 14.8274 2.04565 14.2561C1.99998 13.7061 1.99999 13.0305 2 12.212V11.788C1.99999 10.9695 1.99998 10.2939 2.04565 9.74393C2.0931 9.17258 2.19496 8.64774 2.45035 8.1561C2.82985 7.42553 3.42553 6.82985 4.1561 6.45035C4.64774 6.19496 5.17258 6.0931 5.74393 6.04565C6.29393 5.99998 6.96947 5.99999 7.788 6ZM18.0905 8.03879C17.6331 8.0008 17.041 8 16.17 8H16C15.4477 8 15 7.55228 15 7C15 6.44772 15.4477 6 16 6H16.212C17.0305 5.99999 17.7061 5.99998 18.2561 6.04565C18.8274 6.0931 19.3523 6.19496 19.8439 6.45035C20.5745 6.82985 21.1702 7.42553 21.5497 8.1561C21.805 8.64774 21.9069 9.17258 21.9543 9.74393C22 10.2939 22 10.9695 22 11.788V12.212C22 13.0305 22 13.7061 21.9543 14.2561C21.9069 14.8274 21.805 15.3523 21.5497 15.8439C21.1702 16.5745 20.5745 17.1702 19.8439 17.5497C19.3523 17.805 18.8274 17.9069 18.2561 17.9543C17.7061 18 17.0305 18 16.212 18H16C15.4477 18 15 17.5523 15 17C15 16.4477 15.4477 16 16 16H16.17C17.041 16 17.6331 15.9992 18.0905 15.9612C18.536 15.9242 18.7634 15.8572 18.9219 15.7748C19.2872 15.5851 19.5851 15.2872 19.7748 14.9219C19.8572 14.7634 19.9242 14.536 19.9612 14.0905C19.9992 13.6331 20 13.041 20 12.17V11.83C20 10.959 19.9992 10.3669 19.9612 9.90945C19.9242 9.46401 19.8572 9.23663 19.7748 9.07805C19.5851 8.71277 19.2872 8.41492 18.9219 8.22517C18.7634 8.1428 18.536 8.07578 18.0905 8.03879Z" fill="white"/>
+</svg>
+`,
     traits: [
       {
         id: 'placeholder',
@@ -11059,7 +10934,22 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 4h18v2H3V4zm0 7h18v2H3v-2zm0 7h18v2H3v-2z" stroke="white" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M9.39844 3.19995V21.2M6.39844 21.2H12.3984M16.3984 6.19995V3.19995H2.39844V6.19995" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g clip-path="url(#clip0_196_55489)">
+<mask id="path-2-inside-1_196_55489" fill="white">
+<path d="M12.8984 8.80005H18.8984V9.80005H20.3984V12.7043L16.8984 13.4543V13.8H17.3984V16.8H15.3984V13.8H15.8984V12.6458L19.3984 11.8958V10.8H18.8984V11.3H12.8984V8.80005Z"/>
+</mask>
+<path d="M12.8984 8.80005H18.8984V9.80005H20.3984V12.7043L16.8984 13.4543V13.8H17.3984V16.8H15.3984V13.8H15.8984V12.6458L19.3984 11.8958V10.8H18.8984V11.3H12.8984V8.80005Z" fill="black"/>
+<path d="M12.8984 8.80005V5.05005H9.14844V8.80005H12.8984ZM18.8984 8.80005H22.6484V5.05005H18.8984V8.80005ZM18.8984 9.80005H15.1484V13.55H18.8984V9.80005ZM20.3984 9.80005H24.1484V6.05005H20.3984V9.80005ZM20.3984 12.7043L21.1842 16.371L24.1484 15.7358V12.7043H20.3984ZM16.8984 13.4543L16.1127 9.7875L13.1484 10.4227V13.4543H16.8984ZM16.8984 13.8H13.1484V17.55H16.8984V13.8ZM17.3984 13.8H21.1484V10.05H17.3984V13.8ZM17.3984 16.8V20.55H21.1484V16.8H17.3984ZM15.3984 16.8H11.6484V20.55H15.3984V16.8ZM15.3984 13.8V10.05H11.6484V13.8H15.3984ZM15.8984 13.8V17.55H19.6484V13.8H15.8984ZM15.8984 12.6458L15.1127 8.97908L12.1484 9.61428V12.6458H15.8984ZM19.3984 11.8958L20.1842 15.5626L23.1484 14.9274V11.8958H19.3984ZM19.3984 10.8H23.1484V7.05005H19.3984V10.8ZM18.8984 10.8V7.05005H15.1484V10.8H18.8984ZM18.8984 11.3V15.05H22.6484V11.3H18.8984ZM12.8984 11.3H9.14844V15.05H12.8984V11.3ZM12.8984 12.55H18.8984V5.05005H12.8984V12.55ZM15.1484 8.80005V9.80005H22.6484V8.80005H15.1484ZM18.8984 13.55H20.3984V6.05005H18.8984V13.55ZM16.6484 9.80005V12.7043H24.1484V9.80005H16.6484ZM19.6127 9.0375L16.1127 9.7875L17.6842 17.121L21.1842 16.371L19.6127 9.0375ZM13.1484 13.4543V13.8H20.6484V13.4543H13.1484ZM16.8984 17.55H17.3984V10.05H16.8984V17.55ZM13.6484 13.8V16.8H21.1484V13.8H13.6484ZM17.3984 13.05H15.3984V20.55H17.3984V13.05ZM19.1484 16.8V13.8H11.6484V16.8H19.1484ZM15.3984 17.55H15.8984V10.05H15.3984V17.55ZM19.6484 13.8V12.6458H12.1484V13.8H19.6484ZM16.6842 16.3126L20.1842 15.5626L18.6127 8.22908L15.1127 8.97908L16.6842 16.3126ZM23.1484 11.8958V10.8H15.6484V11.8958H23.1484ZM19.3984 7.05005H18.8984V14.55H19.3984V7.05005ZM15.1484 10.8V11.3H22.6484V10.8H15.1484ZM18.8984 7.55005H12.8984V15.05H18.8984V7.55005ZM16.6484 11.3V8.80005H9.14844V11.3H16.6484Z" fill="white" mask="url(#path-2-inside-1_196_55489)"/>
+</g>
+<defs>
+<clipPath id="clip0_196_55489">
+<rect width="8" height="8" fill="white" transform="translate(12.3984 8.80005)"/>
+</clipPath>
+</defs>
+</svg>
+`,
     traits: [
       {
         id: 'content',
@@ -11188,7 +11078,24 @@ export const components: ComponentConfig[] = [
       ]
     },
     block: true,
-    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="2" stroke="#ffffff" stroke-width="2"/><rect x="6" y="6" width="12" height="12" rx="1" stroke="#ffffff" stroke-width="2"/></svg>',
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_131_18220)">
+<path d="M11.9998 5.34002C13.0547 5.34002 13.9098 4.48488 13.9098 3.43002C13.9098 2.37516 13.0547 1.52002 11.9998 1.52002C10.945 1.52002 10.0898 2.37516 10.0898 3.43002C10.0898 4.48488 10.945 5.34002 11.9998 5.34002Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+<path d="M9.14062 8.19997C9.14062 7.44145 9.44195 6.71399 9.9783 6.17764C10.5147 5.64129 11.2421 5.33997 12.0006 5.33997C12.7591 5.33997 13.4866 5.64129 14.023 6.17764C14.5593 6.71399 14.8606 7.44145 14.8606 8.19997" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+<path d="M19.6405 20.61C20.6953 20.61 21.5505 19.7549 21.5505 18.7C21.5505 17.6452 20.6953 16.79 19.6405 16.79C18.5856 16.79 17.7305 17.6452 17.7305 18.7C17.7305 19.7549 18.5856 20.61 19.6405 20.61Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+<path d="M16.7695 23.48C16.7695 22.7188 17.0719 21.9888 17.6101 21.4506C18.1484 20.9124 18.8784 20.61 19.6395 20.61C20.399 20.6126 21.1264 20.9162 21.6625 21.4541C22.1985 21.9921 22.4995 22.7205 22.4995 23.48" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+<path d="M4.35922 20.61C5.41408 20.61 6.26922 19.7549 6.26922 18.7C6.26922 17.6452 5.41408 16.79 4.35922 16.79C3.30436 16.79 2.44922 17.6452 2.44922 18.7C2.44922 19.7549 3.30436 20.61 4.35922 20.61Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+<path d="M1.5 23.48C1.5 22.7205 1.801 21.9921 2.33706 21.4541C2.87313 20.9162 3.60056 20.6126 4.36 20.61C5.12117 20.61 5.85117 20.9124 6.3894 21.4506C6.92763 21.9888 7.23 22.7188 7.23 23.48" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+<path d="M12 9.16003V13.93" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+<path d="M8.17969 16.8001L11.9997 13.9301L15.8197 16.8001" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+</g>
+<defs>
+<clipPath id="clip0_131_18220">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+`,
     traits: [
       {
         id: 'groupName',
@@ -12518,6 +12425,64 @@ export function registerComponents(editor: Editor) {
                 const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
                 model.addAttributes({ [attrName]: value });
 
+                if (config.type === 'range') {
+                  if (trait.name === 'type') {
+                    const wrapper = model.getEl();
+                    if (wrapper) {
+                      wrapper.classList.remove('filled-text');
+                      if (value === 'filled-text') {
+                        wrapper.classList.add('filled-text');
+                        console.log(`Applied filled-text class for range`);
+                      } else {
+                        console.log(`Removed filled-text class for range`);
+                      }
+                    }
+                  } else if (trait.name === 'text') {
+                    const labelEl = model.find('.range-label')[0];
+                    if (labelEl) {
+                      labelEl.set('content', value);
+                      console.log(`Updated range label to: ${value}`);
+                    }
+                  } else if (
+                    trait.name === 'min' ||
+                    trait.name === 'max' ||
+                    trait.name === 'step'
+                  ) {
+                    const inputEl = model.find('.range-input')[0];
+                    if (inputEl) {
+                      inputEl.setAttributes({ [trait.name]: value });
+                      console.log(
+                        `Updated ${trait.name} to: ${value} for range input`
+                      );
+                    }
+                  } else if (trait.name === 'color') {
+                    model.addStyle({ '--thumb-color': value });
+                    console.log(`Updated thumb color to: ${value} for range`);
+                  }
+                }
+
+                if (config.type === 'custom-button') {
+                  if (trait.name === 'axis') {
+                    model.addStyle({ 'flex-direction': value });
+                    console.log(`Updated flex-direction to: ${value}`);
+                  } else if (trait.name === 'button-position') {
+                    model.addStyle({ 'align-self': value });
+                    console.log(`Updated align-self to: ${value}`);
+                    // Применяем display: flex к родительскому контейнеру, если он существует
+                    const parent = model.parent();
+                    if (parent) {
+                      parent.addStyle({ display: 'flex' });
+                      console.log(
+                        `Set parent display to flex for button-position`
+                      );
+                    } else {
+                      console.warn(
+                        `No parent found for custom-button, align-self may not work as expected`
+                      );
+                    }
+                  }
+                }
+
                 if (
                   config.type === 'road-map' &&
                   trait.name.startsWith('milestone')
@@ -12818,6 +12783,196 @@ export function registerComponents(editor: Editor) {
           const model = this.model;
 
           console.log(`Rendering view for ${config.type}`);
+
+          if (config.type === 'single-checkbox') {
+            traits.forEach((trait) => {
+              if (trait.changeProp) {
+                this.on(`change:${trait.name}`, (model, value) => {
+                  console.log(
+                    `Trait ${trait.name} changed to ${value} for ${config.type}`
+                  );
+                  const wrapper = model.getEl();
+                  const inputEl = model.find('.checkbox-input')[0];
+                  const labelEl = model.find('.checkbox-label')[0];
+
+                  if (trait.name === 'label') {
+                    if (labelEl) {
+                      labelEl.set('content', value);
+                      console.log(`Updated checkbox label to: ${value}`);
+                    }
+                  } else if (trait.name === 'checked') {
+                    if (inputEl) {
+                      inputEl.setAttributes({ checked: value });
+                      console.log(
+                        `Updated checkbox checked state to: ${value}`
+                      );
+                    }
+                  } else if (trait.name === 'color') {
+                    if (inputEl) {
+                      inputEl.setStyle({ accentColor: value });
+                      wrapper.style.setProperty('--checkbox-color', value);
+                      console.log(`Updated checkbox color to: ${value}`);
+                      // Принудительное обновление DOM
+                      inputEl.style.display = 'none';
+                      setTimeout(() => {
+                        inputEl.style.display = 'block';
+                      }, 10);
+                    }
+                  }
+                  model.view.render();
+                });
+              }
+            });
+          }
+
+          if (config.type === 'custom-button') {
+            // Применение начальных значений для axis и button-position
+            const axis = model.get('axis') || 'row';
+            const buttonPosition = model.get('button-position') || 'flex-start';
+            el.style.display = 'flex';
+            el.style.flexDirection = axis;
+            el.style.alignSelf = buttonPosition;
+            // Применяем display: flex к родительскому контейнеру
+            const parent = model.parent();
+            if (parent) {
+              parent.addStyle({ display: 'flex' });
+              console.log(`Set parent display to flex on render`);
+            }
+            console.log(
+              `Applied initial styles for custom-button: flex-direction=${axis}, align-self=${buttonPosition}`
+            );
+          }
+
+          if (config.type === 'range') {
+            traits.forEach((trait) => {
+              if (trait.changeProp) {
+                this.on(`change:${trait.name}`, (model, value) => {
+                  console.log(
+                    `Trait ${trait.name} changed to ${value} for ${config.type}`
+                  );
+                  const wrapper = model.getEl();
+                  const inputEl = model.find('.range-input')[0];
+                  const progressBar = model.find('.range-progress-bar')[0];
+                  const progressText = model.find('.range-progress-text')[0];
+                  const labelEl = model.find('.range-label')[0];
+
+                  if (trait.name === 'type') {
+                    wrapper.classList.remove('filled-text');
+                    if (value === 'filled-text') {
+                      wrapper.classList.add('filled-text');
+                      console.log(`Applied filled-text class for range`);
+                    } else {
+                      if (inputEl) {
+                        inputEl.setStyle({
+                          display: 'block',
+                          width: '100%',
+                          padding: '0',
+                          background: 'transparent',
+                          webkitAppearance: 'none',
+                          mozAppearance: 'none',
+                          appearance: 'none'
+                        });
+                        inputEl.setAttributes({ type: 'range' });
+                        const updateEvent = new Event('input', {
+                          bubbles: true
+                        });
+                        inputEl.dispatchEvent(updateEvent);
+                      }
+                      console.log(
+                        `Removed filled-text class, ensured input visibility and type=range`
+                      );
+                    }
+                  } else if (trait.name === 'text') {
+                    if (labelEl) {
+                      labelEl.set('content', value);
+                      console.log(`Updated range label to: ${value}`);
+                    }
+                  } else if (
+                    trait.name === 'min' ||
+                    trait.name === 'max' ||
+                    trait.name === 'step' ||
+                    trait.name === 'value'
+                  ) {
+                    if (inputEl) {
+                      const min = parseFloat(model.get('min') || 0);
+                      const max = parseFloat(model.get('max') || 100);
+                      const step = parseFloat(model.get('step') || 1);
+                      const defaultValue = parseFloat(model.get('value') || 50);
+                      inputEl.setAttributes({
+                        type: 'range',
+                        min: min,
+                        max: max,
+                        step: step,
+                        value: Math.max(min, Math.min(max, defaultValue))
+                      });
+                      inputEl.setStyle({
+                        width: '100%',
+                        padding: '0',
+                        background: 'transparent',
+                        webkitAppearance: 'none',
+                        mozAppearance: 'none',
+                        appearance: 'none'
+                      });
+                      console.log(
+                        `Updated ${trait.name} to: ${value} for range input`
+                      );
+                      if (
+                        model.get('type') === 'filled-text' &&
+                        progressBar &&
+                        progressText
+                      ) {
+                        const percentage =
+                          ((parseFloat(inputEl.getAttributes().value) - min) /
+                            (max - min)) *
+                          100;
+                        progressBar.setStyle({ width: `${percentage}%` });
+                        progressText.set(
+                          'content',
+                          `${Math.round(percentage)}%`
+                        );
+                      }
+                      const updateEvent = new Event('input', { bubbles: true });
+                      inputEl.dispatchEvent(updateEvent);
+                    }
+                  } else if (trait.name === 'color') {
+                    wrapper.style.setProperty('--thumb-color', value);
+                    if (progressBar) {
+                      progressBar.setStyle({ background: value });
+                    }
+                    console.log(`Updated thumb color to: ${value} for range`);
+                    if (inputEl) {
+                      inputEl.setStyle({
+                        display: 'none',
+                        webkitAppearance: 'none',
+                        mozAppearance: 'none',
+                        appearance: 'none'
+                      });
+                      setTimeout(() => {
+                        inputEl.setStyle({
+                          display: 'block',
+                          width: '100%',
+                          padding: '0',
+                          background: 'transparent',
+                          webkitAppearance: 'none',
+                          mozAppearance: 'none',
+                          appearance: 'none'
+                        });
+                        inputEl.setAttributes({ type: 'range' });
+                        const updateEvent = new Event('input', {
+                          bubbles: true
+                        });
+                        inputEl.dispatchEvent(updateEvent);
+                      }, 0);
+                    }
+                  }
+                  // Принудительное обновление DOM
+                  wrapper.style.display = 'none';
+                  setTimeout(() => (wrapper.style.display = 'block'), 0);
+                  model.view.render();
+                });
+              }
+            });
+          }
 
           if (config.type === 'view-document') {
             el.style.padding = '16px';

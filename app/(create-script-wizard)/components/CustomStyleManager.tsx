@@ -21,20 +21,49 @@ export default function CustomStyleManager({
   return (
     <div
       className='gjs-custom-style-manager text-left'
-      style={{ height: '100%', overflowY: 'scroll' }}
+      style={{
+        height: 'auto',
+        overflowY: 'scroll',
+        display: 'flex',
+        flexDirection: 'column',
+        background: 'rgba(16, 22, 28, 0.5)'
+      }}
     >
       {sectors.map((sector) => (
         <Accordion
           key={sector.getId()}
           disableGutters
+          sx={{
+            fontSize: '16px',
+            fontWeight: '700',
+            color: 'rgba(65, 112, 255, 1)',
+            backgroundColor: 'rgba(16, 22, 28, 0.5)',
+            '&.MuiAccordion-root': {
+              backgroundColor: 'rgba(16, 22, 28, 0.5)',
+              '&:before': {
+                display: 'none'
+              }
+            }
+          }}
         >
           <AccordionSummary
-            className='!bg-slate-800'
             expandIcon={accordionIcon}
+            sx={{
+              backgroundColor: 'rgba(16, 22, 28, 0.5)',
+              '&.MuiAccordionSummary-root': {
+                backgroundColor: 'rgba(16, 22, 28, 0.5)'
+              }
+            }}
           >
             {sector.getName()}
           </AccordionSummary>
-          <AccordionDetails className={`${MAIN_BG_COLOR} flex flex-wrap`}>
+          <AccordionDetails
+            className={` flex flex-wrap`}
+            sx={{
+              color: 'rgba(255, 255, 255, 1)',
+              backgroundColor: 'rgba(16, 22, 28, 0.5)'
+            }}
+          >
             {sector.getProperties().map((prop) => (
               <StylePropertyField
                 key={prop.getId()}
@@ -47,87 +76,3 @@ export default function CustomStyleManager({
     </div>
   );
 }
-
-// import * as React from 'react';
-// import { StylesResultProps } from '@grapesjs/react';
-// import { mdiMenuDown } from '@mdi/js';
-// import Icon from '@mdi/react';
-// import Accordion from '@mui/material/Accordion';
-// import AccordionDetails from '@mui/material/AccordionDetails';
-// import AccordionSummary from '@mui/material/AccordionSummary';
-// import {
-//   cx,
-//   MAIN_BG_COLOR,
-//   MAIN_TXT_COLOR,
-//   ROUND_BORDER_COLOR
-// } from './common';
-// import StylePropertyField from './StylePropertyField';
-
-// const accordionIcon = (
-//   <Icon
-//     path={mdiMenuDown}
-//     size={0.7}
-//     className={cx(MAIN_TXT_COLOR)}
-//   />
-// );
-
-// export default function CustomStyleManager({
-//   sectors
-// }: Omit<StylesResultProps, 'Container'>) {
-//   const boardStyles = {
-//     backgroundColor: '#22272E',
-//     color: '#fff',
-//     border: '1px solid #64748b',
-//     borderRadius: '0.375rem'
-//   };
-
-//   return (
-//     <div
-//       className={cx(
-//         'gjs-custom-style-manager text-left p-2.5 w-[300px]',
-//         MAIN_BG_COLOR,
-//         MAIN_TXT_COLOR,
-//         ROUND_BORDER_COLOR
-//       )}
-//       style={{ height: '100%', overflowY: 'scroll' }}
-//     >
-//       {sectors.map((sector) => (
-//         <Accordion
-//           key={sector.getId()}
-//           disableGutters
-//           sx={boardStyles}
-//         >
-//           <AccordionSummary
-//             className={cx(MAIN_BG_COLOR)}
-//             expandIcon={accordionIcon}
-//           >
-//             <span className={cx(MAIN_TXT_COLOR)}>{sector.getName()}</span>
-//           </AccordionSummary>
-//           <AccordionDetails
-//             className={cx(MAIN_BG_COLOR, 'flex flex-wrap p-2.5 rounded')}
-//           >
-//             {sector.getProperties().map((prop) => (
-//               <StylePropertyField
-//                 key={prop.getId()}
-//                 prop={prop}
-//                 sx={{
-//                   '& .MuiInputBase-input': {
-//                     color: '#fff',
-//                     backgroundColor: '#333',
-//                     borderRadius: '0.375rem'
-//                   },
-//                   '& .MuiOutlinedInput-notchedOutline': {
-//                     borderColor: '#64748b'
-//                   },
-//                   '&:hover .MuiOutlinedInput-notchedOutline': {
-//                     borderColor: '#4170ff'
-//                   }
-//                 }}
-//               />
-//             ))}
-//           </AccordionDetails>
-//         </Accordion>
-//       ))}
-//     </div>
-//   );
-// }

@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { useEditor } from '@grapesjs/react';
 import {
   mdiArrowDownDropCircle,
@@ -8,6 +7,7 @@ import {
   mdiPlus
 } from '@mdi/js';
 import Icon from '@mdi/react';
+import { ArrowDropUp, ArrowDropDown } from '@mui/icons-material';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
@@ -26,8 +26,10 @@ import type {
   PropertySlider,
   PropertyStack
 } from 'grapesjs';
-import { BTN_CLS, ROUND_BORDER_COLOR, cx } from './common';
+import { MAIN_TXT_COLOR, ROUND_BORDER_COLOR, cx } from './common';
 import ColorElement from './ColorPicker';
+import { useEffect, useState } from 'react';
+import { Box } from '@mui/material';
 
 interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
   prop: Property;
@@ -51,10 +53,8 @@ export default function StylePropertyField({
   ) => {
     let value: string | number;
     if (typeof ev === 'string' || typeof ev === 'number') {
-      // Прямое значение (например, от ColorElement или Slider)
       value = ev;
     } else {
-      // Событие от TextField, Select, или Radio
       value = ev.target.value;
     }
     handleChange(value);
@@ -83,9 +83,8 @@ export default function StylePropertyField({
   const units = prop.getUnits?.() || [];
   const hasUnits = units.length > 0;
 
-  // Вспомогательные состояния для значения и единицы
   const extractValueAndUnit = (val: unknown) => {
-    const str = String(val ?? ''); // Превращаем любое значение в строку
+    const str = String(val ?? '');
     const match = str.match(/^(-?\d*\.?\d*)(\D+)?$/);
     return {
       number: match?.[1] || '',
@@ -96,11 +95,10 @@ export default function StylePropertyField({
   const { number: numberValue, unit: selectedUnit } =
     extractValueAndUnit(valueString);
 
-  const [currentValue, setCurrentValue] = React.useState<string>(numberValue);
-  const [currentUnit, setCurrentUnit] = React.useState<string>(selectedUnit);
+  const [currentValue, setCurrentValue] = useState<string>(numberValue);
+  const [currentUnit, setCurrentUnit] = useState<string>(selectedUnit);
 
-  React.useEffect(() => {
-    // Обновлять локальное состояние если prop поменялся снаружи
+  useEffect(() => {
     const { number, unit } = extractValueAndUnit(valueString);
     setCurrentValue(number);
     setCurrentUnit(unit);
@@ -118,6 +116,19 @@ export default function StylePropertyField({
     handleChange(currentValue + newUnit);
   };
 
+  const handleUnitCycle = (direction: 'up' | 'down') => {
+    const currentIndex = units.indexOf(currentUnit);
+    let newIndex: number;
+    if (direction === 'up') {
+      newIndex = currentIndex > 0 ? currentIndex - 1 : units.length - 1;
+    } else {
+      newIndex = currentIndex < units.length - 1 ? currentIndex + 1 : 0;
+    }
+    const newUnit = units[newIndex];
+    setCurrentUnit(newUnit);
+    handleChange(currentValue + newUnit);
+  };
+
   let inputToRender = (
     <TextField
       placeholder={defValue}
@@ -125,6 +136,12 @@ export default function StylePropertyField({
       onChange={(e) => onChange(e)}
       size='small'
       fullWidth
+      sx={{
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        '& .MuiOutlinedInput-root': {
+          borderRadius: '6px'
+        }
+      }}
     />
   );
 
@@ -137,6 +154,11 @@ export default function StylePropertyField({
             value={value}
             onChange={(e) => onChange(e)}
             row
+            sx={{
+              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              padding: '8px',
+              borderRadius: '6px'
+            }}
           >
             {radioProp.getOptions().map((option) => (
               <FormControlLabel
@@ -154,34 +176,51 @@ export default function StylePropertyField({
       {
         const selectProp = prop as PropertySelect;
         inputToRender = (
-          <FormControl
-            fullWidth
+          <TextField
+            select
+            value={value}
+            onChange={(e) => onChange(e)}
             size='small'
+            fullWidth
+            sx={{
+              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '6px'
+              }
+            }}
           >
-            <Select
-              value={value}
-              onChange={(e) => onChange(e)}
-            >
-              {selectProp.getOptions().map((option) => (
-                <MenuItem
-                  key={selectProp.getOptionId(option)}
-                  value={selectProp.getOptionId(option)}
-                >
-                  {selectProp.getOptionLabel(option)}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+            {selectProp.getOptions().map((option) => (
+              <MenuItem
+                key={selectProp.getOptionId(option)}
+                value={selectProp.getOptionId(option)}
+                sx={{
+                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                  '&:hover': {
+                    backgroundColor: 'rgba(255, 255, 255, 0.2)'
+                  }
+                }}
+              >
+                {selectProp.getOptionLabel(option)}
+              </MenuItem>
+            ))}
+          </TextField>
         );
       }
       break;
     case 'color':
       {
         inputToRender = (
-          <ColorElement
-            value={valueString}
-            onChange={onChange}
-          />
+          <div
+            style={{
+              padding: '8px',
+              borderRadius: '6px'
+            }}
+          >
+            <ColorElement
+              value={valueString}
+              onChange={onChange}
+            />
+          </div>
         );
       }
       break;
@@ -189,36 +228,99 @@ export default function StylePropertyField({
       {
         const sliderProp = prop as PropertySlider;
         inputToRender = (
-          <Slider
-            size='small'
-            value={parseFloat(value) || sliderProp.getMin()}
-            min={sliderProp.getMin()}
-            max={sliderProp.getMax()}
-            step={sliderProp.getStep()}
-            onChange={(_, newValue) => onChange(newValue as number)}
-            valueLabelDisplay='auto'
-          />
+          <div
+            style={{
+              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              padding: '8px',
+              borderRadius: '6px'
+            }}
+          >
+            <Slider
+              size='small'
+              value={parseFloat(value) || sliderProp.getMin()}
+              min={sliderProp.getMin()}
+              max={sliderProp.getMax()}
+              step={sliderProp.getStep()}
+              onChange={(_, newValue) => onChange(newValue as number)}
+              valueLabelDisplay='auto'
+            />
+          </div>
         );
       }
       break;
     case 'file':
       {
         inputToRender = (
-          <div className='flex flex-col items-center gap-3'>
-            {value && value !== defValue && (
-              <div
-                className='w-[50px] h-[50px] rounded inline-block bg-cover bg-center cursor-pointer'
-                style={{ backgroundImage: `url("${value}")` }}
-                onClick={() => handleChange('')}
-              />
-            )}
-            <button
-              type='button'
-              onClick={openAssets}
-              className={BTN_CLS}
+          <div
+            className='w-full mb-2'
+            style={{
+              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              padding: '8px',
+              borderRadius: '6px'
+            }}
+          >
+            <label
+              className={cx('block capitalize mb-1 text-sm', MAIN_TXT_COLOR)}
             >
-              Select Image
-            </button>
+              {prop.getLabel()}
+            </label>
+            <div className='flex flex-col items-start gap-3'>
+              {value && value !== defValue && (
+                <div className='flex items-center gap-3 w-full'>
+                  <div
+                    className='w-[50px] h-[50px] rounded inline-block bg-cover bg-center cursor-pointer border'
+                    style={{
+                      backgroundImage: `url("${value}")`,
+                      borderColor: 'rgba(65, 112, 255, 1)'
+                    }}
+                    onClick={() => handleChange('')}
+                  />
+                  <IconButton
+                    onClick={() => handleChange('')}
+                    size='small'
+                    sx={{
+                      color: '#f44336',
+                      '&:hover': {
+                        backgroundColor: 'rgba(244, 67, 54, 0.1)'
+                      }
+                    }}
+                  >
+                    <Icon
+                      path={mdiClose}
+                      size={0.7}
+                    />
+                  </IconButton>
+                </div>
+              )}
+              <label
+                className={cx(
+                  'inline-flex items-center justify-center gap-2',
+                  'px-4 py-2 rounded border cursor-pointer',
+                  'hover:bg-opacity-30 transition-colors'
+                )}
+                style={{
+                  backgroundColor: 'rgba(65, 112, 255, 0.2)',
+                  borderColor: 'rgba(65, 112, 255, 1)',
+                  color: '#fff'
+                }}
+                onClick={openAssets}
+              >
+                <svg
+                  width='18'
+                  height='22'
+                  viewBox='0 0 18 22'
+                  fill='none'
+                  xmlns='http://www.w3.org/2000/svg'
+                  style={{ display: 'inline-block' }}
+                >
+                  <path
+                    d='M2.48585 0.714233C1.94027 0.714233 1.41702 0.930968 1.03123 1.31676C0.645445 1.70255 0.428711 2.22579 0.428711 2.77138V19.2285C0.428711 19.7741 0.645445 20.2973 1.03123 20.6831C1.41702 21.0689 1.94027 21.2857 2.48585 21.2857H15.5144C16.06 21.2857 16.5833 21.0689 16.969 20.6831C17.3548 20.2973 17.5716 19.7741 17.5716 19.2285V8.92395C17.5716 8.29909 17.323 7.69995 16.8816 7.25766L10.9407 1.3168C10.5549 0.93101 10.0317 0.714259 9.48614 0.714233H2.48585ZM1.71443 2.77138C1.71443 2.56678 1.7957 2.37056 1.94037 2.22589C2.08504 2.08122 2.28126 1.99995 2.48585 1.99995H9.00014V7.57138C9.00014 8.02603 9.18075 8.46207 9.50224 8.78356C9.82373 9.10505 10.2598 9.28566 10.7144 9.28566H16.2859V19.2285C16.2859 19.4331 16.2046 19.6293 16.0599 19.774C15.9152 19.9187 15.719 19.9999 15.5144 19.9999H2.48585C2.28126 19.9999 2.08504 19.9187 1.94037 19.774C1.7957 19.6293 1.71443 19.4331 1.71443 19.2285V2.77138ZM15.8059 7.99995H10.7144C10.6008 7.99995 10.4918 7.9548 10.4114 7.87442C10.331 7.79405 10.2859 7.68504 10.2859 7.57138V2.47995L15.8059 7.99995Z'
+                    fill='currentColor'
+                  />
+                </svg>
+                <span>Choose file</span>
+              </label>
+            </div>
           </div>
         );
       }
@@ -228,7 +330,11 @@ export default function StylePropertyField({
         const compositeProp = prop as PropertyComposite;
         inputToRender = (
           <div
-            className={cx('flex flex-wrap p-2 bg-black/20', ROUND_BORDER_COLOR)}
+            className={cx('flex flex-wrap p-2', ROUND_BORDER_COLOR)}
+            style={{
+              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              borderRadius: '6px'
+            }}
           >
             {compositeProp.getProperties().map((prop) => (
               <StylePropertyField
@@ -248,14 +354,19 @@ export default function StylePropertyField({
         inputToRender = (
           <div
             className={cx(
-              'flex flex-col p-2 gap-2 bg-black/20 min-h-[54px]',
+              'flex flex-col p-2 gap-2 min-h-[54px]',
               ROUND_BORDER_COLOR
             )}
+            style={{
+              backgroundColor: 'rgba(51, 51, 51, 0.5)',
+              borderRadius: '6px'
+            }}
           >
             {layers.map((layer) => (
               <div
                 key={layer.getId()}
                 className={ROUND_BORDER_COLOR}
+                style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}
               >
                 <div className='flex gap-1 bg-slate-800 px-2 py-1 items-center'>
                   <IconButton
@@ -305,7 +416,10 @@ export default function StylePropertyField({
                   </IconButton>
                 </div>
                 {layer.isSelected() && (
-                  <div className='p-2 flex flex-wrap'>
+                  <div
+                    className='p-2 flex flex-wrap'
+                    style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}
+                  >
                     {stackProp.getProperties().map((prop) => (
                       <StylePropertyField
                         key={prop.getId()}
@@ -321,20 +435,24 @@ export default function StylePropertyField({
       }
       break;
   }
-
   if (hasUnits) {
     inputToRender = (
       <TextField
         type='number'
         value={currentValue}
         onChange={handleNumberChange}
+        style={{ background: 'rgba(255, 255, 255, 0.1)', borderRadius: '6px' }}
         size='small'
         fullWidth
         InputProps={{
           endAdornment: (
             <InputAdornment
               position='end'
-              sx={{ marginRight: '10px' }}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                textAlign: 'center'
+              }}
             >
               <Select
                 value={currentUnit}
@@ -343,21 +461,74 @@ export default function StylePropertyField({
                 disableUnderline
                 sx={{
                   '& .MuiSelect-select': {
-                    padding: '0 5px',
-                    fontSize: '0.8rem'
+                    fontSize: '8px',
+                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    borderRadius: '6px',
+                    width: '24px',
+                    height: '24px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center !important',
+                    padding: '0 !important',
+                    margin: '0 !important',
+                    boxSizing: 'border-box',
+                    textAlign: 'center !important',
+                    lineHeight: '24px',
+                    overflow: 'hidden'
                   },
-                  minWidth: '40px'
+                  '& .MuiSelect-icon': {
+                    display: 'none'
+                  },
+                  '& .MuiSelect-select.Mui-focused': {
+                    width: '24px',
+                    height: '24px',
+                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    borderRadius: '6px',
+                    padding: '0 !important',
+                    margin: '0 !important',
+                    lineHeight: '24px'
+                  },
+                  width: '24px',
+                  height: '24px',
+                  minWidth: '24px'
                 }}
               >
                 {units.map((unit: string) => (
                   <MenuItem
                     key={unit}
                     value={unit}
+                    sx={{
+                      fontSize: '10px',
+                      width: 'auto',
+                      minHeight: '24px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textAlign: 'center'
+                    }}
                   >
                     {unit}
                   </MenuItem>
                 ))}
               </Select>
+              <Box sx={{ display: 'flex', flexDirection: 'column', ml: '4px' }}>
+                <ArrowDropUp
+                  sx={{
+                    fontSize: '1rem',
+                    color: 'rgba(255, 255, 255, 0.5)',
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => handleUnitCycle('up')}
+                />
+                <ArrowDropDown
+                  sx={{
+                    fontSize: '1rem',
+                    color: 'rgba(255, 255, 255, 0.5)',
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => handleUnitCycle('down')}
+                />
+              </Box>
             </InputAdornment>
           )
         }}
@@ -369,9 +540,23 @@ export default function StylePropertyField({
     <div
       {...rest}
       className={cx('mb-3 px-1', prop.isFull() ? 'w-full' : 'w-1/2')}
+      style={{
+        padding: '8px',
+        borderRadius: '6px'
+      }}
     >
-      <div className={cx('flex mb-2 items-center', canClear && 'text-sky-300')}>
-        <div className='flex-grow capitalize'>{prop.getLabel()}</div>
+      <div
+        className={cx(
+          'flex mb-[14px] items-center',
+          canClear && 'text-sky-300'
+        )}
+      >
+        <Box
+          className='flex-grow capitalize'
+          sx={{ fontSize: '14px', fontWeight: 500 }}
+        >
+          {prop.getLabel()}
+        </Box>
         {canClear && (
           <button onClick={() => prop.clear()}>
             <Icon

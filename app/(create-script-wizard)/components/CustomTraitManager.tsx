@@ -14,12 +14,7 @@ import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { mdiMenuDown } from '@mdi/js';
 import Icon from '@mdi/react';
-import {
-  cx,
-  MAIN_BG_COLOR,
-  MAIN_TXT_COLOR,
-  ROUND_BORDER_COLOR
-} from './common';
+import { cx, MAIN_TXT_COLOR, ROUND_BORDER_COLOR } from './common';
 import ColorElement from './ColorPicker';
 
 interface CustomTraitManagerProps {
@@ -30,7 +25,6 @@ const accordionIcon = (
   <Icon
     path={mdiMenuDown}
     size={0.7}
-    className={cx(MAIN_TXT_COLOR)}
   />
 );
 
@@ -113,13 +107,6 @@ export default function CustomTraitManager({
   }, [editor]);
   const isEditorReady = !!editor && typeof editor.getSelected === 'function';
 
-  const boardStyles = {
-    backgroundColor: '#22272E',
-    color: '#fff',
-    border: '1px solid #64748b',
-    borderRadius: '0.375rem'
-  };
-
   const generalTraits = traits.filter(
     (trait) =>
       !trait.getName().startsWith('point') &&
@@ -158,30 +145,65 @@ export default function CustomTraitManager({
     <div
       className={cx(
         'gjs-custom-trait-manager text-left mt-3 p-2.5 w-[300px]',
-        MAIN_BG_COLOR,
         MAIN_TXT_COLOR,
         ROUND_BORDER_COLOR
       )}
+      style={{
+        backgroundColor: 'rgba(16, 22, 28, 0.5)',
+        color: 'rgba(65, 112, 255, 1)'
+      }}
     >
-      <h3 className={cx('text-lg font-bold mb-2', MAIN_TXT_COLOR)}>
-        Properties
-      </h3>
       {traits.length > 0 ? (
         <>
           {generalTraits.length > 0 && (
             <Accordion
               disableGutters
               defaultExpanded
-              sx={boardStyles}
+              sx={{
+                color: 'rgba(65, 112, 255, 1)',
+                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                '&.MuiAccordion-root': {
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  color: 'rgba(65, 112, 255, 1)',
+                  '&:before': {
+                    display: 'none'
+                  },
+                  '&.Mui-expanded': {
+                    backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                  }
+                }
+              }}
             >
               <AccordionSummary
-                className={cx(MAIN_BG_COLOR)}
                 expandIcon={accordionIcon}
+                sx={{
+                  color: 'rgba(65, 112, 255, 1)',
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  '&.MuiAccordionSummary-root': {
+                    color: 'rgba(65, 112, 255, 1)',
+                    backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                    '&.Mui-expanded': {
+                      backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                    }
+                  }
+                }}
               >
-                <span className={cx(MAIN_TXT_COLOR)}>General</span>
+                <span
+                  style={{
+                    color: 'rgba(65, 112, 255, 1)'
+                  }}
+                >
+                  General
+                </span>
               </AccordionSummary>
               <AccordionDetails
-                className={cx(MAIN_BG_COLOR, 'flex flex-wrap gap-4')}
+                sx={{
+                  color: 'rgba(65, 112, 255, 1)',
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '1rem'
+                }}
               >
                 {generalTraits.map((trait) => {
                   const type = trait.getType();
@@ -198,7 +220,7 @@ export default function CustomTraitManager({
                         >
                           <label
                             className={cx(
-                              'block capitalize mb-1 text-sm',
+                              'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
                           >
@@ -214,7 +236,7 @@ export default function CustomTraitManager({
                             sx={{
                               '& .MuiInputBase-input': {
                                 color: '#fff',
-                                backgroundColor: '#333',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
                                 borderRadius: '0.375rem'
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
@@ -235,7 +257,7 @@ export default function CustomTraitManager({
                         >
                           <label
                             className={cx(
-                              'block capitalize mb-1 text-sm',
+                              'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
                           >
@@ -252,7 +274,7 @@ export default function CustomTraitManager({
                             sx={{
                               '& .MuiInputBase-input': {
                                 color: '#fff',
-                                backgroundColor: '#333',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
                                 borderRadius: '0.375rem'
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
@@ -273,7 +295,7 @@ export default function CustomTraitManager({
                         >
                           <label
                             className={cx(
-                              'block capitalize mb-1 text-sm',
+                              'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
                           >
@@ -290,7 +312,7 @@ export default function CustomTraitManager({
                               }
                               sx={{
                                 color: '#fff',
-                                backgroundColor: '#333',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
                                 borderRadius: '0.375rem',
                                 '& .MuiOutlinedInput-notchedOutline': {
                                   borderColor: '#64748b'
@@ -356,7 +378,7 @@ export default function CustomTraitManager({
                         >
                           <label
                             className={cx(
-                              'block capitalize mb-1 text-sm',
+                              'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
                           >
@@ -367,6 +389,10 @@ export default function CustomTraitManager({
                             onChange={(color) =>
                               handleTraitChange(trait, color)
                             }
+                            sx={{
+                              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                              borderRadius: '0.375rem'
+                            }}
                           />
                         </div>
                       );
@@ -378,28 +404,53 @@ export default function CustomTraitManager({
                         >
                           <label
                             className={cx(
-                              'block capitalize mb-1 text-sm',
+                              'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
                           >
                             {label}
                           </label>
-                          <input
-                            type='file'
-                            accept='image/*'
-                            onChange={(e) => handleFileChange(trait, e)}
+                          <label
                             className={cx(
-                              'block w-full text-sm',
-                              MAIN_TXT_COLOR,
-                              'bg-[#333] border border-slate-500 rounded p-1'
+                              'inline-flex items-center justify-center gap-2',
+                              'px-4 py-2 rounded border cursor-pointer',
+                              'hover:bg-opacity-30 transition-colors'
                             )}
-                          />
+                            style={{
+                              backgroundColor: 'rgba(65, 112, 255, 0.2)',
+                              borderColor: 'rgba(65, 112, 255, 1)',
+                              color: '#fff'
+                            }}
+                          >
+                            <span className='flex items-center justify-center'>
+                              <svg
+                                width='18'
+                                height='22'
+                                viewBox='0 0 18 22'
+                                fill='none'
+                                xmlns='http://www.w3.org/2000/svg'
+                                style={{ display: 'inline-block' }}
+                              >
+                                <path
+                                  d='M2.48585 0.714233C1.94027 0.714233 1.41702 0.930968 1.03123 1.31676C0.645445 1.70255 0.428711 2.22579 0.428711 2.77138V19.2285C0.428711 19.7741 0.645445 20.2973 1.03123 20.6831C1.41702 21.0689 1.94027 21.2857 2.48585 21.2857H15.5144C16.06 21.2857 16.5833 21.0689 16.969 20.6831C17.3548 20.2973 17.5716 19.7741 17.5716 19.2285V8.92395C17.5716 8.29909 17.323 7.69995 16.8816 7.25766L10.9407 1.3168C10.5549 0.93101 10.0317 0.714259 9.48614 0.714233H2.48585ZM1.71443 2.77138C1.71443 2.56678 1.7957 2.37056 1.94037 2.22589C2.08504 2.08122 2.28126 1.99995 2.48585 1.99995H9.00014V7.57138C9.00014 8.02603 9.18075 8.46207 9.50224 8.78356C9.82373 9.10505 10.2598 9.28566 10.7144 9.28566H16.2859V19.2285C16.2859 19.4331 16.2046 19.6293 16.0599 19.774C15.9152 19.9187 15.719 19.9999 15.5144 19.9999H2.48585C2.28126 19.9999 2.08504 19.9187 1.94037 19.774C1.7957 19.6293 1.71443 19.4331 1.71443 19.2285V2.77138ZM15.8059 7.99995H10.7144C10.6008 7.99995 10.4918 7.9548 10.4114 7.87442C10.331 7.79405 10.2859 7.68504 10.2859 7.57138V2.47995L15.8059 7.99995Z'
+                                  fill='currentColor'
+                                />
+                              </svg>
+                            </span>
+                            <span>Choose file</span>
+                            <input
+                              type='file'
+                              accept='image/*'
+                              onChange={(e) => handleFileChange(trait, e)}
+                              className='hidden'
+                            />
+                          </label>
                           {value && (
                             <div className='mt-2'>
                               <img
                                 src={value}
                                 alt='Preview'
-                                className='max-w-full h-auto'
+                                className='max-w-full h-auto rounded'
                               />
                             </div>
                           )}
@@ -435,7 +486,7 @@ export default function CustomTraitManager({
                         >
                           <label
                             className={cx(
-                              'block capitalize mb-1 text-sm',
+                              'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
                           >
@@ -451,7 +502,7 @@ export default function CustomTraitManager({
                             sx={{
                               '& .MuiInputBase-input': {
                                 color: '#fff',
-                                backgroundColor: '#333',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
                                 borderRadius: '0.375rem'
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
@@ -474,16 +525,48 @@ export default function CustomTraitManager({
             <Accordion
               disableGutters
               defaultExpanded
-              sx={boardStyles}
+              sx={{
+                color: 'rgba(65, 112, 255, 1)',
+                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                '&.MuiAccordion-root': {
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  '&:before': {
+                    display: 'none'
+                  },
+                  '&.Mui-expanded': {
+                    backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                  }
+                }
+              }}
             >
               <AccordionSummary
-                className={cx(MAIN_BG_COLOR)}
                 expandIcon={accordionIcon}
+                sx={{
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  '&.MuiAccordionSummary-root': {
+                    backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                    '&.Mui-expanded': {
+                      backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                    }
+                  }
+                }}
               >
-                <span className={cx(MAIN_TXT_COLOR)}>Rows</span>
+                <span
+                  style={{
+                    color: 'rgba(65, 112, 255, 1)'
+                  }}
+                >
+                  Rows
+                </span>
               </AccordionSummary>
               <AccordionDetails
-                className={cx(MAIN_BG_COLOR, 'flex flex-col gap-4')}
+                sx={{
+                  color: 'rgba(255, 255, 255, 1)',
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '1rem'
+                }}
               >
                 {rowTraits.map((trait) => {
                   const name = trait.getName();
@@ -502,7 +585,7 @@ export default function CustomTraitManager({
                       <div className='flex-1'>
                         <label
                           className={cx(
-                            'block capitalize mb-1 text-sm',
+                            'block capitalize mb-[11px] text-sm',
                             MAIN_TXT_COLOR
                           )}
                         >
@@ -518,7 +601,7 @@ export default function CustomTraitManager({
                           sx={{
                             '& .MuiInputBase-input': {
                               color: '#fff',
-                              backgroundColor: '#333',
+                              backgroundColor: 'rgba(255, 255, 255, 0.1)',
                               borderRadius: '0.375rem'
                             },
                             '& .MuiOutlinedInput-notchedOutline': {
@@ -550,7 +633,7 @@ export default function CustomTraitManager({
                   );
                 })}
                 {addRowTrait && (
-                  <div className='w-full mt-2= 2.5 w-full mt-2 flex gap-2'>
+                  <div className='w-full mt-2 flex gap-2'>
                     <IconButton
                       color='primary'
                       onClick={() => handleButtonClick(addRowTrait)}
@@ -575,16 +658,42 @@ export default function CustomTraitManager({
             <Accordion
               disableGutters
               defaultExpanded
-              sx={boardStyles}
+              sx={{
+                color: 'rgba(65, 112, 255, 1)',
+                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                '&.MuiAccordion-root': {
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  '&:before': {
+                    display: 'none'
+                  },
+                  '&.Mui-expanded': {
+                    backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                  }
+                }
+              }}
             >
               <AccordionSummary
-                className={cx(MAIN_BG_COLOR)}
                 expandIcon={accordionIcon}
+                sx={{
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  '&.MuiAccordionSummary-root': {
+                    backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                    '&.Mui-expanded': {
+                      backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                    }
+                  }
+                }}
               >
                 <span className={cx(MAIN_TXT_COLOR)}>Points</span>
               </AccordionSummary>
               <AccordionDetails
-                className={cx(MAIN_BG_COLOR, 'flex flex-wrap gap-4')}
+                sx={{
+                  color: 'rgba(255, 255, 255, 1)',
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '1rem'
+                }}
               >
                 {Object.entries(pointGroups).map(([pointNum, traits]) => (
                   <div
@@ -618,7 +727,7 @@ export default function CustomTraitManager({
                               >
                                 <label
                                   className={cx(
-                                    'block capitalize mb-1 text-xs',
+                                    'block capitalize mb-[11px] text-xs',
                                     MAIN_TXT_COLOR
                                   )}
                                 >
@@ -635,7 +744,8 @@ export default function CustomTraitManager({
                                   sx={{
                                     '& .MuiInputBase-input': {
                                       color: '#fff',
-                                      backgroundColor: '#333',
+                                      backgroundColor:
+                                        'rgba(255, 255, 255, 0.1)',
                                       borderRadius: '0.375rem'
                                     },
                                     '& .MuiOutlinedInput-notchedOutline': {
@@ -657,7 +767,7 @@ export default function CustomTraitManager({
                               >
                                 <label
                                   className={cx(
-                                    'block capitalize mb-1 text-xs',
+                                    'block capitalize mb-[11px] text-xs',
                                     MAIN_TXT_COLOR
                                   )}
                                 >
@@ -668,6 +778,10 @@ export default function CustomTraitManager({
                                   onChange={(color) =>
                                     handleTraitChange(trait, color)
                                   }
+                                  sx={{
+                                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                    borderRadius: '0.375rem'
+                                  }}
                                 />
                               </div>
                             );

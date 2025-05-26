@@ -27,6 +27,13 @@ const SquareButton: React.FC<{
         MAIN_BORDER_COLOR,
         size === 'sm' ? 'w-8 h-8' : 'w-10 h-10'
       )}
+      style={{
+        background: 'rgba(255, 255, 255, 0.1)',
+        borderRadius: '4px',
+        minWidth: '44px',
+        width: 'auto',
+        height: '44px'
+      }}
       onClick={onClick}
     >
       {children}
@@ -64,10 +71,7 @@ const ListSelector: React.FC<ListSelectorProps> = ({
   );
 
   return (
-    <div
-      className='flex gap-2'
-      style={{ background: 'rgba(255, 255, 255, 0.1)' }}
-    >
+    <div className='flex gap-2'>
       <SquareButton
         size={'md'}
         onClick={isLeftNotActive ? undefined : onLeftClick}
@@ -108,8 +112,7 @@ export default function CustomPageManager({
   pages,
   selected,
   add,
-  select,
-  remove
+  select
 }: PagesResultProps) {
   const addNewPage = () => {
     const nextIndex = pages.length + 1;
@@ -146,7 +149,7 @@ export default function CustomPageManager({
   return (
     <div className='gjs-custom-page-manager'>
       <div className='p-4'>
-        <div className='flex items-center justify-between gap-4'>
+        <div className='flex items-center justify-between gap-2'>
           <Select
             options={options}
             activeOption={activeOption}
@@ -177,9 +180,10 @@ export default function CustomPageManager({
             />
             <button
               type='button'
-              className={cx(BTN_CLS, 'w-10 h-10')}
+              className={cx(BTN_CLS, 'w-10 h-10 ', 'border')}
               onClick={addNewPage}
               style={{
+                border: 'none',
                 background: 'rgba(255, 255, 255, 0.1)',
                 width: '44px',
                 height: '44px'
