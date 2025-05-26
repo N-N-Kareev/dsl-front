@@ -202,7 +202,6 @@ const ScriptEditorSelect = ({
             Remove
           </TypographyMontserrat500>
         </OptionsMenuItem>
-
         <OptionsMenuItem
           onClick={() => {
             if (scriptDraft.scriptBlockDraftId) {
@@ -238,6 +237,15 @@ const ScriptEditorSelect = ({
             </span>
           </TypographyMontserrat500>
           <InfoIcon />
+        </OptionsMenuItem>
+        <OptionsMenuItem
+          onClick={() => {
+            router.push(`/editor`);
+          }}
+        >
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+            Show a Components
+          </TypographyMontserrat500>
         </OptionsMenuItem>
       </Menu>
     </Box>
