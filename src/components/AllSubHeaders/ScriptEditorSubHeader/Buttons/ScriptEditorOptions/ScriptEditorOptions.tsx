@@ -196,7 +196,7 @@ const ScriptEditorSelect = ({
           }}
         >
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-            Create a Script Wizard
+            Show a Components
           </TypographyMontserrat500>
         </OptionsMenuItem>
       </Menu>
