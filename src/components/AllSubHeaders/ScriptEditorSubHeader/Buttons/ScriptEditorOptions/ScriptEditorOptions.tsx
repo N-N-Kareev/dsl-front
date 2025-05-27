@@ -12,6 +12,7 @@ import { WidgetInfoModal } from "@/src/components/WidgetEditorSubHeader/WidgetEd
 import { GroupData } from "@/src/store/counter/groupSlice";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ScriptDraft } from "@/src/store/counter/scriptDraft";
+import { sanitizePath } from "@/src/helpers/basePrefix";
 
 const ScriptEditorSelect = ({
   marginRight,
@@ -240,7 +241,7 @@ const ScriptEditorSelect = ({
         </OptionsMenuItem>
         <OptionsMenuItem
           onClick={() => {
-            router.push(`/editor`);
+            router.push(sanitizePath(`/editor`));
           }}
         >
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
