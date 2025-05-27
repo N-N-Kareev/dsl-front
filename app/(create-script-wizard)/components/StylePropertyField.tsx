@@ -138,8 +138,14 @@ export default function StylePropertyField({
       fullWidth
       sx={{
         backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        height: '34px',
         '& .MuiOutlinedInput-root': {
-          borderRadius: '6px'
+          borderRadius: '6px',
+          height: '34px',
+          '& input': {
+            height: '34px',
+            padding: '0 14px'
+          }
         }
       }}
     />
@@ -184,8 +190,14 @@ export default function StylePropertyField({
             fullWidth
             sx={{
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              height: '34px',
               '& .MuiOutlinedInput-root': {
-                borderRadius: '6px'
+                borderRadius: '6px',
+                height: '34px',
+                '& .MuiSelect-select': {
+                  height: '34px',
+                  padding: '0 24px 0 14px'
+                }
               }
             }}
           >
@@ -210,12 +222,7 @@ export default function StylePropertyField({
     case 'color':
       {
         inputToRender = (
-          <div
-            style={{
-              padding: '8px',
-              borderRadius: '6px'
-            }}
-          >
+          <div style={{}}>
             <ColorElement
               value={valueString}
               onChange={onChange}
@@ -444,6 +451,17 @@ export default function StylePropertyField({
         style={{ background: 'rgba(255, 255, 255, 0.1)', borderRadius: '6px' }}
         size='small'
         fullWidth
+        sx={{
+          height: '34px',
+          '& .MuiOutlinedInput-root': {
+            borderRadius: '6px',
+            height: '34px',
+            '& input': {
+              height: '34px',
+              padding: '0 14px'
+            }
+          }
+        }}
         InputProps={{
           endAdornment: (
             <InputAdornment
@@ -540,10 +558,7 @@ export default function StylePropertyField({
     <div
       {...rest}
       className={cx('mb-3 px-1', prop.isFull() ? 'w-full' : 'w-1/2')}
-      style={{
-        padding: '8px',
-        borderRadius: '6px'
-      }}
+      style={{}}
     >
       <div
         className={cx(

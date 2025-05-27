@@ -33,7 +33,7 @@ export default function RightSidebar({
     <div
       className={cx(
         'gjs-right-sidebar flex flex-col',
-        !!activeTab ? ' w-[200px]' : 'w-[300px]',
+        !!activeTab ? ' w-[200px]' : 'w-[350px]',
         MAIN_BG_COLOR,
         MAIN_TXT_COLOR,
         'rounded border',

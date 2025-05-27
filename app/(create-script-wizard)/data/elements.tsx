@@ -993,6 +993,13 @@ export const components: ComponentConfig[] = [
         label: 'Remove Cell',
         type: 'button',
         command: 'remove-grid-cell'
+      },
+      {
+        id: 'removeRow',
+        name: 'removeRow',
+        label: 'Remove Row',
+        type: 'button',
+        command: 'remove-grid-row'
       }
     ],
     styles: `
@@ -1680,187 +1687,8 @@ export const components: ComponentConfig[] = [
 </svg>`,
     attributes: { class: 'custom-select', 'data-component-id': 'custom-select' }
   },
-  //   {
-  //     id: '6',
-  //     type: 'custom-select',
-  //     label: 'Select',
-  //     category: 'Components',
-  //     content: {
-  //       tagName: 'select',
-  //       attributes: { class: 'component-select', 'data-component-id': '6' },
-  //       components: [
-  //         {
-  //           tagName: 'option',
-  //           attributes: { value: '' },
-  //           content: 'Option 1',
-  //           droppable: false
-  //         },
-  //         {
-  //           tagName: 'option',
-  //           attributes: { value: '2' },
-  //           content: 'Option 2',
-  //           droppable: false
-  //         },
-  //         {
-  //           tagName: 'option',
-  //           attributes: { value: '3' },
-  //           content: 'Option 3',
-  //           droppable: false
-  //         }
-  //       ],
-  //       droppable: false
-  //     },
-  //     styleConfig: {
-  //       sectors: [
-  //         {
-  //           id: 'Select Dimension',
-  //           name: 'Select Dimension',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'border-width',
-  //               name: 'Border Width',
-  //               property: 'border-width',
-  //               type: 'text',
-  //               default: '1px'
-  //             },
-  //             {
-  //               id: 'width',
-  //               name: 'Width',
-  //               property: 'width',
-  //               type: 'text',
-  //               default: '100%'
-  //             },
-  //             {
-  //               id: 'height',
-  //               name: 'Height',
-  //               property: 'height',
-  //               type: 'text',
-  //               default: '40px'
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           id: 'Dimension',
-  //           name: 'Dimension',
-  //           open: false,
-  //           properties: [
-  //             {
-  //               id: 'width',
-  //               name: 'Width',
-  //               property: 'width',
-  //               type: 'text',
-  //               default: '100%'
-  //             },
-  //             {
-  //               id: 'height',
-  //               name: 'Height',
-  //               property: 'height',
-  //               type: 'text',
-  //               default: '40px'
-  //             },
-  //             {
-  //               id: 'min-width',
-  //               name: 'Min Width',
-  //               property: 'min-width',
-  //               type: 'text',
-  //               default: '0px'
-  //             },
-  //             {
-  //               id: 'max-width',
-  //               name: 'Max Width',
-  //               property: 'max-width',
-  //               type: 'text',
-  //               default: 'none'
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           id: 'Select Text',
-  //           name: 'Select Text',
-  //           open: false,
-  //           properties: [
-  //             {
-  //               id: 'font-size',
-  //               name: 'Font Size',
-  //               property: 'font-size',
-  //               type: 'text',
-  //               default: '16px'
-  //             },
-  //             {
-  //               id: 'color',
-  //               name: 'Color',
-  //               property: 'color',
-  //               type: 'color',
-  //               default: '#000000'
-  //             }
-  //           ]
-  //         }
-  //       ]
-  //     },
-  //     traits: [
-  //       {
-  //         id: 'options',
-  //         name: 'options',
-  //         type: 'text',
-  //         label: 'Options (comma-separated)',
-  //         changeProp: true,
-  //         value: 'Option 1,Option 2,Option 3'
-  //       },
-  //       {
-  //         id: 'disabled',
-  //         name: 'disabled',
-  //         type: 'checkbox',
-  //         label: 'Disabled',
-  //         changeProp: true,
-  //         value: false
-  //       },
-  //       {
-  //         id: 'multiple',
-  //         name: 'multiple',
-  //         type: 'checkbox',
-  //         label: 'Multiple Select',
-  //         changeProp: true,
-  //         value: false
-  //       }
-  //     ],
-  //     styles: `
-  //         .component-select {
-  //           display: block;
-  //           width: var(--width, 100%);
-  //           height: var(--height, 40px);
-  //           padding: 8px;
-  //           border: var(--border-width, 1px) solid #d1d5db;
-  //           border-radius: 4px;
-  //           background-color: #ffffff;
-  //           color: var(--color, #000000);
-  //           font-size: var(--font-size, 16px);
-  //           box-sizing: border-box;
-  //           cursor: pointer;
-  //           transition: border-color 0.2s ease-in-out;
-  //         }
-  //         .component-select:focus {
-  //           border-color: #1976d2;
-  //           box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.2);
-  //           outline: none;
-  //         }
-  //         .component-select:disabled {
-  //           background-color: #f5f5f5;
-  //           border-color: #e0e0e0;
-  //           color: #a0a0a0;
-  //           cursor: not-allowed;
-  //         }
-  //       `,
-  //     block: true,
-  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  // <path d="M4.605 0H19.395C21.9295 0 24 2.21695 24 4.9303V19.0697C24 21.7825 21.9291 24 19.395 24H4.605C2.07047 24 0 21.783 0 19.0697V4.9303C0 2.22247 2.07609 0 4.605 0ZM11.5228 15.0935L7.81125 10.8925C7.56234 10.6105 7.57359 10.1653 7.83703 9.89824C7.96406 9.76975 8.12672 9.7055 8.28844 9.7055V9.70199H15.7116C16.0763 9.70199 16.372 10.0187 16.372 10.4092C16.372 10.6235 16.2825 10.8157 16.1414 10.9457L12.4772 15.0935C12.2283 15.3761 11.812 15.3882 11.5486 15.1211L11.5228 15.0935ZM19.395 2.26313H4.605C3.23109 2.26313 2.11359 3.45969 2.11359 4.9303V19.0697C2.11359 20.5343 3.23719 21.7369 4.605 21.7369H19.395C20.7623 21.7369 21.8864 20.5333 21.8864 19.0697V4.9303C21.8864 3.46571 20.7628 2.26313 19.395 2.26313Z" fill="white"/>
-  // </svg>
-  // `,
-  //     attributes: { class: 'component-select', 'data-component-id': '6' }
-  //   },
-  // Number Input Component
   {
-    id: '8',
+    id: 'number-input',
     type: 'Number',
     label: 'Number',
     category: 'Basic',
@@ -1870,7 +1698,7 @@ export const components: ComponentConfig[] = [
         type: 'number',
         placeholder: 'Enter number',
         class: 'mui-number-input',
-        'data-component-id': '8'
+        'data-component-id': 'number-input'
       },
       droppable: false,
       editable: true,
@@ -1879,8 +1707,7 @@ export const components: ComponentConfig[] = [
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M8 9L12 5L16 9M16 15L12 19L8 15" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
         id: 'value',
@@ -1918,14 +1745,6 @@ export const components: ComponentConfig[] = [
         label: 'Placeholder',
         changeProp: true,
         value: 'Enter number'
-      },
-      {
-        id: 'disabled',
-        name: 'disabled',
-        type: 'checkbox',
-        label: 'Disabled',
-        changeProp: true,
-        value: false
       }
     ],
     styles: `
@@ -1934,29 +1753,28 @@ export const components: ComponentConfig[] = [
       padding: 8px 12px;
       border: 1px solid var(--border-color, #d1d5db);
       border-radius: 4px;
-      background-color: var(--background-color, #ffffff);
+      background-color: var(--background-color, rgba(255, 255, 255, 0.1));
       color: var(--color, #000000);
       font-size: var(--font-size, 16px);
       font-family: 'Roboto', sans-serif;
-      width: var(--width, 100%);
-      height: var(--height, 40px);
+      width: var(--width, 140px);
+      height: var(--height, 34px);
       min-width: var(--min-width, 0px);
       min-height: var(--min-height, 0px);
       max-width: var(--max-width, none);
       max-height: var(--max-height, none);
       box-sizing: border-box;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: border-color 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
     }
     .mui-number-input:focus {
       border-color: #3D3AB8;
-      box-shadow: 0 0 0 3px rgba(61, 58, 184, 0.2);
+      box-shadow: 0px 0px 0px 3px rgba(61, 58, 184, 0.2);
     }
     .mui-number-input:disabled {
-      background-color: #f5f5f5;
+      background-color: rgba(245, 245, 0.5);
       border-color: #e0e0e0;
-      color: #a0a0a0;
-      cursor: not-allowed;
+      color: not-allowed;
     }
     .mui-number-input::-webkit-inner-spin-button,
     .mui-number-input::-webkit-outer-spin-button {
@@ -1985,26 +1803,11 @@ export const components: ComponentConfig[] = [
               default: '#d1d5db'
             },
             {
-              id: 'color',
-              name: 'Text Color',
-              property: 'color',
-              type: 'color',
-              default: '#000000'
-            },
-            {
               id: 'background-color',
               name: 'Background Color',
               property: 'background-color',
               type: 'color',
-              default: '#ffffff'
-            },
-            {
-              id: 'font-size',
-              name: 'Font Size',
-              property: 'font-size',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
+              default: 'rgba(255, 255, 255, 0.1)'
             }
           ]
         },
@@ -2017,22 +1820,71 @@ export const components: ComponentConfig[] = [
               id: 'width',
               name: 'Width',
               property: 'width',
-              type: 'text',
-              default: '100%'
+              type: 'number',
+              default: 140,
+              units: ['px', '%']
             },
             {
               id: 'height',
               name: 'Height',
               property: 'height',
-              type: 'text',
-              default: '40px'
+              type: 'number',
+              default: 34,
+              units: ['px']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: 0,
+              units: ['px']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 0,
+              units: ['px']
             },
             {
               id: 'max-width',
               name: 'Max Width',
               property: 'max-width',
-              type: 'text',
-              default: 'none'
+              type: 'number',
+              default: 0,
+              units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 0,
+              units: ['px']
+            }
+          ]
+        },
+        {
+          id: 'number-text',
+          name: 'Number Text',
+          open: false,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Text Color',
+              property: 'color',
+              type: 'color',
+              default: '#000000'
             }
           ]
         }
@@ -2046,12 +1898,13 @@ export const components: ComponentConfig[] = [
         console.error('Input element not found');
         return;
       }
-      const value = model.getTrait('value')?.getValue();
-      const min = model.getTrait('min')?.getValue();
-      const max = model.getTrait('max')?.getValue();
-      const step = model.getTrait('step')?.getValue() || 1;
-      const placeholder = model.getTrait('placeholder')?.getValue() || '';
-      const disabled = model.getTrait('disabled')?.getValue() || false;
+      const traits = model.getTraits();
+      const value = traits.find(t => t.getName() === 'value')?.getValue();
+      const min = traits.find(t => t.getName() === 'min')?.getValue();
+      const max = traits.find(t => t.getName() === 'max')?.getValue();
+      const step = traits.find(t => t.getName() === 'step')?.getValue() || 1;
+      const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || '';
+      const disabled = traits.find(t => t.getName() === 'disabled')?.getValue() || false;
       
       if (value !== undefined) input.value = value;
       if (min !== undefined) input.setAttribute('min', min);
@@ -2061,6 +1914,19 @@ export const components: ComponentConfig[] = [
       input.setAttribute('step', step);
       input.setAttribute('placeholder', placeholder);
       input.toggleAttribute('disabled', disabled);
+      
+      // Обновление стилей из styleConfig
+      const styles = model.getStyle();
+      if (styles['border-color']) input.style.setProperty('--border-color', styles['border-color']);
+      if (styles['background-color']) input.style.setProperty('--background-color', styles['background-color']);
+      if (styles['font-size']) input.style.setProperty('--font-size', styles['font-size']);
+      if (styles['color']) input.style.setProperty('--color', styles['color']);
+      if (styles['width']) input.style.setProperty('--width', styles['width']);
+      if (styles['height']) input.style.setProperty('--height', styles['height']);
+      if (styles['min-width']) input.style.setProperty('--min-width', styles['min-width']);
+      if (styles['min-height']) input.style.setProperty('--min-height', styles['min-height']);
+      if (styles['max-width']) input.style.setProperty('--max-width', styles['max-width']);
+      if (styles['max-height']) input.style.setProperty('--max-height', styles['max-height']);
       
       console.log('Updated number input:', { value, min, max, step, placeholder, disabled });
     }
@@ -2083,9 +1949,12 @@ export const components: ComponentConfig[] = [
       console.log('Trait changed, updating number input');
       updateNumberInput(model);
     });
+    model.on('style:property:change', () => {
+      console.log('Style property changed');
+      updateNumberInput(model);
+    });
   `
   },
-  // Link Component
   {
     id: '9',
     type: 'mui-link',
@@ -2189,29 +2058,6 @@ export const components: ComponentConfig[] = [
               property: 'color',
               type: 'color',
               default: '#3D3AB8'
-            },
-            {
-              id: 'font-weight',
-              name: 'Font Weight',
-              property: 'font-weight',
-              type: 'select',
-              options: [
-                { id: '400', name: 'Normal', value: '400' },
-                { id: '500', name: 'Medium', value: '500' },
-                { id: '700', name: 'Bold', value: '700' }
-              ],
-              default: '400'
-            },
-            {
-              id: 'text-decoration',
-              name: 'Text Decoration',
-              property: 'text-decoration',
-              type: 'select',
-              options: [
-                { id: 'none', name: 'None', value: 'none' },
-                { id: 'underline', name: 'Underline', value: 'underline' }
-              ],
-              default: 'none'
             }
           ]
         }
@@ -2256,11 +2102,61 @@ export const components: ComponentConfig[] = [
       attributes: { class: 'mui-download-wrapper', 'data-component-id': '10' },
       components: [
         {
-          tagName: 'button',
-          attributes: { class: 'mui-download-button', type: 'button' },
-          content: 'Download File',
-          draggable: false,
-          droppable: false
+          tagName: 'div',
+          attributes: { class: 'mui-download-file-row' },
+          components: [
+            {
+              tagName: 'span',
+              attributes: { class: 'mui-download-file-name' },
+              content: 'File name'
+            },
+            {
+              tagName: 'span',
+              attributes: { class: 'mui-download-file-size' },
+              content: ''
+            },
+            {
+              tagName: 'button',
+              attributes: { class: 'mui-download-remove-btn', type: 'button' },
+              content: 'x',
+              draggable: false,
+              droppable: false
+            },
+            {
+              tagName: 'button',
+              attributes: {
+                class: 'mui-download-add-btn',
+                type: 'button',
+                disabled: 'true'
+              },
+              content: '+',
+              draggable: false,
+              droppable: false
+            }
+          ]
+        },
+        {
+          tagName: 'div',
+          attributes: { class: 'mui-download-button-row' },
+          components: [
+            {
+              tagName: 'button',
+              attributes: { class: 'mui-download-choose-btn', type: 'button' },
+              content: 'Choose a File',
+              draggable: false,
+              droppable: false
+            },
+            {
+              tagName: 'input',
+              attributes: {
+                class: 'mui-download-input',
+                type: 'file',
+                style: 'display: none;'
+              },
+              draggable: false,
+              droppable: false
+            }
+          ]
         }
       ],
       draggable: true,
@@ -2271,39 +2167,15 @@ export const components: ComponentConfig[] = [
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M3 9L3 5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3L19 3C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5L21 9M7 16L12 21M12 21L17 16M12 21L12 9" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
-        id: 'buttonText',
-        name: 'buttonText',
-        type: 'text',
-        label: 'Button Text',
+        id: 'multiple',
+        name: 'multiple',
+        type: 'checkbox',
+        label: 'Multiple Files',
         changeProp: true,
-        value: 'Download File'
-      },
-      {
-        id: 'fileUrl',
-        name: 'fileUrl',
-        type: 'text',
-        label: 'File URL',
-        changeProp: true,
-        value: 'https://example.com/sample.pdf'
-      },
-      {
-        id: 'fileName',
-        name: 'fileName',
-        type: 'text',
-        label: 'File Name',
-        changeProp: true,
-        value: 'sample.pdf'
-      },
-      {
-        id: 'download',
-        name: 'download',
-        type: 'button',
-        label: 'Trigger Download',
-        command: 'trigger-download'
+        value: false
       }
     ],
     styles: `
@@ -2314,139 +2186,294 @@ export const components: ComponentConfig[] = [
       padding: 16px;
       background-color: #121212;
       border-radius: 8px;
-      min-height: 80px;
       width: 100%;
       max-width: 400px;
       box-sizing: border-box;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
       font-family: 'Roboto', sans-serif;
+      border-width: 1px;
+      border-style: solid;
+      border-color: #ffffff;
     }
-    .mui-download-button {
+    .mui-download-file-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .mui-download-file-name {
+      flex-grow: 1;
+      font-size: 16px;
+      color: #ffffff;
+    }
+    .mui-download-file-size {
+      font-size: 14px;
+      color: #cccccc;
+    }
+    .mui-download-remove-btn {
+      background-color: #ff4444;
+      color: #ffffff;
+      padding: 4px 8px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: 'Roboto', sans-serif;
+    }
+    .mui-download-remove-btn:hover {
+      background-color: #cc0000;
+    }
+    .mui-download-add-btn {
+      background-color: #3D3AB8;
+      color: #ffffff;
+      padding: 4px 8px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: 'Roboto', sans-serif;
+    }
+    .mui-download-add-btn:disabled {
+      background-color: #4a4a4a;
+      cursor: not-allowed;
+    }
+    .mui-download-button-row {
+      display: flex;
+      justify-content: center;
+    }
+    .mui-download-choose-btn {
       background-color: #3D3AB8;
       color: #ffffff;
       padding: 10px 20px;
-      border: none;
+      border: 1px solid #ffffff;
       border-radius: 4px;
       cursor: pointer;
       font-size: 16px;
       font-family: 'Roboto', sans-serif;
       transition: background-color 0.2s, transform 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      width: 200px;
+      height: 40px;
     }
-    .mui-download-button:hover {
+    .mui-download-choose-btn:hover {
       background-color: #2a2a8a;
       transform: translateY(-2px);
-    }
-    .mui-download-button:disabled {
-      background-color: #4a4a4a;
-      cursor: not-allowed;
-    }
-    .mui-download-button::before {
-      content: '⬇';
-      font-size: 16px;
     }
     @media (max-width: 600px) {
       .mui-download-wrapper {
         padding: 12px;
+      }
+      .mui-download-choose-btn {
+        width: 100%;
       }
     }
   `,
     styleConfig: {
       sectors: [
         {
-          id: 'download-styles',
-          name: 'Download Styles',
+          id: 'file-style',
+          name: 'File Style',
           open: true,
           properties: [
             {
-              id: 'padding',
-              name: 'Padding',
-              property: 'padding',
+              id: 'border-width',
+              name: 'Border Width',
+              property: 'border-width',
               type: 'number',
               units: ['px', 'rem'],
-              default: 16
+              default: 1
             },
             {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
+              id: 'border-style',
+              name: 'Border Type',
+              property: 'border-style',
+              type: 'select',
+              options: [
+                { value: 'solid', name: 'Solid', id: 'solid' },
+                { value: 'dashed', name: 'Dashed', id: 'dashed' },
+                { value: 'dotted', name: 'Dotted', id: 'dotted' },
+                { value: 'none', name: 'None', id: 'none' }
+              ],
+              default: 'solid'
+            }
+          ]
+        },
+        {
+          id: 'button-style',
+          name: 'Button Style',
+          open: false,
+          properties: [
+            {
+              id: 'button-border-width',
+              name: 'Border Width',
+              property: 'border-width',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 1,
+              selector: '.mui-download-choose-btn'
+            },
+            {
+              id: 'button-border-style',
+              name: 'Border Type',
+              property: 'border-style',
+              type: 'select',
+              options: [
+                { value: 'solid', name: 'Solid', id: 'solid' },
+                { value: 'dashed', name: 'Dashed', id: 'dashed' },
+                { value: 'dotted', name: 'Dotted', id: 'dotted' },
+                { value: 'none', name: 'None', id: 'none' }
+              ],
+              default: 'solid',
+              selector: '.mui-download-choose-btn'
+            },
+            {
+              id: 'button-border-color',
+              name: 'Border Color',
+              property: 'border-color',
               type: 'color',
-              default: '#121212'
-            },
-            {
-              id: 'border-radius',
-              name: 'Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 8
+              default: '#ffffff',
+              selector: '.mui-download-choose-btn'
             },
             {
               id: 'button-background-color',
-              name: 'Button Background Color',
+              name: 'Background Color',
               property: 'background-color',
               type: 'color',
               default: '#3D3AB8',
-              selector: '.mui-download-button'
+              selector: '.mui-download-choose-btn'
+            }
+          ]
+        },
+        {
+          id: 'button-dimension',
+          name: 'Button Dimension',
+          open: false,
+          properties: [
+            {
+              id: 'button-width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 200,
+              selector: '.mui-download-choose-btn'
             },
             {
-              id: 'button-font-size',
-              name: 'Button Font Size',
+              id: 'button-height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              units: ['px'],
+              default: 40,
+              selector: '.mui-download-choose-btn'
+            }
+          ]
+        },
+        {
+          id: 'file-dimension',
+          name: 'File Dimension',
+          open: false,
+          properties: [
+            {
+              id: 'file-row-width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 100,
+              selector: '.mui-download-file-row'
+            },
+            {
+              id: 'file-row-height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              units: ['px'],
+              default: 40,
+              selector: '.mui-download-file-row'
+            }
+          ]
+        },
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: false,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 100
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              units: ['px', 'auto'],
+              default: 100
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px'],
+              default: 0
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['px'],
+              default: 80
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              units: ['px'],
+              default: 400
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              units: ['px', 'auto'],
+              default: 100
+            }
+          ]
+        },
+        {
+          id: 'text',
+          name: 'Text',
+          open: false,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
               property: 'font-size',
               type: 'number',
               units: ['px', 'rem'],
               default: 16,
-              selector: '.mui-download-button'
+              selector: '.mui-download-file-name, .mui-download-choose-btn'
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#ffffff',
+              selector: '.mui-download-file-name, .mui-download-choose-btn'
             }
           ]
         }
       ]
-    },
-    script: `
-    function updateDownload(model, editor) {
-      if (!model || !model.getEl || !model.getTrait) {
-        console.error('Invalid model in updateDownload');
-        return;
-      }
-      const wrapper = model.getEl();
-      if (!wrapper) {
-        console.error('Wrapper element not found');
-        return;
-      }
-      const button = wrapper.querySelector('.mui-download-button');
-      if (!button) {
-        console.error('Button element not found');
-        return;
-      }
-      const buttonText = model.getTrait('buttonText')?.getValue() || 'Download File';
-      const fileUrl = model.getTrait('fileUrl')?.getValue() || 'https://example.com/sample.pdf';
-      const fileName = model.getTrait('fileName')?.getValue() || 'sample.pdf';
-      button.textContent = buttonText;
-      button.setAttribute('data-file-url', fileUrl);
-      button.setAttribute('data-file-name', fileName);
-      console.log('Updated download:', { buttonText, fileUrl, fileName });
-
-      // Очистка и добавление обработчика
-      const newButton = button.cloneNode(true);
-      button.parentNode.replaceChild(newButton, button);
-      newButton.addEventListener('click', () => {
-        console.log('Download button clicked');
-        editor.runCommand('trigger-download', { component: model });
-      });
     }
-
-    if (model && model.getEl && model.getTrait) {
-      console.log('Initial updateDownload call');
-      updateDownload(model, editor);
-    }
-
-    model.on(['change:buttonText', 'change:fileUrl', 'change:fileName'], () => {
-      console.log('Trait changed, updating download');
-      updateDownload(model, editor);
-    });
-  `
   },
   // Upload Component
   {
@@ -10770,8 +10797,7 @@ export const components: ComponentConfig[] = [
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M8.01899 7.55196L7.31199 6.84496M10.98 20.194L3.68199 12.896C3.31199 12.526 3.10199 12.026 3.09499 11.504L2.99999 4.01496C2.99825 3.88119 3.02331 3.74842 3.0737 3.62448C3.12409 3.50055 3.19879 3.38796 3.29339 3.29336C3.38799 3.19876 3.50058 3.12406 3.62451 3.07367C3.74845 3.02328 3.88122 2.99822 4.01499 2.99996L11.504 3.09496C12.0268 3.10166 12.5263 3.31229 12.896 3.68196L20.194 10.98C20.868 11.653 21.386 12.939 20.618 13.707L13.708 20.617C12.939 21.386 11.653 20.867 10.98 20.194Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
         id: 'text',
@@ -10780,53 +10806,134 @@ export const components: ComponentConfig[] = [
         type: 'text',
         changeProp: true,
         value: 'Label'
-      },
-      {
-        id: 'fontSize',
-        name: 'fontSize',
-        label: 'Font Size (px)',
-        type: 'number',
-        changeProp: true,
-        min: 10,
-        value: 16
-      },
-      {
-        id: 'color',
-        name: 'color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#4a5568'
       }
     ],
     styles: `
-      .label-text {
-        display: inline-block;
-        font-size: var(--font-size, 16px);
-        color: var(--color, #4a5568);
-        padding: 4px;
-      }
-    `,
+    .label-text {
+      display: inline-block;
+      font-size: var(--font-size, 16px);
+      color: var(--color, #4a5568);
+      padding: 4px;
+    }
+  `,
     script: `
-      function updateLabelText(model) {
-        console.log('updateLabelText called:', model.changed);
-        const label = model.getEl();
-        if (!label) return;
-        const text = model.getTrait('text')?.getValue() || 'Label';
-        const fontSize = model.getTrait('fontSize')?.getValue() || 16;
-        const color = model.getTrait('color')?.getValue() || '#4a5568';
-        label.textContent = text;
-        label.style.setProperty('--font-size', \`\${fontSize}px\`);
-        label.style.setProperty('--color', color);
-      }
-      if (model && model.getEl()) updateLabelText(model);
-      model.on('change:text change:fontSize change:color', () => updateLabelText(model));
-    `,
+    function updateLabelText(model) {
+      console.log('updateLabelText called:', model.changed);
+      const label = model.getEl();
+      if (!label) return;
+      const text = model.getTrait('text')?.getValue() || 'Label';
+      const fontSize = model.getTrait('fontSize')?.getValue() || 16;
+      const color = model.getTrait('color')?.getValue() || '#4a5568';
+      label.textContent = text;
+      label.style.setProperty('--font-size', \`\${fontSize}px\`);
+      label.style.setProperty('--color', color);
+    }
+    if (model && model.getEl()) updateLabelText(model);
+    model.on('change:text change:fontSize change:color', () => updateLabelText(model));
+  `,
     styleConfig: {
-      sectors: []
+      sectors: [
+        {
+          id: 'style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: 'transparent'
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: 'none'
+            }
+          ]
+        },
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 156,
+              units: ['px', '%', 'vw', 'rem', 'em', 'auto']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 34,
+              units: ['px', '%', 'vh', 'rem', 'em', 'auto']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: 156,
+              units: ['px', '%', 'vw', 'rem', 'em']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 34,
+              units: ['px', '%', 'vh', 'rem', 'em']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: 156,
+              units: ['px', '%', 'vw', 'rem', 'em']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 34,
+              units: ['px', '%', 'vh', 'rem', 'em']
+            }
+          ]
+        },
+        {
+          id: 'label-text',
+          name: 'Label Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 16,
+              units: ['px', 'rem', 'em']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#4a5568'
+            }
+          ]
+        }
+      ]
     }
   },
-  // Text Input
   {
     id: 'text-input',
     type: 'text-input',
@@ -11360,6 +11467,119 @@ export function registerComponents(editor: Editor) {
         },
         init() {
           console.log(`Initializing model for ${config.type}`);
+
+          if (config.type === 'mui-download') {
+            // Регистрация команды trigger-upload-file
+            editor.Commands.add('trigger-upload-file', {
+              run: (editor, sender, options = {}) => {
+                console.log('trigger-upload-file command triggered', options);
+                const component = options.component || editor.getSelected();
+                if (!component || component.get('type') !== 'mui-download') {
+                  console.error('No mui-download component selected');
+                  editor.Modal.open({
+                    title: 'Error',
+                    content: 'Please select a Download component.'
+                  });
+                  return;
+                }
+                const input = component
+                  .getEl()
+                  .querySelector('.mui-download-input');
+                if (input) {
+                  console.log('Triggering click on .mui-download-input', input);
+                  console.log('Input attributes:', {
+                    type: input.type,
+                    accept: input.accept,
+                    multiple: input.multiple,
+                    disabled: input.disabled
+                  });
+                  const testInput = document.createElement('input');
+                  testInput.type = 'file';
+                  testInput.accept = input.accept || '*/*';
+                  testInput.multiple =
+                    component.getTrait('multiple')?.getValue() || false;
+                  document.body.appendChild(testInput);
+
+                  testInput.addEventListener('change', (event) => {
+                    console.log('Test input changed', event.target.files);
+                    const files = event.target.files;
+                    if (files.length > 0) {
+                      input.files = files;
+                      const changeEvent = new Event('change', {
+                        bubbles: true
+                      });
+                      input.dispatchEvent(changeEvent);
+                    }
+                    testInput.remove();
+                  });
+
+                  testInput.click();
+                  console.log('testInput.click() called');
+                } else {
+                  console.error('Input element not found in mui-download');
+                  editor.Modal.open({
+                    title: 'Error',
+                    content: 'Input element not found in Download component.'
+                  });
+                }
+              }
+            });
+
+            // Хранение списка файлов в модели
+            this.set('files', []);
+
+            // Обновление отображения файлов
+            const updateFileDisplay = (component) => {
+              const fileNameSpan = component
+                .getEl()
+                .querySelector('.mui-download-file-name');
+              const fileSizeSpan = component
+                .getEl()
+                .querySelector('.mui-download-file-size');
+              const removeBtn = component
+                .getEl()
+                .querySelector('.mui-download-remove-btn');
+              const addBtn = component
+                .getEl()
+                .querySelector('.mui-download-add-btn');
+              const files = component.get('files') || [];
+
+              if (!fileNameSpan || !fileSizeSpan || !removeBtn || !addBtn) {
+                console.error(
+                  'Required elements not found in updateFileDisplay'
+                );
+                return;
+              }
+
+              if (files.length === 0) {
+                fileNameSpan.textContent = 'File name';
+                fileSizeSpan.textContent = '';
+                removeBtn.style.display = 'none';
+                addBtn.disabled = true;
+              } else {
+                fileNameSpan.textContent = files[0].name;
+                fileSizeSpan.textContent =
+                  (files[0].size / (1024 * 1024)).toFixed(2) + ' MB';
+                removeBtn.style.display = 'inline-block';
+                addBtn.disabled = !component.getTrait('multiple')?.getValue();
+              }
+            };
+
+            // Привязка updateFileDisplay к модели
+            this.updateFileDisplay = updateFileDisplay;
+
+            // Обработка изменения трейта multiple
+            this.on('change:multiple', (model, value) => {
+              console.log('Trait multiple changed to', value);
+              const input = model.getEl().querySelector('.mui-download-input');
+              if (input) {
+                input.multiple = value;
+              }
+              updateFileDisplay(model);
+              model.view.render();
+            });
+          }
+
           if (config.type === 'view-document') {
             editor.Commands.add('trigger-upload', {
               run: (editor, sender, options = {}) => {
@@ -12782,6 +13002,66 @@ export function registerComponents(editor: Editor) {
           const el = this.el;
           const model = this.model;
 
+          if (config.type === 'mui-download') {
+            const input = el.querySelector('.mui-download-input');
+            const chooseBtn = el.querySelector('.mui-download-choose-btn');
+            const removeBtn = el.querySelector('.mui-download-remove-btn');
+            const addBtn = el.querySelector('.mui-download-add-btn');
+            const multiple = model.getTrait('multiple')?.getValue() || false;
+
+            if (!input || !chooseBtn || !removeBtn || !addBtn) {
+              console.error('Required elements not found in mui-download view');
+              return;
+            }
+
+            // Установка атрибута multiple
+            input.multiple = multiple;
+
+            // Очистка существующих обработчиков путём клонирования
+            const newChooseBtn = chooseBtn.cloneNode(true);
+            chooseBtn.parentNode.replaceChild(newChooseBtn, chooseBtn);
+            const newInput = input.cloneNode(true);
+            input.parentNode.replaceChild(newInput, input);
+            const newRemoveBtn = removeBtn.cloneNode(true);
+            removeBtn.parentNode.replaceChild(newRemoveBtn, removeBtn);
+            const newAddBtn = addBtn.cloneNode(true);
+            addBtn.parentNode.replaceChild(newAddBtn, addBtn);
+
+            // Обработчик кнопки выбора файла
+            newChooseBtn.addEventListener('click', () => {
+              console.log('Choose button clicked, running trigger-upload-file');
+              editor.runCommand('trigger-upload-file', { component: model });
+            });
+
+            // Обработчик изменения input
+            newInput.addEventListener('change', (event) => {
+              console.log('File input changed', event.target.files);
+              const files = Array.from(event.target.files);
+              model.set('files', files);
+              model.updateFileDisplay(model);
+              model.view.render();
+            });
+
+            // Обработчик кнопки удаления
+            newRemoveBtn.addEventListener('click', () => {
+              console.log('Remove button clicked');
+              model.set('files', []);
+              newInput.value = '';
+              model.updateFileDisplay(model);
+              model.view.render();
+            });
+
+            // Обработчик кнопки добавления файла
+            newAddBtn.addEventListener('click', () => {
+              if (multiple) {
+                console.log('Add button clicked, running trigger-upload-file');
+                editor.runCommand('trigger-upload-file', { component: model });
+              }
+            });
+
+            // Начальное обновление отображения
+            model.updateFileDisplay(model);
+          }
           console.log(`Rendering view for ${config.type}`);
 
           if (config.type === 'single-checkbox') {
