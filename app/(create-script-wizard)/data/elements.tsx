@@ -2583,6 +2583,12 @@ export const components: ComponentConfig[] = [
     transition: background-color 0.2s;
     pointer-events: auto;
   }
+
+  .mui-upload-wrapper .mui-upload-label {
+  color: var(--color, #FFFFFF) !important;
+  font-size: var(--font-size, 14px) !important;
+}
+  
   .mui-upload-wrapper:hover {
     background: rgba(65, 112, 175, 1);
   }
@@ -10696,6 +10702,12 @@ model.on('change:icon', function() {
       components: [
         {
           tagName: 'span',
+          attributes: { class: 'button-link-icon' },
+          content: ''
+        },
+        {
+          tagName: 'span',
+          attributes: { class: 'button-link-text' },
           content: 'Notifications'
         },
         {
@@ -10708,9 +10720,38 @@ model.on('change:icon', function() {
     block: true,
     icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M6.5 10.5L8.0089 12.0089C8.3526 12.3526 8.5245 12.5245 8.7198 12.5822C8.8914 12.6328 9.0749 12.6245 9.2412 12.5585C9.4305 12.4834 9.5861 12.2967 9.8973 11.9232L14 7M14.3287 2.75855C15.0676 2.77963 15.8001 3.07212 16.364 3.636C16.9278 4.19989 17.2203 4.9324 17.2414 5.67121C17.2623 6.40232 17.2727 6.76787 17.2942 6.85296C17.3401 7.0351 17.2867 6.90625 17.383 7.06752C17.428 7.14286 17.6792 7.40876 18.1814 7.94045C18.6889 8.4778 19 9.2026 19 10C19 10.7974 18.6889 11.5222 18.1814 12.0595C17.6792 12.5912 17.428 12.8571 17.383 12.9325C17.2867 13.0937 17.3401 12.9649 17.2942 13.147C17.2727 13.2321 17.2623 13.5977 17.2414 14.3288C17.2203 15.0676 16.9278 15.8001 16.364 16.364C15.8001 16.9279 15.0676 17.2204 14.3287 17.2414C13.5976 17.2623 13.2321 17.2727 13.147 17.2942C12.9649 17.3401 13.0937 17.2868 12.9325 17.3831C12.8571 17.4281 12.5912 17.6792 12.0595 18.1814C11.5222 18.6889 10.7974 19 10 19C9.2026 19 8.4778 18.6889 7.94047 18.1814C7.40874 17.6792 7.14287 17.4281 7.06753 17.3831C6.90626 17.2868 7.0351 17.3401 6.85296 17.2942C6.76788 17.2727 6.40225 17.2623 5.67121 17.2414C4.93238 17.2204 4.19986 16.9279 3.63597 16.364C3.07207 15.8001 2.77959 15.0676 2.75852 14.3287C2.73766 13.5976 2.72724 13.2321 2.70578 13.147C2.65985 12.9649 2.71322 13.0937 2.61691 12.9324C2.57192 12.8571 2.32082 12.5912 1.81862 12.0595C1.31113 11.5222 1 10.7974 1 10C1 9.2026 1.31113 8.4778 1.81862 7.94048C2.32082 7.40876 2.57192 7.14289 2.61691 7.06755C2.71322 6.90628 2.65985 7.03512 2.70578 6.85299C2.72724 6.7679 2.73766 6.40235 2.75852 5.67126C2.77959 4.93243 3.07207 4.1999 3.63597 3.636C4.19986 3.07211 4.93238 2.77963 5.67121 2.75855C6.40232 2.73769 6.76788 2.72727 6.85296 2.70581C7.0351 2.65988 6.90626 2.71325 7.06753 2.61694C7.14287 2.57195 7.40876 2.32082 7.94047 1.81863C8.4778 1.31113 9.2026 1 10 1C10.7974 1 11.5222 1.31114 12.0595 1.81864C12.5913 2.32084 12.8571 2.57194 12.9325 2.61693C13.0937 2.71324 12.9649 2.65988 13.147 2.70581C13.2321 2.72726 13.5976 2.73769 14.3287 2.75855Z" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
+      {
+        id: 'icon',
+        name: 'icon',
+        type: 'select',
+        label: 'Select Icon',
+        changeProp: true,
+        options: [
+          { id: 'none', name: 'None', value: '' },
+          {
+            id: 'bell',
+            name: 'Bell',
+            value: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 1C6.89543 1 6 1.89543 6 3V4H5C4.44772 4 4 4.44772 4 5V11C4 11.5523 4.44772 12 5 12H11C11.5523 12 12 11.5523 12 11V5C12 4.44772 11.5523 4 11 4H10V3C10 1.89543 9.10457 1 8 1ZM8 2C8.55228 2 9 2.44772 9 3V4H7V3C7 2.44772 7.44772 2 8 2ZM5 13H11C12.1046 13 13 12.1046 13 11V5C13 3.89543 12.1046 3 11 3H10V3C10 1.34315 8.65685 0 7 0C5.34315 0 4 1.34315 4 3V3H5C3.89543 3 3 3.89543 3 5V11C3 12.1046 3.89543 13 5 13Z" fill="white"/></svg>`
+          },
+          {
+            id: 'star',
+            name: 'Star',
+            value: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 1.5L10.09 5.69L14.5 6.27L11.25 9.44L12.18 13.5L8 11.77L3.82 13.5L4.75 9.44L1.5 6.27L5.91 5.69L8 1.5Z" fill="white"/></svg>`
+          }
+        ],
+        value: ''
+      },
+      {
+        id: 'badge-value',
+        name: 'badge-value',
+        label: 'Badge Value',
+        type: 'number',
+        changeProp: true,
+        min: 0,
+        value: 14
+      },
       {
         id: 'text',
         name: 'text',
@@ -10720,45 +10761,18 @@ model.on('change:icon', function() {
         value: 'Notifications'
       },
       {
-        id: 'href',
-        name: 'href',
-        label: 'Link URL',
-        type: 'text',
+        id: 'axis',
+        name: 'axis',
+        label: 'Axis',
+        type: 'select',
         changeProp: true,
-        value: '#'
-      },
-      {
-        id: 'count',
-        name: 'count',
-        label: 'Notification Count',
-        type: 'number',
-        changeProp: true,
-        min: 0,
-        value: 0
-      },
-      {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
-        changeProp: true,
-        value: '#3182ce'
-      },
-      {
-        id: 'textColor',
-        name: 'textColor',
-        label: 'Text Color',
-        type: 'color',
-        changeProp: true,
-        value: '#ffffff'
-      },
-      {
-        id: 'target',
-        name: 'target',
-        label: 'Open in New Tab',
-        type: 'checkbox',
-        changeProp: true,
-        value: false
+        options: [
+          { id: 'right', name: 'Right', value: 'right' },
+          { id: 'left', name: 'Left', value: 'left' },
+          { id: 'top', name: 'Top', value: 'top' },
+          { id: 'bottom', name: 'Bottom', value: 'bottom' }
+        ],
+        value: 'right'
       }
     ],
     styles: `
@@ -10766,76 +10780,363 @@ model.on('change:icon', function() {
       display: inline-flex;
       align-items: center;
       padding: 8px 16px;
-      background-color: var(--bg-color, #3182ce);
+      background-color: var(--background-color, #3182ce);
+      border-color: var(--border-color, transparent);
+      border-style: var(--border-style, none);
+      border-width: var(--border-width, 0);
+      border-radius: 6px;
+      font-size: var(--text-font-size, 14px);
       color: var(--text-color, #ffffff);
-      border-radius: 12px;
-      font-size: 0.875rem;
-      font-weight: 500;
       text-decoration: none;
       cursor: pointer;
       transition: background-color 0.2s;
+      gap: 8px;
+      width: var(--width, auto);
+      height: var(--height, auto);
+      min-width: var(--min-width, 100px);
+      min-height: var(--min-height, 32px);
+      max-width: var(--max-width, 200px);
+      max-height: var(--max-height, none);
     }
     .button-link:hover {
       filter: brightness(1.1);
     }
+    .button-link-icon {
+      min-width: 16px;
+      min-height: 16px;
+    }
+    .button-link-icon svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+    .button-link-text {
+      font-size: var(--text-font-size, 14px);
+      color: var(--text-color, #ffffff);
+    }
     .notification-count {
       display: inline-block;
-      min-width: 16px;
-      height: 16px;
+      width: var(--badge-width, auto);
+      height: var(--badge-height, 16px);
       margin-left: 8px;
       padding: 0 6px;
-      background-color: #e53e3e;
-      color: #ffffff;
+      background-color: var(--badge-color, rgba(61, 58, 184, 1));
+      color: var(--badge-text-color, #ffffff);
+      font-size: var(--badge-font-size, 12px);
       border-radius: 8px;
-      font-size: 0.75rem;
       line-height: 16px;
       text-align: center;
-      visibility: hidden;
     }
     .notification-count.visible {
       visibility: visible;
+    }
+    .button-link.axis-left {
+      flex-direction: row-reverse;
+    }
+    .button-link.axis-top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .button-link.axis-bottom {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+    }
+    .button-link.axis-right {
+      flex-direction: row;
     }
   `,
     script: `
     function updateButtonLink(model) {
       console.log('updateButtonLink called:', model.changed);
       const button = model.getEl();
-      if (!button) return;
+      if (!button) {
+        console.error('No button element');
+        return;
+      }
+      const icon = model.getTrait('icon')?.getValue() || '';
+      const badgeValue = parseInt(model.getTrait('badge-value')?.getValue() || '14');
       const text = model.getTrait('text')?.getValue() || 'Notifications';
-      const href = model.getTrait('href')?.getValue() || '#';
-      const count = parseInt(model.getTrait('count')?.getValue() || '0');
-      const bgColor = model.getTrait('bgColor')?.getValue() || '#3182ce';
-      const textColor = model.getTrait('textColor')?.getValue() || '#ffffff';
-      const target = model.getTrait('target')?.getValue() ? '_blank' : '_self';
-
-      // Обновление атрибутов кнопки
-      button.setAttribute('href', href);
-      button.setAttribute('target', target);
-      button.style.setProperty('--bg-color', bgColor);
-      button.style.setProperty('--text-color', textColor);
-
+      const axis = model.getTrait('axis')?.getValue() || 'right';
+      // Обновление иконки
+      const iconSpan = model.find('.button-link-icon')[0];
+      if (iconSpan) {
+        iconSpan.set('content', icon);
+        console.log('Icon updated:', icon);
+      }
       // Обновление текста
-      const textSpan = model.find('span:not(.notification-count)')[0];
+      const textSpan = model.find('.button-link-text')[0];
       if (textSpan) {
         textSpan.set('content', text);
+        console.log('Text updated:', text);
       }
-
-      // Обновление счетчика уведомлений
+      // Обновление счетчика
       const countSpan = model.find('.notification-count')[0];
       if (countSpan) {
-        countSpan.set('content', count.toString());
-        if (count > 0) {
+        countSpan.set('content', badgeValue.toString());
+        if (badgeValue > 0) {
           countSpan.addClass('visible');
         } else {
           countSpan.removeClass('visible');
         }
+        console.log('Badge value updated:', badgeValue);
       }
+      // Обновление позиции через Axis
+      button.classList.remove('axis-left', 'axis-right', 'axis-top', 'axis-bottom');
+      button.classList.add('axis-' + axis);
+      console.log('Axis updated:', axis);
+      // Обновление стилей из styleConfig
+      const styles = model.getStyle();
+      if (styles['background-color']) {
+        button.style.setProperty('--background-color', styles['background-color']);
+      }
+      if (styles['border-color']) {
+        button.style.setProperty('--border-color', styles['border-color']);
+      }
+      if (styles['border-style']) {
+        button.style.setProperty('--border-style', styles['border-style']);
+      }
+      if (styles['border-width']) {
+        button.style.setProperty('--border-width', styles['border-width']);
+      }
+      if (styles['width']) {
+        button.style.setProperty('--width', styles['width']);
+      }
+      if (styles['height']) {
+        button.style.setProperty('--height', styles['height']);
+      }
+      if (styles['min-width']) {
+        button.style.setProperty('--min-width', styles['min-width']);
+      }
+      if (styles['min-height']) {
+        button.style.setProperty('--min-height', styles['min-height']);
+      }
+      if (styles['max-width']) {
+        button.style.setProperty('--max-width', styles['max-width']);
+      }
+      if (styles['max-height']) {
+        button.style.setProperty('--max-height', styles['max-height']);
+      }
+      // Обновление стилей текста
+      const textStyles = model.getStyle('.button-link-text') || {};
+      if (textStyles['font-size']) {
+        button.style.setProperty('--text-font-size', textStyles['font-size']);
+      }
+      if (textStyles['color']) {
+        button.style.setProperty('--text-color', textStyles['color']);
+      }
+      // Обновление стилей баджа
+      const badgeStyles = model.getStyle('.notification-count') || {};
+      if (badgeStyles['background-color']) {
+        button.style.setProperty('--badge-color', badgeStyles['background-color']);
+      }
+      if (badgeStyles['font-size']) {
+        button.style.setProperty('--badge-font-size', badgeStyles['font-size']);
+      }
+      if (badgeStyles['color']) {
+        button.style.setProperty('--badge-text-color', badgeStyles['color']);
+      }
+      if (badgeStyles['width']) {
+        button.style.setProperty('--badge-width', badgeStyles['width']);
+      }
+      if (badgeStyles['height']) {
+        button.style.setProperty('--badge-height', badgeStyles['height']);
+      }
+      console.log('Styles updated:', { styles, textStyles, badgeStyles });
     }
-    if (model && model.getEl()) updateButtonLink(model);
-    model.on('change:text change:href change:count change:bgColor change:textColor change:target', () => updateButtonLink(model));
+    if (model && model.getEl()) {
+      console.log('Initial updateButtonLink call');
+      updateButtonLink(model);
+    }
+    model.on('change:icon change:badge-value change:text change:axis', () => {
+      console.log('Trait changed:', model.changed);
+      updateButtonLink(model);
+    });
+    model.on('style:property:change', () => {
+      console.log('Style property changed');
+      updateButtonLink(model);
+    });
   `,
     styleConfig: {
-      sectors: []
+      sectors: [
+        {
+          id: 'style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#3182ce'
+            },
+            {
+              id: 'badge-color',
+              name: 'Badge Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#e53e3e',
+              selector: '.notification-count'
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: 'transparent'
+            },
+            {
+              id: 'border-style',
+              name: 'Border Type',
+              property: 'border-style',
+              type: 'select',
+              options: [
+                { id: 'solid', name: 'Solid', value: 'solid' },
+                { id: 'dashed', name: 'Dashed', value: 'dashed' },
+                { id: 'dotted', name: 'Dotted', value: 'dotted' },
+                { id: 'none', name: 'None', value: 'none' }
+              ],
+              default: 'none'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: 'border-width',
+              type: 'number',
+              units: ['px'],
+              default: 0
+            }
+          ]
+        },
+        {
+          id: 'badge-dimension',
+          name: 'Badge Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'badge-width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              units: ['px'],
+              default: 16,
+              selector: '.notification-count'
+            },
+            {
+              id: 'badge-height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              units: ['px'],
+              default: 16,
+              selector: '.notification-count'
+            }
+          ]
+        },
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: false,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 200
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              units: ['px', '%'],
+              default: 40
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 100
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['px', '%'],
+              default: 32
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 200
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              units: ['px', '%'],
+              default: 50
+            }
+          ]
+        },
+        {
+          id: 'text',
+          name: 'Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 14,
+              selector: '.button-link-text'
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#ffffff',
+              selector: '.button-link-text'
+            }
+          ]
+        },
+        {
+          id: 'badge-text',
+          name: 'Badge Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 12,
+              selector: '.notification-count'
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#ffffff',
+              selector: '.notification-count'
+            }
+          ]
+        }
+      ]
     }
   },
   // Label Text
