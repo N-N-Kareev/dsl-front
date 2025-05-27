@@ -1680,187 +1680,9 @@ export const components: ComponentConfig[] = [
 </svg>`,
     attributes: { class: 'custom-select', 'data-component-id': 'custom-select' }
   },
-  //   {
-  //     id: '6',
-  //     type: 'custom-select',
-  //     label: 'Select',
-  //     category: 'Components',
-  //     content: {
-  //       tagName: 'select',
-  //       attributes: { class: 'component-select', 'data-component-id': '6' },
-  //       components: [
-  //         {
-  //           tagName: 'option',
-  //           attributes: { value: '' },
-  //           content: 'Option 1',
-  //           droppable: false
-  //         },
-  //         {
-  //           tagName: 'option',
-  //           attributes: { value: '2' },
-  //           content: 'Option 2',
-  //           droppable: false
-  //         },
-  //         {
-  //           tagName: 'option',
-  //           attributes: { value: '3' },
-  //           content: 'Option 3',
-  //           droppable: false
-  //         }
-  //       ],
-  //       droppable: false
-  //     },
-  //     styleConfig: {
-  //       sectors: [
-  //         {
-  //           id: 'Select Dimension',
-  //           name: 'Select Dimension',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'border-width',
-  //               name: 'Border Width',
-  //               property: 'border-width',
-  //               type: 'text',
-  //               default: '1px'
-  //             },
-  //             {
-  //               id: 'width',
-  //               name: 'Width',
-  //               property: 'width',
-  //               type: 'text',
-  //               default: '100%'
-  //             },
-  //             {
-  //               id: 'height',
-  //               name: 'Height',
-  //               property: 'height',
-  //               type: 'text',
-  //               default: '40px'
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           id: 'Dimension',
-  //           name: 'Dimension',
-  //           open: false,
-  //           properties: [
-  //             {
-  //               id: 'width',
-  //               name: 'Width',
-  //               property: 'width',
-  //               type: 'text',
-  //               default: '100%'
-  //             },
-  //             {
-  //               id: 'height',
-  //               name: 'Height',
-  //               property: 'height',
-  //               type: 'text',
-  //               default: '40px'
-  //             },
-  //             {
-  //               id: 'min-width',
-  //               name: 'Min Width',
-  //               property: 'min-width',
-  //               type: 'text',
-  //               default: '0px'
-  //             },
-  //             {
-  //               id: 'max-width',
-  //               name: 'Max Width',
-  //               property: 'max-width',
-  //               type: 'text',
-  //               default: 'none'
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           id: 'Select Text',
-  //           name: 'Select Text',
-  //           open: false,
-  //           properties: [
-  //             {
-  //               id: 'font-size',
-  //               name: 'Font Size',
-  //               property: 'font-size',
-  //               type: 'text',
-  //               default: '16px'
-  //             },
-  //             {
-  //               id: 'color',
-  //               name: 'Color',
-  //               property: 'color',
-  //               type: 'color',
-  //               default: '#000000'
-  //             }
-  //           ]
-  //         }
-  //       ]
-  //     },
-  //     traits: [
-  //       {
-  //         id: 'options',
-  //         name: 'options',
-  //         type: 'text',
-  //         label: 'Options (comma-separated)',
-  //         changeProp: true,
-  //         value: 'Option 1,Option 2,Option 3'
-  //       },
-  //       {
-  //         id: 'disabled',
-  //         name: 'disabled',
-  //         type: 'checkbox',
-  //         label: 'Disabled',
-  //         changeProp: true,
-  //         value: false
-  //       },
-  //       {
-  //         id: 'multiple',
-  //         name: 'multiple',
-  //         type: 'checkbox',
-  //         label: 'Multiple Select',
-  //         changeProp: true,
-  //         value: false
-  //       }
-  //     ],
-  //     styles: `
-  //         .component-select {
-  //           display: block;
-  //           width: var(--width, 100%);
-  //           height: var(--height, 40px);
-  //           padding: 8px;
-  //           border: var(--border-width, 1px) solid #d1d5db;
-  //           border-radius: 4px;
-  //           background-color: #ffffff;
-  //           color: var(--color, #000000);
-  //           font-size: var(--font-size, 16px);
-  //           box-sizing: border-box;
-  //           cursor: pointer;
-  //           transition: border-color 0.2s ease-in-out;
-  //         }
-  //         .component-select:focus {
-  //           border-color: #1976d2;
-  //           box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.2);
-  //           outline: none;
-  //         }
-  //         .component-select:disabled {
-  //           background-color: #f5f5f5;
-  //           border-color: #e0e0e0;
-  //           color: #a0a0a0;
-  //           cursor: not-allowed;
-  //         }
-  //       `,
-  //     block: true,
-  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  // <path d="M4.605 0H19.395C21.9295 0 24 2.21695 24 4.9303V19.0697C24 21.7825 21.9291 24 19.395 24H4.605C2.07047 24 0 21.783 0 19.0697V4.9303C0 2.22247 2.07609 0 4.605 0ZM11.5228 15.0935L7.81125 10.8925C7.56234 10.6105 7.57359 10.1653 7.83703 9.89824C7.96406 9.76975 8.12672 9.7055 8.28844 9.7055V9.70199H15.7116C16.0763 9.70199 16.372 10.0187 16.372 10.4092C16.372 10.6235 16.2825 10.8157 16.1414 10.9457L12.4772 15.0935C12.2283 15.3761 11.812 15.3882 11.5486 15.1211L11.5228 15.0935ZM19.395 2.26313H4.605C3.23109 2.26313 2.11359 3.45969 2.11359 4.9303V19.0697C2.11359 20.5343 3.23719 21.7369 4.605 21.7369H19.395C20.7623 21.7369 21.8864 20.5333 21.8864 19.0697V4.9303C21.8864 3.46571 20.7628 2.26313 19.395 2.26313Z" fill="white"/>
-  // </svg>
-  // `,
-  //     attributes: { class: 'component-select', 'data-component-id': '6' }
-  //   },
-  // Number Input Component
+
   {
-    id: '8',
+    id: 'number-input',
     type: 'Number',
     label: 'Number',
     category: 'Basic',
@@ -1870,7 +1692,7 @@ export const components: ComponentConfig[] = [
         type: 'number',
         placeholder: 'Enter number',
         class: 'mui-number-input',
-        'data-component-id': '8'
+        'data-component-id': 'number-input'
       },
       droppable: false,
       editable: true,
@@ -1879,8 +1701,7 @@ export const components: ComponentConfig[] = [
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M8 9L12 5L16 9M16 15L12 19L8 15" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
         id: 'value',
@@ -1934,29 +1755,28 @@ export const components: ComponentConfig[] = [
       padding: 8px 12px;
       border: 1px solid var(--border-color, #d1d5db);
       border-radius: 4px;
-      background-color: var(--background-color, #ffffff);
+      background-color: var(--background-color, rgba(255, 255, 255, 0.1));
       color: var(--color, #000000);
       font-size: var(--font-size, 16px);
       font-family: 'Roboto', sans-serif;
-      width: var(--width, 100%);
-      height: var(--height, 40px);
+      width: var(--width, 140px);
+      height: var(--height, 34px);
       min-width: var(--min-width, 0px);
       min-height: var(--min-height, 0px);
       max-width: var(--max-width, none);
       max-height: var(--max-height, none);
       box-sizing: border-box;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: border-color 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
     }
     .mui-number-input:focus {
       border-color: #3D3AB8;
-      box-shadow: 0 0 0 3px rgba(61, 58, 184, 0.2);
+      box-shadow: 0px 0px 0px 3px rgba(61, 58, 184, 0.2);
     }
     .mui-number-input:disabled {
-      background-color: #f5f5f5;
+      background-color: rgba(245, 245, 0.5);
       border-color: #e0e0e0;
-      color: #a0a0a0;
-      cursor: not-allowed;
+      color: not-allowed;
     }
     .mui-number-input::-webkit-inner-spin-button,
     .mui-number-input::-webkit-outer-spin-button {
@@ -1985,26 +1805,11 @@ export const components: ComponentConfig[] = [
               default: '#d1d5db'
             },
             {
-              id: 'color',
-              name: 'Text Color',
-              property: 'color',
-              type: 'color',
-              default: '#000000'
-            },
-            {
               id: 'background-color',
               name: 'Background Color',
               property: 'background-color',
               type: 'color',
-              default: '#ffffff'
-            },
-            {
-              id: 'font-size',
-              name: 'Font Size',
-              property: 'font-size',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
+              default: 'rgba(255, 255, 255, 0.1)'
             }
           ]
         },
@@ -2017,22 +1822,71 @@ export const components: ComponentConfig[] = [
               id: 'width',
               name: 'Width',
               property: 'width',
-              type: 'text',
-              default: '100%'
+              type: 'number',
+              default: 140,
+              units: ['px', '%']
             },
             {
               id: 'height',
               name: 'Height',
               property: 'height',
-              type: 'text',
-              default: '40px'
+              type: 'number',
+              default: 34,
+              units: ['px']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: 0,
+              units: ['px']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 0,
+              units: ['px']
             },
             {
               id: 'max-width',
               name: 'Max Width',
               property: 'max-width',
-              type: 'text',
-              default: 'none'
+              type: 'number',
+              default: 0,
+              units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 0,
+              units: ['px']
+            }
+          ]
+        },
+        {
+          id: 'number-text',
+          name: 'Number Text',
+          open: false,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Text Color',
+              property: 'color',
+              type: 'color',
+              default: '#000000'
             }
           ]
         }
@@ -2046,12 +1900,13 @@ export const components: ComponentConfig[] = [
         console.error('Input element not found');
         return;
       }
-      const value = model.getTrait('value')?.getValue();
-      const min = model.getTrait('min')?.getValue();
-      const max = model.getTrait('max')?.getValue();
-      const step = model.getTrait('step')?.getValue() || 1;
-      const placeholder = model.getTrait('placeholder')?.getValue() || '';
-      const disabled = model.getTrait('disabled')?.getValue() || false;
+      const traits = model.getTraits();
+      const value = traits.find(t => t.getName() === 'value')?.getValue();
+      const min = traits.find(t => t.getName() === 'min')?.getValue();
+      const max = traits.find(t => t.getName() === 'max')?.getValue();
+      const step = traits.find(t => t.getName() === 'step')?.getValue() || 1;
+      const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || '';
+      const disabled = traits.find(t => t.getName() === 'disabled')?.getValue() || false;
       
       if (value !== undefined) input.value = value;
       if (min !== undefined) input.setAttribute('min', min);
@@ -2061,6 +1916,19 @@ export const components: ComponentConfig[] = [
       input.setAttribute('step', step);
       input.setAttribute('placeholder', placeholder);
       input.toggleAttribute('disabled', disabled);
+      
+      // Обновление стилей из styleConfig
+      const styles = model.getStyle();
+      if (styles['border-color']) input.style.setProperty('--border-color', styles['border-color']);
+      if (styles['background-color']) input.style.setProperty('--background-color', styles['background-color']);
+      if (styles['font-size']) input.style.setProperty('--font-size', styles['font-size']);
+      if (styles['color']) input.style.setProperty('--color', styles['color']);
+      if (styles['width']) input.style.setProperty('--width', styles['width']);
+      if (styles['height']) input.style.setProperty('--height', styles['height']);
+      if (styles['min-width']) input.style.setProperty('--min-width', styles['min-width']);
+      if (styles['min-height']) input.style.setProperty('--min-height', styles['min-height']);
+      if (styles['max-width']) input.style.setProperty('--max-width', styles['max-width']);
+      if (styles['max-height']) input.style.setProperty('--max-height', styles['max-height']);
       
       console.log('Updated number input:', { value, min, max, step, placeholder, disabled });
     }
@@ -2081,6 +1949,10 @@ export const components: ComponentConfig[] = [
     
     model.on('change:value change:min change:max change:step change:placeholder change:disabled', () => {
       console.log('Trait changed, updating number input');
+      updateNumberInput(model);
+    });
+    model.on('style:property:change', () => {
+      console.log('Style property changed');
       updateNumberInput(model);
     });
   `
