@@ -145,7 +145,7 @@ export default function CustomTraitManager({
   return (
     <div
       className={cx(
-        'gjs-custom-trait-manager text-left mt-3 p-2.5 w-[350px]',
+        'gjs-custom-trait-manager text-left mt-3 w-[350px]',
         MAIN_TXT_COLOR
       )}
       style={{
@@ -190,7 +190,9 @@ export default function CustomTraitManager({
               >
                 <span
                   style={{
-                    color: 'rgba(65, 112, 255, 1)'
+                    color: 'rgba(65, 112, 255, 1)',
+                    fontSize: '16px',
+                    fontWeight: 700
                   }}
                 >
                   General
@@ -225,6 +227,7 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
+                            style={{ fontSize: '14px' }}
                           >
                             {label}
                           </label>
@@ -268,6 +271,7 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
+                            style={{ fontSize: '14px' }}
                           >
                             {label}
                           </label>
@@ -312,6 +316,7 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
+                            style={{ fontSize: '14px' }}
                           >
                             {label}
                           </label>
@@ -378,7 +383,10 @@ export default function CustomTraitManager({
                               />
                             }
                             label={
-                              <span className={cx(MAIN_TXT_COLOR)}>
+                              <span
+                                className={cx(MAIN_TXT_COLOR)}
+                                style={{ fontSize: '14px' }}
+                              >
                                 {label}
                               </span>
                             }
@@ -396,6 +404,7 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
+                            style={{ fontSize: '14px' }}
                           >
                             {label}
                           </label>
@@ -418,6 +427,7 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
+                            style={{ fontSize: '14px' }}
                           >
                             {label}
                           </label>
@@ -479,6 +489,7 @@ export default function CustomTraitManager({
                             title={label}
                             disabled={!isEditorReady}
                             sx={{
+                              fontSize: '14px',
                               color: isRemoveTrait ? '#f44336' : '#4170ff',
                               '&:hover': {
                                 backgroundColor: isRemoveTrait
@@ -502,6 +513,7 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
+                            style={{ fontSize: '14px' }}
                           >
                             {label}
                           </label>
@@ -573,7 +585,9 @@ export default function CustomTraitManager({
               >
                 <span
                   style={{
-                    color: 'rgba(65, 112, 255, 1)'
+                    color: 'rgba(65, 112, 255, 1)',
+                    fontSize: '16px',
+                    fontWeight: 700
                   }}
                 >
                   Rows
@@ -608,6 +622,7 @@ export default function CustomTraitManager({
                             'block capitalize mb-[11px] text-sm',
                             MAIN_TXT_COLOR
                           )}
+                          style={{ fontSize: '14px' }}
                         >
                           {label}
                         </label>
@@ -710,7 +725,12 @@ export default function CustomTraitManager({
                   }
                 }}
               >
-                <span className={cx(MAIN_TXT_COLOR)}>Points</span>
+                <span
+                  className={cx(MAIN_TXT_COLOR)}
+                  style={{ fontSize: '14px' }}
+                >
+                  Points
+                </span>
               </AccordionSummary>
               <AccordionDetails
                 sx={{
@@ -756,6 +776,7 @@ export default function CustomTraitManager({
                                     'block capitalize mb-[11px] text-xs',
                                     MAIN_TXT_COLOR
                                   )}
+                                  style={{ fontSize: '14px' }}
                                 >
                                   {label}
                                 </label>
@@ -803,6 +824,7 @@ export default function CustomTraitManager({
                                     'block capitalize mb-[11px] text-xs',
                                     MAIN_TXT_COLOR
                                   )}
+                                  style={{ fontSize: '14px' }}
                                 >
                                   {label}
                                 </label>

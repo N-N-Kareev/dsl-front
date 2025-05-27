@@ -191,12 +191,16 @@ export default function StylePropertyField({
             sx={{
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
               height: '34px',
+              textAlign: 'left',
+              justifyContent: 'center',
+              alignContent: 'center',
               '& .MuiOutlinedInput-root': {
                 borderRadius: '6px',
                 height: '34px',
+                alignContent: 'center',
                 '& .MuiSelect-select': {
                   height: '34px',
-                  padding: '0 24px 0 14px'
+                  alignContent: 'center'
                 }
               }
             }}
