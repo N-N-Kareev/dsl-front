@@ -1687,7 +1687,6 @@ export const components: ComponentConfig[] = [
 </svg>`,
     attributes: { class: 'custom-select', 'data-component-id': 'custom-select' }
   },
-
   {
     id: 'number-input',
     type: 'Number',
@@ -10617,8 +10616,7 @@ export const components: ComponentConfig[] = [
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M8.01899 7.55196L7.31199 6.84496M10.98 20.194L3.68199 12.896C3.31199 12.526 3.10199 12.026 3.09499 11.504L2.99999 4.01496C2.99825 3.88119 3.02331 3.74842 3.0737 3.62448C3.12409 3.50055 3.19879 3.38796 3.29339 3.29336C3.38799 3.19876 3.50058 3.12406 3.62451 3.07367C3.74845 3.02328 3.88122 2.99822 4.01499 2.99996L11.504 3.09496C12.0268 3.10166 12.5263 3.31229 12.896 3.68196L20.194 10.98C20.868 11.653 21.386 12.939 20.618 13.707L13.708 20.617C12.939 21.386 11.653 20.867 10.98 20.194Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
         id: 'text',
@@ -10627,53 +10625,134 @@ export const components: ComponentConfig[] = [
         type: 'text',
         changeProp: true,
         value: 'Label'
-      },
-      {
-        id: 'fontSize',
-        name: 'fontSize',
-        label: 'Font Size (px)',
-        type: 'number',
-        changeProp: true,
-        min: 10,
-        value: 16
-      },
-      {
-        id: 'color',
-        name: 'color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#4a5568'
       }
     ],
     styles: `
-      .label-text {
-        display: inline-block;
-        font-size: var(--font-size, 16px);
-        color: var(--color, #4a5568);
-        padding: 4px;
-      }
-    `,
+    .label-text {
+      display: inline-block;
+      font-size: var(--font-size, 16px);
+      color: var(--color, #4a5568);
+      padding: 4px;
+    }
+  `,
     script: `
-      function updateLabelText(model) {
-        console.log('updateLabelText called:', model.changed);
-        const label = model.getEl();
-        if (!label) return;
-        const text = model.getTrait('text')?.getValue() || 'Label';
-        const fontSize = model.getTrait('fontSize')?.getValue() || 16;
-        const color = model.getTrait('color')?.getValue() || '#4a5568';
-        label.textContent = text;
-        label.style.setProperty('--font-size', \`\${fontSize}px\`);
-        label.style.setProperty('--color', color);
-      }
-      if (model && model.getEl()) updateLabelText(model);
-      model.on('change:text change:fontSize change:color', () => updateLabelText(model));
-    `,
+    function updateLabelText(model) {
+      console.log('updateLabelText called:', model.changed);
+      const label = model.getEl();
+      if (!label) return;
+      const text = model.getTrait('text')?.getValue() || 'Label';
+      const fontSize = model.getTrait('fontSize')?.getValue() || 16;
+      const color = model.getTrait('color')?.getValue() || '#4a5568';
+      label.textContent = text;
+      label.style.setProperty('--font-size', \`\${fontSize}px\`);
+      label.style.setProperty('--color', color);
+    }
+    if (model && model.getEl()) updateLabelText(model);
+    model.on('change:text change:fontSize change:color', () => updateLabelText(model));
+  `,
     styleConfig: {
-      sectors: []
+      sectors: [
+        {
+          id: 'style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: 'transparent'
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: 'none'
+            }
+          ]
+        },
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 156,
+              units: ['px', '%', 'vw', 'rem', 'em', 'auto']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 34,
+              units: ['px', '%', 'vh', 'rem', 'em', 'auto']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: 156,
+              units: ['px', '%', 'vw', 'rem', 'em']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 34,
+              units: ['px', '%', 'vh', 'rem', 'em']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: 156,
+              units: ['px', '%', 'vw', 'rem', 'em']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 34,
+              units: ['px', '%', 'vh', 'rem', 'em']
+            }
+          ]
+        },
+        {
+          id: 'label-text',
+          name: 'Label Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 16,
+              units: ['px', 'rem', 'em']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#4a5568'
+            }
+          ]
+        }
+      ]
     }
   },
-  // Text Input
   {
     id: 'text-input',
     type: 'text-input',
