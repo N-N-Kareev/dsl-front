@@ -2059,29 +2059,6 @@ export const components: ComponentConfig[] = [
               property: 'color',
               type: 'color',
               default: '#3D3AB8'
-            },
-            {
-              id: 'font-weight',
-              name: 'Font Weight',
-              property: 'font-weight',
-              type: 'select',
-              options: [
-                { id: '400', name: 'Normal', value: '400' },
-                { id: '500', name: 'Medium', value: '500' },
-                { id: '700', name: 'Bold', value: '700' }
-              ],
-              default: '400'
-            },
-            {
-              id: 'text-decoration',
-              name: 'Text Decoration',
-              property: 'text-decoration',
-              type: 'select',
-              options: [
-                { id: 'none', name: 'None', value: 'none' },
-                { id: 'underline', name: 'Underline', value: 'underline' }
-              ],
-              default: 'none'
             }
           ]
         }
