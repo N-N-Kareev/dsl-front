@@ -466,15 +466,6 @@ export default function CustomTraitManager({
                               className='hidden'
                             />
                           </label>
-                          {value && (
-                            <div className='mt-2'>
-                              <img
-                                src={value}
-                                alt='Preview'
-                                className='max-w-full h-auto rounded'
-                              />
-                            </div>
-                          )}
                         </div>
                       );
                     case 'button':

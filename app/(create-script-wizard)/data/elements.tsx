@@ -8178,7 +8178,7 @@ model.on('change:icon', function() {
           tagName: 'img',
           attributes: {
             class: 'circle-image',
-            src: 'https://via.placeholder.com/150',
+            src: '/images/CircleAltImage.svg',
             alt: 'Circle Image'
           }
         }
@@ -8272,7 +8272,81 @@ model.on('change:icon', function() {
       console.log('Model traits changed:', model.changed);
       updateImage(model);
     });
-  `
+  `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 150,
+              selector: '.circle-image'
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              units: ['px', '%'],
+              default: 150,
+              selector: '.circle-image'
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 100,
+              selector: '.circle-image'
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['px', '%'],
+              default: 100,
+              selector: '.circle-image'
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 200,
+              selector: '.circle-image'
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              units: ['px', '%'],
+              default: 200,
+              selector: '.circle-image'
+            },
+            {
+              id: 'border-radius',
+              name: 'Radius',
+              property: 'border-radius',
+              type: 'number',
+              units: ['%', 'px'],
+              default: 50,
+              selector: '.circle-image'
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     id: 'button-icon',
