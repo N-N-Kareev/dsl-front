@@ -2498,18 +2498,30 @@ export const components: ComponentConfig[] = [
           selectable: false
         },
         {
-          tagName: 'button',
-          attributes: { class: 'mui-upload-button', type: 'button' },
-          content: 'Upload File',
+          tagName: 'div',
+          attributes: { class: 'mui-upload-icon' },
+          components: [
+            {
+              tagName: 'svg',
+              attributes: {
+                width: '18',
+                height: '22',
+                viewBox: '0 0 18 22',
+                fill: 'none',
+                xmlns: 'http://www.w3.org/2000/svg'
+              },
+              content: `<path d="M2.48573 0.714294C1.94014 0.714294 1.4169 0.931029 1.03111 1.31682C0.645323 1.70261 0.428589 2.22585 0.428589 2.77144V19.2286C0.428589 19.7742 0.645323 20.2974 1.03111 20.6832C1.4169 21.069 1.94014 21.2857 2.48573 21.2857H15.5143C16.0599 21.2857 16.5831 21.069 16.9689 20.6832C17.3547 20.2974 17.5714 19.7742 17.5714 19.2286V8.92401C17.5714 8.29915 17.3229 7.70001 16.8814 7.25772L10.9406 1.31687C10.5548 0.931071 10.0316 0.71432 9.48602 0.714294H2.48573ZM1.7143 2.77144C1.7143 2.56684 1.79558 2.37063 1.94025 2.22596C2.08492 2.08128 2.28114 2.00001 2.48573 2.00001H9.00002V7.57144C9.00002 8.02609 9.18063 8.46213 9.50212 8.78362C9.82361 9.10511 10.2596 9.28572 10.7143 9.28572H16.2857V19.2286C16.2857 19.4332 16.2045 19.6294 16.0598 19.7741C15.9151 19.9187 15.7189 20 15.5143 20H2.48573C2.28114 20 2.08492 19.9187 1.94025 19.7741C1.79558 19.6294 1.7143 19.4332 1.7143 19.2286V2.77144ZM15.8057 8.00001H10.7143C10.6006 8.00001 10.4916 7.95486 10.4113 7.87448C10.3309 7.79411 10.2857 7.6851 10.2857 7.57144V2.48001L15.8057 8.00001Z" fill="white"/>`
+            }
+          ],
           draggable: false,
           droppable: false,
           editable: false,
           selectable: false
         },
         {
-          tagName: 'div',
-          attributes: { class: 'mui-upload-preview' },
-          content: '',
+          tagName: 'span',
+          attributes: { class: 'mui-upload-label' },
+          content: 'File Name',
           draggable: false,
           droppable: false,
           editable: false,
@@ -2529,212 +2541,255 @@ export const components: ComponentConfig[] = [
 `,
     traits: [
       {
-        id: 'buttonText',
-        name: 'buttonText',
-        type: 'text',
-        label: 'Button Text',
-        changeProp: true,
-        value: 'Upload File'
-      },
-      {
-        id: 'accept',
-        name: 'accept',
+        id: 'icon',
+        name: 'icon',
         type: 'select',
-        label: 'File Type',
-        options: [
-          { id: 'any', name: 'Any', value: '' },
-          { id: 'image', name: 'Image', value: 'image/*' },
-          { id: 'pdf', name: 'PDF', value: 'application/pdf' },
-          { id: 'video', name: 'Video', value: 'video/*' }
-        ],
-        value: '',
-        changeProp: true
-      },
-      {
-        id: 'multiple',
-        name: 'multiple',
-        type: 'checkbox',
-        label: 'Multiple Files',
+        label: 'Select Icon',
         changeProp: true,
-        value: false
-      },
-      {
-        id: 'upload',
-        name: 'upload',
-        type: 'button',
-        label: 'Trigger Upload',
-        command: 'trigger-upload'
+        options: [
+          {
+            id: 'default',
+            name: 'Default (Document)',
+            value: `<svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.48573 0.714294C1.94014 0.714294 1.4169 0.931029 1.03111 1.31682C0.645323 1.70261 0.428589 2.22585 0.428589 2.77144V19.2286C0.428589 19.7742 0.645323 20.2974 1.03111 20.6832C1.4169 21.069 1.94014 21.2857 2.48573 21.2857H15.5143C16.0599 21.2857 16.5831 21.069 16.9689 20.6832C17.3547 20.2974 17.5714 19.7742 17.5714 19.2286V8.92401C17.5714 8.29915 17.3229 7.70001 16.8814 7.25772L10.9406 1.31687C10.5548 0.931071 10.0316 0.71432 9.48602 0.714294H2.48573ZM1.7143 2.77144C1.7143 2.56684 1.79558 2.37063 1.94025 2.22596C2.08492 2.08128 2.28114 2.00001 2.48573 2.00001H9.00002V7.57144C9.00002 8.02609 9.18063 8.46213 9.50212 8.78362C9.82361 9.10511 10.2596 9.28572 10.7143 9.28572H16.2857V19.2286C16.2857 19.4332 16.2045 19.6294 16.0598 19.7741C15.9151 19.9187 15.7189 20 15.5143 20H2.48573C2.28114 20 2.08492 19.9187 1.94025 19.7741C1.79558 19.6294 1.7143 19.4332 1.7143 19.2286V2.77144ZM15.8057 8.00001H10.7143C10.6006 8.00001 10.4916 7.95486 10.4113 7.87448C10.3309 7.79411 10.2857 7.6851 10.2857 7.57144V2.48001L15.8057 8.00001Z" fill="white"/></svg>`
+          },
+          {
+            id: 'upload',
+            name: 'Upload Arrow',
+            value: `<svg width="18" height="22" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19 13V17C19 17.5304 18.7893 18.0391 18.4142 18.4142C18.0391 18.7893 17.5304 19 17 19H3C2.46957 19 1.96086 18.7893 1.58579 18.4142C1.21071 18.0391 1 17.5304 1 17V13M15 6L10 1M10 1L5 6M10 1V13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+          },
+          {
+            id: 'folder',
+            name: 'Folder',
+            value: `<svg width="18" height="22" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 4C2 3.46957 2.21071 2.96086 2.58579 2.58579C2.96086 2.21071 3.46957 2 4 2H8L10 4H16C16.5304 4 17.0391 4.21071 17.4142 4.58579C17.7893 4.96086 18 5.46957 18 6V14C18 14.5304 17.7893 15.0391 17.4142 15.4142C17.0391 15.7893 16.5304 16 16 16H4C3.46957 16 2.96086 15.7893 2.58579 15.4142C2.21071 15.0391 2 14.5304 2 14V4Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+          }
+        ],
+        value: `<svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.48573 0.714294C1.94014 0.714294 1.4169 0.931029 1.03111 1.31682C0.645323 1.70261 0.428589 2.22585 0.428589 2.77144V19.2286C0.428589 19.7742 0.645323 20.2974 1.03111 20.6832C1.4169 21.069 1.94014 21.2857 2.48573 21.2857H15.5143C16.0599 21.2857 16.5831 21.069 16.9689 20.6832C17.3547 20.2974 17.5714 19.7742 17.5714 19.2286V8.92401C17.5714 8.29915 17.3229 7.70001 16.8814 7.25772L10.9406 1.31687C10.5548 0.931071 10.0316 0.71432 9.48602 0.714294H2.48573ZM1.7143 2.77144C1.7143 2.56684 1.79558 2.37063 1.94025 2.22596C2.08492 2.08128 2.28114 2.00001 2.48573 2.00001H9.00002V7.57144C9.00002 8.02609 9.18063 8.46213 9.50212 8.78362C9.82361 9.10511 10.2596 9.28572 10.7143 9.28572H16.2857V19.2286C16.2857 19.4332 16.2045 19.6294 16.0598 19.7741C15.9151 19.9187 15.7189 20 15.5143 20H2.48573C2.28114 20 2.08492 19.9187 1.94025 19.7741C1.79558 19.6294 1.7143 19.4332 1.7143 19.2286V2.77144ZM15.8057 8.00001H10.7143C10.6006 8.00001 10.4916 7.95486 10.4113 7.87448C10.3309 7.79411 10.2857 7.6851 10.2857 7.57144V2.48001L15.8057 8.00001Z" fill="white"/></svg>`
       }
     ],
     styles: `
-    .mui-upload-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 16px;
-      background-color: #121212;
-      border-radius: 8px;
-      min-height: 100px;
-      width: 100%;
-      max-width: 400px;
-      box-sizing: border-box;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-      font-family: 'Roboto', sans-serif;
-    }
-    .mui-upload-button {
-      background-color: #3D3AB8;
-      color: #ffffff;
-      padding: 10px 20px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 16px;
-      font-family: 'Roboto', sans-serif;
-      transition: background-color 0.2s, transform 0.2s;
-    }
-    .mui-upload-button:hover {
-      background-color: #2a2a8a;
-      transform: translateY(-2px);
-    }
-    .mui-upload-button:disabled {
-      background-color: #4a4a4a;
-      cursor: not-allowed;
-    }
-    .mui-upload-preview {
-      color: #b0b0ff;
-      font-size: 14px;
-      min-height: 20px;
-      word-break: break-all;
-    }
-    .mui-upload-preview img {
-      max-width: 100%;
-      max-height: 120px;
-      border-radius: 4px;
-      margin-top: 8px;
-    }
-    @media (max-width: 600px) {
-      .mui-upload-wrapper {
-        padding: 12px;
-      }
-    }
-  `,
+  .mui-upload-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 140px;
+    height: 34px;
+    background: rgba(65, 112, 175, 0.8);
+    border: 1px dashed #4170FF;
+    border-radius: 4px;
+    padding: 8px;
+    box-sizing: border-box;
+    cursor: pointer;
+    font-family: 'Roboto', sans-serif;
+    transition: background-color 0.2s;
+    pointer-events: auto;
+  }
+  .mui-upload-wrapper:hover {
+    background: rgba(65, 112, 175, 1);
+  }
+  .mui-upload-input {
+    display: none;
+  }
+  .mui-upload-label {
+    color: #FFFFFF !important;
+    font-size: 14px !important;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100px;
+  }
+  .mui-upload-icon {
+    min-width: 18px;
+    min-height: 22px;
+  }
+  .mui-upload-icon svg {
+    width: 18px;
+    height: 22px;
+    display: block;
+  }
+`,
     styleConfig: {
       sectors: [
         {
-          id: 'upload-styles',
-          name: 'Upload Styles',
+          id: 'style',
+          name: 'Style',
           open: true,
           properties: [
-            {
-              id: 'padding',
-              name: 'Padding',
-              property: 'padding',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
-            },
             {
               id: 'background-color',
               name: 'Background Color',
               property: 'background-color',
               type: 'color',
-              default: '#121212'
+              default: 'rgba(65, 112, 175, 0.8)'
             },
             {
-              id: 'border-radius',
-              name: 'Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 8
-            },
-            {
-              id: 'button-background-color',
-              name: 'Button Background Color',
-              property: 'background-color',
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
               type: 'color',
-              default: '#3D3AB8',
-              selector: '.mui-upload-button'
+              default: '#4170FF'
             },
             {
-              id: 'button-font-size',
-              name: 'Button Font Size',
+              id: 'border-width',
+              name: 'Border Width',
+              property: 'border-width',
+              type: 'number',
+              units: ['px'],
+              default: 1
+            },
+            {
+              id: 'border-style',
+              name: 'Border Type',
+              property: 'border-color',
+              type: 'select',
+              options: [
+                { id: 'solid', name: 'Solid', value: 'solid' },
+                { id: 'dash', name: 'Dashed', value: 'dashed' },
+                { id: 'dot', name: 'Dotted', value: 'dotted' }
+              ],
+              default: 'dash'
+            }
+          ]
+        },
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: false,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 140
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              units: ['px'],
+              default: 34
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 140
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['px'],
+              default: 34
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 140
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              units: ['px'],
+              default: 34
+            }
+          ]
+        },
+        {
+          id: 'text',
+          name: 'Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
               property: 'font-size',
               type: 'number',
               units: ['px', 'rem'],
-              default: 16,
-              selector: '.mui-upload-button'
+              default: 14
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF'
             }
           ]
         }
       ]
     },
     script: `
-    function updateUpload(model, editor) {
-      if (!model || !model.getEl || !model.getTrait) {
-        console.error('Invalid model in updateUpload');
-        return;
-      }
-      var wrapper = model.getEl();
-      if (!wrapper) {
-        console.error('Wrapper element not found');
-        return;
-      }
-      var input = wrapper.querySelector('.mui-upload-input');
-      var button = wrapper.querySelector('.mui-upload-button');
-      if (!input || !button) {
-        console.error('Required elements not found');
-        return;
-      }
-      var buttonText = model.getTrait('buttonText') ? model.getTrait('buttonText').getValue() : 'Upload File';
-      var accept = model.getTrait('accept') ? model.getTrait('accept').getValue() : '';
-      var multiple = model.getTrait('multiple') ? model.getTrait('multiple').getValue() : false;
-      button.textContent = buttonText;
-      input.setAttribute('accept', accept);
-      input.toggleAttribute('multiple', multiple);
-      console.log('Updated upload:', { buttonText: buttonText, accept: accept, multiple: multiple });
-
-      // Очистка и добавление обработчиков
-      var newInput = input.cloneNode(true);
-      var newButton = button.cloneNode(true);
-      input.parentNode.replaceChild(newInput, input);
-      button.parentNode.replaceChild(newButton, button);
-      newButton.addEventListener('click', function() {
-        console.log('Upload button clicked');
-        editor.runCommand('trigger-upload', { component: model });
-      });
-      newInput.addEventListener('change', function(event) {
-        var files = event.target.files;
-        if (!files || files.length === 0) return;
-        console.log('Files selected:', files.length);
-        var preview = wrapper.querySelector('.mui-upload-preview');
-        if (!preview) {
-          console.error('Preview element not found');
-          return;
-        }
-        var fileNames = Array.from(files).map(function(file) { return file.name; }).join(', ');
-        preview.textContent = 'Selected: ' + fileNames;
-        if (files[0].type.startsWith('image/') && files.length === 1) {
-          var reader = new FileReader();
-          reader.onload = function(e) {
-            preview.innerHTML = '<img src="' + e.target.result + '" alt="' + files[0].name + '" />';
-          };
-          reader.readAsDataURL(files[0]);
-        }
-        editor.Modal.open({ title: 'Success', content: files.length + ' file(s) selected: ' + fileNames });
-      });
+function updateUpload(model, editor) {
+  if (!model || !model.getEl || !model.getTrait) {
+    console.error('Invalid model in updateUpload');
+    return;
+  }
+  var wrapper = model.getEl();
+  if (!wrapper) {
+    console.error('Wrapper element not found');
+    return;
+  }
+  var input = wrapper.querySelector('.mui-upload-input');
+  var iconContainer = wrapper.querySelector('.mui-upload-icon');
+  var label = wrapper.querySelector('.mui-upload-label');
+  if (!input || !iconContainer || !label) {
+    console.error('Required elements not found:', { input, iconContainer, label });
+    return;
+  }
+  // Установка иконки
+  var iconTrait = model.getTrait('icon');
+  var iconSvg = iconTrait ? (iconTrait.getValue() || iconTrait.getInitValue()) : '';
+  console.log('Setting icon:', iconSvg);
+  if (iconSvg) {
+    iconContainer.innerHTML = iconSvg;
+  } else {
+    console.warn('No icon SVG available, using fallback');
+    iconContainer.innerHTML = '<div style="width: 18px; height: 22px; background: red;"></div>';
+  }
+  // Установка атрибутов input
+  input.setAttribute('accept', '*/*');
+  input.removeAttribute('multiple');
+  console.log('Updated upload input:', { accept: input.accept, multiple: input.multiple });
+  // Обработчик для input
+  var newInput = input.cloneNode(true);
+  input.parentNode.replaceChild(newInput, input);
+  newInput.addEventListener('change', function(event) {
+    var files = event.target.files;
+    if (!files || files.length === 0) {
+      console.log('No files selected');
+      return;
     }
-
-    if (model && model.getEl && model.getTrait) {
-      console.log('Initial updateUpload call');
-      updateUpload(model, editor);
-    }
-
-    model.on('change:buttonText change:accept change:multiple', function() {
-      console.log('Trait changed, updating upload');
-      updateUpload(model, editor);
-    });
-  `
+    console.log('Files selected:', files.length, files[0].name);
+    label.textContent = files[0].name;
+    editor.Modal.open({ title: 'Success', content: 'File selected: ' + files[0].name });
+  });
+  // Обработчик клика для wrapper
+  wrapper.addEventListener('click', function() {
+    console.log('Wrapper clicked, triggering upload');
+    editor.runCommand('trigger-upload', { component: model });
+  });
+}
+if (model && model.view) {
+  console.log('Initial updateUpload call');
+  updateUpload(model, editor);
+}
+model.on('change:icon', function() {
+  console.log('Icon trait changed, updating upload');
+  updateUpload(model, editor);
+});
+`
   },
   {
     id: 'view-document',
@@ -11467,6 +11522,54 @@ export function registerComponents(editor: Editor) {
         },
         init() {
           console.log(`Initializing model for ${config.type}`);
+
+          if (config.type === 'mui-upload') {
+            editor.Commands.add('trigger-upload', {
+              run: (editor, sender, options = {}) => {
+                console.log('trigger-upload triggered');
+                const component = options.component || editor.getSelected();
+                if (!component || component.get('type') !== 'mui-upload') {
+                  console.error('No mui-upload component selected');
+                  editor.Modal.open({
+                    title: 'Error',
+                    content: 'Please select an Upload component.'
+                  });
+                  return;
+                }
+                const input = component
+                  .getEl()
+                  .querySelector('.mui-upload-input');
+                if (input) {
+                  console.log('Triggering click on .mui-upload-input:', input);
+                  const testInput = document.createElement('input');
+                  testInput.type = 'file';
+                  testInput.accept = '*/*';
+                  testInput.multiple = false;
+                  document.body.appendChild(testInput);
+                  testInput.addEventListener('change', (event) => {
+                    console.log('Test input changed:', event.target.files);
+                    const files = event.target.files;
+                    if (files.length > 0) {
+                      input.files = files;
+                      const changeEvent = new Event('change', {
+                        bubbles: true
+                      });
+                      input.dispatchEvent(changeEvent);
+                    }
+                    testInput.remove();
+                  });
+                  testInput.click();
+                  console.log('testInput.click() called');
+                } else {
+                  console.error('Input element not found in mui-upload');
+                  editor.Modal.open({
+                    title: 'Error',
+                    content: 'Input element not found.'
+                  });
+                }
+              }
+            });
+          }
 
           if (config.type === 'mui-download') {
             // Регистрация команды trigger-upload-file
