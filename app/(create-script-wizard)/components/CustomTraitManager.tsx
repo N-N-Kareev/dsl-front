@@ -104,7 +104,8 @@ export default function CustomTraitManager({
   React.useEffect(() => {
     const editor = (window as any).editor as Editor;
     setEditor(editor);
-  }, [editor]);
+  }, []);
+
   const isEditorReady = !!editor && typeof editor.getSelected === 'function';
 
   const generalTraits = traits.filter(
@@ -144,9 +145,8 @@ export default function CustomTraitManager({
   return (
     <div
       className={cx(
-        'gjs-custom-trait-manager text-left mt-3 p-2.5 w-[300px]',
-        MAIN_TXT_COLOR,
-        ROUND_BORDER_COLOR
+        'gjs-custom-trait-manager text-left mt-3 p-2.5 w-[350px]',
+        MAIN_TXT_COLOR
       )}
       style={{
         backgroundColor: 'rgba(16, 22, 28, 0.5)',
@@ -210,6 +210,8 @@ export default function CustomTraitManager({
                   const name = trait.getName();
                   const label = trait.getLabel();
                   const value = trait.getValue();
+                  const isRemoveTrait =
+                    name.startsWith('remove-row-') || name === 'remove-point';
 
                   switch (type) {
                     case 'text':
@@ -227,17 +229,23 @@ export default function CustomTraitManager({
                             {label}
                           </label>
                           <TextField
-                            size='small'
                             fullWidth
                             value={value || ''}
                             onChange={(e) =>
                               handleTraitChange(trait, e.target.value)
                             }
                             sx={{
-                              '& .MuiInputBase-input': {
+                              height: '34px',
+                              '& .MuiInputBase-root': {
+                                height: '34px',
                                 color: '#fff',
                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '0.375rem'
+                                borderRadius: '4px'
+                              },
+                              '& .MuiInputBase-input': {
+                                height: '34px',
+                                padding: '0 14px',
+                                boxSizing: 'border-box'
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
                                 borderColor: '#64748b'
@@ -264,7 +272,6 @@ export default function CustomTraitManager({
                             {label}
                           </label>
                           <TextField
-                            size='small'
                             fullWidth
                             type='number'
                             value={value || ''}
@@ -272,10 +279,17 @@ export default function CustomTraitManager({
                               handleTraitChange(trait, e.target.value)
                             }
                             sx={{
-                              '& .MuiInputBase-input': {
+                              height: '34px',
+                              '& .MuiInputBase-root': {
+                                height: '34px',
                                 color: '#fff',
                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '0.375rem'
+                                borderRadius: '4px'
+                              },
+                              '& .MuiInputBase-input': {
+                                height: '34px',
+                                padding: '0 14px',
+                                boxSizing: 'border-box'
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
                                 borderColor: '#64748b'
@@ -311,9 +325,10 @@ export default function CustomTraitManager({
                                 handleTraitChange(trait, e.target.value)
                               }
                               sx={{
+                                height: '34px',
                                 color: '#fff',
                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '0.375rem',
+                                borderRadius: '4px',
                                 '& .MuiOutlinedInput-notchedOutline': {
                                   borderColor: '#64748b'
                                 },
@@ -389,10 +404,6 @@ export default function CustomTraitManager({
                             onChange={(color) =>
                               handleTraitChange(trait, color)
                             }
-                            sx={{
-                              backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                              borderRadius: '0.375rem'
-                            }}
                           />
                         </div>
                       );
@@ -463,18 +474,20 @@ export default function CustomTraitManager({
                           className='w-full mb-2'
                         >
                           <IconButton
-                            color='primary'
+                            color={isRemoveTrait ? 'error' : 'primary'}
                             onClick={() => handleButtonClick(trait)}
                             title={label}
                             disabled={!isEditorReady}
                             sx={{
-                              color: '#4170ff',
+                              color: isRemoveTrait ? '#f44336' : '#4170ff',
                               '&:hover': {
-                                backgroundColor: 'rgba(65, 112, 255, 0.1)'
+                                backgroundColor: isRemoveTrait
+                                  ? 'rgba(244, 67, 54, 0.1)'
+                                  : 'rgba(65, 112, 255, 0.1)'
                               }
                             }}
                           >
-                            <AddIcon />
+                            {isRemoveTrait ? <RemoveIcon /> : <AddIcon />}
                           </IconButton>
                         </div>
                       );
@@ -500,10 +513,17 @@ export default function CustomTraitManager({
                               handleTraitChange(trait, e.target.value)
                             }
                             sx={{
-                              '& .MuiInputBase-input': {
+                              height: '34px',
+                              '& .MuiInputBase-root': {
+                                height: '34px',
                                 color: '#fff',
                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '0.375rem'
+                                borderRadius: '4px'
+                              },
+                              '& .MuiInputBase-input': {
+                                height: '34px',
+                                padding: '0 14px',
+                                boxSizing: 'border-box'
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
                                 borderColor: '#64748b'
@@ -592,17 +612,23 @@ export default function CustomTraitManager({
                           {label}
                         </label>
                         <TextField
-                          size='small'
                           fullWidth
                           value={value || ''}
                           onChange={(e) =>
                             handleTraitChange(trait, e.target.value)
                           }
                           sx={{
-                            '& .MuiInputBase-input': {
+                            height: '34px',
+                            '& .MuiInputBase-root': {
+                              height: '34px',
                               color: '#fff',
                               backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                              borderRadius: '0.375rem'
+                              borderRadius: '4px'
+                            },
+                            '& .MuiInputBase-input': {
+                              height: '34px',
+                              padding: '0 14px',
+                              boxSizing: 'border-box'
                             },
                             '& .MuiOutlinedInput-notchedOutline': {
                               borderColor: '#64748b'
@@ -742,11 +768,18 @@ export default function CustomTraitManager({
                                     handleTraitChange(trait, e.target.value)
                                   }
                                   sx={{
-                                    '& .MuiInputBase-input': {
+                                    height: '34px',
+                                    '& .MuiInputBase-root': {
+                                      height: '34px',
                                       color: '#fff',
                                       backgroundColor:
                                         'rgba(255, 255, 255, 0.1)',
                                       borderRadius: '0.375rem'
+                                    },
+                                    '& .MuiInputBase-input': {
+                                      height: '34px',
+                                      padding: '0 14px',
+                                      boxSizing: 'border-box'
                                     },
                                     '& .MuiOutlinedInput-notchedOutline': {
                                       borderColor: '#64748b'
@@ -778,10 +811,6 @@ export default function CustomTraitManager({
                                   onChange={(color) =>
                                     handleTraitChange(trait, color)
                                   }
-                                  sx={{
-                                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                    borderRadius: '0.375rem'
-                                  }}
                                 />
                               </div>
                             );

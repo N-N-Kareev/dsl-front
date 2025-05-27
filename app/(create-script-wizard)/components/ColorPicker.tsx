@@ -11,7 +11,13 @@ const ColorElement: React.FC<ColorElementProps> = ({ value, onChange }) => {
   return (
     <div
       className='color-picker'
-      style={{ position: 'relative' }}
+      style={{
+        position: 'relative',
+        minWidth: '150px',
+        width: '150px',
+        height: '34px',
+        padding: 0
+      }}
     >
       <input
         type='color'
@@ -19,8 +25,8 @@ const ColorElement: React.FC<ColorElementProps> = ({ value, onChange }) => {
         onChange={(e) => onChange(e.target.value)}
         style={{
           position: 'absolute',
-          width: '100%',
-          height: '100%',
+          width: '150px',
+          height: '34px',
           opacity: 0,
           cursor: 'pointer',
           zIndex: 2
@@ -28,10 +34,10 @@ const ColorElement: React.FC<ColorElementProps> = ({ value, onChange }) => {
       />
       <div
         style={{
-          width: '40px',
-          height: '30px',
+          width: '100%',
+          height: '100%',
           borderRadius: '4px',
-          border: `2px solid ${value}`,
+          border: `1px solid ${value}`,
           backgroundColor: '#333',
           display: 'flex',
           alignItems: 'center',

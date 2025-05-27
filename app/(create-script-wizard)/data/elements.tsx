@@ -993,6 +993,13 @@ export const components: ComponentConfig[] = [
         label: 'Remove Cell',
         type: 'button',
         command: 'remove-grid-cell'
+      },
+      {
+        id: 'removeRow',
+        name: 'removeRow',
+        label: 'Remove Row',
+        type: 'button',
+        command: 'remove-grid-row'
       }
     ],
     styles: `
@@ -1739,14 +1746,6 @@ export const components: ComponentConfig[] = [
         label: 'Placeholder',
         changeProp: true,
         value: 'Enter number'
-      },
-      {
-        id: 'disabled',
-        name: 'disabled',
-        type: 'checkbox',
-        label: 'Disabled',
-        changeProp: true,
-        value: false
       }
     ],
     styles: `
@@ -1957,7 +1956,6 @@ export const components: ComponentConfig[] = [
     });
   `
   },
-  // Link Component
   {
     id: '9',
     type: 'mui-link',
