@@ -6362,23 +6362,14 @@ model.on('change:icon', function() {
     category: 'Decorative',
     content: {
       tagName: 'div',
-      attributes: {
-        class: 'icon-wrapper'
-      },
+      attributes: { class: 'icon-wrapper' },
       components: [
-        {
-          tagName: 'label',
-          attributes: {
-            class: 'icon-label'
-          },
-          content: 'Icon'
-        },
         {
           tagName: 'img',
           attributes: {
             class: 'icon-element',
-            src: 'https://cdnjs.cloudflare.com/ajax/libs/octicons/17.0.0/svg/star-fill.svg',
-            alt: 'Star Icon'
+            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
+            alt: 'Icon'
           }
         }
       ]
@@ -6386,182 +6377,144 @@ model.on('change:icon', function() {
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M20.0409 0L12.0941 2.46463L3.95909 0C1.77248 0 0 2.91155 0 6.50005V17.5C0 21.0885 1.77248 24 3.95909 24L12.0941 21.7698L20.0409 24C22.2275 24 24 21.0885 24 17.5V6.50005C24 2.91155 22.2275 0 20.0409 0ZM14.8003 13.401L11.0279 17.6007C10.4015 18.2996 9.52952 18.2952 8.89252 17.592L8.93619 6.41022C9.56717 5.71136 10.3593 5.92387 10.9963 6.63149L14.7927 10.8597C15.4282 11.5629 15.4313 12.7021 14.8003 13.401Z" fill="white"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
-        id: 'label',
-        name: 'label',
-        label: 'Label',
-        type: 'text',
+        id: 'selectImage',
+        name: 'selectImage',
+        label: 'File icon',
+        type: 'file',
         changeProp: true,
-        value: 'Icon'
-      },
-      {
-        id: 'icon',
-        name: 'icon',
-        label: 'Icon Type',
-        type: 'select',
-        changeProp: true,
-        options: [
-          {
-            id: 'star',
-            name: 'Star',
-            value:
-              'https://cdnjs.cloudflare.com/ajax/libs/octicons/17.0.0/svg/star-fill.svg'
-          },
-          {
-            id: 'heart',
-            name: 'Heart',
-            value:
-              'https://cdnjs.cloudflare.com/ajax/libs/octicons/17.0.0/svg/heart-fill.svg'
-          },
-          {
-            id: 'circle',
-            name: 'Circle',
-            value:
-              'https://cdnjs.cloudflare.com/ajax/libs/octicons/17.0.0/svg/circle.svg'
-          },
-          {
-            id: 'square',
-            name: 'Square',
-            value:
-              'https://cdnjs.cloudflare.com/ajax/libs/octicons/17.0.0/svg/square-fill.svg'
-          },
-          {
-            id: 'check',
-            name: 'Check',
-            value:
-              'https://cdnjs.cloudflare.com/ajax/libs/octicons/17.0.0/svg/check.svg'
-          },
-          {
-            id: 'x',
-            name: 'X',
-            value:
-              'https://cdnjs.cloudflare.com/ajax/libs/octicons/17.0.0/svg/x.svg'
-          }
-        ],
-        value:
-          'https://cdnjs.cloudflare.com/ajax/libs/octicons/17.0.0/svg/star-fill.svg'
-      },
-      {
-        id: 'size',
-        name: 'size',
-        label: 'Size (px)',
-        type: 'number',
-        changeProp: true,
-        min: 10,
-        value: 24
-      },
-      {
-        id: 'color',
-        name: 'color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#1a202c'
-      },
-      {
-        id: 'rotate',
-        name: 'rotate',
-        label: 'Rotate (deg)',
-        type: 'number',
-        changeProp: true,
-        min: 0,
-        max: 360,
-        value: 0
+        accept: 'image/*'
       }
     ],
     styles: `
-      .icon-wrapper {
-        max-width: 200px;
-        padding: 16px;
-        background-color: #f7fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 4px;
-        text-align: center;
-      }
-      .icon-label {
-        display: block;
-        font-size: 14px;
-        font-weight: bold;
-        color: #1a202c;
-        margin-bottom: 8px;
-      }
-      .icon-element {
-        display: inline-block;
-        transition: transform 0.2s, filter 0.2s;
-      }
-    `,
+    .icon-wrapper {
+      max-width: var(--wrapper-max-width, 200px);
+      padding: 16px;
+      background-color: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .icon-element {
+      display: inline-block;
+      width: var(--image-width, 60px);
+      height: var(--image-height, 60px);
+      min-width: var(--image-min-width, 10px);
+      min-height: var(--image-min-height, 10px);
+      max-width: var(--image-max-width, 200px);
+      max-height: var(--image-max-height, 200px);
+    }
+  `,
     script: `
-      function hexToRgb(hex) {
-        const r = parseInt(hex.slice(1, 3), 16);
-        const g = parseInt(hex.slice(3, 5), 16);
-        const b = parseInt(hex.slice(5, 7), 16);
-        return { r, g, b };
+    function updateImage(model) {
+      console.log('updateImage called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or wrapper element');
+        return;
       }
-
-      function rgbToFilter({ r, g, b }) {
-        const rNorm = r / 255;
-        const gNorm = g / 255;
-        const bNorm = b / 255;
-        return \`hue-rotate(0deg) sepia(100%) saturate(100%) brightness(100%) drop-shadow(0 0 0 rgb(\${r}, \${g}, \${b}))\`;
+      const wrapper = model.getEl();
+      const img = wrapper.querySelector('.icon-element');
+      if (!img) {
+        console.error('Image element not found');
+        return;
       }
-
-      function updateIcon(model) {
-        console.log('updateIcon called:', model.changed);
-        if (!model || !model.getEl()) {
-          console.error('No model or wrapper element');
-          return;
-        }
-
-        const wrapper = model.getEl();
-        const traits = model.getTraits();
-
-        try {
-          const labelEl = wrapper.querySelector('.icon-label');
-          if (labelEl) {
-            const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Icon';
-            labelEl.textContent = label;
-          }
-
-          const iconEl = wrapper.querySelector('.icon-element');
-          if (iconEl) {
-            const iconSrc = traits.find(t => t.getName() === 'icon')?.getValue() || 'https://cdnjs.cloudflare.com/ajax/libs/octicons/17.0.0/svg/star-fill.svg';
-            const size = traits.find(t => t.getName() === 'size')?.getValue() || '24';
-            const color = traits.find(t => t.getName() === 'color')?.getValue() || '#1a202c';
-            const rotate = traits.find(t => t.getName() === 'rotate')?.getValue() || '0';
-
-            console.log('Updating icon:', { iconSrc, size, color, rotate });
-            iconEl.src = iconSrc;
-            iconEl.width = size;
-            iconEl.height = size;
-            iconEl.style.transform = \`rotate(\${rotate}deg)\`;
-            if (iconSrc.endsWith('.svg')) {
-              const rgb = hexToRgb(color);
-              iconEl.style.filter = rgbToFilter(rgb);
-            } else {
-              iconEl.style.filter = ''; // Не применяем фильтр для PNG
-            }
-          }
-        } catch (e) {
-          console.error('Error updating icon:', e);
+      const selectImageTrait = model.getTrait('selectImage');
+      if (selectImageTrait && selectImageTrait.getValue()) {
+        const file = selectImageTrait.getValue();
+        if (file instanceof File) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            img.src = e.target.result;
+            console.log('Image updated with new file:', e.target.result);
+          };
+          reader.onerror = (e) => {
+            console.error('Error reading file:', e);
+          };
+          reader.readAsDataURL(file);
+        } else if (typeof file === 'string' && file.startsWith('data:image')) {
+          img.src = file;
+          console.log('Image updated with data URL:', file);
         }
       }
-
-      if (model && model.getEl()) {
-        updateIcon(model);
-      } else {
-        console.error('Model or element not available');
-      }
-
-      model.on('change', () => {
-        console.log('Model changed:', model.changed);
-        updateIcon(model);
-      });
-    `,
+    }
+    if (model && model.getEl()) {
+      updateImage(model);
+    } else {
+      console.error('Model or element not available');
+    }
+    model.on('change:selectImage', () => {
+      console.log('Model traits changed:', model.changed);
+      updateImage(model);
+    });
+  `,
     styleConfig: {
-      sectors: []
+      sectors: [
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              units: ['px'],
+              default: 60,
+              selector: '.icon-element'
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              units: ['px'],
+              default: 60,
+              selector: '.icon-element'
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px'],
+              default: 10,
+              selector: '.icon-element'
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['px'],
+              default: 10,
+              selector: '.icon-element'
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              units: ['px'],
+              default: 200,
+              selector: '.icon-element'
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              units: ['px'],
+              default: 200,
+              selector: '.icon-element'
+            }
+          ]
+        }
+      ]
     }
   },
   {
@@ -13437,7 +13390,10 @@ export function registerComponents(editor: Editor) {
                   model.set('content', value);
                 } else if (config.type === 'custom-input') {
                   model.setAttributes({ [trait.name]: value });
-                } else if (config.type === 'circle-image') {
+                } else if (
+                  config.type === 'circle-image' ||
+                  config.type === 'image-icon'
+                ) {
                   if (trait.name === 'selectImage' && value) {
                     const img = model.find('img')[0];
                     if (img) {
