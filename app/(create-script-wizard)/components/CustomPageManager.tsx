@@ -1,10 +1,10 @@
 import * as React from 'react';
 import { PagesResultProps } from '@grapesjs/react';
-import { BTN_CLS, MAIN_BORDER_COLOR, cx } from './common';
+import { BTN_CLS, cx } from './common'; // Убрали MAIN_BORDER_COLOR
 import Icon from '@mdi/react';
 import { mdiDelete } from '@mdi/js';
 import classNames from 'classnames';
-import { Select, OptionType } from './Select'; // Adjust the import path
+import { Select, OptionType } from './Select';
 
 interface ListSelectorProps {
   selectedItem: number;
@@ -23,8 +23,7 @@ const SquareButton: React.FC<{
     <button
       type='button'
       className={cx(
-        'flex items-center justify-center border',
-        MAIN_BORDER_COLOR,
+        'flex items-center justify-center',
         size === 'sm' ? 'w-8 h-8' : 'w-10 h-10'
       )}
       style={{
@@ -32,7 +31,8 @@ const SquareButton: React.FC<{
         borderRadius: '4px',
         minWidth: '44px',
         width: 'auto',
-        height: '44px'
+        height: '44px',
+        border: 'none' // Убираем границу
       }}
       onClick={onClick}
     >
@@ -71,7 +71,7 @@ const ListSelector: React.FC<ListSelectorProps> = ({
   );
 
   return (
-    <div className='flex gap-2'>
+    <div className='flex gap-[4px]'>
       <SquareButton
         size={'md'}
         onClick={isLeftNotActive ? undefined : onLeftClick}
@@ -149,7 +149,7 @@ export default function CustomPageManager({
   return (
     <div className='gjs-custom-page-manager'>
       <div className='p-4'>
-        <div className='flex items-center justify-between gap-2'>
+        <div className='flex items-center justify-between gap-[4px]'>
           <Select
             options={options}
             activeOption={activeOption}
@@ -159,10 +159,9 @@ export default function CustomPageManager({
             }}
             placeholder='Select a page...'
             disabled={pages.length === 0}
-            size='md'
             color='secondary'
-            className='w-1/2'
-            truncateLength={5} // Set to 4 for 4 characters
+            className='w-[200px]'
+            truncateLength={9}
             extendable={{
               label: 'Add New Page',
               onClick: () => {
@@ -170,7 +169,7 @@ export default function CustomPageManager({
               }
             }}
           />
-          <div className='flex items-center gap-2'>
+          <div className='flex items-center gap-[4px]'>
             <ListSelector
               selectedItem={selectedIndex}
               allItemsCount={pages.length}
@@ -180,13 +179,13 @@ export default function CustomPageManager({
             />
             <button
               type='button'
-              className={cx(BTN_CLS, 'w-10 h-10 ', 'border')}
+              className={cx(BTN_CLS, 'w-10 h-10')}
               onClick={addNewPage}
               style={{
-                border: 'none',
                 background: 'rgba(255, 255, 255, 0.1)',
                 width: '44px',
-                height: '44px'
+                height: '44px',
+                border: 'none' // Убираем границу
               }}
             >
               +

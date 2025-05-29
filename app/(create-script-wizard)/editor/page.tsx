@@ -570,9 +570,8 @@ export default function EditorPage() {
         style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}
       >
         <GjsEditor
-          className='gjs-custom-editor text-white bg-slate-900 flex-grow'
+          // className='gjs-custom-editor text-white bg-slate-900 flex-grow'
           grapesjs='https://unpkg.com/grapesjs@0.21.8/dist/grapes.min.js'
-          grapesjsCss='https://unpkg.com/grapesjs@0.21.8/dist/css/grapes.min.css'
           options={gjsOptions}
           onEditor={onEditor}
         >

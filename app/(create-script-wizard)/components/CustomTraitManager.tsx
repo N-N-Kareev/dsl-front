@@ -153,7 +153,7 @@ export default function CustomTraitManager({
         color: 'rgba(65, 112, 255, 1)'
       }}
     >
-      {traits.length > 0 ? (
+      {traits.length > 0 && (
         <>
           {generalTraits.length > 0 && (
             <Accordion
@@ -874,10 +874,6 @@ export default function CustomTraitManager({
             </Accordion>
           )}
         </>
-      ) : (
-        <p className={cx('text-gray-300', MAIN_TXT_COLOR)}>
-          No properties available
-        </p>
       )}
     </div>
   );

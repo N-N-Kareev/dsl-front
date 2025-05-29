@@ -9,7 +9,7 @@ import {
 } from '@mdi/js';
 import Icon from '@mdi/react';
 import { useEffect, useState } from 'react';
-import { BTN_CLS, MAIN_BORDER_COLOR, cx } from './common';
+import { BTN_CLS, cx } from './common'; // Убрали MAIN_BORDER_COLOR
 
 interface CommandButton {
   id: string;
@@ -67,18 +67,18 @@ export default function TopbarButtons({
   }, []);
 
   return (
-    <div className={cx('flex gap-2', className)}>
+    <div className={cx('flex gap-[4px]', className)}>
       {cmdButtons.map(({ id, iconPath, disabled, options = {} }) => (
         <button
           style={{
             backgroundColor: 'rgba(255, 255, 255, 0.1)',
-            height: '44px'
+            height: '44px',
+            border: 'none'
           }}
           key={id}
           type='button'
           className={cx(
             BTN_CLS,
-            MAIN_BORDER_COLOR,
             Commands.isActive(id) && 'text-sky-300',
             disabled?.() && 'opacity-50'
           )}
