@@ -12,7 +12,7 @@ export const getDashboardDraftParameters = async (dashboardDraftId: string) => {
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/dashboard_draft/${dashboardDraftId}/parameters}`,
+        `${API_URL}/dashboard_draft/${dashboardDraftId}/parameters`,
         {
           method: "GET",
           headers,

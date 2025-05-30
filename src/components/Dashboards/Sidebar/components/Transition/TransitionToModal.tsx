@@ -2,7 +2,15 @@
 import ComponentRepo from "@/public/icons/ComponentRepo.icon";
 import CrossWithBorder from "@/public/icons/CrossWithBorder.icon";
 import { Select } from "@/src/components/UI/Select/Select";
+import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { getWidgets } from "@/src/requests/Dashboard/getWidgets";
+import { getDashboards } from "@/src/store/actions/getDashboards";
+import { departmentsAPI } from "@/src/store/api/departmentsAPI";
+import { widgetsAPI } from "@/src/store/api/widgetsAPI";
+import { DashboardsData } from "@/src/store/counter/dashboardsSlice";
+import { State } from "@/src/store/initialState";
 import { appActions } from "@/src/store/slices/app.slice";
+import { store } from "@/src/store/store";
 import {
   BigGreyButton,
   BigLightBlueButton,
@@ -10,18 +18,43 @@ import {
   TypographyMontserrat500,
 } from "@/src/styles/muiStyledGlobal";
 import { Box, Stack } from "@mui/system";
-import React, { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useSearchParams } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
-const TransitionToModal = () => {
+const TransitionToModal = ({
+  setActiveModalId,
+}: {
+  setActiveModalId: React.Dispatch<React.SetStateAction<string | null>>;
+}) => {
   const dispatch = useDispatch();
+  const [departmentId, setDepartmentId] = useState<string>("");
+  const searchParams = useSearchParams();
 
-  const modals = [{ label: "Page1", value: "page1" }];
+  useEffect(() => {
+    const department = searchParams.get("departmentId");
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
+
+  const { data: departments } = departmentsAPI.useGetAllQuery();
+  const { data: widgetTemplates } = widgetsAPI.useGetWidgetTemplatesQuery(
+    { departmentId: departmentId as string },
+    { skip: !departments },
+  );
+
+  const modals =
+    widgetTemplates?.content.map((dashboard) => ({
+      label: dashboard.name,
+      value: dashboard.id,
+    })) ?? [];
 
   const [activeModal, setActiveModal] = useState<any>(modals[0]);
 
   const onModalChange = (option: any) => {
     setActiveModal(option);
+    setActiveModalId(option.value);
   };
 
   const onCloseClick = () => {
@@ -30,8 +63,10 @@ const TransitionToModal = () => {
   };
 
   const openTransitionParameters = () => {
-    dispatch(appActions.openTransitionToModal(false));
-    dispatch(appActions.openTransitionParameters(true));
+    if (activeModal) {
+      dispatch(appActions.openTransitionToModal(false));
+      dispatch(appActions.openTransitionParameters(true));
+    }
   };
 
   const back = () => {

@@ -1,4 +1,4 @@
-export const updateParameterDashboardDraft = async (
+export const updateParameterDashboardDraftRequest = async (
   dashboardParameterDraftId: string,
   name: string,
 ) => {

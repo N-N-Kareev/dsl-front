@@ -12,6 +12,7 @@ import { RemoveModal } from "@/src/components/Modal/DashboardsModal/RemoveModal"
 import { sanitizePath } from "@/src/helpers/basePrefix";
 import { AddSliceWidgetModal } from "@/src/components/Modal/DashboardsModal/AddSliceWidgetModal";
 import { addDashboardFile } from "@/src/requests/addDashboardFile";
+import { DashboardParametersModal } from "@/src/components/Modal/DashboardsModal/DashboardParametersModal";
 
 export const DetailedDropdown = ({ create }: { create?: boolean }) => {
   const dispatch = useAppDispatch();
@@ -249,6 +250,23 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
     );
   };
 
+  const onOpenDashboardParameters = async () => {
+    dispatch(
+      appActions.setModalContent(
+        <DashboardParametersModal dashboardDraftId={tempDashboard?.draftId} />,
+      ),
+    );
+  };
+
+  //это пригодится для первой задачи из допника
+  // const routeToDashboardParameters = () => {
+  //   router.push(
+  //     sanitizePath(
+  //       `/dashboards/dashboard_parameters?dashboardId=${dashboard?.id}&departmentId=${department}`,
+  //     ),
+  //   );
+  // };
+
   const onMouseEnter = () => {
     setIsOpen(true);
   };
@@ -288,6 +306,12 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
             onClick={onAddSliceWidget}
           >
             Add Slice Widget
+          </button>
+          <button
+            className="py-3 !px-4 active-option w-full text-left"
+            onClick={onOpenDashboardParameters}
+          >
+            Dashboard parameters
           </button>
           {!create ? (
             <button

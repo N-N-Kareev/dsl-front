@@ -36,7 +36,7 @@ type CreateDraftWidgetDto = Pick<
   "rows" | "columns" | "name"
 > & { departmentId: string };
 
-type CreateDraftFromDashboardDto = { sourceId: string };
+type CreateDraftFromDashboardDto = { sourceId: string; departmentId?: string };
 
 export type UpdateDraftDto = any;
 
