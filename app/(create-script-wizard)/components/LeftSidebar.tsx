@@ -23,21 +23,18 @@ export default function LeftSidebar({
   return (
     <div
       className={cx(
-        'gjs-right-sidebar flex flex-col',
-        MAIN_BG_COLOR,
+        'gjs-right-sidebar flex flex-col gap-[6px] w-[310px] p-[8px]',
         MAIN_TXT_COLOR,
-        'p-2.5 rounded border',
         MAIN_BORDER_COLOR,
         className
       )}
-      style={{ background: 'rgba(22, 27, 36, 1)', width: 'auto' }}
+      style={{ background: 'rgba(22, 27, 36, 1)' }}
     >
       <Tabs
-        style={{ gap: '8px' }}
         value={selectedTab}
         onChange={(_, v) => setSelectedTab(v)}
         variant='fullWidth'
-        className={cx(MAIN_TXT_COLOR)}
+        className={cx(MAIN_TXT_COLOR, 'gap-[6px]')}
         sx={{
           '& .MuiTabs-indicator': {
             display: 'none' // Это скроет индикатор (нижнюю полоску)

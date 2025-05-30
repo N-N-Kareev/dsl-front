@@ -81,12 +81,6 @@ export default function LayerItem({
     };
   }, [editor, Layers, component]);
 
-  useEffect(() => {
-    console.log(
-      `Layer: ${name}, selected: ${selected}, isDescendantOfSelected: ${isDescendantOfSelected}, level: ${level}, selectedLevel: ${selectedLevel}, open: ${open}`
-    );
-  }, [name, selected, isDescendantOfSelected, level, selectedLevel, open]);
-
   const cmpToRender = useMemo(() => {
     return components.map((cmp) => (
       <LayerItem
@@ -143,7 +137,7 @@ export default function LayerItem({
         <div
           className={cx(
             wrapperCls,
-            'flex items-center p-1 pr-2 gap-1',
+            'flex items-center px-[16px] gap-1 h-[48px]',
             isHovered &&
               !selected &&
               !isDescendantOfSelected &&
@@ -151,11 +145,10 @@ export default function LayerItem({
           )}
         >
           <div
-            style={{ marginLeft: `${level * 10}px` }}
-            className={cx(
-              'cursor-pointer',
-              !components.length && 'pointer-events-none opacity-0'
-            )}
+            style={{
+              marginLeft: `${level * 10}px`
+            }}
+            className={cx('cursor-pointer', !components.length && 'opacity-0')}
             onClick={toggleOpen}
           >
             {open ? (
