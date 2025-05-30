@@ -102,7 +102,6 @@ export class GridClass {
     });
 
     this._canvas.on("mouse:dblclick", (e) => {
-      console.log("Double click on canvas:", e.target?.data?.id);
       if (this.clickTimeout) {
         clearTimeout(this.clickTimeout);
         this.clickTimeout = null;
@@ -609,7 +608,7 @@ export class GridClass {
         objectType: "widget",
         preferredWidth: widget.preferredWidth,
         preferredHeight: widget.preferredHeight,
-        widgetId: widget?.widgetId,
+        widgetId: widget?.sourceId,
         prevState: {
           left,
           top,

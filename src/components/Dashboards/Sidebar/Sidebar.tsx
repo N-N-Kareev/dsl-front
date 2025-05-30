@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ShevronLeftIcon, ShevronRightIcon } from "@/assets/icons";
 import { Toolbar } from "@/src/components/Dashboards/Sidebar/components/Toolbar/Toolbar";
 import { Settings } from "@/src/components/Dashboards/Sidebar/components/Settings/Settings";
@@ -15,6 +15,7 @@ import TransitionToPageOrModal from "./components/Transition/TransitionToPageOrM
 import TransitionToPage from "./components/Transition/TransitionToPage";
 import TransitionToModal from "./components/Transition/TransitionToModal";
 import TransitionParameters from "./components/Transition/TransitionParameters";
+import { WidgetDraftComponent } from "@/src/store/slices/dashboard.slice";
 
 export const Sidebar: React.FC = () => {
   const [toolbarHeight, setToolbarHeight] = React.useState<number>(0);
@@ -43,6 +44,15 @@ export const Sidebar: React.FC = () => {
   React.useEffect(() => {
     setToolbarHeight(toolbarRef.current?.clientHeight || 0);
   }, [toolbarRef]);
+
+  const [activeComponent, setActiveComponent] =
+    useState<WidgetDraftComponent | null>(null);
+  const [activePageId, setActivePageId] = useState<string | null>(null);
+  const [activeModalId, setActiveModalId] = useState<string | null>(null);
+
+  const [isTransition, setIsTransition] = useState<
+    "OPEN_DASHBOARD" | "POPUP_WIDGET" | null
+  >(null);
 
   return (
     <Transition
@@ -81,14 +91,24 @@ export const Sidebar: React.FC = () => {
               ref={transitionRef}
             >
               {transitionToPageOrModal.transitionToPageOrModal && (
-                <TransitionToPageOrModal />
+                <TransitionToPageOrModal
+                  setIsTransition={setIsTransition}
+                  setActiveComponent={setActiveComponent}
+                />
               )}
-              {transitionToPageOrModal.transitionToPage && <TransitionToPage />}
+              {transitionToPageOrModal.transitionToPage && (
+                <TransitionToPage setActivePageId={setActivePageId} />
+              )}
               {transitionToPageOrModal.transitionToModal && (
-                <TransitionToModal />
+                <TransitionToModal setActiveModalId={setActiveModalId} />
               )}
               {transitionToPageOrModal.transitionParameters && (
-                <TransitionParameters />
+                <TransitionParameters
+                  activeComponent={activeComponent}
+                  activePageId={activePageId}
+                  activeModalId={activeModalId}
+                  isTransition={isTransition}
+                />
               )}
             </div>
           ) : (

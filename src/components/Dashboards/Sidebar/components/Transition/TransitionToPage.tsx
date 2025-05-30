@@ -9,25 +9,56 @@ import {
   TypographyMontserrat500,
 } from "@/src/styles/muiStyledGlobal";
 import { Box, Stack } from "@mui/system";
-import React, { useState } from "react";
-import { useDispatch } from "react-redux";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Select } from "@/src/components/UI/Select/Select";
+import { useSearchParams } from "next/navigation";
+import { store } from "@/src/store/store";
+import { getDashboards } from "@/src/store/actions/getDashboards";
+import { DashboardsData } from "@/src/store/counter/dashboardsSlice";
+import { State } from "@/src/store/initialState";
 
-const TransitionToPage = () => {
+const TransitionToPage = ({
+  setActivePageId,
+}: {
+  setActivePageId: React.Dispatch<React.SetStateAction<string | null>>;
+}) => {
   const dispatch = useDispatch();
+  const [departmentId, setDepartmentId] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(true);
 
-  const pages = [{ label: "Page1", value: "page1" }];
-  const pagesSecond = [{ label: "Page1", value: "page1" }];
+  const searchParams = useSearchParams();
 
-  const [activePage, setActivePage] = useState<any>(pages[0]);
-  const [activePageSecond, setActivePageSecond] = useState<any>(pagesSecond[0]);
+  useEffect(() => {
+    const department = searchParams.get("departmentId");
+    if (department) {
+      setDepartmentId(department);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(
+        getDashboards(1, departmentId, undefined, 100, setLoading),
+      );
+    }
+  }, [departmentId]);
+
+  const dashboards: DashboardsData = useSelector(
+    (state: State) => state.dashboards,
+  );
+
+  const pages =
+    dashboards?.content?.map((dashboard) => ({
+      label: dashboard.name,
+      value: dashboard.id,
+    })) ?? [];
+
+  const [activePage, setActivePage] = useState<any>();
 
   const onPageChange = (option: any) => {
     setActivePage(option);
-  };
-
-  const onPageSecondChange = (option: any) => {
-    setActivePageSecond(option);
+    setActivePageId(option.value);
   };
 
   const onCloseClick = () => {
@@ -36,8 +67,10 @@ const TransitionToPage = () => {
   };
 
   const openTransitionParameters = () => {
-    dispatch(appActions.openTransitionToPage(false));
-    dispatch(appActions.openTransitionParameters(true));
+    if (activePage) {
+      dispatch(appActions.openTransitionToPage(false));
+      dispatch(appActions.openTransitionParameters(true));
+    }
   };
 
   const back = () => {
@@ -71,6 +104,7 @@ const TransitionToPage = () => {
           options={pages}
           activeOption={activePage}
           size="sm"
+          placeholder="Select page"
         />
         <BigLightBlueButton
           sx={{ height: "36px" }}
@@ -81,18 +115,6 @@ const TransitionToPage = () => {
           </TypographyMontserrat500>
         </BigLightBlueButton>
       </Stack>
-      <TypographyMontserrat500 fontSize="16px">
-        Transition Page
-      </TypographyMontserrat500>
-      <Box sx={{ width: "144px" }}>
-        <Select
-          label=""
-          onChange={onPageSecondChange}
-          options={pagesSecond}
-          activeOption={activePageSecond}
-          size="sm"
-        />
-      </Box>
       <Box sx={{ height: "180px" }} />
       <Stack direction="row" justifyContent="end">
         <BigGreyButton onClick={back}>

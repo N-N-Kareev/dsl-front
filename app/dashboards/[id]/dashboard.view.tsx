@@ -11,7 +11,7 @@ import { useDispatch } from 'react-redux';
 
 export const DashboardView = ({ create }: { create?: boolean }) => {
   const { isFullscreenMode } = useAppSelector((state) => state.common);
-  const { view, widgets } = useAppSelector((state) => state.dashboard);
+  const { view } = useAppSelector((state) => state.dashboard);
   const dispatch = useDispatch();
 
   useEffect(() => {
