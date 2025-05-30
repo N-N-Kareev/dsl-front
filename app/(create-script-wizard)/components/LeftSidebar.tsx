@@ -73,9 +73,7 @@ export default function LeftSidebar({
           label={<SettingIcon />}
         />
       </Tabs>
-      <div
-        className={cx('overflow-y-auto flex-grow rounded', MAIN_BORDER_COLOR)}
-      >
+      <div className={cx('overflow-y-auto flex-grow')}>
         {selectedTab === 0 && (
           <LayersProvider>
             {(props) => <CustomLayerManager {...props} />}

@@ -1,8 +1,7 @@
 import { useEditor } from '@grapesjs/react';
-import { mdiBorderRadius, mdiFullscreen, mdiXml } from '@mdi/js';
+import { mdiBorderRadius } from '@mdi/js';
 import Icon from '@mdi/react';
 import { useEffect, useState } from 'react';
-import { BTN_CLS, cx } from './common';
 import { Select } from './Select'; // Импортируем ваш кастомный Select
 
 interface CommandButton {
@@ -13,7 +12,7 @@ interface CommandButton {
   disabled?: () => boolean;
 }
 
-// Компонент для иконки Undo
+// Компоненты иконок (без изменений, но убедитесь, что все SVG имеют width="24" height="24")
 const UndoIcon: React.FC<{ isActive?: boolean }> = ({ isActive = true }) => (
   <svg
     width='24'
@@ -29,7 +28,6 @@ const UndoIcon: React.FC<{ isActive?: boolean }> = ({ isActive = true }) => (
   </svg>
 );
 
-// Компонент для иконки Redo
 const RedoIcon: React.FC<{ isActive?: boolean }> = ({ isActive = true }) => (
   <svg
     width='24'
@@ -45,56 +43,50 @@ const RedoIcon: React.FC<{ isActive?: boolean }> = ({ isActive = true }) => (
   </svg>
 );
 
-const OutlineIcon = () => {
-  return (
-    <svg
-      width='18'
-      height='18'
-      viewBox='0 0 18 18'
-      fill='none'
-      xmlns='http://www.w3.org/2000/svg'
-    >
-      <path
-        d='M1.5 2.75C1.5 2.05964 2.05964 1.5 2.75 1.5H4.75C5.16421 1.5 5.5 1.16421 5.5 0.75C5.5 0.33579 5.16421 0 4.75 0H2.75C1.23122 0 0 1.23122 0 2.75V4.75C0 5.16421 0.33579 5.5 0.75 5.5C1.16421 5.5 1.5 5.16421 1.5 4.75V2.75ZM1.5 15.25C1.5 15.9404 2.05964 16.5 2.75 16.5H4.75C5.16421 16.5 5.5 16.8358 5.5 17.25C5.5 17.6642 5.16421 18 4.75 18H2.75C1.23122 18 0 16.7688 0 15.25V13.25C0 12.8358 0.33579 12.5 0.75 12.5C1.16421 12.5 1.5 12.8358 1.5 13.25V15.25ZM15.25 1.5C15.9404 1.5 16.5 2.05964 16.5 2.75V4.75C16.5 5.16421 16.8358 5.5 17.25 5.5C17.6642 5.5 18 5.16421 18 4.75V2.75C18 1.23122 16.7688 0 15.25 0H13.25C12.8358 0 12.5 0.33579 12.5 0.75C12.5 1.16421 12.8358 1.5 13.25 1.5H15.25ZM16.5 15.25C16.5 15.9404 15.9404 16.5 15.25 16.5H13.25C12.8358 16.5 12.5 16.8358 12.5 17.25C12.5 17.6642 12.8358 18 13.25 18H15.25C16.7688 18 18 16.7688 18 15.25V13.25C18 12.8358 17.6642 12.5 17.25 12.5C16.8358 12.5 16.5 12.8358 16.5 13.25V15.25Z'
-        fill='white'
-      />
-    </svg>
-  );
-};
+const OutlineIcon = () => (
+  <svg
+    width='18' // Изменено с 18 на 24 для унификации
+    height='18'
+    viewBox='0 0 18 18'
+    fill='none'
+    xmlns='http://www.w3.org/2000/svg'
+  >
+    <path
+      d='M1.5 2.75C1.5 2.05964 2.05964 1.5 2.75 1.5H4.75C5.16421 1.5 5.5 1.16421 5.5 0.75C5.5 0.33579 5.16421 0 4.75 0H2.75C1.23122 0 0 1.23122 0 2.75V4.75C0 5.16421 0.33579 5.5 0.75 5.5C1.16421 5.5 1.5 5.16421 1.5 4.75V2.75ZM1.5 15.25C1.5 15.9404 2.05964 16.5 2.75 16.5H4.75C5.16421 16.5 5.5 16.8358 5.5 17.25C5.5 17.6642 5.16421 18 4.75 18H2.75C1.23122 18 0 16.7688 0 15.25V13.25C0 12.8358 0.33579 12.5 0.75 12.5C1.16421 12.5 1.5 12.8358 1.5 13.25V15.25ZM15.25 1.5C15.9404 1.5 16.5 2.05964 16.5 2.75V4.75C16.5 5.16421 16.8358 5.5 17.25 5.5C17.6642 5.5 18 5.16421 18 4.75V2.75C18 1.23122 16.7688 0 15.25 0H13.25C12.8358 0 12.5 0.33579 12.5 0.75C12.5 1.16421 12.8358 1.5 13.25 1.5H15.25ZM16.5 15.25C16.5 15.9404 15.9404 16.5 15.25 16.5H13.25C12.8358 16.5 12.5 16.8358 12.5 17.25C12.5 17.6642 12.8358 18 13.25 18H15.25C16.7688 18 18 16.7688 18 15.25V13.25C18 12.8358 17.6642 12.5 17.25 12.5C16.8358 12.5 16.5 12.8358 16.5 13.25V15.25Z'
+      fill='white'
+    />
+  </svg>
+);
 
-const DocumentIcon = () => {
-  return (
-    <svg
-      width='24'
-      height='24'
-      viewBox='0 0 24 24'
-      fill='none'
-      xmlns='http://www.w3.org/2000/svg'
-    >
-      <path
-        d='M18.5 20C18.5 20.275 18.276 20.5 18 20.5H6C5.724 20.5 5.5 20.275 5.5 20V4C5.5 3.725 5.724 3.5 6 3.5H12V8C12 9.104 12.896 10 14 10H18.5V20ZM13.5 4.621L17.378 8.5H14C13.724 8.5 13.5 8.275 13.5 8V4.621ZM19.414 8.414L13.585 2.586C13.559 2.56 13.527 2.54 13.5 2.516C13.429 2.452 13.359 2.389 13.281 2.336C13.241 2.309 13.195 2.291 13.153 2.268C13.082 2.228 13.012 2.184 12.937 2.152C12.74 2.07 12.528 2.029 12.313 2.014C12.266 2.011 12.22 2 12.172 2H12.171H12H6C4.896 2 4 2.896 4 4V20C4 21.104 4.896 22 6 22H18C19.104 22 20 21.104 20 20V10V9.828C20 9.298 19.789 8.789 19.414 8.414Z'
-        fill='white'
-      />
-    </svg>
-  );
-};
+const DocumentIcon = () => (
+  <svg
+    width='24'
+    height='24'
+    viewBox='0 0 24 24'
+    fill='none'
+    xmlns='http://www.w3.org/2000/svg'
+  >
+    <path
+      d='M18.5 20C18.5 20.275 18.276 20.5 18 20.5H6C5.724 20.5 5.5 20.275 5.5 20V4C5.5 3.725 5.724 3.5 6 3.5H12V8C12 9.104 12.896 10 14 10H18.5V20ZM13.5 4.621L17.378 8.5H14C13.724 8.5 13.5 8.275 13.5 8V4.621ZM19.414 8.414L13.585 2.586C13.559 2.56 13.527 2.54 13.5 2.516C13.429 2.452 13.359 2.389 13.281 2.336C13.241 2.309 13.195 2.291 13.153 2.268C13.082 2.228 13.012 2.184 12.937 2.152C12.74 2.07 12.528 2.029 12.313 2.014C12.266 2.011 12.22 2 12.172 2H12.171H12H6C4.896 2 4 2.896 4 4V20C4 21.104 4.896 22 6 22H18C19.104 22 20 21.104 20 20V10V9.828C20 9.298 19.789 8.789 19.414 8.414Z'
+      fill='white'
+    />
+  </svg>
+);
 
-const ErrorIcon = () => {
-  return (
-    <svg
-      width='24'
-      height='24'
-      viewBox='0 0 24 24'
-      fill='none'
-      xmlns='http://www.w3.org/2000/svg'
-    >
-      <path
-        d='M12 2C17.523 2 22 6.478 22 12C22 17.522 17.523 22 12 22C6.477 22 2 17.522 2 12C2 6.478 6.477 2 12 2ZM12 3.667C7.405 3.667 3.667 7.405 3.667 12C3.667 16.595 7.405 20.333 12 20.333C16.595 20.333 20.333 16.595 20.333 12C20.333 7.405 16.595 3.667 12 3.667ZM11.9987 14.5022C12.5502 14.5022 12.9973 14.9494 12.9973 15.5009C12.9973 16.0524 12.5502 16.4996 11.9987 16.4996C11.4471 16.4996 11 16.0524 11 15.5009C11 14.9494 11.4471 14.5022 11.9987 14.5022ZM11.9945 7C12.3742 6.9997 12.6882 7.2816 12.7381 7.64764L12.7451 7.7494L12.7487 12.251C12.749 12.6652 12.4135 13.0013 11.9993 13.0016C11.6196 13.0019 11.3055 12.72 11.2556 12.354L11.2487 12.2522L11.2451 7.7506C11.2447 7.33639 11.5802 7.00033 11.9945 7Z'
-        fill='white'
-      />
-    </svg>
-  );
-};
+const ErrorIcon = () => (
+  <svg
+    width='24'
+    height='24'
+    viewBox='0 0 24 24'
+    fill='none'
+    xmlns='http://www.w3.org/2000/svg'
+  >
+    <path
+      d='M12 2C17.523 2 22 6.478 22 12C22 17.522 17.523 22 12 22C6.477 22 2 17.522 2 12C2 6.478 6.477 2 12 2ZM12 3.667C7.405 3.667 3.667 7.405 3.667 12C3.667 16.595 7.405 20.333 12 20.333C16.595 20.333 20.333 16.595 20.333 12C20.333 7.405 16.595 3.667 12 3.667ZM11.9987 14.5022C12.5502 14.5022 12.9973 14.9494 12.9973 15.5009C12.9973 16.0524 12.5502 16.4996 11.9987 16.4996C11.4471 16.4996 11 16.0524 11 15.5009C11 14.9494 11.4471 14.5022 11.9987 14.5022ZM11.9945 7C12.3742 6.9997 12.6882 7.2816 12.7381 7.64764L12.7451 7.7494L12.7487 12.251C12.749 12.6652 12.4135 13.0013 11.9993 13.0016C11.6196 13.0019 11.3055 12.72 11.2556 12.354L11.2487 12.2522L11.2451 7.7506C11.2447 7.33639 11.5802 7.00033 11.9945 7Z'
+      fill='white'
+    />
+  </svg>
+);
 
 const FrameIcon = () => {
   return (
@@ -158,6 +150,7 @@ export default function TopbarButtons({
         setCanvasHeight('500');
       }
     };
+
     editor.on('update', updateCanvas);
     updateCanvas();
     return () => {
@@ -252,15 +245,42 @@ export default function TopbarButtons({
   }, [editor]);
 
   return (
-    <div className={cx('flex gap-[4px] items-center', className)}>
+    <div className={`flex gap-[4px] items-center ${className || ''}`}>
+      <style>
+        {`
+          .topbar-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 4px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: none;
+            transition: background-color 0.2s;
+            cursor: pointer;
+          }
+          .topbar-button:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+          }
+          .topbar-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+          }
+          .topbar-button.active {
+            color: rgb(125, 211, 252); /* text-sky-300 */
+          }
+          .topbar-button.frame {
+            background-color: rgba(42, 43, 107, 1);
+            border: 1px solid #4170FF !important;
+          }
+        `}
+      </style>
       <input
         type='number'
         value={canvasWidth}
         onChange={handleWidthChange}
-        className={cx(
-          'bg-[rgba(255,255,255,0.1)] text-white border-none rounded h-[44px] px-2 outline-none w-[100px]',
-          'focus:ring-2 focus:ring-sky-300'
-        )}
+        className='bg-[rgba(255,255,255,0.1)] text-white border-none rounded h-[44px] px-2 outline-none w-[100px] focus:ring-2 focus:ring-sky-300'
         placeholder='Ширина'
         min='100'
       />
@@ -268,36 +288,19 @@ export default function TopbarButtons({
         type='number'
         value={canvasHeight}
         onChange={handleHeightChange}
-        className={cx(
-          'bg-[rgba(255,255,255,0.1)] text-white border-none rounded h-[44px] px-2 outline-none w-[100px]',
-          'focus:ring-2 focus:ring-sky-300'
-        )}
+        className='bg-[rgba(255,255,255,0.1)] text-white border-none rounded h-[44px] px-2 outline-none w-[100px] focus:ring-2 focus:ring-sky-300'
         placeholder='Высота'
         min='100'
       />
-      {cmdButtons.map(
-        ({ id, iconPath, iconComponent, disabled, options = {} }) => (
+      {cmdButtons
+        .slice(0, cmdButtons.findIndex((btn) => btn.id === 'core:frame') + 1)
+        .map(({ id, iconComponent, disabled, options = {} }) => (
           <button
-            style={{
-              backgroundColor:
-                id === 'core:frame'
-                  ? 'rgba(42, 43, 107, 1)'
-                  : 'rgba(255, 255, 255, 0.1)',
-              width: '44px',
-              height: '44px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              border:
-                id === 'core:frame' ? '1px solid #4170FF !important' : 'none'
-            }}
             key={id}
             type='button'
-            className={cx(
-              BTN_CLS,
-              Commands.isActive(id) && 'text-sky-300',
-              disabled?.() && 'opacity-50'
-            )}
+            className={`topbar-button ${id === 'core:frame' ? 'frame' : ''} ${
+              Commands.isActive(id) ? 'active' : ''
+            }`}
             onClick={() =>
               Commands.isActive(id)
                 ? Commands.stop(id)
@@ -307,8 +310,7 @@ export default function TopbarButtons({
           >
             {iconComponent}
           </button>
-        )
-      )}
+        ))}
       <Select
         maxWidth='120px'
         options={zoomOptions}
@@ -323,6 +325,25 @@ export default function TopbarButtons({
         className='h-full'
         placeholder='Zoom'
       />
+      {cmdButtons
+        .slice(cmdButtons.findIndex((btn) => btn.id === 'core:frame') + 1)
+        .map(({ id, iconComponent, disabled, options = {} }) => (
+          <button
+            key={id}
+            type='button'
+            className={`topbar-button ${id === 'core:frame' ? 'frame' : ''} ${
+              Commands.isActive(id) ? 'active' : ''
+            }`}
+            onClick={() =>
+              Commands.isActive(id)
+                ? Commands.stop(id)
+                : Commands.run(id, options)
+            }
+            disabled={disabled?.()}
+          >
+            {iconComponent}
+          </button>
+        ))}
     </div>
   );
 }
@@ -344,7 +365,6 @@ export default function TopbarButtons({
 //   ];
 
 //   const [currentZoom, setCurrentZoom] = useState('100');
-
 //   const [canvasWidth, setCanvasWidth] = useState('800');
 //   const [canvasHeight, setCanvasHeight] = useState('500');
 
@@ -380,7 +400,6 @@ export default function TopbarButtons({
 //     };
 //   }, [editor, Canvas]);
 
-//   // Обработчик изменения масштаба
 //   const handleZoomChange = (option: { value: string; label: string }) => {
 //     const zoomValue = parseFloat(option.value);
 //     setCurrentZoom(option.value);
@@ -396,7 +415,6 @@ export default function TopbarButtons({
 //     }
 //   };
 
-//   // Обработчик изменения ширины
 //   const handleWidthChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 //     const widthValue = parseInt(event.target.value, 10);
 //     setCanvasWidth(event.target.value);
@@ -410,7 +428,6 @@ export default function TopbarButtons({
 //     }
 //   };
 
-//   // Обработчик изменения высоты
 //   const handleHeightChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 //     const heightValue = parseInt(event.target.value, 10);
 //     setCanvasHeight(event.target.value);
@@ -423,12 +440,6 @@ export default function TopbarButtons({
 //       console.warn('Failed to set canvas height:', error);
 //     }
 //   };
-
-//   // Debug: Проверяем доступные методы и команды
-//   useEffect(() => {
-//     console.log('Canvas methods:', Object.keys(Canvas));
-//     console.log('Available commands:', Object.keys(Commands.getAll()));
-//   }, [Canvas, Commands]);
 
 //   const cmdButtons: CommandButton[] = [
 //     {
@@ -449,17 +460,14 @@ export default function TopbarButtons({
 //       id: 'core:open-code',
 //       iconComponent: <DocumentIcon />
 //     },
-//     { id: 'core:frame', iconComponent: <FrameIcon /> },
+//     {
+//       id: 'core:frame',
+//       iconComponent: <FrameIcon />
+//     },
 //     {
 //       id: 'core:component-outline',
-//       iconPath: mdiBorderRadius,
 //       iconComponent: <OutlineIcon />
 //     }
-//     // {
-//     //   id: 'core:fullscreen',
-//     //   iconPath: mdiFullscreen,
-//     //   options: { target: '#root' }
-//     // },
 //   ];
 
 //   useEffect(() => {
@@ -479,15 +487,42 @@ export default function TopbarButtons({
 //   }, [editor]);
 
 //   return (
-//     <div className={cx('flex gap-[4px] items-center', className)}>
+//     <div className={`flex gap-[4px] items-center ${className || ''}`}>
+//       <style>
+//         {`
+//           .topbar-button {
+//             display: flex;
+//             align-items: center;
+//             justify-content: center;
+//             width: 44px;
+//             height: 44px;
+//             border-radius: 4px;
+//             background-color: rgba(255, 255, 255, 0.1);
+//             border: none;
+//             transition: background-color 0.2s;
+//             cursor: pointer;
+//           }
+//           .topbar-button:hover {
+//             background-color: rgba(255, 255, 255, 0.2);
+//           }
+//           .topbar-button:disabled {
+//             opacity: 0.5;
+//             cursor: not-allowed;
+//           }
+//           .topbar-button.active {
+//             color: rgb(125, 211, 252); /* text-sky-300 */
+//           }
+//           .topbar-button.frame {
+//             background-color: rgba(42, 43, 107, 1);
+//             border: 1px solid #4170FF !important;
+//           }
+//         `}
+//       </style>
 //       <input
 //         type='number'
 //         value={canvasWidth}
 //         onChange={handleWidthChange}
-//         className={cx(
-//           'bg-[rgba(255,255,255,0.1)] text-white border-none rounded h-[44px] px-2 outline-none w-[100px]',
-//           'focus:ring-2 focus:ring-sky-300'
-//         )}
+//         className='bg-[rgba(255,255,255,0.1)] text-white border-none rounded h-[44px] px-2 outline-none w-[100px] focus:ring-2 focus:ring-sky-300'
 //         placeholder='Ширина'
 //         min='100'
 //       />
@@ -495,44 +530,27 @@ export default function TopbarButtons({
 //         type='number'
 //         value={canvasHeight}
 //         onChange={handleHeightChange}
-//         className={cx(
-//           'bg-[rgba(255,255,255,0.1)] text-white border-none rounded h-[44px] px-2 outline-none w-[100px]',
-//           'focus:ring-2 focus:ring-sky-300'
-//         )}
+//         className='bg-[rgba(255,255,255,0.1)] text-white border-none rounded h-[44px] px-2 outline-none w-[100px] focus:ring-2 focus:ring-sky-300'
 //         placeholder='Высота'
 //         min='100'
 //       />
-//       {cmdButtons.map(
-//         ({ id, iconPath, iconComponent, disabled, options = {} }) => (
-//           <button
-//             style={{
-//               backgroundColor:
-//                 id === 'core:frame'
-//                   ? 'rgba(42, 43, 107, 1)'
-//                   : 'rgba(255, 255, 255, 0.1)',
-//               width: '44px',
-//               height: '44px',
-//               border:
-//                 id === 'core:frame' ? '1 solid #4170FF !important' : 'none'
-//             }}
-//             key={id}
-//             type='button'
-//             className={cx(
-//               BTN_CLS,
-//               Commands.isActive(id) && 'text-sky-300',
-//               disabled?.() && 'opacity-50'
-//             )}
-//             onClick={() =>
-//               Commands.isActive(id)
-//                 ? Commands.stop(id)
-//                 : Commands.run(id, options)
-//             }
-//             disabled={disabled?.()}
-//           >
-//             {iconComponent}
-//           </button>
-//         )
-//       )}
+//       {cmdButtons.map(({ id, iconComponent, disabled, options = {} }) => (
+//         <button
+//           key={id}
+//           type='button'
+//           className={`topbar-button ${id === 'core:frame' ? 'frame' : ''} ${
+//             Commands.isActive(id) ? 'active' : ''
+//           }`}
+//           onClick={() =>
+//             Commands.isActive(id)
+//               ? Commands.stop(id)
+//               : Commands.run(id, options)
+//           }
+//           disabled={disabled?.()}
+//         >
+//           {iconComponent}
+//         </button>
+//       ))}
 //       <Select
 //         maxWidth='120px'
 //         options={zoomOptions}

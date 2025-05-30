@@ -60,7 +60,7 @@ const selectStyles = `
     width: 100%;
   }
   .active-option:hover {
-    background-color: rgba(255, 255, 255, 0.1) !important;
+    background-color: rgba(42,43, 107) !important;
     color: white !important;
     padding: 8px 20px !important;
     margin: 0 !important;
