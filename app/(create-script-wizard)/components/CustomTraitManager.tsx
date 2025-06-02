@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { Editor, Trait } from 'grapesjs';
 import TextField from '@mui/material/TextField';
-import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -16,6 +15,7 @@ import { mdiMenuDown } from '@mdi/js';
 import Icon from '@mdi/react';
 import { cx, MAIN_TXT_COLOR, ROUND_BORDER_COLOR } from './common';
 import ColorElement from './ColorPicker';
+import { Select } from './Select';
 
 interface CustomTraitManagerProps {
   traits: Trait[];
@@ -227,7 +227,7 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{ fontSize: '14px', borderRadius: '6px' }}
                           >
                             {label}
                           </label>
@@ -243,19 +243,25 @@ export default function CustomTraitManager({
                                 height: '34px',
                                 color: '#fff',
                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '4px'
+                                borderRadius: '6px',
+                                border: 'none'
                               },
                               '& .MuiInputBase-input': {
                                 height: '34px',
                                 padding: '0 14px',
-                                boxSizing: 'border-box'
+                                boxSizing: 'border-box',
+                                border: 'none'
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
-                                borderColor: '#64748b'
+                                border: 'none'
                               },
                               '&:hover .MuiOutlinedInput-notchedOutline': {
-                                borderColor: '#4170ff'
-                              }
+                                border: 'none'
+                              },
+                              '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                {
+                                  border: 'none'
+                                }
                             }}
                           />
                         </div>
@@ -288,19 +294,25 @@ export default function CustomTraitManager({
                                 height: '34px',
                                 color: '#fff',
                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '4px'
+                                borderRadius: '4px',
+                                border: 'none'
                               },
                               '& .MuiInputBase-input': {
                                 height: '34px',
                                 padding: '0 14px',
-                                boxSizing: 'border-box'
+                                boxSizing: 'border-box',
+                                border: 'none'
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
-                                borderColor: '#64748b'
+                                border: 'none'
                               },
                               '&:hover .MuiOutlinedInput-notchedOutline': {
-                                borderColor: '#4170ff'
-                              }
+                                border: 'none'
+                              },
+                              '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                {
+                                  border: 'none'
+                                }
                             }}
                           />
                         </div>
@@ -320,45 +332,23 @@ export default function CustomTraitManager({
                           >
                             {label}
                           </label>
-                          <FormControl
-                            fullWidth
-                            size='small'
-                          >
-                            <Select
-                              value={value || ''}
-                              onChange={(e) =>
-                                handleTraitChange(trait, e.target.value)
-                              }
-                              sx={{
-                                height: '34px',
-                                color: '#fff',
-                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '4px',
-                                '& .MuiOutlinedInput-notchedOutline': {
-                                  borderColor: '#64748b'
-                                },
-                                '&:hover .MuiOutlinedInput-notchedOutline': {
-                                  borderColor: '#4170ff'
-                                },
-                                '& .MuiSelect-icon': {
-                                  color: '#fff'
-                                }
-                              }}
-                            >
-                              {trait.getOptions().map((option: any) => (
-                                <MenuItem
-                                  key={option.id}
-                                  value={option.value}
-                                  sx={{
-                                    color: '#fff',
-                                    backgroundColor: '#333'
-                                  }}
-                                >
-                                  {option.name}
-                                </MenuItem>
-                              ))}
-                            </Select>
-                          </FormControl>
+                          <Select
+                            maxWidth='202px'
+                            options={trait.getOptions().map((option: any) => ({
+                              value: option.value || option.id,
+                              label: option.name || option.label
+                            }))}
+                            activeOption={
+                              value ? { value, label: value } : undefined
+                            }
+                            onChange={(option) =>
+                              handleTraitChange(trait, option.value)
+                            }
+                            placeholder={value}
+                            size='sm'
+                            color='secondary'
+                            truncateLength={20}
+                          />
                         </div>
                       );
                     case 'checkbox':
@@ -453,7 +443,7 @@ export default function CustomTraitManager({
                                 style={{ display: 'inline-block' }}
                               >
                                 <path
-                                  d='M2.48585 0.714233C1.94027 0.714233 1.41702 0.930968 1.03123 1.31676C0.645445 1.70255 0.428711 2.22579 0.428711 2.77138V19.2285C0.428711 19.7741 0.645445 20.2973 1.03123 20.6831C1.41702 21.0689 1.94027 21.2857 2.48585 21.2857H15.5144C16.06 21.2857 16.5833 21.0689 16.969 20.6831C17.3548 20.2973 17.5716 19.7741 17.5716 19.2285V8.92395C17.5716 8.29909 17.323 7.69995 16.8816 7.25766L10.9407 1.3168C10.5549 0.93101 10.0317 0.714259 9.48614 0.714233H2.48585ZM1.71443 2.77138C1.71443 2.56678 1.7957 2.37056 1.94037 2.22589C2.08504 2.08122 2.28126 1.99995 2.48585 1.99995H9.00014V7.57138C9.00014 8.02603 9.18075 8.46207 9.50224 8.78356C9.82373 9.10505 10.2598 9.28566 10.7144 9.28566H16.2859V19.2285C16.2859 19.4331 16.2046 19.6293 16.0599 19.774C15.9152 19.9187 15.719 19.9999 15.5144 19.9999H2.48585C2.28126 19.9999 2.08504 19.9187 1.94037 19.774C1.7957 19.6293 1.71443 19.4331 1.71443 19.2285V2.77138ZM15.8059 7.99995H10.7144C10.6008 7.99995 10.4918 7.9548 10.4114 7.87442C10.331 7.79405 10.2859 7.68504 10.2859 7.57138V2.47995L15.8059 7.99995Z'
+                                  d='M2.48585 0.714233C1.94027 0.714233 1.41702 0.930968 1.03123 1.31676C0.645445 1.70255 0.428711 2.22579 0.428711 2.77138V19.2285C0.428711 19.7741 0.645445 20.2973 1.03123 20.6831C1.41702 21.0689 1.94027 21.2857 2.48585 21.2857H15.5144C16.06 21.2857 16.5833 21.0689 16.969 209.2285V8.92395C17.5716 8.29909 17.323 7.69995 16.8816 7.25766L10.9407 1.3168C10.5549 0.93101 10.0317 0.714259 9.48614 0.714233H2.48585ZM1.71443 2.77138C1.71443 2.56678 1.7957 2.37056 1.94037 2.22589C2.08504 2.08122 2.28126 1.99995 2.48585 1.99995H9.00014V7.57138C9.00014 8.02603 9.18075 8.46207 9.50224 8.78356C9.82373 9.10505 10.2598 9.28566 10.7144 9.28566H16.2859V19.2285C16.2859 19.4331 16.2046 19.6293 16.0599 19.774C15.9152 19.9187 15.719 19.9999 15.5144 19.9999H2.48585C2.28126 19.9999 2.08504 19.9187 1.94037 19.774C1.7957 19.6293 1.71443 19.4331 1.71443 19.2285V2.77138ZM15.8059 7.99995H10.7144C10.6008 7.99995 10.4918 7.9548 10.4114 7.87442C10.331 7.79405 10.2859 7.68504 10.2859 7.57138V2.47995L15.8059 7.99995Z'
                                   fill='currentColor'
                                 />
                               </svg>
@@ -484,7 +474,7 @@ export default function CustomTraitManager({
                               color: isRemoveTrait ? '#f44336' : '#4170ff',
                               '&:hover': {
                                 backgroundColor: isRemoveTrait
-                                  ? 'rgba(244, 67, 54, 0.1)'
+                                  ? 'rgba(244, 67, 54,  Madison, WI, USA 0.1)'
                                   : 'rgba(65, 112, 255, 0.1)'
                               }
                             }}
@@ -521,19 +511,25 @@ export default function CustomTraitManager({
                                 height: '34px',
                                 color: '#fff',
                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '4px'
+                                borderRadius: '4px',
+                                border: 'none'
                               },
                               '& .MuiInputBase-input': {
                                 height: '34px',
                                 padding: '0 14px',
-                                boxSizing: 'border-box'
+                                boxSizing: 'border-box',
+                                border: 'none'
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
-                                borderColor: '#64748b'
+                                border: 'none'
                               },
                               '&:hover .MuiOutlinedInput-notchedOutline': {
-                                borderColor: '#4170ff'
-                              }
+                                border: 'none'
+                              },
+                              '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                {
+                                  border: 'none'
+                                }
                             }}
                           />
                         </div>
@@ -629,18 +625,23 @@ export default function CustomTraitManager({
                               height: '34px',
                               color: '#fff',
                               backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                              borderRadius: '4px'
+                              borderRadius: '4px',
+                              border: 'none'
                             },
                             '& .MuiInputBase-input': {
                               height: '34px',
                               padding: '0 14px',
-                              boxSizing: 'border-box'
+                              boxSizing: 'border-box',
+                              border: 'none'
                             },
                             '& .MuiOutlinedInput-notchedOutline': {
-                              borderColor: '#64748b'
+                              border: 'none'
                             },
                             '&:hover .MuiOutlinedInput-notchedOutline': {
-                              borderColor: '#4170ff'
+                              border: 'none'
+                            },
+                            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                              border: 'none'
                             }
                           }}
                         />
@@ -735,10 +736,7 @@ export default function CustomTraitManager({
                 {Object.entries(pointGroups).map(([pointNum, traits]) => (
                   <div
                     key={`point-${pointNum}`}
-                    className={cx(
-                      'w-full border-b pb-2 mb-2',
-                      ROUND_BORDER_COLOR
-                    )}
+                    className={cx('w-full pb-2 mb-2')}
                   >
                     <h4
                       className={cx(
@@ -786,19 +784,25 @@ export default function CustomTraitManager({
                                       color: '#fff',
                                       backgroundColor:
                                         'rgba(255, 255, 255, 0.1)',
-                                      borderRadius: '0.375rem'
+                                      borderRadius: '0.375rem',
+                                      border: 'none'
                                     },
                                     '& .MuiInputBase-input': {
                                       height: '34px',
                                       padding: '0 14px',
-                                      boxSizing: 'border-box'
+                                      boxSizing: 'border-box',
+                                      border: 'none'
                                     },
                                     '& .MuiOutlinedInput-notchedOutline': {
-                                      borderColor: '#64748b'
+                                      border: 'none'
                                     },
                                     '&:hover .MuiOutlinedInput-notchedOutline':
                                       {
-                                        borderColor: '#4170ff'
+                                        border: 'none'
+                                      },
+                                    '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                      {
+                                        border: 'none'
                                       }
                                   }}
                                 />

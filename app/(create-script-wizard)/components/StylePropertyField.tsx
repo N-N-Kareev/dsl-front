@@ -81,54 +81,93 @@ export default function StylePropertyField({
   const valueWithDef = hasValue ? value : defValue;
 
   const units = prop.getUnits?.() || [];
-  const hasUnits = units.length > 0;
+  const extendedUnits = [...units, '-'];
+  const hasUnits = extendedUnits.length > 1;
 
   const extractValueAndUnit = (val: unknown) => {
     const str = String(val ?? '');
+    // Проверяем, является ли значение 'auto' или пустым
+    if (str.toLowerCase() === 'auto' || str === '') {
+      return {
+        value: '',
+        unit: '-'
+      };
+    }
+    // Обрабатываем числовые значения с единицами
     const match = str.match(/^(-?\d*\.?\d*)(\D+)?$/);
+    if (match && match[1]) {
+      return {
+        value: match[1],
+        unit: match[2] || units[0] || '-'
+      };
+    }
+    // Для других строковых значений (например, 'inherit') возвращаем пустое значение и '-'
     return {
-      number: match?.[1] || '',
-      unit: match?.[2] || units[0] || ''
+      value: '',
+      unit: '-'
     };
   };
 
-  const { number: numberValue, unit: selectedUnit } =
+  const { value: extractedValue, unit: selectedUnit } =
     extractValueAndUnit(valueString);
 
-  const [currentValue, setCurrentValue] = useState<string>(numberValue);
+  const [currentValue, setCurrentValue] = useState<string>(extractedValue);
   const [currentUnit, setCurrentUnit] = useState<string>(selectedUnit);
 
   useEffect(() => {
-    const { number, unit } = extractValueAndUnit(valueString);
-    setCurrentValue(number);
+    const { value, unit } = extractValueAndUnit(valueString);
+    setCurrentValue(value);
     setCurrentUnit(unit);
   }, [valueString]);
 
   const handleNumberChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = ev.target.value;
     setCurrentValue(newValue);
-    handleChange(newValue + currentUnit);
+    if (newValue === '') {
+      // Если поле пустое, устанавливаем 'auto' и единицу '-'
+      setCurrentUnit('-');
+      handleChange('auto');
+    } else if (currentUnit === '-') {
+      // Если единица '-', устанавливаем 'auto'
+      handleChange('auto');
+    } else {
+      // Для числовых значений добавляем единицу измерения
+      handleChange(newValue + currentUnit);
+    }
   };
 
   const handleUnitChange = (ev: React.ChangeEvent<{ value: unknown }>) => {
     const newUnit = ev.target.value as string;
     setCurrentUnit(newUnit);
-    handleChange(currentValue + newUnit);
+    if (newUnit === '-') {
+      // Если выбрана '-', устанавливаем 'auto' и очищаем значение
+      setCurrentValue('');
+      handleChange('auto');
+    } else if (currentValue) {
+      // Для числовых значений добавляем новую единицу
+      handleChange(currentValue + newUnit);
+    } else {
+      // Если значения нет, устанавливаем пустое значение с новой единицей
+      handleChange('0' + newUnit);
+    }
   };
 
   const handleUnitCycle = (direction: 'up' | 'down') => {
-    const currentIndex = units.indexOf(currentUnit);
+    const currentIndex = extendedUnits.indexOf(currentUnit);
     let newIndex: number;
     if (direction === 'up') {
-      newIndex = currentIndex > 0 ? currentIndex - 1 : units.length - 1;
+      newIndex = currentIndex > 0 ? currentIndex - 1 : extendedUnits.length - 1;
     } else {
-      newIndex = currentIndex < units.length - 1 ? currentIndex + 1 : 0;
+      newIndex = currentIndex < extendedUnits.length - 1 ? currentIndex + 1 : 0;
     }
-    const newUnit = units[newIndex];
+    const newUnit = extendedUnits[newIndex];
     setCurrentUnit(newUnit);
-    handleChange(currentValue + newUnit);
+    if (newUnit === '-') {
+      handleChange('auto');
+    } else {
+      handleChange(currentValue + newUnit);
+    }
   };
-
   let inputToRender = (
     <TextField
       placeholder={defValue}
@@ -137,12 +176,15 @@ export default function StylePropertyField({
       size='small'
       fullWidth
       sx={{
+        border: 'none',
         backgroundColor: 'rgba(255, 255, 255, 0.1)',
         height: '34px',
         '& .MuiOutlinedInput-root': {
+          border: 'none',
           borderRadius: '6px',
           height: '34px',
           '& input': {
+            border: 'none',
             height: '34px',
             padding: '0 14px'
           }
@@ -163,7 +205,8 @@ export default function StylePropertyField({
             sx={{
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
               padding: '8px',
-              borderRadius: '6px'
+              borderRadius: '6px',
+              border: 'none'
             }}
           >
             {radioProp.getOptions().map((option) => (
@@ -190,17 +233,24 @@ export default function StylePropertyField({
             fullWidth
             sx={{
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
-              height: '34px',
-              textAlign: 'left',
-              justifyContent: 'center',
-              alignContent: 'center',
               '& .MuiOutlinedInput-root': {
+                border: 'none',
                 borderRadius: '6px',
                 height: '34px',
                 alignContent: 'center',
                 '& .MuiSelect-select': {
+                  border: 'none',
                   height: '34px',
-                  alignContent: 'center'
+                  padding: '0 24px 0 12px'
+                },
+                '& fieldset': {
+                  border: 'none'
+                },
+                '&:hover fieldset': {
+                  border: 'none'
+                },
+                '&.Mui-focused fieldset': {
+                  border: 'none'
                 }
               }
             }}
@@ -452,17 +502,32 @@ export default function StylePropertyField({
         type='number'
         value={currentValue}
         onChange={handleNumberChange}
-        style={{ background: 'rgba(255, 255, 255, 0.1)', borderRadius: '6px' }}
+        style={{
+          background: 'rgba(255, 255, 255, 0.1)',
+          borderRadius: '6px',
+          border: 'none'
+        }}
         size='small'
         fullWidth
         sx={{
-          height: '34px',
+          backgroundColor: 'rgba(255, 255, 255, 0.1)',
           '& .MuiOutlinedInput-root': {
+            border: 'none', // Убираем границу для корневого элемента
             borderRadius: '6px',
             height: '34px',
             '& input': {
-              height: '34px',
-              padding: '0 14px'
+              border: 'none', // Убираем границу для input
+              padding: '0 14px',
+              height: '34px'
+            },
+            '& fieldset': {
+              border: 'none' // Убираем границу для outline (fieldset)
+            },
+            '&:hover fieldset': {
+              border: 'none' // Убираем границу при наведении
+            },
+            '&.Mui-focused fieldset': {
+              border: 'none' // Убираем границу при фокусе
             }
           }
         }}
@@ -515,7 +580,7 @@ export default function StylePropertyField({
                   minWidth: '24px'
                 }}
               >
-                {units.map((unit: string) => (
+                {extendedUnits.map((unit: string) => (
                   <MenuItem
                     key={unit}
                     value={unit}
@@ -534,22 +599,40 @@ export default function StylePropertyField({
                 ))}
               </Select>
               <Box sx={{ display: 'flex', flexDirection: 'column', ml: '4px' }}>
-                <ArrowDropUp
-                  sx={{
-                    fontSize: '1rem',
-                    color: 'rgba(255, 255, 255, 0.5)',
-                    cursor: 'pointer'
-                  }}
+                <svg
+                  width='12'
+                  height='12'
+                  viewBox='0 0 12 12'
+                  fill='none'
+                  xmlns='http://www.w3.org/2000/svg'
+                  style={{ cursor: 'pointer' }}
                   onClick={() => handleUnitCycle('up')}
-                />
-                <ArrowDropDown
-                  sx={{
-                    fontSize: '1rem',
-                    color: 'rgba(255, 255, 255, 0.5)',
-                    cursor: 'pointer'
-                  }}
+                >
+                  <path
+                    d='M8.5 7L6 4.5L3.5 7'
+                    stroke='rgba(255, 255, 255, 0.5)'
+                    strokeWidth='2'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                  />
+                </svg>
+                <svg
+                  width='12'
+                  height='12'
+                  viewBox='0 0 12 12'
+                  fill='none'
+                  xmlns='http://www.w3.org/2000/svg'
+                  style={{ cursor: 'pointer' }}
                   onClick={() => handleUnitCycle('down')}
-                />
+                >
+                  <path
+                    d='M3.5 5L6 7.5L8.5 5'
+                    stroke='rgba(255, 255, 255, 0.5)'
+                    strokeWidth='2'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                  />
+                </svg>
               </Box>
             </InputAdornment>
           )

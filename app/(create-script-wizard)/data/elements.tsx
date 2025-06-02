@@ -16,7 +16,7 @@ interface ColorProperty extends BaseStyleProperty {
 interface NumberProperty extends BaseStyleProperty {
   type: 'number';
   units?: string[];
-  default?: number;
+  default?: number | string;
 }
 
 interface CompositeProperty extends BaseStyleProperty {
@@ -1262,7 +1262,7 @@ export const components: ComponentConfig[] = [
       tagName: 'button',
       content: 'Enter text',
       attributes: {
-        class: 'component-button bg-blue-600 text-white px-4 py-2 rounded',
+        class: 'component-button',
         'data-component-id': 'button'
       },
       droppable: false,
@@ -1288,7 +1288,7 @@ export const components: ComponentConfig[] = [
               name: 'Gap',
               property: 'gap',
               type: 'number',
-              default: 10,
+              default: '10px',
               units: ['px', '%', 'auto', 'vw']
             },
             {
@@ -1296,7 +1296,7 @@ export const components: ComponentConfig[] = [
               name: 'Active Color',
               property: 'background-color',
               type: 'color',
-              default: '#2563eb'
+              default: '#4170FF'
             },
             {
               id: 'border-radius',
@@ -1304,7 +1304,7 @@ export const components: ComponentConfig[] = [
               property: 'border-radius',
               type: 'number',
               units: ['px', 'rem', 'em'],
-              default: 6
+              default: '6px'
             }
           ]
         },
@@ -1318,7 +1318,7 @@ export const components: ComponentConfig[] = [
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 90,
+              default: 131,
               units: ['px', '%', 'auto', 'vw']
             },
             {
@@ -1326,7 +1326,7 @@ export const components: ComponentConfig[] = [
               name: 'Height',
               property: 'height',
               type: 'number',
-              default: 40,
+              default: 44,
               units: ['px', '%', 'auto', 'vh']
             },
             {
@@ -1357,7 +1357,7 @@ export const components: ComponentConfig[] = [
               name: 'Font Size',
               property: 'font-size',
               type: 'number',
-              default: 12,
+              default: 16,
               units: ['px', '%', 'auto', 'vw']
             },
             {
@@ -1404,13 +1404,16 @@ export const components: ComponentConfig[] = [
     styles: `
       .component-button {
         padding: 8px 16px;
-        border: 2px solid #1d4ed8;
+        border: 1px solid #4170FF;
         display: flex;
-      flex-direction: var(--flex-direction, row);
-      align-self: var(--button-align, flex-start);
-        border-radius: var(--border-radius, 4px);
-        background-color: var(--background-color, #2563eb);
-        border-color: var(--active-border-color, #1d4ed8);
+        text-align:center;
+        justify-content: center;
+        align-items: center;
+        flex-direction: var(--flex-direction, row);
+        align-self: var(--button-align, flex-start);
+        border-radius: var(--border-radius, 6px);
+        background-color: var(--background-color, #4170FF);
+        border-color: var(--active-border-color, #4170FF);
         color: var(--color, #ffffff);
         cursor: pointer;
         transition: background-color 0.2s;
@@ -11851,6 +11854,34 @@ export function registerComponents(editor: Editor) {
         init() {
           console.log(`Initializing model for ${config.type}`);
 
+          if (config.styleConfig?.sectors) {
+            const initialStyles = {};
+            config.styleConfig.sectors.forEach((sector) => {
+              sector.properties.forEach((prop) => {
+                if (prop.default) {
+                  // Преобразуем числовые значения в строковые с единицами, если нужно
+                  let styleValue = prop.default;
+                  if (prop.type === 'number' && prop.units) {
+                    // Проверяем, есть ли уже единица измерения в значении по умолчанию
+                    const match = String(prop.default).match(
+                      /^(-?\d*\.?\d*)(\D+)?$/
+                    );
+                    if (match && match[1] && !match[2]) {
+                      // Если единица отсутствует, добавляем первую из доступных
+                      styleValue = `${match[1]}${prop.units[0] || ''}`;
+                    }
+                  }
+                  initialStyles[prop.property] = styleValue;
+                }
+              });
+            });
+            this.addStyle(initialStyles);
+            console.log(
+              `Applied initial styles for ${config.type}:`,
+              initialStyles
+            );
+          }
+
           if (config.type === 'mui-upload') {
             editor.Commands.add('trigger-upload', {
               run: (editor, sender, options = {}) => {
@@ -13556,6 +13587,46 @@ export function registerComponents(editor: Editor) {
               `Applied initial styles for custom-button: flex-direction=${axis}, align-self=${buttonPosition}`
             );
           }
+
+          //       if (config.type === 'custom-button') {
+          //   // Применение начальных значений для axis и button-position
+          //   const axis = model.get('axis') || 'row';
+          //   const buttonPosition = model.get('button-position') || 'flex-start';
+          //   el.style.display = 'flex';
+          //   el.style.flexDirection = axis;
+          //   el.style.alignSelf = buttonPosition;
+          //   // Применяем начальные стили из styleConfig
+          //   if (config.styleConfig?.sectors) {
+          //     const initialStyles = {};
+          //     config.styleConfig.sectors.forEach((sector) => {
+          //       sector.properties.forEach((prop) => {
+          //         if (prop.default) {
+          //           let styleValue = prop.default;
+          //           if (prop.type === 'number' && prop.units) {
+          //             const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
+          //             if (match && match[1] && !match[2]) {
+          //               styleValue = `${match[1]}${prop.units[0] || ''}`;
+          //             }
+          //           }
+          //           initialStyles[prop.property] = styleValue;
+          //         }
+          //       });
+          //     });
+          //     el.style.cssText += Object.entries(initialStyles)
+          //       .map(([key, value]) => `${key}: ${value};`)
+          //       .join(' ');
+          //     console.log(`Applied initial styles for ${config.type} in view:`, initialStyles);
+          //   }
+          //   // Применяем display: flex к родительскому контейнеру
+          //   const parent = model.parent();
+          //   if (parent) {
+          //     parent.addStyle({ display: 'flex' });
+          //     console.log(`Set parent display to flex on render`);
+          //   }
+          //   console.log(
+          //     `Applied initial styles for custom-button: flex-direction=${axis}, align-self=${buttonPosition}`
+          //   );
+          // }
 
           if (config.type === 'range') {
             traits.forEach((trait) => {
