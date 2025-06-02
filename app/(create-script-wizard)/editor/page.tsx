@@ -73,7 +73,6 @@ export default function EditorPage() {
       const editor = (window as any).editor as Editor;
       if (!editor) return;
 
-      // Очищаем текущие секторы
       editor.StyleManager.getSectors().reset();
 
       if (!selectedComponent) return;
@@ -498,12 +497,7 @@ export default function EditorPage() {
     (editor: Editor) => {
       (window as any).editor = editor;
 
-      try {
-        registerComponents(editor);
-      } catch (error) {
-        console.error('Failed to register components:', error);
-        return;
-      }
+      registerComponents(editor);
 
       editor.on('component:selected', (component: Component) => {
         if (component) {
@@ -558,6 +552,14 @@ export default function EditorPage() {
             }
           ]
         });
+        // Повторно устанавливаем фон после полной загрузки
+        const canvasBody = editor.Canvas.getBody();
+        if (canvasBody) {
+          canvasBody.style.backgroundColor = '#3D3AB81A';
+          canvasBody.style.border = '1px solid #3D3AB899'; // Добавляем границу
+          console.log('Canvas background re-applied after load');
+        }
+        editor.refresh();
       });
     },
     [updateStyleManagerSectors]
@@ -570,18 +572,18 @@ export default function EditorPage() {
         style={{
           display: 'flex',
           flexDirection: 'column',
-          height: '100vh' /* Фиксированная высота */,
-          overflow: 'hidden' /* Предотвращаем прокрутку */
+          height: '100vh',
+          overflow: 'hidden'
         }}
       >
         <GjsEditor
-          // className='gjs-custom-editor text-white bg-slate-900 flex-grow'
+          className='gjs-custom-editor'
           grapesjs='https://unpkg.com/grapesjs@0.21.8/dist/grapes.min.js'
           options={gjsOptions}
           onEditor={onEditor}
         >
           <Topbar className='min-h-[48px]' />
-          <div className={`flex flex-grow border-t ${MAIN_BORDER_COLOR}`}>
+          <div className={`flex flex-grow ${MAIN_BORDER_COLOR}`}>
             <LeftSidebar
               className={`gjs-column-r w-[300px] border-l ${MAIN_BORDER_COLOR}`}
             />

@@ -901,6 +901,7 @@ span.CodeMirror-selectedtext {
   left: 0;
   right: 0;
   margin: auto;
+  background-color: #3d3ab81a !important;
 }
 .gjs-frame-wrapper--anim {
   transition:
@@ -908,6 +909,7 @@ span.CodeMirror-selectedtext {
     height 0.35s ease;
 }
 .gjs-frame-wrapper__top {
+  background-color: #3d3ab81a !important;
   transform: translateY(-100%) translateX(-50%);
   display: flex;
   padding: 5px 0;
@@ -1045,6 +1047,7 @@ span.CodeMirror-selectedtext {
   box-sizing: border-box;
 }
 .gjs-frame {
+  background-color: #3d3ab81a !important;
   outline: medium none;
   height: 100%;
   width: 100%;

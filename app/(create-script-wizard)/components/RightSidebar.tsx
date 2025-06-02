@@ -11,6 +11,7 @@ import { MAIN_BG_COLOR, MAIN_TXT_COLOR, cx } from './common';
 import CustomSelectorManager from './CustomSelectorManager';
 import CustomStyleManager from './CustomStyleManager';
 import CustomTraitManager from './CustomTraitManager';
+import CustomComponentHeader from './CustomComponentHeader';
 import { Box } from '@mui/material';
 
 const defaultTabProps = {
@@ -109,6 +110,7 @@ export default function RightSidebar({
       <div className={cx('overflow-y-auto flex-grow rounded')}>
         {activeTab === 0 && (
           <Box>
+            <CustomComponentHeader />
             <SelectorsProvider>
               {(props) => <CustomSelectorManager {...props} />}
             </SelectorsProvider>

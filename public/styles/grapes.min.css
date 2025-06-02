@@ -1059,6 +1059,7 @@ span.CodeMirror-selectedtext {
   bottom: 0;
   left: 0;
   right: 0;
+  background-color: #3d3ab81a !important;
 }
 .gjs-toolbar {
   position: absolute;
