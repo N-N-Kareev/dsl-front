@@ -32,6 +32,7 @@ export default function LayerItem({
   const isHovered = hovered || dragParent === component;
 
   const selectedLevel = useMemo(() => {
+    if (props.level === -1) return null; // Пропускаем для корневого слоя
     const findSelected = (
       cmp: Component,
       currentLevel: number
@@ -49,30 +50,25 @@ export default function LayerItem({
     };
     const root = editor.getWrapper();
     return root ? findSelected(root, 0) : null;
-  }, [editor, Layers]);
+  }, [editor, Layers, layerData.selected]); // Зависимость от selected
 
   const isDescendantOfSelected = useMemo(() => {
     if (selected || selectedLevel === null) return false;
-
     const checkParentSelected = (cmp: Component): boolean => {
       const parent = cmp.parent();
       if (!parent) return false;
       if (Layers.getLayerData(parent).selected) return true;
       return checkParentSelected(parent);
     };
-
     return checkParentSelected(component);
-  }, [component, selected, selectedLevel, Layers]);
-
-  useEffect(() => {
-    if (layerRef.current) {
-      (layerRef.current as any).__cmp = component;
-    }
-  }, [component]);
+  }, [component, selected, selectedLevel]);
 
   useEffect(() => {
     const up = (cmp: Component) => {
-      cmp === component && setLayerData(Layers.getLayerData(cmp));
+      if (cmp === component) {
+        console.log('Updating layer data for:', cmp.getId());
+        setLayerData(Layers.getLayerData(cmp));
+      }
     };
     const ev = Layers.events.component;
     editor.on(ev, up);
@@ -80,6 +76,12 @@ export default function LayerItem({
       editor.off(ev, up);
     };
   }, [editor, Layers, component]);
+
+  useEffect(() => {
+    if (layerRef.current) {
+      (layerRef.current as any).__cmp = component;
+    }
+  }, [component]);
 
   const cmpToRender = useMemo(() => {
     return components.map((cmp) => (
@@ -102,9 +104,9 @@ export default function LayerItem({
     ev.stopPropagation();
     Layers.setLayerData(component, { visible: !visible });
   };
-
   const select = (event: MouseEvent) => {
     event.stopPropagation();
+    event.preventDefault();
     Layers.setLayerData(component, { selected: true }, { event });
   };
 
@@ -115,7 +117,8 @@ export default function LayerItem({
   };
 
   const wrapperCls = cx(
-    selected && 'bg-[rgba(42,43,107,1)] border border-[rgba(65,112,255,1)]',
+    selected &&
+      'bg-[rgba(42,43,107,1)] border border-[rgba(65,112,255,1)] box-sizing-border-box',
     !selected && isDescendantOfSelected && 'bg-[rgba(42,43,107,0.3)] border-0',
     !selected && !isDescendantOfSelected && 'bg-transparent border-0',
     (!visible || isDragging) && 'opacity-50',

@@ -14,15 +14,13 @@ export default function Topbar({
   return (
     <div
       className={cx(
-        'gjs-top-sidebar flex items-center justify-between p-2.5 bg-gradient-to-r from-[#0A0F18] to-[#373B44]'
+        'gjs-top-sidebar flex items-center  justify-between px-[8px] py-[6px] bg-gradient-to-r from-[#0A0F18] to-[#373B44]'
       )}
     >
-      <div className='flex-shrink-0'>
-        <Stack sx={{ width: '298px', gap: '4px' }}>
-          <Typography fontSize={20}>Title</Typography>
-          <Typography>Description</Typography>
-        </Stack>
-      </div>
+      <Stack sx={{ width: '298px', gap: '4px' }}>
+        <Typography fontSize={20}>Title</Typography>
+        <Typography>Description</Typography>
+      </Stack>
 
       <div className='flex items-center justify-center gap-[6px]'>
         <PagesProvider>

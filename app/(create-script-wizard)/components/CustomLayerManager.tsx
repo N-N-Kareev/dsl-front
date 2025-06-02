@@ -15,9 +15,9 @@ type DragRect = {
   pointerInside: boolean;
 };
 
-const wrapGridStyle = {
-  touchAction: 'none'
-};
+// const wrapGridStyle = {
+//   touchAction: 'auto'
+// };
 
 const LAYER_PAD = 5;
 
@@ -89,11 +89,15 @@ export default function CustomLayerManager({
     setFilteredComponents(matches);
   }, [searchQuery, root]);
 
-  const onDragStart = () => {
+  const onDragStart = (ev: React.PointerEvent) => {
+    ev.stopPropagation(); // Останавливаем всплытие события
+    const { cmp } = getDragTarget(ev);
+    if (!cmp || cmp === root) return; // Игнорируем клик на корневой слой
     setPointerDown(true);
   };
 
   const onDragMove = (ev: React.PointerEvent) => {
+    ev.stopPropagation(); // Останавливаем всплытие события
     if (!pointerDown) return;
     const { cmp, el: elLayer } = getDragTarget(ev);
     if (!elLayer || !cmp) return;
@@ -133,7 +137,8 @@ export default function CustomLayerManager({
     });
   };
 
-  const onDragEnd = () => {
+  const onDragEnd = (ev: React.PointerEvent) => {
+    ev.stopPropagation(); // Останавливаем всплытие события
     canMoveRes?.result &&
       canMoveRes.source?.move(canMoveRes.target!, { at: canMoveRes.index });
     setCanMoveRes({});
@@ -164,7 +169,9 @@ export default function CustomLayerManager({
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        height: '100%'
+        height: '100%',
+        overflow: 'hidden', // Изолируем layout
+        position: 'relative' // Фиксируем позиционирование
       }}
     >
       <TextField
@@ -200,10 +207,9 @@ export default function CustomLayerManager({
       />
       <div
         className='gjs-custom-layer-manager flex-1 overflow-y-auto overflow-x-hidden text-sm text-left select-none relative'
-        style={wrapGridStyle}
-        onPointerDown={onDragStart}
-        onPointerMove={onDragMove}
-        onPointerUp={onDragEnd}
+        onPointerDown={(ev) => onDragStart(ev)}
+        onPointerMove={(ev) => onDragMove(ev)}
+        onPointerUp={(ev) => onDragEnd(ev)}
       >
         {searchQuery ? (
           filteredComponents.length > 0 ? (
@@ -225,7 +231,7 @@ export default function CustomLayerManager({
           root && (
             <LayerItem
               component={root}
-              level={-1}
+              level={0}
               draggingCmp={dragging}
               dragParent={dragParent}
             />

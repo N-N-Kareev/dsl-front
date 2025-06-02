@@ -567,7 +567,12 @@ export default function EditorPage() {
     <ThemeProvider theme={theme}>
       <div
         id='gjs'
-        style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100vh' /* Фиксированная высота */,
+          overflow: 'hidden' /* Предотвращаем прокрутку */
+        }}
       >
         <GjsEditor
           // className='gjs-custom-editor text-white bg-slate-900 flex-grow'
