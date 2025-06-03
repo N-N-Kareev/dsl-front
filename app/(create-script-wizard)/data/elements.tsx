@@ -1807,18 +1807,42 @@ export const components: ComponentConfig[] = [
     id: 'number-input',
     type: 'Number',
     label: 'Number',
-    category: 'Basic',
+    category: 'Form',
     content: {
-      tagName: 'input',
+      tagName: 'div',
       attributes: {
-        type: 'number',
-        placeholder: 'Enter number',
-        class: 'mui-number-input',
-        'data-component-id': 'number-input'
+        class: 'mui-number-input-wrapper'
       },
-      droppable: false,
-      editable: true,
-      selectable: true
+      components: [
+        {
+          tagName: 'input',
+          attributes: {
+            type: 'number',
+            placeholder: 'Enter number',
+            class: 'mui-number-input',
+            'data-component-id': 'number-input'
+          },
+          droppable: false,
+          editable: true,
+          selectable: true
+        },
+        {
+          tagName: 'button',
+          attributes: {
+            class: 'mui-number-arrow mui-number-arrow-up',
+            type: 'button'
+          },
+          content: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.5 7L6 4.5L3.5 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        },
+        {
+          tagName: 'button',
+          attributes: {
+            class: 'mui-number-arrow mui-number-arrow-down',
+            type: 'button'
+          },
+          content: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 5L6 7.5L8.5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        }
+      ]
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1858,51 +1882,107 @@ export const components: ComponentConfig[] = [
         id: 'placeholder',
         name: 'placeholder',
         type: 'text',
-        label: 'Placeholder',
+        label: 'Text Mask',
         changeProp: true,
         value: 'Enter number'
       }
     ],
     styles: `
-    .mui-number-input {
-      display: inline-block;
-      padding: 8px 12px;
-      border: 1px solid var(--border-color, #d1d5db);
-      border-radius: 4px;
-      background-color: var(--background-color, rgba(255, 255, 255, 0.1));
-      color: var(--color, #000000);
-      font-size: var(--font-size, 16px);
-      font-family: 'Roboto', sans-serif;
-      width: var(--width, 140px);
-      height: var(--height, 34px);
-      min-width: var(--min-width, 0px);
-      min-height: var(--min-height, 0px);
-      max-width: var(--max-width, none);
-      max-height: var(--max-height, none);
-      box-sizing: border-box;
-      outline: none;
-      transition: border-color 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
-    }
-    .mui-number-input:focus {
-      border-color: #3D3AB8;
-      box-shadow: 0px 0px 0px 3px rgba(61, 58, 184, 0.2);
-    }
-    .mui-number-input:disabled {
-      background-color: rgba(245, 245, 0.5);
-      border-color: #e0e0e0;
-      color: not-allowed;
-    }
-    .mui-number-input::-webkit-inner-spin-button,
-    .mui-number-input::-webkit-outer-spin-button {
-      opacity: 1;
-      margin-left: 8px;
-    }
-    @media (max-width: 600px) {
-      .mui-number-input {
-        padding: 6px 10px;
-        font-size: 14px;
-      }
-    }
+.mui-number-input-wrapper {
+  position: relative;
+  display: inline-block;
+  width: var(--width, 140px);
+  height: var(--height, 34px);
+}
+
+.mui-number-input {
+  display: block;
+  padding: 8px 32px 8px 12px;
+  border: none;
+  border-radius: 4px; /* Всегда применяем border-radius */
+  background-color: var(--background-color, rgba(255, 255, 255, 0.1));
+  color: var(--color, #000000);
+  font-size: var(--font-size, 16px);
+  font-family: 'Roboto', sans-serif;
+  width: 100%;
+  height: 100%;
+  min-width: var(--min-width, 0px);
+  min-height: var(--min-height, 0px);
+  max-width: var(--max-width, none);
+  max-height: var(--max-height, none);
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+  appearance: none;
+}
+
+/* Граница появляется, если задан --border-color */
+.mui-number-input[style*="--border-color"] {
+  border: 1px solid var(--border-color);
+  border-radius: 4px; /* Уточняем для случая с границей */
+}
+
+.mui-number-input::-webkit-inner-spin-button,
+.mui-number-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.mui-number-input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+.mui-number-arrow {
+  position: absolute;
+  right: 4px;
+  width: 20px;
+  height: 14px;
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.mui-number-arrow-up {
+  top: 3px;
+}
+
+.mui-number-arrow-down {
+  bottom: 3px;
+}
+
+.mui-number-arrow:hover {
+  background: transparent;
+}
+
+.mui-number-input:focus {
+  border: 1px solid transparent;
+  border-radius: 4px; /* Уточняем для фокуса */
+  box-shadow: 0px 0px 0px 3px rgba(61, 58, 184, 0.2);
+}
+
+.mui-number-input:disabled {
+  background-color: rgba(245, 245, 245, 0.5);
+  border: none;
+  border-radius: 4px; /* Уточняем для disabled */
+  cursor: not-allowed;
+}
+.mui-number-input:disabled + .mui-number-arrow,
+.mui-number-arrow:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .mui-number-input {
+    padding: 6px 28px 6px 10px;
+    font-size: 14px;
+    border-radius: 4px; /* Уточняем для мобильных */
+  }
+}
   `,
     styleConfig: {
       sectors: [
@@ -1916,7 +1996,7 @@ export const components: ComponentConfig[] = [
               name: 'Border Color',
               property: 'border-color',
               type: 'color',
-              default: '#d1d5db'
+              default: '' // Пустое значение, чтобы граница не отображалась
             },
             {
               id: 'background-color',
@@ -2000,76 +2080,124 @@ export const components: ComponentConfig[] = [
               name: 'Text Color',
               property: 'color',
               type: 'color',
-              default: '#000000'
+              default: '#FFFFFF'
             }
           ]
         }
       ]
     },
     script: `
-    function updateNumberInput(model) {
-      console.log('updateNumberInput called:', model.changed);
-      const input = model.getEl();
-      if (!input) {
-        console.error('Input element not found');
-        return;
-      }
-      const traits = model.getTraits();
-      const value = traits.find(t => t.getName() === 'value')?.getValue();
-      const min = traits.find(t => t.getName() === 'min')?.getValue();
-      const max = traits.find(t => t.getName() === 'max')?.getValue();
-      const step = traits.find(t => t.getName() === 'step')?.getValue() || 1;
-      const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || '';
-      const disabled = traits.find(t => t.getName() === 'disabled')?.getValue() || false;
-      
-      if (value !== undefined) input.value = value;
-      if (min !== undefined) input.setAttribute('min', min);
-      else input.removeAttribute('min');
-      if (max !== undefined) input.setAttribute('max', max);
-      else input.removeAttribute('max');
-      input.setAttribute('step', step);
-      input.setAttribute('placeholder', placeholder);
-      input.toggleAttribute('disabled', disabled);
-      
-      // Обновление стилей из styleConfig
-      const styles = model.getStyle();
-      if (styles['border-color']) input.style.setProperty('--border-color', styles['border-color']);
-      if (styles['background-color']) input.style.setProperty('--background-color', styles['background-color']);
-      if (styles['font-size']) input.style.setProperty('--font-size', styles['font-size']);
-      if (styles['color']) input.style.setProperty('--color', styles['color']);
-      if (styles['width']) input.style.setProperty('--width', styles['width']);
-      if (styles['height']) input.style.setProperty('--height', styles['height']);
-      if (styles['min-width']) input.style.setProperty('--min-width', styles['min-width']);
-      if (styles['min-height']) input.style.setProperty('--min-height', styles['min-height']);
-      if (styles['max-width']) input.style.setProperty('--max-width', styles['max-width']);
-      if (styles['max-height']) input.style.setProperty('--max-height', styles['max-height']);
-      
-      console.log('Updated number input:', { value, min, max, step, placeholder, disabled });
-    }
-    
-    function handleInputChange(event, model, editor) {
-      const value = event.target.valueAsNumber;
-      console.log('Input changed:', value);
-      model.getTrait('value')?.setValue(value);
-      editor.Modal.open({ title: 'Input Updated', content: \`New value: \${value || 'empty'}\` });
-    }
-    
-    if (model && model.getEl()) {
-      console.log('Initial updateNumberInput call');
-      updateNumberInput(model);
-      const input = model.getEl();
-      input.addEventListener('input', (event) => handleInputChange(event, model, editor));
-    }
-    
-    model.on('change:value change:min change:max change:step change:placeholder change:disabled', () => {
-      console.log('Trait changed, updating number input');
-      updateNumberInput(model);
-    });
-    model.on('style:property:change', () => {
-      console.log('Style property changed');
-      updateNumberInput(model);
-    });
-  `
+function updateNumberInput(model) {
+  console.log('updateNumberInput called:', model.changed);
+  const wrapper = model.getEl();
+  const input = wrapper.querySelector('.mui-number-input');
+  if (!input) {
+    console.error('Input element not found');
+    return;
+  }
+  const traits = model.getTraits();
+  const value = traits.find(t => t.getName() === 'value')?.getValue() || 0;
+  const min = traits.find(t => t.getName() === 'min')?.getValue() || 0;
+  const max = traits.find(t => t.getName() === 'max')?.getValue() || 100;
+  const step = traits.find(t => t.getName() === 'step')?.getValue() || 1;
+  const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter placeholder';
+  const disabled = traits.find(t => t.getName() === 'disabled')?.getValue() || false;
+  
+  if (value !== undefined && !isNaN(value)) input.value = value;
+  if (min !== undefined) input.setAttribute('min', min);
+  else input.removeAttribute('min');
+  if (max !== undefined) input.setAttribute('max', max);
+  else input.removeAttribute('max');
+  input.setAttribute('step', step);
+  input.setAttribute('placeholder', placeholder);
+  input.toggleAttribute('disabled', disabled);
+  
+  const arrows = wrapper.querySelectorAll('.mui-number-arrow');
+  arrows.forEach(arrow => arrow.toggleAttribute('disabled', disabled));
+  
+  const styles = model.getStyle();
+  if (styles['border-color']) input.style.setProperty('--border-color', styles['border-color']);
+  if (styles['background-color']) input.style.setProperty('--background-color', styles['background-color']);
+  if (styles['font-size']) input.style.setProperty('--font-size', styles['font-size']);
+  if (styles['color']) input.style.setProperty('--color', styles['color']);
+  if (styles['width']) wrapper.style.setProperty('--width', styles['width']);
+  if (styles['height']) wrapper.style.setProperty('--height', styles['height']);
+  if (styles['min-width']) wrapper.style.setProperty('--min-width', styles['min-width']);
+  if (styles['min-height']) wrapper.style.setProperty('--min-height', styles['min-height']);
+  if (styles['max-width']) wrapper.style.setProperty('--max-width', styles['max-width']);
+  if (styles['max-height']) wrapper.style.setProperty('--max-height', styles['max-height']);
+  
+  console.log('Updated number input:', { value, min, max, step, placeholder, disabled });
+}
+
+function handleInputChange(event, model, editor) {
+  const value = event.target.valueAsNumber;
+  console.log('Input changed:', value);
+  if (!isNaN(value)) {
+    model.getTrait('value')?.setValue(value);
+    // editor.Modal.open({ title: 'Input Updated', content: \`New value: \${value}\` });
+  }
+}
+
+function handleArrowClick(direction, model, input, event) {
+  event.preventDefault();
+  event.stopPropagation();
+  if (input.disabled) return;
+  const step = parseFloat(input.getAttribute('step') || '1');
+  const min = parseFloat(input.getAttribute('min'));
+  const max = parseFloat(input.getAttribute('max'));
+  let currentValue = parseFloat(input.value) || 0;
+  
+  if (direction === 'up') {
+    currentValue = currentValue + step;
+    if (max !== undefined && currentValue > max) currentValue = max;
+  } else if (direction === 'down') {
+    currentValue = currentValue - step;
+    if (min !== undefined && currentValue < min) currentValue = min;
+  }
+  
+  input.value = currentValue;
+  if (!isNaN(currentValue)) {
+    model.getTrait('value')?.setValue(currentValue);
+    input.dispatchEvent(new Event('input')); // Вызываем событие input для синхронизации
+  }
+  console.log('Arrow clicked:', { direction, newValue: currentValue });
+}
+
+if (model && model.getEl()) {
+  console.log('Initial updateNumberInput call');
+  updateNumberInput(model);
+  const wrapper = model.getEl();
+  const input = wrapper.querySelector('.mui-number-input');
+  
+  // Удаляем существующие слушатели, чтобы избежать дублирования
+  const newInput = input.cloneNode(true);
+  input.replaceWith(newInput);
+  
+  newInput.addEventListener('input', (event) => handleInputChange(event, model, editor));
+  
+  const upArrow = wrapper.querySelector('.mui-number-arrow-up');
+  const downArrow = wrapper.querySelector('.mui-number-arrow-down');
+  
+  // Удаляем старые слушатели
+  const newUpArrow = upArrow.cloneNode(true);
+  const newDownArrow = downArrow.cloneNode(true);
+  upArrow.replaceWith(newUpArrow);
+  downArrow.replaceWith(newDownArrow);
+  
+  newUpArrow.addEventListener('click', (event) => handleArrowClick('up', model, newInput, event));
+  newDownArrow.addEventListener('click', (event) => handleArrowClick('down', model, newInput, event));
+}
+
+model.on('change:value change:min change:max change:step change:placeholder change:disabled', () => {
+  console.log('Trait changed, updating number input');
+  updateNumberInput(model);
+});
+model.on('style:property:change', () => {
+  console.log('Style property changed');
+  updateNumberInput(model);
+});
+`
   },
   {
     id: '9',
