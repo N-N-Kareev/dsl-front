@@ -6784,11 +6784,10 @@ initializeViewDocument(model);
     .counter-increment, .counter-decrement {
       width: 40px;
       height: 40px;
-      background: #3D3AB8;
-      border: none;
+      background: var(--button-background, #3D3AB8);
+      border: var(--button-border-width, 0) solid var(--button-border-color, transparent);
       border-radius: 4px;
       cursor: pointer;
-      font-weight: bold;
       transition: none;
       display: flex;
       align-items: center;
@@ -6801,11 +6800,11 @@ initializeViewDocument(model);
         console.error('No component provided for increment');
         return;
       }
-      const traits = component.getTraits();
-      const currentValue = parseFloat(traits.find(t => t.getName() === 'start')?.getValue() || '0');
-      const step = parseFloat(traits.find(t => t.getName() === 'step')?.getValue() || '1');
+      const startTrait = component.getTrait('start');
+      const stepTrait = component.getTrait('step');
+      const currentValue = parseFloat(startTrait?.getValue() || '0');
+      const step = parseFloat(stepTrait?.getValue() || '1');
       const newValue = currentValue + step;
-      const startTrait = traits.find(t => t.getName() === 'start');
       if (startTrait) {
         startTrait.setValue(newValue);
       }
@@ -6817,11 +6816,11 @@ initializeViewDocument(model);
         console.error('No component provided for decrement');
         return;
       }
-      const traits = component.getTraits();
-      const currentValue = parseFloat(traits.find(t => t.getName() === 'start')?.getValue() || '0');
-      const step = parseFloat(traits.find(t => t.getName() === 'step')?.getValue() || '1');
+      const startTrait = component.getTrait('start');
+      const stepTrait = component.getTrait('step');
+      const currentValue = parseFloat(startTrait?.getValue() || '0');
+      const step = parseFloat(stepTrait?.getValue() || '1');
       const newValue = currentValue - step;
-      const startTrait = traits.find(t => t.getName() === 'start');
       if (startTrait) {
         startTrait.setValue(newValue);
       }
@@ -6829,37 +6828,47 @@ initializeViewDocument(model);
     }
 
     function updateCounter(model) {
-      if (!model) {
-        console.error('No model provided to updateCounter');
+      if (!model || !model.getEl()) {
+        console.error('No model or wrapper element found for updateCounter');
         return;
       }
-
       const wrapper = model.getEl();
-      if (!wrapper) {
-        console.error('No wrapper element found for model');
-        return;
-      }
-
-      const traits = model.getTraits();
-
-      try {
-        const labelEl = wrapper.querySelector('.counter-label');
-        if (labelEl) {
-          const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Counter';
-          labelEl.textContent = label;
-        }
-      } catch (e) {
-        console.error('Error updating counter label:', e);
-      }
-
       try {
         const valueEl = wrapper.querySelector('.counter-value');
-        if (valueEl) {
-          const value = traits.find(t => t.getName() === 'start')?.getValue() || '0';
-          valueEl.textContent = value;
+        const incrementBtn = wrapper.querySelector('.counter-increment');
+        const decrementBtn = wrapper.querySelector('.counter-decrement');
+        const startTrait = model.getTrait('start');
+        if (valueEl && startTrait) {
+          valueEl.textContent = startTrait.getValue() || '0';
+        }
+        if (incrementBtn && decrementBtn && editor) {
+          const styleManager = editor.StyleManager;
+          const buttonColorProp = styleManager.getProperty('button-style', 'button-color');
+          const buttonBorderColorProp = styleManager.getProperty('button-style', 'button-border-color');
+          const buttonBorderWidthProp = styleManager.getProperty('button-style', 'button-border-width');
+          if (buttonColorProp) {
+            const bgColor = buttonColorProp.getValue() || '#3D3AB8';
+            incrementBtn.style.setProperty('--button-background', bgColor);
+            decrementBtn.style.setProperty('--button-background', bgColor);
+          }
+          if (buttonBorderColorProp) {
+            const borderColor = buttonBorderColorProp.getValue() || 'transparent';
+            incrementBtn.style.setProperty('--button-border-color', borderColor);
+            decrementBtn.style.setProperty('--button-border-color', borderColor);
+          }
+          if (buttonBorderWidthProp) {
+            const borderWidth = buttonBorderWidthProp.getValue() || '0';
+            incrementBtn.style.setProperty('--button-border-width', \`\${borderWidth}px\`);
+            decrementBtn.style.setProperty('--button-border-width', \`\${borderWidth}px\`);
+          }
+          console.log('Counter styles updated:', {
+            background: buttonColorProp?.getValue(),
+            borderColor: buttonBorderColorProp?.getValue(),
+            borderWidth: buttonBorderWidthProp?.getValue()
+          });
         }
       } catch (e) {
-        console.error('Error updating counter value:', e);
+        console.error('Error updating counter:', e);
       }
     }
 
@@ -6876,16 +6885,168 @@ initializeViewDocument(model);
           decrementBtn.onclick = () => decrement({ component: model });
         }
       } else {
-        console.error('Model or model element is not available for initial render');
+        console.error('Model or element not available for initial render');
       }
     } catch (err) {
       console.error('Error during initial counter render:', err);
     }
 
     model.on('change', () => {
+      console.log('Model changed:', model.changed);
       updateCounter(model);
     });
+
+    // Listen to style changes
+    if (editor && editor.StyleManager) {
+      editor.on('style:property:change', (prop) => {
+        console.log('Style property changed:', prop.getName(), prop.getValue());
+        if (['button-color', 'button-border-color', 'button-border-width'].includes(prop.getId())) {
+          updateCounter(model);
+        }
+      });
+    }
   `,
+    //   script: `
+    //   function increment({ component }) {
+    //     if (!component) {
+    //       console.error('No component provided for increment');
+    //       return;
+    //     }
+    //     const traits = component.getTraits();
+    //     const currentValue = parseFloat(traits.find(t => t.getName() === 'start')?.getValue() || '0');
+    //     const step = parseFloat(traits.find(t => t.getName() === 'step')?.getValue() || '1');
+    //     const newValue = currentValue + step;
+    //     const startTrait = traits.find(t => t.getName() === 'start');
+    //     if (startTrait) {
+    //       startTrait.setValue(newValue);
+    //     }
+    //     updateCounter(component);
+    //   }
+
+    //   function decrement({ component }) {
+    //     if (!component) {
+    //       console.error('No component provided for decrement');
+    //       return;
+    //     }
+    //     const traits = component.getTraits();
+    //     const currentValue = parseFloat(traits.find(t => t.getName() === 'start')?.getValue() || '0');
+    //     const step = parseFloat(traits.find(t => t.getName() === 'step')?.getValue() || '1');
+    //     const newValue = currentValue - step;
+    //     const startTrait = traits.find(t => t.getName() === 'start');
+    //     if (startTrait) {
+    //       startTrait.setValue(newValue);
+    //     }
+    //     updateCounter(component);
+    //   }
+
+    //   function updateCounter(model) {
+    //     if (!model) {
+    //       console.error('No model provided to updateCounter');
+    //       return;
+    //     }
+
+    //     const wrapper = model.getEl();
+    //     if (!wrapper) {
+    //       console.error('No wrapper element found for model');
+    //       return;
+    //     }
+
+    //     const traits = model.getTraits();
+
+    //     try {
+    //       const labelEl = wrapper.querySelector('.counter-label');
+    //       if (labelEl) {
+    //         const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Counter';
+    //         labelEl.textContent = label;
+    //       }
+    //     } catch (e) {
+    //       console.error('Error updating counter label:', e);
+    //     }
+
+    //     try {
+    //       const valueEl = wrapper.querySelector('.counter-value');
+    //       if (valueEl) {
+    //         const value = traits.find(t => t.getName() === 'start')?.getValue() || '0';
+    //         valueEl.textContent = value;
+    //       }
+    //     } catch (e) {
+    //       console.error('Error updating counter value:', e);
+    //     }
+    //   }
+
+    //   try {
+    //       const valueEl = wrapper.querySelector('.counter-value');
+    //       const incrementBtn = wrapper.querySelector('.counter-increment');
+    //       const decrementBtn = wrapper.querySelector('.counter-decrement');
+    //       const startTrait = model.getTrait('start');
+    //       if (valueEl && startTrait) {
+    //         valueEl.textContent = startTrait.getValue() || '0';
+    //       }
+    //       if (incrementBtn && decrementBtn && editor) {
+    //         const styleManager = editor.StyleManager;
+    //         const buttonColorProp = styleManager.getProperty('button-style', 'button-color');
+    //         const buttonBorderColorProp = styleManager.getProperty('button-style', 'button-border-color');
+    //         const buttonBorderWidthProp = styleManager.getProperty('button-style', 'button-border-width');
+    //         if (buttonColorProp) {
+    //           const bgColor = buttonColorProp.getValue() || '#3D3AB8';
+    //           incrementBtn.style.setProperty('--button-background', bgColor);
+    //           decrementBtn.style.setProperty('--button-background', bgColor);
+    //         }
+    //         if (buttonBorderColorProp) {
+    //           const borderColor = buttonBorderColorProp.getValue() || 'transparent';
+    //           incrementBtn.style.setProperty('--button-border-color', borderColor);
+    //           decrementBtn.style.setProperty('--button-border-color', borderColor);
+    //         }
+    //         if (buttonBorderWidthProp) {
+    //           const borderWidth = buttonBorderWidthProp.getValue() || '0';
+    //           incrementBtn.style.setProperty('--button-border-width', \`\${borderWidth}px\`);
+    //           decrementBtn.style.setProperty('--button-border-width', \`\${borderWidth}px\`);
+    //         }
+    //         console.log('Counter styles updated:', {
+    //           background: buttonColorProp?.getValue(),
+    //           borderColor: buttonBorderColorProp?.getValue(),
+    //           borderWidth: buttonBorderWidthProp?.getValue()
+    //         });
+    //       }
+    //     } catch (e) {
+    //       console.error('Error updating counter:', e);
+    //     }
+    //   }
+
+    //   try {
+    //     if (model && model.getEl()) {
+    //       updateCounter(model);
+    //       const wrapper = model.getEl();
+    //       const incrementBtn = wrapper.querySelector('.counter-increment');
+    //       const decrementBtn = wrapper.querySelector('.counter-decrement');
+    //       if (incrementBtn) {
+    //         incrementBtn.onclick = () => increment({ component: model });
+    //       }
+    //       if (decrementBtn) {
+    //         decrementBtn.onclick = () => decrement({ component: model });
+    //                 if (bgColorTrait) {
+    //         buttonEl.style.setProperty('--bg-color', bgColorTrait.getValue() || '#3182ce');
+    //       }
+    //       }
+    //     } else {
+    //       console.error('Model or model element is not available for initial render');
+    //     }
+    //   } catch (err) {
+    //     console.error('Error during initial counter render:', err);
+    //   }
+
+    //   model.on('change', () => {
+    //     updateCounter(model);
+    //   });
+
+    //     if (editor && editor.StyleManager) {
+    //     editor.on('style:property:change', (prop) => {
+    //       console.log('Style property changed:', prop.getName(), prop.getValue());
+    //       if (['button-color', 'button-border-color', 'button-border-width'].includes(prop.getId())) {
+    //         updateCounter(model);
+    //       }
+    //     });
+    // `,
     styleConfig: {
       sectors: [
         {
@@ -9322,25 +9483,21 @@ model.on('change:style', () => {
     label: 'Button Icon',
     category: 'Basic',
     content: {
-      tagName: 'div',
-      attributes: { class: 'button-icon-wrapper' },
+      tagName: 'button',
+      attributes: { class: 'button-icon' },
       components: [
         {
-          tagName: 'button',
-          attributes: { class: 'button-icon' },
-          components: [
-            {
-              tagName: 'span',
-              attributes: { class: 'icon' },
-              content:
-                '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>'
-            },
-            {
-              tagName: 'span',
-              attributes: { class: 'label' },
-              content: 'Button'
-            }
-          ]
+          tagName: 'img',
+          attributes: {
+            class: 'icon-element',
+            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
+            alt: 'Icon'
+          }
+        },
+        {
+          tagName: 'span',
+          attributes: { class: 'label' },
+          content: 'Button'
         }
       ]
     },
@@ -9350,9 +9507,17 @@ model.on('change:style', () => {
 <path d="M6.85168 7.34093H17.1465C17.4162 7.34093 17.6349 7.12221 17.6349 6.85253C17.6349 6.58286 17.4162 6.36414 17.1465 6.36414H6.85168C6.582 6.36414 6.36328 6.58286 6.36328 6.85253C6.36328 7.12221 6.582 7.34093 6.85168 7.34093Z" fill="white"/>
 <path d="M6.85168 12.4878H17.1465C17.4162 12.4878 17.6349 12.2691 17.6349 11.9994C17.6349 11.7297 17.4162 11.511 17.1465 11.511H6.85168C6.582 11.511 6.36328 11.7297 6.36328 11.9994C6.36328 12.2691 6.582 12.4878 6.85168 12.4878Z" fill="white"/>
 <path d="M17.6349 17.1478C17.6349 16.8781 17.4162 16.6594 17.1465 16.6594H6.85168C6.582 16.6594 6.36328 16.8781 6.36328 17.1478C6.36328 17.4175 6.582 17.6362 6.85168 17.6362H17.1465C17.4162 17.6362 17.6349 17.4175 17.6349 17.1478Z" fill="white"/>
-</svg>
-`,
+</svg>`,
     traits: [
+      {
+        id: 'selectImage',
+        name: 'selectImage',
+        label: 'File icon',
+        type: 'select-icon',
+        changeProp: true,
+        value:
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4='
+      },
       {
         id: 'label',
         name: 'label',
@@ -9360,15 +9525,6 @@ model.on('change:style', () => {
         type: 'text',
         changeProp: true,
         value: 'Button'
-      },
-      {
-        id: 'icon',
-        name: 'icon',
-        label: 'Icon (SVG)',
-        type: 'text',
-        changeProp: true,
-        value:
-          '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>'
       },
       {
         id: 'bgColor',
@@ -9389,7 +9545,7 @@ model.on('change:style', () => {
       {
         id: 'size',
         name: 'size',
-        label: 'Size (px)',
+        label: 'Button Height (px)',
         type: 'number',
         changeProp: true,
         min: 30,
@@ -9397,14 +9553,6 @@ model.on('change:style', () => {
       }
     ],
     styles: `
-    .button-icon-wrapper {
-      max-width: 300px;
-      padding: 16px;
-      background-color: #f7fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 4px;
-      text-align: center;
-    }
     .button-icon {
       display: inline-flex;
       align-items: center;
@@ -9427,13 +9575,15 @@ model.on('change:style', () => {
       outline: 2px solid #3182ce;
       outline-offset: 2px;
     }
-    .icon {
-      display: inline-flex;
-      align-items: center;
-    }
-    .icon svg {
-      width: calc(var(--button-height, 40px) * 0.5);
-      height: calc(var(--button-height, 40px) * 0.5);
+    .icon-element {
+      display: inline-block;
+      width: var(--image-width, 24px);
+      height: var(--image-height, 24px);
+      min-width: var(--image-min-width, 10px);
+      min-height: var(--image-min-height, 10px);
+      max-width: var(--image-max-width, 40px);
+      max-height: var(--image-max-height, 40px);
+      object-fit: contain;
     }
     .label {
       line-height: 1;
@@ -9446,27 +9596,43 @@ model.on('change:style', () => {
         console.error('No model or wrapper element');
         return;
       }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
+      const buttonEl = model.getEl();
       try {
-        const buttonEl = wrapper.querySelector('.button-icon');
-        if (buttonEl) {
-          const labelEl = buttonEl.querySelector('.label');
-          const iconEl = buttonEl.querySelector('.icon');
-          const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Button';
-          const icon = traits.find(t => t.getName() === 'icon')?.getValue() || '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>';
-          const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#3182ce';
-          const textColor = traits.find(t => t.getName() === 'textColor')?.getValue() || '#ffffff';
-          const size = traits.find(t => t.getName() === 'size')?.getValue() || 40;
-          labelEl.textContent = label;
-          iconEl.innerHTML = icon;
-          buttonEl.style.setProperty('--bg-color', bgColor);
-          buttonEl.style.setProperty('--text-color', textColor);
-          buttonEl.style.setProperty('--button-height', \`\${size}px\`);
-          console.log('Button Icon updated:', { label, icon, bgColor, textColor, size });
-        } else {
-          console.error('No .button-icon element found');
+        const imgEl = buttonEl.querySelector('.icon-element');
+        const labelEl = buttonEl.querySelector('.label');
+        const selectImageTrait = model.getTrait('selectImage');
+        const labelTrait = model.getTrait('label');
+        const bgColorTrait = model.getTrait('bgColor');
+        const textColorTrait = model.getTrait('textColor');
+        const sizeTrait = model.getTrait('size');
+        if (imgEl && selectImageTrait && selectImageTrait.getValue()) {
+          const src = selectImageTrait.getValue();
+          if (typeof src === 'string' && src.startsWith('data:image')) {
+            imgEl.src = src;
+            console.log('Image updated with data URL:', src);
+          } else {
+            console.error('Invalid image source:', src);
+          }
         }
+        if (labelEl && labelTrait) {
+          labelEl.textContent = labelTrait.getValue() || 'Button';
+        }
+        if (bgColorTrait) {
+          buttonEl.style.setProperty('--bg-color', bgColorTrait.getValue() || '#3182ce');
+        }
+        if (textColorTrait) {
+          buttonEl.style.setProperty('--text-color', textColorTrait.getValue() || '#ffffff');
+        }
+        if (sizeTrait) {
+          buttonEl.style.setProperty('--button-height', \`\${sizeTrait.getValue() || 40}px\`);
+        }
+        console.log('Button Icon updated:', {
+          src: selectImageTrait?.getValue(),
+          label: labelTrait?.getValue(),
+          bgColor: bgColorTrait?.getValue(),
+          textColor: textColorTrait?.getValue(),
+          size: sizeTrait?.getValue()
+        });
       } catch (e) {
         console.error('Error updating button icon:', e);
       }
@@ -9481,8 +9647,197 @@ model.on('change:style', () => {
       updateButtonIcon(model);
     });
   `,
-    styleConfig: { sectors: [] }
+    styleConfig: {
+      sectors: [
+        {
+          id: 'dimension',
+          name: 'Icon Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: '--image-width',
+              type: 'number',
+              units: ['px'],
+              default: '24',
+              selector: '.icon-element'
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: '--image-height',
+              type: 'number',
+              units: ['px'],
+              default: '24',
+              selector: '.icon-element'
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: '--image-min-width',
+              type: 'number',
+              units: ['px'],
+              default: '10',
+              selector: '.icon-element'
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: '--image-min-height',
+              type: 'number',
+              units: ['px'],
+              default: '10',
+              selector: '.icon-element'
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: '--image-max-width',
+              type: 'number',
+              units: ['px'],
+              default: '40',
+              selector: '.icon-element'
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: '--image-max-height',
+              type: 'number',
+              units: ['px'],
+              default: '40',
+              selector: '.icon-element'
+            }
+          ]
+        }
+      ]
+    }
   },
+  //   {
+  //     id: 'button-icon',
+  //     type: 'button-icon',
+  //     label: 'Button Icon',
+  //     category: 'Basic',
+  //     content: {
+  //       tagName: 'button',
+  //       attributes: { class: 'button-icon' },
+  //       components: [
+  //         {
+  //           tagName: 'img',
+  //           attributes: {
+  //             class: 'icon-element',
+  //             src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
+  //             alt: 'Icon'
+  //           }
+  //         }
+  //       ]
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M12 0C5.38319 0 0 5.38319 0 12C0 15.3348 1.40487 18.5466 3.85435 20.8119C4.05239 20.9951 4.36139 20.9829 4.54454 20.785C4.72768 20.5868 4.71564 20.2779 4.51751 20.0948C2.2673 18.0137 0.976794 15.0633 0.976794 12C0.976794 5.92182 5.92182 0.976794 12 0.976794C18.0782 0.976794 23.0232 5.92182 23.0232 12C23.0232 18.0782 18.0782 23.0232 12 23.0232C11.7303 23.0232 11.5116 23.2419 11.5116 23.5116C11.5116 23.7813 11.7303 24 12 24C18.6169 24 24 18.6168 24 12C24 5.38319 18.6169 0 12 0Z" fill="white"/>
+  // <path d="M6.85168 7.34093H17.1465C17.4162 7.34093 17.6349 7.12221 17.6349 6.85253C17.6349 6.58286 17.4162 6.36414 17.1465 6.36414H6.85168C6.582 6.36414 6.36328 6.58286 6.36328 6.85253C6.36328 7.12221 6.582 7.34093 6.85168 7.34093Z" fill="white"/>
+  // <path d="M6.85168 12.4878H17.1465C17.4162 12.4878 17.6349 12.2691 17.6349 11.9994C17.6349 11.7297 17.4162 11.511 17.1465 11.511H6.85168C6.582 11.511 6.36328 11.7297 6.36328 11.9994C6.36328 12.2691 6.582 12.4878 6.85168 12.4878Z" fill="white"/>
+  // <path d="M17.6349 17.1478C17.6349 16.8781 17.4162 16.6594 17.1465 16.6594H6.85168C6.582 16.6594 6.36328 16.8781 6.36328 17.1478C6.36328 17.4175 6.582 17.6362 6.85168 17.6362H17.1465C17.4162 17.6362 17.6349 17.4175 17.6349 17.1478Z" fill="white"/>
+  // </svg>
+  // `,
+  //     traits: [
+  //       {
+  //         id: 'selectImage',
+  //         name: 'selectImage',
+  //         label: 'File icon',
+  //         type: 'select-icon',
+  //         changeProp: true,
+  //         value:
+  //           'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4='
+  //       }
+  //     ],
+  //     styles: `
+  //     .button-icon-wrapper {
+  //       max-width: 300px;
+  //       padding: 16px;
+  //       background-color: #f7fafc;
+  //       border: 1px solid #e2e8f0;
+  //       border-radius: 4px;
+  //       text-align: center;
+  //     }
+  //     .button-icon {
+  //       display: inline-flex;
+  //       align-items: center;
+  //       gap: 8px;
+  //       background-color: var(--bg-color, #3182ce);
+  //       color: var(--text-color, #ffffff);
+  //       border: none;
+  //       border-radius: 6px;
+  //       height: var(--button-height, 40px);
+  //       padding: 0 16px;
+  //       font-size: 14px;
+  //       font-weight: 500;
+  //       cursor: pointer;
+  //       transition: all 0.2s;
+  //     }
+  //     .button-icon:hover {
+  //       filter: brightness(1.1);
+  //     }
+  //     .button-icon:focus {
+  //       outline: 2px solid #3182ce;
+  //       outline-offset: 2px;
+  //     }
+  //     .icon {
+  //       display: inline-flex;
+  //       align-items: center;
+  //     }
+  //     .icon svg {
+  //       width: calc(var(--button-height, 40px) * 0.5);
+  //       height: calc(var(--button-height, 40px) * 0.5);
+  //     }
+  //     .label {
+  //       line-height: 1;
+  //     }
+  //   `,
+  //     script: `
+  //     function updateButtonIcon(model) {
+  //       console.log('updateButtonIcon called:', model.changed);
+  //       if (!model || !model.getEl()) {
+  //         console.error('No model or wrapper element');
+  //         return;
+  //       }
+  //       const wrapper = model.getEl();
+  //       const traits = model.getTraits();
+  //       try {
+  //         const buttonEl = wrapper.querySelector('.icon-element');
+  //         if (buttonEl) {
+  //           const labelEl = buttonEl.querySelector('.label');
+  //           const iconEl = buttonEl.querySelector('.icon');
+  //           const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Button';
+  //           const icon = traits.find(t => t.getName() === 'icon')?.getValue() || '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>';
+  //           const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#3182ce';
+  //           const textColor = traits.find(t => t.getName() === 'textColor')?.getValue() || '#ffffff';
+  //           const size = traits.find(t => t.getName() === 'size')?.getValue() || 40;
+  //           labelEl.textContent = label;
+  //           iconEl.innerHTML = icon;
+  //           buttonEl.style.setProperty('--bg-color', bgColor);
+  //           buttonEl.style.setProperty('--text-color', textColor);
+  //           buttonEl.style.setProperty('--button-height', \`\${size}px\`);
+  //           console.log('Button Icon updated:', { label, icon, bgColor, textColor, size });
+  //         } else {
+  //           console.error('No .button-icon element found');
+  //         }
+  //       } catch (e) {
+  //         console.error('Error updating button icon:', e);
+  //       }
+  //     }
+  //     if (model && model.getEl()) {
+  //       updateButtonIcon(model);
+  //     } else {
+  //       console.error('Model or element not available');
+  //     }
+  //     model.on('change', () => {
+  //       console.log('Model changed:', model.changed);
+  //       updateButtonIcon(model);
+  //     });
+  //   `,
+  //     styleConfig: { sectors: [] }
+  //   },
   {
     id: 'iframe',
     type: 'iframe',

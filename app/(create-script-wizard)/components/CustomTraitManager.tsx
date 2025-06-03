@@ -17,7 +17,7 @@ import ColorElement from './ColorPicker';
 import { Select } from './Select';
 import { IconPickerModal } from '@/src/components/CreateFlowchartBlock/IconPickerModal/IconPickerModal';
 import { useState } from 'react';
-import { getIconById, iconsStore } from '@/src/helpers/getIconsHelper';
+import { iconsStore } from '@/src/helpers/getIconsHelper';
 import * as AllIcons from '../../../public/icons/flowchartBlock';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -508,8 +508,8 @@ export default function CustomTraitManager({
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
-                                  width: '36px',
-                                  height: '36px',
+                                  width: '153px',
+                                  height: '34px',
                                   backgroundColor: '#4170FF33',
                                   border: '1px solid #4170FF',
                                   borderRadius: '4px',
