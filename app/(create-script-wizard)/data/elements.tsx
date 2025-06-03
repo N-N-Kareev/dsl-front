@@ -5595,229 +5595,367 @@ initializeViewDocument(model);
     type: 'progress-bar',
     label: 'Progress',
     category: 'Basic',
+    block: true,
+    icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.00002 18.777C7.12963 18.5796 6.2937 18.253 5.52002 17.808M12 1.22302C13.9882 1.67709 15.7633 2.79271 17.0347 4.38723C18.3061 5.98174 18.9985 7.96067 18.9985 10C18.9985 12.0394 18.3061 14.0183 17.0347 15.6128C15.7633 17.2073 13.9882 18.323 12 18.777M2.57902 15.093C2.03353 14.3005 1.61922 13.4253 1.35202 12.501M1.12402 8.50002C1.28402 7.55002 1.59202 6.65002 2.02402 5.82502L2.19302 5.52002M4.90702 2.57902C5.84268 1.93492 6.89234 1.47474 8.00002 1.22302" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`,
     content: {
       tagName: 'div',
       attributes: {
-        class: 'progress-bar-container w-full',
+        class: 'progress-bar-container type-1',
         'data-component-id': 'progress-bar',
-        'data-value': '50',
-        'data-min': '0',
-        'data-max': '100',
-        'data-show-label': 'true'
+        'data-value': '50'
       },
       components: [
         {
           tagName: 'div',
-          attributes: { class: 'progress-bar' }
+          attributes: { class: 'progress-header' },
+          content: 'Progress'
         },
         {
           tagName: 'div',
-          attributes: { class: 'progress-label visible' },
-          content: '50%'
+          attributes: { class: 'progress-bar-wrapper' },
+          components: [
+            {
+              tagName: 'div',
+              attributes: { class: 'progress-bar-container-inner' },
+              components: [
+                {
+                  tagName: 'div',
+                  attributes: { class: 'progress-bar' }
+                }
+              ]
+            },
+            {
+              tagName: 'div',
+              attributes: { class: 'progress-label visible' },
+              content: '50%'
+            }
+          ]
         }
       ],
       droppable: false,
       editable: true,
       selectable: true
     },
-    block: true,
-    icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M8.00002 18.777C7.12963 18.5796 6.2937 18.253 5.52002 17.808M12 1.22302C13.9882 1.67709 15.7633 2.79271 17.0347 4.38723C18.3061 5.98174 18.9985 7.96067 18.9985 10C18.9985 12.0394 18.3061 14.0183 17.0347 15.6128C15.7633 17.2073 13.9882 18.323 12 18.777M2.57902 15.093C2.03353 14.3005 1.61922 13.4253 1.35202 12.501M1.12402 8.50002C1.28402 7.55002 1.59202 6.65002 2.02402 5.82502L2.19302 5.52002M4.90702 2.57902C5.84268 1.93492 6.89234 1.47474 8.00002 1.22302" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
     traits: [
       {
-        id: 'value',
-        name: 'value',
-        label: 'Progress Value',
-        type: 'number',
+        id: 'type',
+        name: 'type',
+        label: 'Type',
+        type: 'select',
+        options: [
+          {
+            id: 'type-1',
+            value: 'type-1',
+            name: 'Header, Progress, Percent Right'
+          },
+          { id: 'type-2', value: 'type-2', name: 'Progress, Percent Right' },
+          { id: 'type-3', value: 'type-3', name: 'Progress Only' }
+        ],
         changeProp: true,
-        value: 50,
-        min: 0
+        value: 'type-1'
       },
       {
-        id: 'min',
-        name: 'min',
-        label: 'Min Value',
-        type: 'number',
+        id: 'header',
+        name: 'header',
+        label: 'Header',
+        type: 'text',
         changeProp: true,
-        value: 0
+        value: 'Progress'
       },
       {
-        id: 'max',
-        name: 'max',
-        label: 'Max Value',
-        type: 'number',
+        id: 'color',
+        name: 'color',
+        label: 'Progress Color',
+        type: 'color',
         changeProp: true,
-        value: 100,
-        min: 1
-      },
-      {
-        id: 'show-label',
-        name: 'show-label',
-        label: 'Show Percentage',
-        type: 'checkbox',
-        changeProp: true,
-        value: true
+        value: '#4caf50'
       }
     ],
     styles: `
-      .progress-bar-container {
-        background-color: #2d3748;
-        border: 1px solid #4a5568;
-        border-radius: 4px;
-        padding: 4px;
-        box-sizing: border-box;
-        width: 100%;
-        height: 24px;
-        position: relative;
-        overflow: hidden;
-      }
-      .progress-bar {
-        width: 50%;
-        height: 100%;
-        background-color: #4caf50;
-        transition: width 0.3s ease;
-      }
-      .progress-label {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        color: #ffffff;
-        font-size: 12px;
-        font-weight: 500;
-        display: none;
-      }
-      .progress-label.visible {
-        display: block;
-      }
-    `,
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+    .progress-bar-container {
+      background-color: #2d3748;
+      border: 1px solid #4a5568;
+      border-radius: 4px;
+      box-sizing: border-box;
+      width: 100%;
+      position: relative;
+    }
+    .progress-bar-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .progress-bar-container-inner {
+      flex-grow: 1;
+      height: 24px;
+      background-color: #4a5568;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      width: 50%;
+      height: 100%;
+      background-color: #4170FF;
+      transition: width 0.3s ease;
+      max-width: 100%;
+      border-radius: 8px;
+    }
+    .progress-header {
+      font-size: 16px;
+      color: #ffffff;
+      margin-bottom: 8px;
+      display: none;
+      font-family: 'Montserrat', sans-serif;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+    .progress-label {
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      display: none;
+      min-width: 40px;
+      text-align: right;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .progress-label.visible {
+      display: block;
+    }
+    .type-1 .progress-bar-container {
+      width: 240px;
+      height: auto;
+      min-height: 40px;
+    }
+    .type-1 .progress-header {
+      display: block;
+      padding:8px;
+    }
+    .type-1 .progress-bar-wrapper {
+      display: flex;
+      margin:24px 0px;
+      padding:8px;
+    }
+    .type-1 .progress-label {
+      display: none;
+    }
+    .type-1 .progress-label.visible {
+      display: block;
+    }
+    .type-1 .progress-bar-container-inner {
+      height: 8px;
+    }
+    .type-2 .progress-bar-container {
+      background-color: transparent;
+      border: none;
+      padding: 0;
+      width: auto;
+    }
+    .type-2 .progress-header {
+      display: none;
+    }
+    .type-2 .progress-bar-wrapper {
+      display: flex;
+      align-items: center;
+    }
+    .type-2 .progress-bar-container-inner {
+      width: auto;
+      height: 20px;
+    }
+    .type-2 .progress-bar {
+      max-width: 130px;
+    }
+    .type-2 .progress-label {
+      display: none;
+      font-size: 24px;
+      color: #4170FF;
+      min-width: 60px;
+    }
+    .type-2 .progress-label.visible {
+      display: block;
+    }
+    .type-3 .progress-bar-container {
+      background-color: transparent;
+      border: none;
+      padding: 0;
+      width: auto;
+    }
+    .type-3 .progress-header {
+      display: none;
+    }
+    .type-3 .progress-label {
+      display: none;
+    }
+    .type-3 .progress-bar-wrapper {
+      display: flex;
+    }
+    .type-3 .progress-bar-container-inner {
+      width: auto;
+      height: 20px;
+    }
+    .type-3 .progress-bar {
+      max-width: 130px;
+    }
+  }
+  `,
     styleConfig: {
       sectors: [
         {
-          id: 'general',
-          name: 'General',
+          id: 'dimension',
+          name: 'Dimension',
           open: true,
           properties: [
             {
-              id: 'background-color-container',
-              name: 'background-color',
-              property: 'background-color',
-              type: 'color',
-              default: '#2d3748'
-            },
-            {
-              id: 'border-color',
-              name: 'border-color',
-              property: 'border-color',
-              type: 'color',
-              default: '#4a5568'
-            },
-            {
-              id: 'border-radius',
-              name: 'border-radius',
-              property: 'border-radius',
+              id: 'width',
+              name: 'Width',
+              property: 'width',
               type: 'number',
               units: ['px', '%'],
-              default: 4
-            },
-            {
-              id: 'progress-color',
-              name: 'progress-color',
-              property: 'background-color',
-              type: 'color',
-              default: '#4caf50'
-              // selector: '.progress-bar'
-            }
-          ]
-        },
-        {
-          id: 'dimensions',
-          name: 'Dimensions',
-          open: false,
-          properties: [
-            {
-              id: 'width',
-              name: 'width',
-              property: 'width',
-              type: 'select',
-              options: [
-                { id: 'auto', name: 'Auto', value: 'auto' },
-                { id: 'full', name: 'Full', value: '100%' },
-                { id: 'half', name: 'Half', value: '50%' }
-              ],
-              default: '100%'
+              default: '100%',
+              selector: '.progress-bar-container'
             },
             {
               id: 'height',
-              name: 'height',
+              name: 'Height',
               property: 'height',
               type: 'number',
-              units: ['px'],
-              default: 24
+              units: ['px', '%'],
+              default: 'auto',
+              selector: '.progress-bar-container'
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px', '%'],
+              default: 100,
+              selector: '.progress-bar-container'
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              type: 'number',
+              property: 'min-height',
+              units: ['px', '%'],
+              default: 20,
+              selector: '.progress-bar-container'
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              type: 'number',
+              property: 'max-width',
+              units: ['px', '%'],
+              default: 240,
+              selector: '.progress-bar-container'
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              type: 'number',
+              property: 'max-height',
+              units: ['px', '%', 'auto'],
+              default: 'auto',
+              selector: '.progress-bar-container'
             }
           ]
         },
         {
-          id: 'label',
-          name: 'Label',
+          id: 'header-text',
+          name: 'Header Text',
           open: false,
           properties: [
             {
-              id: 'label-color',
-              name: 'label-color',
-              property: 'color',
-              type: 'color',
-              default: '#ffffff'
-              // selector: '.progress-label'
-            },
-            {
-              id: 'label-font-size',
-              name: 'font-size',
+              id: 'header-font-size',
+              name: 'Font Size',
               property: 'font-size',
               type: 'number',
-              units: ['px'],
-              default: 12
-              // selector: '.progress-label'
+              units: ['px', 'rem', 'em'],
+              default: 16,
+              selector: '.progress-header'
+            },
+            {
+              id: 'header-color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#ffffff',
+              selector: '.progress-header'
+            }
+          ]
+        },
+        {
+          id: 'percent-text',
+          name: 'Percent Text',
+          open: false,
+          properties: [
+            {
+              id: 'percent-font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              units: ['px', 'rem', 'em'],
+              default: 12,
+              selector: '.progress-label'
+            },
+            {
+              id: 'percent-color',
+              name: 'Color',
+              type: 'color',
+              property: 'color',
+              default: '#ffffff',
+              selector: '.progress-label'
             }
           ]
         }
       ]
     },
     script: `
-      function updateProgressBar(model) {
-        const value = parseFloat(model.getAttributes()['data-value']) || 0;
-        const min = parseFloat(model.getAttributes()['data-min']) || 0;
-        const max = parseFloat(model.getAttributes()['data-max']) || 100;
-        const showLabel = model.getAttributes()['data-show-label'] === 'true';
-  
-        const percentage = Math.min(Math.max(((value - min) / (max - min)) * 100, 0), 100);
-  
-        const bar = model.find('.progress-bar')[0];
-        if (bar) {
-          bar.setStyle({ width: \`\${percentage}%\` });
-        }
-  
-        let label = model.find('.progress-label')[0];
-        if (showLabel) {
-          if (!label) {
-            label = model.append({
-              tagName: 'div',
-              attributes: { class: 'progress-label visible' },
-              content: \`\${Math.round(percentage)}%\`
-            })[0];
-          } else {
-            label.set({ content: \`\${Math.round(percentage)}%\` });
-            label.addClass('visible');
-          }
-        } else if (label) {
+    function updateProgressBar(model) {
+      const value = parseFloat(model.getAttributes()['data-value']) || 30;
+      const type = model.getTrait('type').getValue() || 'type-1';
+      const headerText = model.getTrait('header').getValue() || 'Horem ipsum dolor sit amet, consectetur adipiscing elit.';
+      const color = model.getTrait('color').getValue() || '#4170FF';
+
+      const percentage = Math.min(Math.max(value, 0), 100);
+
+      const container = model.getEl();
+      const bar = model.find('.progress-bar')[0];
+      const label = model.find('.progress-label')[0];
+      const header = model.find('.progress-header')[0];
+
+      if (container) {
+        container.classList.remove('type-1', 'type-2', 'type-3');
+        container.classList.add(type);
+      }
+
+      if (bar) {
+        bar.setStyle({ width: \`\${percentage}%\`, 'background-color': color });
+      }
+
+      if (label) {
+        label.set({ content: \`\${Math.round(percentage)}%\` });
+        if (type === 'type-1' || type === 'type-2') {
+          label.addClass('visible');
+        } else {
           label.removeClass('visible');
         }
       }
-  
+
+      if (header) {
+        header.set({ content: headerText });
+      }
+    }
+
+    model.on('change:type change:header change:color', () => {
       updateProgressBar(model);
-    `
+    });
+
+    updateProgressBar(model);
+  `
   },
   {
     id: 'road-map',
