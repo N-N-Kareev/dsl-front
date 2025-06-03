@@ -1,8 +1,7 @@
 import * as React from 'react';
+import { createPortal } from 'react-dom'; // Добавлен импорт для Portal
 import { Editor, Trait } from 'grapesjs';
 import TextField from '@mui/material/TextField';
-import MenuItem from '@mui/material/MenuItem';
-import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
 import Accordion from '@mui/material/Accordion';
@@ -13,9 +12,14 @@ import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { mdiMenuDown } from '@mdi/js';
 import Icon from '@mdi/react';
-import { cx, MAIN_TXT_COLOR, ROUND_BORDER_COLOR } from './common';
+import { cx, MAIN_TXT_COLOR } from './common';
 import ColorElement from './ColorPicker';
 import { Select } from './Select';
+import { IconPickerModal } from '@/src/components/CreateFlowchartBlock/IconPickerModal/IconPickerModal';
+import { useState } from 'react';
+import { getIconById, iconsStore } from '@/src/helpers/getIconsHelper';
+import * as AllIcons from '../../../public/icons/flowchartBlock';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 interface CustomTraitManagerProps {
   traits: Trait[];
@@ -37,6 +41,7 @@ export default function CustomTraitManager({
   };
 
   const [editor, setEditor] = React.useState<Editor | null>(null);
+  const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
 
   const handleFileChange = (
     trait: Trait,
@@ -47,6 +52,29 @@ export default function CustomTraitManager({
       const fileUrl = URL.createObjectURL(file);
       handleTraitChange(trait, fileUrl);
     }
+  };
+
+  const getIconDataUrl = (iconName: string) => {
+    const IconComponent = AllIcons[iconName as keyof typeof AllIcons];
+    if (!IconComponent) return null;
+    const svgString = renderToStaticMarkup(<IconComponent />);
+    return `data:image/svg+xml;base64,${btoa(svgString)}`;
+  };
+
+  const handleIconSelect = (iconId: string, trait: Trait) => {
+    const iconMeta = iconsStore.find((icon) => icon.id === iconId);
+    if (!iconMeta) {
+      console.error(`Icon metadata for id ${iconId} not found`);
+      return;
+    }
+    const iconSrc = getIconDataUrl(iconMeta.name);
+    if (!iconSrc) {
+      console.error(`Failed to get data URL for ${iconMeta.name}`);
+      return;
+    }
+    console.log(`Selected icon: ${iconSrc}`);
+    handleTraitChange(trait, iconSrc);
+    setIsIconPickerOpen(false);
   };
 
   const handleButtonClick = (trait: Trait) => {
@@ -443,7 +471,7 @@ export default function CustomTraitManager({
                                 style={{ display: 'inline-block' }}
                               >
                                 <path
-                                  d='M2.48585 0.714233C1.94027 0.714233 1.41702 0.930968 1.03123 1.31676C0.645445 1.70255 0.428711 2.22579 0.428711 2.77138V19.2285C0.428711 19.7741 0.645445 20.2973 1.03123 20.6831C1.41702 21.0689 1.94027 21.2857 2.48585 21.2857H15.5144C16.06 21.2857 16.5833 21.0689 16.969 209.2285V8.92395C17.5716 8.29909 17.323 7.69995 16.8816 7.25766L10.9407 1.3168C10.5549 0.93101 10.0317 0.714259 9.48614 0.714233H2.48585ZM1.71443 2.77138C1.71443 2.56678 1.7957 2.37056 1.94037 2.22589C2.08504 2.08122 2.28126 1.99995 2.48585 1.99995H9.00014V7.57138C9.00014 8.02603 9.18075 8.46207 9.50224 8.78356C9.82373 9.10505 10.2598 9.28566 10.7144 9.28566H16.2859V19.2285C16.2859 19.4331 16.2046 19.6293 16.0599 19.774C15.9152 19.9187 15.719 19.9999 15.5144 19.9999H2.48585C2.28126 19.9999 2.08504 19.9187 1.94037 19.774C1.7957 19.6293 1.71443 19.4331 1.71443 19.2285V2.77138ZM15.8059 7.99995H10.7144C10.6008 7.99995 10.4918 7.9548 10.4114 7.87442C10.331 7.79405 10.2859 7.68504 10.2859 7.57138V2.47995L15.8059 7.99995Z'
+                                  d='M2.48585 0.714233C1.94027 0.714233 1.41702 0.930968 1.03123 1.31676C0.645445 1.70255 0.428711 2.22579 0.428711 2.77138V19.2285C0.428711 19.7741 0.645445 20.2973 1.03123 20.6831C1.41702 21.0689 1.94027 21.2857 2.48585 21.2857H15.5144C16.06 21.2857 16.5833 21.0689 16.969 20.6831C17.3548 20.2973 17.5716 19.7741 17.5716 19.2285V8.92395C17.5716 8.29909 17.323 7.69995 16.8816 7.25766L10.9407 1.3168C10.5549 0.93101 10.0317 0.714259 9.48614 0.714233H2.48585ZM1.71443 2.77138C1.71443 2.56678 1.7957 2.37056 1.94037 2.22589C2.08504 2.08122 2.28126 1.99995 2.48585 1.99995H9.00014V7.57138C9.00014 8.02603 9.18075 8.46207 9.50224 8.78356C9.82373 9.10505 10.2598 9.28566 10.7144 9.28566H16.2859V19.2285C16.2859 19.4331 16.2046 19.6293 16.0599 19.774C15.9152 19.9187 15.719 19.9999 15.5144 19.9999H2.48585C2.28126 19.9999 2.08504 19.9187 1.94037 19.774C1.7957 19.6293 1.71443 19.4331 1.71443 19.2285V2.77138ZM15.8059 7.99995H10.7144C10.6008 7.99995 10.4918 7.9548 10.4114 7.87442C10.331 7.79405 10.2859 7.68504 10.2859 7.57138V2.47995L15.8059 7.99995Z'
                                   fill='currentColor'
                                 />
                               </svg>
@@ -457,6 +485,69 @@ export default function CustomTraitManager({
                             />
                           </label>
                         </div>
+                      );
+                    case 'select-icon':
+                      return (
+                        <>
+                          <div
+                            key={name}
+                            className='w-full mb-2'
+                          >
+                            <label
+                              className={cx(
+                                'block capitalize mb-[11px] text-sm',
+                                MAIN_TXT_COLOR
+                              )}
+                              style={{ fontSize: '14px' }}
+                            >
+                              {label}
+                            </label>
+                            <div className='flex items-center gap-2'>
+                              <button
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  width: '36px',
+                                  height: '36px',
+                                  backgroundColor: '#4170FF33',
+                                  border: '1px solid #4170FF',
+                                  borderRadius: '4px',
+                                  cursor: 'pointer',
+                                  padding: '0'
+                                }}
+                                onClick={() => setIsIconPickerOpen(true)}
+                                title='Select Icon'
+                              >
+                                <svg
+                                  width='24'
+                                  height='24'
+                                  viewBox='0 0 24 24'
+                                  fill='none'
+                                  xmlns='http://www.w3.org/2000/svg'
+                                >
+                                  <path
+                                    d='M4 5C4 4.73478 4.10536 4.48043 4.29289 4.29289C4.48043 4.10536 4.73478 4 5 4H9C9.26522 4 9.51957 4.10536 9.70711 4.29289C9.89464 4.48043 10 4.73478 10 5V9C10 9.2652 9.89464 9.5196 9.70711 9.7071C9.51957 9.8946 9.26522 10 9 10H5C4.73478 10 4.48043 9.8946 4.29289 9.7071C4.10536 9.5196 4 9.2652 4 9V5ZM14 5C14 4.73478 14.1054 4.48043 14.2929 4.29289C14.4804 4.10536 14.7348 4 15 4H19C19.2652 4 19.5196 4.10536 19.7071 4.29289C19.8946 4.48043 20 4.73478 20 5V7C20 7.26522 19.8946 7.51957 19.7071 7.70711C19.5196 7.89464 19.2652 8 19 8H15C14.7348 8 14.4804 7.89464 14.2929 7.70711C14.1054 7.51957 14 7.26522 14 7V5ZM4 16C4 15.7348 4.10536 15.4804 4.29289 15.2929C4.48043 15.1054 4.73478 15 5 15H9C9.26522 15 9.51957 15.1054 9.70711 15.2929C9.89464 15.4804 10 15.7348 10 16V19C10 19.2652 9.89464 19.5196 9.70711 19.7071C9.51957 19.8946 9.26522 20 9 20H5C4.73478 20 4.48043 19.8946 4.29289 19.7071C4.10536 19.5196 4 19.2652 4 19V16ZM14 13C14 13.7348 14.1054 12.4804 14.2929 12.2929C14.4804 12.1054 14.7348 12 15 12H19C19.2652 12 19.5196 12.1054 19.7071 12.2929C19.8946 12.4804 20 12.7348 20 13V19C20 19.2652 19.8946 19.5196 19.7071 19.7071C19.5196 19.8946 19.2652 20 19 20H15C14.7348 20 14.4804 19.8946 14.2929 19.7071C14.1054 19.5196 14 19.2652 14 19V13Z'
+                                    stroke='white'
+                                    stroke-width='1.5'
+                                  />
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
+                          {isIconPickerOpen &&
+                            createPortal(
+                              <IconPickerModal
+                                open={isIconPickerOpen}
+                                onClose={() => setIsIconPickerOpen(false)}
+                                onSelect={(iconId) =>
+                                  handleIconSelect(iconId, trait)
+                                }
+                                selectedId={value || null}
+                              />,
+                              document.body
+                            )}
+                        </>
                       );
                     case 'list':
                       return (
@@ -649,7 +740,7 @@ export default function CustomTraitManager({
                               color: isRemoveTrait ? '#f44336' : '#4170ff',
                               '&:hover': {
                                 backgroundColor: isRemoveTrait
-                                  ? 'rgba(244, 67, 54,  Madison, WI, USA 0.1)'
+                                  ? 'rgba(244, 67, 54, 0.1)'
                                   : 'rgba(65, 112, 255, 0.1)'
                               }
                             }}
