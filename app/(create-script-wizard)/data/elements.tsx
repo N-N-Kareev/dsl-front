@@ -1443,6 +1443,12 @@ export const components: ComponentConfig[] = [
       components: [
         {
           tagName: 'option',
+          attributes: { value: '', disabled: 'true', selected: 'true' },
+          content: 'Selec...',
+          droppable: false
+        },
+        {
+          tagName: 'option',
           attributes: { value: 'option1' },
           content: 'Option 1',
           droppable: false
@@ -1462,35 +1468,73 @@ export const components: ComponentConfig[] = [
       ],
       droppable: false
     },
+    // Фрагмент для styleConfig
     styleConfig: {
       sectors: [
+        {
+          id: 'Style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'gap-x',
+              name: 'Gap X',
+              property: 'gap-x',
+              type: 'number',
+              default: 10,
+              units: ['px']
+            },
+            {
+              id: 'gap-y',
+              name: 'Gap Y',
+              property: 'gap-y',
+              type: 'number',
+              default: 10,
+              units: ['px']
+            },
+            {
+              id: 'active-color',
+              name: 'Active Color',
+              property: 'active-color',
+              type: 'color',
+              default: '#1976d2'
+            },
+            {
+              id: 'active-border-color',
+              name: 'Active Border Color',
+              property: 'active-border-color',
+              type: 'color',
+              default: '#1976d2'
+            }
+          ]
+        },
         {
           id: 'Select Dimension',
           name: 'Select Dimension',
           open: true,
           properties: [
             {
-              id: 'border-width',
-              name: 'Border Width',
-              property: 'border-width',
+              id: 'active-border-width',
+              name: 'Active Border Width',
+              property: 'active-border-width',
               type: 'number',
-              default: '1',
+              default: 1,
               units: ['px']
             },
             {
-              id: 'width',
-              name: 'Width',
-              property: 'width',
+              id: 'select-width',
+              name: 'Select Width',
+              property: 'select-width',
               type: 'number',
-              default: '100',
+              default: 163,
               units: ['px', '%']
             },
             {
-              id: 'height',
-              name: 'Height',
-              property: 'height',
+              id: 'select-height',
+              name: 'Select Height',
+              property: 'select-height',
               type: 'number',
-              default: '40',
+              default: 34,
               units: ['px']
             }
           ]
@@ -1501,12 +1545,36 @@ export const components: ComponentConfig[] = [
           open: false,
           properties: [
             {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 163,
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 34,
+              units: ['px']
+            },
+            {
               id: 'min-width',
               name: 'Min Width',
               property: 'min-width',
               type: 'number',
-              default: '150',
+              default: 150,
               units: ['px', '%']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 34,
+              units: ['px']
             },
             {
               id: 'max-width',
@@ -1515,6 +1583,14 @@ export const components: ComponentConfig[] = [
               type: 'number',
               default: 'none',
               units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'none',
+              units: ['px']
             }
           ]
         },
@@ -1528,15 +1604,15 @@ export const components: ComponentConfig[] = [
               name: 'Font Size',
               property: 'font-size',
               type: 'number',
-              default: '16',
+              default: 16,
               units: ['px']
             },
             {
               id: 'color',
-              name: 'Text Color',
+              name: 'Color',
               property: 'color',
               type: 'color',
-              default: '#000000'
+              default: '#D3D6E7'
             }
           ]
         }
@@ -1546,14 +1622,14 @@ export const components: ComponentConfig[] = [
       {
         id: 'options',
         name: 'options',
-        type: 'custom-options',
+        type: 'list',
         label: 'Options',
         changeProp: true,
-        value: [
+        value: JSON.stringify([
           { value: 'option1', label: 'Option 1' },
           { value: 'option2', label: 'Option 2' },
           { value: 'option3', label: 'Option 3' }
-        ]
+        ])
       },
       {
         id: 'disabled',
@@ -1573,36 +1649,49 @@ export const components: ComponentConfig[] = [
       }
     ],
     styles: `
-    .custom-select {
-      display: block;
-      width: var(--width, 100%);
-      height: var(--height, 40px);
-      padding: 8px;
-      border: var(--border-width, 1px) solid #d1d5db;
-      border-radius: 4px;
-      background-color: rgba(255, 255, 255, 0.1);
-      color: var(--color, #000000);
-      font-size: var(--font-size, 16px);
-      box-sizing: border-box;
-      cursor: pointer;
-      transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-      backdrop-filter: blur(2px);
-    }
-    .custom-select:focus {
-      border-color: #1976d2;
-      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.2);
-      outline: none;
-    }
-    .custom-select:disabled {
-      background-color: rgba(245, 245, 245, 0.5);
-      border-color: #e0e0e0;
-      color: #a0a0a0;
-      cursor: not-allowed;
-    }
-    .custom-select[multiple] {
-      height: auto;
-      min-height: var(--height, 40px);
-    }
+.custom-select {
+  display: block;
+  width: var(--width, 163px);
+  height: var(--height, 34px);
+  padding: 0 36px 0 18px;
+  border: var(--border-width, 1px) solid #d1d5db;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-color, #D3D6E7);
+  font-family: var(--font-family, Montserrat);
+  font-size: var(--font-size, 16px);
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  backdrop-filter: blur(2px);
+  appearance: none;
+  direction: ltr;
+  background-image: url('data:image/svg+xml;utf8,<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10L12 15L17 10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  background-repeat: no-repeat;
+  background-position: calc(100% - 12px) center;
+  background-size: 16px;
+}
+.custom-select:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.2);
+  outline: none;
+}
+.custom-select:disabled {
+  background: rgba(245, 245, 245, 0.5);
+  border-color: #e0e0e0;
+  color: #a0a0a0;
+  cursor: not-allowed;
+}
+.custom-select[multiple] {
+  height: auto;
+  min-height: var(--height, 34px);
+  padding: 8px 18px;
+  background-image: none;
+}
+.custom-select option {
+  background: #ffffff;
+  color: #374151;
+}
   `,
     script: `
     function updateSelectField(model) {
@@ -1617,6 +1706,7 @@ export const components: ComponentConfig[] = [
         // Обновление атрибутов select
         const disabled = traits.find(t => t.getName() === 'disabled')?.getValue() || false;
         const multiple = traits.find(t => t.getName() === 'multiple')?.getValue() || false;
+        const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Select an option';
         selectEl.disabled = disabled;
         selectEl.multiple = multiple;
         if (multiple) {
@@ -1624,53 +1714,73 @@ export const components: ComponentConfig[] = [
         } else {
           selectEl.removeAttribute('size');
         }
+        // Обработка placeholder с многоточием
+        const displayPlaceholder = placeholder.length > 5 ? placeholder.slice(0, 5) + '...' : placeholder;
         // Обновление опций
         const optionsTrait = traits.find(t => t.getName() === 'options');
-        const options = optionsTrait?.getValue() || [];
+        let options = [];
+        try {
+          options = optionsTrait?.getValue() ? JSON.parse(optionsTrait.getValue()) : [];
+        } catch (e) {
+          console.error('Invalid JSON in options trait:', e);
+        }
         const currentOptions = Array.from(selectEl.options).map(opt => ({
           value: opt.value,
           label: opt.text
         }));
-        if (JSON.stringify(options) !== JSON.stringify(currentOptions)) {
+        const placeholderOption = { value: '', label: displayPlaceholder, disabled: true, selected: true };
+        const allOptions = multiple ? options : [placeholderOption, ...options];
+        if (JSON.stringify(allOptions) !== JSON.stringify(currentOptions)) {
           while (selectEl.firstChild) {
             selectEl.removeChild(selectEl.firstChild);
           }
-          options.forEach(opt => {
+          allOptions.forEach(opt => {
             const optionEl = document.createElement('option');
             optionEl.value = opt.value;
             optionEl.text = opt.label;
+            if (opt.disabled) optionEl.disabled = true;
+            if (opt.selected) optionEl.selected = true;
             selectEl.appendChild(optionEl);
           });
-          console.log('Options updated:', options);
+          console.log('Options updated:', allOptions);
         }
         // Обновление стилей из styleConfig
-        const styles = model.getStyle();
-        if (styles['font-size']) {
-          selectEl.style.setProperty('--font-size', styles['font-size']);
+        const styles = model.getStyle() || {};
+        console.log('Styles from model:', styles);
+        const defaultStyles = {
+          'font-family': 'Montserrat',
+          'font-size': '16px',
+          'text-color': '#D3D6E7',
+          'border-width': '1px',
+          'width': '163px',
+          'height': '34px'
+        };
+        if (styles['font-family'] || defaultStyles['font-family']) {
+          selectEl.style.setProperty('--font-family', styles['font-family'] || defaultStyles['font-family']);
         }
-        if (styles.color) {
-          selectEl.style.setProperty('--color', styles.color);
+        if (styles['font-size'] || defaultStyles['font-size']) {
+          selectEl.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
         }
-        if (styles['border-width']) {
-          selectEl.style.setProperty('--border-width', styles['border-width']);
+        if (styles['text-color'] || defaultStyles['text-color']) {
+          selectEl.style.setProperty('--text-color', styles['text-color'] || defaultStyles['text-color']);
+          console.log('Text color updated:', styles['text-color'] || defaultStyles['text-color']);
         }
-        if (styles.width) {
-          selectEl.style.setProperty('--width', styles.width);
+        if (styles['border-width'] || defaultStyles['border-width']) {
+          selectEl.style.setProperty('--border-width', styles['border-width'] || defaultStyles['border-width']);
         }
-        if (styles.height) {
-          selectEl.style.setProperty('--height', styles.height);
+        if (styles.width || defaultStyles.width) {
+          selectEl.style.setProperty('--width', styles.width || defaultStyles.width);
         }
-        console.log('Select updated:', { disabled, multiple });
-        // Принудительное обновление DOM
-        selectEl.style.display = 'none';
-        setTimeout(() => {
-          selectEl.style.display = 'block';
-        }, 10);
+        if (styles.height || defaultStyles.height) {
+          selectEl.style.setProperty('--height', styles.height || defaultStyles.height);
+        }
+        console.log('Select updated:', { disabled, multiple, placeholder: displayPlaceholder });
       } catch (e) {
         console.error('Error updating select field:', e);
       }
     }
     if (model && model.getEl()) {
+      console.log('Initializing select field');
       updateSelectField(model);
     } else {
       console.error('Model or element not available');
@@ -1679,8 +1789,12 @@ export const components: ComponentConfig[] = [
       console.log('Model changed:', model.changed);
       updateSelectField(model);
     });
-    model.on('style:property:change', () => {
-      console.log('Style property changed');
+    model.on('change:style', () => {
+      console.log('Style changed');
+      updateSelectField(model);
+    });
+    model.on('load', () => {
+      console.log('Model loaded');
       updateSelectField(model);
     });
   `,
@@ -11741,14 +11855,777 @@ model.on('load', () => {
 
 const registeredTypes = new Set<string>();
 
-export function registerComponents(editor: Editor) {
-  function isComponentContent(content: any) {
-    return (
-      content &&
-      typeof content === 'object' &&
-      (content.tagName || content.components || content.attributes)
-    );
+const addTraitIfNotExists = (traits, newTrait) => {
+  if (!traits.some((t) => t.name === newTrait.name)) traits.push(newTrait);
+  return traits;
+};
+
+// Конфигурация трейтов для типов компонентов
+const traitConfigs = {
+  grid: [
+    {
+      id: 'cells',
+      name: 'cells',
+      type: 'number',
+      label: 'Number of Cells',
+      changeProp: true,
+      min: 0,
+      value: 5
+    },
+    {
+      id: 'columns',
+      name: 'columns',
+      type: 'number',
+      label: 'Columns',
+      changeProp: true,
+      min: 1,
+      max: 12,
+      value: 3
+    },
+    {
+      id: 'rows',
+      name: 'rows',
+      type: 'number',
+      label: 'Rows',
+      changeProp: true,
+      min: 1,
+      max: 12,
+      value: 3
+    }
+  ],
+  panel: [
+    {
+      id: 'columns',
+      name: 'columns',
+      type: 'number',
+      label: 'Columns',
+      changeProp: true,
+      min: 1,
+      max: 6,
+      value: 2
+    },
+    {
+      id: 'cards',
+      name: 'cards',
+      label: 'Cards (JSON)',
+      type: 'text',
+      changeProp: true,
+      value:
+        '[{"title": "Product 1", "description": "Description", "image": "https://via.placeholder.com/150"}]'
+    },
+    {
+      id: 'addCard',
+      name: 'addCard',
+      label: 'Add Card',
+      type: 'button',
+      command: 'add-panel-card'
+    }
+  ]
+};
+
+// Конфигурация команд
+const commandConfigs = {
+  // Фрагмент для commandConfigs
+  'custom-select': {
+    'edit-options': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component || component.get('type') !== 'custom-select') {
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Please select a Custom Select component.'
+        });
+      }
+      const optionsTrait = component.getTrait('options');
+      if (!optionsTrait)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Options trait not found.'
+        });
+      let options;
+      try {
+        options = JSON.parse(optionsTrait.getValue() || '[]');
+      } catch (e) {
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Invalid options data.'
+        });
+      }
+      const modalContent = document.createElement('div');
+      modalContent.innerHTML = `
+      <style>
+        .option-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .option-row input { flex: 1; padding: 5px; }
+        .option-row button { padding: 5px 10px; cursor: pointer; }
+        #add-option { margin-top: 10px; padding: 5px 10px; cursor: pointer; }
+        #options-list { max-height: 300px; overflow-y: auto; }
+      </style>
+      <div id="options-list"></div>
+      <button id="add-option">Add Option</button>
+    `;
+      const optionsList = modalContent.querySelector('#options-list');
+      const renderOptions = () => {
+        optionsList.innerHTML = '';
+        options.forEach((opt, index) => {
+          const row = document.createElement('div');
+          row.className = 'option-row';
+          row.innerHTML = `
+          <input type="text" class="option-value" value="${opt.value}" placeholder="Value" />
+          <input type="text" class="option-label" value="${opt.label}" placeholder="Label" />
+          <button class="remove-option">Remove</button>
+        `;
+          row.querySelector('.option-value').addEventListener('input', (e) => {
+            options[index].value = e.target.value;
+          });
+          row.querySelector('.option-label').addEventListener('input', (e) => {
+            options[index].label = e.target.value;
+          });
+          row.querySelector('.remove-option').addEventListener('click', () => {
+            options.splice(index, 1);
+            renderOptions();
+          });
+          optionsList.appendChild(row);
+        });
+      };
+      modalContent
+        .querySelector('#add-option')
+        .addEventListener('click', () => {
+          options.push({
+            value: `option${options.length + 1}`,
+            label: `Option ${options.length + 1}`
+          });
+          renderOptions();
+        });
+      renderOptions();
+      editor.Modal.open({
+        title: 'Edit Select Options',
+        content: modalContent
+      }).once('ok', () => {
+        try {
+          optionsTrait.setValue(JSON.stringify(options));
+          component.view.render();
+          editor.Modal.open({
+            title: 'Success',
+            content: 'Options updated successfully!'
+          });
+        } catch (e) {
+          editor.Modal.open({
+            title: 'Error',
+            content: 'Failed to save options.'
+          });
+        }
+      });
+    }
+  },
+  'mui-upload': {
+    'trigger-upload': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component || component.get('type') !== 'mui-upload') {
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Please select an Upload component.'
+        });
+      }
+      const input = component.getEl().querySelector('.mui-upload-input');
+      if (!input)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Input element not found.'
+        });
+      const testInput = Object.assign(document.createElement('input'), {
+        type: 'file',
+        accept: '*/*',
+        multiple: false
+      });
+      document.body.appendChild(testInput);
+      testInput.addEventListener('change', (event) => {
+        input.files = event.target.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        testInput.remove();
+      });
+      testInput.click();
+    }
+  },
+  'mui-download': {
+    'trigger-upload-file': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component || component.get('type') !== 'mui-download') {
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Please select a Download component.'
+        });
+      }
+      const input = component.getEl().querySelector('.mui-download-input');
+      if (!input)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Input element not found in Download component.'
+        });
+      const testInput = Object.assign(document.createElement('input'), {
+        type: 'file',
+        accept: input.accept || '*/*',
+        multiple: component.getTrait('multiple')?.getValue() || false
+      });
+      document.body.appendChild(testInput);
+      testInput.addEventListener('change', (event) => {
+        input.files = event.target.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        testInput.remove();
+      });
+      testInput.click();
+    }
+  },
+  'view-document': {
+    'trigger-upload': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Please select a view-document component.'
+        });
+      const input = component.getEl().querySelector('.view-document-input');
+      if (!input)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Input element not found in view-document.'
+        });
+      const testInput = Object.assign(document.createElement('input'), {
+        type: 'file',
+        accept:
+          input.accept || 'application/pdf,.pdf,image/png,image/jpeg,image/gif',
+        multiple: input.multiple
+      });
+      document.body.appendChild(testInput);
+      testInput.addEventListener('change', (event) => {
+        input.files = event.target.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        testInput.remove();
+      });
+      testInput.click();
+    }
+  },
+  carousel: {
+    'add-slide': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'No carousel component selected.'
+        });
+      const slidesTrait = component.getTrait('slides');
+      const newSlideTrait = component.getTrait('newSlide');
+      if (!slidesTrait || !newSlideTrait)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Required traits not found.'
+        });
+      let slides;
+      try {
+        slides = JSON.parse(slidesTrait.getValue() || '[]');
+      } catch (e) {
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Invalid slides data.'
+        });
+      }
+      const newSlideContent = newSlideTrait.getValue()?.trim();
+      if (!newSlideContent)
+        return editor.Modal.open({
+          title: 'Warning',
+          content: 'Please provide content for the new slide.'
+        });
+      slides.push({ content: newSlideContent });
+      slidesTrait.setValue(JSON.stringify(slides));
+      newSlideTrait.setValue('');
+      component.view.render();
+      executeScript(component, config.script);
+      editor.Modal.open({
+        title: 'Success',
+        content: `Slide ${slides.length} added successfully!`
+      });
+    }
+  },
+  list: {
+    'add-list-item': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'No list component selected.'
+        });
+      const trait = component.getTrait('items');
+      if (!trait)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Items trait not found.'
+        });
+      let items;
+      try {
+        items = JSON.parse(trait.getValue() || '[]');
+      } catch (e) {
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Invalid items data.'
+        });
+      }
+      items.push(`Item ${items.length + 1}`);
+      trait.setValue(JSON.stringify(items));
+      component.view.render();
+      executeScript(component, config.script);
+      editor.Modal.open({
+        title: 'Success',
+        content: `Item ${items.length} added successfully!`
+      });
+    }
+  },
+  tabs: {
+    'add-tab': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'No tabs component selected.'
+        });
+      const trait = component.getTrait('tabs');
+      if (!trait)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Tabs trait not found.'
+        });
+      let tabs;
+      try {
+        tabs = JSON.parse(trait.getValue() || '[]');
+      } catch (e) {
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Invalid tabs data.'
+        });
+      }
+      tabs.push({
+        name: `Tab ${tabs.length + 1}`,
+        content: `Content for Tab ${tabs.length + 1}`
+      });
+      trait.setValue(JSON.stringify(tabs));
+      component.view.render();
+      executeScript(component, config.script);
+      editor.Modal.open({
+        title: 'Success',
+        content: `Tab ${tabs.length} added successfully!`
+      });
+    }
+  },
+  tree: {
+    'add-tree-sibling': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component || component.get('type') !== 'tree') {
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'No tree component selected.'
+        });
+      }
+      const trait = component.getTrait('nodes');
+      if (!trait)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Nodes trait not found.'
+        });
+      let nodes;
+      try {
+        nodes = JSON.parse(trait.getValue() || '[]');
+      } catch (e) {
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Invalid nodes data.'
+        });
+      }
+      nodes.push({
+        id: 'node-' + Math.random().toString(36).substr(2, 9),
+        title: `Node ${nodes.length + 1}`,
+        children: []
+      });
+      trait.setValue(JSON.stringify(nodes));
+      component.view.render();
+      executeScript(component, config.script);
+      editor.Modal.open({
+        title: 'Success',
+        content: `Node ${nodes.length} added successfully!`
+      });
+    },
+    'add-tree-child': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component || component.get('type') !== 'tree') {
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'No tree component selected.'
+        });
+      }
+      const trait = component.getTrait('nodes');
+      if (!trait)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Nodes trait not found.'
+        });
+      let nodes;
+      try {
+        nodes = JSON.parse(trait.getValue() || '[]');
+      } catch (e) {
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Invalid nodes data.'
+        });
+      }
+      const selectedNode = component
+        .getEl()
+        .querySelector('.tree-node-content.selected');
+      if (!selectedNode)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Please select a node first.'
+        });
+      const nodeId = selectedNode
+        .closest('.tree-node')
+        .getAttribute('data-node-id');
+      const findNodeAndAddChild = (nodeArray) => {
+        for (let node of nodeArray) {
+          if (node.id === nodeId) {
+            node.children = node.children || [];
+            node.children.push({
+              id: 'node-' + Math.random().toString(36).substr(2, 9),
+              title: `Child ${node.children.length + 1}`,
+              children: []
+            });
+            return true;
+          }
+          if (node.children && findNodeAndAddChild(node.children)) return true;
+        }
+        return false;
+      };
+      if (!findNodeAndAddChild(nodes))
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Selected node not found.'
+        });
+      trait.setValue(JSON.stringify(nodes));
+      component.view.render();
+      executeScript(component, config.script);
+      editor.Modal.open({
+        title: 'Success',
+        content: 'Child node added successfully!'
+      });
+    }
+  },
+  'road-map': {
+    'add-milestone': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'No road-map component selected.'
+        });
+      const traits = component.getTraits();
+      const milestoneNumbers = traits
+        .filter((t) => t.getName().match(/milestone(\d+)/))
+        .map((t) => parseInt(t.getName().match(/milestone(\d+)/)?.[1] || '0'))
+        .filter((n) => !isNaN(n));
+      const nextMilestoneNum = Math.max(...milestoneNumbers, 0) + 1;
+      const newTraits = [
+        {
+          id: `milestone${nextMilestoneNum}-title`,
+          name: `milestone${nextMilestoneNum}-title`,
+          label: `Milestone ${nextMilestoneNum} Title`,
+          type: 'text',
+          changeProp: true,
+          value: `Milestone ${nextMilestoneNum}`
+        },
+        {
+          id: `milestone${nextMilestoneNum}-description`,
+          name: `milestone${nextMilestoneNum}-description`,
+          label: `Milestone ${nextMilestoneNum} Description`,
+          type: 'text',
+          changeProp: true,
+          value: 'Description'
+        },
+        {
+          id: `milestone${nextMilestoneNum}-date`,
+          name: `milestone${nextMilestoneNum}-date`,
+          label: `Milestone ${nextMilestoneNum} Date`,
+          type: 'text',
+          changeProp: true,
+          value: '2025-01-01'
+        },
+        {
+          id: `milestone${nextMilestoneNum}-completed`,
+          name: `milestone${nextMilestoneNum}-completed`,
+          label: `Milestone ${nextMilestoneNum} Completed`,
+          type: 'checkbox',
+          changeProp: true,
+          value: false
+        },
+        {
+          id: `remove-milestone-${nextMilestoneNum}`,
+          name: `remove-milestone-${nextMilestoneNum}`,
+          label: `Remove Milestone ${nextMilestoneNum}`,
+          type: 'button',
+          command: `remove-milestone-${nextMilestoneNum}`
+        }
+      ];
+      if (
+        newTraits.some((t) =>
+          traits.some((existing) => existing.getName() === t.name)
+        )
+      ) {
+        return editor.Modal.open({
+          title: 'Error',
+          content: `Duplicate trait names detected.`
+        });
+      }
+      newTraits.forEach((t) => component.addTrait(t));
+      const timeline = component.find('.timeline')[0];
+      if (!timeline)
+        return editor.Modal.open({
+          title: 'Error',
+          content: 'Timeline element not found.'
+        });
+      timeline.append({
+        tagName: 'div',
+        attributes: {
+          class: 'timeline-item',
+          'data-milestone-num': nextMilestoneNum
+        },
+        components: [
+          {
+            tagName: 'div',
+            attributes: { class: 'timeline-opposite' },
+            content: '2025-01-01'
+          },
+          {
+            tagName: 'div',
+            attributes: { class: 'timeline-separator' },
+            components: [
+              { tagName: 'div', attributes: { class: 'timeline-connector' } },
+              { tagName: 'div', attributes: { class: 'timeline-dot' } },
+              { tagName: 'div', attributes: { class: 'timeline-connector' } }
+            ]
+          },
+          {
+            tagName: 'div',
+            attributes: { class: 'timeline-content' },
+            components: [
+              {
+                tagName: 'h3',
+                attributes: { class: 'timeline-title' },
+                content: `Milestone ${nextMilestoneNum}`
+              },
+              {
+                tagName: 'p',
+                attributes: { class: 'timeline-description' },
+                content: 'Description'
+              }
+            ]
+          }
+        ]
+      });
+      editor.Commands.add(`remove-milestone-${nextMilestoneNum}`, {
+        run: (editor, sender, { component } = {}) => {
+          component = component || editor.getSelected();
+          if (!component)
+            return editor.Modal.open({
+              title: 'Error',
+              content: 'No component selected.'
+            });
+          const traits = component.getTraits();
+          const milestoneTraits = traits.filter(
+            (t) =>
+              t.getName().startsWith(`milestone${nextMilestoneNum}`) ||
+              t.getName() === `remove-milestone-${nextMilestoneNum}`
+          );
+          if (!milestoneTraits.length)
+            return editor.Modal.open({
+              title: 'Warning',
+              content: `No traits found for milestone ${nextMilestoneNum}.`
+            });
+          milestoneTraits.forEach((t) => component.removeTrait(t.getName()));
+          const timeline = component.find('.timeline')[0];
+          if (timeline) {
+            const milestone = timeline.find(
+              `.timeline-item[data-milestone-num="${nextMilestoneNum}"]`
+            )[0];
+            if (milestone) milestone.remove();
+            else
+              return editor.Modal.open({
+                title: 'Warning',
+                content: `Milestone ${nextMilestoneNum} not found in the timeline.`
+              });
+          } else {
+            return editor.Modal.open({
+              title: 'Error',
+              content: 'Timeline element not found.'
+            });
+          }
+          const remainingMilestoneNumbers = Object.keys(
+            traits
+              .filter((t) => t.getName().startsWith('milestone'))
+              .reduce((acc, t) => {
+                const num = parseInt(
+                  t.getName().match(/milestone(\d+)/)?.[1] || '0'
+                );
+                if (!isNaN(num)) acc[num] = true;
+                return acc;
+              }, {})
+          )
+            .map(Number)
+            .filter((n) => !isNaN(n));
+          remainingMilestoneNumbers.forEach((num, index) => {
+            const milestone = timeline.find(
+              `.timeline-item[data-milestone-num="${num}"]`
+            )[0];
+            if (milestone)
+              milestone.setAttributes({ 'data-milestone-num': index + 1 });
+          });
+          component.view.render();
+        }
+      });
+      component.view.render();
+      editor.Modal.open({
+        title: 'Success',
+        content: `Milestone ${nextMilestoneNum} added successfully!`
+      });
+    }
+  },
+  chart: {
+    'add-point': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component) return;
+      try {
+        const addPointMatch = config.script?.match(
+          /function addPoint\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
+        );
+        if (!addPointMatch) return;
+        const scriptFn = new Function(
+          'editor',
+          'component',
+          `${addPointMatch[0]} return addPoint({ component });`
+        );
+        scriptFn.call(this, editor, component);
+      } catch (error) {
+        console.error(`Error executing add-point for ${config.type}:`, error);
+      }
+    },
+    'remove-point': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component) return;
+      try {
+        const removePointMatch = config.script?.match(
+          /function removePoint\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
+        );
+        if (!removePointMatch) return;
+        const scriptFn = new Function(
+          'editor',
+          'component',
+          `${removePointMatch[0]} return removePoint({ component });`
+        );
+        scriptFn.call(this, editor, component);
+      } catch (error) {
+        console.error(
+          `Error executing remove-point for ${config.type}:`,
+          error
+        );
+      }
+    }
+  },
+  table: {
+    'add-row': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component) return;
+      try {
+        const addRowMatch = config.script?.match(
+          /function addRow\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
+        );
+        if (!addRowMatch) return;
+        const scriptFn = new Function(
+          'editor',
+          'component',
+          `${addRowMatch[0]} return addRow({ component, editor });`
+        );
+        scriptFn.call(this, editor, component);
+      } catch (error) {
+        console.error(`Error executing add-row for ${config.type}:`, error);
+      }
+    },
+    'add-column': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component) return;
+      try {
+        const addColumnMatch = config.script?.match(
+          /function addColumn\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
+        );
+        if (!addColumnMatch) return;
+        const scriptFn = new Function(
+          'editor',
+          'component',
+          `${addColumnMatch[0]} return addColumn({ component });`
+        );
+        scriptFn.call(this, editor, component);
+      } catch (error) {
+        console.error(`Error executing add-column for ${config.type}:`, error);
+      }
+    },
+    'remove-column': (editor, sender, { component } = {}) => {
+      component = component || editor.getSelected();
+      if (!component) return;
+      try {
+        const removeColumnMatch = config.script?.match(
+          /function removeColumn\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
+        );
+        if (!removeColumnMatch) return;
+        const scriptFn = new Function(
+          'editor',
+          'component',
+          `${removeColumnMatch[0]} return removeColumn({ component });`
+        );
+        scriptFn.call(this, editor, component);
+      } catch (error) {
+        console.error(
+          `Error executing remove-column for ${config.type}:`,
+          error
+        );
+      }
+    }
   }
+};
+
+// Утилита для применения начальных стилей
+const applyInitialStyles = (model, styleConfig) => {
+  if (!styleConfig?.sectors) return;
+  const styles = {};
+  styleConfig.sectors.forEach((sector) => {
+    sector.properties.forEach((prop) => {
+      if (prop.default) {
+        let value = prop.default;
+        if (prop.type === 'number' && prop.units) {
+          const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
+          if (match && match[1] && !match[2])
+            value = `${match[1]}${prop.units[0] || ''}`;
+        }
+        styles[prop.property] = value;
+      }
+    });
+  });
+  model.addStyle(styles);
+};
+
+// Утилита для выполнения скрипта
+const executeScript = (model, script, context = model.view.el) => {
+  if (!script) return;
+  try {
+    new Function('model', script).call(context, model);
+  } catch (error) {
+    console.error(`Script error in ${model.get('type')}:`, error);
+    alert(`Failed to execute script for ${model.get('type')}. Check console.`);
+  }
+};
+
+export function registerComponents(editor) {
+  const registeredTypes = new Set();
 
   components.forEach((config) => {
     if (registeredTypes.has(config.type)) {
@@ -11758,91 +12635,15 @@ export function registerComponents(editor: Editor) {
       return;
     }
 
-    console.log(`Registering component: ${config.type} (ID: ${config.id})`);
-
     // Подготовка трейтов
     let traits = config.traits || [];
-    if (config.type === 'grid') {
-      const hasCellsTrait = traits.some((trait) => trait.name === 'cells');
-      if (!hasCellsTrait) {
-        traits = [
-          ...traits,
-          {
-            id: 'cells',
-            name: 'cells',
-            type: 'number',
-            label: 'Number of Cells',
-            changeProp: true,
-            min: 0,
-            value: 5
-          }
-        ];
-      }
-      const hasColumnsTrait = traits.some((trait) => trait.name === 'columns');
-      const hasRowsTrait = traits.some((trait) => trait.name === 'rows');
-      if (!hasColumnsTrait) {
-        traits.push({
-          id: 'columns',
-          name: 'columns',
-          type: 'number',
-          label: 'Columns',
-          changeProp: true,
-          min: 1,
-          max: 12,
-          value: 3
-        });
-      }
-      if (!hasRowsTrait) {
-        traits.push({
-          id: 'rows',
-          name: 'rows',
-          type: 'number',
-          label: 'Rows',
-          changeProp: true,
-          min: 1,
-          max: 12,
-          value: 3
-        });
-      }
-    } else if (config.type === 'panel') {
-      const hasColumnsTrait = traits.some((trait) => trait.name === 'columns');
-      if (!hasColumnsTrait) {
-        traits.push({
-          id: 'columns',
-          name: 'columns',
-          type: 'number',
-          label: 'Columns',
-          changeProp: true,
-          min: 1,
-          max: 6,
-          value: 2
-        });
-      }
-      const hasCardsTrait = traits.some((trait) => trait.name === 'cards');
-      if (!hasCardsTrait) {
-        traits.push({
-          id: 'cards',
-          name: 'cards',
-          label: 'Cards (JSON)',
-          type: 'text',
-          changeProp: true,
-          value:
-            '[{"title": "Product 1", "description": "Description", "image": "https://via.placeholder.com/150"}]'
-        });
-      }
-      const hasAddCardTrait = traits.some((trait) => trait.name === 'addCard');
-      if (!hasAddCardTrait) {
-        traits.push({
-          id: 'addCard',
-          name: 'addCard',
-          label: 'Add Card',
-          type: 'button',
-          command: 'add-panel-card'
-        });
-      }
+    if (traitConfigs[config.type]) {
+      traitConfigs[config.type].forEach((trait) => {
+        traits = addTraitIfNotExists(traits, trait);
+      });
     }
 
-    // Регистрация типа компонента
+    // Регистрация компонента
     editor.Components.addType(config.type, {
       model: {
         defaults: {
@@ -11851,9 +12652,9 @@ export function registerComponents(editor: Editor) {
             ? config.content.tagName
             : 'div',
           draggable: config.type === 'grid-cell' ? '.grid' : true,
-          droppable:
-            ['grid', 'row', 'column', 'panel'].includes(config.type) ||
-            config.type === 'grid-cell',
+          droppable: ['grid', 'row', 'column', 'panel', 'grid-cell'].includes(
+            config.type
+          ),
           attributes: isComponentContent(config.content)
             ? config.content.attributes || { class: config.type }
             : { class: config.type },
@@ -11863,267 +12664,169 @@ export function registerComponents(editor: Editor) {
           content: isComponentContent(config.content)
             ? config.content.content
             : undefined,
-          traits: traits,
+          traits,
           styles: config.styles
         },
         init() {
-          console.log(`Initializing model for ${config.type}`);
+          applyInitialStyles(this, config.styleConfig);
 
-          if (config.styleConfig?.sectors) {
-            const initialStyles = {};
-            config.styleConfig.sectors.forEach((sector) => {
-              sector.properties.forEach((prop) => {
-                if (prop.default) {
-                  // Преобразуем числовые значения в строковые с единицами, если нужно
-                  let styleValue = prop.default;
-                  if (prop.type === 'number' && prop.units) {
-                    // Проверяем, есть ли уже единица измерения в значении по умолчанию
-                    const match = String(prop.default).match(
-                      /^(-?\d*\.?\d*)(\D+)?$/
-                    );
-                    if (match && match[1] && !match[2]) {
-                      // Если единица отсутствует, добавляем первую из доступных
-                      styleValue = `${match[1]}${prop.units[0] || ''}`;
-                    }
-                  }
-                  initialStyles[prop.property] = styleValue;
-                }
-              });
-            });
-            this.addStyle(initialStyles);
-            console.log(
-              `Applied initial styles for ${config.type}:`,
-              initialStyles
+          // Регистрация команд
+          if (commandConfigs[config.type]) {
+            Object.entries(commandConfigs[config.type]).forEach(
+              ([name, command]) => {
+                editor.Commands.add(name, command);
+              }
             );
           }
 
-          if (config.type === 'mui-upload') {
-            editor.Commands.add('trigger-upload', {
-              run: (editor, sender, options = {}) => {
-                console.log('trigger-upload triggered');
-                const component = options.component || editor.getSelected();
-                if (!component || component.get('type') !== 'mui-upload') {
-                  console.error('No mui-upload component selected');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Please select an Upload component.'
+          // Фрагмент для model.init в addType('custom-select')
+          if (config.type === 'custom-select') {
+            this.on(
+              'change:options change:placeholder change:disabled change:multiple',
+              (model, value, opts) => {
+                const selectEl = model.getEl();
+                if (!selectEl) return;
+                if (opts.property === 'options') {
+                  let options = [];
+                  try {
+                    options = JSON.parse(value || '[]');
+                  } catch (e) {
+                    console.error('Invalid options JSON:', e);
+                    return;
+                  }
+                  const multiple = model.get('multiple') || false;
+                  const placeholder =
+                    model.get('placeholder') || 'Select an option';
+                  const displayPlaceholder =
+                    placeholder.length > 5
+                      ? placeholder.slice(0, 5) + '...'
+                      : placeholder;
+                  const allOptions = multiple
+                    ? options
+                    : [
+                        {
+                          value: '',
+                          label: displayPlaceholder,
+                          disabled: true,
+                          selected: true
+                        },
+                        ...options
+                      ];
+                  while (selectEl.firstChild)
+                    selectEl.removeChild(selectEl.firstChild);
+                  allOptions.forEach((opt) => {
+                    const optionEl = document.createElement('option');
+                    optionEl.value = opt.value;
+                    optionEl.text = opt.label;
+                    if (opt.disabled) optionEl.disabled = true;
+                    if (opt.selected) optionEl.selected = true;
+                    selectEl.appendChild(optionEl);
                   });
-                  return;
-                }
-                const input = component
-                  .getEl()
-                  .querySelector('.mui-upload-input');
-                if (input) {
-                  console.log('Triggering click on .mui-upload-input:', input);
-                  const testInput = document.createElement('input');
-                  testInput.type = 'file';
-                  testInput.accept = '*/*';
-                  testInput.multiple = false;
-                  document.body.appendChild(testInput);
-                  testInput.addEventListener('change', (event) => {
-                    console.log('Test input changed:', event.target.files);
-                    const files = event.target.files;
-                    if (files.length > 0) {
-                      input.files = files;
-                      const changeEvent = new Event('change', {
-                        bubbles: true
-                      });
-                      input.dispatchEvent(changeEvent);
+                } else if (opts.property === 'placeholder') {
+                  const multiple = model.get('multiple') || false;
+                  if (!multiple) {
+                    const firstOption =
+                      selectEl.querySelector('option:first-child');
+                    if (firstOption) {
+                      const displayPlaceholder =
+                        value.length > 5 ? value.slice(0, 5) + '...' : value;
+                      firstOption.text = displayPlaceholder;
                     }
-                    testInput.remove();
-                  });
-                  testInput.click();
-                  console.log('testInput.click() called');
-                } else {
-                  console.error('Input element not found in mui-upload');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Input element not found.'
-                  });
+                  }
+                } else if (opts.property === 'disabled') {
+                  selectEl.disabled = value;
+                } else if (opts.property === 'multiple') {
+                  selectEl.multiple = value;
+                  if (value) {
+                    selectEl.setAttribute('size', selectEl.options.length || 3);
+                    const firstOption =
+                      selectEl.querySelector('option:first-child');
+                    if (firstOption && firstOption.disabled)
+                      firstOption.remove();
+                  } else {
+                    selectEl.removeAttribute('size');
+                    let options = [];
+                    try {
+                      options = JSON.parse(model.get('options') || '[]');
+                    } catch (e) {
+                      console.error('Invalid options JSON:', e);
+                      return;
+                    }
+                    const placeholder =
+                      model.get('placeholder') || 'Select an option';
+                    const displayPlaceholder =
+                      placeholder.length > 5
+                        ? placeholder.slice(0, 5) + '...'
+                        : placeholder;
+                    const allOptions = [
+                      {
+                        value: '',
+                        label: displayPlaceholder,
+                        disabled: true,
+                        selected: true
+                      },
+                      ...options
+                    ];
+                    while (selectEl.firstChild)
+                      selectEl.removeChild(selectEl.firstChild);
+                    allOptions.forEach((opt) => {
+                      const optionEl = document.createElement('option');
+                      optionEl.value = opt.value;
+                      optionEl.text = opt.label;
+                      if (opt.disabled) optionEl.disabled = true;
+                      if (opt.selected) optionEl.selected = true;
+                      selectEl.appendChild(optionEl);
+                    });
+                  }
                 }
+                model.view.render();
               }
-            });
+            );
           }
 
+          // Специфичная инициализация
           if (config.type === 'mui-download') {
-            // Регистрация команды trigger-upload-file
-            editor.Commands.add('trigger-upload-file', {
-              run: (editor, sender, options = {}) => {
-                console.log('trigger-upload-file command triggered', options);
-                const component = options.component || editor.getSelected();
-                if (!component || component.get('type') !== 'mui-download') {
-                  console.error('No mui-download component selected');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Please select a Download component.'
-                  });
-                  return;
-                }
-                const input = component
-                  .getEl()
-                  .querySelector('.mui-download-input');
-                if (input) {
-                  console.log('Triggering click on .mui-download-input', input);
-                  console.log('Input attributes:', {
-                    type: input.type,
-                    accept: input.accept,
-                    multiple: input.multiple,
-                    disabled: input.disabled
-                  });
-                  const testInput = document.createElement('input');
-                  testInput.type = 'file';
-                  testInput.accept = input.accept || '*/*';
-                  testInput.multiple =
-                    component.getTrait('multiple')?.getValue() || false;
-                  document.body.appendChild(testInput);
-
-                  testInput.addEventListener('change', (event) => {
-                    console.log('Test input changed', event.target.files);
-                    const files = event.target.files;
-                    if (files.length > 0) {
-                      input.files = files;
-                      const changeEvent = new Event('change', {
-                        bubbles: true
-                      });
-                      input.dispatchEvent(changeEvent);
-                    }
-                    testInput.remove();
-                  });
-
-                  testInput.click();
-                  console.log('testInput.click() called');
-                } else {
-                  console.error('Input element not found in mui-download');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Input element not found in Download component.'
-                  });
-                }
-              }
-            });
-
-            // Хранение списка файлов в модели
             this.set('files', []);
-
-            // Обновление отображения файлов
-            const updateFileDisplay = (component) => {
-              const fileNameSpan = component
-                .getEl()
-                .querySelector('.mui-download-file-name');
-              const fileSizeSpan = component
-                .getEl()
-                .querySelector('.mui-download-file-size');
-              const removeBtn = component
-                .getEl()
-                .querySelector('.mui-download-remove-btn');
-              const addBtn = component
-                .getEl()
-                .querySelector('.mui-download-add-btn');
+            this.updateFileDisplay = (component) => {
+              const elements = {
+                fileName: component
+                  .getEl()
+                  .querySelector('.mui-download-file-name'),
+                fileSize: component
+                  .getEl()
+                  .querySelector('.mui-download-file-size'),
+                removeBtn: component
+                  .getEl()
+                  .querySelector('.mui-download-remove-btn'),
+                addBtn: component.getEl().querySelector('.mui-download-add-btn')
+              };
+              if (Object.values(elements).some((el) => !el)) return;
               const files = component.get('files') || [];
-
-              if (!fileNameSpan || !fileSizeSpan || !removeBtn || !addBtn) {
-                console.error(
-                  'Required elements not found in updateFileDisplay'
-                );
-                return;
-              }
-
-              if (files.length === 0) {
-                fileNameSpan.textContent = 'File name';
-                fileSizeSpan.textContent = '';
-                removeBtn.style.display = 'none';
-                addBtn.disabled = true;
-              } else {
-                fileNameSpan.textContent = files[0].name;
-                fileSizeSpan.textContent =
-                  (files[0].size / (1024 * 1024)).toFixed(2) + ' MB';
-                removeBtn.style.display = 'inline-block';
-                addBtn.disabled = !component.getTrait('multiple')?.getValue();
-              }
+              elements.fileName.textContent = files.length
+                ? files[0].name
+                : 'File name';
+              elements.fileSize.textContent = files.length
+                ? `${(files[0].size / (1024 * 1024)).toFixed(2)} MB`
+                : '';
+              elements.removeBtn.style.display = files.length
+                ? 'inline-block'
+                : 'none';
+              elements.addBtn.disabled = !component
+                .getTrait('multiple')
+                ?.getValue();
             };
-
-            // Привязка updateFileDisplay к модели
-            this.updateFileDisplay = updateFileDisplay;
-
-            // Обработка изменения трейта multiple
             this.on('change:multiple', (model, value) => {
-              console.log('Trait multiple changed to', value);
               const input = model.getEl().querySelector('.mui-download-input');
-              if (input) {
-                input.multiple = value;
-              }
-              updateFileDisplay(model);
+              if (input) input.multiple = value;
+              this.updateFileDisplay(model);
               model.view.render();
             });
           }
 
-          if (config.type === 'view-document') {
-            editor.Commands.add('trigger-upload', {
-              run: (editor, sender, options = {}) => {
-                console.log('trigger-upload command triggered', options);
-                const component = options.component || editor.getSelected();
-                if (!component) {
-                  console.error('No view-document component selected');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Please select a view-document component.'
-                  });
-                  return;
-                }
-                const input = component
-                  .getEl()
-                  .querySelector('.view-document-input');
-                if (input) {
-                  console.log(
-                    'Triggering click on .view-document-input',
-                    input
-                  );
-                  console.log('Input attributes:', {
-                    type: input.type,
-                    accept: input.accept,
-                    disabled: input.disabled
-                  });
-                  const testInput = document.createElement('input');
-                  testInput.type = 'file';
-                  testInput.accept =
-                    input.accept ||
-                    'application/pdf,.pdf,image/png,image/jpeg,image/gif';
-                  testInput.multiple = input.multiple;
-                  document.body.appendChild(testInput);
-
-                  testInput.addEventListener('change', (event) => {
-                    console.log('Test input changed', event.target.files);
-                    const files = event.target.files;
-                    if (files.length > 0) {
-                      input.files = files;
-                      const changeEvent = new Event('change', {
-                        bubbles: true
-                      });
-                      input.dispatchEvent(changeEvent);
-                    }
-                    testInput.remove();
-                  });
-
-                  testInput.click();
-                  console.log('testInput.click() called');
-                } else {
-                  console.error('Input element not found in view-document');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Input element not found in view-document.'
-                  });
-                }
-              }
-            });
-          }
-
           if (config.type === 'grid') {
-            const currentCells = this.components().length;
-            this.set('cells', currentCells);
-            console.log(`Initialized grid with ${currentCells} cells`);
+            this.set('cells', this.components().length);
           }
 
-          // Регистрация типа tree-node
           if (config.type === 'tree') {
             editor.Components.addType('tree-node', {
               model: {
@@ -12142,949 +12845,6 @@ export function registerComponents(editor: Editor) {
             });
           }
 
-          // Регистрация команд для carousel
-          if (config.type === 'carousel') {
-            editor.Commands.add('add-slide', {
-              run: (editor, sender, options = {}) => {
-                console.log('add-slide command triggered');
-                const component = options.component || editor.getSelected();
-                if (!component) {
-                  console.error('No component selected for add-slide');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content:
-                      'No carousel component selected. Please select the component and try again.'
-                  });
-                  return;
-                }
-                const slidesTrait = component.getTrait('slides');
-                const newSlideTrait = component.getTrait('newSlide');
-                if (!slidesTrait || !newSlideTrait) {
-                  console.error('Trait "slides" or "newSlide" not found');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Required traits not found.'
-                  });
-                  return;
-                }
-                let slides;
-                try {
-                  slides = JSON.parse(slidesTrait.getValue() || '[]');
-                } catch (e) {
-                  console.error('Error parsing slides JSON:', e);
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Invalid slides data. Check console for details.'
-                  });
-                  return;
-                }
-                const newSlideContent = newSlideTrait.getValue()?.trim();
-                if (!newSlideContent) {
-                  console.warn('No new slide content provided');
-                  editor.Modal.open({
-                    title: 'Warning',
-                    content:
-                      'Please provide content for the new slide in the "New Slide Content" trait.'
-                  });
-                  return;
-                }
-                slides.push({ content: newSlideContent });
-                slidesTrait.setValue(JSON.stringify(slides));
-                newSlideTrait.setValue('');
-                console.log('Added new slide:', slides);
-                component.view.render();
-                if (config.script) {
-                  try {
-                    const scriptFn = new Function('model', config.script);
-                    scriptFn.call(component.view.el, component);
-                  } catch (error) {
-                    console.error('Script error in carousel:', error);
-                  }
-                }
-                editor.Modal.open({
-                  title: 'Success',
-                  content: `Slide ${slides.length} added successfully!`
-                });
-              }
-            });
-          }
-
-          // Регистрация команд для list
-          if (config.type === 'list') {
-            editor.Commands.add('add-list-item', {
-              run: (editor, sender, options = {}) => {
-                console.log('add-list-item command triggered');
-                const component = options.component || editor.getSelected();
-                if (!component) {
-                  console.error('No component selected for add-list-item');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content:
-                      'No list component selected. Please select the component and try again.'
-                  });
-                  return;
-                }
-                const trait = component.getTrait('items');
-                if (!trait) {
-                  console.error('Trait "items" not found');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Items trait not found.'
-                  });
-                  return;
-                }
-                let items;
-                try {
-                  items = JSON.parse(trait.getValue() || '[]');
-                } catch (e) {
-                  console.error('Error parsing items JSON:', e);
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Invalid items data. Check console for details.'
-                  });
-                  return;
-                }
-                items.push(`Item ${items.length + 1}`);
-                trait.setValue(JSON.stringify(items));
-                console.log('Added new item:', items);
-                component.view.render();
-                if (config.script) {
-                  try {
-                    const scriptFn = new Function('model', config.script);
-                    scriptFn.call(component.view.el, component);
-                  } catch (error) {
-                    console.error('Script error in list:', error);
-                  }
-                }
-                editor.Modal.open({
-                  title: 'Success',
-                  content: `Item ${items.length} added successfully!`
-                });
-              }
-            });
-          }
-
-          // Регистрация команд для tabs
-          if (config.type === 'tabs') {
-            editor.Commands.add('add-tab', {
-              run: (editor, sender, options = {}) => {
-                console.log('add-tab command triggered');
-                const component = options.component || editor.getSelected();
-                if (!component) {
-                  console.error('No component selected for add-tab');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content:
-                      'No tabs component selected. Please select the component and try again.'
-                  });
-                  return;
-                }
-                const trait = component.getTrait('tabs');
-                if (!trait) {
-                  console.error('Trait "tabs" not found');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Tabs trait not found.'
-                  });
-                  return;
-                }
-                let tabs;
-                try {
-                  tabs = JSON.parse(trait.getValue() || '[]');
-                } catch (e) {
-                  console.error('Error parsing tabs JSON:', e);
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Invalid tabs data. Check console for details.'
-                  });
-                  return;
-                }
-                tabs.push({
-                  name: `Tab ${tabs.length + 1}`,
-                  content: `Content for Tab ${tabs.length + 1}`
-                });
-                trait.setValue(JSON.stringify(tabs));
-                console.log('Added new tab:', tabs);
-                component.view.render();
-                if (config.script) {
-                  try {
-                    const scriptFn = new Function('model', config.script);
-                    scriptFn.call(component.view.el, component);
-                  } catch (error) {
-                    console.error('Script error in tabs:', error);
-                  }
-                }
-                editor.Modal.open({
-                  title: 'Success',
-                  content: `Tab ${tabs.length} added successfully!`
-                });
-              }
-            });
-          }
-
-          // Регистрация команд для tree
-          if (config.type === 'tree') {
-            editor.Commands.add('add-tree-sibling', {
-              run: (editor, sender, options = {}) => {
-                console.log('add-tree-sibling command triggered');
-                const component = options.component || editor.getSelected();
-                if (!component || component.get('type') !== 'tree') {
-                  console.error(
-                    'No tree component selected for add-tree-sibling'
-                  );
-                  editor.Modal.open({
-                    title: 'Error',
-                    content:
-                      'No tree component selected. Please select the component and try again.'
-                  });
-                  return;
-                }
-                const trait = component.getTrait('nodes');
-                if (!trait) {
-                  console.error('Trait "nodes" not found');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Nodes trait not found.'
-                  });
-                  return;
-                }
-                let nodes;
-                try {
-                  nodes = JSON.parse(trait.getValue() || '[]');
-                } catch (e) {
-                  console.error('Error parsing nodes JSON:', e);
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Invalid nodes data. Check console for details.'
-                  });
-                  return;
-                }
-                nodes.push({
-                  id: 'node-' + Math.random().toString(36).substr(2, 9),
-                  title: `Node ${nodes.length + 1}`,
-                  children: []
-                });
-                trait.setValue(JSON.stringify(nodes));
-                console.log('Added new root node:', nodes);
-                component.view.render();
-                if (config.script) {
-                  try {
-                    const scriptFn = new Function('model', config.script);
-                    scriptFn.call(component.view.el, component);
-                  } catch (error) {
-                    console.error('Script error in tree:', error);
-                  }
-                }
-                editor.Modal.open({
-                  title: 'Success',
-                  content: `Node ${nodes.length} added successfully!`
-                });
-              }
-            });
-
-            editor.Commands.add('add-tree-child', {
-              run: (editor, sender, options = {}) => {
-                console.log(
-                  'add-tree-child command triggered from registerComponents'
-                );
-                const component = options.component || editor.getSelected();
-                console.log('Selected component:', component);
-                if (!component || component.get('type') !== 'tree') {
-                  console.error(
-                    'No tree component selected for add-tree-child'
-                  );
-                  editor.Modal.open({
-                    title: 'Error',
-                    content:
-                      'No tree component selected. Please select the component and try again.'
-                  });
-                  return;
-                }
-                const trait = component.getTrait('nodes');
-                if (!trait) {
-                  console.error('Trait "nodes" not found');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Nodes trait not found.'
-                  });
-                  return;
-                }
-                let nodes;
-                try {
-                  nodes = JSON.parse(trait.getValue() || '[]');
-                  console.log('Parsed nodes:', nodes);
-                } catch (e) {
-                  console.error('Error parsing nodes JSON:', e);
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Invalid nodes data. Check console for details.'
-                  });
-                  return;
-                }
-                const selectedNode = component
-                  .getEl()
-                  .querySelector('.tree-node-content.selected');
-                console.log('Selected node element:', selectedNode);
-                if (!selectedNode) {
-                  console.warn('No node selected');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Please select a node first.'
-                  });
-                  return;
-                }
-                const nodeId = selectedNode
-                  .closest('.tree-node')
-                  .getAttribute('data-node-id');
-                console.log('Node ID from DOM:', nodeId);
-                function findNodeAndAddChild(nodeArray) {
-                  for (let node of nodeArray) {
-                    if (node.id === nodeId) {
-                      if (!node.children) node.children = [];
-                      node.children.push({
-                        id: 'node-' + Math.random().toString(36).substr(2, 9),
-                        title: `Child ${node.children.length + 1}`,
-                        children: []
-                      });
-                      return true;
-                    }
-                    if (node.children && findNodeAndAddChild(node.children)) {
-                      return true;
-                    }
-                  }
-                  return false;
-                }
-                if (!findNodeAndAddChild(nodes)) {
-                  console.error('Selected node not found in JSON');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content: 'Selected node not found.'
-                  });
-                  return;
-                }
-                trait.setValue(JSON.stringify(nodes));
-                console.log('Updated nodes with new child:', nodes);
-                component.view.render();
-                if (config.script) {
-                  try {
-                    const scriptFn = new Function('model', config.script);
-                    scriptFn.call(component.view.el, component);
-                  } catch (error) {
-                    console.error('Script error in tree:', error);
-                  }
-                }
-                editor.Modal.open({
-                  title: 'Success',
-                  content: `Child node added successfully!`
-                });
-              }
-            });
-          }
-
-          // Регистрация команд для road-map
-          if (config.type === 'road-map') {
-            const addMilestone = ({ component, editor }) => {
-              console.log('Executing addMilestone for component:', component);
-              if (!component) {
-                console.error('No component provided to addMilestone');
-                editor.Modal.open({
-                  title: 'Error',
-                  content:
-                    'No road-map component found. Please select the component and try again.'
-                });
-                return;
-              }
-
-              const traits = component.getTraits();
-              console.log(
-                'Current traits:',
-                traits.map((t) => ({ id: t.getId(), name: t.getName() }))
-              );
-              const milestoneTraits = traits.filter((t) =>
-                t.getName().startsWith('milestone')
-              );
-              const milestoneNumbers = milestoneTraits
-                .map((t) =>
-                  parseInt(t.getName().match(/milestone(\d+)/)?.[1] || '0')
-                )
-                .filter((n) => !isNaN(n));
-              const nextMilestoneNum = Math.max(...milestoneNumbers, 0) + 1;
-              console.log(
-                'Calculated next milestone number:',
-                nextMilestoneNum
-              );
-
-              const newTraits = [
-                {
-                  id: `milestone${nextMilestoneNum}-title`,
-                  name: `milestone${nextMilestoneNum}-title`,
-                  label: `Milestone ${nextMilestoneNum} Title`,
-                  type: 'text',
-                  changeProp: true,
-                  value: `Milestone ${nextMilestoneNum}`
-                },
-                {
-                  id: `milestone${nextMilestoneNum}-description`,
-                  name: `milestone${nextMilestoneNum}-description`,
-                  label: `Milestone ${nextMilestoneNum} Description`,
-                  type: 'text',
-                  changeProp: true,
-                  value: 'Description'
-                },
-                {
-                  id: `milestone${nextMilestoneNum}-date`,
-                  name: `milestone${nextMilestoneNum}-date`,
-                  label: `Milestone ${nextMilestoneNum} Date`,
-                  type: 'text',
-                  changeProp: true,
-                  value: '2025-01-01'
-                },
-                {
-                  id: `milestone${nextMilestoneNum}-completed`,
-                  name: `milestone${nextMilestoneNum}-completed`,
-                  label: `Milestone ${nextMilestoneNum} Completed`,
-                  type: 'checkbox',
-                  changeProp: true,
-                  value: false
-                },
-                {
-                  id: `remove-milestone-${nextMilestoneNum}`,
-                  name: `remove-milestone-${nextMilestoneNum}`,
-                  label: `Remove Milestone ${nextMilestoneNum}`,
-                  type: 'button',
-                  command: `remove-milestone-${nextMilestoneNum}`
-                }
-              ];
-
-              console.log('Prepared new traits:', newTraits);
-
-              const existingTraitNames = traits.map((t) => t.getName());
-              const duplicateTraits = newTraits.filter((trait) =>
-                existingTraitNames.includes(trait.name)
-              );
-              if (duplicateTraits.length > 0) {
-                console.error(
-                  'Duplicate trait names detected:',
-                  duplicateTraits
-                );
-                editor.Modal.open({
-                  title: 'Error',
-                  content: `Cannot add milestone: duplicate trait names detected (${duplicateTraits.map((t) => t.name).join(', ')}).`
-                });
-                return;
-              }
-
-              console.log('Adding traits one by one...');
-              try {
-                newTraits.forEach((trait) => {
-                  console.log(`Adding trait: ${trait.name}`);
-                  component.addTrait(trait);
-                });
-                console.log('All traits added successfully');
-              } catch (error) {
-                console.error('Error adding traits:', error);
-                editor.Modal.open({
-                  title: 'Error',
-                  content:
-                    'Failed to add milestone traits. Check console for details.'
-                });
-                return;
-              }
-
-              const timeline = component.find('.timeline')[0];
-              if (!timeline) {
-                console.error('Timeline not found in component');
-                editor.Modal.open({
-                  title: 'Error',
-                  content:
-                    'Timeline element not found in road-map. Cannot add milestone.'
-                });
-                return;
-              }
-
-              console.log('Appending new milestone to timeline');
-              try {
-                timeline.append({
-                  tagName: 'div',
-                  attributes: {
-                    class: 'timeline-item',
-                    'data-milestone-num': nextMilestoneNum
-                  },
-                  components: [
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'timeline-opposite' },
-                      content: '2025-01-01'
-                    },
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'timeline-separator' },
-                      components: [
-                        {
-                          tagName: 'div',
-                          attributes: { class: 'timeline-connector' }
-                        },
-                        {
-                          tagName: 'div',
-                          attributes: { class: 'timeline-dot' }
-                        },
-                        {
-                          tagName: 'div',
-                          attributes: { class: 'timeline-connector' }
-                        }
-                      ]
-                    },
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'timeline-content' },
-                      components: [
-                        {
-                          tagName: 'h3',
-                          attributes: { class: 'timeline-title' },
-                          content: `Milestone ${nextMilestoneNum}`
-                        },
-                        {
-                          tagName: 'p',
-                          attributes: { class: 'timeline-description' },
-                          content: 'Description'
-                        }
-                      ]
-                    }
-                  ]
-                });
-                console.log('Milestone DOM element appended');
-              } catch (error) {
-                console.error('Error appending milestone to timeline:', error);
-                editor.Modal.open({
-                  title: 'Error',
-                  content:
-                    'Failed to append milestone to timeline. Check console for details.'
-                });
-                return;
-              }
-
-              console.log(
-                'Registering remove-milestone command for milestone',
-                nextMilestoneNum
-              );
-              try {
-                editor.Commands.add(`remove-milestone-${nextMilestoneNum}`, {
-                  run: (editor, sender, options = {}) => {
-                    console.log(
-                      `remove-milestone-${nextMilestoneNum} command triggered`
-                    );
-                    const component = options.component || editor.getSelected();
-                    if (!component) {
-                      console.error(
-                        `No component selected for remove-milestone-${nextMilestoneNum}`
-                      );
-                      editor.Modal.open({
-                        title: 'Error',
-                        content:
-                          'No component selected. Cannot remove milestone.'
-                      });
-                      return;
-                    }
-                    removeMilestone(nextMilestoneNum, { component, editor });
-                  }
-                });
-                console.log('Remove command registered');
-              } catch (error) {
-                console.error(
-                  'Error registering remove-milestone command:',
-                  error
-                );
-                editor.Modal.open({
-                  title: 'Error',
-                  content:
-                    'Failed to register remove milestone command. Check console for details.'
-                });
-                return;
-              }
-
-              component.view.render();
-              console.log('Component view rendered');
-
-              editor.Modal.open({
-                title: 'Success',
-                content: `Milestone ${nextMilestoneNum} added successfully!`
-              });
-              console.log('Milestone added successfully');
-            };
-
-            const removeMilestone = (milestoneNum, { component, editor }) => {
-              console.log('Removing milestone:', milestoneNum);
-              const traits = component.getTraits();
-              const milestoneTraits = traits.filter(
-                (t) =>
-                  t.getName().startsWith(`milestone${milestoneNum}`) ||
-                  t.getName() === `remove-milestone-${milestoneNum}`
-              );
-              if (milestoneTraits.length === 0) {
-                console.warn(`No milestone${milestoneNum} traits found`);
-                editor.Modal.open({
-                  title: 'Warning',
-                  content: `No traits found for milestone ${milestoneNum}.`
-                });
-                return;
-              }
-
-              milestoneTraits.forEach((t) =>
-                component.removeTrait(t.getName())
-              );
-
-              const timeline = component.find('.timeline')[0];
-              if (timeline) {
-                const milestone = timeline.find(
-                  `.timeline-item[data-milestone-num="${milestoneNum}"]`
-                )[0];
-                if (milestone) {
-                  milestone.remove();
-                  console.log('Milestone removed from DOM');
-                } else {
-                  console.warn(`Milestone ${milestoneNum} not found in DOM`);
-                  editor.Modal.open({
-                    title: 'Warning',
-                    content: `Milestone ${milestoneNum} not found in the timeline.`
-                  });
-                }
-              } else {
-                console.error('Timeline not found');
-                editor.Modal.open({
-                  title: 'Error',
-                  content:
-                    'Timeline element not found. Cannot remove milestone.'
-                });
-              }
-
-              const remainingTraits = component.getTraits();
-              const milestoneNumbersObj = {};
-              remainingTraits
-                .filter((t) => t.getName().startsWith('milestone'))
-                .forEach((t) => {
-                  const num = parseInt(
-                    t.getName().match(/milestone(\d+)/)?.[1] || '0'
-                  );
-                  if (!isNaN(num)) {
-                    milestoneNumbersObj[num] = true;
-                  }
-                });
-              const milestoneNumbers = Object.keys(milestoneNumbersObj)
-                .map((num) => parseInt(num))
-                .filter((n) => !isNaN(n));
-
-              milestoneNumbers.forEach((num, index) => {
-                const milestone = timeline.find(
-                  `.timeline-item[data-milestone-num="${num}"]`
-                )[0];
-                if (milestone) {
-                  milestone.setAttributes({ 'data-milestone-num': index + 1 });
-                }
-              });
-
-              component.view.render();
-              console.log('Component view rendered after milestone removal');
-            };
-
-            editor.Commands.add('add-milestone', {
-              run: (editor, sender, options = {}) => {
-                console.log(
-                  'add-milestone command triggered with options:',
-                  options
-                );
-                const component = options.component || editor.getSelected();
-                if (!component) {
-                  console.error('No component selected for add-milestone');
-                  editor.Modal.open({
-                    title: 'Error',
-                    content:
-                      'No road-map component selected. Please select the component and try again.'
-                  });
-                  return;
-                }
-                console.log('Selected component for add-milestone:', component);
-                addMilestone({ component, editor });
-              }
-            });
-
-            traits.forEach((trait) => {
-              if (
-                trait.type === 'button' &&
-                trait.name.startsWith('remove-milestone-')
-              ) {
-                const milestoneNum = parseInt(
-                  trait.name.match(/remove-milestone-(\d+)/)?.[1] || '0'
-                );
-                if (!milestoneNum) {
-                  console.warn(
-                    `Invalid milestone number for trait ${trait.name}`
-                  );
-                  return;
-                }
-                editor.Commands.add(`remove-milestone-${milestoneNum}`, {
-                  run: (editor, sender, options = {}) => {
-                    console.log(
-                      `remove-milestone-${milestoneNum} command triggered`
-                    );
-                    const component = options.component || editor.getSelected();
-                    if (!component) {
-                      console.error(
-                        `No component selected for remove-milestone-${milestoneNum}`
-                      );
-                      editor.Modal.open({
-                        title: 'Error',
-                        content: `No component selected. Cannot remove milestone ${milestoneNum}.`
-                      });
-                      return;
-                    }
-                    removeMilestone(milestoneNum, { component, editor });
-                  }
-                });
-              }
-            });
-          }
-
-          // Регистрация команд для chart, circle-chart, bar-chart
-          if (
-            config.script &&
-            ['chart', 'circle-chart', 'bar-chart'].includes(config.type)
-          ) {
-            editor.Commands.add('add-point', {
-              run: (editor, sender, options = {}) => {
-                console.log('add-point command triggered');
-                const component = options.component || editor.getSelected();
-                if (!component) {
-                  console.error(
-                    'No component selected or provided for add-point'
-                  );
-                  return;
-                }
-                try {
-                  const addPointMatch = config.script?.match(
-                    /function addPoint\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-                  );
-                  if (!addPointMatch) {
-                    console.warn(
-                      `addPoint function not found in script for ${config.type}`
-                    );
-                    return;
-                  }
-                  console.log('addPoint function extracted:', addPointMatch[0]);
-                  const scriptFn = new Function(
-                    'editor',
-                    'component',
-                    `${addPointMatch[0]} return addPoint({ component });`
-                  );
-                  scriptFn.call(this, editor, component);
-                } catch (error) {
-                  console.error(
-                    `Error executing add-point for ${config.type}:`,
-                    error
-                  );
-                }
-              }
-            });
-
-            editor.Commands.add('remove-point', {
-              run: (editor, sender, options = {}) => {
-                console.log('remove-point command triggered');
-                const component = options.component || editor.getSelected();
-                if (!component) {
-                  console.error(
-                    'No component selected or provided for remove-point'
-                  );
-                  return;
-                }
-                try {
-                  const removePointMatch = config.script?.match(
-                    /function removePoint\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-                  );
-                  if (!removePointMatch) {
-                    console.warn(
-                      `removePoint function not found in script for ${config.type}`
-                    );
-                    return;
-                  }
-                  console.log(
-                    'removePoint function extracted:',
-                    removePointMatch[0]
-                  );
-                  const scriptFn = new Function(
-                    'editor',
-                    'component',
-                    `${addPointMatch[0]} return removePoint({ component });`
-                  );
-                  scriptFn.call(this, editor, component);
-                } catch (error) {
-                  console.error(
-                    `Error executing remove-point for ${config.type}:`,
-                    error
-                  );
-                }
-              }
-            });
-          }
-
-          // Регистрация команд для table
-          if (config.type === 'table') {
-            editor.Commands.add('add-row', {
-              run: (editor, sender, options = {}) => {
-                console.log('add-row command triggered');
-                const component = options.component || editor.getSelected();
-                if (!component) {
-                  console.error(
-                    'No component selected or provided for add-row'
-                  );
-                  return;
-                }
-                try {
-                  const addRowMatch = config.script?.match(
-                    /function addRow\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-                  );
-                  if (!addRowMatch) {
-                    console.warn(
-                      `addRow function not found in script for ${config.type}`
-                    );
-                    return;
-                  }
-                  console.log('addRow function extracted:', addRowMatch[0]);
-                  const scriptFn = new Function(
-                    'editor',
-                    'component',
-                    `${addRowMatch[0]} return addRow({ component, editor });`
-                  );
-                  scriptFn.call(this, editor, component);
-                } catch (error) {
-                  console.error(
-                    `Error executing add-row for ${config.type}:`,
-                    error
-                  );
-                }
-              }
-            });
-
-            editor.Commands.add('add-column', {
-              run: (editor, sender, options = {}) => {
-                console.log('add-column command triggered');
-                const component = options.component || editor.getSelected();
-                if (!component) {
-                  console.error(
-                    'No component selected or provided for add-column'
-                  );
-                  return;
-                }
-                try {
-                  const addColumnMatch = config.script?.match(
-                    /function addColumn\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-                  );
-                  if (!addColumnMatch) {
-                    console.warn(
-                      `addColumn function not found in script for ${config.type}`
-                    );
-                    return;
-                  }
-                  console.log(
-                    'addColumn function extracted:',
-                    addColumnMatch[0]
-                  );
-                  const scriptFn = new Function(
-                    'editor',
-                    'component',
-                    `${addColumnMatch[0]} return addColumn({ component });`
-                  );
-                  scriptFn.call(this, editor, component);
-                } catch (error) {
-                  console.error(
-                    `Error executing add-column for ${config.type}:`,
-                    error
-                  );
-                }
-              }
-            });
-
-            editor.Commands.add('remove-column', {
-              run: (editor, sender, options = {}) => {
-                console.log('remove-column command triggered');
-                const component = options.component || editor.getSelected();
-                if (!component) {
-                  console.error(
-                    'No component selected or provided for remove-column'
-                  );
-                  return;
-                }
-                try {
-                  const removeColumnMatch = config.script?.match(
-                    /function removeColumn\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-                  );
-                  if (!removeColumnMatch) {
-                    console.warn(
-                      `removeColumn function not found in script for ${config.type}`
-                    );
-                    return;
-                  }
-                  console.log(
-                    'removeColumn function extracted:',
-                    removeColumnMatch[0]
-                  );
-                  const scriptFn = new Function(
-                    'editor',
-                    'component',
-                    `${removeColumnMatch[0]} return removeColumn({ component });`
-                  );
-                  scriptFn.call(this, editor, component);
-                } catch (error) {
-                  console.error(
-                    `Error executing remove-column for ${config.type}:`,
-                    error
-                  );
-                }
-              }
-            });
-
-            ['1', '2', '3'].forEach((rowNum) => {
-              editor.Commands.add(`remove-row-${rowNum}`, {
-                run: (editor, sender, options = {}) => {
-                  console.log(`remove-row-${rowNum} command triggered`);
-                  const component = options.component || editor.getSelected();
-                  if (!component) {
-                    console.error(
-                      `No component selected or provided for remove-row-${rowNum}`
-                    );
-                    return;
-                  }
-                  try {
-                    const removeRowMatch = config.script?.match(
-                      /function removeRow\s*\(\s*rowNum,\s*options\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-                    );
-                    if (!removeRowMatch) {
-                      console.warn(
-                        `removeRow function not found in script for ${config.type}`
-                      );
-                      return;
-                    }
-                    console.log(
-                      'removeRow function extracted:',
-                      removeRowMatch[0]
-                    );
-                    const scriptFn = new Function(
-                      'editor',
-                      'rowNum',
-                      'component',
-                      `${removeRowMatch[0]} return removeRow(${rowNum}, { component });`
-                    );
-                    scriptFn.call(this, editor, rowNum, component);
-                  } catch (error) {
-                    console.error(
-                      `Error executing remove-row-${rowNum} for ${config.type}:`,
-                      error
-                    );
-                  }
-                }
-              });
-            });
-          }
-
-          // Регистрация типа panel-card
           if (config.type === 'panel') {
             editor.Components.addType('panel-card', {
               model: {
@@ -13112,75 +12872,135 @@ export function registerComponents(editor: Editor) {
             });
           }
 
+          // Обработка изменений трейтов
           traits.forEach((trait) => {
             if (trait.changeProp) {
               this.on(`change:${trait.name}`, (model, value) => {
-                console.log(
-                  `Trait ${trait.name} changed to ${value} for ${config.type}`
-                );
-
                 const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
                 model.addAttributes({ [attrName]: value });
 
                 if (config.type === 'range') {
                   if (trait.name === 'type') {
                     const wrapper = model.getEl();
-                    if (wrapper) {
-                      wrapper.classList.remove('filled-text');
-                      if (value === 'filled-text') {
-                        wrapper.classList.add('filled-text');
-                        console.log(`Applied filled-text class for range`);
-                      } else {
-                        console.log(`Removed filled-text class for range`);
-                      }
+                    wrapper.classList.toggle(
+                      'filled-text',
+                      value === 'filled-text'
+                    );
+                    if (
+                      value !== 'filled-text' &&
+                      model.find('.range-input')[0]
+                    ) {
+                      const input = model.find('.range-input')[0];
+                      input.setStyle({
+                        display: 'block',
+                        width: '100%',
+                        padding: '0',
+                        background: 'transparent',
+                        webkitAppearance: 'none',
+                        mozAppearance: 'none',
+                        appearance: 'none'
+                      });
+                      input.setAttributes({ type: 'range' });
+                      input.dispatchEvent(
+                        new Event('input', { bubbles: true })
+                      );
                     }
                   } else if (trait.name === 'text') {
-                    const labelEl = model.find('.range-label')[0];
-                    if (labelEl) {
-                      labelEl.set('content', value);
-                      console.log(`Updated range label to: ${value}`);
-                    }
+                    const label = model.find('.range-label')[0];
+                    if (label) label.set('content', value);
                   } else if (
-                    trait.name === 'min' ||
-                    trait.name === 'max' ||
-                    trait.name === 'step'
+                    ['min', 'max', 'step', 'value'].includes(trait.name)
                   ) {
-                    const inputEl = model.find('.range-input')[0];
-                    if (inputEl) {
-                      inputEl.setAttributes({ [trait.name]: value });
-                      console.log(
-                        `Updated ${trait.name} to: ${value} for range input`
+                    const input = model.find('.range-input')[0];
+                    if (input) {
+                      const min = parseFloat(model.get('min') || 0);
+                      const max = parseFloat(model.get('max') || 100);
+                      const step = parseFloat(model.get('step') || 1);
+                      const val = Math.max(
+                        min,
+                        Math.min(max, parseFloat(model.get('value') || 50))
+                      );
+                      input.setAttributes({
+                        type: 'range',
+                        min,
+                        max,
+                        step,
+                        value: val
+                      });
+                      input.setStyle({
+                        width: '100%',
+                        padding: '0',
+                        background: 'transparent',
+                        webkitAppearance: 'none',
+                        mozAppearance: 'none',
+                        appearance: 'none'
+                      });
+                      if (model.get('type') === 'filled-text') {
+                        const percentage =
+                          ((parseFloat(input.getAttributes().value) - min) /
+                            (max - min)) *
+                          100;
+                        const progressBar = model.find(
+                          '.range-progress-bar'
+                        )[0];
+                        const progressText = model.find(
+                          '.range-progress-text'
+                        )[0];
+                        if (progressBar)
+                          progressBar.setStyle({ width: `${percentage}%` });
+                        if (progressText)
+                          progressText.set(
+                            'content',
+                            `${Math.round(percentage)}%`
+                          );
+                      }
+                      input.dispatchEvent(
+                        new Event('input', { bubbles: true })
                       );
                     }
                   } else if (trait.name === 'color') {
                     model.addStyle({ '--thumb-color': value });
-                    console.log(`Updated thumb color to: ${value} for range`);
-                  }
-                }
-
-                if (config.type === 'custom-button') {
-                  if (trait.name === 'axis') {
-                    model.addStyle({ 'flex-direction': value });
-                    console.log(`Updated flex-direction to: ${value}`);
-                  } else if (trait.name === 'button-position') {
-                    model.addStyle({ 'align-self': value });
-                    console.log(`Updated align-self to: ${value}`);
-                    // Применяем display: flex к родительскому контейнеру, если он существует
-                    const parent = model.parent();
-                    if (parent) {
-                      parent.addStyle({ display: 'flex' });
-                      console.log(
-                        `Set parent display to flex for button-position`
-                      );
-                    } else {
-                      console.warn(
-                        `No parent found for custom-button, align-self may not work as expected`
-                      );
+                    const progressBar = model.find('.range-progress-bar')[0];
+                    if (progressBar)
+                      progressBar.setStyle({ background: value });
+                    const input = model.find('.range-input')[0];
+                    if (input) {
+                      input.setStyle({
+                        display: 'none',
+                        webkitAppearance: 'none',
+                        mozAppearance: 'none',
+                        appearance: 'none'
+                      });
+                      setTimeout(() => {
+                        input.setStyle({
+                          display: 'block',
+                          width: '100%',
+                          padding: '0',
+                          background: 'transparent',
+                          webkitAppearance: 'none',
+                          mozAppearance: 'none',
+                          appearance: 'none'
+                        });
+                        input.setAttributes({ type: 'range' });
+                        input.dispatchEvent(
+                          new Event('input', { bubbles: true })
+                        );
+                      }, 0);
                     }
                   }
-                }
-
-                if (
+                } else if (config.type === 'custom-button') {
+                  if (trait.name === 'axis') {
+                    model.addStyle({ 'flex-direction': value });
+                    const parent = model.parent();
+                    if (parent) parent.addStyle({ display: 'flex' });
+                  } else if (trait.name === 'button-position') {
+                    model.addStyle({ 'align-self': value });
+                    const parent = model.parent();
+                    if (parent) parent.addStyle({ display: 'flex' });
+                  } else if (trait.name === 'text') {
+                    model.set('content', value);
+                  }
+                } else if (
                   config.type === 'road-map' &&
                   trait.name.startsWith('milestone')
                 ) {
@@ -13195,146 +13015,82 @@ export function registerComponents(editor: Editor) {
                       )[0];
                       if (milestone) {
                         if (property === 'title') {
-                          const titleEl = milestone.find('.timeline-title')[0];
-                          if (titleEl) {
-                            titleEl.set('content', value);
-                            console.log(
-                              `Updated title for milestone ${milestoneNum} to: ${value}`
-                            );
-                          } else {
-                            console.warn(
-                              `Title element not found for milestone ${milestoneNum}`
-                            );
-                          }
+                          const title = milestone.find('.timeline-title')[0];
+                          if (title) title.set('content', value);
                         } else if (property === 'description') {
-                          const descEl = milestone.find(
+                          const desc = milestone.find(
                             '.timeline-description'
                           )[0];
-                          if (descEl) {
-                            descEl.set('content', value);
-                            console.log(
-                              `Updated description for milestone ${milestoneNum} to: ${value}`
-                            );
-                          } else {
-                            console.warn(
-                              `Description element not found for milestone ${milestoneNum}`
-                            );
-                          }
+                          if (desc) desc.set('content', value);
                         } else if (property === 'date') {
-                          const dateEl =
-                            milestone.find('.timeline-opposite')[0];
-                          if (dateEl) {
-                            dateEl.set('content', value);
-                            console.log(
-                              `Updated date for milestone ${milestoneNum} to: ${value}`
-                            );
-                          } else {
-                            console.warn(
-                              `Date element not found for milestone ${milestoneNum}`
-                            );
-                          }
+                          const date = milestone.find('.timeline-opposite')[0];
+                          if (date) date.set('content', value);
                         } else if (property === 'completed') {
                           const dot = milestone.find('.timeline-dot')[0];
-                          if (dot) {
-                            if (value) {
-                              dot.addClass('completed');
-                              console.log(
-                                `Set completed for milestone ${milestoneNum}`
-                              );
-                            } else {
-                              dot.removeClass('completed');
-                              console.log(
-                                `Unset completed for milestone ${milestoneNum}`
-                              );
-                            }
-                          } else {
-                            console.warn(
-                              `Dot element not found for milestone ${milestoneNum}`
+                          if (dot)
+                            dot[value ? 'addClass' : 'removeClass'](
+                              'completed'
                             );
-                          }
                         }
-                      } else {
-                        console.warn(
-                          `Milestone ${milestoneNum} not found in DOM`
-                        );
                       }
-                    } else {
-                      console.error('Timeline not found in road-map');
                     }
                   }
-                }
-
-                if (config.type === 'carousel' && trait.name === 'newSlide') {
-                  if (value && value.trim()) {
-                    console.log(`New slide content changed to: ${value}`);
-                    editor.runCommand('add-slide', { component: model });
-                  }
-                }
-
-                if (config.script) {
-                  try {
-                    const scriptFn = new Function('model', config.script);
-                    scriptFn.call(model.view.el, model);
-                  } catch (error) {
-                    console.error(`Script error in ${config.type}:`, error);
-                    alert(
-                      `Failed to execute script for ${config.type}. Check console for details.`
+                } else if (
+                  config.type === 'carousel' &&
+                  trait.name === 'newSlide' &&
+                  value?.trim()
+                ) {
+                  editor.runCommand('add-slide', { component: model });
+                } else if (config.type === 'icon' && trait.name === 'label') {
+                  const label = model.find('.icon-label')[0];
+                  if (label) label.set('content', value);
+                } else if (
+                  config.type === 'panel' &&
+                  trait.name === 'columns'
+                ) {
+                  model
+                    .getEl()
+                    .style.setProperty(
+                      '--columns',
+                      Math.max(1, Math.min(6, parseInt(value) || 2))
                     );
-                  }
-                }
-
-                if (config.type === 'icon' && trait.name === 'label') {
-                  const labelEl = model.find('.icon-label')[0];
-                  if (labelEl) {
-                    labelEl.set('content', value);
-                  }
-                }
-
-                if (config.type === 'panel' && trait.name === 'columns') {
-                  const columns = Math.max(
+                } else if (
+                  config.type === 'grid' &&
+                  ['columns', 'rows'].includes(trait.name)
+                ) {
+                  const cols = Math.max(
                     1,
-                    Math.min(6, parseInt(value) || 2)
+                    Math.min(12, parseInt(model.get('columns')) || 1)
                   );
-                  model.getEl().style.setProperty('--columns', columns);
-                  console.log(`Updated panel columns to: ${columns}`);
-                }
-
-                if (config.type === 'grid') {
-                  if (trait.name === 'columns' || trait.name === 'rows') {
-                    const cols = Math.max(
-                      1,
-                      Math.min(12, parseInt(model.get('columns')) || 1)
-                    );
-                    const rows = Math.max(
-                      1,
-                      Math.min(12, parseInt(model.get('rows')) || 1)
-                    );
-                    model.addAttributes({
-                      class: `grid grid-cols-${cols} grid-rows-${rows} gap-4 p-4 bg-gray-800`,
-                      style: `display: grid; grid-template-columns: repeat(${cols}, minmax(0, 1fr)); grid-template-rows: repeat(${rows}, minmax(0, 1fr));`
-                    });
-                  } else if (trait.name === 'cells') {
-                    const currentCells = model.components().length;
-                    const newCells = Math.max(0, parseInt(value) || 0);
-                    if (newCells > currentCells) {
-                      for (let i = currentCells; i < newCells; i++) {
-                        model.append({
-                          type: 'grid-cell',
-                          tagName: 'div',
-                          attributes: {
-                            class: 'grid-cell',
-                            style:
-                              'min-height: 80px; box-sizing: border-box; background-color: #4a5568;'
-                          },
-                          content: `Cell ${i + 1}`
-                        });
-                      }
-                    } else if (newCells < currentCells) {
-                      const components = model.components().models.slice();
-                      for (let i = currentCells - 1; i >= newCells; i--) {
-                        components[i].remove();
-                      }
+                  const rows = Math.max(
+                    1,
+                    Math.min(12, parseInt(model.get('rows')) || 1)
+                  );
+                  model.addAttributes({
+                    class: `grid grid-cols-${cols} grid-rows-${rows} gap-4 p-4 bg-gray-800`,
+                    style: `display: grid; grid-template-columns: repeat(${cols}, minmax(0, 1fr)); grid-template-rows: repeat(${rows}, minmax(0, 1fr));`
+                  });
+                } else if (config.type === 'grid' && trait.name === 'cells') {
+                  const currentCells = model.components().length;
+                  const newCells = Math.max(0, parseInt(value) || 0);
+                  if (newCells > currentCells) {
+                    for (let i = currentCells; i < newCells; i++) {
+                      model.append({
+                        type: 'grid-cell',
+                        tagName: 'div',
+                        attributes: {
+                          class: 'grid-cell',
+                          style:
+                            'min-height: 80px; box-sizing: border-box; background-color: #4a5568;'
+                        },
+                        content: `Cell ${i + 1}`
+                      });
                     }
+                  } else if (newCells < currentCells) {
+                    model
+                      .components()
+                      .models.slice(newCells)
+                      .forEach((c) => c.remove());
                   }
                 } else if (
                   ['custom-switch', 'custom-radio', 'custom-checkbox'].includes(
@@ -13343,14 +13099,7 @@ export function registerComponents(editor: Editor) {
                   trait.name === 'checked'
                 ) {
                   const input = model.find('input')[0];
-                  if (input) {
-                    input.setAttributes({ checked: value });
-                    console.log(
-                      `Updated checked state to ${value} for ${config.type}`
-                    );
-                  } else {
-                    console.warn(`Input element not found for ${config.type}`);
-                  }
+                  if (input) input.setAttributes({ checked: value });
                 } else if (
                   ['custom-switch', 'custom-radio', 'custom-checkbox'].includes(
                     config.type
@@ -13361,38 +13110,21 @@ export function registerComponents(editor: Editor) {
                     model.find(
                       'span:not(.switch-track):not(.switch-thumb)'
                     )[0] || model.find('span')[0];
-                  if (span) {
-                    span.set('content', value);
-                    console.log(`Updated label to ${value} for ${config.type}`);
-                  } else {
-                    console.warn(`Span element not found for ${config.type}`);
-                  }
+                  if (span) span.set('content', value);
                 } else if (
                   ['custom-switch', 'custom-radio'].includes(config.type) &&
                   trait.name === 'disabled'
                 ) {
                   const input = model.find('input')[0];
-                  if (input) {
-                    input.setAttributes({ disabled: value });
-                    console.log(
-                      `Updated disabled state to ${value} for ${config.type}`
-                    );
-                  } else {
-                    console.warn(`Input element not found for ${config.type}`);
-                  }
+                  if (input) input.setAttributes({ disabled: value });
                 } else if (
                   config.type === 'custom-radio' &&
                   trait.name === 'name'
                 ) {
                   const input = model.find('input')[0];
-                  if (input) {
-                    input.setAttributes({ name: value });
-                    console.log(`Updated name to ${value} for ${config.type}`);
-                  } else {
-                    console.warn(`Input element not found for ${config.type}`);
-                  }
+                  if (input) input.setAttributes({ name: value });
                 } else if (config.type === 'progress') {
-                  if (trait.name === 'value' || trait.name === 'max') {
+                  if (['value', 'max'].includes(trait.name)) {
                     model.setAttributes({ [trait.name]: value });
                     const percentage =
                       ((parseFloat(model.getAttributes()['value']) || 0) /
@@ -13422,47 +13154,31 @@ export function registerComponents(editor: Editor) {
                       label.removeClass('visible');
                     }
                   }
-                } else if (config.type === 'counter') {
-                  if (['start', 'end'].includes(trait.name)) {
-                    const counter = model.find('.counter')[0];
-                    if (counter && trait.name === 'end') {
-                      counter.set('content', value);
-                    }
-                  }
                 } else if (
-                  config.type === 'custom-button' &&
-                  trait.name === 'text'
+                  config.type === 'counter' &&
+                  ['start', 'end'].includes(trait.name)
                 ) {
-                  model.set('content', value);
-                } else if (config.type === 'custom-input') {
-                  model.setAttributes({ [trait.name]: value });
+                  const counter = model.find('.counter')[0];
+                  if (counter && trait.name === 'end')
+                    counter.set('content', value);
                 } else if (
-                  config.type === 'circle-image' ||
-                  config.type === 'image-icon'
+                  ['circle-image', 'image-icon'].includes(config.type) &&
+                  trait.name === 'selectImage' &&
+                  value
                 ) {
-                  if (trait.name === 'selectImage' && value) {
-                    const img = model.find('img')[0];
-                    if (img) {
-                      img.setAttributes({ src: value });
-                      console.log(`Updated image src to: ${value}`);
-                    } else {
-                      console.warn('Image element not found for circle-image');
-                    }
-                  } else if (trait.name === 'alt') {
-                    const img = model.find('img')[0];
-                    if (img) {
-                      img.setAttributes({ alt: value });
-                      console.log(`Updated image alt to: ${value}`);
-                    } else {
-                      console.warn('Image element not found for circle-image');
-                    }
-                  }
+                  const img = model.find('img')[0];
+                  if (img) img.setAttributes({ src: value });
+                } else if (
+                  ['circle-image', 'image-icon'].includes(config.type) &&
+                  trait.name === 'alt'
+                ) {
+                  const img = model.find('img')[0];
+                  if (img) img.setAttributes({ alt: value });
                 } else if (config.type === 'view-doc') {
                   model.setAttributes({ [trait.name]: value });
                   const fileNameSpan = model.find('.file-name')[0];
-                  if (fileNameSpan && trait.name === 'file-name') {
+                  if (fileNameSpan && trait.name === 'file-name')
                     fileNameSpan.set('content', value);
-                  }
                 } else if (
                   config.type === 'button-icon' &&
                   trait.name === 'text'
@@ -13470,114 +13186,146 @@ export function registerComponents(editor: Editor) {
                   const textSpan = model.find('button > span:last-child')[0];
                   if (textSpan) textSpan.set('content', value);
                 }
+                executeScript(model, config.script);
                 model.view.render();
               });
+            }
+            if (
+              config.type === 'road-map' &&
+              trait.type === 'button' &&
+              trait.name.startsWith('remove-milestone-')
+            ) {
+              const milestoneNum = parseInt(
+                trait.name.match(/remove-milestone-(\d+)/)?.[1] || '0'
+              );
+              if (milestoneNum) {
+                editor.Commands.add(`remove-milestone-${milestoneNum}`, {
+                  run: (editor, sender, { component } = {}) => {
+                    component = component || editor.getSelected();
+                    if (!component)
+                      return editor.Modal.open({
+                        title: 'Error',
+                        content: `No component selected.`
+                      });
+                    const traits = component.getTraits();
+                    const milestoneTraits = traits.filter(
+                      (t) =>
+                        t.getName().startsWith(`milestone${milestoneNum}`) ||
+                        t.getName() === `remove-milestone-${milestoneNum}`
+                    );
+                    if (!milestoneTraits.length)
+                      return editor.Modal.open({
+                        title: 'Warning',
+                        content: `No traits found for milestone ${milestoneNum}.`
+                      });
+                    milestoneTraits.forEach((t) =>
+                      component.removeTrait(t.getName())
+                    );
+                    const timeline = component.find('.timeline')[0];
+                    if (timeline) {
+                      const milestone = timeline.find(
+                        `.timeline-item[data-milestone-num="${milestoneNum}"]`
+                      )[0];
+                      if (milestone) milestone.remove();
+                      else
+                        return editor.Modal.open({
+                          title: 'Warning',
+                          content: `Milestone ${milestoneNum} not found in the timeline.`
+                        });
+                    } else {
+                      return editor.Modal.open({
+                        title: 'Error',
+                        content: 'Timeline element not found.'
+                      });
+                    }
+                    const remainingMilestoneNumbers = Object.keys(
+                      traits
+                        .filter((t) => t.getName().startsWith('milestone'))
+                        .reduce((acc, t) => {
+                          const num = parseInt(
+                            t.getName().match(/milestone(\d+)/)?.[1] || '0'
+                          );
+                          if (!isNaN(num)) acc[num] = true;
+                          return acc;
+                        }, {})
+                    )
+                      .map(Number)
+                      .filter((n) => !isNaN(n));
+                    remainingMilestoneNumbers.forEach((num, index) => {
+                      const milestone = timeline.find(
+                        `.timeline-item[data-milestone-num="${num}"]`
+                      )[0];
+                      if (milestone)
+                        milestone.setAttributes({
+                          'data-milestone-num': index + 1
+                        });
+                    });
+                    component.view.render();
+                  }
+                });
+              }
             }
           });
         }
       },
       view: {
         onRender() {
-          console.log(`Rendering view for ${config.type}`);
-          const el = this.el;
-          const model = this.model;
+          const { model, el } = this;
 
           if (config.type === 'mui-download') {
-            const input = el.querySelector('.mui-download-input');
-            const chooseBtn = el.querySelector('.mui-download-choose-btn');
-            const removeBtn = el.querySelector('.mui-download-remove-btn');
-            const addBtn = el.querySelector('.mui-download-add-btn');
-            const multiple = model.getTrait('multiple')?.getValue() || false;
-
-            if (!input || !chooseBtn || !removeBtn || !addBtn) {
-              console.error('Required elements not found in mui-download view');
-              return;
-            }
-
-            // Установка атрибута multiple
-            input.multiple = multiple;
-
-            // Очистка существующих обработчиков путём клонирования
-            const newChooseBtn = chooseBtn.cloneNode(true);
-            chooseBtn.parentNode.replaceChild(newChooseBtn, chooseBtn);
-            const newInput = input.cloneNode(true);
-            input.parentNode.replaceChild(newInput, input);
-            const newRemoveBtn = removeBtn.cloneNode(true);
-            removeBtn.parentNode.replaceChild(newRemoveBtn, removeBtn);
-            const newAddBtn = addBtn.cloneNode(true);
-            addBtn.parentNode.replaceChild(newAddBtn, addBtn);
-
-            // Обработчик кнопки выбора файла
-            newChooseBtn.addEventListener('click', () => {
-              console.log('Choose button clicked, running trigger-upload-file');
-              editor.runCommand('trigger-upload-file', { component: model });
+            const elements = {
+              input: el.querySelector('.mui-download-input'),
+              chooseBtn: el.querySelector('.mui-download-choose-btn'),
+              removeBtn: el.querySelector('.mui-download-remove-btn'),
+              addBtn: el.querySelector('.mui-download-add-btn')
+            };
+            if (Object.values(elements).some((e) => !e)) return;
+            elements.input.multiple =
+              model.getTrait('multiple')?.getValue() || false;
+            ['chooseBtn', 'input', 'removeBtn', 'addBtn'].forEach((key) => {
+              const newEl = elements[key].cloneNode(true);
+              elements[key].parentNode.replaceChild(newEl, elements[key]);
+              elements[key] = newEl;
             });
-
-            // Обработчик изменения input
-            newInput.addEventListener('change', (event) => {
-              console.log('File input changed', event.target.files);
-              const files = Array.from(event.target.files);
-              model.set('files', files);
+            elements.chooseBtn.addEventListener('click', () =>
+              editor.runCommand('trigger-upload-file', { component: model })
+            );
+            elements.input.addEventListener('change', (event) => {
+              model.set('files', Array.from(event.target.files));
               model.updateFileDisplay(model);
               model.view.render();
             });
-
-            // Обработчик кнопки удаления
-            newRemoveBtn.addEventListener('click', () => {
-              console.log('Remove button clicked');
+            elements.removeBtn.addEventListener('click', () => {
               model.set('files', []);
-              newInput.value = '';
+              elements.input.value = '';
               model.updateFileDisplay(model);
               model.view.render();
             });
-
-            // Обработчик кнопки добавления файла
-            newAddBtn.addEventListener('click', () => {
-              if (multiple) {
-                console.log('Add button clicked, running trigger-upload-file');
+            elements.addBtn.addEventListener('click', () => {
+              if (elements.input.multiple)
                 editor.runCommand('trigger-upload-file', { component: model });
-              }
             });
-
-            // Начальное обновление отображения
             model.updateFileDisplay(model);
           }
-          console.log(`Rendering view for ${config.type}`);
 
           if (config.type === 'single-checkbox') {
             traits.forEach((trait) => {
               if (trait.changeProp) {
                 this.on(`change:${trait.name}`, (model, value) => {
-                  console.log(
-                    `Trait ${trait.name} changed to ${value} for ${config.type}`
-                  );
                   const wrapper = model.getEl();
-                  const inputEl = model.find('.checkbox-input')[0];
-                  const labelEl = model.find('.checkbox-label')[0];
-
-                  if (trait.name === 'label') {
-                    if (labelEl) {
-                      labelEl.set('content', value);
-                      console.log(`Updated checkbox label to: ${value}`);
-                    }
-                  } else if (trait.name === 'checked') {
-                    if (inputEl) {
-                      inputEl.setAttributes({ checked: value });
-                      console.log(
-                        `Updated checkbox checked state to: ${value}`
-                      );
-                    }
-                  } else if (trait.name === 'color') {
-                    if (inputEl) {
-                      inputEl.setStyle({ accentColor: value });
-                      wrapper.style.setProperty('--checkbox-color', value);
-                      console.log(`Updated checkbox color to: ${value}`);
-                      // Принудительное обновление DOM
-                      inputEl.style.display = 'none';
-                      setTimeout(() => {
-                        inputEl.style.display = 'block';
-                      }, 10);
-                    }
+                  const input = model.find('.checkbox-input')[0];
+                  const label = model.find('.checkbox-label')[0];
+                  if (trait.name === 'label' && label) {
+                    label.set('content', value);
+                  } else if (trait.name === 'checked' && input) {
+                    input.setAttributes({ checked: value });
+                  } else if (trait.name === 'color' && input) {
+                    input.setStyle({ accentColor: value });
+                    wrapper.style.setProperty('--checkbox-color', value);
+                    input.style.display = 'none';
+                    setTimeout(() => {
+                      input.style.display = 'block';
+                    }, 10);
                   }
                   model.view.render();
                 });
@@ -13586,126 +13334,34 @@ export function registerComponents(editor: Editor) {
           }
 
           if (config.type === 'custom-button') {
-            // Применение начальных значений для axis и button-position
             const axis = model.get('axis') || 'row';
             const buttonPosition = model.get('button-position') || 'flex-start';
-            el.style.display = 'flex';
-            el.style.flexDirection = axis;
-            el.style.alignSelf = buttonPosition;
-            // Применяем display: flex к родительскому контейнеру
+            Object.assign(el.style, {
+              display: 'flex',
+              flexDirection: axis,
+              alignSelf: buttonPosition
+            });
             const parent = model.parent();
-            if (parent) {
-              parent.addStyle({ display: 'flex' });
-              console.log(`Set parent display to flex on render`);
-            }
-            console.log(
-              `Applied initial styles for custom-button: flex-direction=${axis}, align-self=${buttonPosition}`
-            );
+            if (parent) parent.addStyle({ display: 'flex' });
           }
-
-          //       if (config.type === 'custom-button') {
-          //   // Применение начальных значений для axis и button-position
-          //   const axis = model.get('axis') || 'row';
-          //   const buttonPosition = model.get('button-position') || 'flex-start';
-          //   el.style.display = 'flex';
-          //   el.style.flexDirection = axis;
-          //   el.style.alignSelf = buttonPosition;
-          //   // Применяем начальные стили из styleConfig
-          //   if (config.styleConfig?.sectors) {
-          //     const initialStyles = {};
-          //     config.styleConfig.sectors.forEach((sector) => {
-          //       sector.properties.forEach((prop) => {
-          //         if (prop.default) {
-          //           let styleValue = prop.default;
-          //           if (prop.type === 'number' && prop.units) {
-          //             const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
-          //             if (match && match[1] && !match[2]) {
-          //               styleValue = `${match[1]}${prop.units[0] || ''}`;
-          //             }
-          //           }
-          //           initialStyles[prop.property] = styleValue;
-          //         }
-          //       });
-          //     });
-          //     el.style.cssText += Object.entries(initialStyles)
-          //       .map(([key, value]) => `${key}: ${value};`)
-          //       .join(' ');
-          //     console.log(`Applied initial styles for ${config.type} in view:`, initialStyles);
-          //   }
-          //   // Применяем display: flex к родительскому контейнеру
-          //   const parent = model.parent();
-          //   if (parent) {
-          //     parent.addStyle({ display: 'flex' });
-          //     console.log(`Set parent display to flex on render`);
-          //   }
-          //   console.log(
-          //     `Applied initial styles for custom-button: flex-direction=${axis}, align-self=${buttonPosition}`
-          //   );
-          // }
 
           if (config.type === 'range') {
             traits.forEach((trait) => {
               if (trait.changeProp) {
                 this.on(`change:${trait.name}`, (model, value) => {
-                  console.log(
-                    `Trait ${trait.name} changed to ${value} for ${config.type}`
-                  );
                   const wrapper = model.getEl();
-                  const inputEl = model.find('.range-input')[0];
+                  const input = model.find('.range-input')[0];
                   const progressBar = model.find('.range-progress-bar')[0];
                   const progressText = model.find('.range-progress-text')[0];
-                  const labelEl = model.find('.range-label')[0];
-
+                  const label = model.find('.range-label')[0];
                   if (trait.name === 'type') {
-                    wrapper.classList.remove('filled-text');
-                    if (value === 'filled-text') {
-                      wrapper.classList.add('filled-text');
-                      console.log(`Applied filled-text class for range`);
-                    } else {
-                      if (inputEl) {
-                        inputEl.setStyle({
-                          display: 'block',
-                          width: '100%',
-                          padding: '0',
-                          background: 'transparent',
-                          webkitAppearance: 'none',
-                          mozAppearance: 'none',
-                          appearance: 'none'
-                        });
-                        inputEl.setAttributes({ type: 'range' });
-                        const updateEvent = new Event('input', {
-                          bubbles: true
-                        });
-                        inputEl.dispatchEvent(updateEvent);
-                      }
-                      console.log(
-                        `Removed filled-text class, ensured input visibility and type=range`
-                      );
-                    }
-                  } else if (trait.name === 'text') {
-                    if (labelEl) {
-                      labelEl.set('content', value);
-                      console.log(`Updated range label to: ${value}`);
-                    }
-                  } else if (
-                    trait.name === 'min' ||
-                    trait.name === 'max' ||
-                    trait.name === 'step' ||
-                    trait.name === 'value'
-                  ) {
-                    if (inputEl) {
-                      const min = parseFloat(model.get('min') || 0);
-                      const max = parseFloat(model.get('max') || 100);
-                      const step = parseFloat(model.get('step') || 1);
-                      const defaultValue = parseFloat(model.get('value') || 50);
-                      inputEl.setAttributes({
-                        type: 'range',
-                        min: min,
-                        max: max,
-                        step: step,
-                        value: Math.max(min, Math.min(max, defaultValue))
-                      });
-                      inputEl.setStyle({
+                    wrapper.classList.toggle(
+                      'filled-text',
+                      value === 'filled-text'
+                    );
+                    if (input && value !== 'filled-text') {
+                      input.setStyle({
+                        display: 'block',
                         width: '100%',
                         padding: '0',
                         background: 'transparent',
@@ -13713,42 +13369,65 @@ export function registerComponents(editor: Editor) {
                         mozAppearance: 'none',
                         appearance: 'none'
                       });
-                      console.log(
-                        `Updated ${trait.name} to: ${value} for range input`
+                      input.setAttributes({ type: 'range' });
+                      input.dispatchEvent(
+                        new Event('input', { bubbles: true })
                       );
-                      if (
-                        model.get('type') === 'filled-text' &&
-                        progressBar &&
-                        progressText
-                      ) {
-                        const percentage =
-                          ((parseFloat(inputEl.getAttributes().value) - min) /
-                            (max - min)) *
-                          100;
-                        progressBar.setStyle({ width: `${percentage}%` });
-                        progressText.set(
-                          'content',
-                          `${Math.round(percentage)}%`
-                        );
-                      }
-                      const updateEvent = new Event('input', { bubbles: true });
-                      inputEl.dispatchEvent(updateEvent);
                     }
+                  } else if (trait.name === 'text' && label) {
+                    label.set('content', value);
+                  } else if (
+                    ['min', 'max', 'step', 'value'].includes(trait.name) &&
+                    input
+                  ) {
+                    const min = parseFloat(model.get('min') || 0);
+                    const max = parseFloat(model.get('max') || 100);
+                    const step = parseFloat(model.get('step') || 1);
+                    const val = Math.max(
+                      min,
+                      Math.min(max, parseFloat(model.get('value') || 50))
+                    );
+                    input.setAttributes({
+                      type: 'range',
+                      min,
+                      max,
+                      step,
+                      value: val
+                    });
+                    input.setStyle({
+                      width: '100%',
+                      padding: '0',
+                      background: 'transparent',
+                      webkitAppearance: 'none',
+                      mozAppearance: 'none',
+                      appearance: 'none'
+                    });
+                    if (
+                      model.get('type') === 'filled-text' &&
+                      progressBar &&
+                      progressText
+                    ) {
+                      const percentage =
+                        ((parseFloat(input.getAttributes().value) - min) /
+                          (max - min)) *
+                        100;
+                      progressBar.setStyle({ width: `${percentage}%` });
+                      progressText.set('content', `${Math.round(percentage)}%`);
+                    }
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
                   } else if (trait.name === 'color') {
                     wrapper.style.setProperty('--thumb-color', value);
-                    if (progressBar) {
+                    if (progressBar)
                       progressBar.setStyle({ background: value });
-                    }
-                    console.log(`Updated thumb color to: ${value} for range`);
-                    if (inputEl) {
-                      inputEl.setStyle({
+                    if (input) {
+                      input.setStyle({
                         display: 'none',
                         webkitAppearance: 'none',
                         mozAppearance: 'none',
                         appearance: 'none'
                       });
                       setTimeout(() => {
-                        inputEl.setStyle({
+                        input.setStyle({
                           display: 'block',
                           width: '100%',
                           padding: '0',
@@ -13757,15 +13436,13 @@ export function registerComponents(editor: Editor) {
                           mozAppearance: 'none',
                           appearance: 'none'
                         });
-                        inputEl.setAttributes({ type: 'range' });
-                        const updateEvent = new Event('input', {
-                          bubbles: true
-                        });
-                        inputEl.dispatchEvent(updateEvent);
+                        input.setAttributes({ type: 'range' });
+                        input.dispatchEvent(
+                          new Event('input', { bubbles: true })
+                        );
                       }, 0);
                     }
                   }
-                  // Принудительное обновление DOM
                   wrapper.style.display = 'none';
                   setTimeout(() => (wrapper.style.display = 'block'), 0);
                   model.view.render();
@@ -13775,97 +13452,99 @@ export function registerComponents(editor: Editor) {
           }
 
           if (config.type === 'view-document') {
-            el.style.padding = '16px';
-            el.style.backgroundColor = '#f3f4f6';
-            el.style.boxSizing = 'border-box';
-
+            Object.assign(el.style, {
+              padding: '16px',
+              backgroundColor: '#f3f4f6',
+              boxSizing: 'border-box'
+            });
             const input = el.querySelector('.view-document-input');
             if (input) {
               input.multiple = model.get('multiple') || false;
               input.accept = model.get('fileType') || 'application/pdf,image/*';
-              console.log('Input initialized:', {
-                multiple: input.multiple,
-                accept: input.accept
-              });
-            } else {
-              console.error('Input element not found in view-document');
             }
-
             const fileNameSpan = el.querySelector('.file-name');
-            if (fileNameSpan) {
+            if (fileNameSpan)
               fileNameSpan.textContent =
                 model.get('file-name') || 'No file selected';
-              console.log(
-                'File name span initialized:',
-                fileNameSpan.textContent
-              );
-            } else {
-              console.error('File name span not found in view-document');
-            }
-
-            const iframe = el.querySelector('.view-document-iframe');
-            if (!iframe) {
-              console.error('Iframe not found in view-document');
-            }
-
-            if (config.script) {
-              try {
-                console.log(
-                  'Executing script for view-document:',
-                  config.script
-                );
-                const scriptFn = new Function('model', config.script);
-                scriptFn.call(el, model);
-              } catch (error) {
-                console.error(`Script error in ${config.type}:`, error);
-                alert(
-                  `Failed to execute script for ${config.type}. Check console for details.`
-                );
-              }
-            }
+            executeScript(model, config.script);
           }
 
           if (config.type === 'grid') {
             const cols = model.get('columns') || 1;
             const rows = model.get('rows') || 1;
-            console.log(`Applying grid styles: cols=${cols}, rows=${rows}`);
-            el.style.display = 'grid';
-            el.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-            el.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
-            el.style.gap = '16px';
-            el.style.padding = '16px';
-            el.style.minHeight = '100px';
-            el.style.width = '100%';
-            el.style.boxSizing = 'border-box';
-            el.style.backgroundColor = '#1f2937';
-            console.log(`Grid element styles:`, el.style.cssText);
+            Object.assign(el.style, {
+              display: 'grid',
+              gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+              gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+              gap: '16px',
+              padding: '16px',
+              minHeight: '100px',
+              width: '100%',
+              boxSizing: 'border-box',
+              backgroundColor: '#1f2937'
+            });
           }
 
           if (config.type === 'panel') {
-            const columns = model.get('columns') || 2;
-            el.style.setProperty('--columns', columns);
-            el.style.gap = '16px';
-            el.style.padding = '16px';
-            console.log(`Applied panel styles: columns=${columns}`);
+            Object.assign(el.style, {
+              '--columns': model.get('columns') || 2,
+              gap: '16px',
+              padding: '16px'
+            });
           }
 
-          if (config.script) {
-            try {
-              const scriptFn = new Function('model', config.script);
-              scriptFn.call(el, model);
-            } catch (error) {
-              console.error(`Script error in ${config.type}:`, error);
-              alert(
-                `Failed to execute script for ${config.type}. Check console for details.`
-              );
+          if (
+            ['chart', 'circle-chart', 'bar-chart', 'table'].includes(
+              config.type
+            )
+          ) {
+            [
+              'add-point',
+              'remove-point',
+              'add-row',
+              'add-column',
+              'remove-column'
+            ].forEach((cmd) => {
+              if (commandConfigs[config.type]?.[cmd])
+                editor.Commands.add(cmd, commandConfigs[config.type][cmd]);
+            });
+            if (config.type === 'table') {
+              ['1', '2', '3'].forEach((rowNum) => {
+                editor.Commands.add(`remove-row-${rowNum}`, {
+                  run: (editor, sender, { component } = {}) => {
+                    component = component || editor.getSelected();
+                    if (!component) return;
+                    try {
+                      const removeRowMatch = config.script?.match(
+                        /function removeRow\s*\(\s*rowNum,\s*options\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
+                      );
+                      if (!removeRowMatch) return;
+                      const scriptFn = new Function(
+                        'editor',
+                        'rowNum',
+                        'component',
+                        `${removeRowMatch[0]} return removeRow(${rowNum}, { component });`
+                      );
+                      scriptFn.call(this, editor, rowNum, component);
+                    } catch (error) {
+                      console.error(
+                        `Error executing remove-row-${rowNum} for ${config.type}:`,
+                        error
+                      );
+                    }
+                  }
+                });
+              });
             }
           }
+
+          executeScript(model, config.script);
         }
       }
     });
 
+    // Регистрация блока
     if (config.block !== false) {
-      console.log(`Registering block: ${config.label} (ID: ${config.id})`);
       editor.BlockManager.add(config.id, {
         label: config.label,
         content: {
