@@ -195,11 +195,6 @@ export default function CustomSelectorManager({
           </div>
         ))}
       </div>
-      <div>
-        <TypographyMontserrat500 sx={{ fontSize: '14px' }}>
-          Selected: <span className='opacity-70'>{targetStr || 'None'}</span>
-        </TypographyMontserrat500>
-      </div>
     </div>
   );
 }
