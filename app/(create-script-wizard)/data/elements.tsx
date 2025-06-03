@@ -7410,22 +7410,19 @@ model.on('change:icon', function() {
     styles: `
     .radio-wrapper {
       max-width: var(--max-width, 300px);
-      width: var(--width, 100%);
+      width: var(--width, auto);
       height: var(--height, auto);
       min-width: var(--min-width, 150px);
       min-height: var(--min-height, 50px);
       max-height: var(--max-height, none);
-      padding: 16px;
-      background-color: #f7fafc;
-      border: 1px solid #e2e8f0;
       border-radius: 4px;
       text-align: left;
       box-sizing: border-box;
       display: flex;
       align-items: center;
       gap: 8px;
-      --label-color: #1a202c;
-      --radio-color: #3182ce;
+      --label-color: #FFFFFF;
+      --radio-color: #4170FF;
       --radio-width: 20px;
       --radio-height: 20px;
     }
@@ -7479,36 +7476,39 @@ model.on('change:icon', function() {
         const inputEl = wrapper.querySelector('.radio-input');
         if (inputEl) {
           const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
-          const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
           const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
           const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
           inputEl.checked = checked;
-          inputEl.required = required;
           inputEl.style.accentColor = color;
           wrapper.style.setProperty('--radio-color', color);
           // Обновление позиции label
           wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
           wrapper.classList.add(\`label-position-\${labelPosition}\`);
           // Обновление стилей из styleConfig
-          const styles = model.getStyle();
-          if (styles['font-size']) {
-            wrapper.style.setProperty('--font-size', styles['font-size']);
+          const styles = model.getStyle() || {};
+          console.log('Styles from model:', styles);
+          // Инициализация дефолтных стилей
+          const defaultStyles = {
+            'font-size': '14px',
+            'text-color': '#1a202c',
+            'radio-width': '20px',
+            'radio-height': '20px'
+          };
+          if (styles['font-size'] || defaultStyles['font-size']) {
+            wrapper.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
           }
-          if (styles.color) {
-            wrapper.style.setProperty('--label-color', styles.color);
+          if (styles['text-color'] || defaultStyles['text-color']) {
+            const textColor = styles['text-color'] || defaultStyles['text-color'];
+            wrapper.style.setProperty('--label-color', textColor);
+            console.log('Label color updated:', textColor);
           }
-          if (styles['radio-width']) {
-            wrapper.style.setProperty('--radio-width', styles['radio-width']);
+          if (styles['radio-width'] || defaultStyles['radio-width']) {
+            wrapper.style.setProperty('--radio-width', styles['radio-width'] || defaultStyles['radio-width']);
           }
-          if (styles['radio-height']) {
-            wrapper.style.setProperty('--radio-height', styles['radio-height']);
+          if (styles['radio-height'] || defaultStyles['radio-height']) {
+            wrapper.style.setProperty('--radio-height', styles['radio-height'] || defaultStyles['radio-height']);
           }
-          console.log('Radio updated:', { checked, required, color, labelPosition });
-          // Принудительное обновление DOM
-          inputEl.style.display = 'none';
-          setTimeout(() => {
-            inputEl.style.display = 'block';
-          }, 10);
+          console.log('Radio updated:', { checked, color, labelPosition });
         } else {
           console.error('No .radio-input element found');
         }
@@ -7517,6 +7517,7 @@ model.on('change:icon', function() {
       }
     }
     if (model && model.getEl()) {
+      console.log('Initializing radio field');
       updateRadioField(model);
     } else {
       console.error('Model or element not available');
@@ -7525,8 +7526,12 @@ model.on('change:icon', function() {
       console.log('Model changed:', model.changed);
       updateRadioField(model);
     });
-    model.on('style:property:change', () => {
-      console.log('Style property changed');
+    model.on('change:style', () => {
+      console.log('Style changed');
+      updateRadioField(model);
+    });
+    model.on('load', () => {
+      console.log('Model loaded');
       updateRadioField(model);
     });
   `,
@@ -7601,11 +7606,11 @@ model.on('change:icon', function() {
               units: ['px']
             },
             {
-              id: 'color',
+              id: 'text-color',
               name: 'Text Color',
-              property: 'color',
+              property: 'text-color',
               type: 'color',
-              default: '#1a202c'
+              default: '#FFFFFF'
             }
           ]
         },
@@ -7656,7 +7661,7 @@ model.on('change:icon', function() {
         {
           tagName: 'label',
           attributes: { class: 'checkbox-label', for: 'checkbox-input' },
-          content: 'Checkbox'
+          content: 'Check-box'
         }
       ]
     },
@@ -7671,7 +7676,7 @@ model.on('change:icon', function() {
         label: 'Label',
         type: 'text',
         changeProp: true,
-        value: 'Checkbox'
+        value: 'Check-box'
       },
       {
         id: 'checked',
@@ -7679,7 +7684,7 @@ model.on('change:icon', function() {
         label: 'Checked',
         type: 'checkbox',
         changeProp: true,
-        value: false
+        value: true
       },
       {
         id: 'color',
@@ -7687,7 +7692,7 @@ model.on('change:icon', function() {
         label: 'Checkbox Color',
         type: 'color',
         changeProp: true,
-        value: '#3182ce'
+        value: '##4170FF'
       },
       {
         id: 'label-position',
@@ -7704,32 +7709,32 @@ model.on('change:icon', function() {
         ]
       }
     ],
+
     styles: `
     .checkbox-wrapper {
       max-width: var(--max-width, 300px);
-      width: var(--width, 100%);
+      width: var(--width, auto);
       height: var(--height, auto);
       min-width: var(--min-width, 150px);
-      min-height: var(--min-height, 50px);
+      min-height: var(--min-height, 34px);
       max-height: var(--max-height, none);
       padding: 16px;
-      background-color: #f7fafc;
-      border: 1px solid #e2e8f0;
+
       border-radius: 4px;
       text-align: left;
       box-sizing: border-box;
       display: flex;
       align-items: center;
       gap: 8px;
-      --label-color: #1a202c;
-      --checkbox-color: #3182ce;
+      --label-color: #FFFFFF;
+      --checkbox-color: #4170FF;
       --checkbox-width: 20px;
       --checkbox-height: 20px;
     }
     .checkbox-label {
       font-size: var(--font-size, 14px);
       font-weight: bold;
-      color: var(--label-color);
+      color: var(--label-color, #FFFFFF);
       cursor: pointer;
     }
     .checkbox-input {
@@ -7756,75 +7761,85 @@ model.on('change:icon', function() {
     }
   `,
     script: `
-    function updateCheckboxField(model) {
-      console.log('updateCheckboxField called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
-        return;
-      }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
-      try {
-        // Обновление label
-        const labelEl = wrapper.querySelector('.checkbox-label');
-        if (labelEl) {
-          const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Checkbox';
-          labelEl.textContent = label;
-          console.log('Label updated:', label);
-        }
-        // Обновление input
-        const inputEl = wrapper.querySelector('.checkbox-input');
-        if (inputEl) {
-          const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
-          const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-          const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
-          inputEl.checked = checked;
-          inputEl.style.accentColor = color;
-          wrapper.style.setProperty('--checkbox-color', color);
-          // Обновление позиции label
-          wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
-          wrapper.classList.add(\`label-position-\${labelPosition}\`);
-          // Обновление стилей из styleConfig
-          const styles = model.getStyle();
-          if (styles['font-size']) {
-            wrapper.style.setProperty('--font-size', styles['font-size']);
-          }
-          if (styles.color) {
-            wrapper.style.setProperty('--label-color', styles.color);
-          }
-          if (styles['checkbox-width']) {
-            wrapper.style.setProperty('--checkbox-width', styles['checkbox-width']);
-          }
-          if (styles['checkbox-height']) {
-            wrapper.style.setProperty('--checkbox-height', styles['checkbox-height']);
-          }
-          console.log('Checkbox updated:', { checked, color, labelPosition });
-          // Принудительное обновление DOM
-          inputEl.style.display = 'none';
-          setTimeout(() => {
-            inputEl.style.display = 'block';
-          }, 10);
-        } else {
-          console.error('No .checkbox-input element found');
-        }
-      } catch (e) {
-        console.error('Error updating checkbox field:', e);
-      }
+function updateCheckboxField(model) {
+  console.log('updateCheckboxField called:', model.changed);
+  if (!model || !model.getEl()) {
+    console.error('No model or wrapper element');
+    return;
+  }
+  const wrapper = model.getEl();
+  const traits = model.getTraits();
+  try {
+    // Обновление label
+    const labelEl = wrapper.querySelector('.checkbox-label');
+    if (labelEl) {
+      const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Check-box';
+      labelEl.textContent = label;
+      console.log('Label updated:', label);
     }
-    if (model && model.getEl()) {
-      updateCheckboxField(model);
+    // Обновление input
+    const inputEl = wrapper.querySelector('.checkbox-input');
+    if (inputEl) {
+      const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
+      const checkboxColor = traits.find(t => t.getName() === 'color')?.getValue() || '#4170FF';
+      const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+      inputEl.checked = checked;
+      inputEl.style.accentColor = checkboxColor;
+      wrapper.style.setProperty('--checkbox-color', checkboxColor);
+      // Обновление позиции label
+      wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
+      wrapper.classList.add(\`label-position-\${labelPosition}\`);
+      // Обновление стилей из styleConfig
+      const styles = model.getStyle() || {};
+      console.log('Styles from model:', styles);
+      // Инициализация дефолтных стилей, если они отсутствуют
+      const defaultStyles = {
+        'font-size': '14px',
+        'text-color': '#FFFFFF',
+        'checkbox-width': '20px',
+        'checkbox-height': '20px'
+      };
+      if (styles['font-size'] || defaultStyles['font-size']) {
+        wrapper.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
+      }
+      if (styles['text-color'] || defaultStyles['text-color']) {
+        const textColor = styles['text-color'] || defaultStyles['text-color'];
+        wrapper.style.setProperty('--label-color', textColor);
+        console.log('Label color updated:', textColor);
+      }
+      if (styles['checkbox-width'] || defaultStyles['checkbox-width']) {
+        wrapper.style.setProperty('--checkbox-width', styles['checkbox-width'] || defaultStyles['checkbox-width']);
+      }
+      if (styles['checkbox-height'] || defaultStyles['checkbox-height']) {
+        wrapper.style.setProperty('--checkbox-height', styles['checkbox-height'] || defaultStyles['checkbox-height']);
+      }
+      console.log('Checkbox updated:', { checked, checkboxColor, labelPosition });
     } else {
-      console.error('Model or element not available');
+      console.error('No .checkbox-input element found');
     }
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateCheckboxField(model);
-    });
-    model.on('style:property:change', () => {
-      console.log('Style property changed');
-      updateCheckboxField(model);
-    });
-  `,
+  } catch (e) {
+    console.error('Error updating checkbox field:', e);
+  }
+}
+if (model && model.getEl()) {
+  console.log('Initializing checkbox field');
+  updateCheckboxField(model);
+} else {
+  console.error('Model or element not available');
+}
+model.on('change', () => {
+  console.log('Model changed:', model.changed);
+  updateCheckboxField(model);
+});
+model.on('change:style', () => {
+  console.log('Style changed');
+  updateCheckboxField(model);
+});
+model.on('load', () => {
+  console.log('Model loaded');
+  updateCheckboxField(model);
+});
+`,
     styleConfig: {
       sectors: [
         {
@@ -7896,11 +7911,11 @@ model.on('change:icon', function() {
               units: ['px']
             },
             {
-              id: 'color',
+              id: 'text-color',
               name: 'Text Color',
-              property: 'color',
+              property: 'text-color',
               type: 'color',
-              default: '#1a202c'
+              default: '#FFFFFF'
             }
           ]
         },
