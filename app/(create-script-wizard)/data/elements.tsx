@@ -2257,22 +2257,22 @@ model.on('style:property:change', () => {
       display: inline-block;
       font-size: var(--font-size, 16px);
       font-weight: var(--font-weight, 400);
-      color: var(--color, #3D3AB8);
-      text-decoration: var(--text-decoration, none);
+      color: var(--color, #4170FF);
+      text-decoration: none;
       font-family: 'Roboto', sans-serif;
       transition: color 0.2s, text-decoration 0.2s;
       padding: 4px 8px;
       border-radius: 4px;
     }
     .mui-link:hover {
-      color: #2a2a8a;
+      color: #4170FF;
       text-decoration: underline;
     }
     .mui-link:visited {
-      color: #6b21a8;
+      color: #4170FF;
     }
     .mui-link:active {
-      color: #1a1a5e;
+      color: #4170FF;
     }
     @media (max-width: 600px) {
       .mui-link {
@@ -2301,7 +2301,7 @@ model.on('style:property:change', () => {
               name: 'Color',
               property: 'color',
               type: 'color',
-              default: '#3D3AB8'
+              default: '#4170FF'
             }
           ]
         }
