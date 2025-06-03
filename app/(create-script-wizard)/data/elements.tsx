@@ -1468,7 +1468,6 @@ export const components: ComponentConfig[] = [
       ],
       droppable: false
     },
-    // Фрагмент для styleConfig
     styleConfig: {
       sectors: [
         {
@@ -1623,7 +1622,7 @@ export const components: ComponentConfig[] = [
         id: 'options',
         name: 'options',
         type: 'list',
-        label: 'Options',
+        label: 'Elements',
         changeProp: true,
         value: JSON.stringify([
           { value: 'option1', label: 'Option 1' },
@@ -1643,7 +1642,7 @@ export const components: ComponentConfig[] = [
         id: 'multiple',
         name: 'multiple',
         type: 'checkbox',
-        label: 'Multiple Select',
+        label: 'Multiple Choice',
         changeProp: true,
         value: false
       }
@@ -8117,12 +8116,26 @@ model.on('load', () => {
         value: false
       },
       {
-        id: 'required',
-        name: 'required',
-        label: 'Required',
-        type: 'checkbox',
+        id: 'color',
+        name: 'color',
+        label: 'Active Color',
+        type: 'color',
         changeProp: true,
-        value: false
+        value: '#3182ce'
+      },
+      {
+        id: 'label-position',
+        name: 'label-position',
+        label: 'Label Position',
+        type: 'select',
+        changeProp: true,
+        value: 'right',
+        options: [
+          { id: 'left', name: 'Left', value: 'left' },
+          { id: 'right', name: 'Right', value: 'right' },
+          { id: 'top', name: 'Top', value: 'top' },
+          { id: 'bottom', name: 'Bottom', value: 'bottom' }
+        ]
       },
       {
         id: 'size',
@@ -8132,123 +8145,254 @@ model.on('load', () => {
         changeProp: true,
         min: 20,
         value: 30
-      },
-      {
-        id: 'color',
-        name: 'color',
-        label: 'Active Color',
-        type: 'color',
-        changeProp: true,
-        value: '#3182ce'
       }
     ],
     styles: `
-    .switch-wrapper {
-      max-width: 300px;
-      padding: 16px;
-      background-color: #f7fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 4px;
-      text-align: left;
-    }
-    .switch-label {
-      display: block;
-      font-size: 14px;
-      font-weight: bold;
-      color: #1a202c;
-      margin-bottom: 8px;
-    }
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: var(--switch-width, 50px);
-      height: var(--switch-height, 30px);
-    }
-    .switch-input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: #ccc;
-      transition: all 1s;
-      border-radius:50px;
-    }
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: calc(var(--switch-height, 30px) - 4px);
-      width: calc(var(--switch-height, 30px) - 4px);
-      left: 2px;
-      bottom: 2px;
-      background-color: white;
-      transition: all 0.4s;
-      border-radius: 50%;
-    }
-    .switch-input:checked + .slider {
-      background-color: var(--switch-color, #3182ce);
-    }
-    .switch-input:checked + .slider:before {
-      transform: translateX(calc(var(--switch-width, 50px) - var(--switch-height, 30px)));
-    }
-    .switch-input:focus + .slider {
-      outline: 2px solid #3182ce;
-      outline-offset: 2px;
-    }
+   .switch-wrapper {
+  max-width: var(--max-width, 300px);
+  width: var(--width, auto);
+  height: var(--height, auto);
+  min-width: var(--min-width, 150px);
+  min-height: var(--min-height, 34px);
+  max-height: var(--max-height, none);
+  padding: 16px;
+  border-radius: 4px;
+  text-align: left;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  --label-color: #FFFFFF;
+  --switch-color: #3182ce;
+  --switch-width: 50px;
+  --switch-height: 30px;
+}
+.switch-label {
+  font-size: var(--font-size, 14px);
+  font-weight: bold;
+  color: var(--label-color, #FFFFFF);
+  cursor: pointer;
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: var(--switch-width, 50px);
+  height: var(--switch-height, 30px);
+}
+.switch-input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: all 1s;
+  border-radius: 50px;
+}
+.slider:before {
+  position: absolute;
+  content: "";
+  height: calc(var(--switch-height, 30px) - 4px);
+  width: calc(var(--switch-height, 30px) - 4px);
+  left: 2px;
+  bottom: 2px;
+  background-color: white;
+  transition: all 0.4s;
+  border-radius: 50%;
+}
+.switch-input:checked + .slider {
+  background-color: var(--switch-color, #3182ce);
+}
+.switch-input:checked + .slider:before {
+  transform: translateX(calc(var(--switch-width, 50px) - var(--switch-height, 30px)));
+}
+.switch-input:focus + .slider {
+  outline: 2px solid #3182ce;
+  outline-offset: 2px;
+}
+.switch-wrapper.label-position-left {
+  flex-direction: row-reverse;
+}
+.switch-wrapper.label-position-top {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.switch-wrapper.label-position-bottom {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+}
   `,
     script: `
-    function updateSwitchField(model) {
-      console.log('updateSwitchField called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
-        return;
-      }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
-      try {
-        const labelEl = wrapper.querySelector('.switch-label');
-        if (labelEl) {
-          const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Switch';
-          labelEl.textContent = label;
-          console.log('Label updated:', label);
-        }
-        const inputEl = wrapper.querySelector('.switch-input');
-        const switchEl = wrapper.querySelector('.switch');
-        if (inputEl && switchEl) {
-          const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
-          const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-          const size = traits.find(t => t.getName() === 'size')?.getValue() || 30;
-          const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-          inputEl.checked = checked;
-          inputEl.required = required;
-          switchEl.style.setProperty('--switch-height', \`\${size}px\`);
-          switchEl.style.setProperty('--switch-width', \`\${size * 1.7}px\`);
-          switchEl.style.setProperty('--switch-color', color);
-          console.log('Switch updated:', { checked, required, size, color });
-        } else {
-          console.error('No .switch-input or .switch element found');
-        }
-      } catch (e) {
-        console.error('Error updating switch field:', e);
-      }
+function updateSwitchField(model) {
+  console.log('updateSwitchField called:', model.changed);
+  if (!model || !model.getEl()) {
+    console.error('No model or wrapper element');
+    return;
+  }
+  const wrapper = model.getEl();
+  const traits = model.getTraits();
+  try {
+    const labelEl = wrapper.querySelector('.switch-label');
+    if (labelEl) {
+      const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Switch';
+      labelEl.textContent = label;
+      console.log('Label updated:', label);
     }
-    if (model && model.getEl()) {
-      updateSwitchField(model);
+    const inputEl = wrapper.querySelector('.switch-input');
+    const switchEl = wrapper.querySelector('.switch');
+    if (inputEl && switchEl) {
+      const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
+      const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
+      const size = traits.find(t => t.getName() === 'size')?.getValue() || 30;
+      const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+      inputEl.checked = checked;
+      switchEl.style.setProperty('--switch-height', \`\${size}px\`);
+      switchEl.style.setProperty('--switch-width', \`\${size * 1.7}px\`);
+      switchEl.style.setProperty('--switch-color', color);
+      wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
+      wrapper.classList.add(\`label-position-\${labelPosition}\`);
+      const styles = model.getStyle() || {};
+      const defaultStyles = {
+        'font-size': '14px',
+        'text-color': '#FFFFFF',
+        'switch-width': \`\${size * 1.7}px\`,
+        'switch-height': \`\${size}px\`
+      };
+      Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+        if (styles[prop] || fallback) {
+          wrapper.style.setProperty(\`--\${prop}\`, styles[prop] || fallback);
+        }
+      });
+      console.log('Switch updated:', { checked, color, size, labelPosition });
     } else {
-      console.error('Model or element not available');
+      console.error('No .switch-input or .switch element found');
     }
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateSwitchField(model);
-    });
-  `,
-    styleConfig: { sectors: [] }
+  } catch (e) {
+    console.error('Error updating switch field:', e);
+  }
+}
+if (model && model.getEl()) {
+  updateSwitchField(model);
+}
+model.on('change', () => {
+  console.log('Model changed:', model.changed);
+  updateSwitchField(model);
+});
+model.on('change:style', () => {
+  console.log('Style changed');
+  updateSwitchField(model);
+});
+`,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 100,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 0,
+              units: ['px', '%', 'vh']
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              default: 150,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              default: 34,
+              units: ['px', '%', 'vh']
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 300,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: 0,
+              units: ['px', '%', 'vh']
+            }
+          ]
+        },
+        {
+          id: 'switch-text',
+          name: 'Switch Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 14,
+              units: ['px']
+            },
+            {
+              id: 'text-color',
+              name: 'Text Color',
+              property: 'text-color',
+              type: 'color',
+              default: '#FFFFFF'
+            }
+          ]
+        },
+        {
+          id: 'switch-dimension',
+          name: 'Switch Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'switch-width',
+              name: 'Switch Width',
+              property: 'switch-width',
+              type: 'number',
+              default: 50,
+              units: ['px']
+            },
+            {
+              id: 'switch-height',
+              name: 'Switch Height',
+              property: 'switch-height',
+              type: 'number',
+              default: 30,
+              units: ['px']
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     id: 'circle-image',
