@@ -5,10 +5,10 @@ import Checkbox from '@mui/material/Checkbox';
 import FormControl from '@mui/material/FormControl';
 import InputAdornment from '@mui/material/InputAdornment';
 import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
 import TextField from '@mui/material/TextField';
 import type { Trait } from 'grapesjs';
 import { ROUND_BORDER_COLOR, cx } from './common';
+import { Select } from './Select';
 
 interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
   trait: Trait;
@@ -60,18 +60,14 @@ export default function TraitPropertyField({
             size='small'
           >
             <Select
-              value={value}
               onChange={onChange}
-            >
-              {trait.getOptions().map((option) => (
-                <MenuItem
-                  key={trait.getOptionId(option)}
-                  value={trait.getOptionId(option)}
-                >
-                  {trait.getOptionLabel(option)}
-                </MenuItem>
-              ))}
-            </Select>
+              options={trait.getOptions().map((option: any) => ({
+                value: option.value || option.id,
+                label: option.name || option.name
+              }))}
+              activeOption={value ? { value, label: value } : undefined}
+              maxWidth={'202px'}
+            />
           </FormControl>
         );
       }

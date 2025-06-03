@@ -11139,7 +11139,7 @@ model.on('change:style', () => {
         {
           tagName: 'span',
           attributes: { class: 'button-link-text' },
-          content: 'Notifications'
+          content: 'Add class'
         },
         {
           tagName: 'span',
@@ -11189,7 +11189,7 @@ model.on('change:style', () => {
         label: 'Text',
         type: 'text',
         changeProp: true,
-        value: 'Notifications'
+        value: 'Add class'
       },
       {
         id: 'axis',
@@ -11207,186 +11207,212 @@ model.on('change:style', () => {
       }
     ],
     styles: `
-    .button-link {
-      display: inline-flex;
-      align-items: center;
-      padding: 8px 16px;
-      background-color: var(--background-color, #3182ce);
-      border-color: var(--border-color, transparent);
-      border-style: var(--border-style, none);
-      border-width: var(--border-width, 0);
-      border-radius: 6px;
-      font-size: var(--text-font-size, 14px);
-      color: var(--text-color, #ffffff);
-      text-decoration: none;
-      cursor: pointer;
-      transition: background-color 0.2s;
-      gap: 8px;
-      width: var(--width, auto);
-      height: var(--height, auto);
-      min-width: var(--min-width, 100px);
-      min-height: var(--min-height, 32px);
-      max-width: var(--max-width, 200px);
-      max-height: var(--max-height, none);
-    }
-    .button-link:hover {
-      filter: brightness(1.1);
-    }
-    .button-link-icon {
-      min-width: 16px;
-      min-height: 16px;
-    }
-    .button-link-icon svg {
-      width: 16px;
-      height: 16px;
-      display: block;
-    }
-    .button-link-text {
-      font-size: var(--text-font-size, 14px);
-      color: var(--text-color, #ffffff);
-    }
-    .notification-count {
-      display: inline-block;
-      width: var(--badge-width, auto);
-      height: var(--badge-height, 16px);
-      margin-left: 8px;
-      padding: 0 6px;
-      background-color: var(--badge-color, rgba(61, 58, 184, 1));
-      color: var(--badge-text-color, #ffffff);
-      font-size: var(--badge-font-size, 12px);
-      border-radius: 8px;
-      line-height: 16px;
-      text-align: center;
-    }
-    .notification-count.visible {
-      visibility: visible;
-    }
-    .button-link.axis-left {
-      flex-direction: row-reverse;
-    }
-    .button-link.axis-top {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    .button-link.axis-bottom {
-      flex-direction: column-reverse;
-      align-items: flex-start;
-    }
-    .button-link.axis-right {
-      flex-direction: row;
-    }
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--background-color, #3182ce);
+  border-color: var(--border-color, transparent);
+  border-style: var(--border-style, none);
+  border-width: var(--border-width, 0);
+  border-radius: 6px;
+  font-size: var(--text-font-size, 16px);
+  color: var(--text-color, #ffffff);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  gap: 8px;
+  width: var(--width, auto);
+  height: var(--height, auto);
+  min-width: var(--min-width, 100px);
+  min-height: var(--min-height, 32px);
+  max-width: var(--max-width, 200px);
+  max-height: var(--max-height, none);
+  position: relative; /* Для совместимости с дочерними элементами */
+  padding: 0 12px; /* Добавляем отступы для контента */
+}
+.button-link:hover {
+  filter: brightness(1.1);
+}
+.button-link-icon {
+  min-width: 16px;
+  min-height: 16px;
+}
+.button-link-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.button-link-text {
+  font-size: var(--text-font-size, 16px);
+  color: var(--text-color, #ffffff);
+}
+.notification-count {
+  display: inline-flex; /* Flex для центрирования */
+  align-items: center; /* Вертикальное центрирование */
+  justify-content: center; /* Горизонтальное центрирование */
+  width: var(--badge-width, 24px); /* Синхронизировано с styleConfig */
+  height: var(--badge-height, 24px); /* Синхронизировано с styleConfig */
+  margin-left: auto; /* Сдвигаем к правому краю */
+  margin-right: 6px; /* Отступ 6px от правого края */
+  background-color: var(--badge-color, #3D3AB8);
+  color: var(--badge-text-color, #ffffff);
+  font-size: var(--badge-font-size, 12px);
+  border-radius: 50%;
+  text-align: center;
+}
+.notification-count.visible {
+  visibility: visible;
+}
+.button-link.axis-left {
+  flex-direction: row-reverse;
+}
+.button-link.axis-top {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.button-link.axis-bottom {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+}
+.button-link.axis-right {
+  flex-direction: row;
+}
   `,
     script: `
-    function updateButtonLink(model) {
-      console.log('updateButtonLink called:', model.changed);
-      const button = model.getEl();
-      if (!button) {
-        console.error('No button element');
-        return;
-      }
-      const icon = model.getTrait('icon')?.getValue() || '';
-      const badgeValue = parseInt(model.getTrait('badge-value')?.getValue() || '14');
-      const text = model.getTrait('text')?.getValue() || 'Notifications';
-      const axis = model.getTrait('axis')?.getValue() || 'right';
-      // Обновление иконки
-      const iconSpan = model.find('.button-link-icon')[0];
-      if (iconSpan) {
-        iconSpan.set('content', icon);
-        console.log('Icon updated:', icon);
-      }
-      // Обновление текста
-      const textSpan = model.find('.button-link-text')[0];
-      if (textSpan) {
-        textSpan.set('content', text);
-        console.log('Text updated:', text);
-      }
-      // Обновление счетчика
-      const countSpan = model.find('.notification-count')[0];
-      if (countSpan) {
-        countSpan.set('content', badgeValue.toString());
-        if (badgeValue > 0) {
-          countSpan.addClass('visible');
-        } else {
-          countSpan.removeClass('visible');
-        }
-        console.log('Badge value updated:', badgeValue);
-      }
-      // Обновление позиции через Axis
-      button.classList.remove('axis-left', 'axis-right', 'axis-top', 'axis-bottom');
-      button.classList.add('axis-' + axis);
-      console.log('Axis updated:', axis);
-      // Обновление стилей из styleConfig
-      const styles = model.getStyle();
-      if (styles['background-color']) {
-        button.style.setProperty('--background-color', styles['background-color']);
-      }
-      if (styles['border-color']) {
-        button.style.setProperty('--border-color', styles['border-color']);
-      }
-      if (styles['border-style']) {
-        button.style.setProperty('--border-style', styles['border-style']);
-      }
-      if (styles['border-width']) {
-        button.style.setProperty('--border-width', styles['border-width']);
-      }
-      if (styles['width']) {
-        button.style.setProperty('--width', styles['width']);
-      }
-      if (styles['height']) {
-        button.style.setProperty('--height', styles['height']);
-      }
-      if (styles['min-width']) {
-        button.style.setProperty('--min-width', styles['min-width']);
-      }
-      if (styles['min-height']) {
-        button.style.setProperty('--min-height', styles['min-height']);
-      }
-      if (styles['max-width']) {
-        button.style.setProperty('--max-width', styles['max-width']);
-      }
-      if (styles['max-height']) {
-        button.style.setProperty('--max-height', styles['max-height']);
-      }
-      // Обновление стилей текста
-      const textStyles = model.getStyle('.button-link-text') || {};
-      if (textStyles['font-size']) {
-        button.style.setProperty('--text-font-size', textStyles['font-size']);
-      }
-      if (textStyles['color']) {
-        button.style.setProperty('--text-color', textStyles['color']);
-      }
-      // Обновление стилей баджа
-      const badgeStyles = model.getStyle('.notification-count') || {};
-      if (badgeStyles['background-color']) {
-        button.style.setProperty('--badge-color', badgeStyles['background-color']);
-      }
-      if (badgeStyles['font-size']) {
-        button.style.setProperty('--badge-font-size', badgeStyles['font-size']);
-      }
-      if (badgeStyles['color']) {
-        button.style.setProperty('--badge-text-color', badgeStyles['color']);
-      }
-      if (badgeStyles['width']) {
-        button.style.setProperty('--badge-width', badgeStyles['width']);
-      }
-      if (badgeStyles['height']) {
-        button.style.setProperty('--badge-height', badgeStyles['height']);
-      }
-      console.log('Styles updated:', { styles, textStyles, badgeStyles });
+function updateButtonLink(model) {
+  console.log('updateButtonLink called:', model.changed);
+  const button = model.getEl();
+  if (!button) {
+    console.error('No button element');
+    return;
+  }
+  const icon = model.getTrait('icon')?.getValue() || '';
+  const badgeValue = parseInt(model.getTrait('badge-value')?.getValue() || '14');
+  const text = model.getTrait('text')?.getValue() || 'Add class';
+  const axis = model.getTrait('axis')?.getValue() || 'right';
+  
+  // Обновление иконки
+  const iconSpan = model.find('.button-link-icon')[0];
+  if (iconSpan) {
+    iconSpan.set('content', icon);
+    console.log('Icon updated:', icon);
+  }
+  
+  // Обновление текста
+  const textSpan = model.find('.button-link-text')[0];
+  if (textSpan) {
+    textSpan.set('content', text);
+    console.log('Text updated:', text);
+  }
+  
+  // Обновление счетчика
+  const countSpan = model.find('.notification-count')[0];
+  if (countSpan) {
+    countSpan.set('content', badgeValue.toString());
+    if (badgeValue > 0) {
+      countSpan.addClass('visible');
+    } else {
+      countSpan.removeClass('visible');
     }
-    if (model && model.getEl()) {
-      console.log('Initial updateButtonLink call');
-      updateButtonLink(model);
+    // Настройка отступов в зависимости от axis
+    countSpan.getEl().style.margin = '';
+    if (axis === 'right') {
+      countSpan.getEl().style.marginLeft = 'auto';
+      countSpan.getEl().style.marginRight = '6px';
+    } else if (axis === 'left') {
+      countSpan.getEl().style.marginRight = 'auto';
+      countSpan.getEl().style.marginLeft = '6px';
+    } else if (axis === 'top') {
+      countSpan.getEl().style.marginBottom = 'auto';
+      countSpan.getEl().style.marginTop = '6px';
+    } else if (axis === 'bottom') {
+      countSpan.getEl().style.marginTop = 'auto';
+      countSpan.getEl().style.marginBottom = '6px';
     }
-    model.on('change:icon change:badge-value change:text change:axis', () => {
-      console.log('Trait changed:', model.changed);
-      updateButtonLink(model);
-    });
-    model.on('style:property:change', () => {
-      console.log('Style property changed');
-      updateButtonLink(model);
-    });
-  `,
+    console.log('Badge value updated:', badgeValue);
+  }
+  
+  // Обновление позиции через Axis
+  button.classList.remove('axis-left', 'axis-right', 'axis-top', 'axis-bottom');
+  button.classList.add('axis-' + axis);
+  console.log('Axis updated:', axis);
+  
+  // Обновление стилей из styleConfig для .button-link
+  const styles = model.getStyle();
+  if (styles['background-color']) {
+    button.style.setProperty('--background-color', styles['background-color']);
+  }
+  if (styles['border-color']) {
+    button.style.setProperty('--border-color', styles['border-color']);
+  }
+  if (styles['border-style']) {
+    button.style.setProperty('--border-style', styles['border-style']);
+  }
+  if (styles['border-width']) {
+    button.style.setProperty('--border-width', styles['border-width']);
+  }
+  if (styles['width']) {
+    button.style.setProperty('--width', styles['width']);
+  }
+  if (styles['height']) {
+    button.style.setProperty('--height', styles['height']);
+  }
+  if (styles['min-width']) {
+    button.style.setProperty('--min-width', styles['min-width']);
+  }
+  if (styles['min-height']) {
+    button.style.setProperty('--min-height', styles['min-height']);
+  }
+  if (styles['max-width']) {
+    button.style.setProperty('--max-width', styles['max-width']);
+  }
+  if (styles['max-height']) {
+    button.style.setProperty('--max-height', styles['max-height']);
+  }
+  
+  // Обновление стилей текста для .button-link-text
+  const textStyles = model.getStyle('.button-link-text') || {};
+  if (textStyles['font-size']) {
+    button.style.setProperty('--text-font-size', textStyles['font-size']);
+  }
+  if (textStyles['color']) {
+    button.style.setProperty('--text-color', textStyles['color']);
+  }
+  
+  // Обновление стилей баджа для .notification-count
+  const badgeStyles = model.getStyle('.notification-count') || {};
+  if (countSpan && countSpan.getEl()) {
+    if (badgeStyles['background-color']) {
+      countSpan.getEl().style.setProperty('--badge-color', badgeStyles['background-color']);
+    }
+    if (badgeStyles['font-size']) {
+      countSpan.getEl().style.setProperty('--badge-font-size', badgeStyles['font-size']);
+    }
+    if (badgeStyles['color']) {
+      countSpan.getEl().style.setProperty('--badge-text-color', badgeStyles['color']);
+    }
+    if (badgeStyles['width']) {
+      countSpan.getEl().style.setProperty('--badge-width', badgeStyles['width']);
+    }
+    if (badgeStyles['height']) {
+      countSpan.getEl().style.setProperty('--badge-height', badgeStyles['height']);
+    }
+  }
+  console.log('Styles updated:', { styles, textStyles, badgeStyles });
+}
+if (model && model.getEl()) {
+  console.log('Initial updateButtonLink call');
+  updateButtonLink(model);
+}
+model.on('change:icon change:badge-value change:text change:axis', () => {
+  console.log('Trait changed:', model.changed);
+  updateButtonLink(model);
+});
+model.on('style:property:change', () => {
+  console.log('Style property changed');
+  updateButtonLink(model);
+});
+`,
     styleConfig: {
       sectors: [
         {
@@ -11395,29 +11421,29 @@ model.on('change:style', () => {
           open: true,
           properties: [
             {
-              id: 'background-color',
+              id: 'button-background-color',
               name: 'Background Color',
               property: 'background-color',
               type: 'color',
-              default: '#3182ce'
+              default: '#4170FF'
             },
             {
-              id: 'badge-color',
+              id: 'notification-count-background-color',
               name: 'Badge Color',
               property: 'background-color',
               type: 'color',
-              default: '#e53e3e',
+              default: '#4170FF',
               selector: '.notification-count'
             },
             {
-              id: 'border-color',
+              id: 'button-border-color',
               name: 'Border Color',
               property: 'border-color',
               type: 'color',
               default: 'transparent'
             },
             {
-              id: 'border-style',
+              id: 'button-border-style',
               name: 'Border Type',
               property: 'border-style',
               type: 'select',
@@ -11430,7 +11456,7 @@ model.on('change:style', () => {
               default: 'none'
             },
             {
-              id: 'border-width',
+              id: 'button-border-width',
               name: 'Border Width',
               property: 'border-width',
               type: 'number',
@@ -11445,21 +11471,21 @@ model.on('change:style', () => {
           open: true,
           properties: [
             {
-              id: 'badge-width',
-              name: 'Width',
+              id: 'notification-count-width',
+              name: 'Badge Width',
               property: 'width',
               type: 'number',
               units: ['px'],
-              default: 16,
+              default: 24,
               selector: '.notification-count'
             },
             {
-              id: 'badge-height',
-              name: 'Height',
+              id: 'notification-count-height',
+              name: 'Badge Height',
               property: 'height',
               type: 'number',
               units: ['px'],
-              default: 16,
+              default: 24,
               selector: '.notification-count'
             }
           ]
@@ -11470,23 +11496,23 @@ model.on('change:style', () => {
           open: false,
           properties: [
             {
-              id: 'width',
+              id: 'button-width',
               name: 'Width',
               property: 'width',
               type: 'number',
               units: ['px', '%'],
-              default: 200
+              default: 238
             },
             {
-              id: 'height',
+              id: 'button-height',
               name: 'Height',
               property: 'height',
               type: 'number',
               units: ['px', '%'],
-              default: 40
+              default: 44
             },
             {
-              id: 'min-width',
+              id: 'button-min-width',
               name: 'Min-Width',
               property: 'min-width',
               type: 'number',
@@ -11494,7 +11520,7 @@ model.on('change:style', () => {
               default: 100
             },
             {
-              id: 'min-height',
+              id: 'button-min-height',
               name: 'Min-Height',
               property: 'min-height',
               type: 'number',
@@ -11502,7 +11528,7 @@ model.on('change:style', () => {
               default: 32
             },
             {
-              id: 'max-width',
+              id: 'button-max-width',
               name: 'Max-Width',
               property: 'max-width',
               type: 'number',
@@ -11510,7 +11536,7 @@ model.on('change:style', () => {
               default: 200
             },
             {
-              id: 'max-height',
+              id: 'button-max-height',
               name: 'Max-Height',
               property: 'max-height',
               type: 'number',
@@ -11525,7 +11551,7 @@ model.on('change:style', () => {
           open: true,
           properties: [
             {
-              id: 'font-size',
+              id: 'text-font-size',
               name: 'Font Size',
               property: 'font-size',
               type: 'number',
@@ -11534,7 +11560,7 @@ model.on('change:style', () => {
               selector: '.button-link-text'
             },
             {
-              id: 'color',
+              id: 'text-color',
               name: 'Color',
               property: 'color',
               type: 'color',
@@ -11549,16 +11575,16 @@ model.on('change:style', () => {
           open: true,
           properties: [
             {
-              id: 'font-size',
+              id: 'badge-font-size',
               name: 'Font Size',
               property: 'font-size',
               type: 'number',
-              units: ['px', 'rem'],
+              units: ['px'],
               default: 12,
               selector: '.notification-count'
             },
             {
-              id: 'color',
+              id: 'badge-text-color',
               name: 'Color',
               property: 'color',
               type: 'color',
@@ -11596,12 +11622,30 @@ model.on('change:style', () => {
       }
     ],
     styles: `
-    .label-text {
-      display: inline-block;
-      font-size: var(--font-size, 16px);
-      color: var(--color, #4a5568);
-      padding: 4px;
-    }
+.label-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--width, 58px);
+  height: var(--height, 34px);
+  font-size: var(--font-size, 16px);
+  color: var(--color, #4a5568);
+  padding: 4px;
+  border: none;
+  border-radius: 4px;
+  background-color: var(--background-color, transparent);
+  box-sizing: border-box;
+  text-align: center;
+  overflow: hidden; /* Скрываем переполнение */
+  text-overflow: ellipsis; /* Добавляем многоточие */
+  white-space: nowrap; /* Запрещаем перенос текста */
+}
+
+/* Граница появляется, если задан --border-color */
+.label-text[style*="--border-color"] {
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
   `,
     script: `
     function updateLabelText(model) {
@@ -11651,7 +11695,7 @@ model.on('change:style', () => {
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 156,
+              default: '58px',
               units: ['px', '%', 'vw', 'rem', 'em', 'auto']
             },
             {
@@ -11659,7 +11703,7 @@ model.on('change:style', () => {
               name: 'Height',
               property: 'height',
               type: 'number',
-              default: 34,
+              default: '34px',
               units: ['px', '%', 'vh', 'rem', 'em', 'auto']
             },
             {
@@ -11667,7 +11711,7 @@ model.on('change:style', () => {
               name: 'Min Width',
               property: 'min-width',
               type: 'number',
-              default: 156,
+              default: 'auto',
               units: ['px', '%', 'vw', 'rem', 'em']
             },
             {
@@ -11675,7 +11719,7 @@ model.on('change:style', () => {
               name: 'Min Height',
               property: 'min-height',
               type: 'number',
-              default: 34,
+              default: 'auto',
               units: ['px', '%', 'vh', 'rem', 'em']
             },
             {
@@ -12949,6 +12993,160 @@ export function registerComponents(editor) {
                 editor.Commands.add(name, command);
               }
             );
+          }
+
+          if (config.type === 'button-link') {
+            const updateButtonLink = (model) => {
+              console.log('updateButtonLink called:', model.changed);
+              const button = model.getEl();
+              if (!button) {
+                console.error('No button element');
+                return;
+              }
+              const icon = model.getTrait('icon')?.getValue() || '';
+              const badgeValue = parseInt(
+                model.getTrait('badge-value')?.getValue() || '0'
+              );
+              const text = model.getTrait('text')?.getValue() || 'Add class';
+              const axis = model.getTrait('axis')?.getValue() || 'right';
+
+              // Обновление иконки
+              const iconSpan = model.find('.button-link-icon')[0];
+              if (iconSpan) {
+                iconSpan.set('content', icon);
+                console.log('Icon updated:', icon);
+              }
+
+              // Обновление текста
+              const textSpan = model.find('.button-link-text')[0];
+              if (textSpan && textSpan.getEl()) {
+                textSpan.set('content', text);
+                console.log('Text updated:', text);
+              }
+
+              // Обновление счетчика
+              const countSpan = model.find('.notification-count')[0];
+              if (countSpan && countSpan.getEl()) {
+                countSpan.set('content', badgeValue.toString());
+                if (badgeValue > 0) {
+                  countSpan.addClass('visible');
+                } else {
+                  countSpan.removeClass('visible');
+                }
+                // Настройка отступов в зависимости от axis
+                countSpan.getEl().style.margin = '';
+                if (axis === 'right') {
+                  countSpan.getEl().style.marginLeft = 'auto';
+                  countSpan.getEl().style.marginRight = '6px';
+                } else if (axis === 'left') {
+                  countSpan.getEl().style.marginRight = 'auto';
+                  countSpan.getEl().style.marginLeft = '6px';
+                } else if (axis === 'top') {
+                  countSpan.getEl().style.marginBottom = 'auto';
+                  countSpan.getEl().style.marginTop = '6px';
+                } else if (axis === 'bottom') {
+                  countSpan.getEl().style.marginTop = 'auto';
+                  countSpan.getEl().style.marginBottom = '6px';
+                }
+                console.log('Badge value updated:', badgeValue);
+              }
+
+              // Обновление позиции через Axis
+              button.classList.remove(
+                'axis-left',
+                'axis-right',
+                'axis-top',
+                'axis-bottom'
+              );
+              button.classList.add('axis-' + axis);
+              console.log('Axis updated:', axis);
+
+              // Обновление стилей для .button-link
+              const styles = model.getStyle() || {};
+              if (styles['background-color']) {
+                button.style.backgroundColor = styles['background-color'];
+              }
+              if (styles['border-color']) {
+                button.style.borderColor = styles['border-color'];
+              }
+              if (styles['border-style']) {
+                button.style.borderStyle = styles['border-style'];
+              }
+              if (styles['border-width']) {
+                button.style.borderWidth = styles['border-width'];
+              }
+              if (styles['width']) {
+                button.style.width = styles['width'];
+              }
+              if (styles['height']) {
+                button.style.height = styles['height'];
+              }
+              if (styles['min-width']) {
+                button.style.minWidth = styles['min-width'];
+              }
+              if (styles['min-height']) {
+                button.style.minHeight = styles['min-height'];
+              }
+              if (styles['max-width']) {
+                button.style.maxWidth = styles['max-width'];
+              }
+              if (styles['max-height']) {
+                button.style.maxHeight = styles['max-height'];
+              }
+
+              // Обновление стилей для .button-link-text
+              const textStyles = model.getStyle('.button-link-text') || {};
+              if (textSpan && textSpan.getEl()) {
+                if (textStyles['font-size']) {
+                  textSpan.getEl().style.fontSize = textStyles['font-size'];
+                }
+                if (textStyles['color']) {
+                  textSpan.getEl().style.color = textStyles['color'];
+                }
+              }
+
+              // Обновление стилей для .notification-count
+              const badgeStyles = model.getStyle('.notification-count') || {};
+              if (countSpan && countSpan.getEl()) {
+                if (badgeStyles['background-color']) {
+                  countSpan.getEl().style.backgroundColor =
+                    badgeStyles['background-color'];
+                }
+                if (badgeStyles['font-size']) {
+                  countSpan.getEl().style.fontSize = badgeStyles['font-size'];
+                }
+                if (badgeStyles['color']) {
+                  countSpan.getEl().style.color = badgeStyles['color'];
+                }
+                if (badgeStyles['width']) {
+                  countSpan.getEl().style.width = badgeStyles['width'];
+                }
+                if (badgeStyles['height']) {
+                  countSpan.getEl().style.height = badgeStyles['height'];
+                }
+              }
+              console.log('Styles updated:', {
+                styles,
+                textStyles,
+                badgeStyles
+              });
+            };
+
+            // Первоначальный вызов
+            updateButtonLink(this);
+
+            // Слушатели изменений
+            this.on(
+              'change:icon change:badge-value change:text change:axis',
+              () => {
+                console.log('Trait changed:', this.changed);
+                updateButtonLink(this);
+              }
+            );
+            this.on('style:property:change', () => {
+              console.log('Style property changed');
+              updateButtonLink(this);
+            });
           }
 
           // Фрагмент для model.init в addType('custom-select')
