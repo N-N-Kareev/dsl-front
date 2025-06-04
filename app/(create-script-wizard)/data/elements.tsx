@@ -2236,31 +2236,32 @@ model.on('style:property:change', () => {
         label: 'URL',
         changeProp: true,
         value: '#'
-      },
-      {
-        id: 'text',
-        name: 'text',
-        type: 'text',
-        label: 'Text',
-        changeProp: true,
-        value: 'Link'
-      },
-      {
-        id: 'target',
-        name: 'target',
-        type: 'select',
-        label: 'Target',
-        options: [
-          { id: 'self', name: 'Self', value: '_self' },
-          { id: 'blank', name: 'New Tab', value: '_blank' }
-        ],
-        value: '_self',
-        changeProp: true
       }
+      // {
+      //   id: 'text',
+      //   name: 'text',
+      //   type: 'text',
+      //   label: 'Text',
+      //   changeProp: true,
+      //   value: 'Link'
+      // },
+      // {
+      //   id: 'target',
+      //   name: 'target',
+      //   type: 'select',
+      //   label: 'Target',
+      //   options: [
+      //     { id: 'self', name: 'Self', value: '_self' },
+      //     { id: 'blank', name: 'New Tab', value: '_blank' }
+      //   ],
+      //   value: '_self',
+      //   changeProp: true
+      // }
     ],
     styles: `
     .mui-link {
       display: inline-block;
+      height:fit-content;
       font-size: var(--font-size, 16px);
       font-weight: var(--font-weight, 400);
       color: var(--color, #4170FF);
@@ -2291,7 +2292,7 @@ model.on('style:property:change', () => {
       sectors: [
         {
           id: 'link-style',
-          name: 'Link Style',
+          name: 'Link Text',
           open: true,
           properties: [
             {
@@ -8576,7 +8577,7 @@ initializeViewDocument(model);
               name: 'Height',
               property: 'height',
               type: 'number',
-              default: 0,
+              default: '34px',
               units: ['px', '%', 'vh']
             },
             {
@@ -8881,7 +8882,7 @@ model.on('load', () => {
               name: 'Height',
               property: 'height',
               type: 'number',
-              default: 0,
+              default: '34px',
               units: ['px', '%', 'vh']
             },
             {
@@ -9217,7 +9218,7 @@ model.on('change:style', () => {
               name: 'Height',
               property: 'height',
               type: 'number',
-              default: 0,
+              default: '34px',
               units: ['px', '%', 'vh']
             },
             {
@@ -13757,109 +13758,128 @@ const commandConfigs = {
   }
 };
 
+// const applyInitialStyles = (model, styleConfig) => {
+//   if (!styleConfig?.sectors) return;
+//   console.log('New applyInitialStyles loaded');
+
+//   const stylesBySelector = {};
+
+//   styleConfig.sectors.forEach((sector) => {
+//     sector.properties.forEach((prop) => {
+//       if (prop.default !== undefined) {
+//         let value = prop.default;
+//         if (prop.type === 'number' && prop.units) {
+//           const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
+//           if (match && match[1] && !match[2]) {
+//             value = `${match[1]}${prop.units[0] || ''}`;
+//           }
+//         }
+//         const selector = prop.selector || ':root';
+//         if (!stylesBySelector[selector]) {
+//           stylesBySelector[selector] = {};
+//         }
+//         stylesBySelector[selector][prop.property] = value;
+//       }
+//     });
+//   });
+
+//   const applyStyles = () => {
+//     let allFound = true;
+//     Object.entries(stylesBySelector).forEach(([selector, styles]) => {
+//       console.log(
+//         `Applying styles to "${selector}" in ${model.get('type')}:`,
+//         styles
+//       );
+//       if (
+//         selector === ':root' ||
+//         (selector === '.counter-wrapper' && model.get('type') === 'counter')
+//       ) {
+//         model.addStyle(styles);
+//         console.log(`Applied styles to root/counter-wrapper:`, styles);
+//       } else {
+//         const selectors = selector.split(',').map((s) => s.trim());
+//         selectors.forEach((sel) => {
+//           const components = model.find(sel);
+//           if (components.length > 0) {
+//             components.forEach((comp) => {
+//               console.log(
+//                 `Setting styles for component with selector "${sel}":`,
+//                 styles
+//               );
+//               comp.setStyle({ ...comp.getStyle(), ...styles });
+//               // Принудительно обновляем DOM
+//               if (comp.getEl()) {
+//                 Object.entries(styles).forEach(([prop, val]) => {
+//                   comp.getEl().style[
+//                     prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)
+//                   ] = val;
+//                 });
+//               }
+//             });
+//           } else {
+//             console.warn(
+//               `No components found for selector "${sel}" in ${model.get('type')}`
+//             );
+//             allFound = false;
+//             // Резервный CSS
+//             let cssRule = `${sel} { `;
+//             Object.entries(styles).forEach(([prop, val]) => {
+//               cssRule += `${prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}: ${val}; `;
+//             });
+//             cssRule += '}';
+//             model.addStyle(cssRule);
+//           }
+//         });
+//       }
+//     });
+//     return allFound;
+//   };
+
+//   const tryApplyStyles = (attempt = 1, maxAttempts = 5) => {
+//     if (attempt > maxAttempts) {
+//       console.error(
+//         `Failed to apply styles for ${model.get('type')} after ${maxAttempts} attempts`
+//       );
+//       return;
+//     }
+//     if (model.getEl()) {
+//       console.log(`Attempt ${attempt}: DOM ready, applying styles`);
+//       const allFound = applyStyles();
+//       if (!allFound) {
+//         console.log(
+//           `Some components not found, retrying in 100ms (attempt ${attempt + 1})`
+//         );
+//         setTimeout(() => tryApplyStyles(attempt + 1, maxAttempts), 100);
+//       }
+//     } else {
+//       console.log(`Attempt ${attempt}: DOM not ready, retrying in 100ms`);
+//       setTimeout(() => tryApplyStyles(attempt + 1, maxAttempts), 100);
+//     }
+//   };
+
+//   tryApplyStyles();
+// };
+
+// Утилита для выполнения скрипта
 const applyInitialStyles = (model, styleConfig) => {
   if (!styleConfig?.sectors) return;
-  console.log('New applyInitialStyles loaded');
-
-  const stylesBySelector = {};
-
+  const styles = {};
   styleConfig.sectors.forEach((sector) => {
     sector.properties.forEach((prop) => {
-      if (prop.default !== undefined) {
+      if (prop.default) {
         let value = prop.default;
         if (prop.type === 'number' && prop.units) {
           const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
-          if (match && match[1] && !match[2]) {
+          if (match && match[1] && !match[2])
             value = `${match[1]}${prop.units[0] || ''}`;
-          }
         }
-        const selector = prop.selector || ':root';
-        if (!stylesBySelector[selector]) {
-          stylesBySelector[selector] = {};
-        }
-        stylesBySelector[selector][prop.property] = value;
+        styles[prop.property] = value;
       }
     });
   });
-
-  const applyStyles = () => {
-    let allFound = true;
-    Object.entries(stylesBySelector).forEach(([selector, styles]) => {
-      console.log(
-        `Applying styles to "${selector}" in ${model.get('type')}:`,
-        styles
-      );
-      if (
-        selector === ':root' ||
-        (selector === '.counter-wrapper' && model.get('type') === 'counter')
-      ) {
-        model.addStyle(styles);
-        console.log(`Applied styles to root/counter-wrapper:`, styles);
-      } else {
-        const selectors = selector.split(',').map((s) => s.trim());
-        selectors.forEach((sel) => {
-          const components = model.find(sel);
-          if (components.length > 0) {
-            components.forEach((comp) => {
-              console.log(
-                `Setting styles for component with selector "${sel}":`,
-                styles
-              );
-              comp.setStyle({ ...comp.getStyle(), ...styles });
-              // Принудительно обновляем DOM
-              if (comp.getEl()) {
-                Object.entries(styles).forEach(([prop, val]) => {
-                  comp.getEl().style[
-                    prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)
-                  ] = val;
-                });
-              }
-            });
-          } else {
-            console.warn(
-              `No components found for selector "${sel}" in ${model.get('type')}`
-            );
-            allFound = false;
-            // Резервный CSS
-            let cssRule = `${sel} { `;
-            Object.entries(styles).forEach(([prop, val]) => {
-              cssRule += `${prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}: ${val}; `;
-            });
-            cssRule += '}';
-            model.addStyle(cssRule);
-          }
-        });
-      }
-    });
-    return allFound;
-  };
-
-  const tryApplyStyles = (attempt = 1, maxAttempts = 5) => {
-    if (attempt > maxAttempts) {
-      console.error(
-        `Failed to apply styles for ${model.get('type')} after ${maxAttempts} attempts`
-      );
-      return;
-    }
-    if (model.getEl()) {
-      console.log(`Attempt ${attempt}: DOM ready, applying styles`);
-      const allFound = applyStyles();
-      if (!allFound) {
-        console.log(
-          `Some components not found, retrying in 100ms (attempt ${attempt + 1})`
-        );
-        setTimeout(() => tryApplyStyles(attempt + 1, maxAttempts), 100);
-      }
-    } else {
-      console.log(`Attempt ${attempt}: DOM not ready, retrying in 100ms`);
-      setTimeout(() => tryApplyStyles(attempt + 1, maxAttempts), 100);
-    }
-  };
-
-  tryApplyStyles();
+  model.addStyle(styles);
 };
 
-// Утилита для выполнения скрипта
 const executeScript = (model, script, context = model.view.el) => {
   if (!script) return;
   try {
