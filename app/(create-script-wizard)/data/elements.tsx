@@ -6756,50 +6756,6 @@ initializeViewDocument(model);
         changeProp: true,
         value: 'transparent'
       }
-      // {
-      //   id: 'button-border-width',
-      //   name: 'button-border-width',
-      //   label: 'Button Border Width',
-      //   type: 'number',
-      //   changeProp: true,
-      //   value: 0,
-      //   min: 0,
-      //   units: ['px']
-      // },
-      // {
-      //   id: 'input-color',
-      //   name: 'input-color',
-      //   label: 'Input Text Color',
-      //   type: 'color',
-      //   changeProp: true,
-      //   value: '#FFFFFF'
-      // },
-      // {
-      //   id: 'input-background',
-      //   name: 'input-background',
-      //   label: 'Input Background Color',
-      //   type: 'color',
-      //   changeProp: true,
-      //   value: '#D9D9D980'
-      // },
-      // {
-      //   id: 'input-border-color',
-      //   name: 'input-border-color',
-      //   label: 'Input Border Color',
-      //   type: 'color',
-      //   changeProp: true,
-      //   value: 'transparent'
-      // },
-      // {
-      //   id: 'input-border-width',
-      //   name: 'input-border-width',
-      //   label: 'Input Border Width',
-      //   type: 'number',
-      //   changeProp: true,
-      //   value: 0,
-      //   min: 0,
-      //   units: ['px']
-      // }
     ],
     styles:
       "@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap');\n.counter-wrapper {\n  width: 188px;\n  min-width: 188px;\n  max-width: 100%;\n  padding: 16px;\n  border-radius: 4px;\n  text-align: center;\n}\n.counter-label {\n  display: block;\n  font-size: 16px;\n  font-weight: bold;\n  color: #FFFFFF;\n  margin-bottom: 8px;\n  font-family: 'Montserrat', sans-serif;\n}\n.counter-controls {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 8px;\n}\n.counter-value {\n background:#D9D9D980; \n font-size: 18px;\n  min-width: 50px;\n  text-align: center;\n  border-radius: 4px;\n  padding: 10px 18px;\n  font-family: 'Montserrat', sans-serif;\n}\nbutton.counter-increment, button.counter-decrement {\n  width: 40px;\n  height: 40px;\n  border-radius: 4px;\n  cursor: pointer;\n  transition: background-color 0.3s, border-color 0.3s;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}",
@@ -6807,38 +6763,6 @@ initializeViewDocument(model);
       "function increment({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue + step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction decrement({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue - step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction updateCounter(model) {\n  if (!model?.getEl()) {\n    console.warn('No model or wrapper element found for updateCounter');\n    return;\n  }\n  const wrapper = model.getEl();\n  const valueEl = wrapper.querySelector('.counter-value');\n  const startTrait = model.getTrait('start');\n  const buttonColorTrait = model.getTrait('button-color');\n  const buttonBorderColorTrait = model.getTrait('button-border-color');\n  const buttonBorderWidthTrait = model.getTrait('button-border-width');\n  const inputColorTrait = model.getTrait('input-color');\n  const inputBackgroundTrait = model.getTrait('input-background');\n  const inputBorderColorTrait = model.getTrait('input-border-color');\n  const inputBorderWidthTrait = model.getTrait('input-border-width');\n\n  if (valueEl && startTrait) {\n    valueEl.textContent = startTrait.getValue() || '0';\n  }\n\n  // Применение стилей для counter-value\n  if (valueEl) {\n    if (inputColorTrait) valueEl.style.color = inputColorTrait.getValue() || '#FFFFFF';\n    if (inputBackgroundTrait) valueEl.style.backgroundColor = inputBackgroundTrait.getValue() || '#D9D9D980';\n    if (inputBorderColorTrait) valueEl.style.borderColor = inputBorderColorTrait.getValue() || 'transparent';\n    if (inputBorderWidthTrait) valueEl.style.borderWidth = inputBorderWidthTrait.getValue() + 'px' || '0px';\n    valueEl.style.borderStyle = inputBorderWidthTrait && inputBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n    console.log('Applied input styles:', {\n      color: valueEl.style.color,\n      background: valueEl.style.backgroundColor,\n      borderColor: valueEl.style.borderColor,\n      borderWidth: valueEl.style.borderWidth\n    });\n  }\n\n  // Применение стилей для кнопок\n  const incrementBtn = wrapper.querySelector('.counter-increment');\n  const decrementBtn = wrapper.querySelector('.counter-decrement');\n  if (incrementBtn && decrementBtn) {\n    if (buttonColorTrait) {\n      incrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n      decrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n    }\n    if (buttonBorderColorTrait) {\n      incrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n      decrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n    }\n    if (buttonBorderWidthTrait) {\n      incrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      decrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      incrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n      decrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n    }\n    console.log('Applied button styles:', {\n      background: incrementBtn.style.backgroundColor,\n      borderColor: incrementBtn.style.borderColor,\n      borderWidth: incrementBtn.style.borderWidth\n    });\n  }\n\n  // Отладка StyleManager\n  if (editor?.StyleManager) {\n    const buttonColorProp = editor.StyleManager.getProperty('button-style', 'button-color');\n    console.log('Button color from StyleManager:', buttonColorProp?.getValue());\n  }\n}\n\ntry {\n  if (model?.getEl()) {\n    console.log('Initializing Counter component');\n    updateCounter(model);\n    const wrapper = model.getEl();\n    const incrementBtn = wrapper.querySelector('.counter-increment');\n    const decrementBtn = wrapper.querySelector('.counter-decrement');\n    if (incrementBtn) {\n      incrementBtn.onclick = () => increment({ component: model });\n    }\n    if (decrementBtn) {\n      decrementBtn.onclick = () => decrement({ component: model });\n    }\n  }\n} catch (err) {\n  console.error('Error during initial counter render:', err);\n}\n\nmodel.on('change', () => updateCounter(model));\n\n['button-color', 'button-border-color', 'button-border-width', 'input-color', 'input-background', 'input-border-color', 'input-border-width'].forEach(trait => {\n  model.on(`change:${trait}`, () => {\n    console.log(`${trait} changed`);\n    updateCounter(model);\n  });\n});\n\nif (editor?.StyleManager) {\n  editor.on('style:property:change', (prop) => {\n    if (prop.getId() === 'button-color') {\n      updateCounter(model);\n    }\n  });\n}",
     styleConfig: {
       sectors: [
-        // {
-        //   id: 'button-style',
-        //   name: 'Button Style',
-        //   open: false,
-        //   properties: [
-        //     {
-        //       id: 'button-color',
-        //       name: 'Background Color',
-        //       property: 'background-color',
-        //       type: 'color',
-        //       default: '#3D3AB8',
-        //       selector: 'button.counter-increment, button.counter-decrement'
-        //     },
-        //     {
-        //       id: 'button-border-color',
-        //       name: 'Border Color',
-        //       property: 'border-color',
-        //       type: 'color',
-        //       default: 'transparent',
-        //       selector: 'button.counter-increment, button.counter-decrement'
-        //     },
-        //     {
-        //       id: 'button-border-width',
-        //       name: 'Border Width',
-        //       property: 'border-width',
-        //       type: 'number',
-        //       units: ['px'],
-        //       default: 0,
-        //       selector: 'button.counter-increment, button.counter-decrement'
-        //     }
-        //   ]
-        // },
         {
           id: 'box-dimension',
           name: 'Box Dimension',
@@ -7091,165 +7015,6 @@ initializeViewDocument(model);
       ]
     }
   },
-  //   {
-  //     id: 'image-icon',
-  //     type: 'image-icon',
-  //     label: 'Icon',
-  //     category: 'Decorative',
-  //     content: {
-  //       tagName: 'div',
-  //       attributes: { class: 'icon-wrapper' },
-  //       components: [
-  //         {
-  //           tagName: 'img',
-  //           attributes: {
-  //             class: 'icon-element',
-  //             src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
-  //             alt: 'Icon'
-  //           }
-  //         }
-  //       ]
-  //     },
-  //     block: true,
-  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  // <path fill-rule="evenodd" clip-rule="evenodd" d="M20.0409 0L12.0941 2.46463L3.95909 0C1.77248 0 0 2.91155 0 6.50005V17.5C0 21.0885 1.77248 24 3.95909 24L12.0941 21.7698L20.0409 24C22.2275 24 24 21.0885 24 17.5V6.50005C24 2.91155 22.2275 0 20.0409 0ZM14.8003 13.401L11.0279 17.6007C10.4015 18.2996 9.52952 18.2952 8.89252 17.592L8.93619 6.41022C9.56717 5.71136 10.3593 5.92387 10.9963 6.63149L14.7927 10.8597C15.4282 11.5629 15.4313 12.7021 14.8003 13.401Z" fill="white"/>
-  // </svg>`,
-  //     traits: [
-  //       {
-  //         id: 'selectImage',
-  //         name: 'selectImage',
-  //         label: 'File icon',
-  //         type: 'select-icon',
-  //         changeProp: true
-  //       }
-  //     ],
-  //     styles: `
-  //     .icon-wrapper {
-  //       max-width: var(--wrapper-max-width, fit-content);
-  //       padding: 16px;
-  //       border-radius: 4px;
-  //       display: flex;
-  //       justify-content: center;
-  //       align-items: center;
-  //     }
-  //     .icon-element {
-  //       display: inline-block;
-  //       width: var(--image-width, 60px);
-  //       height: var(--image-height, 60px);
-  //       min-width: var(--image-min-width, 10px);
-  //       min-height: var(--image-min-height, 10px);
-  //       max-width: var(--image-max-width, 200px);
-  //       max-height: var(--image-max-height, 200px);
-  //     }
-  //   `,
-  //     script: `
-  //     function updateImage(model) {
-  //       console.log('updateImage called:', model.changed);
-  //       if (!model || !model.getEl()) {
-  //         console.error('No model or wrapper element');
-  //         return;
-  //       }
-  //       const wrapper = model.getEl();
-  //       const img = wrapper.querySelector('.icon-element');
-  //       if (!img) {
-  //         console.error('Image element not found');
-  //         return;
-  //       }
-  //       const selectImageTrait = model.getTrait('selectImage');
-  //       if (selectImageTrait && selectImageTrait.getValue()) {
-  //         const file = selectImageTrait.getValue();
-  //         if (file instanceof File) {
-  //           const reader = new FileReader();
-  //           reader.onload = (e) => {
-  //             img.src = e.target.result;
-  //             console.log('Image updated with new file:', e.target.result);
-  //           };
-  //           reader.onerror = (e) => {
-  //             console.error('Error reading file:', e);
-  //           };
-  //           reader.readAsDataURL(file);
-  //         } else if (typeof file === 'string' && file.startsWith('data:image')) {
-  //           img.src = file;
-  //           console.log('Image updated with data URL:', file);
-  //         }
-  //       }
-  //     }
-  //     if (model && model.getEl()) {
-  //       updateImage(model);
-  //     } else {
-  //       console.error('Model or element not available');
-  //     }
-  //     model.on('change:selectImage', () => {
-  //       console.log('Model traits changed:', model.changed);
-  //       updateImage(model);
-  //     });
-  //   `,
-  //     styleConfig: {
-  //       sectors: [
-  //         {
-  //           id: 'dimension',
-  //           name: 'Dimension',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'width',
-  //               name: 'Width',
-  //               property: 'width',
-  //               type: 'number',
-  //               units: ['px'],
-  //               default: 60,
-  //               selector: '.icon-element'
-  //             },
-  //             {
-  //               id: 'height',
-  //               name: 'Height',
-  //               property: 'height',
-  //               type: 'number',
-  //               units: ['px'],
-  //               default: 60,
-  //               selector: '.icon-element'
-  //             },
-  //             {
-  //               id: 'min-width',
-  //               name: 'Min-Width',
-  //               property: 'min-width',
-  //               type: 'number',
-  //               units: ['px'],
-  //               default: 10,
-  //               selector: '.icon-element'
-  //             },
-  //             {
-  //               id: 'min-height',
-  //               name: 'Min-Height',
-  //               property: 'min-height',
-  //               type: 'number',
-  //               units: ['px'],
-  //               default: 10,
-  //               selector: '.icon-element'
-  //             },
-  //             {
-  //               id: 'max-width',
-  //               name: 'Max-Width',
-  //               property: 'max-width',
-  //               type: 'number',
-  //               units: ['px'],
-  //               default: 200,
-  //               selector: '.icon-element'
-  //             },
-  //             {
-  //               id: 'max-height',
-  //               name: 'Max-Height',
-  //               property: 'max-height',
-  //               type: 'number',
-  //               units: ['px'],
-  //               default: 200,
-  //               selector: '.icon-element'
-  //             }
-  //           ]
-  //         }
-  //       ]
-  //     }
-  //   },
   {
     id: 'password',
     type: 'password',
@@ -8686,11 +8451,6 @@ model.on('load', () => {
       components: [
         {
           tagName: 'label',
-          attributes: { class: 'switch-label' },
-          content: 'Switch'
-        },
-        {
-          tagName: 'label',
           attributes: { class: 'switch' },
           components: [
             {
@@ -8717,22 +8477,6 @@ model.on('load', () => {
 `,
     traits: [
       {
-        id: 'label',
-        name: 'label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Switch'
-      },
-      {
-        id: 'checked',
-        name: 'checked',
-        label: 'Checked',
-        type: 'checkbox',
-        changeProp: true,
-        value: false
-      },
-      {
         id: 'color',
         name: 'color',
         label: 'Active Color',
@@ -8741,38 +8485,24 @@ model.on('load', () => {
         value: '#3182ce'
       },
       {
-        id: 'label-position',
-        name: 'label-position',
-        label: 'Label Position',
-        type: 'select',
-        changeProp: true,
-        value: 'right',
-        options: [
-          { id: 'left', name: 'Left', value: 'left' },
-          { id: 'right', name: 'Right', value: 'right' },
-          { id: 'top', name: 'Top', value: 'top' },
-          { id: 'bottom', name: 'Bottom', value: 'bottom' }
-        ]
-      },
-      {
-        id: 'size',
-        name: 'size',
-        label: 'Size (px)',
+        id: 'speed-switching',
+        name: 'speed-switching',
+        label: 'Speed Switching (s)',
         type: 'number',
         changeProp: true,
-        min: 20,
-        value: 30
+        value: 0.4,
+        min: 0.1,
+        max: 2
       }
     ],
     styles: `
    .switch-wrapper {
-  max-width: var(--max-width, 300px);
+  max-width: var(--max-width, fit-content);
   width: var(--width, auto);
   height: var(--height, auto);
-  min-width: var(--min-width, 150px);
+  min-width: var(--min-width, 90px);
   min-height: var(--min-height, 34px);
   max-height: var(--max-height, none);
-  padding: 16px;
   border-radius: 4px;
   text-align: left;
   box-sizing: border-box;
@@ -8811,6 +8541,8 @@ model.on('load', () => {
   background-color: #ccc;
   transition: all 1s;
   border-radius: 50px;
+  transition: background-color var(--transition-duration, 0.4s);
+  pointer-events: none; /* Ensure clicks pass through to the input */
 }
 .slider:before {
   position: absolute;
@@ -8822,6 +8554,8 @@ model.on('load', () => {
   background-color: white;
   transition: all 0.4s;
   border-radius: 50%;
+  transition: transform var(--transition-duration, 0.4s);
+  pointer-events: none; /* Ensure clicks pass through */
 }
 .switch-input:checked + .slider {
   background-color: var(--switch-color, #3182ce);
@@ -8855,38 +8589,41 @@ function updateSwitchField(model) {
   const wrapper = model.getEl();
   const traits = model.getTraits();
   try {
-    const labelEl = wrapper.querySelector('.switch-label');
-    if (labelEl) {
-      const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Switch';
-      labelEl.textContent = label;
-      console.log('Label updated:', label);
-    }
     const inputEl = wrapper.querySelector('.switch-input');
     const switchEl = wrapper.querySelector('.switch');
     if (inputEl && switchEl) {
       const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
       const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-      const size = traits.find(t => t.getName() === 'size')?.getValue() || 30;
-      const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+      const speed = traits.find(t => t.getName() === 'speed-switching')?.getValue() || 0.4;
       inputEl.checked = checked;
-      switchEl.style.setProperty('--switch-height', \`\${size}px\`);
-      switchEl.style.setProperty('--switch-width', \`\${size * 1.7}px\`);
       switchEl.style.setProperty('--switch-color', color);
-      wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
-      wrapper.classList.add(\`label-position-\${labelPosition}\`);
-      const styles = model.getStyle() || {};
-      const defaultStyles = {
-        'font-size': '14px',
-        'text-color': '#FFFFFF',
-        'switch-width': \`\${size * 1.7}px\`,
-        'switch-height': \`\${size}px\`
-      };
-      Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-        if (styles[prop] || fallback) {
-          wrapper.style.setProperty(\`--\${prop}\`, styles[prop] || fallback);
+      switchEl.style.setProperty('--transition-duration', \`\${speed}s\`);
+      // Remove existing listeners to prevent duplicates
+      if (inputEl._changeHandler) {
+        inputEl.removeEventListener('change', inputEl._changeHandler);
+      }
+      if (switchEl._clickHandler) {
+        switchEl.removeEventListener('click', switchEl._clickHandler);
+      }
+      // Add change handler for input
+      inputEl._changeHandler = () => {
+        console.log('Input change event, new state:', inputEl.checked);
+        const checkedTrait = traits.find(t => t.getName() === 'checked');
+        if (checkedTrait) {
+          checkedTrait.setValue(inputEl.checked);
+        } else {
+          console.error('Checked trait not found');
         }
-      });
-      console.log('Switch updated:', { checked, color, size, labelPosition });
+      };
+      inputEl.addEventListener('change', inputEl._changeHandler);
+      // Add click handler for switch label
+      switchEl._clickHandler = () => {
+        console.log('Switch label clicked, toggling input');
+        inputEl.checked = !inputEl.checked;
+        inputEl.dispatchEvent(new Event('change'));
+      };
+      switchEl.addEventListener('click', switchEl._clickHandler);
+      console.log('Switch updated:', { checked, color, speed });
     } else {
       console.error('No .switch-input or .switch element found');
     }
@@ -8906,6 +8643,87 @@ model.on('change:style', () => {
   updateSwitchField(model);
 });
 `,
+    //     script: `
+    // function updateSwitchField(model) {
+    //   console.log('updateSwitchField called:', model.changed);
+    //   if (!model || !model.getEl()) {
+    //     console.error('No model or wrapper element');
+    //     return;
+    //   }
+    //   const wrapper = model.getEl();
+    //   const traits = model.getTraits();
+    //   try {
+    //     const labelEl = wrapper.querySelector('.switch-label');
+    //     if (labelEl) {
+    //       const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Switch';
+    //       labelEl.textContent = label;
+    //       console.log('Label updated:', label);
+    //     }
+    //     const inputEl = wrapper.querySelector('.switch-input');
+    //     const switchEl = wrapper.querySelector('.switch');
+    //     if (inputEl && switchEl) {
+    //       const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
+    //       const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
+    //       const size = traits.find(t => t.getName() === 'size')?.getValue() || 30;
+    //       const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+    //       inputEl.checked = checked;
+    //       switchEl.style.setProperty('--switch-height', \`\${size}px\`);
+    //       switchEl.style.setProperty('--switch-width', \`\${size * 1.7}px\`);
+    //       switchEl.style.setProperty('--switch-color', color);
+    //       wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
+    //       wrapper.classList.add(\`label-position-\${labelPosition}\`);
+    //       const styles = model.getStyle() || {};
+    //       const defaultStyles = {
+    //         'font-size': '14px',
+    //         'text-color': '#FFFFFF',
+    //         'switch-width': \`\${size * 1.7}px\`,
+    //         'switch-height': \`\${size}px\`
+    //       };
+    //       Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+    //         if (styles[prop] || fallback) {
+    //           wrapper.style.setProperty(\`--\${prop}\`, styles[prop] || fallback);
+    //         }
+    //       });
+    //       // Remove existing listeners to prevent duplicates
+    //       if (inputEl._changeHandler) {
+    //         inputEl.removeEventListener('change', inputEl._changeHandler);
+    //       }
+    //       if (switchEl._clickHandler) {
+    //         switchEl.removeEventListener('click', switchEl._clickHandler);
+    //       }
+    //       // Add change handler for input
+    //       inputEl._changeHandler = () => {
+    //         console.log('Input change event, new state:', inputEl.checked);
+    //         model.set('checked', inputEl.checked, { silent: false });
+    //       };
+    //       inputEl.addEventListener('change', inputEl._changeHandler);
+    //       // Add click handler for switch label
+    //       switchEl._clickHandler = () => {
+    //         console.log('Switch label clicked, toggling input');
+    //         inputEl.checked = !inputEl.checked;
+    //         inputEl.dispatchEvent(new Event('change'));
+    //       };
+    //       switchEl.addEventListener('click', switchEl._clickHandler);
+    //       console.log('Switch updated:', { checked, color, size, labelPosition });
+    //     } else {
+    //       console.error('No .switch-input or .switch element found');
+    //     }
+    //   } catch (e) {
+    //     console.error('Error updating switch field:', e);
+    //   }
+    // }
+    // if (model && model.getEl()) {
+    //   updateSwitchField(model);
+    // }
+    // model.on('change', () => {
+    //   console.log('Model changed:', model.changed);
+    //   updateSwitchField(model);
+    // });
+    // model.on('change:style', () => {
+    //   console.log('Style changed');
+    //   updateSwitchField(model);
+    // });
+    // `,
     styleConfig: {
       sectors: [
         {
@@ -8918,7 +8736,7 @@ model.on('change:style', () => {
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 100,
+              default: 'fit-content',
               units: ['px', '%', 'vw']
             },
             {
@@ -8934,7 +8752,7 @@ model.on('change:style', () => {
               name: 'Min-Width',
               property: 'min-width',
               type: 'number',
-              default: 150,
+              default: 'fit-content',
               units: ['px', '%', 'vw']
             },
             {
@@ -12329,7 +12147,7 @@ model.on('style:property:change', () => {
     category: 'Form',
     content: {
       tagName: 'div',
-      attributes: { class: 'text-input-wrapper' },
+      attributes: { class: 'text-input-container' },
       components: [
         {
           tagName: 'input',
@@ -12338,6 +12156,14 @@ model.on('style:property:change', () => {
             class: 'text-input',
             placeholder: 'Enter text'
           }
+        },
+        {
+          tagName: 'span',
+          attributes: { class: 'text-input-icon' },
+          content: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M8 3C8 2.44772 8.44772 2 9 2H15C15.5523 2 16 2.44772 16 3C16 3.55229 15.5523 4 15 4H13V20H15C15.5523 20 16 20.4477 16 21C16 21.5523 15.5523 22 15 22H9C8.44772 22 8 21.5523 8 21C8 20.4477 8.44772 20 9 20H11V4H9C8.44772 4 8 3.55228 8 3ZM7.788 6H8C8.55229 6 9 6.44772 9 7C9 7.55228 8.55229 8 8 8H7.83C6.95898 8 6.36686 8.0008 5.90945 8.03879C5.46401 8.07578 5.23663 8.1428 5.07805 8.22517C4.71277 8.41492 4.41493 8.71276 4.22517 9.07805C4.1428 9.23663 4.07578 9.46401 4.03879 9.90945C4.0008 10.3669 4 10.959 4 11.83V12.17C4 13.041 4.0008 13.6331 4.03879 14.0905C4.07578 14.536 4.1428 14.7634 4.22517 14.9219C4.41493 15.2872 4.71277 15.5851 5.07805 15.7748C5.23663 15.8572 5.46402 15.9242 5.90945 15.9612C6.36686 15.9992 6.95898 16 7.83 16H8C8.55229 16 9 16.4477 9 17C9 17.5523 8.55229 18 8 18H7.78798C6.96946 18 6.29393 18 5.74393 17.9543C5.17258 17.9069 4.64774 17.805 4.1561 17.5497C3.42553 17.1702 2.82985 16.5745 2.45035 15.8439C2.19496 15.3523 2.0931 14.8274 2.04565 14.2561C1.99998 13.7061 1.99999 13.0305 2 12.212V11.788C1.99999 10.9695 1.99998 10.2939 2.04565 9.74393C2.0931 9.17258 2.19496 8.64774 2.45035 8.1561C2.82985 7.42553 3.42553 6.82985 4.1561 6.45035C4.64774 6.19496 5.17258 6.0931 5.74393 6.04565C6.29393 5.99998 6.96947 5.99999 7.788 6ZM18.0905 8.03879C17.6331 8.0008 17.041 8 16.17 8H16C15.4477 8 15 7.55228 15 7C15 6.44772 15.4477 6 16 6H16.212C17.0305 5.99999 17.7061 5.99998 18.2561 6.04565C18.8274 6.0931 19.3523 6.19496 19.8439 6.45035C20.5745 6.82985 21.1702 7.42553 21.5497 8.1561C21.805 8.64774 21.9069 9.17258 21.9543 9.74393C22 10.2939 22 10.9695 22 11.788V12.212C22 13.0305 22 13.7061 21.9543 14.2561C21.9069 14.8274 21.805 15.3523 21.5497 15.8439C21.1702 16.5745 20.5745 17.1702 19.8439 17.5497C19.3523 17.805 18.8274 17.9069 18.2561 17.9543C17.7061 18 17.0305 18 16.212 18H16C15.4477 18 15 17.5523 15 17C15 16.4477 15.4477 16 16 16H16.17C17.041 16 17.6331 15.9992 18.0905 15.9612C18.536 15.9242 18.7634 15.8572 18.9219 15.7748C19.2872 15.5851 19.5851 15.2872 19.7748 14.9219C19.8572 14.7634 19.9242 14.536 19.9612 14.0905C19.9992 13.6331 20 13.041 20 12.17V11.83C20 10.959 19.9992 10.3669 19.9612 9.90945C19.9242 9.46401 19.8572 9.23663 19.7748 9.07805C19.5851 8.71277 19.2872 8.41492 18.9219 8.22517C18.7634 8.1428 18.536 8.07578 18.0905 8.03879Z" fill="white"/>
+</svg>
+`
         }
       ]
     },
@@ -12356,60 +12182,241 @@ model.on('style:property:change', () => {
         value: 'Enter text'
       },
       {
-        id: 'required',
-        name: 'required',
-        label: 'Required',
+        id: 'multiline',
+        name: 'multiline',
+        label: 'Multiline',
         type: 'checkbox',
         changeProp: true,
         value: false
-      },
-      {
-        id: 'value',
-        name: 'value',
-        label: 'Default Value',
-        type: 'text',
-        changeProp: true,
-        value: ''
       }
     ],
     styles: `
-      .text-input-wrapper {
-        padding: 8px;
-      }
-      .text-input {
-        width: 100%;
-        padding: 8px;
-        border: 1px solid #e2e8f0;
-        border-radius: 4px;
-        font-size: 16px;
-        color: #4a5568;
-        box-sizing: border-box;
-      }
-      .text-input:focus {
-        outline: none;
-        border-color: #3182ce;
-        box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
-      }
-    `,
+.text-input-container {
+  position: relative;
+  display: flex;
+  width: 365px;
+  height: auto;
+  min-height: unset;
+  overflow: visible;
+}
+.text-input, .text-input-multiline {
+  width: 100%;
+  padding: 0 44px 0 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  color: #4a5568;
+  background: rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
+}
+.text-input {
+  height: 34px;
+}
+.text-input-multiline {
+  height: 121px;
+  min-height: 121px;
+  padding: 12px 44px 12px 16px;
+  resize: vertical;
+}
+.text-input:focus, .text-input-multiline:focus {
+  outline: none;
+  border-color: #3182ce;
+  box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
+}
+.text-input-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  z-index: 10;
+}
+.text-input-multiline + .text-input-icon {
+  top: auto;
+  bottom: 10px;
+  transform: none;
+}
+.text-input-icon:hover {
+  opacity: 0.8;
+}
+`,
     script: `
-      function updateTextInput(model) {
-        console.log('updateTextInput called:', model.changed);
-        const wrapper = model.getEl();
-        if (!wrapper) return;
-        const input = wrapper.querySelector('.text-input');
-        if (!input) return;
-        const placeholder = model.getTrait('placeholder')?.getValue() || 'Enter text';
-        const required = model.getTrait('required')?.getValue() || false;
-        const value = model.getTrait('value')?.getValue() || '';
-        input.placeholder = placeholder;
-        input.required = required;
-        input.value = value;
-      }
-      if (model && model.getEl()) updateTextInput(model);
-      model.on('change:placeholder change:required change:value', () => updateTextInput(model));
-    `,
+function updateTextInput(model) {
+  console.log('updateTextInput called:', model.changed);
+  const container = model.getEl();
+  if (!container) {
+    console.error('No container element');
+    return;
+  }
+  let inputEl = container.querySelector('.text-input') || container.querySelector('.text-input-multiline');
+  const iconEl = container.querySelector('.text-input-icon');
+  const traits = model.getTraits();
+  const multiline = traits.find(t => t.getName() === 'multiline')?.getValue() || false;
+  const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
+  const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
+  const value = traits.find(t => t.getName() === 'value')?.getValue() || '';
+
+  // Replace input with textarea or vice versa if multiline state changed
+  if ((multiline && inputEl.tagName !== 'TEXTAREA') || (!multiline && inputEl.tagName !== 'INPUT')) {
+    const newEl = document.createElement(multiline ? 'textarea' : 'input');
+    newEl.setAttribute('class', multiline ? 'text-input-multiline' : 'text-input');
+    if (!multiline) newEl.setAttribute('type', 'text');
+    newEl.setAttribute('placeholder', placeholder);
+    newEl.setAttribute('id', 'text-input');
+    newEl.value = value;
+    newEl.required = required;
+    inputEl.replaceWith(newEl);
+    inputEl = newEl;
+    // Force container to adapt to new element height
+    container.style.height = 'auto';
+    container.style.minHeight = multiline ? '121px' : '34px';
+  }
+
+  // Update attributes
+  inputEl.placeholder = placeholder;
+  inputEl.required = required;
+  inputEl.value = value;
+
+  // Remove existing listeners to prevent duplicates
+  if (iconEl._clickHandler) {
+    iconEl.removeEventListener('click', iconEl._clickHandler);
+  }
+  // Add click handler for icon
+  iconEl._clickHandler = () => {
+    console.log('Icon clicked, toggling multiline');
+    const multilineTrait = traits.find(t => t.getName() === 'multiline');
+    if (multilineTrait) {
+      multilineTrait.setValue(!multilineTrait.getValue());
+    }
+  };
+  iconEl.addEventListener('click', iconEl._clickHandler);
+
+  // Update styles from model
+  const styles = model.getStyle() || {};
+  const defaultStyles = {
+    'border-color': '#3182ce',
+    'background-color': 'rgba(255, 255, 255, 0.1)',
+    'border-width': '0px',
+    'font-size': '16px',
+    'color': '#4a5568'
+  };
+  Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+    inputEl.style.setProperty(prop, styles[prop] || fallback);
+  });
+}
+if (model && model.getEl()) updateTextInput(model);
+model.on('change:placeholder change:required change:value change:multiline', () => updateTextInput(model));
+model.on('change:style', () => updateTextInput(model));
+`,
     styleConfig: {
-      sectors: []
+      sectors: [
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 365,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              default: 'fit-content',
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              default: '34px',
+              units: ['px', '%', 'vh']
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 365,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            }
+          ]
+        },
+        {
+          id: 'style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: '#3182ce'
+            },
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: 'rgba(255, 255, 255, 0.1)'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: 'border-width',
+              type: 'number',
+              default: 0,
+              units: ['px']
+            }
+          ]
+        },
+        {
+          id: 'text',
+          name: 'Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF'
+            }
+          ]
+        }
+      ]
     }
   },
   // Text with Redactor
