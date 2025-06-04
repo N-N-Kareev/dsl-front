@@ -27,11 +27,10 @@ interface Row {
 
 interface StorageSqlProps {
   row: Row;
-  draggedItem: any;
   setDraggedItem: React.Dispatch<any>;
 }
 
-const StorageSql = ({ row, draggedItem, setDraggedItem }: StorageSqlProps) => {
+const StorageSql = ({ row, setDraggedItem }: StorageSqlProps) => {
   const { value: isOpen, toggle: toggleOpen } = useBoolean(true);
 
   const handleDragStart = (item: any) => {
@@ -90,7 +89,6 @@ const StorageSql = ({ row, draggedItem, setDraggedItem }: StorageSqlProps) => {
                     </TypographyMontserrat600>
                   </div>
                   <div className="flex items-center gap-x-[8px]">
-                    {/* {column?.primary ? <PrimaryKeyIcon /> : null} */}
                     <TypographyMontserrat600 sx={{ fontSize: "16px" }}>
                       {column.type}
                     </TypographyMontserrat600>
