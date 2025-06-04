@@ -35,6 +35,11 @@ const accordionIcon = (
 export default function CustomTraitManager({
   traits
 }: CustomTraitManagerProps) {
+  const handleUnitChange = (trait: Trait, value: string, unit: string) => {
+    const newValue = `${value}${unit}`;
+    console.log(`Setting trait ${trait.getName()} to:`, newValue);
+    trait.setValue(newValue);
+  };
   const handleTraitChange = (trait: Trait, value: string | boolean) => {
     console.log(`Setting trait ${trait.getName()} to:`, value);
     trait.setValue(value);
@@ -240,10 +245,166 @@ export default function CustomTraitManager({
                   const name = trait.getName();
                   const label = trait.getLabel();
                   const value = trait.getValue();
+                  const hasUnits = trait.attributes.hasUnits;
+                  const units = trait.attributes.units || [
+                    'px',
+                    '%',
+                    'vw',
+                    'vh',
+                    'rem',
+                    'em'
+                  ];
                   const isRemoveTrait =
                     name.startsWith('remove-row-') || name === 'remove-point';
 
+                  let numericValue = '';
+                  let unitValue = '';
+                  if (hasUnits && typeof value === 'string') {
+                    const match = value.match(/^(-?\d*\.?\d+)([a-z%]+)?$/i);
+                    if (match) {
+                      numericValue = match[1];
+                      unitValue = match[2] || units[0];
+                    } else {
+                      numericValue = value || '';
+                      unitValue = units[0];
+                    }
+                  } else {
+                    numericValue = value || '';
+                  }
+
                   switch (type) {
+                    case 'number':
+                      if (hasUnits) {
+                        return (
+                          <div
+                            key={name}
+                            className='w-full mb-2 flex items-end gap-2'
+                          >
+                            <div className='flex-1'>
+                              <label
+                                className={cx(
+                                  'block capitalize mb-[11px] text-sm',
+                                  MAIN_TXT_COLOR
+                                )}
+                                style={{ fontSize: '14px' }}
+                              >
+                                {label}
+                              </label>
+                              <TextField
+                                fullWidth
+                                type='number'
+                                value={numericValue}
+                                onChange={(e) =>
+                                  handleUnitChange(
+                                    trait,
+                                    e.target.value,
+                                    unitValue
+                                  )
+                                }
+                                sx={{
+                                  height: '34px',
+                                  '& .MuiInputBase-root': {
+                                    height: '34px',
+                                    color: '#fff',
+                                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                    borderRadius: '4px',
+                                    border: 'none'
+                                  },
+                                  '& .MuiInputBase-input': {
+                                    height: '34px',
+                                    padding: '0 14px',
+                                    boxSizing: 'border-box',
+                                    border: 'none'
+                                  },
+                                  '& .MuiOutlinedInput-notchedOutline': {
+                                    border: 'none'
+                                  },
+                                  '&:hover .MuiOutlinedInput-notchedOutline': {
+                                    border: 'none'
+                                  },
+                                  '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                    {
+                                      border: 'none'
+                                    }
+                                }}
+                              />
+                            </div>
+                            <Select
+                              maxWidth='80px'
+                              options={units.map((unit: string) => ({
+                                value: unit,
+                                label: unit
+                              }))}
+                              activeOption={
+                                unitValue
+                                  ? { value: unitValue, label: unitValue }
+                                  : undefined
+                              }
+                              onChange={(option) =>
+                                handleUnitChange(
+                                  trait,
+                                  numericValue,
+                                  option.value
+                                )
+                              }
+                              placeholder={unitValue || units[0]}
+                              size='sm'
+                              color='secondary'
+                              truncateLength={10}
+                            />
+                          </div>
+                        );
+                      }
+                      return (
+                        <div
+                          key={name}
+                          className='w-full mb-2'
+                        >
+                          <label
+                            className={cx(
+                              'block capitalize mb-[11px] text-sm',
+                              MAIN_TXT_COLOR
+                            )}
+                            style={{ fontSize: '14px' }}
+                          >
+                            {label}
+                          </label>
+                          <TextField
+                            fullWidth
+                            type='number'
+                            value={value || ''}
+                            onChange={(e) =>
+                              handleTraitChange(trait, e.target.value)
+                            }
+                            sx={{
+                              height: '34px',
+                              '& .MuiInputBase-root': {
+                                height: '34px',
+                                color: '#fff',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                borderRadius: '4px',
+                                border: 'none'
+                              },
+                              '& .MuiInputBase-input': {
+                                height: '34px',
+                                padding: '0 14px',
+                                boxSizing: 'border-box',
+                                border: 'none'
+                              },
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              },
+                              '&:hover .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              },
+                              '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                {
+                                  border: 'none'
+                                }
+                            }}
+                          />
+                        </div>
+                      );
                     case 'text':
                       return (
                         <div

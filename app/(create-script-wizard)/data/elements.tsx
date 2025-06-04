@@ -68,6 +68,7 @@ interface NumberTrait extends BaseTrait {
   value?: number;
   min?: number;
   max?: number;
+  units?: string[];
 }
 
 interface CheckboxTrait extends BaseTrait {
@@ -1303,14 +1304,6 @@ export const components: ComponentConfig[] = [
               property: 'background-color',
               type: 'color',
               default: '#4170FF'
-            },
-            {
-              id: 'border-radius',
-              name: 'Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem', 'em'],
-              default: '6px'
             }
           ]
         },
@@ -1417,7 +1410,7 @@ export const components: ComponentConfig[] = [
         align-items: center;
         flex-direction: var(--flex-direction, row);
         align-self: var(--button-align, flex-start);
-        border-radius: var(--border-radius, 6px);
+        border-radius:6px;
         background-color: var(--background-color, #4170FF);
         border-color: var(--active-border-color, #4170FF);
         color: var(--color, #ffffff);
@@ -6746,383 +6739,106 @@ initializeViewDocument(model);
         type: 'number',
         changeProp: true,
         value: 0
+      },
+      {
+        id: 'button-color',
+        name: 'button-color',
+        label: 'Button Background Color',
+        type: 'color',
+        changeProp: true,
+        value: '#3D3AB8'
+      },
+      {
+        id: 'button-border-color',
+        name: 'button-border-color',
+        label: 'Button Border Color',
+        type: 'color',
+        changeProp: true,
+        value: 'transparent'
       }
+      // {
+      //   id: 'button-border-width',
+      //   name: 'button-border-width',
+      //   label: 'Button Border Width',
+      //   type: 'number',
+      //   changeProp: true,
+      //   value: 0,
+      //   min: 0,
+      //   units: ['px']
+      // },
+      // {
+      //   id: 'input-color',
+      //   name: 'input-color',
+      //   label: 'Input Text Color',
+      //   type: 'color',
+      //   changeProp: true,
+      //   value: '#FFFFFF'
+      // },
+      // {
+      //   id: 'input-background',
+      //   name: 'input-background',
+      //   label: 'Input Background Color',
+      //   type: 'color',
+      //   changeProp: true,
+      //   value: '#D9D9D980'
+      // },
+      // {
+      //   id: 'input-border-color',
+      //   name: 'input-border-color',
+      //   label: 'Input Border Color',
+      //   type: 'color',
+      //   changeProp: true,
+      //   value: 'transparent'
+      // },
+      // {
+      //   id: 'input-border-width',
+      //   name: 'input-border-width',
+      //   label: 'Input Border Width',
+      //   type: 'number',
+      //   changeProp: true,
+      //   value: 0,
+      //   min: 0,
+      //   units: ['px']
+      // }
     ],
-    styles: `
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap');
-    .counter-wrapper {
-      width: 188px;
-      min-width: 188px;
-      max-width: 100%;
-      padding: 16px;
-      border-radius: 4px;
-      text-align: center;
-    }
-    .counter-label {
-      display: block;
-      font-size: 16px;
-      font-weight: bold;
-      color: #FFFFFF;
-      margin-bottom: 8px;
-      font-family: 'Montserrat', sans-serif;
-    }
-    .counter-controls {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-    }
-    .counter-value {
-      font-size: 18px;
-      color: #FFFFFF;
-      min-width: 50px;
-      text-align: center;
-      background: #D9D9D980;
-      border-radius: 4px;
-      padding: 10px 18px;
-      font-family: 'Montserrat', sans-serif;
-    }
-    .counter-increment, .counter-decrement {
-      width: 40px;
-      height: 40px;
-      background: var(--button-background, #3D3AB8);
-      border: var(--button-border-width, 0) solid var(--button-border-color, transparent);
-      border-radius: 4px;
-      cursor: pointer;
-      transition: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-  `,
-    script: `
-    function increment({ component }) {
-      if (!component) {
-        console.error('No component provided for increment');
-        return;
-      }
-      const startTrait = component.getTrait('start');
-      const stepTrait = component.getTrait('step');
-      const currentValue = parseFloat(startTrait?.getValue() || '0');
-      const step = parseFloat(stepTrait?.getValue() || '1');
-      const newValue = currentValue + step;
-      if (startTrait) {
-        startTrait.setValue(newValue);
-      }
-      updateCounter(component);
-    }
-
-    function decrement({ component }) {
-      if (!component) {
-        console.error('No component provided for decrement');
-        return;
-      }
-      const startTrait = component.getTrait('start');
-      const stepTrait = component.getTrait('step');
-      const currentValue = parseFloat(startTrait?.getValue() || '0');
-      const step = parseFloat(stepTrait?.getValue() || '1');
-      const newValue = currentValue - step;
-      if (startTrait) {
-        startTrait.setValue(newValue);
-      }
-      updateCounter(component);
-    }
-
-    function updateCounter(model) {
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element found for updateCounter');
-        return;
-      }
-      const wrapper = model.getEl();
-      try {
-        const valueEl = wrapper.querySelector('.counter-value');
-        const incrementBtn = wrapper.querySelector('.counter-increment');
-        const decrementBtn = wrapper.querySelector('.counter-decrement');
-        const startTrait = model.getTrait('start');
-        if (valueEl && startTrait) {
-          valueEl.textContent = startTrait.getValue() || '0';
-        }
-        if (incrementBtn && decrementBtn && editor) {
-          const styleManager = editor.StyleManager;
-          const buttonColorProp = styleManager.getProperty('button-style', 'button-color');
-          const buttonBorderColorProp = styleManager.getProperty('button-style', 'button-border-color');
-          const buttonBorderWidthProp = styleManager.getProperty('button-style', 'button-border-width');
-          if (buttonColorProp) {
-            const bgColor = buttonColorProp.getValue() || '#3D3AB8';
-            incrementBtn.style.setProperty('--button-background', bgColor);
-            decrementBtn.style.setProperty('--button-background', bgColor);
-          }
-          if (buttonBorderColorProp) {
-            const borderColor = buttonBorderColorProp.getValue() || 'transparent';
-            incrementBtn.style.setProperty('--button-border-color', borderColor);
-            decrementBtn.style.setProperty('--button-border-color', borderColor);
-          }
-          if (buttonBorderWidthProp) {
-            const borderWidth = buttonBorderWidthProp.getValue() || '0';
-            incrementBtn.style.setProperty('--button-border-width', \`\${borderWidth}px\`);
-            decrementBtn.style.setProperty('--button-border-width', \`\${borderWidth}px\`);
-          }
-          console.log('Counter styles updated:', {
-            background: buttonColorProp?.getValue(),
-            borderColor: buttonBorderColorProp?.getValue(),
-            borderWidth: buttonBorderWidthProp?.getValue()
-          });
-        }
-      } catch (e) {
-        console.error('Error updating counter:', e);
-      }
-    }
-
-    try {
-      if (model && model.getEl()) {
-        updateCounter(model);
-        const wrapper = model.getEl();
-        const incrementBtn = wrapper.querySelector('.counter-increment');
-        const decrementBtn = wrapper.querySelector('.counter-decrement');
-        if (incrementBtn) {
-          incrementBtn.onclick = () => increment({ component: model });
-        }
-        if (decrementBtn) {
-          decrementBtn.onclick = () => decrement({ component: model });
-        }
-      } else {
-        console.error('Model or element not available for initial render');
-      }
-    } catch (err) {
-      console.error('Error during initial counter render:', err);
-    }
-
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateCounter(model);
-    });
-
-    // Listen to style changes
-    if (editor && editor.StyleManager) {
-      editor.on('style:property:change', (prop) => {
-        console.log('Style property changed:', prop.getName(), prop.getValue());
-        if (['button-color', 'button-border-color', 'button-border-width'].includes(prop.getId())) {
-          updateCounter(model);
-        }
-      });
-    }
-  `,
-    //   script: `
-    //   function increment({ component }) {
-    //     if (!component) {
-    //       console.error('No component provided for increment');
-    //       return;
-    //     }
-    //     const traits = component.getTraits();
-    //     const currentValue = parseFloat(traits.find(t => t.getName() === 'start')?.getValue() || '0');
-    //     const step = parseFloat(traits.find(t => t.getName() === 'step')?.getValue() || '1');
-    //     const newValue = currentValue + step;
-    //     const startTrait = traits.find(t => t.getName() === 'start');
-    //     if (startTrait) {
-    //       startTrait.setValue(newValue);
-    //     }
-    //     updateCounter(component);
-    //   }
-
-    //   function decrement({ component }) {
-    //     if (!component) {
-    //       console.error('No component provided for decrement');
-    //       return;
-    //     }
-    //     const traits = component.getTraits();
-    //     const currentValue = parseFloat(traits.find(t => t.getName() === 'start')?.getValue() || '0');
-    //     const step = parseFloat(traits.find(t => t.getName() === 'step')?.getValue() || '1');
-    //     const newValue = currentValue - step;
-    //     const startTrait = traits.find(t => t.getName() === 'start');
-    //     if (startTrait) {
-    //       startTrait.setValue(newValue);
-    //     }
-    //     updateCounter(component);
-    //   }
-
-    //   function updateCounter(model) {
-    //     if (!model) {
-    //       console.error('No model provided to updateCounter');
-    //       return;
-    //     }
-
-    //     const wrapper = model.getEl();
-    //     if (!wrapper) {
-    //       console.error('No wrapper element found for model');
-    //       return;
-    //     }
-
-    //     const traits = model.getTraits();
-
-    //     try {
-    //       const labelEl = wrapper.querySelector('.counter-label');
-    //       if (labelEl) {
-    //         const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Counter';
-    //         labelEl.textContent = label;
-    //       }
-    //     } catch (e) {
-    //       console.error('Error updating counter label:', e);
-    //     }
-
-    //     try {
-    //       const valueEl = wrapper.querySelector('.counter-value');
-    //       if (valueEl) {
-    //         const value = traits.find(t => t.getName() === 'start')?.getValue() || '0';
-    //         valueEl.textContent = value;
-    //       }
-    //     } catch (e) {
-    //       console.error('Error updating counter value:', e);
-    //     }
-    //   }
-
-    //   try {
-    //       const valueEl = wrapper.querySelector('.counter-value');
-    //       const incrementBtn = wrapper.querySelector('.counter-increment');
-    //       const decrementBtn = wrapper.querySelector('.counter-decrement');
-    //       const startTrait = model.getTrait('start');
-    //       if (valueEl && startTrait) {
-    //         valueEl.textContent = startTrait.getValue() || '0';
-    //       }
-    //       if (incrementBtn && decrementBtn && editor) {
-    //         const styleManager = editor.StyleManager;
-    //         const buttonColorProp = styleManager.getProperty('button-style', 'button-color');
-    //         const buttonBorderColorProp = styleManager.getProperty('button-style', 'button-border-color');
-    //         const buttonBorderWidthProp = styleManager.getProperty('button-style', 'button-border-width');
-    //         if (buttonColorProp) {
-    //           const bgColor = buttonColorProp.getValue() || '#3D3AB8';
-    //           incrementBtn.style.setProperty('--button-background', bgColor);
-    //           decrementBtn.style.setProperty('--button-background', bgColor);
-    //         }
-    //         if (buttonBorderColorProp) {
-    //           const borderColor = buttonBorderColorProp.getValue() || 'transparent';
-    //           incrementBtn.style.setProperty('--button-border-color', borderColor);
-    //           decrementBtn.style.setProperty('--button-border-color', borderColor);
-    //         }
-    //         if (buttonBorderWidthProp) {
-    //           const borderWidth = buttonBorderWidthProp.getValue() || '0';
-    //           incrementBtn.style.setProperty('--button-border-width', \`\${borderWidth}px\`);
-    //           decrementBtn.style.setProperty('--button-border-width', \`\${borderWidth}px\`);
-    //         }
-    //         console.log('Counter styles updated:', {
-    //           background: buttonColorProp?.getValue(),
-    //           borderColor: buttonBorderColorProp?.getValue(),
-    //           borderWidth: buttonBorderWidthProp?.getValue()
-    //         });
-    //       }
-    //     } catch (e) {
-    //       console.error('Error updating counter:', e);
-    //     }
-    //   }
-
-    //   try {
-    //     if (model && model.getEl()) {
-    //       updateCounter(model);
-    //       const wrapper = model.getEl();
-    //       const incrementBtn = wrapper.querySelector('.counter-increment');
-    //       const decrementBtn = wrapper.querySelector('.counter-decrement');
-    //       if (incrementBtn) {
-    //         incrementBtn.onclick = () => increment({ component: model });
-    //       }
-    //       if (decrementBtn) {
-    //         decrementBtn.onclick = () => decrement({ component: model });
-    //                 if (bgColorTrait) {
-    //         buttonEl.style.setProperty('--bg-color', bgColorTrait.getValue() || '#3182ce');
-    //       }
-    //       }
-    //     } else {
-    //       console.error('Model or model element is not available for initial render');
-    //     }
-    //   } catch (err) {
-    //     console.error('Error during initial counter render:', err);
-    //   }
-
-    //   model.on('change', () => {
-    //     updateCounter(model);
-    //   });
-
-    //     if (editor && editor.StyleManager) {
-    //     editor.on('style:property:change', (prop) => {
-    //       console.log('Style property changed:', prop.getName(), prop.getValue());
-    //       if (['button-color', 'button-border-color', 'button-border-width'].includes(prop.getId())) {
-    //         updateCounter(model);
-    //       }
-    //     });
-    // `,
+    styles:
+      "@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap');\n.counter-wrapper {\n  width: 188px;\n  min-width: 188px;\n  max-width: 100%;\n  padding: 16px;\n  border-radius: 4px;\n  text-align: center;\n}\n.counter-label {\n  display: block;\n  font-size: 16px;\n  font-weight: bold;\n  color: #FFFFFF;\n  margin-bottom: 8px;\n  font-family: 'Montserrat', sans-serif;\n}\n.counter-controls {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 8px;\n}\n.counter-value {\n background:#D9D9D980; \n font-size: 18px;\n  min-width: 50px;\n  text-align: center;\n  border-radius: 4px;\n  padding: 10px 18px;\n  font-family: 'Montserrat', sans-serif;\n}\nbutton.counter-increment, button.counter-decrement {\n  width: 40px;\n  height: 40px;\n  border-radius: 4px;\n  cursor: pointer;\n  transition: background-color 0.3s, border-color 0.3s;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}",
+    script:
+      "function increment({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue + step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction decrement({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue - step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction updateCounter(model) {\n  if (!model?.getEl()) {\n    console.warn('No model or wrapper element found for updateCounter');\n    return;\n  }\n  const wrapper = model.getEl();\n  const valueEl = wrapper.querySelector('.counter-value');\n  const startTrait = model.getTrait('start');\n  const buttonColorTrait = model.getTrait('button-color');\n  const buttonBorderColorTrait = model.getTrait('button-border-color');\n  const buttonBorderWidthTrait = model.getTrait('button-border-width');\n  const inputColorTrait = model.getTrait('input-color');\n  const inputBackgroundTrait = model.getTrait('input-background');\n  const inputBorderColorTrait = model.getTrait('input-border-color');\n  const inputBorderWidthTrait = model.getTrait('input-border-width');\n\n  if (valueEl && startTrait) {\n    valueEl.textContent = startTrait.getValue() || '0';\n  }\n\n  // Применение стилей для counter-value\n  if (valueEl) {\n    if (inputColorTrait) valueEl.style.color = inputColorTrait.getValue() || '#FFFFFF';\n    if (inputBackgroundTrait) valueEl.style.backgroundColor = inputBackgroundTrait.getValue() || '#D9D9D980';\n    if (inputBorderColorTrait) valueEl.style.borderColor = inputBorderColorTrait.getValue() || 'transparent';\n    if (inputBorderWidthTrait) valueEl.style.borderWidth = inputBorderWidthTrait.getValue() + 'px' || '0px';\n    valueEl.style.borderStyle = inputBorderWidthTrait && inputBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n    console.log('Applied input styles:', {\n      color: valueEl.style.color,\n      background: valueEl.style.backgroundColor,\n      borderColor: valueEl.style.borderColor,\n      borderWidth: valueEl.style.borderWidth\n    });\n  }\n\n  // Применение стилей для кнопок\n  const incrementBtn = wrapper.querySelector('.counter-increment');\n  const decrementBtn = wrapper.querySelector('.counter-decrement');\n  if (incrementBtn && decrementBtn) {\n    if (buttonColorTrait) {\n      incrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n      decrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n    }\n    if (buttonBorderColorTrait) {\n      incrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n      decrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n    }\n    if (buttonBorderWidthTrait) {\n      incrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      decrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      incrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n      decrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n    }\n    console.log('Applied button styles:', {\n      background: incrementBtn.style.backgroundColor,\n      borderColor: incrementBtn.style.borderColor,\n      borderWidth: incrementBtn.style.borderWidth\n    });\n  }\n\n  // Отладка StyleManager\n  if (editor?.StyleManager) {\n    const buttonColorProp = editor.StyleManager.getProperty('button-style', 'button-color');\n    console.log('Button color from StyleManager:', buttonColorProp?.getValue());\n  }\n}\n\ntry {\n  if (model?.getEl()) {\n    console.log('Initializing Counter component');\n    updateCounter(model);\n    const wrapper = model.getEl();\n    const incrementBtn = wrapper.querySelector('.counter-increment');\n    const decrementBtn = wrapper.querySelector('.counter-decrement');\n    if (incrementBtn) {\n      incrementBtn.onclick = () => increment({ component: model });\n    }\n    if (decrementBtn) {\n      decrementBtn.onclick = () => decrement({ component: model });\n    }\n  }\n} catch (err) {\n  console.error('Error during initial counter render:', err);\n}\n\nmodel.on('change', () => updateCounter(model));\n\n['button-color', 'button-border-color', 'button-border-width', 'input-color', 'input-background', 'input-border-color', 'input-border-width'].forEach(trait => {\n  model.on(`change:${trait}`, () => {\n    console.log(`${trait} changed`);\n    updateCounter(model);\n  });\n});\n\nif (editor?.StyleManager) {\n  editor.on('style:property:change', (prop) => {\n    if (prop.getId() === 'button-color') {\n      updateCounter(model);\n    }\n  });\n}",
     styleConfig: {
       sectors: [
-        {
-          id: 'input-style',
-          name: 'Input Style',
-          open: true,
-          properties: [
-            {
-              id: 'input-color',
-              name: 'Color',
-              property: 'color',
-              type: 'color',
-              default: '#FFFFFF',
-              selector: '.counter-value'
-            },
-            {
-              id: 'input-border-color',
-              name: 'Border Color',
-              property: 'border-color',
-              type: 'color',
-              default: 'transparent',
-              selector: '.counter-value'
-            },
-            {
-              id: 'gap-x',
-              name: 'Gap X',
-              property: 'gap',
-              type: 'number',
-              units: ['px'],
-              default: 8,
-              selector: '.counter-controls'
-            },
-            {
-              id: 'input-border-width',
-              name: 'Border Width',
-              property: 'border-width',
-              type: 'number',
-              units: ['px'],
-              default: 0,
-              selector: '.counter-value'
-            }
-          ]
-        },
-        {
-          id: 'button-style',
-          name: 'Button Style',
-          open: false,
-          properties: [
-            {
-              id: 'button-color',
-              name: 'Color',
-              property: 'background',
-              type: 'color',
-              default: '#3D3AB8',
-              selector: '.counter-increment, .counter-decrement'
-            },
-            {
-              id: 'button-border-color',
-              name: 'Border Color',
-              property: 'border-color',
-              type: 'color',
-              default: 'transparent',
-              selector: '.counter-increment, .counter-decrement'
-            },
-            {
-              id: 'button-border-width',
-              name: 'Border Width',
-              property: 'border-width',
-              type: 'number',
-              units: ['px'],
-              default: 0,
-              selector: '.counter-increment, .counter-decrement'
-            }
-          ]
-        },
+        // {
+        //   id: 'button-style',
+        //   name: 'Button Style',
+        //   open: false,
+        //   properties: [
+        //     {
+        //       id: 'button-color',
+        //       name: 'Background Color',
+        //       property: 'background-color',
+        //       type: 'color',
+        //       default: '#3D3AB8',
+        //       selector: 'button.counter-increment, button.counter-decrement'
+        //     },
+        //     {
+        //       id: 'button-border-color',
+        //       name: 'Border Color',
+        //       property: 'border-color',
+        //       type: 'color',
+        //       default: 'transparent',
+        //       selector: 'button.counter-increment, button.counter-decrement'
+        //     },
+        //     {
+        //       id: 'button-border-width',
+        //       name: 'Border Width',
+        //       property: 'border-width',
+        //       type: 'number',
+        //       units: ['px'],
+        //       default: 0,
+        //       selector: 'button.counter-increment, button.counter-decrement'
+        //     }
+        //   ]
+        // },
         {
           id: 'box-dimension',
           name: 'Box Dimension',
@@ -7143,7 +6859,7 @@ initializeViewDocument(model);
               property: 'height',
               type: 'number',
               units: ['px', '%'],
-              default: 'auto',
+              default: 'fit-content',
               selector: '.counter-wrapper'
             }
           ]
@@ -7168,7 +6884,7 @@ initializeViewDocument(model);
               property: 'height',
               type: 'number',
               units: ['px', '%'],
-              default: 'auto',
+              default: 'fit-content',
               selector: '.counter-wrapper'
             },
             {
@@ -7186,7 +6902,7 @@ initializeViewDocument(model);
               property: 'min-height',
               type: 'number',
               units: ['px', '%'],
-              default: 0,
+              default: '34px',
               selector: '.counter-wrapper'
             },
             {
@@ -7204,7 +6920,7 @@ initializeViewDocument(model);
               property: 'max-height',
               type: 'number',
               units: ['px', '%'],
-              default: 'none',
+              default: 'auto',
               selector: '.counter-wrapper'
             }
           ]
@@ -7221,14 +6937,6 @@ initializeViewDocument(model);
               type: 'number',
               units: ['px', 'rem', 'em'],
               default: 18,
-              selector: '.counter-value'
-            },
-            {
-              id: 'form-color',
-              name: 'Color',
-              property: 'color',
-              type: 'color',
-              default: '#FFFFFF',
               selector: '.counter-value'
             }
           ]
@@ -13760,124 +13468,186 @@ const commandConfigs = {
 
 // const applyInitialStyles = (model, styleConfig) => {
 //   if (!styleConfig?.sectors) return;
-//   console.log('New applyInitialStyles loaded');
 
-//   const stylesBySelector = {};
+//   if (model.get('type') === 'counter') {
+//     // Обработка для компонента Counter
+//     const stylesBySelector = {};
 
-//   styleConfig.sectors.forEach((sector) => {
-//     sector.properties.forEach((prop) => {
-//       if (prop.default !== undefined) {
-//         let value = prop.default;
-//         if (prop.type === 'number' && prop.units) {
-//           const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
-//           if (match && match[1] && !match[2]) {
-//             value = `${match[1]}${prop.units[0] || ''}`;
+//     // Группируем стили по селекторам
+//     styleConfig.sectors.forEach((sector) => {
+//       sector.properties.forEach((prop) => {
+//         if (prop.default !== undefined) {
+//           let value = prop.default;
+//           if (prop.type === 'number' && prop.units) {
+//             const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
+//             if (match && match[1] && !match[2]) {
+//               value = `${match[1]}${prop.units[0] || ''}`;
+//             }
 //           }
+//           const selector = prop.selector || '.counter-wrapper';
+//           if (!stylesBySelector[selector]) {
+//             stylesBySelector[selector] = {};
+//           }
+//           stylesBySelector[selector][prop.property] = value;
 //         }
-//         const selector = prop.selector || ':root';
-//         if (!stylesBySelector[selector]) {
-//           stylesBySelector[selector] = {};
-//         }
-//         stylesBySelector[selector][prop.property] = value;
-//       }
+//       });
 //     });
-//   });
 
-//   const applyStyles = () => {
-//     let allFound = true;
+//     // Применяем стили
 //     Object.entries(stylesBySelector).forEach(([selector, styles]) => {
-//       console.log(
-//         `Applying styles to "${selector}" in ${model.get('type')}:`,
-//         styles
-//       );
-//       if (
-//         selector === ':root' ||
-//         (selector === '.counter-wrapper' && model.get('type') === 'counter')
-//       ) {
+//       if (selector === '.counter-wrapper') {
+//         // Применяем стили к корневому элементу
 //         model.addStyle(styles);
-//         console.log(`Applied styles to root/counter-wrapper:`, styles);
 //       } else {
+//         // Применяем стили к дочерним компонентам
 //         const selectors = selector.split(',').map((s) => s.trim());
 //         selectors.forEach((sel) => {
 //           const components = model.find(sel);
 //           if (components.length > 0) {
 //             components.forEach((comp) => {
-//               console.log(
-//                 `Setting styles for component with selector "${sel}":`,
-//                 styles
-//               );
 //               comp.setStyle({ ...comp.getStyle(), ...styles });
-//               // Принудительно обновляем DOM
-//               if (comp.getEl()) {
-//                 Object.entries(styles).forEach(([prop, val]) => {
-//                   comp.getEl().style[
-//                     prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)
-//                   ] = val;
-//                 });
-//               }
 //             });
 //           } else {
-//             console.warn(
-//               `No components found for selector "${sel}" in ${model.get('type')}`
-//             );
-//             allFound = false;
-//             // Резервный CSS
-//             let cssRule = `${sel} { `;
-//             Object.entries(styles).forEach(([prop, val]) => {
-//               cssRule += `${prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}: ${val}; `;
-//             });
-//             cssRule += '}';
-//             model.addStyle(cssRule);
+//             // Если компоненты не найдены, применяем стили через DOM
+//             const elements = model.getEl()?.querySelectorAll(sel);
+//             if (elements?.length) {
+//               elements.forEach((el) => {
+//                 Object.entries(styles).forEach(([prop, value]) => {
+//                   el.style.setProperty(
+//                     prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`),
+//                     value
+//                   );
+//                 });
+//               });
+//             } else {
+//               // Резервное CSS-правило
+//               let cssRule = `${sel} { `;
+//               Object.entries(styles).forEach(([prop, value]) => {
+//                 cssRule += `${prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}: ${value}; `;
+//               });
+//               cssRule += '}';
+//               model.addStyle(cssRule);
+//             }
 //           }
 //         });
 //       }
 //     });
-//     return allFound;
-//   };
-
-//   const tryApplyStyles = (attempt = 1, maxAttempts = 5) => {
-//     if (attempt > maxAttempts) {
-//       console.error(
-//         `Failed to apply styles for ${model.get('type')} after ${maxAttempts} attempts`
-//       );
-//       return;
-//     }
-//     if (model.getEl()) {
-//       console.log(`Attempt ${attempt}: DOM ready, applying styles`);
-//       const allFound = applyStyles();
-//       if (!allFound) {
-//         console.log(
-//           `Some components not found, retrying in 100ms (attempt ${attempt + 1})`
-//         );
-//         setTimeout(() => tryApplyStyles(attempt + 1, maxAttempts), 100);
-//       }
-//     } else {
-//       console.log(`Attempt ${attempt}: DOM not ready, retrying in 100ms`);
-//       setTimeout(() => tryApplyStyles(attempt + 1, maxAttempts), 100);
-//     }
-//   };
-
-//   tryApplyStyles();
+//   } else {
+//     // Исходная логика для других компонентов
+//     const styles = {};
+//     styleConfig.sectors.forEach((sector) => {
+//       sector.properties.forEach((prop) => {
+//         if (prop.default) {
+//           let value = prop.default;
+//           if (prop.type === 'number' && prop.units) {
+//             const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
+//             if (match && match[1] && !match[2]) {
+//               value = `${match[1]}${prop.units[0] || ''}`;
+//             }
+//           }
+//           styles[prop.property] = value;
+//         }
+//       });
+//     });
+//     model.addStyle(styles);
+//   }
 // };
 
-// Утилита для выполнения скрипта
 const applyInitialStyles = (model, styleConfig) => {
-  if (!styleConfig?.sectors) return;
-  const styles = {};
-  styleConfig.sectors.forEach((sector) => {
-    sector.properties.forEach((prop) => {
-      if (prop.default) {
-        let value = prop.default;
-        if (prop.type === 'number' && prop.units) {
-          const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
-          if (match && match[1] && !match[2])
-            value = `${match[1]}${prop.units[0] || ''}`;
+  if (!styleConfig?.sectors) {
+    console.warn('No styleConfig sectors found for model:', model.get('type'));
+    return;
+  }
+
+  if (model.get('type') === 'counter') {
+    console.log('Processing styles for Counter component');
+    const stylesBySelector = {};
+
+    // Группируем стили по селекторам
+    styleConfig.sectors.forEach((sector) => {
+      sector.properties.forEach((prop) => {
+        if (prop.default !== undefined) {
+          let value = prop.default;
+          if (prop.type === 'number' && prop.units) {
+            const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
+            if (match && match[1] && !match[2]) {
+              value = `${match[1]}${prop.units[0] || ''}`;
+            }
+          }
+          const selector = prop.selector || '.counter-wrapper';
+          if (!stylesBySelector[selector]) {
+            stylesBySelector[selector] = {};
+          }
+          stylesBySelector[selector][prop.property] = value;
         }
-        styles[prop.property] = value;
+      });
+    });
+
+    console.log('Styles by selector:', stylesBySelector);
+
+    // Применяем стили
+    Object.entries(stylesBySelector).forEach(([selector, styles]) => {
+      console.log(`Applying styles to "${selector}":`, styles);
+      if (selector === '.counter-wrapper') {
+        model.addStyle(styles);
+        console.log('Applied styles to .counter-wrapper');
+      } else {
+        const selectors = selector.split(',').map((s) => s.trim());
+        selectors.forEach((sel) => {
+          const components = model.find(sel);
+          if (components.length > 0) {
+            components.forEach((comp) => {
+              comp.setStyle({ ...comp.getStyle(), ...styles });
+              console.log(`Applied styles to component "${sel}"`);
+            });
+          } else {
+            console.warn(`No components found for selector "${sel}"`);
+            const elements = model.getEl()?.querySelectorAll(sel);
+            if (elements?.length) {
+              elements.forEach((el) => {
+                Object.entries(styles).forEach(([prop, value]) => {
+                  el.style.setProperty(
+                    prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`),
+                    value
+                  );
+                });
+              });
+              console.log(`Applied styles to DOM elements "${sel}"`);
+            } else {
+              let cssRule = `${sel} { `;
+              Object.entries(styles).forEach(([prop, value]) => {
+                cssRule += `${prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}: ${value}; `;
+              });
+              cssRule += '}';
+              model.addStyle(cssRule);
+              console.log(`Added CSS rule for "${sel}"`);
+            }
+          }
+        });
       }
     });
-  });
-  model.addStyle(styles);
+  } else {
+    console.log(
+      `Processing styles for non-Counter component: ${model.get('type')}`
+    );
+    const styles = {};
+    styleConfig.sectors.forEach((sector) => {
+      sector.properties.forEach((prop) => {
+        if (prop.default) {
+          let value = prop.default;
+          if (prop.type === 'number' && prop.units) {
+            const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
+            if (match && match[1] && !match[2]) {
+              value = `${match[1]}${prop.units[0] || ''}`;
+            }
+          }
+          styles[prop.property] = value;
+        }
+      });
+    });
+    model.addStyle(styles);
+    console.log('Applied styles to root element for non-Counter:', styles);
+  }
 };
 
 const executeScript = (model, script, context = model.view.el) => {
@@ -13893,26 +13663,14 @@ const executeScript = (model, script, context = model.view.el) => {
 export function registerComponents(editor) {
   const registeredTypes = new Set();
 
-  editor.Components.addType('counter-controls', {
-    model: {
-      defaults: {
-        type: 'counter-controls',
-        tagName: 'div',
-        attributes: { class: 'counter-controls flex items-center space-x-2' },
-        draggable: false,
-        droppable: false,
-        selectable: true
-      }
-    }
-  });
-
   editor.Components.addType('counter-value', {
+    isComponent: (el) =>
+      el.tagName === 'SPAN' && el.classList.contains('counter-value'),
     model: {
       defaults: {
         type: 'counter-value',
         tagName: 'span',
-        attributes: { class: 'counter-value text-lg font-semibold' },
-        content: '0',
+        attributes: { class: 'counter-value' },
         draggable: false,
         droppable: false,
         selectable: true
@@ -13921,13 +13679,13 @@ export function registerComponents(editor) {
   });
 
   editor.Components.addType('counter-increment', {
+    isComponent: (el) =>
+      el.tagName === 'BUTTON' && el.classList.contains('counter-increment'),
     model: {
       defaults: {
         type: 'counter-increment',
         tagName: 'button',
         attributes: { class: 'counter-increment', 'data-action': 'increment' },
-        content:
-          '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4.5V19.5M19.5 12H4.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         draggable: false,
         droppable: false,
         selectable: true
@@ -13936,15 +13694,30 @@ export function registerComponents(editor) {
   });
 
   editor.Components.addType('counter-decrement', {
+    isComponent: (el) =>
+      el.tagName === 'BUTTON' && el.classList.contains('counter-decrement'),
     model: {
       defaults: {
         type: 'counter-decrement',
         tagName: 'button',
         attributes: { class: 'counter-decrement', 'data-action': 'decrement' },
-        content:
-          '<svg width="17" height="2" viewBox="0 0 17 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1H16" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         draggable: false,
         droppable: false,
+        selectable: true
+      }
+    }
+  });
+
+  editor.Components.addType('counter-controls', {
+    isComponent: (el) =>
+      el.tagName === 'DIV' && el.classList.contains('counter-controls'),
+    model: {
+      defaults: {
+        type: 'counter-controls',
+        tagName: 'div',
+        attributes: { class: 'counter-controls flex items-center space-x-2' },
+        draggable: false,
+        droppable: true,
         selectable: true
       }
     }
