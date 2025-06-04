@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { StorageTable } from "@/src/components/Dashboards/StorageTable/StorageTable";
-import { databaseAPI } from "@/src/store/api/databaseAPI";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import WidgetTable from "@/src/components/Dashboards/WidgetTable/WidgetTable";
 import { Box, Stack, Paper, Button } from "@mui/material";
@@ -16,30 +15,12 @@ export const EditWidgetData: React.FC<any> = () => {
   const [draggedItem, setDraggedItem] = useState<any | null>(null);
   const [openMenu, setOpenMenu] = useState<boolean>(false);
 
-  const { data: tableData } = databaseAPI.useGetTableDataQuery(
-    {
-      databaseId: currentStorage?.databaseId as string,
-      storageId: currentStorage?.id as string,
-    },
-    {
-      skip: !currentStorage,
-    },
-  );
-
-  // Логирование для отладки
-  useEffect(() => {
-    console.log("EditWidgetData - currentStorage:", currentStorage);
-    console.log("EditWidgetData - targetWidget:", targetWidget);
-  }, [currentStorage, targetWidget]);
-
-  // Функция для сохранения данных
   const handleSaveData = async () => {
     if (targetWidget && widgetTemplateMappings?.length) {
       const widgetTemplateDraftId = widgetTemplateMappings[0]?.draftId;
       if (widgetTemplateDraftId) {
         await publishWidgetTemplateDraft(widgetTemplateDraftId);
         dispatch(dashboardActions.setView("DASHBOARD"));
-        console.log("Data saved for widget:", targetWidget.id);
       }
     }
   };
@@ -47,14 +28,7 @@ export const EditWidgetData: React.FC<any> = () => {
   const handleBack = () => {
     dispatch(dashboardActions.setView("DASHBOARD"));
     dispatch(dashboardActions.setCurrentStorage(null));
-    console.log("Returned to GRID view");
   };
-
-  useEffect(() => {
-    console.log("EditWidgetData - currentStorage:", currentStorage);
-    console.log("EditWidgetData - targetWidget:", targetWidget);
-    console.log("EditWidgetData - view:", view);
-  }, [currentStorage, targetWidget, view]);
 
   return (
     <Stack direction="row" height="100%" gap={1} sx={{ zIndex: 1000 }}>

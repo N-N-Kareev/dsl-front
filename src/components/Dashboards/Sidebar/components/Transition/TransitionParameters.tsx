@@ -1,16 +1,12 @@
 "use client";
 
-import { PlusIcon } from "@/assets/icons";
 import ComponentRepo from "@/public/icons/ComponentRepo.icon";
-import { CrossIcon } from "@/public/icons/Cross.icon";
 import CrossWithBorder from "@/public/icons/CrossWithBorder.icon";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { getMappingsWidgetDraft } from "@/src/requests/Mapping/getMappingsWidgetDraft";
 import { getMetaDescriptionBdRequest } from "@/src/requests/Mapping/getMetaDescriptionBdRequest";
-import { getDashboardDraftParametersAction } from "@/src/store/actions/getDashboardDraftParametersAction";
 import { appActions } from "@/src/store/slices/app.slice";
 import { store } from "@/src/store/store";
-import { LightBlueIconButton } from "@/src/styles/muiButtonStyles";
 import {
   BigGreyButton,
   BigLightBlueButton,
@@ -21,9 +17,9 @@ import { Box, Stack } from "@mui/system";
 import React, { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { OptionType, Select } from "@/src/components/UI/Select/Select";
-import { deleteDashboardDraftParametersAction } from "@/src/store/actions/deleteDashboardDraftParametersAction";
 import { WidgetDraftComponent } from "@/src/store/slices/dashboard.slice";
 import { updatingTransmittedParametersRequest } from "@/src/requests/Dashboard/updatingTransmittedParametersRequest";
+import { getDashboardParametersAction } from "@/src/store/actions/Dashboard/getDashboardParametersAction";
 
 const TransitionParameters = ({
   activeComponent,
@@ -38,15 +34,14 @@ const TransitionParameters = ({
 }) => {
   const dispatch = useDispatch();
 
-  const { dashboardDraftParameters } = useAppSelector(
-    (state) => state.dashboard,
-  );
+  const { dashboardParameters } = useAppSelector((state) => state.dashboard);
 
   const { toolbar } = useAppSelector((state) => state.common);
 
   useEffect(() => {
     if (activePageId) {
-      store.dispatch(getDashboardDraftParametersAction(activePageId));
+      // store.dispatch(getDashboardDraftParametersAction(activePageId));
+      store.dispatch(getDashboardParametersAction(activePageId));
     }
   }, [activePageId]);
 
@@ -99,44 +94,21 @@ const TransitionParameters = ({
   };
 
   const [parameters, setParameters] = useState(
-    dashboardDraftParameters?.content || [],
+    dashboardParameters?.content || [],
   );
 
   const parametersForRequest = parameters.map((param) => ({
-    dashboardParameterId: param.sourceId,
-    columnName: columnSelections[param.sourceId]?.value || "",
+    dashboardParameterId: param.id,
+    columnName: columnSelections[param.id]?.value || "",
   }));
 
   useEffect(() => {
-    if (dashboardDraftParameters?.content) {
-      setParameters(dashboardDraftParameters.content);
+    if (dashboardParameters?.content) {
+      setParameters(dashboardParameters.content);
     }
-  }, [dashboardDraftParameters?.content]);
+  }, [dashboardParameters?.content]);
 
   const saveParameters = async () => {
-    // if (!dashboardDraftParameters) {
-    //   console.log("parameterNameOnly", parameterNameOnly);
-    //   if (tempDashboard?.draftId && parameterNameOnly.length > 0) {
-    //     console.log("dashboardDraftId && parameterNameOnly.length > 0");
-    //     store.dispatch(
-    //       createDashboardDraftParametersAction(
-    //         tempDashboard?.draftId,
-    //         parameterNameOnly,
-    //       ),
-    //     );
-    //     return;
-    //   }
-    // } else {
-    //   console.log("save many");
-    //   const items = parameters
-    //     .filter((parameter) => parameter.name.trim().length > 0)
-    //     .map((parameter) => ({ name: parameter.name }));
-    //   if (tempDashboard?.draftId) {
-    //     store.dispatch(
-    //       updateDashboardDraftParametersAction(tempDashboard?.draftId, items),
-    //     );
-    //   }
-    // }
     if (
       toolbar.settings?.widgetId &&
       activeComponent?.componentId &&
@@ -162,21 +134,6 @@ const TransitionParameters = ({
         );
       }
     }
-  };
-
-  const addParameter = () => {
-    // if (tempDashboard?.draftId && dashboard?.id) {
-    //   store.dispatch(
-    //     createDashboardDraftParametersAction(
-    //       tempDashboard?.draftId,
-    //       `Key ${parameters.length + 1}`,
-    //     ),
-    //   );
-    // }
-  };
-
-  const deleteParameter = (parameterDraftId: string) => {
-    store.dispatch(deleteDashboardDraftParametersAction(parameterDraftId));
   };
 
   return (
@@ -219,30 +176,20 @@ const TransitionParameters = ({
           </Stack>
           <Box
             sx={{
-              width: "188px",
+              width: "100%",
             }}
           >
             <Select
               label=""
-              onChange={(option) =>
-                onColumnNameChange(parameter.sourceId, option)
-              }
+              onChange={(option) => onColumnNameChange(parameter.id, option)}
               options={columnNames}
-              activeOption={columnSelections[parameter.sourceId] || undefined}
+              activeOption={columnSelections[parameter.id] || undefined}
               size="sm"
               placeholder="Select column"
             />
           </Box>
-          <LightBlueIconButton
-            onClick={() => deleteParameter(parameter.draftId)}
-          >
-            <CrossIcon />
-          </LightBlueIconButton>
         </Stack>
       ))}
-      <LightBlueIconButton onClick={addParameter}>
-        <PlusIcon color="white" />
-      </LightBlueIconButton>
       <Stack direction="row" justifyContent="end" gap="10px">
         <BigGreyButton onClick={back}>
           <TypographyMontserrat500 fontSize="16px">
