@@ -7112,6 +7112,7 @@ initializeViewDocument(model);
     }
     .password-input {
       width: 100%;
+      height: 48px;
       padding: 0 44px 0 16px;
       border: none;
       border-radius: 6px;
@@ -7119,7 +7120,6 @@ initializeViewDocument(model);
       color: #FFFFFF;
       font-family: 'Montserrat', sans-serif;
       box-sizing: border-box;
-      height: 34px;
     }
     .password-input:focus {
       outline: none;
@@ -7129,7 +7129,7 @@ initializeViewDocument(model);
     .password-toggle {
       position: absolute;
       right: 10px;
-      top: 17px;
+      top: 24px;
       transform: translateY(-50%);
       background: none;
       border: none;
@@ -7697,6 +7697,7 @@ initializeViewDocument(model);
   //       ]
   //     }
   //   },
+
   {
     id: 'email',
     type: 'email',
@@ -7704,13 +7705,8 @@ initializeViewDocument(model);
     category: 'Form',
     content: {
       tagName: 'div',
-      attributes: { class: 'email-wrapper' },
+      attributes: { class: 'email-input-container' },
       components: [
-        {
-          tagName: 'label',
-          attributes: { class: 'email-label', for: 'email-input' },
-          content: 'Email'
-        },
         {
           tagName: 'input',
           attributes: {
@@ -7719,23 +7715,30 @@ initializeViewDocument(model);
             id: 'email-input',
             placeholder: 'Enter email'
           }
+        },
+        {
+          tagName: 'button',
+          attributes: {
+            type: 'button',
+            class: 'email-toggle'
+          },
+          components: [
+            {
+              tagName: 'img',
+              attributes: {
+                class: 'email-toggle-icon',
+                src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAyNCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMiAxNC45Njg4TDAgNC4zNzg3OFYxOEgyNFY0LjM3ODc4TDEyIDE0Ljk2ODhaTTEyLjAwMTIgMTEuNzc0NEwwIDEuMTc3MjJWMEgyNFYxLjE3NzIyTDEyLjAwMTIgMTEuNzc0NFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg=='
+              }
+            }
+          ]
         }
       ]
     },
     block: true,
     icon: `<svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M12 14.9688L0 4.37878V18H24V4.37878L12 14.9688ZM12.0012 11.7744L0 1.17722V0H24V1.17722L12.0012 11.7744Z" fill="white"/>
-</svg>
-`,
+</svg>`,
     traits: [
-      {
-        id: 'label',
-        name: 'label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Email'
-      },
       {
         id: 'placeholder',
         name: 'placeholder',
@@ -7751,75 +7754,664 @@ initializeViewDocument(model);
         type: 'checkbox',
         changeProp: true,
         value: false
+      },
+      {
+        id: 'showIcon',
+        name: 'showIcon',
+        label: 'Show Icon',
+        type: 'checkbox',
+        changeProp: true,
+        value: true
+      },
+      {
+        id: 'selectImage',
+        name: 'selectImage',
+        label: 'Select Icon',
+        type: 'select-icon',
+        changeProp: true,
+        value:
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAyNCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMiAxNC45Njg4TDAgNC4zNzg3OFYxOEgyNFY0LjM3ODc4TDEyIDE0Ljk2ODhaTTEyLjAwMTIgMTEuNzc0NEwwIDEuMTc3MjJWMEgyNFYxLjE3NzIyTDEyLjAwMTIgMTEuNzc0NFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg=='
       }
     ],
     styles: `
-      .email-wrapper {
-        max-width: 300px;
-        padding: 16px;
-        background-color: #f7fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 4px;
-        text-align: left;
-      }
-      .email-label {
-        display: block;
-        font-size: 14px;
-        font-weight: bold;
-        color: #1a202c;
-        margin-bottom: 8px;
-      }
-      .email-input {
-        width: 100%;
-        padding: 8px;
-        font-size: 14px;
-        border: 1px solid #e2e8f0;
-        border-radius: 4px;
-        outline: none;
-        transition: border-color 0.2s;
-      }
-      .email-input:focus {
-        border-color: #3182ce;
-      }
-    `,
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+    .email-input-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 365px;
+      height: auto;
+      min-height: unset;
+      overflow: visible;
+    }
+    .email-input {
+      width: 100%;
+      flex: 1;
+      padding: 0 44px 0 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      color: #FFFFFF;
+      font-family: 'Montserrat', sans-serif;
+      background: #FFFFFF1A;
+      box-sizing: border-box;
+      height: 48px;
+    }
+    .email-input:focus {
+      outline: none;
+      border-color: #3182ce;
+      box-shadow: 0 0 0 2px #FFFFFF1A;
+    }
+    .email-toggle {
+      position: absolute;
+      right: 10px;
+      top: 24px;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: inline-block;
+    }
+    .email-toggle-icon {
+      width: 24px;
+      height: 18px;
+      object-fit: contain;
+    }
+    .email-toggle:hover {
+      opacity: 0.8;
+    }
+  `,
     script: `
-      function updateEmailField(model) {
-        console.log('updateEmailField called:', model.changed);
-        if (!model || !model.getEl()) {
-          console.error('No model or wrapper element');
-          return;
+  function updateEmailField(model) {
+  console.log('updateEmailField called:', model.changed);
+  if (!model || !model.getEl()) {
+    console.error('No model or wrapper element found');
+    return;
+  }
+
+  const container = model.getEl();
+  const traits = model.getTraits();
+
+  try {
+    // Update input field
+    const inputEl = container.querySelector('.email-input');
+    if (inputEl) {
+      const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter email';
+      const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
+      inputEl.placeholder = placeholder;
+      inputEl.required = required;
+      console.log('Input updated: placeholder=', placeholder, 'required=', required);
+    } else {
+      console.error('Input element (.email-input) not found');
+    }
+
+    // Update toggle button
+    const toggleEl = container.querySelector('.email-toggle');
+    if (toggleEl) {
+      // Try getting showIcon directly from model
+      const showIcon = model.get('showIcon') !== undefined ? model.get('showIcon') : (traits.find(t => t.getName() === 'showIcon')?.getValue() || false);
+      console.log('showIcon value from model:', showIcon);
+      console.log('showIcon value from traits:', traits.find(t => t.getName() === 'showIcon')?.getValue());
+      
+      // Apply display style
+      toggleEl.style.display = showIcon ? 'inline-block' : 'none';
+      console.log('Toggle display set to:', toggleEl.style.display);
+
+      const iconEl = toggleEl.querySelector('.email-toggle-icon');
+      const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+      if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
+        const src = selectImageTrait.getValue();
+        if (typeof src === 'string' && src.startsWith('data:image')) {
+          iconEl.src = src;
+          console.log('Icon updated with data URL:', src);
+        } else {
+          console.error('Invalid image source:', src);
         }
-        const wrapper = model.getEl();
-        const traits = model.getTraits();
-        try {
-          const labelEl = wrapper.querySelector('.email-label');
-          if (labelEl) {
-            const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Email';
-            labelEl.textContent = label;
-          }
-          const inputEl = wrapper.querySelector('.email-input');
-          if (inputEl) {
-            const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter email';
-            const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-            inputEl.placeholder = placeholder;
-            inputEl.required = required;
-          }
-        } catch (e) {
-          console.error('Error updating email field:', e);
-        }
-      }
-      if (model && model.getEl()) {
-        updateEmailField(model);
       } else {
-        console.error('Model or element not available');
+        console.error('Icon element (.email-toggle-icon) or selectImage trait not found');
       }
-      model.on('change', () => {
-        console.log('Model changed:', model.changed);
-        updateEmailField(model);
-      });
-    `,
-    styleConfig: { sectors: [] }
+    } else {
+      console.error('Toggle element (.email-toggle) not found');
+    }
+
+    // Update styles from model
+    const styles = model.getStyle() || {};
+    const defaultStyles = {
+      'border-color': 'transparent',
+      'background-color': '#FFFFFF1A',
+      'border-width': '0px',
+      'font-size': '16px',
+      'color': '#FFFFFF'
+    };
+    Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+      inputEl.style.setProperty(prop, styles[prop] || fallback);
+    });
+  } catch (e) {
+    console.error('Error updating email field:', e);
+  }
+}
+
+if (model && model.getEl()) {
+  updateEmailField(model);
+} else {
+  console.error('Model or element not available');
+}
+
+model.on('change:placeholder change:required change:showIcon change:selectImage', () => {
+  console.log('Model changed:', model.changed);
+  console.log('Current showIcon value:', model.get('showIcon'));
+  updateEmailField(model);
+});
+model.on('change:style', () => {
+  console.log('Style changed, updating email field');
+  updateEmailField(model);
+});`,
+    //   script: `
+    //   function updateEmailField(model) {
+    //     console.log('updateEmailField called:', model.changed);
+    //     if (!model || !model.getEl()) {
+    //       console.error('No model or wrapper element');
+    //       return;
+    //     }
+
+    //     const container = model.getEl();
+    //     const traits = model.getTraits();
+
+    //     try {
+    //       // Update input field
+    //       const inputEl = container.querySelector('.email-input');
+    //       if (inputEl) {
+    //         const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter email';
+    //         const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
+    //         inputEl.placeholder = placeholder;
+    //         inputEl.required = required;
+    //         console.log('Input updated - placeholder:', placeholder, 'required:', required);
+    //       } else {
+    //         console.error('Input element (.email-input) not found');
+    //       }
+
+    //       // Update toggle button
+    //       const toggleEl = container.querySelector('.email-toggle');
+    //       if (toggleEl) {
+    //         const showIcon = traits.find(t => t.getName() === 'showIcon')?.getValue() || true;
+    //         console.log('showIcon value:', showIcon);
+    //         toggleEl.style.display = showIcon ? 'inline-block' : 'none';
+
+    //         const iconEl = toggleEl.querySelector('.email-toggle-icon');
+    //         const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+    //         if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
+    //           const src = selectImageTrait.getValue();
+    //           if (typeof src === 'string' && src.startsWith('data:image')) {
+    //             iconEl.src = src;
+    //             console.log('Icon updated with data URL:', src);
+    //           } else {
+    //             console.error('Invalid image source:', src);
+    //           }
+    //         } else {
+    //           console.error('Icon element (.email-toggle-icon) or selectImage trait not found');
+    //         }
+    //       } else {
+    //         console.error('Toggle element (.email-toggle) not found');
+    //       }
+
+    //       // Update styles from model
+    //       const styles = model.getStyle() || {};
+    //       const defaultStyles = {
+    //         'border-color': 'transparent',
+    //         'background-color': '#FFFFFF1A',
+    //         'border-width': '0px',
+    //         'font-size': '16px',
+    //         'color': '#FFFFFF'
+    //       };
+    //       Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+    //         inputEl.style.setProperty(prop, styles[prop] || fallback);
+    //       });
+    //     } catch (e) {
+    //       console.error('Error updating email field:', e);
+    //     }
+    //   }
+
+    //   if (model && model.getEl()) {
+    //     updateEmailField(model);
+    //   } else {
+    //     console.error('Model or element not available');
+    //   }
+
+    //   model.on('change:placeholder change:required change:showIcon change:selectImage', () => {
+    //     console.log('Model changed:', model.changed);
+    //     updateEmailField(model);
+    //   });
+    //   model.on('change:style', () => updateEmailField(model));
+    // `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 365,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              default: 'fit-content',
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              default: '48px',
+              units: ['px', '%', 'vh']
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 365,
+              units: ['px', '%', 'vw']
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            }
+          ]
+        },
+        {
+          id: 'style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: 'transparent'
+            },
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#FFFFFF1A'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: 'border-width',
+              type: 'number',
+              default: 0,
+              units: ['px']
+            }
+          ]
+        },
+        {
+          id: 'text',
+          name: 'Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF'
+            }
+          ]
+        }
+      ]
+    }
   },
+
+  //   {
+  //     id: 'email',
+  //     type: 'email',
+  //     label: 'Email Input',
+  //     category: 'Form',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: { class: 'email-input-container' },
+  //       components: [
+  //         {
+  //           tagName: 'input',
+  //           attributes: {
+  //             type: 'email',
+  //             class: 'email-input',
+  //             id: 'email-input',
+  //             placeholder: 'Enter email'
+  //           }
+  //         },
+  //         {
+  //           tagName: 'button',
+  //           attributes: {
+  //             type: 'button',
+  //             class: 'email-toggle'
+  //           },
+  //           components: [
+  //             {
+  //               tagName: 'img',
+  //               attributes: {
+  //                 class: 'email-toggle-icon',
+  //                 src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAyNCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMiAxNC45Njg4TDAgNC4zNzg3OFYxOEgyNFY0LjM3ODc4TDEyIDE0Ljk2ODhaTTEyLjAwMTIgMTEuNzc0NEwwIDEuMTc3MjJWMEgyNFYxLjE3NzIyTDEyLjAwMTIgMTEuNzc0NFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg=='
+  //               }
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path fill-rule="evenodd" clip-rule="evenodd" d="M12 14.9688L0 4.37878V18H24V4.37878L12 14.9688ZM12.0012 11.7744L0 1.17722V0H24V1.17722L12.0012 11.7744Z" fill="white"/>
+  // </svg>`,
+  //     traits: [
+  //       {
+  //         id: 'placeholder',
+  //         name: 'placeholder',
+  //         label: 'Placeholder',
+  //         type: 'text',
+  //         changeProp: true,
+  //         value: 'Enter email'
+  //       },
+  //       {
+  //         id: 'required',
+  //         name: 'required',
+  //         label: 'Required',
+  //         type: 'checkbox',
+  //         changeProp: true,
+  //         value: false
+  //       },
+  //       {
+  //         id: 'showIcon',
+  //         name: 'showIcon',
+  //         label: 'Show Icon',
+  //         type: 'checkbox',
+  //         changeProp: true,
+  //         value: true
+  //       },
+  //       {
+  //         id: 'selectImage',
+  //         name: 'selectImage',
+  //         label: 'Select Icon',
+  //         type: 'select-icon',
+  //         changeProp: true,
+  //         value:
+  //           'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAyNCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMiAxNC45Njg4TDAgNC4zNzg3OFYxOEgyNFY0LjM3ODc4TDEyIDE0Ljk2ODhaTTEyLjAwMTIgMTEuNzc0NEwwIDEuMTc3MjJWMEgyNFYxLjE3NzIyTDEyLjAwMTIgMTEuNzc0NFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg=='
+  //       }
+  //     ],
+  //     styles: `
+  //     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+  //     .email-input-container {
+  //       position: relative;
+  //       display: flex;
+  //       flex-direction: column;
+  //       align-items: center;
+  //       width: 365px;
+  //       height: auto;
+  //       min-height: unset;
+  //       overflow: visible;
+  //     }
+  //     .email-input {
+  //       width: 100%;
+  //       flex: 1;
+  //       padding: 0 44px 0 16px;
+  //       border: none;
+  //       border-radius: 6px;
+  //       font-size: 16px;
+  //       color: #FFFFFF;
+  //       font-family: 'Montserrat', sans-serif;
+  //       background: #FFFFFF1A;
+  //       box-sizing: border-box;
+  //     }
+  //     .email-input:focus {
+  //       outline: none;
+  //       border-color: #3182ce;
+  //       box-shadow: 0 0 0 2px #FFFFFF1A;
+  //     }
+  //     .email-toggle {
+  //       position: absolute;
+  //       right: 10px;
+  //       top:24px;
+  //       transform: translateY(-50%);
+  //       background: none;
+  //       border: none;
+  //       cursor: pointer;
+  //       padding: 0;
+  //     }
+  //     .email-toggle-icon {
+  //       width: 24px;
+  //       height: 18px;
+  //       object-fit: contain;
+  //     }
+  //     .email-toggle:hover {
+  //       opacity: 0.8;
+  //     }
+  //   `,
+  //     script: `
+  //   function updateEmailField(model) {
+  //   console.log('updateEmailField called:', model.changed);
+  //   if (!model || !model.getEl()) {
+  //     console.error('No model or wrapper element');
+  //     return;
+  //   }
+
+  //   const container = model.getEl();
+  //   const traits = model.getTraits();
+
+  //   try {
+  //     const inputEl = container.querySelector('.email-input');
+  //     if (inputEl) {
+  //       const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter email';
+  //       const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
+  //       inputEl.placeholder = placeholder;
+  //       inputEl.required = required;
+  //     }
+
+  //     const toggleEl = container.querySelector('.email-toggle');
+  //     if (toggleEl) {
+  //       const showIcon = traits.find(t => t.getName() === 'showIcon')?.getValue() || true;
+  //       toggleEl.style.display = showIcon ? 'block' : 'none';
+
+  //       const iconEl = toggleEl.querySelector('.email-toggle-icon');
+  //       const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+  //       if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
+  //         const src = selectImageTrait.getValue();
+  //         if (typeof src === 'string' && src.startsWith('data:image')) {
+  //           iconEl.src = src;
+  //           console.log('Icon updated with data URL:', src);
+  //         } else {
+  //           console.error('Invalid image source:', src);
+  //         }
+  //       }
+  //     }
+
+  //     // Update styles from model
+  //     const styles = model.getStyle() || {};
+  //     const defaultStyles = {
+  //       'border-color': 'transparent',
+  //       'background-color': '#FFFFFF1A',
+  //       'border-width': '0px',
+  //       'font-size': '16px',
+  //       'color': '#FFFFFF'
+  //     };
+  //     Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+  //       inputEl.style.setProperty(prop, styles[prop] || fallback);
+  //     });
+  //   } catch (e) {
+  //     console.error('Error updating email field:', e);
+  //   }
+  // }
+
+  // if (model && model.getEl()) {
+  //   updateEmailField(model);
+  // } else {
+  //   console.error('Model or element not available');
+  // }
+
+  // model.on('change:placeholder change:required change:showIcon change:selectImage', () => {
+  //   console.log('Model changed:', model.changed);
+  //   updateEmailField(model);
+  // });
+  // model.on('change:style', () => updateEmailField(model));
+
+  //     if (model && model.getEl()) {
+  //       updateEmailField(model);
+  //     } else {
+  //       console.error('Model or element not available');
+  //     }
+
+  //     model.on('change:placeholder change:required change:showIcon change:selectImage', () => {
+  //       console.log('Model changed:', model.changed);
+  //       updateEmailField(model);
+  //     });
+  //     model.on('change:style', () => updateEmailField(model));
+  //   `,
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'dimension',
+  //           name: 'Dimension',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'number',
+  //               default: 365,
+  //               units: ['px', '%', 'vw']
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vh', 'auto']
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min-Width',
+  //               property: 'min-width',
+  //               type: 'number',
+  //               default: 'fit-content',
+  //               units: ['px', '%', 'vw']
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min-Height',
+  //               property: 'min-height',
+  //               type: 'number',
+  //               default: '48px',
+  //               units: ['px', '%', 'vh']
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max-Width',
+  //               property: 'max-width',
+  //               type: 'number',
+  //               default: 365,
+  //               units: ['px', '%', 'vw']
+  //             },
+  //             {
+  //               id: 'max-height',
+  //               name: 'Max-Height',
+  //               property: 'max-height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vh', 'auto']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'style',
+  //           name: 'Style',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'border-color',
+  //               name: 'Border Color',
+  //               property: 'border-color',
+  //               type: 'color',
+  //               default: 'transparent'
+  //             },
+  //             {
+  //               id: 'background-color',
+  //               name: 'Background Color',
+  //               property: 'background-color',
+  //               type: 'color',
+  //               default: '#FFFFFF1A'
+  //             },
+  //             {
+  //               id: 'border-width',
+  //               name: 'Border Width',
+  //               property: 'border-width',
+  //               type: 'number',
+  //               default: 0,
+  //               units: ['px']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'text',
+  //           name: 'Text',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'font-size',
+  //               name: 'Font Size',
+  //               property: 'font-size',
+  //               type: 'number',
+  //               default: 16,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'color',
+  //               name: 'Color',
+  //               property: 'color',
+  //               type: 'color',
+  //               default: '#FFFFFF'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     }
+  //   },
   // Phone Component
   {
     id: 'phone',
@@ -12702,7 +13294,7 @@ model.on('style:property:change', () => {
   box-sizing: border-box;
 }
 .text-input {
-  height: 34px;
+  height: 48px;
 }
 .text-input-multiline {
   height: 121px;
@@ -12776,7 +13368,7 @@ function updateTextInput(model) {
     inputEl = newEl;
     // Force container to adapt to new element height
     container.style.height = 'auto';
-    container.style.minHeight = multiline ? '121px' : '34px';
+    container.style.minHeight = multiline ? '121px' : '48px';
   }
 
   // Update attributes
@@ -12851,7 +13443,7 @@ model.on('change:style', () => updateTextInput(model));
               name: 'Min-Height',
               property: 'min-height',
               type: 'number',
-              default: '34px',
+              default: '48px',
               units: ['px', '%', 'vh']
             },
             {
@@ -12889,7 +13481,7 @@ model.on('change:style', () => updateTextInput(model));
               name: 'Background Color',
               property: 'background-color',
               type: 'color',
-              default: 'rgba(255, 255, 255, 0.1)'
+              default: '#FFFFFF1A'
             },
             {
               id: 'border-width',
