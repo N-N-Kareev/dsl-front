@@ -111,18 +111,18 @@ export const Sidebar: React.FC = () => {
                 />
               )}
             </div>
-          ) : (
-            <div
-              ref={transitionRef}
-              className="h-full transition-all"
-              style={{
-                ...defaultSettingsStyle,
-                ...transitionSettingsStyles[state],
-              }}
-            >
-              <Settings />
-            </div>
-          )}
+          ) : null
+          // <div
+          // ref={transitionRef}
+          // className="h-full transition-all"
+          // style={{
+          //   ...defaultSettingsStyle,
+          //   ...transitionSettingsStyles[state],
+          // }}
+          // >
+          // <Settings />
+          // </div>
+          }
         </div>
       )}
     </Transition>

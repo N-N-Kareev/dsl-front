@@ -8,6 +8,7 @@ import { Sidebar } from '@/src/components/Dashboards/Sidebar/Sidebar';
 import { useAppSelector } from '@/src/hooks/typedAsyncThunk';
 import { dashboardActions } from '@/src/store/slices/dashboard.slice';
 import { useDispatch } from 'react-redux';
+import { Settings } from '@/src/components/Dashboards/Sidebar/components/Settings/Settings';
 
 export const DashboardView = ({ create }: { create?: boolean }) => {
   const { isFullscreenMode } = useAppSelector((state) => state.common);
@@ -32,6 +33,7 @@ export const DashboardView = ({ create }: { create?: boolean }) => {
           )}
         </div>
       </div>
+      {/* <Settings /> */}
       {!isFullscreenMode && <Sidebar />}
     </div>
   );
