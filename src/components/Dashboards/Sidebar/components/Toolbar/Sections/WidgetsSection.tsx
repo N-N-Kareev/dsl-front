@@ -54,10 +54,6 @@ export const WidgetsSection: React.FC = () => {
       }),
     );
 
-    const css = await getCodeFromWidgetTemplateFile(
-      "8768cd4d-463e-41e1-a981-0236109da7c8",
-    );
-
     // dispatch(
     //   appActions.setToolbarOrder({
     //     type: "list",
@@ -195,6 +191,7 @@ export const WidgetsSection: React.FC = () => {
                               url={widget.logoUrl}
                               size="md"
                               tooltip={isOrderGrid ? widget.name : undefined}
+                              noPadding={false}
                             />
                             {isOrderList ? (
                               <TypographyMontserrat600

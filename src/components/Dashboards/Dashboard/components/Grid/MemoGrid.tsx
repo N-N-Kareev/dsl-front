@@ -112,6 +112,8 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const draggingWidgetRef = useRef<any | null>(null);
   const draggingStorageRef = useRef<IStorageTemp | null>(null);
 
+  const { toolbar } = useAppSelector((state) => state.common);
+
   const [departmentId, setDepartmentId] = useState<string>("");
   const searchParams = useSearchParams();
   useEffect(() => {
@@ -330,7 +332,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
       setActiveEl(null);
       dispatch(dashboardActions.setContextMenuCoords(null));
       setShowPopup(undefined);
-      setSwitchDashboard(undefined); // Например, если есть массив виджетов и вы хотите найти виджет по координатам
+      setSwitchDashboard(undefined);
     }
   };
 
@@ -359,23 +361,25 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
   return (
     <>
-      <button
-        onClick={() => setShowGrid((prev) => !prev)}
-        style={{
-          position: "absolute",
-          top: 10,
-          right: 10,
-          zIndex: 1000,
-          padding: "6px 12px",
-          backgroundColor: "#20232a",
-          color: "#fff",
-          border: "1px solid #fff",
-          borderRadius: "6px",
-          cursor: "pointer",
-        }}
-      >
-        {showGrid ? "Show Grid" : "Hide Grid"}
-      </button>
+      {toolbar.isOpen ? (
+        <button
+          onClick={() => setShowGrid((prev) => !prev)}
+          style={{
+            position: "absolute",
+            top: 10,
+            right: 10,
+            zIndex: 20,
+            padding: "6px 12px",
+            backgroundColor: "#20232a",
+            color: "#fff",
+            border: "1px solid #fff",
+            borderRadius: "6px",
+            cursor: "pointer",
+          }}
+        >
+          {showGrid ? "Show Grid" : "Hide Grid"}
+        </button>
+      ) : null}
 
       {showGrid ? (
         <div
