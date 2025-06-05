@@ -22,6 +22,7 @@ export const Settings: React.FC = () => {
 
   const onCloseClick = () => {
     dispatch(appActions.closeToolbarSettings());
+    dispatch(appActions.setToolbarIsOpen(true));
   };
 
   const onClose = () => {

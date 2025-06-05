@@ -11,7 +11,7 @@ import { useDispatch } from 'react-redux';
 import { Settings } from '@/src/components/Dashboards/Sidebar/components/Settings/Settings';
 
 export const DashboardView = ({ create }: { create?: boolean }) => {
-  const { isFullscreenMode } = useAppSelector((state) => state.common);
+  const { isFullscreenMode, toolbar } = useAppSelector((state) => state.common);
   const { view } = useAppSelector((state) => state.dashboard);
   const dispatch = useDispatch();
 
@@ -25,6 +25,7 @@ export const DashboardView = ({ create }: { create?: boolean }) => {
     <div className='flex h-full gap-2'>
       <div className='flex flex-col w-full shrink'>
         {isFullscreenMode ? null : <Header create={create || false} />}
+
         <div className='grow h-full'>
           {view === 'DASHBOARD' ? (
             <Dashboard create={create} />
@@ -33,8 +34,24 @@ export const DashboardView = ({ create }: { create?: boolean }) => {
           )}
         </div>
       </div>
-      {/* <Settings /> */}
-      {!isFullscreenMode && <Sidebar />}
+      {!isFullscreenMode && (toolbar.isOpen ? <Sidebar /> : <Settings />)}
     </div>
   );
+  // разметка : сайдбар под хедером
+  // return (
+  //   <div className='flex flex-col h-full w-full'>
+  //     {!isFullscreenMode && <Header create={create || false} />}
+
+  //     <div className='flex grow h-full w-full gap-2'>
+  //       <div className='flex-grow h-full'>
+  //         {view === 'DASHBOARD' ? (
+  //           <Dashboard create={create} />
+  //         ) : (
+  //           view === 'EDIT_WIDGET_DATA' && <EditWidgetData />
+  //         )}
+  //       </div>
+  //       {!isFullscreenMode && (toolbar.isOpen ? <Sidebar /> : <Settings />)}
+  //     </div>
+  //   </div>
+  // );
 };
