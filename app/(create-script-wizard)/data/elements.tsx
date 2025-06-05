@@ -181,80 +181,116 @@ export const components: ComponentConfig[] = [
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M8 4H7.2C6.0799 4 5.51984 4 5.09202 4.21799C4.71569 4.40973 4.40973 4.71569 4.21799 5.09202C4 5.51984 4 6.07989 4 7.2V8M4 11V13M4 16V16.8C4 17.9201 4 18.4802 4.21799 18.908C4.40973 19.2843 4.71569 19.5903 5.09202 19.782C5.51984 20 6.07989 20 7.2 20H8M11 20H13M16 20H16.8C17.9201 20 18.4802 20 18.908 19.782C19.2843 19.5903 19.5903 19.2843 19.782 18.908C20 18.4802 20 17.9201 20 16.8V16M20 13V11M20 8V7.2C20 6.0799 20 5.51984 19.782 5.09202C19.5903 4.71569 19.2843 4.40973 18.908 4.21799C18.4802 4 17.9201 4 16.8 4H16M13 4H11" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
-      {
-        id: 'maxWidth',
-        name: 'maxWidth',
-        label: 'Max Width (px)',
-        type: 'number',
-        changeProp: true,
-        min: 100,
-        value: 1200
-      },
-      {
-        id: 'align',
-        name: 'align',
-        label: 'Content Alignment',
-        type: 'select',
-        options: [
-          { value: 'flex-start', name: 'Left', id: 'Left' },
-          { value: 'center', name: 'Center', id: 'Center' },
-          { value: 'flex-end', name: 'Right', id: 'Right' }
-        ],
-        changeProp: true,
-        value: 'center'
-      }
+      // {
+      //   id: 'maxWidth',
+      //   name: 'maxWidth',
+      //   label: 'Max Width (px)',
+      //   type: 'number',
+      //   changeProp: true,
+      //   min: 100,
+      //   value: 1200
+      // },
+      // {
+      //   id: 'align',
+      //   name: 'align',
+      //   label: 'Content Alignment',
+      //   type: 'select',
+      //   options: [
+      //     {
+      //       value: 'flex-start',
+      //       name: 'Left',
+      //       id: 'flex-start'
+      //     },
+      //     {
+      //       value: 'center',
+      //       name: 'Center',
+      //       id: 'center'
+      //     },
+      //     {
+      //       value: 'flex-end',
+      //       name: 'Right',
+      //       id: 'end'
+      //     }
+      //   ],
+      //   changeProp: true,
+      //   value: 'center'
+      // }
     ],
     styles: `
       .container-wrapper {
-        max-width: var(--max-width, 1200px);
-        margin: 0 auto;
+        min-width:800px;
+        width:100%;
+        max-width: auto;
+        min-height:100%;
+        height:100%;
+        max-height:auto;
         padding: 16px;
         display: flex;
         flex-direction: column;
         justify-content: var(--align, center);
         align-items: var(--align, center);
         box-sizing: border-box;
-        min-height: 100px;
-        background-color: #3D3AB899;
+        border:1px solid #3D3AB8;
       }
     `,
     script: `
-      function updateContainer(model) {
-        console.log('updateContainer called:', model.changed);
-        const wrapper = model.getEl();
-        if (!wrapper) return;
-        const maxWidth = model.getTrait('maxWidth')?.getValue() || 1200;
-        const align = model.getTrait('align')?.getValue() || 'center';
-        wrapper.style.setProperty('--max-width', \`\${maxWidth}px\`);
-        wrapper.style.setProperty('--align', align);
-      }
-      if (model && model.getEl()) updateContainer(model);
-      model.on('change:maxWidth change:align', () => updateContainer(model));
     `,
     styleConfig: {
       sectors: [
         {
-          id: 'container-styles',
-          name: 'Container Styles',
+          id: 'Dimension',
+          name: 'Dimension',
           open: true,
           properties: [
             {
-              id: 'padding',
-              name: 'Padding',
-              property: 'padding',
+              id: 'width',
+              name: 'Width',
+              property: 'width',
               type: 'number',
-              units: ['px', 'rem'],
-              default: 16
+              units: ['%', 'px', 'rem', 'vw', 'auto'],
+              default: '100%'
             },
             {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#3D3AB899'
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              units: ['%', 'px', 'rem', 'vw', 'auto'],
+              default: '600px'
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['%', 'px', 'rem', 'vw', 'auto'],
+              default: '100%'
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['%', 'px', 'rem', 'vw', 'auto'],
+              default: '100%'
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              units: ['%', 'px', 'rem', 'vw', 'auto'],
+              default: '100%'
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              units: ['%', 'px', 'rem', 'vw', 'auto'],
+              default: '100%'
             }
           ]
         }
@@ -2807,7 +2843,8 @@ model.on('style:property:change', () => {
     width: 140px;
     height: 34px;
     background: rgba(65, 112, 175, 0.8);
-    border: 1px dashed #4170FF;
+    border-style: var(--border-style, dashed);
+    border-color: var(--border-color, #4170FF);
     border-radius: 4px;
     padding: 8px;
     box-sizing: border-box;
@@ -2818,8 +2855,8 @@ model.on('style:property:change', () => {
   }
 
   .mui-upload-wrapper .mui-upload-label {
-  color: var(--color, #FFFFFF) !important;
-  font-size: var(--font-size, 14px) !important;
+  color: var(--color, #FFFFFF)
+  font-size: var(--font-size, 14px) 
 }
   
   .mui-upload-wrapper:hover {
@@ -2829,8 +2866,8 @@ model.on('style:property:change', () => {
     display: none;
   }
   .mui-upload-label {
-    color: #FFFFFF !important;
-    font-size: 14px !important;
+    color: #FFFFFF
+    font-size: 14px
     line-height: 1;
     white-space: nowrap;
     overflow: hidden;
@@ -2849,6 +2886,47 @@ model.on('style:property:change', () => {
 `,
     styleConfig: {
       sectors: [
+        // {
+        //   id: 'style',
+        //   name: 'Style',
+        //   open: true,
+        //   properties: [
+        //     {
+        //       id: 'background-color',
+        //       name: 'Background Color',
+        //       property: 'background-color',
+        //       type: 'color',
+        //       default: 'rgba(65, 112, 175, 0.8)'
+        //     },
+        //     {
+        //       id: 'border-color',
+        //       name: 'Border Color',
+        //       property: 'border-color',
+        //       type: 'color',
+        //       default: '#4170FF'
+        //     },
+        //     {
+        //       id: 'border-width',
+        //       name: 'Border Width',
+        //       property: 'border-width',
+        //       type: 'number',
+        //       units: ['px'],
+        //       default: 1
+        //     },
+        //     {
+        //       id: 'border-style',
+        //       name: 'Border Type',
+        //       property: 'border-color',
+        //       type: 'select',
+        //       options: [
+        //         { id: 'solid', name: 'Solid', value: 'solid' },
+        //         { id: 'dash', name: 'Dashed', value: 'dashed' },
+        //         { id: 'dot', name: 'Dotted', value: 'dotted' }
+        //       ],
+        //       default: 'dash'
+        //     }
+        //   ]
+        // },
         {
           id: 'style',
           name: 'Style',
@@ -2879,14 +2957,14 @@ model.on('style:property:change', () => {
             {
               id: 'border-style',
               name: 'Border Type',
-              property: 'border-color',
+              property: 'border-style',
               type: 'select',
               options: [
                 { id: 'solid', name: 'Solid', value: 'solid' },
-                { id: 'dash', name: 'Dashed', value: 'dashed' },
-                { id: 'dot', name: 'Dotted', value: 'dotted' }
+                { id: 'dashed', name: 'Dashed', value: 'dashed' },
+                { id: 'dotted', name: 'Dotted', value: 'dotted' }
               ],
-              default: 'dash'
+              default: 'dashed'
             }
           ]
         },
@@ -6683,6 +6761,191 @@ initializeViewDocument(model);
       ]
     }
   },
+  // {
+  //   id: 'counter',
+  //   type: 'counter',
+  //   label: 'Counter',
+  //   category: 'Interactive',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'counter-wrapper'
+  //     },
+  //     components: [
+  //       {
+  //         tagName: 'div',
+  //         attributes: {
+  //           class: 'counter-controls flex items-center space-x-2'
+  //         },
+  //         components: [
+  //           {
+  //             tagName: 'button',
+  //             attributes: {
+  //               class: 'counter-decrement',
+  //               'data-action': 'decrement'
+  //             },
+  //             content:
+  //               '<svg width="17" height="2" viewBox="0 0 17 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1H16" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  //           },
+  //           {
+  //             tagName: 'span',
+  //             attributes: {
+  //               class: 'counter-value text-lg font-semibold'
+  //             },
+  //             content: '0'
+  //           },
+  //           {
+  //             tagName: 'button',
+  //             attributes: {
+  //               class: 'counter-increment',
+  //               'data-action': 'increment'
+  //             },
+  //             content:
+  //               '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4.5V19.5M19.5 12H4.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   block: true,
+  //   icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\n<path d="M21.6 0H15.6C14.9635 0 14.353 0.31607 13.9029 0.87868C13.4529 1.44129 13.2 2.20435 13.2 3V21C13.2 21.7957 13.4529 22.5587 13.9029 23.1213C14.353 23.6839 14.9635 24 15.6 24H21.6C22.2365 24 22.847 23.6839 23.2971 23.1213C23.7471 22.5587 24 21.7957 24 21V3C24 2.20435 23.7471 1.44129 23.2971 0.87868C22.847 0.31607 22.2365 0 21.6 0ZM21.6 21H15.6V3H21.6V21ZM10.8 3V21C10.8 21.7957 10.5471 22.5587 10.0971 23.1213C9.64697 23.6839 9.03652 24 8.4 24H1.2C0.88174 24 0.576515 23.842 0.351472 23.5607C0.126428 23.2794 0 22.8978 0 22.5C0 22.1022 0.126428 21.7206 0.351472 21.4393C0.576515 21.158 0.88174 21 1.2 21H8.4V13.5H2.4C2.08174 13.5 1.77652 13.342 1.55147 13.0607C1.32643 12.7794 1.2 12.3978 1.2 12C1.2 11.6022 1.32643 11.2206 1.55147 10.9393C1.77652 10.658 2.08174 10.5 2.4 10.5H8.4V3H1.2C0.88174 3 0.576515 2.84196 0.351472 2.56066C0.126428 2.27936 0 1.89782 0 1.5C0 1.10218 0.126428 0.720645 0.351472 0.43934C0.576515 0.158036 0.88174 0 1.2 0H8.4C9.03652 0 9.64697 0.31607 10.0971 0.87868C10.5471 1.44129 10.8 2.20435 10.8 3Z" fill="#EC1313"/>\n</svg>',
+  //   traits: [
+  //     {
+  //       id: 'start',
+  //       name: 'start',
+  //       label: 'Value Percent',
+  //       type: 'number',
+  //       changeProp: true,
+  //       value: 0
+  //     },
+  //     {
+  //       id: 'button-color',
+  //       name: 'button-color',
+  //       label: 'Button Background Color',
+  //       type: 'color',
+  //       changeProp: true,
+  //       value: '#3D3AB8'
+  //     },
+  //     {
+  //       id: 'button-border-color',
+  //       name: 'button-border-color',
+  //       label: 'Button Border Color',
+  //       type: 'color',
+  //       changeProp: true,
+  //       value: 'transparent'
+  //     }
+  //   ],
+  //   styles:
+  //     "@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap');\n.counter-wrapper {\n  width: 188px;\n  min-width: 188px;\n  max-width: 100%;\n  padding: 16px;\n  border-radius: 4px;\n  text-align: center;\n}\n.counter-label {\n  display: block;\n  font-size: 16px;\n  font-weight: bold;\n  color: #FFFFFF;\n  margin-bottom: 8px;\n  font-family: 'Montserrat', sans-serif;\n}\n.counter-controls {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 8px;\n}\n.counter-value {\n background:#D9D9D980; \n font-size: 18px;\n  min-width: 50px;\n  text-align: center;\n  border-radius: 4px;\n  padding: 10px 18px;\n  font-family: 'Montserrat', sans-serif;\n}\nbutton.counter-increment, button.counter-decrement {\n  width: 40px;\n  height: 40px;\n  border-radius: 4px;\n  cursor: pointer;\n  transition: background-color 0.3s, border-color 0.3s;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}",
+  //   script:
+  //     "function increment({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue + step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction decrement({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue - step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction updateCounter(model) {\n  if (!model?.getEl()) {\n    console.warn('No model or wrapper element found for updateCounter');\n    return;\n  }\n  const wrapper = model.getEl();\n  const valueEl = wrapper.querySelector('.counter-value');\n  const startTrait = model.getTrait('start');\n  const buttonColorTrait = model.getTrait('button-color');\n  const buttonBorderColorTrait = model.getTrait('button-border-color');\n  const buttonBorderWidthTrait = model.getTrait('button-border-width');\n  const inputColorTrait = model.getTrait('input-color');\n  const inputBackgroundTrait = model.getTrait('input-background');\n  const inputBorderColorTrait = model.getTrait('input-border-color');\n  const inputBorderWidthTrait = model.getTrait('input-border-width');\n\n  if (valueEl && startTrait) {\n    valueEl.textContent = startTrait.getValue() || '0';\n  }\n\n  // Применение стилей для counter-value\n  if (valueEl) {\n    if (inputColorTrait) valueEl.style.color = inputColorTrait.getValue() || '#FFFFFF';\n    if (inputBackgroundTrait) valueEl.style.backgroundColor = inputBackgroundTrait.getValue() || '#D9D9D980';\n    if (inputBorderColorTrait) valueEl.style.borderColor = inputBorderColorTrait.getValue() || 'transparent';\n    if (inputBorderWidthTrait) valueEl.style.borderWidth = inputBorderWidthTrait.getValue() + 'px' || '0px';\n    valueEl.style.borderStyle = inputBorderWidthTrait && inputBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n    console.log('Applied input styles:', {\n      color: valueEl.style.color,\n      background: valueEl.style.backgroundColor,\n      borderColor: valueEl.style.borderColor,\n      borderWidth: valueEl.style.borderWidth\n    });\n  }\n\n  // Применение стилей для кнопок\n  const incrementBtn = wrapper.querySelector('.counter-increment');\n  const decrementBtn = wrapper.querySelector('.counter-decrement');\n  if (incrementBtn && decrementBtn) {\n    if (buttonColorTrait) {\n      incrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n      decrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n    }\n    if (buttonBorderColorTrait) {\n      incrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n      decrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n    }\n    if (buttonBorderWidthTrait) {\n      incrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      decrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      incrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n      decrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n    }\n    console.log('Applied button styles:', {\n      background: incrementBtn.style.backgroundColor,\n      borderColor: incrementBtn.style.borderColor,\n      borderWidth: incrementBtn.style.borderWidth\n    });\n  }\n\n  // Отладка StyleManager\n  if (editor?.StyleManager) {\n    const buttonColorProp = editor.StyleManager.getProperty('button-style', 'button-color');\n    console.log('Button color from StyleManager:', buttonColorProp?.getValue());\n  }\n}\n\ntry {\n  if (model?.getEl()) {\n    console.log('Initializing Counter component');\n    updateCounter(model);\n    const wrapper = model.getEl();\n    const incrementBtn = wrapper.querySelector('.counter-increment');\n    const decrementBtn = wrapper.querySelector('.counter-decrement');\n    if (incrementBtn) {\n      incrementBtn.onclick = () => increment({ component: model });\n    }\n    if (decrementBtn) {\n      decrementBtn.onclick = () => decrement({ component: model });\n    }\n  }\n} catch (err) {\n  console.error('Error during initial counter render:', err);\n}\n\nmodel.on('change', () => updateCounter(model));\n\n['button-color', 'button-border-color', 'button-border-width', 'input-color', 'input-background', 'input-border-color', 'input-border-width'].forEach(trait => {\n  model.on(`change:${trait}`, () => {\n    console.log(`${trait} changed`);\n    updateCounter(model);\n  });\n});\n\nif (editor?.StyleManager) {\n  editor.on('style:property:change', (prop) => {\n    if (prop.getId() === 'button-color') {\n      updateCounter(model);\n    }\n  });\n}",
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'box-dimension',
+  //         name: 'Box Dimension',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'box-width',
+  //             name: 'Width',
+  //             property: 'width',
+  //             type: 'number',
+  //             units: ['px', '%'],
+  //             default: 188,
+  //             selector: '.counter-wrapper'
+  //           },
+  //           {
+  //             id: 'box-height',
+  //             name: 'Height',
+  //             property: 'height',
+  //             type: 'number',
+  //             units: ['px', '%'],
+  //             default: 'fit-content',
+  //             selector: '.counter-wrapper'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'dimension',
+  //         name: 'Dimension',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'width',
+  //             name: 'Width',
+  //             property: 'width',
+  //             type: 'number',
+  //             units: ['px', '%'],
+  //             default: 188,
+  //             selector: '.counter-wrapper'
+  //           },
+  //           {
+  //             id: 'height',
+  //             name: 'Height',
+  //             property: 'height',
+  //             type: 'number',
+  //             units: ['px', '%'],
+  //             default: 'fit-content',
+  //             selector: '.counter-wrapper'
+  //           },
+  //           {
+  //             id: 'min-width',
+  //             name: 'Min-Width',
+  //             property: 'min-width',
+  //             type: 'number',
+  //             units: ['px', '%'],
+  //             default: 188,
+  //             selector: '.counter-wrapper'
+  //           },
+  //           {
+  //             id: 'min-height',
+  //             name: 'Min-Height',
+  //             property: 'min-height',
+  //             type: 'number',
+  //             units: ['px', '%'],
+  //             default: '34px',
+  //             selector: '.counter-wrapper'
+  //           },
+  //           {
+  //             id: 'max-width',
+  //             name: 'Max-Width',
+  //             property: 'max-width',
+  //             type: 'number',
+  //             units: ['px', '%'],
+  //             default: '100%',
+  //             selector: '.counter-wrapper'
+  //           },
+  //           {
+  //             id: 'max-height',
+  //             name: 'Max-Height',
+  //             property: 'max-height',
+  //             type: 'number',
+  //             units: ['px', '%'],
+  //             default: 'auto',
+  //             selector: '.counter-wrapper'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'form-text',
+  //         name: 'Form Text',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'form-font-size',
+  //             name: 'Font Size',
+  //             property: 'font-size',
+  //             type: 'number',
+  //             units: ['px', 'rem', 'em'],
+  //             default: 18,
+  //             selector: '.counter-value'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   }
+  // },
   {
     id: 'counter',
     type: 'counter',
@@ -6755,12 +7018,21 @@ initializeViewDocument(model);
         type: 'color',
         changeProp: true,
         value: 'transparent'
+      },
+      {
+        id: 'button-border-width',
+        name: 'button-border-width',
+        label: 'Button Border Width',
+        type: 'number',
+        units: ['px'],
+        changeProp: true,
+        value: 0
       }
     ],
     styles:
-      "@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap');\n.counter-wrapper {\n  width: 188px;\n  min-width: 188px;\n  max-width: 100%;\n  padding: 16px;\n  border-radius: 4px;\n  text-align: center;\n}\n.counter-label {\n  display: block;\n  font-size: 16px;\n  font-weight: bold;\n  color: #FFFFFF;\n  margin-bottom: 8px;\n  font-family: 'Montserrat', sans-serif;\n}\n.counter-controls {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 8px;\n}\n.counter-value {\n background:#D9D9D980; \n font-size: 18px;\n  min-width: 50px;\n  text-align: center;\n  border-radius: 4px;\n  padding: 10px 18px;\n  font-family: 'Montserrat', sans-serif;\n}\nbutton.counter-increment, button.counter-decrement {\n  width: 40px;\n  height: 40px;\n  border-radius: 4px;\n  cursor: pointer;\n  transition: background-color 0.3s, border-color 0.3s;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}",
+      "@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap');\n.counter-wrapper {\n  width: 188px;\n  min-width: 188px;\n  max-width: 100%;\n  padding: 16px;\n  border-radius: 4px;\n  text-align: center;\n}\n.counter-controls {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 8px;\n}\n.counter-value {\n  background: var(--input-background, #D9D9D980);\n  color: var(--input-color, #FFFFFF);\n  font-size: var(--form-font-size, 18px);\n  font-family: var(--form-font-family, 'Montserrat', sans-serif);\n  min-width: 50px;\n  text-align: center;\n  border-radius: 4px;\n  padding: 10px 18px;\n}\nbutton.counter-increment, button.counter-decrement {\n  width: 40px;\n  height: 40px;\n  background-color: var(--button-color, #3D3AB8);\n  border-color: var(--button-border-color, transparent);\n  border-width: var(--button-border-width, 0px);\n  border-style: solid;\n  border-radius: 4px;\n  cursor: pointer;\n  transition: background-color 0.3s, border-color 0.3s;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}",
     script:
-      "function increment({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue + step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction decrement({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue - step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction updateCounter(model) {\n  if (!model?.getEl()) {\n    console.warn('No model or wrapper element found for updateCounter');\n    return;\n  }\n  const wrapper = model.getEl();\n  const valueEl = wrapper.querySelector('.counter-value');\n  const startTrait = model.getTrait('start');\n  const buttonColorTrait = model.getTrait('button-color');\n  const buttonBorderColorTrait = model.getTrait('button-border-color');\n  const buttonBorderWidthTrait = model.getTrait('button-border-width');\n  const inputColorTrait = model.getTrait('input-color');\n  const inputBackgroundTrait = model.getTrait('input-background');\n  const inputBorderColorTrait = model.getTrait('input-border-color');\n  const inputBorderWidthTrait = model.getTrait('input-border-width');\n\n  if (valueEl && startTrait) {\n    valueEl.textContent = startTrait.getValue() || '0';\n  }\n\n  // Применение стилей для counter-value\n  if (valueEl) {\n    if (inputColorTrait) valueEl.style.color = inputColorTrait.getValue() || '#FFFFFF';\n    if (inputBackgroundTrait) valueEl.style.backgroundColor = inputBackgroundTrait.getValue() || '#D9D9D980';\n    if (inputBorderColorTrait) valueEl.style.borderColor = inputBorderColorTrait.getValue() || 'transparent';\n    if (inputBorderWidthTrait) valueEl.style.borderWidth = inputBorderWidthTrait.getValue() + 'px' || '0px';\n    valueEl.style.borderStyle = inputBorderWidthTrait && inputBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n    console.log('Applied input styles:', {\n      color: valueEl.style.color,\n      background: valueEl.style.backgroundColor,\n      borderColor: valueEl.style.borderColor,\n      borderWidth: valueEl.style.borderWidth\n    });\n  }\n\n  // Применение стилей для кнопок\n  const incrementBtn = wrapper.querySelector('.counter-increment');\n  const decrementBtn = wrapper.querySelector('.counter-decrement');\n  if (incrementBtn && decrementBtn) {\n    if (buttonColorTrait) {\n      incrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n      decrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n    }\n    if (buttonBorderColorTrait) {\n      incrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n      decrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n    }\n    if (buttonBorderWidthTrait) {\n      incrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      decrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      incrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n      decrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n    }\n    console.log('Applied button styles:', {\n      background: incrementBtn.style.backgroundColor,\n      borderColor: incrementBtn.style.borderColor,\n      borderWidth: incrementBtn.style.borderWidth\n    });\n  }\n\n  // Отладка StyleManager\n  if (editor?.StyleManager) {\n    const buttonColorProp = editor.StyleManager.getProperty('button-style', 'button-color');\n    console.log('Button color from StyleManager:', buttonColorProp?.getValue());\n  }\n}\n\ntry {\n  if (model?.getEl()) {\n    console.log('Initializing Counter component');\n    updateCounter(model);\n    const wrapper = model.getEl();\n    const incrementBtn = wrapper.querySelector('.counter-increment');\n    const decrementBtn = wrapper.querySelector('.counter-decrement');\n    if (incrementBtn) {\n      incrementBtn.onclick = () => increment({ component: model });\n    }\n    if (decrementBtn) {\n      decrementBtn.onclick = () => decrement({ component: model });\n    }\n  }\n} catch (err) {\n  console.error('Error during initial counter render:', err);\n}\n\nmodel.on('change', () => updateCounter(model));\n\n['button-color', 'button-border-color', 'button-border-width', 'input-color', 'input-background', 'input-border-color', 'input-border-width'].forEach(trait => {\n  model.on(`change:${trait}`, () => {\n    console.log(`${trait} changed`);\n    updateCounter(model);\n  });\n});\n\nif (editor?.StyleManager) {\n  editor.on('style:property:change', (prop) => {\n    if (prop.getId() === 'button-color') {\n      updateCounter(model);\n    }\n  });\n}",
+      "function increment({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue + step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction decrement({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue - step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction updateCounter(model) {\n  if (!model?.getEl()) {\n    console.warn('No model or wrapper element found for updateCounter');\n    return;\n  }\n  const wrapper = model.getEl();\n  const valueEl = wrapper.querySelector('.counter-value');\n  const startTrait = model.getTrait('start');\n  const buttonColorTrait = model.getTrait('button-color');\n  const buttonBorderColorTrait = model.getTrait('button-border-color');\n  const buttonBorderWidthTrait = model.getTrait('button-border-width');\n\n  if (valueEl && startTrait) {\n    valueEl.textContent = startTrait.getValue() || '0';\n  }\n\n  // Применение стилей для кнопок\n  const incrementBtn = wrapper.querySelector('.counter-increment');\n  const decrementBtn = wrapper.querySelector('.counter-decrement');\n  if (incrementBtn && decrementBtn) {\n    if (buttonColorTrait) {\n      incrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n      decrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n    }\n    if (buttonBorderColorTrait) {\n      incrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n      decrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n    }\n    if (buttonBorderWidthTrait) {\n      incrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      decrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      incrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n      decrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n    }\n    console.log('Applied button styles:', {\n      background: incrementBtn.style.backgroundColor,\n      borderColor: incrementBtn.style.borderColor,\n      borderWidth: incrementBtn.style.borderWidth\n    });\n  }\n}\n\ntry {\n  if (model?.getEl()) {\n    console.log('Initializing Counter component');\n    updateCounter(model);\n    const wrapper = model.getEl();\n    const incrementBtn = wrapper.querySelector('.counter-increment');\n    const decrementBtn = wrapper.querySelector('.counter-decrement');\n    if (incrementBtn) {\n      incrementBtn.onclick = () => increment({ component: model });\n    }\n    if (decrementBtn) {\n      decrementBtn.onclick = () => decrement({ component: model });\n    }\n  }\n} catch (err) {\n  console.error('Error during initial counter render:', err);\n}\n\nmodel.on('change', () => updateCounter(model));\n\n['button-color', 'button-border-color', 'button-border-width'].forEach(trait => {\n  model.on(`change:${trait}`, () => {\n    console.log(`${trait} changed`);\n    updateCounter(model);\n  });\n});",
     styleConfig: {
       sectors: [
         {
@@ -6852,7 +7124,7 @@ initializeViewDocument(model);
         {
           id: 'form-text',
           name: 'Form Text',
-          open: false,
+          open: true,
           properties: [
             {
               id: 'form-font-size',
@@ -6862,6 +7134,46 @@ initializeViewDocument(model);
               units: ['px', 'rem', 'em'],
               default: 18,
               selector: '.counter-value'
+            },
+            {
+              id: 'form-color',
+              name: 'Text Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF',
+              selector: '.counter-value'
+            }
+          ]
+        },
+        {
+          id: 'button-style',
+          name: 'Button Style',
+          open: true,
+          properties: [
+            {
+              id: 'button-color',
+              name: 'Button Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#3D3AB8',
+              selector: '.counter-increment, .counter-decrement'
+            },
+            {
+              id: 'button-border-color',
+              name: 'Button Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: 'transparent',
+              selector: '.counter-increment, .counter-decrement'
+            },
+            {
+              id: 'button-border-width',
+              name: 'Button Border Width',
+              property: 'border-width',
+              type: 'number',
+              units: ['px'],
+              default: 0,
+              selector: '.counter-increment, .counter-decrement'
             }
           ]
         }
@@ -9511,7 +9823,7 @@ model.on('load', () => {
       font-size: var(--font-size, 14px);
       font-weight: bold;
       color: var(--label-color);
-      cursor: default; /* Изменено на default, чтобы метка не выглядела кликабельной */
+      cursor: default;
     }
     .radio-input {
       margin: 0;
@@ -10078,6 +10390,394 @@ model.on('load', () => {
       ]
     }
   },
+  //   {
+  //     id: 'switch',
+  //     type: 'switch',
+  //     label: 'Switch',
+  //     category: 'Form',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: { class: 'switch-wrapper' },
+  //       components: [
+  //         {
+  //           tagName: 'label',
+  //           attributes: { class: 'switch' },
+  //           components: [
+  //             {
+  //               tagName: 'input',
+  //               attributes: {
+  //                 type: 'checkbox',
+  //                 class: 'switch-input',
+  //                 id: 'switch-input'
+  //               }
+  //             },
+  //             {
+  //               tagName: 'span',
+  //               attributes: { class: 'slider' }
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M17.25 18C20.5637 18 23.25 15.3137 23.25 12C23.25 8.68629 20.5637 6 17.25 6C13.9363 6 11.25 8.68629 11.25 12C11.25 15.3137 13.9363 18 17.25 18Z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+  // <path d="M17.25 6H6.75C3.43629 6 0.75 8.68629 0.75 12C0.75 15.3137 3.43629 18 6.75 18H17.25C20.5637 18 23.25 15.3137 23.25 12C23.25 8.68629 20.5637 6 17.25 6Z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+  // </svg>
+  // `,
+  //     traits: [
+  //       {
+  //         id: 'color',
+  //         name: 'color',
+  //         label: 'Active Color',
+  //         type: 'color',
+  //         changeProp: true,
+  //         value: '#3182ce'
+  //       },
+  //       {
+  //         id: 'speed-switching',
+  //         name: 'speed-switching',
+  //         label: 'Speed Switching (s)',
+  //         type: 'number',
+  //         changeProp: true,
+  //         value: 0.4,
+  //         min: 0.1,
+  //         max: 2
+  //       }
+  //     ],
+  //     styles: `
+  //    .switch-wrapper {
+  //   max-width: var(--max-width, fit-content);
+  //   width: var(--width, auto);
+  //   height: var(--height, auto);
+  //   min-width: var(--min-width, 90px);
+  //   min-height: var(--min-height, 34px);
+  //   max-height: var(--max-height, none);
+  //   border-radius: 4px;
+  //   text-align: left;
+  //   box-sizing: border-box;
+  //   display: flex;
+  //   align-items: center;
+  //   gap: 8px;
+  //   --label-color: #FFFFFF;
+  //   --switch-color: #3182ce;
+  //   --switch-width: 50px;
+  //   --switch-height: 30px;
+  // }
+  // .switch-label {
+  //   font-size: var(--font-size, 14px);
+  //   font-weight: bold;
+  //   color: var(--label-color, #FFFFFF);
+  // }
+  // .switch {
+  //   position: relative;
+  //   display: inline-block;
+  //   width: var(--switch-width, 50px);
+  //   height: var(--switch-height, 30px);
+  // }
+  // .switch-input {
+  //   opacity: 0;
+  //   width: 0;
+  //   height: 0;
+  // }
+  // .slider {
+  //   position: absolute;
+  //   cursor: pointer;
+  //   top: 0;
+  //   left: 0;
+  //   right: 0;
+  //   bottom: 0;
+  //   background-color: #ccc;
+  //   transition: all 1s;
+  //   border-radius: 50px;
+  //   transition: background-color var(--transition-duration, 0.4s);
+  //   pointer-events: none; /* Ensure clicks pass through to the input */
+  // }
+  // .slider:before {
+  //   position: absolute;
+  //   content: "";
+  //   height: calc(var(--switch-height, 30px) - 4px);
+  //   width: calc(var(--switch-height, 30px) - 4px);
+  //   left: 2px;
+  //   bottom: 2px;
+  //   background-color: white;
+  //   transition: all 0.4s;
+  //   border-radius: 50%;
+  //   transition: transform var(--transition-duration, 0.4s);
+  //   pointer-events: none; /* Ensure clicks pass through */
+  // }
+  // .switch-input:checked + .slider {
+  //   background-color: var(--switch-color, #3182ce);
+  // }
+  // .switch-input:checked + .slider:before {
+  //   transform: translateX(calc(var(--switch-width, 50px) - var(--switch-height, 30px)));
+  // }
+  // .switch-input:focus + .slider {
+  //   outline: 2px solid #3182ce;
+  //   outline-offset: 2px;
+  // }
+  // .switch-wrapper.label-position-left {
+  //   flex-direction: row-reverse;
+  // }
+  // .switch-wrapper.label-position-top {
+  //   flex-direction: column;
+  //   align-items: flex-start;
+  // }
+  // .switch-wrapper.label-position-bottom {
+  //   flex-direction: column-reverse;
+  //   align-items: flex-start;
+  // }
+  //   `,
+  //     script: `
+  // function updateSwitchField(model) {
+  //   console.log('updateSwitchField called:', model.changed);
+  //   if (!model || !model.getEl()) {
+  //     console.error('No model or wrapper element');
+  //     return;
+  //   }
+  //   const wrapper = model.getEl();
+  //   const traits = model.getTraits();
+  //   try {
+  //     const inputEl = wrapper.querySelector('.switch-input');
+  //     const switchEl = wrapper.querySelector('.switch');
+  //     if (inputEl && switchEl) {
+  //       const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
+  //       const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
+  //       const speed = traits.find(t => t.getName() === 'speed-switching')?.getValue() || 0.4;
+  //       inputEl.checked = checked;
+  //       switchEl.style.setProperty('--switch-color', color);
+  //       switchEl.style.setProperty('--transition-duration', \`\${speed}s\`);
+  //       // Remove existing listeners to prevent duplicates
+  //       if (inputEl._changeHandler) {
+  //         inputEl.removeEventListener('change', inputEl._changeHandler);
+  //       }
+  //       if (switchEl._clickHandler) {
+  //         switchEl.removeEventListener('click', switchEl._clickHandler);
+  //       }
+  //       // Add change handler for input
+  //       inputEl._changeHandler = () => {
+  //         console.log('Input change event, new state:', inputEl.checked);
+  //         const checkedTrait = traits.find(t => t.getName() === 'checked');
+  //         if (checkedTrait) {
+  //           checkedTrait.setValue(inputEl.checked);
+  //         } else {
+  //           console.error('Checked trait not found');
+  //         }
+  //       };
+  //       inputEl.addEventListener('change', inputEl._changeHandler);
+  //       // Add click handler for switch label
+  //       switchEl._clickHandler = () => {
+  //         console.log('Switch label clicked, toggling input');
+  //         inputEl.checked = !inputEl.checked;
+  //         inputEl.dispatchEvent(new Event('change'));
+  //       };
+  //       switchEl.addEventListener('click', switchEl._clickHandler);
+  //       console.log('Switch updated:', { checked, color, speed });
+  //     } else {
+  //       console.error('No .switch-input or .switch element found');
+  //     }
+  //   } catch (e) {
+  //     console.error('Error updating switch field:', e);
+  //   }
+  // }
+  // if (model && model.getEl()) {
+  //   updateSwitchField(model);
+  // }
+  // model.on('change', () => {
+  //   console.log('Model changed:', model.changed);
+  //   updateSwitchField(model);
+  // });
+  // model.on('change:style', () => {
+  //   console.log('Style changed');
+  //   updateSwitchField(model);
+  // });
+  // `,
+  //     //     script: `
+  //     // function updateSwitchField(model) {
+  //     //   console.log('updateSwitchField called:', model.changed);
+  //     //   if (!model || !model.getEl()) {
+  //     //     console.error('No model or wrapper element');
+  //     //     return;
+  //     //   }
+  //     //   const wrapper = model.getEl();
+  //     //   const traits = model.getTraits();
+  //     //   try {
+  //     //     const labelEl = wrapper.querySelector('.switch-label');
+  //     //     if (labelEl) {
+  //     //       const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Switch';
+  //     //       labelEl.textContent = label;
+  //     //       console.log('Label updated:', label);
+  //     //     }
+  //     //     const inputEl = wrapper.querySelector('.switch-input');
+  //     //     const switchEl = wrapper.querySelector('.switch');
+  //     //     if (inputEl && switchEl) {
+  //     //       const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
+  //     //       const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
+  //     //       const size = traits.find(t => t.getName() === 'size')?.getValue() || 30;
+  //     //       const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+  //     //       inputEl.checked = checked;
+  //     //       switchEl.style.setProperty('--switch-height', \`\${size}px\`);
+  //     //       switchEl.style.setProperty('--switch-width', \`\${size * 1.7}px\`);
+  //     //       switchEl.style.setProperty('--switch-color', color);
+  //     //       wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
+  //     //       wrapper.classList.add(\`label-position-\${labelPosition}\`);
+  //     //       const styles = model.getStyle() || {};
+  //     //       const defaultStyles = {
+  //     //         'font-size': '14px',
+  //     //         'text-color': '#FFFFFF',
+  //     //         'switch-width': \`\${size * 1.7}px\`,
+  //     //         'switch-height': \`\${size}px\`
+  //     //       };
+  //     //       Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+  //     //         if (styles[prop] || fallback) {
+  //     //           wrapper.style.setProperty(\`--\${prop}\`, styles[prop] || fallback);
+  //     //         }
+  //     //       });
+  //     //       // Remove existing listeners to prevent duplicates
+  //     //       if (inputEl._changeHandler) {
+  //     //         inputEl.removeEventListener('change', inputEl._changeHandler);
+  //     //       }
+  //     //       if (switchEl._clickHandler) {
+  //     //         switchEl.removeEventListener('click', switchEl._clickHandler);
+  //     //       }
+  //     //       // Add change handler for input
+  //     //       inputEl._changeHandler = () => {
+  //     //         console.log('Input change event, new state:', inputEl.checked);
+  //     //         model.set('checked', inputEl.checked, { silent: false });
+  //     //       };
+  //     //       inputEl.addEventListener('change', inputEl._changeHandler);
+  //     //       // Add click handler for switch label
+  //     //       switchEl._clickHandler = () => {
+  //     //         console.log('Switch label clicked, toggling input');
+  //     //         inputEl.checked = !inputEl.checked;
+  //     //         inputEl.dispatchEvent(new Event('change'));
+  //     //       };
+  //     //       switchEl.addEventListener('click', switchEl._clickHandler);
+  //     //       console.log('Switch updated:', { checked, color, size, labelPosition });
+  //     //     } else {
+  //     //       console.error('No .switch-input or .switch element found');
+  //     //     }
+  //     //   } catch (e) {
+  //     //     console.error('Error updating switch field:', e);
+  //     //   }
+  //     // }
+  //     // if (model && model.getEl()) {
+  //     //   updateSwitchField(model);
+  //     // }
+  //     // model.on('change', () => {
+  //     //   console.log('Model changed:', model.changed);
+  //     //   updateSwitchField(model);
+  //     // });
+  //     // model.on('change:style', () => {
+  //     //   console.log('Style changed');
+  //     //   updateSwitchField(model);
+  //     // });
+  //     // `,
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'dimension',
+  //           name: 'Dimension',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'number',
+  //               default: 'fit-content',
+  //               units: ['px', '%', 'vw']
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'number',
+  //               default: '34px',
+  //               units: ['px', '%', 'vh']
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min-Width',
+  //               property: 'min-width',
+  //               type: 'number',
+  //               default: 'fit-content',
+  //               units: ['px', '%', 'vw']
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min-Height',
+  //               property: 'min-height',
+  //               type: 'number',
+  //               default: 34,
+  //               units: ['px', '%', 'vh']
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max-Width',
+  //               property: 'max-width',
+  //               type: 'number',
+  //               default: 300,
+  //               units: ['px', '%', 'vw']
+  //             },
+  //             {
+  //               id: 'max-height',
+  //               name: 'Max-Height',
+  //               property: 'max-height',
+  //               type: 'number',
+  //               default: 0,
+  //               units: ['px', '%', 'vh']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'switch-text',
+  //           name: 'Switch Text',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'font-size',
+  //               name: 'Font Size',
+  //               property: 'font-size',
+  //               type: 'number',
+  //               default: 14,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'text-color',
+  //               name: 'Text Color',
+  //               property: 'text-color',
+  //               type: 'color',
+  //               default: '#FFFFFF'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'switch-dimension',
+  //           name: 'Switch Dimension',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'switch-width',
+  //               name: 'Switch Width',
+  //               property: 'switch-width',
+  //               type: 'number',
+  //               default: 50,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'switch-height',
+  //               name: 'Switch Height',
+  //               property: 'switch-height',
+  //               type: 'number',
+  //               default: 30,
+  //               units: ['px']
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     }
+  //   },
   {
     id: 'switch',
     type: 'switch',
@@ -10111,9 +10811,16 @@ model.on('load', () => {
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M17.25 18C20.5637 18 23.25 15.3137 23.25 12C23.25 8.68629 20.5637 6 17.25 6C13.9363 6 11.25 8.68629 11.25 12C11.25 15.3137 13.9363 18 17.25 18Z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M17.25 6H6.75C3.43629 6 0.75 8.68629 0.75 12C0.75 15.3137 3.43629 18 6.75 18H17.25C20.5637 18 23.25 15.3137 23.25 12C23.25 8.68629 20.5637 6 17.25 6Z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
+      {
+        id: 'checked',
+        name: 'checked',
+        label: 'Checked',
+        type: 'checkbox',
+        changeProp: true,
+        value: false
+      },
       {
         id: 'color',
         name: 'color',
@@ -10134,87 +10841,82 @@ model.on('load', () => {
       }
     ],
     styles: `
-   .switch-wrapper {
-  max-width: var(--max-width, fit-content);
-  width: var(--width, auto);
-  height: var(--height, auto);
-  min-width: var(--min-width, 90px);
-  min-height: var(--min-height, 34px);
-  max-height: var(--max-height, none);
-  border-radius: 4px;
-  text-align: left;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  --label-color: #FFFFFF;
-  --switch-color: #3182ce;
-  --switch-width: 50px;
-  --switch-height: 30px;
-}
-.switch-label {
-  font-size: var(--font-size, 14px);
-  font-weight: bold;
-  color: var(--label-color, #FFFFFF);
-}
-.switch {
-  position: relative;
-  display: inline-block;
-  width: var(--switch-width, 50px);
-  height: var(--switch-height, 30px);
-}
-.switch-input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #ccc;
-  transition: all 1s;
-  border-radius: 50px;
-  transition: background-color var(--transition-duration, 0.4s);
-  pointer-events: none; /* Ensure clicks pass through to the input */
-}
-.slider:before {
-  position: absolute;
-  content: "";
-  height: calc(var(--switch-height, 30px) - 4px);
-  width: calc(var(--switch-height, 30px) - 4px);
-  left: 2px;
-  bottom: 2px;
-  background-color: white;
-  transition: all 0.4s;
-  border-radius: 50%;
-  transition: transform var(--transition-duration, 0.4s);
-  pointer-events: none; /* Ensure clicks pass through */
-}
-.switch-input:checked + .slider {
-  background-color: var(--switch-color, #3182ce);
-}
-.switch-input:checked + .slider:before {
-  transform: translateX(calc(var(--switch-width, 50px) - var(--switch-height, 30px)));
-}
-.switch-input:focus + .slider {
-  outline: 2px solid #3182ce;
-  outline-offset: 2px;
-}
-.switch-wrapper.label-position-left {
-  flex-direction: row-reverse;
-}
-.switch-wrapper.label-position-top {
-  flex-direction: column;
-  align-items: flex-start;
-}
-.switch-wrapper.label-position-bottom {
-  flex-direction: column-reverse;
-  align-items: flex-start;
-}
+    .switch-wrapper {
+      max-width: var(--max-width, fit-content);
+      width: var(--width, auto);
+      height: var(--height, auto);
+      min-width: var(--min-width, 90px);
+      min-height: var(--min-height, 34px);
+      max-height: var(--max-height, none);
+      border-radius: 4px;
+      text-align: left;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      --label-color: #FFFFFF;
+    }
+    .switch-label {
+      font-size: var(--font-size, 14px);
+      font-weight: bold;
+      color: var(--label-color, #FFFFFF);
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: var(--switch-width, 50px);
+      height: var(--switch-height, 30px);
+    }
+    .switch-input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+      z-index:1;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      border-radius: 50px;
+      transition: background-color var(--transition-duration, 0.4s);
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: calc(var(--switch-height, 30px) - 4px);
+      width: calc(var(--switch-height, 30px) - 4px);
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      border-radius: 50%;
+      transition: transform var(--transition-duration, 0.4s);
+    }
+    .switch-input:checked + .slider {
+      background-color: var(--switch-color, #3182ce);
+    }
+    .switch-input:checked + .slider:before {
+      transform: translateX(calc(var(--switch-width, 50px) - var(--switch-height, 30px)));
+    }
+    .switch-input:focus + .slider {
+      outline: 2px solid var(--switch-color, #3182ce);
+      outline-offset: 2px;
+    }
+    .switch-wrapper.label-position-left {
+      flex-direction: row-reverse;
+    }
+    .switch-wrapper.label-position-top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .switch-wrapper.label-position-bottom {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+    }
   `,
     script: `
 function updateSwitchField(model) {
@@ -10235,32 +10937,66 @@ function updateSwitchField(model) {
       inputEl.checked = checked;
       switchEl.style.setProperty('--switch-color', color);
       switchEl.style.setProperty('--transition-duration', \`\${speed}s\`);
+
+              if (inputEl._changeHandler) {
+          inputEl.removeEventListener('change', inputEl._changeHandler);
+        }
+        if (switchEl._clickHandler) {
+          switchEl.removeEventListener('click', switchEl._clickHandler);
+        }
+        // Add change handler for input
+        inputEl._changeHandler = () => {
+          console.log('Input change event, new state:', inputEl.checked);
+          const checkedTrait = traits.find(t => t.getName() === 'checked');
+          if (checkedTrait) {
+            checkedTrait.setValue(inputEl.checked);
+          } else {
+            console.error('Checked trait not found');
+          }
+        };
+        inputEl.addEventListener('change', inputEl._changeHandler);
+        // Add click handler for switch label
+        switchEl._clickHandler = () => {
+          console.log('Switch label clicked, toggling input');
+          inputEl.checked = !inputEl.checked;
+          inputEl.dispatchEvent(new Event('change'));
+        };
+
+      // Обновление размеров из styleConfig
+      const styles = model.getStyle() || {};
+      const defaultStyles = {
+        'switch-width': '50px',
+        'switch-height': '30px'
+      };
+      switchEl.style.setProperty('--switch-width', styles['switch-width'] || defaultStyles['switch-width']);
+      switchEl.style.setProperty('--switch-height', styles['switch-height'] || defaultStyles['switch-height']);
       // Remove existing listeners to prevent duplicates
       if (inputEl._changeHandler) {
         inputEl.removeEventListener('change', inputEl._changeHandler);
       }
-      if (switchEl._clickHandler) {
-        switchEl.removeEventListener('click', switchEl._clickHandler);
+      if (inputEl._clickHandler) {
+        inputEl.removeEventListener('click', inputEl._clickHandler);
       }
       // Add change handler for input
       inputEl._changeHandler = () => {
-        console.log('Input change event, new state:', inputEl.checked);
+        console.log('Input change event triggered, new state:', inputEl.checked);
         const checkedTrait = traits.find(t => t.getName() === 'checked');
         if (checkedTrait) {
+          console.log('Updating checked trait to:', inputEl.checked);
           checkedTrait.setValue(inputEl.checked);
         } else {
-          console.error('Checked trait not found');
+          console.warn('Checked trait not found, using model.set');
+          model.set('checked', inputEl.checked, { silent: false });
         }
       };
       inputEl.addEventListener('change', inputEl._changeHandler);
-      // Add click handler for switch label
-      switchEl._clickHandler = () => {
-        console.log('Switch label clicked, toggling input');
-        inputEl.checked = !inputEl.checked;
+      // Add click handler for input to ensure event triggering
+      inputEl._clickHandler = () => {
+        console.log('Input clicked, current state:', inputEl.checked);
         inputEl.dispatchEvent(new Event('change'));
       };
-      switchEl.addEventListener('click', switchEl._clickHandler);
-      console.log('Switch updated:', { checked, color, speed });
+      inputEl.addEventListener('click', inputEl._clickHandler);
+      console.log('Switch updated:', { checked, color, speed, 'switch-width': styles['switch-width'] || defaultStyles['switch-width'], 'switch-height': styles['switch-height'] || defaultStyles['switch-height'] });
     } else {
       console.error('No .switch-input or .switch element found');
     }
@@ -10269,7 +11005,10 @@ function updateSwitchField(model) {
   }
 }
 if (model && model.getEl()) {
+  console.log('Initializing switch field');
   updateSwitchField(model);
+} else {
+  console.error('Model or element not available');
 }
 model.on('change', () => {
   console.log('Model changed:', model.changed);
@@ -10279,88 +11018,11 @@ model.on('change:style', () => {
   console.log('Style changed');
   updateSwitchField(model);
 });
+model.on('load', () => {
+  console.log('Model loaded');
+  updateSwitchField(model);
+});
 `,
-    //     script: `
-    // function updateSwitchField(model) {
-    //   console.log('updateSwitchField called:', model.changed);
-    //   if (!model || !model.getEl()) {
-    //     console.error('No model or wrapper element');
-    //     return;
-    //   }
-    //   const wrapper = model.getEl();
-    //   const traits = model.getTraits();
-    //   try {
-    //     const labelEl = wrapper.querySelector('.switch-label');
-    //     if (labelEl) {
-    //       const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Switch';
-    //       labelEl.textContent = label;
-    //       console.log('Label updated:', label);
-    //     }
-    //     const inputEl = wrapper.querySelector('.switch-input');
-    //     const switchEl = wrapper.querySelector('.switch');
-    //     if (inputEl && switchEl) {
-    //       const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
-    //       const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-    //       const size = traits.find(t => t.getName() === 'size')?.getValue() || 30;
-    //       const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
-    //       inputEl.checked = checked;
-    //       switchEl.style.setProperty('--switch-height', \`\${size}px\`);
-    //       switchEl.style.setProperty('--switch-width', \`\${size * 1.7}px\`);
-    //       switchEl.style.setProperty('--switch-color', color);
-    //       wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
-    //       wrapper.classList.add(\`label-position-\${labelPosition}\`);
-    //       const styles = model.getStyle() || {};
-    //       const defaultStyles = {
-    //         'font-size': '14px',
-    //         'text-color': '#FFFFFF',
-    //         'switch-width': \`\${size * 1.7}px\`,
-    //         'switch-height': \`\${size}px\`
-    //       };
-    //       Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-    //         if (styles[prop] || fallback) {
-    //           wrapper.style.setProperty(\`--\${prop}\`, styles[prop] || fallback);
-    //         }
-    //       });
-    //       // Remove existing listeners to prevent duplicates
-    //       if (inputEl._changeHandler) {
-    //         inputEl.removeEventListener('change', inputEl._changeHandler);
-    //       }
-    //       if (switchEl._clickHandler) {
-    //         switchEl.removeEventListener('click', switchEl._clickHandler);
-    //       }
-    //       // Add change handler for input
-    //       inputEl._changeHandler = () => {
-    //         console.log('Input change event, new state:', inputEl.checked);
-    //         model.set('checked', inputEl.checked, { silent: false });
-    //       };
-    //       inputEl.addEventListener('change', inputEl._changeHandler);
-    //       // Add click handler for switch label
-    //       switchEl._clickHandler = () => {
-    //         console.log('Switch label clicked, toggling input');
-    //         inputEl.checked = !inputEl.checked;
-    //         inputEl.dispatchEvent(new Event('change'));
-    //       };
-    //       switchEl.addEventListener('click', switchEl._clickHandler);
-    //       console.log('Switch updated:', { checked, color, size, labelPosition });
-    //     } else {
-    //       console.error('No .switch-input or .switch element found');
-    //     }
-    //   } catch (e) {
-    //     console.error('Error updating switch field:', e);
-    //   }
-    // }
-    // if (model && model.getEl()) {
-    //   updateSwitchField(model);
-    // }
-    // model.on('change', () => {
-    //   console.log('Model changed:', model.changed);
-    //   updateSwitchField(model);
-    // });
-    // model.on('change:style', () => {
-    //   console.log('Style changed');
-    //   updateSwitchField(model);
-    // });
-    // `,
     styleConfig: {
       sectors: [
         {
@@ -10487,10 +11149,10 @@ model.on('change:style', () => {
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M12 13.5C14.0711 13.5 15.75 11.8211 15.75 9.75C15.75 7.67894 14.0711 6 12 6C9.92894 6 8.25 7.67894 8.25 9.75C8.25 11.8211 9.92894 13.5 12 13.5Z" fill="white"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M12 24C18.6275 24 24 18.6275 24 12C24 5.37258 18.6275 0 12 0C5.37258 0 0 5.37258 0 12C0 18.6275 5.37258 24 12 24ZM9 15C7.20436 15 5.65436 16.0518 4.9324 17.5728C3.72227 16.0401 3 14.1044 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 14.1044 20.2778 16.0401 19.0676 17.5728C18.3456 16.0518 16.7957 15 15 15H9Z" fill="white"/>
-</svg>
-`,
+  <path d="M12 13.5C14.0711 13.5 15.75 11.8211 15.75 9.75C15.75 7.67894 14.0711 6 12 6C9.92894 6 8.25 7.67894 8.25 9.75C8.25 11.8211 9.92894 13.5 12 13.5Z" fill="white"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M12 24C18.6275 24 24 18.6275 24 12C24 5.37258 18.6275 0 12 0C5.37258 0 0 5.37258 0 12C0 18.6275 5.37258 24 12 24ZM9 15C7.20436 15 5.65436 16.0518 4.9324 17.5728C3.72227 16.0401 3 14.1044 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 14.1044 20.2778 16.0401 19.0676 17.5728C18.3456 16.0518 16.7957 15 15 15H9Z" fill="white"/>
+  </svg>
+  `,
     traits: [
       {
         id: 'selectImage',
@@ -10502,70 +11164,71 @@ model.on('change:style', () => {
       }
     ],
     styles: `
-    .circle-image-wrapper {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      max-width: 200px;
-      margin: 0 auto;
-    }
-    .circle-image {
-      width: 150px;
-      height: 150px;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 2px solid #e2e8f0;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-  `,
+      .circle-image-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+        max-width: 200px;
+        margin: 0 auto;
+      }
+      .circle-image {
+        flex:1;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid #e2e8f0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+    `,
     script: `
-    function updateImage(model) {
-      console.log('updateImage called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
-        return;
-      }
-      const wrapper = model.getEl();
-      const img = wrapper.querySelector('.circle-image');
-      if (!img) {
-        console.error('Image element not found');
-        return;
-      }
-      const selectImageTrait = model.getTrait('selectImage');
-      const altTrait = model.getTrait('alt');
-      if (selectImageTrait && selectImageTrait.getValue()) {
-        const file = selectImageTrait.getValue();
-        if (file instanceof File) {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            img.src = e.target.result;
-            console.log('Image updated with new file:', e.target.result);
-          };
-          reader.onerror = (e) => {
-            console.error('Error reading file:', e);
-          };
-          reader.readAsDataURL(file);
-        } else if (typeof file === 'string' && file.startsWith('data:image')) {
-          img.src = file;
-          console.log('Image updated with data URL:', file);
+      function updateImage(model) {
+        console.log('updateImage called:', model.changed);
+        if (!model || !model.getEl()) {
+          console.error('No model or wrapper element');
+          return;
+        }
+        const wrapper = model.getEl();
+        const img = wrapper.querySelector('.circle-image');
+        if (!img) {
+          console.error('Image element not found');
+          return;
+        }
+        const selectImageTrait = model.getTrait('selectImage');
+        const altTrait = model.getTrait('alt');
+        if (selectImageTrait && selectImageTrait.getValue()) {
+          const file = selectImageTrait.getValue();
+          if (file instanceof File) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              img.src = e.target.result;
+              console.log('Image updated with new file:', e.target.result);
+            };
+            reader.onerror = (e) => {
+              console.error('Error reading file:', e);
+            };
+            reader.readAsDataURL(file);
+          } else if (typeof file === 'string' && file.startsWith('data:image')) {
+            img.src = file;
+            console.log('Image updated with data URL:', file);
+          }
+        }
+        if (altTrait) {
+          img.alt = altTrait.getValue() || 'Circle Image';
+          console.log('Alt text updated:', img.alt);
         }
       }
-      if (altTrait) {
-        img.alt = altTrait.getValue() || 'Circle Image';
-        console.log('Alt text updated:', img.alt);
+      if (model && model.getEl()) {
+        updateImage(model);
+      } else {
+        console.error('Model or element not available');
       }
-    }
-    if (model && model.getEl()) {
-      updateImage(model);
-    } else {
-      console.error('Model or element not available');
-    }
-    model.on('change:selectImage change:alt', () => {
-      console.log('Model traits changed:', model.changed);
-      updateImage(model);
-    });
-  `,
+      model.on('change:selectImage change:alt', () => {
+        console.log('Model traits changed:', model.changed);
+        updateImage(model);
+      });
+    `,
     styleConfig: {
       sectors: [
         {
@@ -10641,6 +11304,269 @@ model.on('change:style', () => {
       ]
     }
   },
+  //   {
+  //     id: 'circle-image',
+  //     type: 'circle-image',
+  //     label: 'Circle Image',
+  //     category: 'Media',
+  //     content: {
+  //       tagName: 'img',
+  //       attributes: {
+  //         class: 'circle-image',
+  //         src: '/images/CircleAltImage.svg',
+  //         alt: 'Circle Image'
+  //       }
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M12 13.5C14.0711 13.5 15.75 11.8211 15.75 9.75C15.75 7.67894 14.0711 6 12 6C9.92894 6 8.25 7.67894 8.25 9.75C8.25 11.8211 9.92894 13.5 12 13.5Z" fill="white"/>
+  // <path fill-rule="evenodd" clip-rule="evenodd" d="M12 24C18.6275 24 24 18.6275 24 12C24 5.37258 18.6275 0 12 0C5.37258 0 0 5.37258 0 12C0 18.6275 5.37258 24 12 24ZM9 15C7.20436 15 5.65436 16.0518 4.9324 17.5728C3.72227 16.0401 3 14.1044 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12C21 14.1044 20.2778 16.0401 19.0676 17.5728C18.3456 16.0518 16.7957 15 15 15H9Z" fill="white"/>
+  // </svg>
+  // `,
+  //     traits: [
+  //       {
+  //         id: 'selectImage',
+  //         name: 'selectImage',
+  //         label: 'Select Image',
+  //         type: 'file',
+  //         changeProp: true,
+  //         accept: 'image/*'
+  //       },
+  //       {
+  //         id: 'alt',
+  //         name: 'alt',
+  //         label: 'Alt Text',
+  //         type: 'text',
+  //         changeProp: true,
+  //         value: 'Circle Image'
+  //       }
+  //     ],
+  //     styles: `
+  //     .circle-image {
+  //       width: 150px;
+  //       height: 150px;
+  //       object-fit: cover;
+  //       border-radius: 50%;
+  //       border: 2px solid #e2e8f0;
+  //       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  //       display: block;
+  //       max-width: 200px;
+  //       margin: 16px auto;
+  //     }
+  //   `,
+  //     script: `
+  //     function updateImage(model) {
+  //       console.log('updateImage called:', model.changed);
+  //       if (!model || !model.getEl()) {
+  //         console.error('No model or image element');
+  //         return;
+  //       }
+  //       const img = model.getEl();
+  //       if (!img || !img.classList.contains('circle-image')) {
+  //         console.error('Image element not found or incorrect');
+  //         return;
+  //       }
+  //       const selectImageTrait = model.getTrait('selectImage');
+  //       const altTrait = model.getTrait('alt');
+
+  //       // Отладка значения трейта
+  //       const fileValue = selectImageTrait ? selectImageTrait.getValue() : null;
+  //       console.log('selectImage value:', fileValue, 'type:', typeof fileValue);
+
+  //        if (selectImageTrait && selectImageTrait.getValue()) {
+  //           const file = selectImageTrait.getValue();
+  //           if (file instanceof File) {
+  //             const reader = new FileReader();
+  //             reader.onload = (e) => {
+  //               img.src = e.target.result;
+  //               console.log('Image updated with new file:', e.target.result);
+  //             };
+  //             reader.onerror = (e) => {
+  //               console.error('Error reading file:', e);
+  //             };
+  //             reader.readAsDataURL(file);
+  //           } else if (typeof file === 'string' && file.startsWith('data:image')) {
+  //             img.src = file;
+  //             console.log('Image updated with data URL:', file);
+  //           }
+  //         }
+  //         if (altTrait) {
+  //           img.alt = altTrait.getValue() || 'Circle Image';
+  //           console.log('Alt text updated:', img.alt);
+  //         }
+
+  //       // if (selectImageTrait && fileValue) {
+  //       //   if (fileValue instanceof File) {
+  //       //     console.log('Processing File object:', fileValue.name);
+  //       //     const reader = new FileReader();
+  //       //     reader.onload = (e) => {
+  //       //       img.src = e.target.result;
+  //       //       console.log('Image updated with new file:', e.target.result);
+  //       //     };
+  //       //     reader.onerror = (e) => {
+  //       //       console.error('Error reading file:', e);
+  //       //       img.src = '/images/CircleAltImage.svg'; // Возврат к дефолтному изображению
+  //       //     };
+  //       //     reader.readAsDataURL(fileValue);
+  //       //   } else if (typeof fileValue === 'string') {
+  //       //     if (fileValue.startsWith('data:image') || fileValue.match(/\.(jpeg|jpg|png|gif|svg)$/i)) {
+  //       //       img.src = fileValue;
+  //       //       console.log('Image updated with URL:', fileValue);
+  //       //     } else {
+  //       //       console.warn('Invalid image URL:', fileValue);
+  //       //       img.src = '/images/CircleAltImage.svg'; // Возврат к дефолтному изображению
+  //       //     }
+  //       //   } else {
+  //       //     console.warn('Unsupported file value:', fileValue);
+  //       //     img.src = '/images/CircleAltImage.svg'; // Возврат к дефолтному изображению
+  //       //   }
+  //       // } else {
+  //       //   console.log('No file selected, using default image');
+  //       //   img.src = '/images/CircleAltImage.svg'; // Возврат к дефолтному изображению
+  //       // }
+
+  //       if (altTrait) {
+  //         img.alt = altTrait.getValue() || 'Circle Image';
+  //         console.log('Alt text updated:', img.alt);
+  //       }
+  //     }
+  //     if (model && model.getEl()) {
+  //       updateImage(model);
+  //     } else {
+  //       console.error('Model or element not available');
+  //     }
+  //     model.on('change:selectImage change:alt', () => {
+  //       console.log('Model traits changed:', model.changed);
+  //       updateImage(model);
+  //     });
+  //   `,
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'dimension',
+  //           name: 'Dimension',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'number',
+  //               units: ['px', '%'],
+  //               default: 150,
+  //               selector: '.circle-image'
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'number',
+  //               units: ['px', '%'],
+  //               default: 150,
+  //               selector: '.circle-image'
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min-Width',
+  //               property: 'min-width',
+  //               type: 'number',
+  //               units: ['px', '%'],
+  //               default: 100,
+  //               selector: '.circle-image'
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min-Height',
+  //               property: 'min-height',
+  //               type: 'number',
+  //               units: ['px', '%'],
+  //               default: 100,
+  //               selector: '.circle-image'
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max-Width',
+  //               property: 'max-width',
+  //               type: 'number',
+  //               units: ['px', '%'],
+  //               default: 200,
+  //               selector: '.circle-image'
+  //             },
+  //             {
+  //               id: 'max-height',
+  //               name: 'Max-Height',
+  //               property: 'max-height',
+  //               type: 'number',
+  //               units: ['px', '%'],
+  //               default: 200,
+  //               selector: '.circle-image'
+  //             },
+  //             {
+  //               id: 'border-radius',
+  //               name: 'Radius',
+  //               property: 'border-radius',
+  //               type: 'number',
+  //               units: ['%', 'px'],
+  //               default: 50,
+  //               selector: '.circle-image'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'border',
+  //           name: 'Border',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'border-width',
+  //               name: 'Border Width',
+  //               property: 'border-width',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 2,
+  //               selector: '.circle-image'
+  //             },
+  //             {
+  //               id: 'border-color',
+  //               name: 'Border Color',
+  //               property: 'border-color',
+  //               type: 'color',
+  //               default: '#e2e8f0',
+  //               selector: '.circle-image'
+  //             },
+  //             {
+  //               id: 'border-style',
+  //               name: 'Border Style',
+  //               property: 'border-style',
+  //               type: 'select',
+  //               options: [
+  //                 { id: 'solid', name: 'Solid', value: 'solid' },
+  //                 { id: 'dashed', name: 'Dashed', value: 'dashed' },
+  //                 { id: 'dotted', name: 'Dotted', value: 'dotted' }
+  //               ],
+  //               default: 'solid',
+  //               selector: '.circle-image'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'shadow',
+  //           name: 'Shadow',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'box-shadow',
+  //               name: 'Box Shadow',
+  //               property: 'box-shadow',
+  //               type: 'text',
+  //               default: '0 2px 4px rgba(0, 0, 0, 0.1)',
+  //               selector: '.circle-image'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     }
+  //   },
   {
     id: 'button-icon',
     type: 'button-icon',
@@ -10877,6 +11803,321 @@ model.on('change:style', () => {
       ]
     }
   },
+  //   {
+  //     id: 'iframe',
+  //     type: 'iframe',
+  //     label: 'iFrame',
+  //     category: 'Media',
+  //     content: {
+  //       tagName: 'iframe',
+  //       attributes: {
+  //         class: 'iframe-content',
+  //         src: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+  //         frameborder: '0'
+  //       }
+  //     },
+  //     block: true,
+  //     icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M16.0006 6.9997C18.2101 6.9997 20.0013 8.7909 20.0013 11.0003C20.0013 12.0154 19.6232 12.9422 19.0003 13.6475L19.0002 18.2484C19.0002 18.8192 18.3957 19.1678 17.9101 18.9173L17.8206 18.8632L16.0003 17.5909L14.1806 18.8632C13.7127 19.1901 13.0807 18.8943 13.008 18.3527L13.0011 18.2484L13.0001 13.6465C12.3777 12.9413 12 12.0149 12 11.0003C12 8.7909 13.7911 6.9997 16.0006 6.9997ZM17.4994 14.7108C17.0365 14.8979 16.5306 15.001 16.0006 15.001C15.4699 15.001 14.9633 14.8976 14.4999 14.71L14.5003 16.8089L15.5711 16.0618C15.7968 15.9041 16.0878 15.8844 16.3298 16.0027L16.4302 16.0618L17.4993 16.8089L17.4994 14.7108ZM17.25 0.00390625C18.7125 0.00390625 19.9084 1.14561 19.995 2.58638L20 2.75391L20.0014 7.9998C19.5971 7.4616 19.0867 7.0076 18.5013 6.66887L18.5 2.75391C18.5 2.1067 18.0081 1.57437 17.3778 1.51036L17.25 1.50391H2.75C2.10279 1.50391 1.57047 1.99578 1.50645 2.6261L1.5 2.75391V12.2539C1.5 12.9011 1.99187 13.4334 2.62219 13.4975L2.75 13.5039L11.6716 13.5051L11.7955 13.7076L11.9291 13.9043L12 13.9977L11.999 15.0039H2.75C1.28747 15.0039 0.0915999 13.8622 0.0050199 12.4214L0 12.2539V2.75391C0 1.29137 1.1417 0.0954961 2.58248 0.00891614L2.75 0.00390625H17.25ZM16.0006 8.4997C14.6196 8.4997 13.5 9.6193 13.5 11.0003C13.5 12.3814 14.6196 13.501 16.0006 13.501C17.3817 13.501 18.5013 12.3814 18.5013 11.0003C18.5013 9.6193 17.3817 8.4997 16.0006 8.4997ZM9.25 9.4997C9.6642 9.4997 10 9.8355 10 10.2497C10 10.6294 9.7178 10.9432 9.3518 10.9929L9.25 10.9997H4.75C4.33579 10.9997 4 10.6639 4 10.2497C4 9.87 4.28215 9.5562 4.64823 9.5065L4.75 9.4997H9.25ZM15.25 3.9997C15.6642 3.9997 16 4.33549 16 4.7497C16 5.1294 15.7178 5.44319 15.3518 5.49286L15.25 5.4997H4.75C4.33579 5.4997 4 5.16392 4 4.7497C4 4.37001 4.28215 4.05621 4.64823 4.00655L4.75 3.9997H15.25Z" fill="white"/>
+  // </svg>`,
+  //     traits: [
+  //       {
+  //         id: 'src',
+  //         name: 'src',
+  //         label: 'URL',
+  //         type: 'text',
+  //         changeProp: true,
+  //         value: 'https://www.example.com'
+  //       }
+  //     ],
+  //     styles: `
+  //     .iframe-content {
+  //       width: var(--iframe-width, auto);
+  //       height: var(--iframe-height, auto);
+  //       min-width: var(--iframe-min-width, auto);
+  //       min-height: var(--iframe-min-height, auto);
+  //       max-width: var(--iframe-max-width, none);
+  //       max-height: var(--iframe-max-height, none);
+  //       background: #FFFFFF26;
+  //       border: 2px solid #e2e8f0;
+  //       border-radius: 4px;
+  //       transition: all 0.2s;
+  //     }
+  //     `,
+  //     script: `
+  //     function updateIframe(model) {
+  //       console.log('updateIframe called:', model.changed);
+  //       if (!model || !model.getEl()) {
+  //         console.error('No model or iframe element');
+  //         return;
+  //       }
+  //       const iframeEl = model.getEl();
+  //       try {
+  //         const traits = model.getTraits();
+  //         const src = traits.find(t => t.getName() === 'src')?.getValue() || 'https://www.example.com';
+  //         iframeEl.src = src;
+  //         console.log('Iframe updated:', { src });
+  //       } catch (e) {
+  //         console.error('Error updating iframe:', e);
+  //       }
+  //     }
+  //     if (model && model.getEl()) {
+  //       updateIframe(model);
+  //     } else {
+  //       console.error('Model or element not available');
+  //     }
+  //     model.on('change', () => {
+  //       console.log('Model changed:', model.changed);
+  //       updateIframe(model);
+  //     });
+  //     `,
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'dimension',
+  //           name: 'Dimension',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: '--iframe-width',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 'auto',
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: '--iframe-height',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 'auto',
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min-Width',
+  //               property: '--iframe-min-width',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 'auto',
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min-Height',
+  //               property: '--iframe-min-height',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 'auto',
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max-Width',
+  //               property: '--iframe-max-width',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 'none',
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'max-height',
+  //               name: 'Max-Height',
+  //               property: '--iframe-max-height',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 'none',
+  //               selector: '.iframe-content'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     }
+  //   },
+  //   {
+  //     id: 'iframe',
+  //     type: 'iframe',
+  //     label: 'iFrame',
+  //     category: 'Media',
+  //     content: {
+  //       tagName: 'iframe',
+  //       attributes: {
+  //         class: 'iframe-content',
+  //         src: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+  //         frameborder: '0',
+  //         allowfullscreen: 'true'
+  //       }
+  //     },
+  //     block: true,
+  //     icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M16.0006 6.9997C18.2101 6.9997 20.0013 8.7909 20.0013 11.0003C20.0013 12.0154 19.6232 12.9422 19.0003 13.6475L19.0002 18.2484C19.0002 18.8192 18.3957 19.1678 17.9101 18.9173L17.8206 18.8632L16.0003 17.5909L14.1806 18.8632C13.7127 19.1901 13.0807 18.8943 13.008 18.3527L13.0011 18.2484L13.0001 13.6465C12.3777 12.9413 12 12.0149 12 11.0003C12 8.7909 13.7911 6.9997 16.0006 6.9997ZM17.4994 14.7108C17.0365 14.8979 16.5306 15.001 16.0006 15.001C15.4699 15.001 14.9633 14.8976 14.4999 14.71L14.5003 16.8089L15.5711 16.0618C15.7968 15.9041 16.0878 15.8844 16.3298 16.0027L16.4302 16.0618L17.4993 16.8089L17.4994 14.7108ZM17.25 0.00390625C18.7125 0.00390625 19.9084 1.14561 19.995 2.58638L20 2.75391L20.0014 7.9998C19.5971 7.4616 19.0867 7.0076 18.5013 6.66887L18.5 2.75391C18.5 2.1067 18.0081 1.57437 17.3778 1.51036L17.25 1.50391H2.75C2.10279 1.50391 1.57047 1.99578 1.50645 2.6261L1.5 2.75391V12.2539C1.5 12.9011 1.99187 13.4334 2.62219 13.4975L2.75 13.5039L11.6716 13.5051L11.7955 13.7076L11.9291 13.9043L12 13.9977L11.999 15.0039H2.75C1.28747 15.0039 0.0915999 13.8622 0.0050199 12.4214L0 12.2539V2.75391C0 1.29137 1.1417 0.0954961 2.58248 0.00891614L2.75 0.00390625H17.25ZM16.0006 8.4997C14.6196 8.4997 13.5 9.6193 13.5 11.0003C13.5 12.3814 14.6196 13.501 16.0006 13.501C17.3817 13.501 18.5013 12.3814 18.5013 11.0003C18.5013 9.6193 17.3817 8.4997 16.0006 8.4997ZM9.25 9.4997C9.6642 9.4997 10 9.8355 10 10.2497C10 10.6294 9.7178 10.9432 9.3518 10.9929L9.25 10.9997H4.75C4.33579 10.9997 4 10.6639 4 10.2497C4 9.87 4.28215 9.5562 4.64823 9.5065L4.75 9.4997H9.25ZM15.25 3.9997C15.6642 3.9997 16 4.33549 16 4.7497C16 5.1294 15.7178 5.44319 15.3518 5.49286L15.25 5.4997H4.75C4.33579 5.4997 4 5.16392 4 4.7497C4 4.37001 4.28215 4.05621 4.64823 4.00655L4.75 3.9997H15.25Z" fill="white"/>
+  // </svg>`,
+  //     traits: [
+  //       {
+  //         id: 'src',
+  //         name: 'src',
+  //         label: 'URL',
+  //         type: 'text',
+  //         changeProp: true,
+  //         value: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+  //         placeholder: 'Enter iframe URL'
+  //       }
+  //     ],
+  //     styles: `
+  //     .iframe-content {
+  //       width: var(--iframe-width, 100%);
+  //       height: var(--iframe-height, 400px);
+  //       min-width: var(--iframe-min-width, auto);
+  //       min-height: var(--iframe-min-height, auto);
+  //       max-width: var(--iframe-max-width, none);
+  //       max-height: var(--iframe-max-height, none);
+  //       background: #FFFFFF26;
+  //       border: var(--iframe-border-width, 2px) solid var(--iframe-border-color, #e2e8f0);
+  //       border-radius: var(--iframe-border-radius, 4px);
+  //       transition: all 0.2s;
+  //       display: block;
+  //       margin: 0 auto;
+  //     }
+  //   `,
+  //     script: `
+  //     function updateIframe(model) {
+  //       console.log('updateIframe called:', model.changed);
+  //       if (!model || !model.getEl()) {
+  //         console.error('No model or iframe element');
+  //         return;
+  //       }
+  //       const iframeEl = model.getEl();
+  //       const srcTrait = model.getTrait('src');
+  //       try {
+  //         let src = srcTrait ? srcTrait.getValue() : 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+  //         // Валидация URL
+  //         if (src && !src.match(/^https?:\/\//)) {
+  //           src = 'https://' + src;
+  //           console.warn('Added https:// to src:', src);
+  //         }
+  //         if (!src) {
+  //           src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+  //           console.warn('No valid src, using default:', src);
+  //         }
+  //         iframeEl.src = src;
+  //         console.log('Iframe updated:', { src });
+  //       } catch (e) {
+  //         console.error('Error updating iframe:', e);
+  //         iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+  //       }
+  //     }
+  //     if (model && model.getEl()) {
+  //       updateIframe(model);
+  //     } else {
+  //       console.error('Model or element not available');
+  //     }
+  //     model.on('change:src', () => {
+  //       console.log('src trait changed:', model.getTrait('src').getValue());
+  //       updateIframe(model);
+  //     });
+  //   `,
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'dimension',
+  //           name: 'Dimension',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: '--iframe-width',
+  //               type: 'number',
+  //               units: ['px', '%'],
+  //               default: '100%',
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: '--iframe-height',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 400,
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min-Width',
+  //               property: '--iframe-min-width',
+  //               type: 'number',
+  //               units: ['px', '%'],
+  //               default: 'auto',
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min-Height',
+  //               property: '--iframe-min-height',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 'auto',
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max-Width',
+  //               property: '--iframe-max-width',
+  //               type: 'number',
+  //               units: ['px', '%'],
+  //               default: 'none',
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'max-height',
+  //               name: 'Max-Height',
+  //               property: '--iframe-max-height',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 'none',
+  //               selector: '.iframe-content'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'border',
+  //           name: 'Border',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'border-width',
+  //               name: 'Border Width',
+  //               property: '--iframe-border-width',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 2,
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'border-color',
+  //               name: 'Border Color',
+  //               property: '--iframe-border-color',
+  //               type: 'color',
+  //               default: '#e2e8f0',
+  //               selector: '.iframe-content'
+  //             },
+  //             {
+  //               id: 'border-radius',
+  //               name: 'Border Radius',
+  //               property: '--iframe-border-radius',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 4,
+  //               selector: '.iframe-content'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     }
+  //   },
   {
     id: 'iframe',
     type: 'iframe',
@@ -10887,7 +12128,8 @@ model.on('change:style', () => {
       attributes: {
         class: 'iframe-content',
         src: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-        frameborder: '0'
+        frameborder: '0',
+        allowfullscreen: 'true'
       }
     },
     block: true,
@@ -10901,50 +12143,66 @@ model.on('change:style', () => {
         label: 'URL',
         type: 'text',
         changeProp: true,
-        value: 'https://www.example.com'
+        value: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+        placeholder: 'Enter iframe URL'
       }
     ],
     styles: `
     .iframe-content {
-      width: var(--iframe-width, auto);
-      height: var(--iframe-height, auto);
+      width: var(--iframe-width, 100%);
+      height: var(--iframe-height, 400px);
       min-width: var(--iframe-min-width, auto);
       min-height: var(--iframe-min-height, auto);
       max-width: var(--iframe-max-width, none);
       max-height: var(--iframe-max-height, none);
       background: #FFFFFF26;
-      border: 2px solid #e2e8f0;
-      border-radius: 4px;
+      border: var(--iframe-border-width, 2px) solid var(--iframe-border-color, #e2e8f0);
+      border-radius: var(--iframe-border-radius, 4px);
       transition: all 0.2s;
+      display: block;
+      margin: 0 auto;
     }
-    `,
+  `,
     script: `
     function updateIframe(model) {
-      console.log('updateIframe called:', model.changed);
+      console.log('updateIframe called:', model ? model.changed : 'no model');
       if (!model || !model.getEl()) {
         console.error('No model or iframe element');
         return;
       }
       const iframeEl = model.getEl();
+      const srcTrait = model.getTrait('src');
       try {
-        const traits = model.getTraits();
-        const src = traits.find(t => t.getName() === 'src')?.getValue() || 'https://www.example.com';
+        const src = srcTrait && srcTrait.getValue() ? srcTrait.getValue() : 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+        console.log('Updating iframe src:', src);
         iframeEl.src = src;
-        console.log('Iframe updated:', { src });
+        console.log('Iframe updated successfully:', { src });
       } catch (e) {
         console.error('Error updating iframe:', e);
+        iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
       }
     }
-    if (model && model.getEl()) {
-      updateIframe(model);
-    } else {
-      console.error('Model or element not available');
+    try {
+      if (model && model.getEl()) {
+        console.log('Initializing iframe component');
+        updateIframe(model);
+      } else {
+        console.error('Model or element not available during initialization');
+      }
+    } catch (e) {
+      console.error('Error during iframe initialization:', e);
     }
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateIframe(model);
-    });
-    `,
+    try {
+      model.on('change', () => {
+        console.log('Model changed:', model.changed);
+        if (model.changed && model.changed.src !== undefined) {
+          updateIframe(model);
+        }
+      });
+    } catch (e) {
+      console.error('Error setting up model change listener:', e);
+    }
+  `,
     styleConfig: {
       sectors: [
         {
@@ -10957,8 +12215,8 @@ model.on('change:style', () => {
               name: 'Width',
               property: '--iframe-width',
               type: 'number',
-              units: ['px'],
-              default: 'auto',
+              units: ['px', '%'],
+              default: '100%',
               selector: '.iframe-content'
             },
             {
@@ -10967,7 +12225,7 @@ model.on('change:style', () => {
               property: '--iframe-height',
               type: 'number',
               units: ['px'],
-              default: 'auto',
+              default: 400,
               selector: '.iframe-content'
             },
             {
@@ -10975,7 +12233,7 @@ model.on('change:style', () => {
               name: 'Min-Width',
               property: '--iframe-min-width',
               type: 'number',
-              units: ['px'],
+              units: ['px', '%'],
               default: 'auto',
               selector: '.iframe-content'
             },
@@ -10993,7 +12251,7 @@ model.on('change:style', () => {
               name: 'Max-Width',
               property: '--iframe-max-width',
               type: 'number',
-              units: ['px'],
+              units: ['px', '%'],
               default: 'none',
               selector: '.iframe-content'
             },

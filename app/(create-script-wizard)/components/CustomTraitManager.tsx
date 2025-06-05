@@ -14,7 +14,7 @@ import { mdiMenuDown } from '@mdi/js';
 import Icon from '@mdi/react';
 import { cx, MAIN_TXT_COLOR } from './common';
 import ColorElement from './ColorPicker';
-import { Select } from './Select';
+import { CustomSelect } from './Select';
 import { IconPickerModal } from '@/src/components/CreateFlowchartBlock/IconPickerModal/IconPickerModal';
 import { useState } from 'react';
 import { iconsStore } from '@/src/helpers/getIconsHelper';
@@ -329,7 +329,7 @@ export default function CustomTraitManager({
                                 }}
                               />
                             </div>
-                            <Select
+                            <CustomSelect
                               maxWidth='80px'
                               options={units.map((unit: string) => ({
                                 value: unit,
@@ -521,7 +521,7 @@ export default function CustomTraitManager({
                           >
                             {label}
                           </label>
-                          <Select
+                          <CustomSelect
                             maxWidth='202px'
                             options={trait.getOptions().map((option: any) => ({
                               value: option.value || option.id,

@@ -2,7 +2,7 @@ import { useEditor } from '@grapesjs/react';
 import { mdiBorderRadius } from '@mdi/js';
 import Icon from '@mdi/react';
 import { useEffect, useState } from 'react';
-import { Select } from './Select'; // Импортируем ваш кастомный Select
+import { CustomSelect, Select } from './Select'; // Импортируем ваш кастомный Select
 
 interface CommandButton {
   id: string;
@@ -311,7 +311,7 @@ export default function TopbarButtons({
             {iconComponent}
           </button>
         ))}
-      <Select
+      <CustomSelect
         maxWidth='120px'
         options={zoomOptions}
         activeOption={zoomOptions.find((opt) => opt.value === currentZoom)}

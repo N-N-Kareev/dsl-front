@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { PagesResultProps } from '@grapesjs/react';
 import { cx } from './common';
-import { Select, OptionType } from './Select';
+import { CustomSelect, OptionType } from './Select';
 
 interface ListSelectorProps {
   selectedItem: number;
@@ -152,7 +152,7 @@ export default function CustomPageManager({
   return (
     <div className='gjs-custom-page-manager'>
       <div className='flex items-center justify-between gap-[6px]'>
-        <Select
+        <CustomSelect
           maxWidth='200px'
           options={options}
           activeOption={activeOption}

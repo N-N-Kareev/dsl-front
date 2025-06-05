@@ -8,7 +8,7 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import type { Trait } from 'grapesjs';
 import { ROUND_BORDER_COLOR, cx } from './common';
-import { Select } from './Select';
+import { CustomSelect } from './Select';
 
 interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
   trait: Trait;
@@ -59,7 +59,7 @@ export default function TraitPropertyField({
             fullWidth
             size='small'
           >
-            <Select
+            <CustomSelect
               onChange={onChange}
               options={trait.getOptions().map((option: any) => ({
                 value: option.value || option.id,

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { DevicesProvider, PagesProvider, WithEditor } from '@grapesjs/react';
-import { Select } from './Select'; // Импортируем ваш кастомный Select
+import { CustomSelect } from './Select'; // Импортируем ваш кастомный Select
 import Button from '@mui/material/Button';
 import { cx } from './common';
 import TopbarButtons from './TopbarButtons';
@@ -44,7 +44,7 @@ export default function Topbar({
               );
 
               return (
-                <Select
+                <CustomSelect
                   maxWidth='200px'
                   options={options}
                   activeOption={activeOption}

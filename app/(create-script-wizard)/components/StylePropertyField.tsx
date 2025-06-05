@@ -15,7 +15,6 @@ import InputAdornment from '@mui/material/InputAdornment';
 import MenuItem from '@mui/material/MenuItem';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
-import Select from '@mui/material/Select';
 import Slider from '@mui/material/Slider';
 import TextField from '@mui/material/TextField';
 import type {
@@ -29,7 +28,8 @@ import type {
 import { MAIN_TXT_COLOR, ROUND_BORDER_COLOR, cx } from './common';
 import ColorElement from './ColorPicker';
 import { useEffect, useState } from 'react';
-import { Box } from '@mui/material';
+import { Box, Select } from '@mui/material';
+import { OptionType, CustomSelect } from './Select';
 
 interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
   prop: Property;
@@ -224,52 +224,37 @@ export default function StylePropertyField({
     case 'select':
       {
         const selectProp = prop as PropertySelect;
+        const options = selectProp.getOptions().map((option) => ({
+          value: selectProp.getOptionId(option),
+          label: selectProp.getOptionLabel(option)
+        }));
+
         inputToRender = (
-          <TextField
-            select
-            value={value}
-            onChange={(e) => onChange(e)}
-            size='small'
-            fullWidth
-            sx={{
+          <CustomSelect
+            maxWidth='156px'
+            options={options}
+            activeOption={
+              options.find((opt) => opt.value === value) || undefined
+            }
+            onChange={(selectedOption: OptionType) =>
+              onChange(selectedOption.value)
+            }
+            color='rgba(255, 255, 255, 0.1)'
+            size='sm'
+            placeholder={defValue || 'Select option...'}
+            disabled={false}
+            mainStyles={{
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
-              '& .MuiOutlinedInput-root': {
-                border: 'none',
-                borderRadius: '6px',
-                height: '34px',
-                alignContent: 'center',
-                '& .MuiSelect-select': {
-                  border: 'none',
-                  height: '34px',
-                  padding: '0 24px 0 12px'
-                },
-                '& fieldset': {
-                  border: 'none'
-                },
-                '&:hover fieldset': {
-                  border: 'none'
-                },
-                '&.Mui-focused fieldset': {
-                  border: 'none'
-                }
-              }
+              maxWidth: '156px',
+              width: '100%',
+              height: '34px',
+              borderRadius: '6px',
+              border: 'none',
+              display: 'flex',
+              alignItems: 'center'
             }}
-          >
-            {selectProp.getOptions().map((option) => (
-              <MenuItem
-                key={selectProp.getOptionId(option)}
-                value={selectProp.getOptionId(option)}
-                sx={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.2)'
-                  }
-                }}
-              >
-                {selectProp.getOptionLabel(option)}
-              </MenuItem>
-            ))}
-          </TextField>
+            truncateLength={20}
+          />
         );
       }
       break;
@@ -512,22 +497,22 @@ export default function StylePropertyField({
         sx={{
           backgroundColor: 'rgba(255, 255, 255, 0.1)',
           '& .MuiOutlinedInput-root': {
-            border: 'none', // Убираем границу для корневого элемента
+            border: 'none',
             borderRadius: '6px',
             height: '34px',
             '& input': {
-              border: 'none', // Убираем границу для input
+              border: 'none',
               padding: '0 14px',
               height: '34px'
             },
             '& fieldset': {
-              border: 'none' // Убираем границу для outline (fieldset)
+              border: 'none'
             },
             '&:hover fieldset': {
-              border: 'none' // Убираем границу при наведении
+              border: 'none'
             },
             '&.Mui-focused fieldset': {
-              border: 'none' // Убираем границу при фокусе
+              border: 'none'
             }
           }
         }}
@@ -640,7 +625,6 @@ export default function StylePropertyField({
       />
     );
   }
-
   return (
     <div
       {...rest}

@@ -70,7 +70,7 @@ const selectStyles = `
   }
 `;
 
-export const Select: React.FC<SelectProps> = ({
+export const CustomSelect: React.FC<SelectProps> = ({
   maxWidth,
   options,
   activeOption,
