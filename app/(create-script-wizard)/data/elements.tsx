@@ -182,42 +182,7 @@ export const components: ComponentConfig[] = [
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M8 4H7.2C6.0799 4 5.51984 4 5.09202 4.21799C4.71569 4.40973 4.40973 4.71569 4.21799 5.09202C4 5.51984 4 6.07989 4 7.2V8M4 11V13M4 16V16.8C4 17.9201 4 18.4802 4.21799 18.908C4.40973 19.2843 4.71569 19.5903 5.09202 19.782C5.51984 20 6.07989 20 7.2 20H8M11 20H13M16 20H16.8C17.9201 20 18.4802 20 18.908 19.782C19.2843 19.5903 19.5903 19.2843 19.782 18.908C20 18.4802 20 17.9201 20 16.8V16M20 13V11M20 8V7.2C20 6.0799 20 5.51984 19.782 5.09202C19.5903 4.71569 19.2843 4.40973 18.908 4.21799C18.4802 4 17.9201 4 16.8 4H16M13 4H11" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`,
-    traits: [
-      // {
-      //   id: 'maxWidth',
-      //   name: 'maxWidth',
-      //   label: 'Max Width (px)',
-      //   type: 'number',
-      //   changeProp: true,
-      //   min: 100,
-      //   value: 1200
-      // },
-      // {
-      //   id: 'align',
-      //   name: 'align',
-      //   label: 'Content Alignment',
-      //   type: 'select',
-      //   options: [
-      //     {
-      //       value: 'flex-start',
-      //       name: 'Left',
-      //       id: 'flex-start'
-      //     },
-      //     {
-      //       value: 'center',
-      //       name: 'Center',
-      //       id: 'center'
-      //     },
-      //     {
-      //       value: 'flex-end',
-      //       name: 'Right',
-      //       id: 'end'
-      //     }
-      //   ],
-      //   changeProp: true,
-      //   value: 'center'
-      // }
-    ],
+    traits: [],
     styles: `
       .container-wrapper {
         min-width:800px;
@@ -397,15 +362,15 @@ export const components: ComponentConfig[] = [
     }
   },
   {
-    id: 'column',
-    type: 'column',
-    label: 'Column',
+    id: 'row',
+    type: 'row',
+    label: 'Row',
     category: 'Templates',
     content: {
       tagName: 'div',
       attributes: {
         class: 'mui-column-wrapper',
-        'data-component-id': 'column'
+        'data-component-id': 'row'
       },
       components: [],
       droppable: true,
@@ -413,17 +378,16 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M18.9 1L3.1 1C1.6 1 1 1.64 1 3.23L1 7.27C1 8.86 1.6 9.5 3.1 9.5L18.9 9.5C20.4 9.5 21 8.86 21 7.27V3.23C21 1.64 20.4 1 18.9 1Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M10.5 19.9V4.1C10.5 2.6 9.86 2 8.27 2H4.23C2.64 2 2 2.6 2 4.1V19.9C2 21.4 2.64 22 4.23 22H8.27C9.86 22 10.5 21.4 10.5 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 19.9V4.1C22 2.6 21.36 2 19.77 2H15.73C14.14 2 13.5 2.6 13.5 4.1V19.9C13.5 21.4 14.14 22 15.73 22H19.77C21.36 22 22 21.4 22 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`,
     traits: [
       {
         id: 'subcolumns',
         name: 'subcolumns',
         type: 'number',
-        label: 'Number of Sub-Columns',
+        label: 'Number of Columns',
         min: 1,
         max: 12,
         value: 1,
@@ -448,248 +412,200 @@ export const components: ComponentConfig[] = [
         changeProp: true
       },
       {
-        id: 'addSubcolumn',
-        name: 'addSubcolumn',
-        label: 'Add Sub-Column',
-        type: 'button',
-        command: 'add-column-subcolumn'
+        id: 'main-axis-alignment',
+        name: 'main-axis-alignment',
+        type: 'select',
+        label: 'Main Axis Alignment',
+        options: [
+          { value: 'flex-start', label: 'Start' },
+          { value: 'center', label: 'Center' },
+          { value: 'flex-end', label: 'End' },
+          { value: 'space-between', label: 'Space Between' },
+          { value: 'space-around', label: 'Space Around' },
+          { value: 'space-evenly', label: 'Space Evenly' }
+        ],
+        value: 'flex-start',
+        changeProp: true
       },
       {
-        id: 'removeSubcolumn',
-        name: 'removeSubcolumn',
-        label: 'Remove Sub-Column',
-        type: 'button',
-        command: 'remove-column-subcolumn'
+        id: 'cross-axis-alignment',
+        name: 'cross-axis-alignment',
+        type: 'select',
+        label: 'Cross Axis Alignment',
+        options: [
+          { value: 'flex-start', label: 'Start' },
+          { value: 'center', label: 'Center' },
+          { value: 'flex-end', label: 'End' },
+          { value: 'stretch', label: 'Stretch' }
+        ],
+        value: 'stretch',
+        changeProp: true
       }
     ],
     styles: `
+    .mui-column-wrapper {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      gap: var(--spacing, 16px);
+      padding: 16px;
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      border-radius: 8px;
+      min-height: 120px;
+      width: 100%;
+      box-sizing: border-box;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      font-family: 'Roboto', sans-serif;
+      overflow-x: var(--scrollable, hidden);
+      justify-content: var(--main-axis-alignment, flex-start);
+      align-items: var(--cross-axis-alignment, stretch);
+    }
+    .mui-column-subcolumn {
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      color: #ffffff;
+      padding: 16px;
+      border-radius: 4px;
+      min-height: 80px;
+      box-sizing: border-box;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      flex: 1;
+    }
+    .mui-column-subcolumn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    }
+    @media (max-width: 600px) {
       .mui-column-wrapper {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        gap: var(--spacing, 16px);
-        padding: 16px;
-        background-color: #3D3AB899;
-        border-radius: 8px;
-        min-height: 120px;
-        width: 100%;
-        box-sizing: border-box;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        font-family: 'Roboto', sans-serif;
-        overflow-x: var(--scrollable, hidden);
+        flex-direction: column;
+        gap: calc(var(--spacing, 16px) / 2);
       }
-      .mui-column-subcolumn {
-        background-color: #3D3AB899;
-        color: #ffffff;
-        padding: 16px;
-        border-radius: 4px;
-        min-height: 80px;
-        box-sizing: border-box;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-        transition: transform 0.2s, box-shadow 0.2s;
-        flex: 1;
-      }
-      .mui-column-subcolumn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-      }
-      @media (max-width: 600px) {
-        .mui-column-wrapper {
-          flex-direction: column;
-          gap: calc(var(--spacing, 16px) / 2);
-        }
-      }
-    `,
+    }
+  `,
     styleConfig: {
-      sectors: [
-        {
-          id: 'column-styles',
-          name: 'Column Styles',
-          open: true,
-          properties: [
-            {
-              id: 'spacing',
-              name: 'Spacing',
-              property: 'gap',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
-            },
-            {
-              id: 'padding',
-              name: 'Padding',
-              property: 'padding',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
-            },
-            {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#3D3AB899'
-            },
-            {
-              id: 'border-radius',
-              name: 'Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 8
-            }
-          ]
-        },
-        {
-          id: 'subcolumn-styles',
-          name: 'Sub-Column Styles',
-          open: false,
-          properties: [
-            {
-              id: 'subcolumn-background-color',
-              name: 'Sub-Column Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#3D3AB899',
-              selector: '.mui-column-subcolumn'
-            },
-            {
-              id: 'subcolumn-padding',
-              name: 'Sub-Column Padding',
-              property: 'padding',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16,
-              selector: '.mui-column-subcolumn'
-            },
-            {
-              id: 'subcolumn-border-radius',
-              name: 'Sub-Column Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 4,
-              selector: '.mui-column-subcolumn'
-            }
-          ]
-        }
-      ]
+      sectors: []
     },
     script: `
-      let subcolumnCounter = 0;
-      function updateColumn(model) {
-        console.log('updateColumn called:', model.changed);
-        const wrapper = model.getEl();
-        if (!wrapper) {
-          console.error('Wrapper element not found');
-          return;
-        }
-        const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '1');
-        const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
-        const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-        console.log('Column config:', { subcolumns, spacing, scrollable });
-        wrapper.style.gap = \`\${spacing}px\`;
-        wrapper.style.overflowX = scrollable;
-        const currentSubcolumns = model.find('.mui-column-subcolumn').length;
-        console.log('Current subcolumns:', currentSubcolumns);
-        if (subcolumns > currentSubcolumns) {
-          for (let i = currentSubcolumns; i < subcolumns; i++) {
-            subcolumnCounter++;
-            model.append({
-              type: 'column-subcolumn',
-              tagName: 'div',
-              attributes: {
-                class: 'mui-column-subcolumn',
-                'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`
-              },
-              draggable: true,
-              droppable: true,
-              editable: true,
-              selectable: true
-            });
-            console.log('Added subcolumn:', subcolumnCounter);
-          }
-        } else if (subcolumns < currentSubcolumns) {
-          const subcolumnsToRemove = model.find('.mui-column-subcolumn').slice(subcolumns);
-          subcolumnsToRemove.forEach(subcol => subcol.remove());
-          console.log('Removed subcolumns:', currentSubcolumns - subcolumns);
-        }
+    let subcolumnCounter = 0;
+    function updateRow(model) {
+      console.log('updateRow called:', model.changed);
+      const wrapper = model.getEl();
+      if (!wrapper) {
+        console.error('Wrapper element not found');
+        return;
       }
-      function addColumnSubcolumn({ component, editor }) {
-        console.log('add-column-subcolumn command triggered');
-        if (!component || component.get('type') !== 'column') {
-          editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
-          return;
-        }
-        const subcolumnsTrait = component.getTrait('subcolumns');
-        const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
-        subcolumnsTrait.setValue(currentSubcolumns + 1);
-        console.log('Incremented subcolumns to:', currentSubcolumns + 1);
-        updateColumn(component);
-        editor.Modal.open({ title: 'Success', content: 'Sub-Column added successfully!' });
-      }
-      function removeColumnSubcolumn({ component, editor }) {
-        console.log('remove-column-subcolumn command triggered');
-        if (!component || component.get('type') !== 'column') {
-          editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
-          return;
-        }
-        const subcolumnsTrait = component.getTrait('subcolumns');
-        const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
-        if (currentSubcolumns <= 1) {
-          editor.Modal.open({ title: 'Warning', content: 'At least one sub-column is required.' });
-          return;
-        }
-        subcolumnsTrait.setValue(currentSubcolumns - 1);
-        console.log('Decremented subcolumns to:', currentSubcolumns - 1);
-        updateColumn(component);
-        editor.Modal.open({ title: 'Success', content: 'Sub-Column removed successfully!' });
-      }
-      editor.Components.addType('column-subcolumn', {
-        model: {
-          defaults: {
+      const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '1');
+      const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+      const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+      const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+      const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+      console.log('Row config:', { subcolumns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment });
+      wrapper.style.gap = \`\${spacing}px\`;
+      wrapper.style.overflowX = scrollable;
+      wrapper.style.justifyContent = mainAxisAlignment;
+      wrapper.style.alignItems = crossAxisAlignment;
+      const currentSubcolumns = model.find('.mui-column-subcolumn').length;
+      console.log('Current subcolumns:', currentSubcolumns);
+      if (subcolumns > currentSubcolumns) {
+        for (let i = currentSubcolumns; i < subcolumns; i++) {
+          subcolumnCounter++;
+          model.append({
             type: 'column-subcolumn',
             tagName: 'div',
-            attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': '' },
+            attributes: {
+              class: 'mui-column-subcolumn',
+              'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`
+            },
             draggable: true,
             droppable: true,
             editable: true,
             selectable: true
-          }
+          });
+          console.log('Added subcolumn:', subcolumnCounter);
         }
-      });
-      editor.Commands.add('add-column-subcolumn', {
-        run: (editor, sender, options = {}) => {
-          const component = options.component || editor.getSelected();
-          addColumnSubcolumn({ component, editor });
-        }
-      });
-      editor.Commands.add('remove-column-subcolumn', {
-        run: (editor, sender, options = {}) => {
-          const component = options.component || editor.getSelected();
-          removeColumnSubcolumn({ component, editor });
-        }
-      });
-      if (model && model.getEl()) {
-        console.log('Initial updateColumn call');
-        updateColumn(model);
+      } else if (subcolumns < currentSubcolumns) {
+        const subcolumnsToRemove = model.find('.mui-column-subcolumn').slice(subcolumns);
+        subcolumnsToRemove.forEach(subcol => subcol.remove());
+        console.log('Removed subcolumns:', currentSubcolumns - subcolumns);
       }
-      model.on('change:subcolumns change:spacing change:scrollable', () => {
-        console.log('Trait changed, updating column');
-        updateColumn(model);
-      });
-    `
+    }
+    function addRowColumn({ component, editor }) {
+      console.log('add-row-column command triggered');
+      if (!component || component.get('type') !== 'row') {
+        editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
+        return;
+      }
+      const subcolumnsTrait = component.getTrait('subcolumns');
+      const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
+      subcolumnsTrait.setValue(currentSubcolumns + 1);
+      console.log('Incremented subcolumns to:', currentSubcolumns + 1);
+      updateRow(component);
+      editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
+    }
+    function removeRowColumn({ component, editor }) {
+      console.log('remove-row-column command triggered');
+      if (!component || component.get('type') !== 'row') {
+        editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
+        return;
+      }
+      const subcolumnsTrait = component.getTrait('subcolumns');
+      const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
+      if (currentSubcolumns <= 1) {
+        editor.Modal.open({ title: 'Warning', content: 'At least one column is required.' });
+        return;
+      }
+      subcolumnsTrait.setValue(currentSubcolumns - 1);
+      console.log('Decremented subcolumns to:', currentSubcolumns - 1);
+      updateRow(component);
+      editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
+    }
+    editor.Components.addType('column-subcolumn', {
+      model: {
+        defaults: {
+          type: 'column-subcolumn',
+          tagName: 'div',
+          attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': '' },
+          draggable: true,
+          droppable: true,
+          editable: true,
+          selectable: true
+        }
+      }
+    });
+    editor.Commands.add('add-row-column', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        addRowColumn({ component, editor });
+      }
+    });
+    editor.Commands.add('remove-row-column', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        removeRowColumn({ component, editor });
+      }
+    });
+    if (model && model.getEl()) {
+      console.log('Initial updateRow call');
+      updateRow(model);
+    }
+    model.on('change:subcolumns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment', () => {
+      console.log('Trait changed, updating row');
+      updateRow(model);
+    });
+  `
   },
   {
-    id: 'row',
-    type: 'row',
-    label: 'Row',
+    id: 'column',
+    type: 'column',
+    label: 'Column',
     category: 'Templates',
     content: {
       tagName: 'div',
       attributes: {
         class: 'mui-row-wrapper',
-        'data-component-id': 'row'
+        'data-component-id': 'column'
       },
       components: [],
       droppable: true,
@@ -697,11 +613,10 @@ export const components: ComponentConfig[] = [
       selectable: true
     },
     block: true,
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path opacity="0.4" d="M10.5 19.9V4.1C10.5 2.6 9.86 2 8.27 2H4.23C2.64 2 2 2.6 2 4.1V19.9C2 21.4 2.64 22 4.23 22H8.27C9.86 22 10.5 21.4 10.5 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M22 19.9V4.1C22 2.6 21.36 2 19.77 2H15.73C14.14 2 13.5 2.6 13.5 4.1V19.9C13.5 21.4 14.14 22 15.73 22H19.77C21.36 22 22 21.4 22 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+    icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.9 1L3.1 1C1.6 1 1 1.64 1 3.23L1 7.27C1 8.86 1.6 9.5 3.1 9.5L18.9 9.5C20.4 9.5 21 8.86 21 7.27V3.23C21 1.64 20.4 1 18.9 1Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`,
     traits: [
       {
         id: 'columns',
@@ -732,235 +647,184 @@ export const components: ComponentConfig[] = [
         changeProp: true
       },
       {
-        id: 'addColumn',
-        name: 'addColumn',
-        label: 'Add Column',
-        type: 'button',
-        command: 'add-row-column'
+        id: 'main-axis-alignment',
+        name: 'main-axis-alignment',
+        type: 'select',
+        label: 'Main Axis Alignment',
+        options: [
+          { value: 'flex-start', label: 'Start' },
+          { value: 'center', label: 'Center' },
+          { value: 'flex-end', label: 'End' },
+          { value: 'space-between', label: 'Space Between' },
+          { value: 'space-around', label: 'Space Around' },
+          { value: 'space-evenly', label: 'Space Evenly' }
+        ],
+        value: 'flex-start',
+        changeProp: true
       },
       {
-        id: 'removeColumn',
-        name: 'removeColumn',
-        label: 'Remove Column',
-        type: 'button',
-        command: 'remove-row-column'
+        id: 'cross-axis-alignment',
+        name: 'cross-axis-alignment',
+        type: 'select',
+        label: 'Cross Axis Alignment',
+        options: [
+          { value: 'flex-start', label: 'Start' },
+          { value: 'center', label: 'Center' },
+          { value: 'flex-end', label: 'End' },
+          { value: 'stretch', label: 'Stretch' }
+        ],
+        value: 'stretch',
+        changeProp: true
       }
     ],
     styles: `
+    .mui-row-wrapper {
+      display: flex;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: var(--spacing, 16px);
+      padding: 16px;
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      border-radius: 8px;
+      min-height: 120px;
+      width: 100%;
+      box-sizing: border-box;
+      font-family: 'Roboto', sans-serif;
+      overflow-y: var(--scrollable, hidden);
+      justify-content: var(--main-axis-alignment, flex-start);
+      align-items: var(--cross-axis-alignment, stretch);
+    }
+    .mui-row-column {
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      color: #ffffff;
+      padding: 16px;
+      border-radius: 4px;
+      min-height: 80px;
+      box-sizing: border-box;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .mui-row-column:hover {
+      transform: translateY(-2px);
+    }
+    @media (max-width: 600px) {
       .mui-row-wrapper {
-        display: flex;
-        flex-direction: column;
-        flex-wrap: nowrap;
-        gap: var(--spacing, 16px);
-        padding: 16px;
-        background-color: #3D3AB899;
-        border-radius: 8px;
-        min-height: 120px;
-        width: 100%;
-        box-sizing: border-box;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        font-family: 'Roboto', sans-serif;
-        overflow-y: var(--scrollable, hidden);
+        gap: calc(var(--spacing, 16px) / 2);
       }
-      .mui-row-column {
-        background-color: #3D3AB899;
-        color: #ffffff;
-        padding: 16px;
-        border-radius: 4px;
-        min-height: 80px;
-        box-sizing: border-box;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-        transition: transform 0.2s, box-shadow 0.2s;
-      }
-      .mui-row-column:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-      }
-      @media (max-width: 600px) {
-        .mui-row-wrapper {
-          gap: calc(var(--spacing, 16px) / 2);
-        }
-      }
-    `,
+    }
+  `,
     styleConfig: {
-      sectors: [
-        {
-          id: 'row-styles',
-          name: 'Row Styles',
-          open: true,
-          properties: [
-            {
-              id: 'spacing',
-              name: 'Spacing',
-              property: 'gap',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
-            },
-            {
-              id: 'padding',
-              name: 'Padding',
-              property: 'padding',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16
-            },
-            {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#3D3AB899'
-            },
-            {
-              id: 'border-radius',
-              name: 'Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 8
-            }
-          ]
-        },
-        {
-          id: 'column-styles',
-          name: 'Column Styles',
-          open: false,
-          properties: [
-            {
-              id: 'column-background-color',
-              name: 'Column Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#3D3AB899',
-              selector: '.mui-row-column'
-            },
-            {
-              id: 'column-padding',
-              name: 'Column Padding',
-              property: 'padding',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 16,
-              selector: '.mui-row-column'
-            },
-            {
-              id: 'column-border-radius',
-              name: 'Column Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', 'rem'],
-              default: 4,
-              selector: '.mui-row-column'
-            }
-          ]
-        }
-      ]
+      sectors: []
     },
     script: `
-      let columnCounter = 0;
-      function updateRow(model) {
-        console.log('updateRow called:', model.changed);
-        const wrapper = model.getEl();
-        if (!wrapper) {
-          console.error('Wrapper element not found');
-          return;
-        }
-        const columns = parseInt(model.getTrait('columns')?.getValue() || '1');
-        const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
-        const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-        console.log('Row config:', { columns, spacing, scrollable });
-        wrapper.style.gap = \`\${spacing}px\`;
-        wrapper.style.overflowY = scrollable;
-        const currentColumns = model.find('.mui-row-column').length;
-        console.log('Current columns:', currentColumns);
-        if (columns > currentColumns) {
-          for (let i = currentColumns; i < columns; i++) {
-            columnCounter++;
-            model.append({
-              type: 'row-column',
-              tagName: 'div',
-              attributes: {
-                class: 'mui-row-column',
-                'data-column-id': \`column-\${columnCounter}\`
-              },
-              draggable: true,
-              droppable: true,
-              editable: true,
-              selectable: true
-            });
-            console.log('Added column:', columnCounter);
-          }
-        } else if (columns < currentColumns) {
-          const columnsToRemove = model.find('.mui-row-column').slice(columns);
-          columnsToRemove.forEach(col => col.remove());
-          console.log('Removed columns:', currentColumns - columns);
-        }
+    let columnCounter = 0;
+    function updateColumn(model) {
+      console.log('updateColumn called:', model.changed);
+      const wrapper = model.getEl();
+      if (!wrapper) {
+        console.error('Wrapper element not found');
+        return;
       }
-      function addRowColumn({ component, editor }) {
-        console.log('add-row-column command triggered');
-        if (!component || component.get('type') !== 'row') {
-          editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
-          return;
-        }
-        const columnsTrait = component.getTrait('columns');
-        const currentColumns = parseInt(columnsTrait.getValue() || '0');
-        columnsTrait.setValue(currentColumns + 1);
-        console.log('Incremented columns to:', currentColumns + 1);
-        updateRow(component);
-        editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
-      }
-      function removeRowColumn({ component, editor }) {
-        console.log('remove-row-column command triggered');
-        if (!component || component.get('type') !== 'row') {
-          editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
-          return;
-        }
-        const columnsTrait = component.getTrait('columns');
-        const currentColumns = parseInt(columnsTrait.getValue() || '0');
-        if (currentColumns <= 1) {
-          editor.Modal.open({ title: 'Warning', content: 'At least one column is required.' });
-          return;
-        }
-        columnsTrait.setValue(currentColumns - 1);
-        console.log('Decremented columns to:', currentColumns - 1);
-        updateRow(component);
-        editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
-      }
-      editor.Components.addType('row-column', {
-        model: {
-          defaults: {
+      const columns = parseInt(model.getTrait('columns')?.getValue() || '1');
+      const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+      const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+      const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+      const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+      console.log('Column config:', { columns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment });
+      wrapper.style.gap = \`\${spacing}px\`;
+      wrapper.style.overflowY = scrollable;
+      wrapper.style.justifyContent = mainAxisAlignment;
+      wrapper.style.alignItems = crossAxisAlignment;
+      const currentColumns = model.find('.mui-row-column').length;
+      console.log('Current columns:', currentColumns);
+      if (columns > currentColumns) {
+        for (let i = currentColumns; i < columns; i++) {
+          columnCounter++;
+          model.append({
             type: 'row-column',
             tagName: 'div',
-            attributes: { class: 'mui-row-column', 'data-column-id': '' },
+            attributes: {
+              class: 'mui-row-column',
+              'data-column-id': \`column-\${columnCounter}\`
+            },
             draggable: true,
             droppable: true,
             editable: true,
             selectable: true
-          }
+          });
+          console.log('Added column:', columnCounter);
         }
-      });
-      editor.Commands.add('add-row-column', {
-        run: (editor, sender, options = {}) => {
-          const component = options.component || editor.getSelected();
-          addRowColumn({ component, editor });
-        }
-      });
-      editor.Commands.add('remove-row-column', {
-        run: (editor, sender, options = {}) => {
-          const component = options.component || editor.getSelected();
-          removeRowColumn({ component, editor });
-        }
-      });
-      if (model && model.getEl()) {
-        console.log('Initial updateRow call');
-        updateRow(model);
+      } else if (columns < currentColumns) {
+        const columnsToRemove = model.find('.mui-row-column').slice(columns);
+        columnsToRemove.forEach(col => col.remove());
+        console.log('Removed columns:', currentColumns - columns);
       }
-      model.on('change:columns change:spacing change:scrollable', () => {
-        console.log('Trait changed, updating row');
-        updateRow(model);
-      });
-    `
+    }
+    function addRowColumn({ component, editor }) {
+      console.log('add-row-column command triggered');
+      if (!component || component.get('type') !== 'column') {
+        editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
+        return;
+      }
+      const columnsTrait = component.getTrait('columns');
+      const currentColumns = parseInt(columnsTrait.getValue() || '0');
+      columnsTrait.setValue(currentColumns + 1);
+      console.log('Incremented columns to:', currentColumns + 1);
+      updateColumn(component);
+      editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
+    }
+    function removeRowColumn({ component, editor }) {
+      console.log('remove-row-column command triggered');
+      if (!component || component.get('type') !== 'column') {
+        editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
+        return;
+      }
+      const columnsTrait = component.getTrait('columns');
+      const currentColumns = parseInt(columnsTrait.getValue() || '0');
+      if (currentColumns <= 1) {
+        editor.Modal.open({ title: 'Warning', content: 'At least one column is required.' });
+        return;
+      }
+      columnsTrait.setValue(currentColumns - 1);
+      console.log('Decremented columns to:', currentColumns - 1);
+      updateColumn(component);
+      editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
+    }
+    editor.Components.addType('row-column', {
+      model: {
+        defaults: {
+          type: 'row-column',
+          tagName: 'div',
+          attributes: { class: 'mui-row-column', 'data-column-id': '' },
+          draggable: true,
+          droppable: true,
+          editable: true,
+          selectable: true
+        }
+      }
+    });
+    editor.Commands.add('add-row-column', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        addRowColumn({ component, editor });
+      }
+    });
+    editor.Commands.add('remove-row-column', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        removeRowColumn({ component, editor });
+      }
+    });
+    if (model && model.getEl()) {
+      console.log('Initial updateColumn call');
+      updateColumn(model);
+    }
+    model.on('change:columns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment', () => {
+      console.log('Trait changed, updating column');
+      updateColumn(model);
+    });
+  `
   },
   {
     id: 'grid',
