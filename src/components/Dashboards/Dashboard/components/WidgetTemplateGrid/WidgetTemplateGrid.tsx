@@ -253,15 +253,11 @@ const WidgetTemplateGrid = memo(
               }}
               onMouseEnter={(e) => {
                 (e.currentTarget as HTMLDivElement).style.boxShadow =
-                  "0 6px 16px rgba(0,0,0,0.15)";
-                (e.currentTarget as HTMLDivElement).style.transform =
-                  "translateY(-2px)";
+                  "8px 8px 20px rgba(207, 200, 200, 0.15)";
               }}
               onMouseLeave={(e) => {
                 (e.currentTarget as HTMLDivElement).style.boxShadow =
                   "0 4px 10px rgba(0,0,0,0.1)";
-                (e.currentTarget as HTMLDivElement).style.transform =
-                  "translateY(0)";
               }}
             >
               <iframe
