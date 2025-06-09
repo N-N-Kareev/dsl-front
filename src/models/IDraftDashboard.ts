@@ -12,4 +12,5 @@ export interface IDraftDashboard {
   lastModifiedById: string;
   createdTimestamp: string;
   createdById: string;
+  publicAccess: boolean;
 }

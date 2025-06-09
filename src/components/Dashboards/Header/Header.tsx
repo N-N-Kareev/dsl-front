@@ -31,6 +31,7 @@ export const Header = ({ create }: { create?: boolean }) => {
     createdDashboard,
     tempDashboard,
     widgetsDeleted,
+    publicAccess,
   } = useAppSelector((state) => state.dashboard);
 
   const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
@@ -145,6 +146,7 @@ export const Header = ({ create }: { create?: boolean }) => {
       description: createdDashboard.description ?? dashboard.description,
       columns: createdDashboard.columns ?? dashboard.columns ?? 1,
       rows: createdDashboard.rows ?? dashboard.rows ?? 1,
+      publicAccess: publicAccess,
     }).unwrap();
 
     if (createdDashboard?.file) {
@@ -162,6 +164,7 @@ export const Header = ({ create }: { create?: boolean }) => {
       description: updateRes.description,
       columns: updateRes.columns || 1,
       rows: updateRes.rows || 1,
+      publicAccess: publicAccess,
     }).unwrap();
 
     dispatch(dashboardActions.setCreatedDashboard(null));
@@ -183,7 +186,6 @@ export const Header = ({ create }: { create?: boolean }) => {
   ]);
 
   const onWidgetSaveClick = useCallback(async () => {
-    console.log("save Widget");
     if (
       !dashboard ||
       (!widgets.length && !widgetsDeleted.length) ||
@@ -214,6 +216,7 @@ export const Header = ({ create }: { create?: boolean }) => {
       ...(createdDashboard?.modalHeight && {
         modalHeight: createdDashboard.modalHeight,
       }),
+      publicAccess: publicAccess,
     }).unwrap();
 
     for (const deleteId of widgetsDeleted) {
@@ -254,6 +257,7 @@ export const Header = ({ create }: { create?: boolean }) => {
       ...(createdDashboard?.modalHeight && {
         modalHeight: createdDashboard.modalHeight,
       }),
+      publicAccess: publicAccess,
     }).unwrap();
 
     store.dispatch(
