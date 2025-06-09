@@ -10,8 +10,8 @@ const PublicOrAutorization = ({
   isColumn,
 }: {
   title: string;
-  publicOrAutorization: boolean;
-  setPublicOrAutorization: Dispatch<SetStateAction<boolean>>;
+  publicOrAutorization: boolean | undefined;
+  setPublicOrAutorization: Dispatch<SetStateAction<boolean | undefined>>;
   isColumn: boolean;
 }) => {
   return (
