@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { dashboardActions } from "@/src/store/slices/dashboard.slice";
-import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
+// import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
 import RectLoading from "../Rect/RectLoading";
 import { Menu } from "@mui/material";
 import { OptionsMenuItem } from "@/src/styles/muiEditorStyles";
@@ -18,6 +18,7 @@ import { useSearchParams } from "next/navigation";
 import { IWidgetTemplate } from "@/src/models/IWidgetTemplate";
 import { IStorageTemp } from "@/src/models/IStorage";
 import { store } from "@/src/store/store";
+import { WidgetGridLayout } from "../WidgetGridLayout/WidgetGridLayout";
 import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
 
@@ -110,6 +111,11 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const cellSize = 1;
   const draggingWidgetRef = useRef<any | null>(null);
   const draggingStorageRef = useRef<IStorageTemp | null>(null);
+
+  const { toolbar } = useAppSelector((state) => state.common);
+
+  console.log("widgets", widgets);
+  console.log("draggingWidgetTemplate", draggingWidgetTemplate);
 
   const [departmentId, setDepartmentId] = useState<string>("");
   const searchParams = useSearchParams();
@@ -323,7 +329,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
       setActiveEl(null);
       dispatch(dashboardActions.setContextMenuCoords(null));
       setShowPopup(undefined);
-      setSwitchDashboard(undefined); // Например, если есть массив виджетов и вы хотите найти виджет по координатам
+      setSwitchDashboard(undefined);
     }
   };
 
@@ -352,23 +358,25 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
   return (
     <>
-      <button
-        onClick={() => setShowGrid((prev) => !prev)}
-        style={{
-          position: "absolute",
-          top: 10,
-          right: 10,
-          zIndex: 1000,
-          padding: "6px 12px",
-          backgroundColor: "#20232a",
-          color: "#fff",
-          border: "1px solid #fff",
-          borderRadius: "6px",
-          cursor: "pointer",
-        }}
-      >
-        {showGrid ? "Show Grid" : "Hide Grid"}
-      </button>
+      {toolbar.isOpen ? (
+        <button
+          onClick={() => setShowGrid((prev) => !prev)}
+          style={{
+            position: "absolute",
+            top: 10,
+            right: 10,
+            zIndex: 20,
+            padding: "6px 12px",
+            backgroundColor: "#20232a",
+            color: "#fff",
+            border: "1px solid #fff",
+            borderRadius: "6px",
+            cursor: "pointer",
+          }}
+        >
+          {showGrid ? "Show Grid" : "Hide Grid"}
+        </button>
+      ) : null}
 
       {showGrid ? (
         <div
@@ -383,13 +391,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
             backgroundSize: `${cellSize}px ${cellSize}px`,
           }}
         >
-          {widgets.map((widget) => (
-            <WidgetTemplateGrid
-              key={widget.id}
-              widget={widget}
-              cellSize={cellSize}
-            />
-          ))}
+          <WidgetGridLayout widgets={widgets} />
           {contextMenuCoords && (
             <Menu
               onClose={() => {

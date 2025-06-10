@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import React from "react";
 import { IStorage } from "@/src/models/IStorage";
+import { set } from "react-hook-form";
 
 type SectionType = "components" | "css" | "filter";
 
@@ -9,7 +10,7 @@ export interface SettingsState {
   name: string;
   data: string;
   selector: string;
-  widgetTemplateId: string;
+  widgetTemplateId: string | null;
   widgetId: string;
 }
 
@@ -17,6 +18,7 @@ export type ToolbarState = {
   order: "grid" | "list";
   settings: SettingsState | null;
   extended: boolean;
+  isOpen: boolean;
   widget: IStorage | null;
 };
 
@@ -50,6 +52,7 @@ const initialState: AppState = {
     order: "grid",
     settings: null,
     extended: false,
+    isOpen: true,
     widget: null,
   },
   isFullscreenMode: false,
@@ -83,7 +86,10 @@ export const appSlice = createSlice({
     },
     openToolbarSettings(
       state,
-      action: PayloadAction<{ widgetTemplateId: string; widgetId: string }>,
+      action: PayloadAction<{
+        widgetTemplateId: string | null;
+        widgetId: string;
+      }>,
     ) {
       state.toolbar.settings = {
         name: "",
@@ -106,6 +112,9 @@ export const appSlice = createSlice({
     },
     setToolbarExtended(state, action: PayloadAction<boolean>) {
       state.toolbar.extended = action.payload;
+    },
+    setToolbarIsOpen(state, action: PayloadAction<boolean>) {
+      state.toolbar.isOpen = action.payload;
     },
     setCSS(state, action: PayloadAction<{ key: string; value: string }>) {
       state.css = {
