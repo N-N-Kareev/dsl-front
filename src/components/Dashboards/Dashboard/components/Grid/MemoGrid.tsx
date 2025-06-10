@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { dashboardActions } from "@/src/store/slices/dashboard.slice";
-import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
+// import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
 import RectLoading from "../Rect/RectLoading";
 import { Menu } from "@mui/material";
 import { OptionsMenuItem } from "@/src/styles/muiEditorStyles";
@@ -18,6 +18,8 @@ import { useSearchParams } from "next/navigation";
 import { IWidgetTemplate } from "@/src/models/IWidgetTemplate";
 import { IStorageTemp } from "@/src/models/IStorage";
 import { store } from "@/src/store/store";
+import { WidgetGridLayout } from "../WidgetGridLayout/WidgetGridLayout";
+// import WidgetGridLayout from "./WidgetGridLayout";
 
 function generateUniqueName(
   baseName: string,
@@ -113,6 +115,9 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const draggingStorageRef = useRef<IStorageTemp | null>(null);
 
   const { toolbar } = useAppSelector((state) => state.common);
+
+  console.log("widgets", widgets);
+  console.log("draggingWidgetTemplate", draggingWidgetTemplate);
 
   const [departmentId, setDepartmentId] = useState<string>("");
   const searchParams = useSearchParams();
@@ -394,13 +399,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
             backgroundSize: `${cellSize}px ${cellSize}px`,
           }}
         >
-          {widgets.map((widget) => (
-            <WidgetTemplateGrid
-              key={widget.id}
-              widget={widget}
-              cellSize={cellSize}
-            />
-          ))}
+          <WidgetGridLayout widgets={widgets} />
           {contextMenuCoords && (
             <Menu
               onClose={() => {
