@@ -1,96 +1,26 @@
-// import { useAppDispatch } from "@/src/hooks/typedAsyncThunk";
-// import { dashboardActions } from "@/src/store/slices/dashboard.slice";
-// import React from "react";
-// import { Rnd } from "react-rnd";
-
-// type Widget = {
-//   id: string;
-//   x: number; // позиция в пикселях
-//   y: number;
-//   w: number; // ширина в пикселях
-//   h: number;
-// };
-
-// type Props = {
-//   widgets: Widget[];
-//   // onUpdateWidget: (updated: Widget) => void;
-// };
-
-// export const WidgetGridLayout: React.FC<Props> = ({
-//   widgets,
-//   // onUpdateWidget,
-// }) => {
-//   const dispatch = useAppDispatch();
-//   return (
-//     <div
-//       style={{
-//         position: "relative",
-//         width: "100%",
-//         height: "100%",
-//         background: "#1e1e1e",
-//       }}
-//     >
-//       {widgets.map((widget) => (
-//         <Rnd
-//           key={widget.id}
-//           size={{ width: widget.w, height: widget.h }}
-//           position={{ x: widget.x, y: widget.y }}
-//           onDragStop={(e, d) => {
-//             dispatch(
-//               dashboardActions.updateWidget({ ...widget, x: d.x, y: d.y }),
-//             );
-//           }}
-//           onResizeStop={(e, direction, ref, delta, position) => {
-//             dispatch(
-//               dashboardActions.updateWidget({
-//                 ...widget,
-//                 x: position.x,
-//                 y: position.y,
-//                 w: parseInt(ref.style.width, 10),
-//                 h: parseInt(ref.style.height, 10),
-//               }),
-//             );
-//           }}
-//           bounds="parent"
-//           style={{
-//             backgroundColor: "#333",
-//             border: "1px solid #666",
-//             borderRadius: 4,
-//             color: "#fff",
-//             display: "flex",
-//             justifyContent: "center",
-//             alignItems: "center",
-//           }}
-//         >
-//           {widget.id}
-//         </Rnd>
-//       ))}
-//     </div>
-//   );
-// };
-
-// ==========================================================================================================================
-
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { Rnd } from "react-rnd";
 import { useAppDispatch } from "@/src/hooks/typedAsyncThunk";
 import {
   dashboardActions,
   DashboardWidget,
 } from "@/src/store/slices/dashboard.slice";
-import React, { useState } from "react";
-import { Rnd } from "react-rnd";
 import WidgetItem from "../WidgetItem/WidgetItem";
+import debounce from "lodash/debounce";
 
 type Props = {
   widgets: DashboardWidget[];
 };
 
 export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
-  // Для хранения предыдущих координат/размеров (id -> widget)
-  const [prevWidgets, setPrevWidgets] = useState<
-    Record<string, DashboardWidget>
-  >({});
   const dispatch = useAppDispatch();
-  // Проверка коллизии двух прямоугольников
+  const [localWidgets, setLocalWidgets] = useState<DashboardWidget[]>([]);
+  const lastMovedSet = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    setLocalWidgets(widgets.map((w) => ({ ...w })));
+  }, [widgets]);
+
   const isColliding = (a: DashboardWidget, b: DashboardWidget) => {
     return !(
       a.x + a.w <= b.x ||
@@ -100,28 +30,117 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
     );
   };
 
-  // Проверка коллизии виджета с остальными
-  const checkCollisionWithOthers = (widget: DashboardWidget) => {
-    return widgets.some((w) => w.id !== widget.id && isColliding(w, widget));
+  const pushWidget = (
+    widget: DashboardWidget,
+    dx: number,
+    dy: number,
+    widgetsMap: Record<string, DashboardWidget>,
+    moved: Set<string>,
+    depth = 0,
+    maxDepth = 10,
+    collisionChain: Set<string> = new Set(),
+  ): boolean => {
+    const key = `${widget.id}:${depth}`;
+    if (collisionChain.has(key)) return false;
+    if (moved.has(widget.id)) return true;
+    if (depth > maxDepth) return false;
+
+    const newPos = { ...widget, x: widget.x + dx, y: widget.y + dy };
+
+    const collisions = Object.values(widgetsMap).filter(
+      (w) => w.id !== widget.id && isColliding(newPos, w),
+    );
+
+    if (collisions.length === 0) {
+      widgetsMap[widget.id] = newPos;
+      moved.add(widget.id);
+      return true;
+    }
+
+    collisionChain.add(key);
+
+    for (const collided of collisions) {
+      const pushed = pushWidget(
+        collided,
+        dx,
+        dy,
+        widgetsMap,
+        moved,
+        depth + 1,
+        maxDepth,
+        collisionChain,
+      );
+      if (!pushed) {
+        return false;
+      }
+    }
+
+    widgetsMap[widget.id] = newPos;
+    moved.add(widget.id);
+    return true;
   };
 
-  const onUpdateWidget = (updated: DashboardWidget) => {
-    dispatch(dashboardActions.updateWidget(updated));
-  };
+  const handleDrag = (widget: DashboardWidget, x: number, y: number) => {
+    const dx = x - widget.x;
+    const dy = y - widget.y;
 
-  const handleDragStop = (widget: DashboardWidget, x: number, y: number) => {
-    const updated = { ...widget, x, y };
+    const widgetsMap: Record<string, DashboardWidget> = {};
+    localWidgets.forEach((w) => {
+      widgetsMap[w.id] = { ...w };
+    });
 
-    if (checkCollisionWithOthers(updated)) {
-      // есть коллизия, откатываем к prev
-      const prev = prevWidgets[widget.id];
-      if (prev) onUpdateWidget(prev);
-    } else {
-      // нет коллизии, обновляем prev и вызываем onUpdate
-      setPrevWidgets((prev) => ({ ...prev, [widget.id]: updated }));
-      onUpdateWidget(updated);
+    const moved = new Set<string>();
+    const collisionChain = new Set<string>();
+    const canMove = pushWidget(
+      widget,
+      dx,
+      dy,
+      widgetsMap,
+      moved,
+      0,
+      10,
+      collisionChain,
+    );
+
+    if (canMove) {
+      const updatedWidgets = localWidgets.map((w) =>
+        moved.has(w.id) ? widgetsMap[w.id] : w,
+      );
+      lastMovedSet.current = moved;
+      setLocalWidgets(updatedWidgets);
     }
   };
+
+  const debouncedDispatchUpdates = useCallback(
+    debounce((updates: DashboardWidget[]) => {
+      updates.forEach((widget) => {
+        dispatch(dashboardActions.updateWidget(widget));
+      });
+    }, 400),
+    [dispatch],
+  );
+
+  const handleDragStop = () => {
+    const moved = lastMovedSet.current;
+    const updates = localWidgets.filter((w) => moved.has(w.id));
+    debouncedDispatchUpdates(updates);
+    lastMovedSet.current.clear();
+  };
+
+  useEffect(() => {
+    const isDifferent =
+      widgets.length !== localWidgets.length ||
+      widgets.some(
+        (w, i) =>
+          w.id !== localWidgets[i]?.id ||
+          w.x !== localWidgets[i]?.x ||
+          w.y !== localWidgets[i]?.y,
+      );
+
+    if (isDifferent) {
+      setLocalWidgets(widgets.map((w) => ({ ...w })));
+    }
+  }, [widgets]);
 
   const handleResizeStop = (
     widget: DashboardWidget,
@@ -131,49 +150,24 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
     y: number,
   ) => {
     const updated = { ...widget, w, h, x, y };
-
-    if (checkCollisionWithOthers(updated)) {
-      const prev = prevWidgets[widget.id];
-      if (prev) onUpdateWidget(prev);
-    } else {
-      setPrevWidgets((prev) => ({ ...prev, [widget.id]: updated }));
-      onUpdateWidget(updated);
-    }
+    dispatch(dashboardActions.updateWidget(updated));
   };
-
-  // Инициализируем prevWidgets при первом рендере
-  React.useEffect(() => {
-    const initialPrev: Record<string, DashboardWidget> = {};
-    widgets.forEach((w) => {
-      initialPrev[w.id] = { ...w };
-    });
-    setPrevWidgets(initialPrev);
-  }, [widgets]);
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100%" }}>
-      {widgets.map((widget) => (
+      {localWidgets.map((widget) => (
         <Rnd
           key={widget.id}
           size={{ width: widget.w, height: widget.h }}
           position={{ x: widget.x, y: widget.y }}
-          onDragStop={(e, d) => handleDragStop(widget, d.x, d.y)}
+          onDrag={(e, d) => handleDrag(widget, d.x, d.y)}
+          onDragStop={handleDragStop}
           onResizeStop={(e, dir, ref, delta, position) => {
             const width = parseInt(ref.style.width, 10);
             const height = parseInt(ref.style.height, 10);
             handleResizeStop(widget, width, height, position.x, position.y);
           }}
           bounds="parent"
-          // style={{
-          //   backgroundColor: "#333",
-          //   border: "1px solid #666",
-          //   borderRadius: 4,
-          //   color: "#fff",
-          //   display: "flex",
-          //   justifyContent: "center",
-          //   alignItems: "center",
-          //   userSelect: "none",
-          // }}
           enableResizing={{
             top: true,
             right: true,
