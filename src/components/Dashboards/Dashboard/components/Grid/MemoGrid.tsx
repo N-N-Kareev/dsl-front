@@ -19,7 +19,8 @@ import { IWidgetTemplate } from "@/src/models/IWidgetTemplate";
 import { IStorageTemp } from "@/src/models/IStorage";
 import { store } from "@/src/store/store";
 import { WidgetGridLayout } from "../WidgetGridLayout/WidgetGridLayout";
-// import WidgetGridLayout from "./WidgetGridLayout";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
 
 function generateUniqueName(
   baseName: string,
@@ -88,11 +89,8 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const {
     draggingWidgetTemplate,
     widgets,
-    createdDashboard,
     draggingStorage,
     tempDashboard,
-    view,
-    currentStorage,
     contextMenuCoords,
     menuTargetEl,
   } = useAppSelector((state) => state.dashboard);
@@ -155,7 +153,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
     e.preventDefault();
 
     const rect = e.currentTarget.getBoundingClientRect();
-    // Добавление нового виджета по дропу шаблона
     if (draggingWidgetTemplate) {
       const x = Math.floor(
         (e.clientX - rect.left) / cellSize -
@@ -178,13 +175,16 @@ const Grid: React.FC<ICanvasGridProps> = ({
           draggingWidgetRef?.current.cssClass,
           draggingWidgetRef?.current.data,
         );
-        // Проверяем, есть ли пересечение с другими виджетами
         if (isOccupied(x, y, content.width, content.height, activeEl?.id)) {
-          console.warn("Невозможно наложить виджет.");
-          // Если есть, то не добавляем новый виджет
+          store.dispatch(
+            openSnackBarAction(
+              SnackType.error,
+              "Unable to overlay widget.",
+              true,
+            ),
+          );
           return;
         }
-        // Создание нового виджета
         const widget = {
           id: crypto.randomUUID(),
           type: draggingWidgetTemplate.type,
@@ -202,9 +202,50 @@ const Grid: React.FC<ICanvasGridProps> = ({
         dispatch(dashboardActions.addWidget(widget));
         dispatch(dashboardActions.setDraggingWidgetTemplate(null));
       } catch (error) {
-        console.error("Ошибка при создании драфта виджета:", error);
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.error,
+            "Error creating widget draft.",
+            true,
+          ),
+        );
       }
       return;
+    } else if (draggingStorageRef) {
+      draggingStorageRef.current = draggingStorage;
+      if (draggingStorage) {
+        const targetWidget = widgets.find(
+          (widget) =>
+            Math.floor((e.clientX - rect.left) / cellSize) >= widget.x &&
+            Math.floor((e.clientX - rect.left) / cellSize) <=
+              widget.x + widget.w * cellSize &&
+            Math.floor((e.clientY - rect.top) / cellSize) >= widget.y &&
+            Math.floor((e.clientY - rect.top) / cellSize) <=
+              widget.y + widget.h * cellSize,
+        );
+
+        if (targetWidget) {
+          store.dispatch(dashboardActions.setTargetWidget(targetWidget));
+          store.dispatch(
+            dashboardActions.linkStorageToWidget({
+              widgetId: targetWidget.id,
+              storageId: draggingStorage.id,
+            }),
+          );
+          store.dispatch(dashboardActions.setDraggingStorage(null));
+          onSetStorage();
+        } else {
+          store.dispatch(
+            openSnackBarAction(
+              SnackType.error,
+              "No widget found at drop coordinates",
+              true,
+            ),
+          );
+          store.dispatch(dashboardActions.setDraggingStorage(null));
+        }
+        return;
+      }
     }
   };
 
@@ -262,55 +303,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
     }, 0);
   }, [dispatch]);
 
-  useEffect(() => {
-    draggingStorageRef.current = draggingStorage;
-    if (draggingStorage) {
-      //ищем координаты дропа
-      const dropX = coordsDrop?.x;
-      const dropY = coordsDrop?.y;
-      if (dropX === undefined || dropY === undefined) {
-        console.log("Drop coordinates are undefined");
-        return;
-      }
-
-      // const targetWidget = "тут нужно определить виджет по координатам";
-      const targetWidget = widgets.find(
-        (widget) =>
-          dropX >= widget.x &&
-          dropX <= widget.x + widget.w * cellSize &&
-          dropY >= widget.y &&
-          dropY <= widget.y + widget.h * cellSize,
-      );
-
-      if (targetWidget) {
-        console.log(
-          "Drop on widget:",
-          targetWidget.id,
-          "Storage:",
-          draggingStorage,
-        );
-        store.dispatch(dashboardActions.setTargetWidget(targetWidget));
-        store.dispatch(
-          dashboardActions.linkStorageToWidget({
-            widgetId: targetWidget.id,
-            storageId: draggingStorage.id,
-          }),
-        );
-        console.log(
-          "Storage linked to widget:",
-          targetWidget.id,
-          draggingStorage.id,
-        );
-        store.dispatch(dashboardActions.setDraggingStorage(null));
-        onSetStorage();
-      } else {
-        console.log("No widget found at drop coordinates:", dropX, dropY);
-        store.dispatch(dashboardActions.setDraggingStorage(null));
-      }
-      return;
-    }
-  }, [coordsDrop, draggingStorage]);
-
   const onStorageConnect = useCallback(() => {
     if (menuTargetEl) {
       onStorage();
@@ -345,8 +337,8 @@ const Grid: React.FC<ICanvasGridProps> = ({
     if (widgets) {
       dispatch(
         appActions.openToolbarSettings({
-          widgetTemplateId: widgets[0].widgetTemplateId,
-          widgetId: widgets[0].sourceId ?? "",
+          widgetTemplateId: menuTargetEl.widgetTemplateId,
+          widgetId: menuTargetEl.sourceId,
         }),
       );
       dispatch(

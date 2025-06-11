@@ -17,14 +17,14 @@ export interface IDashboard {
   lastModifiedByName: string;
   sessionId: string;
   createdByName: string;
+  publicAccess: boolean;
 }
 
-
 export interface PopupProps {
-  height: string
-  placement: string
-  targetWidgetId: string
-  width: string
-  x: string
-  y: string
+  height: string;
+  placement: string;
+  targetWidgetId: string;
+  width: string;
+  x: string;
+  y: string;
 }

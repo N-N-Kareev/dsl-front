@@ -33,6 +33,8 @@ export const updatingTransmittedParametersRequest = async (
             targetId,
             action,
             parameters,
+            cssClass: "",
+            data: "",
           }),
         },
       );

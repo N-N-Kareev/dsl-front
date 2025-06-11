@@ -109,6 +109,7 @@ interface DashboardState {
   menuTargetEl: any | null; // Добавлено для целевого элемента контекстного меню
   dashboardParameters: DashboardParameters | null;
   widgetDraftComponents: WidgetDraftComponents | null;
+  publicAccess: boolean | undefined;
 }
 
 const initialState: DashboardState = {
@@ -138,6 +139,7 @@ const initialState: DashboardState = {
   contextMenuCoords: null,
   menuTargetEl: null,
   widgetDraftComponents: null,
+  publicAccess: undefined,
 };
 
 export const dashboardSlice = createSlice({
@@ -322,6 +324,9 @@ export const dashboardSlice = createSlice({
       action: PayloadAction<WidgetDraftComponents>,
     ) => {
       state.widgetDraftComponents = action.payload;
+    },
+    setPublicAccess: (state, action: PayloadAction<boolean | undefined>) => {
+      state.publicAccess = action.payload;
     },
   },
 });
