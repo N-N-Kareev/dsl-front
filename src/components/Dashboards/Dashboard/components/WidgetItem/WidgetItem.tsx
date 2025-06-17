@@ -11,8 +11,11 @@ interface WidgetItemProps {
   widget: DashboardWidget;
 }
 const WidgetItem: React.FC<WidgetItemProps> = ({ widget }) => {
+  const { isFullscreenMode } = useAppSelector((state) => state.common);
   const dispatch = useAppDispatch();
   const { dashboard, widgets } = useAppSelector((state) => state.dashboard);
+
+  console.log("isFullscreenMode", isFullscreenMode);
 
   const { data: templateHTML } = widgetsAPI.useGetWidgetTemplateHTMLQuery({
     widgetTemplateId: widget.widgetTemplateId ?? "",
@@ -61,7 +64,7 @@ const WidgetItem: React.FC<WidgetItemProps> = ({ widget }) => {
           height: "100%",
           border: "none",
           borderRadius: 8,
-          pointerEvents: "none",
+          pointerEvents: isFullscreenMode ? "auto" : "none",
         }}
       />
     </div>
