@@ -10,8 +10,6 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import IconButton from '@mui/material/IconButton';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
-import { mdiMenuDown } from '@mdi/js';
-import Icon from '@mdi/react';
 import { cx, MAIN_TXT_COLOR } from './common';
 import ColorElement from './ColorPicker';
 import { CustomSelect } from './Select';
@@ -26,10 +24,22 @@ interface CustomTraitManagerProps {
 }
 
 const accordionIcon = (
-  <Icon
-    path={mdiMenuDown}
-    size={0.7}
-  />
+  <svg
+    width='12'
+    height='7'
+    viewBox='0 0 12 7'
+    fill='none'
+    xmlns='http://www.w3.org/2000/svg'
+    style={{ transition: 'transform 0.3s ease' }}
+  >
+    <path
+      d='M1 1L6 6L11 1'
+      stroke='#4170FF'
+      strokeWidth='2'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+    />
+  </svg>
 );
 
 export default function CustomTraitManager({
@@ -218,6 +228,12 @@ export default function CustomTraitManager({
                     '&.Mui-expanded': {
                       backgroundColor: 'rgba(16, 22, 28, 0.5)'
                     }
+                  },
+                  '& .MuiAccordionSummary-expandIconWrapper': {
+                    transition: 'transform 0.3s ease',
+                    '&.Mui-expanded': {
+                      transform: 'rotate(180deg)'
+                    }
                   }
                 }}
               >
@@ -330,7 +346,7 @@ export default function CustomTraitManager({
                               />
                             </div>
                             <CustomSelect
-                              maxWidth='80px'
+                              maxWidth='100%'
                               options={units.map((unit: string) => ({
                                 value: unit,
                                 label: unit
@@ -522,7 +538,7 @@ export default function CustomTraitManager({
                             {label}
                           </label>
                           <CustomSelect
-                            maxWidth='202px'
+                            maxWidth='100%'
                             options={trait.getOptions().map((option: any) => ({
                               value: option.value || option.id,
                               label: option.name || option.label
@@ -988,11 +1004,19 @@ export default function CustomTraitManager({
               <AccordionSummary
                 expandIcon={accordionIcon}
                 sx={{
+                  color: 'rgba(65, 112, 255, 1)',
                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
                   '&.MuiAccordionSummary-root': {
+                    color: 'rgba(65, 112, 255, 1)',
                     backgroundColor: 'rgba(16, 22, 28, 0.5)',
                     '&.Mui-expanded': {
                       backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                    }
+                  },
+                  '& .MuiAccordionSummary-expandIconWrapper': {
+                    transition: 'transform 0.3s ease',
+                    '&.Mui-expanded': {
+                      transform: 'rotate(180deg)'
                     }
                   }
                 }}
@@ -1135,11 +1159,19 @@ export default function CustomTraitManager({
               <AccordionSummary
                 expandIcon={accordionIcon}
                 sx={{
+                  color: 'rgba(65, 112, 255, 1)',
                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
                   '&.MuiAccordionSummary-root': {
+                    color: 'rgba(65, 112, 255, 1)',
                     backgroundColor: 'rgba(16, 22, 28, 0.5)',
                     '&.Mui-expanded': {
                       backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                    }
+                  },
+                  '& .MuiAccordionSummary-expandIconWrapper': {
+                    transition: 'transform 0.3s ease',
+                    '&.Mui-expanded': {
+                      transform: 'rotate(180deg)'
                     }
                   }
                 }}

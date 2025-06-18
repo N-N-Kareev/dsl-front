@@ -4,9 +4,9 @@ import { mdiClose, mdiPlus } from '@mdi/js';
 import Icon from '@mdi/react';
 import FormControl from '@mui/material/FormControl';
 import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
 import { cx } from './common'; // Убрали MAIN_BORDER_COLOR
 import { Typography } from '@mui/material';
+import { CustomSelect } from './Select';
 
 // Аналог TypographyMontserrat500 (если нет, определите его или используйте стандартный Typography)
 const TypographyMontserrat500 = ({ children, ...props }) => (
@@ -63,77 +63,52 @@ export default function CustomSelectorManager({
     >
       <div className='flex items-center'>
         <div className='flex gap-[28px] items-center'>
-          <TypographyMontserrat500 sx={{ fontSize: '16px' }}>
+          <TypographyMontserrat500
+            sx={{ fontSize: '16px', fontFamily: 'Montserrat, sans-serif' }}
+          >
             Selectors
           </TypographyMontserrat500>
-          <FormControl size='small'>
-            <Select
-              value={selectedState}
-              onChange={(ev) => setState(ev.target.value)}
-              displayEmpty
-              sx={{
-                background: 'rgba(255, 255, 255, 0.1)',
-                height: '34px',
-                width: '202px',
-                padding: '0 16px',
-                borderRadius: '6px',
-                border: 'none',
-                color: '#fff',
-                '&:hover': {
-                  background: 'rgba(255, 255, 255, 0.1)'
-                },
-                '&:active': {
-                  background: 'rgba(255, 255, 255, 0.1)'
-                },
-                '& .MuiSelect-icon': {
-                  color: '#fff'
-                },
-                '& .MuiOutlinedInput-notchedOutline': {
-                  border: 'none'
-                },
-                '&:hover .MuiOutlinedInput-notchedOutline': {
-                  border: 'none'
-                }
-              }}
-              IconComponent={OptionsOpenIcon}
-            >
-              <MenuItem
-                value=''
-                sx={{
-                  backgroundColor: 'rgba(16, 22, 28)',
-                  color: '#fff',
-                  '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.1)'
-                  },
-                  padding: '6px 12px',
-                  fontFamily: 'Montserrat, sans-serif',
-                  fontWeight: 500,
-                  fontSize: '14px'
-                }}
-              >
-                State
-              </MenuItem>
-              {states.map((state) => (
-                <MenuItem
-                  value={state.id}
-                  key={state.id}
-                  sx={{
-                    backgroundColor: 'rgba(16, 22, 28)',
-                    color: '#fff',
-                    '&:hover': {
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)'
-                    },
-                    padding: '6px 12px',
-                    fontFamily: 'Montserrat, sans-serif',
-                    fontWeight: 500,
-                    fontSize: '14px'
-                  }}
-                >
-                  {state.getName()}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <CustomSelect
+            maxWidth='202px'
+            options={[
+              { value: '', label: 'State' },
+              ...states.map((state) => ({
+                value: state.id,
+                label: state.getName()
+              }))
+            ]}
+            activeOption={
+              selectedState
+                ? {
+                    value: selectedState,
+                    label:
+                      states
+                        .find((state) => state.id === selectedState)
+                        ?.getName() || 'State'
+                  }
+                : { value: '', label: 'State' }
+            }
+            onChange={(option) => setState(option.value)}
+            placeholder='State'
+            size='sm'
+            color='secondary'
+            truncateLength={20}
+            className='hover:bg-[rgba(255,255,255,0.1)] active:bg-[rgba(255,255,255,0.1)]'
+            mainStyles={{
+              background: 'rgba(255, 255, 255, 0.1)',
+              height: '34px',
+              width: '205px !important', // Жёсткое задание ширины
+              borderRadius: '6px',
+              border: 'none',
+              color: '#fff',
+              fontFamily: 'Montserrat, sans-serif',
+              fontWeight: 500,
+              fontSize: '14px',
+              display: 'flex',
+              alignItems: 'center'
+            }}
+            icon={<OptionsOpenIcon />}
+          />
         </div>
       </div>
       <div

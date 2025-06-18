@@ -7,7 +7,7 @@ import {
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import CustomBlockManager from './CustomBlockManager';
-import { MAIN_BG_COLOR, MAIN_TXT_COLOR, cx } from './common';
+import { MAIN_TXT_COLOR, cx } from './common';
 import CustomSelectorManager from './CustomSelectorManager';
 import CustomStyleManager from './CustomStyleManager';
 import CustomTraitManager from './CustomTraitManager';
@@ -49,7 +49,12 @@ export default function RightSidebar({
         MAIN_TXT_COLOR
       )}
       sx={{
-        overflowY: 'scroll',
+        overflowY: 'auto',
+        scrollbarWidth: 'none',
+        '&::-webkit-scrollbar': {
+          display: 'none'
+        },
+        '-ms-overflow-style': 'none',
         background: 'rgba(16, 22, 28, 0.5)',
         height: '100vh',
         paddingBottom: '90px'

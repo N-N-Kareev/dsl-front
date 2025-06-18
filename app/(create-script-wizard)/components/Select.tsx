@@ -68,6 +68,12 @@ const selectStyles = `
     text-align: left !important;
     transform: none !important;
   }
+  .select-icon {
+    transition: transform 0.2s ease;
+  }
+  .select-icon.open {
+    transform: rotate(180deg);
+  }
 `;
 
 export const CustomSelect: React.FC<SelectProps> = ({
@@ -80,11 +86,10 @@ export const CustomSelect: React.FC<SelectProps> = ({
   className,
   label,
   placeholder,
-  extendable,
-  icon,
   color = 'secondary',
   onOpen,
   onClose,
+  icon,
   mainStyles,
   truncateLength = 5
 }: SelectProps) => {
@@ -145,20 +150,22 @@ export const CustomSelect: React.FC<SelectProps> = ({
       <div
         className={classNames(
           { 'opacity-50 pointer-events-none': disabled },
-          'relative z-30'
+          'relative z-30 px-[0]',
+          'w-full'
         )}
+        style={{ ...mainStyles, width: maxWidth }}
       >
         <button
           className={classNames(
             {
               'rounded-b-md': !open,
               'h-[44px] py-3 text-sm': isMedium,
-              'h-[36px] py-1.5 text-xs': isSmall,
+              'h-[34px] py-1.5 text-xs': isSmall,
               [primaryStyles]: color === 'primary',
               [secondaryStyles]: color === 'secondary',
               'text-white': true
             },
-            'flex items-center justify-between gap-4 px-[14px] w-full rounded-t-md leading-none'
+            'flex items-center justify-between gap-4 px-[0px] w-full rounded-t-md leading-none'
           )}
           type='button'
           onClick={onBodyOpenToggle}
@@ -166,7 +173,7 @@ export const CustomSelect: React.FC<SelectProps> = ({
           <div
             className={classNames(
               {
-                'h-[36px]': isSmall,
+                'h-[34px]': isSmall,
                 'h-[44px]': isMedium
               },
               'text-left pl-4 pr-12'
@@ -175,7 +182,7 @@ export const CustomSelect: React.FC<SelectProps> = ({
           >
             <span
               className={classNames({
-                'leading-[36px]': isSmall,
+                'leading-[34px]': isSmall,
                 'leading-[44px]': isMedium,
                 'text-white': true
               })}
@@ -186,13 +193,15 @@ export const CustomSelect: React.FC<SelectProps> = ({
           <div
             className={classNames(
               {
-                'h-[36px] w-[36px]': isSmall,
+                'h-[34px] w-[34px]': isSmall,
                 'h-[44px] w-[44px]': isMedium
               },
               'absolute top-0 right-0 flex justify-center items-center'
             )}
           >
-            <SelectIcon />
+            <span className={classNames('select-icon', { open })}>
+              {icon || <SelectIcon />}
+            </span>
           </div>
         </button>
         {open && (
@@ -224,7 +233,7 @@ export const CustomSelect: React.FC<SelectProps> = ({
       </div>
       {open && (
         <div
-          className='fixed left-0 top-0 w-screen h-screen z-20'
+          className='fixed left-0 top-0 w-screen h-screen'
           onClick={onCloseSelect}
         />
       )}
