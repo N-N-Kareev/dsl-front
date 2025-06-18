@@ -6,7 +6,7 @@ const CustomRadioButton = ({
   isActive,
   onClick,
 }: {
-  isActive: boolean;
+  isActive: boolean | undefined;
   onClick: () => void;
 }) => {
   return (

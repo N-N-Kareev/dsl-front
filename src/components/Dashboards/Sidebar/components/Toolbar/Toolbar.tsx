@@ -51,11 +51,11 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       <WidgetsSection />
       <DataSection onOpenSidebar={handleOpenSidebar} />
 
-      <SidebarWrapper
+      {/* <SidebarWrapper
         itemId={selectedItemId}
         onClose={handleCloseSidebar}
         isOpen={isSidebarOpen}
-      />
+      /> */}
     </div>
   );
 };

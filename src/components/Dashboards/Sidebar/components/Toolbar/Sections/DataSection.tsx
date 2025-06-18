@@ -95,8 +95,7 @@ export const DataSection: React.FC<DataSectionProps> = ({ onOpenSidebar }) => {
   );
   const groupedStorages = transformArray(
     //MOCK DATA!!!:::
-    MockStorages,
-    // storagesWithGroups ?? []
+    storagesWithGroups?.length ? storagesWithGroups : MockStorages,
   );
 
   const isOrderGrid = order === "grid";
@@ -121,17 +120,18 @@ export const DataSection: React.FC<DataSectionProps> = ({ onOpenSidebar }) => {
 
       <div
         className="flex flex-col gap-1"
-        style={{
-          minHeight: "100px",
-          maxHeight: isOrderGrid ? "52vh" : "46vh",
-          overflowY: "auto",
-        }}
+        // style={{
+        //   minHeight: "100px",
+        //   maxHeight: isOrderGrid ? "52vh" : "46vh",
+        //   overflowY: "auto",
+        // }}
+        style={{ marginRight: isOrderGrid ? "14px" : "" }}
       >
         {groupedStorages.map((groupStorage) => (
           <Group
             key={groupStorage.groupId}
-            size={isOrderList ? "sm" : "md"}
-            isFullWidth={isOrderGrid}
+            size={"md"}
+            // isFullWidth={isOrderGrid}
             label={groupStorage.groupName || "unknown"}
           >
             <div
@@ -158,8 +158,9 @@ export const DataSection: React.FC<DataSectionProps> = ({ onOpenSidebar }) => {
                   onDragStart={() => onDragStart(storage)}
                   onDragEnd={onDragEnd}
                   onClick={() => onOpenSidebar(storage.id)}
+                  tooltip={isOrderGrid ? storage.name : undefined}
                 >
-                  {isOrderGrid ? storage.name : undefined}
+                  {isOrderGrid ? undefined : storage.name}
                 </Button>
               ))}
             </div>
@@ -178,6 +179,7 @@ export const DataSection: React.FC<DataSectionProps> = ({ onOpenSidebar }) => {
             onDragStart={() => onDragStart(storage)}
             onDragEnd={onDragEnd}
             onClick={() => onOpenSidebar(storage.id)}
+            tooltip={isOrderGrid ? storage.name : undefined}
           >
             <span className="whitespace-nowrap text-ellipsis overflow-hidden ">
               {storage.name.length > 15

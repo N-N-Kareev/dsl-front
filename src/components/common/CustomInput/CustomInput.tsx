@@ -1,10 +1,7 @@
-import { TextFieldConfCustom } from '@/src/styles/muiEditorStyles';
-import {
-  TypographyMontserrat500,
-  TypographyMontserrat600
-} from '@/src/styles/muiStyledGlobal';
-import { Stack } from '@mui/system';
-import { ErrorTypography } from './ErrorTypography';
+import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import { Stack } from "@mui/system";
+import { ErrorTypography } from "./ErrorTypography";
 
 interface CustomInputProps {
   title: string;
@@ -18,36 +15,38 @@ export const CustomInput = (props: CustomInputProps) => {
   const { title, value, handleChange, error, placeholder } = props;
   return (
     <Stack
-      flexDirection={'column'}
+      flexDirection={"column"}
       sx={{
-        width: '100%',
-        borderRadius: '6px',
-        gap: '6px',
-        position: 'relative'
+        width: "100%",
+        borderRadius: "6px",
+        gap: "6px",
+        position: "relative",
       }}
     >
-      <TypographyMontserrat500 fontSize={'14px'}>
-        {title}
-      </TypographyMontserrat500>
+      {title && (
+        <TypographyMontserrat500 fontSize={"14px"}>
+          {title}
+        </TypographyMontserrat500>
+      )}
       <TextFieldConfCustom
         placeholder={placeholder}
-        InputLabelProps={{ shrink: false, style: { height: '34px' } }}
-        variant='outlined'
+        InputLabelProps={{ shrink: false, style: { height: "34px" } }}
+        variant="outlined"
         value={value}
         onChange={handleChange}
-        inputProps={{ style: { height: '34px', padding: '0 14px' } }}
+        inputProps={{ style: { height: "34px", padding: "0 14px" } }}
         sx={
           error
             ? {
-                '& fieldset': {
-                  borderColor: '#BB382F !important'
+                "& fieldset": {
+                  borderColor: "#BB382F !important",
                 },
-                '&:hover fieldset': {
-                  borderColor: '#BB382F !important'
+                "&:hover fieldset": {
+                  borderColor: "#BB382F !important",
                 },
-                '&.Mui-focused fieldset': {
-                  borderColor: '#BB382F !important'
-                }
+                "&.Mui-focused fieldset": {
+                  borderColor: "#BB382F !important",
+                },
               }
             : null
         }

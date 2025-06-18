@@ -46,18 +46,20 @@ export const WidgetsSection: React.FC = () => {
   };
 
   const onWidgetClick = (widget: IStorage) => async () => {
-    dispatch(appActions.openToolbarSettings(widget.id));
-
-    const css = await getCodeFromWidgetTemplateFile(
-      "8768cd4d-463e-41e1-a981-0236109da7c8",
-    );
-
+    dispatch(appActions.setToolbarIsOpen(false));
     dispatch(
-      appActions.setToolbarOrder({
-        type: "list",
-        widget,
+      appActions.openToolbarSettings({
+        widgetTemplateId: null,
+        widgetId: widget.id,
       }),
     );
+
+    // dispatch(
+    //   appActions.setToolbarOrder({
+    //     type: "list",
+    //     widget,
+    //   }),
+    // );
   };
 
   const onDragStart = (widget: IStorage) => {
@@ -189,6 +191,7 @@ export const WidgetsSection: React.FC = () => {
                               url={widget.logoUrl}
                               size="md"
                               tooltip={isOrderGrid ? widget.name : undefined}
+                              noPadding={false}
                             />
                             {isOrderList ? (
                               <TypographyMontserrat600

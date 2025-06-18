@@ -10,29 +10,58 @@ import {
   TypographyMontserrat500,
 } from "@/src/styles/muiStyledGlobal";
 import { Popover } from "@mui/material";
-import { Stack } from "@mui/system";
-import React, { useState } from "react";
+import { Box, Stack } from "@mui/system";
+import React, { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
+import { store } from "@/src/store/store";
+import { getWidgetDraftComponentsAction } from "@/src/store/actions/Dashboard/getWidgetDraftComponentsAction";
+import { WidgetDraftComponent } from "@/src/store/slices/dashboard.slice";
 
-const TransitionToPageOrModal = () => {
+const TransitionToPageOrModal = ({
+  setActiveComponent,
+  setIsTransition,
+}: {
+  setActiveComponent: React.Dispatch<
+    React.SetStateAction<WidgetDraftComponent | null>
+  >;
+  setIsTransition: React.Dispatch<
+    React.SetStateAction<"OPEN_DASHBOARD" | "POPUP_WIDGET" | null>
+  >;
+}) => {
   const [openModal, setOpenModal] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const dispatch = useDispatch();
 
-  const { widgets } = useAppSelector((state) => state.dashboard);
+  const { toolbar } = useAppSelector((state) => state.common);
+
+  useEffect(() => {
+    if (toolbar.settings?.widgetId) {
+      store.dispatch(
+        getWidgetDraftComponentsAction(toolbar.settings?.widgetId),
+      );
+    }
+  }, [toolbar.settings?.widgetId]);
+
+  const widgetDraftComponents = useAppSelector(
+    (state) => state.dashboard.widgetDraftComponents,
+  );
 
   const onCloseClick = () => {
     dispatch(appActions.openTransition(false));
     dispatch(appActions.closeToolbarSettings());
   };
 
-  const openTransitionToPage = () => {
+  const openTransitionToPage = (component: WidgetDraftComponent) => {
     dispatch(appActions.openTransitionToPageOrModal(false));
+    setActiveComponent(component);
+    setIsTransition("OPEN_DASHBOARD");
     dispatch(appActions.openTransitionToPage(true));
   };
-  const openTransitionToModal = () => {
+  const openTransitionToModal = (component: WidgetDraftComponent) => {
     dispatch(appActions.openTransitionToPageOrModal(false));
+    setActiveComponent(component);
+    setIsTransition("POPUP_WIDGET");
     dispatch(appActions.openTransitionToModal(true));
   };
 
@@ -58,70 +87,76 @@ const TransitionToPageOrModal = () => {
         </IconButtonWithoutBackground>
       </Stack>
       <Stack direction="column" gap="14px">
-        {widgets.map((widget, index) => (
-          <Stack direction="row" justifyContent="space-between">
-            <TypographyMontserrat500 fontSize="13px">
-              {widget.name}
-            </TypographyMontserrat500>
-            <LightBlueIconButton
-              disableTouchRipple={true}
-              onClick={(event) => {
-                setAnchorEl(event.currentTarget);
-                setOpenModal(true);
+        {widgetDraftComponents?.content.map((component, index) => (
+          <Box key={index}>
+            <Stack direction="row" justifyContent="space-between">
+              <TypographyMontserrat500 fontSize="13px">
+                {component.name}
+              </TypographyMontserrat500>
+              <LightBlueIconButton
+                disableTouchRipple={true}
+                onClick={(event) => {
+                  setAnchorEl(event.currentTarget);
+                  setOpenModal(true);
+                }}
+              >
+                <TypographyMontserrat500
+                  sx={{ fontSize: "16px", color: "#D3D6E7" }}
+                >
+                  ...
+                </TypographyMontserrat500>
+              </LightBlueIconButton>
+            </Stack>
+            <Popover
+              open={openModal}
+              anchorEl={anchorEl}
+              onClose={(e) => setOpenModal(false)}
+              anchorOrigin={{
+                vertical: "bottom",
+                horizontal: "left",
+              }}
+              transformOrigin={{
+                vertical: "top",
+                horizontal: "center",
+              }}
+              PaperProps={{
+                sx: {
+                  backgroundColor: "transparent",
+                },
+              }}
+              sx={{
+                marginTop: "10px",
               }}
             >
-              <TypographyMontserrat500
-                sx={{ fontSize: "16px", color: "#D3D6E7" }}
+              <Stack
+                flexDirection={"column"}
+                sx={{
+                  padding: "12px 6px",
+                  borderRadius: "10px",
+                  backgroundColor: "rgba(16, 22, 28)",
+                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  gap: "10px",
+                }}
               >
-                ...
-              </TypographyMontserrat500>
-            </LightBlueIconButton>
-          </Stack>
+                <BigLightBlueButton
+                  onClick={() => openTransitionToPage(component)}
+                >
+                  <TypographyMontserrat500 fontSize="16px">
+                    Add Page
+                  </TypographyMontserrat500>
+                </BigLightBlueButton>
+                <BigLightBlueButton
+                  onClick={() => openTransitionToModal(component)}
+                >
+                  <TypographyMontserrat500 fontSize="16px">
+                    Add Modal
+                  </TypographyMontserrat500>
+                </BigLightBlueButton>
+              </Stack>
+            </Popover>
+          </Box>
         ))}
       </Stack>
-      <Popover
-        open={openModal}
-        anchorEl={anchorEl}
-        onClose={(e) => setOpenModal(false)}
-        anchorOrigin={{
-          vertical: "bottom",
-          horizontal: "left",
-        }}
-        transformOrigin={{
-          vertical: "top",
-          horizontal: "center",
-        }}
-        PaperProps={{
-          sx: {
-            backgroundColor: "transparent",
-          },
-        }}
-        sx={{
-          marginTop: "10px",
-        }}
-      >
-        <Stack
-          flexDirection={"column"}
-          sx={{
-            padding: "12px 6px",
-            borderRadius: "10px",
-            backgroundColor: "rgba(16, 22, 28)",
-            border: "1px solid rgba(255, 255, 255, 0.15)",
-            gap: "10px",
-          }}
-        >
-          <BigLightBlueButton onClick={openTransitionToPage}>
-            <TypographyMontserrat500 fontSize="16px">
-              Add Page
-            </TypographyMontserrat500>
-          </BigLightBlueButton>
-          <BigLightBlueButton onClick={openTransitionToModal}>
-            <TypographyMontserrat500 fontSize="16px">
-              Add Modal
-            </TypographyMontserrat500>
-          </BigLightBlueButton>
-        </Stack>
-      </Popover>
     </div>
   );
 };

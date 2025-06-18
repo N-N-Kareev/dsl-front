@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { DetailedIcon } from "@/assets/icons";
 import { DashboardGridConfigurationModal } from "@/src/components/Dashboards/DashboardGridConfigurationModal/DashboardGridConfigurationModal";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -12,11 +12,12 @@ import { RemoveModal } from "@/src/components/Modal/DashboardsModal/RemoveModal"
 import { sanitizePath } from "@/src/helpers/basePrefix";
 import { AddSliceWidgetModal } from "@/src/components/Modal/DashboardsModal/AddSliceWidgetModal";
 import { addDashboardFile } from "@/src/requests/addDashboardFile";
+import { DashboardParametersModal } from "@/src/components/Modal/DashboardsModal/DashboardParametersModal";
 
 export const DetailedDropdown = ({ create }: { create?: boolean }) => {
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const { createdDashboard, tempDashboard } = useAppSelector(
+  const { createdDashboard, tempDashboard, publicAccess } = useAppSelector(
     (state) => state.dashboard,
   );
   const [isOpen, setIsOpen] = React.useState<boolean>(false);
@@ -49,6 +50,7 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
           ...(values.modalHeight && {
             modalHeight: values.modalHeight,
           }),
+          publicAccess: values.publicAccess,
         }),
       );
     } catch (e) {}
@@ -134,6 +136,7 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
                   name: values.name ?? "",
                   description: values.description ?? "",
                   file: values.file ?? null,
+                  publicAccess: publicAccess,
                 });
 
                 (async (data?: any) => {
@@ -175,6 +178,7 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
                   name: values.name ?? "",
                   description: values.description ?? "",
                   file: values.file ?? null,
+                  publicAccess: publicAccess,
                 });
               }
               dispatch(appActions.clearModalContent());
@@ -249,6 +253,23 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
     );
   };
 
+  const onOpenDashboardParameters = async () => {
+    dispatch(
+      appActions.setModalContent(
+        <DashboardParametersModal dashboardDraftId={tempDashboard?.draftId} />,
+      ),
+    );
+  };
+
+  //это пригодится для первой задачи из допника
+  // const routeToDashboardParameters = () => {
+  //   router.push(
+  //     sanitizePath(
+  //       `/dashboards/dashboard_parameters?dashboardId=${dashboard?.id}&departmentId=${department}`,
+  //     ),
+  //   );
+  // };
+
   const onMouseEnter = () => {
     setIsOpen(true);
   };
@@ -302,6 +323,12 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
             onClick={onWidgetConstructor}
           >
             Show a Components
+          </button>
+          <button
+            className="py-3 !px-4 active-option w-full text-left"
+            onClick={onOpenDashboardParameters}
+          >
+            Dashboard parameters
           </button>
           {!create && (
             <button

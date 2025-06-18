@@ -1,65 +1,187 @@
-import React from "react";
-import GridLayout, { Layout } from "react-grid-layout";
-import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { Rnd } from "react-rnd";
+import { useAppDispatch } from "@/src/hooks/typedAsyncThunk";
+import {
+  dashboardActions,
+  DashboardWidget,
+} from "@/src/store/slices/dashboard.slice";
+import WidgetItem from "../WidgetItem/WidgetItem";
+import debounce from "lodash/debounce";
 
-interface WidgetGridLayoutProps {
-  widgets: any[];
-  cellSize: number;
-  onLayoutChange?: (updatedWidgets: any[]) => void;
-}
+type Props = {
+  widgets: DashboardWidget[];
+};
 
-const WidgetGridLayout: React.FC<WidgetGridLayoutProps> = ({
-  widgets,
-  cellSize,
-  onLayoutChange,
-}) => {
-  const layout: Layout[] = widgets.map((widget) => ({
-    i: widget.id,
-    x: widget.x,
-    y: widget.y,
-    w: widget.w,
-    h: widget.h,
-  }));
+export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
+  const dispatch = useAppDispatch();
+  const [localWidgets, setLocalWidgets] = useState<DashboardWidget[]>([]);
+  const lastMovedSet = useRef<Set<string>>(new Set());
 
-  const handleLayoutChange = (newLayout: Layout[]) => {
-    const updatedWidgets = widgets.map((widget) => {
-      const updated = newLayout.find((l) => l.i === widget.id);
-      return updated
-        ? {
-            ...widget,
-            x: updated.x,
-            y: updated.y,
-            w: updated.w,
-            h: updated.h,
-          }
-        : widget;
+  useEffect(() => {
+    setLocalWidgets(widgets.map((w) => ({ ...w })));
+  }, [widgets]);
+
+  const isColliding = (a: DashboardWidget, b: DashboardWidget) => {
+    return !(
+      a.x + a.w <= b.x ||
+      a.x >= b.x + b.w ||
+      a.y + a.h <= b.y ||
+      a.y >= b.y + b.h
+    );
+  };
+
+  const pushWidget = (
+    widget: DashboardWidget,
+    dx: number,
+    dy: number,
+    widgetsMap: Record<string, DashboardWidget>,
+    moved: Set<string>,
+    depth = 0,
+    maxDepth = 10,
+    collisionChain: Set<string> = new Set(),
+  ): boolean => {
+    const key = `${widget.id}:${depth}`;
+    if (collisionChain.has(key)) return false;
+    if (moved.has(widget.id)) return true;
+    if (depth > maxDepth) return false;
+
+    const newPos = { ...widget, x: widget.x + dx, y: widget.y + dy };
+
+    const collisions = Object.values(widgetsMap).filter(
+      (w) => w.id !== widget.id && isColliding(newPos, w),
+    );
+
+    if (collisions.length === 0) {
+      widgetsMap[widget.id] = newPos;
+      moved.add(widget.id);
+      return true;
+    }
+
+    collisionChain.add(key);
+
+    for (const collided of collisions) {
+      const pushed = pushWidget(
+        collided,
+        dx,
+        dy,
+        widgetsMap,
+        moved,
+        depth + 1,
+        maxDepth,
+        collisionChain,
+      );
+      if (!pushed) {
+        return false;
+      }
+    }
+
+    widgetsMap[widget.id] = newPos;
+    moved.add(widget.id);
+    return true;
+  };
+
+  const handleDrag = (widget: DashboardWidget, x: number, y: number) => {
+    const dx = x - widget.x;
+    const dy = y - widget.y;
+
+    const widgetsMap: Record<string, DashboardWidget> = {};
+    localWidgets.forEach((w) => {
+      widgetsMap[w.id] = { ...w };
     });
 
-    console.log("📦 Updated widgets layout:", updatedWidgets);
-    onLayoutChange?.(updatedWidgets);
+    const moved = new Set<string>();
+    const collisionChain = new Set<string>();
+    const canMove = pushWidget(
+      widget,
+      dx,
+      dy,
+      widgetsMap,
+      moved,
+      0,
+      10,
+      collisionChain,
+    );
+
+    if (canMove) {
+      const updatedWidgets = localWidgets.map((w) =>
+        moved.has(w.id) ? widgetsMap[w.id] : w,
+      );
+      lastMovedSet.current = moved;
+      setLocalWidgets(updatedWidgets);
+    }
+  };
+
+  const debouncedDispatchUpdates = useCallback(
+    debounce((updates: DashboardWidget[]) => {
+      updates.forEach((widget) => {
+        dispatch(dashboardActions.updateWidget(widget));
+      });
+    }, 400),
+    [dispatch],
+  );
+
+  const handleDragStop = () => {
+    const moved = lastMovedSet.current;
+    const updates = localWidgets.filter((w) => moved.has(w.id));
+    debouncedDispatchUpdates(updates);
+    lastMovedSet.current.clear();
+  };
+
+  useEffect(() => {
+    const isDifferent =
+      widgets.length !== localWidgets.length ||
+      widgets.some(
+        (w, i) =>
+          w.id !== localWidgets[i]?.id ||
+          w.x !== localWidgets[i]?.x ||
+          w.y !== localWidgets[i]?.y,
+      );
+
+    if (isDifferent) {
+      setLocalWidgets(widgets.map((w) => ({ ...w })));
+    }
+  }, [widgets]);
+
+  const handleResizeStop = (
+    widget: DashboardWidget,
+    w: number,
+    h: number,
+    x: number,
+    y: number,
+  ) => {
+    const updated = { ...widget, w, h, x, y };
+    dispatch(dashboardActions.updateWidget(updated));
   };
 
   return (
-    <GridLayout
-      className="layout"
-      layout={layout}
-      cols={12}
-      rowHeight={cellSize}
-      width={cellSize * 12}
-      margin={[10, 10]}
-      isDraggable={true}
-      isResizable={true}
-      onLayoutChange={handleLayoutChange}
-      compactType={null}
-      preventCollision={false}
-    >
-      {widgets.map((widget) => (
-        <div key={widget.id}>
-          <WidgetTemplateGrid widget={widget} cellSize={cellSize} />
-        </div>
+    <div style={{ position: "relative", width: "100%", height: "100%" }}>
+      {localWidgets.map((widget) => (
+        <Rnd
+          key={widget.id}
+          size={{ width: widget.w, height: widget.h }}
+          position={{ x: widget.x, y: widget.y }}
+          onDrag={(e, d) => handleDrag(widget, d.x, d.y)}
+          onDragStop={handleDragStop}
+          onResizeStop={(e, dir, ref, delta, position) => {
+            const width = parseInt(ref.style.width, 10);
+            const height = parseInt(ref.style.height, 10);
+            handleResizeStop(widget, width, height, position.x, position.y);
+          }}
+          bounds="parent"
+          enableResizing={{
+            top: true,
+            right: true,
+            bottom: true,
+            left: true,
+            topRight: true,
+            bottomRight: true,
+            bottomLeft: true,
+            topLeft: true,
+          }}
+        >
+          <WidgetItem widget={widget} />
+        </Rnd>
       ))}
-    </GridLayout>
+    </div>
   );
 };
-
-export default WidgetGridLayout;
