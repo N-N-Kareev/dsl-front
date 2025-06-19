@@ -60,32 +60,36 @@ const CreateFlowchartBlock = () => {
     (state: State) => state.scriptBlockDraft
   );
 
+  console.log('scriptBlockDraft', scriptBlockDraft);
+
   return (
-    <div
-      className={clsx(
-        'w-full flex h-screen bg-custom-linear-gradient overflow-hidden',
-        isFullscreenMode && 'absolute left-0 top-0',
-        isFullscreenMode &&
-          'top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2'
-      )}
-      style={{}}
-    >
+    scriptBlockDraft && (
       <div
-        className={classNames(
-          { 'pb-8': false },
-          'flex flex-col flex-grow w-full'
+        className={clsx(
+          'w-full flex h-screen bg-custom-linear-gradient overflow-hidden',
+          isFullscreenMode && 'absolute left-0 top-0',
+          isFullscreenMode &&
+            'top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2'
         )}
+        style={{}}
       >
-        <div className='flex-grow'>
-          <CreateFlowchartBlockView
-            create
-            name={name}
-            scriptDraftId={scriptDraftId}
-            scriptBlockDraft={scriptBlockDraft}
-          />
+        <div
+          className={classNames(
+            { 'pb-8': false },
+            'flex flex-col flex-grow w-full'
+          )}
+        >
+          <div className='flex-grow'>
+            <CreateFlowchartBlockView
+              create
+              name={name}
+              scriptDraftId={scriptDraftId}
+              scriptBlockDraft={scriptBlockDraft}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    )
   );
 };
 

@@ -163,7 +163,7 @@ const ScriptEditorSelect = ({
         sx={{
           "& .MuiPaper-root": {
             backgroundColor: "rgba(16, 22, 28)",
-            width: "190px",
+            width: "260px",
             borderRadius: "10px",
             border: "1px solid rgba(255, 255, 255, 0.15)",
             padding: "6px 6px",
@@ -202,6 +202,7 @@ const ScriptEditorSelect = ({
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Remove
           </TypographyMontserrat500>
+          <InfoIcon />
         </OptionsMenuItem>
         <OptionsMenuItem
           onClick={() => {
@@ -219,23 +220,11 @@ const ScriptEditorSelect = ({
           <TypographyMontserrat500
             sx={{
               fontSize: "14px",
-              overflow: "hidden",
-              whiteSpace: "nowrap",
-              maxWidth: "120px",
-              position: "relative",
-              display: "block",
-              "&:hover span": {
-                animation: "marquee 5s linear infinite",
-              },
-              "@keyframes marquee": {
-                "0%": { transform: "translateX(100%)" },
-                "100%": { transform: "translateX(-100%)" },
-              },
             }}
           >
-            <span style={{ display: "inline-block", minWidth: "100%" }}>
-              Create a Flowchart Block
-            </span>
+            {scriptDraft.scriptBlockDraftId
+              ? "Open a Flowchart Block"
+              : "Create a Flowchart Block"}
           </TypographyMontserrat500>
           <InfoIcon />
         </OptionsMenuItem>
@@ -247,6 +236,7 @@ const ScriptEditorSelect = ({
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Show a Components
           </TypographyMontserrat500>
+          <InfoIcon />
         </OptionsMenuItem>
       </Menu>
     </Box>

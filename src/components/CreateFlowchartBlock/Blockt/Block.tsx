@@ -421,7 +421,7 @@ export const Block = ({
             }}
           >
             <div
-              className="flex m-2 flex-col gap-4 items-end justify-around"
+              className="flex m-2 flex-col gap-4 items-start justify-around"
               style={{ marginRight: 20 }}
             >
               {inputs.map((input) => (
@@ -518,7 +518,7 @@ export const Block = ({
               />
             </div>
             <div
-              className="flex flex-col m-2 gap-4 items-start justify-around"
+              className="flex flex-col m-2 gap-4 items-end justify-around"
               style={{ marginLeft: 20 }}
             >
               {outputs.map((output) => (

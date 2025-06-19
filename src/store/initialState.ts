@@ -55,7 +55,7 @@ export interface State {
   widgetTemplateDraftMappings: WidgetTemplateDraftMappings;
   contextMenuCoords: { x: number; y: number } | null;
   menuTargetEl: any | null; // Добавлено для целевого элемента контекстного меню
-  scriptBlockDraft: ScriptBlockDraft;
+  scriptBlockDraft: ScriptBlockDraft | null;
   scriptInstances: ScriptInstances;
   ioScript: IOScript;
 }

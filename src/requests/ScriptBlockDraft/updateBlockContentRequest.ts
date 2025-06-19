@@ -27,10 +27,12 @@ export const updateBlockContentRequest = async (
           method: "PUT",
           headers,
           body: JSON.stringify({
-            title,
-            subTitle,
-            text,
-            type,
+            icon: "test",
+            title: title,
+            subTitle: subTitle,
+            description: title,
+            script: true,
+            configuration: false,
           }),
         },
       );

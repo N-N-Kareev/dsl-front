@@ -15,11 +15,24 @@ import DashboardIcon from "@/public/icons/Dashboard.icon";
 import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
 import { CrossIcon } from "@/public/icons/Cross.icon";
 import EditStrategyConfiguration from "../EditStrategyConfiguration/EditStrategyConfiguration";
+import { deleteScriptBlockDraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteScriptBlockDraftAction";
+import { store } from "@/src/store/store";
+import { publishScriptBlockDraftRequest } from "@/src/requests/ScriptBlockDraft/publishScriptBlockDraftRequest";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
 
-const EditStrategySettings = () => {
+const EditStrategySettings = ({
+  scriptBlockDraftId,
+}: {
+  scriptBlockDraftId: string;
+}) => {
   const buttons = ["Blocks", "Configuration"];
 
   const [activeButton, setActiveButton] = useState("Blocks");
+
+  const onRemove = async () => {
+    store.dispatch(deleteScriptBlockDraftAction(scriptBlockDraftId));
+  };
 
   return (
     <Box
@@ -75,7 +88,7 @@ const EditStrategySettings = () => {
         }}
       >
         {activeButton === "Blocks" ? (
-          <EditStrategyBlocks />
+          <EditStrategyBlocks scriptBlockDraftId={scriptBlockDraftId} />
         ) : (
           <EditStrategyConfiguration />
         )}
@@ -146,7 +159,7 @@ const EditStrategySettings = () => {
               </Box>
             </Box>
           </Box>
-          <MediumMUIButton>
+          <MediumMUIButton onClick={onRemove}>
             <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
               Remove
             </TypographyMontserrat500>
