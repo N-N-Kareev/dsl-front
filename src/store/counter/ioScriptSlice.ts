@@ -3,10 +3,11 @@ import { BlockSection } from "./scriptBlockDraftSlice";
 import { initialState } from "../initialState";
 
 interface IO {
-  color: string;
   id: string;
   index: number;
-  type: string;
+  type: "OUTPUT" | "INPUT";
+  color: string;
+  label: string;
 }
 
 export interface IOScript {
@@ -22,6 +23,7 @@ export const ioScriptSlice = createSlice({
   initialState: initialState.ioScript,
   reducers: {
     getIOScript: (_state, action: PayloadAction<IOScript>) => {
+      console.log("getIOScript action payload:", action.payload);
       return action.payload;
     },
   },

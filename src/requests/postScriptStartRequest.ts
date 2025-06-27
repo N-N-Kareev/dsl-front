@@ -16,7 +16,7 @@ export const postScriptStartRequest = async (scriptId: string) => {
 
   try {
     const response: Response = await fetch(
-      `${API_URL}/scripts/${scriptId}/instances?startImmediately=true`,
+      `${API_URL}/scripts/${scriptId}/instances?startImmediately=false`,
       {
         method: "POST",
         headers,

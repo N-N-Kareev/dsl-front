@@ -58,6 +58,7 @@ export interface State {
   scriptBlockDraft: ScriptBlockDraft;
   scriptInstances: ScriptInstances;
   ioScript: IOScript;
+  // valueInputScript: { id: string; value: string }[]; // Добавлено для хранения значения ввода
 }
 
 export const initialState: State = {
@@ -92,4 +93,5 @@ export const initialState: State = {
   scriptBlockDraft: {} as ScriptBlockDraft,
   scriptInstances: {} as ScriptInstances,
   ioScript: {} as IOScript,
+  // valueInputScript: [] as { id: string; value: string }[], // Добавлено для хранения значения ввода настроек Скрипта.
 };
