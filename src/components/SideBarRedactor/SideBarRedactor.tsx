@@ -235,6 +235,7 @@ export const SideBarRedactor = ({
         height: "100%",
         display: "grid",
         gridTemplateRows: "52px 1fr",
+        position: "relative",
       }}
     >
       <Stack

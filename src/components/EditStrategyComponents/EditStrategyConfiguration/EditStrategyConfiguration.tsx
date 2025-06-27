@@ -1,34 +1,129 @@
-import { CrossIcon } from "@/public/icons/Cross.icon";
-import {
-  SmallIconButton,
-  TypographyMontserrat500,
-  TypographyMontserrat600,
-} from "@/src/styles/muiStyledGlobal";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { Box } from "@mui/system";
-import Image from "next/image";
-import React, { useState } from "react";
-import house from "../../../../public/images/house.png";
-import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
-import { IconButton } from "@mui/material";
-import { ArrowUpIcon } from "@/public/icons/ArrowUp.icon";
-import { ArrowRightIcon } from "@mui/x-date-pickers";
-import { TabMUIButton } from "@/src/styles/muiButtonStyles";
-import NumberCircle from "../../WidgetSettingsBuilder/SettingsBuilderCSSUI/NumberCircle/NumberCircle";
+import React, { useEffect, useState } from "react";
+import classNames from "classnames";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import CloseIcon from "@mui/icons-material/Close";
+import AddIcon from "@mui/icons-material/Add";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
+import { store } from "@/src/store/store";
+import { createSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/createSectionDraftAction";
+import { deleteSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteSectionDraftAction";
+import { createTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/createTabDraftAction";
+import { updateTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateTabDraftAction";
+import { updateSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateSectionDraftAction";
+
+interface TabDTO {
+  id: string;
+  index: number;
+  name: string;
+  elements: any[];
+}
+
+interface ConfigurationSectionDTO {
+  id: string;
+  type: string;
+  index: number;
+  name: string;
+  columns: number;
+  rows: number;
+  tabs: TabDTO[];
+}
+
+type SectionUIState = {
+  isExpanded: boolean;
+  activeTabIndex: number;
+  editingHeader: boolean;
+  editingTabIndex: number | null;
+  editingTabValue: string;
+};
 
 const EditStrategyConfiguration = () => {
-  const [getAnEntry, setGetAnEntry] = useState(true);
-  const [getAnEntryActive, setGetAnEntryActive] = useState("From the list");
-  const [receive, setReceive] = useState(true);
-  const [receiveActive, setReceiveActive] = useState("All fields");
+  const scriptBlockDraft = useSelector(
+    (state: State) => state.scriptBlockDraft,
+  );
+  const [sectionUIStates, setSectionUIStates] = useState<
+    Record<string, SectionUIState>
+  >({});
 
-  const getAnEntryButtons = ["From the list", "Through a variable"];
-  const receiveButtons = ["All fields", "Given"];
+  useEffect(() => {
+    const initialUI: Record<string, SectionUIState> = {};
+    if (scriptBlockDraft?.blockSections) {
+      scriptBlockDraft?.blockSections.forEach((s) => {
+        initialUI[s.draftId] = initialUI[s.draftId] || {
+          isExpanded: true,
+          activeTabIndex: 0,
+          editingHeader: false,
+          editingTabIndex: null,
+          editingTabValue: "",
+        };
+      });
+    }
+    setSectionUIStates(initialUI);
+  }, [scriptBlockDraft?.blockSections]);
 
-  const inputs = [
-    { color: "rgba(255, 204, 77, 1)", name: "1" },
-    { color: "rgba(138, 10, 244, 1)", name: "2" },
-    { color: "rgba(255, 0, 199, 1)", name: "3" },
-  ];
+  const updateUI = (id: string, updates: Partial<SectionUIState>) => {
+    setSectionUIStates((prev) => ({
+      ...prev,
+      [id]: { ...prev[id], ...updates },
+    }));
+  };
+
+  const [updateUITab, setUpdateUITab] = useState<string>("");
+
+  const addSection = () => {
+    store.dispatch(
+      createSectionDraftAction(
+        String(scriptBlockDraft?.draftId),
+        "BLOCK",
+        1,
+        "",
+        2,
+        2,
+      ),
+    );
+  };
+
+  const deleteSection = (sectionId: string) => {
+    store.dispatch(
+      deleteSectionDraftAction(String(scriptBlockDraft?.draftId), sectionId),
+    );
+  };
+
+  const addTab = (sectionId: string) => {
+    store.dispatch(
+      createTabDraftAction(String(scriptBlockDraft?.draftId), sectionId, "", 1),
+    );
+  };
+
+  const deleteTab = (sectionId: string, tabIndex: number) => {};
+
+  const renameTab = (tabId: string, tabIndex: number, newName: string) => {
+    store.dispatch(
+      updateTabDraftAction(
+        String(scriptBlockDraft?.draftId),
+        tabId,
+        newName,
+        tabIndex,
+      ),
+    );
+  };
+
+  const renameSection = (sectionId: string, newName: string) => {
+    store.dispatch(
+      updateSectionDraftAction(
+        String(scriptBlockDraft?.draftId),
+        sectionId,
+        2,
+        newName,
+        2,
+        2,
+      ),
+    );
+  };
+
   return (
     <Box
       sx={{
@@ -36,6 +131,7 @@ const EditStrategyConfiguration = () => {
         flexDirection: "column",
         alignItems: "start",
         gap: "24px",
+        width: "100%",
       }}
     >
       <Box
@@ -44,472 +140,214 @@ const EditStrategyConfiguration = () => {
           flexDirection: "column",
           alignItems: "start",
           gap: "13px",
+          width: "100%",
         }}
       >
         <TypographyMontserrat500 fontSize="14px">
           Add Configuration
         </TypographyMontserrat500>
-        <Box
-          sx={{
-            width: "720px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "20px",
-            border: "1px solid rgba(255, 255, 255, 0.15)",
-            borderRadius: "12px",
-            background: "linear-gradient(72.44deg, #0A0F18 0%, #373B44 100%)",
-            padding: "24px",
+        <div
+          className={classNames(
+            "text-white bg-[#2E2BA1] flex-col overflow-y-auto",
+            "rounded-lg shadow-lg border border-white/20",
+            "p-4",
+          )}
+          style={{
+            background: "#2E2BA1",
+            borderColor: "#3D3AB8",
+            minHeight: "200px",
+            maxHeight: "90vh",
+            height: "auto",
+            width: "100%",
+            overflow: "auto",
           }}
         >
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <TypographyMontserrat600 fontSize="16px">
-              Parameters
-            </TypographyMontserrat600>
-            <SmallIconButton>
-              <CrossIcon />
-            </SmallIconButton>
-          </Box>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              padding: "24px 55px 24px 113px",
-              borderRadius: "6px",
-              background: "rgba(255, 255, 255, 0.15)",
-            }}
-          >
-            <Box
-              sx={{
-                width: "130px",
-                height: "130px",
-                borderRadius: "50%",
-                background: "rgba(255, 255, 255, 0.15)",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-            >
-              <Image src={house} alt="house" width="50" height="50" />
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "start",
-                gap: "14px",
-              }}
-            >
-              <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "start",
-                  gap: "6px",
-                }}
+          {scriptBlockDraft?.blockSections.map((section) => {
+            const ui = sectionUIStates[section.draftId];
+            if (!ui) return null;
+
+            return (
+              <div
+                key={section.draftId}
+                className="flex mt-5 flex-col border"
+                style={{ borderColor: "#3D3AB8", backgroundColor: "#3D3AB82B" }}
               >
-                <TypographyMontserrat500 fontSize="14px">
-                  Name
-                </TypographyMontserrat500>
-                <TextFieldConfCustom
-                  placeholder="Enter name"
-                  InputLabelProps={{ shrink: false, style: { height: "34px" } }}
-                  variant="outlined"
-                  inputProps={{ style: { height: "34px", padding: "0 14px" } }}
-                  onChange={(e) => {}}
-                  value=""
-                  sx={{ width: "289px", height: "34px" }}
-                />
-              </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "start",
-                  gap: "6px",
-                }}
-              >
-                <TypographyMontserrat500 fontSize="14px">
-                  Description
-                </TypographyMontserrat500>
-                <TextFieldConfCustom
-                  placeholder="Enter description"
-                  variant="outlined"
-                  onChange={(e) => {}}
-                  value=""
-                  multiline
-                  rows={4}
-                  inputProps={{
-                    style: {
-                      minHeight: "34px",
-                      maxHeight: "72px",
-                      padding: "0",
-                    },
-                  }}
-                  sx={{ width: "289px", mt: "6px" }}
-                />
-              </Box>
-            </Box>
-          </Box>
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "10px",
-                margin: "0 -24px",
-                borderBottom: "1px solid rgba(255, 255, 255, 0.15)",
-                padding: "0 24px",
-              }}
-            >
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <TypographyMontserrat600 fontSize="20px">
-                  Get an entry
-                </TypographyMontserrat600>
-                <IconButton onClick={() => setGetAnEntry(!getAnEntry)}>
-                  {getAnEntry ? (
-                    <ArrowUpIcon />
-                  ) : (
-                    <ArrowRightIcon sx={{ color: "white" }} />
-                  )}
-                </IconButton>
-              </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "8px",
-                  alignItems: "start",
-                }}
-              >
-                <TypographyMontserrat500 fontSize="14px">
-                  Specify the directory
-                </TypographyMontserrat500>
-                <Box sx={{ display: "flex", gap: "4px" }}>
-                  {getAnEntryButtons.map((button, index) => (
-                    <TabMUIButton
-                      key={index}
-                      selected={getAnEntryActive === button}
-                      onClick={() => {
-                        setGetAnEntryActive(button);
+                <div
+                  className="flex justify-between items-center px-4 py-2 border-b"
+                  style={{ borderColor: "#3D3AB8" }}
+                >
+                  {ui.editingHeader ? (
+                    <input
+                      autoFocus
+                      value={ui.editingTabValue}
+                      onChange={(e) =>
+                        updateUI(section.draftId, {
+                          editingTabValue: e.target.value,
+                        })
+                      }
+                      onBlur={() => {
+                        renameSection(section.draftId, ui.editingTabValue);
+                        updateUI(section.draftId, { editingHeader: false });
                       }}
-                      sx={{
-                        padding: "0",
-                        margin: "0",
-                        minWidth: "180px",
-                        p: "0 20px 0 20px",
-                        height: "34px",
-                        background:
-                          getAnEntryActive === button
-                            ? "rgba(61, 58, 184, 1)"
-                            : "transparent",
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          renameSection(section.draftId, ui.editingTabValue);
+                          updateUI(section.draftId, { editingHeader: false });
+                        }
+                      }}
+                      className="bg-transparent border-b border-white outline-none text-white font-medium"
+                    />
+                  ) : (
+                    <span
+                      className="font-medium text-white cursor-pointer"
+                      onDoubleClick={() =>
+                        updateUI(section.draftId, {
+                          editingHeader: true,
+                          editingTabValue: section.name,
+                        })
+                      }
+                    >
+                      {section.name ? section.name : "Без имени"}
+                    </span>
+                  )}
+
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() =>
+                        updateUI(section.draftId, {
+                          isExpanded: !ui.isExpanded,
+                        })
+                      }
+                    >
+                      {ui.isExpanded ? (
+                        <KeyboardArrowUpIcon
+                          className="text-white"
+                          fontSize="small"
+                        />
+                      ) : (
+                        <KeyboardArrowDownIcon
+                          className="text-white"
+                          fontSize="small"
+                        />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {ui.isExpanded && (
+                  <>
+                    <div className="flex items-center gap-1 mt-2 px-4 overflow-x-auto scrollbar-none">
+                      {section.tabs.map((tab, i) =>
+                        ui.editingTabIndex === i ? (
+                          <input
+                            key={tab.draftId}
+                            autoFocus
+                            value={ui.editingTabValue}
+                            className="bg-[#5D5AE0] text-white px-2 py-1 text-sm rounded"
+                            onChange={(e) => setUpdateUITab(e.target.value)}
+                            onBlur={() => {
+                              renameTab(tab.draftId, i, updateUITab);
+                              setUpdateUITab("");
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                renameTab(tab.draftId, i, updateUITab);
+                                setUpdateUITab("");
+                              }
+                            }}
+                          />
+                        ) : (
+                          <div
+                            key={tab.draftId}
+                            className={classNames(
+                              "flex items-center gap-1 px-3 py-1 cursor-pointer text-sm whitespace-nowrap mb-0 rounded-t-md",
+                              ui.activeTabIndex === i
+                                ? "bg-[#5D5AE0] text-white"
+                                : "bg-transparent text-white",
+                            )}
+                            onClick={() =>
+                              updateUI(section.draftId, { activeTabIndex: i })
+                            }
+                            onDoubleClick={() =>
+                              updateUI(section.draftId, {
+                                editingTabIndex: i,
+                                editingTabValue: tab.name,
+                              })
+                            }
+                          >
+                            <span>{tab.name ?? "Без имени"}</span>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteTab(section.draftId, i);
+                              }}
+                            >
+                              <CloseIcon fontSize="small" />
+                            </button>
+                          </div>
+                        ),
+                      )}
+                      <button
+                        onClick={() => addTab(section.draftId)}
+                        className="text-white text-sm px-2"
+                      >
+                        + Tab
+                      </button>
+                    </div>
+                    <div
+                      className="overflow-hidden mt-2 p-4 resize"
+                      style={{
+                        resize: "vertical",
+                        borderColor: "#3D3AB8",
+                        borderTopWidth: "1px",
+                        backgroundColor: "#3D3AB82B",
+                        minHeight: "100px",
+                        maxHeight: "70vh",
+                        position: "relative",
+                        display: "flex",
+                        flexDirection: "column",
                       }}
                     >
-                      <TypographyMontserrat500
-                        noWrap
-                        sx={{
-                          fontSize: "14px",
-                          marginRight: "15px",
-                          color: "white",
+                      <p>
+                        Content for{" "}
+                        <strong>
+                          {section.tabs[ui.activeTabIndex]?.name || "Tab"}
+                        </strong>
+                      </p>
+
+                      <div
+                        className="mt-4 flex justify-end"
+                        style={{
+                          position: "absolute",
+                          bottom: "10px",
+                          right: "10px",
                         }}
                       >
-                        {button}
-                      </TypographyMontserrat500>
-                    </TabMUIButton>
-                  ))}
-                </Box>
-              </Box>
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "24px",
-                margin: "0 -24px",
-                borderBottom: "1px solid rgba(255, 255, 255, 0.15)",
-                padding: "15px 24px 0",
-              }}
-            >
-              <Box sx={{ display: "flex", gap: "24px" }}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "start",
-                    gap: "6px",
-                    position: "relative",
-                  }}
-                >
-                  <TypographyMontserrat500 fontSize="14px">
-                    Catalog
-                  </TypographyMontserrat500>
-                  <TextFieldConfCustom
-                    placeholder="Enter catalog"
-                    InputLabelProps={{
-                      shrink: false,
-                      style: { height: "34px" },
-                    }}
-                    variant="outlined"
-                    inputProps={{
-                      style: { height: "34px", padding: "0 14px" },
-                    }}
-                    onChange={(e) => {}}
-                    value=""
-                    sx={{ width: "324px", height: "34px" }}
-                  />
-                  <NumberCircle
-                    name={inputs[0].name}
-                    color={inputs[0].color}
-                    isPosition
-                    top="8px"
-                    right="0"
-                    isCSSUI={true}
-                  />
-                </Box>
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "start",
-                    gap: "6px",
-                    position: "relative",
-                  }}
-                >
-                  <TypographyMontserrat500 fontSize="14px">
-                    ID record
-                  </TypographyMontserrat500>
-                  <TextFieldConfCustom
-                    placeholder="Enter id record"
-                    InputLabelProps={{
-                      shrink: false,
-                      style: { height: "34px" },
-                    }}
-                    variant="outlined"
-                    inputProps={{
-                      style: { height: "34px", padding: "0 14px" },
-                    }}
-                    onChange={(e) => {}}
-                    value=""
-                    sx={{ width: "324px", height: "34px" }}
-                  />
-                  <NumberCircle
-                    name={inputs[1].name}
-                    color={inputs[1].color}
-                    isPosition
-                    top="8px"
-                    right="0"
-                    isCSSUI={true}
-                  />
-                </Box>
-              </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "10px",
-                }}
-              >
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                  }}
-                >
-                  <TypographyMontserrat600 fontSize="20px">
-                    Receive
-                  </TypographyMontserrat600>
-                  <IconButton onClick={() => setReceive(!receive)}>
-                    {receive ? (
-                      <ArrowUpIcon />
-                    ) : (
-                      <ArrowRightIcon sx={{ color: "white" }} />
-                    )}
-                  </IconButton>
-                </Box>
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "8px",
-                    alignItems: "start",
-                  }}
-                >
-                  <TypographyMontserrat500 fontSize="14px">
-                    Fields
-                  </TypographyMontserrat500>
-                  <Box sx={{ display: "flex", gap: "4px" }}>
-                    {receiveButtons.map((button, index) => (
-                      <TabMUIButton
-                        key={index}
-                        selected={receiveActive === button}
-                        onClick={() => {
-                          setReceiveActive(button);
-                        }}
-                        sx={{
-                          padding: "0",
-                          margin: "0",
-                          minWidth: "180px",
-                          p: "0 20px 0 20px",
-                          height: "34px",
-                          background:
-                            receiveActive === button
-                              ? "rgba(61, 58, 184, 1)"
-                              : "transparent",
-                        }}
-                      >
-                        <TypographyMontserrat500
-                          noWrap
-                          sx={{
-                            fontSize: "14px",
-                            marginRight: "15px",
-                            color: "white",
-                          }}
+                        <button
+                          className="w-8 h-8 flex items-center justify-center text-white bg-[#4170FF] rounded hover:opacity-90"
+                          title="Remove section"
+                          style={{ backgroundColor: "#563dff" }}
+                          onClick={() => deleteSection(section.draftId)}
                         >
-                          {button}
-                        </TypographyMontserrat500>
-                      </TabMUIButton>
-                    ))}
-                  </Box>
-                </Box>
-              </Box>
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "start",
-                gap: "6px",
-                width: "auto",
-                paddingTop: "9px",
-              }}
+                          <CloseIcon className="text-white" fontSize="small" />
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            );
+          })}
+          <div className="mt-4 flex justify-end">
+            <button
+              className="text-white items-center bg-[#4170FF] px-1.5 py-1 rounded-ms hover:opacity-90"
+              style={{ borderRadius: 3 }}
+              onClick={addSection}
             >
-              <TypographyMontserrat500 fontSize="14px">
-                ID record
-              </TypographyMontserrat500>
-              <Box sx={{ position: "relative" }}>
-                <TextFieldConfCustom
-                  placeholder="Enter id record"
-                  InputLabelProps={{
-                    shrink: false,
-                    style: { height: "34px" },
-                  }}
-                  variant="outlined"
-                  inputProps={{
-                    style: { height: "34px", padding: "0 14px" },
-                  }}
-                  onChange={(e) => {}}
-                  value=""
-                  sx={{ width: "324px", height: "34px" }}
-                />
-                <NumberCircle
-                  name={inputs[2].name}
-                  color={inputs[2].color}
-                  isPosition
-                  top="-18px"
-                  right="0"
-                  isCSSUI={true}
-                />
-              </Box>
-            </Box>
-          </Box>
-        </Box>
-      </Box>
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "start",
-          alignItems: "start",
-          gap: "14px",
-          width: "100%",
-        }}
-      >
-        <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-          Configuration
-        </TypographyMontserrat500>
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "start",
-            alignItems: "start",
-            gap: "14px",
-          }}
-        >
-          {inputs.map((input, index) => (
-            <Box
-              key={index}
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                gap: "10px",
-              }}
-            >
-              <NumberCircle
-                name={input.name}
-                color={input.color}
-                isPosition={false}
-                isCSSUI
-              />
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: "4px",
-                }}
-              >
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    padding: "8px 47px 9px 18px",
-                    background: "rgba(255, 255, 255, 0.15)",
-                    borderRadius: "4px",
-                    height: "34px",
-                  }}
-                >
-                  <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                    parametr_name
-                  </TypographyMontserrat500>
-                </Box>
-                <TextFieldConfCustom
-                  placeholder="Enter parameter key"
-                  InputLabelProps={{
-                    shrink: false,
-                    style: { height: "34px" },
-                  }}
-                  variant="outlined"
-                  inputProps={{
-                    style: { height: "34px", padding: "0 14px" },
-                  }}
-                  onChange={(e) => {}}
-                  value="default value"
-                  sx={{ width: "300px", height: "34px" }}
-                />
-              </Box>
-            </Box>
-          ))}
-        </Box>
+              <AddIcon fontSize="small" />
+            </button>
+          </div>
+        </div>
       </Box>
     </Box>
   );

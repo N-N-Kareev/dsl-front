@@ -2,16 +2,9 @@ import React, { useState, useEffect } from "react";
 import { CreateFlowchartHeader } from "./CreateBlockHeader/CreateFlowchartHeader";
 import { Sidebar } from "./CreateBlockSidebar/CreateBlockSidebar";
 import { Block } from "./Blockt/Block";
-import {
-  BlockData,
-  ElementType,
-  BlockSection,
-  BlockTab,
-  DropElement,
-} from "./types/types";
+import { DropElement } from "./types/types";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
-import { v4 as uuidv4 } from "uuid";
 import { SettingSidebar } from "./SettingSideBar/SettingSidebar";
 import { ConfigModeModal } from "./ConfigModeModel/ConfigModeModel";
 import { ConfigurationModalSidebar } from "./ConfigurationModalSidebar/ConfigurationModalSidebar";
@@ -34,46 +27,6 @@ export const CreateFlowchartBlockView = ({
   scriptBlockDraft: ScriptBlockDraft;
   scriptDraftId: string;
 }) => {
-  // Инициализация начального блока
-  // const initialBlock: BlockData = {
-  //   id: uuidv4(),
-  //   type: "BLOCK",
-  //   title: name || "No name",
-  //   description: "Some inf",
-  //   icon: "📦",
-  //   content: {},
-  //   fileVersion: "1.0.0",
-  //   io: [
-  //     {
-  //       id: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  //       index: 0,
-  //       type: "INPUT",
-  //       color: "#000000",
-  //       label: "INPUT_1",
-  //       fileVersion: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  //     },
-  //   ],
-  //   blockSections: [
-  //     {
-  //       id: uuidv4(),
-  //       type: "CANVAS",
-  //       index: 0,
-  //       name: "Main Section",
-  //       columns: 1,
-  //       rows: 1,
-  //       tabs: [
-  //         {
-  //           id: uuidv4(),
-  //           index: 0,
-  //           name: "Tab 1",
-  //           elements: [],
-  //         },
-  //       ],
-  //     },
-  //   ],
-  //   configurationSections: [],
-  // };
-
   const [blockData, setBlockData] =
     useState<ScriptBlockDraft>(scriptBlockDraft);
 
@@ -90,14 +43,6 @@ export const CreateFlowchartBlockView = ({
   };
 
   const addElement = (el: DropElement) => {
-    // setBlockData((prevBlockData) => {
-    //   const newBlock = { ...prevBlockData };
-    //   const elements = newBlock.blockSections[0]?.tabs[0]?.elements ?? [];
-    //   elements.push(el);
-    //   newBlock.blockSections[0].tabs[0].elements = elements;
-    //   return newBlock;
-    // });
-
     store.dispatch(
       putConfElementAction(
         scriptBlockDraft.draftId,
@@ -174,6 +119,7 @@ export const CreateFlowchartBlockView = ({
               onUpdateElements={updateElements}
               toggleSettingSidebar={toggleSettingSidebar}
               onOpenModal={() => setShowModal(true)}
+              openConfiguration={() => setShowConfigSidebar(true)}
             />
           </div>
         </div>
@@ -202,8 +148,6 @@ export const CreateFlowchartBlockView = ({
               scriptDraftId={scriptDraftId}
               data={blockData}
               onUpdate={(updated) => setBlockData(updated)}
-              showConfig={showConfigSidebar}
-              onToggleConfig={() => setShowConfigSidebar((prev) => !prev)}
             />
           </div>
         )}

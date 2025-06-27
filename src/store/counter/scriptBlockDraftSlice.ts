@@ -46,6 +46,8 @@ interface Content {
   title: string;
   subTitle: string;
   text: string;
+  script: boolean;
+  configuration: boolean;
 }
 
 export interface ScriptBlockDraft {
@@ -113,6 +115,9 @@ export const scriptBlockDraftSlice = createSlice({
       const { payload } = action;
       return (state = payload);
     },
+    deleteScriptBlockDraft: (state, action: PayloadAction) => {
+      return (state = null);
+    },
     createTabDraft: (state, action: PayloadAction<ScriptBlockDraft>) => {
       const { payload } = action;
       return (state = payload);
@@ -148,4 +153,5 @@ export const {
   updateBlockContentDraft,
   updateElementTabDraft,
   getScriptBlockDraft,
+  deleteScriptBlockDraft,
 } = scriptBlockDraftSlice.actions;
