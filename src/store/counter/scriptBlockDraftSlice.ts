@@ -46,6 +46,8 @@ interface Content {
   title: string;
   subTitle: string;
   text: string;
+  script: boolean;
+  configuration: boolean;
 }
 
 export interface ScriptBlockDraft {

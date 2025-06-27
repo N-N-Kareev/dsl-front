@@ -197,6 +197,7 @@ const EditStrategyBlocks = ({
                   className=" flex flex-row p-4 overflow-auto relative"
                   style={{
                     backgroundColor: "#3D3AB85E",
+                    justifyContent: "space-between",
                   }}
                 >
                   <div

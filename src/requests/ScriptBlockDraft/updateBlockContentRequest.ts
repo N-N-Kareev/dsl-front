@@ -8,6 +8,8 @@ export const updateBlockContentRequest = async (
   subTitle: string,
   text: string,
   type: string,
+  showConfig: boolean,
+  showScript: boolean,
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem("accessToken");
@@ -26,20 +28,36 @@ export const updateBlockContentRequest = async (
         {
           method: "PUT",
           headers,
-          body: JSON.stringify({
-            icon: "test",
-            title: title,
-            subTitle: subTitle,
-            description: title,
-            script: true,
-            configuration: false,
-          }),
+          body: JSON.stringify(
+            type === "INPUT"
+              ? {
+                  icon: "test",
+                  title: title,
+                  subTitle: subTitle,
+                  description: text,
+                  script: showScript,
+                  configuration: showConfig,
+                }
+              : type === "TWIN"
+                ? {
+                    title: title,
+                    subTitle: subTitle,
+                    text: text,
+                  }
+                : {
+                    script: showScript,
+                    configuration: showConfig,
+                  },
+          ),
         },
       );
 
       const data = await response.json();
 
       if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(SnackType.success, "Successfully updated", true),
+        );
         return data;
       } else {
         store.dispatch(openSnackBarAction(SnackType.error, data.message, true));
