@@ -18,12 +18,15 @@ import { createIODraftAction } from "@/src/store/actions/ScriptBlockDraft/create
 import { updateIODraftAction } from "@/src/store/actions/ScriptBlockDraft/updateIODraftAction";
 import { deleteIODraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteIODraftAction";
 import { createBlockDraftAction } from "@/src/store/actions/ScriptBlockDraft/createBlockDraftAction";
+import { getScriptBlockDraftAction } from "@/src/store/actions/ScriptBlockDraft/getScriptBlockDraftAction";
+import { setValueInput } from "@/src/store/counter/valueInputScriptSlice";
 
 interface IField {
   IOId: string;
   label: string;
   value: string;
   type: "INPUT" | "OUTPUT";
+  index: number;
 }
 
 // interface IOScript {
@@ -47,7 +50,7 @@ const ConfigurationInputsMode = () => {
   const scriptBlockDraft = useSelector(
     (state: State) => state.scriptBlockDraft,
   );
-  const blockDraftId = scriptBlockDraft?.draftId;
+  const blockDraftId = scriptDraft.scriptBlockDraftId;
 
   console.log("scriptDraft", scriptDraft);
   console.log("scriptBlockDraft", scriptBlockDraft);
@@ -80,48 +83,9 @@ const ConfigurationInputsMode = () => {
     initDraft();
   }, [scriptDraft]);
 
-  // useEffect(() => {
-  //   const initDraft = async () => {
-  //     const current = store.getState().scriptBlockDraft?.draftId;
-  //     console.log("current draftId:", current);
-
-  //     if (current) {
-  //       setLocalDraftId(current);
-  //       return;
-  //     }
-
-  //     const parentDraftId = store.getState().scriptDraft?.draftId;
-  //     if (!parentDraftId) return;
-
-  //     await store.dispatch(createBlockDraftAction(parentDraftId, "INPUT"));
-
-  //     const checkInterval = setInterval(() => {
-  //       const newDraftId = store.getState().scriptBlockDraft?.draftId;
-  //       if (newDraftId) {
-  //         clearInterval(checkInterval);
-  //         setLocalDraftId(newDraftId);
-  //       }
-  //     }, 100);
-  //   };
-
-  //   initDraft();
-  // }, [scriptDraft]);
-
   useEffect(() => {
-    if (scriptBlockDraft?.io) {
-      const allFields = scriptBlockDraft.io.map((io) => {
-        const savedValue =
-          valueInput?.find((v) => v.id === io.draftId)?.value || "";
-        return {
-          value: savedValue,
-          label: io.label,
-          IOId: io.draftId || "",
-          type: io.type as "INPUT" | "OUTPUT",
-        };
-      });
-      setFields(allFields);
-    }
-  }, [scriptBlockDraft, valueInput]);
+    if (blockDraftId) store.dispatch(getScriptBlockDraftAction(blockDraftId));
+  }, []);
 
   useEffect(() => {
     const id = searchParams.get("scriptId");
@@ -139,23 +103,23 @@ const ConfigurationInputsMode = () => {
         label: io.label,
         IOId: io.draftId || "",
         type: io.type as "INPUT" | "OUTPUT",
+        index: io.index,
       }));
+      allFields.sort((a, b) => a.index - b.index);
       setFields(allFields);
     }
   }, [scriptBlockDraft]);
 
-  const handleRemoveField = (index: number) => {
-    const field = fields[index];
-
-    if (scriptId && field.IOId && localDraftId) {
+  const handleRemoveField = (fieldIndex: number) => {
+    const field = fields.find((f) => f.index === fieldIndex);
+    if (field && scriptId && field.IOId && localDraftId) {
       store.dispatch(deleteIODraftAction(localDraftId, field.IOId));
     }
-
-    setFields(fields.filter((_, i) => i !== index));
+    if (scriptId) store.dispatch(getIOScriptAction(scriptId));
   };
 
   const handleAddField = () => {
-    const newLabel = `New ${selectedTab.toLowerCase()} ${fields.length + 1}`;
+    const newLabel = `New output`;
     const color = "#ffffff";
     const index = fields.length;
 
@@ -164,22 +128,26 @@ const ConfigurationInputsMode = () => {
     store.dispatch(
       createIODraftAction(localDraftId, index, color, newLabel, selectedTab),
     );
+    if (scriptId) store.dispatch(getIOScriptAction(scriptId));
   };
 
-  const handleLabelChange = (index: number, newLabel: string) => {
-    const field = fields[index];
-    const updatedFields = [...fields];
-    updatedFields[index].label = newLabel;
+  const handleLabelChange = (fieldIndex: number, newLabel: string) => {
+    const updatedFields = fields.map((field) =>
+      field.index === fieldIndex ? { ...field, label: newLabel } : field,
+    );
     setFields(updatedFields);
+  };
 
-    if (scriptId && field.IOId && localDraftId) {
+  const handleLabelBlur = (fieldIndex: number) => {
+    const field = fields.find((f) => f.index === fieldIndex);
+    if (field && scriptId && field.IOId && localDraftId) {
       store.dispatch(
         updateIODraftAction(
           localDraftId,
           field.IOId,
-          index,
+          field.index,
           "#ffffff",
-          newLabel,
+          field.label,
         ),
       );
     }
@@ -188,7 +156,7 @@ const ConfigurationInputsMode = () => {
   const renderFields = () =>
     fields
       .filter((field) => field.type === selectedTab)
-      .map((field, index) => (
+      .map((field) => (
         <Stack
           key={field.IOId}
           direction="row"
@@ -200,7 +168,8 @@ const ConfigurationInputsMode = () => {
             type="text"
             placeholder="Name"
             value={field.label}
-            onChange={(e) => handleLabelChange(index, e.target.value)}
+            onChange={(e) => handleLabelChange(field.index, e.target.value)}
+            onBlur={() => handleLabelBlur(field.index)}
             style={{
               flex: 1,
               padding: "8px",
@@ -224,14 +193,13 @@ const ConfigurationInputsMode = () => {
               flex: 1,
               padding: "8px",
               borderRadius: "6px",
-              // border: "1px solid #ccc",
               background: "#1e1e1e",
               color: "#fff",
             }}
           />
           <SimpleMUIButton
             sx={{ width: "34px", height: "34px" }}
-            onClick={() => handleRemoveField(index)}
+            onClick={() => handleRemoveField(field.index)}
           >
             <CrossIcon />
           </SimpleMUIButton>
