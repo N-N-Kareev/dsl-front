@@ -1,11 +1,9 @@
 import React from "react";
-import { widgetsAPI } from "@/src/store/api/widgetsAPI";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import {
   dashboardActions,
   DashboardWidget,
 } from "@/src/store/slices/dashboard.slice";
-import { IDashboard } from "@/src/models/IDashboard";
 
 interface WidgetItemProps {
   widget: DashboardWidget;
@@ -13,16 +11,6 @@ interface WidgetItemProps {
 const WidgetItem: React.FC<WidgetItemProps> = ({ widget }) => {
   const { isFullscreenMode } = useAppSelector((state) => state.common);
   const dispatch = useAppDispatch();
-  const { dashboard, widgets } = useAppSelector((state) => state.dashboard);
-
-  console.log("isFullscreenMode", isFullscreenMode);
-
-  const { data: templateHTML } = widgetsAPI.useGetWidgetTemplateHTMLQuery({
-    widgetTemplateId: widget.widgetTemplateId ?? "",
-    sessionId: dashboard?.sessionId ?? "",
-  });
-
-  if (!templateHTML) return <div>Loading...</div>;
 
   return (
     <div
@@ -58,7 +46,7 @@ const WidgetItem: React.FC<WidgetItemProps> = ({ widget }) => {
       }}
     >
       <iframe
-        src={templateHTML.htmlRootUrl}
+        src={widget.htmlRootUrl}
         style={{
           width: "100%",
           height: "100%",
