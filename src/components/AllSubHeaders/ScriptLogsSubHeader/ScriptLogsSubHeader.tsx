@@ -184,9 +184,30 @@ const ScriptLogsSubHeader = ({
                   gap: "4px",
                 }}
               >
+                {/* 
+                раскомментировать, когда будет реализована логика add instance:
+                {selectedItem ? (
+                  <GreenButton
+                    disableTouchRipple={true}
+                    onClick={() => {
+                      if (!selectedItem) return;
+                      store.dispatch(
+                        startScriptOne(
+                          scriptData.id,
+                          selectedItem ? selectedItem.value : null,
+                        ),
+                      );
+                    }}
+                  >
+                    <ArrowLeftIcon />
+                  </GreenButton>
+                ) : null} */}
+
+                {/* Закомментировать когда будет готова логика Add instance::: */}
                 <GreenButton
                   disableTouchRipple={true}
                   onClick={() => {
+                    if (!selectedItem) return;
                     store.dispatch(
                       startScriptOne(
                         scriptData.id,
