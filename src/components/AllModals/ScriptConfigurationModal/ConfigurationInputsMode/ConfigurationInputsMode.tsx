@@ -257,10 +257,16 @@ const ConfigurationInputsMode = () => {
       {/* Список полей */}
       <Stack gap={"8px"}>{renderFields()}</Stack>
       <SimpleMUIButton
-        sx={{ mt: 2, alignSelf: "flex-start" }}
+        sx={{
+          width: "34px",
+          height: "34px",
+          marginTop: "8px",
+          color: "#fff",
+          fontSize: "24px",
+        }}
         onClick={handleAddField}
       >
-        Add {selectedTab === "INPUT" ? "Input" : "Output"}
+        +
       </SimpleMUIButton>
     </Stack>
   );
