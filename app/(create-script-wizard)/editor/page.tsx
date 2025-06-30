@@ -61,8 +61,10 @@ const gjsOptions: EditorConfig = {
       component: template.component
     }))
   },
+  plugins: ['gjs-plugin-resizable'],
   container: '#gjs',
-  fromElement: true
+  fromElement: true,
+  dragMode: 'absolute'
 };
 
 export default function EditorPage() {

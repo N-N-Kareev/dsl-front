@@ -5,7 +5,12 @@ interface BaseStyleProperty {
   id: string;
   name: string;
   property: string;
-  selector?: string; // Добавлено для поддержки селектора
+  selector?: string;
+  media?: {
+    name: string;
+    maxWidth: string | null;
+    default?: number | string;
+  }[];
 }
 
 interface ColorProperty extends BaseStyleProperty {
@@ -123,6 +128,23 @@ export interface ComponentContent {
   components?: ComponentContent[];
   editable?: boolean;
   selectable?: boolean;
+  resizable?: {
+    tl?: boolean; // Top-left corner
+    tc?: boolean; // Top-center
+    tr?: boolean; // Top-right
+    cl?: boolean; // Center-left
+    cr?: boolean; // Center-right
+    bl?: boolean; // Bottom-left
+    bc?: boolean; // Bottom-center
+    br?: boolean; // Bottom-right
+    minDim?: number; // Минимальная ширина/высота
+    maxDim?: number; // Максимальная ширина/высота
+    updateTarget?: (
+      el: HTMLElement,
+      rect: { width: number; height: number },
+      options: any
+    ) => void;
+  };
 }
 
 export interface ComponentConfig {
@@ -268,64 +290,633 @@ export const components: ComponentConfig[] = [
     label: 'Section',
     category: 'Templates',
     content: {
-      tagName: 'section',
+      tagName: 'div',
       attributes: { class: 'section-wrapper' },
-      components: [],
-      droppable: true,
+      components: [
+        {
+          tagName: 'section',
+          attributes: { class: 'section-inner', 'data-section-id': 'section1' },
+          components: [
+            {
+              tagName: 'div',
+              attributes: {
+                class: 'section-header',
+                'data-section-id': 'section1'
+              },
+              content: `
+              <span class="section-title">Section 1</span>
+              <span class="section-toggle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10L12 15L17 10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            `,
+              droppable: false,
+              selectable: true,
+              draggable: false
+            },
+            {
+              tagName: 'div',
+              attributes: {
+                class: 'section-content',
+                'data-section-id': 'section1',
+                'data-gjs-resizable': 'true' // Явно указываем, что элемент можно ресайзить
+              },
+              draggable: false,
+              droppable: true,
+              selectable: true,
+              resizable: {
+                tl: false,
+                tr: false,
+                cl: false,
+                cr: false,
+                bl: false,
+                br: false,
+                tc: false,
+                bc: true,
+                minDim: 50,
+                maxDim: 800,
+                updateTarget: (el, rect, component) => {
+                  console.log('Resizing triggered for element:', el);
+                  console.log('New dimensions:', rect);
+                  el.style.height = rect.h + 'px';
+                  console.log(`Section-content resized to height: ${rect.h}px`);
+
+                  // Получаем родительский компонент (section-wrapper)
+                  const parentModel = component?.closest?.(
+                    (c) => c.get('type') === 'section'
+                  );
+                  if (!parentModel || !parentModel.getAttributes) {
+                    console.error(
+                      'Parent model not found or getAttributes not available:',
+                      parentModel
+                    );
+                    return;
+                  }
+
+                  // Обновляем высоту в data-sections
+                  const sectionId = el.getAttribute('data-section-id');
+                  let sectionsAttr =
+                    parentModel.getAttributes()['data-sections'] || '[]';
+                  let sections = JSON.parse(sectionsAttr);
+                  sections = sections.map((section: { id: string | null }) =>
+                    section.id === sectionId
+                      ? { ...section, height: '${rect.h}px' }
+                      : section
+                  );
+                  parentModel.set('attributes', {
+                    ...parentModel.getAttributes(),
+                    'data-sections': JSON.stringify(sections)
+                  });
+                  console.log(
+                    'Updated data-sections with new height:',
+                    sections
+                  );
+                }
+              }
+            }
+          ]
+        }
+      ],
+      droppable: false,
       editable: true,
-      selectable: true
+      selectable: true,
+      draggable: false
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M21.9699 13.4769H18.2776C17.6776 13.4769 17.1699 12.9692 17.1699 12.3692V11.6308C17.1699 11.0308 17.6776 10.5231 18.2776 10.5231H21.9699C22.5699 10.5231 23.0776 11.0308 23.0776 11.6308V12.3692C23.0776 12.9692 22.5699 13.4769 21.9699 13.4769Z" fill="white"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M13.8469 13.4769H10.1546C9.55457 13.4769 9.04688 12.9692 9.04688 12.3692V11.6308C9.04688 11.0308 9.55457 10.5231 10.1546 10.5231H13.8469C14.4469 10.5231 14.9546 11.0308 14.9546 11.6308V12.3692C14.9546 12.9692 14.4469 13.4769 13.8469 13.4769Z" fill="white"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M5.72383 13.4769H2.03152C1.38537 13.4769 0.923828 12.9692 0.923828 12.3692V11.6308C0.923828 11.0308 1.43152 10.5231 2.03152 10.5231H5.72383C6.32383 10.5231 6.83152 11.0308 6.83152 11.6308V12.3692C6.83152 12.9692 6.32383 13.4769 5.72383 13.4769Z" fill="white"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M20.1235 15.6923H3.87731C3.04654 15.6923 2.40039 16.3384 2.40039 17.1692V20.8615C2.40039 21.6923 3.04654 22.3384 3.87731 22.3384H20.1235C20.9542 22.3384 21.6004 21.6923 21.6004 20.8615V17.1692C21.6004 16.3384 20.9081 15.6923 20.1235 15.6923ZM19.385 19.7538C19.385 19.9384 19.2004 20.123 19.0158 20.123H4.98501C4.80039 20.123 4.61578 19.9384 4.61578 19.7538V18.2769C4.61578 18.0923 4.80039 17.9076 4.98501 17.9076H19.0158C19.2004 17.9076 19.385 18.0923 19.385 18.2769V19.7538Z" fill="white"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M20.1235 1.6615H3.87731C3.04654 1.6615 2.40039 2.30765 2.40039 3.13842V6.83073C2.40039 7.6615 3.04654 8.30765 3.87731 8.30765H20.1235C20.9542 8.30765 21.6004 7.6615 21.6004 6.83073V3.13842C21.6004 2.30765 20.9081 1.6615 20.1235 1.6615ZM19.385 5.72304C19.385 5.90765 19.2004 6.09227 19.0158 6.09227H4.98501C4.80039 6.09227 4.61578 5.90765 4.61578 5.72304V4.24611C4.61578 4.0615 4.80039 3.87688 4.98501 3.87688H19.0158C19.2004 3.87688 19.385 4.0615 19.385 4.24611V5.72304Z" fill="white"/>
-</svg>
-`,
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M21.9699 13.4769H18.2776C17.6776 13.4769 17.1699 12.9692 17.1699 12.3692V11.6308C17.1699 11.0308 17.6776 10.5231 18.2776 10.5231H21.9699C22.5699 10.5231 23.0776 11.0308 23.0776 11.6308V12.3692C23.0776 12.9692 22.5699 13.4769 21.9699 13.4769Z" fill="white"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M13.8469 13.4769H10.1546C9.55457 13.4769 9.04688 12.9692 9.04688 12.3692V11.6308C9.04688 11.0308 9.55457 10.5231 10.1546 10.5231H13.8469C14.4469 10.5231 14.9546 11.0308 14.9546 11.6308V12.3692C14.9546 12.9692 14.4469 13.4769 13.8469 13.4769Z" fill="white"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M5.72383 13.4769H2.03152C1.38537 13.4769 0.923828 12.9692 0.923828 12.3692V11.6308C0.923828 11.0308 1.43152 10.5231 2.03152 10.5231H5.72383C6.32383 10.5231 6.83152 11.0308 6.83152 11.6308V12.3692C6.83152 12.9692 6.32383 13.4769 5.72383 13.4769Z" fill="white"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M20.1235 15.6923H3.87731C3.04654 15.6923 2.40039 16.3384 2.40039 17.1692V20.8615C2.40039 21.6923 3.04654 22.3384 3.87731 22.3384H20.1235C20.9542 22.3384 21.6004 21.6923 21.6004 20.8615V17.1692C21.6004 16.3384 20.9081 15.6923 20.1235 15.6923ZM19.385 19.7538C19.385 19.9384 19.2004 20.123 19.0158 20.123H4.98501C4.80039 20.123 4.61578 19.9384 4.61578 19.7538V18.2769C4.61578 18.0923 4.80039 17.9076 4.98501 17.9076H19.0158C19.2004 17.9076 19.385 18.0923 19.385 18.2769V19.7538Z" fill="white"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M20.1235 1.6615H3.87731C3.04654 1.6615 2.40039 2.30765 2.40039 3.13842V6.83073C2.40039 7.6615 3.04654 8.30765 3.87731 8.30765H20.1235C20.9542 8.30765 21.6004 7.6615 21.6004 6.83073V3.13842C21.6004 2.30765 20.9081 1.6615 20.1235 1.6615ZM19.385 5.72304C19.385 5.90765 19.2004 6.09227 19.0158 6.09227H4.98501C4.80039 6.09227 4.61578 5.90765 4.61578 5.72304V4.24611C4.61578 4.0615 4.80039 3.87688 4.98501 3.87688H19.0158C19.2004 3.87688 19.385 4.0615 19.385 4.24611V5.72304Z" fill="white"/>
+  </svg>`,
     traits: [
       {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
+        id: 'sections',
+        name: 'sections',
+        type: 'list',
+        label: 'Sections',
         changeProp: true,
-        value: '#3D3AB899'
-      },
-      {
-        id: 'padding',
-        name: 'padding',
-        label: 'Padding (px)',
-        type: 'number',
-        changeProp: true,
-        min: 0,
-        value: 16
+        value: JSON.stringify([
+          {
+            id: 'section1',
+            title: 'Option 1',
+            value: 'option1',
+            label: 'Option 1',
+            collapsed: false,
+            height: '100px' // Добавляем начальную высоту
+          },
+          {
+            id: 'section2',
+            title: 'Option 2',
+            value: 'option2',
+            label: 'Option 2',
+            collapsed: false,
+            height: '100px' // Добавляем начальную высоту
+          }
+        ]),
+        options: {
+          item: [
+            {
+              id: 'title',
+              name: 'title',
+              label: 'Section Title',
+              type: 'text',
+              changeProp: true
+            },
+            {
+              id: 'collapsed',
+              name: 'collapsed',
+              label: 'Collapsed',
+              type: 'checkbox',
+              changeProp: true,
+              value: false
+            }
+          ]
+        }
       }
     ],
-    styles: `
-      .section-wrapper {
-        background-color: var(--bg-color, #3D3AB899);
-        padding: var(--padding, 16px);
-        margin: 10px 0;
-        border-radius: 4px;
-        min-height: 100px;
-        box-sizing: border-box;
+    styles: `.section-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background-color: transparent !important;
+  overflow-y: auto;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative; /* Для ресайзинга .section-wrapper, если нужно */
+}
+
+.section-inner {
+  display: flex;
+  flex-direction: column;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+
+.section-toggle {
+  cursor: pointer;
+}
+
+.section-content {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  background-color: var(--bg-color, #3D3AB899);
+  border-radius: 6px;
+  min-height: 100px; /* Минимальная высота для пустого контента */
+  position: relative; /* Необходимо для ресайзинга */
+  width: 100%; /* По умолчанию полная ширина */
+  box-sizing: border-box;
+  overflow: visible; /* Убедитесь, что маркеры не обрезаются */
+  height:auto;
+}
+
+.section-content.collapsed {
+  display: none !important;
+}
+
+/* Tablet (≤ 992px) */
+@media (max-width: 992px) {
+  .section-wrapper {
+    padding: 12px;
+    gap: 6px;
+  }
+  .section-header {
+    padding: 6px;
+  }
+  .section-title {
+    font-size: 18px;
+  }
+  .section-content {
+    padding: 12px;
+  }
+}
+
+/* Mobile (≤ 768px) */
+@media (max-width: 768px) {
+  .section-wrapper {
+    padding: 8px;
+    gap: 4px;
+    border-radius: 6px;
+    border: 1px solid #3D3AB8;
+  }
+  .section-header {
+    padding: 4px;
+  }
+  .section-title {
+    font-size: 16px;
+  }
+  .section-content {
+    padding: 8px;
+  }
+  .section-toggle svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* Стилизация маркеров ресайзинга */
+.gjs-resizer {
+  background-color: #3D3AB8;
+  border: 2px solid #FFFFFF;
+  z-index: 1000;
+}`,
+    //     script: `
+    // function updateSection(model) {
+    //   console.log('updateSection called:', model.changed);
+    //   const wrapper = model.getEl();
+    //   if (!wrapper || !(wrapper instanceof HTMLElement)) {
+    //     console.error('No wrapper element or not an HTMLElement:', wrapper);
+    //     return;
+    //   }
+    //   console.log('Wrapper element:', wrapper);
+
+    //   // Получаем данные секций из атрибута data-sections
+    //   let sections = [];
+    //   try {
+    //     const sectionsAttr = model.getAttributes()['data-sections'] || '[]';
+    //     sections = JSON.parse(sectionsAttr);
+    //   } catch (e) {
+    //     console.error('Invalid JSON in data-sections attribute:', e);
+    //     return;
+    //   }
+
+    //   // Если data-sections пуст, синхронизируем с начальной структурой
+    //   if (sections.length === 0) {
+    //     sections = [
+    //       { id: 'section1', title: 'Section 1', value: 'section1', label: 'Section 1', collapsed: false }
+    //     ];
+    //     model.set('attributes', {
+    //       ...model.getAttributes(),
+    //       'data-sections': JSON.stringify(sections)
+    //     });
+    //     console.log('Initialized data-sections:', sections);
+    //   }
+
+    //   // Нормализуем данные секций
+    //   sections = sections.map((section, index) => ({
+    //     ...section,
+    //     id: section.id || \`section\${index + 1}\`,
+    //     title: section.label || section.title || \`Section \${index + 1}\`,
+    //     value: section.value || \`section\${index + 1}\`,
+    //     label: section.label || section.title || \`Section \${index + 1}\`,
+    //     collapsed: section.collapsed !== undefined ? section.collapsed : false,
+    //         height: section.height || 'auto' // Сохраняем высоту, если она была задана
+
+    //   }));
+    //   console.log('Sections from data-sections:', sections);
+
+    //   // Сохраняем существующий контент .section-content
+    //   const contentMap = new Map();
+    //   wrapper.querySelectorAll('.section-content').forEach(contentEl => {
+    //     const sectionId = contentEl.getAttribute('data-section-id');
+    //     if (sectionId) {
+    //       contentMap.set(sectionId, Array.from(contentEl.childNodes));
+    //       console.log(\`Saved content for section \${sectionId}\`, contentMap.get(sectionId));
+    //     }
+    //   });
+
+    //   // Обновляем DOM
+    //   const currentSections = Array.from(wrapper.querySelectorAll('.section-inner'));
+    //   if (currentSections.length !== sections.length || sections.some((s, i) => s.id !== currentSections[i]?.getAttribute('data-section-id'))) {
+    //     console.log('Rebuilding DOM due to missing or mismatched sections');
+    //     wrapper.innerHTML = '';
+    //     sections.forEach(section => {
+    //       console.log(\`Creating section \${section.id}\`);
+    //       const sectionEl = document.createElement('section');
+    //       sectionEl.className = 'section-inner';
+    //       sectionEl.setAttribute('data-section-id', section.id);
+    //       sectionEl.setAttribute('draggable', 'false');
+    //       sectionEl.setAttribute('data-gjs-draggable', 'false');
+    //       sectionEl.innerHTML = \`
+    //         <div class="section-header" data-section-id="\${section.id}" draggable="false" data-gjs-draggable="false">
+    //           <span class="section-title">\${section.title}</span>
+    //           <span class="section-toggle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10L12 15L17 10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    //         </div>
+    //         <div class="section-content \${section.collapsed ? 'collapsed' : ''}" data-section-id="\${section.id}" draggable="false" data-gjs-draggable="false" data-gjs-droppable="true">
+    //         </div>
+    //       \`;
+    //       wrapper.appendChild(sectionEl);
+
+    //       // Восстанавливаем сохранённый контент
+    //       const contentEl = sectionEl.querySelector('.section-content');
+    //       if (contentEl && contentMap.has(section.id)) {
+    //         const savedContent = contentMap.get(section.id);
+    //         console.log(\`Restoring content for section \${section.id}\`, savedContent);
+    //         savedContent.forEach(node => contentEl.appendChild(node));
+    //       }
+    //     });
+    //   }
+
+    //   // Обновляем состояние секций и добавляем обработчики
+    //   wrapper.querySelectorAll('.section-inner').forEach(sectionEl => {
+    //     const sectionId = sectionEl.getAttribute('data-section-id');
+    //     const sectionData = sections.find(s => s.id === sectionId);
+    //     if (sectionData) {
+    //       const titleEl = sectionEl.querySelector('.section-title');
+    //       const content = sectionEl.querySelector('.section-content');
+    //       const toggle = sectionEl.querySelector('.section-toggle');
+
+    //       if (titleEl && titleEl.textContent !== sectionData.title) {
+    //         console.log(\`Updating title for section \${sectionId}: \${sectionData.title}\`);
+    //         titleEl.textContent = sectionData.title;
+    //       }
+
+    //       if (content && toggle) {
+    //         content.classList.toggle('collapsed', sectionData.collapsed);
+    //         toggle.classList.toggle('collapsed', sectionData.collapsed);
+    //         console.log(\`Section \${sectionId} collapsed state: \${sectionData.collapsed}\`);
+
+    //         // Запрещаем перетаскивание для дочерних компонентов
+    //         content.querySelectorAll('[data-gjs-type]').forEach(child => {
+    //           child.setAttribute('draggable', 'false');
+    //           child.setAttribute('data-gjs-draggable', 'false');
+    //           console.log(\`Set draggable=false for child component in section \${sectionId}\`, child);
+    //         });
+
+    //         // Удаляем старый обработчик
+    //         if (toggle._clickHandler) {
+    //           toggle.removeEventListener('click', toggle._clickHandler);
+    //         }
+
+    //         // Добавляем новый обработчик
+    //         toggle._clickHandler = () => {
+    //           console.log(\`Toggle clicked for section \${sectionId}\`);
+    //           const newSections = sections.map(s =>
+    //             s.id === sectionId ? { ...s, collapsed: !s.collapsed } : s
+    //           );
+    //           try {
+    //             // Обновляем атрибут data-sections
+    //             const currentAttributes = model.getAttributes();
+    //             model.set('attributes', { ...currentAttributes, 'data-sections': JSON.stringify(newSections) });
+    //             console.log('data-sections attribute updated:', newSections);
+    //             console.log('New data-sections value:', model.getAttributes()['data-sections']);
+    //             // Вызываем событие для обновления DOM
+    //             model.trigger('change:attributes');
+    //           } catch (e) {
+    //             console.error('Error updating data-sections attribute:', e);
+    //           }
+    //         };
+    //         toggle.addEventListener('click', toggle._clickHandler);
+    //       } else {
+    //         console.warn(\`Section \${sectionId} missing content or toggle element\`);
+    //       }
+    //     } else {
+    //       console.log(\`Removing section \${sectionId} from DOM as it is not in trait\`);
+    //       sectionEl.remove();
+    //     }
+    //   });
+    // }
+
+    // // Инициализация
+    // if (model && model.getEl()) {
+    //   model.on('load', () => {
+    //     console.log('Model loaded, initializing section');
+    //     updateSection(model);
+    //   });
+
+    //   model.on('change:attributes', () => {
+    //     console.log('Attributes changed, updating section');
+    //     updateSection(model);
+    //   });
+
+    //   model.on('component:update component:add component:remove', () => {
+    //     console.log('Component updated, added or removed, updating section');
+    //     updateSection(model);
+    //   });
+    // } else {
+    //   console.error('Model or element not available during initialization');
+    // }
+    // `,
+    script: `function updateSection(model) {
+  // Проверяем, что скрипт не выполняется на сервере
+  if (typeof window === 'undefined') {
+    console.warn('updateSection: Skipping execution on server-side');
+    return;
+  }
+
+  console.log('updateSection called:', model?.changed);
+  const wrapper = model?.getEl?.();
+  if (!wrapper || !(wrapper instanceof HTMLElement)) {
+    console.error('No wrapper element or not an HTMLElement:', wrapper);
+    return;
+  }
+  console.log('Wrapper element:', wrapper);
+
+  // Получаем данные секций из атрибута data-sections
+  let sections = [];
+  try {
+    const sectionsAttr = model.getAttributes?.()['data-sections'] || '[]';
+    sections = JSON.parse(sectionsAttr);
+  } catch (e) {
+    console.error('Invalid JSON in data-sections attribute:', e);
+    return;
+  }
+
+  // Если data-sections пуст, синхронизируем с начальной структурой
+  if (sections.length === 0) {
+    sections = [
+      { id: 'section1', title: 'Section 1', value: 'section1', label: 'Section 1', collapsed: false, height: '100px' }
+    ];
+    model.set?.('attributes', {
+      ...model.getAttributes?.(),
+      'data-sections': JSON.stringify(sections)
+    });
+    console.log('Initialized data-sections:', sections);
+  }
+
+  // Нормализуем данные секций
+  sections = sections.map((section, index) => ({
+    ...section,
+    id: section.id || \`section\${index + 1}\`,
+    title: section.label || section.title || \`Section \${index + 1}\`,
+    value: section.value || \`section\${index + 1}\`,
+    label: section.label || section.title || \`Section \${index + 1}\`,
+    collapsed: section.collapsed !== undefined ? section.collapsed : false,
+    height: section.height || '100px' // Устанавливаем высоту по умолчанию
+  }));
+  console.log('Sections from data-sections:', sections);
+
+  // Сохраняем существующий контент .section-content
+  const contentMap = new Map();
+  wrapper.querySelectorAll('.section-content').forEach(contentEl => {
+    const sectionId = contentEl.getAttribute('data-section-id');
+    if (sectionId) {
+      contentMap.set(sectionId, Array.from(contentEl.childNodes));
+      console.log(\`Saved content for section \${sectionId}\`, contentMap.get(sectionId));
+    }
+  });
+
+  // Обновляем DOM
+  const currentSections = Array.from(wrapper.querySelectorAll('.section-inner'));
+  if (currentSections.length !== sections.length || sections.some((s, i) => s.id !== currentSections[i]?.getAttribute('data-section-id'))) {
+    console.log('Rebuilding DOM due to missing or mismatched sections');
+    wrapper.innerHTML = '';
+    sections.forEach(section => {
+      console.log(\`Creating section \${section.id}\`);
+      const sectionEl = document.createElement('section');
+      sectionEl.className = 'section-inner';
+      sectionEl.setAttribute('data-section-id', section.id);
+      sectionEl.setAttribute('draggable', 'false');
+      sectionEl.setAttribute('data-gjs-draggable', 'false');
+      sectionEl.innerHTML = \`
+        <div class="section-header" data-section-id="\${section.id}" draggable="false" data-gjs-draggable="false">
+          <span class="section-title">\${section.title}</span>
+          <span class="section-toggle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10L12 15L17 10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="section-content \${section.collapsed ? 'collapsed' : ''}" data-section-id="\${section.id}" draggable="false" data-gjs-draggable="false" data-gjs-droppable="true" data-gjs-resizable="true" style="height: \${section.height};">
+        </div>
+      \`;
+      wrapper.appendChild(sectionEl);
+
+      // Восстанавливаем сохранённый контент
+      const contentEl = sectionEl.querySelector('.section-content');
+      if (contentEl && contentMap.has(section.id)) {
+        const savedContent = contentMap.get(section.id);
+        console.log(\`Restoring content for section \${section.id}\`, savedContent);
+        savedContent.forEach(node => contentEl.appendChild(node));
       }
-    `,
-    script: `
-      function updateSection(model) {
-        console.log('updateSection called:', model.changed);
-        const wrapper = model.getEl();
-        if (!wrapper) return;
-        const bgColor = model.getTrait('bgColor')?.getValue() || '#3D3AB899';
-        const padding = model.getTrait('padding')?.getValue() || 16;
-        wrapper.style.setProperty('--bg-color', bgColor);
-        wrapper.style.setProperty('--padding', \`\${padding}px\`);
+
+      // Применяем настройки resizable к .section-content
+      if (contentEl && model?.editor) {
+        model.editor.getWrapper().find(contentEl).forEach(comp => {
+          comp.set({
+            resizable: {
+              tl: false,
+              tr: false,
+              cl: false,
+              cr: false,
+              bl: false,
+              br: false,
+              tc: false,
+              bc: true,
+              minDim: 50,
+              maxDim: 800,
+              updateTarget: (el, rect, component) => {
+                console.log('Resizing triggered for element:', el);
+                console.log('New dimensions:', rect);
+                el.style.height = \`\${rect.h}px\`;
+                console.log(\`Section-content resized to height: \${rect.h}px\`);
+
+                // Получаем родительский компонент (section-wrapper)
+                const parentModel = component?.closest?.(c => c.get('type') === 'section');
+                if (!parentModel || !parentModel.getAttributes) {
+                  console.error('Parent model not found or getAttributes not available:', parentModel);
+                  return;
+                }
+
+                // Обновляем высоту в data-sections
+                const sectionId = el.getAttribute('data-section-id');
+                let sectionsAttr = parentModel.getAttributes()['data-sections'] || '[]';
+                let sections = JSON.parse(sectionsAttr);
+                sections = sections.map(section =>
+                  section.id === sectionId ? { ...section, height: \`\${rect.h}px\` } : section
+                );
+                parentModel.set('attributes', {
+                  ...parentModel.getAttributes(),
+                  'data-sections': JSON.stringify(sections)
+                });
+                console.log('Updated data-sections with new height:', sections);
+              }
+            }
+          });
+        });
       }
-      if (model && model.getEl()) updateSection(model);
-      model.on('change:bgColor change:padding', () => updateSection(model));
-    `,
+    });
+  }
+
+  // Обновляем состояние секций и добавляем обработчики
+  wrapper.querySelectorAll('.section-inner').forEach(sectionEl => {
+    const sectionId = sectionEl.getAttribute('data-section-id');
+    const sectionData = sections.find(s => s.id === sectionId);
+    if (sectionData) {
+      const titleEl = sectionEl.querySelector('.section-title');
+      const content = sectionEl.querySelector('.section-content');
+      const toggle = sectionEl.querySelector('.section-toggle');
+
+      if (titleEl && titleEl.textContent !== sectionData.title) {
+        console.log(\`Updating title for section \${sectionId}: \${sectionData.title}\`);
+        titleEl.textContent = sectionData.title;
+      }
+
+      if (content && toggle) {
+        content.classList.toggle('collapsed', sectionData.collapsed);
+        toggle.classList.toggle('collapsed', sectionData.collapsed);
+        console.log(\`Section \${sectionId} collapsed state: \${sectionData.collapsed}\`);
+
+        // Устанавливаем высоту из данных секции
+        content.style.height = sectionData.height;
+
+        // Запрещаем перетаскивание для дочерних компонентов
+        content.querySelectorAll('[data-gjs-type]').forEach(child => {
+          child.setAttribute('draggable', 'false');
+          child.setAttribute('data-gjs-draggable', 'false');
+          console.log(\`Set draggable=false for child component in section \${sectionId}\`, child);
+        });
+
+        // Удаляем старый обработчик
+        if (toggle._clickHandler) {
+          toggle.removeEventListener('click', toggle._clickHandler);
+        }
+
+        // Добавляем новый обработчик
+        toggle._clickHandler = () => {
+          console.log(\`Toggle clicked for section \${sectionId}\`);
+          const newSections = sections.map(s =>
+            s.id === sectionId ? { ...s, collapsed: !s.collapsed } : s
+          );
+          try {
+            // Обновляем атрибут data-sections
+            const currentAttributes = model.getAttributes?.();
+            model.set?.('attributes', { ...currentAttributes, 'data-sections': JSON.stringify(newSections) });
+            console.log('data-sections attribute updated:', newSections);
+            console.log('New data-sections value:', model.getAttributes?.()['data-sections']);
+            // Вызываем событие для обновления DOM
+            model.trigger?.('change:attributes');
+          } catch (e) {
+            console.error('Error updating data-sections attribute:', e);
+          }
+        };
+        toggle.addEventListener('click', toggle._clickHandler);
+      } else {
+        console.warn(\`Section \${sectionId} missing content or toggle element\`);
+      }
+    } else {
+      console.log(\`Removing section \${sectionId} from DOM as it is not in trait\`);
+      sectionEl.remove();
+    }
+  });
+}
+
+// Инициализация
+if (typeof window !== 'undefined' && model && model.getEl?.()) {
+  model.on?.('load', () => {
+    console.log('Model loaded, initializing section');
+    updateSection(model);
+  });
+
+  model.on?.('change:attributes', () => {
+    console.log('Attributes changed, updating section');
+    updateSection(model);
+  });
+
+  model.on?.('component:update component:add component:remove', () => {
+    console.log('Component updated, added or removed, updating section');
+    updateSection(model);
+  });
+} else {
+  console.error('Model or element not available during initialization');
+}`,
     styleConfig: {
       sectors: [
         {
@@ -333,6 +924,38 @@ export const components: ComponentConfig[] = [
           name: 'Section Styles',
           open: true,
           properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              units: ['px', 'rem', 'vw', 'auto'],
+              default: '100vw'
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px', 'rem', 'vw', 'auto'],
+              default: '100vw'
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              units: ['px', 'rem', 'vh', 'auto'],
+              default: '50vh'
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['px', 'rem', 'vh', 'auto'],
+              default: '50vh'
+            },
             {
               id: 'padding',
               name: 'Padding',
@@ -346,7 +969,25 @@ export const components: ComponentConfig[] = [
               name: 'Background Color',
               property: 'background-color',
               type: 'color',
-              default: '#3D3AB899'
+              default: '#3D3AB899',
+              selector: '.section-content'
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: '#3D3AB8',
+              selector: '.section-wrapper'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: 'border-width',
+              type: 'number',
+              units: ['px'],
+              default: 1,
+              selector: '.section-wrapper'
             },
             {
               id: 'border-radius',
@@ -354,7 +995,8 @@ export const components: ComponentConfig[] = [
               property: 'border-radius',
               type: 'number',
               units: ['px', 'rem'],
-              default: 4
+              default: 6,
+              selector: '.section-wrapper'
             }
           ]
         }
@@ -6871,10 +7513,140 @@ initializeViewDocument(model);
         value: 0
       }
     ],
-    styles:
-      "@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap');\n.counter-wrapper {\n  width: 188px;\n  min-width: 188px;\n  max-width: 100%;\n  padding: 16px;\n  border-radius: 4px;\n  text-align: center;\n}\n.counter-controls {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 8px;\n}\n.counter-value {\n  background: var(--input-background, #D9D9D980);\n  color: var(--input-color, #FFFFFF);\n  font-size: var(--form-font-size, 18px);\n  font-family: var(--form-font-family, 'Montserrat', sans-serif);\n  min-width: 50px;\n  text-align: center;\n  border-radius: 4px;\n  padding: 10px 18px;\n}\nbutton.counter-increment, button.counter-decrement {\n  width: 40px;\n  height: 40px;\n  background-color: var(--button-color, #3D3AB8);\n  border-color: var(--button-border-color, transparent);\n  border-width: var(--button-border-width, 0px);\n  border-style: solid;\n  border-radius: 4px;\n  cursor: pointer;\n  transition: background-color 0.3s, border-color 0.3s;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}",
-    script:
-      "function increment({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue + step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction decrement({ component }) {\n  const startTrait = component.getTrait('start');\n  const stepTrait = component.getTrait('step') || { getValue: () => '1' };\n  const currentValue = parseFloat(startTrait?.getValue() || '0');\n  const step = parseFloat(stepTrait.getValue());\n  const newValue = currentValue - step;\n  startTrait?.setValue(newValue);\n  updateCounter(component);\n}\n\nfunction updateCounter(model) {\n  if (!model?.getEl()) {\n    console.warn('No model or wrapper element found for updateCounter');\n    return;\n  }\n  const wrapper = model.getEl();\n  const valueEl = wrapper.querySelector('.counter-value');\n  const startTrait = model.getTrait('start');\n  const buttonColorTrait = model.getTrait('button-color');\n  const buttonBorderColorTrait = model.getTrait('button-border-color');\n  const buttonBorderWidthTrait = model.getTrait('button-border-width');\n\n  if (valueEl && startTrait) {\n    valueEl.textContent = startTrait.getValue() || '0';\n  }\n\n  // Применение стилей для кнопок\n  const incrementBtn = wrapper.querySelector('.counter-increment');\n  const decrementBtn = wrapper.querySelector('.counter-decrement');\n  if (incrementBtn && decrementBtn) {\n    if (buttonColorTrait) {\n      incrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n      decrementBtn.style.backgroundColor = buttonColorTrait.getValue() || '#3D3AB8';\n    }\n    if (buttonBorderColorTrait) {\n      incrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n      decrementBtn.style.borderColor = buttonBorderColorTrait.getValue() || 'transparent';\n    }\n    if (buttonBorderWidthTrait) {\n      incrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      decrementBtn.style.borderWidth = buttonBorderWidthTrait.getValue() + 'px' || '0px';\n      incrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n      decrementBtn.style.borderStyle = buttonBorderWidthTrait.getValue() > 0 ? 'solid' : 'none';\n    }\n    console.log('Applied button styles:', {\n      background: incrementBtn.style.backgroundColor,\n      borderColor: incrementBtn.style.borderColor,\n      borderWidth: incrementBtn.style.borderWidth\n    });\n  }\n}\n\ntry {\n  if (model?.getEl()) {\n    console.log('Initializing Counter component');\n    updateCounter(model);\n    const wrapper = model.getEl();\n    const incrementBtn = wrapper.querySelector('.counter-increment');\n    const decrementBtn = wrapper.querySelector('.counter-decrement');\n    if (incrementBtn) {\n      incrementBtn.onclick = () => increment({ component: model });\n    }\n    if (decrementBtn) {\n      decrementBtn.onclick = () => decrement({ component: model });\n    }\n  }\n} catch (err) {\n  console.error('Error during initial counter render:', err);\n}\n\nmodel.on('change', () => updateCounter(model));\n\n['button-color', 'button-border-color', 'button-border-width'].forEach(trait => {\n  model.on(`change:${trait}`, () => {\n    console.log(`${trait} changed`);\n    updateCounter(model);\n  });\n});",
+    styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap');
+    .counter-wrapper {
+      width: var(--width, 188px);
+      min-width: var(--min-width, 188px);
+      max-width: var(--max-width, 100%);
+      height: var(--height, fit-content);
+      min-height: var(--min-height, 34px);
+      max-height: var(--max-height, auto);
+      padding: 16px;
+      border-radius: 4px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .counter-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .counter-value {
+      background: var(--input-background, rgba(217, 217, 217, 0.5));
+      color: var(--color, #FFFFFF);
+      font-size: var(--font-size, 18px);
+      font-family: var(--font-family, 'Montserrat', sans-serif);
+      min-width: 50px;
+      text-align: center;
+      border-radius: 4px;
+      padding: 10px 18px;
+      box-sizing: border-box;
+    }
+    button.counter-increment, button.counter-decrement {
+      width: 40px;
+      height: 40px;
+      background-color: var(--button-background-color, #3D3AB8);
+      border-color: var(--button-border-color, transparent);
+      border-width: var(--button-border-width, 0px);
+      border-style: solid;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s, border-color 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    button.counter-increment:hover, button.counter-decrement:hover {
+      opacity: 0.9;
+    }
+    button.counter-increment:focus, button.counter-decrement:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(61, 58, 184, 0.2);
+    }
+  `,
+    script: `
+    function increment({ component }) {
+      const startTrait = component.getTrait('start');
+      const stepTrait = component.getTrait('step');
+      const currentValue = parseFloat(startTrait?.getValue() || '0');
+      const step = parseFloat(stepTrait?.getValue() || '1');
+      const newValue = currentValue + step;
+      startTrait?.setValue(newValue);
+      updateCounter(component);
+    }
+
+    function decrement({ component }) {
+      const startTrait = component.getTrait('start');
+      const stepTrait = component.getTrait('step');
+      const currentValue = parseFloat(startTrait?.getValue() || '0');
+      const step = parseFloat(stepTrait?.getValue() || '1');
+      const newValue = currentValue - step;
+      startTrait?.setValue(newValue);
+      updateCounter(component);
+    }
+
+    function updateCounter(model) {
+      if (!model?.getEl()) {
+        console.warn('No model or wrapper element found for updateCounter');
+        return;
+      }
+      const wrapper = model.getEl();
+      const valueEl = wrapper.querySelector('.counter-value');
+      const startTrait = model.getTrait('start');
+      const styles = model.getStyle() || {};
+      
+      // Update value
+      if (valueEl && startTrait) {
+        valueEl.textContent = startTrait.getValue() || '0';
+      }
+
+      // Apply styles
+      wrapper.style.setProperty('--width', styles['width'] || '188px');
+      wrapper.style.setProperty('--min-width', styles['min-width'] || '188px');
+      wrapper.style.setProperty('--max-width', styles['max-width'] || '100%');
+      wrapper.style.setProperty('--height', styles['height'] || 'fit-content');
+      wrapper.style.setProperty('--min-height', styles['min-height'] || '34px');
+      wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
+      wrapper.style.setProperty('--font-size', styles['font-size'] || '18px');
+      wrapper.style.setProperty('--color', styles['color'] || '#FFFFFF');
+      wrapper.style.setProperty('--input-background', styles['input-background'] || '#D9D9D980');
+      wrapper.style.setProperty('--input-min-width', styles['input-min-width'] || '90px');
+      wrapper.style.setProperty('--input-height', styles['input-height'] || '40px');
+      wrapper.style.setProperty('--input-border-radius', styles['input-border-radius'] || '4px');
+      wrapper.style.setProperty('--button-background-color', styles['background-color'] || '#3D3AB8');
+      wrapper.style.setProperty('--button-border-color', styles['border-color'] || 'transparent');
+      wrapper.style.setProperty('--button-border-width', styles['border-width'] || '0px');
+      
+      console.log('Counter updated:', {
+        value: startTrait?.getValue(),
+        styles: styles
+      });
+    }
+
+    try {
+      if (model?.getEl()) {
+        console.log('Initializing Counter component');
+        updateCounter(model);
+        const wrapper = model.getEl();
+        const incrementBtn = wrapper.querySelector('.counter-increment');
+        const decrementBtn = wrapper.querySelector('.counter-decrement');
+        if (incrementBtn) {
+          incrementBtn.onclick = () => increment({ component: model });
+        }
+        if (decrementBtn) {
+          decrementBtn.onclick = () => decrement({ component: model });
+        }
+      }
+    } catch (err) {
+      console.error('Error during initial counter render:', err);
+    }
+
+    model.on('change', () => updateCounter(model));
+    model.on('change:style', () => updateCounter(model));
+    model.on('load', () => updateCounter(model));
+  `,
     styleConfig: {
       sectors: [
         {
@@ -7563,7 +8335,8 @@ initializeViewDocument(model);
             class: 'email-input',
             id: 'email-input',
             placeholder: 'Enter email'
-          }
+          },
+          draggable: false
         },
         {
           tagName: 'button',
@@ -7577,9 +8350,11 @@ initializeViewDocument(model);
               attributes: {
                 class: 'email-toggle-icon',
                 src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAyNCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMiAxNC45Njg4TDAgNC4zNzg3OFYxOEgyNFY0LjM3ODc4TDEyIDE0Ljk2ODhaTTEyLjAwMTIgMTEuNzc0NEwwIDEuMTc3MjJWMEgyNFYxLjE3NzIyTDEyLjAwMTIgMTEuNzc0NFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg=='
-              }
+              },
+              draggable: false
             }
-          ]
+          ],
+          draggable: false
         }
       ]
     },
@@ -10791,15 +11566,6 @@ model.on('load', () => {
         type: 'color',
         changeProp: true,
         value: '#ffffff'
-      },
-      {
-        id: 'size',
-        name: 'size',
-        label: 'Button Height (px)',
-        type: 'number',
-        changeProp: true,
-        min: 30,
-        value: 40
       }
     ],
     styles: `
@@ -12161,37 +12927,39 @@ model.on('load', () => {
           tagName: 'ul',
           attributes: { class: 'list-content' },
           components: [
-            { tagName: 'li', content: 'Item 1' },
-            { tagName: 'li', content: 'Item 2' }
+            { tagName: 'li', content: 'Item 1', droppable: false },
+            { tagName: 'li', content: 'Item 2', droppable: false }
           ]
         }
       ]
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_47_4612)">
-<path d="M3.47396 7.4467C4.21034 7.4467 4.80729 6.84974 4.80729 6.11336C4.80729 5.37698 4.21034 4.78003 3.47396 4.78003C2.73758 4.78003 2.14062 5.37698 2.14062 6.11336C2.14062 6.84974 2.73758 7.4467 3.47396 7.4467Z" fill="white"/>
-<path d="M3.47396 12.7799C4.21034 12.7799 4.80729 12.183 4.80729 11.4466C4.80729 10.7102 4.21034 10.1133 3.47396 10.1133C2.73758 10.1133 2.14062 10.7102 2.14062 11.4466C2.14062 12.183 2.73758 12.7799 3.47396 12.7799Z" fill="white"/>
-<path d="M3.47396 18.1134C4.21034 18.1134 4.80729 17.5165 4.80729 16.7801C4.80729 16.0437 4.21034 15.4468 3.47396 15.4468C2.73758 15.4468 2.14062 16.0437 2.14062 16.7801C2.14062 17.5165 2.73758 18.1134 3.47396 18.1134Z" fill="white"/>
-<path d="M21.6127 5.99992C21.6127 5.82311 21.5424 5.65354 21.4174 5.52851C21.2924 5.40349 21.1228 5.33325 20.946 5.33325H6.66602V6.66659H20.946C21.1228 6.66659 21.2924 6.59635 21.4174 6.47132C21.5424 6.3463 21.6127 6.17673 21.6127 5.99992Z" fill="white"/>
-<path d="M20.946 10.6667H6.66602V12.0001H20.946C21.1228 12.0001 21.2924 11.9298 21.4174 11.8048C21.5424 11.6798 21.6127 11.5102 21.6127 11.3334C21.6127 11.1566 21.5424 10.987 21.4174 10.862C21.2924 10.737 21.1228 10.6667 20.946 10.6667Z" fill="white"/>
-<path d="M20.946 16H6.66602V17.3333H20.946C21.1228 17.3333 21.2924 17.2631 21.4174 17.1381C21.5424 17.013 21.6127 16.8435 21.6127 16.6667C21.6127 16.4899 21.5424 16.3203 21.4174 16.1953C21.2924 16.0702 21.1228 16 20.946 16Z" fill="white"/>
-</g>
-<defs>
-<clipPath id="clip0_47_4612">
-<rect width="24" height="24" fill="white"/>
-</clipPath>
-</defs>
-</svg>
-`,
+    <g clip-path="url(#clip0_47_4612)">
+      <path d="M3.47396 7.4467C4.21034 7.4467 4.80729 6.84974 4.80729 6.11336C4.80729 5.37698 4.21034 4.78003 3.47396 4.78003C2.73758 4.78003 2.14062 5.37698 2.14062 6.11336C2.14062 6.84974 2.73758 7.4467 3.47396 7.4467Z" fill="white"/>
+      <path d="M3.47396 12.7799C4.21034 12.7799 4.80729 12.183 4.80729 11.4466C4.80729 10.7102 4.21034 10.1133 3.47396 10.1133C2.73758 10.1133 2.14062 10.7102 2.14062 11.4466C2.14062 12.183 2.73758 12.7799 3.47396 12.7799Z" fill="white"/>
+      <path d="M3.47396 18.1134C4.21034 18.1134 4.80729 17.5165 4.80729 16.7801C4.80729 16.0437 4.21034 15.4468 3.47396 15.4468C2.73758 15.4468 2.14062 16.0437 2.14062 16.7801C2.14062 17.5165 2.73758 18.1134 3.47396 18.1134Z" fill="white"/>
+      <path d="M21.6127 5.99992C21.6127 5.82311 21.5424 5.65354 21.4174 5.52851C21.2924 5.40349 21.1228 5.33325 20.946 5.33325H6.66602V6.66659H20.946C21.1228 6.66659 21.2924 6.59635 21.4174 6.47132C21.5424 6.3463 21.6127 6.17673 21.6127 5.99992Z" fill="white"/>
+      <path d="M20.946 10.6667H6.66602V12.0001H20.946C21.1228 12.0001 21.2924 11.9298 21.4174 11.8048C21.5424 11.6798 21.6127 11.5102 21.6127 11.3334C21.6127 11.1566 21.5424 10.987 21.4174 10.862C21.2924 10.737 21.1228 10.6667 20.946 10.6667Z" fill="white"/>
+      <path d="M20.946 16H6.66602V17.3333H20.946C21.1228 17.3333 21.2924 17.2631 21.4174 17.1381C21.5424 17.013 21.6127 16.8435 21.6127 16.6667C21.6127 16.4899 21.5424 16.3203 21.4174 16.1953C21.2924 16.0702 21.1221 16 20.946 16Z" fill="white"/>
+    </g>
+    <defs>
+      <clipPath id="clip0_47_4612">
+        <rect width="24" height="24" fill="white"/>
+      </clipPath>
+    </defs>
+  </svg>`,
     traits: [
       {
         id: 'items',
         name: 'items',
-        label: 'Items (JSON)',
-        type: 'text',
+        label: 'Items',
+        type: 'list',
         changeProp: true,
-        value: '["Item 1", "Item 2"]'
+        value: JSON.stringify([
+          { value: 'item1', label: 'Item 1' },
+          { value: 'item2', label: 'Item 2' }
+        ])
       },
       {
         id: 'type',
@@ -12199,92 +12967,207 @@ model.on('load', () => {
         label: 'List Type',
         type: 'select',
         options: [
-          { value: 'ul', label: 'Unordered' },
-          { value: 'ol', label: 'Ordered' }
+          { value: 'ul', name: 'Unordered' },
+          { value: 'ol', name: 'Ordered' }
         ],
         changeProp: true,
         value: 'ul'
-      },
-      {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
-        changeProp: true,
-        value: '#f7fafc'
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#e2e8f0'
-      },
-      {
-        id: 'addItem',
-        name: 'add-item',
-        label: 'Add Item',
-        type: 'button',
-        command: 'add-list-item'
       }
     ],
     styles: `
-      .list-wrapper {
-        max-width: 400px;
-        padding: 16px;
-        background-color: var(--bg-color, #f7fafc);
-        border: 2px solid var(--border-color, #e2e8f0);
-        border-radius: 4px;
-        text-align: left;
-      }
-      .list-content {
-        padding-left: 20px;
-        margin: 0;
-        color: #4a5568;
-      }
-      .list-content li {
-        margin-bottom: 8px;
-      }
-    `,
+    .list-wrapper {
+      max-width: 400px;
+      padding: 16px;
+      border-radius: 4px;
+      text-align: left;
+    }
+    .list-content {
+      padding-left: 20px;
+      margin: 0;
+      color: var(--color, #4a5568);
+      font-size: var(--font-size, 16px);
+    }
+    .list-content li {
+      margin-bottom: 8px;
+    }
+    .list-content ul {
+      list-style-type: disc;
+    }
+    .list-content ul li::marker {
+      color: #4170FF;
+    }
+    .list-content ol {
+      list-style-type: decimal;
+    }
+    .list-content ol li::marker {
+      color: relative;
+    }
+  `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Dimension',
+          name: 'Dimension',
+          open: false,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'number',
+              type: 'number',
+              default: 400,
+              units: ['px', '%']
+            },
+            {
+              id: 'Height',
+              name: 'Height',
+              property: 'number',
+              type: 'number',
+              default: 'auto',
+              units: ['px']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: 300,
+              units: ['px', '%']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 100,
+              units: ['px']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: 'none',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'none',
+              units: ['px']
+            }
+          ]
+        },
+        {
+          id: 'header-text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#4a5568'
+            }
+          ]
+        }
+      ]
+    },
     script: `
-      function updateList(model) {
-        console.log('updateList called:', model.changed);
-        if (!model || !model.getEl()) {
-          console.error('No model or wrapper element');
+    function updateList(model) {
+      console.log('updateList called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or wrapper element');
+        return;
+      }
+      const wrapper = model.getEl();
+      const traits = model.getTraits();
+      try {
+        const listEl = wrapper.querySelector('.list-content');
+        if (!listEl) {
+          console.error('No .list-content found');
           return;
         }
-        const wrapper = model.getEl();
-        const traits = model.getTraits();
+        // Get traits values
+        const type = traits.find(t => t.getName() === 'type')?.getValue() || 'ul';
+        const itemsTrait = traits.find(t => t.getName() === 'items');
+        let items = [];
         try {
-          const listEl = wrapper.querySelector('.list-content');
-          if (listEl) {
-            const items = JSON.parse(traits.find(t => t.getName() === 'items')?.getValue() || '["Item 1", "Item 2"]');
-            const type = traits.find(t => t.getName() === 'type')?.getValue() || 'ul';
-            const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#f7fafc';
-            const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
-            listEl.outerHTML = \`<\${type} class="list-content">\${items.map(item => \`<li>\${item}</li>\`).join('')}</\${type}>\`;
-            wrapper.style.setProperty('--bg-color', bgColor);
-            wrapper.style.setProperty('--border-color', borderColor);
-            console.log('List updated:', { items, type, bgColor, borderColor });
-          } else {
-            console.error('No .list-content found');
-          }
+          items = itemsTrait?.getValue() ? JSON.parse(itemsTrait.getValue()) : [];
         } catch (e) {
-          console.error('Error updating list:', e);
+          console.error('Invalid JSON in items trait:', e);
+          items = [{ value: 'item1', label: 'Item 1' }, { value: 'item2', label: 'Item 2' }];
         }
+        // Compare current items with new items
+        const currentItems = Array.from(listEl.children).map(li => ({
+          value: li.getAttribute('data-value') || li.textContent,
+          label: li.textContent
+        }));
+        const allItems = items;
+        if (JSON.stringify(allItems) !== JSON.stringify(currentItems)) {
+          while (listEl.firstChild) {
+            listEl.removeChild(listEl.firstChild);
+          }
+          allItems.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item.label;
+            li.setAttribute('data-value', item.value);
+            listEl.appendChild(li);
+          });
+          console.log('List items updated:', allItems);
+        }
+        // Update list type
+        if (listEl.tagName.toLowerCase() !== type) {
+          const newListEl = document.createElement(type);
+          newListEl.className = 'list-content';
+          Array.from(listEl.children).forEach(child => newListEl.appendChild(child));
+          listEl.parentNode.replaceChild(newListEl, listEl);
+        }
+        // Update styles from styleConfig
+        const styles = model.getStyle() || {};
+        wrapper.style.setProperty('--font-size', styles['font-size'] || '16px');
+        wrapper.style.setProperty('--color', styles['color'] || '#4a5568');
+        wrapper.style.setProperty('width', styles['width'] || '400px');
+        wrapper.style.setProperty('min-width', styles['min-width'] || '300px');
+        wrapper.style.setProperty('max-width', styles['max-width'] || 'none');
+        wrapper.style.setProperty('height', styles['height'] || 'auto');
+        wrapper.style.setProperty('min-height', styles['min-height'] || '100px');
+        wrapper.style.setProperty('max-height', styles['max-height'] || 'none');
+        console.log('List updated:', { items, type });
+      } catch (e) {
+        console.error('Error updating list:', e);
       }
-      if (model && model.getEl()) {
-        updateList(model);
-      } else {
-        console.error('Model or element not available');
-      }
-      model.on('change', () => {
-        console.log('Model changed:', model.changed);
-        updateList(model);
-      });
-    `,
-    styleConfig: { sectors: [] }
+    }
+    if (model && model.getEl()) {
+      console.log('Initializing list');
+      updateList(model);
+    } else {
+      console.error('Model or element not available');
+    }
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateList(model);
+    });
+    model.on('change:style', () => {
+      console.log('Style changed');
+      updateList(model);
+    });
+    model.on('load', () => {
+      console.log('Model loaded');
+      updateList(model);
+    });
+  `
   },
   {
     id: 'tabs',
@@ -15550,93 +16433,6 @@ const commandConfigs = {
     }
   }
 };
-
-// const applyInitialStyles = (model, styleConfig) => {
-//   if (!styleConfig?.sectors) return;
-
-//   if (model.get('type') === 'counter') {
-//     // Обработка для компонента Counter
-//     const stylesBySelector = {};
-
-//     // Группируем стили по селекторам
-//     styleConfig.sectors.forEach((sector) => {
-//       sector.properties.forEach((prop) => {
-//         if (prop.default !== undefined) {
-//           let value = prop.default;
-//           if (prop.type === 'number' && prop.units) {
-//             const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
-//             if (match && match[1] && !match[2]) {
-//               value = `${match[1]}${prop.units[0] || ''}`;
-//             }
-//           }
-//           const selector = prop.selector || '.counter-wrapper';
-//           if (!stylesBySelector[selector]) {
-//             stylesBySelector[selector] = {};
-//           }
-//           stylesBySelector[selector][prop.property] = value;
-//         }
-//       });
-//     });
-
-//     // Применяем стили
-//     Object.entries(stylesBySelector).forEach(([selector, styles]) => {
-//       if (selector === '.counter-wrapper') {
-//         // Применяем стили к корневому элементу
-//         model.addStyle(styles);
-//       } else {
-//         // Применяем стили к дочерним компонентам
-//         const selectors = selector.split(',').map((s) => s.trim());
-//         selectors.forEach((sel) => {
-//           const components = model.find(sel);
-//           if (components.length > 0) {
-//             components.forEach((comp) => {
-//               comp.setStyle({ ...comp.getStyle(), ...styles });
-//             });
-//           } else {
-//             // Если компоненты не найдены, применяем стили через DOM
-//             const elements = model.getEl()?.querySelectorAll(sel);
-//             if (elements?.length) {
-//               elements.forEach((el) => {
-//                 Object.entries(styles).forEach(([prop, value]) => {
-//                   el.style.setProperty(
-//                     prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`),
-//                     value
-//                   );
-//                 });
-//               });
-//             } else {
-//               // Резервное CSS-правило
-//               let cssRule = `${sel} { `;
-//               Object.entries(styles).forEach(([prop, value]) => {
-//                 cssRule += `${prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}: ${value}; `;
-//               });
-//               cssRule += '}';
-//               model.addStyle(cssRule);
-//             }
-//           }
-//         });
-//       }
-//     });
-//   } else {
-//     // Исходная логика для других компонентов
-//     const styles = {};
-//     styleConfig.sectors.forEach((sector) => {
-//       sector.properties.forEach((prop) => {
-//         if (prop.default) {
-//           let value = prop.default;
-//           if (prop.type === 'number' && prop.units) {
-//             const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
-//             if (match && match[1] && !match[2]) {
-//               value = `${match[1]}${prop.units[0] || ''}`;
-//             }
-//           }
-//           styles[prop.property] = value;
-//         }
-//       });
-//     });
-//     model.addStyle(styles);
-//   }
-// };
 
 const applyInitialStyles = (model, styleConfig) => {
   if (!styleConfig?.sectors) {
