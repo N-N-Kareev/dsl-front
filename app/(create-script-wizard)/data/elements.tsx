@@ -1002,7 +1002,6 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       ]
     }
   },
-
   {
     id: 'row',
     type: 'row',
@@ -1103,6 +1102,18 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         ],
         value: 'stretch',
         changeProp: true
+      },
+      {
+        id: 'minMax',
+        name: 'minMax',
+        type: 'select',
+        label: 'Size',
+        options: [
+          { id: 'min', name: 'min', value: 'min' },
+          { id: 'max', name: 'max', value: 'max' }
+        ],
+        value: 'min',
+        changeProp: true
       }
     ],
     styles: `
@@ -1116,8 +1127,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       border: 2px solid #3D3AB8;
       border-radius: 8px;
       min-height: 120px;
-      height: var(--row-height, 120px);
-      width: 450px;
+      width: var(--row-width, 620px); /* Фиксированная ширина для 4 ячеек при min */
       box-sizing: border-box;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
       font-family: 'Roboto', sans-serif;
@@ -1126,6 +1136,12 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       justify-content: var(--main-axis-alignment, flex-start);
       align-items: var(--cross-axis-alignment, stretch);
       position: relative;
+      -webkit-overflow-scrolling: touch; /* Плавная прокрутка на мобильных */
+      scrollbar-width: none; /* Для Firefox */
+      -ms-overflow-style: none; /* Для IE/Edge */
+    }
+    .mui-row-wrapper::-webkit-scrollbar {
+      display: none;
     }
     .mui-column-subcolumn {
       background-color: #3D3AB84D;  
@@ -1133,11 +1149,18 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       color: #ffffff;
       padding: 16px;
       border-radius: 4px;
-      min-height: 45px;
       box-sizing: border-box;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
       transition: transform 0.2s, box-shadow 0.2s;
-      flex: 1;
+      flex: 0 0 auto; /* Отключаем растяжение подколонок */
+      width: var(--cell-size, 135px);
+      height: var(--cell-size, 135px); /* Гарантируем квадратную форму */
+      min-width: var(--cell-size, 135px);
+      min-height: var(--cell-size, 135px);
+      aspect-ratio: 1/1 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       z-index: 1;
     }
     .mui-column-subcolumn:hover {
@@ -1156,6 +1179,13 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       .mui-row-wrapper {
         flex-direction: column;
         gap: calc(var(--spacing, 16px) / 2);
+        width: auto; /* Адаптивная ширина на мобильных */
+      }
+      .mui-column-subcolumn {
+        width: var(--cell-size, 135px);
+        height: var(--cell-size, 135px);
+        min-width: var(--cell-size, 135px);
+        min-height: var(--cell-size, 135px);
       }
     }
   `,
@@ -1173,22 +1203,50 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
       const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
       const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-      console.log('Row config:', { subcolumns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment });
+      const minMax = model.getTrait('minMax')?.getValue() || 'min';
+      const cellSize = minMax === 'min' ? 135 : 270;
+
+      // Рассчитываем ширину контейнера для ровно 4 ячеек
+      const fixedSubcolumns = 4; // Фиксированное количество ячеек для расчёта ширины
+      const rowWidth = (fixedSubcolumns * cellSize) + ((fixedSubcolumns - 1) * spacing) + (2 * 16);
+
+      console.log('Row config:', { subcolumns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment, minMax, rowWidth });
+
+      // Устанавливаем стили для родительского контейнера
       wrapper.style.gap = \`\${spacing}px\`;
       wrapper.style.overflowX = scrollable;
+      wrapper.style.setProperty('--cell-size', \`\${cellSize}px\`);
+      wrapper.style.setProperty('--row-width', \`\${rowWidth}px\`);
       wrapper.style.justifyContent = mainAxisAlignment;
       wrapper.style.alignItems = crossAxisAlignment;
-      const currentSubcolumns = model.find('.mui-column-subcolumn').length;
+      wrapper.style.height = 'auto'; // Позволяем родителю подстраиваться под содержимое
+      wrapper.style.minHeight = \`\${cellSize + 32}px\`; // Учитываем padding (16px сверху и снизу)
+
+      // Применяем размеры к подколонкам
+      const subcolumnElements = model.find('.mui-column-subcolumn');
+      subcolumnElements.forEach(subcol => {
+        const el = subcol.getEl();
+        el.style.width = \`\${cellSize}px\`;
+        el.style.height = \`\${cellSize}px\`; // Гарантируем квадратную форму
+        el.style.minWidth = \`\${cellSize}px\`;
+        el.style.minHeight = \`\${cellSize}px\`;
+        el.style.aspectRatio = '1/1'; // Принудительно задаём квадратное соотношение
+      });
+
+      const currentSubcolumns = subcolumnElements.length;
       console.log('Current subcolumns:', currentSubcolumns);
       if (subcolumns > currentSubcolumns) {
-        for (let i = currentSubcolumns; i < subcolumns; i++) {
+        // Ограничиваем добавление ячеек, если scrollable = false
+        const maxSubcolumns = scrollable ? subcolumns : Math.min(subcolumns, fixedSubcolumns);
+        for (let i = currentSubcolumns; i < maxSubcolumns; i++) {
           subcolumnCounter++;
           model.append({
             type: 'column-subcolumn',
             tagName: 'div',
             attributes: {
               class: 'mui-column-subcolumn',
-              'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`
+              'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`,
+              style: \`width: \${cellSize}px; height: \${cellSize}px; min-width: \${cellSize}px; min-height: \${cellSize}px; aspect-ratio: 1/1;\`
             },
             draggable: false,
             droppable: true,
@@ -1196,6 +1254,10 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             selectable: true
           });
           console.log('Added subcolumn:', subcolumnCounter);
+        }
+        if (!scrollable && subcolumns > fixedSubcolumns) {
+          console.log('Limiting subcolumns to 4 as scrollable is false');
+          model.getTrait('subcolumns').setValue(fixedSubcolumns);
         }
       } else if (subcolumns < currentSubcolumns) {
         const subcolumnsToRemove = model.find('.mui-column-subcolumn').slice(subcolumns);
@@ -1211,6 +1273,11 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       }
       const subcolumnsTrait = component.getTrait('subcolumns');
       const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
+      const scrollable = component.getTrait('scrollable')?.getValue();
+      if (!scrollable && currentSubcolumns >= 4) {
+        editor.Modal.open({ title: 'Warning', content: 'Cannot add more than 4 columns unless Scrollable is enabled.' });
+        return;
+      }
       subcolumnsTrait.setValue(currentSubcolumns + 1);
       console.log('Incremented subcolumns to:', currentSubcolumns + 1);
       updateRow(component);
@@ -1262,7 +1329,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       console.log('Initial updateRow call');
       updateRow(model);
     }
-    model.on('change:subcolumns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment', () => {
+    model.on('change:subcolumns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment change:minMax', () => {
       console.log('Trait changed, updating row');
       updateRow(model);
     });
@@ -1270,7 +1337,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       console.log('Attributes changed, updating row height');
       const wrapper = model.getEl();
       if (wrapper) {
-        const rowHeight = model.getAttributes()['data-row-height'] || '120px';
+        const rowHeight = 'auto';
         wrapper.style.height = rowHeight;
         console.log('Updated row height:', rowHeight);
       }
@@ -1298,9 +1365,9 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     },
     block: true,
     icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M18.9 1L3.1 1C1.6 1 1 1.64 1 3.23L1 7.27C1 8.86 1.6 9.5 3.1 9.5L18.9 9.5C20.4 9.5 21 8.86 21 7.27V3.23C21 1.64 20.4 1 18.9 1Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`,
+    <path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18.9 1L3.1 1C1.6 1 1 1.64 1 3.23L1 7.27C1 8.86 1.6 9.5 3.1 9.5L18.9 9.5C20.4 9.5 21 8.86 21 7.27V3.23C21 1.64 20.4 1 18.9 1Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
     traits: [
       {
         id: 'columns',
@@ -1309,7 +1376,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         label: 'Number of Rows',
         min: 1,
         max: 12,
-        value: 1,
+        value: 4, // Изменено на 4 по аналогии с Row
         changeProp: true
       },
       {
@@ -1359,6 +1426,18 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         ],
         value: 'stretch',
         changeProp: true
+      },
+      {
+        id: 'minMax',
+        name: 'minMax',
+        type: 'select',
+        label: 'Size',
+        options: [
+          { id: 'min', name: 'min', value: 'min' },
+          { id: 'max', name: 'max', value: 'max' }
+        ],
+        value: 'min',
+        changeProp: true
       }
     ],
     styles: `
@@ -1371,13 +1450,20 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       background-color: #3D3AB84D;
       border: 2px solid #3D3AB8;
       border-radius: 8px;
-      min-height: 120px;
+      height: var(--column-height, 620px); /* Фиксированная высота для 4 ячеек при min */
       width: 120px;
       box-sizing: border-box;
       font-family: 'Roboto', sans-serif;
       overflow-y: var(--scrollable, hidden);
       justify-content: var(--main-axis-alignment, flex-start);
       align-items: var(--cross-axis-alignment, stretch);
+      position: relative;
+      -webkit-overflow-scrolling: touch; /* Плавная прокрутка на мобильных */
+      scrollbar-width: none; /* Для Firefox */
+      -ms-overflow-style: none; /* Для IE/Edge */
+    }
+    .mui-column-wrapper::-webkit-scrollbar {
+      display: none;
     }
     .mui-row-column {
       background-color: #3D3AB84D;
@@ -1385,22 +1471,37 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       color: #ffffff;
       padding: 16px;
       border-radius: 4px;
-      min-height: 80px;
       box-sizing: border-box;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
       transition: transform 0.2s, box-shadow 0.2s;
+      flex: 0 0 auto; /* Отключаем растяжение ячеек */
+      width: var(--cell-size, 135px);
+      height: var(--cell-size, 135px); /* Гарантируем квадратную форму */
+      min-width: var(--cell-size, 135px);
+      min-height: var(--cell-size, 135px);
+      aspect-ratio: 1/1 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
     }
     .mui-row-column:hover {
       transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
     }
     @media (max-width: 600px) {
-      .mui-row-wrapper {
+      .mui-column-wrapper {
         gap: calc(var(--spacing, 16px) / 2);
+        height: auto; /* Адаптивная высота на мобильных */
+      }
+      .mui-row-column {
+        width: var(--cell-size, 135px);
+        height: var(--cell-size, 135px);
+        min-width: var(--cell-size, 135px);
+        min-height: var(--cell-size, 135px);
       }
     }
   `,
-    styleConfig: {
-      sectors: []
-    },
     script: `
     let columnCounter = 0;
     function updateColumn(model) {
@@ -1410,27 +1511,57 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         console.error('Wrapper element not found');
         return;
       }
+      const info = editor.Components.getType('row-column');
+      console.log(info);
       const columns = parseInt(model.getTrait('columns')?.getValue() || '4');
       const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
       const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
       const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
       const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-      console.log('Column config:', { columns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment });
+      const minMax = model.getTrait('minMax')?.getValue() || 'min';
+      const cellSize = minMax === 'min' ? 135 : 270;
+
+      // Рассчитываем высоту контейнера для ровно 4 ячеек
+      const fixedColumns = 4; // Фиксированное количество ячеек для расчёта высоты
+      const columnHeight = (fixedColumns * cellSize) + ((fixedColumns - 1) * spacing) + (2 * 16);
+
+      console.log('Column config:', { columns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment, minMax, columnHeight });
+
+      // Устанавливаем стили для родительского контейнера
       wrapper.style.gap = \`\${spacing}px\`;
       wrapper.style.overflowY = scrollable;
+      wrapper.style.setProperty('--cell-size', \`\${cellSize}px\`);
+      wrapper.style.setProperty('--column-height', \`\${columnHeight}px\`);
       wrapper.style.justifyContent = mainAxisAlignment;
       wrapper.style.alignItems = crossAxisAlignment;
-      const currentColumns = model.find('.mui-row-column').length;
+      wrapper.style.width = 'auto'; // Позволяем ширине подстраиваться под содержимое
+      wrapper.style.minWidth = \`\${cellSize + 32}px\`; // Учитываем padding (16px слева и справа)
+
+      // Применяем размеры к ячейкам
+      const columnElements = model.find('.mui-row-column');
+      columnElements.forEach(col => {
+        const el = col.getEl();
+        el.style.width = \`\${cellSize}px\`;
+        el.style.height = \`\${cellSize}px\`; // Гарантируем квадратную форму
+        el.style.minWidth = \`\${cellSize}px\`;
+        el.style.minHeight = \`\${cellSize}px\`;
+        el.style.aspectRatio = '1/1'; // Принудительно задаём квадратное соотношение
+      });
+
+      const currentColumns = columnElements.length;
       console.log('Current columns:', currentColumns);
       if (columns > currentColumns) {
-        for (let i = currentColumns; i < columns; i++) {
+        // Ограничиваем добавление ячеек, если scrollable = false
+        const maxColumns = scrollable ? columns : Math.min(columns, fixedColumns);
+        for (let i = currentColumns; i < maxColumns; i++) {
           columnCounter++;
           model.append({
             type: 'row-column',
             tagName: 'div',
             attributes: {
               class: 'mui-row-column',
-              'data-column-id': \`column-\${columnCounter}\`
+              'data-column-id': \`column-\${columnCounter}\`,
+              style: \`width: \${cellSize}px; height: \${cellSize}px; min-width: \${cellSize}px; min-height: \${cellSize}px; aspect-ratio: 1/1;\`
             },
             draggable: false,
             droppable: true,
@@ -1438,6 +1569,10 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             selectable: true
           });
           console.log('Added column:', columnCounter);
+        }
+        if (!scrollable && columns > fixedColumns) {
+          console.log('Limiting columns to 4 as scrollable is false');
+          model.getTrait('columns').setValue(fixedColumns);
         }
       } else if (columns < currentColumns) {
         const columnsToRemove = model.find('.mui-row-column').slice(columns);
@@ -1453,10 +1588,15 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       }
       const columnsTrait = component.getTrait('columns');
       const currentColumns = parseInt(columnsTrait.getValue() || '0');
+      const scrollable = component.getTrait('scrollable')?.getValue();
+      if (!scrollable && currentColumns >= 4) {
+        editor.Modal.open({ title: 'Warning', content: 'Cannot add more than 4 rows unless Scrollable is enabled.' });
+        return;
+      }
       columnsTrait.setValue(currentColumns + 1);
       console.log('Incremented columns to:', currentColumns + 1);
       updateColumn(component);
-      editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
+      editor.Modal.open({ title: 'Success', content: 'Row added successfully!' });
     }
     function removeRowColumn({ component, editor }) {
       console.log('remove-row-column command triggered');
@@ -1467,13 +1607,13 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       const columnsTrait = component.getTrait('columns');
       const currentColumns = parseInt(columnsTrait.getValue() || '0');
       if (currentColumns <= 1) {
-        editor.Modal.open({ title: 'Warning', content: 'At least one column is required.' });
+        editor.Modal.open({ title: 'Warning', content: 'At least one row is required.' });
         return;
       }
       columnsTrait.setValue(currentColumns - 1);
       console.log('Decremented columns to:', currentColumns - 1);
       updateColumn(component);
-      editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
+      editor.Modal.open({ title: 'Success', content: 'Row removed successfully!' });
     }
     editor.Components.addType('row-column', {
       model: {
@@ -1504,12 +1644,245 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       console.log('Initial updateColumn call');
       updateColumn(model);
     }
-    model.on('change:columns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment', () => {
+    model.on('change:columns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment change:minMax', () => {
       console.log('Trait changed, updating column');
       updateColumn(model);
     });
-  `
+  `,
+    styleConfig: {
+      sectors: []
+    }
   },
+  //   {
+  //     id: 'column',
+  //     type: 'column',
+  //     label: 'Column',
+  //     category: 'Templates',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: {
+  //         class: 'mui-column-wrapper',
+  //         'data-component-id': 'column'
+  //       },
+  //       components: [],
+  //       droppable: true,
+  //       editable: true,
+  //       selectable: true
+  //     },
+  //     block: true,
+  //     icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  // <path d="M18.9 1L3.1 1C1.6 1 1 1.64 1 3.23L1 7.27C1 8.86 1.6 9.5 3.1 9.5L18.9 9.5C20.4 9.5 21 8.86 21 7.27V3.23C21 1.64 20.4 1 18.9 1Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  // </svg>`,
+  //     traits: [
+  //       {
+  //         id: 'columns',
+  //         name: 'columns',
+  //         type: 'number',
+  //         label: 'Number of Rows',
+  //         min: 1,
+  //         max: 12,
+  //         value: 1,
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'spacing',
+  //         name: 'spacing',
+  //         type: 'number',
+  //         label: 'Gap',
+  //         min: 0,
+  //         max: 32,
+  //         value: 16,
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'scrollable',
+  //         name: 'scrollable',
+  //         type: 'checkbox',
+  //         label: 'Scrollable',
+  //         value: false,
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'main-axis-alignment',
+  //         name: 'main-axis-alignment',
+  //         type: 'select',
+  //         label: 'Main Axis Alignment',
+  //         options: [
+  //           { value: 'flex-start', label: 'Start' },
+  //           { value: 'center', label: 'Center' },
+  //           { value: 'flex-end', label: 'End' },
+  //           { value: 'space-between', label: 'Space Between' },
+  //           { value: 'space-around', label: 'Space Around' },
+  //           { value: 'space-evenly', label: 'Space Evenly' }
+  //         ],
+  //         value: 'flex-start',
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'cross-axis-alignment',
+  //         name: 'cross-axis-alignment',
+  //         type: 'select',
+  //         label: 'Cross Axis Alignment',
+  //         options: [
+  //           { value: 'flex-start', label: 'Start' },
+  //           { value: 'center', label: 'Center' },
+  //           { value: 'flex-end', label: 'End' },
+  //           { value: 'stretch', label: 'Stretch' }
+  //         ],
+  //         value: 'stretch',
+  //         changeProp: true
+  //       }
+  //     ],
+  //     styles: `
+  //     .mui-column-wrapper {
+  //       display: flex;
+  //       flex-direction: column;
+  //       flex-wrap: nowrap;
+  //       gap: var(--spacing, 16px);
+  //       padding: 16px;
+  //       background-color: #3D3AB84D;
+  //       border: 2px solid #3D3AB8;
+  //       border-radius: 8px;
+  //       min-height: 120px;
+  //       width: 120px;
+  //       box-sizing: border-box;
+  //       font-family: 'Roboto', sans-serif;
+  //       overflow-y: var(--scrollable, hidden);
+  //       justify-content: var(--main-axis-alignment, flex-start);
+  //       align-items: var(--cross-axis-alignment, stretch);
+  //     }
+  //     .mui-row-column {
+  //       background-color: #3D3AB84D;
+  //       border: 2px solid #3D3AB8;
+  //       color: #ffffff;
+  //       padding: 16px;
+  //       border-radius: 4px;
+  //       min-height: 80px;
+  //       box-sizing: border-box;
+  //       transition: transform 0.2s, box-shadow 0.2s;
+  //     }
+  //     .mui-row-column:hover {
+  //       transform: translateY(-2px);
+  //     }
+  //     @media (max-width: 600px) {
+  //       .mui-row-wrapper {
+  //         gap: calc(var(--spacing, 16px) / 2);
+  //       }
+  //     }
+  //   `,
+  //     styleConfig: {
+  //       sectors: []
+  //     },
+  //     script: `
+  //     let columnCounter = 0;
+  //     function updateColumn(model) {
+  //       console.log('updateColumn called:', model.changed);
+  //       const wrapper = model.getEl();
+  //       if (!wrapper) {
+  //         console.error('Wrapper element not found');
+  //         return;
+  //       }
+  //       const columns = parseInt(model.getTrait('columns')?.getValue() || '4');
+  //       const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+  //       const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+  //       const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+  //       const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+  //       console.log('Column config:', { columns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment });
+  //       wrapper.style.gap = \`\${spacing}px\`;
+  //       wrapper.style.overflowY = scrollable;
+  //       wrapper.style.justifyContent = mainAxisAlignment;
+  //       wrapper.style.alignItems = crossAxisAlignment;
+  //       const currentColumns = model.find('.mui-row-column').length;
+  //       console.log('Current columns:', currentColumns);
+  //       if (columns > currentColumns) {
+  //         for (let i = currentColumns; i < columns; i++) {
+  //           columnCounter++;
+  //           model.append({
+  //             type: 'row-column',
+  //             tagName: 'div',
+  //             attributes: {
+  //               class: 'mui-row-column',
+  //               'data-column-id': \`column-\${columnCounter}\`
+  //             },
+  //             draggable: false,
+  //             droppable: true,
+  //             editable: true,
+  //             selectable: true
+  //           });
+  //           console.log('Added column:', columnCounter);
+  //         }
+  //       } else if (columns < currentColumns) {
+  //         const columnsToRemove = model.find('.mui-row-column').slice(columns);
+  //         columnsToRemove.forEach(col => col.remove());
+  //         console.log('Removed columns:', currentColumns - columns);
+  //       }
+  //     }
+  //     function addRowColumn({ component, editor }) {
+  //       console.log('add-row-column command triggered');
+  //       if (!component || component.get('type') !== 'column') {
+  //         editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
+  //         return;
+  //       }
+  //       const columnsTrait = component.getTrait('columns');
+  //       const currentColumns = parseInt(columnsTrait.getValue() || '0');
+  //       columnsTrait.setValue(currentColumns + 1);
+  //       console.log('Incremented columns to:', currentColumns + 1);
+  //       updateColumn(component);
+  //       editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
+  //     }
+  //     function removeRowColumn({ component, editor }) {
+  //       console.log('remove-row-column command triggered');
+  //       if (!component || component.get('type') !== 'column') {
+  //         editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
+  //         return;
+  //       }
+  //       const columnsTrait = component.getTrait('columns');
+  //       const currentColumns = parseInt(columnsTrait.getValue() || '0');
+  //       if (currentColumns <= 1) {
+  //         editor.Modal.open({ title: 'Warning', content: 'At least one column is required.' });
+  //         return;
+  //       }
+  //       columnsTrait.setValue(currentColumns - 1);
+  //       console.log('Decremented columns to:', currentColumns - 1);
+  //       updateColumn(component);
+  //       editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
+  //     }
+  //     editor.Components.addType('row-column', {
+  //       model: {
+  //         defaults: {
+  //           type: 'row-column',
+  //           tagName: 'div',
+  //           attributes: { class: 'mui-row-column', 'data-column-id': '' },
+  //           draggable: true,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true
+  //         }
+  //       }
+  //     });
+  //     editor.Commands.add('add-row-column', {
+  //       run: (editor, sender, options = {}) => {
+  //         const component = options.component || editor.getSelected();
+  //         addRowColumn({ component, editor });
+  //       }
+  //     });
+  //     editor.Commands.add('remove-row-column', {
+  //       run: (editor, sender, options = {}) => {
+  //         const component = options.component || editor.getSelected();
+  //         removeRowColumn({ component, editor });
+  //       }
+  //     });
+  //     if (model && model.getEl()) {
+  //       console.log('Initial updateColumn call');
+  //       updateColumn(model);
+  //     }
+  //     model.on('change:columns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment', () => {
+  //       console.log('Trait changed, updating column');
+  //       updateColumn(model);
+  //     });
+  //   `
+  //   },
   // Grid
   {
     id: 'grid',
@@ -1522,15 +1895,15 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         class: 'mui-grid-wrapper',
         'data-component-id': 'grid',
         'data-grid-width': '100%',
-        'data-grid-height': '836px'
+        'data-grid-height': '836px' // (370 + 32) × 2 + 2 × 16
       },
-      components: [],
+      components: [], // Пустой массив, ячейки добавляются через скрипт
       droppable: true,
       editable: true,
       selectable: true,
       resizable: {
-        cr: true,
-        bc: true,
+        cr: true, // Правая сторона для ширины
+        bc: true, // Нижняя сторона для высоты
         minDim: 100,
         maxDim: 1200,
         updateTarget: (el, rect, component) => {
@@ -1547,7 +1920,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             'data-grid-height': `${rect.h}px`
           });
           console.log('Updated attributes:', component.getAttributes());
-          component.set('resized', true);
+          component.set('resized', true); // Отмечаем ручное изменение
           component.trigger('change:attributes');
         }
       }
@@ -1566,7 +1939,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           { id: 'row', name: 'Row', value: 'row' },
           { id: 'column', name: 'Column', value: 'column' }
         ],
-        value: 'row',
+        value: 'row', // По умолчанию ряд
         changeProp: true
       },
       {
@@ -1576,7 +1949,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         label: 'Main Axis Count',
         min: 1,
         max: 12,
-        value: 3,
+        value: 3, // 3 по главной оси
         changeProp: true
       },
       {
@@ -1586,7 +1959,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         label: 'Cross Axis Count',
         min: 1,
         max: 12,
-        value: 2,
+        value: 2, // 2 по поперечной оси
         changeProp: true
       },
       {
@@ -1596,8 +1969,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         label: 'Gap X',
         min: 0,
         max: 32,
-        value: '16px',
-        units: ['px', '%', 'auto'],
+        value: '16px', // Значение с единицей
+        units: ['px', '%', 'auto'], // Добавлены единицы
         changeProp: true
       },
       {
@@ -1607,8 +1980,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         label: 'Gap Y',
         min: 0,
         max: 32,
-        value: '32px',
-        units: ['px', '%', 'auto'],
+        value: '32px', // Значение с единицей
+        units: ['px', '%', 'auto'], // Добавлены единицы
         changeProp: true
       },
       {
@@ -1618,19 +1991,19 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         label: 'Child Aspect Ratio',
         min: 0.1,
         step: 0.1,
-        value: 1,
+        value: 1, // 1:1 по умолчанию
         changeProp: true
       },
       {
         id: 'minMax',
         name: 'minMax',
-        type: 'select',
+        type: 'select', // Используем select для радиокнопок
         label: 'Size',
         options: [
           { id: 'min', name: 'min', value: 'min' },
           { id: 'max', name: 'max', value: 'max' }
         ],
-        value: 'min',
+        value: 'min', // По умолчанию min
         changeProp: true
       },
       {
@@ -1645,8 +2018,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     styles: `
     .mui-grid-wrapper {
       display: grid;
-      grid-template-columns: var(--grid-template-columns, repeat(3, 100px));
-      grid-template-rows: var(--grid-template-rows, repeat(2, 100px));
+      grid-template-columns: var(--grid-template-columns, repeat(3, 1fr));
+      grid-template-rows: var(--grid-template-rows, repeat(2, 1fr));
       row-gap: var(--gap-y, 32px);
       column-gap: var(--gap-x, 16px);
       padding: 16px;
@@ -1667,8 +2040,9 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       color: #ffffff;
       padding: 16px;
       border-radius: 4px;
-      width: 100%;
+      width: 100%; 
       height: 100%;
+      aspect-ratio: var(--child-aspect-ratio, 1);
       box-sizing: border-box;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
       transition: transform 0.2s, box-shadow 0.2s;
@@ -1690,7 +2064,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     }
     @media (max-width: 600px) {
       .mui-grid-wrapper {
-        grid-template-columns: repeat(1, 100px);
+        grid-template-columns: repeat(1, 1fr);
         row-gap: var(--gap-y, 32px);
         column-gap: var(--gap-x, 16px);
       }
@@ -1779,7 +2153,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     const currentWidth = model.getAttributes()['data-grid-width'] || '100%';
     const currentHeight = model.getAttributes()['data-grid-height'] || '836px';
 
-    // Сброс resized при изменении gapX, gapY, mainAxisCount, crossAxisCount или minMax
+    // Сброс resized при изменении gapX или gapY
     if (model.changed.gapX || model.changed.gapY || model.changed.mainAxisCount || model.changed.crossAxisCount || model.changed.minMax) {
       model.set('resized', false);
     }
@@ -1869,8 +2243,2168 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     }
   });
 `
+    //   script: `
+    //   let cellCounter = 0;
+    //   function parseUnitValue(value) {
+    //     if (!value || typeof value !== 'string') return { value: 0, unit: 'px' };
+    //     const match = value.match(/^(\d*\.?\d+)?([a-zA-Z%]*)$/);
+    //     if (!match) return { value: 0, unit: 'px' };
+    //     const [, num, unit] = match;
+    //     return { value: parseFloat(num || '0'), unit: unit || 'px' };
+    //   }
+    //   function validateUnitValue(trait, value, unit) {
+    //     const min = trait.attributes.min ?? 0;
+    //     const max = trait.attributes.max ?? Infinity;
+    //     if (unit === 'auto') return 'auto';
+    //     const numValue = parseFloat(value) || 0;
+    //     const clampedValue = Math.max(min, Math.min(max, numValue));
+    //     return \`\${clampedValue}\${unit}\`;
+    //   }
+    //   function updateGrid(model) {
+    //     console.log('updateGrid called:', model.changed);
+    //     const wrapper = model.getEl();
+    //     if (!wrapper) {
+    //       console.error('Wrapper element not found');
+    //       return;
+    //     }
+    //     const axis = model.getTrait('axis')?.getValue() || 'row';
+    //     const mainAxisCount = parseInt(model.getTrait('mainAxisCount')?.getValue() || '3');
+    //     const crossAxisCount = parseInt(model.getTrait('crossAxisCount')?.getValue() || '2');
+    //     const gapXData = parseUnitValue(model.getTrait('gapX')?.getValue() || '16px');
+    //     const gapYData = parseUnitValue(model.getTrait('gapY')?.getValue() || '32px');
+    //     const gapX = validateUnitValue(model.getTrait('gapX'), gapXData.value, gapXData.unit);
+    //     const gapY = validateUnitValue(model.getTrait('gapY'), gapYData.value, gapYData.unit);
+    //     const childAspectRatio = parseFloat(model.getTrait('childAspectRatio')?.getValue() || '1');
+    //     const size = parseInt(model.getTrait('size')?.getValue() || '6');
+    //     const scrollable = model.getTrait('scrollable')?.getValue() || false;
+    //     const padding = 16;
+    //     console.log('Grid config:', { axis, mainAxisCount, crossAxisCount, gapX, gapY, childAspectRatio, size, scrollable, padding });
+    //     wrapper.style.setProperty('--gap-x', gapX);
+    //     wrapper.style.setProperty('--gap-y', gapY);
+    //     wrapper.style.setProperty('--child-aspect-ratio', childAspectRatio);
+    //     wrapper.style.overflow = scrollable ? 'auto' : 'visible';
+    //     console.log('Applied gap:', { columnGap: gapX, rowGap: gapY });
+    //     let rows, columns;
+    //     if (axis === 'row') {
+    //       columns = mainAxisCount;
+    //       rows = Math.ceil(size / mainAxisCount);
+    //     } else {
+    //       rows = mainAxisCount;
+    //       columns = Math.ceil(size / mainAxisCount);
+    //     }
+    //     wrapper.style.gridTemplateColumns = \`repeat(\${columns}, 1fr)\`;
+    //     wrapper.style.gridTemplateRows = \`repeat(\${rows}, 1fr)\`;
+    //     console.log('Grid layout:', { columns, rows });
+    //     const calculatedHeight = (370 + (gapY === 'auto' ? 32 : parseFloat(gapY) || 32)) * (axis === 'row' ? rows : crossAxisCount) + 2 * padding;
+    //     const currentHeight = model.getAttributes()['data-grid-height'];
+    //     if (!currentHeight || currentHeight === '836px' || !model.get('resized')) {
+    //       wrapper.style.height = \`\${calculatedHeight}px\`;
+    //       model.set('attributes', {
+    //         ...model.getAttributes(),
+    //         'data-grid-height': \`\${calculatedHeight}px\`
+    //       });
+    //       model.set('resized', false);
+    //     } else {
+    //       wrapper.style.height = currentHeight;
+    //     }
+    //     wrapper.style.width = model.getAttributes()['data-grid-width'] || '100%';
+    //     console.log('Calculated rows:', rows, 'columns:', columns, 'height:', calculatedHeight);
+    //     const currentCells = model.find('.mui-grid-cell').length;
+    //     console.log('Current cells:', currentCells, 'Required cells:', size);
+    //     if (size > currentCells) {
+    //       for (let i = currentCells; i < size; i++) {
+    //         cellCounter++;
+    //         model.append({
+    //           type: 'grid-cell',
+    //           tagName: 'div',
+    //           attributes: {
+    //             class: 'mui-grid-cell',
+    //             'data-cell-id': \`cell-\${cellCounter}\`
+    //           },
+    //           components: [],
+    //           draggable: false,
+    //           droppable: true,
+    //           editable: true,
+    //           selectable: true
+    //         });
+    //         console.log('Added cell:', cellCounter);
+    //       }
+    //     } else if (size < currentCells) {
+    //       const cellsToRemove = model.find('.mui-grid-cell').slice(size);
+    //       cellsToRemove.forEach(cell => cell.remove());
+    //       console.log('Removed cells:', currentCells - size);
+    //     }
+    //   }
+    //   editor.Components.addType('grid-cell', {
+    //     model: {
+    //       defaults: {
+    //         type: 'grid-cell',
+    //         tagName: 'div',
+    //         attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
+    //         components: [],
+    //         draggable: false,
+    //         droppable: true,
+    //         editable: true,
+    //         selectable: true
+    //       }
+    //     }
+    //   });
+    //   if (model && model.getEl()) {
+    //     console.log('Grid component initialized:', model);
+    //     console.log('Resizable config:', model.get('resizable'));
+    //     updateGrid(model);
+    //   }
+    //   model.on('change:axis change:mainAxisCount change:crossAxisCount change:gapX change:gapY change:childAspectRatio change:size change:scrollable', () => {
+    //     console.log('Trait changed, updating grid');
+    //     updateGrid(model);
+    //   });
+    //   model.on('change:attributes', () => {
+    //     console.log('Attributes changed, updating grid dimensions');
+    //     const wrapper = model.getEl();
+    //     if (wrapper) {
+    //       const width = model.getAttributes()['data-grid-width'] || '100%';
+    //       const height = model.getAttributes()['data-grid-height'] || '836px';
+    //       wrapper.style.width = width;
+    //       wrapper.style.height = height;
+    //       console.log('Updated grid dimensions:', { width, height });
+    //     }
+    //   });
+    // `
   },
-
+  // {
+  //   id: 'grid',
+  //   type: 'grid',
+  //   label: 'Grid',
+  //   category: 'Templates',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'mui-grid-wrapper',
+  //       'data-component-id': 'grid',
+  //       'data-grid-width': '100%',
+  //       'data-grid-height': '836px' // (370 + 32) × 2 + 2 × 16
+  //     },
+  //     components: [], // Пустой массив, ячейки добавляются через скрипт
+  //     droppable: true,
+  //     editable: true,
+  //     selectable: true,
+  //     resizable: {
+  //       cr: true, // Правая сторона для ширины
+  //       bc: true, // Нижняя сторона для высоты
+  //       minDim: 100,
+  //       maxDim: 1200,
+  //       updateTarget: (el, rect, component) => {
+  //         console.log('Resizing Grid triggered for element:', el);
+  //         console.log('New dimensions:', rect);
+  //         el.style.width = `${rect.w}px`;
+  //         el.style.height = `${rect.h}px`;
+  //         console.log(
+  //           `Grid resized to width: ${rect.w}px, height: ${rect.h}px`
+  //         );
+  //         component.set('attributes', {
+  //           ...component.getAttributes(),
+  //           'data-grid-width': `${rect.w}px`,
+  //           'data-grid-height': `${rect.h}px`
+  //         });
+  //         console.log('Updated attributes:', component.getAttributes());
+  //         component.set('resized', true); // Отмечаем ручное изменение
+  //         component.trigger('change:attributes');
+  //       }
+  //     }
+  //   },
+  //   block: true,
+  //   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //   <path fill-rule="evenodd" clip-rule="evenodd" d="M15.6 21.6H21.6V15.6H15.6V21.6ZM13.2 24H24V13.2H13.2V24ZM2.4 21.6H8.4V15.6H2.4V21.6ZM0 24H10.8V13.2H0V24ZM15.6 8.4H21.6V2.4H15.6V8.4ZM13.2 10.8H24V0H13.2V10.8ZM2.4 8.4H8.4V2.4H2.4V8.4ZM0 10.8H10.8V0H0V10.8Z" fill="white"/>
+  // </svg>`,
+  //   traits: [
+  //     {
+  //       id: 'axis',
+  //       name: 'axis',
+  //       type: 'select',
+  //       label: 'Axis',
+  //       options: [
+  //         { id: 'row', name: 'Row', value: 'row' },
+  //         { id: 'column', name: 'Column', value: 'column' }
+  //       ],
+  //       value: 'row', // По умолчанию ряд
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'mainAxisCount',
+  //       name: 'mainAxisCount',
+  //       type: 'number',
+  //       label: 'Main Axis Count',
+  //       min: 1,
+  //       max: 12,
+  //       value: 3, // 3 по главной оси
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'crossAxisCount',
+  //       name: 'crossAxisCount',
+  //       type: 'number',
+  //       label: 'Cross Axis Count',
+  //       min: 1,
+  //       max: 12,
+  //       value: 2, // 2 по поперечной оси
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'gapX',
+  //       name: 'gapX',
+  //       type: 'number',
+  //       label: 'Gap X',
+  //       min: 0,
+  //       max: 32,
+  //       value: 16,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'gapY',
+  //       name: 'gapY',
+  //       type: 'number',
+  //       label: 'Gap Y',
+  //       min: 0,
+  //       max: 32,
+  //       value: 32, // Изменено на 32px
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'childAspectRatio',
+  //       name: 'childAspectRatio',
+  //       type: 'number',
+  //       label: 'Child Aspect Ratio',
+  //       min: 0.1,
+  //       step: 0.1,
+  //       value: 1, // 1:1 по умолчанию
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'size',
+  //       name: 'size',
+  //       type: 'number',
+  //       label: 'Size',
+  //       min: 0,
+  //       value: 6, // 6 ячеек
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'scrollable',
+  //       name: 'scrollable',
+  //       type: 'checkbox',
+  //       label: 'Scrollable',
+  //       value: false,
+  //       changeProp: true
+  //     }
+  //   ],
+  //   styles: `
+  //   .mui-grid-wrapper {
+  //     display: grid;
+  //     grid-template-columns: var(--grid-template-columns, repeat(3, 1fr));
+  //     grid-template-rows: var(--grid-template-rows, repeat(2, 1fr));
+  //     row-gap: var(--gap-y, 32px);
+  //     column-gap: var(--gap-x, 16px);
+  //     padding: 16px;
+  //     background-color: #3D3AB899;
+  //     border-radius: 8px;
+  //     min-height: 120px;
+  //     height: var(--grid-height, 836px); /* (370 + 32) × 2 + 2 × 16 */
+  //     width: var(--grid-width, 100%);
+  //     box-sizing: border-box;
+  //     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  //     font-family: 'Roboto', sans-serif;
+  //     position: relative;
+  //     overflow: var(--overflow, visible);
+  //     z-index: 1;
+  //   }
+  //   .mui-grid-cell {
+  //     background-color: #3D3AB899;
+  //     color: #ffffff;
+  //     padding: 16px;
+  //     border-radius: 4px;
+  //     min-height: 370px;
+  //     min-width: 45px;
+  //     aspect-ratio: var(--child-aspect-ratio, 1);
+  //     box-sizing: border-box;
+  //     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //     transition: transform 0.2s, box-shadow 0.2s;
+  //     z-index: 1;
+  //   }
+  //   .mui-grid-cell:hover {
+  //     transform: translateY(-2px);
+  //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  //   }
+  //   .gjs-resizer {
+  //     background-color: red !important;
+  //     border: 2px solid yellow !important;
+  //     z-index: 100000 !important;
+  //     width: 16px !important;
+  //     height: 16px !important;
+  //     cursor: move !important;
+  //     opacity: 1 !important;
+  //     display: block !important;
+  //   }
+  //   @media (max-width: 600px) {
+  //     .mui-grid-wrapper {
+  //       grid-template-columns: repeat(1, 1fr);
+  //       row-gap: var(--gap-y, 32px);
+  //       column-gap: var(--gap-x, 16px);
+  //     }
+  //   }
+  // `,
+  //   styleConfig: {}, // Пустой объект
+  //   script: `
+  //   let cellCounter = 0;
+  //   function updateGrid(model) {
+  //     console.log('updateGrid called:', model.changed);
+  //     const wrapper = model.getEl();
+  //     if (!wrapper) {
+  //       console.error('Wrapper element not found');
+  //       return;
+  //     }
+  //     const axis = model.getTrait('axis')?.getValue() || 'row';
+  //     const mainAxisCount = parseInt(model.getTrait('mainAxisCount')?.getValue() || '3');
+  //     const crossAxisCount = parseInt(model.getTrait('crossAxisCount')?.getValue() || '2');
+  //     const gapX = parseInt(model.getTrait('gapX')?.getValue() || '16');
+  //     const gapY = parseInt(model.getTrait('gapY')?.getValue() || '32');
+  //     const childAspectRatio = parseFloat(model.getTrait('childAspectRatio')?.getValue() || '1');
+  //     const size = parseInt(model.getTrait('size')?.getValue() || '6');
+  //     const scrollable = model.getTrait('scrollable')?.getValue() || false;
+  //     const padding = 16; // Жёстко заданное значение
+  //     console.log('Grid config:', { axis, mainAxisCount, crossAxisCount, gapX, gapY, childAspectRatio, size, scrollable, padding });
+  //     // Устанавливаем стили сетки
+  //     wrapper.style.setProperty('--gap-x', \`\${gapX}px\`);
+  //     wrapper.style.setProperty('--gap-y', \`\${gapY}px\`);
+  //     wrapper.style.setProperty('--child-aspect-ratio', childAspectRatio);
+  //     wrapper.style.overflow = scrollable ? 'auto' : 'visible';
+  //     console.log('Applied gap:', { columnGap: gapX, rowGap: gapY });
+  //     // Рассчитываем размеры сетки
+  //     let rows, columns;
+  //     if (axis === 'row') {
+  //       columns = mainAxisCount;
+  //       rows = Math.ceil(size / mainAxisCount);
+  //     } else {
+  //       rows = mainAxisCount;
+  //       columns = Math.ceil(size / mainAxisCount);
+  //     }
+  //     wrapper.style.gridTemplateColumns = \`repeat(\${columns}, 1fr)\`;
+  //     wrapper.style.gridTemplateRows = \`repeat(\${rows}, 1fr)\`;
+  //     console.log('Grid layout:', { columns, rows });
+  //     // Рассчитываем высоту
+  //     const calculatedHeight = (370 + gapY) * (axis === 'row' ? rows : crossAxisCount) + 2 * padding;
+  //     const currentHeight = model.getAttributes()['data-grid-height'];
+  //     if (!currentHeight || currentHeight === '836px' || !model.get('resized')) {
+  //       wrapper.style.height = \`\${calculatedHeight}px\`;
+  //       model.set('attributes', {
+  //         ...model.getAttributes(),
+  //         'data-grid-height': \`\${calculatedHeight}px\`
+  //       });
+  //       model.set('resized', false);
+  //     } else {
+  //       wrapper.style.height = currentHeight;
+  //     }
+  //     wrapper.style.width = model.getAttributes()['data-grid-width'] || '100%';
+  //     console.log('Calculated rows:', rows, 'columns:', columns, 'height:', calculatedHeight);
+  //     // Управление ячейками
+  //     const currentCells = model.find('.mui-grid-cell').length;
+  //     console.log('Current cells:', currentCells, 'Required cells:', size);
+  //     if (size > currentCells) {
+  //       for (let i = currentCells; i < size; i++) {
+  //         cellCounter++;
+  //         model.append({
+  //           type: 'grid-cell',
+  //           tagName: 'div',
+  //           attributes: {
+  //             class: 'mui-grid-cell',
+  //             'data-cell-id': \`cell-\${cellCounter}\`
+  //           },
+  //           components: [], // Пустое содержимое
+  //           draggable: false,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true
+  //         });
+  //         console.log('Added cell:', cellCounter);
+  //       }
+  //     } else if (size < currentCells) {
+  //       const cellsToRemove = model.find('.mui-grid-cell').slice(size);
+  //       cellsToRemove.forEach(cell => cell.remove());
+  //       console.log('Removed cells:', currentCells - size);
+  //     }
+  //   }
+  //   editor.Components.addType('grid-cell', {
+  //     model: {
+  //       defaults: {
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
+  //         components: [], // Пустое содержимое
+  //         draggable: false,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       }
+  //     }
+  //   });
+  //   if (model && model.getEl()) {
+  //     console.log('Grid component initialized:', model);
+  //     console.log('Resizable config:', model.get('resizable'));
+  //     updateGrid(model);
+  //   }
+  //   model.on('change:axis change:mainAxisCount change:crossAxisCount change:gapX change:gapY change:childAspectRatio change:size change:scrollable', () => {
+  //     console.log('Trait changed, updating grid');
+  //     updateGrid(model);
+  //   });
+  //   model.on('change:attributes', () => {
+  //     console.log('Attributes changed, updating grid dimensions');
+  //     const wrapper = model.getEl();
+  //     if (wrapper) {
+  //       const width = model.getAttributes()['data-grid-width'] || '100%';
+  //       const height = model.getAttributes()['data-grid-height'] || '836px';
+  //       wrapper.style.width = width;
+  //       wrapper.style.height = height;
+  //       console.log('Updated grid dimensions:', { width, height });
+  //     }
+  //   });
+  // `
+  // },
+  // {
+  //   id: 'grid',
+  //   type: 'grid',
+  //   label: 'Grid',
+  //   category: 'Templates',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'mui-grid-wrapper',
+  //       'data-component-id': 'grid',
+  //       'data-grid-width': '100%',
+  //       'data-grid-height': 'auto' // (135 + 16) × 2 + 2 × 16
+  //     },
+  //     components: [], // Пустой массив, ячейки добавляются через скрипт
+  //     droppable: true,
+  //     editable: true,
+  //     selectable: true,
+  //     resizable: {
+  //       cr: true, // Правая сторона для ширины
+  //       bc: true, // Нижняя сторона для высоты
+  //       minDim: 100,
+  //       maxDim: 1200,
+  //       updateTarget: (el, rect, component) => {
+  //         console.log('Resizing Grid triggered for element:', el);
+  //         console.log('New dimensions:', rect);
+  //         el.style.width = `${rect.w}px`;
+  //         el.style.height = `${rect.h}px`;
+  //         console.log(
+  //           `Grid resized to width: ${rect.w}px, height: ${rect.h}px`
+  //         );
+  //         component.set('attributes', {
+  //           ...component.getAttributes(),
+  //           'data-grid-width': `${rect.w}px`,
+  //           'data-grid-height': `${rect.h}px`
+  //         });
+  //         console.log('Updated attributes:', component.getAttributes());
+  //         component.trigger('change:attributes');
+  //       }
+  //     }
+  //   },
+  //   block: true,
+  //   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //   <path fill-rule="evenodd" clip-rule="evenodd" d="M15.6 21.6H21.6V15.6H15.6V21.6ZM13.2 24H24V13.2H13.2V24ZM2.4 21.6H8.4V15.6H2.4V21.6ZM0 24H10.8V13.2H0V24ZM15.6 8.4H21.6V2.4H15.6V8.4ZM13.2 10.8H24V0H13.2V10.8ZM2.4 8.4H8.4V2.4H2.4V8.4ZM0 10.8H10.8V0H0V10.8Z" fill="white"/>
+  // </svg>`,
+  //   traits: [
+  //     {
+  //       id: 'columns',
+  //       name: 'columns',
+  //       type: 'number',
+  //       label: 'Columns',
+  //       min: 1,
+  //       max: 12,
+  //       value: 3, // 3 столбца
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'rows',
+  //       name: 'rows',
+  //       type: 'number',
+  //       label: 'Rows',
+  //       min: 1,
+  //       max: 12,
+  //       value: 2, // 2 строки
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'spacing',
+  //       name: 'spacing',
+  //       type: 'number',
+  //       label: 'Spacing',
+  //       min: 0,
+  //       max: 32,
+  //       value: 16,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'cells',
+  //       name: 'cells',
+  //       type: 'number',
+  //       label: 'Number of Cells',
+  //       min: 0,
+  //       value: 6, // 6 ячеек
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'addCell',
+  //       name: 'addCell',
+  //       label: 'Add Cell',
+  //       type: 'button',
+  //       command: 'add-grid-cell'
+  //     },
+  //     {
+  //       id: 'removeCell',
+  //       name: 'removeCell',
+  //       label: 'Remove Cell',
+  //       type: 'button',
+  //       command: 'remove-grid-cell'
+  //     },
+  //     {
+  //       id: 'removeRow',
+  //       name: 'removeRow',
+  //       label: 'Remove Row',
+  //       type: 'button',
+  //       command: 'remove-grid-row'
+  //     }
+  //   ],
+  //   styles: `
+  //   .mui-grid-wrapper {
+  //     display: grid;
+  //     grid-template-columns: var(--grid-template-columns, repeat(3, 1fr));
+  //     grid-template-rows: var(--grid-template-rows, repeat(2, 1fr));
+  //     gap: var(--spacing, 16px);
+  //     padding: var(--padding, 16px);
+  //     background-color: #3D3AB899 !important;
+  //     border-radius: 8px;
+  //     min-height: 120px;
+  //     height: var(--grid-height, 334px); /* (135 + 16) × 2 + 2 × 16 */
+  //     width: var(--grid-width, 100%);
+  //     box-sizing: border-box;
+  //     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  //     font-family: 'Roboto', sans-serif;
+  //     position: relative;
+  //     overflow: visible !important;
+  //     z-index: 1;
+  //   }
+  //   .mui-grid-cell {
+  //     background-color: #3D3AB899;
+  //     color: #ffffff;
+  //     padding: 16px;
+  //     border-radius: 4px;
+  //     min-height: 370px;
+  //     min-width: 45px;
+  //     box-sizing: border-box;
+  //     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //     transition: transform 0.2s, box-shadow 0.2s;
+  //     z-index: 1;
+  //   }
+  //   .mui-grid-cell:hover {
+  //     transform: translateY(-2px);
+  //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  //   }
+  //   .gjs-resizer {
+  //     background-color: red !important;
+  //     border: 2px solid yellow !important;
+  //     z-index: 100000 !important;
+  //     width: 16px !important;
+  //     height: 16px !important;
+  //     cursor: move !important;
+  //     opacity: 1 !important;
+  //     display: block !important;
+  //   }
+  //   @media (max-width: 600px) {
+  //     .mui-grid-wrapper {
+  //       grid-template-columns: repeat(1, 1fr);
+  //     }
+  //   }
+  // `,
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'grid-styles',
+  //         name: 'Grid Styles',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'spacing',
+  //             name: 'Spacing',
+  //             property: 'gap',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'padding',
+  //             name: 'Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'background-color',
+  //             name: 'Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#3D3AB899'
+  //           },
+  //           {
+  //             id: 'border-radius',
+  //             name: 'Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 8
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'grid-layout',
+  //         name: 'Grid Layout',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'justify-items',
+  //             name: 'Justify Items',
+  //             property: 'justify-items',
+  //             type: 'select',
+  //             options: [
+  //               { id: 'start', name: 'Start', value: 'start' },
+  //               { id: 'center', name: 'Center', value: 'center' },
+  //               { id: 'end', name: 'End', value: 'end' },
+  //               { id: 'stretch', name: 'Stretch', value: 'stretch' }
+  //             ],
+  //             default: 'stretch'
+  //           },
+  //           {
+  //             id: 'align-items',
+  //             name: 'Align Items',
+  //             property: 'align-items',
+  //             type: 'select',
+  //             options: [
+  //               { id: 'start', name: 'Start', value: 'start' },
+  //               { id: 'center', name: 'Center', value: 'center' },
+  //               { id: 'end', name: 'End', value: 'end' },
+  //               { id: 'stretch', name: 'Stretch', value: 'stretch' }
+  //             ],
+  //             default: 'stretch'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'cell-styles',
+  //         name: 'Cell Styles',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'cell-background-color',
+  //             name: 'Cell Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#3D3AB899',
+  //             selector: '.mui-grid-cell'
+  //           },
+  //           {
+  //             id: 'cell-padding',
+  //             name: 'Cell Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16,
+  //             selector: '.mui-grid-cell'
+  //           },
+  //           {
+  //             id: 'cell-border-radius',
+  //             name: 'Cell Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 4,
+  //             selector: '.mui-grid-cell'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   script: `
+  //   let cellCounter = 0;
+  //   function updateGrid(model) {
+  //     console.log('updateGrid called:', model.changed);
+  //     const wrapper = model.getEl();
+  //     if (!wrapper) {
+  //       console.error('Wrapper element not found');
+  //       return;
+  //     }
+  //     const columns = parseInt(model.getTrait('columns')?.getValue() || '3');
+  //     const rows = parseInt(model.getTrait('rows')?.getValue() || '2');
+  //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+  //     const padding = parseInt(model.getStyle()?.padding || '16');
+  //     let cells = parseInt(model.getTrait('cells')?.getValue() || '6');
+  //     console.log('Grid config:', { columns, rows, spacing, cells, padding });
+  //     wrapper.style.gridTemplateColumns = \`repeat(\${columns}, 1fr)\`;
+  //     wrapper.style.gridTemplateRows = \`repeat(\${rows}, 1fr)\`;
+  //     wrapper.style.gap = \`\${spacing}px\`;
+  //     wrapper.style.width = model.getAttributes()['data-grid-width'] || '100%';
+  //     // Рассчитываем высоту: (135px + spacing) × rows + 2 × padding
+  //     const calculatedHeight = (135 + spacing) * rows + 2 * padding;
+  //     // Используем data-grid-height, если она задана пользователем, иначе рассчитываем
+  //     const currentHeight = model.getAttributes()['data-grid-height'];
+  //     if (!currentHeight || currentHeight === '334px') {
+  //       wrapper.style.height = \`\${calculatedHeight}px\`;
+  //       model.set('attributes', {
+  //         ...model.getAttributes(),
+  //         'data-grid-height': \`\${calculatedHeight}px\`
+  //       });
+  //     } else {
+  //       wrapper.style.height = currentHeight;
+  //     }
+  //     console.log('Calculated height:', calculatedHeight);
+  //     const currentCells = model.find('.mui-grid-cell').length;
+  //     console.log('Current cells:', currentCells);
+  //     if (cells > currentCells) {
+  //       for (let i = currentCells; i < cells; i++) {
+  //         cellCounter++;
+  //         model.append({
+  //           type: 'grid-cell',
+  //           tagName: 'div',
+  //           attributes: {
+  //             class: 'mui-grid-cell',
+  //             'data-cell-id': \`cell-\${cellCounter}\`
+  //           },
+  //           components: [], // Пустое содержимое
+  //           draggable: false,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true
+  //         });
+  //         console.log('Added cell:', cellCounter);
+  //       }
+  //     } else if (cells < currentCells) {
+  //       const cellsToRemove = model.find('.mui-grid-cell').slice(cells);
+  //       cellsToRemove.forEach(cell => cell.remove());
+  //       console.log('Removed cells:', currentCells - cells);
+  //     }
+  //   }
+  //   function addGridCell({ component, editor }) {
+  //     console.log('add-grid-cell command triggered');
+  //     if (!component || component.get('type') !== 'grid') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //       return;
+  //     }
+  //     const cellsTrait = component.getTrait('cells');
+  //     const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //     cellsTrait.setValue(currentCells + 1);
+  //     console.log('Incremented cells to:', currentCells + 1);
+  //     updateGrid(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Cell added successfully!' });
+  //   }
+  //   function removeGridCell({ component, editor }) {
+  //     console.log('remove-grid-cell command triggered');
+  //     if (!component || component.get('type') !== 'grid') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //       return;
+  //     }
+  //     const cellsTrait = component.getTrait('cells');
+  //     const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //     if (currentCells === 0) {
+  //       editor.Modal.open({ title: 'Warning', content: 'No cells to remove.' });
+  //       return;
+  //     }
+  //     cellsTrait.setValue(currentCells - 1);
+  //     console.log('Decremented cells to:', currentCells - 1);
+  //     updateGrid(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Cell removed successfully!' });
+  //   }
+  //   function removeGridRow({ component, editor }) {
+  //     console.log('remove-grid-row command triggered');
+  //     if (!component || component.get('type') !== 'grid') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //       return;
+  //     }
+  //     const rowsTrait = component.getTrait('rows');
+  //     const currentRows = parseInt(rowsTrait.getValue() || '2');
+  //     if (currentRows <= 1) {
+  //       editor.Modal.open({ title: 'Warning', content: 'At least one row is required.' });
+  //       return;
+  //     }
+  //     rowsTrait.setValue(currentRows - 1);
+  //     console.log('Decremented rows to:', currentRows - 1);
+  //     updateGrid(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Row removed successfully!' });
+  //   }
+  //   editor.Components.addType('grid-cell', {
+  //     model: {
+  //       defaults: {
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
+  //         components: [], // Пустое содержимое
+  //         draggable: false,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       }
+  //     }
+  //   });
+  //   editor.Commands.add('add-grid-cell', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       addGridCell({ component, editor });
+  //     }
+  //   });
+  //   editor.Commands.add('remove-grid-cell', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       removeGridCell({ component, editor });
+  //     }
+  //   });
+  //   editor.Commands.add('remove-grid-row', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       removeGridRow({ component, editor });
+  //     }
+  //   });
+  //   if (model && model.getEl()) {
+  //     console.log('Grid component initialized:', model);
+  //     console.log('Resizable config:', model.get('resizable'));
+  //     updateGrid(model);
+  //   }
+  //   model.on('change:columns change:rows change:spacing change:cells', () => {
+  //     console.log('Trait changed, updating grid');
+  //     updateGrid(model);
+  //   });
+  //   model.on('change:attributes', () => {
+  //     console.log('Attributes changed, updating grid dimensions');
+  //     const wrapper = model.getEl();
+  //     if (wrapper) {
+  //       const width = model.getAttributes()['data-grid-width'] || '100%';
+  //       const height = model.getAttributes()['data-grid-height'] || '334px';
+  //       wrapper.style.width = width;
+  //       wrapper.style.height = height;
+  //       console.log('Updated grid dimensions:', { width, height });
+  //     }
+  //   });
+  // `
+  // },
+  // {
+  //   id: 'grid',
+  //   type: 'grid',
+  //   label: 'Grid',
+  //   category: 'Templates',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'mui-grid-wrapper',
+  //       'data-component-id': 'grid',
+  //       'data-grid-width': '100%',
+  //       'data-grid-height': '240px' // Начальная высота для 2 строк
+  //     },
+  //     components: [], // Пустой массив, ячейки добавляются через скрипт
+  //     droppable: true,
+  //     editable: true,
+  //     selectable: true,
+  //     resizable: {
+  //       cr: true, // Правая сторона для изменения ширины
+  //       bc: true, // Нижняя сторона для изменения высоты
+  //       minDim: 100, // Минимальная ширина и высота
+  //       maxDim: 1200, // Максимальная ширина и высота
+  //       updateTarget: (el, rect, component) => {
+  //         console.log('Resizing Grid triggered for element:', el);
+  //         console.log('New dimensions:', rect);
+  //         el.style.width = `${rect.w}px`;
+  //         el.style.height = `${rect.h}px`;
+  //         console.log(
+  //           `Grid resized to width: ${rect.w}px, height: ${rect.h}px`
+  //         );
+  //         component.set('attributes', {
+  //           ...component.getAttributes(),
+  //           'data-grid-width': `${rect.w}px`,
+  //           'data-grid-height': `${rect.h}px`
+  //         });
+  //         console.log('Updated attributes:', component.getAttributes());
+  //         component.trigger('change:attributes');
+  //       }
+  //     }
+  //   },
+  //   block: true,
+  //   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //   <path fill-rule="evenodd" clip-rule="evenodd" d="M15.6 21.6H21.6V15.6H15.6V21.6ZM13.2 24H24V13.2H13.2V24ZM2.4 21.6H8.4V15.6H2.4V21.6ZM0 24H10.8V13.2H0V24ZM15.6 8.4H21.6V2.4H15.6V8.4ZM13.2 10.8H24V0H13.2V10.8ZM2.4 8.4H8.4V2.4H2.4V8.4ZM0 10.8H10.8V0H0V10.8Z" fill="white"/>
+  // </svg>`,
+  //   traits: [
+  //     {
+  //       id: 'columns',
+  //       name: 'columns',
+  //       type: 'number',
+  //       label: 'Columns',
+  //       min: 1,
+  //       max: 12,
+  //       value: 3, // 3 столбца по умолчанию
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'rows',
+  //       name: 'rows',
+  //       type: 'number',
+  //       label: 'Rows',
+  //       min: 1,
+  //       max: 12,
+  //       value: 2, // 2 строки по умолчанию
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'spacing',
+  //       name: 'spacing',
+  //       type: 'number',
+  //       label: 'Spacing',
+  //       min: 0,
+  //       max: 32,
+  //       value: 16,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'cells',
+  //       name: 'cells',
+  //       type: 'number',
+  //       label: 'Number of Cells',
+  //       min: 0,
+  //       value: 6, // 6 ячеек по умолчанию
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'addCell',
+  //       name: 'addCell',
+  //       label: 'Add Cell',
+  //       type: 'button',
+  //       command: 'add-grid-cell'
+  //     },
+  //     {
+  //       id: 'removeCell',
+  //       name: 'removeCell',
+  //       label: 'Remove Cell',
+  //       type: 'button',
+  //       command: 'remove-grid-cell'
+  //     },
+  //     {
+  //       id: 'removeRow',
+  //       name: 'removeRow',
+  //       label: 'Remove Row',
+  //       type: 'button',
+  //       command: 'remove-grid-row'
+  //     }
+  //   ],
+  //   styles: `
+  //   .mui-grid-wrapper {
+  //     display: grid;
+  //     grid-template-columns: var(--grid-template-columns, repeat(3, 1fr));
+  //     grid-template-rows: var(--grid-template-rows, repeat(2, 1fr));
+  //     gap: var(--spacing, 16px);
+  //     padding: var(--padding, 16px);
+  //     background-color: #3D3AB899 !important;
+  //     border-radius: 8px;
+  //     min-height: 120px;
+  //     height: var(--grid-height, 240px);
+  //     width: var(--grid-width, 100%);
+  //     box-sizing: border-box;
+  //     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  //     font-family: 'Roboto', sans-serif;
+  //     position: relative; /* Необходимо для ресайзинга */
+  //     overflow: visible !important; /* Гарантируем видимость маркеров */
+  //     z-index: 1; /* Низкий z-index для контейнера */
+  //   }
+  //   .mui-grid-cell {
+  //     background-color: #3D3AB899;
+  //     color: #ffffff;
+  //     padding: 16px;
+  //     border-radius: 4px;
+  //     min-height: 45px;
+  //     min-width: 45px;
+  //     box-sizing: border-box;
+  //     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //     transition: transform 0.2s, box-shadow 0.2s;
+  //     z-index: 1; /* Низкий z-index для ячеек */
+  //   }
+  //   .mui-grid-cell:hover {
+  //     transform: translateY(-2px);
+  //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  //   }
+  //   .gjs-resizer {
+  //     background-color: red !important;
+  //     border: 2px solid yellow !important;
+  //     z-index: 100000 !important; /* Высокий z-index для маркеров */
+  //     width: 16px !important;
+  //     height: 16px !important;
+  //     cursor: move !important; /* Курсор для ресайзинга по ширине и высоте */
+  //     opacity: 1 !important;
+  //     display: block !important;
+  //   }
+  //   @media (max-width: 600px) {
+  //     .mui-grid-wrapper {
+  //       grid-template-columns: repeat(1, 1fr);
+  //     }
+  //   }
+  // `,
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'grid-styles',
+  //         name: 'Grid Styles',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'spacing',
+  //             name: 'Spacing',
+  //             property: 'gap',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'padding',
+  //             name: 'Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'background-color',
+  //             name: 'Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#3D3AB899'
+  //           },
+  //           {
+  //             id: 'border-radius',
+  //             name: 'Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 8
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'grid-layout',
+  //         name: 'Grid Layout',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'justify-items',
+  //             name: 'Justify Items',
+  //             property: 'justify-items',
+  //             type: 'select',
+  //             options: [
+  //               { id: 'start', name: 'Start', value: 'start' },
+  //               { id: 'center', name: 'Center', value: 'center' },
+  //               { id: 'end', name: 'End', value: 'end' },
+  //               { id: 'stretch', name: 'Stretch', value: 'stretch' }
+  //             ],
+  //             default: 'stretch'
+  //           },
+  //           {
+  //             id: 'align-items',
+  //             name: 'Align Items',
+  //             property: 'align-items',
+  //             type: 'select',
+  //             options: [
+  //               { id: 'start', name: 'Start', value: 'start' },
+  //               { id: 'center', name: 'Center', value: 'center' },
+  //               { id: 'end', name: 'End', value: 'end' },
+  //               { id: 'stretch', name: 'Stretch', value: 'stretch' }
+  //             ],
+  //             default: 'stretch'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'cell-styles',
+  //         name: 'Cell Styles',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'cell-background-color',
+  //             name: 'Cell Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#3D3AB899',
+  //             selector: '.mui-grid-cell'
+  //           },
+  //           {
+  //             id: 'cell-padding',
+  //             name: 'Cell Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16,
+  //             selector: '.mui-grid-cell'
+  //           },
+  //           {
+  //             id: 'cell-border-radius',
+  //             name: 'Cell Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 4,
+  //             selector: '.mui-grid-cell'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   script: `
+  //   let cellCounter = 0;
+  //   function updateGrid(model) {
+  //     console.log('updateGrid called:', model.changed);
+  //     const wrapper = model.getEl();
+  //     if (!wrapper) {
+  //       console.error('Wrapper element not found');
+  //       return;
+  //     }
+  //     const columns = parseInt(model.getTrait('columns')?.getValue() || '3');
+  //     const rows = parseInt(model.getTrait('rows')?.getValue() || '2');
+  //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+  //     let cells = parseInt(model.getTrait('cells')?.getValue() || '6');
+  //     console.log('Grid config:', { columns, rows, spacing, cells });
+  //     wrapper.style.gridTemplateColumns = \`repeat(\${columns}, 1fr)\`;
+  //     wrapper.style.gridTemplateRows = \`repeat(\${rows}, 1fr)\`;
+  //     wrapper.style.gap = \`\${spacing}px\`;
+  //     wrapper.style.width = model.getAttributes()['data-grid-width'] || '100%';
+  //     wrapper.style.height = model.getAttributes()['data-grid-height'] || '240px';
+  //     const currentCells = model.find('.mui-grid-cell').length;
+  //     console.log('Current cells:', currentCells);
+  //     if (cells > currentCells) {
+  //       for (let i = currentCells; i < cells; i++) {
+  //         cellCounter++;
+  //         model.append({
+  //           type: 'grid-cell',
+  //           tagName: 'div',
+  //           attributes: {
+  //             class: 'mui-grid-cell',
+  //             'data-cell-id': \`cell-\${cellCounter}\`
+  //           },
+  //           draggable: true,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true
+  //         });
+  //         console.log('Added cell:', cellCounter);
+  //       }
+  //     } else if (cells < currentCells) {
+  //       const cellsToRemove = model.find('.mui-grid-cell').slice(cells);
+  //       cellsToRemove.forEach(cell => cell.remove());
+  //       console.log('Removed cells:', currentCells - cells);
+  //     }
+  //   }
+  //   function addGridCell({ component, editor }) {
+  //     console.log('add-grid-cell command triggered');
+  //     if (!component || component.get('type') !== 'grid') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //       return;
+  //     }
+  //     const cellsTrait = component.getTrait('cells');
+  //     const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //     cellsTrait.setValue(currentCells + 1);
+  //     console.log('Incremented cells to:', currentCells + 1);
+  //     updateGrid(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Cell added successfully!' });
+  //   }
+  //   function removeGridCell({ component, editor }) {
+  //     console.log('remove-grid-cell command triggered');
+  //     if (!component || component.get('type') !== 'grid') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //       return;
+  //     }
+  //     const cellsTrait = component.getTrait('cells');
+  //     const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //     if (currentCells === 0) {
+  //       editor.Modal.open({ title: 'Warning', content: 'No cells to remove.' });
+  //       return;
+  //     }
+  //     cellsTrait.setValue(currentCells - 1);
+  //     console.log('Decremented cells to:', currentCells - 1);
+  //     updateGrid(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Cell removed successfully!' });
+  //   }
+  //   function removeGridRow({ component, editor }) {
+  //     console.log('remove-grid-row command triggered');
+  //     if (!component || component.get('type') !== 'grid') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //       return;
+  //     }
+  //     const rowsTrait = component.getTrait('rows');
+  //     const currentRows = parseInt(rowsTrait.getValue() || '2');
+  //     if (currentRows <= 1) {
+  //       editor.Modal.open({ title: 'Warning', content: 'At least one row is required.' });
+  //       return;
+  //     }
+  //     rowsTrait.setValue(currentRows - 1);
+  //     console.log('Decremented rows to:', currentRows - 1);
+  //     updateGrid(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Row removed successfully!' });
+  //   }
+  //   editor.Components.addType('grid-cell', {
+  //     model: {
+  //       defaults: {
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       }
+  //     }
+  //   });
+  //   editor.Commands.add('add-grid-cell', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       addGridCell({ component, editor });
+  //     }
+  //   });
+  //   editor.Commands.add('remove-grid-cell', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       removeGridCell({ component, editor });
+  //     }
+  //   });
+  //   editor.Commands.add('remove-grid-row', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       removeGridRow({ component, editor });
+  //     }
+  //   });
+  //   if (model && model.getEl()) {
+  //     console.log('Grid component initialized:', model);
+  //     console.log('Resizable config:', model.get('resizable'));
+  //     updateGrid(model);
+  //   }
+  //   model.on('change:columns change:rows change:spacing change:cells', () => {
+  //     console.log('Trait changed, updating grid');
+  //     updateGrid(model);
+  //   });
+  //   model.on('change:attributes', () => {
+  //     console.log('Attributes changed, updating grid dimensions');
+  //     const wrapper = model.getEl();
+  //     if (wrapper) {
+  //       const width = model.getAttributes()['data-grid-width'] || '100%';
+  //       const height = model.getAttributes()['data-grid-height'] || '240px';
+  //       wrapper.style.width = width;
+  //       wrapper.style.height = height;
+  //       console.log('Updated grid dimensions:', { width, height });
+  //     }
+  //   });
+  // `
+  // },
+  // {
+  //   id: 'grid',
+  //   type: 'grid',
+  //   label: 'Grid',
+  //   category: 'Templates',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'mui-grid-wrapper',
+  //       'data-component-id': 'grid',
+  //       'data-grid-width': '100%',
+  //       'data-grid-height': '240px' // Начальная высота для 2 строк
+  //     },
+  //     components: [
+  //       {
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': 'cell-1' },
+  //         draggable: false,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       },
+  //       {
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': 'cell-2' },
+  //         draggable: false,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       },
+  //       {
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': 'cell-3' },
+  //         draggable: false,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       },
+  //       {
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': 'cell-4' },
+  //         draggable: false,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       },
+  //       {
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': 'cell-5' },
+  //         draggable: false,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       },
+  //       {
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': 'cell-6' },
+  //         draggable: false,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       }
+  //     ],
+  //     droppable: true,
+  //     editable: true,
+  //     selectable: true,
+  //     resizable: {
+  //       cr: true, // Правая сторона для изменения ширины
+  //       bc: true, // Нижняя сторона для изменения высоты
+  //       minDim: 100, // Минимальная ширина и высота
+  //       maxDim: 1200, // Максимальная ширина и высота
+  //       updateTarget: (el, rect, component) => {
+  //         console.log('Resizing Grid triggered for element:', el);
+  //         console.log('New dimensions:', rect);
+  //         el.style.width = `${rect.w}px`;
+  //         el.style.height = `${rect.h}px`;
+  //         console.log(
+  //           `Grid resized to width: ${rect.w}px, height: ${rect.h}px`
+  //         );
+  //         component.set('attributes', {
+  //           ...component.getAttributes(),
+  //           'data-grid-width': `${rect.w}px`,
+  //           'data-grid-height': `${rect.h}px`
+  //         });
+  //         console.log('Updated attributes:', component.getAttributes());
+  //         component.trigger('change:attributes');
+  //       }
+  //     }
+  //   },
+  //   block: true,
+  //   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //   <path fill-rule="evenodd" clip-rule="evenodd" d="M15.6 21.6H21.6V15.6H15.6V21.6ZM13.2 24H24V13.2H13.2V24ZM2.4 21.6H8.4V15.6H2.4V21.6ZM0 24H10.8V13.2H0V24ZM15.6 8.4H21.6V2.4H15.6V8.4ZM13.2 10.8H24V0H13.2V10.8ZM2.4 8.4H8.4V2.4H2.4V8.4ZM0 10.8H10.8V0H0V10.8Z" fill="white"/>
+  // </svg>`,
+  //   traits: [
+  //     {
+  //       id: 'columns',
+  //       name: 'columns',
+  //       type: 'number',
+  //       label: 'Columns',
+  //       min: 1,
+  //       max: 12,
+  //       value: 3, // 3 столбца по умолчанию
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'rows',
+  //       name: 'rows',
+  //       type: 'number',
+  //       label: 'Rows',
+  //       min: 1,
+  //       max: 12,
+  //       value: 2, // 2 строки по умолчанию
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'spacing',
+  //       name: 'spacing',
+  //       type: 'number',
+  //       label: 'Spacing',
+  //       min: 0,
+  //       max: 32,
+  //       value: 16,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'cells',
+  //       name: 'cells',
+  //       type: 'number',
+  //       label: 'Number of Cells',
+  //       min: 0,
+  //       value: 6, // 6 ячеек по умолчанию
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'addCell',
+  //       name: 'addCell',
+  //       label: 'Add Cell',
+  //       type: 'button',
+  //       command: 'add-grid-cell'
+  //     },
+  //     {
+  //       id: 'removeCell',
+  //       name: 'removeCell',
+  //       label: 'Remove Cell',
+  //       type: 'button',
+  //       command: 'remove-grid-cell'
+  //     },
+  //     {
+  //       id: 'removeRow',
+  //       name: 'removeRow',
+  //       label: 'Remove Row',
+  //       type: 'button',
+  //       command: 'remove-grid-row'
+  //     }
+  //   ],
+  //   styles: ` .mui-grid-wrapper {
+  //     display: grid;
+  //     grid-template-columns: var(--grid-template-columns, repeat(3, 1fr));
+  //     grid-template-rows: var(--grid-template-rows, repeat(2, 1fr));
+  //     gap: var(--spacing, 16px);
+  //     padding: var(--padding, 16px);
+  //     background-color: #3D3AB899 !important;
+  //     border-radius: 8px;
+  //     min-height: 120px;
+  //     height: var(--grid-height, 240px);
+  //     width: var(--grid-width, 100%);
+  //     box-sizing: border-box;
+  //     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  //     font-family: 'Roboto', sans-serif;
+  //     position: relative; /* Необходимо для ресайзинга */
+  //     overflow: visible !important; /* Гарантируем видимость маркеров */
+  //     z-index: 1; /* Низкий z-index для контейнера */
+  //   }
+  //   .mui-grid-cell {
+  //     background-color: #3D3AB899;
+  //     color: #ffffff;
+  //     padding: 16px;
+  //     border-radius: 4px;
+  //     min-height: 45px;
+  //     min-width: 45px;
+  //     box-sizing: border-box;
+  //     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //     transition: transform 0.2s, box-shadow 0.2s;
+  //     z-index: 1; /* Низкий z-index для ячеек */
+  //   }
+  //   .mui-grid-cell:hover {
+  //     transform: translateY(-2px);
+  //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  //   }
+  //   .gjs-resizer {
+  //     background-color: red !important;
+  //     border: 2px solid yellow !important;
+  //     z-index: 100000 !important; /* Высокий z-index для маркеров */
+  //     width: 16px !important;
+  //     height: 16px !important;
+  //     cursor: move !important; /* Курсор для ресайзинга по ширине и высоте */
+  //     opacity: 1 !important;
+  //     display: block !important;
+  //   }
+  //   @media (max-width: 600px) {
+  //     .mui-grid-wrapper {
+  //       grid-template-columns: repeat(1, 1fr);
+  //     }
+  //   }
+  // `,
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'grid-styles',
+  //         name: 'Grid Styles',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'spacing',
+  //             name: 'Spacing',
+  //             property: 'gap',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'padding',
+  //             name: 'Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16
+  //           },
+  //           {
+  //             id: 'background-color',
+  //             name: 'Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#3D3AB899'
+  //           },
+  //           {
+  //             id: 'border-radius',
+  //             name: 'Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 8
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'grid-layout',
+  //         name: 'Grid Layout',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'justify-items',
+  //             name: 'Justify Items',
+  //             property: 'justify-items',
+  //             type: 'select',
+  //             options: [
+  //               { id: 'start', name: 'Start', value: 'start' },
+  //               { id: 'center', name: 'Center', value: 'center' },
+  //               { id: 'end', name: 'End', value: 'end' },
+  //               { id: 'stretch', name: 'Stretch', value: 'stretch' }
+  //             ],
+  //             default: 'stretch'
+  //           },
+  //           {
+  //             id: 'align-items',
+  //             name: 'Align Items',
+  //             property: 'align-items',
+  //             type: 'select',
+  //             options: [
+  //               { id: 'start', name: 'Start', value: 'start' },
+  //               { id: 'center', name: 'Center', value: 'center' },
+  //               { id: 'end', name: 'End', value: 'end' },
+  //               { id: 'stretch', name: 'Stretch', value: 'stretch' }
+  //             ],
+  //             default: 'stretch'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'cell-styles',
+  //         name: 'Cell Styles',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'cell-background-color',
+  //             name: 'Cell Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#3D3AB899',
+  //             selector: '.mui-grid-cell'
+  //           },
+  //           {
+  //             id: 'cell-padding',
+  //             name: 'Cell Padding',
+  //             property: 'padding',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 16,
+  //             selector: '.mui-grid-cell'
+  //           },
+  //           {
+  //             id: 'cell-border-radius',
+  //             name: 'Cell Border Radius',
+  //             property: 'border-radius',
+  //             type: 'number',
+  //             units: ['px', 'rem'],
+  //             default: 4,
+  //             selector: '.mui-grid-cell'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   script: `
+  //       let cellCounter = 0;
+  //       function updateGrid(model) {
+  //         console.log('updateGrid called:', model.changed);
+  //         const wrapper = model.getEl();
+  //         if (!wrapper) {
+  //           console.error('Wrapper element not found');
+  //           return;
+  //         }
+  //         const columns = parseInt(model.getTrait('columns')?.getValue() || '3');
+  //         const rows = parseInt(model.getTrait('rows')?.getValue() || '2');
+  //         const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+  //         const cells = parseInt(model.getTrait('cells')?.getValue() || '0');
+  //         console.log('Grid config:', { columns, rows, spacing, cells });
+  //         wrapper.style.gridTemplateColumns = \`repeat(\${columns}, 2fr)\`;
+  //         wrapper.style.gridTemplateRows = \`repeat(\${rows}, 3fr)\`;
+  //         wrapper.style.gap = \`\${spacing}px\`;
+  //         const currentCells = model.find('.mui-grid-cell').length;
+  //         console.log('Current cells:', currentCells);
+  //         if (cells > currentCells) {
+  //           for (let i = currentCells; i < cells; i++) {
+  //             cellCounter++;
+  //             model.append({
+  //               type: 'grid-cell',
+  //               tagName: 'div',
+  //               attributes: {
+  //                 class: 'mui-grid-cell',
+  //                 'data-cell-id': \`cell-\${cellCounter}\`
+  //               },
+  //               draggable: false,
+  //               droppable: true,
+  //               editable: true,
+  //               selectable: true
+  //             });
+  //             console.log('Added cell:', cellCounter);
+  //           }
+  //         } else if (cells < currentCells) {
+  //           const cellsToRemove = model.find('.mui-grid-cell').slice(cells);
+  //           cellsToRemove.forEach(cell => cell.remove());
+  //           console.log('Removed cells:', currentCells - cells);
+  //         }
+  //       }
+  //       function addGridCell({ component, editor }) {
+  //         console.log('add-grid-cell command triggered');
+  //         if (!component || component.get('type') !== 'grid') {
+  //           editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //           return;
+  //         }
+  //         const cellsTrait = component.getTrait('cells');
+  //         const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //         cellsTrait.setValue(currentCells + 1);
+  //         console.log('Incremented cells to:', currentCells + 1);
+  //         updateGrid(component);
+  //         editor.Modal.open({ title: 'Success', content: 'Cell added successfully!' });
+  //       }
+  //       function removeGridCell({ component, editor }) {
+  //         console.log('remove-grid-cell command triggered');
+  //         if (!component || component.get('type') !== 'grid') {
+  //           editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //           return;
+  //         }
+  //         const cellsTrait = component.getTrait('cells');
+  //         const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //         if (currentCells === 0) {
+  //           editor.Modal.open({ title: 'Warning', content: 'No cells to remove.' });
+  //           return;
+  //         }
+  //         cellsTrait.setValue(currentCells - 1);
+  //         console.log('Decremented cells to:', currentCells - 1);
+  //         updateGrid(component);
+  //         editor.Modal.open({ title: 'Success', content: 'Cell removed successfully!' });
+  //       }
+  //       editor.Components.addType('grid-cell', {
+  //         model: {
+  //           defaults: {
+  //             type: 'grid-cell',
+  //             tagName: 'div',
+  //             attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
+  //             draggable: false,
+  //             droppable: true,
+  //             editable: true,
+  //             selectable: true
+  //           }
+  //         }
+  //       });
+  //       editor.Commands.add('add-grid-cell', {
+  //         run: (editor, sender, options = {}) => {
+  //           const component = options.component || editor.getSelected();
+  //           addGridCell({ component, editor });
+  //         }
+  //       });
+  //       editor.Commands.add('remove-grid-cell', {
+  //         run: (editor, sender, options = {}) => {
+  //           const component = options.component || editor.getSelected();
+  //           removeGridCell({ component, editor });
+  //         }
+  //       });
+  //       if (model && model.getEl()) {
+  //         console.log('Initial updateGrid call');
+  //         updateGrid(model);
+  //       }
+  //       model.on('change:columns change:rows change:spacing change:cells', () => {
+  //         console.log('Trait changed, updating grid');
+  //         updateGrid(model);
+  //       });
+  //     `
+  //   //   script: `
+  //   //   let cellCounter = 6; // Начинаем с 6, так как 6 ячеек по умолчанию
+  //   //   function updateGrid(model) {
+  //   //     console.log('updateGrid called:', model.changed);
+  //   //     const wrapper = model.getEl();
+  //   //     if (!wrapper) {
+  //   //       console.error('Wrapper element not found');
+  //   //       return;
+  //   //     }
+  //   //     const columns = parseInt(model.getTrait('columns')?.getValue() || '3');
+  //   //     const rows = parseInt(model.getTrait('rows')?.getValue() || '2');
+  //   //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+  //   //     let cells = parseInt(model.getTrait('cells')?.getValue() || '6');
+  //   //     console.log('Grid config:', { columns, rows, spacing, cells });
+  //   //     wrapper.style.gridTemplateColumns = \`repeat(\${columns}, 1fr)\`;
+  //   //     wrapper.style.gridTemplateRows =tsk:0.1s ease-in-out;
+  //   //     wrapper.style.gap = \`\${spacing}px\`;
+  //   //     wrapper.style.width = model.getAttributes()['data-grid-width'] || '100%';
+  //   //     wrapper.style.height = model.getAttributes()['data-grid-height'] || '240px';
+  //   //     const currentCells = model.find('.mui-grid-cell').length;
+  //   //     console.log('Current cells:', currentCells);
+  //   //     if (cells > currentCells) {
+  //   //       for (let i = currentCells; i < cells; i++) {
+  //   //         cellCounter++;
+  //   //         model.append({
+  //   //           type: 'grid-cell',
+  //   //           tagName: 'div',
+  //   //           attributes: {
+  //   //             class: 'mui-grid-cell',
+  //   //             'data-cell-id': \`cell-\${cellCounter}\`
+  //   //           },
+  //   //           draggable: true,
+  //   //           droppable: true,
+  //   //           editable: true,
+  //   //           selectable: true
+  //   //         });
+  //   //         console.log('Added cell:', cellCounter);
+  //   //       }
+  //   //     } else if (cells < currentCells) {
+  //   //       const cellsToRemove = model.find('.mui-grid-cell').slice(cells);
+  //   //       cellsToRemove.forEach(cell => cell.remove());
+  //   //       console.log('Removed cells:', currentCells - cells);
+  //   //     }
+  //   //   }
+  //   //   function addGridCell({ component, editor }) {
+  //   //     console.log('add-grid-cell command triggered');
+  //   //     if (!component || component.get('type') !== 'grid') {
+  //   //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //   //       return;
+  //   //     }
+  //   //     const cellsTrait = component.getTrait('cells');
+  //   //     const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //   //     cellsTrait.setValue(currentCells + 1);
+  //   //     console.log('Incremented cells to:', currentCells + 1);
+  //   //     updateGrid(component);
+  //   //     editor.Modal.open({ title: 'Success', content: 'Cell added successfully!' });
+  //   //   }
+  //   //   function removeGridCell({ component, editor }) {
+  //   //     console.log('remove-grid-cell command triggered');
+  //   //     if (!component || component.get('type') !== 'grid') {
+  //   //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //   //       return;
+  //   //     }
+  //   //     const cellsTrait = component.getTrait('cells');
+  //   //     const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //   //     if (currentCells === 0) {
+  //   //       editor.Modal.open({ title: 'Warning', content: 'No cells to remove.' });
+  //   //       return;
+  //   //     }
+  //   //     cellsTrait.setValue(currentCells - 1);
+  //   //     console.log('Decremented cells to:', currentCells - 1);
+  //   //     updateGrid(component);
+  //   //     editor.Modal.open({ title: 'Success', content: 'Cell removed successfully!' });
+  //   //   }
+  //   //   function removeGridRow({ component, editor }) {
+  //   //     console.log('remove-grid-row command triggered');
+  //   //     if (!component || component.get('type') !== 'grid') {
+  //   //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //   //       return;
+  //   //     }
+  //   //     const rowsTrait = component.getTrait('rows');
+  //   //     const currentRows = parseInt(rowsTrait.getValue() || '2');
+  //   //     if (currentRows <= 1) {
+  //   //       editor.Modal.open({ title: 'Warning', content: 'At least one row is required.' });
+  //   //       return;
+  //   //     }
+  //   //     rowsTrait.setValue(currentRows - 1);
+  //   //     console.log('Decremented rows to:', currentRows - 1);
+  //   //     updateGrid(component);
+  //   //     editor.Modal.open({ title: 'Success', content: 'Row removed successfully!' });
+  //   //   }
+  //   //   editor.Components.addType('grid-cell', {
+  //   //     model: {
+  //   //       defaults: {
+  //   //         type: 'grid-cell',
+  //   //         tagName: 'div',
+  //   //         attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
+  //   //         draggable: true,
+  //   //         droppable: true,
+  //   //         editable: true,
+  //   //         selectable: true
+  //   //       }
+  //   //     }
+  //   //   });
+  //   //   editor.Commands.add('add-grid-cell', {
+  //   //     run: (editor, sender, options = {}) => {
+  //   //       const component = options.component || editor.getSelected();
+  //   //       addGridCell({ component, editor });
+  //   //     }
+  //   //   });
+  //   //   editor.Commands.add('remove-grid-cell', {
+  //   //     run: (editor, sender, options = {}) => {
+  //   //       const component = options.component || editor.getSelected();
+  //   //       removeGridCell({ component, editor });
+  //   //     }
+  //   //   });
+  //   //   editor.Commands.add('remove-grid-row', {
+  //   //     run: (editor, sender, options = {}) => {
+  //   //       const component = options.component || editor.getSelected();
+  //   //       removeGridRow({ component, editor });
+  //   //     }
+  //   //   });
+  //   //   if (model && model.getEl()) {
+  //   //     console.log('Grid component initialized:', model);
+  //   //     console.log('Resizable config:', model.get('resizable'));
+  //   //     updateGrid(model);
+  //   //   }
+  //   //   model.on('change:columns change:rows change:spacing change:cells', () => {
+  //   //     console.log('Trait changed, updating grid');
+  //   //     updateGrid(model);
+  //   //   });
+  //   //   model.on('change:attributes', () => {
+  //   //     console.log('Attributes changed, updating grid dimensions');
+  //   //     const wrapper = model.getEl();
+  //   //     if (wrapper) {
+  //   //       const width = model.getAttributes()['data-grid-width'] || '100%';
+  //   //       const height = model.getAttributes()['data-grid-height'] || '240px';
+  //   //       wrapper.style.width = width;
+  //   //       wrapper.style.height = height;
+  //   //       console.log('Updated grid dimensions:', { width, height });
+  //   //     }
+  //   //   });
+  //   // `
+  // },
+  //   {
+  //     id: 'grid',
+  //     type: 'grid',
+  //     label: 'Grid',
+  //     category: 'Templates',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: {
+  //         class: 'mui-grid-wrapper',
+  //         'data-component-id': 'grid'
+  //       },
+  //       components: [],
+  //       droppable: true,
+  //       editable: true,
+  //       selectable: true
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path fill-rule="evenodd" clip-rule="evenodd" d="M15.6 21.6H21.6V15.6H15.6V21.6ZM13.2 24H24V13.2H13.2V24ZM2.4 21.6H8.4V15.6H2.4V21.6ZM0 24H10.8V13.2H0V24ZM15.6 8.4H21.6V2.4H15.6V8.4ZM13.2 10.8H24V0H13.2V10.8ZM2.4 8.4H8.4V2.4H2.4V8.4ZM0 10.8H10.8V0H0V10.8Z" fill="white"/>
+  // </svg>
+  // `,
+  //     traits: [
+  //       {
+  //         id: 'columns',
+  //         name: 'columns',
+  //         type: 'number',
+  //         label: 'Columns',
+  //         min: 1,
+  //         max: 12,
+  //         value: 2,
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'rows',
+  //         name: 'rows',
+  //         type: 'number',
+  //         label: 'Rows',
+  //         min: 1,
+  //         max: 12,
+  //         value: 2,
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'spacing',
+  //         name: 'spacing',
+  //         type: 'number',
+  //         label: 'Spacing',
+  //         min: 0,
+  //         max: 32,
+  //         value: 16,
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'cells',
+  //         name: 'cells',
+  //         type: 'number',
+  //         label: 'Number of Cells',
+  //         min: 0,
+  //         value: 0,
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'addCell',
+  //         name: 'addCell',
+  //         label: 'Add Cell',
+  //         type: 'button',
+  //         command: 'add-grid-cell'
+  //       },
+  //       {
+  //         id: 'removeCell',
+  //         name: 'removeCell',
+  //         label: 'Remove Cell',
+  //         type: 'button',
+  //         command: 'remove-grid-cell'
+  //       },
+  //       {
+  //         id: 'removeRow',
+  //         name: 'removeRow',
+  //         label: 'Remove Row',
+  //         type: 'button',
+  //         command: 'remove-grid-row'
+  //       }
+  //     ],
+  //     styles: `
+  //       .mui-grid-wrapper {
+  //         display: grid;
+  //         grid-template-columns: var(--grid-template-columns, repeat(2, 1fr));
+  //         grid-template-rows: var(--grid-template-rows, repeat(2, 1fr));
+  //         gap: var(--spacing, 16px);
+  //         padding: var(--padding, 16px);
+  //         background-color: #3D3AB899 !important;
+  //         border-radius: 8px;
+  //         min-height: 120px;
+  //         width: 100%;
+  //         box-sizing: border-box;
+  //         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  //         font-family: 'Roboto', sans-serif;
+  //       }
+  //       .mui-grid-cell {
+  //         background-color: #3D3AB899;
+  //         color: #ffffff;
+  //         padding: 16px;
+  //         border-radius: 4px;
+  //         min-height: 45px;
+  //         min-width:45px;
+  //         box-sizing: border-box;
+  //         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //         transition: transform 0.2s, box-shadow 0.2s;
+  //       }
+  //       .mui-grid-cell:hover {
+  //         transform: translateY(-2px);
+  //         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  //       }
+  //       @media (max-width: 600px) {
+  //         .mui-grid-wrapper {
+  //           grid-template-columns: repeat(1, 1fr);
+  //         }
+  //       }
+  //     `,
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'grid-styles',
+  //           name: 'Grid Styles',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'spacing',
+  //               name: 'Spacing',
+  //               property: 'gap',
+  //               type: 'number',
+  //               units: ['px', 'rem'],
+  //               default: 16
+  //             },
+  //             {
+  //               id: 'padding',
+  //               name: 'Padding',
+  //               property: 'padding',
+  //               type: 'number',
+  //               units: ['px', 'rem'],
+  //               default: 16
+  //             },
+  //             {
+  //               id: 'background-color',
+  //               name: 'Background Color',
+  //               property: 'background-color',
+  //               type: 'color',
+  //               default: '#3D3AB899'
+  //             },
+  //             {
+  //               id: 'border-radius',
+  //               name: 'Border Radius',
+  //               property: 'border-radius',
+  //               type: 'number',
+  //               units: ['px', 'rem'],
+  //               default: 8
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'grid-layout',
+  //           name: 'Grid Layout',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'justify-items',
+  //               name: 'Justify Items',
+  //               property: 'justify-items',
+  //               type: 'select',
+  //               options: [
+  //                 { id: 'start', name: 'Start', value: 'start' },
+  //                 { id: 'center', name: 'Center', value: 'center' },
+  //                 { id: 'end', name: 'End', value: 'end' },
+  //                 { id: 'stretch', name: 'Stretch', value: 'stretch' }
+  //               ],
+  //               default: 'stretch'
+  //             },
+  //             {
+  //               id: 'align-items',
+  //               name: 'Align Items',
+  //               property: 'align-items',
+  //               type: 'select',
+  //               options: [
+  //                 { id: 'start', name: 'Start', value: 'start' },
+  //                 { id: 'center', name: 'Center', value: 'center' },
+  //                 { id: 'end', name: 'End', value: 'end' },
+  //                 { id: 'stretch', name: 'Stretch', value: 'stretch' }
+  //               ],
+  //               default: 'stretch'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'cell-styles',
+  //           name: 'Cell Styles',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'cell-background-color',
+  //               name: 'Cell Background Color',
+  //               property: 'background-color',
+  //               type: 'color',
+  //               default: '#3D3AB899',
+  //               selector: '.mui-grid-cell'
+  //             },
+  //             {
+  //               id: 'cell-padding',
+  //               name: 'Cell Padding',
+  //               property: 'padding',
+  //               type: 'number',
+  //               units: ['px', 'rem'],
+  //               default: 16,
+  //               selector: '.mui-grid-cell'
+  //             },
+  //             {
+  //               id: 'cell-border-radius',
+  //               name: 'Cell Border Radius',
+  //               property: 'border-radius',
+  //               type: 'number',
+  //               units: ['px', 'rem'],
+  //               default: 4,
+  //               selector: '.mui-grid-cell'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+  // script: `
+  //   let cellCounter = 0;
+  //   function updateGrid(model) {
+  //     console.log('updateGrid called:', model.changed);
+  //     const wrapper = model.getEl();
+  //     if (!wrapper) {
+  //       console.error('Wrapper element not found');
+  //       return;
+  //     }
+  //     const columns = parseInt(model.getTrait('columns')?.getValue() || '2');
+  //     const rows = parseInt(model.getTrait('rows')?.getValue() || '2');
+  //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
+  //     const cells = parseInt(model.getTrait('cells')?.getValue() || '0');
+  //     console.log('Grid config:', { columns, rows, spacing, cells });
+  //     wrapper.style.gridTemplateColumns = \`repeat(\${columns}, 1fr)\`;
+  //     wrapper.style.gridTemplateRows = \`repeat(\${rows}, 1fr)\`;
+  //     wrapper.style.gap = \`\${spacing}px\`;
+  //     const currentCells = model.find('.mui-grid-cell').length;
+  //     console.log('Current cells:', currentCells);
+  //     if (cells > currentCells) {
+  //       for (let i = currentCells; i < cells; i++) {
+  //         cellCounter++;
+  //         model.append({
+  //           type: 'grid-cell',
+  //           tagName: 'div',
+  //           attributes: {
+  //             class: 'mui-grid-cell',
+  //             'data-cell-id': \`cell-\${cellCounter}\`
+  //           },
+  //           draggable: true,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true
+  //         });
+  //         console.log('Added cell:', cellCounter);
+  //       }
+  //     } else if (cells < currentCells) {
+  //       const cellsToRemove = model.find('.mui-grid-cell').slice(cells);
+  //       cellsToRemove.forEach(cell => cell.remove());
+  //       console.log('Removed cells:', currentCells - cells);
+  //     }
+  //   }
+  //   function addGridCell({ component, editor }) {
+  //     console.log('add-grid-cell command triggered');
+  //     if (!component || component.get('type') !== 'grid') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //       return;
+  //     }
+  //     const cellsTrait = component.getTrait('cells');
+  //     const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //     cellsTrait.setValue(currentCells + 1);
+  //     console.log('Incremented cells to:', currentCells + 1);
+  //     updateGrid(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Cell added successfully!' });
+  //   }
+  //   function removeGridCell({ component, editor }) {
+  //     console.log('remove-grid-cell command triggered');
+  //     if (!component || component.get('type') !== 'grid') {
+  //       editor.Modal.open({ title: 'Error', content: 'Please select a Grid component.' });
+  //       return;
+  //     }
+  //     const cellsTrait = component.getTrait('cells');
+  //     const currentCells = parseInt(cellsTrait.getValue() || '0');
+  //     if (currentCells === 0) {
+  //       editor.Modal.open({ title: 'Warning', content: 'No cells to remove.' });
+  //       return;
+  //     }
+  //     cellsTrait.setValue(currentCells - 1);
+  //     console.log('Decremented cells to:', currentCells - 1);
+  //     updateGrid(component);
+  //     editor.Modal.open({ title: 'Success', content: 'Cell removed successfully!' });
+  //   }
+  //   editor.Components.addType('grid-cell', {
+  //     model: {
+  //       defaults: {
+  //         type: 'grid-cell',
+  //         tagName: 'div',
+  //         attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true
+  //       }
+  //     }
+  //   });
+  //   editor.Commands.add('add-grid-cell', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       addGridCell({ component, editor });
+  //     }
+  //   });
+  //   editor.Commands.add('remove-grid-cell', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       removeGridCell({ component, editor });
+  //     }
+  //   });
+  //   if (model && model.getEl()) {
+  //     console.log('Initial updateGrid call');
+  //     updateGrid(model);
+  //   }
+  //   model.on('change:columns change:rows change:spacing change:cells', () => {
+  //     console.log('Trait changed, updating grid');
+  //     updateGrid(model);
+  //   });
+  // `
+  //   },
   // Button Component
   {
     id: 'button',
