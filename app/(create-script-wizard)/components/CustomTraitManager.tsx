@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { createPortal } from 'react-dom'; // Добавлен импорт для Portal
+import { createPortal } from 'react-dom';
 import { Editor, Trait } from 'grapesjs';
 import TextField from '@mui/material/TextField';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { iconsStore } from '@/src/helpers/getIconsHelper';
 import * as AllIcons from '../../../public/icons/flowchartBlock';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { Box, InputAdornment, Select, MenuItem } from '@mui/material';
 
 interface CustomTraitManagerProps {
   traits: Trait[];
@@ -45,18 +46,108 @@ const accordionIcon = (
 export default function CustomTraitManager({
   traits
 }: CustomTraitManagerProps) {
-  const handleUnitChange = (trait: Trait, value: string, unit: string) => {
-    const newValue = `${value}${unit}`;
-    console.log(`Setting trait ${trait.getName()} to:`, newValue);
-    trait.setValue(newValue);
+  const parseUnitValue = (value: string) => {
+    if (!value || typeof value !== 'string')
+      return { numericValue: '', unitValue: 'px' };
+    if (value === 'auto') return { numericValue: '', unitValue: 'auto' };
+    const match = value.match(/^(\d*\.?\d+)([a-zA-Z%]*)$/);
+    if (!match) return { numericValue: value, unitValue: 'px' };
+    const [, numericValue, unitValue] = match;
+    return { numericValue, unitValue: unitValue || 'px' };
   };
+
+  const handleNumberCycle = (trait: Trait, direction: 'up' | 'down') => {
+    const step = 1;
+    const currentValue = parseFloat(trait.getValue()) || 0;
+    const min = trait.attributes.min ?? -Infinity;
+    const max = trait.attributes.max ?? Infinity;
+    let newValue =
+      direction === 'up' ? currentValue + step : currentValue - step;
+    newValue = Math.max(min, Math.min(max, newValue));
+    console.log(`Number cycle: ${trait.getName()} ${direction} to ${newValue}`);
+    handleTraitChange(trait, newValue.toString());
+  };
+
+  const [traitStates, setTraitStates] = useState<{
+    [key: string]: { value: string; unit: string };
+  }>({});
+
+  const handleNumberChange = (
+    trait: Trait,
+    ev: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const traitName = trait.getName();
+    const newValue = ev.target.value;
+    setTraitStates((prev) => ({
+      ...prev,
+      [traitName]: {
+        ...prev[traitName],
+        value: newValue,
+        unit: newValue === '' ? 'auto' : prev[traitName]?.unit || 'px'
+      }
+    }));
+    if (newValue === '') {
+      handleTraitChange(trait, 'auto');
+    } else if (traitStates[traitName]?.unit === 'auto') {
+      handleTraitChange(trait, 'auto');
+    } else {
+      handleTraitChange(
+        trait,
+        newValue + (traitStates[traitName]?.unit || 'px')
+      );
+    }
+  };
+
+  const handleUnitChange = (
+    trait: Trait,
+    ev: React.ChangeEvent<{ value: unknown }>
+  ) => {
+    const traitName = trait.getName();
+    const newUnit = ev.target.value as string;
+    setTraitStates((prev) => ({
+      ...prev,
+      [traitName]: {
+        ...prev[traitName],
+        unit: newUnit,
+        value: newUnit === 'auto' ? '' : prev[traitName]?.value || '0'
+      }
+    }));
+    if (newUnit === 'auto') {
+      handleTraitChange(trait, 'auto');
+    } else if (traitStates[traitName]?.value) {
+      handleTraitChange(trait, traitStates[traitName].value + newUnit);
+    } else {
+      handleTraitChange(trait, '0' + newUnit);
+    }
+  };
+
+  const handleUnitCycle = (trait: Trait, direction: 'up' | 'down') => {
+    const traitName = trait.getName();
+    const step = 1;
+    const currentValue = parseFloat(traitStates[traitName]?.value) || 0;
+    let newValue =
+      direction === 'up' ? currentValue + step : currentValue - step;
+    setTraitStates((prev) => ({
+      ...prev,
+      [traitName]: {
+        ...prev[traitName],
+        value: newValue.toString()
+      }
+    }));
+    if (traitStates[traitName]?.unit === 'auto') {
+      handleTraitChange(trait, 'auto');
+    } else {
+      handleTraitChange(
+        trait,
+        newValue + (traitStates[traitName]?.unit || 'px')
+      );
+    }
+  };
+
   const handleTraitChange = (trait: Trait, value: string | boolean) => {
     console.log(`Setting trait ${trait.getName()} to:`, value);
     trait.setValue(value);
   };
-
-  const [editor, setEditor] = React.useState<Editor | null>(null);
-  const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
 
   const handleFileChange = (
     trait: Trait,
@@ -143,6 +234,9 @@ export default function CustomTraitManager({
       }, 100);
     }
   };
+
+  const [editor, setEditor] = React.useState<Editor | null>(null);
+  const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
 
   React.useEffect(() => {
     const editor = (window as any).editor as Editor;
@@ -261,7 +355,7 @@ export default function CustomTraitManager({
                   const name = trait.getName();
                   const label = trait.getLabel();
                   const value = trait.getValue();
-                  const hasUnits = trait.attributes.hasUnits;
+                  const hasUnits = !!trait.attributes.units;
                   const units = trait.attributes.units || [
                     'px',
                     '%',
@@ -273,100 +367,207 @@ export default function CustomTraitManager({
                   const isRemoveTrait =
                     name.startsWith('remove-row-') || name === 'remove-point';
 
-                  let numericValue = '';
-                  let unitValue = '';
-                  if (hasUnits && typeof value === 'string') {
-                    const match = value.match(/^(-?\d*\.?\d+)([a-z%]+)?$/i);
-                    if (match) {
-                      numericValue = match[1];
-                      unitValue = match[2] || units[0];
-                    } else {
-                      numericValue = value || '';
-                      unitValue = units[0];
-                    }
-                  } else {
-                    numericValue = value || '';
-                  }
+                  const { numericValue, unitValue } = hasUnits
+                    ? parseUnitValue(value)
+                    : { numericValue: value || '', unitValue: '' };
+
+                  console.log('Trait:', {
+                    name,
+                    type,
+                    hasUnits,
+                    units,
+                    value,
+                    numericValue,
+                    unitValue
+                  });
 
                   switch (type) {
                     case 'number':
                       if (hasUnits) {
+                        const traitName = trait.getName();
+                        const currentValue =
+                          traitStates[traitName]?.value || numericValue;
+                        const currentUnit =
+                          traitStates[traitName]?.unit || unitValue || 'px';
+
+                        // Инициализация состояния для нового трейта
+                        if (!traitStates[traitName]) {
+                          setTraitStates((prev) => ({
+                            ...prev,
+                            [traitName]: {
+                              value: numericValue,
+                              unit: unitValue || 'px'
+                            }
+                          }));
+                        }
+
                         return (
                           <div
                             key={name}
-                            className='w-full mb-2 flex items-end gap-2'
+                            className='w-full mb-2'
                           >
-                            <div className='flex-1'>
-                              <label
-                                className={cx(
-                                  'block capitalize mb-[11px] text-sm',
-                                  MAIN_TXT_COLOR
-                                )}
-                                style={{ fontSize: '14px' }}
-                              >
-                                {label}
-                              </label>
-                              <TextField
-                                fullWidth
-                                type='number'
-                                value={numericValue}
-                                onChange={(e) =>
-                                  handleUnitChange(
-                                    trait,
-                                    e.target.value,
-                                    unitValue
-                                  )
-                                }
-                                sx={{
+                            <label
+                              className={cx(
+                                'block capitalize mb-[11px] text-sm',
+                                MAIN_TXT_COLOR
+                              )}
+                              style={{ fontSize: '14px' }}
+                            >
+                              {label}
+                            </label>
+                            <TextField
+                              type='number'
+                              value={currentValue}
+                              onChange={(e) => handleNumberChange(trait, e)}
+                              style={{
+                                background: 'rgba(255, 255, 255, 0.1)',
+                                borderRadius: '6px',
+                                border: 'none'
+                              }}
+                              size='small'
+                              fullWidth
+                              sx={{
+                                background: 'rgba(255, 255, 255, 0.1)',
+                                '& .MuiOutlinedInput-root': {
+                                  border: 'none',
+                                  borderRadius: '6px',
                                   height: '34px',
-                                  '& .MuiInputBase-root': {
-                                    height: '34px',
-                                    color: '#fff',
-                                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                    borderRadius: '4px',
-                                    border: 'none'
-                                  },
-                                  '& .MuiInputBase-input': {
-                                    height: '34px',
+                                  '& input': {
+                                    border: 'none',
                                     padding: '0 14px',
-                                    boxSizing: 'border-box',
+                                    height: '34px'
+                                  },
+                                  '& fieldset': {
                                     border: 'none'
                                   },
-                                  '& .MuiOutlinedInput-notchedOutline': {
+                                  '&:hover fieldset': {
                                     border: 'none'
                                   },
-                                  '&:hover .MuiOutlinedInput-notchedOutline': {
+                                  '&.Mui-focused fieldset': {
                                     border: 'none'
-                                  },
-                                  '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                    {
-                                      border: 'none'
-                                    }
-                                }}
-                              />
-                            </div>
-                            <CustomSelect
-                              maxWidth='100%'
-                              options={units.map((unit: string) => ({
-                                value: unit,
-                                label: unit
-                              }))}
-                              activeOption={
-                                unitValue
-                                  ? { value: unitValue, label: unitValue }
-                                  : undefined
-                              }
-                              onChange={(option) =>
-                                handleUnitChange(
-                                  trait,
-                                  numericValue,
-                                  option.value
+                                  }
+                                }
+                              }}
+                              InputProps={{
+                                endAdornment: (
+                                  <InputAdornment
+                                    position='end'
+                                    sx={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      textAlign: 'center'
+                                    }}
+                                  >
+                                    <Select
+                                      value={currentUnit}
+                                      onChange={(e) =>
+                                        handleUnitChange(trait, e)
+                                      }
+                                      variant='standard'
+                                      disableUnderline
+                                      sx={{
+                                        '& .MuiSelect-select': {
+                                          fontSize: '8px',
+                                          border:
+                                            '1px solid rgba(255, 255, 255, 0.15)',
+                                          borderRadius: '6px',
+                                          width: '24px',
+                                          height: '24px',
+                                          display: 'flex',
+                                          alignItems: 'center',
+                                          justifyContent: 'center !important',
+                                          padding: '0 !important',
+                                          margin: '0 !important',
+                                          boxSizing: 'border-box',
+                                          textAlign: 'center !important',
+                                          lineHeight: '24px',
+                                          overflow: 'hidden'
+                                        },
+                                        '& .MuiSelect-icon': {
+                                          display: 'none'
+                                        },
+                                        '& .MuiSelect-select.Mui-focused': {
+                                          width: '24px',
+                                          height: '24px',
+                                          border:
+                                            '1px solid rgba(255, 255, 255, 0.15)',
+                                          borderRadius: '6px',
+                                          padding: '0 !important',
+                                          margin: '0 !important',
+                                          lineHeight: '24px'
+                                        },
+                                        width: '24px',
+                                        height: '24px',
+                                        minWidth: '24px'
+                                      }}
+                                    >
+                                      {units.map((unit: string) => (
+                                        <MenuItem
+                                          key={unit}
+                                          value={unit}
+                                          sx={{
+                                            fontSize: '10px',
+                                            width: 'auto',
+                                            minHeight: '24px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            textAlign: 'center'
+                                          }}
+                                        >
+                                          {unit}
+                                        </MenuItem>
+                                      ))}
+                                    </Select>
+                                    <Box
+                                      sx={{
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        ml: '4px'
+                                      }}
+                                    >
+                                      <svg
+                                        width='12'
+                                        height='12'
+                                        viewBox='0 0 12 12'
+                                        fill='none'
+                                        xmlns='http://www.w3.org/2000/svg'
+                                        style={{ cursor: 'pointer' }}
+                                        onClick={() =>
+                                          handleUnitCycle(trait, 'up')
+                                        }
+                                      >
+                                        <path
+                                          d='M8.5 7L6 4.5L3.5 7'
+                                          stroke='rgba(255, 255, 255, 0.5)'
+                                          strokeWidth='2'
+                                          strokeLinecap='round'
+                                          strokeLinejoin='round'
+                                        />
+                                      </svg>
+                                      <svg
+                                        width='12'
+                                        height='12'
+                                        viewBox='0 0 12 12'
+                                        fill='none'
+                                        xmlns='http://www.w3.org/2000/svg'
+                                        style={{ cursor: 'pointer' }}
+                                        onClick={() =>
+                                          handleUnitCycle(trait, 'down')
+                                        }
+                                      >
+                                        <path
+                                          d='M3.5 5L6 7.5L8.5 5'
+                                          stroke='rgba(255, 255, 255, 0.5)'
+                                          strokeWidth='2'
+                                          strokeLinecap='round'
+                                          strokeLinejoin='round'
+                                        />
+                                      </svg>
+                                    </Box>
+                                  </InputAdornment>
                                 )
-                              }
-                              placeholder={unitValue || units[0]}
-                              size='sm'
-                              color='secondary'
-                              truncateLength={10}
+                              }}
                             />
                           </div>
                         );
@@ -393,17 +594,17 @@ export default function CustomTraitManager({
                               handleTraitChange(trait, e.target.value)
                             }
                             sx={{
-                              height: '34px',
+                              background: 'rgba(255, 255, 255, 0.1)',
                               '& .MuiInputBase-root': {
+                                borderRadius: '6px !important',
                                 height: '34px',
                                 color: '#fff',
-                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '4px',
+                                background: 'rgba(255, 255, 255, 0.1)',
                                 border: 'none'
                               },
                               '& .MuiInputBase-input': {
-                                height: '34px',
                                 padding: '0 14px',
+                                height: '34px',
                                 boxSizing: 'border-box',
                                 border: 'none'
                               },
@@ -417,6 +618,65 @@ export default function CustomTraitManager({
                                 {
                                   border: 'none'
                                 }
+                            }}
+                            InputProps={{
+                              endAdornment: (
+                                <InputAdornment
+                                  position='end'
+                                  sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    textAlign: 'center'
+                                  }}
+                                >
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      ml: '4px'
+                                    }}
+                                  >
+                                    <svg
+                                      width='12'
+                                      height='12'
+                                      viewBox='0 0 12 12'
+                                      fill='none'
+                                      xmlns='http://www.w3.org/2000/svg'
+                                      style={{ cursor: 'pointer' }}
+                                      onClick={() =>
+                                        handleNumberCycle(trait, 'up')
+                                      }
+                                    >
+                                      <path
+                                        d='M8.5 7L6 4.5L3.5 7'
+                                        stroke='rgba(255, 255, 255, 0.5)'
+                                        strokeWidth='2'
+                                        strokeLinecap='round'
+                                        strokeLinejoin='round'
+                                      />
+                                    </svg>
+                                    <svg
+                                      width='12'
+                                      height='12'
+                                      viewBox='0 0 12 12'
+                                      fill='none'
+                                      xmlns='http://www.w3.org/2000/svg'
+                                      style={{ cursor: 'pointer' }}
+                                      onClick={() =>
+                                        handleNumberCycle(trait, 'down')
+                                      }
+                                    >
+                                      <path
+                                        d='M3.5 5L6 7.5L8.5 5'
+                                        stroke='rgba(255, 255, 255, 0.5)'
+                                        strokeWidth='2'
+                                        strokeLinecap='round'
+                                        strokeLinejoin='round'
+                                      />
+                                    </svg>
+                                  </Box>
+                                </InputAdornment>
+                              )
                             }}
                           />
                         </div>
@@ -447,7 +707,7 @@ export default function CustomTraitManager({
                               '& .MuiInputBase-root': {
                                 height: '34px',
                                 color: '#fff',
-                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                background: 'rgba(255, 255, 255, 0.1)',
                                 borderRadius: '6px',
                                 border: 'none'
                               },
@@ -471,58 +731,88 @@ export default function CustomTraitManager({
                           />
                         </div>
                       );
-                    case 'number':
-                      return (
-                        <div
-                          key={name}
-                          className='w-full mb-2'
-                        >
-                          <label
-                            className={cx(
-                              'block capitalize mb-[11px] text-sm',
-                              MAIN_TXT_COLOR
-                            )}
-                            style={{ fontSize: '14px' }}
-                          >
-                            {label}
-                          </label>
-                          <TextField
-                            fullWidth
-                            type='number'
-                            value={value || ''}
-                            onChange={(e) =>
-                              handleTraitChange(trait, e.target.value)
-                            }
-                            sx={{
-                              height: '34px',
-                              '& .MuiInputBase-root': {
-                                height: '34px',
-                                color: '#fff',
-                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '4px',
-                                border: 'none'
-                              },
-                              '& .MuiInputBase-input': {
-                                height: '34px',
-                                padding: '0 14px',
-                                boxSizing: 'border-box',
-                                border: 'none'
-                              },
-                              '& .MuiOutlinedInput-notchedOutline': {
-                                border: 'none'
-                              },
-                              '&:hover .MuiOutlinedInput-notchedOutline': {
-                                border: 'none'
-                              },
-                              '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                {
-                                  border: 'none'
-                                }
-                            }}
-                          />
-                        </div>
-                      );
+                    // case 'select':
+                    //   return (
+                    //     <div
+                    //       key={name}
+                    //       className='w-full mb-2'
+                    //     >
+                    //       <label
+                    //         className={cx(
+                    //           'block capitalize mb-[11px] text-sm',
+                    //           MAIN_TXT_COLOR
+                    //         )}
+                    //         style={{ fontSize: '14px' }}
+                    //       >
+                    //         {label}
+                    //       </label>
+                    //       <CustomSelect
+                    //         maxWidth='100%'
+                    //         options={trait.getOptions().map((option: any) => ({
+                    //           value: option.value || option.id,
+                    //           label: option.name || option.label
+                    //         }))}
+                    //         activeOption={
+                    //           value ? { value, label: value } : undefined
+                    //         }
+                    //         onChange={(option) =>
+                    //           handleTraitChange(trait, option.value)
+                    //         }
+                    //         placeholder={value}
+                    //         size='sm'
+                    //         color='secondary'
+                    //         truncateLength={20}
+                    //       />
+                    //     </div>
+                    //   );
+
                     case 'select':
+                      if (name === 'minMax') {
+                        return (
+                          <div
+                            key={name}
+                            className='w-full mb-2'
+                          >
+                            <label
+                              className={cx(
+                                'block capitalize mb-[11px] text-sm',
+                                MAIN_TXT_COLOR
+                              )}
+                              style={{ fontSize: '14px' }}
+                            >
+                              {label}
+                            </label>
+                            <div className='flex gap-2'>
+                              {trait.getOptions().map((option: any) => (
+                                <button
+                                  key={option.id}
+                                  onClick={() =>
+                                    handleTraitChange(trait, option.value)
+                                  }
+                                  style={{
+                                    width: '153px',
+                                    height: '34px',
+                                    borderRadius: '6px',
+                                    backgroundColor:
+                                      value === option.value
+                                        ? '#4170FF'
+                                        : 'rgba(255, 255, 255, 0.1)',
+                                    color: '#fff',
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontSize: '14px'
+                                  }}
+                                >
+                                  {option.name}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      }
                       return (
                         <div
                           key={name}
@@ -778,6 +1068,7 @@ export default function CustomTraitManager({
                                         };
                                       } else {
                                         newItems[index] = e.target.value;
+                                        ascended;
                                       }
                                       handleTraitChange(
                                         trait,
@@ -790,7 +1081,7 @@ export default function CustomTraitManager({
                                         height: '34px',
                                         color: '#fff',
                                         backgroundColor:
-                                          'rgba(255, 255, 255, 0.1)',
+                                          'rgba(65, 112, 255, 0.2)',
                                         borderRadius: '4px',
                                         border: 'none'
                                       },
@@ -953,8 +1244,8 @@ export default function CustomTraitManager({
                               '& .MuiInputBase-root': {
                                 height: '34px',
                                 color: '#fff',
-                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '4px',
+                                backgroundColor: 'rgba(65, 112, 255, 0.2)',
+                                borderRadius: '6px',
                                 border: 'none'
                               },
                               '& .MuiInputBase-input': {
@@ -1075,8 +1366,8 @@ export default function CustomTraitManager({
                             '& .MuiInputBase-root': {
                               height: '34px',
                               color: '#fff',
-                              backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                              borderRadius: '4px',
+                              backgroundColor: 'rgba(65, 112, 255, 0.2)',
+                              borderRadius: '6px',
                               border: 'none'
                             },
                             '& .MuiInputBase-input': {
@@ -1241,8 +1532,7 @@ export default function CustomTraitManager({
                                     '& .MuiInputBase-root': {
                                       height: '34px',
                                       color: '#fff',
-                                      backgroundColor:
-                                        'rgba(255, 255, 255, 0.1)',
+                                      background: 'rgba(255, 255, 255, 0.1)',
                                       borderRadius: '0.375rem',
                                       border: 'none'
                                     },
@@ -1341,3 +1631,1429 @@ export default function CustomTraitManager({
     </div>
   );
 }
+// import * as React from 'react';
+// import { createPortal } from 'react-dom'; // Добавлен импорт для Portal
+// import { Editor, Trait } from 'grapesjs';
+// import TextField from '@mui/material/TextField';
+// import FormControlLabel from '@mui/material/FormControlLabel';
+// import Checkbox from '@mui/material/Checkbox';
+// import Accordion from '@mui/material/Accordion';
+// import AccordionSummary from '@mui/material/AccordionSummary';
+// import AccordionDetails from '@mui/material/AccordionDetails';
+// import IconButton from '@mui/material/IconButton';
+// import AddIcon from '@mui/icons-material/Add';
+// import RemoveIcon from '@mui/icons-material/Remove';
+// import { cx, MAIN_TXT_COLOR } from './common';
+// import ColorElement from './ColorPicker';
+// import { CustomSelect } from './Select';
+// import { IconPickerModal } from '@/src/components/CreateFlowchartBlock/IconPickerModal/IconPickerModal';
+// import { useState } from 'react';
+// import { iconsStore } from '@/src/helpers/getIconsHelper';
+// import * as AllIcons from '../../../public/icons/flowchartBlock';
+// import { renderToStaticMarkup } from 'react-dom/server';
+// import { Box, InputAdornment } from '@mui/material';
+
+// interface CustomTraitManagerProps {
+//   traits: Trait[];
+// }
+
+// const accordionIcon = (
+//   <svg
+//     width='12'
+//     height='7'
+//     viewBox='0 0 12 7'
+//     fill='none'
+//     xmlns='http://www.w3.org/2000/svg'
+//     style={{ transition: 'transform 0.3s ease' }}
+//   >
+//     <path
+//       d='M1 1L6 6L11 1'
+//       stroke='#4170FF'
+//       strokeWidth='2'
+//       strokeLinecap='round'
+//       strokeLinejoin='round'
+//     />
+//   </svg>
+// );
+
+// export default function CustomTraitManager({
+//   traits
+// }: CustomTraitManagerProps) {
+//   const handleUnitChange = (trait: Trait, value: string, unit: string) => {
+//     const newValue = `${value}${unit}`;
+//     console.log(`Setting trait ${trait.getName()} to:`, newValue);
+//     trait.setValue(newValue);
+//   };
+//   const handleTraitChange = (trait: Trait, value: string | boolean) => {
+//     console.log(`Setting trait ${trait.getName()} to:`, value);
+//     trait.setValue(value);
+//   };
+
+// const handleNumberCycle = (trait: Trait, direction: 'up' | 'down') => {
+//   const step = 1;
+//   const currentValue = parseFloat(trait.getValue()) || 0;
+//   const min = trait.attributes.min ?? -Infinity;
+//   const max = trait.attributes.max ?? Infinity;
+//   let newValue =
+//     direction === 'up' ? currentValue + step : currentValue - step;
+//   newValue = Math.max(min, Math.min(max, newValue));
+//   console.log(`Number cycle: ${trait.getName()} ${direction} to ${newValue}`);
+//   handleTraitChange(trait, newValue.toString());
+// };
+
+//   const parseUnitValue = (value: string) => {
+//     if (!value || typeof value !== 'string')
+//       return { numericValue: '', unitValue: 'px' };
+//     if (value === 'auto') return { numericValue: '', unitValue: 'auto' };
+//     const match = value.match(/^(\d*\.?\d+)([a-zA-Z%]*)$/);
+//     if (!match) return { numericValue: value, unitValue: 'px' };
+//     const [, numericValue, unitValue] = match;
+//     return { numericValue, unitValue: unitValue || 'px' };
+//   };
+
+//   const [editor, setEditor] = React.useState<Editor | null>(null);
+//   const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
+
+//   const handleFileChange = (
+//     trait: Trait,
+//     event: React.ChangeEvent<HTMLInputElement>
+//   ) => {
+//     const file = event.target.files?.[0];
+//     if (file) {
+//       const fileUrl = URL.createObjectURL(file);
+//       handleTraitChange(trait, fileUrl);
+//     }
+//   };
+
+//   const getIconDataUrl = (iconName: string) => {
+//     const IconComponent = AllIcons[iconName as keyof typeof AllIcons];
+//     if (!IconComponent) return null;
+//     const svgString = renderToStaticMarkup(<IconComponent />);
+//     return `data:image/svg+xml;base64,${btoa(svgString)}`;
+//   };
+
+//   const handleIconSelect = (iconId: string, trait: Trait) => {
+//     const iconMeta = iconsStore.find((icon) => icon.id === iconId);
+//     if (!iconMeta) {
+//       console.error(`Icon metadata for id ${iconId} not found`);
+//       return;
+//     }
+//     const iconSrc = getIconDataUrl(iconMeta.name);
+//     if (!iconSrc) {
+//       console.error(`Failed to get data URL for ${iconMeta.name}`);
+//       return;
+//     }
+//     console.log(`Selected icon: ${iconSrc}`);
+//     handleTraitChange(trait, iconSrc);
+//     setIsIconPickerOpen(false);
+//   };
+
+//   const handleButtonClick = (trait: Trait) => {
+//     const editor = (window as any).editor as Editor;
+//     if (!editor || typeof editor.getSelected !== 'function') {
+//       console.error(
+//         'Editor is not initialized or invalid in CustomTraitManager'
+//       );
+//       return;
+//     }
+
+//     const component = editor.getSelected() || trait.attributes.target;
+//     const command = trait.attributes.command;
+
+//     if (typeof command !== 'string') {
+//       console.warn(
+//         `Command is not a string for trait: ${trait.getName()}`,
+//         command
+//       );
+//       return;
+//     }
+
+//     if (!component) {
+//       console.warn(`No component selected or provided for command: ${command}`);
+//       return;
+//     }
+
+//     if (editor.Commands.get(command)) {
+//       try {
+//         console.log(`Running command ${command} for component`, component);
+//         editor.runCommand(command, { component });
+//       } catch (error) {
+//         console.error(`Error running command ${command}:`, error);
+//       }
+//     } else {
+//       console.warn(`Command ${command} not found, retrying after 100ms`);
+//       setTimeout(() => {
+//         if (editor.Commands.get(command)) {
+//           try {
+//             console.log(`Retrying command ${command} for component`, component);
+//             editor.runCommand(command, { component });
+//           } catch (error) {
+//             console.error(
+//               `Error running command ${command} after retry:`,
+//               error
+//             );
+//           }
+//         } else {
+//           console.error(`Command ${command} still not registered after retry`);
+//         }
+//       }, 100);
+//     }
+//   };
+
+//   React.useEffect(() => {
+//     const editor = (window as any).editor as Editor;
+//     setEditor(editor);
+//   }, []);
+
+//   const isEditorReady = !!editor && typeof editor.getSelected === 'function';
+
+//   const generalTraits = traits.filter(
+//     (trait) =>
+//       !trait.getName().startsWith('point') &&
+//       !trait.getName().startsWith('row') &&
+//       !trait.getName().startsWith('remove-row-') &&
+//       trait.getName() !== 'add-row' &&
+//       trait.getName() !== 'add-point' &&
+//       trait.getName() !== 'remove-point'
+//   );
+//   const pointTraits = traits.filter((trait) =>
+//     trait.getName().startsWith('point')
+//   );
+//   const rowTraits = traits.filter((trait) => trait.getName().startsWith('row'));
+//   const addRowTrait = traits.find((trait) => trait.getName() === 'add-row');
+//   const removeRowTraits = traits.filter((trait) =>
+//     trait.getName().startsWith('remove-row-')
+//   );
+//   const addPointTrait = traits.find((trait) => trait.getName() === 'add-point');
+//   const removePointTrait = traits.find(
+//     (trait) => trait.getName() === 'remove-point'
+//   );
+
+//   const pointGroups: { [key: string]: Trait[] } = {};
+//   pointTraits.forEach((trait) => {
+//     const match = trait.getName().match(/point(\d+)-/);
+//     if (match) {
+//       const pointNum = match[1];
+//       if (!pointGroups[pointNum]) {
+//         pointGroups[pointNum] = [];
+//       }
+//       pointGroups[pointNum].push(trait);
+//     }
+//   });
+
+//   return (
+//     <div
+//       className={cx(
+//         'gjs-custom-trait-manager text-left mt-3 w-[350px]',
+//         MAIN_TXT_COLOR
+//       )}
+//       style={{
+//         backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//         color: 'rgba(65, 112, 255, 1)'
+//       }}
+//     >
+//       {traits.length > 0 && (
+//         <>
+//           {generalTraits.length > 0 && (
+//             <Accordion
+//               disableGutters
+//               defaultExpanded
+//               sx={{
+//                 color: 'rgba(65, 112, 255, 1)',
+//                 backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                 '&.MuiAccordion-root': {
+//                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                   color: 'rgba(65, 112, 255, 1)',
+//                   '&:before': {
+//                     display: 'none'
+//                   },
+//                   '&.Mui-expanded': {
+//                     backgroundColor: 'rgba(16, 22, 28, 0.5)'
+//                   }
+//                 }
+//               }}
+//             >
+//               <AccordionSummary
+//                 expandIcon={accordionIcon}
+//                 sx={{
+//                   color: 'rgba(65, 112, 255, 1)',
+//                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                   '&.MuiAccordionSummary-root': {
+//                     color: 'rgba(65, 112, 255, 1)',
+//                     backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                     '&.Mui-expanded': {
+//                       backgroundColor: 'rgba(16, 22, 28, 0.5)'
+//                     }
+//                   },
+//                   '& .MuiAccordionSummary-expandIconWrapper': {
+//                     transition: 'transform 0.3s ease',
+//                     '&.Mui-expanded': {
+//                       transform: 'rotate(180deg)'
+//                     }
+//                   }
+//                 }}
+//               >
+//                 <span
+//                   style={{
+//                     color: 'rgba(65, 112, 255, 1)',
+//                     fontSize: '16px',
+//                     fontWeight: 700
+//                   }}
+//                 >
+//                   General
+//                 </span>
+//               </AccordionSummary>
+//               <AccordionDetails
+//                 sx={{
+//                   color: 'rgba(65, 112, 255, 1)',
+//                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                   display: 'flex',
+//                   flexWrap: 'wrap',
+//                   gap: '1rem'
+//                 }}
+//               >
+//                 {generalTraits.map((trait) => {
+//                   const type = trait.getType();
+//                   const name = trait.getName();
+//                   const label = trait.getLabel();
+//                   const value = trait.getValue();
+//                   const hasUnits = !!trait.attributes.units; // Исправлено: проверяем units
+//                   const units = trait.attributes.units || [
+//                     'px',
+//                     '%',
+//                     'vw',
+//                     'vh',
+//                     'rem',
+//                     'em'
+//                   ];
+
+//                   const isRemoveTrait =
+//                     name.startsWith('remove-row-') || name === 'remove-point';
+
+//                   let numericValue = '';
+//                   let unitValue = '';
+//                   if (hasUnits && typeof value === 'string') {
+//                     const match = value.match(/^(-?\d*\.?\d+)([a-z%]+)?$/i);
+//                     if (match) {
+//                       numericValue = match[1];
+//                       unitValue = match[2] || units[0];
+//                     } else {
+//                       numericValue = value || '';
+//                       unitValue = units[0];
+//                     }
+//                   } else {
+//                     numericValue = value || '';
+//                   }
+
+//                   switch (type) {
+//                     case 'number':
+//                       if (hasUnits) {
+//                         return (
+//                           <div
+//                             key={name}
+//                             className='w-full mb-2 flex items-end gap-2'
+//                           >
+//                             <div className='flex-1'>
+//                               <label
+//                                 className={cx(
+//                                   'block capitalize mb-[11px] text-sm',
+//                                   MAIN_TXT_COLOR
+//                                 )}
+//                                 style={{ fontSize: '14px' }}
+//                               >
+//                                 {label}
+//                               </label>
+//                               <TextField
+//                                 fullWidth
+//                                 type='number'
+//                                 value={numericValue}
+//                                 onChange={(e) =>
+//                                   handleUnitChange(
+//                                     trait,
+//                                     e.target.value,
+//                                     unitValue
+//                                   )
+//                                 }
+//                                 sx={{
+//                                   backgroundColor: 'rgba(255, 255, 255, 0.1)',
+//                                   '& .MuiInputBase-root': {
+//                                     height: '34px',
+//                                     color: '#fff',
+//                                     backgroundColor: 'rgba(255, 255, 255, 0.1)',
+//                                     borderRadius: '6px !important',
+//                                     border: 'none'
+//                                   },
+//                                   '& .MuiInputBase-input': {
+//                                     height: '34px',
+//                                     padding: '0 14px',
+//                                     boxSizing: 'border-box',
+//                                     border: 'none'
+//                                   },
+//                                   '& .MuiOutlinedInput-notchedOutline': {
+//                                     border: 'none'
+//                                   },
+//                                   '&:hover .MuiOutlinedInput-notchedOutline': {
+//                                     border: 'none'
+//                                   },
+//                                   '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+//                                     {
+//                                       border: 'none'
+//                                     }
+//                                 }}
+//                               />
+//                             </div>
+//                             <CustomSelect
+//                               maxWidth='100%'
+//                               options={units.map((unit: string) => ({
+//                                 value: unit,
+//                                 label: unit
+//                               }))}
+//                               activeOption={
+//                                 unitValue
+//                                   ? { value: unitValue, label: unitValue }
+//                                   : undefined
+//                               }
+//                               onChange={(option) =>
+//                                 handleUnitChange(
+//                                   trait,
+//                                   numericValue,
+//                                   option.value
+//                                 )
+//                               }
+//                               placeholder={unitValue || units[0]}
+//                               size='sm'
+//                               color='secondary'
+//                               truncateLength={10}
+//                             />
+//                           </div>
+//                         );
+//                       }
+//                       return (
+//                         <div
+//                           key={name}
+//                           className='w-full mb-2'
+//                         >
+//                           <label
+//                             className={cx(
+//                               'block capitalize mb-[11px] text-sm',
+//                               MAIN_TXT_COLOR
+//                             )}
+//                             style={{ fontSize: '14px' }}
+//                           >
+//                             {label}
+//                           </label>
+//                           <TextField
+//                             fullWidth
+//                             type='number'
+//                             value={value || ''}
+//                             onChange={(e) =>
+//                               handleTraitChange(trait, e.target.value)
+//                             }
+//                             sx={{
+//                               backgroundColor: 'rgba(255, 255, 255, 0.1)',
+//                               '& .MuiInputBase-root': {
+//                                 borderRadius: '6px !important',
+//                                 height: '34px',
+//                                 color: '#fff',
+//                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
+//                                 border: 'none'
+//                               },
+//                               '& .MuiInputBase-input': {
+//                                 padding: '0 14px',
+//                                 height: '34px',
+//                                 boxSizing: 'border-box',
+//                                 border: 'none'
+//                               },
+//                               '& .MuiOutlinedInput-notchedOutline': {
+//                                 border: 'none'
+//                               },
+//                               '&:hover .MuiOutlinedInput-notchedOutline': {
+//                                 border: 'none'
+//                               },
+//                               '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+//                                 {
+//                                   border: 'none'
+//                                 }
+//                             }}
+//                             InputProps={{
+//                               endAdornment: (
+//                                 <InputAdornment
+//                                   position='end'
+//                                   sx={{
+//                                     display: 'flex',
+//                                     alignItems: 'center',
+//                                     textAlign: 'center'
+//                                   }}
+//                                 >
+//                                   <Box
+//                                     sx={{
+//                                       display: 'flex',
+//                                       flexDirection: 'column',
+//                                       ml: '4px'
+//                                     }}
+//                                   >
+//                                     <svg
+//                                       width='12'
+//                                       height='12'
+//                                       viewBox='0 0 12 12'
+//                                       fill='none'
+//                                       xmlns='http://www.w3.org/2000/svg'
+//                                       style={{ cursor: 'pointer' }}
+//                                       onClick={() =>
+//                                         handleNumberCycle(trait, 'up')
+//                                       }
+//                                     >
+//                                       <path
+//                                         d='M8.5 7L6 4.5L3.5 7'
+//                                         stroke='rgba(255, 255, 255, 0.5)'
+//                                         strokeWidth='2'
+//                                         strokeLinecap='round'
+//                                         strokeLinejoin='round'
+//                                       />
+//                                     </svg>
+//                                     <svg
+//                                       width='12'
+//                                       height='12'
+//                                       viewBox='0 0 12 12'
+//                                       fill='none'
+//                                       xmlns='http://www.w3.org/2000/svg'
+//                                       style={{ cursor: 'pointer' }}
+//                                       onClick={() =>
+//                                         handleNumberCycle(trait, 'down')
+//                                       }
+//                                     >
+//                                       <path
+//                                         d='M3.5 5L6 7.5L8.5 5'
+//                                         stroke='rgba(255, 255, 255, 0.5)'
+//                                         strokeWidth='2'
+//                                         strokeLinecap='round'
+//                                         strokeLinejoin='round'
+//                                       />
+//                                     </svg>
+//                                   </Box>
+//                                 </InputAdornment>
+//                               )
+//                             }}
+//                           />
+//                         </div>
+//                       );
+//                     case 'text':
+//                       return (
+//                         <div
+//                           key={name}
+//                           className='w-full mb-2'
+//                         >
+//                           <label
+//                             className={cx(
+//                               'block capitalize mb-[11px] text-sm',
+//                               MAIN_TXT_COLOR
+//                             )}
+//                             style={{ fontSize: '14px', borderRadius: '6px' }}
+//                           >
+//                             {label}
+//                           </label>
+//                           <TextField
+//                             fullWidth
+//                             value={value || ''}
+//                             onChange={(e) =>
+//                               handleTraitChange(trait, e.target.value)
+//                             }
+//                             sx={{
+//                               height: '34px',
+//                               '& .MuiInputBase-root': {
+//                                 height: '34px',
+//                                 color: '#fff',
+//                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
+//                                 borderRadius: '6px',
+//                                 border: 'none'
+//                               },
+//                               '& .MuiInputBase-input': {
+//                                 height: '34px',
+//                                 padding: '0 14px',
+//                                 boxSizing: 'border-box',
+//                                 border: 'none'
+//                               },
+//                               '& .MuiOutlinedInput-notchedOutline': {
+//                                 border: 'none'
+//                               },
+//                               '&:hover .MuiOutlinedInput-notchedOutline': {
+//                                 border: 'none'
+//                               },
+//                               '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+//                                 {
+//                                   border: 'none'
+//                                 }
+//                             }}
+//                           />
+//                         </div>
+//                       );
+//                     case 'number':
+//                       return (
+//                         <div
+//                           key={name}
+//                           className='w-full mb-2'
+//                         >
+//                           <label
+//                             className={cx(
+//                               'block capitalize mb-[11px] text-sm',
+//                               MAIN_TXT_COLOR
+//                             )}
+//                             style={{ fontSize: '14px' }}
+//                           >
+//                             {label}
+//                           </label>
+//                           <TextField
+//                             fullWidth
+//                             type='number'
+//                             value={value || ''}
+//                             onChange={(e) =>
+//                               handleTraitChange(trait, e.target.value)
+//                             }
+//                             sx={{
+//                               height: '34px',
+//                               '& .MuiInputBase-root': {
+//                                 height: '34px',
+//                                 color: '#fff',
+//                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
+//                                 borderRadius: '4px',
+//                                 border: 'none'
+//                               },
+//                               '& .MuiInputBase-input': {
+//                                 height: '34px',
+//                                 padding: '0 14px',
+//                                 boxSizing: 'border-box',
+//                                 border: 'none'
+//                               },
+//                               '& .MuiOutlinedInput-notchedOutline': {
+//                                 border: 'none'
+//                               },
+//                               '&:hover .MuiOutlinedInput-notchedOutline': {
+//                                 border: 'none'
+//                               },
+//                               '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+//                                 {
+//                                   border: 'none'
+//                                 }
+//                             }}
+//                           />
+//                         </div>
+//                       );
+//                     case 'select':
+//                       return (
+//                         <div
+//                           key={name}
+//                           className='w-full mb-2'
+//                         >
+//                           <label
+//                             className={cx(
+//                               'block capitalize mb-[11px] text-sm',
+//                               MAIN_TXT_COLOR
+//                             )}
+//                             style={{ fontSize: '14px' }}
+//                           >
+//                             {label}
+//                           </label>
+//                           <CustomSelect
+//                             maxWidth='100%'
+//                             options={trait.getOptions().map((option: any) => ({
+//                               value: option.value || option.id,
+//                               label: option.name || option.label
+//                             }))}
+//                             activeOption={
+//                               value ? { value, label: value } : undefined
+//                             }
+//                             onChange={(option) =>
+//                               handleTraitChange(trait, option.value)
+//                             }
+//                             placeholder={value}
+//                             size='sm'
+//                             color='secondary'
+//                             truncateLength={20}
+//                           />
+//                         </div>
+//                       );
+//                     case 'checkbox':
+//                       return (
+//                         <div
+//                           key={name}
+//                           className='w-full mb-2'
+//                         >
+//                           <FormControlLabel
+//                             control={
+//                               <Checkbox
+//                                 checked={!!value}
+//                                 onChange={(e) =>
+//                                   handleTraitChange(trait, e.target.checked)
+//                                 }
+//                                 sx={{
+//                                   color: '#64748b',
+//                                   '&.Mui-checked': {
+//                                     color: '#4170ff'
+//                                   }
+//                                 }}
+//                               />
+//                             }
+//                             label={
+//                               <span
+//                                 className={cx(MAIN_TXT_COLOR)}
+//                                 style={{ fontSize: '14px' }}
+//                               >
+//                                 {label}
+//                               </span>
+//                             }
+//                           />
+//                         </div>
+//                       );
+//                     case 'color':
+//                       return (
+//                         <div
+//                           key={name}
+//                           className='w-full mb-2'
+//                         >
+//                           <label
+//                             className={cx(
+//                               'block capitalize mb-[11px] text-sm',
+//                               MAIN_TXT_COLOR
+//                             )}
+//                             style={{ fontSize: '14px' }}
+//                           >
+//                             {label}
+//                           </label>
+//                           <ColorElement
+//                             value={value || '#000000'}
+//                             onChange={(color) =>
+//                               handleTraitChange(trait, color)
+//                             }
+//                           />
+//                         </div>
+//                       );
+//                     case 'file':
+//                       return (
+//                         <div
+//                           key={name}
+//                           className='w-full mb-2'
+//                         >
+//                           <label
+//                             className={cx(
+//                               'block capitalize mb-[11px] text-sm',
+//                               MAIN_TXT_COLOR
+//                             )}
+//                             style={{ fontSize: '14px' }}
+//                           >
+//                             {label}
+//                           </label>
+//                           <label
+//                             className={cx(
+//                               'inline-flex items-center justify-center gap-2',
+//                               'px-4 py-2 rounded border cursor-pointer',
+//                               'hover:bg-opacity-30 transition-colors'
+//                             )}
+//                             style={{
+//                               backgroundColor: 'rgba(65, 112, 255, 0.2)',
+//                               borderColor: 'rgba(65, 112, 255, 1)',
+//                               color: '#fff'
+//                             }}
+//                           >
+//                             <span className='flex items-center justify-center'>
+//                               <svg
+//                                 width='18'
+//                                 height='22'
+//                                 viewBox='0 0 18 22'
+//                                 fill='none'
+//                                 xmlns='http://www.w3.org/2000/svg'
+//                                 style={{ display: 'inline-block' }}
+//                               >
+//                                 <path
+//                                   d='M2.48585 0.714233C1.94027 0.714233 1.41702 0.930968 1.03123 1.31676C0.645445 1.70255 0.428711 2.22579 0.428711 2.77138V19.2285C0.428711 19.7741 0.645445 20.2973 1.03123 20.6831C1.41702 21.0689 1.94027 21.2857 2.48585 21.2857H15.5144C16.06 21.2857 16.5833 21.0689 16.969 20.6831C17.3548 20.2973 17.5716 19.7741 17.5716 19.2285V8.92395C17.5716 8.29909 17.323 7.69995 16.8816 7.25766L10.9407 1.3168C10.5549 0.93101 10.0317 0.714259 9.48614 0.714233H2.48585ZM1.71443 2.77138C1.71443 2.56678 1.7957 2.37056 1.94037 2.22589C2.08504 2.08122 2.28126 1.99995 2.48585 1.99995H9.00014V7.57138C9.00014 8.02603 9.18075 8.46207 9.50224 8.78356C9.82373 9.10505 10.2598 9.28566 10.7144 9.28566H16.2859V19.2285C16.2859 19.4331 16.2046 19.6293 16.0599 19.774C15.9152 19.9187 15.719 19.9999 15.5144 19.9999H2.48585C2.28126 19.9999 2.08504 19.9187 1.94037 19.774C1.7957 19.6293 1.71443 19.4331 1.71443 19.2285V2.77138ZM15.8059 7.99995H10.7144C10.6008 7.99995 10.4918 7.9548 10.4114 7.87442C10.331 7.79405 10.2859 7.68504 10.2859 7.57138V2.47995L15.8059 7.99995Z'
+//                                   fill='currentColor'
+//                                 />
+//                               </svg>
+//                             </span>
+//                             <span>Choose file</span>
+//                             <input
+//                               type='file'
+//                               accept='image/*'
+//                               onChange={(e) => handleFileChange(trait, e)}
+//                               className='hidden'
+//                             />
+//                           </label>
+//                         </div>
+//                       );
+//                     case 'select-icon':
+//                       return (
+//                         <>
+//                           <div
+//                             key={name}
+//                             className='w-full mb-2'
+//                           >
+//                             <label
+//                               className={cx(
+//                                 'block capitalize mb-[11px] text-sm',
+//                                 MAIN_TXT_COLOR
+//                               )}
+//                               style={{ fontSize: '14px' }}
+//                             >
+//                               {label}
+//                             </label>
+//                             <div className='flex items-center gap-2'>
+//                               <button
+//                                 style={{
+//                                   display: 'flex',
+//                                   alignItems: 'center',
+//                                   justifyContent: 'center',
+//                                   width: '153px',
+//                                   height: '34px',
+//                                   backgroundColor: '#4170FF33',
+//                                   border: '1px solid #4170FF',
+//                                   borderRadius: '4px',
+//                                   cursor: 'pointer',
+//                                   padding: '0'
+//                                 }}
+//                                 onClick={() => setIsIconPickerOpen(true)}
+//                                 title='Select Icon'
+//                               >
+//                                 <svg
+//                                   width='24'
+//                                   height='24'
+//                                   viewBox='0 0 24 24'
+//                                   fill='none'
+//                                   xmlns='http://www.w3.org/2000/svg'
+//                                 >
+//                                   <path
+//                                     d='M4 5C4 4.73478 4.10536 4.48043 4.29289 4.29289C4.48043 4.10536 4.73478 4 5 4H9C9.26522 4 9.51957 4.10536 9.70711 4.29289C9.89464 4.48043 10 4.73478 10 5V9C10 9.2652 9.89464 9.5196 9.70711 9.7071C9.51957 9.8946 9.26522 10 9 10H5C4.73478 10 4.48043 9.8946 4.29289 9.7071C4.10536 9.5196 4 9.2652 4 9V5ZM14 5C14 4.73478 14.1054 4.48043 14.2929 4.29289C14.4804 4.10536 14.7348 4 15 4H19C19.2652 4 19.5196 4.10536 19.7071 4.29289C19.8946 4.48043 20 4.73478 20 5V7C20 7.26522 19.8946 7.51957 19.7071 7.70711C19.5196 7.89464 19.2652 8 19 8H15C14.7348 8 14.4804 7.89464 14.2929 7.70711C14.1054 7.51957 14 7.26522 14 7V5ZM4 16C4 15.7348 4.10536 15.4804 4.29289 15.2929C4.48043 15.1054 4.73478 15 5 15H9C9.26522 15 9.51957 15.1054 9.70711 15.2929C9.89464 15.4804 10 15.7348 10 16V19C10 19.2652 9.89464 19.5196 9.70711 19.7071C9.51957 19.8946 9.26522 20 9 20H5C4.73478 20 4.48043 19.8946 4.29289 19.7071C4.10536 19.5196 4 19.2652 4 19V16ZM14 13C14 13.7348 14.1054 12.4804 14.2929 12.2929C14.4804 12.1054 14.7348 12 15 12H19C19.2652 12 19.5196 12.1054 19.7071 12.2929C19.8946 12.4804 20 12.7348 20 13V19C20 19.2652 19.8946 19.5196 19.7071 19.7071C19.5196 19.8946 19.2652 20 19 20H15C14.7348 20 14.4804 19.8946 14.2929 19.7071C14.1054 19.5196 14 19.2652 14 19V13Z'
+//                                     stroke='white'
+//                                     stroke-width='1.5'
+//                                   />
+//                                 </svg>
+//                               </button>
+//                             </div>
+//                           </div>
+//                           {isIconPickerOpen &&
+//                             createPortal(
+//                               <IconPickerModal
+//                                 open={isIconPickerOpen}
+//                                 onClose={() => setIsIconPickerOpen(false)}
+//                                 onSelect={(iconId) =>
+//                                   handleIconSelect(iconId, trait)
+//                                 }
+//                                 selectedId={value || null}
+//                               />,
+//                               document.body
+//                             )}
+//                         </>
+//                       );
+//                     case 'list':
+//                       return (
+//                         <div
+//                           key={name}
+//                           className='w-full mb-2'
+//                         >
+//                           <label
+//                             className={cx(
+//                               'block capitalize mb-[11px] text-sm',
+//                               MAIN_TXT_COLOR
+//                             )}
+//                             style={{ fontSize: '14px' }}
+//                           >
+//                             {label}
+//                           </label>
+//                           <div
+//                             style={{
+//                               display: 'flex',
+//                               flexDirection: 'column',
+//                               gap: '8px'
+//                             }}
+//                           >
+//                             {(() => {
+//                               let items = [];
+//                               try {
+//                                 items = JSON.parse(value || '[]');
+//                               } catch (e) {
+//                                 console.error('Invalid JSON in list trait:', e);
+//                               }
+//                               return items.map((item, index) => (
+//                                 <div
+//                                   key={`${name}-${index}`}
+//                                   className='flex items-center gap-2'
+//                                 >
+//                                   <TextField
+//                                     fullWidth
+//                                     value={
+//                                       typeof item === 'object'
+//                                         ? item.label || ''
+//                                         : item
+//                                     }
+//                                     onChange={(e) => {
+//                                       const newItems = [...items];
+//                                       if (typeof item === 'object') {
+//                                         newItems[index] = {
+//                                           ...item,
+//                                           label: e.target.value,
+//                                           value:
+//                                             item.value || `option${index + 1}`
+//                                         };
+//                                       } else {
+//                                         newItems[index] = e.target.value;
+//                                       }
+//                                       handleTraitChange(
+//                                         trait,
+//                                         JSON.stringify(newItems)
+//                                       );
+//                                     }}
+//                                     sx={{
+//                                       height: '34px',
+//                                       '& .MuiInputBase-root': {
+//                                         height: '34px',
+//                                         color: '#fff',
+//                                         backgroundColor:
+//                                           'rgba(255, 255, 255, 0.1)',
+//                                         borderRadius: '4px',
+//                                         border: 'none'
+//                                       },
+//                                       '& .MuiInputBase-input': {
+//                                         height: '34px',
+//                                         padding: '0 14px',
+//                                         boxSizing: 'border-box',
+//                                         border: 'none'
+//                                       },
+//                                       '& .MuiOutlinedInput-notchedOutline': {
+//                                         border: 'none'
+//                                       },
+//                                       '&:hover .MuiOutlinedInput-notchedOutline':
+//                                         { border: 'none' },
+//                                       '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+//                                         { border: 'none' }
+//                                     }}
+//                                   />
+//                                   <button
+//                                     style={{
+//                                       width: '36px',
+//                                       height: '36px',
+//                                       background: '#3D3AB8',
+//                                       borderRadius: '4px',
+//                                       display: 'flex',
+//                                       alignItems: 'center',
+//                                       justifyContent: 'center',
+//                                       cursor: 'pointer',
+//                                       border: '0',
+//                                       padding: '0'
+//                                     }}
+//                                     onClick={() => {
+//                                       const newItems = items.filter(
+//                                         (_, i) => i !== index
+//                                       );
+//                                       handleTraitChange(
+//                                         trait,
+//                                         JSON.stringify(newItems)
+//                                       );
+//                                     }}
+//                                     title='Remove Item'
+//                                   >
+//                                     <svg
+//                                       width='20'
+//                                       height='20'
+//                                       viewBox='0 0 20 20'
+//                                       fill='none'
+//                                       xmlns='http://www.w3.org/2000/svg'
+//                                     >
+//                                       <path
+//                                         fill-rule='evenodd'
+//                                         clip-rule='evenodd'
+//                                         d='M15.7094 5.37603C15.7806 5.30485 15.8372 5.22034 15.8758 5.12731C15.9144 5.03428 15.9343 4.93456 15.9343 4.83384C15.9344 4.73312 15.9146 4.63337 15.8761 4.54029C15.8376 4.44721 15.7812 4.36263 15.71 4.29136C15.6389 4.2201 15.5543 4.16355 15.4613 4.12495C15.3683 4.08635 15.2686 4.06645 15.1678 4.06639C15.0671 4.06633 14.9674 4.0861 14.8743 4.12459C14.7812 4.16308 14.6966 4.21952 14.6254 4.2907L10 8.91603L5.37603 4.2907C5.23211 4.14677 5.0369 4.06592 4.83336 4.06592C4.62982 4.06592 4.43462 4.14677 4.2907 4.2907C4.14677 4.43462 4.06592 4.62982 4.06592 4.83336C4.06592 5.0369 4.14677 5.23211 4.2907 5.37603L8.91603 10L4.2907 14.624C4.21943 14.6953 4.1629 14.7799 4.12434 14.873C4.08577 14.9661 4.06592 15.0659 4.06592 15.1667C4.06592 15.2675 4.08577 15.3673 4.12434 15.4604C4.1629 15.5535 4.21943 15.6381 4.2907 15.7094C4.43462 15.8533 4.62982 15.9341 4.83336 15.9341C4.93415 15.9341 5.03394 15.9143 5.12705 15.8757C5.22016 15.8372 5.30477 15.7806 5.37603 15.7094L10 11.084L14.6254 15.7094C14.7693 15.8531 14.9644 15.9338 15.1678 15.9337C15.3713 15.9335 15.5663 15.8526 15.71 15.7087C15.8538 15.5648 15.9345 15.3696 15.9343 15.1662C15.9342 14.9628 15.8533 14.7678 15.7094 14.624L11.084 10L15.7094 5.37603Z'
+//                                         fill='white'
+//                                       />
+//                                     </svg>
+//                                   </button>
+//                                 </div>
+//                               ));
+//                             })()}
+//                             <button
+//                               style={{
+//                                 width: '36px',
+//                                 height: '36px',
+//                                 background: '#4170FF',
+//                                 borderRadius: '4px',
+//                                 display: 'flex',
+//                                 alignItems: 'center',
+//                                 justifyContent: 'center',
+//                                 cursor: 'pointer',
+//                                 border: '0',
+//                                 padding: '0'
+//                               }}
+//                               onClick={() => {
+//                                 let items = [];
+//                                 try {
+//                                   items = JSON.parse(value || '[]');
+//                                 } catch (e) {
+//                                   console.error(
+//                                     'Invalid JSON in list trait:',
+//                                     e
+//                                   );
+//                                 }
+//                                 const newItem = {
+//                                   value: `option${items.length + 1}`,
+//                                   label: `Option ${items.length + 1}`
+//                                 };
+//                                 items.push(newItem);
+//                                 handleTraitChange(trait, JSON.stringify(items));
+//                               }}
+//                               title='Add Item'
+//                             >
+//                               <svg
+//                                 width='20'
+//                                 height='20'
+//                                 viewBox='0 0 20 20'
+//                                 fill='none'
+//                                 xmlns='http://www.w3.org/2000/svg'
+//                               >
+//                                 <path
+//                                   fill-rule='evenodd'
+//                                   clip-rule='evenodd'
+//                                   d='M10 3C10.5523 3 11 3.44772 11 4V9H16C16.5523 9 17 9.44772 17 10C17 10.5523 16.5523 11 16 11H11V16C11 16.5523 10.5523 17 10 17C9.44772 17 9 16.5523 9 16V11H4C3.44772 11 3 10.5523 3 10C3 9.44772 3.44772 9 4 9H9V4C9 3.44772 9.44772 3 10 3Z'
+//                                   fill='white'
+//                                 />
+//                               </svg>
+//                             </button>
+//                           </div>
+//                         </div>
+//                       );
+//                     case 'button':
+//                       return (
+//                         <div
+//                           key={name}
+//                           className='w-full mb-2'
+//                         >
+//                           <IconButton
+//                             color={isRemoveTrait ? 'error' : 'primary'}
+//                             onClick={() => handleButtonClick(trait)}
+//                             title={label}
+//                             disabled={!isEditorReady}
+//                             sx={{
+//                               fontSize: '14px',
+//                               color: isRemoveTrait ? '#f44336' : '#4170ff',
+//                               '&:hover': {
+//                                 backgroundColor: isRemoveTrait
+//                                   ? 'rgba(244, 67, 54, 0.1)'
+//                                   : 'rgba(65, 112, 255, 0.1)'
+//                               }
+//                             }}
+//                           >
+//                             {isRemoveTrait ? <RemoveIcon /> : <AddIcon />}
+//                           </IconButton>
+//                         </div>
+//                       );
+//                     default:
+//                       return (
+//                         <div
+//                           key={name}
+//                           className='w-full mb-2'
+//                         >
+//                           <label
+//                             className={cx(
+//                               'block capitalize mb-[11px] text-sm',
+//                               MAIN_TXT_COLOR
+//                             )}
+//                             style={{ fontSize: '14px' }}
+//                           >
+//                             {label}
+//                           </label>
+//                           <TextField
+//                             size='small'
+//                             fullWidth
+//                             value={value || ''}
+//                             onChange={(e) =>
+//                               handleTraitChange(trait, e.target.value)
+//                             }
+//                             sx={{
+//                               height: '34px',
+//                               '& .MuiInputBase-root': {
+//                                 height: '34px',
+//                                 color: '#fff',
+//                                 backgroundColor: 'rgba(255, 255, 255, 0.1)',
+//                                 borderRadius: '4px',
+//                                 border: 'none'
+//                               },
+//                               '& .MuiInputBase-input': {
+//                                 height: '34px',
+//                                 padding: '0 14px',
+//                                 boxSizing: 'border-box',
+//                                 border: 'none'
+//                               },
+//                               '& .MuiOutlinedInput-notchedOutline': {
+//                                 border: 'none'
+//                               },
+//                               '&:hover .MuiOutlinedInput-notchedOutline': {
+//                                 border: 'none'
+//                               },
+//                               '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+//                                 {
+//                                   border: 'none'
+//                                 }
+//                             }}
+//                           />
+//                         </div>
+//                       );
+//                   }
+//                 })}
+//               </AccordionDetails>
+//             </Accordion>
+//           )}
+
+//           {rowTraits.length > 0 && (
+//             <Accordion
+//               disableGutters
+//               defaultExpanded
+//               sx={{
+//                 color: 'rgba(65, 112, 255, 1)',
+//                 backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                 '&.MuiAccordion-root': {
+//                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                   '&:before': {
+//                     display: 'none'
+//                   },
+//                   '&.Mui-expanded': {
+//                     backgroundColor: 'rgba(16, 22, 28, 0.5)'
+//                   }
+//                 }
+//               }}
+//             >
+//               <AccordionSummary
+//                 expandIcon={accordionIcon}
+//                 sx={{
+//                   color: 'rgba(65, 112, 255, 1)',
+//                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                   '&.MuiAccordionSummary-root': {
+//                     color: 'rgba(65, 112, 255, 1)',
+//                     backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                     '&.Mui-expanded': {
+//                       backgroundColor: 'rgba(16, 22, 28, 0.5)'
+//                     }
+//                   },
+//                   '& .MuiAccordionSummary-expandIconWrapper': {
+//                     transition: 'transform 0.3s ease',
+//                     '&.Mui-expanded': {
+//                       transform: 'rotate(180deg)'
+//                     }
+//                   }
+//                 }}
+//               >
+//                 <span
+//                   style={{
+//                     color: 'rgba(65, 112, 255, 1)',
+//                     fontSize: '16px',
+//                     fontWeight: 700
+//                   }}
+//                 >
+//                   Rows
+//                 </span>
+//               </AccordionSummary>
+//               <AccordionDetails
+//                 sx={{
+//                   color: 'rgba(255, 255, 255, 1)',
+//                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                   display: 'flex',
+//                   flexDirection: 'column',
+//                   gap: '1rem'
+//                 }}
+//               >
+//                 {rowTraits.map((trait) => {
+//                   const name = trait.getName();
+//                   const label = trait.getLabel();
+//                   const value = trait.getValue();
+//                   const rowNum = name.match(/row(\d+)/)?.[1];
+//                   const removeTrait = removeRowTraits.find(
+//                     (t) => t.getName() === `remove-row-${rowNum}`
+//                   );
+
+//                   return (
+//                     <div
+//                       key={name}
+//                       className='w-full flex items-end gap-2'
+//                     >
+//                       <div className='flex-1'>
+//                         <label
+//                           className={cx(
+//                             'block capitalize mb-[11px] text-sm',
+//                             MAIN_TXT_COLOR
+//                           )}
+//                           style={{ fontSize: '14px' }}
+//                         >
+//                           {label}
+//                         </label>
+//                         <TextField
+//                           fullWidth
+//                           value={value || ''}
+//                           onChange={(e) =>
+//                             handleTraitChange(trait, e.target.value)
+//                           }
+//                           sx={{
+//                             height: '34px',
+//                             '& .MuiInputBase-root': {
+//                               height: '34px',
+//                               color: '#fff',
+//                               backgroundColor: 'rgba(255, 255, 255, 0.1)',
+//                               borderRadius: '4px',
+//                               border: 'none'
+//                             },
+//                             '& .MuiInputBase-input': {
+//                               height: '34px',
+//                               padding: '0 14px',
+//                               boxSizing: 'border-box',
+//                               border: 'none'
+//                             },
+//                             '& .MuiOutlinedInput-notchedOutline': {
+//                               border: 'none'
+//                             },
+//                             '&:hover .MuiOutlinedInput-notchedOutline': {
+//                               border: 'none'
+//                             },
+//                             '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+//                               border: 'none'
+//                             }
+//                           }}
+//                         />
+//                       </div>
+//                       {removeTrait && (
+//                         <IconButton
+//                           color='error'
+//                           onClick={() => handleButtonClick(removeTrait)}
+//                           title='Remove Row'
+//                           disabled={rowTraits.length <= 1 || !isEditorReady}
+//                           sx={{
+//                             color: '#f44336',
+//                             '&:hover': {
+//                               backgroundColor: 'rgba(244, 67, 54, 0.1)'
+//                             }
+//                           }}
+//                         >
+//                           <RemoveIcon />
+//                         </IconButton>
+//                       )}
+//                     </div>
+//                   );
+//                 })}
+//                 {addRowTrait && (
+//                   <div className='w-full mt-2 flex gap-2'>
+//                     <IconButton
+//                       color='primary'
+//                       onClick={() => handleButtonClick(addRowTrait)}
+//                       title={addRowTrait.getLabel()}
+//                       disabled={!isEditorReady}
+//                       sx={{
+//                         color: '#4170ff',
+//                         '&:hover': {
+//                           backgroundColor: 'rgba(65, 112, 255, 0.1)'
+//                         }
+//                       }}
+//                     >
+//                       <AddIcon />
+//                     </IconButton>
+//                   </div>
+//                 )}
+//               </AccordionDetails>
+//             </Accordion>
+//           )}
+
+//           {Object.keys(pointGroups).length > 0 && (
+//             <Accordion
+//               disableGutters
+//               defaultExpanded
+//               sx={{
+//                 color: 'rgba(65, 112, 255, 1)',
+//                 backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                 '&.MuiAccordion-root': {
+//                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                   '&:before': {
+//                     display: 'none'
+//                   },
+//                   '&.Mui-expanded': {
+//                     backgroundColor: 'rgba(16, 22, 28, 0.5)'
+//                   }
+//                 }
+//               }}
+//             >
+//               <AccordionSummary
+//                 expandIcon={accordionIcon}
+//                 sx={{
+//                   color: 'rgba(65, 112, 255, 1)',
+//                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                   '&.MuiAccordionSummary-root': {
+//                     color: 'rgba(65, 112, 255, 1)',
+//                     backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                     '&.Mui-expanded': {
+//                       backgroundColor: 'rgba(16, 22, 28, 0.5)'
+//                     }
+//                   },
+//                   '& .MuiAccordionSummary-expandIconWrapper': {
+//                     transition: 'transform 0.3s ease',
+//                     '&.Mui-expanded': {
+//                       transform: 'rotate(180deg)'
+//                     }
+//                   }
+//                 }}
+//               >
+//                 <span
+//                   className={cx(MAIN_TXT_COLOR)}
+//                   style={{ fontSize: '14px' }}
+//                 >
+//                   Points
+//                 </span>
+//               </AccordionSummary>
+//               <AccordionDetails
+//                 sx={{
+//                   color: 'rgba(255, 255, 255, 1)',
+//                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
+//                   display: 'flex',
+//                   flexWrap: 'wrap',
+//                   gap: '1rem'
+//                 }}
+//               >
+//                 {Object.entries(pointGroups).map(([pointNum, traits]) => (
+//                   <div
+//                     key={`point-${pointNum}`}
+//                     className={cx('w-full pb-2 mb-2')}
+//                   >
+//                     <h4
+//                       className={cx(
+//                         'text-sm font-semibold mb-2',
+//                         MAIN_TXT_COLOR
+//                       )}
+//                     >
+//                       Point {pointNum}
+//                     </h4>
+//                     <div className='flex flex-col gap-2'>
+//                       {traits.map((trait) => {
+//                         const type = trait.getType();
+//                         const name = trait.getName();
+//                         const label = trait.getLabel();
+//                         const value = trait.getValue();
+
+//                         switch (type) {
+//                           case 'number':
+//                             return (
+//                               <div
+//                                 key={name}
+//                                 className='w-full'
+//                               >
+//                                 <label
+//                                   className={cx(
+//                                     'block capitalize mb-[11px] text-xs',
+//                                     MAIN_TXT_COLOR
+//                                   )}
+//                                   style={{ fontSize: '14px' }}
+//                                 >
+//                                   {label}
+//                                 </label>
+//                                 <TextField
+//                                   size='small'
+//                                   fullWidth
+//                                   type='number'
+//                                   value={value || ''}
+//                                   onChange={(e) =>
+//                                     handleTraitChange(trait, e.target.value)
+//                                   }
+//                                   sx={{
+//                                     height: '34px',
+//                                     '& .MuiInputBase-root': {
+//                                       height: '34px',
+//                                       color: '#fff',
+//                                       backgroundColor:
+//                                         'rgba(255, 255, 255, 0.1)',
+//                                       borderRadius: '0.375rem',
+//                                       border: 'none'
+//                                     },
+//                                     '& .MuiInputBase-input': {
+//                                       height: '34px',
+//                                       padding: '0 14px',
+//                                       boxSizing: 'border-box',
+//                                       border: 'none'
+//                                     },
+//                                     '& .MuiOutlinedInput-notchedOutline': {
+//                                       border: 'none'
+//                                     },
+//                                     '&:hover .MuiOutlinedInput-notchedOutline':
+//                                       {
+//                                         border: 'none'
+//                                       },
+//                                     '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+//                                       {
+//                                         border: 'none'
+//                                       }
+//                                   }}
+//                                 />
+//                               </div>
+//                             );
+//                           case 'color':
+//                             return (
+//                               <div
+//                                 key={name}
+//                                 className='w-full'
+//                               >
+//                                 <label
+//                                   className={cx(
+//                                     'block capitalize mb-[11px] text-xs',
+//                                     MAIN_TXT_COLOR
+//                                   )}
+//                                   style={{ fontSize: '14px' }}
+//                                 >
+//                                   {label}
+//                                 </label>
+//                                 <ColorElement
+//                                   value={value || '#000000'}
+//                                   onChange={(color) =>
+//                                     handleTraitChange(trait, color)
+//                                   }
+//                                 />
+//                               </div>
+//                             );
+//                           default:
+//                             return null;
+//                         }
+//                       })}
+//                     </div>
+//                   </div>
+//                 ))}
+//                 {(addPointTrait || removePointTrait) && (
+//                   <div className='w-full mt-2 flex gap-2'>
+//                     {addPointTrait && (
+//                       <IconButton
+//                         color='primary'
+//                         onClick={() => handleButtonClick(addPointTrait)}
+//                         title={addPointTrait.getLabel()}
+//                         disabled={!isEditorReady}
+//                         sx={{
+//                           color: '#4170ff',
+//                           '&:hover': {
+//                             backgroundColor: 'rgba(65, 112, 255, 0.1)'
+//                           }
+//                         }}
+//                       >
+//                         <AddIcon />
+//                       </IconButton>
+//                     )}
+//                     {removePointTrait && (
+//                       <IconButton
+//                         color='error'
+//                         onClick={() => handleButtonClick(removePointTrait)}
+//                         title={removePointTrait.getLabel()}
+//                         disabled={!isEditorReady}
+//                         sx={{
+//                           color: '#f44336',
+//                           '&:hover': {
+//                             backgroundColor: 'rgba(244, 67, 54, 0.1)'
+//                           }
+//                         }}
+//                       >
+//                         <RemoveIcon />
+//                       </IconButton>
+//                     )}
+//                   </div>
+//                 )}
+//               </AccordionDetails>
+//             </Accordion>
+//           )}
+//         </>
+//       )}
+//     </div>
+//   );
+// }
