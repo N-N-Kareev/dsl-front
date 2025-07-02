@@ -766,6 +766,87 @@ export default function CustomTraitManager({
                     //     </div>
                     //   );
 
+                    // case 'select':
+                    //   if (name === 'minMax') {
+                    //     return (
+                    //       <div
+                    //         key={name}
+                    //         className='w-full mb-2'
+                    //       >
+                    //         <label
+                    //           className={cx(
+                    //             'block capitalize mb-[11px] text-sm',
+                    //             MAIN_TXT_COLOR
+                    //           )}
+                    //           style={{ fontSize: '14px' }}
+                    //         >
+                    //           {label}
+                    //         </label>
+                    //         <div className='flex gap-2'>
+                    //           {trait.getOptions().map((option: any) => (
+                    //             <button
+                    //               key={option.id}
+                    //               onClick={() =>
+                    //                 handleTraitChange(trait, option.value)
+                    //               }
+                    //               style={{
+                    //                 width: '153px',
+                    //                 height: '34px',
+                    //                 borderRadius: '6px',
+                    //                 backgroundColor:
+                    //                   value === option.value
+                    //                     ? '#4170FF'
+                    //                     : 'rgba(255, 255, 255, 0.1)',
+                    //                 color: '#fff',
+                    //                 border: 'none',
+                    //                 cursor: 'pointer',
+                    //                 display: 'flex',
+                    //                 alignItems: 'center',
+                    //                 justifyContent: 'center',
+                    //                 fontSize: '14px'
+                    //               }}
+                    //             >
+                    //               {option.name}
+                    //             </button>
+                    //           ))}
+                    //         </div>
+                    //       </div>
+                    //     );
+                    //   }
+                    //   return (
+                    //     <div
+                    //       key={name}
+                    //       className='w-full mb-2'
+                    //     >
+                    //       <label
+                    //         className={cx(
+                    //           'block capitalize mb-[11px] text-sm',
+                    //           MAIN_TXT_COLOR
+                    //         )}
+                    //         style={{ fontSize: '14px' }}
+                    //       >
+                    //         {label}
+                    //       </label>
+                    //       <CustomSelect
+                    //         maxWidth='100%'
+                    //         options={trait.getOptions().map((option: any) => ({
+                    //           value: option.value || option.id,
+                    //           label: option.name || option.label
+                    //         }))}
+                    //         activeOption={
+                    //           value ? { value, label: value } : undefined
+                    //         }
+                    //         onChange={(option) =>
+                    //           handleTraitChange(trait, option.value)
+                    //         }
+                    //         placeholder={value}
+                    //         size='sm'
+                    //         color='secondary'
+                    //         truncateLength={20}
+                    //       />
+                    //     </div>
+                    //   );
+
                     case 'select':
                       if (name === 'minMax') {
                         return (
@@ -783,13 +864,14 @@ export default function CustomTraitManager({
                               {label}
                             </label>
                             <div className='flex gap-2'>
-                              {trait.getOptions().map((option: any) => (
+                              {trait.getOptions().map((option) => (
                                 <button
-                                  key={option.id}
+                                  key={option.id || option.value}
                                   onClick={() =>
                                     handleTraitChange(trait, option.value)
                                   }
                                   style={{
+                                    flex: '1',
                                     width: '153px',
                                     height: '34px',
                                     borderRadius: '6px',
@@ -806,8 +888,62 @@ export default function CustomTraitManager({
                                     fontSize: '14px'
                                   }}
                                 >
-                                  {option.name}
+                                  {option.name || option.label}
                                 </button>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      }
+                      if (
+                        name === 'main-axis-alignment' ||
+                        name === 'cross-axis-alignment'
+                      ) {
+                        const buttonWidth =
+                          name === 'main-axis-alignment' ? '55px' : '73.5px';
+                        return (
+                          <div
+                            key={name}
+                            className='w-full mb-2'
+                          >
+                            <label
+                              className={cx(
+                                'block capitalize mb-[11px] text-sm',
+                                MAIN_TXT_COLOR
+                              )}
+                              style={{ fontSize: '14px' }}
+                            >
+                              {label}
+                            </label>
+                            <div className='flex gap-2 flex-wrap'>
+                              {trait.getOptions().map((option) => (
+                                <button
+                                  key={option.id || option.value}
+                                  onClick={() =>
+                                    handleTraitChange(trait, option.value)
+                                  }
+                                  style={{
+                                    flex: '1', // Растягиваем кнопки равномерно
+                                    minWidth: buttonWidth, // Минимальная ширина: 55px или 73.5px
+                                    height: '34px',
+                                    borderRadius: '6px',
+                                    backgroundColor:
+                                      value === option.value
+                                        ? '#4170FF'
+                                        : 'rgba(255, 255, 255, 0.1)',
+                                    color: '#fff',
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    padding: '5px'
+                                  }}
+                                  dangerouslySetInnerHTML={{
+                                    __html: option.icon
+                                  }}
+                                  title={option.label} // Подсказка с названием для доступности
+                                />
                               ))}
                             </div>
                           </div>
@@ -829,7 +965,7 @@ export default function CustomTraitManager({
                           </label>
                           <CustomSelect
                             maxWidth='100%'
-                            options={trait.getOptions().map((option: any) => ({
+                            options={trait.getOptions().map((option) => ({
                               value: option.value || option.id,
                               label: option.name || option.label
                             }))}

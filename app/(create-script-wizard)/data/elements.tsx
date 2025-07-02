@@ -1079,12 +1079,42 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         type: 'select',
         label: 'Main Axis Alignment',
         options: [
-          { value: 'flex-start', label: 'Start' },
-          { value: 'center', label: 'Center' },
-          { value: 'flex-end', label: 'End' },
-          { value: 'space-between', label: 'Space Between' },
-          { value: 'space-around', label: 'Space Around' },
-          { value: 'space-evenly', label: 'Space Evenly' }
+          {
+            value: 'flex-start',
+            label: 'Start',
+            icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'center',
+            label: 'Center',
+            icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'flex-end',
+            label: 'End',
+            icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'space-between',
+            label: 'Space Between',
+            icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'space-around',
+            label: 'Space Around',
+            icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
+</svg>
+`
+          }
         ],
         value: 'flex-start',
         changeProp: true
@@ -1095,10 +1125,42 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         type: 'select',
         label: 'Cross Axis Alignment',
         options: [
-          { value: 'flex-start', label: 'Start' },
-          { value: 'center', label: 'Center' },
-          { value: 'flex-end', label: 'End' },
-          { value: 'stretch', label: 'Stretch' }
+          {
+            value: 'flex-start',
+            label: 'Start',
+            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+        <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'center',
+            label: 'Center',
+            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 19H0L0 17H20V19Z" fill="white"/>
+        <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
+        <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'flex-end',
+            label: 'End',
+            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+        <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'stretch',
+            label: 'Stretch',
+            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+        <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
+      </svg>`
+          }
         ],
         value: 'stretch',
         changeProp: true
@@ -1403,12 +1465,42 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         type: 'select',
         label: 'Main Axis Alignment',
         options: [
-          { value: 'flex-start', label: 'Start' },
-          { value: 'center', label: 'Center' },
-          { value: 'flex-end', label: 'End' },
-          { value: 'space-between', label: 'Space Between' },
-          { value: 'space-around', label: 'Space Around' },
-          { value: 'space-evenly', label: 'Space Evenly' }
+          {
+            value: 'flex-start',
+            label: 'Start',
+            icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'center',
+            label: 'Center',
+            icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'flex-end',
+            label: 'End',
+            icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'space-between',
+            label: 'Space Between',
+            icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'space-around',
+            label: 'Space Around',
+            icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
+</svg>
+`
+          }
         ],
         value: 'flex-start',
         changeProp: true
@@ -1419,10 +1511,42 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         type: 'select',
         label: 'Cross Axis Alignment',
         options: [
-          { value: 'flex-start', label: 'Start' },
-          { value: 'center', label: 'Center' },
-          { value: 'flex-end', label: 'End' },
-          { value: 'stretch', label: 'Stretch' }
+          {
+            value: 'flex-start',
+            label: 'Start',
+            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+        <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'center',
+            label: 'Center',
+            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 19H0L0 17H20V19Z" fill="white"/>
+        <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
+        <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'flex-end',
+            label: 'End',
+            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+        <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
+      </svg>`
+          },
+          {
+            value: 'stretch',
+            label: 'Stretch',
+            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+        <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
+      </svg>`
+          }
         ],
         value: 'stretch',
         changeProp: true
