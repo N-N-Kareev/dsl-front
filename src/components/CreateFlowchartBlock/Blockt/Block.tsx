@@ -15,6 +15,7 @@ import {
 } from "@/src/store/counter/scriptBlockDraftSlice";
 import { Stack } from "@mui/material";
 import { Box } from "@mui/system";
+import { getIconById } from "@/src/helpers/getIconsHelper";
 
 interface BlockProps {
   scriptBlockDraft: ScriptBlockDraft;
@@ -241,9 +242,9 @@ export const Block = ({
     }
   }, [elements]);
 
-  // const IconComponent = scriptBlockDraft.icon
-  //   ? getIconById(scriptBlockDraft.icon)
-  //   : null;
+  const IconComponent = scriptBlockDraft.icon
+    ? getIconById(scriptBlockDraft.icon)
+    : null;
 
   const isRhombus = scriptBlockDraft.type === "RHOMBUS";
 
@@ -306,8 +307,8 @@ export const Block = ({
                 height: 35,
               }}
             >
-              {/* {IconComponent ? <IconComponent /> : "📦"} */}
-              📦
+              {IconComponent ? <IconComponent /> : "📦"}
+              {/* 📦 */}
             </div>
             <div
               style={{

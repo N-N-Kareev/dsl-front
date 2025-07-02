@@ -72,7 +72,7 @@ const ConfigurationInputsMode = () => {
       store.dispatch(createBlockDraftAction(scriptDraftId, "INPUT"));
 
       const checkInterval = setInterval(() => {
-        const newDraftId = scriptBlockDraft.draftId;
+        const newDraftId = scriptBlockDraft?.draftId;
         if (newDraftId) {
           clearInterval(checkInterval);
           setLocalDraftId(newDraftId);
