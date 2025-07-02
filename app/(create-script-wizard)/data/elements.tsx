@@ -432,104 +432,107 @@ export const components: ComponentConfig[] = [
         }
       }
     ],
-    styles: `.section-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  background-color: transparent !important;
-  overflow-y: auto;
-  width: 100%;
-  box-sizing: border-box;
-  position: relative; /* Для ресайзинга .section-wrapper, если нужно */
-}
+    styles: `
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+    .section-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+      background-color: transparent !important;
+      overflow-y: auto;
+      width: 100%;
+      box-sizing: border-box;
+      position: relative; /* Для ресайзинга .section-wrapper, если нужно */
+      font-family: Montserrat;
+    }
 
-.section-inner {
-  display: flex;
-  flex-direction: column;
-}
+    .section-inner {
+      display: flex;
+      flex-direction: column;
+    }
 
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px;
-}
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px;
+    }
 
-.section-title {
-  font-size: 20px;
-  font-weight: bold;
-  color: #FFFFFF;
-}
+    .section-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #FFFFFF;
+    }
 
-.section-toggle {
-  cursor: pointer;
-}
+    .section-toggle {
+      cursor: pointer;
+    }
 
-.section-content {
-  display: flex;
-  flex-direction: column;
-  padding: 16px;
-  background-color: var(--bg-color, #3D3AB899);
-  border-radius: 6px;
-  min-height: 100px; /* Минимальная высота для пустого контента */
-  position: relative; /* Необходимо для ресайзинга */
-  width: 100%; /* По умолчанию полная ширина */
-  box-sizing: border-box;
-  overflow: visible; /* Убедитесь, что маркеры не обрезаются */
-  height:auto;
-}
+    .section-content {
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      background-color: var(--bg-color, #3D3AB899);
+      border-radius: 6px;
+      min-height: 100px; /* Минимальная высота для пустого контента */
+      position: relative; /* Необходимо для ресайзинга */
+      width: 100%; /* По умолчанию полная ширина */
+      box-sizing: border-box;
+      overflow: visible; /* Убедитесь, что маркеры не обрезаются */
+      height:auto;
+    }
 
-.section-content.collapsed {
-  display: none !important;
-}
+    .section-content.collapsed {
+      display: none !important;
+    }
 
-/* Tablet (≤ 992px) */
-@media (max-width: 992px) {
-  .section-wrapper {
-    padding: 12px;
-    gap: 6px;
-  }
-  .section-header {
-    padding: 6px;
-  }
-  .section-title {
-    font-size: 18px;
-  }
-  .section-content {
-    padding: 12px;
-  }
-}
+    /* Tablet (≤ 992px) */
+    @media (max-width: 992px) {
+      .section-wrapper {
+        padding: 12px;
+        gap: 6px;
+      }
+      .section-header {
+        padding: 6px;
+      }
+      .section-title {
+        font-size: 18px;
+      }
+      .section-content {
+        padding: 12px;
+      }
+    }
 
-/* Mobile (≤ 768px) */
-@media (max-width: 768px) {
-  .section-wrapper {
-    padding: 8px;
-    gap: 4px;
-    border-radius: 6px;
-    border: 1px solid #3D3AB8;
-  }
-  .section-header {
-    padding: 4px;
-  }
-  .section-title {
-    font-size: 16px;
-  }
-  .section-content {
-    padding: 8px;
-  }
-  .section-toggle svg {
-    width: 12px;
-    height: 12px;
-  }
-}
+    /* Mobile (≤ 768px) */
+    @media (max-width: 768px) {
+      .section-wrapper {
+        padding: 8px;
+        gap: 4px;
+        border-radius: 6px;
+        border: 1px solid #3D3AB8;
+      }
+      .section-header {
+        padding: 4px;
+      }
+      .section-title {
+        font-size: 16px;
+      }
+      .section-content {
+        padding: 8px;
+      }
+      .section-toggle svg {
+        width: 12px;
+        height: 12px;
+      }
+    }
 
-/* Стилизация маркеров ресайзинга */
-.gjs-resizer {
-  background-color: #3D3AB8;
-  border: 2px solid #FFFFFF;
-  z-index: 1000;
-}`,
+    /* Стилизация маркеров ресайзинга */
+    .gjs-resizer {
+      background-color: #3D3AB8;
+      border: 2px solid #FFFFFF;
+      z-index: 1000;
+    }`,
     //     script: `
     // function updateSection(model) {
     //   console.log('updateSection called:', model.changed);
@@ -16252,16 +16255,97 @@ model.on('load', () => {
           attributes: { class: 'tabs-nav' },
           components: [
             {
-              tagName: 'button',
-              attributes: { class: 'tab-button active' },
-              content: 'Tab 1'
+              tagName: 'div',
+              attributes: { class: 'tabs-nav' },
+              components: [
+                {
+                  tagName: 'button',
+                  attributes: { class: 'tab-button active' },
+                  content: 'Tab 1',
+                  droppable: false,
+                  draggable: false
+                },
+                {
+                  tagName: 'button',
+                  attributes: { class: 'tab-button' },
+                  content: 'Tab 2',
+                  droppable: false,
+                  draggable: false
+                },
+                {
+                  tagName: 'button',
+                  attributes: { class: 'menu-button' },
+                  content: `<svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`,
+                  droppable: false,
+                  draggable: false
+                },
+                {
+                  tagName: 'div',
+                  attributes: {
+                    class: 'dropdown-menu',
+                    style: 'display: none;'
+                  },
+                  components: [
+                    {
+                      tagName: 'button',
+                      attributes: {
+                        class: 'dropdown-item',
+                        'data-action': 'add-tab'
+                      },
+                      content: 'Add Tab',
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'button',
+                      attributes: {
+                        class: 'dropdown-item',
+                        'data-action': 'remove-last-tab'
+                      },
+                      content: 'Remove Last Tab',
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
+                }
+              ],
+              droppable: false,
+              draggable: false,
+              selectable: true
             },
             {
-              tagName: 'button',
-              attributes: { class: 'tab-button' },
-              content: 'Tab 2'
+              tagName: 'div',
+              attributes: { class: 'tabs-content' },
+              components: [
+                {
+                  tagName: 'div',
+                  attributes: { class: 'tab-pane active' },
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
+                },
+                {
+                  tagName: 'div',
+                  attributes: { class: 'tab-pane' },
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
+                }
+              ],
+              droppable: true,
+              draggable: false,
+              selectable: true
             }
-          ]
+          ],
+          droppable: false,
+          draggable: false,
+          selectable: false
         },
         {
           tagName: 'div',
@@ -16270,147 +16354,566 @@ model.on('load', () => {
             {
               tagName: 'div',
               attributes: { class: 'tab-pane active' },
-              content: 'Content for Tab 1'
+              content: '',
+              droppable: true,
+              draggable: false,
+              selectable: true
             },
             {
               tagName: 'div',
               attributes: { class: 'tab-pane' },
-              content: 'Content for Tab 2'
+              content: '',
+              droppable: true,
+              draggable: false,
+              selectable: true
             }
-          ]
+          ],
+          droppable: true,
+          draggable: false,
+          selectable: true
         }
       ]
     },
     block: true,
     icon: `<svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M5.75 3.5C5.02065 3.5 4.32118 3.78973 3.80546 4.30546C3.28973 4.82118 3 5.52065 3 6.25V18.75C3 19.4793 3.28973 20.1788 3.80546 20.6945C4.32118 21.2103 5.02065 21.5 5.75 21.5H18.25C18.9793 21.5 19.6788 21.2103 20.1945 20.6945C20.7103 20.1788 21 19.4793 21 18.75V6.25C21 5.52065 20.7103 4.82118 20.1945 4.30546C19.6788 3.78973 18.9793 3.5 18.25 3.5H5.75ZM11 5V6.25C11 6.84674 11.2371 7.41903 11.659 7.84099C12.081 8.26295 12.6533 8.5 13.25 8.5H19.5V18.75C19.5 19.44 18.94 20 18.25 20H5.75C5.06 20 4.5 19.44 4.5 18.75V6.25C4.5 5.56 5.06 5 5.75 5H11ZM19.5 7H13.25C13.0511 7 12.8603 6.92098 12.7197 6.78033C12.579 6.63968 12.5 6.44891 12.5 6.25V5H18.25C18.94 5 19.5 5.56 19.5 6.25V7Z" fill="white"/>
-</svg>
-`,
+    <path d="M5.75 3.5C5.02065 3.5 4.32118 3.78973 3.80546 4.30546C3.28973 4.82118 3 5.52065 3 6.25V18.75C3 19.4793 3.28973 20.1788 3.80546 20.6945C4.32118 21.2103 5.02065 21.5 5.75 21.5H18.25C18.9793 21.5 19.6788 21.2103 20.1945 20.6945C20.7103 20.1788 21 19.4793 21 18.75V6.25C21 5.52065 20.7103 4.82118 20.1945 4.30546C19.6788 3.78973 18.9793 3.5 18.25 3.5H5.75ZM11 5V6.25C11 6.84674 11.2371 7.41903 11.659 7.84099C12.081 8.26295 12.6533 8.5 13.25 8.5H19.5V18.75C19.5 19.44 18.94 20 18.25 20H5.75C5.06 20 4.5 19.44 4.5 18.75V6.25C4.5 5.56 5.06 5 5.75 5H11ZM19.5 7H13.25C13.0511 7 12.8603 6.92098 12.7197 6.78033C12.579 6.63968 12.5 6.44891 12.5 6.25V5H18.25C18.94 5 19.5 5.56 19.5 6.25V7Z" fill="white"/>
+  </svg>`,
     traits: [
       {
         id: 'tabs',
         name: 'tabs',
-        label: 'Tabs (JSON)',
-        type: 'text',
+        type: 'list',
+        label: 'Tabs',
         changeProp: true,
-        value:
-          '[{"name": "Tab 1", "content": "Content for Tab 1"}, {"name": "Tab 2", "content": "Content for Tab 2"}]'
+        value: JSON.stringify([
+          { value: 'tab1', label: 'Tab 1', components: [] },
+          { value: 'tab2', label: 'Tab 2', components: [] }
+        ])
       },
       {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
-        changeProp: true,
-        value: '#f7fafc'
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#e2e8f0'
-      },
-      {
-        id: 'addTab',
-        name: 'add-tab',
-        label: 'Add Tab',
-        type: 'button',
-        command: 'add-tab'
+        id: 'orientation',
+        name: 'orientation',
+        type: 'select',
+        label: 'Type',
+        options: [
+          { id: 'horizontal', value: 'horizontal', label: 'Horizontal' },
+          { id: 'vertical', value: 'vertical', label: 'Vertical' }
+        ],
+        value: 'horizontal',
+        changeProp: true
       }
     ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Tab Dimension',
+          name: 'Tab Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            }
+          ]
+        },
+        {
+          id: 'Tab Text',
+          name: 'Tab Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: '16',
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF26'
+            }
+          ]
+        }
+      ]
+    },
     styles: `
+    .tabs-wrapper {
+      min-width: 50%;
+      width: auto;
+      max-width: 752px;
+      height: var(--height, auto);
+      padding: 16px;
+      background-color: var(--bg-color, #10161C80);
+      border: 2px solid var(--border-color, #3D3AB8);
+      border-radius: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: var(--orientation, column);
+      gap: 12px;
+    }
+    .tabs-nav {
+      display: flex;
+      flex-direction: var(--nav-orientation, row);
+      gap: 8px;
+      margin-bottom: var(--nav-margin-bottom, 12px);
+      margin-right: var(--nav-margin-right, 0);
+      flex-wrap: nowrap;
+      background-color: transparent;
+      position: relative; /* Для позиционирования выпадающего меню */
+    }
+    .tabs-nav.horizontal {
+      max-width: 720px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none; /* Firefox */
+    }
+    .tabs-nav.horizontal::-webkit-scrollbar {
+      display: none; /* Chrome, Safari, Edge */
+    }
+    .tabs-nav.vertical {
+      flex-direction: column;
+      margin-bottom: 0;
+      margin-right: 12px;
+      min-width: 120px;
+      max-height: 400px;
+      overflow-y: auto;
+      scrollbar-width: none; /* Firefox */
+    }
+    .tabs-nav.vertical::-webkit-scrollbar {
+      display: none; /* Chrome, Safari, Edge */
+    }
+    .tab-button {
+      padding: 8px 16px;
+      border: none;
+      cursor: pointer;
+      transition: color 0.2s;
+      white-space: nowrap;
+      width: auto;
+      max-width: 100px;
+      text-align: left;
+      color: var(--tab-color, #FFFFFF26);
+      background: transparent;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: var(--tab-font-size, 16px);
+    }
+    .tab-button.horizontal:not(:last-child) {
+      border-right: 1px solid #ffffff26;
+    }
+    .tab-button.vertical:not(:last-child) {
+      border-bottom: 1px solid #ffffff26;
+    }
+    .tab-button.active {
+      color: #ffffff;
+      background: transparent;
+    }
+      .menu-button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: #3D3AB8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.menu-button svg {
+  width: 10px;
+  height: 2px;
+}
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background-color: #10161C;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  min-width: 150px;
+  display: none;
+}
+.dropdown-menu.active {
+  display: block;
+}
+.dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+}
+.dropdown-item:hover {
+  background-color: #3D3AB8;
+}
+    // .menu-button {
+    //   width: 24px;
+    //   height: 24px;
+    //   padding: 0;
+    //   border: none;
+    //   border-radius: 4px;
+    //   cursor: pointer;
+    //   background-color: #3D3AB8;
+    //   display: flex;
+    //   align-items: center;
+    //   justify-content: center;
+    //   flex-shrink: 0;
+    // }
+    // .menu-button svg {
+    //   width: 10px;
+    //   height: 2px;
+    // }
+    // .dropdown-menu {
+    //   position: absolute;
+    //   top: 100%;
+    //   right: 0;
+    //   background-color: #10161C;
+    //   border-radius: 4px;
+    //   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    //   z-index: 1000;
+    //   min-width: 150px;
+    //   display: none;
+    // }
+    // .dropdown-menu.active {
+    //   display: block;
+    // }
+    // .dropdown-item {
+    //   display: block;
+    //   width: 100%;
+    //   padding: 8px 16px;
+    //   border: none;
+    //   background: none;
+    //   color: #ffffff;
+    //   text-align: left;
+    //   cursor: pointer;
+    // }
+    // .dropdown-item:hover {
+    //   background-color: #3D3AB8;
+    // }
+    .tabs-content {
+      background-color: var(--bg-color, #10161C80);
+      padding: 12px;
+      border-radius: 4px;
+      flex: 1;
+      min-height: 400px;
+    }
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      DISPLAY: block;
+    }
+    @media (max-width: 600px) {
       .tabs-wrapper {
-        max-width: 600px;
-        padding: 16px;
-        background-color: #f7fafc;
-        border: 2px solid var(--border-color, #e2e8f0);
-        border-radius: 4px;
-        text-align: left;
+        flex-direction: column;
+        min-width: 100%;
+        width: 100%;
+        max-width: none;
       }
       .tabs-nav {
-        display: flex;
-        gap: 8px;
+        flex-direction: row;
+        margin-right: 0;
         margin-bottom: 12px;
       }
+      .tabs-nav.vertical {
+        flex-direction: row;
+        min-width: 0;
+        max-height: none;
+        overflow-y: none;
+      }
       .tab-button {
-        padding: 8px 16px;
-        background-color: #e2e8f0;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        transition: background-color 0.2s;
+        width: auto;
+        text-align: center;
+        max-width: 80px;
       }
-      .tab-button.active {
-        background-color: #3182ce;
-        color: white;
+      .tab-button.vertical:not(:last-child) {
+        border-bottom: none;
+        border-right: 1px solid #ffffff26;
       }
-      .tab-button:hover {
-        background-color: #cbd5e0;
+      .menu-button {
+        width: 24px;
+        height: 24px;
       }
-      .tabs-content {
-        background-color: var(--bg-color, #f7fafc);
-        padding: 12px;
-        border-radius: 4px;
+      .dropdown-menu {
+        right: 0;
+        min-width: 120px;
       }
-      .tab-pane {
-        display: none;
-      }
-      .tab-pane.active {
-        display: block;
-      }
-    `,
+    }
+  `,
     script: `
-      function updateTabs(model) {
-        console.log('updateTabs called:', model.changed);
-        if (!model || !model.getEl()) {
-          console.error('No model or wrapper element');
+    function updateTabs(model, editor) {
+      console.log('updateTabs called:', model.changed);
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element');
+        return;
+      }
+      const wrapper = model.getEl();
+      const traits = model.getTraits();
+      try {
+        const navEl = wrapper.querySelector('.tabs-nav');
+        const contentEl = wrapper.querySelector('.tabs-content');
+        if (navEl && contentEl) {
+          const tabsTrait = traits.find(t => t.getName() === 'tabs');
+          let tabs = [];
+          try {
+            tabs = tabsTrait?.getValue() ? JSON.parse(tabsTrait.getValue()) : [
+              { value: 'tab1', label: 'Tab 1', components: [] },
+              { value: 'tab2', label: 'Tab 2', components: [] }
+            ];
+          } catch (e) {
+            console.error('Invalid JSON in tabs trait:', e);
+          }
+          const orientation = traits.find(t => t.getName() === 'orientation')?.getValue() || 'horizontal';
+
+          // Устанавливаем ориентацию
+          wrapper.style.setProperty('--orientation', orientation === 'vertical' ? 'row' : 'column');
+          wrapper.style.setProperty('--nav-orientation', orientation === 'vertical' ? 'column' : 'row');
+          wrapper.style.setProperty('--nav-margin-bottom', orientation === 'vertical' ? '0' : '12px');
+          wrapper.style.setProperty('--nav-margin-right', orientation === 'vertical' ? '12px' : '0');
+          if (orientation === 'vertical') {
+            navEl.classList.add('vertical');
+            navEl.classList.remove('horizontal');
+          } else {
+            navEl.classList.add('horizontal');
+            navEl.classList.remove('vertical');
+          }
+
+          // Устанавливаем стили из styleConfig
+          const styles = model.getStyle() || {};
+          wrapper.style.setProperty('--height', styles.height || 'auto');
+          wrapper.style.setProperty('--bg-color', '#10161C80');
+          wrapper.style.setProperty('--border-color', '#3D3AB8');
+          wrapper.style.setProperty('--tab-font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '16px');
+          wrapper.style.setProperty('--tab-color', styles.color || '#FFFFFF26');
+
+          // Динамическая ширина/высота .tabs-nav и .tabs-wrapper
+          const tabCount = tabs.length;
+          if (orientation === 'horizontal') {
+            const navWidth = Math.min(tabCount * 100 + 32, 600); // 100px на вкладку + 32px для menu-button
+            navEl.style.width = \`\${navWidth}px\`;
+            wrapper.style.width = tabCount <= 6 ? '600px' : \`\${navWidth + 32}px\`; // +32px для padding
+            navEl.style.overflowX = tabCount > 6 ? 'auto' : 'visible';
+          } else {
+            const navHeight = Math.min(tabCount * 40 + 32, 400); // +32px для menu-button
+            navEl.style.height = \`\${navHeight}px\`;
+            wrapper.style.width = 'auto';
+            if (tabCount > 10) {
+              navEl.style.height = '400px';
+              navEl.style.overflowY = 'auto';
+            } else {
+              navEl.style.overflowY = 'visible';
+            }
+          }
+
+          // Обновляем кнопки и добавляем menu-button с dropdown-menu
+          navEl.innerHTML = tabs.map((tab, i) => \`<button class="tab-button \${i === 0 ? 'active' : ''} \${orientation}" data-index="\${i}" data-value="\${tab.value}">\${tab.label}</button>\`).join('') +
+            \`<button class="menu-button"><svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>\` +
+            \`<div class="dropdown-menu"><button class="dropdown-item" data-action="add-tab">Add Tab</button><button class="dropdown-item" data-action="remove-last-tab">Remove Last Tab</button></div>\`;
+
+          // Обновляем содержимое вкладок
+          contentEl.innerHTML = '';
+          tabs.forEach((tab, i) => {
+            const pane = document.createElement('div');
+            pane.className = \`tab-pane\${i === 0 ? ' active' : ''}\`;
+            pane.setAttribute('data-value', tab.value);
+            pane.setAttribute('data-droppable', 'true');
+            contentEl.appendChild(pane);
+          });
+
+          // Рендерим компоненты в tab-pane
+          const panes = contentEl.querySelectorAll('.tab-pane');
+          tabs.forEach((tab, i) => {
+            const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
+            if (paneModel && tab.components && tab.components.length > 0) {
+              paneModel.components(tab.components);
+            }
+          });
+
+          // Добавляем обработчики событий для tab-button
+          const buttons = navEl.querySelectorAll('.tab-button');
+          buttons.forEach(button => {
+            button.removeEventListener('click', handleTabClick); // Удаляем старые обработчики
+            button.addEventListener('click', handleTabClick);
+            function handleTabClick() {
+              buttons.forEach(b => b.classList.remove('active'));
+              panes.forEach(p => p.classList.remove('active'));
+              button.classList.add('active');
+              const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
+              if (pane) pane.classList.add('active');
+              console.log('Tab switched:', button.dataset.value);
+            }
+          });
+
+          // Обработчики для menu-button и dropdown-menu
+          const menuButton = navEl.querySelector('.menu-button');
+          const dropdownMenu = navEl.querySelector('.dropdown-menu');
+          if (menuButton && dropdownMenu) {
+            menuButton.removeEventListener('click', toggleMenu);
+            menuButton.addEventListener('click', toggleMenu);
+            function toggleMenu() {
+              dropdownMenu.classList.toggle('active');
+            }
+
+            document.removeEventListener('click', closeMenuOutside);
+            document.addEventListener('click', closeMenuOutside);
+            function closeMenuOutside(e) {
+              if (!menuButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                dropdownMenu.classList.remove('active');
+              }
+            }
+
+            const dropdownItems = dropdownMenu.querySelectorAll('.dropdown-item');
+            dropdownItems.forEach(item => {
+              item.removeEventListener('click', handleDropdownItem);
+              item.addEventListener('click', handleDropdownItem);
+              function handleDropdownItem() {
+                const action = item.dataset.action;
+                if (action === 'add-tab') {
+                  editor.runCommand('add-tab', { component: model });
+                } else if (action === 'remove-last-tab') {
+                  editor.runCommand('remove-last-tab', { component: model });
+                }
+                dropdownMenu.classList.remove('active');
+              }
+            });
+          } else {
+            console.error('Menu button or dropdown menu not found');
+          }
+
+          // Сохраняем компоненты в трейт при изменении содержимого tab-pane
+          editor.on('component:add component:remove component:update', (component) => {
+            if (component.closest('.tab-pane')) {
+              const updatedTabs = Array.from(panes).map((pane, i) => ({
+                value: tabs[i]?.value || \`tab\${i + 1}\`,
+                label: tabs[i]?.label || \`Tab \${i + 1}\`,
+                components: editor.getWrapper().find(\`.tab-pane[data-value="\${tabs[i]?.value || \`tab\${i + 1}\`}"]\`)[0]?.components().toJSON() || []
+              }));
+              tabsTrait.setValue(JSON.stringify(updatedTabs));
+              console.log('Tabs updated with components:', updatedTabs);
+            }
+          });
+
+          // Перехватываем изменение трейта tabs
+          editor.on('trait:change:tabs', () => {
+            let tabs = [];
+            try {
+              tabs = JSON.parse(tabsTrait.getValue() || '[]');
+            } catch (e) {
+              console.error('Error parsing tabs JSON:', e);
+            }
+            if (tabs.length > 10) {
+              tabs = tabs.slice(0, 10);
+              editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
+            }
+            tabs = tabs.map((tab, i) => {
+              if (!tab.value || !tab.label || tab.label.startsWith('option')) {
+                return {
+                  value: tab.value && !tab.value.startsWith('option') ? tab.value : \`tab\${i + 1}\`,
+                  label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
+                  components: tab.components || []
+                };
+              }
+              return tab;
+            });
+            tabsTrait.setValue(JSON.stringify(tabs));
+            updateTabs(model, editor);
+            console.log('Tabs trait updated:', tabs);
+          });
+
+          console.log('Tabs updated:', { tabs, orientation });
+        } else {
+          console.error('Missing tabs elements');
+        }
+      } catch (e) {
+        console.error('Error updating tabs:', e);
+      }
+    }
+
+    // Команда для добавления вкладки
+    editor.Commands.add('add-tab', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'tabs') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Tabs component.' });
           return;
         }
-        const wrapper = model.getEl();
-        const traits = model.getTraits();
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
         try {
-          const navEl = wrapper.querySelector('.tabs-nav');
-          const contentEl = wrapper.querySelector('.tabs-content');
-          if (navEl && contentEl) {
-            const tabs = JSON.parse(traits.find(t => t.getName() === 'tabs')?.getValue() || '[{"name": "Tab 1", "content": "Content for Tab 1"}, {"name": "Tab 2", "content": "Content for Tab 2"}]');
-            const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#f7fafc';
-            const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
-            navEl.innerHTML = tabs.map((tab, i) => \`<button class="tab-button\${i === 0 ? ' active' : ''}" data-index="\${i}">\${tab.name}</button>\`).join('');
-            contentEl.innerHTML = tabs.map((tab, i) => \`<div class="tab-pane\${i === 0 ? ' active' : ''}">\${tab.content}</div>\`).join('');
-            wrapper.style.setProperty('--bg-color', bgColor);
-            wrapper.style.setProperty('--border-color', borderColor);
-            const buttons = navEl.querySelectorAll('.tab-button');
-            const panes = contentEl.querySelectorAll('.tab-pane');
-            buttons.forEach(button => {
-              button.addEventListener('click', () => {
-                buttons.forEach(b => b.classList.remove('active'));
-                panes.forEach(p => p.classList.remove('active'));
-                button.classList.add('active');
-                panes[button.dataset.index].classList.add('active');
-                console.log('Tab switched:', button.dataset.index);
-              });
-            });
-            console.log('Tabs updated:', { tabs, bgColor, borderColor });
-          } else {
-            console.error('Missing tabs elements');
-          }
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
         } catch (e) {
-          console.error('Error updating tabs:', e);
+          console.error('Error parsing tabs JSON:', e);
         }
+        if (tabs.length >= 10) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
+          return;
+        }
+        const newTab = { value: \`tab\${tabs.length + 1}\`, label: \`Tab \${tabs.length + 1}\`, components: [] };
+        tabs.push(newTab);
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab added:', tabs);
+        updateTabs(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab added successfully!' });
       }
-      if (model && model.getEl()) {
-        updateTabs(model);
-      } else {
-        console.error('Model or element not available');
+    });
+
+    // Команда для удаления последней вкладки
+    editor.Commands.add('remove-last-tab', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'tabs') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Tabs component.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length <= 1) {
+          editor.Modal.open({ title: 'Error', content: 'At least one tab must remain.' });
+          return;
+        }
+        tabs.pop();
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Last tab removed:', tabs);
+        updateTabs(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Last tab removed successfully!' });
       }
-      model.on('change', () => {
-        console.log('Model changed:', model.changed);
-        updateTabs(model);
-      });
-    `,
-    styleConfig: { sectors: [] }
+    });
+
+    if (model && model.getEl()) {
+      console.log('Initial updateTabs call');
+      updateTabs(model, editor);
+    }
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateTabs(model, editor);
+    });
+  `
   },
   {
     id: 'tree',
