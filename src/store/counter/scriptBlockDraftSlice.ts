@@ -59,6 +59,7 @@ export interface ScriptBlockDraft {
   io: InputOrOutput[];
   blockSections: BlockSection[];
   configurationSections: BlockSection[];
+  icon?: string;
 }
 
 export const scriptBlockDraftSlice = createSlice({
