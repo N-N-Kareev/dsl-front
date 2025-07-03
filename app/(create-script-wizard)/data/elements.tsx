@@ -3044,21 +3044,33 @@ model.on('style:property:change', () => {
           attributes: { class: 'mui-download-file-row' },
           components: [
             {
-              tagName: 'span',
-              attributes: { class: 'mui-download-file-name' },
-              content: 'File name'
+              tagName: 'div',
+              attributes: { class: 'mui-download-file-container' },
+              components: [
+                {
+                  tagName: 'span',
+                  attributes: { class: 'mui-download-file-name' },
+                  content: 'File name',
+                  draggable: false
+                },
+                {
+                  tagName: 'button',
+                  attributes: {
+                    class: 'mui-download-remove-btn',
+                    type: 'button'
+                  },
+                  content: 'x',
+                  draggable: false,
+                  droppable: false
+                }
+              ],
+              draggable: false
             },
             {
               tagName: 'span',
               attributes: { class: 'mui-download-file-size' },
-              content: ''
-            },
-            {
-              tagName: 'button',
-              attributes: { class: 'mui-download-remove-btn', type: 'button' },
-              content: 'x',
-              draggable: false,
-              droppable: false
+              content: '',
+              draggable: false
             },
             {
               tagName: 'button',
@@ -3067,11 +3079,11 @@ model.on('style:property:change', () => {
                 type: 'button',
                 disabled: 'true'
               },
-              content: '+',
               draggable: false,
               droppable: false
             }
-          ]
+          ],
+          draggable: false
         },
         {
           tagName: 'div',
@@ -3094,10 +3106,11 @@ model.on('style:property:change', () => {
               draggable: false,
               droppable: false
             }
-          ]
+          ],
+          draggable: false
         }
       ],
-      draggable: true,
+      draggable: false,
       editable: true,
       selectable: true,
       droppable: false
@@ -3120,36 +3133,53 @@ model.on('style:property:change', () => {
     .mui-download-wrapper {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 35px;
       padding: 16px;
-      background-color: #121212;
+      background: transparent;
       border-radius: 8px;
       width: 100%;
-      max-width: 400px;
+      min-width: 252px;
+      max-width: 100vw;
       box-sizing: border-box;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
       font-family: 'Roboto', sans-serif;
-      border-width: 1px;
-      border-style: solid;
-      border-color: #ffffff;
+      border: none !important;
     }
     .mui-download-file-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      width: 100%;
+      min-width:252px;
+      width: auto;
+      background: transparent;
+      justify-content: space-between;
+    }
+    .mui-download-file-container {
+      display: flex;
+      align-items: center;
+      border: 1px solid #FFFFFF26;
+      border-radius: 4px;
+      padding: 4px 8px;
+      background: transparent;
+      height:34px;
+      gap: 0px;
     }
     .mui-download-file-name {
       flex-grow: 1;
       font-size: 16px;
       color: #ffffff;
+      background: transparent;
+      max-width: 80px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .mui-download-file-size {
       font-size: 14px;
       color: #cccccc;
+      background: transparent;
     }
     .mui-download-remove-btn {
-      background-color: #ff4444;
+      background: transparent;
       color: #ffffff;
       padding: 4px 8px;
       border: none;
@@ -3159,46 +3189,62 @@ model.on('style:property:change', () => {
       font-family: 'Roboto', sans-serif;
     }
     .mui-download-remove-btn:hover {
-      background-color: #cc0000;
+      background: #ffffff1a;
     }
     .mui-download-add-btn {
-      background-color: #3D3AB8;
-      color: #ffffff;
-      padding: 4px 8px;
-      border: none;
+      background: transparent;
+      width: 48px;
+      height: 38px;
+      border: 1px solid #FFFFFF26;
       border-radius: 4px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 0;
       font-family: 'Roboto', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      background-image: url('data:image/svg+xml;utf8,<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.7498 0C9.1295 0 9.4434 0.28201 9.4931 0.64808L9.5 0.74985L9.5012 8H16.7543C17.1685 8 17.5043 8.3358 17.5043 8.75C17.5043 9.1297 17.2221 9.4435 16.8561 9.4932L16.7543 9.5H9.5012L9.5032 16.7491C9.5033 17.1633 9.1676 17.4993 8.7534 17.4993C8.3737 17.4993 8.0598 17.2173 8.0101 16.8512L8.0032 16.7494L8.0012 9.5H0.752197C0.337977 9.5 0.00219727 9.1642 0.00219727 8.75C0.00219727 8.3703 0.284347 8.0565 0.650427 8.0068L0.752197 8H8.0012L8 0.75015C7.9999 0.33594 8.3356 0 8.7498 0Z" fill="%23596471"/></svg>');
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 18px 18px;
     }
     .mui-download-add-btn:disabled {
-      background-color: #4a4a4a;
+      background: transparent;
+      border: 1px solid #FFFFFF26;
       cursor: not-allowed;
+      background-image: url('data:image/svg+xml;,<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.7498 0C9.1295 0 9.4434 0.28201 9.4931 0.64808L9.5 0.74985L9.5012 8H16.7543C17.1685 8 17.5043 8.3358 17.5043 8.75C17.5043 9.1297 17.2221 9.4435 16.8561 9.4932L16.7543 9.5H9.5012L9.5032 16.7491C9.5033 17.1633 9.1676 17.4993 8.7534 17.4993C8.3737 17.4993 8.0598 17.2173 8.0101 16.8512L8.0032 16.7494L8.0012 9.5H0.752197C0.337977 9.5 0.00219727 9.1642 0.00219727 8.75C0.00219727 8.3703 0.284347 8.0565 0.650427 8.0068L0.752197 8H8.0012L8 0.75015C7.9999 0.33594 8.3356 0 8.7498 0Z" fill="%23596471"/></svg>');
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 18px 18px;
     }
     .mui-download-button-row {
       display: flex;
-      justify-content: center;
+      justify-content: flex-start;
     }
     .mui-download-choose-btn {
-      background-color: #3D3AB8;
-      color: #ffffff;
-      padding: 10px 20px;
-      border: 1px solid #ffffff;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 16px;
-      font-family: 'Roboto', sans-serif;
-      transition: background-color 0.2s, transform 0.2s;
-      width: 200px;
-      height: 40px;
-    }
+  background: transparent;
+  color: #ffffff;
+  padding: 10px 20px;
+  border: 1px solid #FFFFFF26;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: 'Roboto', sans-serif;
+  transition: background-color 0.2s, transform 0.2s;
+  height: 34px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
     .mui-download-choose-btn:hover {
-      background-color: #2a2a8a;
+      background: #ffffff1a;
       transform: translateY(-2px);
     }
     @media (max-width: 600px) {
       .mui-download-wrapper {
         padding: 12px;
+        min-width: 252px;
       }
       .mui-download-choose-btn {
         width: 100%;
@@ -3218,7 +3264,9 @@ model.on('style:property:change', () => {
               property: 'border-width',
               type: 'number',
               units: ['px', 'rem'],
-              default: 1
+              default: 1,
+              selector:
+                '.mui-download-file-container, .mui-download-add-btn, .mui-download-choose-btn'
             },
             {
               id: 'border-style',
@@ -3231,7 +3279,18 @@ model.on('style:property:change', () => {
                 { value: 'dotted', name: 'Dotted', id: 'dotted' },
                 { value: 'none', name: 'None', id: 'none' }
               ],
-              default: 'solid'
+              default: 'solid',
+              selector:
+                '.mui-download-file-container, .mui-download-add-btn, .mui-download-choose-btn'
+            },
+            {
+              id: 'file-name-max-width',
+              name: 'File Name Max Width',
+              property: 'max-width',
+              type: 'number',
+              units: ['px', 'auto'],
+              default: 'auto',
+              selector: '.mui-download-file-name'
             }
           ]
         },
@@ -3244,18 +3303,17 @@ model.on('style:property:change', () => {
               name: 'Background Color',
               property: 'background',
               type: 'color',
-              default: '#3D3AB8',
+              default: 'transparent',
               selector:
-                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
+                '.mui-download-choose-btn, .mui-download-add-btn, .mui-download-remove-btn'
             },
             {
               id: 'button-border-color',
               name: 'Border Color',
               property: 'border-color',
               type: 'color',
-              default: 'transparent',
-              selector:
-                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
+              default: '#FFFFFF26',
+              selector: '.mui-download-choose-btn, .mui-download-add-btn'
             },
             {
               id: 'button-border-width',
@@ -3263,13 +3321,11 @@ model.on('style:property:change', () => {
               property: 'border-width',
               type: 'number',
               units: ['px'],
-              default: 0,
-              selector:
-                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
+              default: 1,
+              selector: '.mui-download-choose-btn, .mui-download-add-btn'
             }
           ]
         },
-        ,
         {
           id: 'button-dimension',
           name: 'Button Dimension',
@@ -3290,8 +3346,26 @@ model.on('style:property:change', () => {
               property: 'height',
               type: 'number',
               units: ['px'],
-              default: 40,
+              default: 34,
               selector: '.mui-download-choose-btn'
+            },
+            {
+              id: 'add-button-width',
+              name: 'Add Button Width',
+              property: 'width',
+              type: 'number',
+              units: ['px'],
+              default: 48,
+              selector: '.mui-download-add-btn'
+            },
+            {
+              id: 'add-button-height',
+              name: 'Add Button Height',
+              property: 'height',
+              type: 'number',
+              units: ['px'],
+              default: 38,
+              selector: '.mui-download-add-btn'
             }
           ]
         },
@@ -3306,7 +3380,7 @@ model.on('style:property:change', () => {
               property: 'width',
               type: 'number',
               units: ['px', '%'],
-              default: 100,
+              default: 'auto',
               selector: '.mui-download-file-row'
             },
             {
@@ -3314,8 +3388,8 @@ model.on('style:property:change', () => {
               name: 'Height',
               property: 'height',
               type: 'number',
-              units: ['px'],
-              default: 40,
+              units: ['px', 'auto'],
+              default: 'auto',
               selector: '.mui-download-file-row'
             }
           ]
@@ -3330,8 +3404,8 @@ model.on('style:property:change', () => {
               name: 'Width',
               property: 'width',
               type: 'number',
-              units: ['px', '%'],
-              default: 100
+              units: ['px', '%', 'auto'],
+              default: 'auto'
             },
             {
               id: 'height',
@@ -3339,7 +3413,7 @@ model.on('style:property:change', () => {
               property: 'height',
               type: 'number',
               units: ['px', 'auto'],
-              default: 100
+              default: 'auto'
             },
             {
               id: 'min-width',
@@ -3347,7 +3421,7 @@ model.on('style:property:change', () => {
               property: 'min-width',
               type: 'number',
               units: ['px'],
-              default: 0
+              default: 252
             },
             {
               id: 'min-height',
@@ -3362,8 +3436,8 @@ model.on('style:property:change', () => {
               name: 'Max Width',
               property: 'max-width',
               type: 'number',
-              units: ['px'],
-              default: 400
+              units: ['px', '%', 'auto'],
+              default: 'auto'
             },
             {
               id: 'max-height',
@@ -3371,7 +3445,7 @@ model.on('style:property:change', () => {
               property: 'max-height',
               type: 'number',
               units: ['px', 'auto'],
-              default: 100
+              default: 200
             }
           ]
         },
@@ -16684,7 +16758,7 @@ export function registerComponents(editor) {
                 ? files[0].name
                 : 'File name';
               elements.fileSize.textContent = files.length
-                ? `${(files[0].size / (1024 * 1024)).toFixed(2)} MB`
+                ? `${(files[0].size / (1024 * 1024)).toFixed(1)} MB`
                 : '';
               elements.removeBtn.style.display = files.length
                 ? 'inline-block'
