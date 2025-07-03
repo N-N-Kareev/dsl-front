@@ -5562,15 +5562,15 @@ if (model && typeof editor !== 'undefined') {
   `
   },
   {
-    id: 'circle-chart',
-    type: 'circle-chart',
-    label: 'Pie-Chart',
+    id: 'pie-chart-json',
+    type: 'pie-chart-json',
+    label: 'Pie Chart (JSON)',
     category: 'Data Visualization',
     content: {
       tagName: 'canvas',
       attributes: {
-        class: 'circle-chart-canvas w-full h-[300px]',
-        'data-component-id': 'circle-chart'
+        class: 'pie-chart-canvas w-full h-[300px]',
+        'data-component-id': 'pie-chart-json'
       },
       droppable: false,
       editable: true,
@@ -5578,10 +5578,38 @@ if (model && typeof editor !== 'undefined') {
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M11.25 0V12.975L23.2103 16.563C23.676 15.4072 24 14.016 24 12.4282C24 5.56425 17.5898 0 11.25 0ZM9.75 2.25C4.52175 2.796 0 7.5195 0 13.125C0 19.131 4.869 24 10.875 24C15.2977 24 19.0973 21.3555 20.7968 17.5635L9.75 14.25V2.25Z" fill="white"/>
-</svg>
-`,
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M11.25 0V12.975L23.2103 16.563C23.676 15.4072 24 14.016 24 12.4282C24 5.56425 17.5898 0 11.25 0ZM9.75 2.25C4.52175 2.796 0 7.5195 0 13.125C0 19.131 4.869 24 10.875 24C15.2977 24 19.0973 21.3555 20.7968 17.5635L9.75 14.25V2.25Z" fill="white"/>
+  </svg>`,
     traits: [
+      {
+        id: 'chart-data',
+        name: 'chart-data',
+        type: 'json',
+        label: 'Chart Data',
+        changeProp: true,
+        value: JSON.stringify([
+          {
+            id: 'layer1',
+            name: 'Layer 1',
+            color: '#ff0000',
+            points: [
+              { label: 'Red', value: 30, color: '#ff0000' },
+              { label: 'Green', value: 20, color: '#00ff00' },
+              { label: 'Blue', value: 25, color: '#0000ff' }
+            ]
+          },
+          {
+            id: 'layer2',
+            name: 'Layer 2',
+            color: '#00ff00',
+            points: [
+              { label: 'Yellow', value: 15, color: '#ffff00' },
+              { label: 'Magenta', value: 10, color: '#ff00ff' },
+              { label: 'Cyan', value: 20, color: '#00ffff' }
+            ]
+          }
+        ])
+      },
       {
         id: 'chart-type',
         name: 'chart-type',
@@ -5597,137 +5625,25 @@ if (model && typeof editor !== 'undefined') {
       {
         id: 'title',
         name: 'title',
-        label: 'Chart Title',
+        label: 'Header',
         type: 'text',
         changeProp: true,
-        value: 'My Circle Chart'
-      },
-      // Point 1
-      {
-        id: 'point1-label',
-        name: 'point1-label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Red'
+        value: 'My Pie Chart'
       },
       {
-        id: 'point1-value',
-        name: 'point1-value',
-        label: 'Value',
-        type: 'number',
-        changeProp: true,
-        value: 30
+        id: 'add-layer',
+        name: 'add-layer',
+        label: 'Add Layer',
+        type: 'button',
+        command: 'add-layer'
       },
       {
-        id: 'point1-color',
-        name: 'point1-color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#ff0000'
+        id: 'remove-layer',
+        name: 'remove-layer',
+        label: 'Remove Layer',
+        type: 'button',
+        command: 'remove-layer'
       },
-      // Point 2
-      {
-        id: 'point2-label',
-        name: 'point2-label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Green'
-      },
-      {
-        id: 'point2-value',
-        name: 'point2-value',
-        label: 'Value',
-        type: 'number',
-        changeProp: true,
-        value: 20
-      },
-      {
-        id: 'point2-color',
-        name: 'point2-color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#00ff00'
-      },
-      // Point 3
-      {
-        id: 'point3-label',
-        name: 'point3-label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Blue'
-      },
-      {
-        id: 'point3-value',
-        name: 'point3-value',
-        label: 'Value',
-        type: 'number',
-        changeProp: true,
-        value: 25
-      },
-      {
-        id: 'point3-color',
-        name: 'point3-color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#0000ff'
-      },
-      // Point 4
-      {
-        id: 'point4-label',
-        name: 'point4-label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Yellow'
-      },
-      {
-        id: 'point4-value',
-        name: 'point4-value',
-        label: 'Value',
-        type: 'number',
-        changeProp: true,
-        value: 15
-      },
-      {
-        id: 'point4-color',
-        name: 'point4-color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#ffff00'
-      },
-      // Point 5
-      {
-        id: 'point5-label',
-        name: 'point5-label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Magenta'
-      },
-      {
-        id: 'point5-value',
-        name: 'point5-value',
-        label: 'Value',
-        type: 'number',
-        changeProp: true,
-        value: 10
-      },
-      {
-        id: 'point5-color',
-        name: 'point5-color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#ff00ff'
-      },
-      // Add Point Button
       {
         id: 'add-point',
         name: 'add-point',
@@ -5735,97 +5651,42 @@ if (model && typeof editor !== 'undefined') {
         type: 'button',
         command: 'add-point'
       },
-      // Remove Point Button
       {
         id: 'remove-point',
         name: 'remove-point',
-        label: 'Remove Last Point',
+        label: 'Remove Point',
         type: 'button',
         command: 'remove-point'
       }
     ],
     styles: `
-      .circle-chart-canvas {
-        background-color: #2d3748;
-        border: 1px solid #4a5568;
-        border-radius: 4px;
-        padding: 16px;
-        box-sizing: border-box;
-        max-width: 100vw;
-        max-height: calc(100vh - 32px);
-        width: 100%;
-        height: 300px;
-      }
-    `,
+    .pie-chart-canvas {
+      background-color: var(--background-color, #2d3748);
+      border: 1px solid var(--border-color, #4a5568);
+      border-radius: var(--border-radius, 4px);
+      padding: var(--padding, 16px);
+      box-sizing: border-box;
+      max-width: var(--max-width, 100vw);
+      max-height: var(--max-height, calc(100vh - 32px));
+      min-width: var(--min-width, 300px);
+      min-height: var(--min-height, 200px);
+      width: var(--width, 100%);
+      height: var(--height, 300px);
+    }
+  `,
     styleConfig: {
       sectors: [
         {
-          id: 'general',
-          name: 'General',
+          id: 'styles',
+          name: 'Styles',
           open: true,
           properties: [
             {
               id: 'background-color',
-              name: 'background-color',
+              name: 'Background Color',
               property: 'background-color',
               type: 'color',
               default: '#2d3748'
-            },
-            {
-              id: 'border-color',
-              name: 'border-color',
-              property: 'border-color',
-              type: 'color',
-              default: '#4a5568'
-            },
-            {
-              id: 'border-radius',
-              name: 'border-radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', '%'],
-              default: 4
-            },
-            {
-              id: 'padding',
-              name: 'padding',
-              property: 'padding',
-              type: 'composite',
-              properties: [
-                {
-                  id: 'padding-top',
-                  name: 'padding-top',
-                  property: 'padding-top',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-right',
-                  name: 'padding-right',
-                  property: 'padding-right',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-bottom',
-                  name: 'padding-bottom',
-                  property: 'padding-bottom',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-left',
-                  name: 'padding-left',
-                  property: 'padding-left',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                }
-              ],
-              default: '16px'
             }
           ]
         },
@@ -5836,19 +5697,15 @@ if (model && typeof editor !== 'undefined') {
           properties: [
             {
               id: 'width',
-              name: 'width',
+              name: 'Width',
               property: 'width',
-              type: 'select',
-              options: [
-                { id: 'auto', name: 'Auto', value: 'auto' },
-                { id: 'full', name: 'Full', value: '100%' },
-                { id: 'half', name: 'Half', value: '50%' }
-              ],
+              type: 'number',
+              units: ['px', 'vw'],
               default: '100%'
             },
             {
               id: 'max-width',
-              name: 'max-width',
+              name: 'Max Width',
               property: 'max-width',
               type: 'number',
               units: ['px', 'vw'],
@@ -5856,7 +5713,7 @@ if (model && typeof editor !== 'undefined') {
             },
             {
               id: 'height',
-              name: 'height',
+              name: 'Height',
               property: 'height',
               type: 'number',
               units: ['px'],
@@ -5864,204 +5721,336 @@ if (model && typeof editor !== 'undefined') {
             },
             {
               id: 'max-height',
-              name: 'max-height',
+              name: 'Max Height',
               property: 'max-height',
               type: 'number',
               units: ['px', 'vh'],
               default: 600
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px', 'vw'],
+              default: 300
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['px', 'vh'],
+              default: 200
+            }
+          ]
+        },
+        {
+          id: 'header-text',
+          name: 'Header Text',
+          open: false,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              units: ['px'],
+              default: 14
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#ffffff'
             }
           ]
         }
       ]
     },
     script: `
-      // Ensure Chart.js is loaded
-      if (typeof Chart === 'undefined') {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
-        script.onload = () => updateCircleChart.call(this, model);
-        script.onerror = () => console.error('Failed to load Chart.js');
-        document.head.appendChild(script);
-      } else {
-        updateCircleChart.call(this, model);
+    // Load Chart.js if not already loaded
+    if (typeof Chart === 'undefined') {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+      script.onload = () => {
+        if (model && model.getEl() && typeof editor !== 'undefined') {
+          updatePieChart.call(model.getEl(), model, editor);
+        }
+      };
+      script.onerror = () => console.error('Failed to load Chart.js');
+      document.head.appendChild(script);
+    } else {
+      if (model && model.getEl() && typeof editor !== 'undefined') {
+        updatePieChart.call(model.getEl(), model, editor);
       }
+    }
 
-      // Add point command
-      function addPoint({ component }) {
-        const traits = component.getTraits();
-        const pointTraits = traits.filter(t => t.getName().startsWith('point'));
-        const pointNumbers = pointTraits
-          .map(t => parseInt(t.getName().match(/point(\\d+)/)?.[1] || '0'))
-          .filter(n => !isNaN(n));
-        const nextPointNum = Math.max(...pointNumbers, 0) + 1;
-
-        component.addTraits([
-          {
-            id: 'point' + nextPointNum + '-label',
-            name: 'point' + nextPointNum + '-label',
-            label: 'Label',
-            type: 'text',
-            changeProp: true,
-            value: 'Segment ' + nextPointNum
-          },
-          {
-            id: 'point' + nextPointNum + '-value',
-            name: 'point' + nextPointNum + '-value',
-            label: 'Value',
-            type: 'number',
-            changeProp: true,
-            value: 10
-          },
-          {
-            id: 'point' + nextPointNum + '-color',
-            name: 'point' + nextPointNum + '-color',
-            label: 'Color',
-            type: 'color',
-            changeProp: true,
-            value: '#ffffff'
-          }
-        ]);
-
-        updateCircleChart.call(this, component);
-      }
-
-      // Remove point command
-      function removePoint({ component }) {
-        const traits = component.getTraits();
-        const pointTraits = traits.filter(t => t.getName().startsWith('point'));
-        const pointNumbers = pointTraits
-          .map(t => parseInt(t.getName().match(/point(\\d+)/)?.[1] || '0'))
-          .filter(n => !isNaN(n));
-        if (pointNumbers.length <= 1) return; // Keep at least one point
-
-        const lastPointNum = Math.max(...pointNumbers);
-        const traitsToRemove = [
-          'point' + lastPointNum + '-label',
-          'point' + lastPointNum + '-value',
-          'point' + lastPointNum + '-color'
-        ];
-
-        traitsToRemove.forEach(traitName => {
-          const trait = component.getTrait(traitName);
-          if (trait) component.removeTrait(traitName);
-        });
-
-        updateCircleChart.call(this, component);
-      }
-
-      // Register commands
-      if (typeof editor !== 'undefined') {
-        editor.Commands.add('add-point', addPoint);
-        editor.Commands.add('remove-point', removePoint);
-      }
-
-      function updateCircleChart(model) {
-        const canvas = this;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          console.warn('Canvas context not available');
+    // Add layer command
+    editor.Commands.add('add-layer', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'pie-chart-json') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart (JSON) component.' });
           return;
         }
-
-        const attributes = model.getAttributes();
-        const styles = getComputedStyle(canvas);
-        const traits = model.getTraits();
-
-        const chartType = attributes['data-chart-type'] || 'pie';
-        const title = attributes['data-title'] || 'My Circle Chart';
-
-        // Collect points from traits
-        const pointTraits = traits.filter(t => t.getName().startsWith('point'));
-        const pointGroups = {};
-        pointTraits.forEach(trait => {
-          const match = trait.getName().match(/point(\\d+)-(label|value|color)/);
-          if (match) {
-            const pointNum = match[1];
-            const prop = match[2];
-            if (!pointGroups[pointNum]) pointGroups[pointNum] = {};
-            pointGroups[pointNum][prop] = trait.getValue();
-          }
+        const chartTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing chart-data JSON:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
+        }
+        if (chartData.length >= 5) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 5 layers allowed.' });
+          return;
+        }
+        chartData.push({
+          id: crypto.randomUUID(),
+          name: 'Layer ' + (chartData.length + 1),
+          color: '#ffffff',
+          points: [{ label: 'New', value: 10, color: '#ffffff' }]
         });
+        chartTrait.setValue(JSON.stringify(chartData));
+        updatePieChart.call(component.getEl(), component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Layer added successfully!' });
+      }
+    });
 
-        const points = Object.entries(pointGroups)
-          .map(([num, props]) => ({
-            label: props.label || 'Segment ' + num,
-            value: parseFloat(props.value) || 0,
-            color: props.color || '#ffffff'
-          }))
-          .filter(p => p.value >= 0); // Allow points with valid values
+    // Remove layer command
+    editor.Commands.add('remove-layer', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'pie-chart-json') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart (JSON) component.' });
+          return;
+        }
+        const chartTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing chart-data JSON:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
+        }
+        if (chartData.length <= 1) {
+          editor.Modal.open({ title: 'Error', content: 'At least one layer must remain.' });
+          return;
+        }
+        const { layerIndex } = options;
+        if (typeof layerIndex === 'number' && layerIndex >= 0 && layerIndex < chartData.length) {
+          chartData.splice(layerIndex, 1);
+        } else {
+          chartData.pop();
+        }
+        chartTrait.setValue(JSON.stringify(chartData));
+        updatePieChart.call(component.getEl(), component, editor);
+        editor.Modal.open({ title: 'Success', content: \`Layer \${typeof layerIndex === 'number' ? layerIndex + 1 : 'last'} removed successfully!\` });
+      }
+    });
 
-        // Ensure at least one valid point
-        let validPoints = points.length > 0 ? points : [
-          { label: 'Default', value: 1, color: '#ffffff' }
+    // Add point command
+    editor.Commands.add('add-point', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'pie-chart-json') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart (JSON) component.' });
+          return;
+        }
+        const chartTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing chart-data JSON:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
+        }
+        const { layerIndex } = options;
+        if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
+          editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
+          return;
+        }
+        if (chartData[layerIndex].points.length >= 10) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 10 points per layer allowed.' });
+          return;
+        }
+        chartData[layerIndex].points.push({
+          label: 'Point ' + (chartData[layerIndex].points.length + 1),
+          value: 10,
+          color: chartData[layerIndex].color || '#ffffff'
+        });
+        chartTrait.setValue(JSON.stringify(chartData));
+        updatePieChart.call(component.getEl(), component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Point added successfully!' });
+      }
+    });
+
+    // Remove point command
+    editor.Commands.add('remove-point', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'pie-chart-json') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart (JSON) component.' });
+          return;
+        }
+        const chartTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing chart-data JSON:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
+        }
+        const { layerIndex, pointIndex } = options;
+        if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
+          editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
+          return;
+        }
+        if (chartData[layerIndex].points.length <= 1) {
+          editor.Modal.open({ title: 'Error', content: 'At least one point must remain in a layer.' });
+          return;
+        }
+        if (typeof pointIndex === 'number' && pointIndex >= 0 && pointIndex < chartData[layerIndex].points.length) {
+          chartData[layerIndex].points.splice(pointIndex, 1);
+        } else {
+          chartData[layerIndex].points.pop();
+        }
+        chartTrait.setValue(JSON.stringify(chartData));
+        updatePieChart.call(component.getEl(), component, editor);
+        editor.Modal.open({ title: 'Success', content: \`Point \${typeof pointIndex === 'number' ? pointIndex + 1 : 'last'} removed successfully!\` });
+      }
+    });
+
+    function updatePieChart(model, editor) {
+      const canvas = this;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        console.warn('Canvas context not available');
+        return;
+      }
+
+      const traits = model.getTraits();
+      const chartType = traits.find(t => t.getName() === 'chart-type')?.getValue() || 'pie';
+      const title = traits.find(t => t.getName() === 'title')?.getValue() || 'My Pie Chart';
+      let chartData = [];
+      try {
+        const chartTrait = traits.find(t => t.getName() === 'chart-data');
+        chartData = chartTrait?.getValue() ? JSON.parse(chartTrait.getValue()) : [
+          {
+            id: 'layer1',
+            name: 'Layer 1',
+            color: '#ff0000',
+            points: [
+              { label: 'Red', value: 30, color: '#ff0000' },
+              { label: 'Green', value: 20, color: '#00ff00' },
+              { label: 'Blue', value: 25, color: '#0000ff' }
+            ]
+          }
         ];
+      } catch (e) {
+        console.error('Invalid JSON in chart-data trait:', e);
+        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+        chartData = [
+          {
+            id: 'layer1',
+            name: 'Layer 1',
+            color: '#ff0000',
+            points: [{ label: 'Default', value: 1, color: '#ff0000' }]
+          }
+        ];
+      }
 
-        // If no valid points, use defaults
-        if (points.length === 0) {
-          console.warn('No valid points provided, using default points');
-          validPoints = [
-            { label: 'Red', value: 30, color: '#ff0000' },
-            { label: 'Green', value: 20, color: '#00ff00' },
-            { label: 'Blue', value: 25, color: '#0000ff' },
-            { label: 'Yellow', value: 15, color: '#ffff00' },
-            { label: 'Magenta', value: 10, color: '#ff00ff' }
-          ];
-        }
+      // Validate and limit to 5 layers
+      if (chartData.length > 5) {
+        chartData = chartData.slice(0, 5);
+        const chartTrait = traits.find(t => t.getName() === 'chart-data');
+        chartTrait.setValue(JSON.stringify(chartData));
+        editor.Modal.open({ title: 'Warning', content: 'Maximum 5 layers allowed.' });
+      }
 
-        const labels = validPoints.map(p => p.label);
-        const values = validPoints.map(p => p.value);
-        const backgroundColors = validPoints.map(p => p.color);
-        const borderColors = validPoints.map(p => p.color);
+      // Validate each layer and ensure at least one point
+      chartData = chartData.map(layer => {
+        const validPoints = (layer.points || []).filter(p => p.label && p.value >= 0 && p.color);
+        return {
+          ...layer,
+          points: validPoints.length > 0 ? validPoints : [{ label: 'Default', value: 1, color: layer.color || '#ffffff' }]
+        };
+      });
 
-        const backgroundColor = styles.backgroundColor || '#2d3748';
-        const borderColor = styles.borderColor || '#4a5568';
+      // Use first layer's labels as reference
+      const labels = chartData[0]?.points.map(p => p.label) || ['Default'];
 
-        // Destroy existing chart if it exists
-        if (canvas.chart) {
-          canvas.chart.destroy();
-        }
+      const styles = model.getStyle() || {};
+      canvas.style.setProperty('--background-color', styles['background-color'] || '#2d3748');
+      canvas.style.setProperty('--border-color', styles['border-color'] || '#4a5568');
+      canvas.style.setProperty('--border-radius', styles['border-radius'] ? styles['border-radius'] + 'px' : '4px');
+      canvas.style.setProperty('--padding', styles['padding'] || '16px');
+      canvas.style.setProperty('--width', styles['width'] || '100%');
+      canvas.style.setProperty('--max-width', styles['max-width'] ? styles['max-width'] + 'px' : '100vw');
+      canvas.style.setProperty('--height', styles['height'] ? styles['height'] + 'px' : '300px');
+      canvas.style.setProperty('--max-height', styles['max-height'] ? styles['max-height'] + 'px' : 'calc(100vh - 32px)');
+      canvas.style.setProperty('--min-width', styles['min-width'] ? styles['min-width'] + 'px' : '300px');
+      canvas.style.setProperty('--min-height', styles['min-height'] ? styles['min-height'] + 'px' : '200px');
 
-        // Configure chart
-        const config = {
-          type: chartType,
-          data: {
-            labels: labels,
-            datasets: [{
-              label: title,
-              data: values,
-              backgroundColor: backgroundColors,
-              borderColor: borderColors,
-              borderWidth: 1
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              title: {
-                display: true,
-                text: title,
-                color: '#ffffff',
-                font: { size: 14 }
-              },
-              legend: {
-                position: 'top',
-                labels: {
-                  color: '#ffffff'
-                }
-              }
+      if (canvas.chart) {
+        canvas.chart.destroy();
+      }
+
+      const config = {
+        type: chartType,
+        data: {
+          labels: labels,
+          datasets: chartData.map(layer => ({
+            label: layer.name || \`Layer \${chartData.indexOf(layer) + 1}\`,
+            data: layer.points.map(p => p.value),
+            backgroundColor: layer.points.map(p => p.color || layer.color || '#ffffff'),
+            borderColor: layer.color || '#ffffff',
+            borderWidth: 1
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: title,
+              color: styles['color'] || '#ffffff',
+              font: { size: styles['font-size'] ? parseInt(styles['font-size']) : 14 }
+            },
+            legend: {
+              display: true,
+              position: 'top',
+              labels: { color: styles['color'] || '#ffffff' }
             }
           }
-        };
-
-        // Create new chart
-        try {
-          canvas.chart = new Chart(ctx, config);
-        } catch (error) {
-          console.error('Error creating circle chart:', error);
         }
+      };
+
+      try {
+        canvas.chart = new Chart(ctx, config);
+      } catch (error) {
+        console.error('Error creating pie chart:', error);
+        editor.Modal.open({ title: 'Error', content: 'Failed to create chart.' });
       }
-    `
+    }
+
+    // Update chart on model or trait changes
+    if (model && typeof editor !== 'undefined') {
+      model.on('change', () => {
+        updatePieChart.call(model.getEl(), model, editor);
+      });
+      model.on('change:traits', () => {
+        updatePieChart.call(model.getEl(), model, editor);
+      });
+    }
+  `
   },
   {
     id: 'bar-chart',
