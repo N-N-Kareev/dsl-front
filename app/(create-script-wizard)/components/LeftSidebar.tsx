@@ -3,7 +3,7 @@ import { LayersProvider } from '@grapesjs/react';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import { useState } from 'react';
-import { MAIN_BG_COLOR, MAIN_TXT_COLOR, MAIN_BORDER_COLOR, cx } from './common';
+import { MAIN_TXT_COLOR, MAIN_BORDER_COLOR, cx } from './common';
 import CustomLayerManager from './CustomLayerManager';
 import TreeIcon from '../icons/Tree.icon';
 import { DatabaseIcon } from '@/public/icons/Databases.icon';
@@ -23,24 +23,19 @@ export default function LeftSidebar({
   return (
     <div
       className={cx(
-        'gjs-right-sidebar flex flex-col',
-        MAIN_BG_COLOR,
-        MAIN_TXT_COLOR,
-        'p-2.5 rounded border',
-        MAIN_BORDER_COLOR,
-        className
+        'flex flex-col gap-[6px] w-[310px] p-[8px]',
+        MAIN_TXT_COLOR
       )}
-      style={{ background: 'rgba(22, 27, 36, 1)', width: 'auto' }}
+      style={{ background: 'rgba(22, 27, 36, 1)' }}
     >
       <Tabs
-        style={{ gap: '8px' }}
         value={selectedTab}
         onChange={(_, v) => setSelectedTab(v)}
         variant='fullWidth'
-        className={cx(MAIN_TXT_COLOR)}
+        className={cx(MAIN_TXT_COLOR, 'gap-[6px]')}
         sx={{
           '& .MuiTabs-indicator': {
-            display: 'none' // Это скроет индикатор (нижнюю полоску)
+            display: 'none'
           },
           '& .MuiTab-root': {
             background: 'rgba(255, 255, 255, 0.1)',
@@ -76,9 +71,7 @@ export default function LeftSidebar({
           label={<SettingIcon />}
         />
       </Tabs>
-      <div
-        className={cx('overflow-y-auto flex-grow rounded', MAIN_BORDER_COLOR)}
-      >
+      <div className={cx('overflow-y-auto flex-grow')}>
         {selectedTab === 0 && (
           <LayersProvider>
             {(props) => <CustomLayerManager {...props} />}

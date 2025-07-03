@@ -1,10 +1,7 @@
 import * as React from 'react';
 import { PagesResultProps } from '@grapesjs/react';
-import { BTN_CLS, MAIN_BORDER_COLOR, cx } from './common';
-import Icon from '@mdi/react';
-import { mdiDelete } from '@mdi/js';
-import classNames from 'classnames';
-import { Select, OptionType } from './Select'; // Adjust the import path
+import { cx } from './common';
+import { CustomSelect, OptionType } from './Select';
 
 interface ListSelectorProps {
   selectedItem: number;
@@ -23,8 +20,7 @@ const SquareButton: React.FC<{
     <button
       type='button'
       className={cx(
-        'flex items-center justify-center border',
-        MAIN_BORDER_COLOR,
+        'flex items-center justify-center',
         size === 'sm' ? 'w-8 h-8' : 'w-10 h-10'
       )}
       style={{
@@ -32,7 +28,8 @@ const SquareButton: React.FC<{
         borderRadius: '4px',
         minWidth: '44px',
         width: 'auto',
-        height: '44px'
+        height: '44px',
+        border: 'none'
       }}
       onClick={onClick}
     >
@@ -41,16 +38,39 @@ const SquareButton: React.FC<{
   );
 };
 
-const ArrowRightIcon: React.FC = () => (
+// ArrowRightIcon component
+const ArrowRightIcon: React.FC<{ isActive?: boolean }> = ({
+  isActive = true
+}) => (
   <svg
-    width='16'
-    height='16'
+    width='24'
+    height='24'
     viewBox='0 0 24 24'
     fill='none'
-    stroke='currentColor'
-    strokeWidth='2'
+    xmlns='http://www.w3.org/2000/svg'
   >
-    <path d='M5 12h14M12 5l7 7-7 7' />
+    <path
+      d='M8.46967 4.21967C8.17678 4.51256 8.17678 4.98744 8.46967 5.28033L15.1893 12L8.46967 18.7197C8.17678 19.0126 8.17678 19.4874 8.46967 19.7803C8.76256 20.0732 9.23744 20.0732 9.53033 19.7803L16.7803 12.5303C17.0732 12.2374 17.0732 11.7626 16.7803 11.4697L9.53033 4.21967C9.23744 3.92678 8.76256 3.92678 8.46967 4.21967Z'
+      fill={isActive ? 'white' : '#727170'}
+    />
+  </svg>
+);
+
+// ArrowLeftIcon component
+const ArrowLeftIcon: React.FC<{ isActive?: boolean }> = ({
+  isActive = true
+}) => (
+  <svg
+    width='24'
+    height='24'
+    viewBox='0 0 24 24'
+    fill='none'
+    xmlns='http://www.w3.org/2000/svg'
+  >
+    <path
+      d='M15.5303 4.21967C15.8232 4.51256 15.8232 4.98744 15.5303 5.28033L8.81066 12L15.5303 18.7197C15.8232 19.0126 15.8232 19.4874 15.5303 19.7803C15.2374 20.0732 14.7626 20.0732 14.4697 19.7803L7.21967 12.5303C6.92678 12.2374 6.92678 11.7626 7.21967 11.4697L14.4697 4.21967C14.7626 3.92678 15.2374 3.92678 15.5303 4.21967Z'
+      fill={isActive ? 'white' : '#727170'}
+    />
   </svg>
 );
 
@@ -71,22 +91,12 @@ const ListSelector: React.FC<ListSelectorProps> = ({
   );
 
   return (
-    <div className='flex gap-2'>
+    <div className='flex gap-[4px]'>
       <SquareButton
         size={'md'}
         onClick={isLeftNotActive ? undefined : onLeftClick}
       >
-        <div
-          className={classNames(
-            {
-              'opacity-30': isLeftNotActive,
-              'opacity-100 cursor-pointer': !isLeftNotActive
-            },
-            'rotate-180'
-          )}
-        >
-          <ArrowRightIcon />
-        </div>
+        <ArrowLeftIcon isActive={!isLeftNotActive} />
       </SquareButton>
       <SquareButton size={'md'}>
         {`${selectedItem} / ${allItemsCount}`}
@@ -95,14 +105,7 @@ const ListSelector: React.FC<ListSelectorProps> = ({
         size={'md'}
         onClick={isRightNotActive ? undefined : onRightClick}
       >
-        <div
-          className={classNames({
-            'opacity-30': isRightNotActive,
-            'opacity-100 cursor-pointer': !isRightNotActive
-          })}
-        >
-          <ArrowRightIcon />
-        </div>
+        <ArrowRightIcon isActive={!isRightNotActive} />
       </SquareButton>
     </div>
   );
@@ -148,50 +151,35 @@ export default function CustomPageManager({
 
   return (
     <div className='gjs-custom-page-manager'>
-      <div className='p-4'>
-        <div className='flex items-center justify-between gap-2'>
-          <Select
-            options={options}
-            activeOption={activeOption}
-            onChange={(option) => {
-              const page = pages.find((p) => p.getId() === option.value);
-              if (page) select(page);
-            }}
-            placeholder='Select a page...'
-            disabled={pages.length === 0}
-            size='md'
-            color='secondary'
-            className='w-1/2'
-            truncateLength={5} // Set to 4 for 4 characters
-            extendable={{
-              label: 'Add New Page',
-              onClick: () => {
-                addNewPage();
-              }
-            }}
+      <div className='flex items-center justify-between gap-[6px]'>
+        <CustomSelect
+          maxWidth='200px'
+          options={options}
+          activeOption={activeOption}
+          onChange={(option) => {
+            const page = pages.find((p) => p.getId() === option.value);
+            if (page) select(page);
+          }}
+          placeholder='Select a page...'
+          disabled={pages.length === 0}
+          color='secondary'
+          className='w-[200px]'
+          truncateLength={5}
+          extendable={{
+            label: 'Add New Page',
+            onClick: () => {
+              addNewPage();
+            }
+          }}
+        />
+        <div className='flex items-center gap-[4px]'>
+          <ListSelector
+            selectedItem={selectedIndex}
+            allItemsCount={pages.length}
+            onLeftClick={handlePrevious}
+            onRightClick={handleNext}
+            size='sm'
           />
-          <div className='flex items-center gap-2'>
-            <ListSelector
-              selectedItem={selectedIndex}
-              allItemsCount={pages.length}
-              onLeftClick={handlePrevious}
-              onRightClick={handleNext}
-              size='sm'
-            />
-            <button
-              type='button'
-              className={cx(BTN_CLS, 'w-10 h-10 ', 'border')}
-              onClick={addNewPage}
-              style={{
-                border: 'none',
-                background: 'rgba(255, 255, 255, 0.1)',
-                width: '44px',
-                height: '44px'
-              }}
-            >
-              +
-            </button>
-          </div>
         </div>
       </div>
     </div>

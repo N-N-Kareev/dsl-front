@@ -79,8 +79,8 @@ const Widgets = () => {
         createUrl={`/create_widget?departmentId=${departmentId}`}
         groups={groups}
       />
-      {!loading ? (
-        widgetTemplates?.content?.length > 0 ? (
+      {!loading &&
+        (widgetTemplates?.content?.length > 0 ? (
           <>
             <WidgetsTable
               pageData={pageData}
@@ -93,8 +93,7 @@ const Widgets = () => {
           </>
         ) : (
           <NoData />
-        )
-      ) : null}
+        ))}
     </>
   );
 };

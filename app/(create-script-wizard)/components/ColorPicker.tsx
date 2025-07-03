@@ -3,18 +3,23 @@
 import React from 'react';
 
 interface ColorElementProps {
+  mini?: boolean;
   value: string;
   onChange: (value: string) => void;
 }
 
-const ColorElement: React.FC<ColorElementProps> = ({ value, onChange }) => {
+const ColorElement: React.FC<ColorElementProps> = ({
+  value,
+  onChange,
+  mini = false
+}) => {
   return (
     <div
       className='color-picker'
       style={{
         position: 'relative',
-        minWidth: '150px',
-        width: '150px',
+        minWidth: mini ? '34px' : '150px',
+        width: mini ? '34px' : '150px',
         height: '34px',
         padding: 0
       }}
@@ -25,7 +30,7 @@ const ColorElement: React.FC<ColorElementProps> = ({ value, onChange }) => {
         onChange={(e) => onChange(e.target.value)}
         style={{
           position: 'absolute',
-          width: '150px',
+          width: mini ? '34px' : '150px',
           height: '34px',
           opacity: 0,
           cursor: 'pointer',

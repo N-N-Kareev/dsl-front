@@ -277,6 +277,14 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
     setIsOpen(false);
   };
 
+  const onWidgetConstructor = () => {
+    router.push(
+      sanitizePath(
+        `/editor?departmentId=${department}&dashboardId=${dashboardId}`,
+      ),
+    );
+  };
+
   return (
     <div className="relative z-50">
       <div
@@ -286,7 +294,7 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
       >
         <Button icon={DetailedIcon} />
       </div>
-      {isOpen ? (
+      {isOpen && (
         <div
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
@@ -312,11 +320,17 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
           </button>
           <button
             className="py-3 !px-4 active-option w-full text-left"
+            onClick={onWidgetConstructor}
+          >
+            Show a Components
+          </button>
+          <button
+            className="py-3 !px-4 active-option w-full text-left"
             onClick={onOpenDashboardParameters}
           >
             Dashboard parameters
           </button>
-          {!create ? (
+          {!create && (
             <button
               disabled={create}
               className="py-3 !px-4 active-option w-full text-left"
@@ -324,9 +338,9 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
             >
               Remove
             </button>
-          ) : null}
+          )}
         </div>
-      ) : null}
+      )}
     </div>
   );
 };

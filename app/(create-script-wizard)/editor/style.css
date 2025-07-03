@@ -9,7 +9,7 @@
 }
 
 .gjs-custom-editor-canvas {
-  flex-grow: 1;
+  background-color: #3d3ab81a !important;
 }
 
 /* Стили для BlockManager */

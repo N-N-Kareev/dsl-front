@@ -4,8 +4,41 @@ import { mdiClose, mdiPlus } from '@mdi/js';
 import Icon from '@mdi/react';
 import FormControl from '@mui/material/FormControl';
 import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
-import { MAIN_BORDER_COLOR, cx } from './common';
+import { cx } from './common'; // Убрали MAIN_BORDER_COLOR
+import { Typography } from '@mui/material';
+import { CustomSelect } from './Select';
+
+// Аналог TypographyMontserrat500 (если нет, определите его или используйте стандартный Typography)
+const TypographyMontserrat500 = ({ children, ...props }) => (
+  <Typography
+    {...props}
+    sx={{
+      fontFamily: 'Montserrat, sans-serif',
+      fontWeight: 500,
+      ...props.sx
+    }}
+  >
+    {children}
+  </Typography>
+);
+
+const OptionsOpenIcon = () => (
+  <svg
+    width='24'
+    height='24'
+    viewBox='0 0 24 24'
+    fill='none'
+    xmlns='http://www.w3.org/2000/svg'
+  >
+    <path
+      d='M7 10L12 15L17 10'
+      stroke='white'
+      stroke-width='2'
+      stroke-linecap='round'
+      stroke-linejoin='round'
+    />
+  </svg>
+);
 
 export default function CustomSelectorManager({
   selectors,
@@ -18,62 +51,116 @@ export default function CustomSelectorManager({
 }: Omit<SelectorsResultProps, 'Container'>) {
   const addNewSelector = () => {
     const next = selectors.length + 1;
-    addSelector({ name: `new-${next}`, label: `New ${next}` });
+    addSelector({ name: `Class_name${next}`, label: `Class_name` });
   };
 
   const targetStr = targets.join(', ');
 
   return (
-    <div className='gjs-custom-selector-manager p-2 flex flex-col gap-2 text-left'>
+    <div
+      className='gjs-custom-selector-manager flex flex-col gap-2 text-left  bg-[rgba(16,22,28,0.5)] '
+      style={{ padding: '0 16px' }}
+    >
       <div className='flex items-center'>
-        <div className='flex-grow'>Selectors</div>
-        <FormControl size='small'>
-          <Select
-            value={selectedState}
-            onChange={(ev) => setState(ev.target.value)}
-            displayEmpty
+        <div className='flex gap-[28px] items-center'>
+          <TypographyMontserrat500
+            sx={{ fontSize: '16px', fontFamily: 'Montserrat, sans-serif' }}
           >
-            <MenuItem value=''>- State -</MenuItem>
-            {states.map((state) => (
-              <MenuItem
-                value={state.id}
-                key={state.id}
-              >
-                {state.getName()}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+            Selectors
+          </TypographyMontserrat500>
+          <CustomSelect
+            maxWidth='202px'
+            options={[
+              { value: '', label: 'State' },
+              ...states.map((state) => ({
+                value: state.id,
+                label: state.getName()
+              }))
+            ]}
+            activeOption={
+              selectedState
+                ? {
+                    value: selectedState,
+                    label:
+                      states
+                        .find((state) => state.id === selectedState)
+                        ?.getName() || 'State'
+                  }
+                : { value: '', label: 'State' }
+            }
+            onChange={(option) => setState(option.value)}
+            placeholder='State'
+            size='sm'
+            color='secondary'
+            truncateLength={20}
+            className='hover:bg-[rgba(255,255,255,0.1)] active:bg-[rgba(255,255,255,0.1)]'
+            mainStyles={{
+              background: 'rgba(255, 255, 255, 0.1)',
+              height: '34px',
+              width: '205px !important', // Жёсткое задание ширины
+              borderRadius: '6px',
+              border: 'none',
+              color: '#fff',
+              fontFamily: 'Montserrat, sans-serif',
+              fontWeight: 500,
+              fontSize: '14px',
+              display: 'flex',
+              alignItems: 'center'
+            }}
+            icon={<OptionsOpenIcon />}
+          />
+        </div>
       </div>
       <div
         className={cx(
-          'flex items-center gap-2 flex-wrap p-2 bg-black/30 border rounded min-h-[45px]',
-          MAIN_BORDER_COLOR
+          'flex items-center gap-[16px] flex-wrap p-2 bg-black/30 rounded min-h-[45px]'
         )}
       >
-        {targetStr ? (
+        {targetStr && (
           <button
             type='button'
             onClick={addNewSelector}
-            className={cx('border rounded px-2 py-1')}
+            className={cx('rounded px-2 py-1')}
+            style={{
+              width: '36px',
+              height: '36px',
+              background: 'rgba(65, 112, 255, 1)',
+              border: 'none',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center'
+            }}
           >
-            <Icon
-              size={0.7}
-              path={mdiPlus}
-            />
+            <svg
+              width='15'
+              height='14'
+              viewBox='0 0 15 14'
+              fill='none'
+              xmlns='http://www.w3.org/2000/svg'
+              style={{
+                display: 'block'
+              }}
+            >
+              <path
+                d='M7.25 0.75V13.25M13.5 7H1'
+                stroke='white'
+                strokeWidth='1.5'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              />
+            </svg>
           </button>
-        ) : (
-          <div className='opacity-70'>Select a component</div>
         )}
         {selectors.map((selector) => (
           <div
             key={selector.toString()}
-            className='px-2 py-1 flex items-center gap-1 whitespace-nowrap bg-sky-500 rounded'
+            className=' max-w-[147px]w-[auto] h-[34px] px-[12px] py-[7px] flex items-center gap-[2px] whitespace-nowrap bg-[rgba(16,22,28,0.5)] rounded border border-[rgba(255,255,255,0.15)]'
           >
             <div>{selector.getLabel()}</div>
             <button
               type='button'
               onClick={() => removeSelector(selector)}
+              style={{ border: 'none' }}
             >
               <Icon
                 size={0.7}
@@ -82,9 +169,6 @@ export default function CustomSelectorManager({
             </button>
           </div>
         ))}
-      </div>
-      <div>
-        Selected: <span className='opacity-70'>{targetStr || 'None'}</span>
       </div>
     </div>
   );

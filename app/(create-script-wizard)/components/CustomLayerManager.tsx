@@ -15,9 +15,9 @@ type DragRect = {
   pointerInside: boolean;
 };
 
-const wrapGridStyle = {
-  touchAction: 'none'
-};
+// const wrapGridStyle = {
+//   touchAction: 'auto'
+// };
 
 const LAYER_PAD = 5;
 
@@ -53,7 +53,6 @@ export default function CustomLayerManager({
   const indicatorRef = useRef<HTMLDivElement>(null);
   const { Components } = editor;
 
-  // Recursive function to collect all components that match the search query
   const collectMatchingComponents = (
     component: Component,
     query: string,
@@ -78,7 +77,6 @@ export default function CustomLayerManager({
     return results;
   };
 
-  // Effect to filter components when search query changes
   useEffect(() => {
     if (!root) return;
 
@@ -91,11 +89,15 @@ export default function CustomLayerManager({
     setFilteredComponents(matches);
   }, [searchQuery, root]);
 
-  const onDragStart = () => {
+  const onDragStart = (ev: React.PointerEvent) => {
+    ev.stopPropagation(); // Останавливаем всплытие события
+    const { cmp } = getDragTarget(ev);
+    if (!cmp || cmp === root) return; // Игнорируем клик на корневой слой
     setPointerDown(true);
   };
 
   const onDragMove = (ev: React.PointerEvent) => {
+    ev.stopPropagation(); // Останавливаем всплытие события
     if (!pointerDown) return;
     const { cmp, el: elLayer } = getDragTarget(ev);
     if (!elLayer || !cmp) return;
@@ -135,7 +137,8 @@ export default function CustomLayerManager({
     });
   };
 
-  const onDragEnd = () => {
+  const onDragEnd = (ev: React.PointerEvent) => {
+    ev.stopPropagation(); // Останавливаем всплытие события
     canMoveRes?.result &&
       canMoveRes.source?.move(canMoveRes.target!, { at: canMoveRes.index });
     setCanMoveRes({});
@@ -167,20 +170,31 @@ export default function CustomLayerManager({
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
-        marginTop: '4px'
+        overflow: 'hidden', // Изолируем layout
+        position: 'relative' // Фиксируем позиционирование
       }}
     >
       <TextField
-        fullWidth
-        size='small'
         placeholder='Search'
         value={searchQuery}
         onChange={handleSearchChange}
         sx={{
           mb: 1,
+          height: '44px',
           '& .MuiOutlinedInput-root': {
-            borderRadius: '4px',
-            backgroundColor: ' rgba(255, 255, 255, 0.1)'
+            borderRadius: '5px',
+            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+            height: '44px',
+
+            '& .MuiOutlinedInput-notchedOutline': {
+              border: 'none'
+            },
+            '&:hover .MuiOutlinedInput-notchedOutline': {
+              border: 'none'
+            },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              border: 'none'
+            }
           }
         }}
         InputProps={{
@@ -193,10 +207,9 @@ export default function CustomLayerManager({
       />
       <div
         className='gjs-custom-layer-manager flex-1 overflow-y-auto overflow-x-hidden text-sm text-left select-none relative'
-        style={wrapGridStyle}
-        onPointerDown={onDragStart}
-        onPointerMove={onDragMove}
-        onPointerUp={onDragEnd}
+        onPointerDown={(ev) => onDragStart(ev)}
+        onPointerMove={(ev) => onDragMove(ev)}
+        onPointerUp={(ev) => onDragEnd(ev)}
       >
         {searchQuery ? (
           filteredComponents.length > 0 ? (
@@ -211,14 +224,14 @@ export default function CustomLayerManager({
             ))
           ) : (
             <Box sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>
-              No layers found matching "{searchQuery}"
+              No layers found matching {searchQuery}
             </Box>
           )
         ) : (
           root && (
             <LayerItem
               component={root}
-              level={-1}
+              level={0}
               draggingCmp={dragging}
               dragParent={dragParent}
             />
@@ -227,7 +240,7 @@ export default function CustomLayerManager({
         {showIndicator && (
           <div
             ref={indicatorRef}
-            className={cx('absolute w-full h-0.5 bg-yellow-400')}
+            className={cx('absolute w-full h-0.5')}
             style={indicatorStyle}
           ></div>
         )}
@@ -235,144 +248,3 @@ export default function CustomLayerManager({
     </Box>
   );
 }
-
-// import * as React from 'react';
-// import { LayersResultProps, useEditor } from '@grapesjs/react';
-// import type { Component, Editor } from 'grapesjs';
-// import { useRef, useState } from 'react';
-// import { cx } from './common';
-// import LayerItem from './LayerItem';
-
-// type DragRect = {
-//   y: number;
-//   h: number;
-//   pointerInside: boolean;
-// };
-
-// const wrapGridStyle = {
-//   touchAction: 'none'
-// };
-
-// const LAYER_PAD = 5;
-
-// const getDragTarget = (ev: React.PointerEvent) => {
-//   const el = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement;
-//   const elLayer = el?.closest('[data-layer-item]') as HTMLElement;
-//   return {
-//     el: elLayer,
-//     cmp: (elLayer as any)?.__cmp as Component
-//   };
-// };
-
-// type CanMoveResult = ReturnType<Editor['Components']['canMove']>;
-
-// interface CanMove extends Partial<Omit<CanMoveResult, 'source'>> {
-//   canMoveInside?: CanMoveResult;
-//   source?: Component | null;
-//   index?: number;
-// }
-
-// export default function CustomLayerManager({
-//   root
-// }: Omit<LayersResultProps, 'Container'>) {
-//   const editor = useEditor();
-//   const [pointerDown, setPointerDown] = useState(false);
-//   const [canMoveRes, setCanMoveRes] = useState<CanMove>({});
-//   const [cmpPointerOver, setCmpPointerOver] = useState<Component>();
-//   const [dragging, setDragging] = useState<Component>();
-//   const [dragParent, setDragParent] = useState<Component>();
-//   const [dragRect, setDragRect] = useState<DragRect>();
-//   const indicatorRef = useRef<HTMLDivElement>(null);
-//   const { Components } = editor;
-
-//   const onDragStart = () => {
-//     setPointerDown(true);
-//   };
-
-//   const onDragMove = (ev: React.PointerEvent) => {
-//     if (!pointerDown) return;
-//     const { cmp, el: elLayer } = getDragTarget(ev);
-//     if (!elLayer || !cmp) return;
-//     const layerRect = elLayer.getBoundingClientRect();
-//     const layerH = elLayer.offsetHeight;
-//     const layerY = elLayer.offsetTop;
-//     const pointerY = ev.clientY;
-//     const isBefore = pointerY < layerRect.y + layerH / 2;
-//     const cmpSource = !dragging ? cmp : dragging;
-//     const cmpTarget = cmp.parent();
-//     const cmpIndex = cmp.index() + (isBefore ? 0 : 1);
-//     !dragging && setDragging(cmp);
-//     setCmpPointerOver(cmp);
-//     const canMove = Components.canMove(cmpTarget!, cmpSource, cmpIndex);
-//     const canMoveInside = Components.canMove(cmp, cmpSource);
-//     const canMoveRes: CanMove = {
-//       ...canMove,
-//       canMoveInside,
-//       index: cmpIndex
-//     };
-//     let pointerInside = false;
-//     if (
-//       canMoveInside.result &&
-//       pointerY > layerRect.y + LAYER_PAD &&
-//       pointerY < layerRect.y + layerH - LAYER_PAD
-//     ) {
-//       pointerInside = true;
-//       canMoveRes.target = cmp;
-//       delete canMoveRes.index;
-//     }
-//     setDragParent(pointerInside ? cmp : undefined);
-//     setCanMoveRes(canMoveRes);
-//     setDragRect({
-//       pointerInside,
-//       y: layerY + (isBefore ? 0 : layerH),
-//       h: layerH
-//     });
-//   };
-//   const onDragEnd = () => {
-//     canMoveRes?.result &&
-//       canMoveRes.source?.move(canMoveRes.target!, { at: canMoveRes.index });
-//     setCanMoveRes({});
-//     setPointerDown(false);
-//     setDragging(undefined);
-//     setCmpPointerOver(undefined);
-//     setDragParent(undefined);
-//     setDragRect(undefined);
-//   };
-
-//   const dragLevel = (cmpPointerOver ? cmpPointerOver.parents() : []).length;
-//   const showIndicator = !!(
-//     dragging &&
-//     dragRect &&
-//     canMoveRes?.result &&
-//     !dragRect.pointerInside
-//   );
-//   const indicatorStyle = showIndicator
-//     ? { top: dragRect.y, left: 0, marginLeft: dragLevel * 10 + 20 }
-//     : {};
-
-//   return (
-//     <div
-//       className='gjs-custom-layer-manager h-full overflow-y-auto overflow-x-hidden text-sm text-left select-none relative'
-//       style={wrapGridStyle}
-//       onPointerDown={onDragStart}
-//       onPointerMove={onDragMove}
-//       onPointerUp={onDragEnd}
-//     >
-//       {!!root && (
-//         <LayerItem
-//           component={root}
-//           level={-1}
-//           draggingCmp={dragging}
-//           dragParent={dragParent}
-//         />
-//       )}
-//       {showIndicator && (
-//         <div
-//           ref={indicatorRef}
-//           className={cx('absolute w-full h-0.5 bg-yellow-400')}
-//           style={indicatorStyle}
-//         ></div>
-//       )}
-//     </div>
-//   );
-// }

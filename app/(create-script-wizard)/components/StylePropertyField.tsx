@@ -1,13 +1,6 @@
 import { useEditor } from '@grapesjs/react';
-import {
-  mdiArrowDownDropCircle,
-  mdiArrowUpDropCircle,
-  mdiClose,
-  mdiDelete,
-  mdiPlus
-} from '@mdi/js';
+import { mdiArrowDownDropCircle, mdiArrowUpDropCircle, mdiPlus } from '@mdi/js';
 import Icon from '@mdi/react';
-import { ArrowDropUp, ArrowDropDown } from '@mui/icons-material';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
@@ -15,7 +8,6 @@ import InputAdornment from '@mui/material/InputAdornment';
 import MenuItem from '@mui/material/MenuItem';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
-import Select from '@mui/material/Select';
 import Slider from '@mui/material/Slider';
 import TextField from '@mui/material/TextField';
 import type {
@@ -29,7 +21,8 @@ import type {
 import { MAIN_TXT_COLOR, ROUND_BORDER_COLOR, cx } from './common';
 import ColorElement from './ColorPicker';
 import { useEffect, useState } from 'react';
-import { Box } from '@mui/material';
+import { Box, Select } from '@mui/material';
+import { OptionType, CustomSelect } from './Select';
 
 interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
   prop: Property;
@@ -74,59 +67,88 @@ export default function StylePropertyField({
 
   const type = prop.getType();
   const defValue = prop.getDefaultValue();
-  const canClear = prop.canClear();
   const hasValue = prop.hasValue();
   const value = prop.getValue() as string;
   const valueString = hasValue ? value : '';
-  const valueWithDef = hasValue ? value : defValue;
 
   const units = prop.getUnits?.() || [];
-  const hasUnits = units.length > 0;
+  const extendedUnits = [...units, '-'];
+  const hasUnits = extendedUnits.length > 1;
 
   const extractValueAndUnit = (val: unknown) => {
     const str = String(val ?? '');
+    if (str.toLowerCase() === 'auto' || str === '') {
+      return {
+        value: '',
+        unit: '-'
+      };
+    }
     const match = str.match(/^(-?\d*\.?\d*)(\D+)?$/);
+    if (match && match[1]) {
+      return {
+        value: match[1],
+        unit: match[2] || units[0] || '-'
+      };
+    }
     return {
-      number: match?.[1] || '',
-      unit: match?.[2] || units[0] || ''
+      value: '',
+      unit: '-'
     };
   };
 
-  const { number: numberValue, unit: selectedUnit } =
+  const { value: extractedValue, unit: selectedUnit } =
     extractValueAndUnit(valueString);
 
-  const [currentValue, setCurrentValue] = useState<string>(numberValue);
+  const [currentValue, setCurrentValue] = useState<string>(extractedValue);
   const [currentUnit, setCurrentUnit] = useState<string>(selectedUnit);
 
   useEffect(() => {
-    const { number, unit } = extractValueAndUnit(valueString);
-    setCurrentValue(number);
+    const { value, unit } = extractValueAndUnit(valueString);
+    setCurrentValue(value);
     setCurrentUnit(unit);
   }, [valueString]);
 
   const handleNumberChange = (ev: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = ev.target.value;
     setCurrentValue(newValue);
-    handleChange(newValue + currentUnit);
+    if (newValue === '') {
+      setCurrentUnit('-');
+      handleChange('auto');
+    } else if (currentUnit === '-') {
+      handleChange('auto');
+    } else {
+      handleChange(newValue + currentUnit);
+    }
   };
 
   const handleUnitChange = (ev: React.ChangeEvent<{ value: unknown }>) => {
     const newUnit = ev.target.value as string;
     setCurrentUnit(newUnit);
-    handleChange(currentValue + newUnit);
-  };
-
-  const handleUnitCycle = (direction: 'up' | 'down') => {
-    const currentIndex = units.indexOf(currentUnit);
-    let newIndex: number;
-    if (direction === 'up') {
-      newIndex = currentIndex > 0 ? currentIndex - 1 : units.length - 1;
+    if (newUnit === '-') {
+      setCurrentValue('');
+      handleChange('auto');
+    } else if (currentValue) {
+      handleChange(currentValue + newUnit);
     } else {
-      newIndex = currentIndex < units.length - 1 ? currentIndex + 1 : 0;
+      handleChange('0' + newUnit);
     }
-    const newUnit = units[newIndex];
-    setCurrentUnit(newUnit);
-    handleChange(currentValue + newUnit);
+  };
+  const handleUnitCycle = (direction: 'up' | 'down') => {
+    const step = 1; // Шаг изменения значения
+    let newValue = parseFloat(currentValue) || 0; // Парсим текущее значение, если не число — 0
+
+    if (direction === 'up') {
+      newValue += step;
+    } else {
+      newValue -= step;
+    }
+
+    setCurrentValue(newValue.toString()); // Обновляем значение в состоянии
+    if (currentUnit === '-') {
+      handleChange('auto'); // Если нет единицы измерения, устанавливаем 'auto'
+    } else {
+      handleChange(newValue + currentUnit); // Устанавливаем новое значение с текущей единицей
+    }
   };
 
   let inputToRender = (
@@ -137,12 +159,15 @@ export default function StylePropertyField({
       size='small'
       fullWidth
       sx={{
+        border: 'none',
         backgroundColor: 'rgba(255, 255, 255, 0.1)',
         height: '34px',
         '& .MuiOutlinedInput-root': {
+          border: 'none',
           borderRadius: '6px',
           height: '34px',
           '& input': {
+            border: 'none',
             height: '34px',
             padding: '0 14px'
           }
@@ -163,7 +188,8 @@ export default function StylePropertyField({
             sx={{
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
               padding: '8px',
-              borderRadius: '6px'
+              borderRadius: '6px',
+              border: 'none'
             }}
           >
             {radioProp.getOptions().map((option) => (
@@ -181,52 +207,44 @@ export default function StylePropertyField({
     case 'select':
       {
         const selectProp = prop as PropertySelect;
+        const options = selectProp.getOptions().map((option) => ({
+          value: selectProp.getOptionId(option),
+          label: selectProp.getOptionLabel(option)
+        }));
+
         inputToRender = (
-          <TextField
-            select
-            value={value}
-            onChange={(e) => onChange(e)}
-            size='small'
-            fullWidth
-            sx={{
+          <CustomSelect
+            maxWidth='156px'
+            options={options}
+            activeOption={
+              options.find((opt) => opt.value === value) || undefined
+            }
+            onChange={(selectedOption: OptionType) =>
+              onChange(selectedOption.value)
+            }
+            color='rgba(255, 255, 255, 0.1)'
+            size='sm'
+            placeholder={defValue || 'Select option...'}
+            disabled={false}
+            mainStyles={{
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              maxWidth: '156px',
+              width: '100%',
               height: '34px',
-              textAlign: 'left',
-              justifyContent: 'center',
-              alignContent: 'center',
-              '& .MuiOutlinedInput-root': {
-                borderRadius: '6px',
-                height: '34px',
-                alignContent: 'center',
-                '& .MuiSelect-select': {
-                  height: '34px',
-                  alignContent: 'center'
-                }
-              }
+              borderRadius: '6px',
+              border: 'none',
+              display: 'flex',
+              alignItems: 'center'
             }}
-          >
-            {selectProp.getOptions().map((option) => (
-              <MenuItem
-                key={selectProp.getOptionId(option)}
-                value={selectProp.getOptionId(option)}
-                sx={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.2)'
-                  }
-                }}
-              >
-                {selectProp.getOptionLabel(option)}
-              </MenuItem>
-            ))}
-          </TextField>
+            truncateLength={20}
+          />
         );
       }
       break;
     case 'color':
       {
         inputToRender = (
-          <div style={{}}>
+          <div>
             <ColorElement
               value={valueString}
               onChange={onChange}
@@ -446,23 +464,39 @@ export default function StylePropertyField({
       }
       break;
   }
+
   if (hasUnits) {
     inputToRender = (
       <TextField
         type='number'
         value={currentValue}
         onChange={handleNumberChange}
-        style={{ background: 'rgba(255, 255, 255, 0.1)', borderRadius: '6px' }}
+        style={{
+          background: 'rgba(255, 255, 255, 0.1)',
+          borderRadius: '6px',
+          border: 'none'
+        }}
         size='small'
         fullWidth
         sx={{
-          height: '34px',
+          backgroundColor: 'rgba(255, 255, 255, 0.1)',
           '& .MuiOutlinedInput-root': {
+            border: 'none',
             borderRadius: '6px',
             height: '34px',
             '& input': {
-              height: '34px',
-              padding: '0 14px'
+              border: 'none',
+              padding: '0 14px',
+              height: '34px'
+            },
+            '& fieldset': {
+              border: 'none'
+            },
+            '&:hover fieldset': {
+              border: 'none'
+            },
+            '&.Mui-focused fieldset': {
+              border: 'none'
             }
           }
         }}
@@ -515,7 +549,7 @@ export default function StylePropertyField({
                   minWidth: '24px'
                 }}
               >
-                {units.map((unit: string) => (
+                {extendedUnits.map((unit: string) => (
                   <MenuItem
                     key={unit}
                     value={unit}
@@ -534,22 +568,40 @@ export default function StylePropertyField({
                 ))}
               </Select>
               <Box sx={{ display: 'flex', flexDirection: 'column', ml: '4px' }}>
-                <ArrowDropUp
-                  sx={{
-                    fontSize: '1rem',
-                    color: 'rgba(255, 255, 255, 0.5)',
-                    cursor: 'pointer'
-                  }}
+                <svg
+                  width='12'
+                  height='12'
+                  viewBox='0 0 12 12'
+                  fill='none'
+                  xmlns='http://www.w3.org/2000/svg'
+                  style={{ cursor: 'pointer' }}
                   onClick={() => handleUnitCycle('up')}
-                />
-                <ArrowDropDown
-                  sx={{
-                    fontSize: '1rem',
-                    color: 'rgba(255, 255, 255, 0.5)',
-                    cursor: 'pointer'
-                  }}
+                >
+                  <path
+                    d='M8.5 7L6 4.5L3.5 7'
+                    stroke='rgba(255, 255, 255, 0.5)'
+                    strokeWidth='2'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                  />
+                </svg>
+                <svg
+                  width='12'
+                  height='12'
+                  viewBox='0 0 12 12'
+                  fill='none'
+                  xmlns='http://www.w3.org/2000/svg'
+                  style={{ cursor: 'pointer' }}
                   onClick={() => handleUnitCycle('down')}
-                />
+                >
+                  <path
+                    d='M3.5 5L6 7.5L8.5 5'
+                    stroke='rgba(255, 255, 255, 0.5)'
+                    strokeWidth='2'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                  />
+                </svg>
               </Box>
             </InputAdornment>
           )
@@ -557,33 +609,19 @@ export default function StylePropertyField({
       />
     );
   }
-
   return (
     <div
       {...rest}
-      className={cx('mb-3 px-1', prop.isFull() ? 'w-full' : 'w-1/2')}
-      style={{}}
+      className={cx('px-1 mb-6 last:mb-0', prop.isFull() ? 'w-full' : 'w-1/2')}
+      style={{ marginBottom: '24px' }}
     >
-      <div
-        className={cx(
-          'flex mb-[14px] items-center',
-          canClear && 'text-sky-300'
-        )}
-      >
+      <div className={cx('flex mb-[14px] items-center')}>
         <Box
           className='flex-grow capitalize'
           sx={{ fontSize: '14px', fontWeight: 500 }}
         >
           {prop.getLabel()}
         </Box>
-        {canClear && (
-          <button onClick={() => prop.clear()}>
-            <Icon
-              path={mdiClose}
-              size={0.7}
-            />
-          </button>
-        )}
         {type === 'stack' && (
           <IconButton
             size='small'
