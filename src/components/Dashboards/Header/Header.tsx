@@ -42,6 +42,7 @@ export const Header = ({ create }: { create?: boolean }) => {
   );
 
   const department = searchParams.get("departmentId");
+  console.log("department0000000000000000000000000", department);
   const [openActivities, setOpenActivities] = useState<boolean>(false);
 
   const [updateDraft] = dashboardsAPI.useUpdateDraftMutation();
@@ -79,6 +80,7 @@ export const Header = ({ create }: { create?: boolean }) => {
           <NameModal onSuccess={onSuccessCreateDashboard} />,
         ),
       );
+      router.push(sanitizePath(`/dashboards/?departmentId=${department}`));
       return;
     }
     await onSuccessCreateDashboard(null);
@@ -176,6 +178,7 @@ export const Header = ({ create }: { create?: boolean }) => {
         true,
       ),
     );
+    router.push(sanitizePath(`/dashboards/?departmentId=${department}`));
   }, [
     createdDashboard,
     dashboard,
@@ -268,6 +271,7 @@ export const Header = ({ create }: { create?: boolean }) => {
       ),
     );
     dispatch(dashboardActions.clearTempDashboard());
+    router.push(sanitizePath(`/dashboards/?departmentId=${department}`));
   }, [
     createdDashboard,
     dashboard,

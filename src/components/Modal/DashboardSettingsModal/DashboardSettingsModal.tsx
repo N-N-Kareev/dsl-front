@@ -223,7 +223,7 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
                         name: initialValues?.name,
                         description: initialValues?.description,
                         group: null,
-                        publicAccess: initialValues.publicAccess,
+                        publicAccess: initialValues?.publicAccess,
                       } as FormValues)
                     }
                     type="submit"

@@ -1,4 +1,4 @@
-export const getIOScriptRequest = async (scriptInstanceId: string) => {
+export const getIOScriptRequest = async (scriptId: string) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem("accessToken");
 
@@ -11,7 +11,7 @@ export const getIOScriptRequest = async (scriptInstanceId: string) => {
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/scripts/${scriptInstanceId}/block`,
+        `${API_URL}/scripts/${scriptId}/block`,
         {
           method: "GET",
           headers,

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useDrop } from "react-dnd";
-import { v4 as uuidv4 } from "uuid";
-import { BlockData, DropElement, ElementType } from "../types/types";
+import { DropElement, ElementType } from "../types/types";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PlayArrowOutlinedIcon from "@mui/icons-material/PlayArrowOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
@@ -10,13 +9,13 @@ import {
   TypographyMontserrat400,
   TypographyMontserrat600,
 } from "@/src/styles/muiStyledGlobal";
-import { getIconById } from "@/src/helpers/getIconsHelper";
 import {
   ScriptBlockDraft,
   TabElement,
 } from "@/src/store/counter/scriptBlockDraftSlice";
 import { Stack } from "@mui/material";
 import { Box } from "@mui/system";
+import { getIconById } from "@/src/helpers/getIconsHelper";
 
 interface BlockProps {
   scriptBlockDraft: ScriptBlockDraft;
@@ -24,6 +23,7 @@ interface BlockProps {
   onUpdateElements: (els: TabElement[]) => void;
   toggleSettingSidebar: () => void;
   onOpenModal: () => void;
+  openConfiguration: () => void;
 }
 
 export const Block = ({
@@ -32,6 +32,7 @@ export const Block = ({
   onUpdateElements,
   toggleSettingSidebar,
   onOpenModal,
+  openConfiguration,
 }: BlockProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [contextMenu, setContextMenu] = useState<{
@@ -241,9 +242,9 @@ export const Block = ({
     }
   }, [elements]);
 
-  // const IconComponent = scriptBlockDraft.icon
-  //   ? getIconById(scriptBlockDraft.icon)
-  //   : null;
+  const IconComponent = scriptBlockDraft.icon
+    ? getIconById(scriptBlockDraft.icon)
+    : null;
 
   const isRhombus = scriptBlockDraft.type === "RHOMBUS";
 
@@ -298,7 +299,6 @@ export const Block = ({
             </div>
             <div
               style={{
-                // transform: "rotate(-45deg)",
                 color: "white",
                 display: "flex",
                 justifyContent: "center",
@@ -307,8 +307,8 @@ export const Block = ({
                 height: 35,
               }}
             >
-              {/* {IconComponent ? <IconComponent /> : "📦"} */}
-              📦
+              {IconComponent ? <IconComponent /> : "📦"}
+              {/* 📦 */}
             </div>
             <div
               style={{
@@ -334,12 +334,8 @@ export const Block = ({
         </div>
       ) : (
         <div className="rounded-2xl shadow-lg overflow-hidden">
-          {/* Header */}
           <div className="bg-[#3D3AB8] text-white flex items-center px-4 py-4 gap-2 rounded-t-lg relative">
-            {/* Start dot */}
             <div className="w-2 h-2 rounded-full bg-white" />
-
-            {/* Icon */}
             <div
               className="w-5 h-5 flex items-center justify-center text-[#3D3AB8] text-s font-bold"
               style={{ marginLeft: 15 }}
@@ -347,8 +343,6 @@ export const Block = ({
               {/* {IconComponent ? <IconComponent /> : "📦"} */}
               📦
             </div>
-
-            {/* Title */}
             <Stack direction="column" alignItems="start">
               <TypographyMontserrat600
                 sx={{ fontSize: "18px" }}
@@ -389,30 +383,24 @@ export const Block = ({
             </div>
 
             <div className="ml-auto flex gap-2 items-center">
-              {/* Play */}
               <div
                 className="w-6 h-6 flex items-center justify-center cursor-pointer"
                 // onClick={toggleSettingSidebar}
               >
                 <PlayArrowOutlinedIcon sx={{ fontSize: 24 }} />
               </div>
-
-              {/* <div className="w-6 h-6 flex items-center justify-center cursor-pointer">
-              <PlayArrowOutlinedIcon sx={{ fontSize: 24 }} />
-            </div> */}
-              {/* Settings */}
-              <div
-                className="w-6 h-6 flex items-center justify-center cursor-pointer"
-                onClick={onOpenModal}
-              >
-                <SettingsOutlinedIcon sx={{ fontSize: 24 }} />
-              </div>
-              {/* Transparent end dot */}
+              {scriptBlockDraft.content?.configuration && (
+                <div
+                  className="w-6 h-6 flex items-center justify-center cursor-pointer"
+                  // onClick={onOpenModal}
+                  onClick={openConfiguration}
+                >
+                  <SettingsOutlinedIcon sx={{ fontSize: 24 }} />
+                </div>
+              )}
               <div className="w-2 h-2 rounded-full border border-white justify-center" />
             </div>
           </div>
-
-          {/* Content Area */}
           <div style={{ height: 3 }} />
           <div
             className=" flex flex-row p-4 overflow-auto relative"
@@ -421,7 +409,7 @@ export const Block = ({
             }}
           >
             <div
-              className="flex m-2 flex-col gap-4 items-end justify-around"
+              className="flex m-2 flex-col gap-4 items-start justify-around"
               style={{ marginRight: 20 }}
             >
               {inputs.map((input) => (
@@ -507,7 +495,6 @@ export const Block = ({
                   </button>
                 </div>
               )}
-              {/* Resize Handle */}
               <div
                 onMouseDown={(e) => handleResize(e)}
                 className="absolute cursor-nwse-resize z-50 resize-handle"
@@ -518,7 +505,7 @@ export const Block = ({
               />
             </div>
             <div
-              className="flex flex-col m-2 gap-4 items-start justify-around"
+              className="flex flex-col m-2 gap-4 items-end justify-around"
               style={{ marginLeft: 20 }}
             >
               {outputs.map((output) => (

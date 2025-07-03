@@ -37,6 +37,10 @@ export const updateInputOrOutputDraftRequest = async (
       const data = await response.json();
 
       if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(SnackType.success, "Saved successfully", true),
+        );
+
         return data;
       } else {
         store.dispatch(openSnackBarAction(SnackType.error, data.message, true));

@@ -14,7 +14,7 @@ import ComponentsModal from "@/src/components/AllModals/ComponentsModal/Componen
 import { useCounter } from "usehooks-ts";
 import { getMappingsWidget } from "@/src/requests/Mapping/getMappingsWidget";
 import { storagesAPI } from "@/src/store/api/storagesAPI";
-import { useSearchParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { IWidgetTemplate } from "@/src/models/IWidgetTemplate";
 import { IStorageTemp } from "@/src/models/IStorage";
 import { store } from "@/src/store/store";
@@ -94,31 +94,36 @@ const Grid: React.FC<ICanvasGridProps> = ({
     contextMenuCoords,
     menuTargetEl,
   } = useAppSelector((state) => state.dashboard);
-  const dashboardDraftId = localStorage.getItem("dashboardDraftId") || "";
+
+  // const dashboardDraftId = localStorage.getItem("dashboardDraftId") || "";
   // console.warn(
   //   "В localStorage хранится устаревший dashboardDraftId:",
   //   dashboardDraftId,
   // );
+  // const [coordsMenu, setCoordsMenu] = useState<{ x: number; y: number } | null>(
+  //   null,
+  // );
+  // const [coordsDrop, setCoordsDrop] = useState<{ x: number; y: number } | null>(
+  //   null,
+  // );
   const [showGrid, setShowGrid] = useState(true);
-  const [coordsMenu, setCoordsMenu] = useState<{ x: number; y: number } | null>(
-    null,
-  );
-  const [coordsDrop, setCoordsDrop] = useState<{ x: number; y: number } | null>(
-    null,
-  );
   const [coordsHover, setCoordsHover] = useState<any>(null);
   const { count, increment } = useCounter(0);
   const cellSize = 1;
   const draggingWidgetRef = useRef<any | null>(null);
   const draggingStorageRef = useRef<IStorageTemp | null>(null);
+  const params = useParams<{ id: string }>();
+  const dashboardId = params?.id;
 
   const { toolbar } = useAppSelector((state) => state.common);
 
-  console.log("widgets", widgets);
-  console.log("draggingWidgetTemplate", draggingWidgetTemplate);
-
   const [departmentId, setDepartmentId] = useState<string>("");
   const searchParams = useSearchParams();
+
+  useEffect(() => {
+    dispatch(dashboardActions.clearWidgets());
+  }, [dashboardId]);
+
   useEffect(() => {
     draggingWidgetRef.current = draggingWidgetTemplate;
   }, [draggingWidgetTemplate]);
@@ -129,8 +134,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
       setDepartmentId(department);
     }
   }, [searchParams]);
-
-  // handleDrop для добавления новых виджетов по drag&drop шаблона
 
   const isOccupied = (
     x: number,
@@ -162,7 +165,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
         (e.clientY - rect.top) / cellSize -
           draggingWidgetTemplate?.preferredWidth / 2,
       );
-      setCoordsDrop({ x, y });
+      // setCoordsDrop({ x, y });
       try {
         const content = await createWidgetDraftRequest(
           tempDashboard?.draftId,
@@ -298,7 +301,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
     setTimeout(() => {
       dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
       dispatch(dashboardActions.setDraggingStorage(null));
-      setCoordsDrop(null);
+      // setCoordsDrop(null);
       console.log("Switched to EDIT_WIDGET_DATA and cleared draggingStorage");
     }, 0);
   }, [dispatch]);
@@ -380,7 +383,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
 
       {showGrid ? (
         <div
-          onClick={() => setCoordsMenu(null)}
+          // onClick={() => setCoordsMenu(null)}
           // onMouseUp={handleMouseUpWidgetMove}
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}

@@ -5,11 +5,12 @@ import { getIOScriptRequest } from "@/src/requests/Script/getIOScriptRequest";
 
 export const getIOScriptAction =
   (
-    scriptInstanceId: string,
+    scriptId: string,
   ): ThunkAction<void, RooteState, unknown, PayloadAction<IOScript>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      const data = await getIOScriptRequest(scriptInstanceId);
+      console.log("Script ID", scriptId);
+      const data = await getIOScriptRequest(scriptId);
       if (data !== null) {
         dispatch(getIOScript(data));
       }

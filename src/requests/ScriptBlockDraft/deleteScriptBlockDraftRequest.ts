@@ -23,12 +23,18 @@ export const deleteScriptBlockDraftRequest = async (
           headers,
         },
       );
-
-      const data = await response.json();
-
       if (response.ok) {
-        return data;
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            "Script Block successfully removed",
+            true,
+          ),
+        );
+        return true;
       } else {
+        const data = await response.json();
+
         store.dispatch(openSnackBarAction(SnackType.error, data.message, true));
       }
     } catch (e) {

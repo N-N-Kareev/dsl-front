@@ -55,9 +55,10 @@ export interface State {
   widgetTemplateDraftMappings: WidgetTemplateDraftMappings;
   contextMenuCoords: { x: number; y: number } | null;
   menuTargetEl: any | null; // Добавлено для целевого элемента контекстного меню
-  scriptBlockDraft: ScriptBlockDraft;
+  scriptBlockDraft: ScriptBlockDraft | null;
   scriptInstances: ScriptInstances;
   ioScript: IOScript;
+  valueInputScript: { id: string; value: string }[]; // Добавлено для хранения значения ввода
 }
 
 export const initialState: State = {
@@ -92,4 +93,5 @@ export const initialState: State = {
   scriptBlockDraft: {} as ScriptBlockDraft,
   scriptInstances: {} as ScriptInstances,
   ioScript: {} as IOScript,
+  valueInputScript: [] as { id: string; value: string }[], // Добавлено для хранения значения ввода настроек Скрипта.
 };
