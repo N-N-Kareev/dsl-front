@@ -19,6 +19,7 @@ import { iconsStore } from '@/src/helpers/getIconsHelper';
 import * as AllIcons from '../../../public/icons/flowchartBlock';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Box, InputAdornment, Select, MenuItem } from '@mui/material';
+import { ClearIcon } from '@mui/x-date-pickers/icons';
 
 interface CustomTraitManagerProps {
   traits: Trait[];
@@ -237,6 +238,117 @@ export default function CustomTraitManager({
 
   const [editor, setEditor] = React.useState<Editor | null>(null);
   const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
+  const [tableData, setTableData] = useState<string[][]>([]);
+
+  // Обработчик изменения значения ячейки
+  const handleTableCellChange = (
+    trait: Trait,
+    rowIndex: number,
+    colIndex: number,
+    value: string
+  ) => {
+    const newData = [...tableData];
+    newData[rowIndex][colIndex] = value;
+    setTableData(newData);
+    console.log('Table cell updated:', {
+      rowIndex,
+      colIndex,
+      value,
+      tableData: newData
+    });
+    handleTraitChange(trait, JSON.stringify(newData));
+  };
+
+  // Обработчик очистки значения ячейки
+  const handleClearCell = (
+    trait: Trait,
+    rowIndex: number,
+    colIndex: number
+  ) => {
+    const newData = [...tableData];
+    newData[rowIndex][colIndex] = '';
+    setTableData(newData);
+    console.log('Cell cleared:', { rowIndex, colIndex, tableData: newData });
+    handleTraitChange(trait, JSON.stringify(newData));
+  };
+
+  // Обработчик добавления строки
+  const handleAddRow = (trait: Trait, editor: Editor) => {
+    const newData = [...tableData];
+    if (newData.length >= 20) {
+      editor.Modal.open({
+        title: 'Error',
+        content: 'Maximum 20 rows allowed.'
+      });
+      return;
+    }
+    const newRow = Array(newData[0]?.length || 2).fill('New Cell');
+    newData.push(newRow);
+    setTableData(newData);
+    handleTraitChange(trait, JSON.stringify(newData));
+  };
+
+  // Обработчик добавления столбца
+  const handleAddColumn = (trait: Trait, editor: Editor) => {
+    const newData = [...tableData];
+    if (newData[0]?.length >= 10) {
+      editor.Modal.open({
+        title: 'Error',
+        content: 'Maximum 10 columns allowed.'
+      });
+      return;
+    }
+    newData.forEach((row, i) => {
+      row.push(i === 0 ? 'New Header' : 'New Cell');
+    });
+    setTableData(newData);
+    handleTraitChange(trait, JSON.stringify(newData));
+  };
+
+  // Обработчик удаления конкретной колонки
+  const handleRemoveColumn = (
+    trait: Trait,
+    editor: Editor,
+    colIndex: number
+  ) => {
+    const newData = [...tableData];
+    if (newData[0]?.length <= 1) {
+      editor.Modal.open({
+        title: 'Error',
+        content: 'At least one column must remain.'
+      });
+      return;
+    }
+    newData.forEach((row) => row.splice(colIndex, 1));
+    setTableData(newData);
+    console.log('Column removed:', { colIndex, tableData: newData });
+    handleTraitChange(trait, JSON.stringify(newData));
+  };
+
+  // Инициализация tableData
+  React.useEffect(() => {
+    traits.forEach((trait) => {
+      if (trait.getType() === 'json' && trait.getName() === 'table-data') {
+        try {
+          const parsedData = JSON.parse(trait.getValue() || '[]');
+          setTableData(
+            parsedData.length
+              ? parsedData
+              : [
+                  ['Header 1', 'Header 2'],
+                  ['Row 1, Col 1', 'Row 1, Col 2']
+                ]
+          );
+        } catch (e) {
+          console.error('Invalid JSON in table-data trait:', e);
+          setTableData([
+            ['Header 1', 'Header 2'],
+            ['Row 1, Col 1', 'Row 1, Col 2']
+          ]);
+        }
+      }
+    });
+  }, [traits]);
 
   React.useEffect(() => {
     const editor = (window as any).editor as Editor;
@@ -382,6 +494,378 @@ export default function CustomTraitManager({
                   });
 
                   switch (type) {
+                    case 'json':
+                      if (name === 'table-data') {
+                        return (
+                          <Box
+                            sx={{
+                              color: 'rgba(255, 255, 255, 1)',
+                              borderRadius: '6px',
+                              height: '100%',
+                              overflowY: 'auto'
+                            }}
+                          >
+                            <div
+                              style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '16px'
+                              }}
+                            >
+                              {tableData[0]?.map((_, colIndex) => (
+                                <Box
+                                  key={`column-${colIndex}`}
+                                  sx={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '8px',
+                                    borderRadius: '6px',
+                                    padding: '8px',
+                                    backgroundColor: '#2E3134',
+                                    transition: 'all 0.3s ease',
+                                    width: '310px',
+                                    maxWidth: '400px'
+                                  }}
+                                >
+                                  <div
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'left',
+                                      flexDirection: 'row',
+                                      justifyContent: 'space-between'
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        display: 'flex',
+                                        alignItems: 'left',
+                                        flexDirection: 'column',
+                                        gap: '14px'
+                                      }}
+                                    >
+                                      <span
+                                        className={cx(
+                                          'text-sm font-semibold',
+                                          MAIN_TXT_COLOR
+                                        )}
+                                        style={{ fontSize: '14px' }}
+                                      >
+                                        Name
+                                      </span>
+                                      <TextField
+                                        value={tableData[0][colIndex] || ''}
+                                        placeholder={`Header ${colIndex + 1}`}
+                                        onChange={(e) =>
+                                          handleTableCellChange(
+                                            trait,
+                                            0,
+                                            colIndex,
+                                            e.target.value
+                                          )
+                                        }
+                                        sx={{
+                                          flex: 1,
+                                          '& .MuiInputBase-root': {
+                                            height: '34px',
+                                            color: '#fff',
+                                            backgroundColor:
+                                              'rgba(255, 255, 255, 0.1)',
+
+                                            borderRadius: '6px',
+                                            border: 'none'
+                                          },
+                                          '& .MuiInputBase-input': {
+                                            height: '34px',
+                                            padding: '0 14px',
+                                            boxSizing: 'border-box',
+                                            border: 'none'
+                                          },
+                                          '& .MuiOutlinedInput-notchedOutline':
+                                            {
+                                              border: 'none'
+                                            },
+                                          '&:hover .MuiOutlinedInput-notchedOutline':
+                                            { border: 'none' },
+                                          '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                            { border: 'none' }
+                                        }}
+                                      />
+                                    </div>
+                                    <IconButton
+                                      onClick={() =>
+                                        handleAddColumn(trait, editor)
+                                      }
+                                      title='Add Column'
+                                      disabled={!isEditorReady}
+                                      sx={{
+                                        backgroundColor: '#4170ff',
+                                        width: '36px',
+                                        height: '36px',
+                                        borderRadius: '6px',
+                                        '&:hover': {
+                                          backgroundColor: '#365fd9'
+                                        },
+                                        '&:disabled': {
+                                          backgroundColor:
+                                            'rgba(65, 112, 255, 0.5)'
+                                        }
+                                      }}
+                                    >
+                                      <svg
+                                        width='14'
+                                        height='14'
+                                        viewBox='0 0 14 14'
+                                        fill='none'
+                                        xmlns='http://www.w3.org/2000/svg'
+                                      >
+                                        <path
+                                          d='M7 0.75V13.25M13.25 7H0.75'
+                                          stroke='white'
+                                          strokeWidth='1.5'
+                                          strokeLinecap='round'
+                                          strokeLinejoin='round'
+                                        />
+                                      </svg>
+                                    </IconButton>
+                                  </div>
+                                  <span
+                                    className={cx(
+                                      'text-sm font-semibold',
+                                      MAIN_TXT_COLOR
+                                    )}
+                                    style={{
+                                      fontSize: '14px',
+                                      marginTop: '8px'
+                                    }}
+                                  >
+                                    Cells
+                                  </span>
+                                  {tableData.slice(1).map((row, rowIndex) => (
+                                    <div
+                                      key={`cell-${rowIndex + 1}-${colIndex}`}
+                                      style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '8px'
+                                      }}
+                                    >
+                                      <TextField
+                                        value={row[colIndex] || ''}
+                                        placeholder={`Cell ${rowIndex + 1}`}
+                                        onChange={(e) =>
+                                          handleTableCellChange(
+                                            trait,
+                                            rowIndex + 1,
+                                            colIndex,
+                                            e.target.value
+                                          )
+                                        }
+                                        sx={{
+                                          flex: 1,
+                                          '& .MuiInputBase-root': {
+                                            height: '34px',
+                                            color: '#fff',
+                                            backgroundColor:
+                                              'rgba(255, 255, 255, 0.1)',
+                                            borderRadius: '6px',
+                                            border: 'none'
+                                          },
+                                          '& .MuiInputBase-input': {
+                                            height: '34px',
+                                            padding: '0 14px',
+                                            boxSizing: 'border-box',
+                                            border: 'none'
+                                          },
+                                          '& .MuiOutlinedInput-notchedOutline':
+                                            { border: 'none' },
+                                          '&:hover .MuiOutlinedInput-notchedOutline':
+                                            { border: 'none' },
+                                          '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                            { border: 'none' }
+                                        }}
+                                      />
+                                      <IconButton
+                                        onClick={() =>
+                                          handleClearCell(
+                                            trait,
+                                            rowIndex + 1,
+                                            colIndex
+                                          )
+                                        }
+                                        title='Add Column'
+                                        disabled={!isEditorReady}
+                                        sx={{
+                                          backgroundColor: '#3D3AB8',
+                                          width: '36px',
+                                          height: '36px',
+                                          borderRadius: '6px',
+                                          '&:hover': {
+                                            backgroundColor: '#365fd9'
+                                          },
+                                          '&:disabled': {
+                                            backgroundColor: 'transparent'
+                                          }
+                                        }}
+                                      >
+                                        <svg
+                                          width='12'
+                                          height='12'
+                                          viewBox='0 0 12 12'
+                                          fill='none'
+                                          xmlns='http://www.w3.org/2000/svg'
+                                        >
+                                          <path
+                                            fill-rule='evenodd'
+                                            clip-rule='evenodd'
+                                            d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
+                                            fill='white'
+                                          />
+                                        </svg>
+                                      </IconButton>
+                                      {rowIndex === tableData.length - 2 && (
+                                        <IconButton
+                                          onClick={() =>
+                                            handleAddRow(trait, editor)
+                                          }
+                                          title='Add Column'
+                                          disabled={!isEditorReady}
+                                          sx={{
+                                            backgroundColor: '#4170ff',
+                                            width: '36px',
+                                            height: '36px',
+                                            borderRadius: '6px',
+                                            '&:hover': {
+                                              backgroundColor: '#365fd9'
+                                            },
+                                            '&:disabled': {
+                                              backgroundColor:
+                                                'rgba(65, 112, 255, 0.5)'
+                                            }
+                                          }}
+                                        >
+                                          <svg
+                                            width='14'
+                                            height='14'
+                                            viewBox='0 0 14 14'
+                                            fill='none'
+                                            xmlns='http://www.w3.org/2000/svg'
+                                          >
+                                            <path
+                                              d='M7 0.75V13.25M13.25 7H0.75'
+                                              stroke='white'
+                                              strokeWidth='1.5'
+                                              strokeLinecap='round'
+                                              strokeLinejoin='round'
+                                            />
+                                          </svg>
+                                        </IconButton>
+                                      )}
+                                    </div>
+                                  ))}
+                                  <div
+                                    style={{
+                                      display: 'flex',
+                                      justifyContent: 'flex-end',
+                                      gap: '8px',
+                                      marginTop: '8px'
+                                    }}
+                                  >
+                                    <IconButton
+                                      onClick={() =>
+                                        handleRemoveColumn(
+                                          trait,
+                                          editor,
+                                          colIndex
+                                        )
+                                      }
+                                      title='Add Column'
+                                      disabled={
+                                        tableData[0]?.length <= 1 ||
+                                        !isEditorReady
+                                      }
+                                      sx={{
+                                        backgroundColor: '#3D3AB8',
+                                        width: '36px',
+                                        height: '36px',
+                                        borderRadius: '6px',
+                                        '&:hover': {
+                                          backgroundColor: '#365fd9'
+                                        },
+                                        '&:disabled': {
+                                          backgroundColor: 'transparent'
+                                        }
+                                      }}
+                                    >
+                                      <svg
+                                        width='12'
+                                        height='12'
+                                        viewBox='0 0 12 12'
+                                        fill='none'
+                                        xmlns='http://www.w3.org/2000/svg'
+                                      >
+                                        <path
+                                          fill-rule='evenodd'
+                                          clip-rule='evenodd'
+                                          d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
+                                          fill='white'
+                                        />
+                                      </svg>
+                                    </IconButton>
+                                  </div>
+                                </Box>
+                              ))}
+                            </div>
+                          </Box>
+                        );
+                      }
+                      return (
+                        <div
+                          key={name}
+                          className='w-full mb-2'
+                        >
+                          <label
+                            className={cx(
+                              'block capitalize mb-[11px] text-sm',
+                              MAIN_TXT_COLOR
+                            )}
+                            style={{ fontSize: '14px' }}
+                          >
+                            {label}
+                          </label>
+                          <TextField
+                            size='small'
+                            fullWidth
+                            multiline
+                            rows={4}
+                            value={value || ''}
+                            onChange={(e) =>
+                              handleTraitChange(trait, e.target.value)
+                            }
+                            sx={{
+                              '& .MuiInputBase-root': {
+                                color: '#fff',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                borderRadius: '6px',
+                                border: 'none'
+                              },
+                              '& .MuiInputBase-input': {
+                                padding: '8px 14px',
+                                boxSizing: 'border-box',
+                                border: 'none'
+                              },
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              },
+                              '&:hover .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              },
+                              '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                { border: 'none' }
+                            }}
+                          />
+                        </div>
+                      );
+
                     case 'number':
                       if (hasUnits) {
                         const traitName = trait.getName();
