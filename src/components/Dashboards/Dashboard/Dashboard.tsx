@@ -243,7 +243,7 @@ export const Dashboard = ({ create }: { create?: boolean }) => {
           <SyncLoader />
         )}
       </div>
-      <div className="absolute left-6 bottom-8 z-30">
+      <div className="fixed left-50 bottom-8 z-30">
         <button
           className="p-2.5 bg-dsl-gray-100 rounded-md text-dsl-gray-600"
           onClick={onToggleFullscreenMode}
