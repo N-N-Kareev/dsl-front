@@ -27,6 +27,7 @@ export interface DashboardWidget {
   preferredHeight: number;
   sourceId?: string;
   widgetId?: string;
+  htmlRootUrl?: string;
 }
 
 type CREATED_DASH = Pick<
