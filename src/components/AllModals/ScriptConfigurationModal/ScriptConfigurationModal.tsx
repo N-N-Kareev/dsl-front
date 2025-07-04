@@ -130,7 +130,7 @@ const ScriptConfigurationModal = ({
               disableTouchRipple
             >
               <TypographyMontserrat600 sx={{ fontSize: "12px" }}>
-                Inputs
+                Inputs/Outputs
               </TypographyMontserrat600>
             </ConfigurationInnerButton>
           </Grid>

@@ -164,7 +164,7 @@ const ConfigurationInputsMode = () => {
           alignItems="center"
           sx={{ width: "100%" }}
         >
-          <input
+          {/* <input
             type="text"
             placeholder="Name"
             value={field.label}
@@ -177,9 +177,39 @@ const ConfigurationInputsMode = () => {
               background: "#1e1e1e",
               color: "#fff",
             }}
+          /> */}
+          <input
+            type="text"
+            placeholder="Name"
+            value={field.label}
+            onChange={(e) => handleLabelChange(field.index, e.target.value)}
+            style={{
+              flex: 1,
+              height: "34px",
+              // minHeight: "30px",
+              padding: "8px",
+              borderRadius: "6px",
+              backgroundColor: "rgba(255, 255, 255, 0.10)",
+              color: "#D3D6E7",
+              fontFamily: "Montserrat",
+              fontWeight: 500,
+              fontSize: "13px",
+              border: "2px solid transparent",
+              outline: "none",
+              textAlign: "center",
+            }}
+            onFocus={(e) => {
+              e.target.style.border = "2px solid #4170FF";
+              e.target.style.color = "white";
+            }}
+            onBlur={(e) => {
+              e.target.style.border = "2px solid transparent";
+              e.target.style.color = "#D3D6E7";
+              handleLabelBlur(field.index);
+            }}
           />
 
-          <input
+          {/* <input
             type="text"
             placeholder="Value"
             value={field.value}
@@ -196,7 +226,41 @@ const ConfigurationInputsMode = () => {
               background: "#1e1e1e",
               color: "#fff",
             }}
+          /> */}
+          <input
+            type="text"
+            placeholder="Value"
+            value={field.value}
+            onChange={(e) => {
+              const updated = fields.map((f) =>
+                f.IOId === field.IOId ? { ...f, value: e.target.value } : f,
+              );
+              setFields(updated);
+            }}
+            style={{
+              flex: 1,
+              height: "34px",
+              padding: "8px",
+              borderRadius: "6px",
+              backgroundColor: "rgba(255, 255, 255, 0.10)",
+              color: "#D3D6E7",
+              fontFamily: "Montserrat",
+              fontWeight: 500,
+              fontSize: "13px",
+              border: "2px solid transparent",
+              outline: "none",
+              textAlign: "center",
+            }}
+            onFocus={(e) => {
+              e.target.style.border = "2px solid #4170FF";
+              e.target.style.color = "white";
+            }}
+            onBlur={(e) => {
+              e.target.style.border = "2px solid transparent";
+              e.target.style.color = "#D3D6E7";
+            }}
           />
+
           <SimpleMUIButton
             sx={{ width: "34px", height: "34px" }}
             onClick={() => handleRemoveField(field.index)}
@@ -208,7 +272,6 @@ const ConfigurationInputsMode = () => {
 
   return (
     <Stack sx={{ width: "100%" }}>
-      {/* Вкладки */}
       <Box
         sx={{
           width: "100%",
