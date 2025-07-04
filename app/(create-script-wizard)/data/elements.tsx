@@ -8268,7 +8268,8 @@ if (model && typeof editor !== 'undefined') {
             class: 'password-input',
             id: 'password-input',
             placeholder: 'Enter password'
-          }
+          },
+          draggable: false
         },
         {
           tagName: 'button',
@@ -8276,13 +8277,15 @@ if (model && typeof editor !== 'undefined') {
             type: 'button',
             class: 'password-toggle'
           },
+          draggable: false,
           components: [
             {
               tagName: 'img',
               attributes: {
                 class: 'password-toggle-icon',
                 src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA5Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA5Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
-              }
+              },
+              draggable: false
             }
           ]
         },
@@ -8292,7 +8295,8 @@ if (model && typeof editor !== 'undefined') {
             class: 'password-footer-link',
             href: '#'
           },
-          content: 'Forget Password?'
+          content: 'Forget Password?',
+          draggable: false
         }
       ]
     },
@@ -8970,7 +8974,8 @@ model.on('load', () => {
             class: 'phone-input',
             id: 'phone-input',
             placeholder: 'Enter phone number'
-          }
+          },
+          draggable: false
         },
         {
           tagName: 'button',
@@ -8983,10 +8988,12 @@ model.on('load', () => {
               tagName: 'img',
               attributes: {
                 class: 'phone-toggle-icon',
-                src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAyNCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMiAxNC45Njg4TDAgNC4zNzg3OFYxOEgyNFY0LjM3ODc4TDEyIDE0Ljk2ODhaTTEyLjAwMTIgMTEuNzc0NEwwIDEuMTc3MjJWMEgyNFYxLjE3NzIyTDEyLjAwMTIgMTEuNzc0NFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg=='
-              }
+                src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTEuMjczOTYgMy45NDA3MkMzLjAxMjM3IDIuODg2NDYgNi44NDAxIDEuMDAwMjQgMTIgMS4wMDAyNEMxNy4xNTk5IDEuMDAwMjQgMjAuOTg3NiAyLjg4NjQ2IDIyLjcyNiAzLjk0MDcyQzIzLjcyNTEgNC41NDY1OSAyNC4xMzU1IDUuNjkxNDIgMjMuOTYwOSA2Ljc1MTYyTDIzLjUwMzIgOS41MzFDMjMuMjM1MyAxMS4xNTcyIDIxLjcwNCAxMi4yNDcgMjAuMTAxIDExLjk1MjFMMTcuNjM1NCAxMS40OTg0QzE2LjU4ODcgMTEuMzA1OCAxNS44ODg4IDEwLjI5ODYgMTYuMDYzNyA5LjIzNjc2TDE2LjI5MzUgNy44NDE1MUMxNS43MDYxIDcuNDk1MzMgMTQuMzcxNCA2LjkwOTA3IDEyIDYuOTA5MDdDOC42Mjg2MyA2LjkwOTA3IDguMjkzODggNy40OTUzMyA3LjcwNjU1IDcuODQxNTFMNy45MzYzNSA5LjIzNjc2QzguMTExMjMgMTAuMjk4NiA3LjQxMTI2IDExLjMwNTggNi4zNjQ2MyAxMS40OTg0TDMuODk4OTUgMTEuOTUyMUMyLjI5NjAxIDEyLjI0NyAwLjc2NDY4MyAxMS4xNTcyIDAuNDk2ODQxIDkuNTMxTDMuOTA3MzVlLTAyIDYuNzUxNjJDMC4xMzU1NDIgNS42OTE0MiAwLjI3NDkyMyA0LjU0NjU5IDEuMjczOTYgMy45NDA3MlpNMTIgMi45Njk4NUM3LjMwNzY4IDIuOTY5ODUgMy44Mjc2MSA0LjY4ODI5IDIuMjc0NTEgNS42MzAxN0MyLjA0NzUxIDUuNzY3ODMgMS44OTg2IDYuMDYxMjkgMS45NTg5NyA2LjQyNzgyTDIuNDE2NzQgOS4yMDcyQzIuNTA2MDIgOS43NDkyOCAzLjAxNjQ2IDEwLjExMjUgMy41NTA3NyAxMC4wMTQyTDYuMDE2NDUgOS41NjA1Nkw1Ljc2OTg0IDguMDYzNjdDNS42NjkwNiA3LjQ1MTM4IDUuODU4MzQgNi42OTk5MSA2LjUxNzkzIDYuMjY5MzZDNy4zNDExOCA1LjczMTk4IDkuMDYxNDggNC45Mjk0NiAxMiA0LjkyOTQ2QzE0LjkzODUgNC45Mjk0NiAxNi42NTg4IDUuNzMxOTggMTcuNDgyMSA2LjI2OTM2QzE4LjE0MTcgNi42OTk5MSAxOC4zMzA5IDcuNDUxMzggMTguMjMwMiA4LjA2MzI3TDE3Ljk4MzYgOS41NjA1NkwyMC40NDkyIDEwLjAxNDJDMjAuOTgzNSAxMC4xMTI1IDIxLjQ5NCA5Ljc0OTI4IDIxLjU4MzMgOS4yMDcyTDIyLjA0MSA2LjQyNzgyQzIyLjEwMTQgNi4wNjEyOSAyMS45NTI1IDUuNzY3ODMgMjEuNzI1NSA1LjYzMDE3QzIwLjE3MjQgNC42ODgyOSAxNi42OTIzIDIuOTY5ODUgMTIgMi45Njk4NVoiIGZpbGw9IndoaXRlIi8+PHBhdGggZD0iTTQgMjIuMDAwMkM0IDIxLjQ0OC80LjQ0NzcyIDIxLjAwMDIgNSAyMS4wMDAySDE5QzE5LjU1MjMgMjEuMDAwMiAyMCAyMS40NDggMjAgMjIuMDAwMkMyMCAyMi41NTI1IDE5LjU1MjMgMjMuMDAwMiAxOSAyMy4wMDAySDVDNC40NDc3MiAyMy4wMDAyIDQgMjIuNTUyNSA0IDIyLjAwMDJaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik0yIDE4LjAwMDJDMTEuNDQ3NzIgMTguMDAwMiAxIDE4LjQ0OCAxIDE5LjAwMDJDMSAxOS41NTI1IDEuNDQ3NzIgMjAuMDAwMiAyIDIwLjAwMDJINEM0LjU1MjI4IDIwLjAwMDIgNSAxOS41NTI1IDUgMTkuMDAwMkM1IDE4LjQ0OCA0LjU1MjI4IDE4LjAwMDIgNCAxOC4wMDAySDJaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik0xOSAxOS4wMDAyQzE5IDE4LjQ0OCAxOS40NDc3IDE4LjAwMDIgMjAgMTguMDAwMkgyMkMyMi41NTIzIDE4LjAwMDIgMjMgMTguNDQ4IDIzIDE5LjAwMDJDMjMgMTkuNTUyNSAyMi41NTIzIDIwLjAwMDIgMjIgMjAuMDAwMkgyMEMxOS40NDc3IDIwLjAwMDIgMTkgMTkuNTUyNSAxOSAxOS4wMDAyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNMTcgMTUuMDAwMkMxNi40NDc3IDE1LjAwMDIgMTYgMTUuNDQ4IDE2IDE2LjAwMDJDMTE2IDE2LjU1MjUgMTYuNDQ3NyAxNy4wMDAyIDE3IDE3LjAwMDJIMTlDMTkuNTUyMyAxNy4wMDAyIDIwIDE2LjU1MjUgMjAgMTYuMDAwMkMyMCAxNS40NDggMTkuNTUyMyAxNS4wMDAyIDE5IDE1LjAwMDJIMTd6IiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik03IDE5LjAwMDJDNyAxOC40NDggNy40NDc3MSAxOC4wMDAyIDggMTguMDAwMkgxMEMxMC41NTIzIDE4LjAwMDIgMTEgMTguNDQ4IDExIDE5LjAwMDJDMTEgMTkuNTUyNSAxMC41NTIzIDIwLjAwMDIgMTAgMjAuMDAwMkg4QzcuNDQ3NzEgMjAuMDAwMiA3IDE5LjU1MjUgNyAxOS4wMDAyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNNSAxNS4wMDAyQzQuNDQ3NzIgMTUuMDAwMiA0IDE1LjQ0OCA0IDE2LjAwMDJDNCAxNi41NTI1IDQuNDQ3NzIgMTcuMDAwMiA1IDE3LjAwMDJIN0M3LjU1MjI5IDE3LjAwMDIgOCAxNi41NTI1IDggMTYuMDAwMkM4IDE1LjQ0OCA3LjU1MjI5IDE1LjAwMDIgNyAxNS4wMDAySDVaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik0xMyAxOS4wMDAyQzEzIDE4LjQ0OCAxMy40NDc3IDE4LjAwMDIgMTQgMTguMDAwMkgxNkMxNi41NTIzIDE4Lj00MDIgMTcgMTguNDQ4IDE3IDE5LjAwMDJDMTE3IDE5LjU1MjUgMTYuNTUyMyAyMC4wMDAyIDE2IDIwLjAwMDJIMTRDMTMuNDQ3NyAyMC4wMDAyIDEzIDE5LjU1MjUgMTMgMTkuMDAwMloiIGZpbGw9IndoaXRlIi8+PHBhdGggZD0iTTExIDE1LjAwMDJDMTguNDQ3NzIgMTUuMDAwMiAxMCAxNS40NDggMTAgMTYuMDAwMkMxMCAxNi41NTI1IDEwLjQ0NzcgMTcuMDAwMiAxMSAxNy4wMDAySDEzQzEzLjU1MjMgMTcuMDAwMiAxNCAxNi41NTI1IDE0IDE2LjAwMDJDMTE0IDE1LjQ0OCAxMy41NTIzIDE1LjAwMDIgMTMgMTUuMDAwMkgxMVoiIGZpbGw9IndoaXRlIi8+PC9zdmc+'
+              },
+              draggable: false
             }
-          ]
+          ],
+          draggable: false
         }
       ]
     },
@@ -9001,8 +9008,7 @@ model.on('load', () => {
 <path d="M5 15.0002C4.44772 15.0002 4 15.448 4 16.0002C4 16.5525 4.44772 17.0002 5 17.0002H7C7.55229 17.0002 8 16.5525 8 16.0002C8 15.448 7.55229 15.0002 7 15.0002H5Z" fill="white"/>
 <path d="M13 19.0002C13 18.448 13.4477 18.0002 14 18.0002H16C16.5523 18.0002 17 18.448 17 19.0002C17 19.5525 16.5523 20.0002 16 20.0002H14C13.4477 20.0002 13 19.5525 13 19.0002Z" fill="white"/>
 <path d="M11 15.0002C10.4477 15.0002 10 15.448 10 16.0002C10 16.5525 10.4477 17.0002 11 17.0002H13C13.5523 17.0002 14 16.5525 14 16.0002C14 15.448 13.5523 15.0002 13 15.0002H11Z" fill="white"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
         id: 'placeholder',
@@ -9013,9 +9019,9 @@ model.on('load', () => {
         value: 'Enter phone number'
       },
       {
-        id: 'showIcon',
-        name: 'showIcon',
-        label: 'Show Icon',
+        id: 'showToggle',
+        name: 'showToggle',
+        label: 'Show Toggle',
         type: 'checkbox',
         changeProp: true,
         value: true
@@ -9027,66 +9033,289 @@ model.on('load', () => {
         type: 'select-icon',
         changeProp: true,
         value:
-          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAyNCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMiAxNC45Njg4TDAgNC4zNzg3OFYxOEgyNFY0LjM3ODc4TDEyIDE0Ljk2ODhaTTEyLjAwMTIgMTEuNzc0NEwwIDEuMTc3MjJWMEgyNFYxLjE3NzIyTDEyLjAwMTIgMTEuNzc0NFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg=='
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTEuMjczOTYgMy45NDA3MkMzLjAxMjM3IDIuODg2NDYgNi44NDAxIDEuMDAwMjQgMTIgMS4wMDAyNEMxNy4xNTk5IDEuMDAwMjQgMjAuOTg3NiAyLjg4NjQ2IDIyLjcyNiAzLjk0MDcyQzIzLjcyNTEgNC41NDY1OSAyNC4xMzU1IDUuNjkxNDIgMjMuOTYwOSA2Ljc1MTYyTDIzLjUwMzIgOS41MzFDMjMuMjM1MyAxMS4xNTcyIDIxLjcwNCAxMi4yNDcgMjAuMTAxIDExLjk1MjFMMTcuNjM1NCAxMS40OTg0QzE2LjU4ODcgMTEuMzA1OCAxNS44ODg4IDEwLjI5ODYgMTYuMDYzNyA5LjIzNjc2TDE2LjI5MzUgNy44NDE1MUMxNS43MDYxIDcuNDk1MzMgMTQuMzcxNCA2LjkwOTA3IDEyIDYuOTA5MDdDOC42Mjg2MyA2LjkwOTA3IDguMjkzODggNy40OTUzMyA3LjcwNjU1IDcuODQxNTFMNy45MzYzNSA5LjIzNjc2QzguMTExMjMgMTAuMjk4NiA3LjQxMTI2IDExLjMwNTggNi4zNjQ2MyAxMS40OTg0TDMuODk4OTUgMTEuOTUyMUMyLjI5NjAxIDEyLjI0NyAwLjc2NDY4MyAxMS4xNTcyIDAuNDk2ODQxIDkuNTMxTDMuOTA3MzVlLTAyIDYuNzUxNjJDMC4xMzU1NDIgNS42OTE0MiAwLjI3NDkyMyA0LjU0NjU5IDEuMjczOTYgMy45NDA3MlpNMTIgMi45Njk4NUM3LjMwNzY4IDIuOTY5ODUgMy44Mjc2MSA0LjY4ODI5IDIuMjc0NTEgNS42MzAxN0MyLjA0NzUxIDUuNzY3ODMgMS44OTg2IDYuMDYxMjkgMS45NTg5NyA2LjQyNzgyTDIuNDE2NzQgOS4yMDcyQzIuNTA2MDIgOS43NDkyOCAzLjAxNjQ2IDEwLjExMjUgMy41NTA3NyAxMC4wMTQyTDYuMDE2NDUgOS41NjA1Nkw1Ljc2OTg0IDguMDYzNjdDNS42NjkwNiA3LjQ1MTM4IDUuODU4MzQgNi42OTk5MSA2LjUxNzkzIDYuMjY5MzZDNy4zNDExOCA1LjczMTk4IDkuMDYxNDggNC45Mjk0NiAxMiA0LjkyOTQ2QzE0LjkzODUgNC45Mjk0NiAxNi42NTg4IDUuNzMxOTggMTcuNDgyMSA2LjI2OTM2QzE4LjE0MTcgNi42OTk5MSAxOC4zMzA5IDcuNDUxMzggMTguMjMwMiA4LjA2MzI3TDE3Ljk4MzYgOS41NjA1NkwyMC40NDkyIDEwLjAxNDJDMjAuOTgzNSAxMC4xMTI1IDIxLjQ5NCA5Ljc0OTI4IDIxLjU4MzMgOS4yMDcyTDIyLjA0MSA2LjQyNzgyQzIyLjEwMTQgNi4wNjEyOSAyMS45NTI1IDUuNzY3ODMgMjEuNzI1NSA1LjYzMDE3QzIwLjE3MjQgNC42ODgyOSAxNi42OTIzIDIuOTY5ODUgMTIgMi45Njk4NVoiIGZpbGw9IndoaXRlIi8+PHBhdGggZD0iTTQgMjIuMDAwMkM0IDIxLjQ0ODQgNC40NDc3MiAyMS4wMDAyIDUgMjEuMDAwMkgxOUMxOS41NTIzIDIxLjAwMDIgMjAgMjEuNDQ4IDIwIDIyLjAwMDJDMjAgMjIuNTUyNSAxOS41NTIzIDIzLjAwMDIgMTkgMjMuMDAwMkM1QzQuNDQ3NzIgMjMuMDAwMiA0IDIyLjU1MjUgNCAyMi4wMDAyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNMCAxOC4wMDAyQzEuNDQ3NzIgMTguMDAwMiAxIDE4LjQ0OCAxIDE5LjAwMDJDMSAxOS41NTI1IDEuNDQ3NzIgMjAuMDAwMiAyIDIwLjAwMDJINEM0LjU1MjI4IDIwLjAwMDIgNSAxOS41NTI1IDUgMTkuMDAwMkM1IDE4LjQ0OCA0LjU1MjI4IDE4LjAwMDIgNCAxOC4wMDAySDJaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik0xOSAxOS4wMDAyQzE5IDE4LjQ0OCAxOS40NDc3IDE4LjAwMDIgMjAgMTguMDAwMkgyMkMyMi41NTIzIDE4LjAwMDIgMjMgMTguNDQ4IDIzIDE5LjAwMDJDMjMgMTkuNTUyNSAyMi41NTIzIDIwLjAwMDIgMjIgMjAuMDAwMkgyMEMxOS40NDc3IDIwLjAwMDIgMTkgMTkuNTUyNSAxOSAxOS4wMDAyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNMTcgMTUuMDAwMkMxNi40NDc3IDE1LjAwMDIgMTYgMTUuNDQ4IDE2IDE2LjAwMDJDMTE2IDE2LjU1MjUgMTYuNDQ3NyAxNy4wMDAyIDE3IDE3LjAwMDJIMTlDMTkuNTUyMyAxNy4wMDAyIDIwIDE2LjU1MjUgMjAgMTYuMDAwMkMyMCAxNS40NDggMTkuNTUyMyAxNS4wMDAyIDE5IDE1LjAwMDJIMTd6IiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik03IDE5LjAwMDJDNyAxOC40NDggNy40NDc3MSAxOC4wMDAyIDggMTguMDAwMkgxMEMxMC41NTIzIDE4Lj00MDIgMTEgMTguNDQ4IDExIDE5LjAwMDJDMTEgMTkuNTUyNSAxMC41NTIzIDIwLjAwMDIgMTAgMjAuMDAwMkg4QzcuNDQ3NzEgMjAuMDAwMiA3IDE5LjU1MjUgNyAxOS4wMDAyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNNSAxNS4wMDAyQzQuNDQ3NzIgMTUuMDAwMiA0IDE1LjQ0OCA0IDE2LjAwMDJDNCAxNi41NTI1IDQuNDQ3NzIgMTcuMDAwMiA1IDE3LjAwMDJIN0M3LjU1MjI5IDE3LjAwMDIgOCAxNi41NTI1IDggMTYuMDAwMkM4IDE1LjQ0OCA3LjU1MjI5IDE1LjAwMDIgNyAxNS4wMDAySDVaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik0xMyAxOS4wMDAyQzEzIDE4LjQ0OCAxMy40NDc3IDE4LjAwMDIgMTQgMTguMDAwMkgxNkMxNi41NTIzIDE4LjAwMDIgMTcgMTguNDQ4IDE3IDE5LjAwMDJDMTE3IDE5LjU1MjUgMTYuNTUyMyAyMC4wMDAyIDE2IDIwLjAwMDJIMTRDMTMuNDQ3NyAyMC4wMDAyIDEzIDE5LjU1MjUgMTMgMTkuMDAwMloiIGZpbGw9IndoaXRlIi8+PHBhdGggZD0iTTExIDE1LjAwMDJDMTguNDQ3NzIgMTUuMDAwMiAxMCAxNS40NDggMTAgMTYuMDAwMkMxMCAxNi41NTI1IDEwLjQ0NzcgMTcuMDAwMiAxMSAxNy4wMDAySDEzQzEzLjU1MjMgMTcuMDAwMiAxNCAxNi41NTI1IDE0IDE2LjAwMDJDMTE0IDE1LjQ0OCAxMy41NTIzIDE1Lj00MDIgMTMgMTUuMDAwMkgxMVoiIGZpbGw9IndoaXRlIi8+PC9zdmc+'
+      },
+      {
+        id: 'mask',
+        name: 'mask',
+        label: 'Mask',
+        type: 'mask',
+        changeProp: true,
+        value: '+X (XXX) XXX-XXXX'
+      },
+      {
+        id: 'type',
+        name: 'type',
+        label: 'Type',
+        type: 'select',
+        changeProp: true,
+        options: [
+          { value: 'normal', name: 'Normal' },
+          { value: 'withCodeSelector', name: 'With Code Selector' }
+        ],
+        value: 'normal'
       }
     ],
     styles: `
-      .phone-wrapper {
-        display:flex;
-        max-width: 300px;
-        padding: 16px;
-        border-radius: 4px;
-        text-align: left;
-      }
-      .phone-input {
-        width: 100%;
-        padding: 8px;
-        flex:1;
-        font-size: 14px;
-        border-radius: 4px;
-        outline: none;
-        transition: border-color 0.2s;
-      }
-      .phone-input:focus {
-        border-color: #3182ce;
-      }
-    `,
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+    .phone-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 365px;
+      height: auto;
+      min-height: unset;
+      overflow: visible;
+      background: none !important;
+    }
+    .phone-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 44px 0 16px;
+      border: var(--border-width, 0px) solid var(--border-color, transparent);
+      border-radius: 6px;
+      font-size: var(--font-size, 16px);
+      color: var(--color, #FFFFFF);
+      background-color: var(--background-color, #FFFFFF1A);
+      font-family: 'Montserrat', sans-serif;
+      box-sizing: border-box;
+    }
+    .phone-input:focus {
+      outline: none;
+      border-color: #3182ce;
+      box-shadow: 0 0 0 2px #FFFFFF1A;
+    }
+    .phone-toggle {
+      position: absolute;
+      right: 10px;
+      top: 24px;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    .phone-toggle-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+    .phone-toggle:hover {
+      opacity: 0.8;
+    }
+    .phone-country-select {
+      width: 100px;
+      height: 48px;
+      padding: 0 8px;
+      border: var(--border-width, 0px) solid var(--border-color, transparent);
+      border-radius: 6px;
+      font-size: 16px;
+      color: #FFFFFF;
+      background-color: #FFFFFF1A;
+      font-family: 'Montserrat', sans-serif;
+      margin-right: 8px;
+    }
+    .phone-country-select:focus {
+      outline: none;
+      border-color: #3182ce;
+    }
+  `,
     script: `
-      function updatePhoneField(model) {
-        console.log('updatePhoneField called:', model.changed);
-        if (!model || !model.getEl()) {
-          console.error('No model or wrapper element');
-          return;
-        }
-        const wrapper = model.getEl();
-        const traits = model.getTraits();
-        try {
-          const labelEl = wrapper.querySelector('.phone-label');
-          if (labelEl) {
-            const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Phone';
-            labelEl.textContent = label;
-          }
-          const inputEl = wrapper.querySelector('.phone-input');
-          if (inputEl) {
-            const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter phone number';
-            const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-            inputEl.placeholder = placeholder;
-            inputEl.required = required;
-          }
-        } catch (e) {
-          console.error('Error updating phone field:', e);
-        }
-      }
-      if (model && model.getEl()) {
-        updatePhoneField(model);
+function applyMask(inputEl, mask) {
+  console.log(\`Applying mask: \${mask}\`);
+  const digitsOnly = (value) => value.replace(/[^0-9]/g, '');
+  const formatValue = (value, mask) => {
+    if (!mask) return digitsOnly(value); // Если маска пустая, возвращаем только цифры
+    let digits = digitsOnly(value);
+    let result = '';
+    let digitIndex = 0;
+    for (let i = 0; i < mask.length && digitIndex < digits.length; i++) {
+      if (mask[i] === 'X') {
+        result += digits[digitIndex];
+        digitIndex++;
       } else {
-        console.error('Model or element not available');
+        result += mask[i];
       }
-      model.on('change', () => {
-        console.log('Model changed:', model.changed);
-        updatePhoneField(model);
-      });
-    `,
+    }
+    return result;
+  };
+
+  // Очистка предыдущего обработчика
+  if (inputEl._maskHandler) {
+    inputEl.removeEventListener('input', inputEl._maskHandler);
+  }
+
+  // Новый обработчик для ограничения ввода цифрами и применения маски
+  inputEl._maskHandler = (e) => {
+    const rawValue = e.target.value;
+    const digits = digitsOnly(rawValue);
+    const formatted = mask ? formatValue(digits, mask) : digits;
+    e.target.value = formatted;
+    console.log(\`Input value: \${rawValue}, Formatted: \${formatted}\`);
+  };
+
+  // Привязка обработчика
+  inputEl.addEventListener('input', inputEl._maskHandler);
+
+  // Дополнительная проверка начального значения
+  inputEl.value = mask ? formatValue(inputEl.value, mask) : digitsOnly(inputEl.value);
+}
+
+function updatePhoneField(model) {
+  console.log('updatePhoneField called:', model.changed);
+  if (!model || !model.getEl()) {
+    console.error('No model or wrapper element');
+    return;
+  }
+
+  const container = model.getEl();
+  const traits = model.getTraits();
+
+  try {
+    // Update input field
+    const inputEl = container.querySelector('.phone-input');
+    if (inputEl) {
+      const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter phone number';
+      const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
+      const type = traits.find(t => t.getName() === 'type')?.getValue() || 'normal';
+      const mask = traits.find(t => t.getName() === 'mask')?.getValue() || '';
+      inputEl.placeholder = placeholder;
+      inputEl.required = required;
+      console.log(\`Input updated: placeholder=\${placeholder}, required=\${required}, type=\${type}, mask=\${mask}\`);
+
+      // Apply or remove mask based on type
+      if (type === 'normal') {
+        applyMask(inputEl, mask);
+      } else {
+        // Remove mask listener for 'withCodeSelector'
+        if (inputEl._maskHandler) {
+          inputEl.removeEventListener('input', inputEl._maskHandler);
+          inputEl._maskHandler = null;
+        }
+        inputEl.value = digitsOnly(inputEl.value); // Оставляем только цифры
+      }
+    } else {
+      console.error('Input element (.phone-input) not found');
+    }
+
+    // Update or create country selector for 'withCodeSelector'
+    let selectEl = container.querySelector('.phone-country-select');
+    if (type === 'withCodeSelector') {
+      if (!selectEl) {
+        selectEl = document.createElement('select');
+        selectEl.className = 'phone-country-select';
+        selectEl.innerHTML = \`
+          <option value="+1">+1 (USA)</option>
+          <option value="+44">+44 (UK)</option>
+          <option value="+7">+7 (Russia)</option>
+        \`;
+        container.insertBefore(selectEl, inputEl);
+        // Adjust container layout for country selector
+        container.style.flexDirection = 'row';
+        container.style.alignItems = 'center';
+        inputEl.style.width = 'calc(100% - 108px)';
+      }
+      // Update input value when country code changes
+      if (!selectEl._changeHandler) {
+        selectEl._changeHandler = () => {
+          const countryCode = selectEl.value;
+          inputEl.value = countryCode + digitsOnly(inputEl.value).replace(/^\\+\\d+/, '');
+          console.log(\`Country code selected: \${countryCode}\`);
+        };
+        selectEl.addEventListener('change', selectEl._changeHandler);
+      }
+    } else if (selectEl) {
+      selectEl.remove();
+      container.style.flexDirection = 'column';
+      container.style.alignItems = 'center';
+      inputEl.style.width = '100%';
+    }
+
+    // Update toggle button
+    const toggleEl = container.querySelector('.phone-toggle');
+    if (toggleEl) {
+      const showToggle = model.get('showToggle') !== undefined ? model.get('showToggle') : (traits.find(t => t.getName() === 'showToggle')?.getValue() || true);
+      toggleEl.style.display = showToggle ? 'inline-block' : 'none';
+      console.log('Toggle display set to:', toggleEl.style.display);
+
+      const iconEl = toggleEl.querySelector('.phone-toggle-icon');
+      const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+      if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
+        const src = selectImageTrait.getValue();
+        if (typeof src === 'string' && src.startsWith('data:image')) {
+          iconEl.src = src;
+          console.log('Icon updated with data URL:', src);
+        } else {
+          console.error('Invalid image source:', src);
+        }
+      } else {
+        console.error('Icon element (.phone-toggle-icon) or selectImage trait not found');
+      }
+
+      // Remove existing listeners to prevent duplicates
+      if (toggleEl._clickHandler) {
+        toggleEl.removeEventListener('click', toggleEl._clickHandler);
+      }
+      toggleEl._clickHandler = () => {
+        if (inputEl.type === 'tel') {
+          inputEl.type = 'text';
+          console.log('Phone field set to text');
+        } else {
+          inputEl.type = 'tel';
+          console.log('Phone field set to tel');
+        }
+      };
+      toggleEl.addEventListener('click', toggleEl._clickHandler);
+    } else {
+      console.error('Toggle element (.phone-toggle) not found');
+    }
+
+    // Update styles from model
+    const styles = model.getStyle() || {};
+    console.log('Styles from model:', styles);
+    const defaultStyles = {
+      'border-color': 'transparent',
+      'background-color': '#FFFFFF1A',
+      'border-width': '0px',
+      'font-size': '16px',
+      'color': '#FFFFFF'
+    };
+    Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+      const value = styles[prop] || fallback;
+      inputEl.style.setProperty(\`--\${prop}\`, value);
+      if (selectEl) {
+        selectEl.style.setProperty(\`--\${prop}\`, value);
+      }
+      console.log(\`Style applied: --\${prop}=\${value}\`);
+    });
+  } catch (e) {
+    console.error('Error updating phone field:', e);
+  }
+}
+
+if (model && model.getEl()) {
+  console.log('Initializing phone field');
+  updatePhoneField(model);
+} else {
+  console.error('Model or element not available');
+}
+
+model.on('change:placeholder change:required change:type change:mask change:showToggle change:selectImage', () => {
+  console.log('Model changed:', model.changed);
+  console.log('Current showToggle value:', model.get('showToggle'));
+  updatePhoneField(model);
+});
+model.on('change:style', () => {
+  console.log('Style changed');
+  updatePhoneField(model);
+});
+model.on('load', () => {
+  console.log('Model loaded');
+  updatePhoneField(model);
+});
+`,
     styleConfig: {
       sectors: [
         {
@@ -9123,7 +9352,7 @@ model.on('load', () => {
               name: 'Min-Height',
               property: 'min-height',
               type: 'number',
-              default: '48px',
+              default: '34px',
               units: ['px', '%', 'vh']
             },
             {
@@ -9198,377 +9427,6 @@ model.on('load', () => {
       ]
     }
   },
-  //   {
-  //     id: 'range',
-  //     type: 'range',
-  //     label: 'Range',
-  //     category: 'Form',
-  //     content: {
-  //       tagName: 'div',
-  //       attributes: { class: 'range-wrapper' },
-  //       components: [
-  //         {
-  //           tagName: 'label',
-  //           attributes: { class: 'range-label', for: 'range-input' },
-  //           content: 'Range',
-  //           draggable: false,
-  //           droppable: false
-  //         },
-  //         {
-  //           tagName: 'input',
-  //           attributes: {
-  //             type: 'range',
-  //             class: 'range-input',
-  //             id: 'range-input',
-  //             min: '0',
-  //             max: '100',
-  //             value: '50',
-  //             step: '1'
-  //           },
-  //           draggable: false,
-  //           droppable: false
-  //         },
-  //         {
-  //           tagName: 'div',
-  //           attributes: { class: 'range-value-display' },
-  //           content: '50'
-  //         },
-  //         {
-  //           tagName: 'div',
-  //           attributes: { class: 'range-progress' },
-  //           components: [
-  //             {
-  //               tagName: 'div',
-  //               attributes: { class: 'range-progress-bar' }
-  //             },
-  //             {
-  //               tagName: 'span',
-  //               attributes: { class: 'range-progress-text' },
-  //               content: '50%'
-  //             }
-  //           ]
-  //         }
-  //       ],
-  //       draggable: false,
-  //       droppable: false
-  //     },
-  //     block: true,
-  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  // <path d="M24 7.5C24 6.6 23.4 6 22.5 6H1.5C0.6 6 0 6.6 0 7.5V16.5C0 17.4 0.6 18 1.5 18H22.5C23.4 18 24 17.4 24 16.5V7.5ZM22.5 16.5H1.5V7.5H22.5V16.5Z" fill="white"/>
-  // <path d="M3 9H4.5V15H3V9Z" fill="white"/>
-  // </svg>`,
-  //     traits: [
-  //       {
-  //         id: 'min',
-  //         name: 'min',
-  //         label: 'Min value',
-  //         type: 'number',
-  //         changeProp: true,
-  //         value: 0
-  //       },
-  //       {
-  //         id: 'text',
-  //         name: 'text',
-  //         label: 'Text',
-  //         type: 'text',
-  //         changeProp: true,
-  //         value: 'Range'
-  //       },
-  //       {
-  //         id: 'max',
-  //         name: 'max',
-  //         label: 'Max value',
-  //         type: 'number',
-  //         changeProp: true,
-  //         value: 100
-  //       },
-  //       {
-  //         id: 'color',
-  //         name: 'color',
-  //         label: 'Color',
-  //         type: 'color',
-  //         changeProp: true,
-  //         value: '#3182ce'
-  //       },
-  //       {
-  //         id: 'step',
-  //         name: 'step',
-  //         label: 'Step',
-  //         type: 'number',
-  //         changeProp: true,
-  //         value: 1,
-  //         min: 0.1
-  //       },
-  //       {
-  //         id: 'value',
-  //         name: 'value',
-  //         label: 'Default value',
-  //         type: 'number',
-  //         changeProp: true,
-  //         value: 50
-  //       },
-  //       {
-  //         id: 'type',
-  //         name: 'type',
-  //         label: 'Type',
-  //         type: 'select',
-  //         changeProp: true,
-  //         value: 'basic',
-  //         options: [
-  //           { id: 'basic', name: 'Basic', value: 'basic' },
-  //           { id: 'filled-text', name: 'Progress Bar', value: 'filled-text' }
-  //         ]
-  //       }
-  //     ],
-  //     styles: `
-  //     .range-wrapper {
-  //       max-width: var(--max-width, 300px);
-  //       width: var(--width, 100%);
-  //       height: var(--height, auto);
-  //       min-width: var(--min-width, 262px);
-  //       min-height: var(--min-height, 50px);
-  //       max-height: var(--max-height, none);
-  //       padding: 16px;
-  //       text-align: left;
-  //       box-sizing: border-box;
-  //       position: relative;
-  //       --thumb-color: #3182ce;
-  //     }
-  //     .range-label {
-  //       display: block;
-  //       font-size: 14px;
-  //       font-weight: bold;
-  //       color: #D3D6E7;
-  //       margin-bottom: 8px;
-  //     }
-  //     .range-input {
-  //       width: 100%;
-  //       padding: 0;
-  //       background: transparent;
-  //       -webkit-appearance: none !important;
-  //       -moz-appearance: none !important;
-  //       appearance: none !important;
-  //       outline: none;
-  //       min-width: 262px;
-  //     }
-  //     .range-input::-webkit-slider-thumb {
-  //       -webkit-appearance: none !important;
-  //       width: 20px;
-  //       height: 20px;
-  //       border-radius: 50%;
-  //       background: var(--thumb-color) !important;
-  //       cursor: pointer;
-  //       border: 2px solid #fff;
-  //       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  //       margin-top: -6px;
-  //     }
-  //     .range-input::-moz-range-thumb {
-  //       width: 20px;
-  //       height: 20px;
-  //       border-radius: 50%;
-  //       background: var(--thumb-color) !important;
-  //       cursor: pointer;
-  //       border: 2px solid #fff;
-  //       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  //     }
-  //     .range-input::-webkit-slider-runnable-track {
-  //       height: 8px;
-  //       background: #FFFFFF1A;
-  //       border-radius: 4px;
-  //       min-width: 262px;
-  //     }
-  //     .range-input::-moz-range-track {
-  //       height: 8px;
-  //       background: #FFFFFF1A;
-  //       border-radius: 4px;
-  //       min-width: 262px;
-  //     }
-  //     .range-value-display {
-  //       display: none;
-  //       font-size: 12px;
-  //       color: #D3D6E7;
-  //       text-align: center;
-  //       margin-top: 4px;
-  //     }
-  //     .range-progress {
-  //       display: none;
-  //       position: relative;
-  //       height: 30px;
-  //       background: #FFFFFF1A;
-  //       border-radius: 4px;
-  //       overflow: hidden;
-  //       min-width: 262px;
-  //     }
-  //     .range-progress-bar {
-  //       height: 100%;
-  //       background: var(--thumb-color);
-  //       transition: width 0.2s ease;
-  //     }
-  //     .range-progress-text {
-  //       position: absolute;
-  //       top: 50%;
-  //       left: 50%;
-  //       transform: translate(-50%, -50%);
-  //       color: #D3D6E7;
-  //       font-size: 14px;
-  //       font-weight: bold;
-  //       white-space: nowrap;
-  //     }
-  //     .range-wrapper.filled-text .range-progress {
-  //       display: block;
-  //     }
-  //     .range-wrapper.filled-text .range-input {
-  //       display: none;
-  //     }
-  //     .range-wrapper.filled-text .range-value-display {
-  //       display: none;
-  //     }
-  //     .range-wrapper.basic .range-value-display {
-  //       display: block;
-  //     }
-  //     `,
-  //     script: `
-  //     function updateRangeField(model) {
-  //       if (!model || !model.getEl()) {
-  //         console.error('No model or wrapper element');
-  //         return;
-  //       }
-  //       const wrapper = model.getEl();
-  //       const traits = model.getTraits();
-  //       try {
-  //         // Update label
-  //         const labelEl = wrapper.querySelector('.range-label');
-  //         if (labelEl) {
-  //           const label = traits.find(t => t.getName() === 'text')?.getValue() || 'Range';
-  //           labelEl.textContent = label;
-  //         }
-  //         // Update input
-  //         const inputEl = wrapper.querySelector('.range-input');
-  //         if (inputEl) {
-  //           const min = parseFloat(traits.find(t => t.getName() === 'min')?.getValue() || 0);
-  //           const max = parseFloat(traits.find(t => t.getName() === 'max')?.getValue() || 100);
-  //           const step = parseFloat(traits.find(t => t.getName() === 'step')?.getValue() || 1);
-  //           const defaultValue = parseFloat(traits.find(t => t.getName() === 'value')?.getValue() || 50);
-  //           inputEl.setAttribute('type', 'range');
-  //           inputEl.min = min;
-  //           inputEl.max = max;
-  //           inputEl.step = step;
-  //           inputEl.value = Math.max(min, Math.min(max, defaultValue));
-  //           inputEl.style.width = '100%';
-  //           inputEl.style.padding = '0';
-  //           inputEl.style.background = 'transparent';
-  //           inputEl.style.webkitAppearance = 'none';
-  //           inputEl.style.mozAppearance = 'none';
-  //           inputEl.style.appearance = 'none';
-  //         }
-  //         // Update color
-  //         const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-  //         wrapper.style.setProperty('--thumb-color', color);
-  //         // Update type and related elements
-  //         const type = traits.find(t => t.getName() === 'type')?.getValue() || 'basic';
-  //         wrapper.classList.remove('basic', 'filled-text');
-  //         wrapper.classList.add(type);
-  //         const progressBar = wrapper.querySelector('.range-progress-bar');
-  //         const progressText = wrapper.querySelector('.range-progress-text');
-  //         const valueDisplay = wrapper.querySelector('.range-value-display');
-  //         if (inputEl && valueDisplay) {
-  //           const updateValueDisplay = () => {
-  //             valueDisplay.textContent = inputEl.value;
-  //           };
-  //           updateValueDisplay();
-  //           inputEl.removeEventListener('input', updateValueDisplay);
-  //           inputEl.addEventListener('input', updateValueDisplay);
-  //         }
-  //         if (type === 'filled-text' && inputEl && progressBar && progressText) {
-  //           const updateProgress = () => {
-  //             const min = parseFloat(inputEl.min) || 0;
-  //             const max = parseFloat(inputEl.max) || 100;
-  //             const value = parseFloat(inputEl.value) || defaultValue;
-  //             const percentage = ((value - min) / (max - min)) * 100;
-  //             progressBar.style.width = \`\${percentage}%\`;
-  //             progressBar.style.background = color;
-  //             progressText.textContent = \`\${Math.round(percentage)}%\`;
-  //           };
-  //           updateProgress();
-  //           inputEl.removeEventListener('input', updateProgress);
-  //           inputEl.addEventListener('input', updateProgress);
-  //         }
-  //         // Force DOM update
-  //         wrapper.style.display = 'none';
-  //         setTimeout(() => wrapper.style.display = 'block', 0);
-  //       } catch (e) {
-  //         console.error('Error updating range field:', e);
-  //       }
-  //     }
-  //     if (model && model.getEl()) {
-  //       updateRangeField(model);
-  //     } else {
-  //       console.error('Model or element not available');
-  //     }
-  //     model.on('change', () => {
-  //       updateRangeField(model);
-  //     });
-  //     `,
-  //     styleConfig: {
-  //       sectors: [
-  //         {
-  //           id: 'dimension',
-  //           name: 'Dimension',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'width',
-  //               name: 'Width',
-  //               property: 'width',
-  //               type: 'number',
-  //               default: 100,
-  //               units: ['px', '%', 'vw']
-  //             },
-  //             {
-  //               id: 'height',
-  //               name: 'Height',
-  //               property: 'height',
-  //               type: 'number',
-  //               default: 0,
-  //               units: ['px', '%', 'vh']
-  //             },
-  //             {
-  //               id: 'min-width',
-  //               name: 'Min-Width',
-  //               property: 'min-width',
-  //               type: 'number',
-  //               default: 262,
-  //               units: ['px', '%', 'vw']
-  //             },
-  //             {
-  //               id: 'min-height',
-  //               name: 'Min-Height',
-  //               property: 'min-height',
-  //               type: 'number',
-  //               default: 50,
-  //               units: ['px', '%', 'vh']
-  //             },
-  //             {
-  //               id: 'max-width',
-  //               name: 'Max-Width',
-  //               property: 'max-width',
-  //               type: 'number',
-  //               default: 300,
-  //               units: ['px', '%', 'vw']
-  //             },
-  //             {
-  //               id: 'max-height',
-  //               name: 'Max-Height',
-  //               property: 'max-height',
-  //               type: 'number',
-  //               default: 0,
-  //               units: ['px', '%', 'vh']
-  //             }
-  //           ]
-  //         }
-  //       ]
-  //     }
-  //   },
   {
     id: 'range',
     type: 'range',

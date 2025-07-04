@@ -666,6 +666,61 @@ export default function CustomTraitManager({
                   });
 
                   switch (type) {
+                    case 'mask':
+                      return (
+                        <Box
+                          key={name}
+                          sx={{
+                            width: '100%',
+                            '& .MuiFormControl-root': {
+                              width: '100%'
+                            }
+                          }}
+                        >
+                          <Typography
+                            className={cx(
+                              'text-sm font-semibold',
+                              MAIN_TXT_COLOR
+                            )}
+                            style={{ fontSize: '14px', marginBottom: '8px' }}
+                          >
+                            {label || name}
+                          </Typography>
+                          <TextField
+                            value={value || '+X (XXX) XXX-XXXX'}
+                            onChange={(e) => {
+                              const newValue = e.target.value;
+                              if (/^[0-9+\-\(\) X]*$/.test(newValue)) {
+                                handleTraitChange(trait, newValue);
+                              }
+                            }}
+                            placeholder='+X (XXX) XXX-XXXX'
+                            sx={{
+                              '& .MuiInputBase-root': {
+                                height: '34px',
+                                color: '#fff',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                borderRadius: '6px',
+                                border: 'none'
+                              },
+                              '& .MuiInputBase-input': {
+                                height: '34px',
+                                padding: '0 14px',
+                                boxSizing: 'border-box',
+                                border: 'none'
+                              },
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              },
+                              '&:hover .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              },
+                              '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                { border: 'none' }
+                            }}
+                          />
+                        </Box>
+                      );
                     case 'json':
                       if (name === 'table-data') {
                         return (
