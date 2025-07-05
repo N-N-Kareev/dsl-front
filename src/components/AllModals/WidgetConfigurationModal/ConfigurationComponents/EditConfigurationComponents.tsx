@@ -115,8 +115,11 @@ export const EditConfigurationComponents = (
     control,
     name: "generators",
   });
-  const onSubmit: SubmitHandler<Component> = async (data) =>
+  const onSubmit: SubmitHandler<Component> = async (data) => {
+    console.log("data", data);
+
     await handleSave(data);
+  };
   return (
     <Modal
       open={openModal}

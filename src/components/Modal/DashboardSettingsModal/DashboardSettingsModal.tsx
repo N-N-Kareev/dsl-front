@@ -15,12 +15,15 @@ import FileUI from "@/src/components/UI/File/FileUI";
 import { onImageEdit } from "@/src/helpers/file";
 import { IconButton } from "@mui/material";
 import PublicOrAutorization from "../../PublicOrAutorization/PublicOrAutorization";
+import { dashboardActions } from "@/src/store/slices/dashboard.slice";
+import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 
 interface FormValues {
   name: string;
   description: string;
   group: any | null;
   file: any;
+  publicAccess: boolean | undefined;
 }
 
 interface DashboardSettingsModalProps {
@@ -36,11 +39,13 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
 }) => {
   const dispatch = useDispatch();
   const [file, setFile] = useState<File | null>(null);
+  const { publicAccess } = useAppSelector((state) => state.dashboard);
   const [defaulthValues, setInitialValues] = useState<Omit<FormValues, "file">>(
     {
       name: "",
       description: "",
       group: null,
+      publicAccess: undefined,
     },
   );
 
@@ -63,10 +68,15 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
     }
   };
 
+  const [publicOrAutorization, setPublicOrAutorization] = useState<
+    boolean | undefined
+  >(publicAccess);
+
   const hasValuesChanged = (values: FormValues, initialValues: FormValues) => {
     return (
       initialValues.name !== values.name ||
-      initialValues.description !== values.description
+      initialValues.description !== values.description ||
+      initialValues.publicAccess !== publicOrAutorization
     );
   };
 
@@ -83,6 +93,7 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
         name: initialValues.name,
         group: "",
         description: initialValues.description ?? "",
+        publicAccess: initialValues.publicAccess,
       });
 
       if (initialValues.logoUrl) {
@@ -90,8 +101,19 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
           setFile(res);
         });
       }
+      store.dispatch(
+        dashboardActions.setPublicAccess(initialValues.publicAccess),
+      );
+
+      setPublicOrAutorization(initialValues.publicAccess);
     }
   }, [initialValues, groups]);
+
+  useEffect(() => {
+    console.log("use effect");
+
+    store.dispatch(dashboardActions.setPublicAccess(publicOrAutorization));
+  }, [publicOrAutorization]);
 
   useEffect(() => {
     if (initialValues?.groupId && groups.content?.length) {
@@ -107,9 +129,6 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
       });
     }
   }, [initialValues, groups]);
-
-  const [publicOrAutorization, setPublicOrAutorization] =
-    useState<boolean>(true);
 
   return (
     <div className="relative z-10 bg-custom-linear-gradient mx-auto p-6 rounded-xl border border-dsl-gray-800 max-w-lg w-full">
@@ -204,6 +223,7 @@ export const DashboardSettingsModal: React.FC<DashboardSettingsModalProps> = ({
                         name: initialValues?.name,
                         description: initialValues?.description,
                         group: null,
+                        publicAccess: initialValues?.publicAccess,
                       } as FormValues)
                     }
                     type="submit"

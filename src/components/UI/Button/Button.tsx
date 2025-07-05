@@ -2,6 +2,7 @@ import React, { ReactNode, useEffect, useRef, useState } from "react";
 import classNames from "classnames";
 import { IconType, ImgType } from "@/src/models/IWidgetTemplate";
 import { createPortal } from "react-dom";
+import Image from "next/image";
 
 export type ButtonProps = {
   icon?: IconType | ImgType;
@@ -10,11 +11,13 @@ export type ButtonProps = {
   color?: "primary" | "secondary" | "dark";
   disabled?: boolean;
   active?: boolean;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "any";
   align?: "left" | "center" | "right";
   fitContent?: boolean;
   fontWeight?: "normal" | "semibold" | "bold";
-  tooltip?: string; // Новое свойство для tooltip
+  tooltip?: string;
+  className?: string;
+  noPadding?: boolean;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 export const Button: React.FC<ButtonProps> = ({
@@ -29,6 +32,8 @@ export const Button: React.FC<ButtonProps> = ({
   fitContent = false,
   fontWeight = "normal",
   tooltip,
+  className,
+  noPadding,
   ...props
 }) => {
   const isPrimary = color === "primary";
@@ -87,8 +92,9 @@ export const Button: React.FC<ButtonProps> = ({
           "justify-center text-center": align === "center",
           "justify-end text-right": align === "right",
           "min-w-32 w-full": !fitContent,
-          "p-1 text-sm": size === "sm" || (size === "md" && !children),
-          "p-2.5": size === "md" && children,
+          "p-1 text-sm":
+            !noPadding && (size === "sm" || (size === "md" && !children)),
+          "p-2.5": !noPadding && size === "md" && children,
           "font-normal": fontWeight === "normal",
           "font-semibold": fontWeight === "semibold",
           "font-bold": fontWeight === "bold",
@@ -102,21 +108,23 @@ export const Button: React.FC<ButtonProps> = ({
           "opacity-50 pointer-events-none": disabled,
           "!min-w-fit": url,
         })}
+        onClick={props.onClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         {url ? (
-          <img
-            className="text-white h-[32px] w-[32px]"
+          <Image
+            className="text-white h-[32px] w-[32px] rounded"
             src={url}
             alt="icon"
             width={size === "md" ? 32 : 24}
             height={size === "md" ? 32 : 24}
+            unoptimized
           />
         ) : null}
         {Icon ? (
           <Icon
-            className="text-white"
+            className="text-white h-[32px] w-[32px"
             width={size === "md" ? 32 : 24}
             height={size === "md" ? 32 : 24}
           />

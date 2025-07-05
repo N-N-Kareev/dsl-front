@@ -109,8 +109,6 @@ const ScriptEditorSubHeader = ({
         if (id?.sourceId) {
           store.dispatch(getScriptOne(id.sourceId));
         }
-      } else {
-        console.log("пупупупу");
       }
     }
   };
@@ -156,6 +154,7 @@ const ScriptEditorSubHeader = ({
           setCheckName={setCheckName}
           publicOrAutorization={publicOrAutorization}
           setPublicOrAutorization={setPublicOrAutorization}
+          scriptDraft={scriptDraft}
         />
         <Box
           sx={{

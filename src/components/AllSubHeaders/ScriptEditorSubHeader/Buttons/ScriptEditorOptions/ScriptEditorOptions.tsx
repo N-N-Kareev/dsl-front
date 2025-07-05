@@ -11,6 +11,8 @@ import ScriptConfigurationModal from "../../../../AllModals/ScriptConfigurationM
 import { WidgetInfoModal } from "@/src/components/WidgetEditorSubHeader/WidgetEditorOptions/WidgetInfoModal/WidgetInfoModel";
 import { GroupData } from "@/src/store/counter/groupSlice";
 import { useSearchParams, useRouter } from "next/navigation";
+import { ScriptDraft } from "@/src/store/counter/scriptDraft";
+import { sanitizePath } from "@/src/helpers/basePrefix";
 
 const ScriptEditorSelect = ({
   marginRight,
@@ -31,6 +33,7 @@ const ScriptEditorSelect = ({
   setCheckName,
   publicOrAutorization,
   setPublicOrAutorization,
+  scriptDraft,
 }: {
   name: string;
   marginRight: string;
@@ -50,9 +53,9 @@ const ScriptEditorSelect = ({
   handleSave: () => void;
   publicOrAutorization: boolean;
   setPublicOrAutorization: React.Dispatch<React.SetStateAction<boolean>>;
+  scriptDraft: ScriptDraft;
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [widgetTemplateId, setWidgetTemplateId] = useState<string>("");
   const [departmentId, setDepartmentId] = useState<string>("");
   const open = Boolean(anchorEl);
   const router = useRouter();
@@ -60,11 +63,7 @@ const ScriptEditorSelect = ({
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const widgetId = searchParams.get("widgetTemplateId");
     const depId = searchParams.get("departmentId");
-    if (widgetId) {
-      setWidgetTemplateId(widgetId);
-    }
     if (depId) {
       setDepartmentId(depId);
     }
@@ -164,7 +163,7 @@ const ScriptEditorSelect = ({
         sx={{
           "& .MuiPaper-root": {
             backgroundColor: "rgba(16, 22, 28)",
-            width: "190px",
+            width: "260px",
             borderRadius: "10px",
             border: "1px solid rgba(255, 255, 255, 0.15)",
             padding: "6px 6px",
@@ -203,37 +202,40 @@ const ScriptEditorSelect = ({
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Remove
           </TypographyMontserrat500>
+          <InfoIcon />
         </OptionsMenuItem>
-
         <OptionsMenuItem
           onClick={() => {
-            router.push(
-              `/create_a_flowchart_block?widgetTemplateId=${widgetTemplateId}&departmentId=${departmentId}`,
-            );
+            if (scriptDraft.scriptBlockDraftId) {
+              router.push(
+                `/create_a_flowchart_block?scriptDraftId=${scriptDraft.draftId}&scriptBlockDraftId=${scriptDraft.scriptBlockDraftId}&departmentId=${departmentId}`,
+              );
+            } else {
+              router.push(
+                `/create_a_flowchart_block?scriptDraftId=${scriptDraft.draftId}&departmentId=${departmentId}`,
+              );
+            }
           }}
         >
           <TypographyMontserrat500
             sx={{
               fontSize: "14px",
-              overflow: "hidden",
-              whiteSpace: "nowrap",
-              maxWidth: "120px",
-              position: "relative",
-              display: "block",
-              "&:hover span": {
-                animation: "marquee 5s linear infinite",
-              },
-              "@keyframes marquee": {
-                "0%": { transform: "translateX(100%)" },
-                "100%": { transform: "translateX(-100%)" },
-              },
             }}
           >
-            <span style={{ display: "inline-block", minWidth: "100%" }}>
-              Create a Flowchart Block
-            </span>
+            {scriptDraft.scriptBlockDraftId
+              ? "Open a Flowchart Block"
+              : "Create a Flowchart Block"}
           </TypographyMontserrat500>
           <InfoIcon />
+        </OptionsMenuItem>
+        <OptionsMenuItem
+          onClick={() => {
+            router.push(sanitizePath(`/editor`));
+          }}
+        >
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+            Create Widget
+          </TypographyMontserrat500>
         </OptionsMenuItem>
       </Menu>
     </Box>

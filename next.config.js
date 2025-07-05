@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 
-const isProd = process.env.NODE_ENV === 'production'
+const isProd = process.env.NODE_ENV === 'production';
 
 const nextConfig = {
   output: 'standalone',
@@ -13,7 +13,7 @@ const nextConfig = {
   },
   transpilePackages: ['@company/ui', 'ui', 'mui-one-time-password-input'],
   eslint: {
-    ignoreDuringBuilds: true,
+    ignoreDuringBuilds: true
   },
   typescript: {
     ignoreBuildErrors: true
@@ -24,6 +24,7 @@ const nextConfig = {
       bufferutil: 'commonjs bufferutil',
       canvas: 'commonjs canvas'
     });
+
     // config.infrastructureLogging = { debug: /PackFileCache/ };
     return config;
   }

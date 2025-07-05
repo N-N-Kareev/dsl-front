@@ -3,12 +3,15 @@ import React from 'react';
 import { fabric } from 'fabric';
 import { useParams } from 'next/navigation';
 import { IWidgetTemplate } from '@/app/dashboards/[id]/components/Sidebar/components/Toolbar/Sections/const';
-import { GridClass, IObjectCords } from '@/app/dashboards/[id]/components/Dashboard/components/Grid/GridClass';
+import {
+  GridClass,
+  IObjectCords
+} from '@/app/dashboards/[id]/components/Dashboard/components/Grid/GridClass';
 import classNames from 'classnames';
-import {dashboardActions} from "@/src/store/slices/dashboard.slice";
-import {dashboardsAPI} from "@/src/store/api/dashboardsAPI";
-import {useAppDispatch, useAppSelector} from "@/src/hooks/typedAsyncThunk";
-import {IStorage} from "@/src/models/IStorage";
+import { dashboardActions } from '@/src/store/slices/dashboard.slice';
+import { dashboardsAPI } from '@/src/store/api/dashboardsAPI';
+import { useAppDispatch, useAppSelector } from '@/src/hooks/typedAsyncThunk';
+import { IStorage } from '@/src/models/IStorage';
 
 interface ICanvasGridProps {
   width: number;
@@ -22,11 +25,18 @@ export const Grid: React.FC<ICanvasGridProps> = ({ width, height }) => {
   const [gridClass, setGridClass] = React.useState<GridClass | null>(null);
   const [firstInit, setFirstInit] = React.useState<boolean>(false);
   const [cellSize, setCellSize] = React.useState<number>(0);
-  const draggingWidgetRef = React.useRef<Omit<IWidgetTemplate, 'icon'> | null>(null);
-  const draggingStorageRef = React.useRef<Omit<IStorage, 'groupId' | 'groupName'> | null>(null);
+  const draggingWidgetRef = React.useRef<Omit<IWidgetTemplate, 'icon'> | null>(
+    null
+  );
+  const draggingStorageRef = React.useRef<Omit<
+    IStorage,
+    'groupId' | 'groupName'
+  > | null>(null);
   const dispatch = useAppDispatch();
   const { isFullscreenMode } = useAppSelector((state) => state.common);
-  const { draggingWidgetTemplate, widgets, draggingStorage } = useAppSelector((state) => state.dashboard);
+  const { draggingWidgetTemplate, widgets, draggingStorage } = useAppSelector(
+    (state) => state.dashboard
+  );
 
   const { data } = dashboardsAPI.useGetDashboardByIdQuery(params?.id as string);
 
@@ -43,7 +53,7 @@ export const Grid: React.FC<ICanvasGridProps> = ({ width, height }) => {
           x,
           y,
           w,
-          h,
+          h
         })
       );
     },
@@ -54,7 +64,7 @@ export const Grid: React.FC<ICanvasGridProps> = ({ width, height }) => {
       dispatch(
         dashboardActions.updateWidget({
           id,
-          ...data,
+          ...data
         })
       );
     },
@@ -113,23 +123,29 @@ export const Grid: React.FC<ICanvasGridProps> = ({ width, height }) => {
     onAddWidgetHandle,
     onUpdateWidgetHandle,
     onSetStorage,
-    isFullscreenMode,
+    isFullscreenMode
   ]);
 
   return (
-    <div className="relative overflow-y-auto" style={{ maxHeight: height + 15, width: width + 15 }}>
-      <canvas className="relative border-r-dsl-gray-900 z-10" id="grid"></canvas>
+    <div
+      className='relative overflow-y-auto'
+      style={{ maxHeight: height + 15, width: width + 15 }}
+    >
+      <canvas
+        className='relative border-r-dsl-gray-900 z-10'
+        id='grid'
+      ></canvas>
       {gridClass?.cellSize
         ? widgets.map((widget: any) => (
             <iframe
               key={widget.id}
               className={classNames({ 'z-30': isFullscreenMode }, 'absolute')}
-              src="http://en.wikipedia.org/w/index.php?title=Gamergate_controversy&diff=650003294&oldid=649972067"
+              src='http://en.wikipedia.org/w/index.php?title=Gamergate_controversy&diff=650003294&oldid=649972067'
               style={{
                 left: widget.x * cellSize,
                 top: widget.y * cellSize,
                 width: widget.w * cellSize,
-                height: widget.h * cellSize,
+                height: widget.h * cellSize
               }}
             ></iframe>
           ))

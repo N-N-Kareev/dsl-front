@@ -2,10 +2,8 @@
 
 import React from "react";
 import { Box, IconButton, TextField, Select, MenuItem } from "@mui/material";
-import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
-import { maxHeight } from "@mui/system";
 import { GridIcon } from "@/public/icons/Grid.icon";
 
 interface IOFieldProps {
@@ -13,10 +11,21 @@ interface IOFieldProps {
   label: string;
   color: string;
   isLast: boolean;
-  onColorChange: (id: string, color: string) => void;
+  index: number;
+  onColorChange: (
+    id: string,
+    index: number,
+    color: string,
+    label: string,
+  ) => void;
   onRemove: (id: string) => void;
   onAdd: () => void;
-  onLabelChange: (id: string, newLabel: string) => void;
+  onLabelChange: (
+    id: string,
+    index: number,
+    color: string,
+    newLabel: string,
+  ) => void;
 }
 
 const colorOptions = [
@@ -40,6 +49,7 @@ export const IOField: React.FC<IOFieldProps> = ({
   label,
   color,
   isLast,
+  index,
   onColorChange,
   onRemove,
   onAdd,
@@ -47,7 +57,6 @@ export const IOField: React.FC<IOFieldProps> = ({
 }) => {
   return (
     <Box display="flex" alignItems="center" gap={1} mb={1}>
-      {/* File Icon Button */}
       <IconButton
         size="small"
         sx={{
@@ -61,13 +70,11 @@ export const IOField: React.FC<IOFieldProps> = ({
       >
         <GridIcon fontSize="small" />
       </IconButton>
-
-      {/* TextField for Label */}
       <TextField
         size="small"
         value={label}
         variant="outlined"
-        onChange={(e) => onLabelChange(id, e.target.value)} // Добавляем обработчик
+        onBlur={(e) => onLabelChange(id, index, color, e.target.value)}
         sx={{
           flex: 1,
           bgcolor: "#FFFFFF1A",
@@ -87,10 +94,9 @@ export const IOField: React.FC<IOFieldProps> = ({
           },
         }}
       />
-      {/* Color Selection */}
       <Select
         value={color}
-        onChange={(e) => onColorChange(id, e.target.value)}
+        onChange={(e) => onColorChange(id, index, e.target.value, label)}
         size="small"
         sx={{
           width: 32,
@@ -145,8 +151,6 @@ export const IOField: React.FC<IOFieldProps> = ({
           />
         ))}
       </Select>
-
-      {/* Remove Button */}
       <IconButton
         size="small"
         onClick={() => onRemove(id)}
@@ -161,8 +165,6 @@ export const IOField: React.FC<IOFieldProps> = ({
       >
         <DeleteIcon fontSize="small" />
       </IconButton>
-
-      {/* Add Button */}
       {isLast && (
         <IconButton
           size="small"

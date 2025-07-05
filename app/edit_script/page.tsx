@@ -18,6 +18,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { TabScriptItem } from '../create_script/interfaces';
+import EditStrategySettings from '@/src/components/EditStrategyComponents/EditStrategySettings/EditStrategySettings';
+import { getScriptBlockDraftAction } from '@/src/store/actions/ScriptBlockDraft/getScriptBlockDraftAction';
 
 export default function EditScript() {
   const [jsContent, setJsContent] = useState<string>('');
@@ -165,8 +167,25 @@ export default function EditScript() {
       store.dispatch(scriptOneReset());
     };
   }, []);
+
+  useEffect(() => {
+    if (scriptDraft.scriptBlockDraftId) {
+      store.dispatch(getScriptBlockDraftAction(scriptDraft.scriptBlockDraftId));
+    }
+  }, [scriptDraft.scriptBlockDraftId]);
+
+  const scriptBlockDraft = useSelector(
+    (state: State) => state.scriptBlockDraft
+  );
+
   return (
-    <div style={{ marginTop: '40px' }}>
+    <Box
+      sx={{
+        width: '100%',
+        height: '100vh',
+        overflowY: 'scroll'
+      }}
+    >
       <ScriptEditorSubHeader
         scriptName={scriptData.name}
         pageName={`Edit script "${scriptData.name}"`}
@@ -179,6 +198,11 @@ export default function EditScript() {
         scriptDraft={scriptDraft}
         onBack={() => router.back()}
       />
+      {scriptDraft.scriptBlockDraftId && scriptBlockDraft && (
+        <EditStrategySettings
+          scriptBlockDraftId={scriptDraft.scriptBlockDraftId}
+        />
+      )}
       <Box
         sx={{
           display: 'flex',
@@ -318,6 +342,6 @@ export default function EditScript() {
           </Box>
         </Grid>
       </Box>
-    </div>
+    </Box>
   );
 }

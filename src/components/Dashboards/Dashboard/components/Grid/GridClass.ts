@@ -87,9 +87,12 @@ export class GridClass {
             (item) => item.id === e.target?.data.id,
           );
 
-          if (findWidget) {
+          if (findWidget?.widgetTemplateId && findWidget.sourceId) {
             store.dispatch(
-              appActions.openToolbarSettings(findWidget.widgetTemplateId),
+              appActions.openToolbarSettings({
+                widgetTemplateId: findWidget.widgetTemplateId,
+                widgetId: findWidget.sourceId,
+              }),
             );
             store.dispatch(appActions.setToolbarOrder({ type: "list" }));
             store.dispatch(appActions.setToolbarSettingsSection("components"));
@@ -99,7 +102,6 @@ export class GridClass {
     });
 
     this._canvas.on("mouse:dblclick", (e) => {
-      console.log("Double click on canvas:", e.target?.data?.id);
       if (this.clickTimeout) {
         clearTimeout(this.clickTimeout);
         this.clickTimeout = null;
@@ -606,7 +608,7 @@ export class GridClass {
         objectType: "widget",
         preferredWidth: widget.preferredWidth,
         preferredHeight: widget.preferredHeight,
-        widgetId: widget?.widgetId,
+        widgetId: widget?.sourceId,
         prevState: {
           left,
           top,

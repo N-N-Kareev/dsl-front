@@ -22,6 +22,9 @@ import { WidgetTemplateDraft } from "./counter/widgetTemplateDraftSlice";
 import { WidgetTemplateFile } from "./counter/widgetTemplateFilesSlice";
 import { WidgetTemplateDraftMappings } from "./counter/widgetTemplateDraftMappingsSlice";
 import { WidgetTemplatesData } from "./counter/widgetTemplatesSlice";
+import { ScriptBlockDraft } from "./counter/scriptBlockDraftSlice";
+import { ScriptInstances } from "./counter/scriptInstancesSlice";
+import { IOScript } from "./counter/ioScriptSlice";
 
 export interface State {
   company: Company;
@@ -50,6 +53,12 @@ export interface State {
   component: Component;
   userRole: Role;
   widgetTemplateDraftMappings: WidgetTemplateDraftMappings;
+  contextMenuCoords: { x: number; y: number } | null;
+  menuTargetEl: any | null; // Добавлено для целевого элемента контекстного меню
+  scriptBlockDraft: ScriptBlockDraft | null;
+  scriptInstances: ScriptInstances;
+  ioScript: IOScript;
+  valueInputScript: { id: string; value: string }[]; // Добавлено для хранения значения ввода
 }
 
 export const initialState: State = {
@@ -79,4 +88,10 @@ export const initialState: State = {
   component: {} as Component,
   userRole: {} as Role,
   widgetTemplateDraftMappings: {} as WidgetTemplateDraftMappings,
+  contextMenuCoords: null /* Добавлено для контекстного меню */,
+  menuTargetEl: null, // Добавлено для целевого элемента контекстного меню
+  scriptBlockDraft: {} as ScriptBlockDraft,
+  scriptInstances: {} as ScriptInstances,
+  ioScript: {} as IOScript,
+  valueInputScript: [] as { id: string; value: string }[], // Добавлено для хранения значения ввода настроек Скрипта.
 };

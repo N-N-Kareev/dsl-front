@@ -12,7 +12,6 @@ export const uploadWidgetTemplateFileRequest = async (
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem("accessToken");
-  const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   const formData = new FormData();
   formData.append("text", content);
@@ -21,7 +20,6 @@ export const uploadWidgetTemplateFileRequest = async (
   formData.append("file", blob, fileName);
 
   if (!accessToken) {
-    //window.open(redirectUrl);
     return null;
   } else {
     const headers = {

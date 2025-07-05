@@ -51,7 +51,7 @@ const WidgetTable = ({
   const [tableName, setTableName] = useState<string>();
   const [columnName, setColumnName] = useState<string>();
 
-  const { widgets, widgetTemplateMappings, widgetMappings, targetWidget } =
+  const { widgetTemplateMappings, widgetMappings, targetWidget } =
     useAppSelector((state) => state.dashboard);
 
   const [isOpenAxis, setIsOpenAxis] = useState<string[]>([]);
@@ -120,10 +120,8 @@ const WidgetTable = ({
     setDraggingOverIndex(undefined);
   };
 
-  // Фильтруем widgets, чтобы отображать только targetWidget
   const filteredWidgets = targetWidget ? [targetWidget] : [];
 
-  // Логирование размеров контейнера
   useEffect(() => {
     const container = document.querySelector(".widget-table-container");
     if (container) {
@@ -146,25 +144,25 @@ const WidgetTable = ({
         gap: "4px",
         maxWidth: "xl",
         width: "100%",
-        minWidth: "600px", // Устанавливаем минимальную ширину
-        overflowX: "auto", // Добавляем горизонтальный скроллинг
+        minWidth: "600px",
+        overflowX: "auto",
         position: "relative",
       }}
     >
-      {filteredWidgets.map((axis, index) => (
+      {filteredWidgets.map((filteredWidget, index) => (
         <Box
           key={index}
           sx={{
             width: "100%",
             display: "flex",
             flexDirection: "column",
-            alignItems: "flex-start", // Выравнивание влево
+            alignItems: "flex-start",
           }}
         >
           <Box
             sx={{
               width: "100%",
-              minWidth: "600px", // Устанавливаем минимальную ширину для внутреннего контейнера
+              minWidth: "600px",
             }}
           >
             <Box
@@ -188,28 +186,28 @@ const WidgetTable = ({
                 }}
               >
                 <TypographyMontserrat600 sx={{ fontSize: "16px" }}>
-                  {axis.name}
+                  {filteredWidget.name}
                 </TypographyMontserrat600>
               </Box>
 
               <button
                 onClick={() => {
-                  if (isOpenAxis.find((i) => i === axis.id)) {
+                  if (isOpenAxis.find((i) => i === filteredWidget.id)) {
                     setIsOpenAxis((prev) => [
-                      ...prev.filter((i) => i !== axis.id),
+                      ...prev.filter((i) => i !== filteredWidget.id),
                     ]);
                   } else {
-                    setIsOpenAxis((prev) => [...prev, axis.id]);
+                    setIsOpenAxis((prev) => [...prev, filteredWidget.id]);
                   }
                 }}
                 className={classNames({
-                  "-rotate-90": isOpenAxis.find((i) => i !== axis.id),
+                  "-rotate-90": isOpenAxis.find((i) => i !== filteredWidget.id),
                 })}
               >
                 <ShevronDownIcon width={24} height={24} color="white" />
               </button>
             </Box>
-            {isOpenAxis.find((i) => i === axis.id) &&
+            {isOpenAxis.find((i) => i === filteredWidget.id) &&
               widgetTemplateMappings && (
                 <Box>
                   {widgetTemplateMappings.map((widgetTemplateMapping, i) => {
@@ -218,7 +216,6 @@ const WidgetTable = ({
                         mapping.widgetTemplateMappingId ===
                         widgetTemplateMapping.sourceId,
                     );
-
                     return (
                       <Box key={i}>
                         {!filterWidgetMappings &&
@@ -276,16 +273,16 @@ const WidgetTable = ({
                                 : "none",
                             display: "flex",
                             flexDirection: "column",
-                            alignItems: "flex-start", // Выравнивание влево
+                            alignItems: "flex-start",
                           }}
                           onDragOver={(event) =>
                             handleDragOver(widgetTemplateMapping.draftId, event)
                           }
                           onDrop={(event) =>
                             handleDrop(
-                              axis.sourceId,
+                              filteredWidget.sourceId,
                               event,
-                              axis.widgetTemplateId,
+                              filteredWidget.widgetTemplateId,
                               widgetTemplateMapping.sourceId,
                             )
                           }
@@ -311,7 +308,8 @@ const WidgetTable = ({
                               {(widgetTemplateMapping.required ||
                                 (widgetTemplateMapping.required &&
                                   widgetTemplateMapping.multiple &&
-                                  filteredWidgets.indexOf(axis) === 0)) && (
+                                  filteredWidgets.indexOf(filteredWidget) ===
+                                    0)) && (
                                 <span style={{ color: "red" }}>*</span>
                               )}
                             </TypographyMontserrat600>
@@ -347,7 +345,7 @@ const WidgetTable = ({
                                   onClick={() => {
                                     store.dispatch(
                                       deleteWidgetDraftMappingAction(
-                                        axis.sourceId,
+                                        filteredWidget.sourceId,
                                         filterWidgetMappings?.draftId,
                                       ),
                                     );
@@ -367,7 +365,7 @@ const WidgetTable = ({
                                 <LightBlueIconButton
                                   sx={{ width: "30px", height: "30px" }}
                                   onClick={(event) => {
-                                    setWidgetDraftId(axis.sourceId);
+                                    setWidgetDraftId(filteredWidget.sourceId);
                                     setAnchorEl(event.currentTarget);
                                     setOpenModal(widgetTemplateMapping.draftId);
                                     setStorageId(
@@ -414,7 +412,7 @@ const WidgetTable = ({
                                   }}
                                   className={classNames({
                                     "-rotate-90": isOpenAxis.find(
-                                      (itm) => itm !== axis.id,
+                                      (itm) => itm !== filteredWidget.id,
                                     ),
                                   })}
                                 >
@@ -463,7 +461,8 @@ const WidgetTable = ({
                                   }
                                 }}
                                 className={classNames({
-                                  "-rotate-90": axis.id !== isOpenStylisation,
+                                  "-rotate-90":
+                                    filteredWidget.id !== isOpenStylisation,
                                 })}
                               >
                                 <ShevronDownIcon
@@ -506,7 +505,8 @@ const WidgetTable = ({
                                   }
                                 }}
                                 className={classNames({
-                                  "-rotate-90": axis.id !== isOpenFilter,
+                                  "-rotate-90":
+                                    filteredWidget.id !== isOpenFilter,
                                 })}
                               >
                                 <ShevronDownIcon
@@ -518,7 +518,7 @@ const WidgetTable = ({
                             </Stack>
                             {widgetTemplateMapping.draftId === isOpenFilter && (
                               <WidgetFilterTabTable
-                                widgetDraftId={axis.sourceId}
+                                widgetDraftId={filteredWidget.sourceId}
                                 widgetMapping={widgetMappings}
                               />
                             )}
@@ -532,7 +532,7 @@ const WidgetTable = ({
                             openModal={openModal}
                             anchorEl={anchorEl}
                             setOpenModal={setOpenModal}
-                            widgetTemplateId={axis.widgetTemplateId}
+                            widgetTemplateId={filteredWidget.widgetTemplateId}
                             setOpenEditConfigurationComponents={
                               setOpenEditConfigurationComponents
                             }
@@ -549,7 +549,7 @@ const WidgetTable = ({
                             );
                             store.dispatch(
                               getWidgetTemplateMappingsAction(
-                                axis.widgetTemplateId,
+                                filteredWidget.widgetTemplateId,
                                 setWidgetTemplateDraftId,
                               ),
                             );

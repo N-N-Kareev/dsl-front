@@ -1,32 +1,38 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useDrop } from "react-dnd";
-import { v4 as uuidv4 } from "uuid";
-import { BlockData, ElementType } from "../types/types";
+import { DropElement, ElementType } from "../types/types";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PlayArrowOutlinedIcon from "@mui/icons-material/PlayArrowOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 
-import classNames from "classnames";
 import {
   TypographyMontserrat400,
   TypographyMontserrat600,
 } from "@/src/styles/muiStyledGlobal";
+import {
+  ScriptBlockDraft,
+  TabElement,
+} from "@/src/store/counter/scriptBlockDraftSlice";
+import { Stack } from "@mui/material";
+import { Box } from "@mui/system";
 import { getIconById } from "@/src/helpers/getIconsHelper";
 
 interface BlockProps {
-  block: BlockData;
-  onDropElement: (el: ElementType) => void;
-  onUpdateElements: (els: ElementType[]) => void;
+  scriptBlockDraft: ScriptBlockDraft;
+  onDropElement: (el: DropElement) => void;
+  onUpdateElements: (els: TabElement[]) => void;
   toggleSettingSidebar: () => void;
   onOpenModal: () => void;
+  openConfiguration: () => void;
 }
 
 export const Block = ({
-  block,
+  scriptBlockDraft,
   onDropElement,
   onUpdateElements,
   toggleSettingSidebar,
   onOpenModal,
+  openConfiguration,
 }: BlockProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [contextMenu, setContextMenu] = useState<{
@@ -35,11 +41,8 @@ export const Block = ({
     elementId: string;
   } | null>(null);
 
-  const elements = block.blockSections[0]?.tabs[0]?.elements || [];
-
-  useEffect(() => {
-    console.log("elements length", elements.length);
-  }, [elements]);
+  const elements =
+    scriptBlockDraft?.blockSections?.[0]?.tabs?.[0]?.elements || [];
 
   const initialWidth = Math.max(...elements.map((e) => e.x + e.width), 400);
   const initialHeight = Math.max(...elements.map((e) => e.y + e.height), 300);
@@ -50,9 +53,9 @@ export const Block = ({
 
   const [showTooltip, setShowTooltip] = useState(false);
 
-  const { io } = block;
-  const inputs = io.filter((item) => item.type === "INPUT");
-  const outputs = io.filter((item) => item.type === "OUTPUT");
+  const { io } = scriptBlockDraft;
+  const inputs = io ? io.filter((item) => item.type === "INPUT") : [];
+  const outputs = io ? io.filter((item) => item.type === "OUTPUT") : [];
 
   const [, drop] = useDrop(
     () => ({
@@ -70,10 +73,13 @@ export const Block = ({
             y + item.height <= containerSize.height
           ) {
             onDropElement({
-              ...item,
-              id: uuidv4(),
-              x,
-              y,
+              type: item.type,
+              text: "",
+              name: item.name,
+              x: x,
+              y: y,
+              width: item.width,
+              height: item.height,
             });
           }
         }
@@ -94,7 +100,7 @@ export const Block = ({
 
     const startX = e.clientX;
     const startY = e.clientY;
-    const element = elements.find((el) => el.id === id);
+    const element = elements.find((el) => el.draftId === id);
     if (!element) return;
 
     const initialX = element.x;
@@ -126,7 +132,7 @@ export const Block = ({
       );
 
       const updated = elements.map((el) =>
-        el.id === id
+        el.draftId === id
           ? {
               ...el,
               x: newX,
@@ -174,7 +180,7 @@ export const Block = ({
   };
 
   const deleteElement = (id: string) => {
-    const updated = elements.filter((el) => el.id !== id);
+    const updated = elements.filter((el) => el.draftId !== id);
     onUpdateElements(updated);
     setContextMenu(null);
   };
@@ -236,11 +242,11 @@ export const Block = ({
     }
   }, [elements]);
 
-  const IconComponent = block.icon ? getIconById(block.icon) : null;
+  const IconComponent = scriptBlockDraft.icon
+    ? getIconById(scriptBlockDraft.icon)
+    : null;
 
-  const isRhombus = block.type === "RHOMBUS";
-
-  console.log("isRhombus", isRhombus);
+  const isRhombus = scriptBlockDraft.type === "RHOMBUS";
 
   const OnDoubleClickHandler = (e: React.MouseEvent<HTMLDivElement>) => {
     e.stopPropagation();
@@ -258,7 +264,7 @@ export const Block = ({
           style={{
             width: 80,
             height: 80,
-            backgroundColor: "#3D3AB8",
+            backgroundColor: "#4170FF",
             transform: "rotate(45deg)",
             position: "relative",
             borderRadius: 10,
@@ -266,40 +272,95 @@ export const Block = ({
         >
           <div
             style={{
-              transform: "rotate(-45deg)",
-              color: "white",
               display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              width: 35,
-              height: 35,
+              transform: "rotate(-45deg)",
+              gap: "17px",
             }}
           >
-            {IconComponent ? <IconComponent /> : "📦"}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              {inputs.map((input, index) => (
+                <Box
+                  key={index}
+                  sx={{
+                    width: "10px",
+                    height: "10px",
+                    borderRadius: "50%",
+                    background: input.color,
+                  }}
+                />
+              ))}
+            </div>
+            <div
+              style={{
+                color: "white",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                width: 35,
+                height: 35,
+              }}
+            >
+              {IconComponent ? <IconComponent /> : "📦"}
+              {/* 📦 */}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              {outputs.map((output, index) => (
+                <Box
+                  key={index}
+                  sx={{
+                    width: "10px",
+                    height: "10px",
+                    borderRadius: "50%",
+                    background: output.color,
+                  }}
+                />
+              ))}
+            </div>
           </div>
         </div>
       ) : (
         <div className="rounded-2xl shadow-lg overflow-hidden">
-          {/* Header */}
           <div className="bg-[#3D3AB8] text-white flex items-center px-4 py-4 gap-2 rounded-t-lg relative">
-            {/* Start dot */}
             <div className="w-2 h-2 rounded-full bg-white" />
-
-            {/* Icon */}
             <div
               className="w-5 h-5 flex items-center justify-center text-[#3D3AB8] text-s font-bold"
               style={{ marginLeft: 15 }}
             >
-              {IconComponent ? <IconComponent /> : "📦"}
+              {/* {IconComponent ? <IconComponent /> : "📦"} */}
+              📦
             </div>
-
-            {/* Title */}
-            <TypographyMontserrat600
-              sx={{ fontSize: "18px" }}
-              className="text-sm font-medium"
-            >
-              {block.title ?? "Без названия"}
-            </TypographyMontserrat600>
+            <Stack direction="column" alignItems="start">
+              <TypographyMontserrat600
+                sx={{ fontSize: "18px" }}
+                className="text-sm font-medium"
+              >
+                {scriptBlockDraft.content
+                  ? scriptBlockDraft.content.title
+                  : "Без названия"}
+              </TypographyMontserrat600>
+              <TypographyMontserrat600
+                sx={{ fontSize: "18px" }}
+                className="text-sm font-medium"
+              >
+                {scriptBlockDraft.content
+                  ? scriptBlockDraft.content.subTitle
+                  : "Без подзаголовка"}
+              </TypographyMontserrat600>
+            </Stack>
 
             {/* Info icon */}
             <div
@@ -313,37 +374,33 @@ export const Block = ({
               {showTooltip && (
                 <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-black text-xs rounded shadow whitespace-nowrap z-50">
                   <TypographyMontserrat400>
-                    {block.description ?? "Описание отсутствует"}
+                    {scriptBlockDraft.content
+                      ? scriptBlockDraft.content.text
+                      : "Описание отсутствует"}
                   </TypographyMontserrat400>
                 </div>
               )}
             </div>
 
             <div className="ml-auto flex gap-2 items-center">
-              {/* Play */}
               <div
                 className="w-6 h-6 flex items-center justify-center cursor-pointer"
                 // onClick={toggleSettingSidebar}
               >
                 <PlayArrowOutlinedIcon sx={{ fontSize: 24 }} />
               </div>
-
-              {/* <div className="w-6 h-6 flex items-center justify-center cursor-pointer">
-              <PlayArrowOutlinedIcon sx={{ fontSize: 24 }} />
-            </div> */}
-              {/* Settings */}
-              <div
-                className="w-6 h-6 flex items-center justify-center cursor-pointer"
-                onClick={onOpenModal}
-              >
-                <SettingsOutlinedIcon sx={{ fontSize: 24 }} />
-              </div>
-              {/* Transparent end dot */}
+              {scriptBlockDraft.content?.configuration && (
+                <div
+                  className="w-6 h-6 flex items-center justify-center cursor-pointer"
+                  // onClick={onOpenModal}
+                  onClick={openConfiguration}
+                >
+                  <SettingsOutlinedIcon sx={{ fontSize: 24 }} />
+                </div>
+              )}
               <div className="w-2 h-2 rounded-full border border-white justify-center" />
             </div>
           </div>
-
-          {/* Content Area */}
           <div style={{ height: 3 }} />
           <div
             className=" flex flex-row p-4 overflow-auto relative"
@@ -352,11 +409,11 @@ export const Block = ({
             }}
           >
             <div
-              className="flex m-2 flex-col gap-4 items-end justify-around"
+              className="flex m-2 flex-col gap-4 items-start justify-around"
               style={{ marginRight: 20 }}
             >
               {inputs.map((input) => (
-                <div key={input.id} className="flex items-center gap-4">
+                <div key={input.draftId} className="flex items-center gap-4">
                   <div
                     className="w-2.5 h-2.5 rounded-full"
                     style={{ backgroundColor: input.color }}
@@ -382,7 +439,7 @@ export const Block = ({
             >
               {elements.map((el) => (
                 <div
-                  key={el.id}
+                  key={el.draftId}
                   style={{
                     position: "absolute",
                     top: el.y,
@@ -392,8 +449,8 @@ export const Block = ({
                   }}
                 >
                   <div
-                    onMouseDown={(e) => handleMouseDown(e, el.id)}
-                    onDoubleClick={(e) => handleDoubleClick(e, el.id)}
+                    onMouseDown={(e) => handleMouseDown(e, el.draftId)}
+                    onDoubleClick={(e) => handleDoubleClick(e, el.draftId)}
                     className="cursor-grab relative"
                     style={{ width: "100%", height: "100%" }}
                   >
@@ -438,7 +495,6 @@ export const Block = ({
                   </button>
                 </div>
               )}
-              {/* Resize Handle */}
               <div
                 onMouseDown={(e) => handleResize(e)}
                 className="absolute cursor-nwse-resize z-50 resize-handle"
@@ -449,11 +505,11 @@ export const Block = ({
               />
             </div>
             <div
-              className="flex flex-col m-2 gap-4 items-start justify-around"
+              className="flex flex-col m-2 gap-4 items-end justify-around"
               style={{ marginLeft: 20 }}
             >
               {outputs.map((output) => (
-                <div key={output.id} className="flex items-center gap-4">
+                <div key={output.draftId} className="flex items-center gap-4">
                   <span className="text-xs font-medium">{output.label}</span>
                   <InfoOutlinedIcon sx={{ fontSize: 16 }} />
                   <div
@@ -470,5 +526,5 @@ export const Block = ({
   );
 };
 
-const getIframeUrl = (el: ElementType) =>
-  `https://widgets.example.com/render/${el.type.toLowerCase()}/${el.id}`;
+const getIframeUrl = (el: TabElement) =>
+  `https://widgets.example.com/render/${el.type.toLowerCase()}/${el.draftId}`;

@@ -31,6 +31,7 @@ export const Header = ({ create }: { create?: boolean }) => {
     createdDashboard,
     tempDashboard,
     widgetsDeleted,
+    publicAccess,
   } = useAppSelector((state) => state.dashboard);
 
   const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
@@ -41,6 +42,7 @@ export const Header = ({ create }: { create?: boolean }) => {
   );
 
   const department = searchParams.get("departmentId");
+  console.log("department0000000000000000000000000", department);
   const [openActivities, setOpenActivities] = useState<boolean>(false);
 
   const [updateDraft] = dashboardsAPI.useUpdateDraftMutation();
@@ -78,6 +80,7 @@ export const Header = ({ create }: { create?: boolean }) => {
           <NameModal onSuccess={onSuccessCreateDashboard} />,
         ),
       );
+      router.push(sanitizePath(`/dashboards/?departmentId=${department}`));
       return;
     }
     await onSuccessCreateDashboard(null);
@@ -145,6 +148,7 @@ export const Header = ({ create }: { create?: boolean }) => {
       description: createdDashboard.description ?? dashboard.description,
       columns: createdDashboard.columns ?? dashboard.columns ?? 1,
       rows: createdDashboard.rows ?? dashboard.rows ?? 1,
+      publicAccess: publicAccess,
     }).unwrap();
 
     if (createdDashboard?.file) {
@@ -162,6 +166,7 @@ export const Header = ({ create }: { create?: boolean }) => {
       description: updateRes.description,
       columns: updateRes.columns || 1,
       rows: updateRes.rows || 1,
+      publicAccess: publicAccess,
     }).unwrap();
 
     dispatch(dashboardActions.setCreatedDashboard(null));
@@ -173,6 +178,7 @@ export const Header = ({ create }: { create?: boolean }) => {
         true,
       ),
     );
+    router.push(sanitizePath(`/dashboards/?departmentId=${department}`));
   }, [
     createdDashboard,
     dashboard,
@@ -213,6 +219,7 @@ export const Header = ({ create }: { create?: boolean }) => {
       ...(createdDashboard?.modalHeight && {
         modalHeight: createdDashboard.modalHeight,
       }),
+      publicAccess: publicAccess,
     }).unwrap();
 
     for (const deleteId of widgetsDeleted) {
@@ -253,6 +260,7 @@ export const Header = ({ create }: { create?: boolean }) => {
       ...(createdDashboard?.modalHeight && {
         modalHeight: createdDashboard.modalHeight,
       }),
+      publicAccess: publicAccess,
     }).unwrap();
 
     store.dispatch(
@@ -262,6 +270,8 @@ export const Header = ({ create }: { create?: boolean }) => {
         true,
       ),
     );
+    dispatch(dashboardActions.clearTempDashboard());
+    router.push(sanitizePath(`/dashboards/?departmentId=${department}`));
   }, [
     createdDashboard,
     dashboard,

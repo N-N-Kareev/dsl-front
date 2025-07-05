@@ -7,6 +7,7 @@ import { Textarea } from "@/src/components/UI/Textarea/Textarea";
 import classNames from "classnames";
 import { Formik } from "formik";
 import React, { useState } from "react";
+import LinkIcon from "@mui/icons-material/Link";
 
 const ComponentsForm = ({
   onSaveSetting,
@@ -16,6 +17,7 @@ const ComponentsForm = ({
   handleChangeData,
   selector,
   handleChangeSelector,
+  setIsScriptListOpen,
 }: {
   onSaveSetting: () => void;
   name: string;
@@ -24,6 +26,7 @@ const ComponentsForm = ({
   handleChangeData: (event: React.ChangeEvent<HTMLTextAreaElement>) => void;
   selector: string;
   handleChangeSelector: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  setIsScriptListOpen: (props: boolean) => void;
 }) => {
   const [isDataOpen, setIsDataOpen] = useState<boolean>(true);
   const onDataToggle = () => setIsDataOpen((prev) => !prev);
@@ -45,16 +48,33 @@ const ComponentsForm = ({
               onChange={(e) => handleChangeName(e)}
             />
             <div>
-              <div
-                className="flex justify-between items-center gap-2 cursor-pointer mb-1"
-                onClick={onDataToggle}
-              >
-                <div className="flex items-center gap-1 ">
+              <div className="flex justify-between items-center gap-2 mb-1">
+                <div className="flex items-center" style={{ gap: "13px" }}>
                   <div>Data</div>
-                  <CalendarIcon width={19} height={18} />
+                  <div
+                    className="cursor-pointer"
+                    style={{
+                      borderRadius: "6px",
+                      background: "#3D3AB8",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      padding: "5px",
+                    }}
+                    onClick={() => {
+                      setIsScriptListOpen(true);
+                    }}
+                  >
+                    <LinkIcon width={19} height={18} />
+                  </div>
                 </div>
-                <div className={classNames({ "-rotate-90": !isDataOpen })}>
-                  <ShevronDownIcon width={18} height={18} color="white" />
+                <div className="cursor-pointer">
+                  <div
+                    onClick={onDataToggle}
+                    className={classNames({ "-rotate-90": !isDataOpen })}
+                  >
+                    <ShevronDownIcon width={18} height={18} color="white" />
+                  </div>
                 </div>
               </div>
               {isDataOpen ? (

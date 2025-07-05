@@ -27,6 +27,7 @@ export interface DashboardWidget {
   preferredHeight: number;
   sourceId?: string;
   widgetId?: string;
+  htmlRootUrl?: string;
 }
 
 type CREATED_DASH = Pick<
@@ -60,7 +61,26 @@ export interface DashboardDraftParameters {
   content: {
     name: string;
     draftId: string;
+    sourceId: string;
   }[];
+}
+
+export interface DashboardParameters {
+  content: {
+    name: string;
+    id: string;
+  }[];
+}
+
+export interface WidgetDraftComponent {
+  componentId: string;
+  name: string;
+  description: string;
+  targetId: string;
+  action: string;
+}
+export interface WidgetDraftComponents {
+  content: WidgetDraftComponent[];
 }
 
 interface DashboardState {
@@ -86,6 +106,11 @@ interface DashboardState {
   activeEl: DashboardWidget | null; // Добавлено для активного элемента
   dragOverWidgetId: string | null; // Добавлено для перетаскивания
   targetWidget: DashboardWidget | null; // Добавлено для целевого виджета
+  contextMenuCoords: { x: number; y: number } | null; // Добавлено для контекстного меню
+  menuTargetEl: any | null; // Добавлено для целевого элемента контекстного меню
+  dashboardParameters: DashboardParameters | null;
+  widgetDraftComponents: WidgetDraftComponents | null;
+  publicAccess: boolean | undefined;
 }
 
 const initialState: DashboardState = {
@@ -107,10 +132,15 @@ const initialState: DashboardState = {
   widgetTemplateMappings: null,
   storageData: null,
   dashboardDraftParameters: null,
+  dashboardParameters: null,
   coordsMenu: null,
   activeEl: null,
   dragOverWidgetId: null,
   targetWidget: null,
+  contextMenuCoords: null,
+  menuTargetEl: null,
+  widgetDraftComponents: null,
+  publicAccess: undefined,
 };
 
 export const dashboardSlice = createSlice({
@@ -135,6 +165,12 @@ export const dashboardSlice = createSlice({
       action: PayloadAction<Omit<IWidgetTemplate, "icon"> | null>,
     ) {
       state.draggingWidgetTemplate = action.payload;
+    },
+    applyWidgetDragWithCollision: (
+      state,
+      action: PayloadAction<DashboardWidget[]>,
+    ) => {
+      state.widgets = action.payload;
     },
     addWidget(state, action: PayloadAction<DashboardWidget>) {
       state.widgets = [...state.widgets, action.payload];
@@ -231,6 +267,12 @@ export const dashboardSlice = createSlice({
     ) {
       state.dashboardDraftParameters = action.payload;
     },
+    getDashboardParameters(
+      state,
+      action: PayloadAction<DashboardParameters | null>,
+    ) {
+      state.dashboardParameters = action.payload;
+    },
     createDashboardDraftParameters(
       state,
       action: PayloadAction<DashboardDraftParameters | null>,
@@ -245,9 +287,18 @@ export const dashboardSlice = createSlice({
     },
     updateDashboardDraftParameters(
       state,
-      action: PayloadAction<DashboardDraftParameters | null>,
+      action: PayloadAction<DashboardDraftParameters>,
     ) {
       state.dashboardDraftParameters = action.payload;
+    },
+    setContextMenuCoords: (
+      state,
+      action: PayloadAction<{ x: number; y: number } | null>,
+    ) => {
+      state.contextMenuCoords = action.payload;
+    },
+    setMenuTargetEl: (state, action: PayloadAction<any | null>) => {
+      state.menuTargetEl = action.payload;
     },
     setDraggingStorage: (state, action: PayloadAction<IStorageTemp | null>) => {
       console.log("Redux - Setting draggingStorage:", action.payload);
@@ -268,6 +319,15 @@ export const dashboardSlice = createSlice({
     resetState: (state) => {
       console.log("Redux - Resetting state");
       return initialState;
+    },
+    getWidgetDraftComponents: (
+      state,
+      action: PayloadAction<WidgetDraftComponents>,
+    ) => {
+      state.widgetDraftComponents = action.payload;
+    },
+    setPublicAccess: (state, action: PayloadAction<boolean | undefined>) => {
+      state.publicAccess = action.payload;
     },
   },
 });
