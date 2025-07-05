@@ -55,7 +55,7 @@ export default function StorageList(): JSX.Element {
 
     if (e.data?.push_path) {
       const pushPath = e.data?.push_path;
-
+      console.log(pushPath);
       window.history.pushState(
         null,
         '',
@@ -112,6 +112,7 @@ export default function StorageList(): JSX.Element {
   return (
     <iframe
       src='https://app.wizquant.com/storage'
+      // src='http://localhost:3000/storage'
       allow='*'
       height='100%'
       width='100%'

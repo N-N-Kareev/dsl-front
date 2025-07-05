@@ -1,26 +1,25 @@
 "use client";
 
-import { Stack, Typography } from "@mui/material";
-import { Box } from "@mui/system";
-import ScriptEditorOptions from "./Buttons/ScriptEditorOptions/ScriptEditorOptions";
-import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import CopyIcon from "@/public/icons/scriptEditor/Copy.icon";
+import { updateScriptDraft } from "@/src/requests/updateScriptDraft";
+import { updateScriptFile } from "@/src/requests/updateScriptFile";
+import { getScriptOne } from "@/src/store/actions/getScriptOne";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { State } from "@/src/store/initialState";
+import { store } from "@/src/store/store";
 import {
   BackMUIButton,
   MediumMUIButton,
   SimpleMUIButton,
 } from "@/src/styles/muiButtonStyles";
-import CopyIcon from "@/public/icons/scriptEditor/Copy.icon";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import { Stack, Typography } from "@mui/material";
+import { Box } from "@mui/system";
 import { useEffect, useState } from "react";
-import { updateScriptDraft } from "@/src/requests/updateScriptDraft";
 import { useSelector } from "react-redux";
-import { State } from "@/src/store/initialState";
-import { store } from "@/src/store/store";
-import { getScriptOne } from "@/src/store/actions/getScriptOne";
-import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
-import { SnackType } from "@/src/store/counter/snackBarSlice";
+import ScriptEditorOptions from "./Buttons/ScriptEditorOptions/ScriptEditorOptions";
 import { ScriptEditorSubHeaderProps } from "./interfaces";
-import { useRouter } from "next/navigation";
-import { updateScriptFile } from "@/src/requests/updateScriptFile";
 
 const ScriptEditorSubHeader = ({
   pageName,
@@ -31,6 +30,7 @@ const ScriptEditorSubHeader = ({
   isNew,
   scriptInfo,
   scriptDraft,
+  onBack,
 }: ScriptEditorSubHeaderProps) => {
   const [name, setName] = useState<string>("");
   const [checkName, setCheckName] = useState<boolean>(false);
@@ -68,8 +68,6 @@ const ScriptEditorSubHeader = ({
       }
     }
   }, [groups, scriptDraft]);
-
-  const router = useRouter();
 
   const handleSaveName = async () => {
     if (!name) {
@@ -123,7 +121,7 @@ const ScriptEditorSubHeader = ({
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        padding: "42px 40px 43px 40px",
+        padding: "0 40px 43px 40px",
       }}
     >
       <Stack sx={{ flexDirection: "row" }}>
@@ -173,17 +171,29 @@ const ScriptEditorSubHeader = ({
           <CopyIcon />
         </SimpleMUIButton>
 
-        <BackMUIButton
-          onClick={() => {
-            router.back();
-          }}
-        >
-          <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
-            Back
-          </TypographyMontserrat500>
-        </BackMUIButton>
+        {onBack && (
+          <BackMUIButton
+            onClick={() => {
+              onBack();
+            }}
+          >
+            <TypographyMontserrat500
+              sx={{
+                color: "white",
+                fontSize: "16px",
+              }}
+            >
+              Back
+            </TypographyMontserrat500>
+          </BackMUIButton>
+        )}
         <MediumMUIButton onClick={handleSave}>
-          <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
+          <TypographyMontserrat500
+            sx={{
+              color: "white",
+              fontSize: "16px",
+            }}
+          >
             Save
           </TypographyMontserrat500>
         </MediumMUIButton>
