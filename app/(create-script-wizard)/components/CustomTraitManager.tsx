@@ -606,7 +606,9 @@ export default function CustomTraitManager({
       !trait.getName().startsWith('remove-row-') &&
       trait.getName() !== 'add-row' &&
       trait.getName() !== 'addCard' &&
-      trait.getName() !== 'removeLastCard'
+      trait.getName() !== 'removeLastCard' &&
+      trait.getName() !== 'addItem' &&
+      trait.getName() !== 'removeLastItem'
   );
   const pointTraits = traits.filter((trait) =>
     trait.getName().startsWith('point')

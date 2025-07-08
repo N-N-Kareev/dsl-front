@@ -271,6 +271,7 @@ export default function TopbarButtons({
         const textarea = document.createElement('textarea');
         textarea.style.width = '100%';
         textarea.style.height = '400px';
+        textarea.style.color = 'black';
         textarea.style.fontFamily = 'monospace';
         textarea.value = allJsCode || '// No JavaScript code found';
 
@@ -278,7 +279,7 @@ export default function TopbarButtons({
         saveButton.innerText = 'Save';
         saveButton.style.marginTop = '10px';
         saveButton.onclick = () => {
-          editor.setJS(textarea.value); // Устанавливаем новый JS-код
+          editor.getJs(); // Устанавливаем новый JS-код
           editor.Modal.close();
         };
 
