@@ -14,7 +14,7 @@ import { cx, MAIN_TXT_COLOR } from './common';
 import ColorElement from './ColorPicker';
 import { CustomSelect } from './Select';
 import { IconPickerModal } from '@/src/components/CreateFlowchartBlock/IconPickerModal/IconPickerModal';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { iconsStore } from '@/src/helpers/getIconsHelper';
 import * as AllIcons from '../../../public/icons/flowchartBlock';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -26,7 +26,6 @@ import {
   Typography,
   Button
 } from '@mui/material';
-import { ClearIcon } from '@mui/x-date-pickers/icons';
 
 interface CustomTraitManagerProps {
   traits: Trait[];
@@ -199,7 +198,6 @@ export default function CustomTraitManager({
   };
 
   const handleButtonClick = (trait: Trait, options = {}) => {
-    const editor = (window as any).editor as Editor;
     if (!editor || typeof editor.getSelected !== 'function') {
       console.error(
         'Editor is not initialized or invalid in CustomTraitManager'
@@ -260,10 +258,13 @@ export default function CustomTraitManager({
     }
   };
 
-  const [editor, setEditor] = React.useState<Editor | null>(null);
   const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
   const [tableData, setTableData] = useState<string[][]>([]);
   const [chartData, setChartData] = useState<ChartLayer[]>([]);
+  const [cardsData, setCardsData] = useState<
+    { title: string; description: string; image: string }[]
+  >([]);
+  const [editor, setEditor] = useState<Editor>();
 
   const handleLayerColorChange = (
     trait: Trait,
@@ -297,7 +298,6 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик изменения значения ячейки
   const handleTableCellChange = (
     trait: Trait,
     rowIndex: number,
@@ -316,7 +316,6 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик изменения значения поля точки
   const handleChartPointChange = (
     trait: Trait,
     layerIndex: number,
@@ -340,7 +339,6 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик очистки точки
   const handleClearPoint = (trait: Trait, index: number) => {
     const newData = [...chartData];
     newData[index] = { label: '', value: 0, color: '#ffffff' };
@@ -349,7 +347,6 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик очистки значения ячейки
   const handleClearCell = (
     trait: Trait,
     rowIndex: number,
@@ -362,7 +359,6 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик добавления строки
   const handleAddRow = (trait: Trait, editor: Editor) => {
     const newData = [...tableData];
     if (newData.length >= 20) {
@@ -378,7 +374,6 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик добавления столбца
   const handleAddColumn = (trait: Trait, editor: Editor) => {
     const newData = [...tableData];
     if (newData[0]?.length >= 10) {
@@ -395,28 +390,46 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик удаления конкретной колонки
-  const handleRemoveColumn = (
+  const handleCardFieldChange = (
     trait: Trait,
-    editor: Editor,
-    colIndex: number
+    cardIndex: number,
+    field: 'title' | 'description' | 'image',
+    value: string
   ) => {
-    const newData = [...tableData];
-    if (newData[0]?.length <= 1) {
-      editor.Modal.open({
-        title: 'Error',
-        content: 'At least one column must remain.'
-      });
-      return;
-    }
-    newData.forEach((row) => row.splice(colIndex, 1));
-    setTableData(newData);
-    console.log('Column removed:', { colIndex, tableData: newData });
+    const newData = [...cardsData];
+    newData[cardIndex] = { ...newData[cardIndex], [field]: value };
+    setCardsData(newData);
+    console.log('Card field updated:', {
+      cardIndex,
+      field,
+      value,
+      cardsData: newData
+    });
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Инициализация tableData
-  React.useEffect(() => {
+  const handleCardImageChange = (
+    trait: Trait,
+    cardIndex: number,
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const fileUrl = URL.createObjectURL(file);
+      handleCardFieldChange(trait, cardIndex, 'image', fileUrl);
+    }
+  };
+
+  const handleClearCardImage = (trait: Trait, cardIndex: number) => {
+    handleCardFieldChange(
+      trait,
+      cardIndex,
+      'image',
+      'https://via.placeholder.com/150'
+    );
+  };
+
+  useEffect(() => {
     traits.forEach((trait) => {
       if (trait.getType() === 'json' && trait.getName() === 'table-data') {
         try {
@@ -473,12 +486,39 @@ export default function CustomTraitManager({
             }
           ]);
         }
+      } else if (trait.getType() === 'json' && trait.getName() === 'cards') {
+        try {
+          const parsedData = JSON.parse(trait.getValue() || '[]');
+          setCardsData(
+            parsedData.length
+              ? parsedData
+              : [
+                  ...Array(6)
+                    .fill()
+                    .map((_, i) => ({
+                      title: `Product ${i + 1}`,
+                      description: 'Description',
+                      image: 'https://via.placeholder.com/150'
+                    }))
+                ]
+          );
+        } catch (e) {
+          console.error('Invalid JSON in cards trait:', e);
+          setCardsData([
+            ...Array(6)
+              .fill()
+              .map((_, i) => ({
+                title: `Product ${i + 1}`,
+                description: 'Description',
+                image: 'https://via.placeholder.com/150'
+              }))
+          ]);
+        }
       }
     });
   }, [traits]);
 
-  // Синхронизация chartData при изменении трейта chart-data
-  React.useEffect(() => {
+  useEffect(() => {
     if (!editor) return;
     const handleTraitChangeEvent = (changedTrait) => {
       if (changedTrait.getName() === 'chart-data') {
@@ -516,6 +556,35 @@ export default function CustomTraitManager({
             }
           ]);
         }
+      } else if (changedTrait.getName() === 'cards') {
+        try {
+          const newValue = changedTrait.getValue();
+          const parsedData = JSON.parse(newValue || '[]');
+          setCardsData(
+            parsedData.length
+              ? parsedData
+              : [
+                  ...Array(6)
+                    .fill()
+                    .map((_, i) => ({
+                      title: `Product ${i + 1}`,
+                      description: 'Description',
+                      image: 'https://via.placeholder.com/150'
+                    }))
+                ]
+          );
+        } catch (e) {
+          console.error('Invalid JSON in cards trait:', e);
+          setCardsData([
+            ...Array(6)
+              .fill()
+              .map((_, i) => ({
+                title: `Product ${i + 1}`,
+                description: 'Description',
+                image: 'https://via.placeholder.com/150'
+              }))
+          ]);
+        }
       }
     };
     editor.on('trait:change', handleTraitChangeEvent);
@@ -524,19 +593,20 @@ export default function CustomTraitManager({
     };
   }, [editor]);
 
-  React.useEffect(() => {
-    const editor = (window as any).editor as Editor;
-    setEditor(editor);
+  useEffect(() => {
+    const editorInstance = (window as any).editor as Editor;
+    setEditor(editorInstance);
   }, []);
 
   const isEditorReady = !!editor && typeof editor.getSelected === 'function';
 
   const generalTraits = traits.filter(
     (trait) =>
-      !trait.getName().startsWith('point') &&
       !trait.getName().startsWith('row') &&
       !trait.getName().startsWith('remove-row-') &&
-      trait.getName() !== 'add-row'
+      trait.getName() !== 'add-row' &&
+      trait.getName() !== 'addCard' &&
+      trait.getName() !== 'removeLastCard'
   );
   const pointTraits = traits.filter((trait) =>
     trait.getName().startsWith('point')
@@ -550,6 +620,14 @@ export default function CustomTraitManager({
   const removePointTrait = traits.find(
     (trait) => trait.getName() === 'remove-point'
   );
+  const addCardTrait = traits.find((trait) => trait.getName() === 'addCard');
+  const removeLastCardTrait = traits.find(
+    (trait) => trait.getName() === 'removeLastCard'
+  );
+  const cardsTrait = traits.find((trait) => trait.getName() === 'cards');
+  const cardsDataParsed = cardsTrait
+    ? JSON.parse(cardsTrait.getValue() || '[]')
+    : [];
 
   const pointGroups: { [key: string]: Trait[] } = {};
   pointTraits.forEach((trait) => {
@@ -1517,6 +1595,332 @@ export default function CustomTraitManager({
                                 </div>
                               ))}
                             </div>
+                          </Box>
+                        );
+                      } else if (name === 'cards') {
+                        return (
+                          <Box
+                            key={name}
+                            sx={{
+                              color: 'rgba(255, 255, 255, 1)',
+                              borderRadius: '6px',
+                              height: '100%',
+                              overflowY: 'auto',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '8px'
+                            }}
+                          >
+                            {cardsData.map((card, cardIndex) => (
+                              <Box
+                                key={`card-${cardIndex}`}
+                                sx={{
+                                  position: 'relative',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '8px',
+                                  borderRadius: '6px',
+                                  padding: '16px',
+                                  backgroundColor: '#2E3134',
+                                  transition: 'all 0.3s ease',
+                                  width: '310px',
+                                  maxWidth: '400px'
+                                }}
+                              >
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: '8px'
+                                  }}
+                                >
+                                  <span
+                                    className={cx(
+                                      'text-sm font-semibold',
+                                      MAIN_TXT_COLOR
+                                    )}
+                                    style={{ fontSize: '14px' }}
+                                  >
+                                    Card {cardIndex + 1}
+                                  </span>
+                                  <IconButton
+                                    onClick={() => {
+                                      const newData = [...cardsData];
+                                      if (newData.length <= 1) {
+                                        editor.Modal.open({
+                                          title: 'Ошибка',
+                                          content:
+                                            'Должна остаться хотя бы одна карточка.'
+                                        });
+                                        return;
+                                      }
+                                      newData.splice(cardIndex, 1);
+                                      handleTraitChange(
+                                        trait,
+                                        JSON.stringify(newData)
+                                      );
+                                    }}
+                                    title='Remove Card'
+                                    disabled={cardsData.length <= 1}
+                                    sx={{
+                                      backgroundColor: '#3D3AB8',
+                                      width: '36px',
+                                      height: '36px',
+                                      borderRadius: '6px',
+                                      '&:hover': { backgroundColor: '#d32f2f' },
+                                      '&:disabled': {
+                                        backgroundColor:
+                                          'rgba(244, 67, 54, 0.5)'
+                                      }
+                                    }}
+                                  >
+                                    <svg
+                                      width='12'
+                                      height='12'
+                                      viewBox='0 0 12 12'
+                                      fill='none'
+                                      xmlns='http://www.w3.org/2000/svg'
+                                    >
+                                      <path
+                                        fillRule='evenodd'
+                                        clipRule='evenodd'
+                                        d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
+                                        fill='white'
+                                      />
+                                    </svg>
+                                  </IconButton>
+                                </Box>
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '8px'
+                                  }}
+                                >
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{ fontSize: '12px' }}
+                                    >
+                                      Title
+                                    </span>
+                                    <TextField
+                                      value={card.title || ''}
+                                      placeholder={`Product ${cardIndex + 1}`}
+                                      onChange={(e) =>
+                                        handleCardFieldChange(
+                                          trait,
+                                          cardIndex,
+                                          'title',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        width: '100%',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          backgroundColor:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '6px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    />
+                                  </Box>
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{ fontSize: '12px' }}
+                                    >
+                                      Description
+                                    </span>
+                                    <TextField
+                                      value={card.description || ''}
+                                      placeholder='Description'
+                                      onChange={(e) =>
+                                        handleCardFieldChange(
+                                          trait,
+                                          cardIndex,
+                                          'description',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        width: '100%',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          backgroundColor:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '6px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    />
+                                  </Box>
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px',
+                                      position: 'relative'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{ fontSize: '12px' }}
+                                    >
+                                      Image
+                                    </span>
+                                    <label
+                                      className={cx(
+                                        'inline-flex items-center justify-center gap-2',
+                                        'px-4 py-2 rounded border cursor-pointer',
+                                        'hover:bg-opacity-30 transition-colors'
+                                      )}
+                                      style={{
+                                        backgroundColor:
+                                          'rgba(65, 112, 255, 0.2)',
+                                        borderColor: 'rgba(65, 112, 255, 1)',
+                                        color: '#fff'
+                                      }}
+                                    >
+                                      <span className='flex items-center justify-center'>
+                                        <svg
+                                          width='18'
+                                          height='22'
+                                          viewBox='0 0 18 22'
+                                          fill='none'
+                                          xmlns='http://www.w3.org/2000/svg'
+                                          style={{ display: 'inline-block' }}
+                                        >
+                                          <path
+                                            d='M2.48585 0.714233C1.94027 0.714233 1.41702 0.930968 1.03123 1.31676C0.645445 1.70255 0.428711 2.22579 0.428711 2.77138V19.2285C0.428711 19.7741 0.645445 20.2973 1.03123 20.6831C1.41702 21.0689 1.94027 21.2857 2.48585 21.2857H15.5144C16.06 21.2857 16.5833 21.0689 16.969 20.6831C17.3548 20.2973 17.5716 19.7741 17.5716 19.2285V8.92395C17.5716 8.29909 17.323 7.69995 16.8816 7.25766L10.9407 1.3168C10.5549 0.93101 10.0317 0.714259 9.48614 0.714233H2.48585ZM1.71443 2.77138C1.71443 2.56678 1.7957 2.37056 1.94037 2.22589C2.08504 2.08122 2.28126 1.99995 2.48585 1.99995H9.00014V7.57138C9.00014 8.02603 9.18075 8.46207 9.50224 8.78356C9.82373 9.10505 10.2598 9.28566 10.7144 9.28566H16.2859V19.2285C16.2859 19.4331 16.2046 19.6293 16.0599 19.774C15.9152 19.9187 15.719 19.9999 15.5144 19.9999H2.48585C2.28126 19.9999 2.08504 19.9187 1.94037 19.774C1.7957 19.6293 1.71443 19.4331 1.71443 19.2285V2.77138ZM15.8059 7.99995H10.7144C10.6008 7.99995 10.4918 7.9548 10.4114 7.87442C10.331 7.79405 10.2859 7.68504 10.2859 7.57138V2.47995L15.8059 7.99995Z'
+                                            fill='currentColor'
+                                          />
+                                        </svg>
+                                      </span>
+                                      <span>Choose Image</span>
+                                      <input
+                                        type='file'
+                                        accept='image/*'
+                                        onChange={(e) =>
+                                          handleCardImageChange(
+                                            trait,
+                                            cardIndex,
+                                            e
+                                          )
+                                        }
+                                        className='hidden'
+                                      />
+                                    </label>
+                                    {cardIndex === cardsData.length - 1 && (
+                                      <IconButton
+                                        onClick={() => {
+                                          const newData = [...cardsData];
+                                          if (newData.length >= 20) {
+                                            editor.Modal.open({
+                                              title: 'Ошибка',
+                                              content: 'Максимум 20 карточек.'
+                                            });
+                                            return;
+                                          }
+                                          newData.push({
+                                            title: `Product ${newData.length + 1}`,
+                                            description: 'Description',
+                                            image:
+                                              'https://via.placeholder.com/150'
+                                          });
+                                          handleTraitChange(
+                                            trait,
+                                            JSON.stringify(newData)
+                                          );
+                                        }}
+                                        title='Add Card'
+                                        disabled={cardsData.length >= 20}
+                                        sx={{
+                                          backgroundColor: '#4170ff',
+                                          width: '36px',
+                                          height: '36px',
+                                          borderRadius: '6px',
+                                          '&:hover': {
+                                            backgroundColor: '#365fd9'
+                                          },
+                                          '&:disabled': {
+                                            backgroundColor:
+                                              'rgba(65, 112, 255, 0.5)'
+                                          }
+                                        }}
+                                      >
+                                        <svg
+                                          width='18'
+                                          height='18'
+                                          viewBox='0 0 14 14'
+                                          fill='none'
+                                          xmlns='http://www.w3.org/2000/svg'
+                                        >
+                                          <path
+                                            d='M7 0.75V13.25M13.25 7H0.75'
+                                            stroke='white'
+                                            strokeWidth='1.5'
+                                            strokeLinecap='round'
+                                            strokeLinejoin='round'
+                                          />
+                                        </svg>
+                                      </IconButton>
+                                    )}
+                                  </Box>
+                                </Box>
+                              </Box>
+                            ))}
                           </Box>
                         );
                       }

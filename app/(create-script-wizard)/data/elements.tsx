@@ -2571,434 +2571,6 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     <path d="M6.37921 1.5C11.4322 1.81232 16.4972 1.5 21.5524 1.5C24.0047 1.5 25.7457 4.48417 25.9072 6.27099C26.0686 8.0578 26.451 13.1265 22.5926 13.9136C18.7342 14.7006 8.58808 14.5715 6.60803 14.2426C4.62798 13.9136 2 13.1884 2 8.0578C2 2.92717 4.41064 1.66072 4.84328 1.66072" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`
   },
-  // {
-  //   id: 'choice-chips',
-  //   type: 'custom-choice-chips',
-  //   label: 'Choice Chips',
-  //   category: 'Components',
-  //   content: {
-  //     tagName: 'div',
-  //     components: [
-  //       {
-  //         tagName: 'button',
-  //         content: 'Option 1',
-  //         attributes: {
-  //           class: 'choice-chip active',
-  //           'data-component-id': 'choice-chip-1',
-  //           'data-choice-id': 'option1'
-  //         },
-  //         droppable: false,
-  //         editable: true,
-  //         selectable: true
-  //       },
-  //       {
-  //         tagName: 'button',
-  //         content: 'Option 2',
-  //         attributes: {
-  //           class: 'choice-chip',
-  //           'data-component-id': 'choice-chip-2',
-  //           'data-choice-id': 'option2'
-  //         },
-  //         droppable: false,
-  //         editable: true,
-  //         selectable: true
-  //       }
-  //     ],
-  //     attributes: {
-  //       class: 'choice-chips-container',
-  //       'data-component-id': 'choice-chips'
-  //     },
-  //     droppable: false,
-  //     editable: true,
-  //     selectable: true
-  //   },
-  //   styleConfig: {
-  //     sectors: [
-  //       {
-  //         id: 'chip-style',
-  //         name: 'Style',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'background-color',
-  //             name: 'Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: 'transparent',
-  //             selector: '.choice-chip:not(.active)'
-  //           },
-  //           {
-  //             id: 'border-color',
-  //             name: 'Border Color',
-  //             property: 'border-color',
-  //             type: 'color',
-  //             default: '#1B54FE',
-  //             selector: '.choice-chip:not(.active)'
-  //           },
-  //           {
-  //             id: 'border-width',
-  //             name: 'Border Width',
-  //             property: 'border-width',
-  //             type: 'number',
-  //             default: 1,
-  //             units: ['px'],
-  //             selector: '.choice-chip:not(.active)'
-  //           },
-  //           {
-  //             id: 'border-style',
-  //             name: 'Border Type',
-  //             property: 'border-style',
-  //             type: 'select',
-  //             default: 'solid',
-  //             options: [
-  //               { value: 'solid', label: 'Solid' },
-  //               { value: 'dashed', label: 'Dashed' },
-  //               { value: 'dotted', label: 'Dotted' },
-  //               { value: 'none', label: 'None' }
-  //             ],
-  //             selector: '.choice-chip:not(.active)'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'chip-active-style',
-  //         name: 'Style for Active',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'active-background-color',
-  //             name: 'Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: '#4170FF',
-  //             selector: '.choice-chip.active'
-  //           },
-  //           {
-  //             id: 'active-border-color',
-  //             name: 'Border Color',
-  //             property: 'border-color',
-  //             type: 'color',
-  //             default: '#1B54FE',
-  //             selector: '.choice-chip.active'
-  //           },
-  //           {
-  //             id: 'active-border-width',
-  //             name: 'Border Width',
-  //             property: 'border-width',
-  //             type: 'number',
-  //             default: 1,
-  //             units: ['px'],
-  //             selector: '.choice-chip.active'
-  //           },
-  //           {
-  //             id: 'active-border-style',
-  //             name: 'Border Type',
-  //             property: 'border-style',
-  //             type: 'select',
-  //             default: 'solid',
-  //             options: [
-  //               { value: 'solid', label: 'Solid' },
-  //               { value: 'dashed', label: 'Dashed' },
-  //               { value: 'dotted', label: 'Dotted' },
-  //               { value: 'none', label: 'None' }
-  //             ],
-  //             selector: '.choice-chip.active'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'chip-dimension',
-  //         name: 'Dimension',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'chip-width',
-  //             name: 'Width',
-  //             property: 'width',
-  //             type: 'number',
-  //             default: 162,
-  //             units: ['px', '%', 'auto', 'vw'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-height',
-  //             name: 'Height',
-  //             property: 'height',
-  //             type: 'number',
-  //             default: 60,
-  //             units: ['px', '%', 'auto', 'vh'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-min-width',
-  //             name: 'Min-Width',
-  //             property: 'min-width',
-  //             type: 'number',
-  //             default: 100,
-  //             units: ['px', '%', 'vw'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-min-height',
-  //             name: 'Min-Height',
-  //             property: 'min-height',
-  //             type: 'number',
-  //             default: 36,
-  //             units: ['px', '%', 'vh'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-max-width',
-  //             name: 'Max-Width',
-  //             property: 'max-width',
-  //             type: 'number',
-  //             default: 'none',
-  //             units: ['px', '%', 'vw', 'none'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-max-height',
-  //             name: 'Max-Height',
-  //             property: 'max-height',
-  //             type: 'number',
-  //             default: 'none',
-  //             units: ['px', '%', 'vh', 'none'],
-  //             selector: '.choice-chip'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'chip-text',
-  //         name: 'Text',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'font-size',
-  //             name: 'Font Size',
-  //             property: 'font-size',
-  //             type: 'number',
-  //             default: 20,
-  //             units: ['px', '%', 'vw'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'color',
-  //             name: 'Color',
-  //             property: 'color',
-  //             type: 'color',
-  //             default: '#1B54FE',
-  //             selector: '.choice-chip'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   },
-  //   traits: [
-  //     {
-  //       id: 'options',
-  //       name: 'options',
-  //       type: 'list',
-  //       label: 'Options',
-  //       changeProp: true,
-  //       value: JSON.stringify([
-  //         { value: 'option1', label: 'Option 1' },
-  //         { value: 'option2', label: 'Option 2' }
-  //       ])
-  //     }
-  //   ],
-  //   styles: `
-  //   .choice-chips-container {
-  //     display: flex;
-  //     flex-direction: column;
-  //     gap: 8px;
-  //     align-items: center;
-  //     width: fit-content;
-  //     height: auto;
-  //     min-height: unset;
-  //     overflow: visible;
-  //     background-color: transparent !important;
-  //   }
-  //   .choice-chip {
-  //     padding: 8px 16px;
-  //     border-radius: 20px;
-  //     display: inline-flex;
-  //     justify-content: center;
-  //     align-items: center;
-  //     cursor: pointer;
-  //     transition: all 0.2s ease;
-  //     background-color: transparent;
-  //     border: 1px solid #1B54FE;
-  //     color: #1B54FE;
-  //     font-size: 20px;
-  //     width: 162px;
-  //     min-width: 100px;
-  //     min-height: 36px;
-  //     height: 60px;
-  //   }
-  //   .choice-chip.active {
-  //     background-color: #4170FF;
-  //     border: 1px solid #1B54FE;
-  //     color: #FFFFFF;
-  //   }
-  //   .choice-chip:not(.active) {
-  //     background-color: transparen !important;
-  //     border: 1px solid #1B54FE;
-  //     color: #1B54FE;
-  //   }
-  //   .choice-chip:hover {
-  //     filter: brightness(1.2);
-  //   }
-  // `,
-  //   script: `
-  //   function updateChoiceChips(model) {
-  //     console.log('updateChoiceChips called:', model.changed);
-  //     const container = model.getEl();
-  //     if (!container) {
-  //       console.error('No container element');
-  //       return;
-  //     }
-
-  //     // Get options from traits
-  //     const traits = model.getTraits();
-  //     const optionsTrait = traits.find(t => t.getName() === 'options');
-  //     let options = [];
-  //     try {
-  //       options = optionsTrait?.getValue() ? JSON.parse(optionsTrait.getValue()) : [];
-  //       console.log('Options parsed:', options);
-  //     } catch (e) {
-  //       console.error('Invalid JSON in options trait:', e);
-  //       return;
-  //     }
-
-  //     // Get current chips
-  //     const chips = container.querySelectorAll('.choice-chip');
-  //     const currentOptions = Array.from(chips).map(chip => ({
-  //       value: chip.getAttribute('data-choice-id'),
-  //       label: chip.textContent
-  //     }));
-
-  //     // Update chips if options changed
-  //     if (JSON.stringify(options) !== JSON.stringify(currentOptions)) {
-  //       console.log('Options changed, updating chips');
-  //       while (container.firstChild) {
-  //         container.removeChild(container.firstChild);
-  //       }
-  //       options.forEach((opt, index) => {
-  //         const chip = document.createElement('button');
-  //         chip.setAttribute('class', index === 0 ? 'choice-chip active' : 'choice-chip');
-  //         chip.setAttribute('data-component-id', 'choice-chip-' + (index + 1));
-  //         chip.setAttribute('data-choice-id', opt.value);
-  //         chip.textContent = opt.label;
-  //         container.appendChild(chip);
-  //       });
-  //     }
-
-  //     // Apply styles to chips
-  //     const chipsUpdated = container.querySelectorAll('.choice-chip');
-  //     const defaultStyles = {
-  //       'height': '60px',
-  //       'width': '162px',
-  //       'min-width': '100px',
-  //       'min-height': '36px',
-  //       'max-width': 'none',
-  //       'max-height': 'none',
-  //       'font-size': '20px',
-  //       'color': '#1B54FE'
-  //     };
-  //     const defaultActiveStyles = {
-  //       'background-color': '#4170FF',
-  //       'border-width': '1px',
-  //       'border-style': 'solid',
-  //       'border-color': '#1B54FE',
-  //       'color': '#FFFFFF'
-  //     };
-  //     const defaultInactiveStyles = {
-  //       'background-color': 'transparent !important',
-  //       'border-width': '1px',
-  //       'border-style': 'solid',
-  //       'border-color': '#1B54FE',
-  //       'color': '#1B54FE'
-  //     };
-
-  //     chipsUpdated.forEach(chip => {
-  //       const styles = model.getStyle() || {};
-  //       // Apply common styles
-  //       Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-  //         chip.style.setProperty(prop, styles[prop] || fallback);
-  //       });
-
-  //       // Apply state-specific styles
-  //       if (chip.classList.contains('active')) {
-  //         chip.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['background-color']);
-  //         chip.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['border-color']);
-  //         chip.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['border-width']);
-  //         chip.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['border-style']);
-  //         chip.style.setProperty('color', styles['color'] || defaultActiveStyles['color']);
-  //       } else {
-  //         chip.style.setProperty('background-color', styles['background-color'] || defaultInactiveStyles['background-color']);
-  //         chip.style.setProperty('border-color', styles['border-color'] || defaultInactiveStyles['border-color']);
-  //         chip.style.setProperty('border-width', styles['border-width'] || defaultInactiveStyles['border-width']);
-  //         chip.style.setProperty('border-style', styles['border-style'] || defaultInactiveStyles['border-style']);
-  //         chip.style.setProperty('color', styles['color'] || defaultInactiveStyles['color']);
-  //       }
-
-  //       // Remove existing click handlers to prevent duplicates
-  //       if (chip._clickHandler) {
-  //         chip.removeEventListener('click', chip._clickHandler);
-  //       }
-
-  //       // Add click handler
-  //       chip._clickHandler = () => {
-  //         chipsUpdated.forEach(c => c.classList.remove('active'));
-  //         chip.classList.add('active');
-  //         chipsUpdated.forEach(c => {
-  //           if (c.classList.contains('active')) {
-  //             c.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['background-color']);
-  //             c.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['border-color']);
-  //             c.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['border-width']);
-  //             c.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['border-style']);
-  //             c.style.setProperty('color', styles['color'] || defaultActiveStyles['color']);
-  //           } else {
-  //             c.style.setProperty('background-color', styles['background-color'] || defaultInactiveStyles['background-color']);
-  //             c.style.setProperty('border-color', styles['border-color'] || defaultInactiveStyles['border-color']);
-  //             c.style.setProperty('border-width', styles['border-width'] || defaultInactiveStyles['border-width']);
-  //             c.style.setProperty('border-style', styles['border-style'] || defaultInactiveStyles['border-style']);
-  //             c.style.setProperty('color', styles['color'] || defaultInactiveStyles['color']);
-  //           }
-  //         });
-  //       };
-  //       chip.addEventListener('click', chip._clickHandler);
-  //     });
-
-  //     // Ensure container styles
-  //     container.style.setProperty('display', 'flex');
-  //     container.style.setProperty('flex-direction', 'column');
-  //     container.style.setProperty('gap', '8px');
-  //     container.style.setProperty('align-items', 'center');
-  //     container.style.setProperty('width', 'fit-content');
-  //     container.style.setProperty('height', 'auto');
-  //     container.style.setProperty('min-height', 'unset');
-  //     container.style.setProperty('overflow', 'visible');
-  //     container.style.setProperty('background-color', 'transparent !important');
-  //   }
-
-  //   // Initialize component
-  //   if (model && model.getEl()) {
-  //     console.log('Initializing choice-chips');
-  //     updateChoiceChips(model);
-  //   }
-
-  //   // Listen for changes
-  //   model.on('change change:style', () => {
-  //     console.log('Model or style changed');
-  //     updateChoiceChips(model);
-  //   });
-  // `,
-  //   block: true,
-  //   icon: `<svg width="28" height="16" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-  //   <path d="M6.37921 1.5C11.4322 1.81232 16.4972 1.5 21.5524 1.5C24.0047 1.5 25.7457 4.48417 25.9072 6.27099C26.0686 8.0578 26.451 13.1265 22.5926 13.9136C18.7342 14.7006 8.58808 14.5715 6.60803 14.2426C4.62798 13.9136 2 13.1884 2 8.0578C2 2.92717 4.41064 1.66072 4.84328 1.66072" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-  // </svg>`
-  // },
   // Select Component
   {
     id: 'custom-select',
@@ -5463,72 +5035,16 @@ initializeViewDocument(model);
     styleConfig: {
       sectors: [
         {
-          id: 'general',
-          name: 'General',
+          id: 'styles',
+          name: 'Styles',
           open: true,
           properties: [
             {
               id: 'background-color',
-              name: 'background-color',
+              name: 'Background Color',
               property: 'background-color',
               type: 'color',
               default: '#2d3748'
-            },
-            {
-              id: 'border-color',
-              name: 'border-color',
-              property: 'border-color',
-              type: 'color',
-              default: '#4a5568'
-            },
-            {
-              id: 'border-radius',
-              name: 'border-radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', '%'],
-              default: 4
-            },
-            {
-              id: 'padding',
-              name: 'padding',
-              property: 'padding',
-              type: 'composite',
-              properties: [
-                {
-                  id: 'padding-top',
-                  name: 'padding-top',
-                  property: 'padding-top',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-right',
-                  name: 'padding-right',
-                  property: 'padding-right',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-bottom',
-                  name: 'padding-bottom',
-                  property: 'padding-bottom',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-left',
-                  name: 'padding-left',
-                  property: 'padding-left',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                }
-              ],
-              default: '16px'
             }
           ]
         },
@@ -5539,19 +5055,15 @@ initializeViewDocument(model);
           properties: [
             {
               id: 'width',
-              name: 'width',
+              name: 'Width',
               property: 'width',
-              type: 'select',
-              options: [
-                { id: 'auto', name: 'Auto', value: 'auto' },
-                { id: 'full', name: 'Full', value: '100%' },
-                { id: 'half', name: 'Half', value: '50%' }
-              ],
+              type: 'number',
+              units: ['px', 'vw'],
               default: '100%'
             },
             {
               id: 'max-width',
-              name: 'max-width',
+              name: 'Max Width',
               property: 'max-width',
               type: 'number',
               units: ['px', 'vw'],
@@ -5559,7 +5071,7 @@ initializeViewDocument(model);
             },
             {
               id: 'height',
-              name: 'height',
+              name: 'Height',
               property: 'height',
               type: 'number',
               units: ['px'],
@@ -5567,11 +5079,49 @@ initializeViewDocument(model);
             },
             {
               id: 'max-height',
-              name: 'max-height',
+              name: 'Max Height',
               property: 'max-height',
               type: 'number',
               units: ['px', 'vh'],
               default: 600
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px', 'vw'],
+              default: 300
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['px', 'vh'],
+              default: 200
+            }
+          ]
+        },
+        {
+          id: 'header-text',
+          name: 'Header Text',
+          open: false,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              units: ['px'],
+              default: 14
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#ffffff'
             }
           ]
         }
@@ -6496,7 +6046,7 @@ if (model && typeof editor !== 'undefined') {
   {
     id: 'pie-chart-json',
     type: 'pie-chart-json',
-    label: 'Pie Chart (JSON)',
+    label: 'Pie Chart',
     category: 'Data Visualization',
     content: {
       tagName: 'canvas',
@@ -15348,224 +14898,121 @@ model.on('load', () => {
     }
   `,
     script: `
-    function updateDrawer(model) {
-      console.log('updateDrawer called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
-        return;
-      }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
+  function updatePanel(model, editor) {
+    console.log('updatePanel called:', model.changed);
+    if (!model || !model.getEl() || !editor) {
+      console.error('No model, editor, or wrapper element:', { model, editor, el: model?.getEl() });
+      return;
+    }
+    const wrapper = model.getEl();
+    const traits = model.getTraits();
+    try {
+      const cardsTrait = traits.find(t => t.getName() === 'cards');
+      const columns = traits.find(t => t.getName() === 'columns')?.getValue() || 2;
+      let cardsData = [];
       try {
-        const toggleButton = wrapper.querySelector('.drawer-toggle');
-        const contentEl = wrapper.querySelector('.drawer-content');
-        const itemsEl = contentEl.querySelector('.drawer-items');
-        const addButton = contentEl.querySelector('.drawer-add-button');
-        if (toggleButton && contentEl && itemsEl && addButton) {
-          let items = JSON.parse(traits.find(t => t.getName() === 'items')?.getValue() || '["Item 1", "Item 2"]');
-          const position = traits.find(t => t.getName() === 'position')?.getValue() || 'left';
-          const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#f7fafc';
-          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
-          itemsEl.innerHTML = items.map(item => \`<li>\${item}</li>\`).join('');
-          contentEl.classList.toggle('right', position === 'right');
-          contentEl.style.setProperty('--bg-color', bgColor);
-          wrapper.style.setProperty('--border-color', borderColor);
-          toggleButton.addEventListener('click', () => {
-            contentEl.classList.toggle('open');
-            toggleButton.textContent = contentEl.classList.contains('open') ? 'Close Drawer' : 'Open Drawer';
-            console.log('Drawer toggled:', contentEl.classList.contains('open') ? 'open' : 'closed');
-          });
-          addButton.addEventListener('click', () => {
-            const newItem = traits.find(t => t.getName() === 'newItem')?.getValue()?.trim();
-            if (newItem) {
-              items = [...items, newItem];
-              model.setTrait('items', JSON.stringify(items));
-              model.setTrait('newItem', '');
-              console.log('New item added:', newItem);
-            } else {
-              console.warn('No new item provided');
-            }
-          });
-          console.log('Drawer updated:', { items, position, bgColor, borderColor });
-        } else {
-          console.error('Missing drawer elements');
-        }
-      } catch (e) {
-        console.error('Error updating drawer:', e);
-      }
-    }
-    if (model && model.getEl()) {
-      updateDrawer(model);
-    } else {
-      console.error('Model or element not available');
-    }
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateDrawer(model);
-    });
-  `,
-    styleConfig: { sectors: [] }
-  },
-  // Panel
-  {
-    id: 'panel',
-    type: 'panel',
-    label: 'Panel',
-    category: 'Data Visualization',
-    content: {
-      tagName: 'div',
-      attributes: { class: 'panel-wrapper' },
-      components: [
-        {
-          type: 'panel-card',
-          attributes: { class: 'panel-card' },
-          components: [
-            {
-              tagName: 'img',
-              attributes: {
-                src: 'https://via.placeholder.com/150',
-                alt: 'Product'
-              }
-            },
-            { tagName: 'h3', content: 'Product 1' },
-            { tagName: 'p', content: 'Description' }
-          ]
-        },
-        {
-          type: 'panel-card',
-          attributes: { class: 'panel-card' },
-          components: [
-            {
-              tagName: 'img',
-              attributes: {
-                src: 'https://via.placeholder.com/150',
-                alt: 'Product'
-              }
-            },
-            { tagName: 'h3', content: 'Product 2' },
-            { tagName: 'p', content: 'Description' }
-          ]
-        }
-      ]
-    },
-    block: true,
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_47_4502)">
-<path d="M22.9809 5.04459H20.1274V2.03823H22.9299C23.4904 2.03823 24 1.57963 24 1.01914C24 0.458647 23.5414 0 22.9809 0H1.01909C0.458599 0 0 0.458599 0 1.01909C0 1.57959 0.458599 2.03818 1.01909 2.03818H3.82166V5.04459H1.01909C0.458599 5.04459 0 5.50318 0 6.06368V22.9809C0 23.5414 0.458599 24 1.01909 24H22.9299C23.4904 24 23.949 23.5414 24 23.0318V6.06368C24 5.50318 23.5414 5.04459 22.9809 5.04459ZM5.85989 2.03823H18.0892V5.04459H5.85989V2.03823ZM21.9618 22.0127H1.98726V7.03185H21.9618V22.0127Z" fill="white"/>
-<path d="M17.0697 13.1975L12.6875 9.07014C12.2799 8.71344 11.7194 8.71344 11.3117 9.07014L6.9296 13.1975C6.52197 13.6052 6.52197 14.2166 6.87863 14.6243C7.2863 15.0319 7.89777 15.0319 8.30539 14.6753L10.9551 12.1275V19.2103C10.9551 19.7708 11.4137 20.2294 11.9742 20.2294C12.5347 20.2294 12.9933 19.8218 12.9933 19.2103V12.1275L15.6939 14.6752C15.8468 14.8281 16.1015 14.93 16.3563 14.93C16.6111 14.93 16.8659 14.8281 17.1207 14.6242C17.4774 14.2166 17.4774 13.5542 17.0697 13.1975Z" fill="white"/>
-</g>
-<defs>
-<clipPath id="clip0_47_4502">
-<rect width="24" height="24" fill="white"/>
-</clipPath>
-</defs>
-</svg>
-`,
-    traits: [
-      {
-        id: 'columns',
-        name: 'columns',
-        label: 'Columns',
-        type: 'number',
-        changeProp: true,
-        min: 1,
-        max: 6,
-        value: 2
-      },
-      {
-        id: 'cards',
-        name: 'cards',
-        label: 'Cards (JSON)',
-        type: 'text',
-        changeProp: true,
-        value:
-          '[{"title": "Product 1", "description": "Description", "image": "https://via.placeholder.com/150"}, {"title": "Product 2", "description": "Description", "image": "https://via.placeholder.com/150"}]'
-      },
-      {
-        id: 'addCard',
-        name: 'addCard',
-        label: 'Add Card',
-        type: 'button',
-        command: 'add-panel-card'
-      }
-    ],
-    styles: `
-    .panel-wrapper {
-      display: grid;
-      grid-template-columns: repeat(var(--columns, 2), 1fr);
-      gap: 16px;
-      padding: 16px;
-      background-color: #f7fafc;
-      border-radius: 4px;
-    }
-    .panel-card {
-      background-color: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 16px;
-      text-align: center;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-    .panel-card img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 4px;
-    }
-    .panel-card h3 {
-      margin: 12px 0 8px;
-      font-size: 1.25rem;
-      color: #2d3748;
-    }
-    .panel-card p {
-      color: #4a5568;
-      font-size: 0.875rem;
-    }
-  `,
-    script: `
-    function updatePanel(model) {
-      console.log('updatePanel called:', model.changed);
-      const wrapper = model.getEl();
-      if (!wrapper) return;
-      const columns = model.getTrait('columns')?.getValue() || 2;
-      let cards = [];
-      try {
-        cards = JSON.parse(model.getTrait('cards')?.getValue() || '[]');
+        cardsData = JSON.parse(cardsTrait?.getValue() || '[]');
       } catch (e) {
         console.error('Error parsing cards JSON:', e);
-        return;
+        cardsData = [
+          { title: 'Product 1', description: 'Description', image: 'https://via.placeholder.com/150' },
+          { title: 'Product 2', description: 'Description', image: 'https://via.placeholder.com/150' }
+        ];
       }
+
+      // Устанавливаем количество столбцов
       wrapper.style.setProperty('--columns', columns);
-      // Очистить существующие компоненты
+
+      // Устанавливаем стили из styleConfig
+      const styles = model.getStyle() || {};
+      wrapper.style.setProperty('--width', styles.width || 'auto');
+      wrapper.style.setProperty('--min-width', styles['min-width'] || '50%');
+      wrapper.style.setProperty('--max-width', styles['max-width'] || '752px');
+      wrapper.style.setProperty('--height', styles.height || 'auto');
+      wrapper.style.setProperty('--min-height', styles['min-height'] || 'auto');
+      wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
+      wrapper.style.setProperty('--bg-color', styles['background-color'] || '#f7fafc');
+      wrapper.style.setProperty('--border-color', styles['border-color'] || '#e2e8f0');
+      wrapper.style.setProperty('--border-width', styles['border-width'] || '1px');
+
+      // Очищаем существующие компоненты
       model.components().reset();
-      // Добавить карточки как компоненты
-      cards.forEach((card, index) => {
+
+      // Добавляем карточки как компоненты
+      cardsData.forEach((card, index) => {
         model.append({
           type: 'panel-card',
-          attributes: { class: 'panel-card' },
+          attributes: { class: 'panel-card', 'data-card-index': index },
           components: [
             {
               tagName: 'img',
               attributes: {
                 src: card.image || 'https://via.placeholder.com/150',
-                alt: 'Product'
-              }
+                alt: card.title || 'Product ' + (index + 1)
+              },
+              droppable: true,
+              draggable: false
             },
             {
               tagName: 'h3',
-              content: card.title || 'Product ' + (index + 1)
+              content: card.title || 'Product ' + (index + 1),
+              droppable: true,
+              draggable: false
             },
             {
               tagName: 'p',
-              content: card.description || 'Description'
+              content: card.description || 'Description',
+              droppable: true,
+              draggable: false
             }
           ]
         });
       });
+
+      // Сохраняем изменения в DOM в трейт cards
+      editor.off('component:add component:remove component:update');
+      editor.on('component:add component:remove component:update', (component) => {
+        if (component.closest('.panel-wrapper')) {
+          const updatedCards = [];
+          wrapper.querySelectorAll('.panel-card').forEach((cardEl, i) => {
+            const imgEl = cardEl.querySelector('img');
+            const h3El = cardEl.querySelector('h3');
+            const pEl = cardEl.querySelector('p');
+            updatedCards.push({
+              image: imgEl?.src || 'https://via.placeholder.com/150',
+              title: h3El?.textContent || 'Product ' + (i + 1),
+              description: pEl?.textContent || 'Description'
+            });
+          });
+          if (cardsTrait) {
+            cardsTrait.setValue(JSON.stringify(updatedCards));
+            console.log('Cards data updated:', updatedCards);
+          }
+        }
+      });
+
+      // Ограничиваем количество карточек
+      if (cardsData.length > 20) {
+        cardsData = cardsData.slice(0, 20);
+        if (cardsTrait) {
+          cardsTrait.setValue(JSON.stringify(cardsData));
+          editor.Modal.open({ title: 'Warning', content: 'Maximum 20 cards allowed.' });
+        }
+      }
+
+      console.log('Panel updated:', { cardsData, columns });
+    } catch (e) {
+      console.error('Error updating panel:', e);
     }
-    function addCard({ component, editor }) {
+  }
+
+  // Команда для добавления карточки
+  editor.Commands.add('add-panel-card', {
+    run: (editor, sender, options = {}) => {
       console.log('add-panel-card command triggered');
-      if (!component) {
-        editor.Modal.open({ title: 'Error', content: 'No panel selected.' });
+      const component = options.component || editor.getSelected();
+      if (!component || component.get('type') !== 'panel') {
+        editor.Modal.open({ title: 'Error', content: 'Please select a Panel component.' });
         return;
       }
       const cardsTrait = component.getTrait('cards');
@@ -15575,31 +15022,559 @@ model.on('load', () => {
       }
       try {
         let cards = JSON.parse(cardsTrait.getValue() || '[]');
+        if (cards.length >= 20) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 20 cards allowed.' });
+          return;
+        }
         cards.push({
-          title: \`Product \${cards.length + 1}\`,
+          title: 'Product ' + (cards.length + 1),
           description: 'Description',
           image: 'https://via.placeholder.com/150'
         });
         cardsTrait.setValue(JSON.stringify(cards));
-        updatePanel(component);
-        editor.Modal.open({ title: 'Success', content: \`Card \${cards.length} added!\` });
+        console.log('Card added:', cards);
+        updatePanel(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Card ' + cards.length + ' added!' });
       } catch (e) {
         console.error('Error adding card:', e);
         editor.Modal.open({ title: 'Error', content: 'Failed to add card.' });
       }
     }
+  });
+
+  // Команда для удаления последней карточки
+  editor.Commands.add('remove-last-panel-card', {
+    run: (editor, sender, options = {}) => {
+      console.log('remove-last-panel-card command triggered');
+      const component = options.component || editor.getSelected();
+      if (!component || component.get('type') !== 'panel') {
+        editor.Modal.open({ title: 'Error', content: 'Please select a Panel component.' });
+        return;
+      }
+      const cardsTrait = component.getTrait('cards');
+      if (!cardsTrait) {
+        editor.Modal.open({ title: 'Error', content: 'Cards trait not found.' });
+        return;
+      }
+      try {
+        let cards = JSON.parse(cardsTrait.getValue() || '[]');
+        if (cards.length <= 1) {
+          editor.Modal.open({ title: 'Error', content: 'At least one card must remain.' });
+          return;
+        }
+        cards.pop();
+        cardsTrait.setValue(JSON.stringify(cards));
+        console.log('Last card removed:', cards);
+        updatePanel(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Last card removed successfully!' });
+      } catch (e) {
+        console.error('Error removing card:', e);
+        editor.Modal.open({ title: 'Error', content: 'Failed to remove card.' });
+      }
+    }
+  });
+
+  // Перехватываем изменение трейтов
+  editor.on('trait:change', (trait) => {
+    if (trait.getName() === 'cards' || trait.getName() === 'columns') {
+      updatePanel(model, editor);
+      console.log('Trait updated:', trait.getName());
+    }
+  });
+
+  if (model && model.getEl()) {
+    console.log('Initial updatePanel call');
+    updatePanel(model, editor);
+  }
+  model.on('change', () => {
+    console.log('Model changed:', model.changed);
+    updatePanel(model, editor);
+  });
+`,
+    styleConfig: { sectors: [] }
+  },
+  // Panel
+  {
+    id: 'panel',
+    type: 'panel',
+    label: 'Panel',
+    category: 'Interactive',
+    content: {
+      tagName: 'div',
+      attributes: { class: 'panel-wrapper' },
+      components: [
+        {
+          tagName: 'div',
+          attributes: { class: 'panel-content' },
+          components: [
+            ...Array(6)
+              .fill()
+              .map((_, i) => ({
+                type: 'panel-card',
+                attributes: { class: 'panel-card', 'data-card-index': `${i}` },
+                components: [
+                  {
+                    tagName: 'img',
+                    attributes: {
+                      src: 'https://via.placeholder.com/150',
+                      alt: `Product ${i + 1}`
+                    },
+                    droppable: true,
+                    draggable: false
+                  },
+                  {
+                    tagName: 'h3',
+                    content: `Product ${i + 1}`,
+                    droppable: true,
+                    draggable: false
+                  },
+                  {
+                    tagName: 'p',
+                    content: 'Description',
+                    droppable: true,
+                    draggable: false
+                  }
+                ]
+              }))
+          ],
+          droppable: false,
+          draggable: false,
+          selectable: true
+        }
+      ]
+    },
+    block: true,
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 18V6C4 5.44772 4.44772 5 5 5H19C19.5523 5 20 5.44772 20 6V18C20 18.5523 19.5523 19 19 19H5C4.44772 19 4 18.5523 4 18ZM6 7H18V11H6V7ZM6 13H10V17H6V13ZM12 13H18V17H12V13Z" fill="white"/>
+  </svg>`,
+    traits: [
+      {
+        id: 'cards',
+        name: 'cards',
+        label: 'Cards (JSON)',
+        type: 'json',
+        changeProp: true,
+        value: JSON.stringify([
+          ...Array(6)
+            .fill()
+            .map((_, i) => ({
+              title: `Product ${i + 1}`,
+              description: 'Description',
+              image: 'https://via.placeholder.com/150'
+            }))
+        ])
+      },
+      {
+        id: 'columns',
+        name: 'columns',
+        label: 'Columns',
+        type: 'number',
+        changeProp: true,
+        value: 2,
+        min: 1,
+        max: 4
+      },
+      {
+        id: 'addCard',
+        name: 'addCard',
+        label: 'Add Card',
+        type: 'button',
+        command: 'add-panel-card'
+      },
+      {
+        id: 'removeLastCard',
+        name: 'removeLastCard',
+        label: 'Remove Last Card',
+        type: 'button',
+        command: 'remove-last-panel-card'
+      }
+    ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Panel Style',
+          name: 'Panel Style',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: '50%',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: '752px',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF26'
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: '#3D3AB8'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: 'border-width',
+              type: 'number',
+              default: '2',
+              units: ['px']
+            }
+          ]
+        },
+        {
+          id: 'Panel Text',
+          name: 'Panel Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: '16',
+              units: ['px']
+            }
+          ]
+        }
+      ]
+    },
+    styles: `
+    .panel-wrapper {
+      width: var(--width, auto);
+      min-width: var(--min-width, 50%);
+      max-width: var(--max-width, 752px);
+      height: var(--height, auto);
+      min-height: var(--min-height, auto);
+      max-height: var(--max-height, auto);
+      padding: 0;
+      background-color: var(--bg-color, #10161C80);
+      border: var(--border-width, 2px) solid var(--border-color, #3D3AB8);
+      border-radius: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-content {
+      padding: 16px;
+      flex: 1;
+      overflow-x: auto;
+      display: grid;
+      grid-template-columns: repeat(var(--columns, 2), minmax(150px, 1fr));
+      gap: 16px;
+    }
+    .panel-card {
+      background-color: #10161C80;
+      border: 1px solid #FFFFFF26;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .panel-card img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+    .panel-card h3 {
+      margin: 12px 0 8px;
+      font-size: 16px;
+      color: #FFFFFF26;
+    }
+    .panel-card p {
+      color: #FFFFFF26;
+      font-size: 14px;
+    }
+    @media (max-width: 600px) {
+      .panel-wrapper {
+        min-width: 100%;
+        width: 100%;
+        max-width: none;
+      }
+      .panel-content {
+        grid-template-columns: repeat(var(--columns, 1), minmax(100px, 1fr));
+      }
+      .panel-card h3 {
+        font-size: 14px;
+      }
+      .panel-card p {
+        font-size: 12px;
+      }
+    }
+  `,
+    script: `
+    function updatePanel(model, editor) {
+      console.log('updatePanel called:', model.changed);
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element:', { model, editor, el: model?.getEl() });
+        return;
+      }
+      const wrapper = model.getEl();
+      const traits = model.getTraits();
+      try {
+        const contentEl = wrapper.querySelector('.panel-content');
+        if (!contentEl) {
+          console.error('Missing panel-content element');
+          return;
+        }
+        const cardsTrait = traits.find(t => t.getName() === 'cards');
+        const columns = traits.find(t => t.getName() === 'columns')?.getValue() || 2;
+
+        // Устанавливаем столбцы
+        wrapper.style.setProperty('--columns', columns);
+
+        // Устанавливаем стили из styleConfig
+        const styles = model.getStyle() || {};
+        wrapper.style.setProperty('--width', styles.width || 'auto');
+        wrapper.style.setProperty('--min-width', styles['min-width'] || '50%');
+        wrapper.style.setProperty('--max-width', styles['max-width'] || '752px');
+        wrapper.style.setProperty('--height', styles.height || 'auto');
+        wrapper.style.setProperty('--min-height', styles['min-height'] || 'auto');
+        wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
+        wrapper.style.setProperty('--bg-color', '#10161C80');
+        wrapper.style.setProperty('--border-color', styles['border-color'] || '#3D3AB8');
+        wrapper.style.setProperty('--border-width', styles['border-width'] || '2px');
+        wrapper.style.setProperty('--color', styles.color || '#FFFFFF26');
+
+        // Получаем текущее содержимое карточек
+        let cardsData = [];
+        try {
+          cardsData = cardsTrait?.getValue() ? JSON.parse(cardsTrait.getValue()) : [
+            ...Array(6).fill().map((_, i) => ({
+              title: \`Product \${i + 1}\`,
+              description: 'Description',
+              image: 'https://via.placeholder.com/150'
+            }))
+          ];
+        } catch (e) {
+          console.error('Invalid JSON in cards trait:', e);
+          cardsData = [
+            ...Array(6).fill().map((_, i) => ({
+              title: \`Product \${i + 1}\`,
+              description: 'Description',
+              image: 'https://via.placeholder.com/150'
+            }))
+          ];
+        }
+
+        // Проверяем текущее содержимое DOM
+        const existingCards = Array.from(wrapper.querySelectorAll('.panel-card')).map(cardEl => {
+          const imgEl = cardEl.querySelector('img');
+          const h3El = cardEl.querySelector('h3');
+          const pEl = cardEl.querySelector('p');
+          return {
+            image: imgEl?.src || 'https://via.placeholder.com/150',
+            title: h3El?.textContent || '',
+            description: pEl?.textContent || ''
+          };
+        });
+
+        // Обновляем только если данные изменились
+        if (JSON.stringify(existingCards) !== JSON.stringify(cardsData)) {
+          console.log('Cards data changed, updating DOM');
+          contentEl.innerHTML = '';
+          model.find('.panel-content')[0].components().reset();
+
+          cardsData.forEach((card, index) => {
+            model.find('.panel-content')[0].append({
+              type: 'panel-card',
+              attributes: { class: 'panel-card', 'data-card-index': index },
+              components: [
+                {
+                  tagName: 'img',
+                  attributes: {
+                    src: card.image || 'https://via.placeholder.com/150',
+                    alt: card.title || \`Product \${index + 1}\`
+                  },
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'h3',
+                  content: card.title || \`Product \${index + 1}\`,
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'p',
+                  content: card.description || 'Description',
+                  droppable: true,
+                  draggable: false
+                }
+              ]
+            });
+          });
+        } else {
+          console.log('No changes in cards data, skipping DOM update');
+        }
+
+        console.log('Panel updated:', { cardsData, columns });
+      } catch (e) {
+        console.error('Error updating panel:', e);
+      }
+    }
+
+    // Регистрируем обработчики событий один раз
     editor.Commands.add('add-panel-card', {
       run: (editor, sender, options = {}) => {
         const component = options.component || editor.getSelected();
-        addCard({ component, editor });
+        if (!component || component.get('type') !== 'panel') {
+          editor.Modal.open({ title: 'Ошибка', content: 'Выберите компонент Panel.' });
+          return;
+        }
+        const cardsTrait = component.getTrait('cards');
+        let cardsData = [];
+        try {
+          cardsData = JSON.parse(cardsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing cards JSON:', e);
+        }
+        if (cardsData.length >= 20) {
+          editor.Modal.open({ title: 'Ошибка', content: 'Максимум 20 карточек.' });
+          return;
+        }
+        cardsData.push({
+          title: \`Product \${cardsData.length + 1}\`,
+          description: 'Description',
+          image: 'https://via.placeholder.com/150'
+        });
+        cardsTrait.setValue(JSON.stringify(cardsData));
+        console.log('Card added:', cardsData);
+        updatePanel(component, editor);
+        editor.Modal.open({ title: 'Успех', content: 'Карточка успешно добавлена!' });
       }
     });
-    if (model && model.getEl()) updatePanel(model);
-    model.on('change:columns change:cards', () => updatePanel(model));
-  `,
-    styleConfig: {
-      sectors: []
+
+    editor.Commands.add('remove-last-panel-card', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'panel') {
+          editor.Modal.open({ title: 'Ошибка', content: 'Выберите компонент Panel.' });
+          return;
+        }
+        const cardsTrait = component.getTrait('cards');
+        let cardsData = [];
+        try {
+          cardsData = JSON.parse(cardsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing cards JSON:', e);
+        }
+        if (cardsData.length <= 1) {
+          editor.Modal.open({ title: 'Ошибка', content: 'Должна остаться хотя бы одна карточка.' });
+          return;
+        }
+        cardsData.pop();
+        cardsTrait.setValue(JSON.stringify(cardsData));
+        console.log('Last card removed:', cardsData);
+        updatePanel(component, editor);
+        editor.Modal.open({ title: 'Успех', content: 'Последняя карточка успешно удалена!' });
+      }
+    });
+
+    // Регистрируем обработчики событий один раз при инициализации
+    if (model && model.getEl()) {
+      console.log('Initial updatePanel call');
+      const cardsTrait = model.getTrait('cards');
+      editor.off('component:add component:remove component:update');
+      editor.on('component:add component:remove component:update', (component) => {
+        if (component.closest('.panel-content')) {
+          const wrapper = model.getEl();
+          const updatedCards = [];
+          wrapper.querySelectorAll('.panel-card').forEach((cardEl, i) => {
+            const imgEl = cardEl.querySelector('img');
+            const h3El = cardEl.querySelector('h3');
+            const pEl = cardEl.querySelector('p');
+            updatedCards.push({
+              image: imgEl?.src || 'https://via.placeholder.com/150',
+              title: h3El?.textContent || \`Product \${i + 1}\`,
+              description: pEl?.textContent || 'Description'
+            });
+          });
+          cardsTrait.setValue(JSON.stringify(updatedCards));
+          console.log('Cards data updated:', updatedCards);
+          updatePanel(model, editor);
+        }
+      });
+
+      editor.off('trait:change');
+      editor.on('trait:change', (trait) => {
+        if (trait.getName() === 'cards') {
+          let cardsData = [];
+          try {
+            cardsData = JSON.parse(trait.getValue() || '[]');
+            if (cardsData.length > 20) {
+              cardsData = cardsData.slice(0, 20);
+              editor.Modal.open({ title: 'Предупреждение', content: 'Максимум 20 карточек.' });
+              trait.setValue(JSON.stringify(cardsData));
+            }
+          } catch (e) {
+            console.error('Error parsing cards JSON:', e);
+          }
+        }
+        updatePanel(model, editor);
+        console.log('Trait updated:', trait.getName());
+      });
+
+      updatePanel(model, editor);
     }
+
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updatePanel(model, editor);
+    });
+  `
   },
   // Badge
   {
@@ -16868,38 +16843,6 @@ const addTraitIfNotExists = (traits, newTrait) => {
   return traits;
 };
 
-// Конфигурация трейтов для типов компонентов
-const traitConfigs = {
-  panel: [
-    {
-      id: 'columns',
-      name: 'columns',
-      type: 'number',
-      label: 'Columns',
-      changeProp: true,
-      min: 1,
-      max: 6,
-      value: 2
-    },
-    {
-      id: 'cards',
-      name: 'cards',
-      label: 'Cards (JSON)',
-      type: 'text',
-      changeProp: true,
-      value:
-        '[{"title": "Product 1", "description": "Description", "image": "https://via.placeholder.com/150"}]'
-    },
-    {
-      id: 'addCard',
-      name: 'addCard',
-      label: 'Add Card',
-      type: 'button',
-      command: 'add-panel-card'
-    }
-  ]
-};
-
 // Конфигурация команд
 const commandConfigs = {
   // Фрагмент для commandConfigs
@@ -17750,11 +17693,6 @@ export function registerComponents(editor) {
 
     // Подготовка трейтов
     let traits = config.traits || [];
-    if (traitConfigs[config.type]) {
-      traitConfigs[config.type].forEach((trait) => {
-        traits = addTraitIfNotExists(traits, trait);
-      });
-    }
 
     // Регистрация компонента
     editor.Components.addType(config.type, {
