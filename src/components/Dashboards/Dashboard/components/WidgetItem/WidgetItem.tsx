@@ -5,24 +5,33 @@ import {
   dashboardActions,
   DashboardWidget,
 } from "@/src/store/slices/dashboard.slice";
-import { IDashboard } from "@/src/models/IDashboard";
+import { skipToken } from "@reduxjs/toolkit/query";
 
 interface WidgetItemProps {
   widget: DashboardWidget;
 }
+
 const WidgetItem: React.FC<WidgetItemProps> = ({ widget }) => {
   const { isFullscreenMode } = useAppSelector((state) => state.common);
   const dispatch = useAppDispatch();
-  const { dashboard, widgets } = useAppSelector((state) => state.dashboard);
+  const { dashboard } = useAppSelector((state) => state.dashboard);
 
-  console.log("isFullscreenMode", isFullscreenMode);
+  const shouldFetchTemplate = !widget.htmlRootUrl;
 
-  const { data: templateHTML } = widgetsAPI.useGetWidgetTemplateHTMLQuery({
-    widgetTemplateId: widget.widgetTemplateId ?? "",
-    sessionId: dashboard?.sessionId ?? "",
-  });
+  const { data: templateHTML } = widgetsAPI.useGetWidgetTemplateHTMLQuery(
+    shouldFetchTemplate
+      ? {
+          widgetTemplateId: widget.widgetTemplateId ?? "",
+          sessionId: dashboard?.sessionId ?? "",
+        }
+      : skipToken,
+  );
 
-  if (!templateHTML) return <div>Loading...</div>;
+  const htmlUrl =
+    widget.htmlRootUrl ??
+    `${templateHTML?.htmlRootUrl}&widgetId=${widget.id}&sessionId=${dashboard?.sessionId}`;
+
+  if (!htmlUrl) return <div>Loading...</div>;
 
   return (
     <div
@@ -58,7 +67,7 @@ const WidgetItem: React.FC<WidgetItemProps> = ({ widget }) => {
       }}
     >
       <iframe
-        src={templateHTML.htmlRootUrl}
+        src={htmlUrl}
         style={{
           width: "100%",
           height: "100%",
