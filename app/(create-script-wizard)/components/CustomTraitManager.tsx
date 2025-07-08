@@ -1887,6 +1887,7 @@ export default function CustomTraitManager({
                                         title='Add Card'
                                         disabled={cardsData.length >= 20}
                                         sx={{
+                                          alignSelf: 'end',
                                           backgroundColor: '#4170ff',
                                           width: '36px',
                                           height: '36px',
