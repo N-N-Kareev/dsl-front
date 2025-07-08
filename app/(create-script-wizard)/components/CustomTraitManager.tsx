@@ -496,7 +496,7 @@ export default function CustomTraitManager({
                   ...Array(6)
                     .fill()
                     .map((_, i) => ({
-                      title: `Product ${i + 1}`,
+                      title: `Info ${i + 1}`,
                       description: 'Description',
                       image: 'https://via.placeholder.com/150'
                     }))
@@ -508,7 +508,7 @@ export default function CustomTraitManager({
             ...Array(6)
               .fill()
               .map((_, i) => ({
-                title: `Product ${i + 1}`,
+                title: `Info ${i + 1}`,
                 description: 'Description',
                 image: 'https://via.placeholder.com/150'
               }))
