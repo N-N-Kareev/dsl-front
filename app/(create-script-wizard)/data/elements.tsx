@@ -2388,6 +2388,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       min-height: unset;
       overflow: visible;
       background-color: transparent !important;
+      border:none !important;
     }
     .choice-chip {
       padding: 8px 16px;
@@ -3352,7 +3353,8 @@ model.on('style:property:change', () => {
       attributes: {
         href: '#',
         class: 'mui-link',
-        'data-component-id': '9'
+        'data-component-id': '9',
+        target: '_self'
       },
       content: 'Link',
       droppable: false,
@@ -3363,8 +3365,7 @@ model.on('style:property:change', () => {
     icon: `<svg width="22" height="14" viewBox="0 0 22 14" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M7 13C4.17157 13 2.75736 13 1.87868 12.1213C1 11.2426 1 9.8284 1 7C1 4.17157 1 2.75736 1.87868 1.87868C2.75736 1 4.17157 1 7 1C9.8284 1 11.2426 1 12.1213 1.87868C13 2.75736 13 4.17157 13 7" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M9 7C9 9.8284 9 11.2426 9.8787 12.1213C10.7574 13 12.1716 13 15 13C17.8284 13 19.2426 13 20.1213 12.1213C21 11.2426 21 9.8284 21 7C21 4.17157 21 2.75736 20.1213 1.87868C19.2426 1 17.8284 1 15 1" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
         id: 'href',
@@ -3373,12 +3374,34 @@ model.on('style:property:change', () => {
         label: 'URL',
         changeProp: true,
         value: '#'
+      },
+      // {
+      //   id: 'text',
+      //   name: 'text',
+      //   type: 'text',
+      //   label: 'Text',
+      //   changeProp: true,
+      //   value: 'Link'
+      // },
+      {
+        id: 'target',
+        name: 'target',
+        type: 'select',
+        label: 'Open Where',
+        changeProp: true,
+        value: '_self',
+        options: [
+          { id: '_self', name: 'Current Tab', value: '_self' },
+          { id: '_blank', name: 'New Tab', value: '_blank' },
+          { id: '_parent', name: 'Parent Frame', value: '_parent' },
+          { id: '_top', name: 'Top Frame', value: '_top' }
+        ]
       }
     ],
     styles: `
     .mui-link {
       display: inline-block;
-      height:fit-content;
+      height: fit-content;
       font-size: var(--font-size, 16px);
       font-weight: var(--font-weight, 400);
       color: var(--color, #4170FF);
@@ -3439,22 +3462,34 @@ model.on('style:property:change', () => {
         console.error('Link element not found');
         return;
       }
-      const href = model.getTrait('href')?.getValue() || '#';
-      const text = model.getTrait('text')?.getValue() || 'Link';
-      const target = model.getTrait('target')?.getValue() || '_self';
-      link.setAttribute('href', href);
-      link.textContent = text;
-      link.setAttribute('target', target);
-      console.log('Updated link:', { href, text, target });
+      try {
+        const href = model.getTrait('href')?.getValue() || '#';
+        const text = model.getTrait('text')?.getValue() || 'Link';
+        const target = model.getTrait('target')?.getValue() || '_self';
+        link.setAttribute('href', href);
+        link.textContent = text;
+        link.setAttribute('target', target);
+        // Обновление стилей из styleConfig
+        const styles = model.getStyle() || {};
+        const defaultStyles = {
+          'font-size': '16px',
+          'color': '#4170FF'
+        };
+        link.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
+        link.style.setProperty('--color', styles['color'] || defaultStyles['color']);
+        console.log('Updated link:', { href, text, target });
+      } catch (error) {
+        console.error('Error updating link:', error);
+      }
     }
-    
+
     if (model && model.getEl()) {
       console.log('Initial updateLink call');
       updateLink(model);
     }
-    
-    model.on('change:href change:text change:target', () => {
-      console.log('Trait changed, updating link');
+
+    model.on('change:href change:text change:target change:styles', () => {
+      console.log('Trait or styles changed, updating link');
       updateLink(model);
     });
   `
@@ -4971,21 +5006,21 @@ initializeViewDocument(model);
           {
             id: crypto.randomUUID(),
             name: 'Layer 1',
-            color: '#ff0000',
+            color: '#4170FF1A',
             points: [
-              { label: 'Jan', value: 40, color: '#ff0000' },
-              { label: 'Feb', value: 30, color: '#ff0000' },
-              { label: 'Mar', value: 50, color: '#ff0000' }
+              { label: 'Jan', value: 40, color: '#4170FF1A' },
+              { label: 'Feb', value: 30, color: '#4170FF1A' },
+              { label: 'Mar', value: 50, color: '#4170FF1A' }
             ]
           },
           {
             id: crypto.randomUUID(),
             name: 'Layer 2',
-            color: '#00ff00',
+            color: '#4170FF1A',
             points: [
-              { label: 'Jan', value: 20, color: '#00ff00' },
-              { label: 'Feb', value: 25, color: '#00ff00' },
-              { label: 'Mar', value: 15, color: '#00ff00' }
+              { label: 'Jan', value: 20, color: '#4170FF1A' },
+              { label: 'Feb', value: 25, color: '#4170FF1A' },
+              { label: 'Mar', value: 15, color: '#4170FF1A' }
             ]
           }
         ])
@@ -5168,8 +5203,8 @@ editor.Commands.add('add-layer', {
     chartData.push({
       id: crypto.randomUUID(),
       name: \`Layer \${chartData.length + 1}\`,
-      color: '#ffffff',
-      points: [{ label: 'Point 1', value: 10, color: '#ffffff' }]
+      color: '#4170FF1A',
+      points: [{ label: 'Point 1', value: 10, color: '#4170FF1A' }]
     });
     chartDataTrait.setValue(JSON.stringify(chartData));
     updateChart.call(component.getEl(), component);
@@ -5309,11 +5344,11 @@ function updateChart(model) {
       {
         id: crypto.randomUUID(),
         name: 'Layer 1',
-        color: '#ff0000',
+        color: '#4170FF1A',
         points: [
-          { label: 'Jan', value: 40, color: '#ff0000' },
-          { label: 'Feb', value: 30, color: '#ff0000' },
-          { label: 'Mar', value: 50, color: '#ff0000' }
+          { label: 'Jan', value: 40, color: '#4170FF1A' },
+          { label: 'Feb', value: 30, color: '#4170FF1A' },
+          { label: 'Mar', value: 50, color: '#4170FF1A' }
         ]
       }
     ];
@@ -5335,11 +5370,11 @@ function updateChart(model) {
     validLayers.push({
       id: crypto.randomUUID(),
       name: 'Layer 1',
-      color: '#ff0000',
+      color: '#4170FF1A',
       points: [
-        { label: 'Jan', value: 40, color: '#ff0000' },
-        { label: 'Feb', value: 30, color: '#ff0000' },
-        { label: 'Mar', value: 50, color: '#ff0000' }
+        { label: 'Jan', value: 40, color: '#4170FF1A' },
+        { label: 'Feb', value: 30, color: '#4170FF1A' },
+        { label: 'Mar', value: 50, color: '#4170FF1A' }
       ]
     });
   }
@@ -8162,6 +8197,7 @@ if (model && typeof editor !== 'undefined') {
           attributes: {
             class: 'counter-controls flex items-center space-x-2'
           },
+          draggable: false,
           components: [
             {
               tagName: 'button',
@@ -8169,6 +8205,7 @@ if (model && typeof editor !== 'undefined') {
                 class: 'counter-decrement',
                 'data-action': 'decrement'
               },
+              draggable: false,
               content:
                 '<svg width="17" height="2" viewBox="0 0 17 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1H16" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
             },
@@ -8177,6 +8214,7 @@ if (model && typeof editor !== 'undefined') {
               attributes: {
                 class: 'counter-value text-lg font-semibold'
               },
+              draggable: false,
               content: '0'
             },
             {
@@ -8185,6 +8223,7 @@ if (model && typeof editor !== 'undefined') {
                 class: 'counter-increment',
                 'data-action': 'increment'
               },
+              draggable: false,
               content:
                 '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4.5V19.5M19.5 12H4.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
             }
@@ -8198,26 +8237,18 @@ if (model && typeof editor !== 'undefined') {
       {
         id: 'start',
         name: 'start',
-        label: 'Value Percent',
+        label: 'Start Value',
         type: 'number',
         changeProp: true,
         value: 0
       },
       {
-        id: 'button-color',
-        name: 'button-color',
-        label: 'Button Background Color',
-        type: 'color',
+        id: 'step',
+        name: 'step',
+        label: 'Step Value',
+        type: 'number',
         changeProp: true,
-        value: '#3D3AB8'
-      },
-      {
-        id: 'button-border-color',
-        name: 'button-border-color',
-        label: 'Button Border Color',
-        type: 'color',
-        changeProp: true,
-        value: 'transparent'
+        value: 1
       },
       {
         id: 'button-border-width',
@@ -8242,6 +8273,7 @@ if (model && typeof editor !== 'undefined') {
       border-radius: 4px;
       text-align: center;
       box-sizing: border-box;
+      background: transparent !important;
     }
     .counter-controls {
       display: flex;
@@ -8250,7 +8282,7 @@ if (model && typeof editor !== 'undefined') {
       gap: 8px;
     }
     .counter-value {
-      background: var(--input-background, rgba(217, 217, 217, 0.5));
+      background: rgba(217, 217, 217, 0.5);
       color: var(--color, #FFFFFF);
       font-size: var(--font-size, 18px);
       font-family: var(--font-family, 'Montserrat', sans-serif);
@@ -8260,11 +8292,12 @@ if (model && typeof editor !== 'undefined') {
       padding: 10px 18px;
       box-sizing: border-box;
     }
-    button.counter-increment, button.counter-decrement {
+    .counter-wrapper button.counter-increment,
+    .counter-wrapper button.counter-decrement {
       width: 40px;
       height: 40px;
-      background-color: var(--button-background-color, #3D3AB8);
-      border-color: var(--button-border-color, transparent);
+      background-color: #3D3AB8;
+      border-color: transparent;
       border-width: var(--button-border-width, 0px);
       border-style: solid;
       border-radius: 4px;
@@ -8274,10 +8307,12 @@ if (model && typeof editor !== 'undefined') {
       align-items: center;
       justify-content: center;
     }
-    button.counter-increment:hover, button.counter-decrement:hover {
+    .counter-wrapper button.counter-increment:hover,
+    .counter-wrapper button.counter-decrement:hover {
       opacity: 0.9;
     }
-    button.counter-increment:focus, button.counter-decrement:focus {
+    .counter-wrapper button.counter-increment:focus,
+    .counter-wrapper button.counter-decrement:focus {
       outline: none;
       box-shadow: 0 0 0 3px rgba(61, 58, 184, 0.2);
     }
@@ -8310,15 +8345,17 @@ if (model && typeof editor !== 'undefined') {
       }
       const wrapper = model.getEl();
       const valueEl = wrapper.querySelector('.counter-value');
+      const buttons = wrapper.querySelectorAll('.counter-increment, .counter-decrement');
       const startTrait = model.getTrait('start');
+      const borderWidthTrait = model.getTrait('button-border-width');
       const styles = model.getStyle() || {};
-      
+
       // Update value
       if (valueEl && startTrait) {
         valueEl.textContent = startTrait.getValue() || '0';
       }
 
-      // Apply styles
+      // Apply styles to wrapper
       wrapper.style.setProperty('--width', styles['width'] || '188px');
       wrapper.style.setProperty('--min-width', styles['min-width'] || '188px');
       wrapper.style.setProperty('--max-width', styles['max-width'] || '100%');
@@ -8327,17 +8364,21 @@ if (model && typeof editor !== 'undefined') {
       wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
       wrapper.style.setProperty('--font-size', styles['font-size'] || '18px');
       wrapper.style.setProperty('--color', styles['color'] || '#FFFFFF');
-      wrapper.style.setProperty('--input-background', styles['input-background'] || '#D9D9D980');
-      wrapper.style.setProperty('--input-min-width', styles['input-min-width'] || '90px');
-      wrapper.style.setProperty('--input-height', styles['input-height'] || '40px');
-      wrapper.style.setProperty('--input-border-radius', styles['input-border-radius'] || '4px');
-      wrapper.style.setProperty('--button-background-color', styles['background-color'] || '#3D3AB8');
-      wrapper.style.setProperty('--button-border-color', styles['border-color'] || 'transparent');
-      wrapper.style.setProperty('--button-border-width', styles['border-width'] || '0px');
-      
+
+      // Apply styles to buttons
+      buttons.forEach(button => {
+        button.style.setProperty('background-color', styles['background-color'] || '#3D3AB8');
+        button.style.setProperty('border-color', styles['border-color'] || 'transparent');
+        button.style.setProperty('border-width', borderWidthTrait?.getValue() + 'px' || '0px');
+      });
+
+      // Log for debugging
       console.log('Counter updated:', {
         value: startTrait?.getValue(),
-        styles: styles
+        buttonBackground: styles['background-color'] || '#3D3AB8',
+        buttonBorderColor: styles['border-color'] || 'transparent',
+        buttonBorderWidth: borderWidthTrait?.getValue() || '0',
+        wrapperBackground: wrapper.style.backgroundColor
       });
     }
 
@@ -8472,6 +8513,14 @@ if (model && typeof editor !== 'undefined') {
               type: 'color',
               default: '#FFFFFF',
               selector: '.counter-value'
+            },
+            {
+              id: 'form-background',
+              name: 'Background Color',
+              property: 'background',
+              type: 'color',
+              default: 'rgba(217, 217, 217, 0.5)',
+              selector: '.counter-value'
             }
           ]
         },
@@ -8486,7 +8535,8 @@ if (model && typeof editor !== 'undefined') {
               property: 'background-color',
               type: 'color',
               default: '#3D3AB8',
-              selector: '.counter-increment, .counter-decrement'
+              selector:
+                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
             },
             {
               id: 'button-border-color',
@@ -8494,7 +8544,8 @@ if (model && typeof editor !== 'undefined') {
               property: 'border-color',
               type: 'color',
               default: 'transparent',
-              selector: '.counter-increment, .counter-decrement'
+              selector:
+                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
             },
             {
               id: 'button-border-width',
@@ -8503,7 +8554,8 @@ if (model && typeof editor !== 'undefined') {
               type: 'number',
               units: ['px'],
               default: 0,
-              selector: '.counter-increment, .counter-decrement'
+              selector:
+                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
             }
           ]
         }
@@ -8519,7 +8571,7 @@ if (model && typeof editor !== 'undefined') {
       tagName: 'img',
       attributes: {
         class: 'icon-element',
-        src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
+        src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNDUuNDk3OSAyOC42ODk5SDQwLjIxODVDNDAuMjE4NSAzMS40IDM5LjE0MTkgMzMuOTk5MSAzNy4yMjU2IDM1LjkxNTQgQzM1LjMwOTIgMzcuODMxNyAzMi43MTAyIDM4LjkwODMgMzAgMzguOTA4MyBDMjcuMjkgMzguOTA4MyAyNC42OTEgMzcuODMxNyAyMi43NzQ3IDM1LjkxNTQgQzIwLjg1ODQgMzMuOTk5MSAxOS43ODE4IDMxLjQgMTkuNzgxOCAyOC42ODk5SDUuNTAyMzNDNC4zNzYwOSAyOC43MTY0IDMuMzA1MzEgMjkuMTg0NSAyLjUyMTA3IDI5Ljk5MzIgQzEuNzM2ODMgMzAuODAyIDEuMzAxOTYgMzEuODg2NiAxLjMxMDE3IDMzLjAxMzFWMzMuMDEzMUMxLjMwMTk2IDU0Ljc3MjggMS43MzY4MyA1NS44NTc0IDIuNTIxMDcgNTYuNjY2MSBDMy4zMDUzMSA1Ny40NzQ5IDQuMzc2MDkgNTcuOTQzIDUuNTAyMzMgNTcuOTY5NEg1NC40OTc5QzU1LjYyNDIgNTcuOTQzIDU2LjY5NDkgNTcuNDc0OSA1Ny40NzkxIDU2LjY2NjEgQzU4LjI2MzMgNTUuODU3NCA1OC42OTgzIDU0Ljc3MjggNTguNjkwMSA1My42NDYzVjMzLjAxMzFDNTguNjk4MyAzMS44ODY2IDU4LjI2MzMgMzAuODAyIDU3LjQ3OTEgMjkuOTkzMiBDNTYuNjk0OSAyOS4xODQ1IDU1LjYyNDIgMjguNzE2NCA1NC40OTc5IDI4LjY4OTlaIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTEuNTUwNCAyOC40Mjc5VjEzLjk1MTlDNTEuNTUwNCA2LjY4MTE2IDUyLjcyOTQgMi4yOTI1MyA0Ni41MDY3IDIuMDMwNTJIMTQuMTQ4NkM3LjY2MzkyIDIuMDMwNTIgOC4zODQ0MSA2LjM1MzY3IDguMzg0NDEgMTIuOTAzOVYyOC43NTU0IiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTguMjA5NiAxMi43NzI5SDE3Ljk0NzZDMTcuNzU3MSAxMi43NzEyIDE3LjU3NDcgMTIuNjk0NyAxNy40NDAgMTIuNTYwMEMxNy4zMDUyIDEyLjQyNTIgMTcuMjI4OCAxMi4yNDI5IDE3LjIyNzEgMTIuMDUyNFYxMS43OTA0QzE3LjIyODggMTEuNTk5OCAxNy4zMDUyIDExLjQxNzUgMTcuNDQwIDExLjI4MjhDMTcuNTc0NyAxMS4xNDggMTcuNzU3MSAxMS4wNzE1IDE3Ljk0NzYgMTEuMDY5OEgxOC4yMDk2QzE4LjQwMDEgMTEuMDcxNSAxOC41ODI1IDExLjE0OCAxOC43MTcyIDExLjI4MjhDMTguODUyIDExLjQxNzUgMTguOTI4NSAxMS41OTk4IDE4LjkzMDIgMTEuNzkwNFYxMi4wNTI0QzE4LjkyODUgMTIuMjQyOSAxOC44NTIgMTIuNDI1MiAxOC43MTcyIDEyLjU2MDBDMTguNTgyNSAxMi42OTQ3IDE4LjQwMDEgMTIuNzcxMiAxOC4yMDk2IDEyLjc3MjlaIiBmaWxsPSIjNDE3MEZGIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMS4zMTAwNCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIi8+PHBhdGggZD0iTTIyLjAwODkgMTkuMTI2NkgyMS43NDY5QzIxLjU1NjMgMTkuMTI0OSAyMS4zNzQxIDE5LjA0ODUgMjEuMjM5MyAxOC45MTM3QzIxLjEwNDUgMTguNzc5IDIxLjAyODEgMTguNTk2NyAyMS4wMjY0IDE4LjQwNjFWMTguMTQ0MUMyMS4wMjgxIDE3Ljk1MzUgMjEuMTA0NSAxNy43NzEzIDIxLjIzOTMgMTcuNjM2NUMyMS4zNzQxIDE3LjUwMTggMjEuNTU2MyAxNy40MjUzIDIxLjc0NjkgMTcuNDIzNkgxMi4wMDg5QzIyLjE5OTUgMTcuNDI1MyAyMi4zODE3IDE3LjUwMTggMjIuNTE2NSAxNy42MzY1QzIyLjY1MTIgMTcuNzcxMyAyMi43Mjc3IDE3Ljk1MzUgMjIuNzI5NCAxOC4xNDQxVjE4LjQwNjFDMjIuNzM5NyAxOC41MDMzIDIyLjcyODIgMTguNjAxNSAyMi42OTU3IDE4LjY5MzZDIDIyLjY2MzEgMTguNzg1NyAyMi42MTAzIDE4Ljg2OTQgMjIuNTQxMyAxOC45Mzg0QzIyLjQ3MjIgMTkuMDA3NSAyMi4zODg1IDE5LjA2MDMgMjIuMjk2NCAxOS4wOTI4QzIyLjIwNDIgMTkuMTI1NCAyMi4xMDYgMTkuMTM3IDIyLjAwODkgMTkuMTI2NloiIGZpbGw9IiM0MTcwRkYiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIxLjMxMDA0IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiLz48cGF0aCBkPSJN NTEuNjgxNCAxMy4wMzQ5TDU4LjAzNTEgMzAuMzkzIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMS44OTk2NiAzMC41ODk1TDguMTg3ODcgMTMuNjg5OSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIzLjQ0OTcgMTEuOTIxNEgzNC45MTI2IiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjYuOTg3MSAxOC4yNzVIMzguNDQ5OSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+',
         alt: 'Icon'
       }
     },
@@ -10242,7 +10294,7 @@ model.on('load', () => {
         },
         {
           tagName: 'label',
-          attributes: { class: 'radio-label' }, // Удален атрибут for
+          attributes: { class: 'radio-label' },
           content: 'Radio'
         }
       ]
@@ -10253,6 +10305,24 @@ model.on('load', () => {
 <path d="M12 18C15.3137 18 18 15.2727 18 12C18 8.72727 15.3137 6 12 6C8.68629 6 6 8.72727 6 12C6 15.2727 8.68629 18 12 18Z" fill="white"/>
 </svg>`,
     traits: [
+      {
+        id: 'gap-x',
+        name: 'gapX',
+        label: 'Gap X',
+        type: 'number',
+        changeProp: true,
+        value: '10px',
+        units: ['px', '%', 'vh', 'auto']
+      },
+      {
+        id: 'gap-y',
+        name: 'gapY',
+        label: 'Gap Y',
+        type: 'number',
+        changeProp: true,
+        value: '10px',
+        units: ['px', '%', 'vh', 'auto']
+      },
       {
         id: 'label',
         name: 'label',
@@ -10305,11 +10375,17 @@ model.on('load', () => {
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      gap: 8px;
+      row-gap: var(--gap-y, 10px);
+      column-gap:var(--gap-x, 10px);
       --label-color: #FFFFFF;
       --radio-color: #3182ce;
       --radio-width: 20px;
       --radio-height: 20px;
+      --radio-min-width: 16px;
+      --radio-min-height: 16px;
+      --radio-max-width: 24px;
+      --radio-max-height: 24px;
+      --radio-border-radius: 50%;
     }
     .radio-label {
       font-size: var(--font-size, 14px);
@@ -10323,8 +10399,13 @@ model.on('load', () => {
       transition: all 0.2s;
       width: var(--radio-width, 20px);
       height: var(--radio-height, 20px);
+      min-width: var(--radio-min-width, 16px);
+      min-height: var(--radio-min-height, 16px);
+      max-width: var(--radio-max-width, 24px);
+      max-height: var(--radio-max-height, 24px);
+      border-radius: var(--radio-border-radius, 50%);
       accent-color: var(--radio-color);
-      z-index: 1; /* Гарантирует кликабельность */
+      z-index: 1;
     }
     .radio-input:focus {
       outline: 2px solid var(--radio-color);
@@ -10342,113 +10423,206 @@ model.on('load', () => {
     }
   `,
     script: `
-function updateRadioField(model) {
-  console.log('updateRadioField called:', model.changed);
-  if (!model || !model.getEl()) {
-    console.error('No model or wrapper element');
-    return;
-  }
-  const wrapper = model.getEl();
-  const traits = model.getTraits();
-  try {
-    // Обновление label
-    const labelEl = wrapper.querySelector('.radio-label');
-    if (labelEl) {
-      const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Radio';
-      labelEl.textContent = label;
-      console.log('Label updated:', label);
+    function formatGapValue(value, defaultUnit = 'px') {
+      if (value === 'auto') return 'auto';
+      if (typeof value === 'string' && (value.endsWith('px') || value.endsWith('%') || value.endsWith('vh'))) {
+        return value;
+      }
+      return \`\${value}\${defaultUnit}\`;
     }
-    // Обновление input
-    const inputEl = wrapper.querySelector('.radio-input');
-    if (inputEl) {
-      const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
-      const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-      const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
-      inputEl.checked = checked;
-      inputEl.style.accentColor = color;
-      wrapper.style.setProperty('--radio-color', color);
-      // Обновление позиции label
-      wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
-      wrapper.classList.add(\`label-position-\${labelPosition}\`);
-      // Обновление стилей из styleConfig
-      const styles = model.getStyle() || {};
-      console.log('Styles from model:', styles);
-      // Инициализация дефолтных стилей
-      const defaultStyles = {
-        'font-size': '14px',
-        'text-color': '#FFFFFF',
-        'radio-width': '20px',
-        'radio-height': '20px'
-      };
-      if (styles['font-size'] || defaultStyles['font-size']) {
-        wrapper.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
+
+    function updateRadioField(model) {
+      console.log('updateRadioField called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or wrapper element');
+        return;
       }
-      if (styles['text-color'] || defaultStyles['text-color']) {
-        const textColor = styles['text-color'] || defaultStyles['text-color'];
-        wrapper.style.setProperty('--label-color', textColor);
-        console.log('Label color updated:', textColor);
-      }
-      if (styles['radio-width'] || defaultStyles['radio-width']) {
-        wrapper.style.setProperty('--radio-width', styles['radio-width'] || defaultStyles['radio-width']);
-      }
-      if (styles['radio-height'] || defaultStyles['radio-height']) {
-        wrapper.style.setProperty('--radio-height', styles['radio-height'] || defaultStyles['radio-height']);
-      }
-      // Remove existing listeners to prevent duplicates
-      if (inputEl._changeHandler) {
-        inputEl.removeEventListener('change', inputEl._changeHandler);
-      }
-      if (inputEl._clickHandler) {
-        inputEl.removeEventListener('click', inputEl._clickHandler);
-      }
-      // Add change handler for input
-      inputEl._changeHandler = () => {
-        console.log('Input change event triggered, new state:', inputEl.checked);
-        const checkedTrait = traits.find(t => t.getName() === 'checked');
-        if (checkedTrait) {
-          console.log('Updating checked trait to:', inputEl.checked);
-          checkedTrait.setValue(inputEl.checked);
-        } else {
-          console.warn('Checked trait not found, using model.set');
-          model.set('checked', inputEl.checked, { silent: false });
+      const wrapper = model.getEl();
+      const traits = model.getTraits();
+      try {
+        // Обновление label
+        const labelEl = wrapper.querySelector('.radio-label');
+        if (labelEl) {
+          const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Radio';
+          labelEl.textContent = label;
+          console.log('Label updated:', label);
         }
-      };
-      inputEl.addEventListener('change', inputEl._changeHandler);
-      // Add click handler for input to ensure event triggering
-      inputEl._clickHandler = () => {
-        console.log('Input clicked, current state:', inputEl.checked);
-        inputEl.dispatchEvent(new Event('change'));
-      };
-      inputEl.addEventListener('click', inputEl._clickHandler);
-      console.log('Radio updated:', { checked, color, labelPosition });
-    } else {
-      console.error('No .radio-input element found');
+        // Обновление input
+        const inputEl = wrapper.querySelector('.radio-input');
+        if (inputEl) {
+          const gapX = formatGapValue(traits.find(t => t.getName() === 'gapX')?.getValue() || '10px');
+          const gapY = formatGapValue(traits.find(t => t.getName() === 'gapY')?.getValue() || '10px');
+          const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
+          const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
+          const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+          inputEl.checked = checked;
+          inputEl.style.accentColor = color;
+          wrapper.style.setProperty('--gap-x', gapX);
+          wrapper.style.setProperty('--gap-y', gapY);
+          wrapper.style.setProperty('--radio-color', color);
+          // Обновление позиции label
+          wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
+          wrapper.classList.add(\`label-position-\${labelPosition}\`);
+          // Обновление стилей из styleConfig
+          const styles = model.getStyle() || {};
+          console.log('Styles from model:', styles);
+          // Инициализация дефолтных стилей
+          const defaultStyles = {
+            'font-size': '14px',
+            'text-color': '#FFFFFF',
+            'width': 'auto',
+            'height': 'auto',
+            'min-width': '150px',
+            'min-height': '50px',
+            'max-width': '300px',
+            'max-height': 'none',
+            'radio-width': '20px',
+            'radio-height': '20px',
+            'radio-min-width': '16px',
+            'radio-min-height': '16px',
+            'radio-max-width': '24px',
+            'radio-max-height': '24px',
+            'radio-border-radius': '50%'
+          };
+          // Применение стилей для wrapper
+          wrapper.style.setProperty('--width', formatGapValue(styles['width'] || defaultStyles['width']));
+          wrapper.style.setProperty('--height', formatGapValue(styles['height'] || defaultStyles['height']));
+          wrapper.style.setProperty('--min-width', formatGapValue(styles['min-width'] || defaultStyles['min-width']));
+          wrapper.style.setProperty('--min-height', formatGapValue(styles['min-height'] || defaultStyles['min-height']));
+          wrapper.style.setProperty('--max-width', formatGapValue(styles['max-width'] || defaultStyles['max-width']));
+          wrapper.style.setProperty('--max-height', formatGapValue(styles['max-height'] || defaultStyles['max-height']));
+          // Применение стилей для input
+          wrapper.style.setProperty('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
+          wrapper.style.setProperty('--label-color', styles['text-color'] || defaultStyles['text-color']);
+          wrapper.style.setProperty('--radio-width', formatGapValue(styles['radio-width'] || defaultStyles['radio-width']));
+          wrapper.style.setProperty('--radio-height', formatGapValue(styles['radio-height'] || defaultStyles['radio-height']));
+          wrapper.style.setProperty('--radio-min-width', formatGapValue(styles['radio-min-width'] || defaultStyles['radio-min-width']));
+          wrapper.style.setProperty('--radio-min-height', formatGapValue(styles['radio-min-height'] || defaultStyles['radio-min-height']));
+          wrapper.style.setProperty('--radio-max-width', formatGapValue(styles['radio-max-width'] || defaultStyles['radio-max-width']));
+          wrapper.style.setProperty('--radio-max-height', formatGapValue(styles['radio-max-height'] || defaultStyles['radio-max-height']));
+          wrapper.style.setProperty('--radio-border-radius', formatGapValue(styles['radio-border-radius'] || defaultStyles['radio-border-radius']));
+          // Remove existing listeners to prevent duplicates
+          if (inputEl._changeHandler) {
+            inputEl.removeEventListener('change', inputEl._changeHandler);
+          }
+          if (inputEl._clickHandler) {
+            inputEl.removeEventListener('click', inputEl._clickHandler);
+          }
+          // Add change handler for input
+          inputEl._changeHandler = () => {
+            console.log('Input change event triggered, new state:', inputEl.checked);
+            const checkedTrait = traits.find(t => t.getName() === 'checked');
+            if (checkedTrait) {
+              console.log('Updating checked trait to:', inputEl.checked);
+              checkedTrait.setValue(inputEl.checked);
+            } else {
+              console.warn('Checked trait not found, using model.set');
+              model.set('checked', inputEl.checked, { silent: false });
+            }
+          };
+          inputEl.addEventListener('change', inputEl._changeHandler);
+          // Add click handler for input to ensure event triggering
+          inputEl._clickHandler = () => {
+            console.log('Input clicked, current state:', inputEl.checked);
+            inputEl.dispatchEvent(new Event('change'));
+          };
+          inputEl.addEventListener('click', inputEl._clickHandler);
+          console.log('Radio updated:', { checked, color, labelPosition });
+        } else {
+          console.error('No .radio-input element found');
+        }
+      } catch (error) {
+        console.error('Error updating radio field:', error);
+      }
     }
-  } catch (e) {
-    console.error('Error updating radio field:', e);
-  }
-}
-if (model && model.getEl()) {
-  console.log('Initializing radio field');
-  updateRadioField(model);
-} else {
-  console.error('Model or element not available');
-}
-model.on('change', () => {
-  console.log('Model changed:', model.changed);
-  updateRadioField(model);
-});
-model.on('change:style', () => {
-  console.log('Style changed');
-  updateRadioField(model);
-});
-model.on('load', () => {
-  console.log('Model loaded');
-  updateRadioField(model);
-});
-`,
+
+    if (model && model.getEl()) {
+      console.log('Initializing radio field');
+      updateRadioField(model);
+    } else {
+      console.error('Model or element not available');
+    }
+
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateRadioField(model);
+    });
+
+    model.on('change:styles', () => {
+      console.log('Styles changed:', model.changed);
+      updateRadioField(model);
+    });
+
+    model.on('load', () => {
+      console.log('Model loaded');
+      updateRadioField(model);
+    });
+  `,
     styleConfig: {
       sectors: [
+        {
+          id: 'radio-dimension',
+          name: 'Radio Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'radio-width',
+              name: 'Box Width',
+              property: 'radio-width',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            },
+            {
+              id: 'radio-height',
+              name: 'Box Height',
+              property: 'radio-height',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            },
+            {
+              id: 'radio-min-width',
+              name: 'Min-Width',
+              property: 'radio-min-width',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'radio-min-height',
+              name: 'Min-Height',
+              property: 'radio-min-height',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'radio-max-width',
+              name: 'Max-Width',
+              property: 'radio-max-width',
+              type: 'number',
+              default: 24,
+              units: ['px']
+            },
+            {
+              id: 'radio-max-height',
+              name: 'Max-Height',
+              property: 'radio-max-height',
+              type: 'number',
+              default: 24,
+              units: ['px']
+            },
+            {
+              id: 'radio-border-radius',
+              name: 'Radius',
+              property: 'radio-border-radius',
+              type: 'number',
+              default: 50,
+              units: ['%']
+            }
+          ]
+        },
         {
           id: 'dimension',
           name: 'Dimension',
@@ -10525,29 +10699,6 @@ model.on('load', () => {
               default: '#FFFFFF'
             }
           ]
-        },
-        {
-          id: 'radio-dimension',
-          name: 'Radio Dimension',
-          open: true,
-          properties: [
-            {
-              id: 'radio-width',
-              name: 'Radio Width',
-              property: 'radio-width',
-              type: 'number',
-              default: 20,
-              units: ['px']
-            },
-            {
-              id: 'radio-height',
-              name: 'Radio Height',
-              property: 'radio-height',
-              type: 'number',
-              default: 20,
-              units: ['px']
-            }
-          ]
         }
       ]
     }
@@ -10571,7 +10722,7 @@ model.on('load', () => {
         },
         {
           tagName: 'label',
-          attributes: { class: 'checkbox-label' }, // Удален атрибут for
+          attributes: { class: 'checkbox-label' },
           content: 'Check-box'
         }
       ]
@@ -10581,6 +10732,24 @@ model.on('load', () => {
 <path d="M8 12L11 15L16 9M4 16.8002V7.2002C4 6.08009 4 5.51962 4.21799 5.0918C4.40973 4.71547 4.71547 4.40973 5.0918 4.21799C5.51962 4 6.08009 4 7.2002 4H16.8002C17.9203 4 18.4796 4 18.9074 4.21799C19.2837 4.40973 19.5905 4.71547 19.7822 5.0918C20 5.5192 20 6.07899 20 7.19691V16.8036C20 17.9215 20 18.4805 19.7822 18.9079C19.5905 19.2842 19.2837 19.5905 18.9074 19.7822C18.48 20 17.921 20 16.8031 20H7.19691C6.07899 20 5.5192 20 5.0918 19.7822C4.71547 19.5905 4.40973 19.2842 4.21799 18.9079C4 18.4801 4 17.9203 4 16.8002Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`,
     traits: [
+      {
+        id: 'gap-x',
+        name: 'gapX',
+        label: 'Gap X',
+        type: 'number',
+        changeProp: true,
+        value: '10px',
+        units: ['px', '%', 'vh', 'auto']
+      },
+      {
+        id: 'gap-y',
+        name: 'gapY',
+        label: 'Gap Y',
+        type: 'number',
+        changeProp: true,
+        value: '10px',
+        units: ['px', '%', 'vh', 'auto']
+      },
       {
         id: 'label',
         name: 'label',
@@ -10595,7 +10764,7 @@ model.on('load', () => {
         label: 'Checked',
         type: 'checkbox',
         changeProp: true,
-        value: false // Установлено false для тестирования
+        value: false
       },
       {
         id: 'color',
@@ -10634,17 +10803,23 @@ model.on('load', () => {
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      gap: 8px;
+      row-gap: var(--gap-y, 10px);
+      column-gap:var(--gap-x, 10px);
       --label-color: #FFFFFF;
       --checkbox-color: #4170FF;
       --checkbox-width: 20px;
       --checkbox-height: 20px;
+      --checkbox-min-width: 16px;
+      --checkbox-min-height: 16px;
+      --checkbox-max-width: 24px;
+      --checkbox-max-height: 24px;
+      --checkbox-border-radius: 4px;
     }
     .checkbox-label {
       font-size: var(--font-size, 14px);
       font-weight: bold;
       color: var(--label-color, #FFFFFF);
-      cursor: default; /* Изменено с pointer на default, чтобы метка не выглядела кликабельной */
+      cursor: default;
     }
     .checkbox-input {
       margin: 0;
@@ -10652,8 +10827,13 @@ model.on('load', () => {
       transition: all 0.2s;
       width: var(--checkbox-width, 20px);
       height: var(--checkbox-height, 20px);
+      min-width: var(--checkbox-min-width, 16px);
+      min-height: var(--checkbox-min-height, 16px);
+      max-width: var(--checkbox-max-width, 24px);
+      max-height: var(--checkbox-max-height, 24px);
+      border-radius: var(--checkbox-border-radius, 4px);
       accent-color: var(--checkbox-color);
-      z-index: 1; /* Добавлено для гарантии кликабельности */
+      z-index: 1;
     }
     .checkbox-input:focus {
       outline: 2px solid var(--checkbox-color);
@@ -10671,114 +10851,207 @@ model.on('load', () => {
     }
   `,
     script: `
-function updateCheckboxField(model) {
-  console.log('updateCheckboxField called:', model.changed);
-  if (!model || !model.getEl()) {
-    console.error('No model or wrapper element');
-    return;
-  }
-  const wrapper = model.getEl();
-  const traits = model.getTraits();
-  try {
-    // Обновление label
-    const labelEl = wrapper.querySelector('.checkbox-label');
-    if (labelEl) {
-      const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Check-box';
-      labelEl.textContent = label;
-      console.log('Label updated:', label);
+    function formatGapValue(value, defaultUnit = 'px') {
+      if (value === 'auto') return 'auto';
+      if (typeof value === 'string' && (value.endsWith('px') || value.endsWith('%') || value.endsWith('vh'))) {
+        return value;
+      }
+      return \`\${value}\${defaultUnit}\`;
     }
-    // Обновление input
-    const inputEl = wrapper.querySelector('.checkbox-input');
-    if (inputEl) {
-      const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
-      const checkboxColor = traits.find(t => t.getName() === 'color')?.getValue() || '#4170FF';
-      const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
-      inputEl.checked = checked;
-      inputEl.style.accentColor = checkboxColor;
-      wrapper.style.setProperty('--checkbox-color', checkboxColor);
-      // Обновление позиции label
-      wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
-      wrapper.classList.add(\`label-position-\${labelPosition}\`);
-      // Обновление стилей из styleConfig
-      const styles = model.getStyle() || {};
-      console.log('Styles from model:', styles);
-      // Инициализация дефолтных стилей
-      const defaultStyles = {
-        'font-size': '14px',
-        'text-color': '#FFFFFF',
-        'checkbox-width': '20px',
-        'checkbox-height': '20px'
-      };
-      if (styles['font-size'] || defaultStyles['font-size']) {
-        wrapper.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
+
+    function updateCheckboxField(model) {
+      console.log('updateCheckboxField called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or wrapper element');
+        return;
       }
-      if (styles['text-color'] || defaultStyles['text-color']) {
-        const textColor = styles['text-color'] || defaultStyles['text-color'];
-        wrapper.style.setProperty('--label-color', textColor);
-        console.log('Label color updated:', textColor);
-      }
-      if (styles['checkbox-width'] || defaultStyles['checkbox-width']) {
-        wrapper.style.setProperty('--checkbox-width', styles['checkbox-width'] || defaultStyles['checkbox-width']);
-      }
-      if (styles['checkbox-height'] || defaultStyles['checkbox-height']) {
-        wrapper.style.setProperty('--checkbox-height', styles['checkbox-height'] || defaultStyles['checkbox-height']);
-      }
-      // Remove existing listeners to prevent duplicates
-      if (inputEl._changeHandler) {
-        inputEl.removeEventListener('change', inputEl._changeHandler);
-      }
-      if (inputEl._clickHandler) {
-        inputEl.removeEventListener('click', inputEl._clickHandler);
-      }
-      // Add change handler for input
-      inputEl._changeHandler = () => {
-        console.log('Input change event triggered, new state:', inputEl.checked);
-        const checkedTrait = traits.find(t => t.getName() === 'checked');
-        if (checkedTrait) {
-          console.log('Updating checked trait to:', inputEl.checked);
-          checkedTrait.setValue(inputEl.checked);
-        } else {
-          console.warn('Checked trait not found, using model.set');
-          model.set('checked', inputEl.checked, { silent: false });
+      const wrapper = model.getEl();
+      const traits = model.getTraits();
+      try {
+        // Обновление label
+        const labelEl = wrapper.querySelector('.checkbox-label');
+        if (labelEl) {
+          const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Check-box';
+          labelEl.textContent = label;
+          console.log('Label updated:', label);
         }
-      };
-      inputEl.addEventListener('change', inputEl._changeHandler);
-      // Add click handler for input to ensure event triggering
-      inputEl._clickHandler = () => {
-        console.log('Input clicked, current state:', inputEl.checked);
-        // Состояние inputEl.checked обновится после клика, поэтому диспатчим change
-        inputEl.dispatchEvent(new Event('change'));
-      };
-      inputEl.addEventListener('click', inputEl._clickHandler);
-      console.log('Checkbox updated:', { checked, checkboxColor, labelPosition });
-    } else {
-      console.error('No .checkbox-input element found');
+        // Обновление input
+        const inputEl = wrapper.querySelector('.checkbox-input');
+        if (inputEl) {
+          const gapX = formatGapValue(traits.find(t => t.getName() === 'gapX')?.getValue() || '10px');
+          const gapY = formatGapValue(traits.find(t => t.getName() === 'gapY')?.getValue() || '10px');
+          const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
+          const checkboxColor = traits.find(t => t.getName() === 'color')?.getValue() || '#4170FF';
+          const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+          inputEl.checked = checked;
+          inputEl.style.accentColor = checkboxColor;
+          wrapper.style.setProperty('--checkbox-color', checkboxColor);
+          // Обновление gap
+          wrapper.style.setProperty('--gap-x', gapX);
+          wrapper.style.setProperty('--gap-y', gapY);
+          // Обновление позиции label
+          wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
+          wrapper.classList.add(\`label-position-\${labelPosition}\`);
+          // Обновление стилей из styleConfig
+          const styles = model.getStyle() || {};
+          console.log('Styles from model:', styles);
+          // Инициализация дефолтных стилей
+          const defaultStyles = {
+            'font-size': '14px',
+            'text-color': '#FFFFFF',
+            'width': 'auto',
+            'height': 'auto',
+            'min-width': '150px',
+            'min-height': '34px',
+            'max-width': '300px',
+            'max-height': 'none',
+            'checkbox-width': '20px',
+            'checkbox-height': '20px',
+            'checkbox-min-width': '16px',
+            'checkbox-min-height': '16px',
+            'checkbox-max-width': '24px',
+            'checkbox-max-height': '24px',
+            'checkbox-border-radius': '4px'
+          };
+          // Применение стилей для wrapper
+          wrapper.style.setProperty('--width', formatGapValue(styles['width'] || defaultStyles['width']));
+          wrapper.style.setProperty('--height', formatGapValue(styles['height'] || defaultStyles['height']));
+          wrapper.style.setProperty('--min-width', formatGapValue(styles['min-width'] || defaultStyles['min-width']));
+          wrapper.style.setProperty('--min-height', formatGapValue(styles['min-height'] || defaultStyles['min-height']));
+          wrapper.style.setProperty('--max-width', formatGapValue(styles['max-width'] || defaultStyles['max-width']));
+          wrapper.style.setProperty('--max-height', formatGapValue(styles['max-height'] || defaultStyles['max-height']));
+          // Применение стилей для input
+          wrapper.style.setProperty('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
+          wrapper.style.setProperty('--label-color', styles['text-color'] || defaultStyles['text-color']);
+          wrapper.style.setProperty('--checkbox-width', formatGapValue(styles['checkbox-width'] || defaultStyles['checkbox-width']));
+          wrapper.style.setProperty('--checkbox-height', formatGapValue(styles['checkbox-height'] || defaultStyles['checkbox-height']));
+          wrapper.style.setProperty('--checkbox-min-width', formatGapValue(styles['checkbox-min-width'] || defaultStyles['checkbox-min-width']));
+          wrapper.style.setProperty('--checkbox-min-height', formatGapValue(styles['checkbox-min-height'] || defaultStyles['checkbox-min-height']));
+          wrapper.style.setProperty('--checkbox-max-width', formatGapValue(styles['checkbox-max-width'] || defaultStyles['checkbox-max-width']));
+          wrapper.style.setProperty('--checkbox-max-height', formatGapValue(styles['checkbox-max-height'] || defaultStyles['checkbox-max-height']));
+          wrapper.style.setProperty('--checkbox-border-radius', formatGapValue(styles['checkbox-border-radius'] || defaultStyles['checkbox-border-radius']));
+          // Remove existing listeners to prevent duplicates
+          if (inputEl._changeHandler) {
+            inputEl.removeEventListener('change', inputEl._changeHandler);
+          }
+          if (inputEl._clickHandler) {
+            inputEl.removeEventListener('click', inputEl._clickHandler);
+          }
+          // Add change handler for input
+          inputEl._changeHandler = () => {
+            console.log('Input change event triggered, new state:', inputEl.checked);
+            const checkedTrait = traits.find(t => t.getName() === 'checked');
+            if (checkedTrait) {
+              console.log('Updating checked trait to:', inputEl.checked);
+              checkedTrait.setValue(inputEl.checked);
+            } else {
+              console.warn('Checked trait not found');
+              model.set('checked', inputEl.checked, { silent: false });
+            }
+          };
+          inputEl.addEventListener('change', inputEl._changeHandler);
+          // Add click handler for input to ensure event triggering
+          inputEl._clickHandler = () => {
+            console.log('Input clicked, current state:', inputEl.checked);
+            inputEl.dispatchEvent(new Event('change'));
+          };
+          inputEl.addEventListener('click', inputEl._clickHandler);
+          console.log('Checkbox updated:', { checked, checkboxColor, labelPosition, gapX, gapY });
+        } else {
+          console.error('No .checkbox-input element found');
+        }
+      } catch (error) {
+        console.error('Error updating checkbox field:', error);
+      }
     }
-  } catch (e) {
-    console.error('Error updating checkbox field:', e);
-  }
-}
-if (model && model.getEl()) {
-  console.log('Initializing checkbox field');
-  updateCheckboxField(model);
-} else {
-  console.error('Model or element not available');
-}
-model.on('change', () => {
-  console.log('Model changed:', model.changed);
-  updateCheckboxField(model);
-});
-model.on('change:style', () => {
-  console.log('Style changed');
-  updateCheckboxField(model);
-});
-model.on('load', () => {
-  console.log('Model loaded');
-  updateCheckboxField(model);
-});
-`,
+
+    if (model && model.getEl()) {
+      console.log('Initializing checkbox');
+      updateCheckboxField(model);
+    } else {
+      console.error('Model or element not available');
+    }
+
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateCheckboxField(model);
+    });
+
+    model.on('change:styles', () => {
+      console.log('Styles changed:', model.changed);
+      updateCheckboxField(model);
+    });
+
+    model.on('load', () => {
+      console.log('Model loaded');
+      updateCheckboxField(model);
+    });
+  `,
     styleConfig: {
       sectors: [
+        {
+          id: 'checkbox-dimension',
+          name: 'Checkbox Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'checkbox-width',
+              name: 'Box Width',
+              property: 'checkbox-width',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-height',
+              name: 'Box Height',
+              property: 'checkbox-height',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-min-width',
+              name: 'Min-Width',
+              property: 'checkbox-min-width',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-min-height',
+              name: 'Min-Height',
+              property: 'checkbox-min-height',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-max-width',
+              name: 'Max-Width',
+              property: 'checkbox-max-width',
+              type: 'number',
+              default: 24,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-max-height',
+              name: 'Max-Height',
+              property: 'checkbox-max-height',
+              type: 'number',
+              default: 24,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-border-radius',
+              name: 'Radius',
+              property: 'checkbox-border-radius',
+              type: 'number',
+              default: 4,
+              units: ['px']
+            }
+          ]
+        },
         {
           id: 'dimension',
           name: 'Dimension',
@@ -10789,7 +11062,7 @@ model.on('load', () => {
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 100,
+              default: '100',
               units: ['px', '%', 'vw']
             },
             {
@@ -10822,11 +11095,11 @@ model.on('load', () => {
               property: 'max-width',
               type: 'number',
               default: 300,
-              units: ['px', '%', 'vw']
+              units: ['px', '%']
             },
             {
               id: 'max-height',
-              name: 'Max directrice',
+              name: 'Max-Height',
               property: 'max-height',
               type: 'number',
               default: 0,
@@ -10853,29 +11126,6 @@ model.on('load', () => {
               property: 'text-color',
               type: 'color',
               default: '#FFFFFF'
-            }
-          ]
-        },
-        {
-          id: 'checkbox-dimension',
-          name: 'Check-box Dimension',
-          open: true,
-          properties: [
-            {
-              id: 'checkbox-width',
-              name: 'Checkbox Width',
-              property: 'checkbox-width',
-              type: 'number',
-              default: 20,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-height',
-              name: 'Checkbox Height',
-              property: 'checkbox-height',
-              type: 'number',
-              default: 20,
-              units: ['px']
             }
           ]
         }
@@ -10936,7 +11186,7 @@ model.on('load', () => {
       {
         id: 'speed-switching',
         name: 'speed-switching',
-        label: 'Speed Switching (s)',
+        label: 'Speed Switching',
         type: 'number',
         changeProp: true,
         value: 0.4,
@@ -11183,52 +11433,52 @@ model.on('load', () => {
               units: ['px', '%', 'vh']
             }
           ]
-        },
-        {
-          id: 'switch-text',
-          name: 'Switch Text',
-          open: true,
-          properties: [
-            {
-              id: 'font-size',
-              name: 'Font Size',
-              property: 'font-size',
-              type: 'number',
-              default: 14,
-              units: ['px']
-            },
-            {
-              id: 'text-color',
-              name: 'Text Color',
-              property: 'text-color',
-              type: 'color',
-              default: '#FFFFFF'
-            }
-          ]
-        },
-        {
-          id: 'switch-dimension',
-          name: 'Switch Dimension',
-          open: true,
-          properties: [
-            {
-              id: 'switch-width',
-              name: 'Switch Width',
-              property: 'switch-width',
-              type: 'number',
-              default: 50,
-              units: ['px']
-            },
-            {
-              id: 'switch-height',
-              name: 'Switch Height',
-              property: 'switch-height',
-              type: 'number',
-              default: 30,
-              units: ['px']
-            }
-          ]
         }
+        // {
+        //   id: 'switch-text',
+        //   name: 'Switch Text',
+        //   open: true,
+        //   properties: [
+        //     {
+        //       id: 'font-size',
+        //       name: 'Font Size',
+        //       property: 'font-size',
+        //       type: 'number',
+        //       default: 14,
+        //       units: ['px']
+        //     },
+        //     {
+        //       id: 'text-color',
+        //       name: 'Text Color',
+        //       property: 'text-color',
+        //       type: 'color',
+        //       default: '#FFFFFF'
+        //     }
+        //   ]
+        // },
+        // {
+        //   id: 'switch-dimension',
+        //   name: 'Switch Dimension',
+        //   open: true,
+        //   properties: [
+        //     {
+        //       id: 'switch-width',
+        //       name: 'Switch Width',
+        //       property: 'switch-width',
+        //       type: 'number',
+        //       default: 50,
+        //       units: ['px']
+        //     },
+        //     {
+        //       id: 'switch-height',
+        //       name: 'Switch Height',
+        //       property: 'switch-height',
+        //       type: 'number',
+        //       default: 30,
+        //       units: ['px']
+        //     }
+        //   ]
+        // }
       ]
     }
   },
@@ -11247,7 +11497,8 @@ model.on('load', () => {
             class: 'circle-image',
             src: '/images/CircleAltImage.svg',
             alt: 'Circle Image'
-          }
+          },
+          draggable: false
         }
       ]
     },
@@ -11421,14 +11672,11 @@ model.on('load', () => {
           tagName: 'img',
           attributes: {
             class: 'icon-element',
-            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
+            src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAKACAYAAAAMzckjAAAAAXNSR0IArs4c6QAAIABJREFUeF7t3Q/YplddH/jfJJPJv5lJJjOZ/5M0kVCpcWVXWJbKKrpbpAVdBEELCApUoQIKCCpagV5WWwW1RanKn61a6IIFWv9dFStiV5YV3S7VuGKwJJNJJpNkJpkkTCaZ/JnNPU68hjTzznOf53fu87zP+bzXlctcl/c5534+5/xyvtzve59nTfghQIAAAQIECBDoSmBNV5/WhyVAgAABAgQIEAgB0CIgQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwIC4GJN+NMjYmdE7Dr5fx/97+cu1u26GwIECBAg8EUC90XE/pP/3PQY//4JXoshIAC2nYdNEfGsiHh2RDwzIi5qeztGJ0CAAAECVQVuj4iPRsRvRMTHI+KuqqPp/LQCAuD0i2NbRDw/Ip5x8h9P9aafAyMSIECAQHuBe08Jgh+JiFva31I/dyAATjfX6yLiNSf/uXy6YY1EgAABAgQWXmBvRLzz5D/HFv5ul+AGBcBpJvFlJ4PfE6cZzigECBAgQGBVCnzmZAh836q8+1V00wJg3cl6bkS8OiK+tu4weidAgAABAksl8HsR8bMRMfxq2E8FAQGwAurJLt8eEW+o172eCRAgQIDA0gv83MkHKUv/Qaf+gAJgvvgFDx/h8osR8aL8rvVIgAABAgS6ExieBg6/UTvc3Sev+IEFwFzcKyPityPicbnd6o0AAQIECHQtMLwh/A0PH532R10rJH54ATAP86sf/lu/38/rTk8ECBAgQIDAowSG3659gMr8AgLg/IZDD2+NiLfkdKUXAgQIECBAYAWBt53cdyHNISAAzoF3sukLI+L983ejBwIECBAgQGBGga+JiP8047UuewwBAXC+ZfHkiPj0fF1oTYAAAQIECBQIfElEfL6gnSYRIQCWL4OLI+KzETF8tZsfAgQIECBAYFqBv3z4e4W/IiLumXbY5RhNACyfx+FLrB3wXO6nJQECBAgQmFdg+BOsF8/bSY/tBcCyWR9OJ//usqZaESBAgAABAokC74iI70vsr4uuBMDx0zwcRvnh8c20IECAAAECBCoJPM/Xxo2TFQDHeQ1X+9XveDMtCBAgQIBATYHh20K+ruYAy9a3ADhuRl8WEe8d12T81U9avz6+cv362HzOObFl+Gft2hP/fs4a0zVeUwsCBAgQmErg/uPH49D998fBBx6Ig/fff+Lf/+TIkfjU3XdPcQsvj4j3TTHQMowhUcw+i+si4g8j4omzN5n9yq3nnBNP27gxnnXJJbHn3HNnb+hKAgQIECCw4AIHjh2L373zzvidO+6I/ceO1brbz0TEUyKi2gC1brxFvwLg7OpviIi3z3757Fe+Yvv2eM7mzbHOE77Z0VxJgAABAqtOYHhC+KGDB+OXbhm+2rfKz/AyyPBSiJ8zCAiAsy2R4ay/4enf5bNdPvtVb7vssnjqxo2zN3AlAQIECBBY5QIfOXQofv7mm2t8ir0nnwJWS5g1brpFnwLgbOqvioh3zXbp7Fe996qr/Lp3di5XEiBAgMASCfzpkSPxhuuuq/GJXhMRw3FtflYQEABnWx6/GhHfPNuls131sauvnu1CVxEgQIAAgSUWeMY112R/ul+PiG/M7nTZ+hMAzzyjw+9nh0fJ55350tmueMcVV8SXX3jhbBe7igABAgQILLHAvvvui5d/7nOZn/C+iNgREXdkdrpsfQmAZ57R5zz8XYMfPfNls13xyh074rmbN892sasIECBAgEAHAp+66654yw03ZH7Sb4uIf53Z4bL1JQCeeUbfExHD2UJz/7x027Z40aWXzt2PDggQIECAwLIJDG8Hv+fAgayP9cGI+NaszpaxHwHwzLN6KCIuOfNlK1+xc926ePdVVznMeV5I7QkQIEBgKQWOHT8eL7v22rj1/vszPt+dEXFxRkfL2ocAuPLMPj0ihq+XmfvH07+5CXVAgAABAksuMBwNMxwRk/TztRHxiaS+lq4bAXDlKX1hRLw/Y9Z/+fGPj+3rhi8T8UOAAAECBAg8lkDyCyEviogPkH5sAQFw5ZXxxoj4iXkXz1M3bIi3XZ5+hvS8t6U9AQIECBBYOIE3X399/PEXvpBxX2+KiJ/M6GgZ+xAAV57Vn46I75134r9r+/Z43pYt83ajPQECBAgQWHqBDx88GL+Q8zLIz0TE65YerPADCoArww1vEb2g0Pavm715z554+kUXzduN9gQIECBAYOkFPnHnnfFj+/ZlfM4PRcS3ZHS0jH0IgCvP6h9ExFfNO/E/deWVcfUFF8zbjfYECBAgQGDpBa655554/ec/n/E5PxkRT8voaBn7EABXntVhBV4x78R7AWReQe0JECBAoBeBA8eOxUuuvTbj4w5fNHxlRkfL2IcAuPKs3hsR58478b/5ZV/m/L95EbUnQIAAgS4E7j9+PJ71Z3+W8VmHr4RL+xrXjBtapD4EwJVn43jGZH3s6qszutEHAQIECBDoQuAZ11yT9TnlnNNIghEAs4pMPwQIECBAIEVAAExhXLETAVAArL/KjECAAAECBEYICIAjsAovFQAFwMKloxkBAgQIEKgjIADWcT21VwFQAKy/yoxAgAABAgRGCAiAI7AKLxUABcDCpaMZAQIECBCoIyAA1nH1BHB2V28Bz27lSgIECBAgkCIgAKYwrtiJJ4CeANZfZUYgQIAAAQIjBATAEViFlwqAAmDh0tGMAAECBAjUERAA67ie2qsAKADWX2VGIECAAAECIwQEwBFYhZcKgAJg4dLRjAABAgQI1BEQAOu4egI4u6uXQGa3ciUBAgQIEEgREABTGFfsxBNATwDrrzIjECBAgACBEQIC4AiswksFQAGwcOloRoAAAQIE6ggIgHVcT+1VABQA668yIxAgQIAAgRECAuAIrMJLBUABsHDpaEaAAAECBOoICIB1XD0BnN3VSyCzW7mSAAECBAikCAiAKYwrduIJoCeA9VeZEQgQIECAwAgBAXAEVuGlAqAAWLh0NCNAgAABAnUEBMA6rqf2KgAKgPVXmREIECBAgMAIAQFwBFbhpQKgAFi4dDQjQIAAAQJ1BATAOq6eAM7u6iWQ2a1cSYAAAQIEUgQEwBTGFTvxBNATwPqrzAgECBAgQGCEgAA4AqvwUgFQACxcOpoRIECAAIE6AgJgHddTexUABcD6q8wIBAgQIEBghIAAOAKr8FIBUAAsXDqaESBAgACBOgICYB1XTwBnd/USyOxWriRAgAABAikCAmAK44qdeALoCWD9VWYEAgQIECAwQkAAHIFVeKkAKAAWLh3NCBAgQIBAHQEBsI7rqb0KgAJg/VVmBAIECBAgMEJAAByBVXipACgAFi4dzQgQIECAQB0BAbCOqyeAs7t6CWR2K1cSIECAAIEUAQEwhXHFTjwB9ASw/iozAgECBAgQGCEgAI7AKrxUABQAC5eOZgQIECBAoI6AAFjH9dReBUABsP4qMwIBAgQIEBghIACOwCq8VAAUAAuXjmYECBAgQKCOgABYx9UTwNldvQQyu5UrCRAgQIBAioAAmMK4YieeAHoCWH+VGYEAAQIECIwQEABHYBVeKgAKgIVLRzMCBAgQIFBHQACs43pqrwKgAFh/lRmBAAECBAiMEBAAR2AVXioACoCFS0czAgQIECBQR0AArOPqCeDsrl4Cmd3KlQQIECBAIEVAAExhXLETTwA9Aay/yoxAgAABAgRGCAiAI7AKLxUABcDCpaMZAQIECBCoIyAA1nE9tVcBUACsv8qMQIAAAQIERggIgCOwCi8VAAXAwqWjGQECBAgQqCMgANZx9QRwdlcvgcxu5UoCBAgQIJAiIACmMK7YiSeAngDWX2VGIECAAAECIwQEwBFYhZcKgAJg4dLRjAABAgQI1BEQAOu4ntqrACgA1l9lRiBAgAABAiMEBMARWIWXCoACYOHS0YwAAQIECNQREADruHoCOLurl0Bmt3IlAQIECBBIERAAUxhX7MQTQE8A668yIxAgQIAAgRECAuAIrMJLBUABsHDpaEaAAAECBOoICIB1XE/tVQAUAOuvMiMQIECAAIERAgLgCKzCSwVAAbBw6WhGgAABAgTqCAiAdVw9AZzd1Usgs1u5kgABAgQIpAgIgCmMK3biCaAngPVXmREIECBAgMAIAQFwBFbhpQKgAFi4dDQjQIAAAQJ1BATAOq6n9ioACoD1V5kRCBAgQIDACAEBcARW4aUCoABYuHQ0I0CAAAECdQQEwDqungDO7uolkNmtXEmAAAECBFIEBMAUxhU78QTQE8D6q8wIBAgQIEBghIAAOAKr8FIBUAAsXDqaESBAgACBOgICYB3XU3sVAAXA+qvMCAQIECBAYISAADgCq/BSAVAALFw6mhEgQIAAgToCAmAdV08AZ3f1EsjsVq4kQIAAAQIpAgJgCuOKnXgC6Alg/VVmBAIECBAgMEJAAByBVXipACgAFi4dzQgQIECAQB0BAbCO66m9CoACYP1VZgQCBAgQIDBCQAAcgVV4qQAoABYuHc0IrG6BG++7L85esyZ2rFu3uj+IuyewhAICYP1JFQAFwPqrzAgEFkTgV269Na49ejT+4ujROPzAAyfu6pK1a+MJF1wQV553Xnzb1q0Lcqdug0DfAgJg/fkXAAXA+qvMCAQaC+y977745zfdFNfcc8+Kd7Jr3bp47c6d8d+vX9/4jg1PoG8BAbD+/AuAAmD9VWYEAg0F/t2hQ/Gum28edQdv3L07/s7FF49q42ICBPIEBMA8y9P1JAAKgPVXmREINBK46dix+I5rry0a/YNf+qWxae3aorYaESAwn4AAOJ/fLK0FQAFwlnXiGgKrUuBN110XnzlypOje/9eLL4437d5d1FYjAgTmExAA5/ObpbUAKADOsk5cQ2DVCXzyrrvibTfcMNd9/6PLLov/eePGufrQmACB8QIC4HizsS0EQAFw7JpxPYFVITC88Tv8M8/Pt2zZEi/fvn2eLrQlQKBAQAAsQBvZRAAUAEcuGZcTWB0CP7x3b3z67rvnutknXnhh/MQVV8zVh8YECIwXEADHm41tIQAKgGPXjOsJrAqBb/rzP48jDz44171ecNZZ8e/+1t+aqw+NCRAYLyAAjjcb20IAFADHrhnXE1gVAlkbyMeuvnpVfF43SWCZBLLqNyLknNMsDDAC4DL9N8NnIfDXAlkbiABoURGYXiCrfgXA08+dACgATl/ZRiQwgUDWBiIATjBZhiDwKIGs+hUABcDS4jpe2vDUdjaQDEV9EBgnkLWBqN9x7q4mkCGQVb8CoABYuh4FwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACxFstP6AAAgAElEQVSV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTrorAg8ePx1/ee2/8xT33xH+99954MCL+5vnnxxPOPz8ed/75VcZcrZ1mbSAC4BevgL84ejSuPXo0Pn/vvXH0oYdOrL1hDX7pBRes1qXivhdQIKt+BUABsHR5C4ClctqlC3zu6NF43y23xN777ouD99//1/2vW7MmLlq7Nvace268dOvWeIKN+IRN1gYiAP7VUhvW3wduuy0+e/RoHHrU+tuwdm1cdd558fwtW+LLL7wwfe3rsD+BrPoVAAXA0uoRAEvltEsTuO+hh+K37rgjPnjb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AmD9FSAACoD1V5kRCCyAwN777osf37cvDhw7Fvc+9FA8dPKezoqI888+Oy5duzbeuHt3XHX++Qtwt26BQN8CAmD9+RcABcD6q8wIBBZI4PADD8R/vffe+NzRozE8HXzCBRfEjnXrYue6dQt0l26FQN8CAmD9+RcABcD6q8wIBAgQIEBghIAAOAKr8FIBUAAsXDqaESBAgACBOgICYB3XU3sVAAXA+qvMCAQIECBAYISAADgCq/BSAVAALFw6mhEgQIAAgToCAmAdV08AZ3dd+cyIGfv52NVXz3ilywgQIECAAAEBsP4a8ATQE8D6q8wIBAgQIEBghIAAOAKr8FIBUAAsXDqaESBAgACBOgICYB3XU3sVAAXA+qvMCAQIECBAYISAADgCq/BSAVAALFw6mhEgQIAAgToCAmAdV08AZ3f1EsjsVq4kQIAAAQIpAgJgCuOKnXgC6Alg/VVmBAIECBAgMEJAAByBVXipACgAFi4dzQgQIECAQB0BAbCO66m9CoACYP1VZgQCBAgQIDBCQAAcgVV4qQAoABYuHc0IECBAgEAdAQGwjqsngLO7eglkditXEiBAgACBFAEBMIVxxU48AfQEsP4qMwIBAgQIEBghIACOwCq8VAAUAAuXjmYECBAgQKCOgABYx/XUXgVAAbD+KjMCAQIECBAYISAAjsAqvFQAFAALl45mBAgQIECgjoAAWMfVE8DZXb0EMruVKwkQIECAQIqAAJjCuGInngB6Alh/lRmBAAECBAiMEBAAR2AVXioACoCFS0czAgQIECBQR0AArON6aq8CoABYf5UZgQABAgQIjBAQAEdgFV4qAAqAhUtHMwIECBAgUEdAAKzj6gng7K5eApndypUECBAgQCBFQABMYVyxE08APQGsv8qMQIAAAQIERggIgCOwCi8VAAXAwqWjGQECBAgQqCMgANZxPbVXAVAArL/KjECAAAECBEYICIAjsAovFQAFwMKloxkBAgQIEKgjIADWcfUEcHZXL4HMbuVKAgQIECCQIiAApjCu2IkngJ4A1l9lRiBAgAABAiMEBMARWIWXCoACYOHS0YwAAQIECNQREADruJ7aqwAoANZfZUYgQIAAAQIjBATAEViFlwqAAmDh0tGMAAECBAjUERAA67h6Aji7q5dAZrdyJQECBAgQSBEQAFMYV+zEE0BPAOuvMiMQIECAAIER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',
             alt: 'Icon'
-          }
-        },
-        {
-          tagName: 'span',
-          attributes: { class: 'label' },
-          content: 'Button'
+          },
+          draggable: false,
+          selectable: true
         }
       ]
     },
@@ -11443,19 +11691,11 @@ model.on('load', () => {
       {
         id: 'selectImage',
         name: 'selectImage',
-        label: 'File icon',
+        label: 'Image',
         type: 'select-icon',
         changeProp: true,
         value:
-          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4='
-      },
-      {
-        id: 'label',
-        name: 'label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Button'
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAKACAYAAAAMzckjAAAAAXNSR0IArs4c6QAAIABJREFUeF7t3Q/YplddH/jfJJPJv5lJJjOZ/5M0kVCpcWVXWJbKKrpbpAVdBEELCApUoQIKCCpagV5WWwW1RanKn61a6IIFWv9dFStiV5YV3S7VuGKwJJNJJpNkJpkkTCaZ/JnNPU68hjTzznOf53fu87zP+bzXlctcl/c5534+5/xyvtzve59nTfghQIAAAQIECBDoSmBNV5/WhyVAgAABAgQIEAgB0CIgQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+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71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACxFstP6AAAgAElEQVSV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTrorAg8ePx1/ee2/8xT33xH+99954MCL+5vnnxxPOPz8ed/75VcZcrZ1mbSAC4BevgL84ejSuPXo0Pn/vvXH0oYdOrL1hDX7pBRes1qXivhdQIKt+BUABsHR5C4ClctqlC3zu6NF43y23xN777ouD99//1/2vW7MmLlq7Nvace268dOvWeIKN+IRN1gYiAP7VUhvW3wduuy0+e/RoHHrU+tuwdm1cdd558fwtW+LLL7wwfe3rsD+BrPoVAAXA0uoRAEvltEsTuO+hh+K37rgjPnjbbXH7Aw+s2O8la9fG37/00vj6TZvivLPOSruH1dhR1gbSewC896GH4jduvz0+cujQF/0Pj8daE5vWro0Xb90af2/Tpjh7zZrVuGzc84IIZNWvACgAli5pAbBUTrsUgQeOH49fufXW+De33Taqv2+45JL49m3bYsPZZ49qt0wXZ20gPQfA4X98/Mz+/fHxw4djzH8MX7ZtW3zrpZcu03LyWSYWyKpfAVAALF26Y/6bd9oxet5ASuG1+yuBzxw5Ej90/fVx//HxS/EZmzbFP9yxIy7o9Elg1gbSa/0O4e+d+/fHxw4fHl2O56xZE2/cvTueftFFo9tqQGAQyKpfAVAALK2o8bvuY4zU6wZSiq7dXwkceuCB+P7rrosb7ruvmGTYgL9v9+4Y/k6wt5+sDaTH+h3C3z/fvz/+Y0H4e2Sd7Vi3Ln76yitj+LMEPwTGCmTVrwAoAI5de49cLwCWymk3t8DvHD4cP3njjXP387SNG+PNe/bE2s5CYNYG0lsAPHb8+Il19/t33jnX2hv+BvAV27bF87ZsmasfjfsUyKpfAVAALK0gAbBUTru5BX7xwIH4twcPzt3P0MEQAn9gz56ungRmbSA9BcDhTw3+6b598X/edVfKuhueQA//48MPgbECWfUrAAqAY9eeJ4ClYtqlCfyTffvmfgpz6s187UUXxffs2tXN3wRmbSC9BMDhhaMf27cv/iAp/A1r74rzzotfeNzj0mpCR/0IZNWvACgAllaNJ4ClctrNLfAje/fG/3333XP3c2oHw4sh37V9exdvB2dtID0EwOwnf4+sue3r1sUvP/7xqWtYZ30IZNWvACgAllaMAFgqp93cAj++b1/83px/h/VYN/HMTZviFdu3x8YlPyImawNZ9gA4vPDx9ptuSn3a/Mi6u+r88+PnvuRL5q4FHfQnkFW/AqAAWFo9AmCpnHZzC/zSrbfG+2+9de5+ThcC/8GSPwnM2kCWOQA+cs7f787xtu9KC/TvXHzxieNg/BAYK5BVvwKgADh27T1yvQBYKqfd3AKfvvvu+OG9e+fu53Qd/C8XX3zinMBlPSw6awNZ1gB44py/m2+Oj91xR5U1NpwF+OqdO+PvbtpUpX+dLrdAVv0KgAJgaaUIgKVy2s0tcPeDD8Zb9u6Na+65Z+6+TtfB3964Mb5/9+44fwkPi87aQJYxAGac83emRTm8APJTV1wRFy75nxqcycH/v0wgq34FQAGwbAXGqG8/Ou0Yy7iBlIJqN07gL48ejddfd10M38da6+dJ69fHWy+/fOmOiMnaQJatfrPO+VtpPQ7fPvMjl10W/8PDa8sPgRKBrPoVAAXAkvU3tPEEsFROuxSBIfZ9+ODBePeBAyn99fQkMGsDWaYAODz5e/PevfGnR45UXU+v2bkzhu+j9kOgVCCrfgVAAbB0DQqApXLapQkM57P98q23xv9x221pfT5WR1+1cWO8fteupfmbwKwNZFkC4HDUy3DO3ycTz/l7rHX04q1b44WXXtrdN89ULc4OO8+qXwFQACwtHwGwVE67VIEhBA7fDPJrhw5FvV8GRwzf3DC8GHLxEnx/a9YGsgwBsNY5f49e5EP4+5YtW+LcJfyb0tSC1tkZBbLqVwAUAM+42E5zgQBYKqddusCDx4/Hv7z55vjNO+6I4d9r/XzdxRefOCx60yoPgVkbyGoPgDXP+Tt1Db7o0kvj72/dunR/S1qrzvS7skBW/QqAAmBpraXssqt9AynF0y5fYHj693P798dvTRACX7l9+6p+Epi1gazm+q19zt8jK/xbL700XrJ1q1/75pd8tz1m1a8AKACWFpEAWCqnXTWBIQS+a//++I3bb6/66+CvueiieO3Onav2bwKzNpDVGgCH8Pcv9u+P36l0yPMjC/z5W7ac+GaZNdVWvI57FMiqXwFQACytHwGwVE67qgLDr4CHvwn86KFDVcd56saN8YO7d8d5q/BvurI2kNUYAKd68je86Tu88euHQLZAVv0KgAJg6doUAEvltKsuMLwY8q9uuSU+dPBg1bFW6zmBWRvIaguAQ/j7pzfeWP1t3+ds3nzib0XPXuPZX9UC7LTzrPoVAAXA0hISAEvltJtEYHi781cmOCLmyRs2xA/t2RPDAb+r5SdrA1lNAXAIf2+94Yb4f77wharT9LwtW+I7tm3zwkdV5b47z6pfAVAALK0kAbBUTrvJBIYQ+EsTPAkczgl83a5dsXGVfLVX1gayWgLgEP7ecsMN8Z8rh78XbNkSw3Evq/HPAiYrSgPNLZBVvwKgAFi6GAXAUjntJhWY8pzAV+7YEZesgiNisjaQ1RAAh/D3thtuiD+uHP6GFz6G8LeM3x09acEa7IwCWfUrAAqAZ1xsp7lAACyV025yganOCRzeDh6OiNl8zjmTf8YxA2ZtIIseAIfvif7Rffvi03ffPYZn9LXfvGXLiaNePPkbTadBgUBW/QqAAmDB8jvRRAAsldOuicBU5wQOIfBVC/4kMGsDWeQAePShh+Kf3Xhj/F+Vv95teOFjOOplnRc+mtR1j4Nm1a8AKACW1o8AWCqnXTOBqc4JfNrGjfE9O3fGRQv66+CsDWRRA+AQ/n7yxhvjDyqHv+Gol+HrAb3t26ykuxw4q34FQAGwtIAEwFI57ZoKTHVO4FM2bIgf2L07LlzAF0OyNpBFDIDDr31//MYb41OVw9+zT57z56CXpuXc5eBZ9SsACoClBSQAlspp11xgqnMCv3L9+viRyy5buBcDsjaQRQuAwwsf/3jfvvijyn/z55y/5iXc9Q1k1a8AKACWFpIAWCqn3UIITHVO4BAC37xnz0J9bVzWBrJIAXCqc/6GFz6+3Tl/C1HDvd5EVv0KgAJgaQ0JgKVy2i2MwCPnBP7qwYM5bzWd5pM9dcOG+N5du2LTgvxNYNYGsigB0Dl/C1NSbmQCgaz6FQAFwNLlKgCWymm3UAJTnRP41SffDt68ACEwawNZhADonL+FKic3M4FAVv0KgAJg6XIVAEvltFs4gd7OCczaQFoHwKnO+Ru+3u2lzvlbuLrt9Yay6lcAFABLa0gALJXTbiEFejonMGsDaRkA7zl51MsnK7/t65y/hSzXrm8qq34FQAGwtJAEwFI57RZWoJdzArM2kFYBcAh/P75vX/xh5bd9nfO3sKXa9Y1l1a8AKACWFpIAWCqn3UILTHpO4J49ceFZZ03ukbWBtAiAQ/j70Qm+23cIf6/euTOc8zf58jTgGQSy6lcAFABLi00ALJXTbuEFlv2cwKwNZOoAOHzDx1tvuCH+3y98oeoa+qbNm+M7t2/3DR9VlXVeKpBVvwKgAFi6BgXAUjntVoXAVOcEPmn9+vjBic8JzNpApgyAQ/h7y9698ZkjR6quH+f8VeXVeYJAVv0KgAJg6XIUAEvltFs1AkMI/Fe33BL/tvY5gRs3xmt37IjN55wziU3WBjJVABzC34/s3Rv/pXL4e8GWLfFib/tOsgYNUi6QVb8CoABYugoFwFI57VaVwFTnBP5PGzac+JuzrROEwKwNZIoAONWTvyH8vWjr1oX72r5VVSxudhKBrPoVAAXA0gUrAJbKabfqBIYXQ951883xW3fcEcO/1/r52xs3xqt27IhtlUNg1gZSOwAOL3z84xtuiP9c+W/+nPNXa0Xrt4ZAVv0KgAJg6fpM2QVrbyClH047Ao8WmOqcwOFJ4Gt27oxLK4bArA2kZv0eOXnUy6crH/XinD+1vtoEsupXABQAS9e+AFgqp92qFThxTuDNN8evHzpU9buDn7xhQ7xh1664pNLXxmVtILUC4JTn/H33jh1x1hqHvazaouzwxrPqVwAUAEvLRwAsldNuVQsMvwJ+94ED8ZFDh6p+jq+48ML4R5ddFhvPPjt9nKwNpEYAdM5f+nTrcMkEsupXABQAS0tDACyV027VC0x1TuCXX3hhvPWyy2JDcgjM2kCyA6Bz/lZ9afgAEwhk1a8AKACWLlcBsFROu6UQmOqcwCEE/vCePbEp8dfBWRtIZgC89+RRL875W4ry8CEqCmTVrwAoAJYuUwGwVE67pRGY6pzAr1y//sTfBG5JejEkawPJCoBTHfXy/C1b4tuc87c09dfrB8mqXwFQACytIQGwVE67pRIYfh184oiY22+P4SWRWj9POXlOYMYRMVkbSEYAPPLggye+3m2KQ56d81drdep3SoGs+hUABcDSdSsAlsppt3QCQwh85/798bHDh1fFOYFZG8i8AfALDz4YP7R3b/z5PfdUXRPO+avKq/OJBbLqVwAUAEuXrgBYKqfdUgoMbwcPIfA/HD4cD1U8LDrjnMCsDWSeADiEv7fccEP8aeWvdxvO+fsH27fHOY56Wcq66/FDZdWvACgAltaPAFgqp93SCgwh8GdP/jo4pUBOI/Xk4W8Cd+8uPicwawMpDYBD+HvbBL/2ffYll8SrnfO3tPXW6wfLql8BUAAsraGU/a10Aym9ae0I1BYYfh388zffHL92++1Vh5rnnMCsDaSkfofw98N798b/V/nXvt8whL+dO8MRz1WXoc4bCGTVrwAoAJYuXwGwVE67pRcY3g5+z4ED8dHKh0WXnhOYtYGMDYDD17v94HXXxWePHq26Br5p8+b4zu3b42y/9q3qrPM2Aln1KwAKgKUrWAAsldOuC4Fjx4/H/37LLfHhgwerft6ScwKzNpAxAXD4ho/vv+66+IvK4e+bt2yJb9+6NdaddVZVd50TaCWQVb8CoABYuoYFwFI57boRGELg8CTw31f+7uDh18Fv2r07Lp3xnMCsDWTWADgc9fID119fPfwN5/y9eOvWOF/466bGevygWfUrAAqApfUjAJbKadeVwPDr4H85wTmBT1q/Pl67c2dsX7fujL5ZG8gsAXCq8PeCLVvCOX9nnHoXLIFAVv0KgAJgaTkIgKVy2nUnMNU5gf/jcFj0jh1nDIFZG8iZAqBz/rpb6j7wBAJZ9SsACoCly1UALJXTrkuBqc4JHI6I+Z5du2LrCr8OztpAVgqAQ/gbvuHjTyqf8/e/nXzhwzl/XZZVlx86q34FQAGwtIAEwFI57boVmOqcwCdeeGH8wJ49pz0nMGsDOV0AnPScv507w+se3ZZUlx88q34FQAGwtIAEwFI57boWmOqcwCdccEH86OWXx4azz/5vvLM2kMcKgFOd8/fMTZvidbt2Oeev62rq88Nn1a8AKACWVpAAWCqnXfcCw9vB7ztwID5S+ZzALz3//Pgnf+Nv/DchMGsDeXQAHF74+MHrr69+zt9wyPOrduyItc75676WegTIql8BUAAsrR8BsFROOwIRMVUIHJ4EvuWyy77o18FZG8ipAXCqc/6G7/Z9+bZtca6jXtRRpwJZ9SsACoClJSQAlsppR+CkwJTnBL5x9+6/fjEkawN5JABOddTLczdvjpdu2+acPxXUtUBW/QqAAmBpIQmApXLaEThFoMU5gVkbyBAApwx/L9m2LS7w5E/9dC6QVb8CoABYWkoCYKmcdgQeJfDIETG/ffhwDP9e6+eRcwJfcu21KUN85AlPiDfv3RufveeelP5O18lw1Mvwa9/zhL+qzjpfHQICYP15WlN/iFU9QsoudaaDZFe1kJsnMEJgCH7/Yv/+GELgQxVD4JM3bIg/uvvuEXd2+kv/uwsvrH7O39/btCm+e+fOcM5fypTpZAkEBMD6kygArmwsANZfg0boTGCqcwJXC+szNm2K1+/a5Zy/1TJh7nMSAQGwPrMAKADWX2VGIPAogRPnBB44EL9W+YiYRYd3zt+iz5D7ayUgANaXFwAFwPqrzAgEHkNgeDHkvROcE7io+M75W9SZcV+LICAA1p8FAVAArL/KjEDgNAJTnRO4aBPgnL9FmxH3s2gCAmD9GREABcD6q8wIBFYQGELgu0/+Ojjlj24XXNs5fws+QW5vIQQEwPrTIAAKgPVXmREInEFgqnMCW0/EN5085Nk5f61nwviLLiAA1p8hAVAArL/KjEBgBoGpzgmc4VaqXOKcvyqsOl1SAQGw/sQKgAJg/VVmBAIzCkx1TuCMt5N22d/dtCle7Zy/NE8dLb+AAFh/jgVAAbD+KjMCgRECy3ZO4LMvueRE+DtrhIFLCfQuIADWXwECoABYf5UZgcBIgeFvAn/xwIH496v8nMCvP3nIs//QjlwALu9eQACsvwT8d0kArL/KjECgQGAIge+75Zb48MGDBa3bN/nGSy6JV+7YEWvX+M9s+9lwB6tNQACsP2P+yyQA1l9lRiBQKDAcETMcFv3RVfYkcHjb92XbtsW5Z/nFb+HUa9a5gABYfwEIgAJg/VVmBAJzCAwh8J3798dv33HHHL1M19Q5f9NZG2l5BQTA+nMrAAqA9VeZEQjMKTCEwJ+56ab43cOHY5EPi3bO35wTrTmBkwICYP2lIAAKgPVXmREIJAgMfxP4UzfdFL93+HA8lNBfdhfD277fuX17nOfXvtm0+utQQACsP+kCoABYf5UZgUCSwAPHj8fbT4bARXoSOJzz9w937PA3f0nzrBsCAmD9NSAACoD1V5kRCCQKDE8Cf/qmm+I/Hj6c2Gt5V884edSL1z3KDbUk8GgBAbD+mhAABcD6q8wIBJIFFuXFkGdu2hSv27Ur/Ic0eYJ1172AAFh/CfjvlgBYf5UZgUAFgfseeih+/sCB+M3bb6/Q+5m7dM7fmY1cQaBUQAAslZu9nQAoAM6+WlxJYMEEWoVA5/wt2EJwO0snIADWn1IBUACsv8qMQKCiwBAC33nzzfGxic4JHM75e8m2bXGBt30rzqquexcQAOuvAAFQAKy/yoxAoLLAVOcEOuev8kTqnsBJAQGw/lIQAAXA+qvMCAQmEKh9TuA3bt4cr9i2zTl/E8ylIQgIgPXXgAAoANZfZUYgMJHAcE7gO266KT6e/I0hwzl/r965M85Z4z+ZE02lYToXEADrLwD/NRMA668yIxCYUCD7nMDhnL83OOplwhk0FIEIAbD+KhAABcD6q8wIBCYWGP4m8Gf374//MOeLIc75m3jiDEfgpIAAWH8pCIACYP1VZgQCDQSGt4OHXwd/4s47i0b/+osvjtfu2uXXvkV6GhGYT0AAnM9vltYCoAA4yzpxDYFVKTCEwB/euzf+y5Ejo+7/KRs2xA/t2eOFj1FqLiaQJyAA5lmericBUACsv8qMQKChwPBiyAduuy0+eNttMfx94Eo/Z69ZE8M5f9+xbVus9cJHw1kzdO8CAmD9FSAACoD1V5kRCCyAwN777osf37cvDhw7Fvc+9FA8dPKezoqI888+Oy5duzbeuHt3XHX++Qtwt26BQN8CAmD9+RcABcD6q8wIBBZI4PADD8R/vffe+NzRozE8HXzCBRfEjnXrYue6dQt0l26FQN8CAmD9+RcABcD6q8wIBAgQIEBghIAAOAKr8FIBUAAsXDqaESBAgACBOgICYB3XU3sVAAXA+qvMCAQIECBAYISAADgCq/BSAVAALFw6mhEgQIAAgToCAmAdV08AZ3dd+cyIGfv52NVXz3ilywgQIECAAAEBsP4a8ATQE8D6q8wIBAgQIEBghIAAOAKr8FIBUAAsXDqaESBAgACBOgICYB3XU3sVAAXA+qvMCAQIECBAYISAADgCq/BSAVAALFw6mhEgQIAAgToCAmAdV08AZ3f1EsjsVq4kQIAAAQIpAgJgCuOKnXgC6Alg/VVmBAIECBAgMEJAAByBVXipACgAFi4dzQgQIECAQB0BAbCO66m9CoACYP1VZgQCBAgQIDBCQAAcgVV4qQAoABYuHc0IECBAgEAdAQGwjqsngLO7eglkditXEiBAgACBFAEBMIVxxU48AfQEsP4qMwIBAgQIEBghIACOwCq8VAAUAAuXjmYECBAgQKCOgABYx/XUXgVAAbD+KjMCAQIECBAYISAAjsAqvFQAFAALl45mBAgQIECgjoAAWMfVE8DZXb0EMruVKwkQIECAQIqAAJjCuGInngB6Alh/lRmBAAECBAiMEBAAR2AVXioACoCFS0czAgQIECBQR0AArON6aq8CoABYf5UZgQABAgQIjBAQAEdgFV4qAAqAhUtHMwIECBAgUEdAAKzj6gng7K5eApndypUECBAgQCBFQABMYVyxE08APQGsv8qMQIAAAQIERggIgCOwCi8VAAXAwqWjGQECBAgQqCMgANZxPbVXAVAArL/KjECAAAECBEYICIAjsAovFQAFwMKloxkBAgQIEKgjIADWcfUEcHZXL4HMbuVKAgQIECCQIiAApjCu2IkngJ4A1l9lRiBAgAABAiMEBMARWIWXCoACYOHS0YwAAQIECNQREADruJ7aqwAoANZfZUYgQIAAAQIjBATAEViFlwqAAmDh0tGMAAECBAjUERAA67h6Aji7q5dAZrdyJQECBAgQSBEQAFMYV+zEE0BPAOuvMiMQIECAAIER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'
       },
       {
         id: 'bgColor',
@@ -11466,29 +11706,29 @@ model.on('load', () => {
         value: '#3182ce'
       },
       {
-        id: 'textColor',
-        name: 'textColor',
-        label: 'Text/Icon Color',
+        id: 'borderColor',
+        name: 'borderColor',
+        label: 'Border Color',
         type: 'color',
         changeProp: true,
-        value: '#ffffff'
+        value: 'transparent'
       }
     ],
     styles: `
     .button-icon {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background-color: var(--bg-color, #3182ce);
+      justify-content: center;
+      background-color: var(--bg-color, transparent);
       color: var(--text-color, #ffffff);
-      border: none;
+      border: '20px solid var(--border-color, transparent)';
+      border-color:transparent;
       border-radius: 6px;
-      height: var(--button-height, 40px);
-      padding: 0 16px;
-      font-size: 14px;
-      font-weight: 500;
+      width: 128px;
+      height: 113px;
       cursor: pointer;
       transition: all 0.2s;
+      padding:0;
     }
     .button-icon:hover {
       filter: brightness(1.1);
@@ -11499,16 +11739,9 @@ model.on('load', () => {
     }
     .icon-element {
       display: inline-block;
-      width: var(--image-width, 24px);
-      height: var(--image-height, 24px);
-      min-width: var(--image-min-width, 10px);
-      min-height: var(--image-min-height, 10px);
-      max-width: var(--image-max-width, 40px);
-      max-height: var(--image-max-height, 40px);
+      width: 100%;
+      height: 100%;
       object-fit: contain;
-    }
-    .label {
-      line-height: 1;
     }
   `,
     script: `
@@ -11521,12 +11754,9 @@ model.on('load', () => {
       const buttonEl = model.getEl();
       try {
         const imgEl = buttonEl.querySelector('.icon-element');
-        const labelEl = buttonEl.querySelector('.label');
         const selectImageTrait = model.getTrait('selectImage');
-        const labelTrait = model.getTrait('label');
         const bgColorTrait = model.getTrait('bgColor');
-        const textColorTrait = model.getTrait('textColor');
-        const sizeTrait = model.getTrait('size');
+        const borderColorTrait = model.getTrait('borderColor');
         if (imgEl && selectImageTrait && selectImageTrait.getValue()) {
           const src = selectImageTrait.getValue();
           if (typeof src === 'string' && src.startsWith('data:image')) {
@@ -11536,24 +11766,16 @@ model.on('load', () => {
             console.error('Invalid image source:', src);
           }
         }
-        if (labelEl && labelTrait) {
-          labelEl.textContent = labelTrait.getValue() || 'Button';
-        }
         if (bgColorTrait) {
-          buttonEl.style.setProperty('--bg-color', bgColorTrait.getValue() || '#3182ce');
+          buttonEl.style.setProperty('--bg-color', bgColorTrait.getValue() || 'transparent');
         }
         if (textColorTrait) {
-          buttonEl.style.setProperty('--text-color', textColorTrait.getValue() || '#ffffff');
-        }
-        if (sizeTrait) {
-          buttonEl.style.setProperty('--button-height', \`\${sizeTrait.getValue() || 40}px\`);
+          buttonEl.style.setProperty('--border-color', borderColorTrait.getValue() || 'transparent');
         }
         console.log('Button Icon updated:', {
           src: selectImageTrait?.getValue(),
-          label: labelTrait?.getValue(),
           bgColor: bgColorTrait?.getValue(),
-          textColor: textColorTrait?.getValue(),
-          size: sizeTrait?.getValue()
+          borderColor: borderColorTrait?.getValue()
         });
       } catch (e) {
         console.error('Error updating button icon:', e);
@@ -11579,55 +11801,55 @@ model.on('load', () => {
             {
               id: 'width',
               name: 'Width',
-              property: '--image-width',
+              property: 'width',
               type: 'number',
-              units: ['px'],
-              default: '24',
+              units: ['px', '%', 'vw'],
+              default: '100%',
               selector: '.icon-element'
             },
             {
               id: 'height',
               name: 'Height',
-              property: '--image-height',
+              property: 'height',
               type: 'number',
-              units: ['px'],
-              default: '24',
+              units: ['px', '%', 'vh'],
+              default: '100%',
               selector: '.icon-element'
             },
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: '--image-min-width',
+              property: 'min-width',
               type: 'number',
-              units: ['px'],
+              units: ['px', '%', 'vh'],
               default: '10',
               selector: '.icon-element'
             },
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: '--image-min-height',
+              property: 'min-height',
               type: 'number',
-              units: ['px'],
+              units: ['px', '%', 'vh'],
               default: '10',
               selector: '.icon-element'
             },
             {
               id: 'max-width',
               name: 'Max-Width',
-              property: '--image-max-width',
+              property: 'max-width',
               type: 'number',
-              units: ['px'],
-              default: '40',
+              units: ['px', '%', 'vh'],
+              default: '128',
               selector: '.icon-element'
             },
             {
               id: 'max-height',
               name: 'Max-Height',
-              property: '--image-max-height',
+              property: 'max-height',
               type: 'number',
-              units: ['px'],
-              default: '40',
+              units: ['px', '%', 'vh'],
+              default: '113',
               selector: '.icon-element'
             }
           ]
@@ -11666,15 +11888,15 @@ model.on('load', () => {
     ],
     styles: `
     .iframe-content {
-      width: var(--iframe-width, 100%);
-      height: var(--iframe-height, 400px);
-      min-width: var(--iframe-min-width, auto);
-      min-height: var(--iframe-min-height, auto);
-      max-width: var(--iframe-max-width, none);
-      max-height: var(--iframe-max-height, none);
+      width: var(--width, 100%);
+      height: var(--height, 400px);
+      min-width: var(--min-width, auto);
+      min-height: var(--min-height, auto);
+      max-width: var(--max-width, none);
+      max-height: var(--max-height, none);
       background: #FFFFFF26;
-      border: var(--iframe-border-width, 2px) solid var(--iframe-border-color, #e2e8f0);
-      border-radius: var(--iframe-border-radius, 4px);
+      border: var(--border-width, 2px) solid var(--border-color, #e2e8f0);
+      border-radius: var(--border-radius, 4px);
       transition: all 0.2s;
       display: block;
       margin: 0 auto;
@@ -11730,7 +11952,7 @@ model.on('load', () => {
             {
               id: 'width',
               name: 'Width',
-              property: '--iframe-width',
+              property: 'width',
               type: 'number',
               units: ['px', '%'],
               default: '100%',
@@ -11739,7 +11961,7 @@ model.on('load', () => {
             {
               id: 'height',
               name: 'Height',
-              property: '--iframe-height',
+              property: 'height',
               type: 'number',
               units: ['px'],
               default: 400,
@@ -11748,7 +11970,7 @@ model.on('load', () => {
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: '--iframe-min-width',
+              property: 'min-width',
               type: 'number',
               units: ['px', '%'],
               default: 'auto',
@@ -11757,7 +11979,7 @@ model.on('load', () => {
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: '--iframe-min-height',
+              property: 'min-height',
               type: 'number',
               units: ['px'],
               default: 'auto',
@@ -11766,7 +11988,7 @@ model.on('load', () => {
             {
               id: 'max-width',
               name: 'Max-Width',
-              property: '--iframe-max-width',
+              property: 'max-width',
               type: 'number',
               units: ['px', '%'],
               default: 'none',
@@ -11775,7 +11997,7 @@ model.on('load', () => {
             {
               id: 'max-height',
               name: 'Max-Height',
-              property: '--iframe-max-height',
+              property: 'max-height',
               type: 'number',
               units: ['px'],
               default: 'none',
@@ -11790,82 +12012,62 @@ model.on('load', () => {
     id: 'drag-element',
     type: 'drag-element',
     label: 'Drag Element',
-    category: 'Interactive',
+    category: 'Basic',
     content: {
       tagName: 'div',
-      attributes: { class: 'drag-element-wrapper' },
+      attributes: { class: 'drag-element', draggable: 'true' },
       components: [
         {
-          tagName: 'div',
-          attributes: { class: 'drag-element', draggable: 'true' },
-          content: 'Drag Me'
+          tagName: 'img',
+          attributes: {
+            class: 'icon-element',
+            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
+            alt: 'Drag Icon'
+          },
+          draggable: false
         }
       ]
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M14 6H16V8H21C21.2652 8 21.5196 8.10536 21.7071 8.29289C21.8946 8.48043 22 8.73478 22 9V16.5L16 13L16.036 21.062L18.259 18.912L20.041 22H9C8.73478 22 8.48043 21.8946 8.29289 21.7071C8.10536 21.5196 8 21.2652 8 21V16H6V14H8V9C8 8.73478 8.10536 8.48043 8.29289 8.29289C8.48043 8.10536 8.73478 8 9 8H14V6ZM22 17.338V21C22.0001 21.1042 21.9839 21.2078 21.952 21.307L19.992 17.913L22 17.338ZM4 14V16H2V14H4ZM4 10V12H2V10H4ZM4 6V8H2V6H4ZM4 2V4H2V2H4ZM8 2V4H6V2H8ZM12 2V4H10V2H12ZM16 2V4H14V2H16Z" fill="white"/>
-</svg>
-`,
+  <path d="M14 6H16V8H21C21.2652 8 21.5196 8.10536 21.7071 8.29289C21.8946 8.48043 22 8.73478 22 9V16.5L16 13L16.036 21.062L18.259 18.912L20.041 22H9C8.73478 22 8.48043 21.8946 8.29289 21.7071C8.10536 21.5196 8 21.2652 8 21V16H6V14H8V9C8 8.73478 8.10536 8.48043 8.29289 8.29289C8.48043 8.10536 8.73478 8 9 8H14V6ZM22 17.338V21C22.0001 21.1042 21.9839 21.2078 21.952 21.307L19.992 17.913L22 17.338ZM4 14V16H2V14H4ZM4 10V12H2V10H4ZM4 6V8H2V6H4ZM4 2V4H2V2H4ZM8 2V4H6V2H8ZM12 2V4H10V2H12ZM16 2V4H14V2H16Z" fill="white"/>
+  </svg>
+  `,
     traits: [
       {
-        id: 'content',
-        name: 'content',
-        label: 'Content',
-        type: 'text',
+        id: 'selectImage',
+        name: 'selectImage',
+        label: 'Dragging Element',
+        type: 'select-icon',
         changeProp: true,
-        value: 'Drag Me'
-      },
-      {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
-        changeProp: true,
-        value: '#e2e8f0'
-      },
-      {
-        id: 'size',
-        name: 'size',
-        label: 'Size (px)',
-        type: 'number',
-        changeProp: true,
-        min: 50,
-        value: 100
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#3182ce'
+        value:
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4='
       }
     ],
     styles: `
-    .drag-element-wrapper {
-      max-width: 300px;
-      padding: 16px;
-      background-color: #f7fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 4px;
-      text-align: center;
-    }
     .drag-element {
-      background-color: var(--bg-color, #e2e8f0);
-      border: 2px solid var(--border-color, #3182ce);
-      border-radius: 4px;
-      width: var(--size, 100px);
-      height: var(--size, 100px);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 128px;
+      height: 113px;
       cursor: move;
       transition: all 0.2s;
-      user-select: none;
     }
-    .drag-element:hover {
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    .drag-element.dragging {
+      opacity: 0.5;
+    }
+    .drag-element.drag-ghost {
+      transform: scale(1.1);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+      background-color: #f0f0f0;
+    }
+    .icon-element {
+      display: inline-block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
   `,
     script: `
@@ -11875,37 +12077,59 @@ model.on('load', () => {
         console.error('No model or wrapper element');
         return;
       }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
+      const dragEl = model.getEl();
       try {
-        const dragEl = wrapper.querySelector('.drag-element');
-        if (dragEl) {
-          const content = traits.find(t => t.getName() === 'content')?.getValue() || 'Drag Me';
-          const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#e2e8f0';
-          const size = traits.find(t => t.getName() === 'size')?.getValue() || 100;
-          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#3182ce';
-          dragEl.textContent = content;
-          dragEl.style.setProperty('--bg-color', bgColor);
-          dragEl.style.setProperty('--size', \`\${size}px\`);
-          dragEl.style.setProperty('--border-color', borderColor);
-          dragEl.setAttribute('draggable', 'true');
-          dragEl.addEventListener('dragstart', (e) => {
-            e.dataTransfer.setData('text/plain', model.cid);
-            console.log('Drag started:', model.cid);
-          });
-          console.log('Drag Element updated:', { content, bgColor, size, borderColor });
-        } else {
-          console.error('No .drag-element found');
+        const imgEl = dragEl.querySelector('.icon-element');
+        const selectImageTrait = model.getTrait('selectImage');
+        if (imgEl && selectImageTrait && selectImageTrait.getValue()) {
+          const src = selectImageTrait.getValue();
+          if (typeof src === 'string' && src.startsWith('data:image')) {
+            imgEl.src = src;
+            console.log('Image updated with data URL:', src);
+          } else {
+            console.error('Invalid image source:', src);
+          }
         }
+        console.log('Drag Element updated:', {
+          src: selectImageTrait?.getValue()
+        });
       } catch (e) {
         console.error('Error updating drag element:', e);
       }
     }
+
+    function handleDragStart(event, model) {
+      const dragEl = model.getEl();
+      dragEl.classList.add('dragging');
+
+      const ghostEl = dragEl.cloneNode(true);
+      ghostEl.classList.add('drag-ghost');
+      ghostEl.style.position = 'absolute';
+      ghostEl.style.top = '-9999px';
+      document.body.appendChild(ghostEl);
+
+      event.dataTransfer.setDragImage(ghostEl, 64, 56.5);
+      event.dataTransfer.setData('text/plain', model.getId());
+
+      setTimeout(() => {
+        document.body.removeChild(ghostEl);
+      }, 0);
+    }
+
+    function handleDragEnd(event, model) {
+      const dragEl = model.getEl();
+      dragEl.classList.remove('dragging');
+    }
+
     if (model && model.getEl()) {
       updateDragElement(model);
+      const dragEl = model.getEl();
+      dragEl.addEventListener('dragstart', (event) => handleDragStart(event, model));
+      dragEl.addEventListener('dragend', (event) => handleDragEnd(event, model));
     } else {
       console.error('Model or element not available');
     }
+
     model.on('change', () => {
       console.log('Model changed:', model.changed);
       updateDragElement(model);
@@ -11917,144 +12141,91 @@ model.on('load', () => {
     id: 'drag-area',
     type: 'drag-area',
     label: 'Drag Area',
-    category: 'Interactive',
+    category: 'Basic',
     content: {
       tagName: 'div',
-      attributes: { class: 'drag-area-wrapper' },
-      components: [
-        {
-          tagName: 'div',
-          attributes: { class: 'drag-area' },
-          content: 'Drop Here'
-        }
-      ]
+      attributes: { class: 'drag-area', droppable: 'true' },
+      components: []
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M16.0275 12.8199L24 17.5539L20.5964 18.5446L23.0292 22.8346L21.0464 24L18.6136 19.7112L16.0687 22.2169L16.0275 12.8199ZM13.7378 2.33089H16.0275V6.99267H21.7516C22.0552 6.99267 22.3464 7.11545 22.5611 7.33402C22.7758 7.55258 22.8964 7.84902 22.8964 8.15811V12.8199H20.6068V9.32356H9.15856V20.978H13.7378V23.3089H8.01374C7.71011 23.3089 7.41892 23.1861 7.20423 22.9675C6.98953 22.749 6.86892 22.4525 6.86892 22.1434V16.3162H4.57928V13.9853L5.60962 11.8875L6.86892 8.15811C6.86892 7.84902 6.98953 7.55258 7.20423 7.33402C7.41892 7.11545 13.4342 2.33089 13.7378 2.33089ZM4.57928 13.9853V16.3162H0V13.9853H4.57928ZM6.86892 9.32356L4.57928 13.9853H0V9.32356H6.86892ZM2.28964 2.33089H13.7378L6.86892 9.32356H0V2.33089H2.28964ZM4.57928 0V2.33089H0V0H4.57928ZM9.15856 0V2.33089H4.57928V0H9.15856ZM13.7378 0V2.33089H9.15856V0H13.7378ZM16.0275 0V2.33089H13.7378V0H16.0275Z" fill="white"/>
-</svg>
-`,
-    traits: [
-      {
-        id: 'width',
-        name: 'width',
-        label: 'Width (px)',
-        type: 'number',
-        changeProp: true,
-        min: 200,
-        value: 400
-      },
-      {
-        id: 'height',
-        name: 'height',
-        label: 'Height (px)',
-        type: 'number',
-        changeProp: true,
-        min: 200,
-        value: 300
-      },
-      {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
-        changeProp: true,
-        value: '#f7fafc'
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#d1d5db'
-      }
-    ],
+  <path d="M16.0275 12.8199L24 17.5539L20.5964 18.5446L23.0292 22.8346L21.0464 24L18.6136 19.7112L16.0687 22.2169L16.0275 12.8199ZM13.7378 2.33089H16.0275V6.99267H21.7516C22.0552 6.99267 22.3464 7.11545 22.5611 7.33402C22.7758 7.55258 22.8964 7.84902 22.8964 8.15811V12.8199H20.6068V9.32356H9.15856V20.978H13.7378V23.3089H8.01374C7.71011 23.3089 7.41892 23.1861 7.20423 22.9675C6.98953 22.749 6.86892 22.4525 6.86892 22.1434V16.3162H4.57928V13.9853L5.60962 11.8875L6.86892 8.15811C6.86892 7.84902 6.98953 7.55258 7.20423 7.33402C7.41892 7.11545 13.4342 2.33089 13.7378 2.33089ZM4.57928 13.9853V16.3162H0V13.9853H4.57928ZM6.86892 9.32356L4.57928 13.9853H0V9.32356H6.86892ZM2.28964 2.33089H13.7378L6.86892 9.32356H0V2.33089H2.28964ZM4.57928 0V2.33089H0V0H4.57928ZM9.15856 0V2.33089H4.57928V0H9.15856ZM13.7378 0V2.33089H9.15856V0H13.7378ZM16.0275 0V2.33089H13.7378V0H16.0275Z" fill="white"/>
+  </svg>
+  `,
+    traits: [],
     styles: `
-    .drag-area-wrapper {
-      max-width: 600px;
-      padding: 16px;
-      background-color: #f7fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 4px;
-      text-align: center;
-    }
     .drag-area {
-      width: var(--area-width, 400px);
-      height: var(--area-height, 300px);
-      background-color: var(--bg-color, #f7fafc);
-      border: 2px dashed var(--border-color, #d1d5db);
+      width: 100%;
+      height: 100%;
+      min-height: 200px;
+      background-color: transparent;
+      border: 2px solid #e0e0e0;
       border-radius: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: all 0.2s;
-      position: relative;
     }
     .drag-area.drag-over {
-      background-color: #edf2f7;
-      border-color: #3182ce;
+      border: 2px dashed #3182ce;
+      background-color: rgba(49, 130, 206, 0.1);
     }
   `,
     script: `
-    function updateDragArea(model) {
-      console.log('updateDragArea called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
-        return;
-      }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
-      try {
-        const areaEl = wrapper.querySelector('.drag-area');
-        if (areaEl) {
-          const width = traits.find(t => t.getName() === 'width')?.getValue() || 400;
-          const height = traits.find(t => t.getName() === 'height')?.getValue() || 300;
-          const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#f7fafc';
-          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#d1d5db';
-          areaEl.style.setProperty('--area-width', \`\${width}px\`);
-          areaEl.style.setProperty('--area-height', \`\${height}px\`);
-          areaEl.style.setProperty('--bg-color', bgColor);
-          areaEl.style.setProperty('--border-color', borderColor);
-          areaEl.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            areaEl.classList.add('drag-over');
-            console.log('Drag over');
-          });
-          areaEl.addEventListener('dragleave', () => {
-            areaEl.classList.remove('drag-over');
-            console.log('Drag leave');
-          });
-          areaEl.addEventListener('drop', (e) => {
-            e.preventDefault();
-            areaEl.classList.remove('drag-over');
-            const elementId = e.dataTransfer.getData('text/plain');
-            console.log('Dropped element ID:', elementId);
-            const element = document.querySelector(\'[data-gjs-cid="\${elementId}"]\');
-            if (element && !areaEl.contains(element)) {
-              areaEl.appendChild(element);
-              console.log('Element appended to drag area');
+    function handleDragOver(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.target.classList.add('drag-over');
+    }
+
+    function handleDragEnter(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.target.classList.add('drag-over');
+    }
+
+    function handleDragLeave(event) {
+      event.target.classList.remove('drag-over');
+    }
+
+    function handleDrop(event, model) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.target.classList.remove('drag-over');
+      
+      const componentId = event.dataTransfer.getData('text/plain');
+      console.log('Dropped component ID:', componentId);
+      
+      // Предполагается, что редактор (например, GrapesJS) обрабатывает добавление компонента
+      if (model && componentId) {
+        try {
+          const editor = model.getEditor && model.getEditor();
+          if (editor) {
+            const component = editor.Components.getById(componentId);
+            if (component) {
+              model.append(component.clone());
+              console.log('Component added to drag area:', componentId);
             } else {
-              console.warn('Element not found or already in area');
+              console.error('Component not found:', componentId);
             }
-          });
-          console.log('Drag Area updated:', { width, height, bgColor, borderColor });
-        } else {
-          console.error('No .drag-area found');
+          } else {
+            console.error('Editor not available');
+          }
+        } catch (e) {
+          console.error('Error adding component:', e);
         }
-      } catch (e) {
-        console.error('Error updating drag area:', e);
       }
     }
+
     if (model && model.getEl()) {
-      updateDragArea(model);
+      const dragAreaEl = model.getEl();
+      dragAreaEl.addEventListener('dragover', handleDragOver);
+      dragAreaEl.addEventListener('dragenter', handleDragEnter);
+      dragAreaEl.addEventListener('dragleave', handleDragLeave);
+      dragAreaEl.addEventListener('drop', (event) => handleDrop(event, model));
     } else {
       console.error('Model or element not available');
     }
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateDragArea(model);
-    });
   `,
     styleConfig: { sectors: [] }
   },
@@ -12062,45 +12233,53 @@ model.on('load', () => {
     id: 'news',
     type: 'news',
     label: 'News',
-    category: 'Content',
+    category: 'Interactive',
     content: {
       tagName: 'div',
       attributes: { class: 'news-wrapper' },
       components: [
         {
+          tagName: 'h2',
+          attributes: { class: 'news-header' },
+          content: 'Scrollable medium',
+          droppable: false,
+          draggable: false,
+          selectable: true,
+          hidden: true
+        },
+        {
           tagName: 'div',
           attributes: { class: 'news-content' },
           components: [
-            {
-              type: 'news-item',
-              attributes: { class: 'news-item', 'data-news-index': '0' },
-              components: [
-                {
-                  tagName: 'h3',
-                  attributes: { class: 'news-title' },
-                  content: 'Breaking News',
-                  droppable: true,
-                  draggable: false
-                },
-                {
-                  tagName: 'img',
-                  attributes: {
-                    class: 'news-image',
-                    src: 'https://via.placeholder.com/600x200',
-                    alt: 'Breaking News'
+            ...Array(6)
+              .fill()
+              .map((_, i) => ({
+                type: 'news-item',
+                attributes: { class: 'news-item', 'data-item-index': `${i}` },
+                components: [
+                  {
+                    tagName: 'img',
+                    attributes: {
+                      src: 'https://via.placeholder.com/150',
+                      alt: `News ${i + 1}`
+                    },
+                    droppable: true,
+                    draggable: false
                   },
-                  droppable: true,
-                  draggable: false
-                },
-                {
-                  tagName: 'p',
-                  attributes: { class: 'news-content-text' },
-                  content: 'This is a sample news article.',
-                  droppable: true,
-                  draggable: false
-                }
-              ]
-            }
+                  {
+                    tagName: 'h3',
+                    content: `News ${i + 1}`,
+                    droppable: true,
+                    draggable: false
+                  },
+                  {
+                    tagName: 'p',
+                    content: 'Description',
+                    droppable: true,
+                    draggable: false
+                  }
+                ]
+              }))
           ],
           droppable: false,
           draggable: false,
@@ -12110,34 +12289,74 @@ model.on('load', () => {
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M21.2727 24H2.72727C2.00396 24 1.31026 23.7252 0.7988 23.2359C0.287337 22.7467 0 22.0832 0 21.3913V0.521739C0 0.383365 0.0574673 0.250659 0.15976 0.152814C0.262052 0.0549688 0.400791 0 0.545455 0H19.0909C19.2356 0 19.3743 0.0549688 19.4766 0.152814C19.5789 0.250659 19.6364 0.383365 19.6364 0.521739V7.82609H23.4545C23.5992 7.82609 23.7379 7.88106 23.8402 7.9789C23.9425 8.07675 24 8.20945 24 8.34783V21.3913C24 22.0832 23.7127 22.7467 23.2012 23.2359C22.6897 23.7252 21.996 24 21.2727 24ZM18.5455 21.3913V1.04348H1.09091V21.3913C1.09091 21.8064 1.26331 22.2045 1.57019 22.4981C1.87707 22.7916 2.29328 22.9565 2.72727 22.9565H19.1029C18.7432 22.5071 18.5474 21.9573 18.5455 21.3913ZM22.9091 8.86957H19.6364V21.3913C19.6364 21.8064 19.8088 22.2045 20.1156 22.4981C20.4225 22.7916 20.8387 22.9565 21.2727 22.9565C21.7067 22.9565 22.1229 22.7916 22.4298 22.4981C22.7367 22.2045 22.9091 21.8064 22.9091 21.3913V8.86957ZM2.72727 20.3478C2.72727 20.2095 2.78474 20.0767 2.88703 19.9789C2.98933 19.8811 3.12806 19.8261 3.27273 19.8261H8.18182C8.32648 19.8261 8.46522 19.8811 8.56751 19.9789C8.66981 20.0767 8.72727 20.2095 8.72727 20.3478C8.72727 20.4862 8.66981 20.6189 8.56751 20.7168C8.46522 20.8146 8.32648 20.8696 8.18182 20.8696H3.27273C3.12806 20.8696 2.98933 20.8146 2.88703 20.7168C2.78474 20.6189 2.72727 20.4862 2.72727 20.3478ZM5.27236 11.8513C5.2235 11.9011 5.16467 11.941 5.09937 11.9686C5.03407 11.9962 4.96364 12.011 4.89225 12.0121C4.82086 12.0132 4.74998 12.0005 4.6838 11.9749C4.61763 11.9492 4.55751 11.9111 4.50703 11.8628C4.45654 11.8146 4.41671 11.7571 4.38991 11.6938C4.36311 11.6305 4.34988 11.5627 4.35101 11.4944C4.35213 11.4261 4.36759 11.3587 4.39646 11.2963C4.42534 11.2338 4.46704 11.1775 4.51909 11.1308L7.74 8.04991C7.75471 8.0235 7.77206 7.99851 7.79182 7.9753C7.8976 7.88071 8.03701 7.82809 8.18182 7.82809C8.32663 7.82809 8.46603 7.88071 8.57182 7.9753C8.59139 7.99864 8.60873 8.02361 8.62364 8.04991L10.9091 10.236L12.1036 9.09339C12.1183 9.06698 12.1357 9.04199 12.1555 9.01878C12.2074 8.95721 12.2745 8.9089 12.3507 8.87816C12.4269 8.84741 12.5099 8.83519 12.5923 8.84258C12.6747 8.84997 12.7538 8.87673 12.8227 8.9205C12.8917 8.96426 12.9482 8.02366 12.9873 9.09339L15.1173 11.1308C15.1693 11.1775 15.211 11.2338 15.2399 11.2963C15.2688 11.3587 15.2842 11.4261 15.2854 11.4944C15.2865 11.5627 15.2733 11.6305 15.2465 11.6938C15.2196 11.7571 15.1798 11.8146 15.1293 11.8628C15.0789 11.9111 15.0187 11.9492 14.9526 11.9749C14.8864 12.0005 14.8155 12.0132 14.7441 12.0121C14.6727 12.011 14.6023 11.9962 14.537 11.9686C14.4717 11.941 14.4129 11.9011 14.364 11.8513L12.5455 10.1118L11.6624 10.9565L11.8445 11.1308C11.8966 11.1775 11.9383 11.2338 11.9672 11.2963C11.996 11.3587 12.0115 11.4261 12.0126 11.4944C12.0138 11.5627 12.0005 11.6305 11.9737 11.6938C11.9469 11.7571 11.9071 11.8146 11.8566 11.8628C11.8061 11.9111 11.746 11.9492 11.6798 11.9749C11.6137 12.0005 11.5428 12.0132 11.4714 12.0121C11.4 12.011 11.3296 11.9962 11.2643 11.9686C11.199 11.941 11.1401 11.9011 11.0913 11.8513L8.18182 9.06835L5.27236 11.8513ZM11.4545 14.6087H16.3636C16.5083 14.6087 16.647 14.6637 16.7493 14.7615C16.8516 14.8594 16.9091 14.9921 16.9091 15.1304C16.9091 15.2688 16.8516 15.4015 16.7493 15.4994C16.647 15.5972 16.5083 15.6522 16.3636 15.6522H11.4545C11.3099 15.6522 11.1711 15.5972 11.0689 15.4994C10.9666 15.4015 10.9091 15.2688 10.9091 15.1304C10.9091 14.9921 10.9666 14.8594 11.0689 14.7615C11.1711 14.6637 11.3099 14.6087 11.4545 14.6087ZM11.4545 17.2174H16.3636C16.5083 17.2174 16.647 17.2724 16.7493 17.3702C16.8516 17.4681 16.9091 17.6008 16.9091 17.7391C16.9091 17.8775 16.8516 18.0102 16.7493 18.1081C16.647 18.2059 16.5083 18.2609 16.3636 18.2609H11.4545C11.3099 18.2609 11.1711 18.2059 11.0689 18.1081C10.9666 18.0102 10.9091 17.8775 10.9091 17.7391C10.9091 17.6008 10.9666 17.4681 11.0689 17.3702C11.1711 17.2724 11.3099 17.2174 11.4545 17.2174ZM11.4545 19.8261H16.3636C16.5083 19.8261 16.647 19.8811 16.7493 19.9789C16.8516 20.0767 16.9091 20.2095 16.9091 20.3478C16.9091 20.4862 16.8516 20.6189 16.7493 20.7168C16.647 20.8146 16.5083 20.8696 16.3636 20.8696H11.4545C11.3099 20.8696 11.1711 20.8146 11.0689 20.7168C10.9666 20.6189 10.9091 20.4862 10.9091 20.3478C10.9091 20.2095 10.9666 20.0767 11.0689 19.9789C11.1711 19.8811 11.3099 19.8261 11.4545 19.8261ZM12 7.56522C12 7.72 11.952 7.87131 11.8621 8.00001C11.7722 8.12871 11.6444 8.22902 11.4949 8.28825C11.3454 8.34749 11.1809 8.36299 11.0222 8.33279C10.8635 8.30259 10.7177 8.22806 10.6033 8.1186C10.4889 8.00916 10.4109 7.86971 10.3794 7.7179C10.3478 7.56609 10.364 7.40873 10.4259 7.26573C10.4878 7.12272 10.5927 7.0005 10.7273 6.9145C10.8618 6.82851 11.02 6.78261 11.1818 6.78261C11.3988 6.78261 11.6069 6.86506 11.7604 7.01183C11.9138 7.1586 12 7.35766 12 7.56522ZM13.6364 4.69565H6C5.85534 4.69565 5.7166 4.64068 5.61431 4.54284C5.51201 4.44499 5.45455 4.31229 5.45455 4.17391C5.45455 4.03554 5.51201 3.90283 5.61431 3.80499C5.7166 3.70714 5.85534 3.65217 6 3.65217H13.6364C13.781 3.65217 13.9198 3.70714 14.0221 3.80499C14.1244 3.90283 14.1818 4.03554 14.1818 4.17391C14.1818 4.31229 14.1244 4.44499 14.0221 4.54284C13.9198 4.64068 13.781 4.69565 13.6364 4.69565ZM3.27273 17.2174H8.18182C8.32648 17.2174 8.46522 17.2724 8.56751 17.3702C8.66981 17.4681 8.72727 17.6008 8.72727 17.7391C8.72727 17.8775 8.66981 18.0102 8.56751 18.1081C8.46522 18.2059 8.32648 18.2609 8.18182 18.2609H3.27273C3.12806 18.2609 2.98933 18.2059 2.88703 18.1081C2.78474 18.0102 2.72727 17.8775 2.72727 17.7391C2.72727 17.6008 2.78474 17.4681 2.88703 17.3702C2.98933 17.2724 3.12806 17.2174 3.27273 17.2174ZM8.72727 15.1304C8.72727 15.2688 8.66981 15.4015 8.56751 15.4994C8.46522 15.5972 8.32648 15.6522 8.18182 15.6522H3.27273C3.12806 15.6522 2.98933 15.5972 2.88703 15.4994C2.78474 15.4015 2.72727 15.2688 2.72727 15.1304C2.72727 14.9921 2.78474 14.8594 2.88703 14.7615C2.98933 14.6637 3.12806 14.6087 3.27273 14.6087H8.18182C8.32648 14.6087 8.46522 14.6637 8.56751 14.7615C8.66981 14.8594 8.72727 14.9921 8.72727 15.1304Z" fill="white"/>
-</svg>`,
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M21.2727 24H2.72727C2.00396 24 1.31026 23.7252 0.7988 23.2359C0.287337 22.7467 0 22.0832 0 21.3913V0.521739C0 0.383365 0.0574673 0.250659 0.15976 0.152814C0.262052 0.0549688 0.400791 0 0.545455 0H19.0909C19.2356 0 19.3743 0.0549688 19.4766 0.152814C19.5789 0.250659 19.6364 0.383365 19.6364 0.521739V7.82609H23.4545C23.5992 7.82609 23.7379 7.88106 23.8402 7.9789C23.9425 8.07675 24 8.20945 24 8.34783V21.3913C24 22.0832 23.7127 22.7467 23.2012 23.2359C22.6897 23.7252 21.996 24 21.2727 24ZM18.5455 21.3913V1.04348H1.09091V21.3913C1.09091 21.8064 1.26331 22.2045 1.57019 22.4981C1.87707 22.7916 2.29328 22.9565 2.72727 22.9565H19.1029C18.7432 22.5071 18.5474 21.9573 18.5455 21.3913ZM22.9091 8.86957H19.6364V21.3913C19.6364 21.8064 19.8088 22.2045 20.1156 22.4981C20.4225 22.7916 20.8387 22.9565 21.2727 22.9565C21.7067 22.9565 22.1229 22.7916 22.4298 22.4981C22.7367 22.2045 22.9091 21.8064 22.9091 21.3913V8.86957ZM2.72727 20.3478C2.72727 20.2095 2.78474 20.0767 2.88703 19.9789C2.98933 19.8811 3.12806 19.8261 3.27273 19.8261H8.18182C8.32648 19.8261 8.46522 19.8811 8.56751 19.9789C8.66981 20.0767 8.72727 20.2095 8.72727 20.3478C8.72727 20.4862 8.66981 20.6189 8.56751 20.7168C8.46522 20.8146 8.32648 20.8696 8.18182 20.8696H3.27273C3.12806 20.8696 2.98933 20.8146 2.88703 20.7168C2.78474 20.6189 2.72727 20.4862 2.72727 20.3478ZM5.27236 11.8513C5.2235 11.9011 5.16467 11.941 5.09937 11.9686C5.03407 11.9962 4.96364 12.011 4.89225 12.0121C4.82086 12.0132 4.74998 12.0005 4.6838 11.9749C4.61763 11.9492 4.55751 11.9111 4.50703 11.8628C4.45654 11.8146 4.41671 11.7571 4.38991 11.6938C4.36311 11.6305 4.34988 11.5627 4.35101 11.4944C4.35213 11.4261 4.36759 11.3587 4.39646 11.2963C4.42534 11.2338 4.46704 11.1775 4.51909 11.1308L7.74 8.04991C7.75471 8.0235 7.77206 7.99851 7.79182 7.9753C7.8976 7.88071 8.03701 7.82809 8.18182 7.82809C8.32663 7.82809 8.46603 7.88071 8.57182 7.9753C8.59139 7.99864 8.60873 8.02361 8.62364 8.04991L10.9091 10.236L12.1036 9.09339C12.1183 9.06698 12.1357 9.04199 12.1555 9.01878C12.2074 8.95721 12.2745 8.9089 12.3507 8.87816C12.4269 8.84741 12.5099 8.83519 12.5923 8.84258C12.6747 8.84997 12.7538 8.87673 12.8227 8.9205C12.8917 8.96426 12.9482 8.02366 12.9873 9.09339L15.1173 11.1308C15.1693 11.1775 15.211 11.2338 15.2399 11.2963C15.2688 11.3587 15.2842 11.4261 15.2854 11.4944C15.2865 11.5627 15.2733 11.6305 15.2465 11.6938C15.2196 11.7571 15.1798 11.8146 15.1293 11.8628C15.0789 11.9111 15.0187 11.9492 14.9526 11.9749C14.8864 12.0005 14.8155 12.0132 14.7441 12.0121C14.6727 12.011 14.6023 11.9962 14.537 11.9686C14.4717 11.941 14.4129 11.9011 14.364 11.8513L12.5455 10.1118L11.6624 10.9565L11.8445 11.1308C11.8966 11.1775 11.9383 11.2338 11.9672 11.2963C11.996 11.3587 12.0115 11.4261 12.0126 11.4944C12.0138 11.5627 12.0005 11.6305 11.9737 11.6938C11.9469 11.7571 11.9071 11.8146 11.8566 11.8628C11.8061 11.9111 11.746 11.9492 11.6798 11.9749C11.6137 12.0005 11.5428 12.0132 11.4714 12.0121C11.4 12.011 11.3296 11.9962 11.2643 11.9686C11.199 11.941 11.1401 11.9011 11.0913 11.8513L8.18182 9.06835L5.27236 11.8513ZM11.4545 14.6087H16.3636C16.5083 14.6087 16.647 14.6637 16.7493 14.7615C16.8516 14.8594 16.9091 14.9921 16.9091 15.1304C16.9091 15.2688 16.8516 15.4015 16.7493 15.4994C16.647 15.5972 16.5083 15.6522 16.3636 15.6522H11.4545C11.3099 15.6522 11.1711 15.5972 11.0689 15.4994C10.9666 15.4015 10.9091 15.2688 10.9091 15.1304C10.9091 14.9921 10.9666 14.8594 11.0689 14.7615C11.1711 14.6637 11.3099 14.6087 11.4545 14.6087ZM11.4545 17.2174H16.3636C16.5083 17.2174 16.647 17.2724 16.7493 17.3702C16.8516 17.4681 16.9091 17.6008 16.9091 17.7391C16.9091 17.8775 16.8516 18.0102 16.7493 18.1081C16.647 18.2059 16.5083 18.2609 16.3636 18.2609H11.4545C11.3099 18.2609 11.1711 18.2059 11.0689 18.1081C10.9666 18.0102 10.9091 17.8775 10.9091 17.7391C10.9091 17.6008 10.9666 17.4681 11.0689 17.3702C11.1711 17.2724 11.3099 17.2174 11.4545 17.2174ZM11.4545 19.8261H16.3636C16.5083 19.8261 16.647 19.8811 16.7493 19.9789C16.8516 20.0767 16.9091 20.2095 16.9091 20.3478C16.9091 20.4862 16.8516 20.6189 16.7493 20.7168C16.647 20.8146 16.5083 20.8696 16.3636 20.8696H11.4545C11.3099 20.8696 11.1711 20.8146 11.0689 20.7168C10.9666 20.6189 10.9091 20.4862 10.9091 20.3478C10.9091 20.2095 10.9666 20.0767 11.0689 19.9789C11.1711 19.8811 11.3099 19.8261 11.4545 19.8261ZM12 7.56522C12 7.72 11.952 7.87131 11.8621 8.00001C11.7722 8.12871 11.6444 8.22902 11.4949 8.28825C11.3454 8.34749 11.1809 8.36299 11.0222 8.33279C10.8635 8.30259 10.7177 8.22806 10.6033 8.1186C10.4889 8.00916 10.4109 7.86971 10.3794 7.7179C10.3478 7.56609 10.364 7.40873 10.4259 7.26573C10.4878 7.12272 10.5927 7.0005 10.7273 6.9145C10.8618 6.82851 11.02 6.78261 11.1818 6.78261C11.3988 6.78261 11.6069 6.86506 11.7604 7.01183C11.9138 7.1586 12 7.35766 12 7.56522ZM13.6364 4.69565H6C5.85534 4.69565 5.7166 4.64068 5.61431 4.54284C5.51201 4.44499 5.45455 4.31229 5.45455 4.17391C5.45455 4.03554 5.51201 3.90283 5.61431 3.80499C5.7166 3.70714 5.85534 3.65217 6 3.65217H13.6364C13.781 3.65217 13.9198 3.70714 14.0221 3.80499C14.1244 3.90283 14.1818 4.03554 14.1818 4.17391C14.1818 4.31229 14.1244 4.44499 14.0221 4.54284C13.9198 4.64068 13.781 4.69565 13.6364 4.69565ZM3.27273 17.2174H8.18182C8.32648 17.2174 8.46522 17.2724 8.56751 17.3702C8.66981 17.4681 8.72727 17.6008 8.72727 17.7391C8.72727 17.8775 8.66981 18.0102 8.56751 18.1081C8.46522 18.2059 8.32648 18.2609 8.18182 18.2609H3.27273C3.12806 18.2609 2.98933 18.2059 2.88703 18.1081C2.78474 18.0102 2.72727 17.8775 2.72727 17.7391C2.72727 17.6008 2.78474 17.4681 2.88703 17.3702C2.98933 17.2724 3.12806 17.2174 3.27273 17.2174ZM8.72727 15.1304C8.72727 15.2688 8.66981 15.4015 8.56751 15.4994C8.46522 15.5972 8.32648 15.6522 8.18182 15.6522H3.27273C3.12806 15.6522 2.98933 15.5972 2.88703 15.4994C2.78474 15.4015 2.72727 15.2688 2.72727 15.1304C2.72727 14.9921 2.78474 14.8594 2.88703 14.7615C2.98933 14.6637 3.12806 14.6087 3.27273 14.6087H8.18182C8.32648 14.6087 8.46522 14.6637 8.56751 14.7615C8.66981 14.8594 8.72727 14.9921 8.72727 15.1304Z" fill="white"/>
+  </svg>`,
     traits: [
       {
         id: 'cards',
         name: 'cards',
-        label: 'News',
+        label: 'News Cards',
         type: 'json',
         changeProp: true,
         value: JSON.stringify([
-          {
-            title: 'Breaking News',
-            description: 'This is a sample news article.',
-            image: 'https://via.placeholder.com/600x200'
-          }
+          ...Array(6)
+            .fill()
+            .map((_, i) => ({
+              title: `News ${i + 1}`,
+              description: 'Description',
+              image: 'https://via.placeholder.com/150'
+            }))
         ])
       },
       {
-        id: 'addNews',
-        name: 'addCard',
-        label: 'Add News',
+        id: 'scrollable',
+        name: 'scrollable',
+        type: 'checkbox',
+        label: 'Scrollable',
+        value: false,
+        changeProp: true
+      },
+      {
+        id: 'page',
+        name: 'page',
+        label: 'Full Page',
+        type: 'checkbox',
+        changeProp: true,
+        value: false
+      },
+      {
+        id: 'header',
+        name: 'header',
+        label: 'Header',
+        type: 'text',
+        changeProp: true,
+        value: 'Scrollable medium'
+      },
+      {
+        id: 'pageType',
+        name: 'pageType',
+        label: 'Page Type',
+        type: 'select',
+        changeProp: true,
+        value: 'Home',
+        options: [
+          { value: 'Home', label: 'Home' },
+          { value: 'Blog', label: 'Blog' },
+          { value: 'About', label: 'About' },
+          { value: 'Contact', label: 'Contact' }
+        ]
+      },
+      {
+        id: 'addItem',
+        name: 'addItem',
+        label: 'Add Item',
         type: 'button',
         command: 'add-news-item'
       },
       {
-        id: 'removeLastNews',
-        name: 'removeLastCard',
-        label: 'Remove Last News',
+        id: 'removeLastItem',
+        name: 'removeLastItem',
+        label: 'Remove Last Item',
         type: 'button',
         command: 'remove-last-news-item'
       }
@@ -12154,14 +12373,14 @@ model.on('load', () => {
               name: 'Border Color',
               property: 'border-color',
               type: 'color',
-              default: '#e2e8f0'
+              default: '#3D3AB8'
             },
             {
-              id: 'color',
-              name: 'Color',
-              property: 'color',
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
               type: 'color',
-              default: '#2d3748'
+              default: '#10161C80'
             },
             {
               id: 'border-width',
@@ -12185,31 +12404,24 @@ model.on('load', () => {
               ]
             },
             {
-              id: 'element-border-color',
-              name: 'Element Border Color',
-              property: '--element-border-color',
+              id: 'item-border-color',
+              name: 'Item Border Color',
+              property: '--item-border-color',
               type: 'color',
-              default: '#e2e8f0'
+              default: '#FFFFFF26'
             },
             {
-              id: 'element-color',
-              name: 'Element Color',
-              property: '--element-color',
-              type: 'color',
-              default: '#f7fafc'
-            },
-            {
-              id: 'element-border-width',
-              name: 'Element Border Width',
-              property: '--element-border-width',
+              id: 'item-border-width',
+              name: 'Item Border Width',
+              property: '--item-border-width',
               type: 'number',
               default: '1',
               units: ['px']
             },
             {
-              id: 'element-border-style',
-              name: 'Element Border Type',
-              property: '--element-border-style',
+              id: 'item-border-style',
+              name: 'Item Border Type',
+              property: '--item-border-style',
               type: 'select',
               default: 'solid',
               options: [
@@ -12235,27 +12447,11 @@ model.on('load', () => {
               units: ['px', '%']
             },
             {
-              id: 'height',
-              name: 'Height',
-              property: 'height',
-              type: 'number',
-              default: 'auto',
-              units: ['px', '%']
-            },
-            {
               id: 'min-width',
               name: 'Min Width',
               property: 'min-width',
               type: 'number',
-              default: '300px',
-              units: ['px', '%']
-            },
-            {
-              id: 'min-height',
-              name: 'Min Height',
-              property: 'min-height',
-              type: 'number',
-              default: 'auto',
+              default: '50%',
               units: ['px', '%']
             },
             {
@@ -12263,38 +12459,30 @@ model.on('load', () => {
               name: 'Max Width',
               property: 'max-width',
               type: 'number',
-              default: '600px',
-              units: ['px', '%']
-            },
-            {
-              id: 'max-height',
-              name: 'Max Height',
-              property: 'max-height',
-              type: 'number',
-              default: 'auto',
+              default: '752px',
               units: ['px', '%']
             }
           ]
         },
         {
-          id: 'Element Text',
-          name: 'Element Text',
+          id: 'Item Text',
+          name: 'Item Text',
           open: true,
           properties: [
             {
               id: 'font-size',
               name: 'Font Size',
-              property: '--element-font-size',
+              property: '--item-font-size',
               type: 'number',
               default: '16',
               units: ['px']
             },
             {
-              id: 'element-text-color',
-              name: 'Color',
-              property: '--element-text-color',
+              id: 'item-text-color',
+              name: 'Text Color',
+              property: '--item-text-color',
               type: 'color',
-              default: '#2d3748'
+              default: '#FFFFFF'
             }
           ]
         }
@@ -12303,49 +12491,73 @@ model.on('load', () => {
     styles: `
     .news-wrapper {
       width: var(--width, auto);
-      min-width: var(--min-width, 300px);
-      max-width: var(--max-width, 600px);
-      height: var(--height, auto);
-      min-height: var(--min-height, auto);
-      max-height: var(--max-height, auto);
-      padding: 16px;
-      background-color: var(--bg-color, #f7fafc);
-      border: var(--border-width, 2px) var(--border-style, solid) var(--border-color, #e2e8f0);
-      border-radius: 4px;
+      min-width: var(--min-width, 50%);
+      max-width: var(--max-width, 752px);
+      padding: 0;
+      background-color: var(--background-color, #10161C80);
+      border: var(--border-width, 2px) var(--border-style, solid) var(--border-color, #3D3AB8);
+      border-radius: 12px;
       text-align: left;
       display: flex;
       flex-direction: column;
+      overflow-Y: var(--scrollable, hidden);
+      overflow-x: visible !important;
+      -webkit-overflow-scrolling: touch; /* Плавная прокрутка на мобильных */
+      scrollbar-width: none; /* Для Firefox */
+      -ms-overflow-style: none; /* Для IE/Edge */
+    }
+
+    .news-wrapper::-webkit-scrollbar {
+          display: none;
+        }
+
+    .news-wrapper.full-page {
+      width: 100%;
+      min-width: 100%;
+      max-width: 100%;
+    }
+    .news-header {
+      padding: 16px;
+      margin: 0;
+      font-size: 24px;
+      color: var(--item-text-color, #FFFFFF);
+      display: none;
+      text-align:center;
     }
     .news-content {
+      padding: 16px;
+      flex: 1;
+      overflow-y: var(--scrollable, auto);
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
     .news-item {
-      background-color: var(--element-color, #f7fafc);
-      border: var(--element-border-width, 1px) var(--element-border-style, solid) var(--element-border-color, #e2e8f0);
-      border-radius: 4px;
+      background-color: #10161C80;
+      border: var(--item-border-width, 1px) var(--item-border-style, solid) var(--item-border-color, #FFFFFF26);
+      border-radius: 8px;
       padding: 16px;
       display: flex;
-      flex-direction: column;
-      gap: 12px;
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+      min-height: 100px;
     }
-    .news-title {
-      margin: 0;
-      font-size: var(--element-font-size, 16px);
-      color: var(--element-text-color, #2d3748);
-    }
-    .news-image {
-      max-width: 100%;
-      height: auto;
+    .news-item img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
       border-radius: 4px;
-      margin-bottom: 12px;
-      display: block;
     }
-    .news-content-text {
+    .news-item h3 {
       margin: 0;
-      color: var(--element-text-color, #4a5568);
-      font-size: calc(var(--element-font-size, 16px) - 2px);
+      font-size: var(--item-font-size, 16px);
+      color: var(--item-text-color, #FFFFFF26);
+    }
+    .news-item p {
+      margin: 8px 0 0;
+      color: var(--item-text-color, #FFFFFF26);
+      font-size: calc(var(--item-font-size, 16px) - 2px);
     }
     @media (max-width: 600px) {
       .news-wrapper {
@@ -12353,11 +12565,14 @@ model.on('load', () => {
         width: 100%;
         max-width: none;
       }
-      .news-title {
-        font-size: calc(var(--element-font-size, 16px) - 2px);
+      .news-item {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
       }
-      .news-content-text {
-        font-size: calc(var(--element-font-size, 16px) - 4px);
+      .news-item img {
+        width: 100%;
+        height: auto;
       }
     }
   `,
@@ -12372,91 +12587,109 @@ model.on('load', () => {
       const traits = model.getTraits();
       try {
         const contentEl = wrapper.querySelector('.news-content');
+        const headerEl = wrapper.querySelector('.news-header');
         if (!contentEl) {
           console.error('Missing news-content element');
           return;
         }
-        const newsTrait = traits.find(t => t.getName() === 'news');
+        const cardsTrait = traits.find(t => t.getName() === 'cards');
+        const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+        const page = traits.find(t => t.getName() === 'page')?.getValue() || false;
+        const header = traits.find(t => t.getName() === 'header')?.getValue() || 'Scrollable medium';
+        const pageType = traits.find(t => t.getName() === 'pageType')?.getValue() || 'Home';
+
+        // Устанавливаем стили и атрибуты
+        wrapper.style.overflowY = scrollable;
+        wrapper.setAttribute('data-page-type', pageType);
+        if (page) {
+          wrapper.classList.add('full-page');
+        } else {
+          wrapper.classList.remove('full-page');
+        }
+
+        // Обновляем заголовок
+        if (headerEl) {
+          headerEl.textContent = header;
+          headerEl.style.display = header ? 'block' : 'none';
+        }
+
         // Устанавливаем стили из styleConfig
         const styles = model.getStyle() || {};
-        wrapper.style.setProperty('--width', styles.width || 'auto');
-        wrapper.style.setProperty('--min-width', styles['min-width'] || '300px');
-        wrapper.style.setProperty('--max-width', styles['max-width'] || '600px');
-        wrapper.style.setProperty('--height', styles.height || 'auto');
-        wrapper.style.setProperty('--min-height', styles['min-height'] || 'auto');
-        wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
-        wrapper.style.setProperty('--bg-color', '#f7fafc');
-        wrapper.style.setProperty('--border-color', styles['border-color'] || '#e2e8f0');
+        wrapper.style.setProperty('--width', page ? '100%' : (styles.width || 'auto'));
+        wrapper.style.setProperty('--min-width', page ? '100%' : (styles['min-width'] || '50%'));
+        wrapper.style.setProperty('--max-width', page ? '100%' : (styles['max-width'] || '752px'));
+        wrapper.style.setProperty('--background-color', styles['background-color'] || '#10161C80');
+        wrapper.style.setProperty('--border-color', styles['border-color'] || '#3D3AB8');
         wrapper.style.setProperty('--border-width', styles['border-width'] || '2px');
         wrapper.style.setProperty('--border-style', styles['border-style'] || 'solid');
-        wrapper.style.setProperty('--element-border-color', styles['--element-border-color'] || '#e2e8f0');
-        wrapper.style.setProperty('--element-color', styles['--element-color'] || '#f7fafc');
-        wrapper.style.setProperty('--element-border-width', styles['--element-border-width'] || '1px');
-        wrapper.style.setProperty('--element-border-style', styles['--element-border-style'] || 'solid');
-        wrapper.style.setProperty('--element-font-size', styles['--element-font-size'] || '16px');
-        wrapper.style.setProperty('--element-text-color', styles['--element-text-color'] || '#2d3748');
-        // Получаем текущее содержимое новостей
-        let newsData = [];
+        wrapper.style.setProperty('--item-border-color', styles['--item-border-color'] || '#FFFFFF26');
+        wrapper.style.setProperty('--item-border-width', styles['--item-border-width'] || '1px');
+        wrapper.style.setProperty('--item-border-style', styles['--item-border-style'] || 'solid');
+        wrapper.style.setProperty('--item-font-size', styles['--item-font-size'] || '16px');
+        wrapper.style.setProperty('--item-text-color', styles['--item-text-color'] || '#FFFFFF26');
+
+        // Получаем текущее содержимое элементов
+        let cardsData = [];
         try {
-          newsData = newsTrait?.getValue() ? JSON.parse(newsTrait.getValue()) : [
-            {
-              title: 'Breaking News',
-              description: 'This is a sample news article.',
-              image: 'https://via.placeholder.com/600x200'
-            }
+          cardsData = cardsTrait?.getValue() ? JSON.parse(cardsTrait.getValue()) : [
+            ...Array(6).fill().map((_, i) => ({
+              title: \`News \${i + 1}\`,
+              description: 'Description',
+              image: 'https://via.placeholder.com/150'
+            }))
           ];
         } catch (e) {
-          console.error('Invalid JSON in news trait:', e);
-          newsData = [
-            {
-              title: 'Breaking News',
-              description: 'This is a sample news article.',
-              image: 'https://via.placeholder.com/600x200'
-            }
+          console.error('Invalid JSON in cards trait:', e);
+          cardsData = [
+            ...Array(6).fill().map((_, i) => ({
+              title: \`News \${i + 1}\`,
+              description: 'Description',
+              image: 'https://via.placeholder.com/150'
+            }))
           ];
         }
+
         // Проверяем текущее содержимое DOM
-        const existingNews = Array.from(wrapper.querySelectorAll('.news-item')).map(newsEl => {
-          const titleEl = newsEl.querySelector('.news-title');
-          const imageEl = newsEl.querySelector('.news-image');
-          const contentEl = newsEl.querySelector('.news-content-text');
+        const existingItems = Array.from(wrapper.querySelectorAll('.news-item')).map(itemEl => {
+          const imgEl = itemEl.querySelector('img');
+          const h3El = itemEl.querySelector('h3');
+          const pEl = itemEl.querySelector('p');
           return {
-            title: titleEl?.textContent || '',
-            image: imageEl?.src || 'https://via.placeholder.com/600x200',
-            description: contentEl?.textContent || ''
+            image: imgEl?.src || 'https://via.placeholder.com/150',
+            title: h3El?.textContent || '',
+            description: pEl?.textContent || ''
           };
         });
+
         // Обновляем только если данные изменились
-        if (JSON.stringify(existingNews) !== JSON.stringify(newsData)) {
-          console.log('News data changed, updating DOM');
+        if (JSON.stringify(existingItems) !== JSON.stringify(cardsData)) {
+          console.log('Cards data changed, updating DOM');
           contentEl.innerHTML = '';
           model.find('.news-content')[0].components().reset();
-          newsData.forEach((news, index) => {
+
+          cardsData.forEach((item, index) => {
             model.find('.news-content')[0].append({
               type: 'news-item',
-              attributes: { class: 'news-item', 'data-news-index': index },
+              attributes: { class: 'news-item', 'data-item-index': index },
               components: [
-                {
-                  tagName: 'h3',
-                  attributes: { class: 'news-title' },
-                  content: news.title || 'Breaking News',
-                  droppable: true,
-                  draggable: false
-                },
                 {
                   tagName: 'img',
                   attributes: {
-                    class: 'news-image',
-                    src: news.image || 'https://via.placeholder.com/600x200',
-                    alt: news.title || 'Breaking News'
+                    src: item.image || 'https://via.placeholder.com/150',
+                    alt: item.title || \`News \${index + 1}\`
                   },
                   droppable: true,
                   draggable: false
                 },
                 {
+                  tagName: 'h3',
+                  content: item.title || \`News \${index + 1}\`,
+                  droppable: true,
+                  draggable: false
+                },
+                {
                   tagName: 'p',
-                  attributes: { class: 'news-content-text' },
-                  content: news.description || 'This is a sample news article.',
+                  content: item.description || 'Description',
                   droppable: true,
                   draggable: false
                 }
@@ -12466,14 +12699,16 @@ model.on('load', () => {
             });
           });
         } else {
-          console.log('No changes in news data, skipping DOM update');
+          console.log('No changes in cards data, skipping DOM update');
         }
-        console.log('News updated:', { newsData });
+
+        console.log('News updated:', { cardsData, scrollable, page, header, pageType });
       } catch (e) {
         console.error('Error updating news:', e);
       }
     }
-    // Регистрируем обработчики событий для добавления и удаления новостей
+
+    // Регистрируем обработчики событий один раз
     editor.Commands.add('add-news-item', {
       run: (editor, sender, options = {}) => {
         const component = options.component || editor.getSelected();
@@ -12481,28 +12716,29 @@ model.on('load', () => {
           editor.Modal.open({ title: 'Ошибка', content: 'Выберите компонент News.' });
           return;
         }
-        const newsTrait = component.getTrait('news');
-        let newsData = [];
+        const cardsTrait = component.getTrait('cards');
+        let cardsData = [];
         try {
-          newsData = JSON.parse(newsTrait.getValue() || '[]');
+          cardsData = JSON.parse(cardsTrait.getValue() || '[]');
         } catch (e) {
-          console.error('Error parsing news JSON:', e);
+          console.error('Error parsing cards JSON:', e);
         }
-        if (newsData.length >= 20) {
-          editor.Modal.open({ title: 'Ошибка', content: 'Максимум 20 новостей.' });
+        if (cardsData.length >= 20) {
+          editor.Modal.open({ title: 'Ошибка', content: 'Максимум 20 элементов.' });
           return;
         }
-        newsData.push({
-          title: \`Breaking News \${newsData.length + 1}\`,
-          description: 'This is a sample news article.',
-          image: 'https://via.placeholder.com/600x200'
+        cardsData.push({
+          title: \`News \${cardsData.length + 1}\`,
+          description: 'Description',
+          image: 'https://via.placeholder.com/150'
         });
-        newsTrait.setValue(JSON.stringify(newsData));
-        console.log('News added:', newsData);
+        cardsTrait.setValue(JSON.stringify(cardsData));
+        console.log('Card added:', cardsData);
         updateNews(component, editor);
-        editor.Modal.open({ title: 'Успех', content: 'Новость успешно добавлена!' });
+        editor.Modal.open({ title: 'Успех', content: 'Элемент успешно добавлен!' });
       }
     });
+
     editor.Commands.add('remove-last-news-item', {
       run: (editor, sender, options = {}) => {
         const component = options.component || editor.getSelected();
@@ -12510,68 +12746,72 @@ model.on('load', () => {
           editor.Modal.open({ title: 'Ошибка', content: 'Выберите компонент News.' });
           return;
         }
-        const newsTrait = component.getTrait('news');
-        let newsData = [];
+        const cardsTrait = component.getTrait('cards');
+        let cardsData = [];
         try {
-          newsData = JSON.parse(newsTrait.getValue() || '[]');
+          cardsData = JSON.parse(cardsTrait.getValue() || '[]');
         } catch (e) {
-          console.error('Error parsing news JSON:', e);
+          console.error('Error parsing cards JSON:', e);
         }
-        if (newsData.length <= 1) {
-          editor.Modal.open({ title: 'Ошибка', content: 'Должна остаться хотя бы одна новость.' });
+        if (cardsData.length <= 1) {
+          editor.Modal.open({ title: 'Ошибка', content: 'Должен остаться хотя бы один элемент.' });
           return;
         }
-        newsData.pop();
-        newsTrait.setValue(JSON.stringify(newsData));
-        console.log('Last news removed:', newsData);
+        cardsData.pop();
+        cardsTrait.setValue(JSON.stringify(cardsData));
+        console.log('Last card removed:', cardsData);
         updateNews(component, editor);
-        editor.Modal.open({ title: 'Успех', content: 'Последняя новость успешно удалена!' });
+        editor.Modal.open({ title: 'Успех', content: 'Последний элемент успешно удален!' });
       }
     });
+
     // Регистрируем обработчики событий один раз при инициализации
     if (model && model.getEl()) {
       console.log('Initial updateNews call');
-      const newsTrait = model.getTrait('news');
+      const cardsTrait = model.getTrait('cards');
       editor.off('component:add component:remove component:update');
       editor.on('component:add component:remove component:update', (component) => {
         if (component.closest('.news-content')) {
           const wrapper = model.getEl();
-          const updatedNews = [];
-          wrapper.querySelectorAll('.news-item').forEach((newsEl, i) => {
-            const titleEl = newsEl.querySelector('.news-title');
-            const imageEl = newsEl.querySelector('.news-image');
-            const contentEl = newsEl.querySelector('.news-content-text');
-            updatedNews.push({
-              title: titleEl?.textContent || \`Breaking News \${i + 1}\`,
-              image: imageEl?.src || 'https://via.placeholder.com/600x200',
-              description: contentEl?.textContent || 'This is a sample news article.'
+          const updatedCards = [];
+          wrapper.querySelectorAll('.news-item').forEach((itemEl, i) => {
+            const imgEl = itemEl.querySelector('img');
+            const h3El = itemEl.querySelector('h3');
+            const pEl = itemEl.querySelector('p');
+            updatedCards.push({
+              image: imgEl?.src || 'https://via.placeholder.com/150',
+              title: h3El?.textContent || \`News \${i + 1}\`,
+              description: pEl?.textContent || 'Description'
             });
           });
-          newsTrait.setValue(JSON.stringify(updatedNews));
-          console.log('News data updated:', updatedNews);
+          cardsTrait.setValue(JSON.stringify(updatedCards));
+          console.log('Cards data updated:', updatedCards);
           updateNews(model, editor);
         }
       });
+
       editor.off('trait:change');
       editor.on('trait:change', (trait) => {
-        if (trait.getName() === 'news') {
-          let newsData = [];
+        if (trait.getName() === 'cards') {
+          let cardsData = [];
           try {
-            newsData = JSON.parse(trait.getValue() || '[]');
-            if (newsData.length > 20) {
-              newsData = newsData.slice(0, 20);
-              editor.Modal.open({ title: 'Предупреждение', description: 'Максимум 20 новостей.' });
-              trait.setValue(JSON.stringify(newsData));
+            cardsData = JSON.parse(trait.getValue() || '[]');
+            if (cardsData.length > 20) {
+              cardsData = cardsData.slice(0, 20);
+              editor.Modal.open({ title: 'Предупреждение', content: 'Максимум 20 элементов.' });
+              trait.setValue(JSON.stringify(cardsData));
             }
           } catch (e) {
-            console.error('Error parsing news JSON:', e);
+            console.error('Error parsing cards JSON:', e);
           }
         }
         updateNews(model, editor);
         console.log('Trait updated:', trait.getName());
       });
+
       updateNews(model, editor);
     }
+
     model.on('change', () => {
       console.log('Model changed:', model.changed);
       updateNews(model, editor);
@@ -12588,122 +12828,532 @@ model.on('load', () => {
       attributes: { class: 'form-wrapper' },
       components: [
         {
-          tagName: 'form',
-          attributes: { class: 'form-content' },
+          tagName: 'h2',
+          attributes: { class: 'form-header' },
+          content: 'Form Header',
+          droppable: false,
+          draggable: false,
+          selectable: true
+        },
+        {
+          tagName: 'div',
+          attributes: { class: 'form-container' },
           components: [
             {
-              tagName: 'input',
-              attributes: {
-                type: 'text',
-                class: 'form-input',
-                placeholder: 'Name'
-              }
+              tagName: 'div',
+              attributes: { class: 'form-nav vertical' },
+              components: [
+                {
+                  tagName: 'div',
+                  attributes: { class: 'tab-item active' },
+                  components: [
+                    {
+                      tagName: 'button',
+                      attributes: {
+                        class: 'tab-button',
+                        'data-value': 'tab1',
+                        title: 'Tab 1'
+                      },
+                      content: 'Tab 1',
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'button',
+                      attributes: { class: 'remove-tab', 'data-value': 'tab1' },
+                      content:
+                        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4L4 12M4 4L12 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
+                },
+                {
+                  tagName: 'div',
+                  attributes: { class: 'tab-item' },
+                  components: [
+                    {
+                      tagName: 'button',
+                      attributes: {
+                        class: 'tab-button',
+                        'data-value': 'tab2',
+                        title: 'Tab 2'
+                      },
+                      content: 'Tab 2',
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'button',
+                      attributes: { class: 'add-tab' },
+                      content:
+                        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 3V13M3 8H13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'button',
+                      attributes: { class: 'remove-tab', 'data-value': 'tab2' },
+                      content:
+                        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4L4 12M4 4L12 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
+                }
+              ],
+              droppable: false,
+              draggable: false,
+              selectable: false
             },
             {
-              tagName: 'input',
-              attributes: {
-                type: 'email',
-                class: 'form-input',
-                placeholder: 'Email'
-              }
-            },
-            {
-              tagName: 'button',
-              attributes: { type: 'submit', class: 'form-button' },
-              content: 'Submit'
+              tagName: 'div',
+              attributes: { class: 'form-content' },
+              components: [
+                {
+                  tagName: 'div',
+                  attributes: {
+                    class: 'tab-pane active',
+                    'data-value': 'tab1'
+                  },
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
+                },
+                {
+                  tagName: 'div',
+                  attributes: { class: 'tab-pane', 'data-value': 'tab2' },
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
+                }
+              ],
+              droppable: true,
+              draggable: false,
+              selectable: true
             }
-          ]
+          ],
+          droppable: false,
+          draggable: false,
+          selectable: false
         }
       ]
     },
     block: true,
     icon: `<svg width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M4.5 8.443C4.29913 8.63027 4.06315 8.77591 3.8057 8.87151C3.54825 8.96711 3.27442 9.01078 3 9V8C3.74 8 3.948 7.583 4 7.429V4.569C3.952 4.426 3.749 4 3 4V3C3.27442 2.98922 3.54825 3.03289 3.8057 3.12849C4.06315 3.22409 4.29913 3.36973 4.5 3.557C4.70087 3.36973 4.93685 3.22409 5.1943 3.12849C5.45175 3.03289 5.72558 2.98922 6 3V4C5.26 4 5.052 4.417 5 4.571V7.431C5.048 7.574 5.251 8 6 8V9C5.72558 9.01078 5.45175 8.96711 5.1943 8.87151C4.93685 8.77591 4.70087 8.63027 4.5 8.443ZM22 1.5V16.5C21.9995 16.8977 21.8413 17.2789 21.5601 17.5601C21.2789 17.8413 20.8977 17.9995 20.5 18H1.5C1.10234 17.9995 0.721114 17.8413 0.439924 17.5601C0.158734 17.2789 0.000529159 16.8977 0 16.5V1.5C0.000529159 1.10234 0.158734 0.721114 0.439924 0.439924C0.721114 0.158734 1.10234 0.000529159 1.5 0H20.5C20.8977 0.000529159 21.2789 0.158734 21.5601 0.439924C21.8413 0.721114 21.9995 1.10234 22 1.5ZM21 1.5C21 1.36739 20.9473 1.24021 20.8536 1.14645C20.7598 1.05268 20.6326 1 20.5 1H1.5C1.36739 1 1.24021 1.05268 1.14645 1.14645C1.05268 1.24021 1 1.36739 1 1.5V16.5C1 16.6326 1.05268 16.7598 1.14645 16.8536C1.24021 16.9473 1.36739 17 1.5 17H20.5C20.6326 17 20.7598 16.9473 20.8536 16.8536C20.9473 16.7598 21 16.6326 21 16.5V1.5ZM12 9H13V8H12V9ZM8 9H9V8H8V9ZM14 9H15V8H14V9ZM10 9H11V8H10V9ZM18 9H19V8H18V9ZM16 9H17V8H16V9ZM6 15H7V14H6V15ZM8 15H9V14H8V15ZM10 15H11V14H10V15ZM4 15H5V14H4V15ZM12 15H13V14H12V15ZM18 15H19V14H18V15ZM16 15H17V14H16V15ZM14 15H15V14H14V15Z" fill="white"/>
-</svg>
-`,
+  <path d="M4.5 8.443C4.29913 8.63027 4.06315 8.77591 3.8057 8.87151C3.54825 8.96711 3.27442 9.01078 3 9V8C3.74 8 3.948 7.583 4 7.429V4.569C3.952 4.426 3.749 4 3 4V3C3.27442 2.98922 3.54825 3.03289 3.8057 3.12849C4.06315 3.22409 4.29913 3.36973 4.5 3.557C4.70087 3.36973 4.93685 3.22409 5.1943 3.12849C5.45175 3.03289 5.72558 2.98922 6 3V4C5.26 4 5.052 4.417 5 4.571V7.431C5.048 7.574 5.251 8 6 8V9C5.72558 9.01078 5.45175 8.96711 5.1943 8.87151C4.93685 8.77591 4.70087 8.63027 4.5 8.443ZM22 1.5V16.5C21.9995 16.8977 21.8413 17.2789 21.5601 17.5601C21.2789 17.8413 20.8977 17.9995 20.5 18H1.5C1.10234 17.9995 0.721114 17.8413 0.439924 17.5601C0.158734 17.2789 0.000529159 16.8977 0 16.5V1.5C0.000529159 1.10234 0.158734 0.721114 0.439924 0.439924C0.721114 0.158734 1.10234 0.000529159 1.5 0H20.5C20.8977 0.000529159 21.2789 0.158734 21.5601 0.439924C21.8413 0.721114 21.9995 1.10234 22 1.5ZM21 1.5C21 1.36739 20.9473 1.24021 20.8536 1.14645C20.7598 1.05268 20.6326 1 20.5 1H1.5C1.36739 1 1.24021 1.05268 1.14645 1.14645C1.05268 1.24021 1 1.36739 1 1.5V16.5C1 16.6326 1.05268 16.7598 1.14645 16.8536C1.24021 16.9473 1.36739 17 1.5 17H20.5C20.6326 17 20.7598 16.9473 20.8536 16.8536C20.9473 16.7598 21 16.6326 21 16.5V1.5ZM12 9H13V8H12V9ZM8 9H9V8H8V9ZM14 9H15V8H14V9ZM10 9H11V8H10V9ZM18 9H19V8H18V9ZM16 9H17V8H16V9ZM6 15H7V14H6V15ZM8 15H9V14H8V15ZM10 15H11V14H10V15ZM4 15H5V14H4V15ZM12 15H13V14H12V15ZM18 15H19V14H18V15ZM16 15H17V14H16V15ZM14 15H15V14H14V15Z" fill="white"/>
+  </svg>
+  `,
     traits: [
       {
-        id: 'action',
-        name: 'action',
-        label: 'Form Action URL',
-        type: 'text',
+        id: 'tabs',
+        name: 'tabs',
+        type: 'list',
+        label: 'Tabs',
         changeProp: true,
-        value: ''
+        value:
+          '[{"value":"tab1","label":"Tab 1","components":[]},{"value":"tab2","label":"Tab 2","components":[]}]'
       },
       {
-        id: 'buttonText',
-        name: 'buttonText',
-        label: 'Button Text',
+        id: 'headerText',
+        name: 'headerText',
         type: 'text',
+        label: 'Header Text',
         changeProp: true,
-        value: 'Submit'
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#e2e8f0'
+        value: 'Form Header'
       }
     ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Form Dimension',
+          name: 'Form Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: '758',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: '800',
+              units: ['px', '%']
+            }
+          ]
+        },
+        {
+          id: 'Header Text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: '24',
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF'
+            }
+          ]
+        }
+      ]
+    },
     styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
     .form-wrapper {
-      max-width: 400px;
-      padding: 16px;
-      background-color: #f7fafc;
-      border: 2px solid var(--border-color, #e2e8f0);
-      border-radius: 4px;
-      text-align: left;
-    }
-    .form-content {
+      min-width: 758px;
+      min-height: 800px;
+      width: var(--width, 758px);
+      height: var(--height, 800px);
+      padding: 16px 0px;
+      background-color: var(--bg-color, #10161C80);
+      border: 2px solid var(--border-color, #3D3AB8);
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
+      gap: 0px;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .form-header {
+      margin: 0 0 16px 0;
+      font-size: var(--font-size, 24px);
+      color: var(--color, #FFFFFF);
+      font-weight: 500;
+      font-family: 'Montserrat', sans-serif;
+      text-align: left;
+    }
+    .form-container {
+      display: flex;
+      flex-direction: row;
       gap: 12px;
+      flex: 1;
     }
-    .form-input {
-      padding: 8px;
-      border: 1px solid #e2e8f0;
+    .form-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 120px;
+      max-height: 600px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      background-color: transparent;
+      position: relative;
+      align-items: flex-start;
+    }
+    .form-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 320px;
+    }
+    .tab-item.active {
+      background-color: rgba(61, 58, 184, 0.6);
+      border: 1px solid #3D3AB8;
       border-radius: 4px;
-      font-size: 1em;
     }
-    .form-button {
+    .tab-button {
       padding: 8px 16px;
-      background-color: #3182ce;
-      color: white;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: calc(100% - 32px); /* 24px (remove-tab) + 8px (gap) */
+      max-width: calc(320 - 64px); /* Ограничение для ~15 символов */
+      text-align: left;
+      color: var(--tab-color, #FFFFFF26);
+      background: transparent;
+      font-size: 16px;
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tab-button:last-child {
+      width: calc(320 - 64px); /* 24px (add-tab) + 24px (remove-tab) + 16px (2 gaps) */
+    }
+    .tab-button:hover {
+      color: #ffffff;
+    }
+    .tab-button.active {
+      color: #ffffff;
+    }
+    .remove-tab {
+      width: 24px;
+      height: 24px;
+      padding: 0;
       border: none;
       border-radius: 4px;
       cursor: pointer;
-      transition: background-color 0.2s;
+      background-color: #3D3AB8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .form-button:hover {
-      background-color: #2b6cb0;
+    .remove-tab svg {
+      width: 16px;
+      height: 16px;
+    }
+    .add-tab {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background-color: #3D3AB8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .add-tab svg {
+      width: 16px;
+      height: 16px;
+    }
+    .form-content {
+      background-color: var(--bg-color, #10161C80);
+      padding: 12px;
+      border-radius: 4px;
+      flex: 1;
+      min-height: 400px;
+    }
+    .tab-pane {
+      display: none;
+      min-height: 100px;
+      padding: 16px;
+      border-radius: 4px;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    .tab-pane > * {
+      width: 100%;
+    }
+    @media (max-width: 768px) {
+      .form-wrapper {
+        min-width: 100%;
+        width: 100%;
+        max-width: none;
+      }
+      .form-container {
+        flex-direction: column;
+      }
+      .form-nav {
+        flex-direction: row;
+        min-width: 0;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: visible;
+        margin-bottom: 12px;
+      }
+      .tab-item {
+        flex-direction: column;
+        align-items: center;
+        width: auto;
+      }
+      .tab-item.active {
+        border: none;
+        background-color: transparent;
+      }
+      .tab-button {
+        width: auto;
+        max-width: 80px;
+        text-align: center;
+      }
+      .tab-button:last-child {
+        width: auto;
+        max-width: 80px;
+      }
+      .remove-tab, .add-tab {
+        width: 20px;
+        height: 20px;
+      }
+      .remove-tab svg, .add-tab svg {
+        width: 12px;
+        height: 12px;
+      }
     }
   `,
     script: `
-    function updateForm(model) {
+    function updateForm(model, editor) {
       console.log('updateForm called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element');
         return;
       }
       const wrapper = model.getEl();
       const traits = model.getTraits();
       try {
-        const formEl = wrapper.querySelector('.form-content');
-        const buttonEl = wrapper.querySelector('.form-button');
-        if (formEl && buttonEl) {
-          const action = traits.find(t => t.getName() === 'action')?.getValue() || '';
-          const buttonText = traits.find(t => t.getName() === 'buttonText')?.getValue() || 'Submit';
-          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
-          formEl.action = action;
-          buttonEl.textContent = buttonText;
-          wrapper.style.setProperty('--border-color', borderColor);
-          buttonEl.addEventListener('click', (e) => {
-            e.preventDefault();
-            console.log('Form submit clicked:', { action, buttonText });
+        const headerEl = wrapper.querySelector('.form-header');
+        const navEl = wrapper.querySelector('.form-nav');
+        const contentEl = wrapper.querySelector('.form-content');
+        if (headerEl && navEl && contentEl) {
+          const tabsTrait = traits.find(t => t.getName() === 'tabs');
+          const headerTextTrait = traits.find(t => t.getName() === 'headerText');
+          let tabs = [];
+          try {
+            tabs = tabsTrait?.getValue() ? JSON.parse(tabsTrait.getValue()) : [
+              { value: 'tab1', label: 'Tab 1', components: [] },
+              { value: 'tab2', label: 'Tab 2', components: [] }
+            ];
+          } catch (e) {
+            console.error('Invalid JSON in tabs trait:', e);
+          }
+
+          // Обновляем текст заголовка
+          headerEl.textContent = headerTextTrait?.getValue() || 'Form Header';
+
+          // Устанавливаем стили из styleConfig
+          const styles = model.getStyle() || {};
+          wrapper.style.setProperty('--width', styles.width || '758px');
+          wrapper.style.setProperty('--height', styles.height || '800px');
+          wrapper.style.setProperty('--bg-color', '#10161C80');
+          wrapper.style.setProperty('--border-color', '#3D3AB8');
+          headerEl.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '24px');
+          headerEl.style.setProperty('--color', styles.color || '#FFFFFF');
+
+          // Обновляем кнопки и добавляем remove-tab и add-tab
+          navEl.innerHTML = tabs.map((tab, i) => \`
+            <div class="tab-item \${i === 0 ? 'active' : ''}">
+              <button class="tab-button \${i === tabs.length - 1 ? 'last-child' : ''}" data-value="\${tab.value}" title="\${tab.label}">\${tab.label}</button>
+              \${i === tabs.length - 1 ? \`
+                <button class="add-tab">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 3V13M3 8H13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              \` : ''}
+              <button class="remove-tab" data-value="\${tab.value}">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 4L4 12M4 4L12 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          \`).join('');
+
+          // Обновляем содержимое вкладок
+          contentEl.innerHTML = '';
+          tabs.forEach((tab, i) => {
+            const pane = document.createElement('div');
+            pane.className = \`tab-pane\${i === 0 ? ' active' : ''}\`;
+            pane.setAttribute('data-value', tab.value);
+            pane.setAttribute('data-droppable', 'true');
+            contentEl.appendChild(pane);
+            // Восстанавливаем компоненты
+            const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
+            if (paneModel && tab.components && tab.components.length > 0) {
+              paneModel.components(tab.components);
+            }
           });
-          console.log('Form updated:', { action, buttonText, borderColor });
+
+          // Добавляем обработчики событий для tab-button
+          const buttons = navEl.querySelectorAll('.tab-button');
+          buttons.forEach(button => {
+            button.removeEventListener('click', handleTabClick);
+            button.addEventListener('click', handleTabClick);
+            function handleTabClick() {
+              const items = navEl.querySelectorAll('.tab-item');
+              items.forEach(item => item.classList.remove('active'));
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              panes.forEach(p => p.classList.remove('active'));
+              button.parentElement.classList.add('active');
+              const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
+              if (pane) {
+                pane.classList.add('active');
+                console.log('Tab switched:', button.dataset.value);
+              } else {
+                console.error('Pane not found for value:', button.dataset.value);
+              }
+            }
+          });
+
+          // Обработчики для remove-tab
+          const removeButtons = navEl.querySelectorAll('.remove-tab');
+          removeButtons.forEach(button => {
+            button.removeEventListener('click', handleRemoveTab);
+            button.addEventListener('click', handleRemoveTab);
+            function handleRemoveTab() {
+              editor.runCommand('remove-tab', { component: model, tabValue: button.dataset.value });
+            }
+          });
+
+          // Обработчик для add-tab
+          const addButton = navEl.querySelector('.add-tab');
+          if (addButton) {
+            addButton.removeEventListener('click', handleAddTab);
+            addButton.addEventListener('click', handleAddTab);
+            function handleAddTab() {
+              editor.runCommand('add-tab', { component: model });
+            }
+          }
+
+          // Сохраняем компоненты в трейт при изменении содержимого tab-pane
+          editor.on('component:add component:remove component:update', (component) => {
+            if (component.closest('.tab-pane')) {
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              const updatedTabs = Array.from(panes).map((pane, i) => ({
+                value: tabs[i]?.value || \`tab\${i + 1}\`,
+                label: tabs[i]?.label || \`Tab \${i + 1}\`,
+                components: editor.getWrapper().find(\`.tab-pane[data-value="\${tabs[i]?.value || \`tab\${i + 1}\`}"]\`)[0]?.components().toJSON() || []
+              }));
+              tabsTrait.setValue(JSON.stringify(updatedTabs));
+              console.log('Tabs updated with components:', updatedTabs);
+            }
+          });
+
+          // Перехватываем изменение трейта tabs
+          editor.on('trait:change:tabs', () => {
+            let tabs = [];
+            try {
+              tabs = JSON.parse(tabsTrait.getValue() || '[]');
+            } catch (e) {
+              console.error('Error parsing tabs JSON:', e);
+            }
+            if (tabs.length > 10) {
+              tabs = tabs.slice(0, 10);
+              editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
+            }
+            tabs = tabs.map((tab, i) => {
+              const existingValues = tabs.slice(0, i).map(t => t.value);
+              if (!tab.value || existingValues.includes(tab.value) || tab.value.startsWith('option')) {
+                return {
+                  value: \`tab\${i + 1}-\${Date.now()}\`,
+                  label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
+                  components: tab.components || []
+                };
+              }
+              return tab;
+            });
+            tabsTrait.setValue(JSON.stringify(tabs));
+            updateForm(model, editor);
+            console.log('Tabs trait updated:', tabs);
+          });
+
+          console.log('Form updated:', { tabs, headerText: headerTextTrait?.getValue() });
         } else {
           console.error('Missing form elements');
         }
@@ -12711,17 +13361,76 @@ model.on('load', () => {
         console.error('Error updating form:', e);
       }
     }
+
+    // Команда для добавления вкладки
+    editor.Commands.add('add-tab', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'form') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Form component.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length >= 10) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
+          return;
+        }
+        const newTab = { value: \`tab\${tabs.length + 1}-\${Date.now()}\`, label: \`Tab \${tabs.length + 1}\`, components: [] };
+        tabs.push(newTab);
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab added:', tabs);
+        updateForm(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab added successfully!' });
+      }
+    });
+
+    // Команда для удаления конкретной вкладки
+    editor.Commands.add('remove-tab', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        const tabValue = options.tabValue;
+        if (!component || component.get('type') !== 'form' || !tabValue) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Form component and specify a tab to remove.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length <= 1) {
+          editor.Modal.open({ title: 'Error', content: 'At least one tab must remain.' });
+          return;
+        }
+        tabs = tabs.filter(tab => tab.value !== tabValue);
+        // Если удалена активная вкладка, сделать первую вкладку активной
+        if (!tabs.some((tab, i) => i === 0 && document.querySelector(\`.tab-item[data-value="\${tab.value}"]\`)?.classList.contains('active'))) {
+          tabs[0].active = true;
+        }
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab removed:', tabValue, tabs);
+        updateForm(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab removed successfully!' });
+      }
+    });
+
     if (model && model.getEl()) {
-      updateForm(model);
-    } else {
-      console.error('Model or element not available');
+      console.log('Initial updateForm call');
+      updateForm(model, editor);
     }
     model.on('change', () => {
       console.log('Model changed:', model.changed);
-      updateForm(model);
+      updateForm(model, editor);
     });
-  `,
-    styleConfig: { sectors: [] }
+  `
   },
   {
     id: 'chat',
@@ -13224,636 +13933,6 @@ model.on('load', () => {
     }
   `
   },
-  //   {
-  //     id: 'tabs',
-  //     type: 'tabs',
-  //     label: 'Tabs',
-  //     category: 'Interactive',
-  //     content: {
-  //       tagName: 'div',
-  //       attributes: { class: 'tabs-wrapper' },
-  //       components: [
-  //         {
-  //           tagName: 'div',
-  //           attributes: { class: 'tabs-nav' },
-  //           components: [
-  //             {
-  //               tagName: 'div',
-  //               attributes: { class: 'tabs-nav' },
-  //               components: [
-  //                 {
-  //                   tagName: 'button',
-  //                   attributes: { class: 'tab-button active' },
-  //                   content: 'Tab 1',
-  //                   droppable: false,
-  //                   draggable: false
-  //                 },
-  //                 {
-  //                   tagName: 'button',
-  //                   attributes: { class: 'tab-button' },
-  //                   content: 'Tab 2',
-  //                   droppable: false,
-  //                   draggable: false
-  //                 },
-  //                 {
-  //                   tagName: 'button',
-  //                   attributes: { class: 'menu-button' },
-  //                   content: `<svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg">
-  //               <path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  //             </svg>`,
-  //                   droppable: false,
-  //                   draggable: false
-  //                 },
-  //                 {
-  //                   tagName: 'div',
-  //                   attributes: {
-  //                     class: 'dropdown-menu',
-  //                     style: 'display: none;'
-  //                   },
-  //                   components: [
-  //                     {
-  //                       tagName: 'button',
-  //                       attributes: {
-  //                         class: 'dropdown-item',
-  //                         'data-action': 'add-tab'
-  //                       },
-  //                       content: 'Add Tab',
-  //                       droppable: false,
-  //                       draggable: false
-  //                     },
-  //                     {
-  //                       tagName: 'button',
-  //                       attributes: {
-  //                         class: 'dropdown-item',
-  //                         'data-action': 'remove-last-tab'
-  //                       },
-  //                       content: 'Remove Last Tab',
-  //                       droppable: false,
-  //                       draggable: false
-  //                     }
-  //                   ],
-  //                   droppable: false,
-  //                   draggable: false
-  //                 }
-  //               ],
-  //               droppable: false,
-  //               draggable: false,
-  //               selectable: true
-  //             },
-  //             {
-  //               tagName: 'div',
-  //               attributes: { class: 'tabs-content' },
-  //               components: [
-  //                 {
-  //                   tagName: 'div',
-  //                   attributes: { class: 'tab-pane active' },
-  //                   content: '',
-  //                   droppable: true,
-  //                   draggable: false,
-  //                   selectable: true
-  //                 },
-  //                 {
-  //                   tagName: 'div',
-  //                   attributes: { class: 'tab-pane' },
-  //                   content: '',
-  //                   droppable: true,
-  //                   draggable: false,
-  //                   selectable: true
-  //                 }
-  //               ],
-  //               droppable: true,
-  //               draggable: false,
-  //               selectable: true
-  //             }
-  //           ],
-  //           droppable: false,
-  //           draggable: false,
-  //           selectable: false
-  //         },
-  //         {
-  //           tagName: 'div',
-  //           attributes: { class: 'tabs-content' },
-  //           components: [
-  //             {
-  //               tagName: 'div',
-  //               attributes: { class: 'tab-pane active' },
-  //               content: '',
-  //               droppable: true,
-  //               draggable: false,
-  //               selectable: true
-  //             },
-  //             {
-  //               tagName: 'div',
-  //               attributes: { class: 'tab-pane' },
-  //               content: '',
-  //               droppable: true,
-  //               draggable: false,
-  //               selectable: true
-  //             }
-  //           ],
-  //           droppable: true,
-  //           draggable: false,
-  //           selectable: true
-  //         }
-  //       ]
-  //     },
-  //     block: true,
-  //     icon: `<svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-  //     <path d="M5.75 3.5C5.02065 3.5 4.32118 3.78973 3.80546 4.30546C3.28973 4.82118 3 5.52065 3 6.25V18.75C3 19.4793 3.28973 20.1788 3.80546 20.6945C4.32118 21.2103 5.02065 21.5 5.75 21.5H18.25C18.9793 21.5 19.6788 21.2103 20.1945 20.6945C20.7103 20.1788 21 19.4793 21 18.75V6.25C21 5.52065 20.7103 4.82118 20.1945 4.30546C19.6788 3.78973 18.9793 3.5 18.25 3.5H5.75ZM11 5V6.25C11 6.84674 11.2371 7.41903 11.659 7.84099C12.081 8.26295 12.6533 8.5 13.25 8.5H19.5V18.75C19.5 19.44 18.94 20 18.25 20H5.75C5.06 20 4.5 19.44 4.5 18.75V6.25C4.5 5.56 5.06 5 5.75 5H11ZM19.5 7H13.25C13.0511 7 12.8603 6.92098 12.7197 6.78033C12.579 6.63968 12.5 6.44891 12.5 6.25V5H18.25C18.94 5 19.5 5.56 19.5 6.25V7Z" fill="white"/>
-  //   </svg>`,
-  //     traits: [
-  //       {
-  //         id: 'tabs',
-  //         name: 'tabs',
-  //         type: 'list',
-  //         label: 'Tabs',
-  //         changeProp: true,
-  //         value: JSON.stringify([
-  //           { value: 'tab1', label: 'Tab 1', components: [] },
-  //           { value: 'tab2', label: 'Tab 2', components: [] }
-  //         ])
-  //       },
-  //       {
-  //         id: 'orientation',
-  //         name: 'orientation',
-  //         type: 'select',
-  //         label: 'Type',
-  //         options: [
-  //           { id: 'horizontal', value: 'horizontal', label: 'Horizontal' },
-  //           { id: 'vertical', value: 'vertical', label: 'Vertical' }
-  //         ],
-  //         value: 'horizontal',
-  //         changeProp: true
-  //       }
-  //     ],
-  //     styleConfig: {
-  //       sectors: [
-  //         {
-  //           id: 'Tab Dimension',
-  //           name: 'Tab Dimension',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'width',
-  //               name: 'Width',
-  //               property: 'width',
-  //               type: 'number',
-  //               default: 'auto',
-  //               units: ['px', '%']
-  //             },
-  //             {
-  //               id: 'height',
-  //               name: 'Height',
-  //               property: 'height',
-  //               type: 'number',
-  //               default: 'auto',
-  //               units: ['px', '%']
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           id: 'Tab Text',
-  //           name: 'Tab Text',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'font-size',
-  //               name: 'Font Size',
-  //               property: 'font-size',
-  //               type: 'number',
-  //               default: '16',
-  //               units: ['px']
-  //             },
-  //             {
-  //               id: 'color',
-  //               name: 'Color',
-  //               property: 'color',
-  //               type: 'color',
-  //               default: '#FFFFFF26'
-  //             }
-  //           ]
-  //         }
-  //       ]
-  //     },
-  //     styles: `
-  //     .tabs-wrapper {
-  //       min-width: 50%;
-  //       width: auto;
-  //       max-width: 752px;
-  //       height: var(--height, auto);
-  //       padding: 16px;
-  //       background-color: var(--bg-color, #10161C80);
-  //       border: 2px solid var(--border-color, #3D3AB8);
-  //       border-radius: 12px;
-  //       text-align: left;
-  //       display: flex;
-  //       flex-direction: var(--orientation, column);
-  //       gap: 12px;
-  //     }
-  //     .tabs-nav {
-  //       display: flex;
-  //       flex-direction: var(--nav-orientation, row);
-  //       gap: 8px;
-  //       margin-bottom: var(--nav-margin-bottom, 12px);
-  //       margin-right: var(--nav-margin-right, 0);
-  //       flex-wrap: nowrap;
-  //       background-color: transparent;
-  //       position: relative; /* Для позиционирования выпадающего меню */
-  //     }
-  //     .tabs-nav.horizontal {
-  //       max-width: 720px;
-  //       overflow-x: auto;
-  //       white-space: nowrap;
-  //       scrollbar-width: none; /* Firefox */
-  //     }
-  //     .tabs-nav.horizontal::-webkit-scrollbar {
-  //       display: none; /* Chrome, Safari, Edge */
-  //     }
-  //     .tabs-nav.vertical {
-  //       flex-direction: column;
-  //       margin-bottom: 0;
-  //       margin-right: 12px;
-  //       min-width: 120px;
-  //       max-height: 400px;
-  //       overflow-y: auto;
-  //       scrollbar-width: none; /* Firefox */
-  //     }
-  //     .tabs-nav.vertical::-webkit-scrollbar {
-  //       display: none; /* Chrome, Safari, Edge */
-  //     }
-  //     .tab-button {
-  //       padding: 8px 16px;
-  //       border: none;
-  //       cursor: pointer;
-  //       transition: color 0.2s;
-  //       white-space: nowrap;
-  //       width: auto;
-  //       max-width: 100px;
-  //       text-align: left;
-  //       color: var(--tab-color, #FFFFFF26);
-  //       background: transparent;
-  //       overflow: hidden;
-  //       text-overflow: ellipsis;
-  //       font-size: var(--tab-font-size, 16px);
-  //     }
-  //     .tab-button.horizontal:not(:last-child) {
-  //       border-right: 1px solid #ffffff26;
-  //     }
-  //     .tab-button.vertical:not(:last-child) {
-  //       border-bottom: 1px solid #ffffff26;
-  //     }
-  //     .tab-button.active {
-  //       color: #ffffff;
-  //       background: transparent;
-  //     }
-  //       .menu-button {
-  //   width: 24px;
-  //   height: 24px;
-  //   padding: 0;
-  //   border: none;
-  //   border-radius: 4px;
-  //   cursor: pointer;
-  //   background-color: #3D3AB8;
-  //   display: flex;
-  //   align-items: center;
-  //   justify-content: center;
-  //   flex-shrink: 0;
-  // }
-  // .menu-button svg {
-  //   width: 10px;
-  //   height: 2px;
-  // }
-  // .dropdown-menu {
-  //   position: absolute;
-  //   top: calc(100% + 4px);
-  //   right: 0;
-  //   background-color: #10161C;
-  //   border-radius: 4px;
-  //   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  //   z-index: 1000;
-  //   min-width: 150px;
-  //   display: none;
-  // }
-  // .dropdown-menu.active {
-  //   display: block;
-  // }
-  // .dropdown-item {
-  //   display: block;
-  //   width: 100%;
-  //   padding: 8px 16px;
-  //   border: none;
-  //   background: none;
-  //   color: #ffffff;
-  //   text-align: left;
-  //   cursor: pointer;
-  // }
-  // .dropdown-item:hover {
-  //   background-color: #3D3AB8;
-  // }
-  //     .tabs-content {
-  //       background-color: var(--bg-color, #10161C80);
-  //       padding: 12px;
-  //       border-radius: 4px;
-  //       flex: 1;
-  //       min-height: 400px;
-  //     }
-  //     .tab-pane {
-  //       display: none;
-  //     }
-  //     .tab-pane.active {
-  //       DISPLAY: block;
-  //     }
-  //     @media (max-width: 600px) {
-  //       .tabs-wrapper {
-  //         flex-direction: column;
-  //         min-width: 100%;
-  //         width: 100%;
-  //         max-width: none;
-  //       }
-  //       .tabs-nav {
-  //         flex-direction: row;
-  //         margin-right: 0;
-  //         margin-bottom: 12px;
-  //       }
-  //       .tabs-nav.vertical {
-  //         flex-direction: row;
-  //         min-width: 0;
-  //         max-height: none;
-  //         overflow-y: none;
-  //       }
-  //       .tab-button {
-  //         width: auto;
-  //         text-align: center;
-  //         max-width: 80px;
-  //       }
-  //       .tab-button.vertical:not(:last-child) {
-  //         border-bottom: none;
-  //         border-right: 1px solid #ffffff26;
-  //       }
-  //       .menu-button {
-  //         width: 24px;
-  //         height: 24px;
-  //       }
-  //       .dropdown-menu {
-  //         right: 0;
-  //         min-width: 120px;
-  //       }
-  //     }
-  //   `,
-  //     script: `
-  //     function updateTabs(model, editor) {
-  //       console.log('updateTabs called:', model.changed);
-  //       if (!model || !model.getEl() || !editor) {
-  //         console.error('No model, editor, or wrapper element');
-  //         return;
-  //       }
-  //       const wrapper = model.getEl();
-  //       const traits = model.getTraits();
-  //       try {
-  //         const navEl = wrapper.querySelector('.tabs-nav');
-  //         const contentEl = wrapper.querySelector('.tabs-content');
-  //         if (navEl && contentEl) {
-  //           const tabsTrait = traits.find(t => t.getName() === 'tabs');
-  //           let tabs = [];
-  //           try {
-  //             tabs = tabsTrait?.getValue() ? JSON.parse(tabsTrait.getValue()) : [
-  //               { value: 'tab1', label: 'Tab 1', components: [] },
-  //               { value: 'tab2', label: 'Tab 2', components: [] }
-  //             ];
-  //           } catch (e) {
-  //             console.error('Invalid JSON in tabs trait:', e);
-  //           }
-  //           const orientation = traits.find(t => t.getName() === 'orientation')?.getValue() || 'horizontal';
-
-  //           // Устанавливаем ориентацию
-  //           wrapper.style.setProperty('--orientation', orientation === 'vertical' ? 'row' : 'column');
-  //           wrapper.style.setProperty('--nav-orientation', orientation === 'vertical' ? 'column' : 'row');
-  //           wrapper.style.setProperty('--nav-margin-bottom', orientation === 'vertical' ? '0' : '12px');
-  //           wrapper.style.setProperty('--nav-margin-right', orientation === 'vertical' ? '12px' : '0');
-  //           if (orientation === 'vertical') {
-  //             navEl.classList.add('vertical');
-  //             navEl.classList.remove('horizontal');
-  //           } else {
-  //             navEl.classList.add('horizontal');
-  //             navEl.classList.remove('vertical');
-  //           }
-
-  //           // Устанавливаем стили из styleConfig
-  //           const styles = model.getStyle() || {};
-  //           wrapper.style.setProperty('--height', styles.height || 'auto');
-  //           wrapper.style.setProperty('--bg-color', '#10161C80');
-  //           wrapper.style.setProperty('--border-color', '#3D3AB8');
-  //           wrapper.style.setProperty('--tab-font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '16px');
-  //           wrapper.style.setProperty('--tab-color', styles.color || '#FFFFFF26');
-
-  //           // Динамическая ширина/высота .tabs-nav и .tabs-wrapper
-  //           const tabCount = tabs.length;
-  //           if (orientation === 'horizontal') {
-  //             const navWidth = Math.min(tabCount * 100 + 32, 600); // 100px на вкладку + 32px для menu-button
-  //             navEl.style.width = \`\${navWidth}px\`;
-  //             wrapper.style.width = tabCount <= 6 ? '600px' : \`\${navWidth + 32}px\`; // +32px для padding
-  //             navEl.style.overflowX = tabCount > 6 ? 'auto' : 'visible';
-  //           } else {
-  //             const navHeight = Math.min(tabCount * 40 + 32, 400); // +32px для menu-button
-  //             navEl.style.height = \`\${navHeight}px\`;
-  //             wrapper.style.width = 'auto';
-  //             if (tabCount > 10) {
-  //               navEl.style.height = '400px';
-  //               navEl.style.overflowY = 'auto';
-  //             } else {
-  //               navEl.style.overflowY = 'visible';
-  //             }
-  //           }
-
-  //           // Обновляем кнопки и добавляем menu-button с dropdown-menu
-  //           navEl.innerHTML = tabs.map((tab, i) => \`<button class="tab-button \${i === 0 ? 'active' : ''} \${orientation}" data-index="\${i}" data-value="\${tab.value}">\${tab.label}</button>\`).join('') +
-  //             \`<button class="menu-button"><svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>\` +
-  //             \`<div class="dropdown-menu"><button class="dropdown-item" data-action="add-tab">Add Tab</button><button class="dropdown-item" data-action="remove-last-tab">Remove Last Tab</button></div>\`;
-
-  //           // Обновляем содержимое вкладок
-  //           contentEl.innerHTML = '';
-  //           tabs.forEach((tab, i) => {
-  //             const pane = document.createElement('div');
-  //             pane.className = \`tab-pane\${i === 0 ? ' active' : ''}\`;
-  //             pane.setAttribute('data-value', tab.value);
-  //             pane.setAttribute('data-droppable', 'true');
-  //             contentEl.appendChild(pane);
-  //           });
-
-  //           // Рендерим компоненты в tab-pane
-  //           const panes = contentEl.querySelectorAll('.tab-pane');
-  //           tabs.forEach((tab, i) => {
-  //             const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
-  //             if (paneModel && tab.components && tab.components.length > 0) {
-  //               paneModel.components(tab.components);
-  //             }
-  //           });
-
-  //           // Добавляем обработчики событий для tab-button
-  //           const buttons = navEl.querySelectorAll('.tab-button');
-  //           buttons.forEach(button => {
-  //             button.removeEventListener('click', handleTabClick); // Удаляем старые обработчики
-  //             button.addEventListener('click', handleTabClick);
-  //             function handleTabClick() {
-  //               buttons.forEach(b => b.classList.remove('active'));
-  //               panes.forEach(p => p.classList.remove('active'));
-  //               button.classList.add('active');
-  //               const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
-  //               if (pane) pane.classList.add('active');
-  //               console.log('Tab switched:', button.dataset.value);
-  //             }
-  //           });
-
-  //           // Обработчики для menu-button и dropdown-menu
-  //           const menuButton = navEl.querySelector('.menu-button');
-  //           const dropdownMenu = navEl.querySelector('.dropdown-menu');
-  //           if (menuButton && dropdownMenu) {
-  //             menuButton.removeEventListener('click', toggleMenu);
-  //             menuButton.addEventListener('click', toggleMenu);
-  //             function toggleMenu() {
-  //               dropdownMenu.classList.toggle('active');
-  //             }
-
-  //             document.removeEventListener('click', closeMenuOutside);
-  //             document.addEventListener('click', closeMenuOutside);
-  //             function closeMenuOutside(e) {
-  //               if (!menuButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
-  //                 dropdownMenu.classList.remove('active');
-  //               }
-  //             }
-
-  //             const dropdownItems = dropdownMenu.querySelectorAll('.dropdown-item');
-  //             dropdownItems.forEach(item => {
-  //               item.removeEventListener('click', handleDropdownItem);
-  //               item.addEventListener('click', handleDropdownItem);
-  //               function handleDropdownItem() {
-  //                 const action = item.dataset.action;
-  //                 if (action === 'add-tab') {
-  //                   editor.runCommand('add-tab', { component: model });
-  //                 } else if (action === 'remove-last-tab') {
-  //                   editor.runCommand('remove-last-tab', { component: model });
-  //                 }
-  //                 dropdownMenu.classList.remove('active');
-  //               }
-  //             });
-  //           } else {
-  //             console.error('Menu button or dropdown menu not found');
-  //           }
-
-  //           // Сохраняем компоненты в трейт при изменении содержимого tab-pane
-  //           editor.on('component:add component:remove component:update', (component) => {
-  //             if (component.closest('.tab-pane')) {
-  //               const updatedTabs = Array.from(panes).map((pane, i) => ({
-  //                 value: tabs[i]?.value || \`tab\${i + 1}\`,
-  //                 label: tabs[i]?.label || \`Tab \${i + 1}\`,
-  //                 components: editor.getWrapper().find(\`.tab-pane[data-value="\${tabs[i]?.value || \`tab\${i + 1}\`}"]\`)[0]?.components().toJSON() || []
-  //               }));
-  //               tabsTrait.setValue(JSON.stringify(updatedTabs));
-  //               console.log('Tabs updated with components:', updatedTabs);
-  //             }
-  //           });
-
-  //           // Перехватываем изменение трейта tabs
-  //           editor.on('trait:change:tabs', () => {
-  //             let tabs = [];
-  //             try {
-  //               tabs = JSON.parse(tabsTrait.getValue() || '[]');
-  //             } catch (e) {
-  //               console.error('Error parsing tabs JSON:', e);
-  //             }
-  //             if (tabs.length > 10) {
-  //               tabs = tabs.slice(0, 10);
-  //               editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
-  //             }
-  //             tabs = tabs.map((tab, i) => {
-  //               if (!tab.value || !tab.label || tab.label.startsWith('option')) {
-  //                 return {
-  //                   value: tab.value && !tab.value.startsWith('option') ? tab.value : \`tab\${i + 1}\`,
-  //                   label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
-  //                   components: tab.components || []
-  //                 };
-  //               }
-  //               return tab;
-  //             });
-  //             tabsTrait.setValue(JSON.stringify(tabs));
-  //             updateTabs(model, editor);
-  //             console.log('Tabs trait updated:', tabs);
-  //           });
-
-  //           console.log('Tabs updated:', { tabs, orientation });
-  //         } else {
-  //           console.error('Missing tabs elements');
-  //         }
-  //       } catch (e) {
-  //         console.error('Error updating tabs:', e);
-  //       }
-  //     }
-
-  //     // Команда для добавления вкладки
-  //     editor.Commands.add('add-tab', {
-  //       run: (editor, sender, options = {}) => {
-  //         const component = options.component || editor.getSelected();
-  //         if (!component || component.get('type') !== 'tabs') {
-  //           editor.Modal.open({ title: 'Error', content: 'Please select a Tabs component.' });
-  //           return;
-  //         }
-  //         const tabsTrait = component.getTrait('tabs');
-  //         let tabs = [];
-  //         try {
-  //           tabs = JSON.parse(tabsTrait.getValue() || '[]');
-  //         } catch (e) {
-  //           console.error('Error parsing tabs JSON:', e);
-  //         }
-  //         if (tabs.length >= 10) {
-  //           editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
-  //           return;
-  //         }
-  //         const newTab = { value: \`tab\${tabs.length + 1}\`, label: \`Tab \${tabs.length + 1}\`, components: [] };
-  //         tabs.push(newTab);
-  //         tabsTrait.setValue(JSON.stringify(tabs));
-  //         console.log('Tab added:', tabs);
-  //         updateTabs(component, editor);
-  //         editor.Modal.open({ title: 'Success', content: 'Tab added successfully!' });
-  //       }
-  //     });
-
-  //     // Команда для удаления последней вкладки
-  //     editor.Commands.add('remove-last-tab', {
-  //       run: (editor, sender, options = {}) => {
-  //         const component = options.component || editor.getSelected();
-  //         if (!component || component.get('type') !== 'tabs') {
-  //           editor.Modal.open({ title: 'Error', content: 'Please select a Tabs component.' });
-  //           return;
-  //         }
-  //         const tabsTrait = component.getTrait('tabs');
-  //         let tabs = [];
-  //         try {
-  //           tabs = JSON.parse(tabsTrait.getValue() || '[]');
-  //         } catch (e) {
-  //           console.error('Error parsing tabs JSON:', e);
-  //         }
-  //         if (tabs.length <= 1) {
-  //           editor.Modal.open({ title: 'Error', content: 'At least one tab must remain.' });
-  //           return;
-  //         }
-  //         tabs.pop();
-  //         tabsTrait.setValue(JSON.stringify(tabs));
-  //         console.log('Last tab removed:', tabs);
-  //         updateTabs(component, editor);
-  //         editor.Modal.open({ title: 'Success', content: 'Last tab removed successfully!' });
-  //       }
-  //     });
-
-  //     if (model && model.getEl()) {
-  //       console.log('Initial updateTabs call');
-  //       updateTabs(model, editor);
-  //     }
-  //     model.on('change', () => {
-  //       console.log('Model changed:', model.changed);
-  //       updateTabs(model, editor);
-  //     });
-  //   `
-  //   },
   {
     id: 'tabs',
     type: 'tabs',
@@ -14458,414 +14537,1238 @@ model.on('load', () => {
     id: 'tree',
     type: 'tree',
     label: 'Tree',
-    category: 'Navigation',
+    category: 'Interactive',
     content: {
       tagName: 'div',
       attributes: { class: 'tree-wrapper' },
       components: [
         {
-          type: 'tree-node',
-          attributes: {
-            class: 'tree-node',
-            'data-collapsed': 'false',
-            'data-node-id': 'root-1'
-          },
+          tagName: 'h2',
+          attributes: { class: 'tree-header' },
+          content: 'Tree Header',
+          droppable: false,
+          draggable: false,
+          selectable: true
+        },
+        {
+          tagName: 'div',
+          attributes: { class: 'tree-container' },
           components: [
             {
               tagName: 'div',
-              attributes: { class: 'tree-node-content' },
+              attributes: { class: 'tree-nav vertical' },
               components: [
                 {
-                  tagName: 'svg',
-                  attributes: {
-                    class: 'tree-node-icon',
-                    width: '24',
-                    height: '24',
-                    viewBox: '0 0 24 24',
-                    fill: 'none',
-                    xmlns: 'http://www.w3.org/2000/svg'
-                  },
-                  content:
-                    '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+                  tagName: 'div',
+                  attributes: { class: 'tab-item active' },
+                  components: [
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'tab-controls' },
+                      components: [
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'toggle-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6L8 10L12 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: {
+                            class: 'tab-button',
+                            'data-value': 'tab1',
+                            title: 'Tab 1'
+                          },
+                          content: 'Tab 1',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'menu-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="4" cy="8" r="2" fill="white"/><circle cx="8" cy="8" r="2" fill="white"/><circle cx="12" cy="8" r="2" fill="white"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'div',
+                          attributes: { class: 'dropdown-menu' },
+                          components: [
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'add-sub-tab',
+                                'data-value': 'tab1'
+                              },
+                              content: 'Add Sub-Tab',
+                              droppable: false,
+                              draggable: false
+                            },
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'remove-tab',
+                                'data-value': 'tab1'
+                              },
+                              content: 'Remove Tab',
+                              droppable: false,
+                              draggable: false
+                            }
+                          ],
+                          droppable: false,
+                          draggable: false
+                        }
+                      ],
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'sub-nav' },
+                      components: [],
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
                 },
                 {
-                  tagName: 'span',
-                  attributes: { class: 'tree-node-label' },
-                  content: 'Root Node'
+                  tagName: 'div',
+                  attributes: { class: 'tab-item' },
+                  components: [
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'tab-controls' },
+                      components: [
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'toggle-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6L8 10L12 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: {
+                            class: 'tab-button last-child',
+                            'data-value': 'tab2',
+                            title: 'Tab 2'
+                          },
+                          content: 'Tab 2',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'menu-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="4" r="2" fill="white"/><circle cx="8" cy="8" r="2" fill="white"/><circle cx="8" cy="12" r="2" fill="white"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'div',
+                          attributes: { class: 'dropdown-menu' },
+                          components: [
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'add-tab'
+                              },
+                              content: 'Add Tab',
+                              droppable: false,
+                              draggable: false
+                            },
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'add-sub-tab',
+                                'data-value': 'tab2'
+                              },
+                              content: 'Add Sub-Tab',
+                              droppable: false,
+                              draggable: false
+                            },
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'remove-tab',
+                                'data-value': 'tab2'
+                              },
+                              content: 'Remove Tab',
+                              droppable: false,
+                              draggable: false
+                            }
+                          ],
+                          droppable: false,
+                          draggable: false
+                        }
+                      ],
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'sub-nav' },
+                      components: [],
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
                 }
-              ]
+              ],
+              droppable: false,
+              draggable: false,
+              selectable: false
             },
             {
-              tagName: 'ul',
-              attributes: { class: 'tree-node-children' },
+              tagName: 'div',
+              attributes: { class: 'tree-content' },
               components: [
                 {
-                  type: 'tree-node',
+                  tagName: 'div',
                   attributes: {
-                    class: 'tree-node',
-                    'data-collapsed': 'false',
-                    'data-node-id': 'child-1'
+                    class: 'tab-pane active',
+                    'data-value': 'tab1'
                   },
-                  components: [
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'tree-node-content' },
-                      components: [
-                        {
-                          tagName: 'svg',
-                          attributes: {
-                            class: 'tree-node-icon',
-                            width: '24',
-                            height: '24',
-                            viewBox: '0 0 24 24',
-                            fill: 'none',
-                            xmlns: 'http://www.w3.org/2000/svg'
-                          },
-                          content:
-                            '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                        },
-                        {
-                          tagName: 'span',
-                          attributes: { class: 'tree-node-label' },
-                          content: 'Child Node 1'
-                        }
-                      ]
-                    }
-                  ]
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
                 },
                 {
-                  type: 'tree-node',
-                  attributes: {
-                    class: 'tree-node',
-                    'data-collapsed': 'false',
-                    'data-node-id': 'child-2'
-                  },
-                  components: [
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'tree-node-content' },
-                      components: [
-                        {
-                          tagName: 'svg',
-                          attributes: {
-                            class: 'tree-node-icon',
-                            width: '24',
-                            height: '24',
-                            viewBox: '0 0 24 24',
-                            fill: 'none',
-                            xmlns: 'http://www.w3.org/2000/svg'
-                          },
-                          content:
-                            '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                        },
-                        {
-                          tagName: 'span',
-                          attributes: { class: 'tree-node-label' },
-                          content: 'Child Node 2'
-                        }
-                      ]
-                    }
-                  ]
+                  tagName: 'div',
+                  attributes: { class: 'tab-pane', 'data-value': 'tab2' },
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
                 }
-              ]
+              ],
+              droppable: true,
+              draggable: false,
+              selectable: true
             }
-          ]
+          ],
+          droppable: false,
+          draggable: false,
+          selectable: false
         }
       ]
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_131_18050)">
-<path d="M9.99935 21.3334H7.33268C7.15587 21.3334 6.9863 21.2631 6.86128 21.1381C6.73625 21.0131 6.66602 20.8435 6.66602 20.6667V18C6.66602 17.8232 6.73625 17.6537 6.86128 17.5286C6.9863 17.4036 7.15587 17.3334 7.33268 17.3334H9.99935C10.1762 17.3334 10.3457 17.4036 10.4708 17.5286C10.5958 17.6537 10.666 17.8232 10.666 18V20.6667C10.666 20.8435 10.5958 21.0131 10.4708 21.1381C10.3457 21.2631 10.1762 21.3334 9.99935 21.3334ZM7.99935 20H9.33268V18.6667H7.99935V20Z" fill="white"/>
-<path d="M10.0007 10.6667H7.33398C7.15717 10.6667 6.9876 10.7369 6.86258 10.8619C6.73756 10.987 6.66732 11.1565 6.66732 11.3333V12.1333H3.86732V8H4.66732C4.84413 8 5.0137 7.92976 5.13872 7.80474C5.26375 7.67971 5.33398 7.51014 5.33398 7.33333V4.66667C5.33398 4.48986 5.26375 4.32029 5.13872 4.19526C5.0137 4.07024 4.84413 4 4.66732 4H2.00065C1.82384 4 1.65427 4.07024 1.52925 4.19526C1.40422 4.32029 1.33398 4.48986 1.33398 4.66667V7.33333C1.33398 7.51014 1.40422 7.67971 1.52925 7.80474C1.65427 7.92976 1.82384 8 2.00065 8H2.80065V19.8667H7.04065C7.1821 19.8667 7.31776 19.8105 7.41777 19.7105C7.51779 19.6104 7.57398 19.4748 7.57398 19.3333C7.57398 19.1919 7.51779 19.0562 7.41777 18.9562C7.31776 18.8562 7.1821 18.8 7.04065 18.8H3.86732V13.2H6.66732V14C6.66732 14.1768 6.73756 14.3464 6.86258 14.4714C6.9876 14.5964 7.15717 14.6667 7.33398 14.6667H10.0007C10.1775 14.6667 10.347 14.5964 10.4721 14.4714C10.5971 14.3464 10.6673 14.1768 10.6673 14V11.3333C10.6673 11.1565 10.5971 10.987 10.4721 10.8619C10.347 10.7369 10.1775 10.6667 10.0007 10.6667ZM2.66732 5.33333H4.00065V6.66667H2.66732V5.33333ZM9.33398 13.3333H8.00065V12H9.33398V13.3333Z" fill="white"/>
-<path d="M22.666 6.00004C22.666 5.82323 22.5958 5.65366 22.4708 5.52864C22.3457 5.40361 22.1762 5.33337 21.9993 5.33337H6.66602V6.66671H21.9993C22.1762 6.66671 22.3457 6.59647 22.4708 6.47145C22.5958 6.34642 22.666 6.17685 22.666 6.00004Z" fill="white"/>
-<path d="M22 12H12V13.3333H22C22.1768 13.3333 22.3464 13.2631 22.4714 13.1381C22.5964 13.013 22.6667 12.8435 22.6667 12.6667C22.6667 12.4899 22.5964 12.3203 22.4714 12.1953C22.3464 12.0702 22.1768 12 22 12Z" fill="white"/>
-<path d="M22 18.6666H12V20H22C22.1768 20 22.3464 19.9297 22.4714 19.8047C22.5964 19.6797 22.6667 19.5101 22.6667 19.3333C22.6667 19.1565 22.5964 18.9869 22.4714 18.8619C22.3464 18.7369 22.1768 18.6666 22 18.6666Z" fill="white"/>
-</g>
-<defs>
-<clipPath id="clip0_131_18050">
-<rect width="24" height="24" fill="white"/>
-</clipPath>
-</defs>
-</svg>
-`,
+  <g clip-path="url(#clip0_131_18050)">
+  <path d="M9.99935 21.3334H7.33268C7.15587 21.3334 6.9863 21.2631 6.86128 21.1381C6.73625 21.0131 6.66602 20.8435 6.66602 20.6667V18C6.66602 17.8232 6.73625 17.6537 6.86128 17.5286C6.9863 17.4036 7.15587 17.3334 7.33268 17.3334H9.99935C10.1762 17.3334 10.3457 17.4036 10.4708 17.5286C10.5958 17.6537 10.666 17.8232 10.666 18V20.6667C10.666 20.8435 10.5958 21.0131 10.4708 21.1381C10.3457 21.2631 10.1762 21.3334 9.99935 21.3334ZM7.99935 20H9.33268V18.6667H7.99935V20Z" fill="white"/>
+  <path d="M10.0007 10.6667H7.33398C7.15717 10.6667 6.9876 10.7369 6.86258 10.8619C6.73756 10.987 6.66732 11.1565 6.66732 11.3333V12.1333H3.86732V8H4.66732C4.84413 8 5.0137 7.92976 5.13872 7.80474C5.26375 7.67971 5.33398 7.51014 5.33398 7.33333V4.66667C5.33398 4.48986 5.26375 4.32029 5.13872 4.19526C5.0137 4.07024 4.84413 4 4.66732 4H2.00065C1.82384 4 1.65427 4.07024 1.52925 4.19526C1.40422 4.32029 1.33398 4.48986 1.33398 4.66667V7.33333C1.33398 7.51014 1.40422 7.67971 1.52925 7.80474C1.65427 7.92976 1.82384 8 2.00065 8H2.80065V19.8667H7.04065C7.1821 19.8667 7.31776 19.8105 7.41777 19.7105C7.51779 19.6104 7.57398 19.4748 7.57398 19.3333C7.57398 19.1919 7.51779 19.0562 7.41777 18.9562C7.31776 18.8562 7.1821 18.8 7.04065 18.8H3.86732V13.2H6.66732V14C6.66732 14.1768 6.73756 14.3464 6.86258 14.4714C6.9876 14.5964 7.15717 14.6667 7.33398 14.6667H10.0007C10.1775 14.6667 10.347 14.5964 10.4721 14.4714C10.5971 14.3464 10.6673 14.1768 10.6673 14V11.3333C10.6673 11.1565 10.5971 10.987 10.4721 10.8619C10.347 10.7369 10.1775 10.6667 10.0007 10.6667ZM2.66732 5.33333H4.00065V6.66667H2.66732V5.33333ZM9.33398 13.3333H8.00065V12H9.33398V13.3333Z" fill="white"/>
+  <path d="M22.666 6.00004C22.666 5.82323 22.5958 5.65366 22.4708 5.52864C22.3457 5.40361 22.1762 5.33337 21.9993 5.33337H6.66602V6.66671H21.9993C22.1762 6.66671 22.3457 6.59647 22.4708 6.47145C22.5958 6.34642 22.666 6.17685 22.666 6.00004Z" fill="white"/>
+  <path d="M22 12H12V13.3333H22C22.1768 13.3333 22.3464 13.2631 22.4714 13.1381C22.5964 13.013 22.6667 12.8435 22.6667 12.6667C22.6667 12.4899 22.5964 12.3203 22.4714 12.1953C22.3464 12.0702 22.1768 12 22 12Z" fill="white"/>
+  <path d="M22 18.6666H12V20H22C22.1768 20 22.3464 19.9297 22.4714 19.8047C22.5964 19.6797 22.6667 19.5101 22.6667 19.3333C22.6667 19.1565 22.5964 18.9869 22.4714 18.8619C22.3464 18.7369 22.1768 18.6666 22 18.6666Z" fill="white"/>
+  </g>
+  <defs>
+  <clipPath id="clip0_131_18050">
+  <rect width="24" height="24" fill="white"/>
+  </clipPath>
+  </defs>
+  </svg>
+  `,
     traits: [
       {
-        id: 'nodes',
-        name: 'nodes',
-        label: 'Nodes (JSON)',
-        type: 'text',
+        id: 'tabs',
+        name: 'tabs',
+        type: 'list',
+        label: 'Tabs',
         changeProp: true,
-        value: JSON.stringify([
-          {
-            id: 'root-1',
-            title: 'Root Node',
-            children: [
-              { id: 'child-1', title: 'Child Node 1', children: [] },
-              { id: 'child-2', title: 'Child Node 2', children: [] }
-            ]
-          }
-        ])
+        value:
+          '[{"value":"tab1","label":"Tab 1","components":[],"subTabs":[]},{"value":"tab2","label":"Tab 2","components":[],"subTabs":[]}]'
       },
       {
-        id: 'addSibling',
-        name: 'addSibling',
-        label: 'Add Sibling Node',
-        type: 'button',
-        command: 'add-tree-sibling'
-      },
-      {
-        id: 'addChild',
-        name: 'addChild',
-        label: 'Add Child Node',
-        type: 'button',
-        command: 'add-tree-child'
+        id: 'headerText',
+        name: 'headerText',
+        type: 'text',
+        label: 'Header Text',
+        changeProp: true,
+        value: 'Tree Header'
       }
     ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Tree Dimension',
+          name: 'Tree Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: '1172',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: '800',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: '50%',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: '100%',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            }
+          ]
+        },
+        {
+          id: 'Header Text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: '24',
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF'
+            }
+          ]
+        }
+      ]
+    },
     styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
     .tree-wrapper {
+      min-width: 758px;
+      min-height: 800px;
+      width: var(--width, 758px);
+      height: var(--height, 800px);
       padding: 16px;
-      background-color: #121212;
-      border: 1px solid #424242;
-      border-radius: 4px;
-      font-family: 'Roboto', sans-serif;
-      min-width: 200px;
-    }
-    .tree-node {
-      margin: 4px 0;
-    }
-    .tree-node-content {
+      background-color: var(--bg-color, #10161C80);
+      border: 2px solid var(--border-color, #3D3AB8);
+      border-radius: 12px;
       display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .tree-header {
+      margin: 0 0 16px 0;
+      font-size: var(--font-size, 24px);
+      color: var(--color, #FFFFFF);
+      font-weight: 500;
+      font-family: 'Montserrat', sans-serif;
+      text-align: left;
+    }
+    .tree-container {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      flex: 1;
+    }
+    .tree-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 380px;
+      max-height: 600px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      background-color: transparent;
+      position: relative;
+      align-items: flex-start;
+    }
+    .tree-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 320px;
+      position: relative;
+    }
+    .tab-controls {
+      display: flex;
+      flex-direction: row;
       align-items: center;
-      padding: 4px 8px;
+      gap: 8px;
+    }
+    .tab-item.active {
+      border-radius: 4px;
+      padding: 4px;
+    }
+    .tab-item.collapsed .sub-nav {
+      display: none;
+    }
+    .tab-item.collapsed .toggle-tab svg {
+      transform: rotate(90deg);
+    }
+    .tab-button {
+      padding: 8px 16px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: calc(100% - 48px); /* 24px (toggle-tab) + 24px (menu-tab) + 8px (1 gap) */
+      max-width: 220px;
+      text-align: left;
+      color: var(--tab-color, #FFFFFF);
+      background: transparent;
+      font-size: 16px;
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tab-button.last-child {
+      width: calc(100% - 48px); /* Same as above, no extra buttons */
+    }
+    .tab-button:hover {
+      color: #ffffff;
+    }
+    .tab-button.active {
+      color: #ffffff;
+    }
+    .toggle-tab {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: none;
       border-radius: 4px;
       cursor: pointer;
-      transition: background-color 0.2s;
+      background-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .tree-node-content:hover {
-      background-color: #424242;
-    }
-    .tree-node-content.selected {
-      background-color: #616161;
-    }
-    .tree-node-icon {
-      margin-right: 8px;
+    .toggle-tab svg {
+      width: 16px;
+      height: 16px;
       transition: transform 0.2s;
     }
-    .tree-node[data-collapsed="true"] .tree-node-icon {
-      transform: rotate(-90deg);
-    }
-    .tree-node-label {
-      font-size: 14px;
-      color: #e0e0e0;
-      flex-grow: 1;
-    }
-    .tree-node-children {
-      margin-left: 24px;
-      list-style: none;
+    .menu-tab {
+      width: 24px;
+      height: 24px;
       padding: 0;
-      transition: all 0.2s;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background-color: #3D3AB8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
     }
-    .tree-node[data-collapsed="true"] > .tree-node-children {
+    .menu-tab svg {
+      width: 16px;
+      height: 16px;
+    }
+    .dropdown-menu {
       display: none;
+      position: absolute;
+      top: 28px;
+      right: 0;
+      background-color: #2d2d2d;
+      border: 1px solid #3D3AB8;
+      border-radius: 4px;
+      z-index: 10;
+      min-width: 120px;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px;
+    }
+    .dropdown-menu.open {
+      display: flex;
+    }
+    .dropdown-item {
+      padding: 8px 12px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 14px;
+      font-family: 'Montserrat', sans-serif;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+      border-radius: 2px;
+    }
+    .dropdown-item:hover {
+      background-color: #3D3AB8;
+    }
+    .sub-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 300px;
+      margin-left: 20px;
+    }
+    .tree-content {
+      background-color: var(--bg-color, #10161C80);
+      padding: 12px;
+      border-radius: 4px;
+      flex: 1;
+      min-height: 400px;
+    }
+    .tab-pane {
+      display: none;
+      min-height: 100px;
+      padding: 16px;
+      border-radius: 4px;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    .tab-pane > * {
+      width: 100%;
+    }
+    @media (max-width: 768px) {
+      .tree-wrapper {
+        min-width: 100%;
+        width: 100%;
+        max-width: none;
+      }
+      .tree-container {
+        flex-direction: column;
+      }
+      .tree-nav {
+        flex-direction: row;
+        min-width: 0;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: visible;
+        margin-bottom: 12px;
+      }
+      .tab-item {
+        flex-direction: column;
+        align-items: center;
+        width: auto;
+      }
+      .tab-controls {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+      .tab-item.active {
+        border: none;
+        background-color: transparent;
+        padding: 0;
+      }
+      .tab-button {
+        width: auto;
+        max-width: 80px;
+        text-align: center;
+      }
+      .tab-button.last-child {
+        width: auto;
+        max-width: 80px;
+      }
+      .toggle-tab, .menu-tab {
+        width: 20px;
+        height: 20px;
+      }
+      .toggle-tab svg, .menu-tab svg {
+        width: 12px;
+        height: 12px;
+      }
+      .dropdown-menu {
+        top: 24px;
+        right: -10px;
+        min-width: 100px;
+      }
+      .sub-nav {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        margin-left: 10px;
+      }
     }
   `,
     script: `
-    let selectedNodeId = null;
-    function updateTree(model) {
+    function updateTree(model, editor) {
       console.log('updateTree called:', model.changed);
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element');
+        return;
+      }
       const wrapper = model.getEl();
-      if (!wrapper) {
-        console.error('Wrapper element not found');
-        return;
-      }
-      let nodes = [];
+      const traits = model.getTraits();
       try {
-        nodes = JSON.parse(model.getTrait('nodes')?.getValue() || '[]');
-      } catch (e) {
-        console.error('Error parsing nodes JSON:', e);
-        return;
-      }
-      console.log('Nodes JSON:', nodes);
-      // Очистить существующие компоненты
-      model.components().reset();
-      // Рекурсивно построить дерево
-      function buildNode(node) {
-        const nodeId = node.id || 'node-' + Math.random().toString(36).substr(2, 9);
-        return {
-          type: 'tree-node',
-          attributes: { 
-            class: 'tree-node', 
-            'data-collapsed': 'false',
-            'data-node-id': nodeId
-          },
-          components: [
-            {
-              tagName: 'div',
-              attributes: { 
-                class: 'tree-node-content' + (nodeId === selectedNodeId ? ' selected' : '')
-              },
-              components: [
-                {
-                  tagName: 'svg',
-                  attributes: {
-                    class: 'tree-node-icon',
-                    width: '24',
-                    height: '24',
-                    viewBox: '0 0 24 24',
-                    fill: 'none',
-                    xmlns: 'http://www.w3.org/2000/svg'
-                  },
-                  content: '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                },
-                { tagName: 'span', attributes: { class: 'tree-node-label' }, content: node.title || 'Node' }
-              ]
-            },
-            node.children && node.children.length ? {
-              tagName: 'ul',
-              attributes: { class: 'tree-node-children' },
-              components: node.children.map(buildNode)
-            } : null
-          ].filter(Boolean)
-        };
-      }
-      nodes.forEach(node => model.append(buildNode(node)));
-      // Добавить обработчик кликов с делегированием
-      console.log('Attaching click handler to wrapper');
-      wrapper.removeEventListener('click', handleNodeClick); // Удалить старый обработчик
-      wrapper.addEventListener('click', handleNodeClick);
-      function handleNodeClick(e) {
-        const content = e.target.closest('.tree-node-content');
-        if (!content) {
-          console.log('Click outside tree-node-content');
-          return;
-        }
-        e.stopPropagation();
-        e.preventDefault();
-        console.log('Node content clicked:', content);
-        const node = content.closest('.tree-node');
-        const nodeId = node.getAttribute('data-node-id');
-        console.log('Selected node ID:', nodeId);
-        const isCollapsed = node.getAttribute('data-collapsed') === 'true';
-        // Переключить сворачивание
-        node.setAttribute('data-collapsed', isCollapsed ? 'false' : 'true');
-        // Обновить выбор
-        selectedNodeId = nodeId;
-        // Убрать класс selected у всех и добавить к текущему
-        wrapper.querySelectorAll('.tree-node-content').forEach(c => c.classList.remove('selected'));
-        content.classList.add('selected');
-        console.log('Updated selectedNodeId:', selectedNodeId);
-      }
-    }
-    function addSibling({ component, editor }) {
-      console.log('add-tree-sibling command triggered');
-      if (!component || component.get('type') !== 'tree') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a tree component.' });
-        return;
-      }
-      try {
-        let nodes = JSON.parse(component.getTrait('nodes').getValue() || '[]');
-        nodes.push({ 
-          id: 'node-' + Math.random().toString(36).substr(2, 9),
-          title: 'New Node', 
-          children: [] 
-        });
-        component.getTrait('nodes').setValue(JSON.stringify(nodes));
-        updateTree(component);
-        editor.Modal.open({ title: 'Success', content: 'Sibling node added!' });
-      } catch (e) {
-        console.error('Error adding sibling:', e);
-        editor.Modal.open({ title: 'Error', content: 'Failed to add sibling node.' });
-      }
-    }
-    function addChild({ component, editor }) {
-      console.log('add-tree-child command triggered from script');
-      if (!component || component.get('type') !== 'tree') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a tree component.' });
-        return;
-      }
-      if (!selectedNodeId) {
-        console.warn('No node selected, selectedNodeId is null');
-        editor.Modal.open({ title: 'Error', content: 'Please select a node first.' });
-        return;
-      }
-      try {
-        let nodes = JSON.parse(component.getTrait('nodes').getValue() || '[]');
-        console.log('Parsed nodes for addChild:', nodes);
-        function findNodeAndAddChild(nodeArray) {
-          for (let node of nodeArray) {
-            if (node.id === selectedNodeId) {
-              if (!node.children) node.children = [];
-              node.children.push({
-                id: 'node-' + Math.random().toString(36).substr(2, 9),
-                title: 'New Child Node',
-                children: []
-              });
-              console.log('Added child to node:', node);
-              return true;
-            }
-            if (node.children && findNodeAndAddChild(node.children)) {
-              return true;
-            }
+        const headerEl = wrapper.querySelector('.tree-header');
+        const navEl = wrapper.querySelector('.tree-nav');
+        const contentEl = wrapper.querySelector('.tree-content');
+        if (headerEl && navEl && contentEl) {
+          const tabsTrait = traits.find(t => t.getName() === 'tabs');
+          const headerTextTrait = traits.find(t => t.getName() === 'headerText');
+          let tabs = [];
+          try {
+            tabs = tabsTrait?.getValue() ? JSON.parse(tabsTrait.getValue()) : [
+              { value: 'tab1', label: 'Tab 1', components: [], subTabs: [] },
+              { value: 'tab2', label: 'Tab 2', components: [], subTabs: [] }
+            ];
+          } catch (e) {
+            console.error('Invalid JSON in tabs trait:', e);
           }
-          return false;
+
+          // Обновляем текст заголовка
+          headerEl.textContent = headerTextTrait?.getValue() || 'Tree Header';
+
+          // Устанавливаем стили из styleConfig
+          const styles = model.getStyle() || {};
+          wrapper.style.setProperty('--width', styles.width || '758px');
+          wrapper.style.setProperty('--height', styles.height || '800px');
+          wrapper.style.setProperty('--bg-color', '#10161C80');
+          wrapper.style.setProperty('--border-color', '#3D3AB8');
+          headerEl.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '24px');
+          headerEl.style.setProperty('--color', styles.color || '#FFFFFF');
+
+          // Функция для генерации HTML вкладок
+          function generateTabHTML(tabs, level = 0) {
+            return tabs.map((tab, i) => \`
+              <div class="tab-item \${i === 0 && level === 0 ? 'active' : ''} \${tab.subTabs?.length ? '' : 'collapsed'}">
+                <div class="tab-controls">
+                  <button class="toggle-tab" data-value="\${tab.value}">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M4 6L8 10L12 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button class="tab-button \${i === tabs.length - 1 ? 'last-child' : ''}" data-value="\${tab.value}" title="\${tab.label}">\${tab.label}</button>
+                  <button class="menu-tab">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="4" cy="8" r="2" fill="white"/>
+                      <circle cx="8" cy="8" r="2" fill="white"/>
+                      <circle cx="12" cy="8" r="2" fill="white"/>
+                    </svg>
+                  </button>
+                  <div class="dropdown-menu">
+                    \${i === tabs.length - 1 && level === 0 ? \`
+                      <button class="dropdown-item" data-action="add-tab">Add Tab</button>
+                    \` : ''}
+                    <button class="dropdown-item" data-action="add-sub-tab" data-value="\${tab.value}">Add Sub-Tab</button>
+                    <button class="dropdown-item" data-action="remove-tab" data-value="\${tab.value}">Remove Tab</button>
+                  </div>
+                </div>
+                <div class="sub-nav">
+                  \${tab.subTabs?.length ? generateTabHTML(tab.subTabs, level + 1) : ''}
+                </div>
+              </div>
+            \`).join('');
+          }
+
+          // Обновляем навигацию
+          navEl.innerHTML = generateTabHTML(tabs);
+
+          // Обновляем содержимое вкладок
+          contentEl.innerHTML = '';
+          function generatePanes(tabs) {
+            tabs.forEach((tab, i) => {
+              const pane = document.createElement('div');
+              pane.className = \`tab-pane\${i === 0 && !tab.subTabs?.length ? ' active' : ''}\`;
+              pane.setAttribute('data-value', tab.value);
+              pane.setAttribute('data-droppable', 'true');
+              contentEl.appendChild(pane);
+              // Восстанавливаем компоненты
+              const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
+              if (paneModel && tab.components && tab.components.length > 0) {
+                paneModel.components(tab.components);
+              }
+              if (tab.subTabs?.length) {
+                generatePanes(tab.subTabs);
+              }
+            });
+          }
+          generatePanes(tabs);
+
+          // Добавляем обработчики событий для tab-button
+          const buttons = navEl.querySelectorAll('.tab-button');
+          buttons.forEach(button => {
+            button.removeEventListener('click', handleTabClick);
+            button.addEventListener('click', handleTabClick);
+            function handleTabClick() {
+              const items = navEl.querySelectorAll('.tab-item');
+              items.forEach(item => item.classList.remove('active'));
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              panes.forEach(p => p.classList.remove('active'));
+              button.closest('.tab-item').classList.add('active');
+              const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
+              if (pane) {
+                pane.classList.add('active');
+                // Разворачиваем родительские вкладки
+                let parent = button.closest('.tab-item');
+                while (parent && parent.classList.contains('tab-item')) {
+                  parent.classList.remove('collapsed');
+                  parent.querySelector('.toggle-tab svg')?.style.setProperty('transform', 'rotate(0deg)');
+                  parent = parent.parentElement.closest('.tab-item');
+                }
+                console.log('Tab switched:', button.dataset.value);
+              } else {
+                console.error('Pane not found for value:', button.dataset.value);
+              }
+            }
+          });
+
+          // Обработчики для toggle-tab
+          const toggleButtons = navEl.querySelectorAll('.toggle-tab');
+          toggleButtons.forEach(button => {
+            button.removeEventListener('click', handleToggleTab);
+            button.addEventListener('click', handleToggleTab);
+            function handleToggleTab() {
+              const tabItem = button.closest('.tab-item');
+              if (tabItem) {
+                tabItem.classList.toggle('collapsed');
+                const svg = button.querySelector('svg');
+                if (svg) {
+                  svg.style.transform = tabItem.classList.contains('collapsed') ? 'rotate(90deg)' : 'rotate(0deg)';
+                }
+              }
+            }
+          });
+
+          // Обработчики для menu-tab
+          const menuButtons = navEl.querySelectorAll('.menu-tab');
+          menuButtons.forEach(button => {
+            button.removeEventListener('click', handleMenuToggle);
+            button.addEventListener('click', handleMenuToggle);
+            function handleMenuToggle(e) {
+              e.stopPropagation();
+              const dropdown = button.nextElementSibling;
+              if (dropdown && dropdown.classList.contains('dropdown-menu')) {
+                const isOpen = dropdown.classList.contains('open');
+                // Закрываем все другие открытые меню
+                navEl.querySelectorAll('.dropdown-menu.open').forEach(menu => {
+                  menu.classList.remove('open');
+                });
+                // Переключаем текущее меню
+                if (!isOpen) {
+                  dropdown.classList.add('open');
+                }
+              }
+            }
+          });
+
+          // Обработчики для dropdown-item
+          const dropdownItems = navEl.querySelectorAll('.dropdown-item');
+          dropdownItems.forEach(item => {
+            item.removeEventListener('click', handleDropdownAction);
+            item.addEventListener('click', handleDropdownAction);
+            function handleDropdownAction(e) {
+              e.stopPropagation();
+              const action = item.dataset.action;
+              const tabValue = item.dataset.value;
+              if (action === 'add-tab') {
+                editor.runCommand('add-tab', { component: model });
+              } else if (action === 'add-sub-tab') {
+                editor.runCommand('add-sub-tab', { component: model, parentValue: tabValue });
+              } else if (action === 'remove-tab') {
+                editor.runCommand('remove-tab', { component: model, tabValue: tabValue });
+              }
+              // Закрываем меню после действия
+              item.closest('.dropdown-menu').classList.remove('open');
+            }
+          });
+
+          // Закрытие меню при клике вне
+          document.addEventListener('click', function closeMenu(e) {
+            if (!e.target.closest('.menu-tab') && !e.target.closest('.dropdown-menu')) {
+              navEl.querySelectorAll('.dropdown-menu.open').forEach(menu => {
+                menu.classList.remove('open');
+              });
+            }
+          });
+
+          // Сохраняем компоненты в трейт при изменении содержимого tab-pane
+          editor.on('component:add component:remove component:update', (component) => {
+            if (component.closest('.tab-pane')) {
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              function updateTabs(tabs) {
+                return tabs.map((tab, i) => ({
+                  value: tab.value || \`tab\${i + 1}\`,
+                  label: tab.label || \`Tab \${i + 1}\`,
+                  components: editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0]?.components().toJSON() || [],
+                  subTabs: tab.subTabs ? updateTabs(tab.subTabs) : []
+                }));
+              }
+              const updatedTabs = updateTabs(tabs);
+              tabsTrait.setValue(JSON.stringify(updatedTabs));
+              console.log('Tabs updated with components:', updatedTabs);
+            }
+          });
+
+          // Перехватываем изменение трейта tabs
+          editor.on('trait:change:tabs', () => {
+            let tabs = [];
+            try {
+              tabs = JSON.parse(tabsTrait.getValue() || '[]');
+            } catch (e) {
+              console.error('Error parsing tabs JSON:', e);
+            }
+            if (tabs.length > 10) {
+              tabs = tabs.slice(0, 10);
+              editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
+            }
+            function ensureUniqueValues(tabs, level = 0) {
+              return tabs.map((tab, i) => {
+                const existingValues = tabs.slice(0, i).map(t => t.value);
+                const newTab = {
+                  value: tab.value && !existingValues.includes(tab.value) && !tab.value.startsWith('option') ? tab.value : \`tab\${level}-\${i + 1}-\${Date.now()}\`,
+                  label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
+                  components: tab.components || [],
+                  subTabs: tab.subTabs ? ensureUniqueValues(tab.subTabs, level + 1) : []
+                };
+                return newTab;
+              });
+            }
+            tabs = ensureUniqueValues(tabs);
+            tabsTrait.setValue(JSON.stringify(tabs));
+            updateTree(model, editor);
+            console.log('Tabs trait updated:', tabs);
+          });
+
+          console.log('Tree updated:', { tabs, headerText: headerTextTrait?.getValue() });
+        } else {
+          console.error('Missing tree elements');
         }
-        if (!findNodeAndAddChild(nodes)) {
-          console.error('Selected node not found:', selectedNodeId);
-          editor.Modal.open({ title: 'Error', content: 'Selected node not found.' });
-          return;
-        }
-        component.getTrait('nodes').setValue(JSON.stringify(nodes));
-        console.log('Updated nodes:', nodes);
-        updateTree(component);
-        editor.Modal.open({ title: 'Success', content: 'Child node added!' });
       } catch (e) {
-        console.error('Error adding child:', e);
-        editor.Modal.open({ title: 'Error', content: 'Failed to add child node.' });
+        console.error('Error updating tree:', e);
       }
     }
-    // Регистрация типа tree-node
-    editor.Components.addType('tree-node', {
-      model: {
-        defaults: {
-          type: 'tree-node',
-          tagName: 'li',
-          attributes: { class: 'tree-node', 'data-collapsed': 'false', 'data-node-id': '' },
-          draggable: true,
-          droppable: true,
-          styles: \`
-            .tree-node {
-              margin: 4px 0;
-            }
-          \`
+
+    // Команда для добавления вкладки
+    editor.Commands.add('add-tab', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'tree') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Tree component.' });
+          return;
         }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length >= 10) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
+          return;
+        }
+        const newTab = { value: \`tab\${tabs.length + 1}-\${Date.now()}\`, label: \`Tab \${tabs.length + 1}\`, components: [], subTabs: [] };
+        tabs.push(newTab);
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab added:', tabs);
+        updateTree(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab added successfully!' });
       }
     });
-    editor.Commands.add('add-tree-sibling', {
+
+    // Команда для добавления подуровня
+    editor.Commands.add('add-sub-tab', {
       run: (editor, sender, options = {}) => {
         const component = options.component || editor.getSelected();
-        addSibling({ component, editor });
+        const parentValue = options.parentValue;
+        if (!component || component.get('type') !== 'tree' || !parentValue) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Tree component and specify a parent tab.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        function addSubTab(tabs, parentValue) {
+          return tabs.map(tab => {
+            if (tab.value === parentValue) {
+              if (!tab.subTabs) tab.subTabs = [];
+              if (tab.subTabs.length >= 10) {
+                editor.Modal.open({ title: 'Error', content: 'Maximum 10 sub-tabs allowed.' });
+                return tab;
+              }
+              tab.subTabs.push({ value: \`tab\${tab.subTabs.length + 1}-\${Date.now()}\`, label: \`Sub Tab \${tab.subTabs.length + 1}\`, components: [], subTabs: [] });
+            } else if (tab.subTabs) {
+              tab.subTabs = addSubTab(tab.subTabs, parentValue);
+            }
+            return tab;
+          });
+        }
+        tabs = addSubTab(tabs, parentValue);
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Sub-tab added:', tabs);
+        updateTree(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Sub-tab added successfully!' });
       }
     });
-    editor.Commands.add('add-tree-child', {
+
+    // Команда для удаления вкладки
+    editor.Commands.add('remove-tab', {
       run: (editor, sender, options = {}) => {
         const component = options.component || editor.getSelected();
-        addChild({ component, editor });
+        const tabValue = options.tabValue;
+        if (!component || component.get('type') !== 'tree' || !tabValue) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Tree component and specify a tab to remove.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length <= 1 && !options.parentTabs) {
+          editor.Modal.open({ title: 'Error', content: 'At least one tab must remain.' });
+          return;
+        }
+        function removeTab(tabs, tabValue) {
+          return tabs.filter(tab => {
+            if (tab.value === tabValue) return false;
+            if (tab.subTabs) tab.subTabs = removeTab(tab.subTabs, tabValue);
+            return true;
+          });
+        }
+        tabs = removeTab(tabs, tabValue);
+        // Если удалена активная вкладка, сделать первую вкладку активной
+        if (!tabs.some((tab, i) => i === 0 && document.querySelector(\`.tab-item[data-value="\${tab.value}"]\`)?.classList.contains('active'))) {
+          tabs[0].active = true;
+        }
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab removed:', tabValue, tabs);
+        updateTree(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab removed successfully!' });
       }
     });
+
     if (model && model.getEl()) {
       console.log('Initial updateTree call');
-      updateTree(model);
+      updateTree(model, editor);
     }
-    model.on('change:nodes', () => {
-      console.log('Nodes trait changed, updating tree');
-      updateTree(model);
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateTree(model, editor);
     });
-  `,
-    styleConfig: {
-      sectors: []
-    }
+  `
   },
+  //   {
+  //     id: 'carousel',
+  //     type: 'carousel',
+  //     label: 'Carusel',
+  //     category: 'Interactive',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: { class: 'carousel-wrapper' },
+  //       components: [
+  //         {
+  //           tagName: 'div',
+  //           attributes: { class: 'carousel-slides' },
+  //           components: [
+  //             {
+  //               tagName: 'div',
+  //               attributes: { class: 'carousel-slide active' },
+  //               content: 'Slide 1'
+  //             },
+  //             {
+  //               tagName: 'div',
+  //               attributes: { class: 'carousel-slide' },
+  //               content: 'Slide 2'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           tagName: 'button',
+  //           attributes: { class: 'carousel-next' },
+  //           content:
+  //             '<svg width="16" height="16" viewBox="0 0 16 16" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M6 2l6 6-6 6"/></svg>'
+  //         },
+  //         {
+  //           tagName: 'button',
+  //           attributes: { class: 'carousel-prev' },
+  //           content:
+  //             '<svg width="16" height="16" viewBox="0 0 16 16" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M10 2L4 8l6 6"/></svg>'
+  //         }
+  //       ]
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M16.5 19.5H7.5C7.10218 19.5 6.72064 19.342 6.43934 19.0607C6.15804 18.7794 6 18.3978 6 18V6C6 5.60218 6.15804 5.22064 6.43934 4.93934C6.72064 4.65804 7.10218 4.5 7.5 4.5H16.5C16.8978 4.5 17.2794 4.65804 17.5607 4.93934C17.842 5.22064 18 5.60218 18 6V18C18 18.3978 17.842 18.7794 17.5607 19.0607C17.2794 19.342 16.8978 19.5 16.5 19.5ZM7.5 6V18H16.5V6H7.5ZM3 18H0V16.5H3V7.5H0V6H3C3.39782 6 3.77936 6.15804 4.06066 6.43934C4.34196 6.72064 4.5 7.10218 4.5 7.5V16.5C4.5 16.8978 4.34196 17.2794 4.06066 17.5607C3.77936 17.842 3.39782 18 3 18ZM24 18H21C20.6022 18 20.2206 17.842 19.9393 17.5607C19.658 17.2794 19.5 16.8978 19.5 16.5V7.5C19.5 7.10218 19.658 6.72064 19.9393 6.43934C20.2206 6.15804 20.6022 6 21 6H24V7.5H21V16.5H24V18Z" fill="white"/>
+  // </svg>`,
+  //     traits: [
+  //       {
+  //         id: 'slides',
+  //         name: 'slides',
+  //         label: 'Slides',
+  //         type: 'list',
+  //         changeProp: true,
+  //         value: '[{"content": "Slide 1"}, {"content": "Slide 2"}]'
+  //       },
+  //       {
+  //         id: 'bgColor',
+  //         name: 'bgColor',
+  //         label: 'Background Color',
+  //         type: 'color',
+  //         changeProp: true,
+  //         value: '#f7fafc'
+  //       },
+  //       {
+  //         id: 'borderColor',
+  //         name: 'borderColor',
+  //         label: 'Border Color',
+  //         type: 'color',
+  //         changeProp: true,
+  //         value: '#e2e8f0'
+  //       }
+  //     ],
+  //     styles: `
+  //     .carousel-wrapper {
+  //       width: 852px;
+  //       padding: 16px;
+  //       border: 2px solid var(--border-color, #e2e8f0);
+  //       border-radius: 4px;
+  //       position: relative;
+  //       box-sizing: border-box;
+  //       overflow: visible;
+  //     }
+  //     .carousel-slides {
+  //       position: relative;
+  //       overflow: hidden;
+  //       width: 852px;
+  //       height: 238px;
+  //     }
+  //     .carousel-slide {
+  //       position: absolute;
+  //       top: 0;
+  //       left: 0;
+  //       width: 852px;
+  //       height: 238px;
+  //       border: 2px solid #3D3AB8;
+  //       border-radius: 4px;
+  //       text-align: center;
+  //       line-height: 238px;
+  //       color: #4a5568;
+  //       opacity: 0;
+  //       transform: translateX(100%);
+  //       transition: opacity 0.3s ease, transform 0.3s ease;
+  //     }
+  //     .carousel-slide.active {
+  //       opacity: 1;
+  //       transform: translateX(0);
+  //     }
+  //     .carousel-slide.exiting {
+  //       opacity: 0;
+  //       transform: translateX(-100%);
+  //     }
+  //     .carousel-prev {
+  //       position: absolute;
+  //       left: 16px;
+  //       top: 50%;
+  //       transform: translateY(-50%);
+  //       width: 32px;
+  //       height: 32px;
+  //       background-color: #10161C80;
+  //       border: 2px solid #3D3AB8;
+  //       border-radius: 50%;
+  //       display: flex;
+  //       align-items: center;
+  //       justify-content: center;
+  //       cursor: pointer;
+  //       transition: background-color 0.2s;
+  //       z-index: 10;
+  //     }
+  //     .carousel-next {
+  //       position: absolute;
+  //       right: 16px;
+  //       top: 50%;
+  //       transform: translateY(-50%);
+  //       width: 32px;
+  //       height: 32px;
+  //       background-color: #10161C80;
+  //       border: 2px solid #3D3AB8;
+  //       border-radius: 50%;
+  //       display: flex;
+  //       align-items: center;
+  //       justify-content: center;
+  //       cursor: pointer;
+  //       transition: background-color 0.2s;
+  //       z-index: 10;
+  //     }
+  //     .carousel-prev:hover, .carousel-next:hover {
+  //       background-color: #10161C;
+  //     }
+  //   `,
+  //     script: `
+  //     function updateCarousel(model, editor) {
+  //       console.log('updateCarousel called:', model.changed);
+  //       if (!model || !model.getEl() || !editor) {
+  //         console.error('No model, editor, or wrapper element');
+  //         return;
+  //       }
+  //       const wrapper = model.getEl();
+  //       const traits = model.getTraits();
+  //       try {
+  //         const slidesEl = wrapper.querySelector('.carousel-slides');
+  //         const prevButton = wrapper.querySelector('.carousel-prev');
+  //         const nextButton = wrapper.querySelector('.carousel-next');
+  //         console.log('Prev button found:', prevButton);
+  //         console.log('Next button found:', nextButton);
+  //         if (slidesEl && prevButton && nextButton) {
+  //           let slides = [];
+  //           try {
+  //             slides = JSON.parse(traits.find(t => t.getName() === 'slides')?.getValue() || '[{"content": "Slide 1"}, {"content": "Slide 2"}]');
+  //           } catch (e) {
+  //             console.error('Invalid JSON in slides trait:', e);
+  //           }
+  //           const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
+  //           slidesEl.innerHTML = slides.map((slide, i) => \`<div class="carousel-slide\${i === 0 ? ' active' : ''}">\${slide.content}</div>\`).join('');
+  //           wrapper.style.setProperty('--border-color', borderColor);
+  //           let currentIndex = 0;
+  //           const slideEls = slidesEl.querySelectorAll('.carousel-slide');
+  //           function showSlide(newIndex, direction) {
+  //             if (slides.length <= 1) return; // Не пролистываем, если 1 слайд или меньше
+  //             if (newIndex < 0) newIndex = slides.length - 1;
+  //             if (newIndex >= slides.length) newIndex = 0;
+  //             if (currentIndex === newIndex) return;
+  //             const currentSlide = slideEls[currentIndex];
+  //             const newSlide = slideEls[newIndex];
+  //             if (currentSlide && newSlide) {
+  //               currentSlide.classList.remove('active');
+  //               currentSlide.classList.add('exiting');
+  //               newSlide.classList.remove('exiting');
+  //               newSlide.classList.add('active');
+  //               if (direction === 'next') {
+  //                 newSlide.style.transform = 'translateX(100%)';
+  //                 newSlide.style.opacity = '0';
+  //                 setTimeout(() => {
+  //                   newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+  //                   newSlide.style.transform = 'translateX(0)';
+  //                   newSlide.style.opacity = '1';
+  //                   currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+  //                   currentSlide.style.transform = 'translateX(-100%)';
+  //                   currentSlide.style.opacity = '0';
+  //                 }, 10);
+  //               } else {
+  //                 newSlide.style.transform = 'translateX(-100%)';
+  //                 newSlide.style.opacity = '0';
+  //                 setTimeout(() => {
+  //                   newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+  //                   newSlide.style.transform = 'translateX(0)';
+  //                   newSlide.style.opacity = '1';
+  //                   currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+  //                   currentSlide.style.transform = 'translateX(100%)';
+  //                   currentSlide.style.opacity = '0';
+  //                 }, 10);
+  //               }
+  //               setTimeout(() => {
+  //                 currentSlide.classList.remove('exiting');
+  //                 currentSlide.style.transition = '';
+  //                 currentSlide.style.transform = '';
+  //                 currentSlide.style.opacity = '';
+  //               }, 300);
+  //               currentIndex = newIndex;
+  //               console.log('Slide shown:', newIndex);
+  //             }
+  //           }
+  //           prevButton.addEventListener('click', () => {
+  //             showSlide(currentIndex - 1, 'prev');
+  //           });
+  //           nextButton.addEventListener('click', () => {
+  //             showSlide(currentIndex + 1, 'next');
+  //           });
+  //           // Перехватываем изменение трейта slides
+  //           editor.on('trait:change:slides', () => {
+  //             let slides = [];
+  //             try {
+  //               slides = JSON.parse(traits.find(t => t.getName() === 'slides')?.getValue() || '[]');
+  //             } catch (e) {
+  //               console.error('Error parsing slides JSON:', e);
+  //             }
+  //             if (slides.length > 10) {
+  //               slides = slides.slice(0, 10);
+  //               editor.Modal.open({ title: 'Warning', content: 'Maximum 10 slides allowed.' });
+  //             }
+  //             function ensureUniqueContent(tabs, level = 0) {
+  //               return tabs.map((slide, i) => {
+  //                 const existingContent = tabs.slice(0, i).map(t => t.content);
+  //                 const newSlide = {
+  //                   content: slide.content && !existingContent.includes(slide.content) ? slide.content : \`Slide \${i + 1}\`
+  //                 };
+  //                 return newSlide;
+  //               });
+  //             }
+  //             slides = ensureUniqueContent(slides);
+  //             traits.find(t => t.getName() === 'slides').setValue(JSON.stringify(slides));
+  //             updateCarousel(model, editor);
+  //             console.log('Slides trait updated:', slides);
+  //           });
+  //           console.log('Carousel updated:', { slides, borderColor });
+  //         } else {
+  //           console.error('Missing carousel elements:', { slidesEl, prevButton, nextButton });
+  //         }
+  //       } catch (e) {
+  //         console.error('Error updating carousel:', e);
+  //       }
+  //     }
+  //     if (model && model.getEl()) {
+  //       updateCarousel(model, editor);
+  //     } else {
+  //       console.error('Model or element not available');
+  //     }
+  //     model.on('change', () => {
+  //       console.log('Model changed:', model.changed);
+  //       updateCarousel(model, editor);
+  //     });
+  //   `,
+  //     styleConfig: { sectors: [] }
+  //   },
   {
     id: 'carousel',
     type: 'carousel',
@@ -14874,7 +15777,6 @@ model.on('load', () => {
     content: {
       tagName: 'div',
       attributes: { class: 'carousel-wrapper' },
-
       components: [
         {
           tagName: 'div',
@@ -14909,223 +15811,299 @@ model.on('load', () => {
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M16.5 19.5H7.5C7.10218 19.5 6.72064 19.342 6.43934 19.0607C6.15804 18.7794 6 18.3978 6 18V6C6 5.60218 6.15804 5.22064 6.43934 4.93934C6.72064 4.65804 7.10218 4.5 7.5 4.5H16.5C16.8978 4.5 17.2794 4.65804 17.5607 4.93934C17.842 5.22064 18 5.60218 18 6V18C18 18.3978 17.842 18.7794 17.5607 19.0607C17.2794 19.342 16.8978 19.5 16.5 19.5ZM7.5 6V18H16.5V6H7.5ZM3 18H0V16.5H3V7.5H0V6H3C3.39782 6 3.77936 6.15804 4.06066 6.43934C4.34196 6.72064 4.5 7.10218 4.5 7.5V16.5C4.5 16.8978 4.34196 17.2794 4.06066 17.5607C3.77936 17.842 3.39782 18 3 18ZM24 18H21C20.6022 18 20.2206 17.842 19.9393 17.5607C19.658 17.2794 19.5 16.8978 19.5 16.5V7.5C19.5 7.10218 19.658 6.72064 19.9393 6.43934C20.2206 6.15804 20.6022 6 21 6H24V7.5H21V16.5H24V18Z" fill="white"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
-        id: 'slides',
-        name: 'slides',
-        label: 'Slides (JSON)',
-        type: 'text',
+        id: 'slideCount',
+        name: 'slideCount',
+        label: 'Number of Slides',
+        type: 'number',
         changeProp: true,
-        value: '[{"content": "Slide 1"}, {"content": "Slide 2"}]',
-        attributes: { readonly: true }
+        value: 2,
+        min: 1,
+        max: 25
       },
       {
-        id: 'newSlide',
-        name: 'newSlide',
-        label: 'New Slide Content',
-        type: 'text',
-        changeProp: true,
-        value: ''
-      },
-      {
-        id: 'addSlide',
-        name: 'addSlide',
-        label: 'Add Slide',
-        type: 'button',
-        command: 'add-slide',
+        id: 'minMax',
+        name: 'minMax',
+        type: 'select',
+        label: 'Size',
+        options: [
+          { id: 'min', name: 'min', value: 'min' },
+          { id: 'max', name: 'max', value: 'max' }
+        ],
+        value: 'min',
         changeProp: true
-      },
-      {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
-        changeProp: true,
-        value: '#f7fafc'
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#e2e8f0'
       }
     ],
     styles: `
-      .carousel-wrapper {
-        max-width: 600px;
-        padding: 16px;
-        background-color: var(--bg-color, #f7fafc);
-        border: 2px solid var(--border-color, #e2e8f0);
-        border-radius: 4px;
-        position: relative;
-        box-sizing: border-box;
-        overflow: visible;
-      }
-      .carousel-slides {
-        position: relative;
-        overflow: hidden;
-        height: 200px;
-        width: 100%;
-      }
-      .carousel-slide {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: #e2e8f0;
-        border-radius: 4px;
-        text-align: center;
-        line-height: 200px;
-        color: #4a5568;
-        opacity: 0;
-        transform: translateX(100%);
-        transition: opacity 0.3s ease, transform 0.3s ease;
-      }
-      .carousel-slide.active {
-        opacity: 1;
-        transform: translateX(0);
-      }
-      .carousel-slide.exiting {
-        opacity: 0;
-        transform: translateX(-100%);
-      }
-      .carousel-prev {
-        position: absolute;
-        left: 16px !important;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 32px;
-        height: 32px;
-        background-color: rgba(49, 130, 206, 0.7);
-        border: none;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: background-color 0.2s;
-        z-index: 10;
-      }
-         .carousel-next {
-        position: absolute;
-        right: 16px ;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 32px;
-        height: 32px;
-        background-color: rgba(49, 130, 206, 0.7);
-        border: none;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: background-color 0.2s;
-        z-index: 10;
-      }
-      .carousel-prev:hover, .carousel-next:hover {
-        background-color: rgba(49, 130, 206, 1);
-      }
-    `,
+    .carousel-wrapper {
+      width: var(--slide-width, 852px);
+      padding: 16px;
+      border: 2px solid var(--border-color, #e2e8f0);
+      border-radius: 4px;
+      position: relative;
+      box-sizing: border-box;
+      overflow: visible;
+    }
+    .carousel-slides {
+      position: relative;
+      overflow: hidden;
+      width: var(--slide-width, 852px);
+      height: 238px;
+      margin:0 auto;
+    }
+    .carousel-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--slide-width, 852px);
+      height: 238px;
+      border: 2px solid #3D3AB8;
+      border-radius: 4px;
+      text-align: center;
+      line-height: 238px;
+      color: #4a5568;
+      opacity: 0;
+      transform: translateX(100%);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .carousel-slide.active {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .carousel-slide.exiting {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+    .carousel-prev {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      background-color: #10161C80;
+      border: 2px solid #3D3AB8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      z-index: 10;
+    }
+    .carousel-next {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      background-color: #10161C80;
+      border: 2px solid #3D3AB8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      z-index: 10;
+    }
+    .carousel-prev:hover, .carousel-next:hover {
+      background-color: #10161C;
+    }
+  `,
     script: `
-      function updateCarousel(model) {
-        console.log('updateCarousel called:', model.changed);
-        if (!model || !model.getEl()) {
-          console.error('No model or wrapper element');
-          return;
-        }
-        const wrapper = model.getEl();
-        const traits = model.getTraits();
-        try {
-          const slidesEl = wrapper.querySelector('.carousel-slides');
-          const prevButton = wrapper.querySelector('.carousel-prev');
-          const nextButton = wrapper.querySelector('.carousel-next');
-          console.log('Prev button found:', prevButton);
-          console.log('Next button found:', nextButton);
-          if (slidesEl && prevButton && nextButton) {
-            let slides = JSON.parse(traits.find(t => t.getName() === 'slides')?.getValue() || '[{"content": "Slide 1"}, {"content": "Slide 2"}]');
-            const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#f7fafc';
-            const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
-            slidesEl.innerHTML = slides.map((slide, i) => \`<div class="carousel-slide\${i === 0 ? ' active' : ''}">\${slide.content}</div>\`).join('');
-            wrapper.style.setProperty('--bg-color', bgColor);
-            wrapper.style.setProperty('--border-color', borderColor);
-            let currentIndex = 0;
-            const slideEls = slidesEl.querySelectorAll('.carousel-slide');
-            function showSlide(newIndex, direction) {
-              if (slides.length <= 1) return; // Не пролистываем, если 1 слайд или меньше
-              if (newIndex < 0) newIndex = slides.length - 1;
-              if (newIndex >= slides.length) newIndex = 0;
-              if (currentIndex === newIndex) return;
-              const currentSlide = slideEls[currentIndex];
-              const newSlide = slideEls[newIndex];
-              if (currentSlide && newSlide) {
-                currentSlide.classList.remove('active');
-                currentSlide.classList.add('exiting');
-                newSlide.classList.remove('exiting');
-                newSlide.classList.add('active');
-                if (direction === 'next') {
-                  newSlide.style.transform = 'translateX(100%)';
-                  newSlide.style.opacity = '0';
-                  setTimeout(() => {
-                    newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-                    newSlide.style.transform = 'translateX(0)';
-                    newSlide.style.opacity = '1';
-                    currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-                    currentSlide.style.transform = 'translateX(-100%)';
-                    currentSlide.style.opacity = '0';
-                  }, 10);
-                } else {
-                  newSlide.style.transform = 'translateX(-100%)';
-                  newSlide.style.opacity = '0';
-                  setTimeout(() => {
-                    newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-                    newSlide.style.transform = 'translateX(0)';
-                    newSlide.style.opacity = '1';
-                    currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-                    currentSlide.style.transform = 'translateX(100%)';
-                    currentSlide.style.opacity = '0';
-                  }, 10);
-                }
-                setTimeout(() => {
-                  currentSlide.classList.remove('exiting');
-                  currentSlide.style.transition = '';
-                  currentSlide.style.transform = '';
-                  currentSlide.style.opacity = '';
-                }, 300);
-                currentIndex = newIndex;
-                console.log('Slide shown:', newIndex);
-              }
-            }
-            prevButton.addEventListener('click', () => {
-              showSlide(currentIndex - 1, 'prev');
-            });
-            nextButton.addEventListener('click', () => {
-              showSlide(currentIndex + 1, 'next');
-            });
-            console.log('Carousel updated:', { slides, bgColor, borderColor });
-          } else {
-            console.error('Missing carousel elements:', { slidesEl, prevButton, nextButton });
+    function updateCarousel(model, editor) {
+      console.log('updateCarousel called:', model.changed);
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element');
+        return;
+      }
+      const wrapper = model.getEl();
+      const traits = model.getTraits();
+      try {
+        const slidesEl = wrapper.querySelector('.carousel-slides');
+        const prevButton = wrapper.querySelector('.carousel-prev');
+        const nextButton = wrapper.querySelector('.carousel-next');
+        console.log('Prev button found:', prevButton);
+        console.log('Next button found:', nextButton);
+        if (slidesEl && prevButton && nextButton) {
+          const slideCountTrait = traits.find(t => t.getName() === 'slideCount');
+          const minMaxTrait = traits.find(t => t.getName() === 'minMax');
+          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
+          let slideCount = slideCountTrait ? parseInt(slideCountTrait.getValue(), 10) : 2;
+          const minMax = minMaxTrait ? minMaxTrait.getValue() : 'min';
+          const slideWidth = minMax === 'min' ? 250 : 500;
+          // Ограничиваем количество слайдов
+          if (isNaN(slideCount) || slideCount < 1) {
+            slideCount = 2;
+            slideCountTrait.setValue(2);
+          } else if (slideCount > 25) {
+            slideCount = 25;
+            slideCountTrait.setValue(25);
+            editor.Modal.open({ title: 'Warning', content: 'Maximum 10 slides allowed.' });
           }
-        } catch (e) {
-          console.error('Error updating carousel:', e);
+          // Устанавливаем ширину слайдов
+          wrapper.style.setProperty('--slide-width', \`\${slideWidth}px\`);
+          // Генерируем слайды
+          slidesEl.innerHTML = Array.from({ length: slideCount }, (_, i) => 
+            \`<div class="carousel-slide\${i === 0 ? ' active' : ''}">Slide \${i + 1}</div>\`
+          ).join('');
+          wrapper.style.setProperty('--border-color', borderColor);
+          let currentIndex = 0;
+          const slideEls = slidesEl.querySelectorAll('.carousel-slide');
+          function showSlide(newIndex, direction) {
+            if (slideCount <= 1) return; // Не пролистываем, если 1 слайд или меньше
+            if (newIndex < 0) newIndex = slideCount - 1;
+            if (newIndex >= slideCount) newIndex = 0;
+            if (currentIndex === newIndex) return;
+            const currentSlide = slideEls[currentIndex];
+            const newSlide = slideEls[newIndex];
+            if (currentSlide && newSlide) {
+              currentSlide.classList.remove('active');
+              currentSlide.classList.add('exiting');
+              newSlide.classList.remove('exiting');
+              newSlide.classList.add('active');
+              if (direction === 'next') {
+                newSlide.style.transform = 'translateX(100%)';
+                newSlide.style.opacity = '0';
+                setTimeout(() => {
+                  newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+                  newSlide.style.transform = 'translateX(0)';
+                  newSlide.style.opacity = '1';
+                  currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+                  currentSlide.style.transform = 'translateX(-100%)';
+                  currentSlide.style.opacity = '0';
+                }, 10);
+              } else {
+                newSlide.style.transform = 'translateX(-100%)';
+                newSlide.style.opacity = '0';
+                setTimeout(() => {
+                  newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+                  newSlide.style.transform = 'translateX(0)';
+                  newSlide.style.opacity = '1';
+                  currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+                  currentSlide.style.transform = 'translateX(100%)';
+                  currentSlide.style.opacity = '0';
+                }, 10);
+              }
+              setTimeout(() => {
+                currentSlide.classList.remove('exiting');
+                currentSlide.style.transition = '';
+                currentSlide.style.transform = '';
+                currentSlide.style.opacity = '';
+              }, 300);
+              currentIndex = newIndex;
+              console.log('Slide shown:', newIndex);
+            }
+          }
+          prevButton.addEventListener('click', () => {
+            showSlide(currentIndex - 1, 'prev');
+          });
+          nextButton.addEventListener('click', () => {
+            showSlide(currentIndex + 1, 'next');
+          });
+          // Перехватываем изменение трейта slideCount
+          editor.on('trait:change:slideCount', () => {
+            let slideCount = parseInt(slideCountTrait.getValue(), 10);
+            if (isNaN(slideCount) || slideCount < 2) {
+              slideCount = 2;
+              slideCountTrait.setValue(2);
+            } else if (slideCount > 25) {
+              slideCount = 25;
+              slideCountTrait.setValue(25);
+              editor.Modal.open({ title: 'Warning', content: 'Maximum 10 slides allowed.' });
+            }
+            updateCarousel(model, editor);
+            console.log('Slide count updated:', slideCount);
+          });
+          // Перехватываем изменение трейта minMax
+          editor.on('trait:change:minMax', () => {
+            const minMax = minMaxTrait.getValue();
+            const slideWidth = minMax === 'min' ? 250 : 500;
+            wrapper.style.setProperty('--slide-width', \`\${slideWidth}px\`);
+            updateCarousel(model, editor);
+            console.log('Slide width updated:', slideWidth);
+          });
+          console.log('Carousel updated:', { slideCount, slideWidth, borderColor });
+        } else {
+          console.error('Missing carousel elements:', { slidesEl, prevButton, nextButton });
         }
+      } catch (e) {
+        console.error('Error updating carousel:', e);
       }
-      if (model && model.getEl()) {
-        updateCarousel(model);
-      } else {
-        console.error('Model or element not available');
-      }
-      model.on('change', () => {
-        console.log('Model changed:', model.changed);
-        updateCarousel(model);
-      });
-    `,
-    styleConfig: { sectors: [] }
+    }
+    if (model && model.getEl()) {
+      updateCarousel(model, editor);
+    } else {
+      console.error('Model or element not available');
+    }
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateCarousel(model, editor);
+    });
+  `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: '50%',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: '752px',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     id: 'drawer',
@@ -15479,7 +16457,6 @@ model.on('load', () => {
 `,
     styleConfig: { sectors: [] }
   },
-  // Panel
   {
     id: 'panel',
     type: 'panel',
@@ -15489,6 +16466,15 @@ model.on('load', () => {
       tagName: 'div',
       attributes: { class: 'panel-wrapper' },
       components: [
+        {
+          tagName: 'h2',
+          attributes: { class: 'panel-header' },
+          content: '',
+          droppable: false,
+          draggable: false,
+          selectable: true,
+          hidden: true
+        },
         {
           tagName: 'div',
           attributes: { class: 'panel-content' },
@@ -15502,7 +16488,7 @@ model.on('load', () => {
                   {
                     tagName: 'img',
                     attributes: {
-                      src: 'https://via.placeholder.com/150',
+                      src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
                       alt: `Product ${i + 1}`
                     },
                     droppable: true,
@@ -15540,8 +16526,7 @@ model.on('load', () => {
 <rect width="24" height="24" fill="white"/>
 </clipPath>
 </defs>
-</svg>
-`,
+</svg>`,
     traits: [
       {
         id: 'cards',
@@ -15555,7 +16540,8 @@ model.on('load', () => {
             .map((_, i) => ({
               title: `Product ${i + 1}`,
               description: 'Description',
-              image: 'https://via.placeholder.com/150'
+              image:
+                'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
             }))
         ])
       },
@@ -15568,6 +16554,44 @@ model.on('load', () => {
         value: 2,
         min: 1,
         max: 4
+      },
+      {
+        id: 'scrollable',
+        name: 'scrollable',
+        label: 'Scrollable',
+        type: 'checkbox',
+        changeProp: true,
+        value: false
+      },
+      {
+        id: 'page',
+        name: 'page',
+        label: 'Page',
+        type: 'checkbox',
+        changeProp: true,
+        value: false
+      },
+      {
+        id: 'header',
+        name: 'header',
+        label: 'Header',
+        type: 'text',
+        changeProp: true,
+        value: ''
+      },
+      {
+        id: 'pageType',
+        name: 'pageType',
+        label: 'Page Type',
+        type: 'select',
+        changeProp: true,
+        value: 'Home',
+        options: [
+          { value: 'Home', label: 'Home' },
+          { value: 'Blog', label: 'Blog' },
+          { value: 'About', label: 'About' },
+          { value: 'Contact', label: 'Contact' }
+        ]
       },
       {
         id: 'addCard',
@@ -15758,10 +16782,23 @@ model.on('load', () => {
       display: flex;
       flex-direction: column;
     }
+    .panel-wrapper.full-page {
+      width: 100%;
+      min-width: 100%;
+      max-width: 100%;
+    }
+    .panel-header {
+      padding: 16px;
+      margin: 0;
+      font-size: 24px;
+      color: var(--element-text-color, #FFFFFF26);
+      display: none;
+    }
     .panel-content {
       padding: 16px;
       flex: 1;
       overflow-x: auto;
+      overflow-y: var(--scrollable, auto);
       display: grid;
       grid-template-columns: repeat(var(--columns, 2), minmax(150px, 1fr));
       gap: 16px;
@@ -15822,21 +16859,39 @@ model.on('load', () => {
       const traits = model.getTraits();
       try {
         const contentEl = wrapper.querySelector('.panel-content');
+        const headerEl = wrapper.querySelector('.panel-header');
         if (!contentEl) {
           console.error('Missing panel-content element');
           return;
         }
         const cardsTrait = traits.find(t => t.getName() === 'cards');
         const columns = traits.find(t => t.getName() === 'columns')?.getValue() || 2;
+        const scrollable = traits.find(t => t.getName() === 'scrollable')?.getValue() || false;
+        const page = traits.find(t => t.getName() === 'page')?.getValue() || false;
+        const header = traits.find(t => t.getName() === 'header')?.getValue() || '';
+        const pageType = traits.find(t => t.getName() === 'pageType')?.getValue() || 'Home';
 
-        // Устанавливаем столбцы
+        // Устанавливаем столбцы и атрибуты
         wrapper.style.setProperty('--columns', columns);
+        wrapper.style.setProperty('--scrollable', scrollable ? 'auto' : 'hidden');
+        wrapper.setAttribute('data-page-type', pageType);
+        if (page) {
+          wrapper.classList.add('full-page');
+        } else {
+          wrapper.classList.remove('full-page');
+        }
+
+        // Обновляем заголовок
+        if (headerEl) {
+          headerEl.textContent = header;
+          headerEl.style.display = header ? 'block' : 'none';
+        }
 
         // Устанавливаем стили из styleConfig
         const styles = model.getStyle() || {};
-        wrapper.style.setProperty('--width', styles.width || 'auto');
-        wrapper.style.setProperty('--min-width', styles['min-width'] || '50%');
-        wrapper.style.setProperty('--max-width', styles['max-width'] || '752px');
+        wrapper.style.setProperty('--width', page ? '100%' : (styles.width || 'auto'));
+        wrapper.style.setProperty('--min-width', page ? '100%' : (styles['min-width'] || '50%'));
+        wrapper.style.setProperty('--max-width', page ? '100%' : (styles['max-width'] || '752px'));
         wrapper.style.setProperty('--height', styles.height || 'auto');
         wrapper.style.setProperty('--min-height', styles['min-height'] || 'auto');
         wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
@@ -15858,7 +16913,7 @@ model.on('load', () => {
             ...Array(6).fill().map((_, i) => ({
               title: \`Product \${i + 1}\`,
               description: 'Description',
-              image: 'https://via.placeholder.com/150'
+              image:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
             }))
           ];
         } catch (e) {
@@ -15867,7 +16922,7 @@ model.on('load', () => {
             ...Array(6).fill().map((_, i) => ({
               title: \`Product \${i + 1}\`,
               description: 'Description',
-              image: 'https://via.placeholder.com/150'
+              image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
             }))
           ];
         }
@@ -15878,7 +16933,7 @@ model.on('load', () => {
           const h3El = cardEl.querySelector('h3');
           const pEl = cardEl.querySelector('p');
           return {
-            image: imgEl?.src || 'https://via.placeholder.com/150',
+            image: imgEl?.src || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
             title: h3El?.textContent || '',
             description: pEl?.textContent || ''
           };
@@ -15898,7 +16953,7 @@ model.on('load', () => {
                 {
                   tagName: 'img',
                   attributes: {
-                    src: card.image || 'https://via.placeholder.com/150',
+                    src: card.image || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
                     alt: card.title || \`Product \${index + 1}\`
                   },
                   droppable: true,
@@ -15917,15 +16972,15 @@ model.on('load', () => {
                   draggable: false
                 }
               ],
-                droppable: true,
-                draggable: false
+              droppable: true,
+              draggable: false
             });
           });
         } else {
           console.log('No changes in cards data, skipping DOM update');
         }
 
-        console.log('Panel updated:', { cardsData, columns });
+        console.log('Panel updated:', { cardsData, columns, scrollable, page, header, pageType });
       } catch (e) {
         console.error('Error updating panel:', e);
       }
@@ -15953,7 +17008,7 @@ model.on('load', () => {
         cardsData.push({
           title: \`Product \${cardsData.length + 1}\`,
           description: 'Description',
-          image: 'https://via.placeholder.com/150'
+          image:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
         });
         cardsTrait.setValue(JSON.stringify(cardsData));
         console.log('Card added:', cardsData);
@@ -16002,7 +17057,7 @@ model.on('load', () => {
             const h3El = cardEl.querySelector('h3');
             const pEl = cardEl.querySelector('p');
             updatedCards.push({
-              image: imgEl?.src || 'https://via.placeholder.com/150',
+              image: imgEl?.src || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
               title: h3El?.textContent || \`Product \${i + 1}\`,
               description: pEl?.textContent || 'Description'
             });
@@ -16052,9 +17107,12 @@ model.on('load', () => {
       attributes: { class: 'button-link', href: '#' },
       components: [
         {
-          tagName: 'span',
-          attributes: { class: 'button-link-icon' },
-          content: ''
+          tagName: 'img',
+          attributes: {
+            class: 'button-link-icon',
+            src: ''
+          },
+          draggable: false
         },
         {
           tagName: 'span',
@@ -16074,24 +17132,11 @@ model.on('load', () => {
 </svg>`,
     traits: [
       {
-        id: 'icon',
-        name: 'icon',
-        type: 'select',
+        id: 'selectImage',
+        name: 'selectImage',
         label: 'Select Icon',
+        type: 'select-icon',
         changeProp: true,
-        options: [
-          { id: 'none', name: 'None', value: '' },
-          {
-            id: 'bell',
-            name: 'Bell',
-            value: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 1C6.89543 1 6 1.89543 6 3V4H5C4.44772 4 4 4.44772 4 5V11C4 11.5523 4.44772 12 5 12H11C11.5523 12 12 11.5523 12 11V5C12 4.44772 11.5523 4 11 4H10V3C10 1.89543 9.10457 1 8 1ZM8 2C8.55228 2 9 2.44772 9 3V4H7V3C7 2.44772 7.44772 2 8 2ZM5 13H11C12.1046 13 13 12.1046 13 11V5C13 3.89543 12.1046 3 11 3H10V3C10 1.34315 8.65685 0 7 0C5.34315 0 4 1.34315 4 3V3H5C3.89543 3 3 3.89543 3 5V11C3 12.1046 3.89543 13 5 13Z" fill="white"/></svg>`
-          },
-          {
-            id: 'star',
-            name: 'Star',
-            value: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 1.5L10.09 5.69L14.5 6.27L11.25 9.44L12.18 13.5L8 11.77L3.82 13.5L4.75 9.44L1.5 6.27L5.91 5.69L8 1.5Z" fill="white"/></svg>`
-          }
-        ],
         value: ''
       },
       {
@@ -16127,6 +17172,8 @@ model.on('load', () => {
       }
     ],
     styles: `
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
 .button-link {
   display: inline-flex;
   align-items: center;
@@ -16149,28 +17196,33 @@ model.on('load', () => {
   max-height: var(--max-height, none);
   position: relative; /* Для совместимости с дочерними элементами */
   padding: 0 12px; /* Добавляем отступы для контента */
+  font-family: Montserrat;
+
 }
 .button-link:hover {
   filter: brightness(1.1);
 }
-.button-link-icon {
-  min-width: 16px;
-  min-height: 16px;
-}
-.button-link-icon svg {
-  width: 16px;
-  height: 16px;
-  display: block;
-}
+
 .button-link-text {
   font-size: var(--text-font-size, 16px);
   color: var(--text-color, #ffffff);
 }
+
+.button-link-icon {
+  width: 16px !important;
+  height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
+  object-fit: contain;
+  display: inline-block;
+}
+
 .notification-count {
   display: inline-flex; /* Flex для центрирования */
   align-items: center; /* Вертикальное центрирование */
   justify-content: center; /* Горизонтальное центрирование */
-  width: var(--badge-width, 24px); /* Синхронизировано с styleConfig */
+  width: var(--badge-width, auto); /* Синхронизировано с styleConfig */
+  min-width:24px;
   height: var(--badge-height, 24px); /* Синхронизировано с styleConfig */
   margin-left: auto; /* Сдвигаем к правому краю */
   margin-right: 6px; /* Отступ 6px от правого края */
@@ -16206,17 +17258,24 @@ function updateButtonLink(model) {
     console.error('No button element');
     return;
   }
-  const icon = model.getTrait('icon')?.getValue() || '';
+  const icon = model.getTrait('selectImage')?.getValue() || '';
   const badgeValue = parseInt(model.getTrait('badge-value')?.getValue() || '14');
   const text = model.getTrait('text')?.getValue() || 'Add class';
   const axis = model.getTrait('axis')?.getValue() || 'right';
   
   // Обновление иконки
-  const iconSpan = model.find('.button-link-icon')[0];
-  if (iconSpan) {
-    iconSpan.set('content', icon);
-    console.log('Icon updated:', icon);
-  }
+   const iconEl = model.find('.button-link-icon')[0];
+    if (iconEl) {
+      if (typeof icon === 'string' && icon.startsWith('data:image')) {
+        iconEl.setAttributes({ src: icon });
+        console.log('Icon updated with data URL:', icon);
+      } else {
+        iconEl.setAttributes({ src: '' });
+        console.log('Icon cleared');
+      }
+    } else {
+      console.error('Icon element (.button-link-icon) not found');
+    }
   
   // Обновление текста
   const textSpan = model.find('.button-link-text')[0];
@@ -16324,7 +17383,7 @@ if (model && model.getEl()) {
   console.log('Initial updateButtonLink call');
   updateButtonLink(model);
 }
-model.on('change:icon change:badge-value change:text change:axis', () => {
+model.on('change:selectImage change:badge-value change:text change:axis', () => {
   console.log('Trait changed:', model.changed);
   updateButtonLink(model);
 });
@@ -16713,9 +17772,9 @@ model.on('style:property:change', () => {
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M8 3C8 2.44772 8.44772 2 9 2H15C15.5523 2 16 2.44772 16 3C16 3.55229 15.5523 4 15 4H13V20H15C15.5523 20 16 20.4477 16 21C16 21.5523 15.5523 22 15 22H9C8.44772 22 8 21.5523 8 21C8 20.4477 8.44772 20 9 20H11V4H9C8.44772 4 8 3.55228 8 3ZM7.788 6H8C8.55229 6 9 6.44772 9 7C9 7.55228 8.55229 8 8 8H7.83C6.95898 8 6.36686 8.0008 5.90945 8.03879C5.46401 8.07578 5.23663 8.1428 5.07805 8.22517C4.71277 8.41492 4.41493 8.71276 4.22517 9.07805C4.1428 9.23663 4.07578 9.46401 4.03879 9.90945C4.0008 10.3669 4 10.959 4 11.83V12.17C4 13.041 4.0008 13.6331 4.03879 14.0905C4.07578 14.536 4.1428 14.7634 4.22517 14.9219C4.41493 15.2872 4.71277 15.5851 5.07805 15.7748C5.23663 15.8572 5.46402 15.9242 5.90945 15.9612C6.36686 15.9992 6.95898 16 7.83 16H8C8.55229 16 9 16.4477 9 17C9 17.5523 8.55229 18 8 18H7.78798C6.96946 18 6.29393 18 5.74393 17.9543C5.17258 17.9069 4.64774 17.805 4.1561 17.5497C3.42553 17.1702 2.82985 16.5745 2.45035 15.8439C2.19496 15.3523 2.0931 14.8274 2.04565 14.2561C1.99998 13.7061 1.99999 13.0305 2 12.212V11.788C1.99999 10.9695 1.99998 10.2939 2.04565 9.74393C2.0931 9.17258 2.19496 8.64774 2.45035 8.1561C2.82985 7.42553 3.42553 6.82985 4.1561 6.45035C4.64774 6.19496 5.17258 6.0931 5.74393 6.04565C6.29393 5.99998 6.96947 5.99999 7.788 6ZM18.0905 8.03879C17.6331 8.0008 17.041 8 16.17 8H16C15.4477 8 15 7.55228 15 7C15 6.44772 15.4477 6 16 6H16.212C17.0305 5.99999 17.7061 5.99998 18.2561 6.04565C18.8274 6.0931 19.3523 6.19496 19.8439 6.45035C20.5745 6.82985 21.1702 7.42553 21.5497 8.1561C21.805 8.64774 21.9069 9.17258 21.9543 9.74393C22 10.2939 22 10.9695 22 11.788V12.212C22 13.0305 22 13.7061 21.9543 14.2561C21.9069 14.8274 21.805 15.3523 21.5497 15.8439C21.1702 16.5745 20.5745 17.1702 19.8439 17.5497C19.3523 17.805 18.8274 17.9069 18.2561 17.9543C17.7061 18 17.0305 18 16.212 18H16C15.4477 18 15 17.5523 15 17C15 16.4477 15.4477 16 16 16H16.17C17.041 16 17.6331 15.9992 18.0905 15.9612C18.536 15.9242 18.7634 15.8572 18.9219 15.7748C19.2872 15.5851 19.5851 15.2872 19.7748 14.9219C19.8572 14.7634 19.9242 14.536 19.9612 14.0905C19.9992 13.6331 20 13.041 20 12.17V11.83C20 10.959 19.9992 10.3669 19.9612 9.90945C19.9242 9.46401 19.8572 9.23663 19.7748 9.07805C19.5851 8.71277 19.2872 8.41492 18.9219 8.22517C18.7634 8.1428 18.536 8.07578 18.0905 8.03879Z" fill="white"/>
-</svg>
-`,
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M8 3C8 2.44772 8.44772 2 9 2H15C15.5523 2 16 2.44772 16 3C16 3.55229 15.5523 4 15 4H13V20H15C15.5523 20 16 20.4477 16 21C16 21.5523 15.5523 22 15 22H9C8.44772 22 8 21.5523 8 21C8 20.4477 8.44772 20 9 20H11V4H9C8.44772 4 8 3.55228 8 3ZM7.788 6H8C8.55229 6 9 6.44772 9 7C9 7.55228 8.55229 8 8 8H7.83C6.95898 8 6.36686 8.0008 5.90945 8.03879C5.46401 8.07578 5.23663 8.1428 5.07805 8.22517C4.71277 8.41492 4.41493 8.71276 4.22517 9.07805C4.1428 9.23663 4.07578 9.46401 4.03879 9.90945C4.0008 10.3669 4 10.959 4 11.83V12.17C4 13.041 4.0008 13.6331 4.03879 14.0905C4.07578 14.536 4.1428 14.7634 4.22517 14.9219C4.41493 15.2872 4.71277 15.5851 5.07805 15.7748C5.23663 15.8572 5.46402 15.9242 5.90945 15.9612C6.36686 15.9992 6.95898 16 7.83 16H8C8.55229 16 9 16.4477 9 17C9 17.5523 8.55229 18 8 18H7.78798C6.96946 18 6.29393 18 5.74393 17.9543C5.17258 17.9069 4.64774 17.805 4.1561 17.5497C3.42553 17.1702 2.82985 16.5745 2.45035 15.8439C2.19496 15.3523 2.0931 14.8274 2.04565 14.2561C1.99998 13.7061 1.99999 13.0305 2 12.212V11.788C1.99999 10.9695 1.99998 10.2939 2.04565 9.74393C2.0931 9.17258 2.19496 8.64774 2.45035 8.1561C2.82985 7.42553 3.42553 6.82985 4.1561 6.45035C4.64774 6.19496 5.17258 6.0931 5.74393 6.04565C6.29393 5.99998 6.96947 5.99999 7.788 6ZM18.0905 8.03879C17.6331 8.0008 17.041 8 16.17 8H16C15.4477 8 15 7.55228 15 7C15 6.44772 15.4477 6 16 6H16.212C17.0305 5.99999 17.7061 5.99998 18.2561 6.04565C18.8274 6.0931 19.3523 6.19496 19.8439 6.45035C20.5745 6.82985 21.1702 7.42553 21.5497 8.1561C21.805 8.64774 21.9069 9.17258 21.9543 9.74393C22 10.2939 22 10.9695 22 11.788V12.212C22 13.0305 22 13.7061 21.9543 14.2561C21.9069 14.8274 21.805 15.3523 21.5497 15.8439C21.1702 16.5745 20.5745 17.1702 19.8439 17.5497C19.3523 17.805 18.8274 17.9069 18.2561 17.9543C17.7061 18 17.0305 18 16.212 18H16C15.4477 18 15 17.5523 15 17C15 16.4477 15.4477 16 16 16H16.17C17.041 16 17.6331 15.9992 18.0905 15.9612C18.536 15.9242 18.7634 15.8572 18.9219 15.7748C19.2872 15.5851 19.5851 15.2872 19.7748 14.9219C19.8572 14.7634 19.9242 14.536 19.9612 14.0905C19.9992 13.6331 20 13.041 20 12.17V11.83C20 10.959 19.9992 10.3669 19.9612 9.90945C19.9242 9.46401 19.8572 9.23663 19.7748 9.07805C19.5851 8.71277 19.2872 8.41492 18.9219 8.22517C18.7634 8.1428 18.536 8.07578 18.0905 8.03879Z" fill="white"/>
+  </svg>
+  `,
     traits: [
       {
         id: 'selectImage',
@@ -16744,138 +17803,137 @@ model.on('style:property:change', () => {
       }
     ],
     styles: `
-.text-input-container {
-  position: relative;
-  display: flex;
-  width: 365px;
-  height: auto;
-  min-height: unset;
-  overflow: visible;
-}
-.text-input, .text-input-multiline {
-  width: 100%;
-  padding: 0 44px 0 16px;
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  color: #FFFFFF;
-  background: #FFFFFF1A;
-  box-sizing: border-box;
-}
-.text-input {
-  height: 48px;
-}
-.text-input-multiline {
-  height: 121px;
-  min-height: 121px;
-  padding: 12px 44px 12px 16px;
-  resize: vertical;
-}
-.text-input:focus, .text-input-multiline:focus {
-  outline: none;
-  border-color: #3182ce;
-  box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
-}
-.text-input-icon {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  cursor: pointer;
-  z-index: 10;
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-.text-input-multiline + .text-input-icon {
-  top: auto;
-  bottom: 10px;
-  transform: none;
-}
-.text-input-icon:hover {
-  opacity: 0.8;
-}
-`,
+  .text-input-container {
+    position: relative;
+    display: flex;
+    width: 365px;
+    height: auto;
+    min-height: unset;
+    overflow: visible;
+  }
+  .text-input, .text-input-multiline {
+    width: 100%;
+    padding: 0 44px 0 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    color: #FFFFFF;
+    background: #FFFFFF1A;
+    box-sizing: border-box;
+  }
+  .text-input {
+    height: 48px;
+  }
+  .text-input-multiline {
+    height: 121px;
+    min-height: 121px;
+    padding: 12px 44px 12px 16px;
+    resize: vertical;
+  }
+  .text-input:focus, .text-input-multiline:focus {
+    outline: none;
+    border-color: #3182ce;
+    box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
+  }
+  .text-input-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    z-index: 10;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+  .text-input-multiline + .text-input-icon {
+    top: auto;
+    bottom: 10px;
+    transform: none;
+  }
+  .text-input-icon:hover {
+    opacity: 0.8;
+  }
+  `,
     script: `
-function updateTextInput(model) {
-  console.log('updateTextInput called:', model.changed);
-  const container = model.getEl();
-  if (!container) {
-    console.error('No container element');
-    return;
-  }
-  const selectImageTrait = model.getTrait('selectImage');
-  let inputEl = container.querySelector('.text-input') || container.querySelector('.text-input-multiline');
-  const iconEl = container.querySelector('.text-input-icon');
-  const traits = model.getTraits();
-  const multiline = traits.find(t => t.getName() === 'multiline')?.getValue() || false;
-  const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
-  const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-  const value = traits.find(t => t.getName() === 'value')?.getValue() || '';
-
-
-  if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
-  const src = selectImageTrait.getValue();
-  if (typeof src === 'string' && src.startsWith('data:image')) {
-    iconEl.src = src;
-    console.log('Image updated with data URL:', src);
-  } else {
-    console.error('Invalid image source:', src);
-  }
-}
-
-  // Replace input with textarea or vice versa if multiline state changed
-  if ((multiline && inputEl.tagName !== 'TEXTAREA') || (!multiline && inputEl.tagName !== 'INPUT')) {
-    const newEl = document.createElement(multiline ? 'textarea' : 'input');
-    newEl.setAttribute('class', multiline ? 'text-input-multiline' : 'text-input');
-    if (!multiline) newEl.setAttribute('type', 'text');
-    newEl.setAttribute('placeholder', placeholder);
-    newEl.setAttribute('id', 'text-input');
-    newEl.value = value;
-    newEl.required = required;
-    inputEl.replaceWith(newEl);
-    inputEl = newEl;
-    // Force container to adapt to new element height
-    container.style.height = 'auto';
-    container.style.minHeight = multiline ? '121px' : '48px';
-  }
-
-  // Update attributes
-  inputEl.placeholder = placeholder;
-  inputEl.required = required;
-  inputEl.value = value;
-
-  // Remove existing listeners to prevent duplicates
-  if (iconEl._clickHandler) {
-    iconEl.removeEventListener('click', iconEl._clickHandler);
-  }
-  // Add click handler for icon
-  iconEl._clickHandler = () => {
-    console.log('Icon clicked, toggling multiline');
-    const multilineTrait = traits.find(t => t.getName() === 'multiline');
-    if (multilineTrait) {
-      multilineTrait.setValue(!multilineTrait.getValue());
+  function updateTextInput(model) {
+    console.log('updateTextInput called:', model.changed);
+    const container = model.getEl();
+    if (!container) {
+      console.error('No container element');
+      return;
     }
-  };
-  iconEl.addEventListener('click', iconEl._clickHandler);
+    const selectImageTrait = model.getTrait('selectImage');
+    let inputEl = container.querySelector('.text-input') || container.querySelector('.text-input-multiline');
+    const iconEl = container.querySelector('.text-input-icon');
+    const traits = model.getTraits();
+    const multiline = traits.find(t => t.getName() === 'multiline')?.getValue() || false;
+    const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
+    const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
+    const value = traits.find(t => t.getName() === 'value')?.getValue() || '';
 
-  // Update styles from model
-  const styles = model.getStyle() || {};
-  const defaultStyles = {
-    'border-color': '#3182ce',
-    'background-color': 'rgba(255, 255, 255, 0.1)',
-    'border-width': '0px',
-    'font-size': '16px',
-    'color': '#4a5568'
-  };
-  Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-    inputEl.style.setProperty(prop, styles[prop] || fallback);
-  });
-}
-if (model && model.getEl()) updateTextInput(model);
-model.on('change:placeholder change:required change:value change:multiline', () => updateTextInput(model));
-model.on('change:style', () => updateTextInput(model));
-`,
+    if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
+    const src = selectImageTrait.getValue();
+    if (typeof src === 'string' && src.startsWith('data:image')) {
+      iconEl.src = src;
+      console.log('Image updated with data URL:', src);
+    } else {
+      console.error('Invalid image source:', src);
+    }
+  }
+
+    // Replace input with textarea or vice versa if multiline state changed
+    if ((multiline && inputEl.tagName !== 'TEXTAREA') || (!multiline && inputEl.tagName !== 'INPUT')) {
+      const newEl = document.createElement(multiline ? 'textarea' : 'input');
+      newEl.setAttribute('class', multiline ? 'text-input-multiline' : 'text-input');
+      if (!multiline) newEl.setAttribute('type', 'text');
+      newEl.setAttribute('placeholder', placeholder);
+      newEl.setAttribute('id', 'text-input');
+      newEl.value = value;
+      newEl.required = required;
+      inputEl.replaceWith(newEl);
+      inputEl = newEl;
+      // Force container to adapt to new element height
+      container.style.height = 'auto';
+      container.style.minHeight = multiline ? '121px' : '48px';
+    }
+
+    // Update attributes
+    inputEl.placeholder = placeholder;
+    inputEl.required = required;
+    inputEl.value = value;
+
+    // Remove existing listeners to prevent duplicates
+    if (iconEl._clickHandler) {
+      iconEl.removeEventListener('click', iconEl._clickHandler);
+    }
+    // Add click handler for icon
+    iconEl._clickHandler = () => {
+      console.log('Icon clicked, toggling multiline');
+      const multilineTrait = traits.find(t => t.getName() === 'multiline');
+      if (multilineTrait) {
+        multilineTrait.setValue(!multilineTrait.getValue());
+      }
+    };
+    iconEl.addEventListener('click', iconEl._clickHandler);
+
+    // Update styles from model
+    const styles = model.getStyle() || {};
+    const defaultStyles = {
+      'border-color': '#3182ce',
+      'background-color': 'rgba(255, 255, 255, 0.1)',
+      'border-width': '0px',
+      'font-size': '16px',
+      'color': '#4a5568'
+    };
+    Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+      inputEl.style.setProperty(prop, styles[prop] || fallback);
+    });
+  }
+  if (model && model.getEl()) updateTextInput(model);
+  model.on('change:placeholder change:required change:value change:multiline', () => updateTextInput(model));
+  model.on('change:style', () => updateTextInput(model));
+  `,
     styleConfig: {
       sectors: [
         {
@@ -18181,7 +19239,8 @@ export function registerComponents(editor) {
             ? config.content.content
             : undefined,
           traits,
-          styles: config.styles
+          styles: config.styles,
+          script: config.script
         },
         init() {
           applyInitialStyles(this, config.styleConfig);

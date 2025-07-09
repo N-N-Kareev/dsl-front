@@ -341,7 +341,7 @@ export default function CustomTraitManager({
 
   const handleClearPoint = (trait: Trait, index: number) => {
     const newData = [...chartData];
-    newData[index] = { label: '', value: 0, color: '#ffffff' };
+    newData[index] = { label: '', value: 0, color: '#4170FF1A' };
     setChartData(newData);
     console.log('Point cleared:', { index, chartData: newData });
     handleTraitChange(trait, JSON.stringify(newData));
@@ -462,11 +462,11 @@ export default function CustomTraitManager({
                   {
                     id: crypto.randomUUID(),
                     name: 'Layer 1',
-                    color: '#ff0000',
+                    color: '#4170FF1A',
                     points: [
-                      { label: 'Jan', value: 40, color: '#ff0000' },
-                      { label: 'Feb', value: 30, color: '#ff0000' },
-                      { label: 'Mar', value: 50, color: '#ff0000' }
+                      { label: 'Jan', value: 40, color: '#4170FF1A' },
+                      { label: 'Feb', value: 30, color: '#4170FF1A' },
+                      { label: 'Mar', value: 50, color: '#4170FF1A' }
                     ]
                   }
                 ]
@@ -477,11 +477,11 @@ export default function CustomTraitManager({
             {
               id: crypto.randomUUID(),
               name: 'Layer 1',
-              color: '#ff0000',
+              color: '#4170FF1A',
               points: [
-                { label: 'Jan', value: 40, color: '#ff0000' },
-                { label: 'Feb', value: 30, color: '#ff0000' },
-                { label: 'Mar', value: 50, color: '#ff0000' }
+                { label: 'Jan', value: 40, color: '#4170FF1A' },
+                { label: 'Feb', value: 30, color: '#4170FF1A' },
+                { label: 'Mar', value: 50, color: '#4170FF1A' }
               ]
             }
           ]);
@@ -532,11 +532,11 @@ export default function CustomTraitManager({
                   {
                     id: crypto.randomUUID(),
                     name: 'Layer 1',
-                    color: '#ff0000',
+                    color: '#4170FF1A',
                     points: [
-                      { label: 'Jan', value: 40, color: '#ff0000' },
-                      { label: 'Feb', value: 30, color: '#ff0000' },
-                      { label: 'Mar', value: 50, color: '#ff0000' }
+                      { label: 'Jan', value: 40, color: '#4170FF1A' },
+                      { label: 'Feb', value: 30, color: '#4170FF1A' },
+                      { label: 'Mar', value: 50, color: '#4170FF1A' }
                     ]
                   }
                 ]
@@ -547,11 +547,11 @@ export default function CustomTraitManager({
             {
               id: crypto.randomUUID(),
               name: 'Layer 1',
-              color: '#ff0000',
+              color: '#4170FF1A',
               points: [
-                { label: 'Jan', value: 40, color: '#ff0000' },
-                { label: 'Feb', value: 30, color: '#ff0000' },
-                { label: 'Mar', value: 50, color: '#ff0000' }
+                { label: 'Jan', value: 40, color: '#4170FF1A' },
+                { label: 'Feb', value: 30, color: '#4170FF1A' },
+                { label: 'Mar', value: 50, color: '#4170FF1A' }
               ]
             }
           ]);
@@ -606,7 +606,9 @@ export default function CustomTraitManager({
       !trait.getName().startsWith('remove-row-') &&
       trait.getName() !== 'add-row' &&
       trait.getName() !== 'addCard' &&
-      trait.getName() !== 'removeLastCard'
+      trait.getName() !== 'removeLastCard' &&
+      trait.getName() !== 'addItem' &&
+      trait.getName() !== 'removeLastItem'
   );
   const pointTraits = traits.filter((trait) =>
     trait.getName().startsWith('point')
@@ -2185,12 +2187,13 @@ export default function CustomTraitManager({
                               handleTraitChange(trait, e.target.value)
                             }
                             sx={{
+                              borderRadius: '6px !important',
                               background: 'rgba(255, 255, 255, 0.1)',
                               '& .MuiInputBase-root': {
                                 borderRadius: '6px !important',
                                 height: '34px',
                                 color: '#fff',
-                                background: 'rgba(255, 255, 255, 0.1)',
+                                background: 'transparent',
                                 border: 'none'
                               },
                               '& .MuiInputBase-input': {
@@ -2692,8 +2695,7 @@ export default function CustomTraitManager({
                                       '& .MuiInputBase-root': {
                                         height: '34px',
                                         color: '#fff',
-                                        backgroundColor:
-                                          'rgba(65, 112, 255, 0.2)',
+                                        background: 'rgba(255, 255, 255, 0.1)',
                                         borderRadius: '4px',
                                         border: 'none'
                                       },
