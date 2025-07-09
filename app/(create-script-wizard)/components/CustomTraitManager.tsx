@@ -2695,8 +2695,7 @@ export default function CustomTraitManager({
                                       '& .MuiInputBase-root': {
                                         height: '34px',
                                         color: '#fff',
-                                        backgroundColor:
-                                          'rgba(65, 112, 255, 0.2)',
+                                        background: 'rgba(255, 255, 255, 0.1)',
                                         borderRadius: '4px',
                                         border: 'none'
                                       },

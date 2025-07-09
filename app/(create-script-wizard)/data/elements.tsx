@@ -14589,7 +14589,7 @@ model.on('load', () => {
                           tagName: 'button',
                           attributes: { class: 'menu-tab' },
                           content:
-                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="4" r="2" fill="white"/><circle cx="8" cy="8" r="2" fill="white"/><circle cx="8" cy="12" r="2" fill="white"/></svg>',
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="4" cy="8" r="2" fill="white"/><circle cx="8" cy="8" r="2" fill="white"/><circle cx="12" cy="8" r="2" fill="white"/></svg>',
                           droppable: false,
                           draggable: false
                         },
@@ -15185,9 +15185,9 @@ model.on('load', () => {
                   <button class="tab-button \${i === tabs.length - 1 ? 'last-child' : ''}" data-value="\${tab.value}" title="\${tab.label}">\${tab.label}</button>
                   <button class="menu-tab">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle cx="8" cy="4" r="2" fill="white"/>
+                      <circle cx="4" cy="8" r="2" fill="white"/>
                       <circle cx="8" cy="8" r="2" fill="white"/>
-                      <circle cx="8" cy="12" r="2" fill="white"/>
+                      <circle cx="12" cy="8" r="2" fill="white"/>
                     </svg>
                   </button>
                   <div class="dropdown-menu">
