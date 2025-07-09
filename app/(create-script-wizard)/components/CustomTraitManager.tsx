@@ -2187,12 +2187,13 @@ export default function CustomTraitManager({
                               handleTraitChange(trait, e.target.value)
                             }
                             sx={{
+                              borderRadius: '6px !important',
                               background: 'rgba(255, 255, 255, 0.1)',
                               '& .MuiInputBase-root': {
                                 borderRadius: '6px !important',
                                 height: '34px',
                                 color: '#fff',
-                                background: 'rgba(255, 255, 255, 0.1)',
+                                background: 'transparent',
                                 border: 'none'
                               },
                               '& .MuiInputBase-input': {
