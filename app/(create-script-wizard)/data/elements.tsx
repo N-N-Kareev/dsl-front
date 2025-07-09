@@ -16368,9 +16368,12 @@ model.on('load', () => {
       attributes: { class: 'button-link', href: '#' },
       components: [
         {
-          tagName: 'span',
-          attributes: { class: 'button-link-icon' },
-          content: ''
+          tagName: 'img',
+          attributes: {
+            class: 'button-link-icon',
+            src: ''
+          },
+          draggable: false
         },
         {
           tagName: 'span',
@@ -16390,24 +16393,11 @@ model.on('load', () => {
 </svg>`,
     traits: [
       {
-        id: 'icon',
-        name: 'icon',
-        type: 'select',
+        id: 'selectImage',
+        name: 'selectImage',
         label: 'Select Icon',
+        type: 'select-icon',
         changeProp: true,
-        options: [
-          { id: 'none', name: 'None', value: '' },
-          {
-            id: 'bell',
-            name: 'Bell',
-            value: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 1C6.89543 1 6 1.89543 6 3V4H5C4.44772 4 4 4.44772 4 5V11C4 11.5523 4.44772 12 5 12H11C11.5523 12 12 11.5523 12 11V5C12 4.44772 11.5523 4 11 4H10V3C10 1.89543 9.10457 1 8 1ZM8 2C8.55228 2 9 2.44772 9 3V4H7V3C7 2.44772 7.44772 2 8 2ZM5 13H11C12.1046 13 13 12.1046 13 11V5C13 3.89543 12.1046 3 11 3H10V3C10 1.34315 8.65685 0 7 0C5.34315 0 4 1.34315 4 3V3H5C3.89543 3 3 3.89543 3 5V11C3 12.1046 3.89543 13 5 13Z" fill="white"/></svg>`
-          },
-          {
-            id: 'star',
-            name: 'Star',
-            value: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 1.5L10.09 5.69L14.5 6.27L11.25 9.44L12.18 13.5L8 11.77L3.82 13.5L4.75 9.44L1.5 6.27L5.91 5.69L8 1.5Z" fill="white"/></svg>`
-          }
-        ],
         value: ''
       },
       {
@@ -16443,6 +16433,8 @@ model.on('load', () => {
       }
     ],
     styles: `
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
 .button-link {
   display: inline-flex;
   align-items: center;
@@ -16465,28 +16457,33 @@ model.on('load', () => {
   max-height: var(--max-height, none);
   position: relative; /* Для совместимости с дочерними элементами */
   padding: 0 12px; /* Добавляем отступы для контента */
+  font-family: Montserrat;
+
 }
 .button-link:hover {
   filter: brightness(1.1);
 }
-.button-link-icon {
-  min-width: 16px;
-  min-height: 16px;
-}
-.button-link-icon svg {
-  width: 16px;
-  height: 16px;
-  display: block;
-}
+
 .button-link-text {
   font-size: var(--text-font-size, 16px);
   color: var(--text-color, #ffffff);
 }
+
+.button-link-icon {
+  width: 16px !important;
+  height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
+  object-fit: contain;
+  display: inline-block;
+}
+
 .notification-count {
   display: inline-flex; /* Flex для центрирования */
   align-items: center; /* Вертикальное центрирование */
   justify-content: center; /* Горизонтальное центрирование */
-  width: var(--badge-width, 24px); /* Синхронизировано с styleConfig */
+  width: var(--badge-width, auto); /* Синхронизировано с styleConfig */
+  min-width:24px;
   height: var(--badge-height, 24px); /* Синхронизировано с styleConfig */
   margin-left: auto; /* Сдвигаем к правому краю */
   margin-right: 6px; /* Отступ 6px от правого края */
@@ -16522,17 +16519,24 @@ function updateButtonLink(model) {
     console.error('No button element');
     return;
   }
-  const icon = model.getTrait('icon')?.getValue() || '';
+  const icon = model.getTrait('selectImage')?.getValue() || '';
   const badgeValue = parseInt(model.getTrait('badge-value')?.getValue() || '14');
   const text = model.getTrait('text')?.getValue() || 'Add class';
   const axis = model.getTrait('axis')?.getValue() || 'right';
   
   // Обновление иконки
-  const iconSpan = model.find('.button-link-icon')[0];
-  if (iconSpan) {
-    iconSpan.set('content', icon);
-    console.log('Icon updated:', icon);
-  }
+   const iconEl = model.find('.button-link-icon')[0];
+    if (iconEl) {
+      if (typeof icon === 'string' && icon.startsWith('data:image')) {
+        iconEl.setAttributes({ src: icon });
+        console.log('Icon updated with data URL:', icon);
+      } else {
+        iconEl.setAttributes({ src: '' });
+        console.log('Icon cleared');
+      }
+    } else {
+      console.error('Icon element (.button-link-icon) not found');
+    }
   
   // Обновление текста
   const textSpan = model.find('.button-link-text')[0];
@@ -16640,7 +16644,7 @@ if (model && model.getEl()) {
   console.log('Initial updateButtonLink call');
   updateButtonLink(model);
 }
-model.on('change:icon change:badge-value change:text change:axis', () => {
+model.on('change:selectImage change:badge-value change:text change:axis', () => {
   console.log('Trait changed:', model.changed);
   updateButtonLink(model);
 });
