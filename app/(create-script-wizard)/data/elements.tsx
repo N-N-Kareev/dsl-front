@@ -12818,594 +12818,6 @@ model.on('load', () => {
     });
   `
   },
-  // {
-  //   id: 'form',
-  //   type: 'form',
-  //   label: 'Form',
-  //   category: 'Interactive',
-  //   content: {
-  //     tagName: 'div',
-  //     attributes: { class: 'form-wrapper' },
-  //     components: [
-  //       {
-  //         tagName: 'h2',
-  //         attributes: { class: 'form-header' },
-  //         content: 'Form Header',
-  //         droppable: false,
-  //         draggable: false,
-  //         selectable: true
-  //       },
-  //       {
-  //         tagName: 'div',
-  //         attributes: { class: 'form-container' },
-  //         components: [
-  //           {
-  //             tagName: 'div',
-  //             attributes: { class: 'form-nav vertical' },
-  //             components: [
-  //               {
-  //                 tagName: 'button',
-  //                 attributes: {
-  //                   class: 'tab-button active',
-  //                   'data-value': 'tab1'
-  //                 },
-  //                 content: 'Tab 1',
-  //                 droppable: false,
-  //                 draggable: false
-  //               },
-  //               {
-  //                 tagName: 'button',
-  //                 attributes: { class: 'tab-button', 'data-value': 'tab2' },
-  //                 content: 'Tab 2',
-  //                 droppable: false,
-  //                 draggable: false
-  //               },
-  //               {
-  //                 tagName: 'button',
-  //                 attributes: { class: 'menu-button' },
-  //                 content:
-  //                   '<svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  //                 droppable: false,
-  //                 draggable: false
-  //               },
-  //               {
-  //                 tagName: 'div',
-  //                 attributes: {
-  //                   class: 'dropdown-menu',
-  //                   style: 'display: none;'
-  //                 },
-  //                 components: [
-  //                   {
-  //                     tagName: 'button',
-  //                     attributes: {
-  //                       class: 'dropdown-item',
-  //                       'data-action': 'add-tab'
-  //                     },
-  //                     content: 'Add Tab',
-  //                     droppable: false,
-  //                     draggable: false
-  //                   },
-  //                   {
-  //                     tagName: 'button',
-  //                     attributes: {
-  //                       class: 'dropdown-item',
-  //                       'data-action': 'remove-last-tab'
-  //                     },
-  //                     content: 'Remove Last Tab',
-  //                     droppable: false,
-  //                     draggable: false
-  //                   }
-  //                 ],
-  //                 droppable: false,
-  //                 draggable: false
-  //               }
-  //             ],
-  //             droppable: false,
-  //             draggable: false,
-  //             selectable: false
-  //           },
-  //           {
-  //             tagName: 'div',
-  //             attributes: { class: 'form-content' },
-  //             components: [
-  //               {
-  //                 tagName: 'div',
-  //                 attributes: {
-  //                   class: 'tab-pane active',
-  //                   'data-value': 'tab1'
-  //                 },
-  //                 content: '',
-  //                 droppable: true,
-  //                 draggable: false,
-  //                 selectable: true
-  //               },
-  //               {
-  //                 tagName: 'div',
-  //                 attributes: { class: 'tab-pane', 'data-value': 'tab2' },
-  //                 content: '',
-  //                 droppable: true,
-  //                 draggable: false,
-  //                 selectable: true
-  //               }
-  //             ],
-  //             droppable: true,
-  //             draggable: false,
-  //             selectable: true
-  //           }
-  //         ],
-  //         droppable: false,
-  //         draggable: false,
-  //         selectable: false
-  //       }
-  //     ]
-  //   },
-  //   block: true,
-  //   icon: `<svg width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-  // <path d="M4.5 8.443C4.29913 8.63027 4.06315 8.77591 3.8057 8.87151C3.54825 8.96711 3.27442 9.01078 3 9V8C3.74 8 3.948 7.583 4 7.429V4.569C3.952 4.426 3.749 4 3 4V3C3.27442 2.98922 3.54825 3.03289 3.8057 3.12849C4.06315 3.22409 4.29913 3.36973 4.5 3.557C4.70087 3.36973 4.93685 3.22409 5.1943 3.12849C5.45175 3.03289 5.72558 2.98922 6 3V4C5.26 4 5.052 4.417 5 4.571V7.431C5.048 7.574 5.251 8 6 8V9C5.72558 9.01078 5.45175 8.96711 5.1943 8.87151C4.93685 8.77591 4.70087 8.63027 4.5 8.443ZM22 1.5V16.5C21.9995 16.8977 21.8413 17.2789 21.5601 17.5601C21.2789 17.8413 20.8977 17.9995 20.5 18H1.5C1.10234 17.9995 0.721114 17.8413 0.439924 17.5601C0.158734 17.2789 0.000529159 16.8977 0 16.5V1.5C0.000529159 1.10234 0.158734 0.721114 0.439924 0.439924C0.721114 0.158734 1.10234 0.000529159 1.5 0H20.5C20.8977 0.000529159 21.2789 0.158734 21.5601 0.439924C21.8413 0.721114 21.9995 1.10234 22 1.5ZM21 1.5C21 1.36739 20.9473 1.24021 20.8536 1.14645C20.7598 1.05268 20.6326 1 20.5 1H1.5C1.36739 1 1.24021 1.05268 1.14645 1.14645C1.05268 1.24021 1 1.36739 1 1.5V16.5C1 16.6326 1.05268 16.7598 1.14645 16.8536C1.24021 16.9473 1.36739 17 1.5 17H20.5C20.6326 17 20.7598 16.9473 20.8536 16.8536C20.9473 16.7598 21 16.6326 21 16.5V1.5ZM12 9H13V8H12V9ZM8 9H9V8H8V9ZM14 9H15V8H14V9ZM10 9H11V8H10V9ZM18 9H19V8H18V9ZM16 9H17V8H16V9ZM6 15H7V14H6V15ZM8 15H9V14H8V15ZM10 15H11V14H10V15ZM4 15H5V14H4V15ZM12 15H13V14H12V15ZM18 15H19V14H18V15ZM16 15H17V14H16V15ZM14 15H15V14H14V15Z" fill="white"/>
-  // </svg>
-  // `,
-  //   traits: [
-  //     {
-  //       id: 'tabs',
-  //       name: 'tabs',
-  //       type: 'list',
-  //       label: 'Tabs',
-  //       changeProp: true,
-  //       value:
-  //         '[{"value":"tab1","label":"Tab 1","components":[]},{"value":"tab2","label":"Tab 2","components":[]}]'
-  //     },
-  //     {
-  //       id: 'headerText',
-  //       name: 'headerText',
-  //       type: 'text',
-  //       label: 'Header Text',
-  //       changeProp: true,
-  //       value: 'Form Header'
-  //     }
-  //   ],
-  //   styleConfig: {
-  //     sectors: [
-  //       {
-  //         id: 'Form Dimension',
-  //         name: 'Form Dimension',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'width',
-  //             name: 'Width',
-  //             property: 'width',
-  //             type: 'number',
-  //             default: '758',
-  //             units: ['px', '%']
-  //           },
-  //           {
-  //             id: 'height',
-  //             name: 'Height',
-  //             property: 'height',
-  //             type: 'number',
-  //             default: '800',
-  //             units: ['px', '%']
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'Header Text',
-  //         name: 'Header Text',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'font-size',
-  //             name: 'Font Size',
-  //             property: 'font-size',
-  //             type: 'number',
-  //             default: '24',
-  //             units: ['px']
-  //           },
-  //           {
-  //             id: 'color',
-  //             name: 'Color',
-  //             property: 'color',
-  //             type: 'color',
-  //             default: '#FFFFFF'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   },
-  //   styles: `
-  //   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-
-  //   .form-wrapper {
-  //     min-width: 758px;
-  //     min-height: 800px;
-  //     width: var(--width, 758px);
-  //     height: var(--height, 800px);
-  //     padding: 16px;
-  //     background-color: var(--bg-color, #10161C80);
-  //     border: 2px solid var(--border-color, #3D3AB8);
-  //     border-radius: 12px;
-  //     display: flex;
-  //     flex-direction: column;
-  //     gap: 12px;
-  //     font-family: 'Montserrat', sans-serif;
-  //   }
-  //   .form-header {
-  //     margin: 0 0 16px 0;
-  //     font-size: var(--font-size, 24px);
-  //     color: var(--color, #FFFFFF);
-  //     font-weight: 500;
-  //     font-family: 'Montserrat', sans-serif;
-  //     text-align: left;
-  //   }
-  //   .form-container {
-  //     display: flex;
-  //     flex-direction: row;
-  //     gap: 12px;
-  //     flex: 1;
-  //   }
-  //   .form-nav {
-  //     display: flex;
-  //     flex-direction: column;
-  //     gap: 8px;
-  //     min-width: 120px;
-  //     max-height: 600px;
-  //     overflow-y: auto;
-  //     scrollbar-width: none;
-  //     background-color: transparent;
-  //     position: relative;
-  //     align-items: flex-start;
-  //   }
-  //   .form-nav::-webkit-scrollbar {
-  //     display: none;
-  //   }
-  //   .tab-button {
-  //     padding: 8px 16px;
-  //     border: none;
-  //     cursor: pointer;
-  //     transition: color 0.2s;
-  //     width: 100%;
-  //     text-align: left;
-  //     color: var(--tab-color, #FFFFFF26);
-  //     background: transparent;
-  //     font-size: 16px;
-  //     font-family: 'Montserrat', sans-serif;
-  //     border-bottom: 1px solid #ffffff26;
-  //   }
-  //   .tab-button:last-child {
-  //     border-bottom: none;
-  //   }
-  //   .tab-button.active {
-  //     color: #ffffff;
-  //     background: transparent;
-  //   }
-  //   .menu-button {
-  //     width: 24px;
-  //     height: 24px;
-  //     padding: 0;
-  //     border: none;
-  //     border-radius: 4px;
-  //     cursor: pointer;
-  //     background-color: #3D3AB8;
-  //     display: flex;
-  //     align-items: center;
-  //     justify-content: center;
-  //     flex-shrink: 0;
-  //   }
-  //   .menu-button svg {
-  //     width: 10px;
-  //     height: 2px;
-  //   }
-  //   .dropdown-menu {
-  //     position: absolute;
-  //     top: calc(100% + 4px);
-  //     left: 0;
-  //     background-color: #10161C;
-  //     border-radius: 4px;
-  //     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  //     z-index: 1000;
-  //     min-width: 150px;
-  //     display: none;
-  //   }
-  //   .dropdown-menu.active {
-  //     display: block;
-  //   }
-  //   .dropdown-item {
-  //     display: block;
-  //     width: 100%;
-  //     padding: 8px 16px;
-  //     border: none;
-  //     background: none;
-  //     color: #ffffff;
-  //     text-align: left;
-  //     cursor: pointer;
-  //     font-family: 'Montserrat', sans-serif;
-  //   }
-  //   .dropdown-item:hover {
-  //     background-color: #3D3AB8;
-  //   }
-  //   .form-content {
-  //     background-color: var(--bg-color, #10161C80);
-  //     padding: 12px;
-  //     border-radius: 4px;
-  //     flex: 1;
-  //     min-height: 400px;
-  //   }
-  //   .tab-pane {
-  //     display: none;
-  //     min-height: 100px;
-  //     padding: 16px;
-  //     border-radius: 4px;
-  //   }
-  //   .tab-pane.active {
-  //     display: block;
-  //   }
-  //   .tab-pane > * {
-  //     width: 100%;
-  //   }
-  //   @media (max-width: 768px) {
-  //     .form-wrapper {
-  //       min-width: 100%;
-  //       width: 100%;
-  //       max-width: none;
-  //     }
-  //     .form-container {
-  //       flex-direction: column;
-  //     }
-  //     .form-nav {
-  //       flex-direction: row;
-  //       min-width: 0;
-  //       max-height: none;
-  //       overflow-x: auto;
-  //       overflow-y: visible;
-  //       margin-bottom: 12px;
-  //     }
-  //     .tab-button {
-  //       width: auto;
-  //       max-width: 80px;
-  //       text-align: center;
-  //       border-bottom: none;
-  //       border-right: 1px solid #ffffff26;
-  //     }
-  //     .tab-button:last-child {
-  //       border-right: none;
-  //     }
-  //     .dropdown-menu {
-  //       left: auto;
-  //       right: 0;
-  //       min-width: 120px;
-  //     }
-  //   }
-  // `,
-  //   script: `
-  //   function updateForm(model, editor) {
-  //     console.log('updateForm called:', model.changed);
-  //     if (!model || !model.getEl() || !editor) {
-  //       console.error('No model, editor, or wrapper element');
-  //       return;
-  //     }
-  //     const wrapper = model.getEl();
-  //     const traits = model.getTraits();
-  //     try {
-  //       const headerEl = wrapper.querySelector('.form-header');
-  //       const navEl = wrapper.querySelector('.form-nav');
-  //       const contentEl = wrapper.querySelector('.form-content');
-  //       if (headerEl && navEl && contentEl) {
-  //         const tabsTrait = traits.find(t => t.getName() === 'tabs');
-  //         const headerTextTrait = traits.find(t => t.getName() === 'headerText');
-  //         let tabs = [];
-  //         try {
-  //           tabs = tabsTrait?.getValue() ? JSON.parse(tabsTrait.getValue()) : [
-  //             { value: 'tab1', label: 'Tab 1', components: [] },
-  //             { value: 'tab2', label: 'Tab 2', components: [] }
-  //           ];
-  //         } catch (e) {
-  //           console.error('Invalid JSON in tabs trait:', e);
-  //         }
-
-  //         // Обновляем текст заголовка
-  //         headerEl.textContent = headerTextTrait?.getValue() || 'Form Header';
-
-  //         // Устанавливаем стили из styleConfig
-  //         const styles = model.getStyle() || {};
-  //         wrapper.style.setProperty('--width', styles.width || '758px');
-  //         wrapper.style.setProperty('--height', styles.height || '800px');
-  //         wrapper.style.setProperty('--bg-color', '#10161C80');
-  //         wrapper.style.setProperty('--border-color', '#3D3AB8');
-  //         headerEl.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '24px');
-  //         headerEl.style.setProperty('--color', styles.color || '#FFFFFF');
-
-  //         // Обновляем кнопки и добавляем menu-button с dropdown-menu
-  //         navEl.innerHTML = tabs.map((tab, i) => \`<button class="tab-button \${i === 0 ? 'active' : ''}" data-value="\${tab.value}">\${tab.label}</button>\`).join('') +
-  //           \`<button class="menu-button"><svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>\` +
-  //           \`<div class="dropdown-menu"><button class="dropdown-item" data-action="add-tab">Add Tab</button><button class="dropdown-item" data-action="remove-last-tab">Remove Last Tab</button></div>\`;
-
-  //         // Обновляем содержимое вкладок
-  //         contentEl.innerHTML = '';
-  //         tabs.forEach((tab, i) => {
-  //           const pane = document.createElement('div');
-  //           pane.className = \`tab-pane\${i === 0 ? ' active' : ''}\`;
-  //           pane.setAttribute('data-value', tab.value);
-  //           pane.setAttribute('data-droppable', 'true');
-  //           contentEl.appendChild(pane);
-  //           // Восстанавливаем компоненты
-  //           const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
-  //           if (paneModel && tab.components && tab.components.length > 0) {
-  //             paneModel.components(tab.components);
-  //           }
-  //         });
-
-  //         // Добавляем обработчики событий для tab-button
-  //         const buttons = navEl.querySelectorAll('.tab-button');
-  //         buttons.forEach(button => {
-  //           button.removeEventListener('click', handleTabClick);
-  //           button.addEventListener('click', handleTabClick);
-  //           function handleTabClick() {
-  //             buttons.forEach(b => b.classList.remove('active'));
-  //             const panes = contentEl.querySelectorAll('.tab-pane');
-  //             panes.forEach(p => p.classList.remove('active'));
-  //             button.classList.add('active');
-  //             const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
-  //             if (pane) {
-  //               pane.classList.add('active');
-  //               console.log('Tab switched:', button.dataset.value);
-  //             } else {
-  //               console.error('Pane not found for value:', button.dataset.value);
-  //             }
-  //           }
-  //         });
-
-  //         // Обработчики для menu-button и dropdown-menu
-  //         const menuButton = navEl.querySelector('.menu-button');
-  //         const dropdownMenu = navEl.querySelector('.dropdown-menu');
-  //         if (menuButton && dropdownMenu) {
-  //           menuButton.removeEventListener('click', toggleMenu);
-  //           menuButton.addEventListener('click', toggleMenu);
-  //           function toggleMenu() {
-  //             dropdownMenu.classList.toggle('active');
-  //           }
-
-  //           document.removeEventListener('click', closeMenuOutside);
-  //           document.addEventListener('click', closeMenuOutside);
-  //           function closeMenuOutside(e) {
-  //             if (!menuButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
-  //               dropdownMenu.classList.remove('active');
-  //             }
-  //           }
-
-  //           const dropdownItems = dropdownMenu.querySelectorAll('.dropdown-item');
-  //           dropdownItems.forEach(item => {
-  //             item.removeEventListener('click', handleDropdownItem);
-  //             item.addEventListener('click', handleDropdownItem);
-  //             function handleDropdownItem() {
-  //               const action = item.dataset.action;
-  //               if (action === 'add-tab') {
-  //                 editor.runCommand('add-tab', { component: model });
-  //               } else if (action === 'remove-last-tab') {
-  //                 editor.runCommand('remove-last-tab', { component: model });
-  //               }
-  //               dropdownMenu.classList.remove('active');
-  //             }
-  //           });
-  //         } else {
-  //           console.error('Menu button or dropdown menu not found');
-  //         }
-
-  //         // Сохраняем компоненты в трейт при изменении содержимого tab-pane
-  //         editor.on('component:add component:remove component:update', (component) => {
-  //           if (component.closest('.tab-pane')) {
-  //             const panes = contentEl.querySelectorAll('.tab-pane');
-  //             const updatedTabs = Array.from(panes).map((pane, i) => ({
-  //               value: tabs[i]?.value || \`tab\${i + 1}\`,
-  //               label: tabs[i]?.label || \`Tab \${i + 1}\`,
-  //               components: editor.getWrapper().find(\`.tab-pane[data-value="\${tabs[i]?.value || \`tab\${i + 1}\`}"]\`)[0]?.components().toJSON() || []
-  //             }));
-  //             tabsTrait.setValue(JSON.stringify(updatedTabs));
-  //             console.log('Tabs updated with components:', updatedTabs);
-  //           }
-  //         });
-
-  //         // Перехватываем изменение трейта tabs
-  //         editor.on('trait:change:tabs', () => {
-  //           let tabs = [];
-  //           try {
-  //             tabs = JSON.parse(tabsTrait.getValue() || '[]');
-  //           } catch (e) {
-  //             console.error('Error parsing tabs JSON:', e);
-  //           }
-  //           if (tabs.length > 10) {
-  //             tabs = tabs.slice(0, 10);
-  //             editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
-  //           }
-  //           tabs = tabs.map((tab, i) => {
-  //             const existingValues = tabs.slice(0, i).map(t => t.value);
-  //             if (!tab.value || existingValues.includes(tab.value) || tab.value.startsWith('option')) {
-  //               return {
-  //                 value: \`tab\${i + 1}-\${Date.now()}\`,
-  //                 label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
-  //                 components: tab.components || []
-  //               };
-  //             }
-  //             return tab;
-  //           });
-  //           tabsTrait.setValue(JSON.stringify(tabs));
-  //           updateForm(model, editor);
-  //           console.log('Tabs trait updated:', tabs);
-  //         });
-
-  //         console.log('Form updated:', { tabs, headerText: headerTextTrait?.getValue() });
-  //       } else {
-  //         console.error('Missing form elements');
-  //       }
-  //     } catch (e) {
-  //       console.error('Error updating form:', e);
-  //     }
-  //   }
-
-  //   // Команда для добавления вкладки
-  //   editor.Commands.add('add-tab', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       if (!component || component.get('type') !== 'form') {
-  //         editor.Modal.open({ title: 'Error', content: 'Please select a Form component.' });
-  //         return;
-  //       }
-  //       const tabsTrait = component.getTrait('tabs');
-  //       let tabs = [];
-  //       try {
-  //         tabs = JSON.parse(tabsTrait.getValue() || '[]');
-  //       } catch (e) {
-  //         console.error('Error parsing tabs JSON:', e);
-  //       }
-  //       if (tabs.length >= 10) {
-  //         editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
-  //         return;
-  //       }
-  //       const newTab = { value: \`tab\${tabs.length + 1}-\${Date.now()}\`, label: \`Tab \${tabs.length + 1}\`, components: [] };
-  //       tabs.push(newTab);
-  //       tabsTrait.setValue(JSON.stringify(tabs));
-  //       console.log('Tab added:', tabs);
-  //       updateForm(component, editor);
-  //       editor.Modal.open({ title: 'Success', content: 'Tab added successfully!' });
-  //     }
-  //   });
-
-  //   // Команда для удаления последней вкладки
-  //   editor.Commands.add('remove-last-tab', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       if (!component || component.get('type') !== 'form') {
-  //         editor.Modal.open({ title: 'Error', content: 'Please select a Form component.' });
-  //         return;
-  //       }
-  //       const tabsTrait = component.getTrait('tabs');
-  //       let tabs = [];
-  //       try {
-  //         tabs = JSON.parse(tabsTrait.getValue() || '[]');
-  //       } catch (e) {
-  //         console.error('Error parsing tabs JSON:', e);
-  //       }
-  //       if (tabs.length <= 1) {
-  //         editor.Modal.open({ title: 'Error', content: 'At least one tab must remain.' });
-  //         return;
-  //       }
-  //       tabs.pop();
-  //       tabsTrait.setValue(JSON.stringify(tabs));
-  //       console.log('Last tab removed:', tabs);
-  //       updateForm(component, editor);
-  //       editor.Modal.open({ title: 'Success', content: 'Last tab removed successfully!' });
-  //     }
-  //   });
-
-  //   if (model && model.getEl()) {
-  //     console.log('Initial updateForm call');
-  //     updateForm(model, editor);
-  //   }
-  //   model.on('change', () => {
-  //     console.log('Model changed:', model.changed);
-  //     updateForm(model, editor);
-  //   });
-  // `
-  // },
   {
     id: 'form',
     type: 'form',
@@ -13614,13 +13026,13 @@ model.on('load', () => {
       min-height: 800px;
       width: var(--width, 758px);
       height: var(--height, 800px);
-      padding: 16px;
+      padding: 16px 0px;
       background-color: var(--bg-color, #10161C80);
       border: 2px solid var(--border-color, #3D3AB8);
       border-radius: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 0px;
       font-family: 'Montserrat', sans-serif;
     }
     .form-header {
@@ -15125,413 +14537,967 @@ model.on('load', () => {
     id: 'tree',
     type: 'tree',
     label: 'Tree',
-    category: 'Navigation',
+    category: 'Interactive',
     content: {
       tagName: 'div',
       attributes: { class: 'tree-wrapper' },
       components: [
         {
-          type: 'tree-node',
-          attributes: {
-            class: 'tree-node',
-            'data-collapsed': 'false',
-            'data-node-id': 'root-1'
-          },
+          tagName: 'h2',
+          attributes: { class: 'tree-header' },
+          content: 'Tree Header',
+          droppable: false,
+          draggable: false,
+          selectable: true
+        },
+        {
+          tagName: 'div',
+          attributes: { class: 'tree-container' },
           components: [
             {
               tagName: 'div',
-              attributes: { class: 'tree-node-content' },
+              attributes: { class: 'tree-nav vertical' },
               components: [
                 {
-                  tagName: 'svg',
-                  attributes: {
-                    class: 'tree-node-icon',
-                    width: '24',
-                    height: '24',
-                    viewBox: '0 0 24 24',
-                    fill: 'none',
-                    xmlns: 'http://www.w3.org/2000/svg'
-                  },
-                  content:
-                    '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+                  tagName: 'div',
+                  attributes: { class: 'tab-item active' },
+                  components: [
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'tab-controls' },
+                      components: [
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'toggle-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6L8 10L12 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: {
+                            class: 'tab-button',
+                            'data-value': 'tab1',
+                            title: 'Tab 1'
+                          },
+                          content: 'Tab 1',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'menu-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="4" r="2" fill="white"/><circle cx="8" cy="8" r="2" fill="white"/><circle cx="8" cy="12" r="2" fill="white"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'div',
+                          attributes: { class: 'dropdown-menu' },
+                          components: [
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'add-sub-tab',
+                                'data-value': 'tab1'
+                              },
+                              content: 'Add Sub-Tab',
+                              droppable: false,
+                              draggable: false
+                            },
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'remove-tab',
+                                'data-value': 'tab1'
+                              },
+                              content: 'Remove Tab',
+                              droppable: false,
+                              draggable: false
+                            }
+                          ],
+                          droppable: false,
+                          draggable: false
+                        }
+                      ],
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'sub-nav' },
+                      components: [],
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
                 },
                 {
-                  tagName: 'span',
-                  attributes: { class: 'tree-node-label' },
-                  content: 'Root Node'
+                  tagName: 'div',
+                  attributes: { class: 'tab-item' },
+                  components: [
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'tab-controls' },
+                      components: [
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'toggle-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6L8 10L12 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: {
+                            class: 'tab-button last-child',
+                            'data-value': 'tab2',
+                            title: 'Tab 2'
+                          },
+                          content: 'Tab 2',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'menu-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="4" r="2" fill="white"/><circle cx="8" cy="8" r="2" fill="white"/><circle cx="8" cy="12" r="2" fill="white"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'div',
+                          attributes: { class: 'dropdown-menu' },
+                          components: [
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'add-tab'
+                              },
+                              content: 'Add Tab',
+                              droppable: false,
+                              draggable: false
+                            },
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'add-sub-tab',
+                                'data-value': 'tab2'
+                              },
+                              content: 'Add Sub-Tab',
+                              droppable: false,
+                              draggable: false
+                            },
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'remove-tab',
+                                'data-value': 'tab2'
+                              },
+                              content: 'Remove Tab',
+                              droppable: false,
+                              draggable: false
+                            }
+                          ],
+                          droppable: false,
+                          draggable: false
+                        }
+                      ],
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'sub-nav' },
+                      components: [],
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
                 }
-              ]
+              ],
+              droppable: false,
+              draggable: false,
+              selectable: false
             },
             {
-              tagName: 'ul',
-              attributes: { class: 'tree-node-children' },
+              tagName: 'div',
+              attributes: { class: 'tree-content' },
               components: [
                 {
-                  type: 'tree-node',
+                  tagName: 'div',
                   attributes: {
-                    class: 'tree-node',
-                    'data-collapsed': 'false',
-                    'data-node-id': 'child-1'
+                    class: 'tab-pane active',
+                    'data-value': 'tab1'
                   },
-                  components: [
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'tree-node-content' },
-                      components: [
-                        {
-                          tagName: 'svg',
-                          attributes: {
-                            class: 'tree-node-icon',
-                            width: '24',
-                            height: '24',
-                            viewBox: '0 0 24 24',
-                            fill: 'none',
-                            xmlns: 'http://www.w3.org/2000/svg'
-                          },
-                          content:
-                            '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                        },
-                        {
-                          tagName: 'span',
-                          attributes: { class: 'tree-node-label' },
-                          content: 'Child Node 1'
-                        }
-                      ]
-                    }
-                  ]
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
                 },
                 {
-                  type: 'tree-node',
-                  attributes: {
-                    class: 'tree-node',
-                    'data-collapsed': 'false',
-                    'data-node-id': 'child-2'
-                  },
-                  components: [
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'tree-node-content' },
-                      components: [
-                        {
-                          tagName: 'svg',
-                          attributes: {
-                            class: 'tree-node-icon',
-                            width: '24',
-                            height: '24',
-                            viewBox: '0 0 24 24',
-                            fill: 'none',
-                            xmlns: 'http://www.w3.org/2000/svg'
-                          },
-                          content:
-                            '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                        },
-                        {
-                          tagName: 'span',
-                          attributes: { class: 'tree-node-label' },
-                          content: 'Child Node 2'
-                        }
-                      ]
-                    }
-                  ]
+                  tagName: 'div',
+                  attributes: { class: 'tab-pane', 'data-value': 'tab2' },
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
                 }
-              ]
+              ],
+              droppable: true,
+              draggable: false,
+              selectable: true
             }
-          ]
+          ],
+          droppable: false,
+          draggable: false,
+          selectable: false
         }
       ]
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_131_18050)">
-<path d="M9.99935 21.3334H7.33268C7.15587 21.3334 6.9863 21.2631 6.86128 21.1381C6.73625 21.0131 6.66602 20.8435 6.66602 20.6667V18C6.66602 17.8232 6.73625 17.6537 6.86128 17.5286C6.9863 17.4036 7.15587 17.3334 7.33268 17.3334H9.99935C10.1762 17.3334 10.3457 17.4036 10.4708 17.5286C10.5958 17.6537 10.666 17.8232 10.666 18V20.6667C10.666 20.8435 10.5958 21.0131 10.4708 21.1381C10.3457 21.2631 10.1762 21.3334 9.99935 21.3334ZM7.99935 20H9.33268V18.6667H7.99935V20Z" fill="white"/>
-<path d="M10.0007 10.6667H7.33398C7.15717 10.6667 6.9876 10.7369 6.86258 10.8619C6.73756 10.987 6.66732 11.1565 6.66732 11.3333V12.1333H3.86732V8H4.66732C4.84413 8 5.0137 7.92976 5.13872 7.80474C5.26375 7.67971 5.33398 7.51014 5.33398 7.33333V4.66667C5.33398 4.48986 5.26375 4.32029 5.13872 4.19526C5.0137 4.07024 4.84413 4 4.66732 4H2.00065C1.82384 4 1.65427 4.07024 1.52925 4.19526C1.40422 4.32029 1.33398 4.48986 1.33398 4.66667V7.33333C1.33398 7.51014 1.40422 7.67971 1.52925 7.80474C1.65427 7.92976 1.82384 8 2.00065 8H2.80065V19.8667H7.04065C7.1821 19.8667 7.31776 19.8105 7.41777 19.7105C7.51779 19.6104 7.57398 19.4748 7.57398 19.3333C7.57398 19.1919 7.51779 19.0562 7.41777 18.9562C7.31776 18.8562 7.1821 18.8 7.04065 18.8H3.86732V13.2H6.66732V14C6.66732 14.1768 6.73756 14.3464 6.86258 14.4714C6.9876 14.5964 7.15717 14.6667 7.33398 14.6667H10.0007C10.1775 14.6667 10.347 14.5964 10.4721 14.4714C10.5971 14.3464 10.6673 14.1768 10.6673 14V11.3333C10.6673 11.1565 10.5971 10.987 10.4721 10.8619C10.347 10.7369 10.1775 10.6667 10.0007 10.6667ZM2.66732 5.33333H4.00065V6.66667H2.66732V5.33333ZM9.33398 13.3333H8.00065V12H9.33398V13.3333Z" fill="white"/>
-<path d="M22.666 6.00004C22.666 5.82323 22.5958 5.65366 22.4708 5.52864C22.3457 5.40361 22.1762 5.33337 21.9993 5.33337H6.66602V6.66671H21.9993C22.1762 6.66671 22.3457 6.59647 22.4708 6.47145C22.5958 6.34642 22.666 6.17685 22.666 6.00004Z" fill="white"/>
-<path d="M22 12H12V13.3333H22C22.1768 13.3333 22.3464 13.2631 22.4714 13.1381C22.5964 13.013 22.6667 12.8435 22.6667 12.6667C22.6667 12.4899 22.5964 12.3203 22.4714 12.1953C22.3464 12.0702 22.1768 12 22 12Z" fill="white"/>
-<path d="M22 18.6666H12V20H22C22.1768 20 22.3464 19.9297 22.4714 19.8047C22.5964 19.6797 22.6667 19.5101 22.6667 19.3333C22.6667 19.1565 22.5964 18.9869 22.4714 18.8619C22.3464 18.7369 22.1768 18.6666 22 18.6666Z" fill="white"/>
-</g>
-<defs>
-<clipPath id="clip0_131_18050">
-<rect width="24" height="24" fill="white"/>
-</clipPath>
-</defs>
-</svg>
-`,
+  <g clip-path="url(#clip0_131_18050)">
+  <path d="M9.99935 21.3334H7.33268C7.15587 21.3334 6.9863 21.2631 6.86128 21.1381C6.73625 21.0131 6.66602 20.8435 6.66602 20.6667V18C6.66602 17.8232 6.73625 17.6537 6.86128 17.5286C6.9863 17.4036 7.15587 17.3334 7.33268 17.3334H9.99935C10.1762 17.3334 10.3457 17.4036 10.4708 17.5286C10.5958 17.6537 10.666 17.8232 10.666 18V20.6667C10.666 20.8435 10.5958 21.0131 10.4708 21.1381C10.3457 21.2631 10.1762 21.3334 9.99935 21.3334ZM7.99935 20H9.33268V18.6667H7.99935V20Z" fill="white"/>
+  <path d="M10.0007 10.6667H7.33398C7.15717 10.6667 6.9876 10.7369 6.86258 10.8619C6.73756 10.987 6.66732 11.1565 6.66732 11.3333V12.1333H3.86732V8H4.66732C4.84413 8 5.0137 7.92976 5.13872 7.80474C5.26375 7.67971 5.33398 7.51014 5.33398 7.33333V4.66667C5.33398 4.48986 5.26375 4.32029 5.13872 4.19526C5.0137 4.07024 4.84413 4 4.66732 4H2.00065C1.82384 4 1.65427 4.07024 1.52925 4.19526C1.40422 4.32029 1.33398 4.48986 1.33398 4.66667V7.33333C1.33398 7.51014 1.40422 7.67971 1.52925 7.80474C1.65427 7.92976 1.82384 8 2.00065 8H2.80065V19.8667H7.04065C7.1821 19.8667 7.31776 19.8105 7.41777 19.7105C7.51779 19.6104 7.57398 19.4748 7.57398 19.3333C7.57398 19.1919 7.51779 19.0562 7.41777 18.9562C7.31776 18.8562 7.1821 18.8 7.04065 18.8H3.86732V13.2H6.66732V14C6.66732 14.1768 6.73756 14.3464 6.86258 14.4714C6.9876 14.5964 7.15717 14.6667 7.33398 14.6667H10.0007C10.1775 14.6667 10.347 14.5964 10.4721 14.4714C10.5971 14.3464 10.6673 14.1768 10.6673 14V11.3333C10.6673 11.1565 10.5971 10.987 10.4721 10.8619C10.347 10.7369 10.1775 10.6667 10.0007 10.6667ZM2.66732 5.33333H4.00065V6.66667H2.66732V5.33333ZM9.33398 13.3333H8.00065V12H9.33398V13.3333Z" fill="white"/>
+  <path d="M22.666 6.00004C22.666 5.82323 22.5958 5.65366 22.4708 5.52864C22.3457 5.40361 22.1762 5.33337 21.9993 5.33337H6.66602V6.66671H21.9993C22.1762 6.66671 22.3457 6.59647 22.4708 6.47145C22.5958 6.34642 22.666 6.17685 22.666 6.00004Z" fill="white"/>
+  <path d="M22 12H12V13.3333H22C22.1768 13.3333 22.3464 13.2631 22.4714 13.1381C22.5964 13.013 22.6667 12.8435 22.6667 12.6667C22.6667 12.4899 22.5964 12.3203 22.4714 12.1953C22.3464 12.0702 22.1768 12 22 12Z" fill="white"/>
+  <path d="M22 18.6666H12V20H22C22.1768 20 22.3464 19.9297 22.4714 19.8047C22.5964 19.6797 22.6667 19.5101 22.6667 19.3333C22.6667 19.1565 22.5964 18.9869 22.4714 18.8619C22.3464 18.7369 22.1768 18.6666 22 18.6666Z" fill="white"/>
+  </g>
+  <defs>
+  <clipPath id="clip0_131_18050">
+  <rect width="24" height="24" fill="white"/>
+  </clipPath>
+  </defs>
+  </svg>
+  `,
     traits: [
       {
-        id: 'nodes',
-        name: 'nodes',
-        label: 'Nodes (JSON)',
-        type: 'text',
+        id: 'tabs',
+        name: 'tabs',
+        type: 'list',
+        label: 'Tabs',
         changeProp: true,
-        value: JSON.stringify([
-          {
-            id: 'root-1',
-            title: 'Root Node',
-            children: [
-              { id: 'child-1', title: 'Child Node 1', children: [] },
-              { id: 'child-2', title: 'Child Node 2', children: [] }
-            ]
-          }
-        ])
+        value:
+          '[{"value":"tab1","label":"Tab 1","components":[],"subTabs":[]},{"value":"tab2","label":"Tab 2","components":[],"subTabs":[]}]'
       },
       {
-        id: 'addSibling',
-        name: 'addSibling',
-        label: 'Add Sibling Node',
-        type: 'button',
-        command: 'add-tree-sibling'
-      },
-      {
-        id: 'addChild',
-        name: 'addChild',
-        label: 'Add Child Node',
-        type: 'button',
-        command: 'add-tree-child'
+        id: 'headerText',
+        name: 'headerText',
+        type: 'text',
+        label: 'Header Text',
+        changeProp: true,
+        value: 'Tree Header'
       }
     ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Tree Dimension',
+          name: 'Tree Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: '1172',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: '800',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: '50%',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: '100%',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            }
+          ]
+        },
+        {
+          id: 'Header Text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: '24',
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF'
+            }
+          ]
+        }
+      ]
+    },
     styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
     .tree-wrapper {
+      min-width: 758px;
+      min-height: 800px;
+      width: var(--width, 758px);
+      height: var(--height, 800px);
       padding: 16px;
-      background-color: #121212;
-      border: 1px solid #424242;
-      border-radius: 4px;
-      font-family: 'Roboto', sans-serif;
-      min-width: 200px;
-    }
-    .tree-node {
-      margin: 4px 0;
-    }
-    .tree-node-content {
+      background-color: var(--bg-color, #10161C80);
+      border: 2px solid var(--border-color, #3D3AB8);
+      border-radius: 12px;
       display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .tree-header {
+      margin: 0 0 16px 0;
+      font-size: var(--font-size, 24px);
+      color: var(--color, #FFFFFF);
+      font-weight: 500;
+      font-family: 'Montserrat', sans-serif;
+      text-align: left;
+    }
+    .tree-container {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      flex: 1;
+    }
+    .tree-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 380px;
+      max-height: 600px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      background-color: transparent;
+      position: relative;
+      align-items: flex-start;
+    }
+    .tree-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 320px;
+      position: relative;
+    }
+    .tab-controls {
+      display: flex;
+      flex-direction: row;
       align-items: center;
-      padding: 4px 8px;
+      gap: 8px;
+    }
+    .tab-item.active {
+      border-radius: 4px;
+      padding: 4px;
+    }
+    .tab-item.collapsed .sub-nav {
+      display: none;
+    }
+    .tab-item.collapsed .toggle-tab svg {
+      transform: rotate(90deg);
+    }
+    .tab-button {
+      padding: 8px 16px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: calc(100% - 48px); /* 24px (toggle-tab) + 24px (menu-tab) + 8px (1 gap) */
+      max-width: 220px;
+      text-align: left;
+      color: var(--tab-color, #FFFFFF);
+      background: transparent;
+      font-size: 16px;
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tab-button.last-child {
+      width: calc(100% - 48px); /* Same as above, no extra buttons */
+    }
+    .tab-button:hover {
+      color: #ffffff;
+    }
+    .tab-button.active {
+      color: #ffffff;
+    }
+    .toggle-tab {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: none;
       border-radius: 4px;
       cursor: pointer;
-      transition: background-color 0.2s;
+      background-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .tree-node-content:hover {
-      background-color: #424242;
-    }
-    .tree-node-content.selected {
-      background-color: #616161;
-    }
-    .tree-node-icon {
-      margin-right: 8px;
+    .toggle-tab svg {
+      width: 16px;
+      height: 16px;
       transition: transform 0.2s;
     }
-    .tree-node[data-collapsed="true"] .tree-node-icon {
-      transform: rotate(-90deg);
-    }
-    .tree-node-label {
-      font-size: 14px;
-      color: #e0e0e0;
-      flex-grow: 1;
-    }
-    .tree-node-children {
-      margin-left: 24px;
-      list-style: none;
+    .menu-tab {
+      width: 24px;
+      height: 24px;
       padding: 0;
-      transition: all 0.2s;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background-color: #3D3AB8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
     }
-    .tree-node[data-collapsed="true"] > .tree-node-children {
+    .menu-tab svg {
+      width: 16px;
+      height: 16px;
+    }
+    .dropdown-menu {
       display: none;
+      position: absolute;
+      top: 28px;
+      right: 0;
+      background-color: #2d2d2d;
+      border: 1px solid #3D3AB8;
+      border-radius: 4px;
+      z-index: 10;
+      min-width: 120px;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px;
+    }
+    .dropdown-menu.open {
+      display: flex;
+    }
+    .dropdown-item {
+      padding: 8px 12px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 14px;
+      font-family: 'Montserrat', sans-serif;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+      border-radius: 2px;
+    }
+    .dropdown-item:hover {
+      background-color: #3D3AB8;
+    }
+    .sub-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 300px;
+      margin-left: 20px;
+    }
+    .tree-content {
+      background-color: var(--bg-color, #10161C80);
+      padding: 12px;
+      border-radius: 4px;
+      flex: 1;
+      min-height: 400px;
+    }
+    .tab-pane {
+      display: none;
+      min-height: 100px;
+      padding: 16px;
+      border-radius: 4px;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    .tab-pane > * {
+      width: 100%;
+    }
+    @media (max-width: 768px) {
+      .tree-wrapper {
+        min-width: 100%;
+        width: 100%;
+        max-width: none;
+      }
+      .tree-container {
+        flex-direction: column;
+      }
+      .tree-nav {
+        flex-direction: row;
+        min-width: 0;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: visible;
+        margin-bottom: 12px;
+      }
+      .tab-item {
+        flex-direction: column;
+        align-items: center;
+        width: auto;
+      }
+      .tab-controls {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+      .tab-item.active {
+        border: none;
+        background-color: transparent;
+        padding: 0;
+      }
+      .tab-button {
+        width: auto;
+        max-width: 80px;
+        text-align: center;
+      }
+      .tab-button.last-child {
+        width: auto;
+        max-width: 80px;
+      }
+      .toggle-tab, .menu-tab {
+        width: 20px;
+        height: 20px;
+      }
+      .toggle-tab svg, .menu-tab svg {
+        width: 12px;
+        height: 12px;
+      }
+      .dropdown-menu {
+        top: 24px;
+        right: -10px;
+        min-width: 100px;
+      }
+      .sub-nav {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        margin-left: 10px;
+      }
     }
   `,
     script: `
-    let selectedNodeId = null;
-    function updateTree(model) {
+    function updateTree(model, editor) {
       console.log('updateTree called:', model.changed);
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element');
+        return;
+      }
       const wrapper = model.getEl();
-      if (!wrapper) {
-        console.error('Wrapper element not found');
-        return;
-      }
-      let nodes = [];
+      const traits = model.getTraits();
       try {
-        nodes = JSON.parse(model.getTrait('nodes')?.getValue() || '[]');
-      } catch (e) {
-        console.error('Error parsing nodes JSON:', e);
-        return;
-      }
-      console.log('Nodes JSON:', nodes);
-      // Очистить существующие компоненты
-      model.components().reset();
-      // Рекурсивно построить дерево
-      function buildNode(node) {
-        const nodeId = node.id || 'node-' + Math.random().toString(36).substr(2, 9);
-        return {
-          type: 'tree-node',
-          attributes: { 
-            class: 'tree-node', 
-            'data-collapsed': 'false',
-            'data-node-id': nodeId
-          },
-          components: [
-            {
-              tagName: 'div',
-              attributes: { 
-                class: 'tree-node-content' + (nodeId === selectedNodeId ? ' selected' : '')
-              },
-              components: [
-                {
-                  tagName: 'svg',
-                  attributes: {
-                    class: 'tree-node-icon',
-                    width: '24',
-                    height: '24',
-                    viewBox: '0 0 24 24',
-                    fill: 'none',
-                    xmlns: 'http://www.w3.org/2000/svg'
-                  },
-                  content: '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                },
-                { tagName: 'span', attributes: { class: 'tree-node-label' }, content: node.title || 'Node' }
-              ]
-            },
-            node.children && node.children.length ? {
-              tagName: 'ul',
-              attributes: { class: 'tree-node-children' },
-              components: node.children.map(buildNode)
-            } : null
-          ].filter(Boolean)
-        };
-      }
-      nodes.forEach(node => model.append(buildNode(node)));
-      // Добавить обработчик кликов с делегированием
-      console.log('Attaching click handler to wrapper');
-      wrapper.removeEventListener('click', handleNodeClick); // Удалить старый обработчик
-      wrapper.addEventListener('click', handleNodeClick);
-      function handleNodeClick(e) {
-        const content = e.target.closest('.tree-node-content');
-        if (!content) {
-          console.log('Click outside tree-node-content');
-          return;
-        }
-        e.stopPropagation();
-        e.preventDefault();
-        console.log('Node content clicked:', content);
-        const node = content.closest('.tree-node');
-        const nodeId = node.getAttribute('data-node-id');
-        console.log('Selected node ID:', nodeId);
-        const isCollapsed = node.getAttribute('data-collapsed') === 'true';
-        // Переключить сворачивание
-        node.setAttribute('data-collapsed', isCollapsed ? 'false' : 'true');
-        // Обновить выбор
-        selectedNodeId = nodeId;
-        // Убрать класс selected у всех и добавить к текущему
-        wrapper.querySelectorAll('.tree-node-content').forEach(c => c.classList.remove('selected'));
-        content.classList.add('selected');
-        console.log('Updated selectedNodeId:', selectedNodeId);
-      }
-    }
-    function addSibling({ component, editor }) {
-      console.log('add-tree-sibling command triggered');
-      if (!component || component.get('type') !== 'tree') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a tree component.' });
-        return;
-      }
-      try {
-        let nodes = JSON.parse(component.getTrait('nodes').getValue() || '[]');
-        nodes.push({ 
-          id: 'node-' + Math.random().toString(36).substr(2, 9),
-          title: 'New Node', 
-          children: [] 
-        });
-        component.getTrait('nodes').setValue(JSON.stringify(nodes));
-        updateTree(component);
-        editor.Modal.open({ title: 'Success', content: 'Sibling node added!' });
-      } catch (e) {
-        console.error('Error adding sibling:', e);
-        editor.Modal.open({ title: 'Error', content: 'Failed to add sibling node.' });
-      }
-    }
-    function addChild({ component, editor }) {
-      console.log('add-tree-child command triggered from script');
-      if (!component || component.get('type') !== 'tree') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a tree component.' });
-        return;
-      }
-      if (!selectedNodeId) {
-        console.warn('No node selected, selectedNodeId is null');
-        editor.Modal.open({ title: 'Error', content: 'Please select a node first.' });
-        return;
-      }
-      try {
-        let nodes = JSON.parse(component.getTrait('nodes').getValue() || '[]');
-        console.log('Parsed nodes for addChild:', nodes);
-        function findNodeAndAddChild(nodeArray) {
-          for (let node of nodeArray) {
-            if (node.id === selectedNodeId) {
-              if (!node.children) node.children = [];
-              node.children.push({
-                id: 'node-' + Math.random().toString(36).substr(2, 9),
-                title: 'New Child Node',
-                children: []
-              });
-              console.log('Added child to node:', node);
-              return true;
-            }
-            if (node.children && findNodeAndAddChild(node.children)) {
-              return true;
-            }
+        const headerEl = wrapper.querySelector('.tree-header');
+        const navEl = wrapper.querySelector('.tree-nav');
+        const contentEl = wrapper.querySelector('.tree-content');
+        if (headerEl && navEl && contentEl) {
+          const tabsTrait = traits.find(t => t.getName() === 'tabs');
+          const headerTextTrait = traits.find(t => t.getName() === 'headerText');
+          let tabs = [];
+          try {
+            tabs = tabsTrait?.getValue() ? JSON.parse(tabsTrait.getValue()) : [
+              { value: 'tab1', label: 'Tab 1', components: [], subTabs: [] },
+              { value: 'tab2', label: 'Tab 2', components: [], subTabs: [] }
+            ];
+          } catch (e) {
+            console.error('Invalid JSON in tabs trait:', e);
           }
-          return false;
+
+          // Обновляем текст заголовка
+          headerEl.textContent = headerTextTrait?.getValue() || 'Tree Header';
+
+          // Устанавливаем стили из styleConfig
+          const styles = model.getStyle() || {};
+          wrapper.style.setProperty('--width', styles.width || '758px');
+          wrapper.style.setProperty('--height', styles.height || '800px');
+          wrapper.style.setProperty('--bg-color', '#10161C80');
+          wrapper.style.setProperty('--border-color', '#3D3AB8');
+          headerEl.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '24px');
+          headerEl.style.setProperty('--color', styles.color || '#FFFFFF');
+
+          // Функция для генерации HTML вкладок
+          function generateTabHTML(tabs, level = 0) {
+            return tabs.map((tab, i) => \`
+              <div class="tab-item \${i === 0 && level === 0 ? 'active' : ''} \${tab.subTabs?.length ? '' : 'collapsed'}">
+                <div class="tab-controls">
+                  <button class="toggle-tab" data-value="\${tab.value}">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M4 6L8 10L12 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button class="tab-button \${i === tabs.length - 1 ? 'last-child' : ''}" data-value="\${tab.value}" title="\${tab.label}">\${tab.label}</button>
+                  <button class="menu-tab">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="8" cy="4" r="2" fill="white"/>
+                      <circle cx="8" cy="8" r="2" fill="white"/>
+                      <circle cx="8" cy="12" r="2" fill="white"/>
+                    </svg>
+                  </button>
+                  <div class="dropdown-menu">
+                    \${i === tabs.length - 1 && level === 0 ? \`
+                      <button class="dropdown-item" data-action="add-tab">Add Tab</button>
+                    \` : ''}
+                    <button class="dropdown-item" data-action="add-sub-tab" data-value="\${tab.value}">Add Sub-Tab</button>
+                    <button class="dropdown-item" data-action="remove-tab" data-value="\${tab.value}">Remove Tab</button>
+                  </div>
+                </div>
+                <div class="sub-nav">
+                  \${tab.subTabs?.length ? generateTabHTML(tab.subTabs, level + 1) : ''}
+                </div>
+              </div>
+            \`).join('');
+          }
+
+          // Обновляем навигацию
+          navEl.innerHTML = generateTabHTML(tabs);
+
+          // Обновляем содержимое вкладок
+          contentEl.innerHTML = '';
+          function generatePanes(tabs) {
+            tabs.forEach((tab, i) => {
+              const pane = document.createElement('div');
+              pane.className = \`tab-pane\${i === 0 && !tab.subTabs?.length ? ' active' : ''}\`;
+              pane.setAttribute('data-value', tab.value);
+              pane.setAttribute('data-droppable', 'true');
+              contentEl.appendChild(pane);
+              // Восстанавливаем компоненты
+              const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
+              if (paneModel && tab.components && tab.components.length > 0) {
+                paneModel.components(tab.components);
+              }
+              if (tab.subTabs?.length) {
+                generatePanes(tab.subTabs);
+              }
+            });
+          }
+          generatePanes(tabs);
+
+          // Добавляем обработчики событий для tab-button
+          const buttons = navEl.querySelectorAll('.tab-button');
+          buttons.forEach(button => {
+            button.removeEventListener('click', handleTabClick);
+            button.addEventListener('click', handleTabClick);
+            function handleTabClick() {
+              const items = navEl.querySelectorAll('.tab-item');
+              items.forEach(item => item.classList.remove('active'));
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              panes.forEach(p => p.classList.remove('active'));
+              button.closest('.tab-item').classList.add('active');
+              const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
+              if (pane) {
+                pane.classList.add('active');
+                // Разворачиваем родительские вкладки
+                let parent = button.closest('.tab-item');
+                while (parent && parent.classList.contains('tab-item')) {
+                  parent.classList.remove('collapsed');
+                  parent.querySelector('.toggle-tab svg')?.style.setProperty('transform', 'rotate(0deg)');
+                  parent = parent.parentElement.closest('.tab-item');
+                }
+                console.log('Tab switched:', button.dataset.value);
+              } else {
+                console.error('Pane not found for value:', button.dataset.value);
+              }
+            }
+          });
+
+          // Обработчики для toggle-tab
+          const toggleButtons = navEl.querySelectorAll('.toggle-tab');
+          toggleButtons.forEach(button => {
+            button.removeEventListener('click', handleToggleTab);
+            button.addEventListener('click', handleToggleTab);
+            function handleToggleTab() {
+              const tabItem = button.closest('.tab-item');
+              if (tabItem) {
+                tabItem.classList.toggle('collapsed');
+                const svg = button.querySelector('svg');
+                if (svg) {
+                  svg.style.transform = tabItem.classList.contains('collapsed') ? 'rotate(90deg)' : 'rotate(0deg)';
+                }
+              }
+            }
+          });
+
+          // Обработчики для menu-tab
+          const menuButtons = navEl.querySelectorAll('.menu-tab');
+          menuButtons.forEach(button => {
+            button.removeEventListener('click', handleMenuToggle);
+            button.addEventListener('click', handleMenuToggle);
+            function handleMenuToggle(e) {
+              e.stopPropagation();
+              const dropdown = button.nextElementSibling;
+              if (dropdown && dropdown.classList.contains('dropdown-menu')) {
+                const isOpen = dropdown.classList.contains('open');
+                // Закрываем все другие открытые меню
+                navEl.querySelectorAll('.dropdown-menu.open').forEach(menu => {
+                  menu.classList.remove('open');
+                });
+                // Переключаем текущее меню
+                if (!isOpen) {
+                  dropdown.classList.add('open');
+                }
+              }
+            }
+          });
+
+          // Обработчики для dropdown-item
+          const dropdownItems = navEl.querySelectorAll('.dropdown-item');
+          dropdownItems.forEach(item => {
+            item.removeEventListener('click', handleDropdownAction);
+            item.addEventListener('click', handleDropdownAction);
+            function handleDropdownAction(e) {
+              e.stopPropagation();
+              const action = item.dataset.action;
+              const tabValue = item.dataset.value;
+              if (action === 'add-tab') {
+                editor.runCommand('add-tab', { component: model });
+              } else if (action === 'add-sub-tab') {
+                editor.runCommand('add-sub-tab', { component: model, parentValue: tabValue });
+              } else if (action === 'remove-tab') {
+                editor.runCommand('remove-tab', { component: model, tabValue: tabValue });
+              }
+              // Закрываем меню после действия
+              item.closest('.dropdown-menu').classList.remove('open');
+            }
+          });
+
+          // Закрытие меню при клике вне
+          document.addEventListener('click', function closeMenu(e) {
+            if (!e.target.closest('.menu-tab') && !e.target.closest('.dropdown-menu')) {
+              navEl.querySelectorAll('.dropdown-menu.open').forEach(menu => {
+                menu.classList.remove('open');
+              });
+            }
+          });
+
+          // Сохраняем компоненты в трейт при изменении содержимого tab-pane
+          editor.on('component:add component:remove component:update', (component) => {
+            if (component.closest('.tab-pane')) {
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              function updateTabs(tabs) {
+                return tabs.map((tab, i) => ({
+                  value: tab.value || \`tab\${i + 1}\`,
+                  label: tab.label || \`Tab \${i + 1}\`,
+                  components: editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0]?.components().toJSON() || [],
+                  subTabs: tab.subTabs ? updateTabs(tab.subTabs) : []
+                }));
+              }
+              const updatedTabs = updateTabs(tabs);
+              tabsTrait.setValue(JSON.stringify(updatedTabs));
+              console.log('Tabs updated with components:', updatedTabs);
+            }
+          });
+
+          // Перехватываем изменение трейта tabs
+          editor.on('trait:change:tabs', () => {
+            let tabs = [];
+            try {
+              tabs = JSON.parse(tabsTrait.getValue() || '[]');
+            } catch (e) {
+              console.error('Error parsing tabs JSON:', e);
+            }
+            if (tabs.length > 10) {
+              tabs = tabs.slice(0, 10);
+              editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
+            }
+            function ensureUniqueValues(tabs, level = 0) {
+              return tabs.map((tab, i) => {
+                const existingValues = tabs.slice(0, i).map(t => t.value);
+                const newTab = {
+                  value: tab.value && !existingValues.includes(tab.value) && !tab.value.startsWith('option') ? tab.value : \`tab\${level}-\${i + 1}-\${Date.now()}\`,
+                  label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
+                  components: tab.components || [],
+                  subTabs: tab.subTabs ? ensureUniqueValues(tab.subTabs, level + 1) : []
+                };
+                return newTab;
+              });
+            }
+            tabs = ensureUniqueValues(tabs);
+            tabsTrait.setValue(JSON.stringify(tabs));
+            updateTree(model, editor);
+            console.log('Tabs trait updated:', tabs);
+          });
+
+          console.log('Tree updated:', { tabs, headerText: headerTextTrait?.getValue() });
+        } else {
+          console.error('Missing tree elements');
         }
-        if (!findNodeAndAddChild(nodes)) {
-          console.error('Selected node not found:', selectedNodeId);
-          editor.Modal.open({ title: 'Error', content: 'Selected node not found.' });
-          return;
-        }
-        component.getTrait('nodes').setValue(JSON.stringify(nodes));
-        console.log('Updated nodes:', nodes);
-        updateTree(component);
-        editor.Modal.open({ title: 'Success', content: 'Child node added!' });
       } catch (e) {
-        console.error('Error adding child:', e);
-        editor.Modal.open({ title: 'Error', content: 'Failed to add child node.' });
+        console.error('Error updating tree:', e);
       }
     }
-    // Регистрация типа tree-node
-    editor.Components.addType('tree-node', {
-      model: {
-        defaults: {
-          type: 'tree-node',
-          tagName: 'li',
-          attributes: { class: 'tree-node', 'data-collapsed': 'false', 'data-node-id': '' },
-          draggable: true,
-          droppable: true,
-          styles: \`
-            .tree-node {
-              margin: 4px 0;
-            }
-          \`
+
+    // Команда для добавления вкладки
+    editor.Commands.add('add-tab', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'tree') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Tree component.' });
+          return;
         }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length >= 10) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
+          return;
+        }
+        const newTab = { value: \`tab\${tabs.length + 1}-\${Date.now()}\`, label: \`Tab \${tabs.length + 1}\`, components: [], subTabs: [] };
+        tabs.push(newTab);
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab added:', tabs);
+        updateTree(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab added successfully!' });
       }
     });
-    editor.Commands.add('add-tree-sibling', {
+
+    // Команда для добавления подуровня
+    editor.Commands.add('add-sub-tab', {
       run: (editor, sender, options = {}) => {
         const component = options.component || editor.getSelected();
-        addSibling({ component, editor });
+        const parentValue = options.parentValue;
+        if (!component || component.get('type') !== 'tree' || !parentValue) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Tree component and specify a parent tab.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        function addSubTab(tabs, parentValue) {
+          return tabs.map(tab => {
+            if (tab.value === parentValue) {
+              if (!tab.subTabs) tab.subTabs = [];
+              if (tab.subTabs.length >= 10) {
+                editor.Modal.open({ title: 'Error', content: 'Maximum 10 sub-tabs allowed.' });
+                return tab;
+              }
+              tab.subTabs.push({ value: \`tab\${tab.subTabs.length + 1}-\${Date.now()}\`, label: \`Sub Tab \${tab.subTabs.length + 1}\`, components: [], subTabs: [] });
+            } else if (tab.subTabs) {
+              tab.subTabs = addSubTab(tab.subTabs, parentValue);
+            }
+            return tab;
+          });
+        }
+        tabs = addSubTab(tabs, parentValue);
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Sub-tab added:', tabs);
+        updateTree(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Sub-tab added successfully!' });
       }
     });
-    editor.Commands.add('add-tree-child', {
+
+    // Команда для удаления вкладки
+    editor.Commands.add('remove-tab', {
       run: (editor, sender, options = {}) => {
         const component = options.component || editor.getSelected();
-        addChild({ component, editor });
+        const tabValue = options.tabValue;
+        if (!component || component.get('type') !== 'tree' || !tabValue) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Tree component and specify a tab to remove.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length <= 1 && !options.parentTabs) {
+          editor.Modal.open({ title: 'Error', content: 'At least one tab must remain.' });
+          return;
+        }
+        function removeTab(tabs, tabValue) {
+          return tabs.filter(tab => {
+            if (tab.value === tabValue) return false;
+            if (tab.subTabs) tab.subTabs = removeTab(tab.subTabs, tabValue);
+            return true;
+          });
+        }
+        tabs = removeTab(tabs, tabValue);
+        // Если удалена активная вкладка, сделать первую вкладку активной
+        if (!tabs.some((tab, i) => i === 0 && document.querySelector(\`.tab-item[data-value="\${tab.value}"]\`)?.classList.contains('active'))) {
+          tabs[0].active = true;
+        }
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab removed:', tabValue, tabs);
+        updateTree(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab removed successfully!' });
       }
     });
+
     if (model && model.getEl()) {
       console.log('Initial updateTree call');
-      updateTree(model);
+      updateTree(model, editor);
     }
-    model.on('change:nodes', () => {
-      console.log('Nodes trait changed, updating tree');
-      updateTree(model);
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateTree(model, editor);
     });
-  `,
-    styleConfig: {
-      sectors: []
-    }
+  `
   },
   {
     id: 'carousel',
