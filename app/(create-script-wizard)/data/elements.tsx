@@ -5006,21 +5006,21 @@ initializeViewDocument(model);
           {
             id: crypto.randomUUID(),
             name: 'Layer 1',
-            color: '#ff0000',
+            color: '#4170FF1A',
             points: [
-              { label: 'Jan', value: 40, color: '#ff0000' },
-              { label: 'Feb', value: 30, color: '#ff0000' },
-              { label: 'Mar', value: 50, color: '#ff0000' }
+              { label: 'Jan', value: 40, color: '#4170FF1A' },
+              { label: 'Feb', value: 30, color: '#4170FF1A' },
+              { label: 'Mar', value: 50, color: '#4170FF1A' }
             ]
           },
           {
             id: crypto.randomUUID(),
             name: 'Layer 2',
-            color: '#00ff00',
+            color: '#4170FF1A',
             points: [
-              { label: 'Jan', value: 20, color: '#00ff00' },
-              { label: 'Feb', value: 25, color: '#00ff00' },
-              { label: 'Mar', value: 15, color: '#00ff00' }
+              { label: 'Jan', value: 20, color: '#4170FF1A' },
+              { label: 'Feb', value: 25, color: '#4170FF1A' },
+              { label: 'Mar', value: 15, color: '#4170FF1A' }
             ]
           }
         ])
@@ -5203,8 +5203,8 @@ editor.Commands.add('add-layer', {
     chartData.push({
       id: crypto.randomUUID(),
       name: \`Layer \${chartData.length + 1}\`,
-      color: '#ffffff',
-      points: [{ label: 'Point 1', value: 10, color: '#ffffff' }]
+      color: '#4170FF1A',
+      points: [{ label: 'Point 1', value: 10, color: '#4170FF1A' }]
     });
     chartDataTrait.setValue(JSON.stringify(chartData));
     updateChart.call(component.getEl(), component);
@@ -5344,11 +5344,11 @@ function updateChart(model) {
       {
         id: crypto.randomUUID(),
         name: 'Layer 1',
-        color: '#ff0000',
+        color: '#4170FF1A',
         points: [
-          { label: 'Jan', value: 40, color: '#ff0000' },
-          { label: 'Feb', value: 30, color: '#ff0000' },
-          { label: 'Mar', value: 50, color: '#ff0000' }
+          { label: 'Jan', value: 40, color: '#4170FF1A' },
+          { label: 'Feb', value: 30, color: '#4170FF1A' },
+          { label: 'Mar', value: 50, color: '#4170FF1A' }
         ]
       }
     ];
@@ -5370,11 +5370,11 @@ function updateChart(model) {
     validLayers.push({
       id: crypto.randomUUID(),
       name: 'Layer 1',
-      color: '#ff0000',
+      color: '#4170FF1A',
       points: [
-        { label: 'Jan', value: 40, color: '#ff0000' },
-        { label: 'Feb', value: 30, color: '#ff0000' },
-        { label: 'Mar', value: 50, color: '#ff0000' }
+        { label: 'Jan', value: 40, color: '#4170FF1A' },
+        { label: 'Feb', value: 30, color: '#4170FF1A' },
+        { label: 'Mar', value: 50, color: '#4170FF1A' }
       ]
     });
   }
@@ -12611,7 +12611,7 @@ model.on('load', () => {
         {
           tagName: 'h2',
           attributes: { class: 'news-header' },
-          content: '',
+          content: 'Scrollable medium',
           droppable: false,
           draggable: false,
           selectable: true,
@@ -12681,10 +12681,10 @@ model.on('load', () => {
       {
         id: 'scrollable',
         name: 'scrollable',
-        label: 'Scrollable',
         type: 'checkbox',
-        changeProp: true,
-        value: false
+        label: 'Scrollable',
+        value: false,
+        changeProp: true
       },
       {
         id: 'page',
@@ -12700,7 +12700,7 @@ model.on('load', () => {
         label: 'Header',
         type: 'text',
         changeProp: true,
-        value: ''
+        value: 'Scrollable medium'
       },
       {
         id: 'pageType',
@@ -12852,7 +12852,7 @@ model.on('load', () => {
               name: 'Text Color',
               property: '--item-text-color',
               type: 'color',
-              default: '#FFFFFF26'
+              default: '#FFFFFF'
             }
           ]
         }
@@ -12870,7 +12870,17 @@ model.on('load', () => {
       text-align: left;
       display: flex;
       flex-direction: column;
+      overflow-Y: var(--scrollable, hidden);
+      overflow-x: visible !important;
+      -webkit-overflow-scrolling: touch; /* Плавная прокрутка на мобильных */
+      scrollbar-width: none; /* Для Firefox */
+      -ms-overflow-style: none; /* Для IE/Edge */
     }
+
+    .news-wrapper::-webkit-scrollbar {
+          display: none;
+        }
+
     .news-wrapper.full-page {
       width: 100%;
       min-width: 100%;
@@ -12880,8 +12890,9 @@ model.on('load', () => {
       padding: 16px;
       margin: 0;
       font-size: 24px;
-      color: var(--item-text-color, #FFFFFF26);
+      color: var(--item-text-color, #FFFFFF);
       display: none;
+      text-align:center;
     }
     .news-content {
       padding: 16px;
@@ -12952,13 +12963,13 @@ model.on('load', () => {
           return;
         }
         const cardsTrait = traits.find(t => t.getName() === 'cards');
-        const scrollable = traits.find(t => t.getName() === 'scrollable')?.getValue() || false;
+        const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
         const page = traits.find(t => t.getName() === 'page')?.getValue() || false;
-        const header = traits.find(t => t.getName() === 'header')?.getValue() || '';
+        const header = traits.find(t => t.getName() === 'header')?.getValue() || 'Scrollable medium';
         const pageType = traits.find(t => t.getName() === 'pageType')?.getValue() || 'Home';
 
         // Устанавливаем стили и атрибуты
-        wrapper.style.setProperty('--scrollable', scrollable ? 'auto' : 'hidden');
+        wrapper.style.overflowY = scrollable;
         wrapper.setAttribute('data-page-type', pageType);
         if (page) {
           wrapper.classList.add('full-page');

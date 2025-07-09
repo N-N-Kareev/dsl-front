@@ -341,7 +341,7 @@ export default function CustomTraitManager({
 
   const handleClearPoint = (trait: Trait, index: number) => {
     const newData = [...chartData];
-    newData[index] = { label: '', value: 0, color: '#ffffff' };
+    newData[index] = { label: '', value: 0, color: '#4170FF1A' };
     setChartData(newData);
     console.log('Point cleared:', { index, chartData: newData });
     handleTraitChange(trait, JSON.stringify(newData));
@@ -462,11 +462,11 @@ export default function CustomTraitManager({
                   {
                     id: crypto.randomUUID(),
                     name: 'Layer 1',
-                    color: '#ff0000',
+                    color: '#4170FF1A',
                     points: [
-                      { label: 'Jan', value: 40, color: '#ff0000' },
-                      { label: 'Feb', value: 30, color: '#ff0000' },
-                      { label: 'Mar', value: 50, color: '#ff0000' }
+                      { label: 'Jan', value: 40, color: '#4170FF1A' },
+                      { label: 'Feb', value: 30, color: '#4170FF1A' },
+                      { label: 'Mar', value: 50, color: '#4170FF1A' }
                     ]
                   }
                 ]
@@ -477,11 +477,11 @@ export default function CustomTraitManager({
             {
               id: crypto.randomUUID(),
               name: 'Layer 1',
-              color: '#ff0000',
+              color: '#4170FF1A',
               points: [
-                { label: 'Jan', value: 40, color: '#ff0000' },
-                { label: 'Feb', value: 30, color: '#ff0000' },
-                { label: 'Mar', value: 50, color: '#ff0000' }
+                { label: 'Jan', value: 40, color: '#4170FF1A' },
+                { label: 'Feb', value: 30, color: '#4170FF1A' },
+                { label: 'Mar', value: 50, color: '#4170FF1A' }
               ]
             }
           ]);
@@ -532,11 +532,11 @@ export default function CustomTraitManager({
                   {
                     id: crypto.randomUUID(),
                     name: 'Layer 1',
-                    color: '#ff0000',
+                    color: '#4170FF1A',
                     points: [
-                      { label: 'Jan', value: 40, color: '#ff0000' },
-                      { label: 'Feb', value: 30, color: '#ff0000' },
-                      { label: 'Mar', value: 50, color: '#ff0000' }
+                      { label: 'Jan', value: 40, color: '#4170FF1A' },
+                      { label: 'Feb', value: 30, color: '#4170FF1A' },
+                      { label: 'Mar', value: 50, color: '#4170FF1A' }
                     ]
                   }
                 ]
@@ -547,11 +547,11 @@ export default function CustomTraitManager({
             {
               id: crypto.randomUUID(),
               name: 'Layer 1',
-              color: '#ff0000',
+              color: '#4170FF1A',
               points: [
-                { label: 'Jan', value: 40, color: '#ff0000' },
-                { label: 'Feb', value: 30, color: '#ff0000' },
-                { label: 'Mar', value: 50, color: '#ff0000' }
+                { label: 'Jan', value: 40, color: '#4170FF1A' },
+                { label: 'Feb', value: 30, color: '#4170FF1A' },
+                { label: 'Mar', value: 50, color: '#4170FF1A' }
               ]
             }
           ]);
