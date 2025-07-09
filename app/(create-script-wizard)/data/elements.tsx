@@ -8181,376 +8181,6 @@ if (model && typeof editor !== 'undefined') {
       ]
     }
   },
-  // {
-  //   id: 'counter',
-  //   type: 'counter',
-  //   label: 'Counter',
-  //   category: 'Interactive',
-  //   content: {
-  //     tagName: 'div',
-  //     attributes: {
-  //       class: 'counter-wrapper'
-  //     },
-  //     components: [
-  //       {
-  //         tagName: 'div',
-  //         attributes: {
-  //           class: 'counter-controls flex items-center space-x-2'
-  //         },
-  //         draggable: false,
-  //         components: [
-  //           {
-  //             tagName: 'button',
-  //             attributes: {
-  //               class: 'counter-decrement',
-  //               'data-action': 'decrement'
-  //             },
-  //             draggable: false,
-
-  //             content:
-  //               '<svg width="17" height="2" viewBox="0 0 17 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1H16" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-  //           },
-  //           {
-  //             tagName: 'span',
-  //             attributes: {
-  //               class: 'counter-value text-lg font-semibold'
-  //             },
-  //             draggable: false,
-
-  //             content: '0'
-  //           },
-  //           {
-  //             tagName: 'button',
-  //             attributes: {
-  //               class: 'counter-increment',
-  //               'data-action': 'increment'
-  //             },
-  //             draggable: false,
-  //             content:
-  //               '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4.5V19.5M19.5 12H4.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   },
-  //   block: true,
-  // icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\n<path d="M21.6 0H15.6C14.9635 0 14.353 0.31607 13.9029 0.87868C13.4529 1.44129 13.2 2.20435 13.2 3V21C13.2 21.7957 13.4529 22.5587 13.9029 23.1213C14.353 23.6839 14.9635 24 15.6 24H21.6C22.2365 24 22.847 23.6839 23.2971 23.1213C23.7471 22.5587 24 21.7957 24 21V3C24 2.20435 23.7471 1.44129 23.2971 0.87868C22.847 0.31607 22.2365 0 21.6 0ZM21.6 21H15.6V3H21.6V21ZM10.8 3V21C10.8 21.7957 10.5471 22.5587 10.0971 23.1213C9.64697 23.6839 9.03652 24 8.4 24H1.2C0.88174 24 0.576515 23.842 0.351472 23.5607C0.126428 23.2794 0 22.8978 0 22.5C0 22.1022 0.126428 21.7206 0.351472 21.4393C0.576515 21.158 0.88174 21 1.2 21H8.4V13.5H2.4C2.08174 13.5 1.77652 13.342 1.55147 13.0607C1.32643 12.7794 1.2 12.3978 1.2 12C1.2 11.6022 1.32643 11.2206 1.55147 10.9393C1.77652 10.658 2.08174 10.5 2.4 10.5H8.4V3H1.2C0.88174 3 0.576515 2.84196 0.351472 2.56066C0.126428 2.27936 0 1.89782 0 1.5C0 1.10218 0.126428 0.720645 0.351472 0.43934C0.576515 0.158036 0.88174 0 1.2 0H8.4C9.03652 0 9.64697 0.31607 10.0971 0.87868C10.5471 1.44129 10.8 2.20435 10.8 3Z" fill="#EC1313"/>\n</svg>',
-  //   traits: [
-  //     {
-  //       id: 'start',
-  //       name: 'start',
-  //       label: 'Value Percent',
-  //       type: 'number',
-  //       changeProp: true,
-  //       value: 0
-  //     },
-  //     {
-  //       id: 'button-color',
-  //       name: 'button-color',
-  //       label: 'Button Background Color',
-  //       type: 'color',
-  //       changeProp: true,
-  //       value: '#3D3AB8'
-  //     },
-  //     {
-  //       id: 'button-border-color',
-  //       name: 'button-border-color',
-  //       label: 'Button Border Color',
-  //       type: 'color',
-  //       changeProp: true,
-  //       value: 'transparent'
-  //     },
-  //     {
-  //       id: 'button-border-width',
-  //       name: 'button-border-width',
-  //       label: 'Button Border Width',
-  //       type: 'number',
-  //       units: ['px'],
-  //       changeProp: true,
-  //       value: 0
-  //     }
-  //   ],
-  //   styles: `
-  //   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap');
-  //   .counter-wrapper {
-  //     width: var(--width, 188px);
-  //     min-width: var(--min-width, 188px);
-  //     max-width: var(--max-width, 100%);
-  //     height: var(--height, fit-content);
-  //     min-height: var(--min-height, 34px);
-  //     max-height: var(--max-height, auto);
-  //     padding: 16px;
-  //     border-radius: 4px;
-  //     text-align: center;
-  //     box-sizing: border-box;
-  //   }
-  //   .counter-controls {
-  //     display: flex;
-  //     justify-content: center;
-  //     align-items: center;
-  //     gap: 8px;
-  //   }
-  //   .counter-value {
-  //     background: var(--input-background, rgba(217, 217, 217, 0.5) !important);
-  //     color: var(--color, #FFFFFF);
-  //     font-size: var(--font-size, 18px);
-  //     font-family: var(--font-family, 'Montserrat', sans-serif);
-  //     min-width: 50px;
-  //     text-align: center;
-  //     border-radius: 4px;
-  //     padding: 10px 18px;
-  //     box-sizing: border-box;
-  //   }
-  //   button.counter-increment, button.counter-decrement {
-  //     width: 40px;
-  //     height: 40px;
-  //     background-color: var(--button-background-color, #3D3AB8);
-  //     border-color: var(--button-border-color, transparent);
-  //     border-width: var(--button-border-width, 0px);
-  //     border-style: solid;
-  //     border-radius: 4px;
-  //     cursor: pointer;
-  //     transition: background-color 0.3s, border-color 0.3s;
-  //     display: flex;
-  //     align-items: center;
-  //     justify-content: center;
-  //   }
-  //   button.counter-increment:hover, button.counter-decrement:hover {
-  //     opacity: 0.9;
-  //   }
-  //   button.counter-increment:focus, button.counter-decrement:focus {
-  //     outline: none;
-  //     box-shadow: 0 0 0 3px rgba(61, 58, 184, 0.2);
-  //   }
-  // `,
-  //   script: `
-  //   function increment({ component }) {
-  //     const startTrait = component.getTrait('start');
-  //     const stepTrait = component.getTrait('step');
-  //     const currentValue = parseFloat(startTrait?.getValue() || '0');
-  //     const step = parseFloat(stepTrait?.getValue() || '1');
-  //     const newValue = currentValue + step;
-  //     startTrait?.setValue(newValue);
-  //     updateCounter(component);
-  //   }
-
-  //   function decrement({ component }) {
-  //     const startTrait = component.getTrait('start');
-  //     const stepTrait = component.getTrait('step');
-  //     const currentValue = parseFloat(startTrait?.getValue() || '0');
-  //     const step = parseFloat(stepTrait?.getValue() || '1');
-  //     const newValue = currentValue - step;
-  //     startTrait?.setValue(newValue);
-  //     updateCounter(component);
-  //   }
-
-  //   function updateCounter(model) {
-  //     if (!model?.getEl()) {
-  //       console.warn('No model or wrapper element found for updateCounter');
-  //       return;
-  //     }
-  //     const wrapper = model.getEl();
-  //     const valueEl = wrapper.querySelector('.counter-value');
-  //     const startTrait = model.getTrait('start');
-  //     const styles = model.getStyle() || {};
-
-  //     // Update value
-  //     if (valueEl && startTrait) {
-  //       valueEl.textContent = startTrait.getValue() || '0';
-  //     }
-
-  //     // Apply styles
-  //     wrapper.style.setProperty('--width', styles['width'] || '188px');
-  //     wrapper.style.setProperty('--min-width', styles['min-width'] || '188px');
-  //     wrapper.style.setProperty('--max-width', styles['max-width'] || '100%');
-  //     wrapper.style.setProperty('--height', styles['height'] || 'fit-content');
-  //     wrapper.style.setProperty('--min-height', styles['min-height'] || '34px');
-  //     wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
-  //     wrapper.style.setProperty('--font-size', styles['font-size'] || '18px');
-  //     wrapper.style.setProperty('--color', styles['color'] || '#FFFFFF');
-  //     wrapper.style.setProperty('--input-background', styles['input-background'] || 'rgba(217, 217, 217, 0.5)');
-  //     wrapper.style.setProperty('--input-min-width', styles['input-min-width'] || '90px');
-  //     wrapper.style.setProperty('--input-height', styles['input-height'] || '40px');
-  //     wrapper.style.setProperty('--input-border-radius', styles['input-border-radius'] || '4px');
-  //     wrapper.style.setProperty('--button-background-color', styles['background-color'] || '#3D3AB8');
-  //     wrapper.style.setProperty('--button-border-color', styles['border-color'] || 'transparent');
-  //     wrapper.style.setProperty('--button-border-width', styles['border-width'] || '0px');
-
-  //     console.log('Counter updated:', {
-  //       value: startTrait?.getValue(),
-  //       styles: styles
-  //     });
-  //   }
-
-  //   try {
-  //     if (model?.getEl()) {
-  //       console.log('Initializing Counter component');
-  //       updateCounter(model);
-  //       const wrapper = model.getEl();
-  //       const incrementBtn = wrapper.querySelector('.counter-increment');
-  //       const decrementBtn = wrapper.querySelector('.counter-decrement');
-  //       if (incrementBtn) {
-  //         incrementBtn.onclick = () => increment({ component: model });
-  //       }
-  //       if (decrementBtn) {
-  //         decrementBtn.onclick = () => decrement({ component: model });
-  //       }
-  //     }
-  //   } catch (err) {
-  //     console.error('Error during initial counter render:', err);
-  //   }
-
-  //   model.on('change', () => updateCounter(model));
-  //   model.on('change:style', () => updateCounter(model));
-  //   model.on('load', () => updateCounter(model));
-  // `,
-  //   styleConfig: {
-  //     sectors: [
-  //       {
-  //         id: 'box-dimension',
-  //         name: 'Box Dimension',
-  //         open: false,
-  //         properties: [
-  //           {
-  //             id: 'box-width',
-  //             name: 'Width',
-  //             property: 'width',
-  //             type: 'number',
-  //             units: ['px', '%'],
-  //             default: 188,
-  //             selector: '.counter-wrapper'
-  //           },
-  //           {
-  //             id: 'box-height',
-  //             name: 'Height',
-  //             property: 'height',
-  //             type: 'number',
-  //             units: ['px', '%'],
-  //             default: 'fit-content',
-  //             selector: '.counter-wrapper'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'dimension',
-  //         name: 'Dimension',
-  //         open: false,
-  //         properties: [
-  //           {
-  //             id: 'width',
-  //             name: 'Width',
-  //             property: 'width',
-  //             type: 'number',
-  //             units: ['px', '%'],
-  //             default: 188,
-  //             selector: '.counter-wrapper'
-  //           },
-  //           {
-  //             id: 'height',
-  //             name: 'Height',
-  //             property: 'height',
-  //             type: 'number',
-  //             units: ['px', '%'],
-  //             default: 'fit-content',
-  //             selector: '.counter-wrapper'
-  //           },
-  //           {
-  //             id: 'min-width',
-  //             name: 'Min-Width',
-  //             property: 'min-width',
-  //             type: 'number',
-  //             units: ['px', '%'],
-  //             default: 188,
-  //             selector: '.counter-wrapper'
-  //           },
-  //           {
-  //             id: 'min-height',
-  //             name: 'Min-Height',
-  //             property: 'min-height',
-  //             type: 'number',
-  //             units: ['px', '%'],
-  //             default: '34px',
-  //             selector: '.counter-wrapper'
-  //           },
-  //           {
-  //             id: 'max-width',
-  //             name: 'Max-Width',
-  //             property: 'max-width',
-  //             type: 'number',
-  //             units: ['px', '%'],
-  //             default: '100%',
-  //             selector: '.counter-wrapper'
-  //           },
-  //           {
-  //             id: 'max-height',
-  //             name: 'Max-Height',
-  //             property: 'max-height',
-  //             type: 'number',
-  //             units: ['px', '%'],
-  //             default: 'auto',
-  //             selector: '.counter-wrapper'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'form-text',
-  //         name: 'Form Text',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'form-font-size',
-  //             name: 'Font Size',
-  //             property: 'font-size',
-  //             type: 'number',
-  //             units: ['px', 'rem', 'em'],
-  //             default: 18,
-  //             selector: '.counter-value'
-  //           },
-  //           {
-  //             id: 'form-color',
-  //             name: 'Text Color',
-  //             property: 'color',
-  //             type: 'color',
-  //             default: '#FFFFFF',
-  //             selector: '.counter-value'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'button-style',
-  //         name: 'Button Style',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'button-color',
-  //             name: 'Button Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: '#3D3AB8',
-  //             selector: '.counter-increment, .counter-decrement'
-  //           },
-  //           {
-  //             id: 'button-border-color',
-  //             name: 'Button Border Color',
-  //             property: 'border-color',
-  //             type: 'color',
-  //             default: 'transparent',
-  //             selector: '.counter-increment, .counter-decrement'
-  //           },
-  //           {
-  //             id: 'button-border-width',
-  //             name: 'Button Border Width',
-  //             property: 'border-width',
-  //             type: 'number',
-  //             units: ['px'],
-  //             default: 0,
-  //             selector: '.counter-increment, .counter-decrement'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   }
-  // },
   {
     id: 'counter',
     type: 'counter',
@@ -13188,6 +12818,594 @@ model.on('load', () => {
     });
   `
   },
+  // {
+  //   id: 'form',
+  //   type: 'form',
+  //   label: 'Form',
+  //   category: 'Interactive',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: { class: 'form-wrapper' },
+  //     components: [
+  //       {
+  //         tagName: 'h2',
+  //         attributes: { class: 'form-header' },
+  //         content: 'Form Header',
+  //         droppable: false,
+  //         draggable: false,
+  //         selectable: true
+  //       },
+  //       {
+  //         tagName: 'div',
+  //         attributes: { class: 'form-container' },
+  //         components: [
+  //           {
+  //             tagName: 'div',
+  //             attributes: { class: 'form-nav vertical' },
+  //             components: [
+  //               {
+  //                 tagName: 'button',
+  //                 attributes: {
+  //                   class: 'tab-button active',
+  //                   'data-value': 'tab1'
+  //                 },
+  //                 content: 'Tab 1',
+  //                 droppable: false,
+  //                 draggable: false
+  //               },
+  //               {
+  //                 tagName: 'button',
+  //                 attributes: { class: 'tab-button', 'data-value': 'tab2' },
+  //                 content: 'Tab 2',
+  //                 droppable: false,
+  //                 draggable: false
+  //               },
+  //               {
+  //                 tagName: 'button',
+  //                 attributes: { class: 'menu-button' },
+  //                 content:
+  //                   '<svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  //                 droppable: false,
+  //                 draggable: false
+  //               },
+  //               {
+  //                 tagName: 'div',
+  //                 attributes: {
+  //                   class: 'dropdown-menu',
+  //                   style: 'display: none;'
+  //                 },
+  //                 components: [
+  //                   {
+  //                     tagName: 'button',
+  //                     attributes: {
+  //                       class: 'dropdown-item',
+  //                       'data-action': 'add-tab'
+  //                     },
+  //                     content: 'Add Tab',
+  //                     droppable: false,
+  //                     draggable: false
+  //                   },
+  //                   {
+  //                     tagName: 'button',
+  //                     attributes: {
+  //                       class: 'dropdown-item',
+  //                       'data-action': 'remove-last-tab'
+  //                     },
+  //                     content: 'Remove Last Tab',
+  //                     droppable: false,
+  //                     draggable: false
+  //                   }
+  //                 ],
+  //                 droppable: false,
+  //                 draggable: false
+  //               }
+  //             ],
+  //             droppable: false,
+  //             draggable: false,
+  //             selectable: false
+  //           },
+  //           {
+  //             tagName: 'div',
+  //             attributes: { class: 'form-content' },
+  //             components: [
+  //               {
+  //                 tagName: 'div',
+  //                 attributes: {
+  //                   class: 'tab-pane active',
+  //                   'data-value': 'tab1'
+  //                 },
+  //                 content: '',
+  //                 droppable: true,
+  //                 draggable: false,
+  //                 selectable: true
+  //               },
+  //               {
+  //                 tagName: 'div',
+  //                 attributes: { class: 'tab-pane', 'data-value': 'tab2' },
+  //                 content: '',
+  //                 droppable: true,
+  //                 draggable: false,
+  //                 selectable: true
+  //               }
+  //             ],
+  //             droppable: true,
+  //             draggable: false,
+  //             selectable: true
+  //           }
+  //         ],
+  //         droppable: false,
+  //         draggable: false,
+  //         selectable: false
+  //       }
+  //     ]
+  //   },
+  //   block: true,
+  //   icon: `<svg width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M4.5 8.443C4.29913 8.63027 4.06315 8.77591 3.8057 8.87151C3.54825 8.96711 3.27442 9.01078 3 9V8C3.74 8 3.948 7.583 4 7.429V4.569C3.952 4.426 3.749 4 3 4V3C3.27442 2.98922 3.54825 3.03289 3.8057 3.12849C4.06315 3.22409 4.29913 3.36973 4.5 3.557C4.70087 3.36973 4.93685 3.22409 5.1943 3.12849C5.45175 3.03289 5.72558 2.98922 6 3V4C5.26 4 5.052 4.417 5 4.571V7.431C5.048 7.574 5.251 8 6 8V9C5.72558 9.01078 5.45175 8.96711 5.1943 8.87151C4.93685 8.77591 4.70087 8.63027 4.5 8.443ZM22 1.5V16.5C21.9995 16.8977 21.8413 17.2789 21.5601 17.5601C21.2789 17.8413 20.8977 17.9995 20.5 18H1.5C1.10234 17.9995 0.721114 17.8413 0.439924 17.5601C0.158734 17.2789 0.000529159 16.8977 0 16.5V1.5C0.000529159 1.10234 0.158734 0.721114 0.439924 0.439924C0.721114 0.158734 1.10234 0.000529159 1.5 0H20.5C20.8977 0.000529159 21.2789 0.158734 21.5601 0.439924C21.8413 0.721114 21.9995 1.10234 22 1.5ZM21 1.5C21 1.36739 20.9473 1.24021 20.8536 1.14645C20.7598 1.05268 20.6326 1 20.5 1H1.5C1.36739 1 1.24021 1.05268 1.14645 1.14645C1.05268 1.24021 1 1.36739 1 1.5V16.5C1 16.6326 1.05268 16.7598 1.14645 16.8536C1.24021 16.9473 1.36739 17 1.5 17H20.5C20.6326 17 20.7598 16.9473 20.8536 16.8536C20.9473 16.7598 21 16.6326 21 16.5V1.5ZM12 9H13V8H12V9ZM8 9H9V8H8V9ZM14 9H15V8H14V9ZM10 9H11V8H10V9ZM18 9H19V8H18V9ZM16 9H17V8H16V9ZM6 15H7V14H6V15ZM8 15H9V14H8V15ZM10 15H11V14H10V15ZM4 15H5V14H4V15ZM12 15H13V14H12V15ZM18 15H19V14H18V15ZM16 15H17V14H16V15ZM14 15H15V14H14V15Z" fill="white"/>
+  // </svg>
+  // `,
+  //   traits: [
+  //     {
+  //       id: 'tabs',
+  //       name: 'tabs',
+  //       type: 'list',
+  //       label: 'Tabs',
+  //       changeProp: true,
+  //       value:
+  //         '[{"value":"tab1","label":"Tab 1","components":[]},{"value":"tab2","label":"Tab 2","components":[]}]'
+  //     },
+  //     {
+  //       id: 'headerText',
+  //       name: 'headerText',
+  //       type: 'text',
+  //       label: 'Header Text',
+  //       changeProp: true,
+  //       value: 'Form Header'
+  //     }
+  //   ],
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'Form Dimension',
+  //         name: 'Form Dimension',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'width',
+  //             name: 'Width',
+  //             property: 'width',
+  //             type: 'number',
+  //             default: '758',
+  //             units: ['px', '%']
+  //           },
+  //           {
+  //             id: 'height',
+  //             name: 'Height',
+  //             property: 'height',
+  //             type: 'number',
+  //             default: '800',
+  //             units: ['px', '%']
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'Header Text',
+  //         name: 'Header Text',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'font-size',
+  //             name: 'Font Size',
+  //             property: 'font-size',
+  //             type: 'number',
+  //             default: '24',
+  //             units: ['px']
+  //           },
+  //           {
+  //             id: 'color',
+  //             name: 'Color',
+  //             property: 'color',
+  //             type: 'color',
+  //             default: '#FFFFFF'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   styles: `
+  //   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+  //   .form-wrapper {
+  //     min-width: 758px;
+  //     min-height: 800px;
+  //     width: var(--width, 758px);
+  //     height: var(--height, 800px);
+  //     padding: 16px;
+  //     background-color: var(--bg-color, #10161C80);
+  //     border: 2px solid var(--border-color, #3D3AB8);
+  //     border-radius: 12px;
+  //     display: flex;
+  //     flex-direction: column;
+  //     gap: 12px;
+  //     font-family: 'Montserrat', sans-serif;
+  //   }
+  //   .form-header {
+  //     margin: 0 0 16px 0;
+  //     font-size: var(--font-size, 24px);
+  //     color: var(--color, #FFFFFF);
+  //     font-weight: 500;
+  //     font-family: 'Montserrat', sans-serif;
+  //     text-align: left;
+  //   }
+  //   .form-container {
+  //     display: flex;
+  //     flex-direction: row;
+  //     gap: 12px;
+  //     flex: 1;
+  //   }
+  //   .form-nav {
+  //     display: flex;
+  //     flex-direction: column;
+  //     gap: 8px;
+  //     min-width: 120px;
+  //     max-height: 600px;
+  //     overflow-y: auto;
+  //     scrollbar-width: none;
+  //     background-color: transparent;
+  //     position: relative;
+  //     align-items: flex-start;
+  //   }
+  //   .form-nav::-webkit-scrollbar {
+  //     display: none;
+  //   }
+  //   .tab-button {
+  //     padding: 8px 16px;
+  //     border: none;
+  //     cursor: pointer;
+  //     transition: color 0.2s;
+  //     width: 100%;
+  //     text-align: left;
+  //     color: var(--tab-color, #FFFFFF26);
+  //     background: transparent;
+  //     font-size: 16px;
+  //     font-family: 'Montserrat', sans-serif;
+  //     border-bottom: 1px solid #ffffff26;
+  //   }
+  //   .tab-button:last-child {
+  //     border-bottom: none;
+  //   }
+  //   .tab-button.active {
+  //     color: #ffffff;
+  //     background: transparent;
+  //   }
+  //   .menu-button {
+  //     width: 24px;
+  //     height: 24px;
+  //     padding: 0;
+  //     border: none;
+  //     border-radius: 4px;
+  //     cursor: pointer;
+  //     background-color: #3D3AB8;
+  //     display: flex;
+  //     align-items: center;
+  //     justify-content: center;
+  //     flex-shrink: 0;
+  //   }
+  //   .menu-button svg {
+  //     width: 10px;
+  //     height: 2px;
+  //   }
+  //   .dropdown-menu {
+  //     position: absolute;
+  //     top: calc(100% + 4px);
+  //     left: 0;
+  //     background-color: #10161C;
+  //     border-radius: 4px;
+  //     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  //     z-index: 1000;
+  //     min-width: 150px;
+  //     display: none;
+  //   }
+  //   .dropdown-menu.active {
+  //     display: block;
+  //   }
+  //   .dropdown-item {
+  //     display: block;
+  //     width: 100%;
+  //     padding: 8px 16px;
+  //     border: none;
+  //     background: none;
+  //     color: #ffffff;
+  //     text-align: left;
+  //     cursor: pointer;
+  //     font-family: 'Montserrat', sans-serif;
+  //   }
+  //   .dropdown-item:hover {
+  //     background-color: #3D3AB8;
+  //   }
+  //   .form-content {
+  //     background-color: var(--bg-color, #10161C80);
+  //     padding: 12px;
+  //     border-radius: 4px;
+  //     flex: 1;
+  //     min-height: 400px;
+  //   }
+  //   .tab-pane {
+  //     display: none;
+  //     min-height: 100px;
+  //     padding: 16px;
+  //     border-radius: 4px;
+  //   }
+  //   .tab-pane.active {
+  //     display: block;
+  //   }
+  //   .tab-pane > * {
+  //     width: 100%;
+  //   }
+  //   @media (max-width: 768px) {
+  //     .form-wrapper {
+  //       min-width: 100%;
+  //       width: 100%;
+  //       max-width: none;
+  //     }
+  //     .form-container {
+  //       flex-direction: column;
+  //     }
+  //     .form-nav {
+  //       flex-direction: row;
+  //       min-width: 0;
+  //       max-height: none;
+  //       overflow-x: auto;
+  //       overflow-y: visible;
+  //       margin-bottom: 12px;
+  //     }
+  //     .tab-button {
+  //       width: auto;
+  //       max-width: 80px;
+  //       text-align: center;
+  //       border-bottom: none;
+  //       border-right: 1px solid #ffffff26;
+  //     }
+  //     .tab-button:last-child {
+  //       border-right: none;
+  //     }
+  //     .dropdown-menu {
+  //       left: auto;
+  //       right: 0;
+  //       min-width: 120px;
+  //     }
+  //   }
+  // `,
+  //   script: `
+  //   function updateForm(model, editor) {
+  //     console.log('updateForm called:', model.changed);
+  //     if (!model || !model.getEl() || !editor) {
+  //       console.error('No model, editor, or wrapper element');
+  //       return;
+  //     }
+  //     const wrapper = model.getEl();
+  //     const traits = model.getTraits();
+  //     try {
+  //       const headerEl = wrapper.querySelector('.form-header');
+  //       const navEl = wrapper.querySelector('.form-nav');
+  //       const contentEl = wrapper.querySelector('.form-content');
+  //       if (headerEl && navEl && contentEl) {
+  //         const tabsTrait = traits.find(t => t.getName() === 'tabs');
+  //         const headerTextTrait = traits.find(t => t.getName() === 'headerText');
+  //         let tabs = [];
+  //         try {
+  //           tabs = tabsTrait?.getValue() ? JSON.parse(tabsTrait.getValue()) : [
+  //             { value: 'tab1', label: 'Tab 1', components: [] },
+  //             { value: 'tab2', label: 'Tab 2', components: [] }
+  //           ];
+  //         } catch (e) {
+  //           console.error('Invalid JSON in tabs trait:', e);
+  //         }
+
+  //         // Обновляем текст заголовка
+  //         headerEl.textContent = headerTextTrait?.getValue() || 'Form Header';
+
+  //         // Устанавливаем стили из styleConfig
+  //         const styles = model.getStyle() || {};
+  //         wrapper.style.setProperty('--width', styles.width || '758px');
+  //         wrapper.style.setProperty('--height', styles.height || '800px');
+  //         wrapper.style.setProperty('--bg-color', '#10161C80');
+  //         wrapper.style.setProperty('--border-color', '#3D3AB8');
+  //         headerEl.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '24px');
+  //         headerEl.style.setProperty('--color', styles.color || '#FFFFFF');
+
+  //         // Обновляем кнопки и добавляем menu-button с dropdown-menu
+  //         navEl.innerHTML = tabs.map((tab, i) => \`<button class="tab-button \${i === 0 ? 'active' : ''}" data-value="\${tab.value}">\${tab.label}</button>\`).join('') +
+  //           \`<button class="menu-button"><svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>\` +
+  //           \`<div class="dropdown-menu"><button class="dropdown-item" data-action="add-tab">Add Tab</button><button class="dropdown-item" data-action="remove-last-tab">Remove Last Tab</button></div>\`;
+
+  //         // Обновляем содержимое вкладок
+  //         contentEl.innerHTML = '';
+  //         tabs.forEach((tab, i) => {
+  //           const pane = document.createElement('div');
+  //           pane.className = \`tab-pane\${i === 0 ? ' active' : ''}\`;
+  //           pane.setAttribute('data-value', tab.value);
+  //           pane.setAttribute('data-droppable', 'true');
+  //           contentEl.appendChild(pane);
+  //           // Восстанавливаем компоненты
+  //           const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
+  //           if (paneModel && tab.components && tab.components.length > 0) {
+  //             paneModel.components(tab.components);
+  //           }
+  //         });
+
+  //         // Добавляем обработчики событий для tab-button
+  //         const buttons = navEl.querySelectorAll('.tab-button');
+  //         buttons.forEach(button => {
+  //           button.removeEventListener('click', handleTabClick);
+  //           button.addEventListener('click', handleTabClick);
+  //           function handleTabClick() {
+  //             buttons.forEach(b => b.classList.remove('active'));
+  //             const panes = contentEl.querySelectorAll('.tab-pane');
+  //             panes.forEach(p => p.classList.remove('active'));
+  //             button.classList.add('active');
+  //             const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
+  //             if (pane) {
+  //               pane.classList.add('active');
+  //               console.log('Tab switched:', button.dataset.value);
+  //             } else {
+  //               console.error('Pane not found for value:', button.dataset.value);
+  //             }
+  //           }
+  //         });
+
+  //         // Обработчики для menu-button и dropdown-menu
+  //         const menuButton = navEl.querySelector('.menu-button');
+  //         const dropdownMenu = navEl.querySelector('.dropdown-menu');
+  //         if (menuButton && dropdownMenu) {
+  //           menuButton.removeEventListener('click', toggleMenu);
+  //           menuButton.addEventListener('click', toggleMenu);
+  //           function toggleMenu() {
+  //             dropdownMenu.classList.toggle('active');
+  //           }
+
+  //           document.removeEventListener('click', closeMenuOutside);
+  //           document.addEventListener('click', closeMenuOutside);
+  //           function closeMenuOutside(e) {
+  //             if (!menuButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
+  //               dropdownMenu.classList.remove('active');
+  //             }
+  //           }
+
+  //           const dropdownItems = dropdownMenu.querySelectorAll('.dropdown-item');
+  //           dropdownItems.forEach(item => {
+  //             item.removeEventListener('click', handleDropdownItem);
+  //             item.addEventListener('click', handleDropdownItem);
+  //             function handleDropdownItem() {
+  //               const action = item.dataset.action;
+  //               if (action === 'add-tab') {
+  //                 editor.runCommand('add-tab', { component: model });
+  //               } else if (action === 'remove-last-tab') {
+  //                 editor.runCommand('remove-last-tab', { component: model });
+  //               }
+  //               dropdownMenu.classList.remove('active');
+  //             }
+  //           });
+  //         } else {
+  //           console.error('Menu button or dropdown menu not found');
+  //         }
+
+  //         // Сохраняем компоненты в трейт при изменении содержимого tab-pane
+  //         editor.on('component:add component:remove component:update', (component) => {
+  //           if (component.closest('.tab-pane')) {
+  //             const panes = contentEl.querySelectorAll('.tab-pane');
+  //             const updatedTabs = Array.from(panes).map((pane, i) => ({
+  //               value: tabs[i]?.value || \`tab\${i + 1}\`,
+  //               label: tabs[i]?.label || \`Tab \${i + 1}\`,
+  //               components: editor.getWrapper().find(\`.tab-pane[data-value="\${tabs[i]?.value || \`tab\${i + 1}\`}"]\`)[0]?.components().toJSON() || []
+  //             }));
+  //             tabsTrait.setValue(JSON.stringify(updatedTabs));
+  //             console.log('Tabs updated with components:', updatedTabs);
+  //           }
+  //         });
+
+  //         // Перехватываем изменение трейта tabs
+  //         editor.on('trait:change:tabs', () => {
+  //           let tabs = [];
+  //           try {
+  //             tabs = JSON.parse(tabsTrait.getValue() || '[]');
+  //           } catch (e) {
+  //             console.error('Error parsing tabs JSON:', e);
+  //           }
+  //           if (tabs.length > 10) {
+  //             tabs = tabs.slice(0, 10);
+  //             editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
+  //           }
+  //           tabs = tabs.map((tab, i) => {
+  //             const existingValues = tabs.slice(0, i).map(t => t.value);
+  //             if (!tab.value || existingValues.includes(tab.value) || tab.value.startsWith('option')) {
+  //               return {
+  //                 value: \`tab\${i + 1}-\${Date.now()}\`,
+  //                 label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
+  //                 components: tab.components || []
+  //               };
+  //             }
+  //             return tab;
+  //           });
+  //           tabsTrait.setValue(JSON.stringify(tabs));
+  //           updateForm(model, editor);
+  //           console.log('Tabs trait updated:', tabs);
+  //         });
+
+  //         console.log('Form updated:', { tabs, headerText: headerTextTrait?.getValue() });
+  //       } else {
+  //         console.error('Missing form elements');
+  //       }
+  //     } catch (e) {
+  //       console.error('Error updating form:', e);
+  //     }
+  //   }
+
+  //   // Команда для добавления вкладки
+  //   editor.Commands.add('add-tab', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       if (!component || component.get('type') !== 'form') {
+  //         editor.Modal.open({ title: 'Error', content: 'Please select a Form component.' });
+  //         return;
+  //       }
+  //       const tabsTrait = component.getTrait('tabs');
+  //       let tabs = [];
+  //       try {
+  //         tabs = JSON.parse(tabsTrait.getValue() || '[]');
+  //       } catch (e) {
+  //         console.error('Error parsing tabs JSON:', e);
+  //       }
+  //       if (tabs.length >= 10) {
+  //         editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
+  //         return;
+  //       }
+  //       const newTab = { value: \`tab\${tabs.length + 1}-\${Date.now()}\`, label: \`Tab \${tabs.length + 1}\`, components: [] };
+  //       tabs.push(newTab);
+  //       tabsTrait.setValue(JSON.stringify(tabs));
+  //       console.log('Tab added:', tabs);
+  //       updateForm(component, editor);
+  //       editor.Modal.open({ title: 'Success', content: 'Tab added successfully!' });
+  //     }
+  //   });
+
+  //   // Команда для удаления последней вкладки
+  //   editor.Commands.add('remove-last-tab', {
+  //     run: (editor, sender, options = {}) => {
+  //       const component = options.component || editor.getSelected();
+  //       if (!component || component.get('type') !== 'form') {
+  //         editor.Modal.open({ title: 'Error', content: 'Please select a Form component.' });
+  //         return;
+  //       }
+  //       const tabsTrait = component.getTrait('tabs');
+  //       let tabs = [];
+  //       try {
+  //         tabs = JSON.parse(tabsTrait.getValue() || '[]');
+  //       } catch (e) {
+  //         console.error('Error parsing tabs JSON:', e);
+  //       }
+  //       if (tabs.length <= 1) {
+  //         editor.Modal.open({ title: 'Error', content: 'At least one tab must remain.' });
+  //         return;
+  //       }
+  //       tabs.pop();
+  //       tabsTrait.setValue(JSON.stringify(tabs));
+  //       console.log('Last tab removed:', tabs);
+  //       updateForm(component, editor);
+  //       editor.Modal.open({ title: 'Success', content: 'Last tab removed successfully!' });
+  //     }
+  //   });
+
+  //   if (model && model.getEl()) {
+  //     console.log('Initial updateForm call');
+  //     updateForm(model, editor);
+  //   }
+  //   model.on('change', () => {
+  //     console.log('Model changed:', model.changed);
+  //     updateForm(model, editor);
+  //   });
+  // `
+  // },
   {
     id: 'form',
     type: 'form',
@@ -13198,122 +13416,532 @@ model.on('load', () => {
       attributes: { class: 'form-wrapper' },
       components: [
         {
-          tagName: 'form',
-          attributes: { class: 'form-content' },
+          tagName: 'h2',
+          attributes: { class: 'form-header' },
+          content: 'Form Header',
+          droppable: false,
+          draggable: false,
+          selectable: true
+        },
+        {
+          tagName: 'div',
+          attributes: { class: 'form-container' },
           components: [
             {
-              tagName: 'input',
-              attributes: {
-                type: 'text',
-                class: 'form-input',
-                placeholder: 'Name'
-              }
+              tagName: 'div',
+              attributes: { class: 'form-nav vertical' },
+              components: [
+                {
+                  tagName: 'div',
+                  attributes: { class: 'tab-item active' },
+                  components: [
+                    {
+                      tagName: 'button',
+                      attributes: {
+                        class: 'tab-button',
+                        'data-value': 'tab1',
+                        title: 'Tab 1'
+                      },
+                      content: 'Tab 1',
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'button',
+                      attributes: { class: 'remove-tab', 'data-value': 'tab1' },
+                      content:
+                        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4L4 12M4 4L12 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
+                },
+                {
+                  tagName: 'div',
+                  attributes: { class: 'tab-item' },
+                  components: [
+                    {
+                      tagName: 'button',
+                      attributes: {
+                        class: 'tab-button',
+                        'data-value': 'tab2',
+                        title: 'Tab 2'
+                      },
+                      content: 'Tab 2',
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'button',
+                      attributes: { class: 'add-tab' },
+                      content:
+                        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 3V13M3 8H13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'button',
+                      attributes: { class: 'remove-tab', 'data-value': 'tab2' },
+                      content:
+                        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4L4 12M4 4L12 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
+                }
+              ],
+              droppable: false,
+              draggable: false,
+              selectable: false
             },
             {
-              tagName: 'input',
-              attributes: {
-                type: 'email',
-                class: 'form-input',
-                placeholder: 'Email'
-              }
-            },
-            {
-              tagName: 'button',
-              attributes: { type: 'submit', class: 'form-button' },
-              content: 'Submit'
+              tagName: 'div',
+              attributes: { class: 'form-content' },
+              components: [
+                {
+                  tagName: 'div',
+                  attributes: {
+                    class: 'tab-pane active',
+                    'data-value': 'tab1'
+                  },
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
+                },
+                {
+                  tagName: 'div',
+                  attributes: { class: 'tab-pane', 'data-value': 'tab2' },
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
+                }
+              ],
+              droppable: true,
+              draggable: false,
+              selectable: true
             }
-          ]
+          ],
+          droppable: false,
+          draggable: false,
+          selectable: false
         }
       ]
     },
     block: true,
     icon: `<svg width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M4.5 8.443C4.29913 8.63027 4.06315 8.77591 3.8057 8.87151C3.54825 8.96711 3.27442 9.01078 3 9V8C3.74 8 3.948 7.583 4 7.429V4.569C3.952 4.426 3.749 4 3 4V3C3.27442 2.98922 3.54825 3.03289 3.8057 3.12849C4.06315 3.22409 4.29913 3.36973 4.5 3.557C4.70087 3.36973 4.93685 3.22409 5.1943 3.12849C5.45175 3.03289 5.72558 2.98922 6 3V4C5.26 4 5.052 4.417 5 4.571V7.431C5.048 7.574 5.251 8 6 8V9C5.72558 9.01078 5.45175 8.96711 5.1943 8.87151C4.93685 8.77591 4.70087 8.63027 4.5 8.443ZM22 1.5V16.5C21.9995 16.8977 21.8413 17.2789 21.5601 17.5601C21.2789 17.8413 20.8977 17.9995 20.5 18H1.5C1.10234 17.9995 0.721114 17.8413 0.439924 17.5601C0.158734 17.2789 0.000529159 16.8977 0 16.5V1.5C0.000529159 1.10234 0.158734 0.721114 0.439924 0.439924C0.721114 0.158734 1.10234 0.000529159 1.5 0H20.5C20.8977 0.000529159 21.2789 0.158734 21.5601 0.439924C21.8413 0.721114 21.9995 1.10234 22 1.5ZM21 1.5C21 1.36739 20.9473 1.24021 20.8536 1.14645C20.7598 1.05268 20.6326 1 20.5 1H1.5C1.36739 1 1.24021 1.05268 1.14645 1.14645C1.05268 1.24021 1 1.36739 1 1.5V16.5C1 16.6326 1.05268 16.7598 1.14645 16.8536C1.24021 16.9473 1.36739 17 1.5 17H20.5C20.6326 17 20.7598 16.9473 20.8536 16.8536C20.9473 16.7598 21 16.6326 21 16.5V1.5ZM12 9H13V8H12V9ZM8 9H9V8H8V9ZM14 9H15V8H14V9ZM10 9H11V8H10V9ZM18 9H19V8H18V9ZM16 9H17V8H16V9ZM6 15H7V14H6V15ZM8 15H9V14H8V15ZM10 15H11V14H10V15ZM4 15H5V14H4V15ZM12 15H13V14H12V15ZM18 15H19V14H18V15ZM16 15H17V14H16V15ZM14 15H15V14H14V15Z" fill="white"/>
-</svg>
-`,
+  <path d="M4.5 8.443C4.29913 8.63027 4.06315 8.77591 3.8057 8.87151C3.54825 8.96711 3.27442 9.01078 3 9V8C3.74 8 3.948 7.583 4 7.429V4.569C3.952 4.426 3.749 4 3 4V3C3.27442 2.98922 3.54825 3.03289 3.8057 3.12849C4.06315 3.22409 4.29913 3.36973 4.5 3.557C4.70087 3.36973 4.93685 3.22409 5.1943 3.12849C5.45175 3.03289 5.72558 2.98922 6 3V4C5.26 4 5.052 4.417 5 4.571V7.431C5.048 7.574 5.251 8 6 8V9C5.72558 9.01078 5.45175 8.96711 5.1943 8.87151C4.93685 8.77591 4.70087 8.63027 4.5 8.443ZM22 1.5V16.5C21.9995 16.8977 21.8413 17.2789 21.5601 17.5601C21.2789 17.8413 20.8977 17.9995 20.5 18H1.5C1.10234 17.9995 0.721114 17.8413 0.439924 17.5601C0.158734 17.2789 0.000529159 16.8977 0 16.5V1.5C0.000529159 1.10234 0.158734 0.721114 0.439924 0.439924C0.721114 0.158734 1.10234 0.000529159 1.5 0H20.5C20.8977 0.000529159 21.2789 0.158734 21.5601 0.439924C21.8413 0.721114 21.9995 1.10234 22 1.5ZM21 1.5C21 1.36739 20.9473 1.24021 20.8536 1.14645C20.7598 1.05268 20.6326 1 20.5 1H1.5C1.36739 1 1.24021 1.05268 1.14645 1.14645C1.05268 1.24021 1 1.36739 1 1.5V16.5C1 16.6326 1.05268 16.7598 1.14645 16.8536C1.24021 16.9473 1.36739 17 1.5 17H20.5C20.6326 17 20.7598 16.9473 20.8536 16.8536C20.9473 16.7598 21 16.6326 21 16.5V1.5ZM12 9H13V8H12V9ZM8 9H9V8H8V9ZM14 9H15V8H14V9ZM10 9H11V8H10V9ZM18 9H19V8H18V9ZM16 9H17V8H16V9ZM6 15H7V14H6V15ZM8 15H9V14H8V15ZM10 15H11V14H10V15ZM4 15H5V14H4V15ZM12 15H13V14H12V15ZM18 15H19V14H18V15ZM16 15H17V14H16V15ZM14 15H15V14H14V15Z" fill="white"/>
+  </svg>
+  `,
     traits: [
       {
-        id: 'action',
-        name: 'action',
-        label: 'Form Action URL',
-        type: 'text',
+        id: 'tabs',
+        name: 'tabs',
+        type: 'list',
+        label: 'Tabs',
         changeProp: true,
-        value: ''
+        value:
+          '[{"value":"tab1","label":"Tab 1","components":[]},{"value":"tab2","label":"Tab 2","components":[]}]'
       },
       {
-        id: 'buttonText',
-        name: 'buttonText',
-        label: 'Button Text',
+        id: 'headerText',
+        name: 'headerText',
         type: 'text',
+        label: 'Header Text',
         changeProp: true,
-        value: 'Submit'
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#e2e8f0'
+        value: 'Form Header'
       }
     ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Form Dimension',
+          name: 'Form Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: '758',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: '800',
+              units: ['px', '%']
+            }
+          ]
+        },
+        {
+          id: 'Header Text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: '24',
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF'
+            }
+          ]
+        }
+      ]
+    },
     styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
     .form-wrapper {
-      max-width: 400px;
+      min-width: 758px;
+      min-height: 800px;
+      width: var(--width, 758px);
+      height: var(--height, 800px);
       padding: 16px;
-      background-color: #f7fafc;
-      border: 2px solid var(--border-color, #e2e8f0);
-      border-radius: 4px;
-      text-align: left;
-    }
-    .form-content {
+      background-color: var(--bg-color, #10161C80);
+      border: 2px solid var(--border-color, #3D3AB8);
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      font-family: 'Montserrat', sans-serif;
     }
-    .form-input {
-      padding: 8px;
-      border: 1px solid #e2e8f0;
+    .form-header {
+      margin: 0 0 16px 0;
+      font-size: var(--font-size, 24px);
+      color: var(--color, #FFFFFF);
+      font-weight: 500;
+      font-family: 'Montserrat', sans-serif;
+      text-align: left;
+    }
+    .form-container {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      flex: 1;
+    }
+    .form-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 120px;
+      max-height: 600px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      background-color: transparent;
+      position: relative;
+      align-items: flex-start;
+    }
+    .form-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 320px;
+    }
+    .tab-item.active {
+      background-color: rgba(61, 58, 184, 0.6);
+      border: 1px solid #3D3AB8;
       border-radius: 4px;
-      font-size: 1em;
     }
-    .form-button {
+    .tab-button {
       padding: 8px 16px;
-      background-color: #3182ce;
-      color: white;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: calc(100% - 32px); /* 24px (remove-tab) + 8px (gap) */
+      max-width: calc(320 - 64px); /* Ограничение для ~15 символов */
+      text-align: left;
+      color: var(--tab-color, #FFFFFF26);
+      background: transparent;
+      font-size: 16px;
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tab-button:last-child {
+      width: calc(320 - 64px); /* 24px (add-tab) + 24px (remove-tab) + 16px (2 gaps) */
+    }
+    .tab-button:hover {
+      color: #ffffff;
+    }
+    .tab-button.active {
+      color: #ffffff;
+    }
+    .remove-tab {
+      width: 24px;
+      height: 24px;
+      padding: 0;
       border: none;
       border-radius: 4px;
       cursor: pointer;
-      transition: background-color 0.2s;
+      background-color: #3D3AB8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .form-button:hover {
-      background-color: #2b6cb0;
+    .remove-tab svg {
+      width: 16px;
+      height: 16px;
+    }
+    .add-tab {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background-color: #3D3AB8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .add-tab svg {
+      width: 16px;
+      height: 16px;
+    }
+    .form-content {
+      background-color: var(--bg-color, #10161C80);
+      padding: 12px;
+      border-radius: 4px;
+      flex: 1;
+      min-height: 400px;
+    }
+    .tab-pane {
+      display: none;
+      min-height: 100px;
+      padding: 16px;
+      border-radius: 4px;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    .tab-pane > * {
+      width: 100%;
+    }
+    @media (max-width: 768px) {
+      .form-wrapper {
+        min-width: 100%;
+        width: 100%;
+        max-width: none;
+      }
+      .form-container {
+        flex-direction: column;
+      }
+      .form-nav {
+        flex-direction: row;
+        min-width: 0;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: visible;
+        margin-bottom: 12px;
+      }
+      .tab-item {
+        flex-direction: column;
+        align-items: center;
+        width: auto;
+      }
+      .tab-item.active {
+        border: none;
+        background-color: transparent;
+      }
+      .tab-button {
+        width: auto;
+        max-width: 80px;
+        text-align: center;
+      }
+      .tab-button:last-child {
+        width: auto;
+        max-width: 80px;
+      }
+      .remove-tab, .add-tab {
+        width: 20px;
+        height: 20px;
+      }
+      .remove-tab svg, .add-tab svg {
+        width: 12px;
+        height: 12px;
+      }
     }
   `,
     script: `
-    function updateForm(model) {
+    function updateForm(model, editor) {
       console.log('updateForm called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element');
         return;
       }
       const wrapper = model.getEl();
       const traits = model.getTraits();
       try {
-        const formEl = wrapper.querySelector('.form-content');
-        const buttonEl = wrapper.querySelector('.form-button');
-        if (formEl && buttonEl) {
-          const action = traits.find(t => t.getName() === 'action')?.getValue() || '';
-          const buttonText = traits.find(t => t.getName() === 'buttonText')?.getValue() || 'Submit';
-          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
-          formEl.action = action;
-          buttonEl.textContent = buttonText;
-          wrapper.style.setProperty('--border-color', borderColor);
-          buttonEl.addEventListener('click', (e) => {
-            e.preventDefault();
-            console.log('Form submit clicked:', { action, buttonText });
+        const headerEl = wrapper.querySelector('.form-header');
+        const navEl = wrapper.querySelector('.form-nav');
+        const contentEl = wrapper.querySelector('.form-content');
+        if (headerEl && navEl && contentEl) {
+          const tabsTrait = traits.find(t => t.getName() === 'tabs');
+          const headerTextTrait = traits.find(t => t.getName() === 'headerText');
+          let tabs = [];
+          try {
+            tabs = tabsTrait?.getValue() ? JSON.parse(tabsTrait.getValue()) : [
+              { value: 'tab1', label: 'Tab 1', components: [] },
+              { value: 'tab2', label: 'Tab 2', components: [] }
+            ];
+          } catch (e) {
+            console.error('Invalid JSON in tabs trait:', e);
+          }
+
+          // Обновляем текст заголовка
+          headerEl.textContent = headerTextTrait?.getValue() || 'Form Header';
+
+          // Устанавливаем стили из styleConfig
+          const styles = model.getStyle() || {};
+          wrapper.style.setProperty('--width', styles.width || '758px');
+          wrapper.style.setProperty('--height', styles.height || '800px');
+          wrapper.style.setProperty('--bg-color', '#10161C80');
+          wrapper.style.setProperty('--border-color', '#3D3AB8');
+          headerEl.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '24px');
+          headerEl.style.setProperty('--color', styles.color || '#FFFFFF');
+
+          // Обновляем кнопки и добавляем remove-tab и add-tab
+          navEl.innerHTML = tabs.map((tab, i) => \`
+            <div class="tab-item \${i === 0 ? 'active' : ''}">
+              <button class="tab-button \${i === tabs.length - 1 ? 'last-child' : ''}" data-value="\${tab.value}" title="\${tab.label}">\${tab.label}</button>
+              \${i === tabs.length - 1 ? \`
+                <button class="add-tab">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 3V13M3 8H13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              \` : ''}
+              <button class="remove-tab" data-value="\${tab.value}">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 4L4 12M4 4L12 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          \`).join('');
+
+          // Обновляем содержимое вкладок
+          contentEl.innerHTML = '';
+          tabs.forEach((tab, i) => {
+            const pane = document.createElement('div');
+            pane.className = \`tab-pane\${i === 0 ? ' active' : ''}\`;
+            pane.setAttribute('data-value', tab.value);
+            pane.setAttribute('data-droppable', 'true');
+            contentEl.appendChild(pane);
+            // Восстанавливаем компоненты
+            const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
+            if (paneModel && tab.components && tab.components.length > 0) {
+              paneModel.components(tab.components);
+            }
           });
-          console.log('Form updated:', { action, buttonText, borderColor });
+
+          // Добавляем обработчики событий для tab-button
+          const buttons = navEl.querySelectorAll('.tab-button');
+          buttons.forEach(button => {
+            button.removeEventListener('click', handleTabClick);
+            button.addEventListener('click', handleTabClick);
+            function handleTabClick() {
+              const items = navEl.querySelectorAll('.tab-item');
+              items.forEach(item => item.classList.remove('active'));
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              panes.forEach(p => p.classList.remove('active'));
+              button.parentElement.classList.add('active');
+              const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
+              if (pane) {
+                pane.classList.add('active');
+                console.log('Tab switched:', button.dataset.value);
+              } else {
+                console.error('Pane not found for value:', button.dataset.value);
+              }
+            }
+          });
+
+          // Обработчики для remove-tab
+          const removeButtons = navEl.querySelectorAll('.remove-tab');
+          removeButtons.forEach(button => {
+            button.removeEventListener('click', handleRemoveTab);
+            button.addEventListener('click', handleRemoveTab);
+            function handleRemoveTab() {
+              editor.runCommand('remove-tab', { component: model, tabValue: button.dataset.value });
+            }
+          });
+
+          // Обработчик для add-tab
+          const addButton = navEl.querySelector('.add-tab');
+          if (addButton) {
+            addButton.removeEventListener('click', handleAddTab);
+            addButton.addEventListener('click', handleAddTab);
+            function handleAddTab() {
+              editor.runCommand('add-tab', { component: model });
+            }
+          }
+
+          // Сохраняем компоненты в трейт при изменении содержимого tab-pane
+          editor.on('component:add component:remove component:update', (component) => {
+            if (component.closest('.tab-pane')) {
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              const updatedTabs = Array.from(panes).map((pane, i) => ({
+                value: tabs[i]?.value || \`tab\${i + 1}\`,
+                label: tabs[i]?.label || \`Tab \${i + 1}\`,
+                components: editor.getWrapper().find(\`.tab-pane[data-value="\${tabs[i]?.value || \`tab\${i + 1}\`}"]\`)[0]?.components().toJSON() || []
+              }));
+              tabsTrait.setValue(JSON.stringify(updatedTabs));
+              console.log('Tabs updated with components:', updatedTabs);
+            }
+          });
+
+          // Перехватываем изменение трейта tabs
+          editor.on('trait:change:tabs', () => {
+            let tabs = [];
+            try {
+              tabs = JSON.parse(tabsTrait.getValue() || '[]');
+            } catch (e) {
+              console.error('Error parsing tabs JSON:', e);
+            }
+            if (tabs.length > 10) {
+              tabs = tabs.slice(0, 10);
+              editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
+            }
+            tabs = tabs.map((tab, i) => {
+              const existingValues = tabs.slice(0, i).map(t => t.value);
+              if (!tab.value || existingValues.includes(tab.value) || tab.value.startsWith('option')) {
+                return {
+                  value: \`tab\${i + 1}-\${Date.now()}\`,
+                  label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
+                  components: tab.components || []
+                };
+              }
+              return tab;
+            });
+            tabsTrait.setValue(JSON.stringify(tabs));
+            updateForm(model, editor);
+            console.log('Tabs trait updated:', tabs);
+          });
+
+          console.log('Form updated:', { tabs, headerText: headerTextTrait?.getValue() });
         } else {
           console.error('Missing form elements');
         }
@@ -13321,17 +13949,76 @@ model.on('load', () => {
         console.error('Error updating form:', e);
       }
     }
+
+    // Команда для добавления вкладки
+    editor.Commands.add('add-tab', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'form') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Form component.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length >= 10) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
+          return;
+        }
+        const newTab = { value: \`tab\${tabs.length + 1}-\${Date.now()}\`, label: \`Tab \${tabs.length + 1}\`, components: [] };
+        tabs.push(newTab);
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab added:', tabs);
+        updateForm(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab added successfully!' });
+      }
+    });
+
+    // Команда для удаления конкретной вкладки
+    editor.Commands.add('remove-tab', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        const tabValue = options.tabValue;
+        if (!component || component.get('type') !== 'form' || !tabValue) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Form component and specify a tab to remove.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length <= 1) {
+          editor.Modal.open({ title: 'Error', content: 'At least one tab must remain.' });
+          return;
+        }
+        tabs = tabs.filter(tab => tab.value !== tabValue);
+        // Если удалена активная вкладка, сделать первую вкладку активной
+        if (!tabs.some((tab, i) => i === 0 && document.querySelector(\`.tab-item[data-value="\${tab.value}"]\`)?.classList.contains('active'))) {
+          tabs[0].active = true;
+        }
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab removed:', tabValue, tabs);
+        updateForm(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab removed successfully!' });
+      }
+    });
+
     if (model && model.getEl()) {
-      updateForm(model);
-    } else {
-      console.error('Model or element not available');
+      console.log('Initial updateForm call');
+      updateForm(model, editor);
     }
     model.on('change', () => {
       console.log('Model changed:', model.changed);
-      updateForm(model);
+      updateForm(model, editor);
     });
-  `,
-    styleConfig: { sectors: [] }
+  `
   },
   {
     id: 'chat',
@@ -16774,9 +17461,9 @@ model.on('style:property:change', () => {
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M8 3C8 2.44772 8.44772 2 9 2H15C15.5523 2 16 2.44772 16 3C16 3.55229 15.5523 4 15 4H13V20H15C15.5523 20 16 20.4477 16 21C16 21.5523 15.5523 22 15 22H9C8.44772 22 8 21.5523 8 21C8 20.4477 8.44772 20 9 20H11V4H9C8.44772 4 8 3.55228 8 3ZM7.788 6H8C8.55229 6 9 6.44772 9 7C9 7.55228 8.55229 8 8 8H7.83C6.95898 8 6.36686 8.0008 5.90945 8.03879C5.46401 8.07578 5.23663 8.1428 5.07805 8.22517C4.71277 8.41492 4.41493 8.71276 4.22517 9.07805C4.1428 9.23663 4.07578 9.46401 4.03879 9.90945C4.0008 10.3669 4 10.959 4 11.83V12.17C4 13.041 4.0008 13.6331 4.03879 14.0905C4.07578 14.536 4.1428 14.7634 4.22517 14.9219C4.41493 15.2872 4.71277 15.5851 5.07805 15.7748C5.23663 15.8572 5.46402 15.9242 5.90945 15.9612C6.36686 15.9992 6.95898 16 7.83 16H8C8.55229 16 9 16.4477 9 17C9 17.5523 8.55229 18 8 18H7.78798C6.96946 18 6.29393 18 5.74393 17.9543C5.17258 17.9069 4.64774 17.805 4.1561 17.5497C3.42553 17.1702 2.82985 16.5745 2.45035 15.8439C2.19496 15.3523 2.0931 14.8274 2.04565 14.2561C1.99998 13.7061 1.99999 13.0305 2 12.212V11.788C1.99999 10.9695 1.99998 10.2939 2.04565 9.74393C2.0931 9.17258 2.19496 8.64774 2.45035 8.1561C2.82985 7.42553 3.42553 6.82985 4.1561 6.45035C4.64774 6.19496 5.17258 6.0931 5.74393 6.04565C6.29393 5.99998 6.96947 5.99999 7.788 6ZM18.0905 8.03879C17.6331 8.0008 17.041 8 16.17 8H16C15.4477 8 15 7.55228 15 7C15 6.44772 15.4477 6 16 6H16.212C17.0305 5.99999 17.7061 5.99998 18.2561 6.04565C18.8274 6.0931 19.3523 6.19496 19.8439 6.45035C20.5745 6.82985 21.1702 7.42553 21.5497 8.1561C21.805 8.64774 21.9069 9.17258 21.9543 9.74393C22 10.2939 22 10.9695 22 11.788V12.212C22 13.0305 22 13.7061 21.9543 14.2561C21.9069 14.8274 21.805 15.3523 21.5497 15.8439C21.1702 16.5745 20.5745 17.1702 19.8439 17.5497C19.3523 17.805 18.8274 17.9069 18.2561 17.9543C17.7061 18 17.0305 18 16.212 18H16C15.4477 18 15 17.5523 15 17C15 16.4477 15.4477 16 16 16H16.17C17.041 16 17.6331 15.9992 18.0905 15.9612C18.536 15.9242 18.7634 15.8572 18.9219 15.7748C19.2872 15.5851 19.5851 15.2872 19.7748 14.9219C19.8572 14.7634 19.9242 14.536 19.9612 14.0905C19.9992 13.6331 20 13.041 20 12.17V11.83C20 10.959 19.9992 10.3669 19.9612 9.90945C19.9242 9.46401 19.8572 9.23663 19.7748 9.07805C19.5851 8.71277 19.2872 8.41492 18.9219 8.22517C18.7634 8.1428 18.536 8.07578 18.0905 8.03879Z" fill="white"/>
-</svg>
-`,
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M8 3C8 2.44772 8.44772 2 9 2H15C15.5523 2 16 2.44772 16 3C16 3.55229 15.5523 4 15 4H13V20H15C15.5523 20 16 20.4477 16 21C16 21.5523 15.5523 22 15 22H9C8.44772 22 8 21.5523 8 21C8 20.4477 8.44772 20 9 20H11V4H9C8.44772 4 8 3.55228 8 3ZM7.788 6H8C8.55229 6 9 6.44772 9 7C9 7.55228 8.55229 8 8 8H7.83C6.95898 8 6.36686 8.0008 5.90945 8.03879C5.46401 8.07578 5.23663 8.1428 5.07805 8.22517C4.71277 8.41492 4.41493 8.71276 4.22517 9.07805C4.1428 9.23663 4.07578 9.46401 4.03879 9.90945C4.0008 10.3669 4 10.959 4 11.83V12.17C4 13.041 4.0008 13.6331 4.03879 14.0905C4.07578 14.536 4.1428 14.7634 4.22517 14.9219C4.41493 15.2872 4.71277 15.5851 5.07805 15.7748C5.23663 15.8572 5.46402 15.9242 5.90945 15.9612C6.36686 15.9992 6.95898 16 7.83 16H8C8.55229 16 9 16.4477 9 17C9 17.5523 8.55229 18 8 18H7.78798C6.96946 18 6.29393 18 5.74393 17.9543C5.17258 17.9069 4.64774 17.805 4.1561 17.5497C3.42553 17.1702 2.82985 16.5745 2.45035 15.8439C2.19496 15.3523 2.0931 14.8274 2.04565 14.2561C1.99998 13.7061 1.99999 13.0305 2 12.212V11.788C1.99999 10.9695 1.99998 10.2939 2.04565 9.74393C2.0931 9.17258 2.19496 8.64774 2.45035 8.1561C2.82985 7.42553 3.42553 6.82985 4.1561 6.45035C4.64774 6.19496 5.17258 6.0931 5.74393 6.04565C6.29393 5.99998 6.96947 5.99999 7.788 6ZM18.0905 8.03879C17.6331 8.0008 17.041 8 16.17 8H16C15.4477 8 15 7.55228 15 7C15 6.44772 15.4477 6 16 6H16.212C17.0305 5.99999 17.7061 5.99998 18.2561 6.04565C18.8274 6.0931 19.3523 6.19496 19.8439 6.45035C20.5745 6.82985 21.1702 7.42553 21.5497 8.1561C21.805 8.64774 21.9069 9.17258 21.9543 9.74393C22 10.2939 22 10.9695 22 11.788V12.212C22 13.0305 22 13.7061 21.9543 14.2561C21.9069 14.8274 21.805 15.3523 21.5497 15.8439C21.1702 16.5745 20.5745 17.1702 19.8439 17.5497C19.3523 17.805 18.8274 17.9069 18.2561 17.9543C17.7061 18 17.0305 18 16.212 18H16C15.4477 18 15 17.5523 15 17C15 16.4477 15.4477 16 16 16H16.17C17.041 16 17.6331 15.9992 18.0905 15.9612C18.536 15.9242 18.7634 15.8572 18.9219 15.7748C19.2872 15.5851 19.5851 15.2872 19.7748 14.9219C19.8572 14.7634 19.9242 14.536 19.9612 14.0905C19.9992 13.6331 20 13.041 20 12.17V11.83C20 10.959 19.9992 10.3669 19.9612 9.90945C19.9242 9.46401 19.8572 9.23663 19.7748 9.07805C19.5851 8.71277 19.2872 8.41492 18.9219 8.22517C18.7634 8.1428 18.536 8.07578 18.0905 8.03879Z" fill="white"/>
+  </svg>
+  `,
     traits: [
       {
         id: 'selectImage',
@@ -16805,138 +17492,137 @@ model.on('style:property:change', () => {
       }
     ],
     styles: `
-.text-input-container {
-  position: relative;
-  display: flex;
-  width: 365px;
-  height: auto;
-  min-height: unset;
-  overflow: visible;
-}
-.text-input, .text-input-multiline {
-  width: 100%;
-  padding: 0 44px 0 16px;
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  color: #FFFFFF;
-  background: #FFFFFF1A;
-  box-sizing: border-box;
-}
-.text-input {
-  height: 48px;
-}
-.text-input-multiline {
-  height: 121px;
-  min-height: 121px;
-  padding: 12px 44px 12px 16px;
-  resize: vertical;
-}
-.text-input:focus, .text-input-multiline:focus {
-  outline: none;
-  border-color: #3182ce;
-  box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
-}
-.text-input-icon {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  cursor: pointer;
-  z-index: 10;
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-.text-input-multiline + .text-input-icon {
-  top: auto;
-  bottom: 10px;
-  transform: none;
-}
-.text-input-icon:hover {
-  opacity: 0.8;
-}
-`,
+  .text-input-container {
+    position: relative;
+    display: flex;
+    width: 365px;
+    height: auto;
+    min-height: unset;
+    overflow: visible;
+  }
+  .text-input, .text-input-multiline {
+    width: 100%;
+    padding: 0 44px 0 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    color: #FFFFFF;
+    background: #FFFFFF1A;
+    box-sizing: border-box;
+  }
+  .text-input {
+    height: 48px;
+  }
+  .text-input-multiline {
+    height: 121px;
+    min-height: 121px;
+    padding: 12px 44px 12px 16px;
+    resize: vertical;
+  }
+  .text-input:focus, .text-input-multiline:focus {
+    outline: none;
+    border-color: #3182ce;
+    box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
+  }
+  .text-input-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    z-index: 10;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+  .text-input-multiline + .text-input-icon {
+    top: auto;
+    bottom: 10px;
+    transform: none;
+  }
+  .text-input-icon:hover {
+    opacity: 0.8;
+  }
+  `,
     script: `
-function updateTextInput(model) {
-  console.log('updateTextInput called:', model.changed);
-  const container = model.getEl();
-  if (!container) {
-    console.error('No container element');
-    return;
-  }
-  const selectImageTrait = model.getTrait('selectImage');
-  let inputEl = container.querySelector('.text-input') || container.querySelector('.text-input-multiline');
-  const iconEl = container.querySelector('.text-input-icon');
-  const traits = model.getTraits();
-  const multiline = traits.find(t => t.getName() === 'multiline')?.getValue() || false;
-  const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
-  const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-  const value = traits.find(t => t.getName() === 'value')?.getValue() || '';
-
-
-  if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
-  const src = selectImageTrait.getValue();
-  if (typeof src === 'string' && src.startsWith('data:image')) {
-    iconEl.src = src;
-    console.log('Image updated with data URL:', src);
-  } else {
-    console.error('Invalid image source:', src);
-  }
-}
-
-  // Replace input with textarea or vice versa if multiline state changed
-  if ((multiline && inputEl.tagName !== 'TEXTAREA') || (!multiline && inputEl.tagName !== 'INPUT')) {
-    const newEl = document.createElement(multiline ? 'textarea' : 'input');
-    newEl.setAttribute('class', multiline ? 'text-input-multiline' : 'text-input');
-    if (!multiline) newEl.setAttribute('type', 'text');
-    newEl.setAttribute('placeholder', placeholder);
-    newEl.setAttribute('id', 'text-input');
-    newEl.value = value;
-    newEl.required = required;
-    inputEl.replaceWith(newEl);
-    inputEl = newEl;
-    // Force container to adapt to new element height
-    container.style.height = 'auto';
-    container.style.minHeight = multiline ? '121px' : '48px';
-  }
-
-  // Update attributes
-  inputEl.placeholder = placeholder;
-  inputEl.required = required;
-  inputEl.value = value;
-
-  // Remove existing listeners to prevent duplicates
-  if (iconEl._clickHandler) {
-    iconEl.removeEventListener('click', iconEl._clickHandler);
-  }
-  // Add click handler for icon
-  iconEl._clickHandler = () => {
-    console.log('Icon clicked, toggling multiline');
-    const multilineTrait = traits.find(t => t.getName() === 'multiline');
-    if (multilineTrait) {
-      multilineTrait.setValue(!multilineTrait.getValue());
+  function updateTextInput(model) {
+    console.log('updateTextInput called:', model.changed);
+    const container = model.getEl();
+    if (!container) {
+      console.error('No container element');
+      return;
     }
-  };
-  iconEl.addEventListener('click', iconEl._clickHandler);
+    const selectImageTrait = model.getTrait('selectImage');
+    let inputEl = container.querySelector('.text-input') || container.querySelector('.text-input-multiline');
+    const iconEl = container.querySelector('.text-input-icon');
+    const traits = model.getTraits();
+    const multiline = traits.find(t => t.getName() === 'multiline')?.getValue() || false;
+    const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
+    const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
+    const value = traits.find(t => t.getName() === 'value')?.getValue() || '';
 
-  // Update styles from model
-  const styles = model.getStyle() || {};
-  const defaultStyles = {
-    'border-color': '#3182ce',
-    'background-color': 'rgba(255, 255, 255, 0.1)',
-    'border-width': '0px',
-    'font-size': '16px',
-    'color': '#4a5568'
-  };
-  Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-    inputEl.style.setProperty(prop, styles[prop] || fallback);
-  });
-}
-if (model && model.getEl()) updateTextInput(model);
-model.on('change:placeholder change:required change:value change:multiline', () => updateTextInput(model));
-model.on('change:style', () => updateTextInput(model));
-`,
+    if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
+    const src = selectImageTrait.getValue();
+    if (typeof src === 'string' && src.startsWith('data:image')) {
+      iconEl.src = src;
+      console.log('Image updated with data URL:', src);
+    } else {
+      console.error('Invalid image source:', src);
+    }
+  }
+
+    // Replace input with textarea or vice versa if multiline state changed
+    if ((multiline && inputEl.tagName !== 'TEXTAREA') || (!multiline && inputEl.tagName !== 'INPUT')) {
+      const newEl = document.createElement(multiline ? 'textarea' : 'input');
+      newEl.setAttribute('class', multiline ? 'text-input-multiline' : 'text-input');
+      if (!multiline) newEl.setAttribute('type', 'text');
+      newEl.setAttribute('placeholder', placeholder);
+      newEl.setAttribute('id', 'text-input');
+      newEl.value = value;
+      newEl.required = required;
+      inputEl.replaceWith(newEl);
+      inputEl = newEl;
+      // Force container to adapt to new element height
+      container.style.height = 'auto';
+      container.style.minHeight = multiline ? '121px' : '48px';
+    }
+
+    // Update attributes
+    inputEl.placeholder = placeholder;
+    inputEl.required = required;
+    inputEl.value = value;
+
+    // Remove existing listeners to prevent duplicates
+    if (iconEl._clickHandler) {
+      iconEl.removeEventListener('click', iconEl._clickHandler);
+    }
+    // Add click handler for icon
+    iconEl._clickHandler = () => {
+      console.log('Icon clicked, toggling multiline');
+      const multilineTrait = traits.find(t => t.getName() === 'multiline');
+      if (multilineTrait) {
+        multilineTrait.setValue(!multilineTrait.getValue());
+      }
+    };
+    iconEl.addEventListener('click', iconEl._clickHandler);
+
+    // Update styles from model
+    const styles = model.getStyle() || {};
+    const defaultStyles = {
+      'border-color': '#3182ce',
+      'background-color': 'rgba(255, 255, 255, 0.1)',
+      'border-width': '0px',
+      'font-size': '16px',
+      'color': '#4a5568'
+    };
+    Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+      inputEl.style.setProperty(prop, styles[prop] || fallback);
+    });
+  }
+  if (model && model.getEl()) updateTextInput(model);
+  model.on('change:placeholder change:required change:value change:multiline', () => updateTextInput(model));
+  model.on('change:style', () => updateTextInput(model));
+  `,
     styleConfig: {
       sectors: [
         {
