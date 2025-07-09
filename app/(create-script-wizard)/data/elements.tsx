@@ -2388,6 +2388,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       min-height: unset;
       overflow: visible;
       background-color: transparent !important;
+      border:none !important;
     }
     .choice-chip {
       padding: 8px 16px;
