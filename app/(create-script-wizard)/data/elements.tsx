@@ -12092,6 +12092,7 @@ model.on('load', () => {
       background-color: var(--bg-color, transparent);
       color: var(--text-color, #ffffff);
       border: '20px solid var(--border-color, transparent)';
+      border-color:transparent;
       border-radius: 6px;
       width: 128px;
       height: 113px;
@@ -12257,15 +12258,15 @@ model.on('load', () => {
     ],
     styles: `
     .iframe-content {
-      width: var(--iframe-width, 100%);
-      height: var(--iframe-height, 400px);
-      min-width: var(--iframe-min-width, auto);
-      min-height: var(--iframe-min-height, auto);
-      max-width: var(--iframe-max-width, none);
-      max-height: var(--iframe-max-height, none);
+      width: var(--width, 100%);
+      height: var(--height, 400px);
+      min-width: var(--min-width, auto);
+      min-height: var(--min-height, auto);
+      max-width: var(--max-width, none);
+      max-height: var(--max-height, none);
       background: #FFFFFF26;
-      border: var(--iframe-border-width, 2px) solid var(--iframe-border-color, #e2e8f0);
-      border-radius: var(--iframe-border-radius, 4px);
+      border: var(--border-width, 2px) solid var(--border-color, #e2e8f0);
+      border-radius: var(--border-radius, 4px);
       transition: all 0.2s;
       display: block;
       margin: 0 auto;
@@ -12321,7 +12322,7 @@ model.on('load', () => {
             {
               id: 'width',
               name: 'Width',
-              property: '--iframe-width',
+              property: 'width',
               type: 'number',
               units: ['px', '%'],
               default: '100%',
@@ -12330,7 +12331,7 @@ model.on('load', () => {
             {
               id: 'height',
               name: 'Height',
-              property: '--iframe-height',
+              property: 'height',
               type: 'number',
               units: ['px'],
               default: 400,
@@ -12339,7 +12340,7 @@ model.on('load', () => {
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: '--iframe-min-width',
+              property: 'min-width',
               type: 'number',
               units: ['px', '%'],
               default: 'auto',
@@ -12348,7 +12349,7 @@ model.on('load', () => {
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: '--iframe-min-height',
+              property: 'min-height',
               type: 'number',
               units: ['px'],
               default: 'auto',
@@ -12357,7 +12358,7 @@ model.on('load', () => {
             {
               id: 'max-width',
               name: 'Max-Width',
-              property: '--iframe-max-width',
+              property: 'max-width',
               type: 'number',
               units: ['px', '%'],
               default: 'none',
@@ -12366,7 +12367,7 @@ model.on('load', () => {
             {
               id: 'max-height',
               name: 'Max-Height',
-              property: '--iframe-max-height',
+              property: 'max-height',
               type: 'number',
               units: ['px'],
               default: 'none',
