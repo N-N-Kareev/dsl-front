@@ -11480,7 +11480,8 @@ model.on('load', () => {
             class: 'circle-image',
             src: '/images/CircleAltImage.svg',
             alt: 'Circle Image'
-          }
+          },
+          draggable: false
         }
       ]
     },
