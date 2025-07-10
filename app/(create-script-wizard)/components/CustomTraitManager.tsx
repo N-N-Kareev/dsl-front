@@ -38,6 +38,16 @@ type ChartLayer = {
   points: { label: string; value: number; color: string }[];
 };
 
+type RoadMapMilestone = {
+  id: string;
+  title: string;
+  date: string; // e.g., "2025-07-10"
+  description: string;
+  status: string; // e.g., "planned", "in-progress", "completed"
+};
+
+type RoadMapData = RoadMapMilestone[];
+
 const accordionIcon = (
   <svg
     width='12'
@@ -264,6 +274,7 @@ export default function CustomTraitManager({
   const [cardsData, setCardsData] = useState<
     { title: string; description: string; image: string }[]
   >([]);
+  const [roadMapData, setRoadMapData] = useState<RoadMapMilestone[]>([]);
   const [editor, setEditor] = useState<Editor>();
 
   const handleLayerColorChange = (
@@ -339,13 +350,13 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  const handleClearPoint = (trait: Trait, index: number) => {
-    const newData = [...chartData];
-    newData[index] = { label: '', value: 0, color: '#4170FF1A' };
-    setChartData(newData);
-    console.log('Point cleared:', { index, chartData: newData });
-    handleTraitChange(trait, JSON.stringify(newData));
-  };
+  // const handleClearPoint = (trait: Trait, index: number) => {
+  //   const newData = [...chartData];
+  //   newData[index] = { label: '', value: 0, color: '#4170FF1A' };
+  //   setChartData(newData);
+  //   console.log('Point cleared:', { index, chartData: newData });
+  //   handleTraitChange(trait, JSON.stringify(newData));
+  // };
 
   const handleClearCell = (
     trait: Trait,
@@ -356,6 +367,24 @@ export default function CustomTraitManager({
     newData[rowIndex][colIndex] = '';
     setTableData(newData);
     console.log('Cell cleared:', { rowIndex, colIndex, tableData: newData });
+    handleTraitChange(trait, JSON.stringify(newData));
+  };
+
+  const handleRoadMapFieldChange = (
+    trait: Trait,
+    milestoneIndex: number,
+    field: 'title' | 'date' | 'description' | 'status',
+    value: string
+  ) => {
+    const newData = [...roadMapData];
+    newData[milestoneIndex] = { ...newData[milestoneIndex], [field]: value };
+    setRoadMapData(newData);
+    console.log('Roadmap milestone updated:', {
+      milestoneIndex,
+      field,
+      value,
+      roadMapData: newData
+    });
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
@@ -514,6 +543,34 @@ export default function CustomTraitManager({
               }))
           ]);
         }
+      } else if (trait.getType() === 'json' && trait.getName() === 'road-map') {
+        try {
+          const parsedData = JSON.parse(trait.getValue() || '[]');
+          setRoadMapData(
+            parsedData.length
+              ? parsedData
+              : [
+                  {
+                    id: crypto.randomUUID(),
+                    title: 'Milestone 1',
+                    date: '2025-07-10',
+                    description: 'Description',
+                    status: 'planned'
+                  }
+                ]
+          );
+        } catch (e) {
+          console.error('Invalid JSON in road-map trait:', e);
+          setRoadMapData([
+            {
+              id: crypto.randomUUID(),
+              title: 'Milestone 1',
+              date: '2025-07-10',
+              description: 'Description',
+              status: 'planned'
+            }
+          ]);
+        }
       }
     });
   }, [traits]);
@@ -608,7 +665,9 @@ export default function CustomTraitManager({
       trait.getName() !== 'addCard' &&
       trait.getName() !== 'removeLastCard' &&
       trait.getName() !== 'addItem' &&
-      trait.getName() !== 'removeLastItem'
+      trait.getName() !== 'removeLastItem' &&
+      trait.getName() !== 'add-milestone' &&
+      trait.getName() !== 'remove-milestone'
   );
   const pointTraits = traits.filter((trait) =>
     trait.getName().startsWith('point')
@@ -1921,6 +1980,393 @@ export default function CustomTraitManager({
                                       </IconButton>
                                     )}
                                   </Box>
+                                </Box>
+                              </Box>
+                            ))}
+                          </Box>
+                        );
+                      } else if (name === 'road-map') {
+                        return (
+                          <Box
+                            key={name}
+                            sx={{
+                              color: 'rgba(255, 255, 255, 1)',
+                              borderRadius: '6px',
+                              height: '100%',
+                              overflowY: 'auto',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '8px'
+                            }}
+                          >
+                            {roadMapData.map((milestone, milestoneIndex) => (
+                              <Box
+                                key={`milestone-${milestone.id}`}
+                                sx={{
+                                  position: 'relative',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '8px',
+                                  borderRadius: '6px',
+                                  padding: '16px',
+                                  backgroundColor: '#2E3134',
+                                  transition: 'all 0.3s ease',
+                                  width: '310px',
+                                  maxWidth: '400px'
+                                }}
+                              >
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: '8px'
+                                  }}
+                                >
+                                  <span
+                                    className={cx(
+                                      'text-sm font-semibold',
+                                      MAIN_TXT_COLOR
+                                    )}
+                                    style={{ fontSize: '14px' }}
+                                  >
+                                    Milestone {milestoneIndex + 1}
+                                  </span>
+                                  <IconButton
+                                    onClick={() => {
+                                      const newData = [...roadMapData];
+                                      if (newData.length <= 1) {
+                                        editor.Modal.open({
+                                          title: 'Ошибка',
+                                          content:
+                                            'Должна остаться хотя бы одна веха.'
+                                        });
+                                        return;
+                                      }
+                                      newData.splice(milestoneIndex, 1);
+                                      setRoadMapData(newData);
+                                      handleTraitChange(
+                                        trait,
+                                        JSON.stringify(newData)
+                                      );
+                                    }}
+                                    title='Remove Milestone'
+                                    disabled={roadMapData.length <= 1}
+                                    sx={{
+                                      backgroundColor: '#3D3AB8',
+                                      width: '36px',
+                                      height: '36px',
+                                      borderRadius: '6px',
+                                      '&:hover': { backgroundColor: '#d32f2f' },
+                                      '&:disabled': {
+                                        backgroundColor:
+                                          'rgba(244, 67, 54, 0.5)'
+                                      }
+                                    }}
+                                  >
+                                    <svg
+                                      width='12'
+                                      height='12'
+                                      viewBox='0 0 12 12'
+                                      fill='none'
+                                      xmlns='http://www.w3.org/2000/svg'
+                                    >
+                                      <path
+                                        fillRule='evenodd'
+                                        clipRule='evenodd'
+                                        d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
+                                        fill='white'
+                                      />
+                                    </svg>
+                                  </IconButton>
+                                </Box>
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '8px'
+                                  }}
+                                >
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{ fontSize: '12px' }}
+                                    >
+                                      Title
+                                    </span>
+                                    <TextField
+                                      value={milestone.title || ''}
+                                      placeholder={`Веха ${milestoneIndex + 1}`}
+                                      onChange={(e) =>
+                                        handleRoadMapFieldChange(
+                                          trait,
+                                          milestoneIndex,
+                                          'title',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        width: '100%',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          backgroundColor:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '6px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    />
+                                  </Box>
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{ fontSize: '12px' }}
+                                    >
+                                      Date
+                                    </span>
+                                    <TextField
+                                      type='date'
+                                      value={milestone.date || ''}
+                                      onChange={(e) =>
+                                        handleRoadMapFieldChange(
+                                          trait,
+                                          milestoneIndex,
+                                          'date',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        width: '100%',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          backgroundColor:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '6px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    />
+                                  </Box>
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{ fontSize: '12px' }}
+                                    >
+                                      Description
+                                    </span>
+                                    <TextField
+                                      value={milestone.description || ''}
+                                      placeholder='Описание'
+                                      onChange={(e) =>
+                                        handleRoadMapFieldChange(
+                                          trait,
+                                          milestoneIndex,
+                                          'description',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        width: '100%',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          backgroundColor:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '6px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    />
+                                  </Box>
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{ fontSize: '12px' }}
+                                    >
+                                      Status
+                                    </span>
+                                    <Select
+                                      value={milestone.status || 'planned'}
+                                      onChange={(e) =>
+                                        handleRoadMapFieldChange(
+                                          trait,
+                                          milestoneIndex,
+                                          'status',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        height: '34px',
+                                        color: '#fff',
+                                        backgroundColor:
+                                          'rgba(255, 255, 255, 0.1)',
+                                        borderRadius: '6px',
+                                        border: 'none',
+                                        '& .MuiSelect-select': {
+                                          padding: '0 14px',
+                                          height: '34px',
+                                          boxSizing: 'border-box'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    >
+                                      <MenuItem value='planned'>
+                                        Planned
+                                      </MenuItem>
+                                      <MenuItem value='in-progress'>
+                                        In process{' '}
+                                      </MenuItem>
+                                      <MenuItem value='completed'>
+                                        Completed
+                                      </MenuItem>
+                                    </Select>
+                                  </Box>
+                                  {milestoneIndex ===
+                                    roadMapData.length - 1 && (
+                                    <IconButton
+                                      onClick={() => {
+                                        const newData = [...roadMapData];
+                                        if (newData.length >= 20) {
+                                          editor.Modal.open({
+                                            title: 'Error',
+                                            content: 'Max 20 Milestones.'
+                                          });
+                                          return;
+                                        }
+                                        newData.push({
+                                          id: crypto.randomUUID(),
+                                          title: `Milestone ${newData.length + 1}`,
+                                          date: '2025-07-10',
+                                          description: 'Description',
+                                          status: 'planned'
+                                        });
+                                        setRoadMapData(newData);
+                                        handleTraitChange(
+                                          trait,
+                                          JSON.stringify(newData)
+                                        );
+                                      }}
+                                      title='Add Milestone'
+                                      disabled={roadMapData.length >= 20}
+                                      sx={{
+                                        alignSelf: 'end',
+                                        backgroundColor: '#4170ff',
+                                        width: '36px',
+                                        height: '36px',
+                                        borderRadius: '6px',
+                                        '&:hover': {
+                                          backgroundColor: '#365fd9'
+                                        },
+                                        '&:disabled': {
+                                          backgroundColor:
+                                            'rgba(65, 112, 255, 0.5)'
+                                        }
+                                      }}
+                                    >
+                                      <svg
+                                        width='14'
+                                        height='14'
+                                        viewBox='0 0 14 14'
+                                        fill='none'
+                                        xmlns='http://www.w3.org/2000/svg'
+                                      >
+                                        <path
+                                          d='M7 0.75V13.25M13.25 7H0.75'
+                                          stroke='white'
+                                          strokeWidth='1.5'
+                                          strokeLinecap='round'
+                                          strokeLinejoin='round'
+                                        />
+                                      </svg>
+                                    </IconButton>
+                                  )}
                                 </Box>
                               </Box>
                             ))}
