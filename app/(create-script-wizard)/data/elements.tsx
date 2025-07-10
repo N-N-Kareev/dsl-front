@@ -7454,8 +7454,7 @@ if (model && typeof editor !== 'undefined') {
 <path d="M5.5 20.5L7.5 10.5M18.5 20.5L16.5 10.5" stroke="white" stroke-linecap="round"/>
 <path d="M12 17.5V15.5" stroke="white" stroke-linecap="round"/>
 <path d="M12 7.5V4C12 3.7643 12 3.64645 12.0732 3.57322C12.1464 3.5 12.2643 3.5 12.5 3.5H18.5L16.5 5.5L18.5 7.5H12ZM12 7.5V12" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
         id: 'type',
@@ -7476,43 +7475,20 @@ if (model && typeof editor !== 'undefined') {
         value: 'vertical'
       },
       {
-        id: 'milestone1-title',
-        name: 'milestone1-title',
-        label: 'Milestone 1 Title',
-        type: 'text',
+        id: 'road-map',
+        name: 'road-map',
+        label: 'Road Map Data',
+        type: 'json',
         changeProp: true,
-        value: 'Milestone 1'
-      },
-      {
-        id: 'milestone1-description',
-        name: 'milestone1-description',
-        label: 'Milestone 1 Description',
-        type: 'text',
-        changeProp: true,
-        value: 'Description'
-      },
-      {
-        id: 'milestone1-date',
-        name: 'milestone1-date',
-        label: 'Milestone 1 Date',
-        type: 'text',
-        changeProp: true,
-        value: '2025-01-01'
-      },
-      {
-        id: 'milestone1-completed',
-        name: 'milestone1-completed',
-        label: 'Milestone 1 Completed',
-        type: 'checkbox',
-        changeProp: true,
-        value: false
-      },
-      {
-        id: 'remove-milestone-1',
-        name: 'remove-milestone-1',
-        label: 'Remove Milestone 1',
-        type: 'button',
-        command: 'remove-milestone-1'
+        value: JSON.stringify([
+          {
+            id: crypto.randomUUID(),
+            title: 'Milestone 1',
+            description: 'Description',
+            date: '2025-01-01',
+            status: 'planned'
+          }
+        ])
       },
       {
         id: 'add-milestone',
@@ -7520,6 +7496,13 @@ if (model && typeof editor !== 'undefined') {
         label: 'Add Milestone',
         type: 'button',
         command: 'add-milestone'
+      },
+      {
+        id: 'remove-milestone',
+        name: 'remove-milestone',
+        label: 'Remove Last Milestone',
+        type: 'button',
+        command: 'remove-milestone'
       }
     ],
     content: {
@@ -7529,73 +7512,7 @@ if (model && typeof editor !== 'undefined') {
         {
           tagName: 'div',
           attributes: { class: 'timeline' },
-          components: [
-            {
-              tagName: 'div',
-              attributes: { class: 'timeline-item', 'data-milestone-num': '1' },
-              components: [
-                {
-                  tagName: 'div',
-                  attributes: { class: 'timeline-opposite' },
-                  components: [
-                    {
-                      tagName: 'span',
-                      attributes: { class: 'timeline-date' },
-                      content: '2025-01-01'
-                    }
-                  ]
-                },
-                {
-                  tagName: 'div',
-                  attributes: { class: 'timeline-separator' },
-                  components: [
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'timeline-connector' }
-                    },
-                    {
-                      tagName: 'div',
-                      attributes: {
-                        class: 'timeline-dot',
-                        'data-milestone-num': '1'
-                      },
-                      components: [
-                        {
-                          tagName: 'svg',
-                          attributes: {
-                            class: 'completed-icon',
-                            viewBox: '0 0 24 24',
-                            style: 'display: none;'
-                          },
-                          content: '<path fill="#fff" d="M20 6L9 17l-5-5"/>'
-                        }
-                      ]
-                    },
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'timeline-connector' }
-                    }
-                  ]
-                },
-                {
-                  tagName: 'div',
-                  attributes: { class: 'timeline-content' },
-                  components: [
-                    {
-                      tagName: 'h3',
-                      attributes: { class: 'timeline-title' },
-                      content: 'Milestone 1'
-                    },
-                    {
-                      tagName: 'p',
-                      attributes: { class: 'timeline-description' },
-                      content: 'Description'
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
+          components: []
         }
       ]
     },
@@ -7660,7 +7577,7 @@ if (model && typeof editor !== 'undefined') {
     .timeline-dot {
       width: 16px;
       height: 16px;
-      background: #1976d2;
+      background: #757575; /* Default for planned */
       border-radius: 50%;
       margin: 10px 0;
       position: relative;
@@ -7672,16 +7589,14 @@ if (model && typeof editor !== 'undefined') {
     .timeline-dot:hover {
       transform: scale(1.2);
     }
+    .timeline-dot.planned {
+      background: #757575; /* Gray for planned */
+    }
+    .timeline-dot.in-progress {
+      background: #ffb300; /* Amber for in-progress */
+    }
     .timeline-dot.completed {
-      background: #388e3c !important;
-    }
-    .completed-icon {
-      width: 12px;
-      height: 12px;
-      display: none;
-    }
-    .timeline-dot.completed .completed-icon {
-      display: block;
+      background: #388e3c; /* Green for completed */
     }
     /* Vertical */
     .road-map[data-type="vertical"] .timeline:before {
@@ -7867,7 +7782,6 @@ if (model && typeof editor !== 'undefined') {
     .road-map[data-type="stepped"] .timeline-dot {
       width: 32px;
       height: 32px;
-      background: #1976d2;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -7878,14 +7792,6 @@ if (model && typeof editor !== 'undefined') {
     .road-map[data-type="stepped"] .timeline-dot:before {
       content: counter(step-counter);
       counter-increment: step-counter;
-    }
-    .road-map[data-type="stepped"] .timeline-dot.completed:before {
-      content: none;
-    }
-    .road-map[data-type="stepped"] .timeline-dot.completed .completed-icon {
-      display: block;
-      width: 20px;
-      height: 20px;
     }
     .road-map[data-type="stepped"] .timeline-content {
       flex: 1;
@@ -8130,15 +8036,23 @@ if (model && typeof editor !== 'undefined') {
               default: '#424242'
             },
             {
-              id: 'dot-color',
-              name: 'Dot Color',
+              id: 'dot-color-planned',
+              name: 'Dot Planned Color',
               property: 'background',
-              selector: '.timeline-dot',
+              selector: '.timeline-dot.planned',
               type: 'color',
-              default: '#1976d2'
+              default: '#757575'
             },
             {
-              id: 'dot-completed-color',
+              id: 'dot-color-in-progress',
+              name: 'Dot In-Progress Color',
+              property: 'background',
+              selector: '.timeline-dot.in-progress',
+              type: 'color',
+              default: '#ffb300'
+            },
+            {
+              id: 'dot-color-completed',
               name: 'Dot Completed Color',
               property: 'background',
               selector: '.timeline-dot.completed',
@@ -8179,7 +8093,183 @@ if (model && typeof editor !== 'undefined') {
           ]
         }
       ]
+    },
+    script: `
+editor.Commands.add('add-milestone', {
+  run: (editor, sender, options = {}) => {
+    const component = options.component || editor.getSelected();
+    if (!component) {
+      editor.Modal.open({ title: 'Error', content: 'Please select a Road Map component.' });
+      return;
     }
+    const roadmapDataTrait = component.getTrait('road-map');
+    let roadmapData = [];
+    try {
+      roadmapData = JSON.parse(roadmapDataTrait.getValue() || '[]');
+    } catch (e) {
+      console.error('Invalid JSON in roadmap-data:', e);
+      editor.Modal.open({ title: 'Error', content: 'Invalid road map data format.' });
+      return;
+    }
+    if (roadmapData.length >= 8) {
+      editor.Modal.open({ title: 'Error', content: 'Maximum 8 milestones allowed.' });
+      return;
+    }
+    roadmapData.push({
+      id: crypto.randomUUID(),
+      title: \`Milestone \${roadmapData.length + 1}\`,
+      description: 'Description',
+      date: '2025-01-01',
+      status: 'planned'
+    });
+    roadmapDataTrait.setValue(JSON.stringify(roadmapData));
+    updateRoadMap(component);
+    editor.Modal.open({ title: 'Success', content: 'Milestone added successfully!' });
+  }
+});
+
+editor.Commands.add('remove-milestone', {
+  run: (editor, sender, options = {}) => {
+    const component = options.component || editor.getSelected();
+    if (!component) {
+      editor.Modal.open({ title: 'Error', content: 'Please select a Road Map component.' });
+      return;
+    }
+    const roadmapDataTrait = component.getTrait('road-map');
+    let roadmapData = [];
+    try {
+      roadmapData = JSON.parse(roadmapDataTrait.getValue() || '[]');
+    } catch (e) {
+      console.error('Invalid JSON in roadmap-data:', e);
+      editor.Modal.open({ title: 'Error', content: 'Invalid road map data format.' });
+      return;
+    }
+    if (roadmapData.length <= 1) {
+      editor.Modal.open({ title: 'Error', content: 'At least one milestone must remain.' });
+      return;
+    }
+    roadmapData.pop();
+    roadmapDataTrait.setValue(JSON.stringify(roadmapData));
+    updateRoadMap(component);
+    editor.Modal.open({ title: 'Success', content: 'Last milestone removed successfully!' });
+  }
+});
+
+function updateRoadMap(component) {
+  const roadmapDataTrait = component.getTrait('road-map');
+  let roadmapData = [];
+  try {
+    roadmapData = JSON.parse(roadmapDataTrait.getValue() || '[]');
+  } catch (e) {
+    console.error('Invalid JSON in roadmap-data:', e);
+    roadmapData = [
+      {
+        id: crypto.randomUUID(),
+        title: 'Milestone 1',
+        description: 'Description',
+        date: '2025-01-01',
+        status: 'planned'
+      }
+    ];
+  }
+
+  if (roadmapData.length > 8) {
+    roadmapData = roadmapData.slice(0, 8);
+    roadmapDataTrait.setValue(JSON.stringify(roadmapData));
+    editor.Modal.open({ title: 'Warning', content: 'Maximum 8 milestones allowed.' });
+  }
+
+  const validMilestones = roadmapData.filter(milestone => 
+    typeof milestone.title === 'string' &&
+    typeof milestone.description === 'string' &&
+    typeof milestone.date === 'string' &&
+    ['planned', 'in-progress', 'completed'].includes(milestone.status)
+  );
+
+  if (validMilestones.length === 0) {
+    validMilestones.push({
+      id: crypto.randomUUID(),
+      title: 'Milestone 1',
+      description: 'Description',
+      date: '2025-01-01',
+      status: 'planned'
+    });
+  }
+
+  const timeline = component.find('.timeline')[0];
+  if (!timeline) return;
+
+  timeline.components(validMilestones.map((milestone, index) => ({
+    tagName: 'div',
+    attributes: { 
+      class: 'timeline-item', 
+      'data-milestone-num': index + 1,
+      style: \`--milestone-index: \${index};\`
+    },
+    components: [
+      {
+        tagName: 'div',
+        attributes: { class: 'timeline-opposite' },
+        components: [
+          {
+            tagName: 'span',
+            attributes: { class: 'timeline-date' },
+            content: milestone.date
+          }
+        ]
+      },
+      {
+        tagName: 'div',
+        attributes: { class: 'timeline-separator' },
+        components: [
+          {
+            tagName: 'div',
+            attributes: { class: 'timeline-connector' }
+          },
+          {
+            tagName: 'div',
+            attributes: { 
+              class: \`timeline-dot \${milestone.status}\`,
+              'data-milestone-num': index + 1
+            }
+          },
+          {
+            tagName: 'div',
+            attributes: { class: 'timeline-connector' }
+          }
+        ]
+      },
+      {
+        tagName: 'div',
+        attributes: { class: 'timeline-content' },
+        components: [
+          {
+            tagName: 'h3',
+            attributes: { class: 'timeline-title' },
+            content: milestone.title
+          },
+          {
+            tagName: 'p',
+            attributes: { class: 'timeline-description' },
+            content: milestone.description
+          }
+        ]
+      }
+    ]
+  })));
+
+  const typeTrait = component.getTrait('type');
+  const roadmapType = typeTrait.getValue() || 'vertical';
+  component.setAttributes({ class: 'road-map', 'data-type': roadmapType });
+}
+
+if (model && typeof editor !== 'undefined') {
+  model.on('change:traits', () => {
+    updateRoadMap(model);
+  });
+  updateRoadMap(model);
+}
+`
   },
   {
     id: 'counter',
@@ -8766,7 +8856,8 @@ if (model && typeof editor !== 'undefined') {
 <path d="M6.73265 10V14M5.00023 11L8.46433 13M8.4641 11L5 13" stroke="white" stroke-linecap="round"/>
 <path d="M17.2679 10V14M15.5354 11L18.9995 13M18.9993 11L15.5352 13" stroke="white" stroke-linecap="round"/>
 <path d="M22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C21.4816 5.82475 21.7706 6.69989 21.8985 8" stroke="white" stroke-linecap="round"/>
-</svg>`,
+</svg>
+`,
     traits: [
       {
         id: 'placeholder',
@@ -16187,358 +16278,6 @@ model.on('load', () => {
       ]
     }
   },
-  //   {
-  //     id: 'drawer',
-  //     type: 'drawer',
-  //     label: 'Drawer',
-  //     category: 'Interactive',
-  //     content: {
-  //       tagName: 'div',
-  //       attributes: { class: 'drawer-wrapper' },
-  //       components: [
-  //         {
-  //           tagName: 'button',
-  //           attributes: { class: 'drawer-toggle' },
-  //           content: 'Open Drawer'
-  //         },
-  //         {
-  //           tagName: 'div',
-  //           attributes: { class: 'drawer-content' },
-  //           components: [
-  //             {
-  //               tagName: 'ul',
-  //               attributes: { class: 'drawer-items' },
-  //               components: [
-  //                 { tagName: 'li', content: 'Item 1' },
-  //                 { tagName: 'li', content: 'Item 2' }
-  //               ]
-  //             },
-  //             {
-  //               tagName: 'button',
-  //               attributes: { class: 'drawer-add-button' },
-  //               content:
-  //                 '<svg width="16" height="16" viewBox="0 0 16 16" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M8 2v12M2 8h12"/></svg>'
-  //             }
-  //           ]
-  //         }
-  //       ]
-  //     },
-  //     block: true,
-  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  // <path d="M3 3H21C21.2652 3 21.5196 3.10536 21.7071 3.29289C21.8946 3.48043 22 3.73478 22 4V20C22 20.2652 21.8946 20.5196 21.7071 20.7071C21.5196 20.8946 21.2652 21 21 21H3C2.73478 21 2.48043 20.8946 2.29289 20.7071C2.10536 20.5196 2 20.2652 2 20V4C2 3.73478 2.10536 3.48043 2.29289 3.29289C2.48043 3.10536 2.73478 3 3 3ZM9 5V19H20V5H9Z" fill="white"/>
-  // </svg>
-  // `,
-  //     traits: [
-  //       {
-  //         id: 'items',
-  //         name: 'items',
-  //         label: 'Items (JSON)',
-  //         type: 'text',
-  //         changeProp: true,
-  //         value: '["Item 1", "Item 2"]',
-  //         attributes: { readonly: true }
-  //       },
-  //       {
-  //         id: 'newItem',
-  //         name: 'newItem',
-  //         label: 'New Item',
-  //         type: 'text',
-  //         changeProp: true,
-  //         value: ''
-  //       },
-  //       {
-  //         id: 'position',
-  //         name: 'position',
-  //         label: 'Position',
-  //         type: 'select',
-  //         options: [
-  //           { value: 'left', label: 'Left' },
-  //           { value: 'right', label: 'Right' }
-  //         ],
-  //         changeProp: true,
-  //         value: 'left'
-  //       },
-  //       {
-  //         id: 'bgColor',
-  //         name: 'bgColor',
-  //         label: 'Background Color',
-  //         type: 'color',
-  //         changeProp: true,
-  //         value: '#f7fafc'
-  //       },
-  //       {
-  //         id: 'borderColor',
-  //         name: 'borderColor',
-  //         label: 'Border Color',
-  //         type: 'color',
-  //         changeProp: true,
-  //         value: '#e2e8f0'
-  //       }
-  //     ],
-  //     styles: `
-  //     .drawer-wrapper {
-  //       max-width: 400px;
-  //       padding: 16px;
-  //       background-color: #f7fafc;
-  //       border: 2px solid var(--border-color, #e2e8f0);
-  //       border-radius: 4px;
-  //       position: relative;
-  //     }
-  //     .drawer-toggle {
-  //       padding: 8px 16px;
-  //       background-color: #3182ce;
-  //       color: white;
-  //       border: none;
-  //       border-radius: 4px;
-  //       cursor: pointer;
-  //       transition: background-color 0.2s;
-  //     }
-  //     .drawer-toggle:hover {
-  //       background-color: #2b6cb0;
-  //     }
-  //     .drawer-content {
-  //       position: fixed;
-  //       top: 0;
-  //       width: 250px;
-  //       height: 100%;
-  //       background-color: var(--bg-color, #f7fafc);
-  //       border: 2px solid var(--border-color, #e2e8f0);
-  //       padding: 16px;
-  //       transform: translateX(-100%);
-  //       transition: transform 0.3s ease;
-  //       z-index: 1000;
-  //     }
-  //     .drawer-content.right {
-  //       right: 0;
-  //       transform: translateX(100%);
-  //     }
-  //     .drawer-content.open {
-  //       transform: translateX(0);
-  //     }
-  //     .drawer-items {
-  //       list-style: none;
-  //       padding: 0;
-  //       margin: 0 0 12px 0;
-  //       color: #4a5568;
-  //     }
-  //     .drawer-items li {
-  //       padding: 8px 0;
-  //     }
-  //     .drawer-add-button {
-  //       position: absolute;
-  //       top: 16px;
-  //       right: 16px;
-  //       width: 32px;
-  //       height: 32px;
-  //       background-color: #3182ce;
-  //       border: none;
-  //       border-radius: 50%;
-  //       display: flex;
-  //       align-items: center;
-  //       justify-content: center;
-  //       cursor: pointer;
-  //       transition: background-color 0.2s;
-  //     }
-  //     .drawer-add-button:hover {
-  //       background-color: #2b6cb0;
-  //     }
-  //   `,
-  //     script: `
-  //   function updatePanel(model, editor) {
-  //     console.log('updatePanel called:', model.changed);
-  //     if (!model || !model.getEl() || !editor) {
-  //       console.error('No model, editor, or wrapper element:', { model, editor, el: model?.getEl() });
-  //       return;
-  //     }
-  //     const wrapper = model.getEl();
-  //     const traits = model.getTraits();
-  //     try {
-  //       const cardsTrait = traits.find(t => t.getName() === 'cards');
-  //       const columns = traits.find(t => t.getName() === 'columns')?.getValue() || 2;
-  //       let cardsData = [];
-  //       try {
-  //         cardsData = JSON.parse(cardsTrait?.getValue() || '[]');
-  //       } catch (e) {
-  //         console.error('Error parsing cards JSON:', e);
-  //         cardsData = [
-  //           { title: 'Product 1', description: 'Description', image: 'https://via.placeholder.com/150' },
-  //           { title: 'Product 2', description: 'Description', image: 'https://via.placeholder.com/150' }
-  //         ];
-  //       }
-
-  //       // Устанавливаем количество столбцов
-  //       wrapper.style.setProperty('--columns', columns);
-
-  //       // Устанавливаем стили из styleConfig
-  //       const styles = model.getStyle() || {};
-  //       wrapper.style.setProperty('--width', styles.width || 'auto');
-  //       wrapper.style.setProperty('--min-width', styles['min-width'] || '50%');
-  //       wrapper.style.setProperty('--max-width', styles['max-width'] || '752px');
-  //       wrapper.style.setProperty('--height', styles.height || 'auto');
-  //       wrapper.style.setProperty('--min-height', styles['min-height'] || 'auto');
-  //       wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
-  //       wrapper.style.setProperty('--bg-color', styles['background-color'] || '#f7fafc');
-  //       wrapper.style.setProperty('--border-color', styles['border-color'] || '#e2e8f0');
-  //       wrapper.style.setProperty('--border-width', styles['border-width'] || '1px');
-
-  //       // Очищаем существующие компоненты
-  //       model.components().reset();
-
-  //       // Добавляем карточки как компоненты
-  //       cardsData.forEach((card, index) => {
-  //         model.append({
-  //           type: 'panel-card',
-  //           attributes: { class: 'panel-card', 'data-card-index': index },
-  //           components: [
-  //             {
-  //               tagName: 'img',
-  //               attributes: {
-  //                 src: card.image || 'https://via.placeholder.com/150',
-  //                 alt: card.title || 'Product ' + (index + 1)
-  //               },
-  //               droppable: true,
-  //               draggable: false
-  //             },
-  //             {
-  //               tagName: 'h3',
-  //               content: card.title || 'Product ' + (index + 1),
-  //               droppable: true,
-  //               draggable: false
-  //             },
-  //             {
-  //               tagName: 'p',
-  //               content: card.description || 'Description',
-  //               droppable: true,
-  //               draggable: false
-  //             }
-  //           ]
-  //         });
-  //       });
-
-  //       // Сохраняем изменения в DOM в трейт cards
-  //       editor.off('component:add component:remove component:update');
-  //       editor.on('component:add component:remove component:update', (component) => {
-  //         if (component.closest('.panel-wrapper')) {
-  //           const updatedCards = [];
-  //           wrapper.querySelectorAll('.panel-card').forEach((cardEl, i) => {
-  //             const imgEl = cardEl.querySelector('img');
-  //             const h3El = cardEl.querySelector('h3');
-  //             const pEl = cardEl.querySelector('p');
-  //             updatedCards.push({
-  //               image: imgEl?.src || 'https://via.placeholder.com/150',
-  //               title: h3El?.textContent || 'Product ' + (i + 1),
-  //               description: pEl?.textContent || 'Description'
-  //             });
-  //           });
-  //           if (cardsTrait) {
-  //             cardsTrait.setValue(JSON.stringify(updatedCards));
-  //             console.log('Cards data updated:', updatedCards);
-  //           }
-  //         }
-  //       });
-
-  //       // Ограничиваем количество карточек
-  //       if (cardsData.length > 20) {
-  //         cardsData = cardsData.slice(0, 20);
-  //         if (cardsTrait) {
-  //           cardsTrait.setValue(JSON.stringify(cardsData));
-  //           editor.Modal.open({ title: 'Warning', content: 'Maximum 20 cards allowed.' });
-  //         }
-  //       }
-
-  //       console.log('Panel updated:', { cardsData, columns });
-  //     } catch (e) {
-  //       console.error('Error updating panel:', e);
-  //     }
-  //   }
-
-  //   // Команда для добавления карточки
-  //   editor.Commands.add('add-panel-card', {
-  //     run: (editor, sender, options = {}) => {
-  //       console.log('add-panel-card command triggered');
-  //       const component = options.component || editor.getSelected();
-  //       if (!component || component.get('type') !== 'panel') {
-  //         editor.Modal.open({ title: 'Error', content: 'Please select a Panel component.' });
-  //         return;
-  //       }
-  //       const cardsTrait = component.getTrait('cards');
-  //       if (!cardsTrait) {
-  //         editor.Modal.open({ title: 'Error', content: 'Cards trait not found.' });
-  //         return;
-  //       }
-  //       try {
-  //         let cards = JSON.parse(cardsTrait.getValue() || '[]');
-  //         if (cards.length >= 20) {
-  //           editor.Modal.open({ title: 'Error', content: 'Maximum 20 cards allowed.' });
-  //           return;
-  //         }
-  //         cards.push({
-  //           title: 'Product ' + (cards.length + 1),
-  //           description: 'Description',
-  //           image: 'https://via.placeholder.com/150'
-  //         });
-  //         cardsTrait.setValue(JSON.stringify(cards));
-  //         console.log('Card added:', cards);
-  //         updatePanel(component, editor);
-  //         editor.Modal.open({ title: 'Success', content: 'Card ' + cards.length + ' added!' });
-  //       } catch (e) {
-  //         console.error('Error adding card:', e);
-  //         editor.Modal.open({ title: 'Error', content: 'Failed to add card.' });
-  //       }
-  //     }
-  //   });
-
-  //   // Команда для удаления последней карточки
-  //   editor.Commands.add('remove-last-panel-card', {
-  //     run: (editor, sender, options = {}) => {
-  //       console.log('remove-last-panel-card command triggered');
-  //       const component = options.component || editor.getSelected();
-  //       if (!component || component.get('type') !== 'panel') {
-  //         editor.Modal.open({ title: 'Error', content: 'Please select a Panel component.' });
-  //         return;
-  //       }
-  //       const cardsTrait = component.getTrait('cards');
-  //       if (!cardsTrait) {
-  //         editor.Modal.open({ title: 'Error', content: 'Cards trait not found.' });
-  //         return;
-  //       }
-  //       try {
-  //         let cards = JSON.parse(cardsTrait.getValue() || '[]');
-  //         if (cards.length <= 1) {
-  //           editor.Modal.open({ title: 'Error', content: 'At least one card must remain.' });
-  //           return;
-  //         }
-  //         cards.pop();
-  //         cardsTrait.setValue(JSON.stringify(cards));
-  //         console.log('Last card removed:', cards);
-  //         updatePanel(component, editor);
-  //         editor.Modal.open({ title: 'Success', content: 'Last card removed successfully!' });
-  //       } catch (e) {
-  //         console.error('Error removing card:', e);
-  //         editor.Modal.open({ title: 'Error', content: 'Failed to remove card.' });
-  //       }
-  //     }
-  //   });
-
-  //   // Перехватываем изменение трейтов
-  //   editor.on('trait:change', (trait) => {
-  //     if (trait.getName() === 'cards' || trait.getName() === 'columns') {
-  //       updatePanel(model, editor);
-  //       console.log('Trait updated:', trait.getName());
-  //     }
-  //   });
-
-  //   if (model && model.getEl()) {
-  //     console.log('Initial updatePanel call');
-  //     updatePanel(model, editor);
-  //   }
-  //   model.on('change', () => {
-  //     console.log('Model changed:', model.changed);
-  //     updatePanel(model, editor);
-  //   });
-  // `,
-  //     styleConfig: { sectors: [] }
-  //   },
   {
     id: 'drawer',
     type: 'drawer',
@@ -16601,9 +16340,10 @@ model.on('load', () => {
       ]
     },
     block: true,
-    icon: `<svg width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M4.5 8.443C4.29913 8.63027 4.06315 8.77591 3.8057 8.87151C3.54825 8.96711 3.27442 9.01078 3 9V8C3.74 8 3.948 7.583 4 7.429V4.569C3.952 4.426 3.749 4 3 4V3C3.27442 2.98922 3.54825 3.03289 3.8057 3.12849C4.06315 3.22409 4.29913 3.36973 4.5 3.557C4.70087 3.36973 4.93685 3.22409 5.1943 3.12849C5.45175 3.03289 5.72558 2.98922 6 3V4C5.26 4 5.052 4.417 5 4.571V7.431C5.048 7.574 5.251 8 6 8V9C5.72558 9.01078 5.45175 8.96711 5.1943 8.87151C4.93685 8.77591 4.70087 8.63027 4.5 8.443ZM22 1.5V16.5C21.9995 16.8977 21.8413 17.2789 21.5601 17.5601C21.2789 17.8413 20.8977 17.9995 20.5 18H1.5C1.10234 17.9995 0.721114 17.8413 0.439924 17.5601C0.158734 17.2789 0.000529159 16.8977 0 16.5V1.5C0.000529159 1.10234 0.158734 0.721114 0.439924 0.439924C0.721114 0.158734 1.10234 0.000529159 1.5 0H20.5C20.8977 0.000529159 21.2789 0.158734 21.5601 0.439924C21.8413 0.721114 21.9995 1.10234 22 1.5ZM21 1.5C21 1.36739 20.9473 1.24021 20.8536 1.14645C20.7598 1.05268 20.6326 1 20.5 1H1.5C1.36739 1 1.24021 1.05268 1.14645 1.14645C1.05268 1.24021 1 1.36739 1 1.5V16.5C1 16.6326 1.05268 16.7598 1.14645 16.8536C1.24021 16.9473 1.36739 17 1.5 17H20.5C20.6326 17 20.7598 16.9473 20.8536 16.8536C20.9473 16.7598 21 16.6326 21 16.5V1.5Z" fill="white"/>
-  </svg>`,
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M3 3H21C21.2652 3 21.5196 3.10536 21.7071 3.29289C21.8946 3.48043 22 3.73478 22 4V20C22 20.2652 21.8946 20.5196 21.7071 20.7071C21.5196 20.8946 21.2652 21 21 21H3C2.73478 21 2.48043 20.8946 2.29289 20.7071C2.10536 20.5196 2 20.2652 2 20V4C2 3.73478 2.10536 3.48043 2.29289 3.29289C2.48043 3.10536 2.73478 3 3 3ZM9 5V19H20V5H9Z" fill="white"/>
+  </svg>
+  `,
     traits: [
       {
         id: 'headerText',
