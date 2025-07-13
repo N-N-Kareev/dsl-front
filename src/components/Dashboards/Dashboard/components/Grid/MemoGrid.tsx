@@ -121,7 +121,9 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    dispatch(dashboardActions.clearWidgets());
+    if (dashboardId !== tempDashboard?.sourceId) {
+      dispatch(dashboardActions.clearWidgets());
+    }
   }, [dashboardId]);
 
   useEffect(() => {

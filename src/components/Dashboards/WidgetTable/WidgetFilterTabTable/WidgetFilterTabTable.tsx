@@ -427,6 +427,7 @@ import FilterByValue from "./FilterByValue";
 import FilterByIndex from "./FilterByIndex";
 import { store } from "@/src/store/store";
 import { updateWidgetDraftMappingAction } from "@/src/store/actions/updateWidgetDraftMappingAction";
+import { v4 as uuidv4 } from "uuid";
 
 const WidgetFilterTabTable = ({
   widgetDraftId,
@@ -448,7 +449,11 @@ const WidgetFilterTabTable = ({
   );
 
   const [filterMapping, setFilterMapping] = useState<any>(
-    widgetMapping?.mappings[0] ? widgetMapping?.mappings[0].filters : [],
+    widgetMapping?.mappings[0]
+      ? widgetMapping?.mappings[0].filters.map((item: any, index: number) => ({
+          ...item,
+        }))
+      : [],
   );
 
   console.log("filterMapping", filterMapping);
@@ -469,15 +474,24 @@ const WidgetFilterTabTable = ({
     setActiveFilter(option);
   };
 
-  const onFilterParameterChange = (dashboardParameterDraftId: string) => {
-    setFilterMapping([
-      ...filterMapping,
-      {
-        // draftId: widgetMapping?.mappings[0].draftId,
-        type: "BY_PARAMETER",
-        dashboardParameterDraftId,
-      },
-    ]);
+  const onFilterParameterChange = (
+    dashboardParameterDraftId: string,
+    draftId: string,
+  ) => {
+    setFilterMapping((prev: any) => {
+      // Удаляем старую запись для текущего draftId (селекта)
+      const filtered = prev.filter((fm: any) => fm.draftId !== draftId);
+
+      // Добавляем новую запись
+      return [
+        ...filtered,
+        {
+          draftId,
+          type: "BY_PARAMETER",
+          dashboardParameterDraftId,
+        },
+      ];
+    });
   };
 
   const onFilterValueChange = (compareType: string, value: string) => {

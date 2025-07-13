@@ -1,3 +1,7 @@
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { store } from "@/src/store/store";
+
 export const deleteMappingWidgetDraft = async (
   widgetDraftId: string | undefined,
   widgetMappingDraftId: string | undefined,
@@ -24,6 +28,8 @@ export const deleteMappingWidgetDraft = async (
       if (response.ok) {
         return widgetMappingDraftId;
       } else {
+        const data = await response.json();
+        store.dispatch(openSnackBarAction(SnackType.error, data.message, true));
         return null;
       }
     } catch (e) {

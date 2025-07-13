@@ -7,17 +7,23 @@ import {
 } from "@/src/styles/muiStyledGlobal";
 import { Button } from "@mui/material";
 import { Stack } from "@mui/system";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import KeyContextModal from "../KeyContextModal";
+import { v4 as uuidv4 } from "uuid";
 
 const FilterByParameter = ({
   onFilterParameterChange,
 }: {
-  onFilterParameterChange: (dashboardParameterDraftId: string) => void;
+  onFilterParameterChange: (
+    dashboardParameterDraftId: string,
+    draftId: string,
+  ) => void;
 }) => {
   const [openKeyModal, setOpenKeyModal] = useState(false);
   const [anchorElKey, setAnchorElKey] = useState<null | HTMLElement>(null);
   const [activeParameterName, setActiveParameterName] = useState<string>();
+
+  const idRef = useRef(uuidv4());
 
   return (
     <Stack gap="23px" direction="column">
@@ -59,6 +65,7 @@ const FilterByParameter = ({
       </Stack>
       <KeyContextModal
         openModal={openKeyModal}
+        generateId={idRef.current}
         anchorEl={anchorElKey}
         setOpenModal={setOpenKeyModal}
         onFilterParameterChange={onFilterParameterChange}
