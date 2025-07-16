@@ -2280,6 +2280,19 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         class: 'component-button',
         'data-component-id': 'button'
       },
+      components: [
+        {
+          tagName: 'img',
+          attributes: {
+            class: 'button-icon',
+            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0wIDUuMzMzMzRDMCAyLjM4NzgxIDIuMzg3ODEgMCA1LjMzMzM0IDBDOC4yNzg4NSAwIDEwLjY2NjcgMi4zODc4MSAxMC42NjY3IDUuMzMzMzRDMTAuNjY2NyA4LjI3ODg1IDguMjc4ODUgMTAuNjY2NyA1LjMzMzM0IDEwLjY2NjdDMi4zODc4MSAxMC42NjY3IDAgOC4yNzg4NSAwIDUuMzMzMzRaTTUuMzMzMzQgOS4zMzMzNEMzLjEyNDIgOS4zMzMzNCAxLjMzMzM0IDcuNTQyNDggMS4zMzMzNCA1LjMzMzM0QzEuMzMzMzQgMy4xMjQyIDMuMTI0MiAxLjMzMzM0IDUuMzMzMzQgMS4zMzMzNEM3LjU0MjQ4IDEuMzMzMzQgOS4zMzMzNCAzLjEyNDIgOS4zMzMzNCA1LjMzMzM0QzkuMzMzMzQgNy41NDI0OCA3LjU0MjQ4IDkuMzMzMzQgNS4zMzMzNCA5LjMzMzM0Wk0wIDI0VjEzLjMzMzRIMTAuNjY2N1YyNEgwWk0xLjMzMzM0IDIyLjY2NjZWMTE0LjY2NjZIOS4zMzMzNFYyMi42NjY2SDEuMzMzMzRaTTE0IDEwLjY2NjdMMTE4IDAgMTIgMTAuNjY2N0gyNFoyMS43MjAzIDkuMzMzMzRMMTE4IDIuNzE5NjRMMTE0LjI3OTcgOS4zMzMzNEgyMS43MjAzWk0xNy4zMzM0IDI0VjE5LjMzMzRIMTIuNjY2NlYxOEgxNy4zMzM0VjEzLjMzMzRIMTE4LjY2NjZWMThIMjMuMzMzNFYxOS4zMzM0SDE4LjY2NjZWMjRIMTI3LjMzMzRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=',
+            style: 'display: inline-block;'
+          },
+          droppable: false,
+          editable: false,
+          selectable: false
+        }
+      ],
       droppable: false,
       editable: true,
       selectable: true
@@ -2303,7 +2316,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               name: 'Gap',
               property: 'gap',
               type: 'number',
-              default: '10px',
+              default: '6px',
               units: ['px', '%', 'auto', 'vw']
             },
             {
@@ -2406,34 +2419,162 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             value: 'column'
           }
         ]
+      },
+      {
+        id: 'select-icon',
+        name: 'selectIcon',
+        label: 'Select Icon',
+        type: 'select-icon',
+        changeProp: true,
+        value:
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0wIDUuMzMzMzRDMCAyLjM4NzgxIDIuMzg3ODEgMCA1LjMzMzM0IDBDOC4yNzg4NSAwIDEwLjY2NjcgMi4zODc4MSAxMC42NjY3IDUuMzMzMzRDMTAuNjY2NyA4LjI3ODg1IDguMjc4ODUgMTAuNjY2NyA1LjMzMzM0IDEwLjY2NjdDMi4zODc4MSAxMC42NjY3IDAgOC4yNzg4NSAwIDUuMzMzMzRaTTUuMzMzMzQgOS4zMzMzNEMzLjEyNDIgOS4zMzMzNCAxLjMzMzM0IDcuNTQyNDggMS4zMzMzNCA1LjMzMzM0QzEuMzMzMzQgMy4xMjQyIDMuMTI0MiAxLjMzMzM0IDUuMzMzMzQgMS4zMzMzNEM3LjU0MjQ4IDEuMzMzMzQgOS4zMzMzNCAzLjEyNDIgOS4zMzMzNCA1LjMzMzM0QzkuMzMzMzQgNy41NDI0OCA3LjU0MjQ4IDkuMzMzMzQgNS4zMzMzNCA5LjMzMzM0Wk0wIDI0VjEzLjMzMzRIMTAuNjY2N1YyNEgwWk0xLjMzMzM0IDIyLjY2NjZWMTE0LjY2NjZIOS4zMzMzNFYyMi42NjY2SDEuMzMzMzRaTTE0IDEwLjY2NjdMMTE4IDAgMTIgMTAuNjY2N0gyNFoyMS43MjAzIDkuMzMzMzRMMTE4IDIuNzE5NjRMMTE0LjI3OTcgOS4zMzMzNEgyMS43MjAzWk0xNy4zMzM0IDI0VjE5LjMzMzRIMTIuNjY2NlYxOEgxNy4zMzM0VjEzLjMzMzRIMTE4LjY2NjZWMThIMjMuMzMzNFYxOS4zMzM0SDE4LjY2NjZWMjRIMTI3LjMzMzRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4='
+      },
+      {
+        id: 'button-position',
+        name: 'buttonPosition',
+        label: 'Button Position',
+        type: 'select',
+        changeProp: true,
+        value: 'left',
+        options: [
+          {
+            id: 'left',
+            name: 'Icon Left',
+            value: 'left'
+          },
+          {
+            id: 'right',
+            name: 'Icon Right',
+            value: 'right'
+          }
+        ]
       }
     ],
     styles: `
-      .component-button {
-        padding: 8px 16px;
-        border: 1px solid #4170FF;
-        display: flex;
-        text-align:center;
-        justify-content: center;
-        align-items: center;
-        flex-direction: var(--flex-direction, row);
-        align-self: var(--button-align, flex-start);
-        border-radius:6px;
-        background-color: var(--background-color, #4170FF);
-        border-color: var(--active-border-color, #4170FF);
-        color: var(--color, #ffffff);
-        cursor: pointer;
-        transition: background-color 0.2s;
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+    .component-button {
+      padding: 8px 16px;
+      border: 1px solid var(--border-color, #4170FF);
+      display: flex;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      flex-direction: var(--flex-direction, row);
+      align-self: var(--button-align, flex-start);
+      border-radius: 6px;
+      background-color: var(--background-color, #4170FF);
+      border-color: var(--active-border-color, #4170FF);
+      color: var(--color, #ffffff);
+      cursor: pointer;
+      transition: background-color 0.2s;
+      gap: var(--gap, 10px);
+      font-family: 'Montserrat', sans-serif;
+    }
+    .component-button:hover {
+      background-color: #1d4ed8;
+    }
+    .button-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      display: var(--icon-display, inline-block);
+      order: var(--icon-order, 0);
+    }
+  `,
+    script: `
+    function updateButton(model) {
+      console.log('updateButton called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or button element');
+        return;
       }
-      .component-button:hover {
-        background-color: #1d4ed8;
+      const buttonEl = model.getEl();
+      const traits = model.getTraits();
+      try {
+        // Обновление текста кнопки
+        const textTrait = traits.find(t => t.getName() === 'text');
+        if (textTrait) {
+          const textNode = Array.from(buttonEl.childNodes).find(node => node.nodeType === Node.TEXT_NODE);
+          if (textNode) {
+            textNode.textContent = textTrait.getValue() || 'Enter text';
+          } else {
+            buttonEl.appendChild(document.createTextNode(textTrait.getValue() || 'Enter text'));
+          }
+          console.log('Text updated:', textTrait.getValue());
+        }
+        // Обновление иконки
+        const iconEl = buttonEl.querySelector('.button-icon');
+        const selectIconTrait = traits.find(t => t.getName() === 'selectIcon');
+        if (iconEl && selectIconTrait) {
+          const iconSrc = selectIconTrait.getValue();
+          console.log('Icon trait value:', iconSrc);
+          if (iconSrc && typeof iconSrc === 'string' && iconSrc.startsWith('data:image')) {
+            iconEl.src = iconSrc;
+            iconEl.style.setProperty('--icon-display', 'inline-block');
+            console.log('Icon updated, src:', iconSrc);
+          } else {
+            iconEl.style.setProperty('--icon-display', 'none');
+            console.log('Icon hidden: invalid or empty src');
+          }
+        } else {
+          console.warn('Icon element or selectIcon trait not found');
+        }
+        // Обновление позиции иконки
+        const positionTrait = traits.find(t => t.getName() === 'buttonPosition');
+        if (iconEl && positionTrait) {
+          const position = positionTrait.getValue() || 'left';
+          iconEl.style.setProperty('--icon-order', position === 'left' ? '0' : '1');
+          console.log('Icon position updated:', position);
+        }
+        // Обновление стилей
+        const styles = model.getStyle() || {};
+        const defaultStyles = {
+          'border-color': '#2563eb',
+          'background-color': '#4170FF',
+          'color': '#FFFFFF',
+          'font-size': '16px',
+          'gap': '10px',
+          'flex-direction': 'row'
+        };
+        Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+          const value = styles[prop] || fallback;
+          buttonEl.style.setProperty('--' + prop, value);
+        });
+        // Обновление flex-direction из трейта axis
+        const axisTrait = traits.find(t => t.getName() === 'axis');
+        if (axisTrait) {
+          buttonEl.style.setProperty('--flex-direction', axisTrait.getValue() || 'row');
+          console.log('Axis updated:', axisTrait.getValue());
+        }
+      } catch (e) {
+        console.error('Error updating button:', e);
       }
-    `,
+    }
+
+    if (model && model.getEl()) {
+      updateButton(model);
+    }
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateButton(model);
+    });
+    model.on('change:style', () => {
+      console.log('Style changed');
+      updateButton(model);
+    });
+    model.on('change:traits', () => {
+      console.log('Traits changed');
+      updateButton(model);
+    });
+    model.on('load', () => {
+      console.log('Model loaded');
+      updateButton(model);
+    });
+  `,
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
-</svg>
-`
+</svg>`
   },
   //Choice Chips
   {
