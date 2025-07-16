@@ -35,7 +35,7 @@ const sidebarItems: Omit<ElementType, "x" | "y">[] = [
   },
 ];
 
-export const Sidebar = () => {
+export const ComponentsSidebar = () => {
   return (
     <div className="w-40 p-4 border-r border-gray-700 bg-gray-900 text-white">
       <TypographyMontserrat400 textAlign="center">

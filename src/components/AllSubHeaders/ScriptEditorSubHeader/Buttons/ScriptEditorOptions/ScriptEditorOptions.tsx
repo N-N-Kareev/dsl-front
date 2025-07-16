@@ -237,6 +237,16 @@ const ScriptEditorSelect = ({
             Create Widget
           </TypographyMontserrat500>
         </OptionsMenuItem>
+        <OptionsMenuItem
+          onClick={() => {
+            router.push("/script_wizard");
+          }}
+        >
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+            Create Script Wizard
+          </TypographyMontserrat500>
+          <InfoIcon />
+        </OptionsMenuItem>
       </Menu>
     </Box>
   );
