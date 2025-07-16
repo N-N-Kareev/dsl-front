@@ -61,6 +61,7 @@ interface BaseTrait {
   name: string;
   label: string;
   changeProp?: boolean;
+  placeholder?: string;
 }
 
 interface TextTrait extends BaseTrait {
@@ -129,19 +130,23 @@ export interface ComponentContent {
   editable?: boolean;
   selectable?: boolean;
   resizable?: {
-    tl?: boolean; // Top-left corner
-    tc?: boolean; // Top-center
-    tr?: boolean; // Top-right
-    cl?: boolean; // Center-left
-    cr?: boolean; // Center-right
-    bl?: boolean; // Bottom-left
-    bc?: boolean; // Bottom-center
-    br?: boolean; // Bottom-right
-    minDim?: number; // Минимальная ширина/высота
-    maxDim?: number; // Максимальная ширина/высота
+    tl?: boolean;
+    tc?: boolean;
+    tr?: boolean;
+    cl?: boolean;
+    cr?: boolean;
+    bl?: boolean;
+    bc?: boolean;
+    br?: boolean;
+    minDim?: number;
+    maxDim?: number;
     updateTarget?: (
       el: HTMLElement,
-      rect: { width: number; height: number },
+      rect: {
+        h: string;
+        width: number;
+        height: number;
+      },
       options: any
     ) => void;
   };
@@ -165,19 +170,15 @@ export interface ComponentConfig {
   attributes?: Record<string, string>;
 }
 
-// Type guard to check if content is ComponentContent
 export function isComponentContent(
   content: unknown
 ): content is ComponentContent {
-  // Проверяем, что content существует и является объектом
   if (!content || typeof content !== 'object') {
     return false;
   }
 
-  // Приводим content к объекту для безопасного доступа к свойствам
   const obj = content as Record<string, unknown>;
 
-  // Проверяем наличие tagName (должно быть строкой) или components (должно быть массивом)
   return (
     (typeof obj.tagName === 'string' && obj.tagName !== '') ||
     (Array.isArray(obj.components) &&
@@ -185,8 +186,302 @@ export function isComponentContent(
   );
 }
 
-// Компоненты
 export const components: ComponentConfig[] = [
+  {
+    id: 'calendar',
+    type: 'calendar',
+    label: 'Calendar',
+    category: 'Data Visualization',
+    content: {
+      tagName: 'div',
+      attributes: {
+        class: 'calendar-container w-full',
+        'data-component-id': 'calendar'
+      },
+      components: [
+        {
+          tagName: 'input',
+          attributes: {
+            class: 'calendar-input',
+            type: 'date'
+          }
+        },
+        {
+          tagName: 'div',
+          attributes: {
+            class: 'calendar-info'
+          },
+          content:
+            'Selected: <span class="selected-date"></span><br>Today: <span class="current-date"></span>'
+        }
+      ],
+      droppable: false,
+      editable: true,
+      selectable: true
+    },
+    block: true,
+    icon: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1" y="4" width="24" height="20" rx="2" stroke="white" stroke-width="1.5"/>
+    <path d="M1 10H25" stroke="white" stroke-width="1.5"/>
+    <path d="M7 2V6M19 2V6" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="5" y="12" width="3" height="3" fill="white"/>
+    <rect x="10" y="12" width="3" height="3" fill="white"/>
+    <rect x="15" y="12" width="3" height="3" fill="white"/>
+  </svg>`,
+    traits: [
+      {
+        id: 'calendar-type',
+        name: 'calendar-type',
+        label: 'Calendar Type',
+        type: 'select',
+        changeProp: true,
+        options: [
+          { id: 'normal', name: 'Normal', value: 'normal' },
+          { id: 'with-time', name: 'With Time', value: 'with-time' },
+          { id: 'time', name: 'Time', value: 'time' }
+        ],
+        value: 'normal'
+      },
+      {
+        id: 'value',
+        name: 'value',
+        label: 'Value',
+        type: 'text',
+        changeProp: true,
+        value: ''
+      },
+      {
+        id: 'selected-day-bg',
+        name: 'selected-day-bg',
+        label: 'Selected Day Background',
+        type: 'color',
+        changeProp: true,
+        value: '#4170FF80'
+      },
+      {
+        id: 'current-day-bg',
+        name: 'current-day-bg',
+        label: 'Current Day Background',
+        type: 'color',
+        changeProp: true,
+        value: '#2d374880'
+      }
+    ],
+    styles: `
+    .calendar-container {
+      background-color: #2d3748;
+      border: 1px solid #4a5568;
+      border-radius: 4px;
+      padding: 16px;
+      box-sizing: border-box;
+      max-width: 100vw;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .calendar-input {
+      background-color: #2d3748;
+      border: 1px solid #4a5568;
+      border-radius: 4px;
+      color: #ffffff;
+      padding: 8px;
+      font-size: 14px;
+      width: 100%;
+      max-width: 300px;
+    }
+    .calendar-input:focus {
+      outline: none;
+      border-color: #4170FF;
+    }
+    .calendar-info {
+      font-size: 12px;
+      color: #ffffff;
+    }
+    .selected-date {
+      background-color: #4170FF80;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .current-date {
+      background-color: #2d374880;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+  `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'styles',
+          name: 'Styles',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#2d3748'
+            },
+            {
+              id: 'selected-day-bg',
+              name: 'Selected Day Background',
+              property: 'selected-day-bg',
+              type: 'color',
+              default: '#4170FF80'
+            },
+            {
+              id: 'current-day-bg',
+              name: 'Current Day Background',
+              property: 'current-day-bg',
+              type: 'color',
+              default: '#2d374880'
+            }
+          ]
+        },
+        {
+          id: 'dimensions',
+          name: 'Dimensions',
+          open: false,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              units: ['px', 'vw'],
+              default: '100%'
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              units: ['px', 'vw'],
+              default: 800
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px', 'vw'],
+              default: 300
+            }
+          ]
+        }
+      ]
+    },
+    script: `
+    function validateDateTime(value, calendarType) {
+      if (!value) return null;
+      try {
+        if (calendarType === 'normal') {
+          // Expect YYYY-MM-DD
+          if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+            const date = new Date(value);
+            return isNaN(date.getTime()) ? null : value;
+          }
+        } else if (calendarType === 'with-time') {
+          // Expect YYYY-MM-DDTHH:mm
+          if (/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)) {
+            const date = new Date(value);
+            return isNaN(date.getTime()) ? null : value;
+          }
+        } else if (calendarType === 'time') {
+          // Expect HH:mm
+          if (/^\\d{2}:\\d{2}$/.test(value)) {
+            return value;
+          }
+        }
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateCalendar(model) {
+      const container = this;
+      const input = container.querySelector('.calendar-input');
+      const selectedDateSpan = container.querySelector('.selected-date');
+      const currentDateSpan = container.querySelector('.current-date');
+      const traits = model.getTraits();
+      const calendarTypeTrait = traits.find(t => t.getName() === 'calendar-type');
+      const valueTrait = traits.find(t => t.getName() === 'value');
+      const selectedDayBgTrait = traits.find(t => t.getName() === 'selected-day-bg');
+      const currentDayBgTrait = traits.find(t => t.getName() === 'current-day-bg');
+      const calendarType = calendarTypeTrait ? calendarTypeTrait.getValue() : 'normal';
+      let selectedValue = valueTrait ? valueTrait.getValue() : '';
+      const selectedDayBg = selectedDayBgTrait ? selectedDayBgTrait.getValue() : '#4170FF80';
+      const currentDayBg = currentDayBgTrait ? currentDayBgTrait.getValue() : '#2d374880';
+
+      // Update input type based on calendarType
+      input.type = calendarType === 'normal' ? 'date' :
+                   calendarType === 'with-time' ? 'datetime-local' :
+                   'time';
+
+      // Update CSS variables for selected and current day background
+      const styleId = 'calendar-styles-' + model.getId();
+      const styleElement = document.getElementById(styleId) || document.createElement('style');
+      styleElement.id = styleId;
+      styleElement.innerHTML = \`
+        .calendar-container[data-component-id="calendar"] .selected-date {
+          background-color: \${selectedDayBg};
+        }
+        .calendar-container[data-component-id="calendar"] .current-date {
+          background-color: \${currentDayBg};
+        }
+      \`;
+      document.head.appendChild(styleElement);
+
+      // Validate and set default value if invalid or empty
+      selectedValue = validateDateTime(selectedValue, calendarType);
+      if (!selectedValue) {
+        const today = new Date();
+        selectedValue = calendarType === 'time' ? '12:00' :
+                        calendarType === 'with-time' ? today.toISOString().slice(0, 16) :
+                        today.toISOString().slice(0, 10);
+        if (valueTrait) {
+          valueTrait.setValue(selectedValue);
+        }
+      }
+
+      // Set input value
+      input.value = calendarType === 'time' ? selectedValue :
+                    calendarType === 'with-time' ? selectedValue :
+                    selectedValue;
+
+      // Update displayed values
+      selectedDateSpan.textContent = selectedValue || 'None';
+      currentDateSpan.textContent = calendarType === 'time' ? new Date().toTimeString().slice(0, 5) :
+                                   calendarType === 'with-time' ? new Date().toISOString().slice(0, 16) :
+                                   new Date().toISOString().slice(0, 10);
+
+      // Handle input change
+      input.onchange = function() {
+        const newValue = input.value;
+        if (validateDateTime(newValue, calendarType)) {
+          if (valueTrait) {
+            valueTrait.setValue(newValue);
+          }
+          selectedDateSpan.textContent = newValue;
+          model.trigger('change');
+        } else {
+          editor.Modal.open({ title: 'Error', content: 'Invalid date/time format.' });
+        }
+      };
+    }
+
+    if (model && typeof editor !== 'undefined') {
+      model.on('change', () => {
+        updateCalendar.call(model.getEl(), model);
+      });
+      model.on('change:traits', () => {
+        updateCalendar.call(model.getEl(), model);
+      });
+    }
+  `
+  },
   {
     id: 'container',
     type: 'container',
@@ -337,7 +632,6 @@ export const components: ComponentConfig[] = [
                   el.style.height = rect.h + 'px';
                   console.log(`Section-content resized to height: ${rect.h}px`);
 
-                  // Получаем родительский компонент (section-wrapper)
                   const parentModel = component?.closest?.(
                     (c) => c.get('type') === 'section'
                   );
@@ -1986,6 +2280,19 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         class: 'component-button',
         'data-component-id': 'button'
       },
+      components: [
+        {
+          tagName: 'img',
+          attributes: {
+            class: 'button-icon',
+            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0wIDUuMzMzMzRDMCAyLjM4NzgxIDIuMzg3ODEgMCA1LjMzMzM0IDBDOC4yNzg4NSAwIDEwLjY2NjcgMi4zODc4MSAxMC42NjY3IDUuMzMzMzRDMTAuNjY2NyA4LjI3ODg1IDguMjc4ODUgMTAuNjY2NyA1LjMzMzM0IDEwLjY2NjdDMi4zODc4MSAxMC42NjY3IDAgOC4yNzg4NSAwIDUuMzMzMzRaTTUuMzMzMzQgOS4zMzMzNEMzLjEyNDIgOS4zMzMzNCAxLjMzMzM0IDcuNTQyNDggMS4zMzMzNCA1LjMzMzM0QzEuMzMzMzQgMy4xMjQyIDMuMTI0MiAxLjMzMzM0IDUuMzMzMzQgMS4zMzMzNEM3LjU0MjQ4IDEuMzMzMzQgOS4zMzMzNCAzLjEyNDIgOS4zMzMzNCA1LjMzMzM0QzkuMzMzMzQgNy41NDI0OCA3LjU0MjQ4IDkuMzMzMzQgNS4zMzMzNCA5LjMzMzM0Wk0wIDI0VjEzLjMzMzRIMTAuNjY2N1YyNEgwWk0xLjMzMzM0IDIyLjY2NjZWMTE0LjY2NjZIOS4zMzMzNFYyMi42NjY2SDEuMzMzMzRaTTE0IDEwLjY2NjdMMTE4IDAgMTIgMTAuNjY2N0gyNFoyMS43MjAzIDkuMzMzMzRMMTE4IDIuNzE5NjRMMTE0LjI3OTcgOS4zMzMzNEgyMS43MjAzWk0xNy4zMzM0IDI0VjE5LjMzMzRIMTIuNjY2NlYxOEgxNy4zMzM0VjEzLjMzMzRIMTE4LjY2NjZWMThIMjMuMzMzNFYxOS4zMzM0SDE4LjY2NjZWMjRIMTI3LjMzMzRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4=',
+            style: 'display: inline-block;'
+          },
+          droppable: false,
+          editable: false,
+          selectable: false
+        }
+      ],
       droppable: false,
       editable: true,
       selectable: true
@@ -2009,7 +2316,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               name: 'Gap',
               property: 'gap',
               type: 'number',
-              default: '10px',
+              default: '6px',
               units: ['px', '%', 'auto', 'vw']
             },
             {
@@ -2112,34 +2419,162 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             value: 'column'
           }
         ]
+      },
+      {
+        id: 'select-icon',
+        name: 'selectIcon',
+        label: 'Select Icon',
+        type: 'select-icon',
+        changeProp: true,
+        value:
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0wIDUuMzMzMzRDMCAyLjM4NzgxIDIuMzg3ODEgMCA1LjMzMzM0IDBDOC4yNzg4NSAwIDEwLjY2NjcgMi4zODc4MSAxMC42NjY3IDUuMzMzMzRDMTAuNjY2NyA4LjI3ODg1IDguMjc4ODUgMTAuNjY2NyA1LjMzMzM0IDEwLjY2NjdDMi4zODc4MSAxMC42NjY3IDAgOC4yNzg4NSAwIDUuMzMzMzRaTTUuMzMzMzQgOS4zMzMzNEMzLjEyNDIgOS4zMzMzNCAxLjMzMzM0IDcuNTQyNDggMS4zMzMzNCA1LjMzMzM0QzEuMzMzMzQgMy4xMjQyIDMuMTI0MiAxLjMzMzM0IDUuMzMzMzQgMS4zMzMzNEM3LjU0MjQ4IDEuMzMzMzQgOS4zMzMzNCAzLjEyNDIgOS4zMzMzNCA1LjMzMzM0QzkuMzMzMzQgNy41NDI0OCA3LjU0MjQ4IDkuMzMzMzQgNS4zMzMzNCA5LjMzMzM0Wk0wIDI0VjEzLjMzMzRIMTAuNjY2N1YyNEgwWk0xLjMzMzM0IDIyLjY2NjZWMTE0LjY2NjZIOS4zMzMzNFYyMi42NjY2SDEuMzMzMzRaTTE0IDEwLjY2NjdMMTE4IDAgMTIgMTAuNjY2N0gyNFoyMS43MjAzIDkuMzMzMzRMMTE4IDIuNzE5NjRMMTE0LjI3OTcgOS4zMzMzNEgyMS43MjAzWk0xNy4zMzM0IDI0VjE5LjMzMzRIMTIuNjY2NlYxOEgxNy4zMzM0VjEzLjMzMzRIMTE4LjY2NjZWMThIMjMuMzMzNFYxOS4zMzM0SDE4LjY2NjZWMjRIMTI3LjMzMzRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4='
+      },
+      {
+        id: 'button-position',
+        name: 'buttonPosition',
+        label: 'Button Position',
+        type: 'select',
+        changeProp: true,
+        value: 'left',
+        options: [
+          {
+            id: 'left',
+            name: 'Icon Left',
+            value: 'left'
+          },
+          {
+            id: 'right',
+            name: 'Icon Right',
+            value: 'right'
+          }
+        ]
       }
     ],
     styles: `
-      .component-button {
-        padding: 8px 16px;
-        border: 1px solid #4170FF;
-        display: flex;
-        text-align:center;
-        justify-content: center;
-        align-items: center;
-        flex-direction: var(--flex-direction, row);
-        align-self: var(--button-align, flex-start);
-        border-radius:6px;
-        background-color: var(--background-color, #4170FF);
-        border-color: var(--active-border-color, #4170FF);
-        color: var(--color, #ffffff);
-        cursor: pointer;
-        transition: background-color 0.2s;
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+    .component-button {
+      padding: 8px 16px;
+      border: 1px solid var(--border-color, #4170FF);
+      display: flex;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      flex-direction: var(--flex-direction, row);
+      align-self: var(--button-align, flex-start);
+      border-radius: 6px;
+      background-color: var(--background-color, #4170FF);
+      border-color: var(--active-border-color, #4170FF);
+      color: var(--color, #ffffff);
+      cursor: pointer;
+      transition: background-color 0.2s;
+      gap: var(--gap, 10px);
+      font-family: 'Montserrat', sans-serif;
+    }
+    .component-button:hover {
+      background-color: #1d4ed8;
+    }
+    .button-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      display: var(--icon-display, inline-block);
+      order: var(--icon-order, 0);
+    }
+  `,
+    script: `
+    function updateButton(model) {
+      console.log('updateButton called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or button element');
+        return;
       }
-      .component-button:hover {
-        background-color: #1d4ed8;
+      const buttonEl = model.getEl();
+      const traits = model.getTraits();
+      try {
+        // Обновление текста кнопки
+        const textTrait = traits.find(t => t.getName() === 'text');
+        if (textTrait) {
+          const textNode = Array.from(buttonEl.childNodes).find(node => node.nodeType === Node.TEXT_NODE);
+          if (textNode) {
+            textNode.textContent = textTrait.getValue() || 'Enter text';
+          } else {
+            buttonEl.appendChild(document.createTextNode(textTrait.getValue() || 'Enter text'));
+          }
+          console.log('Text updated:', textTrait.getValue());
+        }
+        // Обновление иконки
+        const iconEl = buttonEl.querySelector('.button-icon');
+        const selectIconTrait = traits.find(t => t.getName() === 'selectIcon');
+        if (iconEl && selectIconTrait) {
+          const iconSrc = selectIconTrait.getValue();
+          console.log('Icon trait value:', iconSrc);
+          if (iconSrc && typeof iconSrc === 'string' && iconSrc.startsWith('data:image')) {
+            iconEl.src = iconSrc;
+            iconEl.style.setProperty('--icon-display', 'inline-block');
+            console.log('Icon updated, src:', iconSrc);
+          } else {
+            iconEl.style.setProperty('--icon-display', 'none');
+            console.log('Icon hidden: invalid or empty src');
+          }
+        } else {
+          console.warn('Icon element or selectIcon trait not found');
+        }
+        // Обновление позиции иконки
+        const positionTrait = traits.find(t => t.getName() === 'buttonPosition');
+        if (iconEl && positionTrait) {
+          const position = positionTrait.getValue() || 'left';
+          iconEl.style.setProperty('--icon-order', position === 'left' ? '0' : '1');
+          console.log('Icon position updated:', position);
+        }
+        // Обновление стилей
+        const styles = model.getStyle() || {};
+        const defaultStyles = {
+          'border-color': '#2563eb',
+          'background-color': '#4170FF',
+          'color': '#FFFFFF',
+          'font-size': '16px',
+          'gap': '10px',
+          'flex-direction': 'row'
+        };
+        Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+          const value = styles[prop] || fallback;
+          buttonEl.style.setProperty('--' + prop, value);
+        });
+        // Обновление flex-direction из трейта axis
+        const axisTrait = traits.find(t => t.getName() === 'axis');
+        if (axisTrait) {
+          buttonEl.style.setProperty('--flex-direction', axisTrait.getValue() || 'row');
+          console.log('Axis updated:', axisTrait.getValue());
+        }
+      } catch (e) {
+        console.error('Error updating button:', e);
       }
-    `,
+    }
+
+    if (model && model.getEl()) {
+      updateButton(model);
+    }
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateButton(model);
+    });
+    model.on('change:style', () => {
+      console.log('Style changed');
+      updateButton(model);
+    });
+    model.on('change:traits', () => {
+      console.log('Traits changed');
+      updateButton(model);
+    });
+    model.on('load', () => {
+      console.log('Model loaded');
+      updateButton(model);
+    });
+  `,
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
-</svg>
-`
+</svg>`
   },
   //Choice Chips
   {
@@ -10087,7 +10522,8 @@ model.on('load', () => {
             step: '1'
           },
           draggable: false,
-          droppable: false
+          droppable: false,
+          selectable: false
         },
         {
           tagName: 'div',
@@ -10161,14 +10597,6 @@ model.on('load', () => {
         min: 0.1
       },
       {
-        id: 'value',
-        name: 'value',
-        label: 'Default value',
-        type: 'number',
-        changeProp: true,
-        value: 50
-      },
-      {
         id: 'type',
         name: 'type',
         label: 'Type',
@@ -10220,7 +10648,7 @@ model.on('load', () => {
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: var(--thumb-color) !important;
+      background: #FFFFFF !important;
       cursor: pointer;
       border: 2px solid #fff;
       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
@@ -12033,7 +12461,7 @@ model.on('load', () => {
   {
     id: 'iframe',
     type: 'iframe',
-    label: 'iFrame',
+    label: 'Iframe',
     category: 'Media',
     content: {
       tagName: 'iframe',
@@ -12041,13 +12469,9 @@ model.on('load', () => {
         class: 'iframe-content',
         src: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
         frameborder: '0',
-        allowfullscreen: 'true'
+        allowfullscreen: true
       }
     },
-    block: true,
-    icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M16.0006 6.9997C18.2101 6.9997 20.0013 8.7909 20.0013 11.0003C20.0013 12.0154 19.6232 12.9422 19.0003 13.6475L19.0002 18.2484C19.0002 18.8192 18.3957 19.1678 17.9101 18.9173L17.8206 18.8632L16.0003 17.5909L14.1806 18.8632C13.7127 19.1901 13.0807 18.8943 13.008 18.3527L13.0011 18.2484L13.0001 13.6465C12.3777 12.9413 12 12.0149 12 11.0003C12 8.7909 13.7911 6.9997 16.0006 6.9997ZM17.4994 14.7108C17.0365 14.8979 16.5306 15.001 16.0006 15.001C15.4699 15.001 14.9633 14.8976 14.4999 14.71L14.5003 16.8089L15.5711 16.0618C15.7968 15.9041 16.0878 15.8844 16.3298 16.0027L16.4302 16.0618L17.4993 16.8089L17.4994 14.7108ZM17.25 0.00390625C18.7125 0.00390625 19.9084 1.14561 19.995 2.58638L20 2.75391L20.0014 7.9998C19.5971 7.4616 19.0867 7.0076 18.5013 6.66887L18.5 2.75391C18.5 2.1067 18.0081 1.57437 17.3778 1.51036L17.25 1.50391H2.75C2.10279 1.50391 1.57047 1.99578 1.50645 2.6261L1.5 2.75391V12.2539C1.5 12.9011 1.99187 13.4334 2.62219 13.4975L2.75 13.5039L11.6716 13.5051L11.7955 13.7076L11.9291 13.9043L12 13.9977L11.999 15.0039H2.75C1.28747 15.0039 0.0915999 13.8622 0.0050199 12.4214L0 12.2539V2.75391C0 1.29137 1.1417 0.0954961 2.58248 0.00891614L2.75 0.00390625H17.25ZM16.0006 8.4997C14.6196 8.4997 13.5 9.6193 13.5 11.0003C13.5 12.3814 14.6196 13.501 16.0006 13.501C17.3817 13.501 18.5013 12.3814 18.5013 11.0003C18.5013 9.6193 17.3817 8.4997 16.0006 8.4997ZM9.25 9.4997C9.6642 9.4997 10 9.8355 10 10.2497C10 10.6294 9.7178 10.9432 9.3518 10.9929L9.25 10.9997H4.75C4.33579 10.9997 4 10.6639 4 10.2497C4 9.87 4.28215 9.5562 4.64823 9.5065L4.75 9.4997H9.25ZM15.25 3.9997C15.6642 3.9997 16 4.33549 16 4.7497C16 5.1294 15.7178 5.44319 15.3518 5.49286L15.25 5.4997H4.75C4.33579 5.4997 4 5.16392 4 4.7497C4 4.37001 4.28215 4.05621 4.64823 4.00655L4.75 3.9997H15.25Z" fill="white"/>
-</svg>`,
     traits: [
       {
         id: 'src',
@@ -12059,6 +12483,10 @@ model.on('load', () => {
         placeholder: 'Enter iframe URL'
       }
     ],
+    block: true,
+    icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M16.0006 6.9997C18.2101 6.9997 20.0013 8.7909 20.0013 11.0003C20.0013 12.0154 19.6232 12.9422 19.0003 13.6475L19.0002 18.2484C19.0002 18.8192 18.3957 19.1678 17.9101 18.9173L17.8206 18.8632L16.0003 17.5909L14.1806 18.8632C13.7127 19.1901 13.0807 18.8943 13.008 18.3527L13.0011 18.2484L13.0001 13.6465C12.3777 12.9413 12 12.0149 12 11.0003C12 8.7909 13.7911 6.9997 16.0006 6.9997ZM17.4994 14.7108C17.0365 14.8979 16.5306 15.001 16.0006 15.001C15.4699 15.001 14.9633 14.8976 14.4999 14.71L14.5003 16.8089L15.5711 16.0618C15.7968 15.9041 16.0878 15.8844 16.3298 16.0027L16.4302 16.0618L17.4993 16.8089L17.4994 14.7108ZM17.25 0.00390625C18.7125 0.00390625 19.9084 1.14561 19.995 2.58638L20 2.75391L20.0014 7.9998C19.5971 7.4616 19.0867 7.0076 18.5013 6.66887L18.5 2.75391C18.5 2.1067 18.0081 1.57437 17.3778 1.51036L17.25 1.50391H2.75C2.10279 1.50391 1.57047 1.99578 1.50645 2.6261L1.5 2.75391V12.2539C1.5 12.9011 1.99187 13.4334 2.62219 13.4975L2.75 13.5039L11.6716 13.5051L11.7955 13.7076L11.9291 13.9043L12 13.9977L11.999 15.0039H2.75C1.28747 15.0039 0.0915999 13.8622 0.0050199 12.4214L0 12.2539V2.75391C0 1.29137 1.1417 0.0954961 2.58248 0.00891614L2.75 0.00390625H17.25ZM16.0006 8.4997C14.6196 8.4997 13.5 9.6193 13.5 11.0003C13.5 12.3814 14.6196 13.501 16.0006 13.501C17.3817 13.501 18.5013 12.3814 18.5013 11.0003C18.5013 9.6193 17.3817 8.4997 16.0006 8.4997ZM9.25 9.4997C9.6642 9.4997 10 9.8355 10 10.2497C10 10.6294 9.7178 10.9432 9.3518 10.9929L9.25 10.9997H4.75C4.33579 10.9997 4 10.6639 4 10.2497C4 9.87 4.28215 9.5562 4.64823 9.5065L4.75 9.4997H9.25ZM15.25 3.9997C15.6642 3.9997 16 4.33549 16 4.7497C16 5.1294 15.7178 5.44319 15.3518 5.49286L15.25 5.4997H4.75C4.33579 5.4997 4 5.16392 4 4.7497C4 4.37001 4.28215 4.05621 4.64823 4.00655L4.75 3.9997H15.25Z" fill="white"/>
+</svg>`,
     styles: `
     .iframe-content {
       width: var(--width, 100%);
@@ -12077,44 +12505,52 @@ model.on('load', () => {
   `,
     script: `
     function updateIframe(model) {
-      console.log('updateIframe called:', model ? model.changed : 'no model');
-      if (!model || !model.getEl()) {
-        console.error('No model or iframe element');
-        return;
-      }
-      const iframeEl = model.getEl();
-      const srcTrait = model.getTrait('src');
-      try {
-        const src = srcTrait && srcTrait.getValue() ? srcTrait.getValue() : 'https://www.youtube.com/embed/dQw4w9WgXcQ';
-        console.log('Updating iframe src:', src);
-        iframeEl.src = src;
-        console.log('Iframe updated successfully:', { src });
-      } catch (e) {
-        console.error('Error updating iframe:', e);
-        iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
-      }
-    }
-    try {
-      if (model && model.getEl()) {
-        console.log('Initializing iframe component');
-        updateIframe(model);
-      } else {
-        console.error('Model or element not available during initialization');
-      }
-    } catch (e) {
-      console.error('Error during iframe initialization:', e);
-    }
-    try {
-      model.on('change', () => {
-        console.log('Model changed:', model.changed);
-        if (model.changed && model.changed.src !== undefined) {
-          updateIframe(model);
-        }
-      });
-    } catch (e) {
-      console.error('Error setting up model change listener:', e);
-    }
-  `,
+  console.log('updateIframe called');
+  if (!model || !model.getEl()) {
+    console.error('No model or iframe element');
+    return;
+  }
+  const iframeEl = model.getEl();
+  const srcTrait = model.getTrait('src');
+  let src = srcTrait && srcTrait.getValue() ? srcTrait.getValue() : 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+  console.log('Trait src value:', src);
+  if (!src || typeof src !== 'string' || src.trim() === '') {
+    console.error('Invalid or empty src value:', src);
+    iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+    console.log('Set fallback iframe src:', iframeEl.src);
+    return;
+  }
+  try {
+    new URL(src);
+    src = src + (src.includes('?') ? '&' : '?') + 't=' + new Date().getTime();
+    console.log('Updating iframe src to:', src);
+    iframeEl.src = src;
+    console.log('Iframe src updated:', iframeEl.src);
+  } catch (e) {
+    console.error('Invalid URL or error updating iframe:', e);
+    iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+    console.log('Set fallback iframe src:', iframeEl.src);
+  }
+}
+
+if (typeof model === 'undefined' || !model) {
+  console.error('Model or element not available during initialization');
+} else if (model.getEl()) {
+  console.log('Initializing iframe component');
+  updateIframe(model);
+} else {
+  console.error('Iframe element not available during initialization');
+}
+
+if (typeof model === 'undefined' || !model) {
+  console.error('Model not available for trait change listener');
+} else {
+  model.on('change:src', () => {
+    console.log('Trait src changed:', model.changed);
+    updateIframe(model);
+  });
+}
+    `,
     styleConfig: {
       sectors: [
         {
@@ -18667,190 +19103,6 @@ model.on('style:property:change', () => {
       ]
     }
   }
-  //   {
-  //     id: 'grouper',
-  //     type: 'grouper',
-  //     label: 'Grouper',
-  //     category: 'Data Visualization',
-  //     content: {
-  //       tagName: 'div',
-  //       attributes: { class: 'grouper-wrapper' },
-  //       components: [
-  //         {
-  //           tagName: 'div',
-  //           attributes: { class: 'grouper-content' },
-  //           components: [
-  //             {
-  //               tagName: 'p',
-  //               content: 'Sample Text',
-  //               attributes: { class: 'grouper-sample' },
-  //               draggable: true,
-  //               droppable: false
-  //             },
-  //             {
-  //               tagName: 'button',
-  //               content: 'Sample Button',
-  //               attributes: { class: 'grouper-sample-button' },
-  //               draggable: true,
-  //               droppable: false
-  //             }
-  //           ],
-  //           draggable: true,
-  //           droppable: true
-  //         }
-  //       ]
-  //     },
-  //     block: true,
-  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  // <g clip-path="url(#clip0_131_18220)">
-  // <path d="M11.9998 5.34002C13.0547 5.34002 13.9098 4.48488 13.9098 3.43002C13.9098 2.37516 13.0547 1.52002 11.9998 1.52002C10.945 1.52002 10.0898 2.37516 10.0898 3.43002C10.0898 4.48488 10.945 5.34002 11.9998 5.34002Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-  // <path d="M9.14062 8.19997C9.14062 7.44145 9.44195 6.71399 9.9783 6.17764C10.5147 5.64129 11.2421 5.33997 12.0006 5.33997C12.7591 5.33997 13.4866 5.64129 14.023 6.17764C14.5593 6.71399 14.8606 7.44145 14.8606 8.19997" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-  // <path d="M19.6405 20.61C20.6953 20.61 21.5505 19.7549 21.5505 18.7C21.5505 17.6452 20.6953 16.79 19.6405 16.79C18.5856 16.79 17.7305 17.6452 17.7305 18.7C17.7305 19.7549 18.5856 20.61 19.6405 20.61Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-  // <path d="M16.7695 23.48C16.7695 22.7188 17.0719 21.9888 17.6101 21.4506C18.1484 20.9124 18.8784 20.61 19.6395 20.61C20.399 20.6126 21.1264 20.9162 21.6625 21.4541C22.1985 21.9921 22.4995 22.7205 22.4995 23.48" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-  // <path d="M4.35922 20.61C5.41408 20.61 6.26922 19.7549 6.26922 18.7C6.26922 17.6452 5.41408 16.79 4.35922 16.79C3.30436 16.79 2.44922 17.6452 2.44922 18.7C2.44922 19.7549 3.30436 20.61 4.35922 20.61Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-  // <path d="M1.5 23.48C1.5 22.7205 1.801 21.9921 2.33706 21.4541C2.87313 20.9162 3.60056 20.6126 4.36 20.61C5.12117 20.61 5.85117 20.9124 6.3894 21.4506C6.92763 21.9888 7.23 22.7188 7.23 23.48" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-  // <path d="M12 9.16003V13.93" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-  // <path d="M8.17969 16.8001L11.9997 13.9301L15.8197 16.8001" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-  // </g>
-  // <defs>
-  // <clipPath id="clip0_131_18220">
-  // <rect width="24" height="24" fill="white"/>
-  // </clipPath>
-  // </defs>
-  // </svg>
-  // `,
-  //     traits: [
-  //       {
-  //         id: 'groupName',
-  //         name: 'groupName',
-  //         label: 'Group Name',
-  //         type: 'text',
-  //         changeProp: true,
-  //         value: 'My Group'
-  //       },
-  //       {
-  //         id: 'layout',
-  //         name: 'layout',
-  //         label: 'Layout',
-  //         type: 'select',
-  //         changeProp: true,
-  //         options: [
-  //           {
-  //             id: 'flex',
-  //             name: 'Flex',
-  //             value: ''
-  //           },
-  //           {
-  //             id: 'grid',
-  //             name: 'Grid',
-  //             value: ''
-  //           }
-  //         ],
-  //         value: 'flex'
-  //       },
-  //       {
-  //         id: 'ungroup',
-  //         name: 'ungroup',
-  //         label: 'Ungroup',
-  //         type: 'button',
-  //         command: 'ungroup-components'
-  //       }
-  //     ],
-  //     styles: `
-  //     .grouper-wrapper {
-  //       padding: 16px;
-  //       border: 2px dashed #616161;
-  //       border-radius: 4px;
-  //       background-color: #121212;
-  //       min-height: 100px;
-  //       width: 100%;
-  //       box-sizing: border-box;
-  //     }
-  //     .grouper-content {
-  //       display: flex;
-  //       flex-direction: column;
-  //       gap: 8px;
-  //     }
-  //     .grouper-content.grid {
-  //       display: grid;
-  //       grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  //       gap: 8px;
-  //     }
-  //     .grouper-sample {
-  //       color: #e0e0e0;
-  //       font-family: 'Roboto', sans-serif;
-  //       margin: 0;
-  //     }
-  //     .grouper-sample-button {
-  //       padding: 8px 16px;
-  //       background-color: #424242;
-  //       color: #e0e0e0;
-  //       border: none;
-  //       border-radius: 4px;
-  //       cursor: pointer;
-  //       font-family: 'Roboto', sans-serif;
-  //     }
-  //     .grouper-sample-button:hover {
-  //       background-color: #616161;
-  //     }
-  //   `,
-  //     script: `
-  //     function updateGrouper(model) {
-  //       console.log('updateGrouper called:', model.changed);
-  //       const wrapper = model.getEl();
-  //       const content = wrapper.querySelector('.grouper-content');
-  //       if (!wrapper || !content) {
-  //         console.error('Wrapper or content element not found');
-  //         return;
-  //       }
-  //       const layout = model.getTrait('layout')?.getValue() || 'flex';
-  //       console.log('Applying layout:', layout);
-  //       content.classList.remove('flex', 'grid');
-  //       content.classList.add(layout);
-  //       const groupName = model.getTrait('groupName')?.getValue() || 'Unnamed Group';
-  //       wrapper.setAttribute('data-group-name', groupName);
-  //       console.log('Updated group name:', groupName);
-  //     }
-  //     function ungroupComponents({ component, editor }) {
-  //       console.log('ungroup-components command triggered');
-  //       if (!component || component.get('type') !== 'grouper') {
-  //         editor.Modal.open({ title: 'Error', content: 'Please select a Grouper component.' });
-  //         return;
-  //       }
-  //       const content = component.find('.grouper-content')[0];
-  //       if (!content) {
-  //         console.error('Content element not found');
-  //         editor.Modal.open({ title: 'Error', content: 'Content element not found.' });
-  //         return;
-  //       }
-  //       const parent = component.parent();
-  //       const components = content.components().models.slice();
-  //       console.log('Components to ungroup:', components.length);
-  //       components.forEach(comp => {
-  //         parent.append(comp.clone());
-  //       });
-  //       component.remove();
-  //       editor.Modal.open({ title: 'Success', content: 'Group ungrouped successfully!' });
-  //     }
-  //     editor.Commands.add('ungroup-components', {
-  //       run: (editor, sender, options = {}) => {
-  //         const component = options.component || editor.getSelected();
-  //         ungroupComponents({ component, editor });
-  //       }
-  //     });
-  //     if (model && model.getEl()) {
-  //       console.log('Initial updateGrouper call');
-  //       updateGrouper(model);
-  //     }
-  //     model.on('change:layout change:groupName', () => {
-  //       console.log('Trait changed, updating grouper');
-  //       updateGrouper(model);
-  //     });
-  //   `,
-  //     styleConfig: {
-  //       sectors: []
-  //     }
-  //   }
 ];
 
 const registeredTypes = new Set<string>();
