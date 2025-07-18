@@ -112,7 +112,12 @@ export default function RightSidebar({
           }
         />
       </Tabs>
-      <div className={cx('overflow-y-auto flex-grow rounded')}>
+      <div
+        className={cx('overflow-y-auto flex-grow rounded')}
+        style={{
+          height: '100vh'
+        }}
+      >
         {activeTab === 0 && (
           <Box>
             <CustomComponentHeader />

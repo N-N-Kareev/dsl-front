@@ -2338,7 +2338,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 131,
+              default: 'auto',
               units: ['px', '%', 'auto', 'vw']
             },
             {
@@ -2354,7 +2354,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               name: 'Min-Width',
               property: 'min-width',
               type: 'number',
-              default: 90,
+              default: 131,
               units: ['px', '%', 'vw']
             },
             {
@@ -2439,12 +2439,12 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         options: [
           {
             id: 'left',
-            name: 'Icon Left',
+            name: 'Left',
             value: 'left'
           },
           {
             id: 'right',
-            name: 'Icon Right',
+            name: 'Right',
             value: 'right'
           }
         ]

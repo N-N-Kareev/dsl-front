@@ -71,7 +71,7 @@ export default function CustomSelectorManager({
           <CustomSelect
             maxWidth='202px'
             options={[
-              { value: '', label: 'State' },
+              { value: '', label: 'Basic' },
               ...states.map((state) => ({
                 value: state.id,
                 label: state.getName()
@@ -84,24 +84,22 @@ export default function CustomSelectorManager({
                     label:
                       states
                         .find((state) => state.id === selectedState)
-                        ?.getName() || 'State'
+                        ?.getName() || 'Basic'
                   }
-                : { value: '', label: 'State' }
+                : { value: '', label: 'Basic' }
             }
             onChange={(option) => setState(option.value)}
-            placeholder='State'
+            placeholder='Basic'
             size='sm'
             color='secondary'
             truncateLength={20}
             className='hover:bg-[rgba(255,255,255,0.1)] active:bg-[rgba(255,255,255,0.1)]'
             mainStyles={{
-              background: 'rgba(255, 255, 255, 0.1)',
               height: '34px',
-              width: '205px !important', // Жёсткое задание ширины
+              width: '205px !important',
               borderRadius: '6px',
               border: 'none',
               color: '#fff',
-              fontFamily: 'Montserrat, sans-serif',
               fontWeight: 500,
               fontSize: '14px',
               display: 'flex',

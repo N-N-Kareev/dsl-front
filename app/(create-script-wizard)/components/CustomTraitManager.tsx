@@ -705,12 +705,13 @@ export default function CustomTraitManager({
   return (
     <div
       className={cx(
-        'gjs-custom-trait-manager text-left mt-3 w-[350px]',
+        'gjs-custom-trait-manager text-left w-[350px] h-full',
         MAIN_TXT_COLOR
       )}
       style={{
         backgroundColor: 'rgba(16, 22, 28, 0.5)',
-        color: 'rgba(65, 112, 255, 1)'
+        color: 'rgba(65, 112, 255, 1)',
+        height: '100%'
       }}
     >
       {traits.length > 0 && (
@@ -2848,8 +2849,8 @@ export default function CustomTraitManager({
                                     handleTraitChange(trait, option.value)
                                   }
                                   style={{
-                                    flex: '1', // Растягиваем кнопки равномерно
-                                    minWidth: buttonWidth, // Минимальная ширина: 55px или 73.5px
+                                    flex: '1',
+                                    minWidth: buttonWidth,
                                     height: '34px',
                                     borderRadius: '6px',
                                     backgroundColor:
@@ -2895,12 +2896,39 @@ export default function CustomTraitManager({
                               label: option.name || option.label
                             }))}
                             activeOption={
-                              value ? { value, label: value } : undefined
+                              value
+                                ? trait
+                                    .getOptions()
+                                    .find(
+                                      (option) =>
+                                        (option.value || option.id) === value
+                                    )
+                                  ? {
+                                      value: value,
+                                      label:
+                                        trait
+                                          .getOptions()
+                                          .find(
+                                            (option) =>
+                                              (option.value || option.id) ===
+                                              value
+                                          )?.name ||
+                                        trait
+                                          .getOptions()
+                                          .find(
+                                            (option) =>
+                                              (option.value || option.id) ===
+                                              value
+                                          )?.label ||
+                                        value
+                                    }
+                                  : undefined
+                                : undefined
                             }
                             onChange={(option) =>
                               handleTraitChange(trait, option.value)
                             }
-                            placeholder={value}
+                            placeholder={value ? undefined : 'Select option...'}
                             size='sm'
                             color='secondary'
                             truncateLength={20}
