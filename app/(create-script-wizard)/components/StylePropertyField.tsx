@@ -189,7 +189,8 @@ export default function StylePropertyField({
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
               padding: '8px',
               borderRadius: '6px',
-              border: 'none'
+              border: 'none',
+              fontFamily: 'Montserrat'
             }}
           >
             {radioProp.getOptions().map((option) => (
@@ -234,7 +235,8 @@ export default function StylePropertyField({
               borderRadius: '6px',
               border: 'none',
               display: 'flex',
-              alignItems: 'center'
+              alignItems: 'center',
+              fontFamily: 'Montserrat'
             }}
             truncateLength={20}
           />
@@ -261,7 +263,8 @@ export default function StylePropertyField({
             style={{
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
               padding: '8px',
-              borderRadius: '6px'
+              borderRadius: '6px',
+              fontFamily: 'Montserrat'
             }}
           >
             <Slider
@@ -285,15 +288,24 @@ export default function StylePropertyField({
             style={{
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
               padding: '8px',
-              borderRadius: '6px'
+              borderRadius: '6px',
+              fontFamily: 'Montserrat'
             }}
           >
             <label
               className={cx('block capitalize mb-1 text-sm', MAIN_TXT_COLOR)}
+              style={{
+                fontFamily: 'Montserrat'
+              }}
             >
               {prop.getLabel()}
             </label>
-            <div className='flex flex-col items-start gap-3'>
+            <div
+              className='flex flex-col items-start gap-3'
+              style={{
+                fontFamily: 'Montserrat'
+              }}
+            >
               {value && value !== defValue && (
                 <div className='flex items-center gap-3 w-full'>
                   <div
@@ -362,7 +374,8 @@ export default function StylePropertyField({
             className={cx('flex flex-wrap p-2', ROUND_BORDER_COLOR)}
             style={{
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
-              borderRadius: '6px'
+              borderRadius: '6px',
+              fontFamily: 'Montserrat'
             }}
           >
             {compositeProp.getProperties().map((prop) => (
@@ -388,14 +401,18 @@ export default function StylePropertyField({
             )}
             style={{
               backgroundColor: 'rgba(51, 51, 51, 0.5)',
-              borderRadius: '6px'
+              borderRadius: '6px',
+              fontFamily: 'Montserrat'
             }}
           >
             {layers.map((layer) => (
               <div
                 key={layer.getId()}
                 className={ROUND_BORDER_COLOR}
-                style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}
+                style={{
+                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                  fontFamily: 'Montserrat'
+                }}
               >
                 <div className='flex gap-1 bg-slate-800 px-2 py-1 items-center'>
                   <IconButton
@@ -447,7 +464,10 @@ export default function StylePropertyField({
                 {layer.isSelected() && (
                   <div
                     className='p-2 flex flex-wrap'
-                    style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}
+                    style={{
+                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                      fontFamily: 'Montserrat'
+                    }}
                   >
                     {stackProp.getProperties().map((prop) => (
                       <StylePropertyField
@@ -474,7 +494,8 @@ export default function StylePropertyField({
         style={{
           background: 'rgba(255, 255, 255, 0.1)',
           borderRadius: '6px',
-          border: 'none'
+          border: 'none',
+          fontFamily: 'Montserrat'
         }}
         size='small'
         fullWidth
@@ -484,19 +505,24 @@ export default function StylePropertyField({
             border: 'none',
             borderRadius: '6px',
             height: '34px',
+            fontFamily: 'Montserrat',
             '& input': {
               border: 'none',
               padding: '0 14px',
-              height: '34px'
+              height: '34px',
+              fontFamily: 'Montserrat'
             },
             '& fieldset': {
-              border: 'none'
+              border: 'none',
+              fontFamily: 'Montserrat'
             },
             '&:hover fieldset': {
-              border: 'none'
+              border: 'none',
+              fontFamily: 'Montserrat'
             },
             '&.Mui-focused fieldset': {
-              border: 'none'
+              border: 'none',
+              fontFamily: 'Montserrat'
             }
           }
         }}
@@ -507,7 +533,8 @@ export default function StylePropertyField({
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                textAlign: 'center'
+                textAlign: 'center',
+                fontFamily: 'Montserrat'
               }}
             >
               <Select
@@ -517,7 +544,7 @@ export default function StylePropertyField({
                 disableUnderline
                 sx={{
                   '& .MuiSelect-select': {
-                    fontSize: '8px',
+                    fontSize: '10px',
                     border: '1px solid rgba(255, 255, 255, 0.15)',
                     borderRadius: '6px',
                     width: '24px',
@@ -530,10 +557,12 @@ export default function StylePropertyField({
                     boxSizing: 'border-box',
                     textAlign: 'center !important',
                     lineHeight: '24px',
-                    overflow: 'hidden'
+                    overflow: 'hidden',
+                    fontFamily: 'Montserrat'
                   },
                   '& .MuiSelect-icon': {
-                    display: 'none'
+                    display: 'none',
+                    fontFamily: 'Montserrat'
                   },
                   '& .MuiSelect-select.Mui-focused': {
                     width: '24px',
@@ -542,11 +571,13 @@ export default function StylePropertyField({
                     borderRadius: '6px',
                     padding: '0 !important',
                     margin: '0 !important',
-                    lineHeight: '24px'
+                    lineHeight: '24px',
+                    fontFamily: 'Montserrat'
                   },
                   width: '24px',
                   height: '24px',
-                  minWidth: '24px'
+                  minWidth: '24px',
+                  fontFamily: 'Montserrat'
                 }}
               >
                 {extendedUnits.map((unit: string) => (
@@ -560,7 +591,8 @@ export default function StylePropertyField({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      textAlign: 'center'
+                      textAlign: 'center',
+                      fontFamily: 'Montserrat'
                     }}
                   >
                     {unit}
@@ -618,7 +650,7 @@ export default function StylePropertyField({
       <div className={cx('flex mb-[14px] items-center')}>
         <Box
           className='flex-grow capitalize'
-          sx={{ fontSize: '14px', fontWeight: 500 }}
+          sx={{ fontSize: '14px', fontWeight: 500, fontFamily: 'Montserrat' }}
         >
           {prop.getLabel()}
         </Box>
