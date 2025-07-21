@@ -115,7 +115,8 @@ export default function RightSidebar({
       <div
         className={cx('overflow-y-auto flex-grow rounded')}
         style={{
-          height: '100vh'
+          height: '100vh',
+          fontFamily: 'Montserrat !important'
         }}
       >
         {activeTab === 0 && (

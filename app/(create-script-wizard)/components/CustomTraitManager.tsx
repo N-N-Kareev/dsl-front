@@ -711,7 +711,8 @@ export default function CustomTraitManager({
       style={{
         backgroundColor: 'rgba(16, 22, 28, 0.5)',
         color: 'rgba(65, 112, 255, 1)',
-        height: '100%'
+        height: '100%',
+        fontFamily: 'Montserrat'
       }}
     >
       {traits.length > 0 && (
@@ -822,7 +823,11 @@ export default function CustomTraitManager({
                               'text-sm font-semibold',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px', marginBottom: '8px' }}
+                            style={{
+                              fontSize: '14px',
+                              marginBottom: '8px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label || name}
                           </Typography>
@@ -915,7 +920,10 @@ export default function CustomTraitManager({
                                           'text-sm font-semibold',
                                           MAIN_TXT_COLOR
                                         )}
-                                        style={{ fontSize: '14px' }}
+                                        style={{
+                                          fontSize: '14px',
+                                          fontFamily: 'Montserrat'
+                                        }}
                                       >
                                         Name
                                       </span>
@@ -999,7 +1007,8 @@ export default function CustomTraitManager({
                                     )}
                                     style={{
                                       fontSize: '14px',
-                                      marginTop: '8px'
+                                      marginTop: '8px',
+                                      fontFamily: 'Montserrat'
                                     }}
                                   >
                                     Cells
@@ -1190,7 +1199,10 @@ export default function CustomTraitManager({
                                         'text-sm font-semibold',
                                         MAIN_TXT_COLOR
                                       )}
-                                      style={{ fontSize: '14px' }}
+                                      style={{
+                                        fontSize: '14px',
+                                        fontFamily: 'Montserrat'
+                                      }}
                                     >
                                       Layer {layerIndex + 1}
                                     </span>
@@ -1221,7 +1233,10 @@ export default function CustomTraitManager({
                                               'text-xs',
                                               MAIN_TXT_COLOR
                                             )}
-                                            style={{ fontSize: '12px' }}
+                                            style={{
+                                              fontSize: '12px',
+                                              fontFamily: 'Montserrat'
+                                            }}
                                           >
                                             Name
                                           </span>
@@ -1275,7 +1290,10 @@ export default function CustomTraitManager({
                                               'text-xs',
                                               MAIN_TXT_COLOR
                                             )}
-                                            style={{ fontSize: '12px' }}
+                                            style={{
+                                              fontSize: '12px',
+                                              fontFamily: 'Montserrat'
+                                            }}
                                           >
                                             Color
                                           </span>
@@ -1403,7 +1421,10 @@ export default function CustomTraitManager({
                                           'text-sm font-semibold',
                                           MAIN_TXT_COLOR
                                         )}
-                                        style={{ fontSize: '14px' }}
+                                        style={{
+                                          fontSize: '14px',
+                                          fontFamily: 'Montserrat'
+                                        }}
                                       >
                                         Point {index + 1}
                                       </span>
@@ -1434,7 +1455,10 @@ export default function CustomTraitManager({
                                                 'text-xs',
                                                 MAIN_TXT_COLOR
                                               )}
-                                              style={{ fontSize: '12px' }}
+                                              style={{
+                                                fontSize: '12px',
+                                                fontFamily: 'Montserrat'
+                                              }}
                                             >
                                               X
                                             </span>
@@ -1487,7 +1511,10 @@ export default function CustomTraitManager({
                                                 'text-xs',
                                                 MAIN_TXT_COLOR
                                               )}
-                                              style={{ fontSize: '12px' }}
+                                              style={{
+                                                fontSize: '12px',
+                                                fontFamily: 'Montserrat'
+                                              }}
                                             >
                                               Y
                                             </span>
@@ -1543,7 +1570,10 @@ export default function CustomTraitManager({
                                               'text-xs',
                                               MAIN_TXT_COLOR
                                             )}
-                                            style={{ fontSize: '12px' }}
+                                            style={{
+                                              fontSize: '12px',
+                                              fontFamily: 'Montserrat'
+                                            }}
                                           >
                                             Color
                                           </span>
@@ -1702,7 +1732,10 @@ export default function CustomTraitManager({
                                       'text-sm font-semibold',
                                       MAIN_TXT_COLOR
                                     )}
-                                    style={{ fontSize: '14px' }}
+                                    style={{
+                                      fontSize: '14px',
+                                      fontFamily: 'Montserrat'
+                                    }}
                                   >
                                     Card {cardIndex + 1}
                                   </span>
@@ -1769,7 +1802,10 @@ export default function CustomTraitManager({
                                   >
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
-                                      style={{ fontSize: '12px' }}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
                                     >
                                       Title
                                     </span>
@@ -1823,7 +1859,10 @@ export default function CustomTraitManager({
                                   >
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
-                                      style={{ fontSize: '12px' }}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
                                     >
                                       Description
                                     </span>
@@ -1878,7 +1917,10 @@ export default function CustomTraitManager({
                                   >
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
-                                      style={{ fontSize: '12px' }}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
                                     >
                                       Image
                                     </span>
@@ -2029,7 +2071,10 @@ export default function CustomTraitManager({
                                       'text-sm font-semibold',
                                       MAIN_TXT_COLOR
                                     )}
-                                    style={{ fontSize: '14px' }}
+                                    style={{
+                                      fontSize: '14px',
+                                      fontFamily: 'Montserrat'
+                                    }}
                                   >
                                     Milestone {milestoneIndex + 1}
                                   </span>
@@ -2097,7 +2142,10 @@ export default function CustomTraitManager({
                                   >
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
-                                      style={{ fontSize: '12px' }}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
                                     >
                                       Title
                                     </span>
@@ -2151,7 +2199,10 @@ export default function CustomTraitManager({
                                   >
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
-                                      style={{ fontSize: '12px' }}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
                                     >
                                       Date
                                     </span>
@@ -2205,7 +2256,10 @@ export default function CustomTraitManager({
                                   >
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
-                                      style={{ fontSize: '12px' }}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
                                     >
                                       Description
                                     </span>
@@ -2259,7 +2313,10 @@ export default function CustomTraitManager({
                                   >
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
-                                      style={{ fontSize: '12px' }}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
                                     >
                                       Status
                                     </span>
@@ -2384,7 +2441,10 @@ export default function CustomTraitManager({
                               'text-sm capitalize mb-[11px]',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -2451,7 +2511,10 @@ export default function CustomTraitManager({
                                 'block capitalize mb-[11px] text-sm',
                                 MAIN_TXT_COLOR
                               )}
-                              style={{ fontSize: '14px' }}
+                              style={{
+                                fontSize: '14px',
+                                fontFamily: 'Montserrat'
+                              }}
                             >
                               {label}
                             </label>
@@ -2622,7 +2685,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -2733,7 +2799,11 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px', borderRadius: '6px' }}
+                            style={{
+                              fontSize: '14px',
+                              borderRadius: '6px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -2750,23 +2820,28 @@ export default function CustomTraitManager({
                                 color: '#fff',
                                 background: 'rgba(255, 255, 255, 0.1)',
                                 borderRadius: '6px',
-                                border: 'none'
+                                border: 'none',
+                                fontFamily: 'Montserrat'
                               },
                               '& .MuiInputBase-input': {
                                 height: '34px',
                                 padding: '0 14px',
                                 boxSizing: 'border-box',
-                                border: 'none'
+                                border: 'none',
+                                fontFamily: 'Montserrat'
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
-                                border: 'none'
+                                border: 'none',
+                                fontFamily: 'Montserrat'
                               },
                               '&:hover .MuiOutlinedInput-notchedOutline': {
-                                border: 'none'
+                                border: 'none',
+                                fontFamily: 'Montserrat'
                               },
                               '&.Mui-focused .MuiOutlinedInput-notchedOutline':
                                 {
-                                  border: 'none'
+                                  border: 'none',
+                                  fontFamily: 'Montserrat'
                                 }
                             }}
                           />
@@ -2785,7 +2860,10 @@ export default function CustomTraitManager({
                                 'block capitalize mb-[11px] text-sm',
                                 MAIN_TXT_COLOR
                               )}
-                              style={{ fontSize: '14px' }}
+                              style={{
+                                fontSize: '14px',
+                                fontFamily: 'Montserrat'
+                              }}
                             >
                               {label}
                             </label>
@@ -2837,7 +2915,10 @@ export default function CustomTraitManager({
                                 'block capitalize mb-[11px] text-sm',
                                 MAIN_TXT_COLOR
                               )}
-                              style={{ fontSize: '14px' }}
+                              style={{
+                                fontSize: '14px',
+                                fontFamily: 'Montserrat'
+                              }}
                             >
                               {label}
                             </label>
@@ -2885,7 +2966,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -2959,7 +3043,10 @@ export default function CustomTraitManager({
                             label={
                               <span
                                 className={cx(MAIN_TXT_COLOR)}
-                                style={{ fontSize: '14px' }}
+                                style={{
+                                  fontSize: '14px',
+                                  fontFamily: 'Montserrat'
+                                }}
                               >
                                 {label}
                               </span>
@@ -2978,7 +3065,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -3001,7 +3091,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -3054,7 +3147,10 @@ export default function CustomTraitManager({
                                 'block capitalize mb-[11px] text-sm',
                                 MAIN_TXT_COLOR
                               )}
-                              style={{ fontSize: '14px' }}
+                              style={{
+                                fontSize: '14px',
+                                fontFamily: 'Montserrat'
+                              }}
                             >
                               {label}
                             </label>
@@ -3116,7 +3212,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -3332,7 +3431,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -3455,7 +3557,7 @@ export default function CustomTraitManager({
                             'block capitalize mb-[11px] text-sm',
                             MAIN_TXT_COLOR
                           )}
-                          style={{ fontSize: '14px' }}
+                          style={{ fontSize: '14px', fontFamily: 'Montserrat' }}
                         >
                           {label}
                         </label>
@@ -3597,6 +3699,9 @@ export default function CustomTraitManager({
                         'text-sm font-semibold mb-2',
                         MAIN_TXT_COLOR
                       )}
+                      style={{
+                        fontFamily: 'Montserrat'
+                      }}
                     >
                       Point {pointNum}
                     </h4>
@@ -3619,7 +3724,10 @@ export default function CustomTraitManager({
                                     'block capitalize mb-[11px] text-xs',
                                     MAIN_TXT_COLOR
                                   )}
-                                  style={{ fontSize: '14px' }}
+                                  style={{
+                                    fontSize: '14px',
+                                    fontFamily: 'Montserrat'
+                                  }}
                                 >
                                   {label}
                                 </label>
