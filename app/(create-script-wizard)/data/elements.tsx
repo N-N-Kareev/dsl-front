@@ -11007,7 +11007,6 @@ model.on('load', () => {
       text-align: left;
       box-sizing: border-box;
       position: relative;
-      --thumb-color: #3182ce;
       user-select: none;
       font-family: 'Montserrat', sans-serif;
     }
@@ -11023,7 +11022,7 @@ model.on('load', () => {
     .range-input {
       width: 100%;
       padding: 0;
-      background: transparent;
+      background: var(--track-color, #FFFFFF1A);
       -webkit-appearance: none !important;
       -moz-appearance: none !important;
       appearance: none !important;
@@ -11166,10 +11165,12 @@ model.on('load', () => {
           });
         }
         // Update color
-        const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-        wrapper.style.setProperty('--thumb-color', color);
-        // Update type and related elements
         const type = traits.find(t => t.getName() === 'type')?.getValue() || 'basic';
+        const color = traits.find(t => t.getName() === 'color')?.getValue() || "#FFFFFF1A";
+        wrapper.style.setProperty('--thumb-color', color);
+        inputEl.style.background = color 
+        // wrapper.style.setProperty('--track-color', color); // Устанавливаем цвет трека
+        // Update type and related elements
         wrapper.classList.remove('basic', 'filled-text');
         wrapper.classList.add(type);
         const progressBar = wrapper.querySelector('.range-progress-bar');
@@ -11184,6 +11185,7 @@ model.on('load', () => {
         }
         if (type === 'filled-text' && inputEl && progressBar) {
           const updateProgress = () => {
+            const color = traits.find(t => t.getName() === 'color')?.getValue() || "#3182ce";
             const min = parseFloat(inputEl.min) || 0;
             const max = parseFloat(inputEl.max) || 100;
             const value = parseFloat(inputEl.value) || defaultValue;
@@ -11197,7 +11199,7 @@ model.on('load', () => {
           inputEl.addEventListener('input', updateProgress);
         }
         // Force DOM update
-        wrapper.style.display = 'none';
+        // wrapper.style.display = 'none';
         setTimeout(() => wrapper.style.display = 'block', 0);
       } catch (e) {
         console.error('Error updating range field:', e);
