@@ -1,14 +1,13 @@
 import * as React from 'react';
+import { useState } from 'react';
 import { SelectorsResultProps } from '@grapesjs/react';
-import { mdiClose, mdiPlus } from '@mdi/js';
+import { mdiClose } from '@mdi/js';
 import Icon from '@mdi/react';
-import FormControl from '@mui/material/FormControl';
-import MenuItem from '@mui/material/MenuItem';
-import { cx } from './common'; // Убрали MAIN_BORDER_COLOR
-import { Typography } from '@mui/material';
+import { cx } from './common';
+import { Typography, TextField } from '@mui/material';
 import { CustomSelect } from './Select';
 
-// Аналог TypographyMontserrat500 (если нет, определите его или используйте стандартный Typography)
+// Компонент TypographyMontserrat500
 const TypographyMontserrat500 = ({ children, ...props }) => (
   <Typography
     {...props}
@@ -22,6 +21,7 @@ const TypographyMontserrat500 = ({ children, ...props }) => (
   </Typography>
 );
 
+// Компонент OptionsOpenIcon
 const OptionsOpenIcon = () => (
   <svg
     width='24'
@@ -33,9 +33,9 @@ const OptionsOpenIcon = () => (
     <path
       d='M7 10L12 15L17 10'
       stroke='white'
-      stroke-width='2'
-      stroke-linecap='round'
-      stroke-linejoin='round'
+      strokeWidth='2'
+      strokeLinecap='round'
+      strokeLinejoin='round'
     />
   </svg>
 );
@@ -49,16 +49,46 @@ export default function CustomSelectorManager({
   addSelector,
   removeSelector
 }: Omit<SelectorsResultProps, 'Container'>) {
+  const [editingSelector, setEditingSelector] = useState(null);
+  const [editValue, setEditValue] = useState('');
+
   const addNewSelector = () => {
     const next = selectors.length + 1;
     addSelector({ name: `Class_name${next}`, label: `Class_name` });
+  };
+
+  const startEditing = (selector) => {
+    setEditingSelector(selector);
+    setEditValue(selector.getLabel());
+  };
+
+  const saveEdit = (selector) => {
+    if (editValue.trim() && editValue !== selector.getLabel()) {
+      selector.set('name', editValue.trim());
+      selector.set('label', editValue.trim());
+    }
+    setEditingSelector(null);
+    setEditValue('');
+  };
+
+  const cancelEdit = () => {
+    setEditingSelector(null);
+    setEditValue('');
+  };
+
+  const handleKeyPress = (e, selector) => {
+    if (e.key === 'Enter') {
+      saveEdit(selector);
+    } else if (e.key === 'Escape') {
+      cancelEdit();
+    }
   };
 
   const targetStr = targets.join(', ');
 
   return (
     <div
-      className='gjs-custom-selector-manager flex flex-col gap-2 text-left  bg-[rgba(16,22,28,0.5)] '
+      className='gjs-custom-selector-manager flex flex-col gap-2 text-left bg-[rgba(16,22,28,0.5)]'
       style={{ padding: '0 16px' }}
     >
       <div className='flex items-center'>
@@ -152,19 +182,56 @@ export default function CustomSelectorManager({
         {selectors.map((selector) => (
           <div
             key={selector.toString()}
-            className=' max-w-[147px]w-[auto] h-[34px] px-[12px] py-[7px] flex items-center gap-[2px] whitespace-nowrap bg-[rgba(16,22,28,0.5)] rounded border border-[rgba(255,255,255,0.15)]'
+            className='max-w-[300px] h-[34px] px-[12px] py-[7px] flex items-center gap-[2px] whitespace-nowrap bg-[rgba(16,22,28,0.5)] rounded border border-[rgba(255,255,255,0.15)]'
           >
-            <div>{selector.getLabel()}</div>
-            <button
-              type='button'
-              onClick={() => removeSelector(selector)}
-              style={{ border: 'none' }}
-            >
-              <Icon
-                size={0.7}
-                path={mdiClose}
+            {editingSelector === selector ? (
+              <TextField
+                value={editValue}
+                onChange={(e) => setEditValue(e.target.value)}
+                onKeyDown={(e) => handleKeyPress(e, selector)}
+                onBlur={() => saveEdit(selector)}
+                autoFocus
+                size='small'
+                variant='outlined'
+                sx={{
+                  maxWidth: '300px',
+                  '& .MuiInputBase-input': {
+                    padding: '4px 8px',
+                    color: '#fff',
+                    fontSize: '14px',
+                    fontFamily: 'Montserrat, sans-serif'
+                  },
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    borderColor: 'rgba(255,255,255,0.15)'
+                  }
+                }}
               />
-            </button>
+            ) : (
+              <>
+                <div
+                  onDoubleClick={() => startEditing(selector)}
+                  style={{
+                    cursor: 'pointer',
+                    textOverflow: 'ellipsis',
+                    overflow: 'hidden',
+                    whiteSpace: 'nowrap',
+                    maxWidth: '260px' // Уменьшено, чтобы оставить место для кнопки удаления
+                  }}
+                >
+                  {selector.getLabel()}
+                </div>
+                <button
+                  type='button'
+                  onClick={() => removeSelector(selector)}
+                  style={{ border: 'none' }}
+                >
+                  <Icon
+                    size={0.7}
+                    path={mdiClose}
+                  />
+                </button>
+              </>
+            )}
           </div>
         ))}
       </div>
