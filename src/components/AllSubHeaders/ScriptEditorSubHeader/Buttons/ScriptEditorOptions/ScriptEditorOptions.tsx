@@ -57,6 +57,7 @@ const ScriptEditorSelect = ({
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [departmentId, setDepartmentId] = useState<string>("");
+  const [scriptId, setScriptId] = useState<string>("");
   const open = Boolean(anchorEl);
   const router = useRouter();
 
@@ -64,8 +65,12 @@ const ScriptEditorSelect = ({
 
   useEffect(() => {
     const depId = searchParams.get("departmentId");
+    const scriptId = searchParams.get("scriptId");
     if (depId) {
       setDepartmentId(depId);
+    }
+    if (scriptId) {
+      setScriptId(scriptId);
     }
   }, [searchParams]);
 
@@ -239,7 +244,7 @@ const ScriptEditorSelect = ({
         </OptionsMenuItem>
         <OptionsMenuItem
           onClick={() => {
-            router.push("/script_wizard");
+            router.push(`/script_wizard/${scriptId}`);
           }}
         >
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
