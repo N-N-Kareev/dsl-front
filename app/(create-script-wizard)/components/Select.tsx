@@ -5,6 +5,7 @@ import clsx from 'clsx';
 export interface OptionType {
   value: string;
   label: string;
+  name?: string;
 }
 
 export interface ExtendableType {
@@ -130,11 +131,12 @@ export const CustomSelect: React.FC<SelectProps> = ({
     }
   }, [open, onOpen, onClose]);
 
-  const truncatedLabel = activeOption?.label
-    ? activeOption.label.length > truncateLength
-      ? `${activeOption.label.slice(0, truncateLength)}...`
-      : activeOption.label
-    : placeholder || 'Select option...';
+  const truncatedLabel =
+    activeOption?.label || activeOption?.name
+      ? activeOption.label.length > truncateLength
+        ? `${activeOption.label.slice(0, truncateLength)}...`
+        : activeOption.label
+      : placeholder || 'Select option...';
 
   return (
     <div
