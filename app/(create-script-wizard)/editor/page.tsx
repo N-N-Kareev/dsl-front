@@ -119,7 +119,6 @@ export default function EditorPage() {
 
       registerComponents(editor);
 
-      // Рекурсивная функция для сбора скриптов и трейтов
       const collectScriptsAndTraits = (
         component: Component,
         result: { scripts: string[]; traits: Record<string, any> }

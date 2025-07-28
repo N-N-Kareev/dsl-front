@@ -2577,439 +2577,9 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
 </svg>`
   },
   //Choice Chips
-  // {
-  //   id: 'choice-chips',
-  //   type: 'custom-choice-chips',
-  //   label: 'Choice Chips',
-  //   category: 'Components',
-  //   content: {
-  //     tagName: 'div',
-  //     components: [
-  //       {
-  //         tagName: 'button',
-  //         content: 'Option 1',
-  //         attributes: {
-  //           class: 'choice-chip active',
-  //           'data-component-id': 'choice-chip-1',
-  //           'data-choice-id': 'option1'
-  //         },
-  //         droppable: false,
-  //         editable: true,
-  //         selectable: true
-  //       },
-  //       {
-  //         tagName: 'button',
-  //         content: 'Option 2',
-  //         attributes: {
-  //           class: 'choice-chip',
-  //           'data-component-id': 'choice-chip-2',
-  //           'data-choice-id': 'option2'
-  //         },
-  //         droppable: false,
-  //         editable: true,
-  //         selectable: true
-  //       }
-  //     ],
-  //     attributes: {
-  //       class: 'choice-chips-container',
-  //       'data-component-id': 'choice-chips'
-  //     },
-  //     droppable: false,
-  //     editable: true,
-  //     selectable: true
-  //   },
-  //   styleConfig: {
-  //     sectors: [
-  //       {
-  //         id: 'chip-style',
-  //         name: 'Style',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'inactive-background-color',
-  //             name: 'Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: 'transparent',
-  //             selector: '.choice-chip:not(.active)'
-  //           },
-  //           {
-  //             id: 'inactive-border-color',
-  //             name: 'Border Color',
-  //             property: 'border-color',
-  //             type: 'color',
-  //             default: '#1B54FE',
-  //             selector: '.choice-chip:not(.active)'
-  //           },
-  //           {
-  //             id: 'inactive-border-width',
-  //             name: 'Border Width',
-  //             property: 'border-width',
-  //             type: 'number',
-  //             default: 1,
-  //             units: ['px'],
-  //             selector: '.choice-chip:not(.active)'
-  //           },
-  //           {
-  //             id: 'inactive-border-style',
-  //             name: 'Border Type',
-  //             property: 'border-style',
-  //             type: 'select',
-  //             default: 'solid',
-  //             options: [
-  //               { value: 'solid', label: 'Solid' },
-  //               { value: 'dashed', label: 'Dashed' },
-  //               { value: 'dotted', label: 'Dotted' },
-  //               { value: 'none', label: 'None' }
-  //             ],
-  //             selector: '.choice-chip:not(.active)'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'chip-active-style',
-  //         name: 'Style for Active',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'active-background-color',
-  //             name: 'Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: '#4170FF',
-  //             selector: '.choice-chip.active'
-  //           },
-  //           {
-  //             id: 'active-border-color',
-  //             name: 'Border Color',
-  //             property: 'border-color',
-  //             type: 'color',
-  //             default: '#1B54FE',
-  //             selector: '.choice-chip.active'
-  //           },
-  //           {
-  //             id: 'active-border-width',
-  //             name: 'Border Width',
-  //             property: 'border-width',
-  //             type: 'number',
-  //             default: 1,
-  //             units: ['px'],
-  //             selector: '.choice-chip.active'
-  //           },
-  //           {
-  //             id: 'active-border-style',
-  //             name: 'Border Type',
-  //             property: 'border-style',
-  //             type: 'select',
-  //             default: 'solid',
-  //             options: [
-  //               { value: 'solid', label: 'Solid' },
-  //               { value: 'dashed', label: 'Dashed' },
-  //               { value: 'dotted', label: 'Dotted' },
-  //               { value: 'none', label: 'None' }
-  //             ],
-  //             selector: '.choice-chip.active'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'chip-dimension',
-  //         name: 'Dimension',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'chip-width',
-  //             name: 'Width',
-  //             property: 'width',
-  //             type: 'number',
-  //             default: 162,
-  //             units: ['px', '%', 'auto', 'vw'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-height',
-  //             name: 'Height',
-  //             property: 'height',
-  //             type: 'number',
-  //             default: 60,
-  //             units: ['px', '%', 'auto', 'vh'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-min-width',
-  //             name: 'Min-Width',
-  //             property: 'min-width',
-  //             type: 'number',
-  //             default: 100,
-  //             units: ['px', '%', 'vw'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-min-height',
-  //             name: 'Min-Height',
-  //             property: 'min-height',
-  //             type: 'number',
-  //             default: 36,
-  //             units: ['px', '%', 'vh'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-max-width',
-  //             name: 'Max-Width',
-  //             property: 'max-width',
-  //             type: 'number',
-  //             default: 'none',
-  //             units: ['px', '%', 'vw', 'none'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-max-height',
-  //             name: 'Max-Height',
-  //             property: 'max-height',
-  //             type: 'number',
-  //             default: 'none',
-  //             units: ['px', '%', 'vh', 'none'],
-  //             selector: '.choice-chip'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'chip-text',
-  //         name: 'Text',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'font-size',
-  //             name: 'Font Size',
-  //             property: 'font-size',
-  //             type: 'number',
-  //             default: 20,
-  //             units: ['px', '%', 'vw'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'text-color',
-  //             name: 'Color',
-  //             property: 'color',
-  //             type: 'color',
-  //             default: '#1B54FE',
-  //             selector: '.choice-chip'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   },
-  //   traits: [
-  //     {
-  //       id: 'options',
-  //       name: 'options',
-  //       type: 'list',
-  //       label: 'Options',
-  //       changeProp: true,
-  //       value: JSON.stringify([
-  //         { value: 'option1', label: 'Option 1' },
-  //         { value: 'option2', label: 'Option 2' }
-  //       ])
-  //     }
-  //   ],
-  //   styles: `
-  //   .choice-chips-container {
-  //     display: flex;
-  //     flex-direction: column;
-  //     gap: 8px;
-  //     align-items:1 center;
-  //     width: fit-content;
-  //     height: auto;
-  //     min-height: unset;
-  //     overflow: visible;
-  //     background-color: transparent !important;
-  //     border:none !important;
-  //   }
-  //   .choice-chip {
-  //     padding: 8px 16px;
-  //     border-radius: 20px;
-  //     display: inline-flex;
-  //     justify-content: center;
-  //     align-items: center;
-  //     cursor: pointer;
-  //     transition: all 0.2s ease;
-  //     font-size: 20px;
-  //     width: 162px;
-  //     min-width: 100px;
-  //     min-height: 36px;
-  //     height: 60px;
-  //   }
-  //   .choice-chip:not(.active) {
-  //     background-color: transparent;
-  //     border: 1px solid #1B54FE;
-  //     color: #1B54FE;
-  //   }
-  //   .choice-chip.active {
-  //     background-color: #4170FF;
-  //     border: 1px solid #1B54FE;
-  //     color: #1B54FE;
-  //   }
-  //   .choice-chip:hover {
-  //     filter: brightness(1.2);
-  //   }
-  // `,
-  //   script: `
-  //   function updateChoiceChips(model) {
-  //     console.log('updateChoiceChips called:', model.changed);
-  //     const container = model.getEl();
-  //     if (!container) {
-  //       console.error('No container element');
-  //       return;
-  //     }
-
-  //     // Get options from traits
-  //     const traits = model.getTraits();
-  //     const optionsTrait = traits.find(t => t.getName() === 'options');
-  //     let options = [
-  //               { value: 'option1', label: 'Option 1' },
-  //         { value: 'option2', label: 'Option 2' }
-  //     ];
-  //     try {
-  //       options = optionsTrait?.getValue() ? JSON.parse(optionsTrait.getValue()) : [          { value: 'option1', label: 'Option 1' },
-  //         { value: 'option2', label: 'Option 2' }];
-  //       console.log('Options parsed:', options);
-  //     } catch (e) {
-  //       console.error('Invalid JSON in options trait:', e);
-  //       return;
-  //     }
-
-  //     // Get current chips
-  //     const chips = container.querySelectorAll('.choice-chip');
-  //     const currentOptions = Array.from(chips).map(chip => ({
-  //       value: chip.getAttribute('data-choice-id'),
-  //       label: chip.textContent
-  //     }));
-
-  //     // Update chips if options changed
-  //     if (JSON.stringify(options) !== JSON.stringify(currentOptions)) {
-  //       console.log('Options changed, updating chips');
-  //       while (container.firstChild) {
-  //         container.removeChild(container.firstChild);
-  //       }
-  //       options.forEach((opt, index) => {
-  //         const chip = document.createElement('button');
-  //         chip.setAttribute('class', index === 0 ? 'choice-chip active' : 'choice-chip');
-  //         chip.setAttribute('data-component-id', 'choice-chip-' + (index + 1));
-  //         chip.setAttribute('data-choice-id', opt.value);
-  //         chip.textContent = opt.label;
-  //         container.appendChild(chip);
-  //       });
-  //     }
-
-  //     // Apply styles to chips
-  //     const chipsUpdated = container.querySelectorAll('.choice-chip');
-  //     const defaultStyles = {
-  //       'height': '60px',
-  //       'width': '162px',
-  //       'min-width': '100px',
-  //       'min-height': '36px',
-  //       'max-width': 'none',
-  //       'max-height': 'none',
-  //       'font-size': '20px',
-  //       'text-color': '#1B54FE'
-  //     };
-  //     const defaultActiveStyles = {
-  //       'active-background-color': '#4170FF',
-  //       'active-border-width': '1px',
-  //       'active-border-style': 'solid',
-  //       'active-border-color': '#1B54FE',
-  //       'text-color': '#1B54FE'
-  //     };
-  //     const defaultInactiveStyles = {
-  //       'inactive-background-color': 'transparent',
-  //       'inactive-border-width': '1px',
-  //       'inactive-border-style': 'solid',
-  //       'inactive-border-color': '#1B54FE',
-  //       'text-color': '#1B54FE'
-  //     };
-
-  //     chipsUpdated.forEach(chip => {
-  //       const styles = model.getStyle() || {};
-  //       // Apply common styles
-  //       Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-  //         chip.style.setProperty(prop === 'text-color' ? 'color' : prop, styles[prop] || fallback);
-  //       });
-
-  //       // Apply state-specific styles
-  //       if (chip.classList.contains('active')) {
-  //         chip.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['active-background-color']);
-  //         chip.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['active-border-color']);
-  //         chip.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['active-border-width']);
-  //         chip.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['active-border-style']);
-  //         chip.style.setProperty('color', styles['text-color'] || defaultActiveStyles['text-color']);
-  //       } else {
-  //         chip.style.setProperty('background-color', styles['inactive-background-color'] || defaultInactiveStyles['inactive-background-color']);
-  //         chip.style.setProperty('border-color', styles['inactive-border-color'] || defaultInactiveStyles['inactive-border-color']);
-  //         chip.style.setProperty('border-width', styles['inactive-border-width'] || defaultInactiveStyles['inactive-border-width']);
-  //         chip.style.setProperty('border-style', styles['inactive-border-style'] || defaultInactiveStyles['inactive-border-style']);
-  //         chip.style.setProperty('color', styles['text-color'] || defaultInactiveStyles['text-color']);
-  //       }
-
-  //       // Remove existing click handlers to prevent duplicates
-  //       if (chip._clickHandler) {
-  //         chip.removeEventListener('click', chip._clickHandler);
-  //       }
-
-  //       // Add click handler
-  //       chip._clickHandler = () => {
-  //         chipsUpdated.forEach(c => c.classList.remove('active'));
-  //         chip.classList.add('active');
-  //         chipsUpdated.forEach(c => {
-  //           if (c.classList.contains('active')) {
-  //             c.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['active-background-color']);
-  //             c.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['active-border-color']);
-  //             c.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['active-border-width']);
-  //             c.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['active-border-style']);
-  //             c.style.setProperty('color', styles['text-color'] || defaultActiveStyles['text-color']);
-  //           } else {
-  //             c.style.setProperty('background-color', styles['inactive-background-color'] || defaultInactiveStyles['inactive-background-color']);
-  //             c.style.setProperty('border-color', styles['inactive-border-color'] || defaultInactiveStyles['inactive-border-color']);
-  //             c.style.setProperty('border-width', styles['inactive-border-width'] || defaultInactiveStyles['inactive-border-width']);
-  //             c.style.setProperty('border-style', styles['inactive-border-style'] || defaultInactiveStyles['inactive-border-style']);
-  //             c.style.setProperty('color', styles['text-color'] || defaultInactiveStyles['text-color']);
-  //           }
-  //         });
-  //       };
-  //       chip.addEventListener('click', chip._clickHandler);
-  //     });
-
-  //     // Ensure container styles
-  //     container.style.setProperty('display', 'flex');
-  //     container.style.setProperty('flex-direction', 'column');
-  //     container.style.setProperty('gap', '8px');
-  //     container.style.setProperty('align-items', 'center');
-  //     container.style.setProperty('width', 'fit-content');
-  //     container.style.setProperty('height', 'auto');
-  //     container.style.setProperty('min-height', 'unset');
-  //     container.style.setProperty('overflow', 'visible');
-  //     container.style.setProperty('background-color', 'transparent');
-  //   }
-
-  //   // Initialize component
-  //   if (model && model.getEl()) {
-  //     console.log('Initializing choice-chips');
-  //     updateChoiceChips(model);
-  //   }
-
-  //   // Listen for changes
-  //   model.on('change change:style', () => {
-  //     console.log('Model or style changed');
-  //     updateChoiceChips(model);
-  //   });
-  // `,
-  //   block: true,
-  //   icon: `<svg width="28" height="16" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-  //   <path d="M6.37921 1.5C11.4322 1.81232 16.4972 1.5 21.5524 1.5C24.0047 1.5 25.7457 4.48417 25.9072 6.27099C26.0686 8.0578 26.451 13.1265 22.5926 13.9136C18.7342 14.7006 8.58808 14.5715 6.60803 14.2426C4.62798 13.9136 2 13.1884 2 8.0578C2 2.92717 4.41064 1.66072 4.84328 1.66072" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-  // </svg>`
-  // },
   {
-    id: 'choice-chips',
-    type: 'custom-choice-chips',
+    id: 'checkbox-chips',
+    type: 'custom-checkbox-chips',
     label: 'Choice Chips',
     category: 'Components',
     content: {
@@ -3017,10 +2587,10 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       components: [
         {
           tagName: 'button',
-          content: 'Option 1',
+          content: 'Button 1',
           attributes: {
-            class: 'choice-chip',
-            'data-component-id': 'choice-chip-1',
+            class: 'checkbox-chip active',
+            'data-component-id': 'checkbox-chip-1',
             'data-choice-id': 'option1'
           },
           droppable: false,
@@ -3029,8 +2599,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         }
       ],
       attributes: {
-        class: 'choice-chips-container',
-        'data-component-id': 'choice-chips'
+        class: 'checkbox-chips-container',
+        'data-component-id': 'checkbox-chips'
       },
       droppable: false,
       editable: true,
@@ -3040,36 +2610,36 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       sectors: [
         {
           id: 'chip-style',
-          name: 'Style',
+          name: 'Style (Inactive)',
           open: true,
           properties: [
             {
-              id: 'background-color',
+              id: 'inactive-background-color',
               name: 'Background Color',
               property: 'background-color',
               type: 'color',
               default: 'transparent',
-              selector: '.choice-chip:not(.active)'
+              selector: '.checkbox-chip.inactive'
             },
             {
-              id: 'border-color',
+              id: 'inactive-border-color',
               name: 'Border Color',
               property: 'border-color',
               type: 'color',
               default: '#1B54FE',
-              selector: '.choice-chip:not(.active)'
+              selector: '.checkbox-chip.inactive'
             },
             {
-              id: 'border-width',
+              id: 'inactive-border-width',
               name: 'Border Width',
               property: 'border-width',
               type: 'number',
               default: 1,
               units: ['px'],
-              selector: '.choice-chip:not(.active)'
+              selector: '.checkbox-chip.inactive'
             },
             {
-              id: 'border-style',
+              id: 'inactive-border-style',
               name: 'Border Type',
               property: 'border-style',
               type: 'select',
@@ -3080,43 +2650,43 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
                 { value: 'dotted', label: 'Dotted' },
                 { value: 'none', label: 'None' }
               ],
-              selector: '.choice-chip:not(.active)'
+              selector: '.checkbox-chip.inactive'
             }
           ]
         },
         {
           id: 'chip-active-style',
-          name: 'Active Style',
+          name: 'Style (Active)',
           open: true,
           properties: [
             {
               id: 'active-background-color',
-              name: 'Active Background Color',
+              name: 'Background Color',
               property: 'background-color',
               type: 'color',
               default: '#4170FF',
-              selector: '.choice-chip.active'
+              selector: '.checkbox-chip.active'
             },
             {
               id: 'active-border-color',
-              name: 'Active Border Color',
+              name: 'Border Color',
               property: 'border-color',
               type: 'color',
               default: '#1B54FE',
-              selector: '.choice-chip.active'
+              selector: '.checkbox-chip.active'
             },
             {
               id: 'active-border-width',
-              name: 'Active Border Width',
+              name: 'Border Width',
               property: 'border-width',
               type: 'number',
               default: 1,
               units: ['px'],
-              selector: '.choice-chip.active'
+              selector: '.checkbox-chip.active'
             },
             {
               id: 'active-border-style',
-              name: 'Active Border Type',
+              name: 'Border Type',
               property: 'border-style',
               type: 'select',
               default: 'solid',
@@ -3126,7 +2696,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
                 { value: 'dotted', label: 'Dotted' },
                 { value: 'none', label: 'None' }
               ],
-              selector: '.choice-chip.active'
+              selector: '.checkbox-chip.active'
             }
           ]
         },
@@ -3136,58 +2706,58 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           open: true,
           properties: [
             {
-              id: 'chip-width',
+              id: 'width',
               name: 'Width',
               property: 'width',
               type: 'number',
               default: 162,
               units: ['px', '%', 'auto', 'vw'],
-              selector: '.choice-chip'
+              selector: '.checkbox-chip'
             },
             {
-              id: 'chip-height',
+              id: 'height',
               name: 'Height',
               property: 'height',
               type: 'number',
               default: 60,
               units: ['px', '%', 'auto', 'vh'],
-              selector: '.choice-chip'
+              selector: '.checkbox-chip'
             },
             {
-              id: 'chip-min-width',
+              id: 'min-width',
               name: 'Min-Width',
               property: 'min-width',
               type: 'number',
               default: 100,
               units: ['px', '%', 'vw'],
-              selector: '.choice-chip'
+              selector: '.checkbox-chip'
             },
             {
-              id: 'chip-min-height',
+              id: 'min-height',
               name: 'Min-Height',
               property: 'min-height',
               type: 'number',
               default: 36,
               units: ['px', '%', 'vh'],
-              selector: '.choice-chip'
+              selector: '.checkbox-chip'
             },
             {
-              id: 'chip-max-width',
+              id: 'max-width',
               name: 'Max-Width',
               property: 'max-width',
               type: 'number',
               default: 'none',
               units: ['px', '%', 'vw', 'none'],
-              selector: '.choice-chip'
+              selector: '.checkbox-chip'
             },
             {
-              id: 'chip-max-height',
+              id: 'max-height',
               name: 'Max-Height',
               property: 'max-height',
               type: 'number',
               default: 'none',
               units: ['px', '%', 'vh', 'none'],
-              selector: '.choice-chip'
+              selector: '.checkbox-chip'
             }
           ]
         },
@@ -3203,15 +2773,15 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               type: 'number',
               default: 20,
               units: ['px', '%', 'vw'],
-              selector: '.choice-chip'
+              selector: '.checkbox-chip'
             },
             {
-              id: 'text-color',
+              id: 'color',
               name: 'Color',
               property: 'color',
               type: 'color',
               default: '#1B54FE',
-              selector: '.choice-chip'
+              selector: '.checkbox-chip'
             }
           ]
         }
@@ -3222,13 +2792,13 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         id: 'options',
         name: 'options',
         type: 'list',
-        label: 'Options',
+        label: 'Elements',
         changeProp: true,
-        value: JSON.stringify([{ value: 'option1', label: 'Option 1' }])
+        value: JSON.stringify([{ value: 'option1', label: 'Button 1' }])
       }
     ],
     styles: `
-    .choice-chips-container {
+    .checkbox-chips-container {
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -3240,7 +2810,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       background-color: transparent !important;
       border: none !important;
     }
-    .choice-chip {
+    .checkbox-chip {
       padding: 8px 16px;
       border-radius: 20px;
       display: inline-flex;
@@ -3248,147 +2818,146 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       align-items: center;
       cursor: pointer;
       transition: all 0.2s ease;
-      font-size: 20px;
       width: 162px;
       min-width: 100px;
       min-height: 36px;
       height: 60px;
+      font-size: 20px;
+      color: #1B54FE;
+    }
+    .checkbox-chip.inactive {
       background-color: transparent;
       border: 1px solid #1B54FE;
-      color: #1B54FE;
     }
-    .choice-chip.active {
+    .checkbox-chip.active {
       background-color: #4170FF;
       border: 1px solid #1B54FE;
-      color: #1B54FE;
     }
-    .choice-chip:hover {
+    .checkbox-chip:hover {
       filter: brightness(1.2);
     }
   `,
     script: `
-    function updateChoiceChips(model) {
-      console.log('updateChoiceChips called:', model.changed);
+    function updateCheckboxChips(model) {
+      console.log('updateCheckboxChips called:', model.changed);
       const container = model.getEl();
       if (!container) {
         console.error('No container element');
         return;
       }
-      
+
       // Get options from traits
       const traits = model.getTraits();
       const optionsTrait = traits.find(t => t.getName() === 'options');
-      let options = [{ value: 'option1', label: 'Option 1' }];
+      let options = [
+        { value: 'option1', label: 'Button 1' },
+      ];
       try {
-        options = optionsTrait?.getValue() ? JSON.parse(optionsTrait.getValue()) : [{ value: 'option1', label: 'Option 1' }];
+        options = optionsTrait?.getValue() ? JSON.parse(optionsTrait.getValue()) : options;
         console.log('Options parsed:', options);
       } catch (e) {
         console.error('Invalid JSON in options trait:', e);
         return;
       }
-      
+
       // Get current chips
-      const chips = container.querySelectorAll('.choice-chip');
+      const chips = container.querySelectorAll('.checkbox-chip');
       const currentOptions = Array.from(chips).map(chip => ({
         value: chip.getAttribute('data-choice-id'),
-        label: chip.textContent
+        label: chip.textContent,
+        active: chip.classList.contains('active')
       }));
-      
+
       // Update chips if options changed
-      if (JSON.stringify(options) !== JSON.stringify(currentOptions)) {
+      if (JSON.stringify(options) !== JSON.stringify(currentOptions.map(opt => ({ value: opt.value, label: opt.label })))) {
         console.log('Options changed, updating chips');
         while (container.firstChild) {
           container.removeChild(container.firstChild);
         }
         options.forEach((opt, index) => {
           const chip = document.createElement('button');
-          chip.setAttribute('class', 'choice-chip');
-          chip.setAttribute('data-component-id', 'choice-chip-' + (index + 1));
+          chip.setAttribute('class', index === 0 ? 'checkbox-chip active' : 'checkbox-chip inactive');
+          chip.setAttribute('data-component-id', 'checkbox-chip-' + (index + 1));
           chip.setAttribute('data-choice-id', opt.value);
           chip.textContent = opt.label;
           container.appendChild(chip);
         });
       }
-      
-      // Apply styles to chips
-      const chipsUpdated = container.querySelectorAll('.choice-chip');
+
+      // Apply styles from styleConfig
+      const chipsUpdated = container.querySelectorAll('.checkbox-chip');
+      const styles = model.getStyle() || {};
+      console.log('Styles from model:', styles); // Debugging
       const defaultStyles = {
-        'height': '60px',
         'width': '162px',
+        'height': '60px',
         'min-width': '100px',
         'min-height': '36px',
         'max-width': 'none',
         'max-height': 'none',
         'font-size': '20px',
-        'text-color': '#1B54FE'
-      };
-      const defaultActiveStyles = {
+        'color': '#1B54FE',
+        'inactive-background-color': 'transparent',
+        'inactive-border-color': '#1B54FE',
+        'inactive-border-width': '1',
+        'inactive-border-style': 'solid',
         'active-background-color': '#4170FF',
-        'active-border-width': '1px',
-        'active-border-style': 'solid',
         'active-border-color': '#1B54FE',
-        'text-color': '#1B54FE'
+        'active-border-width': '1',
+        'active-border-style': 'solid'
       };
-      const defaultInactiveStyles = {
-        'background-color': 'transparent',
-        'border-width': '1px',
-        'border-style': 'solid',
-        'border-color': '#1B54FE',
-        'text-color': '#1B54FE'
-      };
-      
+
       chipsUpdated.forEach(chip => {
-        const styles = model.getStyle() || {};
-        // Apply common styles
-        Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-          chip.style.setProperty(prop === 'text-color' ? 'color' : prop, styles[prop] || fallback);
-        });
-        
+        // Apply common styles (Dimension and Text)
+        chip.style.setProperty('width', styles['width'] || defaultStyles['width']);
+        chip.style.setProperty('height', styles['height'] || defaultStyles['height']);
+        chip.style.setProperty('min-width', styles['min-width'] || defaultStyles['min-width']);
+        chip.style.setProperty('min-height', styles['min-height'] || defaultStyles['min-height']);
+        chip.style.setProperty('max-width', styles['max-width'] || defaultStyles['max-width']);
+        chip.style.setProperty('max-height', styles['max-height'] || defaultStyles['max-height']);
+        chip.style.setProperty('font-size', styles['font-size'] || defaultStyles['font-size']);
+        chip.style.setProperty('color', styles['color'] || defaultStyles['color']);
+
         // Apply state-specific styles
         if (chip.classList.contains('active')) {
-          chip.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['active-background-color']);
-          chip.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['active-border-color']);
-          chip.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['active-border-width']);
-          chip.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['active-border-style']);
-          chip.style.setProperty('color', styles['text-color'] || defaultActiveStyles['text-color']);
+          chip.classList.remove('inactive');
+          chip.style.setProperty('background-color', styles['active-background-color'] || defaultStyles['active-background-color']);
+          chip.style.setProperty('border-color', styles['active-border-color'] || defaultStyles['active-border-color']);
+          chip.style.setProperty('border-width', (styles['active-border-width'] || defaultStyles['active-border-width']) + 'px');
+          chip.style.setProperty('border-style', styles['active-border-style'] || defaultStyles['active-border-style']);
         } else {
-          chip.style.setProperty('background-color', styles['background-color'] || defaultInactiveStyles['background-color']);
-          chip.style.setProperty('border-color', styles['border-color'] || defaultInactiveStyles['border-color']);
-          chip.style.setProperty('border-width', styles['border-width'] || defaultInactiveStyles['border-width']);
-          chip.style.setProperty('border-style', styles['border-style'] || defaultInactiveStyles['border-style']);
-          chip.style.setProperty('color', styles['text-color'] || defaultInactiveStyles['text-color']);
+          chip.classList.add('inactive');
+          chip.style.setProperty('background-color', styles['inactive-background-color'] || defaultStyles['inactive-background-color']);
+          chip.style.setProperty('border-color', styles['inactive-border-color'] || defaultStyles['inactive-border-color']);
+          chip.style.setProperty('border-width', (styles['inactive-border-width'] || defaultStyles['inactive-border-width']) + 'px');
+          chip.style.setProperty('border-style', styles['inactive-border-style'] || defaultStyles['inactive-border-style']);
         }
-        
+
         // Remove existing click handlers to prevent duplicates
         if (chip._clickHandler) {
           chip.removeEventListener('click', chip._clickHandler);
         }
-        
-        // Add click handler for active state
+
+        // Add click handler for checkbox behavior
         chip._clickHandler = () => {
-          // Toggle active class
           chip.classList.toggle('active');
-          
-          // Apply styles based on active state
-          chipsUpdated.forEach(c => {
-            if (c.classList.contains('active')) {
-              c.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['active-background-color']);
-              c.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['active-border-color']);
-              c.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['active-border-width']);
-              c.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['active-border-style']);
-              c.style.setProperty('color', styles['text-color'] || defaultActiveStyles['text-color']);
-            } else {
-              c.style.setProperty('background-color', styles['background-color'] || defaultInactiveStyles['background-color']);
-              c.style.setProperty('border-color', styles['border-color'] || defaultInactiveStyles['border-color']);
-              c.style.setProperty('border-width', styles['border-width'] || defaultInactiveStyles['border-width']);
-              c.style.setProperty('border-style', styles['border-style'] || defaultInactiveStyles['border-style']);
-              c.style.setProperty('color', styles['text-color'] || defaultInactiveStyles['text-color']);
-            }
-          });
+          chip.classList.toggle('inactive');
+          // Re-apply state-specific styles
+          if (chip.classList.contains('active')) {
+            chip.style.setProperty('background-color', styles['active-background-color'] || defaultStyles['active-background-color']);
+            chip.style.setProperty('border-color', styles['active-border-color'] || defaultStyles['active-border-color']);
+            chip.style.setProperty('border-width', (styles['active-border-width'] || defaultStyles['active-border-width']) + 'px');
+            chip.style.setProperty('border-style', styles['active-border-style'] || defaultStyles['active-border-style']);
+          } else {
+            chip.style.setProperty('background-color', styles['inactive-background-color'] || defaultStyles['inactive-background-color']);
+            chip.style.setProperty('border-color', styles['inactive-border-color'] || defaultStyles['inactive-border-color']);
+            chip.style.setProperty('border-width', (styles['inactive-border-width'] || defaultStyles['inactive-border-width']) + 'px');
+            chip.style.setProperty('border-style', styles['inactive-border-style'] || defaultStyles['inactive-border-style']);
+          }
         };
         chip.addEventListener('click', chip._clickHandler);
       });
-      
+
       // Ensure container styles
       container.style.setProperty('display', 'flex');
       container.style.setProperty('flex-direction', 'column');
@@ -3400,17 +2969,17 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       container.style.setProperty('overflow', 'visible');
       container.style.setProperty('background-color', 'transparent');
     }
-    
+
     // Initialize component
     if (model && model.getEl()) {
-      console.log('Initializing choice-chips');
-      updateChoiceChips(model);
+      console.log('Initializing checkbox-chips');
+      updateCheckboxChips(model);
     }
-    
+
     // Listen for changes
-    model.on('change change:style', () => {
+    model.on('change:style change', () => {
       console.log('Model or style changed');
-      updateChoiceChips(model);
+      updateCheckboxChips(model);
     });
   `,
     block: true,
@@ -11695,17 +11264,56 @@ model.on('load', () => {
       attributes: { class: 'radio-wrapper label-position-right' },
       components: [
         {
-          tagName: 'input',
-          attributes: {
-            type: 'radio',
-            class: 'radio-input',
-            id: 'radio-input'
-          }
+          tagName: 'div',
+          attributes: { class: 'radio-item' },
+          components: [
+            {
+              tagName: 'button',
+              attributes: {
+                class: 'radio-button active',
+                'data-radio-id': 'radio1'
+              },
+              droppable: false,
+              selectable: true
+            },
+            {
+              tagName: 'label',
+              attributes: {
+                class: 'radio-label',
+                for: 'radio-1'
+              },
+              content: 'Radio 1',
+              droppable: false,
+              editable: true,
+              selectable: true
+            }
+          ]
         },
         {
-          tagName: 'label',
-          attributes: { class: 'radio-label' },
-          content: 'Radio'
+          tagName: 'div',
+          attributes: { class: 'radio-item' },
+          components: [
+            {
+              tagName: 'button',
+              attributes: {
+                class: 'radio-button inactive',
+                'data-radio-id': 'radio2'
+              },
+              droppable: false,
+              selectable: true
+            },
+            {
+              tagName: 'label',
+              attributes: {
+                class: 'radio-label',
+                for: 'radio-2'
+              },
+              content: 'Radio 2',
+              droppable: false,
+              editable: true,
+              selectable: true
+            }
+          ]
         }
       ]
     },
@@ -11715,6 +11323,17 @@ model.on('load', () => {
 <path d="M12 18C15.3137 18 18 15.2727 18 12C18 8.72727 15.3137 6 12 6C8.68629 6 6 8.72727 6 12C6 15.2727 8.68629 18 12 18Z" fill="white"/>
 </svg>`,
     traits: [
+      {
+        id: 'elements',
+        name: 'elements',
+        type: 'list',
+        label: 'Elements',
+        changeProp: true,
+        value: JSON.stringify([
+          { id: 'radio1', label: 'Radio 1', checked: true },
+          { id: 'radio2', label: 'Radio 2', checked: false }
+        ])
+      },
       {
         id: 'gap-x',
         name: 'gapX',
@@ -11732,22 +11351,6 @@ model.on('load', () => {
         changeProp: true,
         value: '10px',
         units: ['px', '%', 'vh', 'auto']
-      },
-      {
-        id: 'label',
-        name: 'label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Radio'
-      },
-      {
-        id: 'checked',
-        name: 'checked',
-        label: 'Checked',
-        type: 'checkbox',
-        changeProp: true,
-        value: false
       },
       {
         id: 'color',
@@ -11774,7 +11377,7 @@ model.on('load', () => {
     ],
     styles: `
     .radio-wrapper {
-      max-width: var(--max-width, 300px);
+      max-width: var(--max-width, auto);
       width: var(--width, auto);
       height: var(--height, auto);
       min-width: var(--min-width, 150px);
@@ -11784,9 +11387,9 @@ model.on('load', () => {
       text-align: left;
       box-sizing: border-box;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-start;
       row-gap: var(--gap-y, 10px);
-      column-gap:var(--gap-x, 10px);
       --label-color: #FFFFFF;
       --radio-color: #3182ce;
       --radio-width: 20px;
@@ -11797,14 +11400,20 @@ model.on('load', () => {
       --radio-max-height: 24px;
       --radio-border-radius: 50%;
     }
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-x, 10px);
+    }
     .radio-label {
       font-size: var(--font-size, 14px);
       font-weight: bold;
       color: var(--label-color);
       cursor: default;
     }
-    .radio-input {
+    .radio-button {
       margin: 0;
+      padding: 0;
       cursor: pointer;
       transition: all 0.2s;
       width: var(--radio-width, 20px);
@@ -11814,20 +11423,33 @@ model.on('load', () => {
       max-width: var(--radio-max-width, 24px);
       max-height: var(--radio-max-height, 24px);
       border-radius: var(--radio-border-radius, 50%);
-      accent-color: var(--radio-color);
+      border: 2px solid var(--radio-color);
+      background-color: transparent;
+      position: relative;
       z-index: 1;
     }
-    .radio-input:focus {
+    .radio-button.active::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 50%;
+      height: 50%;
+      background-color: var(--radio-color);
+      border-radius: 50%;
+    }
+    .radio-button:focus {
       outline: 2px solid var(--radio-color);
     }
-    .radio-wrapper.label-position-left {
+    .radio-wrapper.label-position-left .radio-item {
       flex-direction: row-reverse;
     }
-    .radio-wrapper.label-position-top {
+    .radio-wrapper.label-position-top .radio-item {
       flex-direction: column;
       align-items: flex-start;
     }
-    .radio-wrapper.label-position-bottom {
+    .radio-wrapper.label-position-bottom .radio-item {
       flex-direction: column-reverse;
       align-items: flex-start;
     }
@@ -11837,6 +11459,9 @@ model.on('load', () => {
       if (value === 'auto') return 'auto';
       if (typeof value === 'string' && (value.endsWith('px') || value.endsWith('%') || value.endsWith('vh'))) {
         return value;
+      }
+      if (typeof value === 'number' && defaultUnit === '%') {
+        return \`\${value}%\`;
       }
       return \`\${value}\${defaultUnit}\`;
     }
@@ -11849,34 +11474,84 @@ model.on('load', () => {
       }
       const wrapper = model.getEl();
       const traits = model.getTraits();
+      let elements = [
+        { id: 'radio1', label: 'Radio 1', checked: true },
+        { id: 'radio2', label: 'Radio 2', checked: false }
+      ];
+
+      // Get elements from trait
+      const elementsTrait = traits.find(t => t.getName() === 'elements');
       try {
-        // Обновление label
-        const labelEl = wrapper.querySelector('.radio-label');
-        if (labelEl) {
-          const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Radio';
-          labelEl.textContent = label;
-          console.log('Label updated:', label);
+        elements = elementsTrait?.getValue() ? JSON.parse(elementsTrait.getValue()) : elements;
+        console.log('Elements parsed:', elements);
+      } catch (e) {
+        console.error('Invalid JSON in elements trait:', e);
+        return;
+      }
+
+      // Get current radio items
+      const radioItems = wrapper.querySelectorAll('.radio-item');
+      const currentElements = Array.from(radioItems).map(item => {
+        const button = item.querySelector('.radio-button');
+        const label = item.querySelector('.radio-label');
+        return {
+          id: button?.getAttribute('data-radio-id'),
+          label: label?.textContent,
+          checked: button?.classList.contains('active')
+        };
+      });
+
+      // Update radio items if elements changed
+      if (JSON.stringify(elements) !== JSON.stringify(currentElements)) {
+        console.log('Elements changed, updating radio items');
+        while (wrapper.firstChild) {
+          wrapper.removeChild(wrapper.firstChild);
         }
-        // Обновление input
-        const inputEl = wrapper.querySelector('.radio-input');
-        if (inputEl) {
+        elements.forEach((elem, index) => {
+          const radioItem = document.createElement('div');
+          radioItem.setAttribute('class', 'radio-item');
+          
+          const button = document.createElement('button');
+          button.setAttribute('class', elem.checked ? 'radio-button active' : 'radio-button inactive');
+          button.setAttribute('data-radio-id', elem.id);
+          
+          const label = document.createElement('label');
+          label.setAttribute('class', 'radio-label');
+          label.setAttribute('for', \`radio-\${index + 1}\`);
+          label.textContent = elem.label;
+          
+          radioItem.appendChild(button);
+          radioItem.appendChild(label);
+          wrapper.appendChild(radioItem);
+        });
+      }
+
+      try {
+        // Update existing traits
+        const buttons = wrapper.querySelectorAll('.radio-button');
+        const labels = wrapper.querySelectorAll('.radio-label');
+        const radioItems = wrapper.querySelectorAll('.radio-item');
+        if (buttons.length && labels.length) {
           const gapX = formatGapValue(traits.find(t => t.getName() === 'gapX')?.getValue() || '10px');
           const gapY = formatGapValue(traits.find(t => t.getName() === 'gapY')?.getValue() || '10px');
           const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
           const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
           const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
-          inputEl.checked = checked;
-          inputEl.style.accentColor = color;
-          wrapper.style.setProperty('--gap-x', gapX);
+
+          // Apply gap-x to .radio-item, gap-y to .radio-wrapper
+          radioItems.forEach(item => {
+            item.style.gap = gapX;
+          });
           wrapper.style.setProperty('--gap-y', gapY);
           wrapper.style.setProperty('--radio-color', color);
-          // Обновление позиции label
+
+          // Update label position
           wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
           wrapper.classList.add(\`label-position-\${labelPosition}\`);
-          // Обновление стилей из styleConfig
+
+          // Apply styles from styleConfig
           const styles = model.getStyle() || {};
           console.log('Styles from model:', styles);
-          // Инициализация дефолтных стилей
           const defaultStyles = {
             'font-size': '14px',
             'text-color': '#FFFFFF',
@@ -11894,14 +11569,13 @@ model.on('load', () => {
             'radio-max-height': '24px',
             'radio-border-radius': '50%'
           };
-          // Применение стилей для wrapper
+
           wrapper.style.setProperty('--width', formatGapValue(styles['width'] || defaultStyles['width']));
           wrapper.style.setProperty('--height', formatGapValue(styles['height'] || defaultStyles['height']));
           wrapper.style.setProperty('--min-width', formatGapValue(styles['min-width'] || defaultStyles['min-width']));
           wrapper.style.setProperty('--min-height', formatGapValue(styles['min-height'] || defaultStyles['min-height']));
           wrapper.style.setProperty('--max-width', formatGapValue(styles['max-width'] || defaultStyles['max-width']));
           wrapper.style.setProperty('--max-height', formatGapValue(styles['max-height'] || defaultStyles['max-height']));
-          // Применение стилей для input
           wrapper.style.setProperty('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
           wrapper.style.setProperty('--label-color', styles['text-color'] || defaultStyles['text-color']);
           wrapper.style.setProperty('--radio-width', formatGapValue(styles['radio-width'] || defaultStyles['radio-width']));
@@ -11910,36 +11584,42 @@ model.on('load', () => {
           wrapper.style.setProperty('--radio-min-height', formatGapValue(styles['radio-min-height'] || defaultStyles['radio-min-height']));
           wrapper.style.setProperty('--radio-max-width', formatGapValue(styles['radio-max-width'] || defaultStyles['radio-max-width']));
           wrapper.style.setProperty('--radio-max-height', formatGapValue(styles['radio-max-height'] || defaultStyles['radio-max-height']));
-          wrapper.style.setProperty('--radio-border-radius', formatGapValue(styles['radio-border-radius'] || defaultStyles['radio-border-radius']));
-          // Remove existing listeners to prevent duplicates
-          if (inputEl._changeHandler) {
-            inputEl.removeEventListener('change', inputEl._changeHandler);
-          }
-          if (inputEl._clickHandler) {
-            inputEl.removeEventListener('click', inputEl._clickHandler);
-          }
-          // Add change handler for input
-          inputEl._changeHandler = () => {
-            console.log('Input change event triggered, new state:', inputEl.checked);
-            const checkedTrait = traits.find(t => t.getName() === 'checked');
-            if (checkedTrait) {
-              console.log('Updating checked trait to:', inputEl.checked);
-              checkedTrait.setValue(inputEl.checked);
-            } else {
-              console.warn('Checked trait not found, using model.set');
-              model.set('checked', inputEl.checked, { silent: false });
+          wrapper.style.setProperty('--radio-border-radius', formatGapValue(styles['radio-border-radius'] || defaultStyles['radio-border-radius'], '%'));
+
+          // Apply button styles
+          buttons.forEach(button => {
+            button.style.borderColor = color;
+            button.style.borderRadius = formatGapValue(styles['radio-border-radius'] || defaultStyles['radio-border-radius'], '%');
+            button.style.backgroundColor = 'transparent';
+          });
+
+          // Add click handlers for radio buttons
+          buttons.forEach(button => {
+            if (button._clickHandler) {
+              button.removeEventListener('click', button._clickHandler);
             }
-          };
-          inputEl.addEventListener('change', inputEl._changeHandler);
-          // Add click handler for input to ensure event triggering
-          inputEl._clickHandler = () => {
-            console.log('Input clicked, current state:', inputEl.checked);
-            inputEl.dispatchEvent(new Event('change'));
-          };
-          inputEl.addEventListener('click', inputEl._clickHandler);
-          console.log('Radio updated:', { checked, color, labelPosition });
+            button._clickHandler = () => {
+              console.log('Radio button clicked:', button.getAttribute('data-radio-id'));
+              buttons.forEach(b => {
+                b.classList.remove('active');
+                b.classList.add('inactive');
+                b.style.backgroundColor = 'transparent';
+              });
+              button.classList.remove('inactive');
+              button.classList.add('active');
+              button.style.backgroundColor = 'transparent';
+              const newElements = elements.map(elem => ({
+                ...elem,
+                checked: elem.id === button.getAttribute('data-radio-id')
+              }));
+              elementsTrait.setValue(JSON.stringify(newElements));
+            };
+            button.addEventListener('click', button._clickHandler);
+          });
+
+          console.log('Radio updated:', { elements, gapX, gapY, labelPosition, color });
         } else {
-          console.error('No .radio-input element found');
+          console.error('No .radio-button or .radio-label elements found');
         }
       } catch (error) {
         console.error('Error updating radio field:', error);
