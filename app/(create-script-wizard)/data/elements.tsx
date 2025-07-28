@@ -11288,32 +11288,6 @@ model.on('load', () => {
               selectable: true
             }
           ]
-        },
-        {
-          tagName: 'div',
-          attributes: { class: 'radio-item' },
-          components: [
-            {
-              tagName: 'button',
-              attributes: {
-                class: 'radio-button inactive',
-                'data-radio-id': 'radio2'
-              },
-              droppable: false,
-              selectable: true
-            },
-            {
-              tagName: 'label',
-              attributes: {
-                class: 'radio-label',
-                for: 'radio-2'
-              },
-              content: 'Radio 2',
-              droppable: false,
-              editable: true,
-              selectable: true
-            }
-          ]
         }
       ]
     },
@@ -11330,8 +11304,7 @@ model.on('load', () => {
         label: 'Elements',
         changeProp: true,
         value: JSON.stringify([
-          { id: 'radio1', label: 'Radio 1', checked: true },
-          { id: 'radio2', label: 'Radio 2', checked: false }
+          { id: 'radio1', label: 'Radio 1', checked: true }
         ])
       },
       {
@@ -11377,12 +11350,10 @@ model.on('load', () => {
     ],
     styles: `
     .radio-wrapper {
-      max-width: var(--max-width, auto);
-      width: var(--width, auto);
-      height: var(--height, auto);
-      min-width: var(--min-width, 150px);
-      min-height: var(--min-height, 50px);
-      max-height: var(--max-height, none);
+      width: fit-content; /* Adapt to content width */
+      height: fit-content; /* Adapt to content height */
+      max-width: var(--max-width, 100%); /* Allow full width if needed */
+      max-height: var(--max-height, none); /* No height restriction */
       border-radius: 4px;
       text-align: left;
       box-sizing: border-box;
@@ -11410,6 +11381,10 @@ model.on('load', () => {
       font-weight: bold;
       color: var(--label-color);
       cursor: default;
+      max-width: 200px; /* Constrain label width to prevent overflow */
+      white-space: nowrap; /* Prevent text wrapping */
+      overflow: hidden; /* Hide overflow text */
+      text-overflow: ellipsis; /* Add ellipsis for truncated text */
     }
     .radio-button {
       margin: 0;
@@ -11476,7 +11451,6 @@ model.on('load', () => {
       const traits = model.getTraits();
       let elements = [
         { id: 'radio1', label: 'Radio 1', checked: true },
-        { id: 'radio2', label: 'Radio 2', checked: false }
       ];
 
       // Get elements from trait
@@ -11555,11 +11529,9 @@ model.on('load', () => {
           const defaultStyles = {
             'font-size': '14px',
             'text-color': '#FFFFFF',
-            'width': 'auto',
-            'height': 'auto',
-            'min-width': '150px',
-            'min-height': '50px',
-            'max-width': '300px',
+            'width': 'fit-content',
+            'height': 'fit-content',
+            'max-width': '100%',
             'max-height': 'none',
             'radio-width': '20px',
             'radio-height': '20px',
@@ -11572,8 +11544,6 @@ model.on('load', () => {
 
           wrapper.style.setProperty('--width', formatGapValue(styles['width'] || defaultStyles['width']));
           wrapper.style.setProperty('--height', formatGapValue(styles['height'] || defaultStyles['height']));
-          wrapper.style.setProperty('--min-width', formatGapValue(styles['min-width'] || defaultStyles['min-width']));
-          wrapper.style.setProperty('--min-height', formatGapValue(styles['min-height'] || defaultStyles['min-height']));
           wrapper.style.setProperty('--max-width', formatGapValue(styles['max-width'] || defaultStyles['max-width']));
           wrapper.style.setProperty('--max-height', formatGapValue(styles['max-height'] || defaultStyles['max-height']));
           wrapper.style.setProperty('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
@@ -11722,49 +11692,76 @@ model.on('load', () => {
               id: 'width',
               name: 'Width',
               property: 'width',
-              type: 'number',
-              default: 100,
-              units: ['px', '%', 'vw']
+              type: 'select',
+              default: 'fit-content',
+              options: [
+                {
+                  id: 'fit-content',
+                  name: 'Fit Content',
+                  value: 'fit-content'
+                },
+                { id: 'auto', name: 'Auto', value: 'auto' },
+                { id: 'custom', name: 'Custom', value: 'custom' }
+              ],
+              onChange: {
+                type: 'number',
+                units: ['px', '%', 'vw'],
+                default: 100
+              }
             },
             {
               id: 'height',
               name: 'Height',
               property: 'height',
-              type: 'number',
-              default: '34px',
-              units: ['px', '%', 'vh']
-            },
-            {
-              id: 'min-width',
-              name: 'Min-Width',
-              property: 'min-width',
-              type: 'number',
-              default: 150,
-              units: ['px', '%', 'vw']
-            },
-            {
-              id: 'min-height',
-              name: 'Min-Height',
-              property: 'min-height',
-              type: 'number',
-              default: 50,
-              units: ['px', '%', 'vh']
+              type: 'select',
+              default: 'fit-content',
+              options: [
+                {
+                  id: 'fit-content',
+                  name: 'Fit Content',
+                  value: 'fit-content'
+                },
+                { id: 'auto', name: 'Auto', value: 'auto' },
+                { id: 'custom', name: 'Custom', value: 'custom' }
+              ],
+              onChange: {
+                type: 'number',
+                units: ['px', '%', 'vh'],
+                default: '34px'
+              }
             },
             {
               id: 'max-width',
               name: 'Max-Width',
               property: 'max-width',
-              type: 'number',
-              default: 300,
-              units: ['px', '%', 'vw']
+              type: 'select',
+              default: '100%',
+              options: [
+                { id: '100%', name: '100%', value: '100%' },
+                { id: 'none', name: 'None', value: 'none' },
+                { id: 'custom', name: 'Custom', value: 'custom' }
+              ],
+              onChange: {
+                type: 'number',
+                units: ['px', '%', 'vw'],
+                default: 300
+              }
             },
             {
               id: 'max-height',
               name: 'Max-Height',
               property: 'max-height',
-              type: 'number',
-              default: 0,
-              units: ['px', '%', 'vh']
+              type: 'select',
+              default: 'none',
+              options: [
+                { id: 'none', name: 'None', value: 'none' },
+                { id: 'custom', name: 'Custom', value: 'custom' }
+              ],
+              onChange: {
+                type: 'number',
+                units: ['px', '%', 'vh'],
+                default: 0
+              }
             }
           ]
         },
