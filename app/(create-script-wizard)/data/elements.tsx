@@ -12362,7 +12362,7 @@ setTimeout(function() {
               attributes: {
                 type: 'checkbox',
                 class: 'switch-input',
-                id: 'switch-input'
+                id: 'switch-input-${model.getId()}'
               }
             },
             {
@@ -12380,17 +12380,9 @@ setTimeout(function() {
 </svg>`,
     traits: [
       {
-        id: 'checked',
-        name: 'checked',
-        label: 'Checked',
-        type: 'checkbox',
-        changeProp: true,
-        value: false
-      },
-      {
         id: 'color',
         name: 'color',
-        label: 'Active Color',
+        label: 'Color',
         type: 'color',
         changeProp: true,
         value: '#3182ce'
@@ -12401,46 +12393,49 @@ setTimeout(function() {
         label: 'Speed Switching',
         type: 'number',
         changeProp: true,
-        value: 0.4,
-        min: 0.1,
-        max: 2
+        value: 5, // Дефолтное значение 5 секунд, как в логах
+        min: 0.2,
+        max: 5,
+        step: 0.1
       }
     ],
     styles: `
     .switch-wrapper {
       max-width: var(--max-width, fit-content);
-      width: var(--width, auto);
-      height: var(--height, auto);
-      min-width: var(--min-width, 90px);
-      min-height: var(--min-height, 34px);
+      width: var(--width, 48px);
+      height: var(--height, 24px);
+      min-width: var(--min-width, 48px);
+      min-height: var(--min-height, 24px);
       max-height: var(--max-height, none);
       border-radius: 4px;
       text-align: left;
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      gap: 8px;
       --label-color: #FFFFFF;
+      position: relative;
     }
     .switch-label {
       font-size: var(--font-size, 14px);
       font-weight: bold;
       color: var(--label-color, #FFFFFF);
     }
-    .switch {
+    .switch-wrapper .switch {
       position: relative;
       display: inline-block;
-      width: var(--switch-width, 50px);
-      height: var(--switch-height, 30px);
+      width: 100%;
+      height: 100%;
+      min-width: 32px;
+      min-height: 14px;
     }
-    .switch-input {
+    .switch-wrapper .switch-input {
       opacity: 0;
       width: 0;
       height: 0;
       position: absolute;
-      z-index:1;
+      z-index: 1;
     }
-    .slider {
+    .switch-wrapper .switch .slider {
       position: absolute;
       cursor: pointer;
       top: 0;
@@ -12449,146 +12444,220 @@ setTimeout(function() {
       bottom: 0;
       background-color: #ccc;
       border-radius: 50px;
-      transition: background-color var(--transition-duration, 0.4s);
+      transition: 
+        background-color var(--transition-speed, 0.3s) ease,
+        transform var(--transition-speed, 0.3s) ease !important;
+      overflow: visible; /* Разрешаем ползунку выходить за границы */
     }
-    .slider:before {
+    .switch-wrapper .switch .slider:before {
       position: absolute;
       content: "";
-      height: calc(var(--switch-height, 30px) - 4px);
-      width: calc(var(--switch-height, 30px) - 4px);
-      left: 2px;
-      bottom: 2px;
+      height: var(--thumb-size, 20px);
+      width: calc(var(--thumb-size, 20px) + 4px);
+      left: calc(var(--thumb-offset, 2px) - 2px);
+      bottom: calc(50% - var(--thumb-size, 20px) / 2);
       background-color: white;
       border-radius: 50%;
-      transition: transform var(--transition-duration, 0.4s);
+      transition: inherit; /* Наследуем transition от родителя */
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
     }
-    .switch-input:checked + .slider {
+    .switch-wrapper .switch-input:checked + .slider {
       background-color: var(--switch-color, #3182ce);
     }
-    .switch-input:checked + .slider:before {
-      transform: translateX(calc(var(--switch-width, 50px) - var(--switch-height, 30px)));
+    .switch-wrapper .switch-input:checked + .slider:before {
+      transform: translateX(calc(var(--thumb-translate, 10px) - 2px));
     }
-    .switch-input:focus + .slider {
+    .switch-wrapper .switch-input:focus + .slider {
       outline: 2px solid var(--switch-color, #3182ce);
       outline-offset: 2px;
     }
     .switch-wrapper.label-position-left {
       flex-direction: row-reverse;
+      gap: 8px;
     }
     .switch-wrapper.label-position-top {
       flex-direction: column;
       align-items: flex-start;
+      gap: 8px;
     }
     .switch-wrapper.label-position-bottom {
       flex-direction: column-reverse;
       align-items: flex-start;
+      gap: 8px;
     }
   `,
     script: `
-function updateSwitchField(model) {
-  console.log('updateSwitchField called:', model.changed);
-  if (!model || !model.getEl()) {
-    console.error('No model or wrapper element');
-    return;
-  }
-  const wrapper = model.getEl();
-  const traits = model.getTraits();
-  try {
-    const inputEl = wrapper.querySelector('.switch-input');
-    const switchEl = wrapper.querySelector('.switch');
-    if (inputEl && switchEl) {
-      const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
-      const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-      const speed = traits.find(t => t.getName() === 'speed-switching')?.getValue() || 0.4;
-      inputEl.checked = checked;
-      switchEl.style.setProperty('--switch-color', color);
-      switchEl.style.setProperty('--transition-duration', \`\${speed}s\`);
+    function updateSwitchField(model) {
+      console.log('updateSwitchField called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or wrapper element');
+        return;
+      }
+      const wrapper = model.getEl();
+      const traits = model.getTraits();
+      try {
+        const inputEl = wrapper.querySelector('.switch-input');
+        const switchEl = wrapper.querySelector('.switch');
+        const sliderEl = wrapper.querySelector('.slider');
+        if (inputEl && switchEl && sliderEl) {
+          // Получение значений трейтов
+          const checked = model.get('checked') || false;
+          const color =
+            traits.find((t) => t.getName() === 'color')?.getValue() ||
+            '#3182ce';
+          const speed =
+            traits
+              .find((t) => t.getName() === 'speed-switching')
+              ?.getValue() || 5;
 
-              if (inputEl._changeHandler) {
-          inputEl.removeEventListener('change', inputEl._changeHandler);
-        }
-        if (switchEl._clickHandler) {
-          switchEl.removeEventListener('click', switchEl._clickHandler);
-        }
-        // Add change handler for input
-        inputEl._changeHandler = () => {
-          console.log('Input change event, new state:', inputEl.checked);
-          const checkedTrait = traits.find(t => t.getName() === 'checked');
-          if (checkedTrait) {
-            checkedTrait.setValue(inputEl.checked);
-          } else {
-            console.error('Checked trait not found');
+          // Обновление состояния и стилей
+          inputEl.checked = checked;
+          switchEl.style.setProperty('--switch-color', color);
+          switchEl.style.setProperty('--transition-duration', \`\${speed}s\`);
+          sliderEl.style.setProperty('--transition-duration', \`\${speed}s\`);
+          // Установка инлайн-стилей для .slider и .slider:before
+          sliderEl.style.transition = \`background-color \${speed}s ease, transform \${speed}s ease\`;
+          const sliderBefore = sliderEl.querySelector(':before');
+          if (sliderBefore) {
+            sliderBefore.style.transition = \`transform \${speed}s ease\`;
           }
-        };
-        inputEl.addEventListener('change', inputEl._changeHandler);
-        // Add click handler for switch label
-        switchEl._clickHandler = () => {
-          console.log('Switch label clicked, toggling input');
-          inputEl.checked = !inputEl.checked;
-          inputEl.dispatchEvent(new Event('change'));
-        };
 
-      // Обновление размеров из styleConfig
-      const styles = model.getStyle() || {};
-      const defaultStyles = {
-        'switch-width': '50px',
-        'switch-height': '30px'
-      };
-      switchEl.style.setProperty('--switch-width', styles['switch-width'] || defaultStyles['switch-width']);
-      switchEl.style.setProperty('--switch-height', styles['switch-height'] || defaultStyles['switch-height']);
-      // Remove existing listeners to prevent duplicates
-      if (inputEl._changeHandler) {
-        inputEl.removeEventListener('change', inputEl._changeHandler);
-      }
-      if (inputEl._clickHandler) {
-        inputEl.removeEventListener('click', inputEl._clickHandler);
-      }
-      // Add change handler for input
-      inputEl._changeHandler = () => {
-        console.log('Input change event triggered, new state:', inputEl.checked);
-        const checkedTrait = traits.find(t => t.getName() === 'checked');
-        if (checkedTrait) {
-          console.log('Updating checked trait to:', inputEl.checked);
-          checkedTrait.setValue(inputEl.checked);
+          // Логирование для отладки
+          console.log('Trait values:', { checked, color, speed });
+          console.log('Applied transition (slider):', window.getComputedStyle(sliderEl).transition);
+          console.log('Applied --transition-duration (slider):', window.getComputedStyle(sliderEl).getPropertyValue('--transition-duration'));
+          console.log('Slider inline transition:', sliderEl.style.transition);
+          console.log('Slider:before inline transition:', sliderBefore ? window.getComputedStyle(sliderBefore).transition : 'No :before element');
+
+          // Обновление размеров контейнера из styleConfig
+          const styles = model.getStyle() || {};
+          const defaultStyles = {
+            width: '48px',
+            height: '24px',
+            'min-width': '48px',
+            'min-height': '24px',
+            'max-width': 'fit-content',
+            'max-height': 'none'
+          };
+          wrapper.style.setProperty(
+            '--width',
+            styles['width'] || defaultStyles['width']
+          );
+          wrapper.style.setProperty(
+            '--height',
+            styles['height'] || defaultStyles['height']
+          );
+          wrapper.style.setProperty(
+            '--min-width',
+            styles['min-width'] || defaultStyles['min-width']
+          );
+          wrapper.style.setProperty(
+            '--min-height',
+            styles['min-height'] || defaultStyles['min-height']
+          );
+          wrapper.style.setProperty(
+            '--max-width',
+            styles['max-width'] || defaultStyles['max-width']
+          );
+          wrapper.style.setProperty(
+            '--max-height',
+            styles['max-height'] || defaultStyles['max-height']
+          );
+
+          // Динамическое масштабирование switch и thumb
+          const wrapperRect = wrapper.getBoundingClientRect();
+          const wrapperWidth = wrapperRect.width || 48;
+          const wrapperHeight = wrapperRect.height || 24;
+          const scaleFactor = Math.min(wrapperWidth / 32, wrapperHeight / 14);
+          const switchWidth = Math.max(wrapperWidth, 32);
+          const switchHeight = Math.max(wrapperHeight, 14);
+          const thumbSize = Math.max(20 * scaleFactor, 20);
+          const thumbOffset = Math.max(2 * scaleFactor, 2);
+
+          switchEl.style.width = \`\${switchWidth}px\`;
+          switchEl.style.height = \`\${switchHeight}px\`;
+          switchEl.style.setProperty('--thumb-size', \`\${thumbSize}px\`);
+          switchEl.style.setProperty('--thumb-offset', \`\${thumbOffset}px\`);
+          
+          // Обновление смещения ползунка
+          const translateX = switchWidth - thumbSize;
+          switchEl.style.setProperty('--thumb-translate', \`\${translateX}px\`);
+
+          // Удаление старых обработчиков
+          if (inputEl._changeHandler) {
+            inputEl.removeEventListener('change', inputEl._changeHandler);
+            delete inputEl._changeHandler;
+          }
+          if (inputEl._clickHandler) {
+            inputEl.removeEventListener('click', inputEl._clickHandler);
+            delete inputEl._clickHandler;
+          }
+          if (switchEl._clickHandler) {
+            switchEl.removeEventListener('click', switchEl._clickHandler);
+            delete switchEl._clickHandler;
+          }
+
+          // Обработчик изменения для input
+          inputEl._changeHandler = () => {
+            console.log(
+              'Input change event triggered, new state:',
+              inputEl.checked
+            );
+            model.set('checked', inputEl.checked, { silent: false });
+            console.log('Updated model checked to:', inputEl.checked);
+          };
+          inputEl.addEventListener('change', inputEl._changeHandler);
+
+          // Обработчик клика для input
+          inputEl._clickHandler = () => {
+            console.log('Input clicked, current state:', inputEl.checked);
+            inputEl.dispatchEvent(new Event('change'));
+          };
+          inputEl.addEventListener('click', inputEl._clickHandler);
+
+          // Обработчик клика для switch (label)
+          switchEl._clickHandler = () => {
+            console.log('Switch label clicked, toggling input');
+            inputEl.checked = !inputEl.checked;
+            inputEl.dispatchEvent(new Event('change'));
+          };
+          switchEl.addEventListener('click', switchEl._clickHandler);
+
+          console.log('Switch updated:', {
+            checked: inputEl.checked,
+            color,
+            speed,
+            switchWidth,
+            switchHeight,
+            thumbSize,
+            thumbOffset
+          });
         } else {
-          console.warn('Checked trait not found, using model.set');
-          model.set('checked', inputEl.checked, { silent: false });
+          console.error('No .switch-input, .switch, or .slider element found');
         }
-      };
-      inputEl.addEventListener('change', inputEl._changeHandler);
-      // Add click handler for input to ensure event triggering
-      inputEl._clickHandler = () => {
-        console.log('Input clicked, current state:', inputEl.checked);
-        inputEl.dispatchEvent(new Event('change'));
-      };
-      inputEl.addEventListener('click', inputEl._clickHandler);
-      console.log('Switch updated:', { checked, color, speed, 'switch-width': styles['switch-width'] || defaultStyles['switch-width'], 'switch-height': styles['switch-height'] || defaultStyles['switch-height'] });
-    } else {
-      console.error('No .switch-input or .switch element found');
+      } catch (e) {
+        console.error('Error updating switch field:', e);
+      }
     }
-  } catch (e) {
-    console.error('Error updating switch field:', e);
-  }
-}
-if (model && model.getEl()) {
-  console.log('Initializing switch field');
-  updateSwitchField(model);
-} else {
-  console.error('Model or element not available');
-}
-model.on('change', () => {
-  console.log('Model changed:', model.changed);
-  updateSwitchField(model);
-});
-model.on('change:style', () => {
-  console.log('Style changed');
-  updateSwitchField(model);
-});
-model.on('load', () => {
-  console.log('Model loaded');
-  updateSwitchField(model);
-});
-`,
+
+    // Инициализация с проверкой
+    setTimeout(function () {
+      if (typeof model === 'undefined' || !model.getEl()) {
+        console.error('Model or element not available during initialization');
+        return;
+      }
+      console.log('Initializing switch field');
+      updateSwitchField(model);
+      model.on('change change:style load', () => {
+        console.log('Model event triggered:', model.changed);
+        updateSwitchField(model);
+      });
+      window.addEventListener('resize', () => {
+        console.log('Window resized, updating switch');
+        updateSwitchField(model);
+      });
+    }, 0);
+  `,
     styleConfig: {
       sectors: [
         {
@@ -12601,7 +12670,7 @@ model.on('load', () => {
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 'fit-content',
+              default: '48px',
               units: ['px', '%', 'vw']
             },
             {
@@ -12609,7 +12678,7 @@ model.on('load', () => {
               name: 'Height',
               property: 'height',
               type: 'number',
-              default: '34px',
+              default: '24px',
               units: ['px', '%', 'vh']
             },
             {
@@ -12617,7 +12686,7 @@ model.on('load', () => {
               name: 'Min-Width',
               property: 'min-width',
               type: 'number',
-              default: 'fit-content',
+              default: '48px',
               units: ['px', '%', 'vw']
             },
             {
@@ -12625,7 +12694,7 @@ model.on('load', () => {
               name: 'Min-Height',
               property: 'min-height',
               type: 'number',
-              default: 34,
+              default: '24px',
               units: ['px', '%', 'vh']
             },
             {
@@ -12633,7 +12702,7 @@ model.on('load', () => {
               name: 'Max-Width',
               property: 'max-width',
               type: 'number',
-              default: 300,
+              default: '96px',
               units: ['px', '%', 'vw']
             },
             {
@@ -12641,7 +12710,7 @@ model.on('load', () => {
               name: 'Max-Height',
               property: 'max-height',
               type: 'number',
-              default: 0,
+              default: '48px',
               units: ['px', '%', 'vh']
             }
           ]
@@ -12649,6 +12718,7 @@ model.on('load', () => {
       ]
     }
   },
+
   {
     id: 'circle-image',
     type: 'circle-image',
