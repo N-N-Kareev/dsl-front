@@ -244,7 +244,9 @@ const ScriptEditorSelect = ({
         </OptionsMenuItem>
         <OptionsMenuItem
           onClick={() => {
-            router.push(`/script_wizard/${scriptId}`);
+            router.push(
+              `/script_wizard?scriptDraftId=${scriptDraft.draftId}&blockDraftId=${scriptDraft.scriptBlockDraftId}`,
+            );
           }}
         >
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>

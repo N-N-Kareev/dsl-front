@@ -18,7 +18,7 @@ export const deleteSectionDraftRequest = async (
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/script_block_drafts/${scriptBlockDraftId}/section/${sectionId}`,
+        `${API_URL}/script_block_drafts/${scriptBlockDraftId}/sections/${sectionId}`,
         {
           method: "DELETE",
           headers,

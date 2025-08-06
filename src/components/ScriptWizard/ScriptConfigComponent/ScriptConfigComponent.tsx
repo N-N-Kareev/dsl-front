@@ -11,6 +11,7 @@ import { deleteSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/d
 import { createTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/createTabDraftAction";
 import { updateTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateTabDraftAction";
 import { updateSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateSectionDraftAction";
+import { deleteTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteTabDraftAction";
 
 interface TabDTO {
   id: string;
@@ -38,7 +39,7 @@ type SectionUIState = {
 };
 
 interface ConfigurationSectionsSidebarProps {
-  // scriptBlockDraftId: string;
+  scriptBlockDraftId?: string | null;
   // isOpen: boolean;
   // mode: "CENTER" | "RIGHT";
   // onClose: () => void;
@@ -49,7 +50,7 @@ interface ConfigurationSectionsSidebarProps {
 export const ConfigurationSectionsComponent: React.FC<
   ConfigurationSectionsSidebarProps
 > = ({
-  //   scriptBlockDraftId,
+  scriptBlockDraftId,
   // isOpen,
   // mode,
   // onClose,
@@ -117,9 +118,10 @@ export const ConfigurationSectionsComponent: React.FC<
     //     editingTabValue: "",
     //   },
     // }));
-    // store.dispatch(
-    //   createSectionDraftAction(scriptBlockDraftId, "BLOCK", 1, "", 2, 2),
-    // );
+    if (!scriptBlockDraftId) return;
+    store.dispatch(
+      createSectionDraftAction(scriptBlockDraftId, "BLOCK", 1, "", 2, 2),
+    );
   };
 
   const deleteSection = (sectionId: string) => {
@@ -131,7 +133,8 @@ export const ConfigurationSectionsComponent: React.FC<
     //   delete copy[sectionId];
     //   return copy;
     // });
-    // store.dispatch(deleteSectionDraftAction(scriptBlockDraftId, sectionId));
+    if (!scriptBlockDraftId) return;
+    store.dispatch(deleteSectionDraftAction(scriptBlockDraftId, sectionId));
   };
 
   const addTab = (sectionId: string) => {
@@ -156,24 +159,28 @@ export const ConfigurationSectionsComponent: React.FC<
     // updateUI(sectionId, {
     //   activeTabIndex: section.tabs.length,
     // });
-    // store.dispatch(
-    //   createTabDraftAction(scriptBlockDraftId, sectionId, "New Tab", 1),
-    // );
+    if (!scriptBlockDraftId) return;
+    store.dispatch(
+      createTabDraftAction(scriptBlockDraftId, sectionId, "New Tab", 1),
+    );
   };
 
-  const deleteTab = (sectionId: string, tabIndex: number) => {
-    if (!configurationSections) return;
-    onUpdateConfigurationSections(
-      configurationSections.map((section) => {
-        if (section.draftId !== sectionId) return section;
-        const newTabs = section.tabs.filter((_, i) => i !== tabIndex);
-        return {
-          ...section,
-          tabs: newTabs.map((tab, i) => ({ ...tab, index: i })),
-        };
-      }),
-    );
-    updateUI(sectionId, { activeTabIndex: 0 });
+  const deleteTab = (sectionId: string, tabId: string) => {
+    // if (!configurationSections) return;
+    // onUpdateConfigurationSections(
+    //   configurationSections.map((section) => {
+    //     if (section.draftId !== sectionId) return section;
+    //     const newTabs = section.tabs.filter((_, i) => i !== tabIndex);
+    //     return {
+    //       ...section,
+    //       tabs: newTabs.map((tab, i) => ({ ...tab, index: i })),
+    //     };
+    //   }),
+    // );
+    // updateUI(sectionId, { activeTabIndex: 0 });
+
+    if (!scriptBlockDraftId) return;
+    store.dispatch(deleteTabDraftAction(scriptBlockDraftId, tabId));
   };
 
   const renameTab = (tabId: string, tabIndex: number, newName: string) => {
@@ -185,9 +192,10 @@ export const ConfigurationSectionsComponent: React.FC<
     //     return { ...section, tabs: updatedTabs };
     //   }),
     // );
-    // store.dispatch(
-    //   updateTabDraftAction(scriptBlockDraftId, tabId, newName, tabIndex),
-    // );
+    if (!scriptBlockDraftId) return;
+    store.dispatch(
+      updateTabDraftAction(scriptBlockDraftId, tabId, newName, tabIndex),
+    );
   };
 
   const renameSection = (sectionId: string, newName: string) => {
@@ -196,9 +204,10 @@ export const ConfigurationSectionsComponent: React.FC<
     //     s.draftId === sectionId ? { ...s, name: newName } : s,
     //   ),
     // );
-    // store.dispatch(
-    //   updateSectionDraftAction(scriptBlockDraftId, sectionId, 2, newName, 2, 2),
-    // );
+    if (!scriptBlockDraftId) return;
+    store.dispatch(
+      updateSectionDraftAction(scriptBlockDraftId, sectionId, 2, newName, 2, 2),
+    );
   };
 
   // if (!isOpen) return null;
@@ -348,7 +357,7 @@ export const ConfigurationSectionsComponent: React.FC<
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            deleteTab(section.draftId, i);
+                            deleteTab(section.draftId, tab.draftId);
                           }}
                         >
                           <CloseIcon fontSize="small" />

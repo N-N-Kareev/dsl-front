@@ -41,6 +41,7 @@ export default function ScriptWizardBlock() {
                 : prev,
             )
           }
+          scriptBlockDraftId={scriptBlockDraft?.draftId}
         />
       </div>
     </div>
