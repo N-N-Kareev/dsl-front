@@ -9,7 +9,7 @@ export const getWidgetMapping = async (widgetDraftId: string) => {
 
   try {
     const response: Response = await fetch(
-      `${API_URL}/widgets/${widgetDraftId}/mappings`,
+      `${API_URL}/widget_drafts/${widgetDraftId}/mappings`,
       {
         method: "GET",
         headers,

@@ -11,9 +11,21 @@ import React, { useState } from "react";
 import FilterModal from "../FilterModal";
 
 const FilterByIndex = ({
+  id,
+  filterCompareType,
+  filterValue,
   onFilterIndexChange,
+  handleRemoveFilter,
 }: {
-  onFilterIndexChange: (compareType: string, value: string) => void;
+  id: string;
+  onFilterIndexChange: (
+    compareType: string,
+    value: string,
+    draftId: string,
+  ) => void;
+  filterCompareType: string;
+  filterValue: string;
+  handleRemoveFilter: (draftId: string) => void;
 }) => {
   const [openFilterModal, setOpenFilterModal] = useState(false);
   const [anchorElFilter, setAnchorElFilter] = useState<null | HTMLElement>(
@@ -26,8 +38,9 @@ const FilterByIndex = ({
     { name: "LESS THAN", value: "LESS_THAN" },
   ];
 
-  const [compareType, setCompareType] = useState(items[0].value);
-  const [value, setValue] = useState("");
+  const [compareType, setCompareType] = useState(
+    filterCompareType ?? items[0].value,
+  );
 
   return (
     <Stack
@@ -62,7 +75,10 @@ const FilterByIndex = ({
         </TypographyMontserrat500>
         <ArrowUpIcon />
       </Button>
-      <LightBlueIconButton sx={{ width: "30px", height: "30px" }}>
+      <LightBlueIconButton
+        sx={{ width: "30px", height: "30px" }}
+        onClick={() => handleRemoveFilter(id)}
+      >
         <CrossIcon />
       </LightBlueIconButton>
       <FilterModal
@@ -70,11 +86,12 @@ const FilterByIndex = ({
         anchorEl={anchorElFilter}
         setOpenModal={setOpenFilterModal}
         setCompareType={setCompareType}
-        setValue={setValue}
         onChange={onFilterIndexChange}
         compareType={compareType}
-        value={value}
         items={items}
+        id={id}
+        filterValue={filterValue}
+        filterCompareType={filterCompareType}
       />
     </Stack>
   );

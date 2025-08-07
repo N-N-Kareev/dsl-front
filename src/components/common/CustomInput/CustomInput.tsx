@@ -9,10 +9,11 @@ interface CustomInputProps {
   handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   error: boolean;
   placeholder: string;
+  disabled?: boolean;
 }
 
 export const CustomInput = (props: CustomInputProps) => {
-  const { title, value, handleChange, error, placeholder } = props;
+  const { title, value, handleChange, error, placeholder, disabled } = props;
   return (
     <Stack
       flexDirection={"column"}
@@ -34,6 +35,7 @@ export const CustomInput = (props: CustomInputProps) => {
         variant="outlined"
         value={value}
         onChange={handleChange}
+        disabled={disabled}
         inputProps={{ style: { height: "34px", padding: "0 14px" } }}
         sx={
           error

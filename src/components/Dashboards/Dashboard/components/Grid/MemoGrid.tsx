@@ -55,6 +55,7 @@ interface ICanvasGridProps {
   seeShowPopup: any;
   setSwitchDashboard: React.Dispatch<React.SetStateAction<any>>;
   setShowPopup: React.Dispatch<React.SetStateAction<any>>;
+  setDashboardRect: React.Dispatch<React.SetStateAction<DOMRect | null>>;
 }
 
 export interface IWidgetTemplateFull extends IWidgetTemplate {
@@ -84,6 +85,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
   setActiveEl,
   setShowPopup,
   setSwitchDashboard,
+  setDashboardRect,
 }) => {
   const dispatch = useAppDispatch();
   const {
@@ -114,6 +116,14 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const draggingStorageRef = useRef<IStorageTemp | null>(null);
   const params = useParams<{ id: string }>();
   const dashboardId = params?.id;
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (gridRef.current) {
+      const rect = gridRef.current.getBoundingClientRect();
+      setDashboardRect(rect);
+    }
+  }, [setDashboardRect]);
 
   const { toolbar } = useAppSelector((state) => state.common);
 
@@ -121,7 +131,9 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    dispatch(dashboardActions.clearWidgets());
+    if (dashboardId !== tempDashboard?.sourceId) {
+      dispatch(dashboardActions.clearWidgets());
+    }
   }, [dashboardId]);
 
   useEffect(() => {
@@ -385,6 +397,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
         <div
           // onClick={() => setCoordsMenu(null)}
           // onMouseUp={handleMouseUpWidgetMove}
+          ref={gridRef}
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
           style={{

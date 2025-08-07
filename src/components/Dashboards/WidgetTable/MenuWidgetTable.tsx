@@ -5,6 +5,7 @@ import React from "react";
 import { ModalItemWorking } from "../../AllModals/ProfileModal/style";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { deleteWidgetDraftMappingAction } from "@/src/store/actions/deleteWidgetMappingAction";
+import { deleteComponentDraft } from "@/src/requests/Components/deleteComponent";
 
 const MenuWidgetTable = ({
   setOpenStorageData,
@@ -42,10 +43,14 @@ const MenuWidgetTable = ({
         setOpenEditConfigurationComponents(true);
       },
     },
-    {
-      name: "Remove Values",
-      method: () => {},
-    },
+    // {
+    //   name: "Remove Values",
+    //   method: async () => {
+    //     store.dispatch(
+    //       deleteWidgetDraftMappingAction(widgetDraftId, widgetMappingDraftId),
+    //     );
+    //   },
+    // },
     {
       name: "Remove Component",
       method: async () => {
