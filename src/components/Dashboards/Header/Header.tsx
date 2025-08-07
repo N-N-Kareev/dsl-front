@@ -17,7 +17,13 @@ import { store } from "@/src/store/store";
 import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
 
-export const Header = ({ create }: { create?: boolean }) => {
+export const Header = ({
+  create,
+  dashboardRect,
+}: {
+  create?: boolean;
+  dashboardRect: DOMRect | null;
+}) => {
   const dispatch = useAppDispatch();
   const searchParams = useSearchParams();
   const params = useParams<{ id: string }>();
@@ -42,7 +48,6 @@ export const Header = ({ create }: { create?: boolean }) => {
   );
 
   const department = searchParams.get("departmentId");
-  console.log("department0000000000000000000000000", department);
   const [openActivities, setOpenActivities] = useState<boolean>(false);
 
   const [updateDraft] = dashboardsAPI.useUpdateDraftMutation();
@@ -306,7 +311,7 @@ export const Header = ({ create }: { create?: boolean }) => {
       <div className="flex gap-10 items-center">
         <h1 className="font-medium text-3xl max-w-52">{headerTitle}</h1>
         <div>
-          <DetailedDropdown create={create} />
+          <DetailedDropdown create={create} dashboardRect={dashboardRect} />
         </div>
       </div>
       {currentStorage ? (

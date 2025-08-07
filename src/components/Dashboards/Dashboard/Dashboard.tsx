@@ -23,7 +23,13 @@ import WidgetsModal from "../../AllModals/WidgetsModal/WidgetsModal";
 import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
 
-export const Dashboard = ({ create }: { create?: boolean }) => {
+export const Dashboard = ({
+  create,
+  setDashboardRect,
+}: {
+  create?: boolean;
+  setDashboardRect: React.Dispatch<React.SetStateAction<DOMRect | null>>;
+}) => {
   const dispatch = useAppDispatch();
   const { isFullscreenMode, toolbar, isSidebarFullOpened } = useAppSelector(
     (state) => state.common,
@@ -238,6 +244,7 @@ export const Dashboard = ({ create }: { create?: boolean }) => {
             onStorage={onStorage}
             width={gridWidth}
             height={gridHeight}
+            setDashboardRect={setDashboardRect}
           />
         ) : (
           <SyncLoader />

@@ -1,5 +1,3 @@
-import { IWidgetMappingFilter } from "@/src/models/IWidgetTemplate";
-
 export const updateWidgetDraftMapping = async (
   storageId: string | undefined,
   tableName: string | undefined,
@@ -8,7 +6,7 @@ export const updateWidgetDraftMapping = async (
   widgetMappingDraftId: string | undefined,
   filterConjunctionType: boolean,
   filterLastOnly: boolean | undefined,
-  filters: IWidgetMappingFilter[] | [],
+  filters: any,
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem("accessToken");

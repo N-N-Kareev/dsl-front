@@ -14,7 +14,13 @@ import { AddSliceWidgetModal } from "@/src/components/Modal/DashboardsModal/AddS
 import { addDashboardFile } from "@/src/requests/addDashboardFile";
 import { DashboardParametersModal } from "@/src/components/Modal/DashboardsModal/DashboardParametersModal";
 
-export const DetailedDropdown = ({ create }: { create?: boolean }) => {
+export const DetailedDropdown = ({
+  create,
+  dashboardRect,
+}: {
+  create?: boolean;
+  dashboardRect: DOMRect | null;
+}) => {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const { createdDashboard, tempDashboard, publicAccess } = useAppSelector(
@@ -248,7 +254,7 @@ export const DetailedDropdown = ({ create }: { create?: boolean }) => {
   const onAddSliceWidget = async () => {
     dispatch(
       appActions.setModalContent(
-        <AddSliceWidgetModal department={department} />,
+        <AddSliceWidgetModal dashboardRect={dashboardRect} />,
       ),
     );
   };

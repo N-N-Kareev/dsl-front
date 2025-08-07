@@ -17,6 +17,7 @@ const KeyContextModal = ({
   onFilterParameterChange,
   activeParameterName,
   setActiveParameterName,
+  dashboardParameterDraftId,
 }: {
   openModal: boolean;
   anchorEl: HTMLElement | null;
@@ -27,6 +28,7 @@ const KeyContextModal = ({
     id: string,
   ) => void;
   activeParameterName: string | undefined;
+  dashboardParameterDraftId: string;
   setActiveParameterName: React.Dispatch<
     React.SetStateAction<string | undefined>
   >;
@@ -43,7 +45,20 @@ const KeyContextModal = ({
     (state) => state.dashboard,
   );
 
-  const [activeParameter, setActiveParameter] = useState<string>();
+  useEffect(() => {
+    if (dashboardDraftParameters?.content && dashboardParameterDraftId) {
+      const dashboardDraftParameter = dashboardDraftParameters.content.find(
+        (i) => i.draftId === dashboardParameterDraftId,
+      );
+      if (dashboardDraftParameter) {
+        setActiveParameterName(dashboardDraftParameter.name);
+      }
+    }
+  }, [dashboardDraftParameters, dashboardParameterDraftId]);
+
+  const [activeParameter, setActiveParameter] = useState<string>(
+    dashboardParameterDraftId,
+  );
 
   return (
     <Popover

@@ -11,13 +11,32 @@ import React, { useState } from "react";
 import FilterModal from "../FilterModal";
 
 const FilterByValue = ({
+  id,
   onFilterValueChange,
+  handleRemoveFilter,
+  filterCompareType,
+  filterValue,
 }: {
-  onFilterValueChange: (compareType: string, value: string) => void;
+  onFilterValueChange: (
+    compareType: string,
+    value: string,
+    draftId: string,
+  ) => void;
+  id: string;
+  filterCompareType: string;
+  filterValue: string;
+  handleRemoveFilter: (draftId: string) => void;
 }) => {
   const [openFilterModal, setOpenFilterModal] = useState(false);
   const [anchorElFilter, setAnchorElFilter] = useState<null | HTMLElement>(
     null,
+  );
+
+  console.log(
+    "filterCompareType",
+    "filterValue",
+    filterCompareType,
+    filterValue,
   );
 
   const items = [
@@ -26,9 +45,9 @@ const FilterByValue = ({
     { name: "LESS THAN", value: "LESS_THAN" },
   ];
 
-  const [compareType, setCompareType] = useState(items[0].value);
-  const [value, setValue] = useState("");
-
+  const [compareType, setCompareType] = useState(
+    filterCompareType ?? items[0].value,
+  );
   return (
     <Stack
       justifyContent="space-between"
@@ -62,7 +81,10 @@ const FilterByValue = ({
         </TypographyMontserrat500>
         <ArrowUpIcon />
       </Button>
-      <LightBlueIconButton sx={{ width: "30px", height: "30px" }}>
+      <LightBlueIconButton
+        sx={{ width: "30px", height: "30px" }}
+        onClick={() => handleRemoveFilter(id)}
+      >
         <CrossIcon />
       </LightBlueIconButton>
       <FilterModal
@@ -70,11 +92,12 @@ const FilterByValue = ({
         anchorEl={anchorElFilter}
         setOpenModal={setOpenFilterModal}
         setCompareType={setCompareType}
-        setValue={setValue}
         onChange={onFilterValueChange}
         compareType={compareType}
-        value={value}
         items={items}
+        id={id}
+        filterValue={filterValue}
+        filterCompareType={filterCompareType}
       />
     </Stack>
   );

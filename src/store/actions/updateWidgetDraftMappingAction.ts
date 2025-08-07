@@ -1,9 +1,6 @@
 import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";
 import { RooteState } from "../store";
-import {
-  IWidgetMappingFilter,
-  IWidgetMappings,
-} from "@/src/models/IWidgetTemplate";
+import { IWidgetMappings } from "@/src/models/IWidgetTemplate";
 import { updateWidgetDraftMapping } from "@/src/requests/Mapping/updateWidgetDraftMapping";
 import { dashboardActions } from "../slices/dashboard.slice";
 
@@ -16,7 +13,7 @@ export const updateWidgetDraftMappingAction =
     widgetMappingDraftId: string | undefined,
     filterConjunctionType: boolean,
     filterLastOnly: boolean | undefined,
-    filters: IWidgetMappingFilter[] | [],
+    filters: any,
   ): ThunkAction<
     void,
     RooteState,

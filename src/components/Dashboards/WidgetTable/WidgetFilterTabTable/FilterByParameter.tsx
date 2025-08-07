@@ -7,23 +7,26 @@ import {
 } from "@/src/styles/muiStyledGlobal";
 import { Button } from "@mui/material";
 import { Stack } from "@mui/system";
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import KeyContextModal from "../KeyContextModal";
-import { v4 as uuidv4 } from "uuid";
 
 const FilterByParameter = ({
+  id,
   onFilterParameterChange,
+  handleRemoveFilter,
+  dashboardParameterDraftId,
 }: {
+  id: string;
+  dashboardParameterDraftId: string;
   onFilterParameterChange: (
     dashboardParameterDraftId: string,
     draftId: string,
   ) => void;
+  handleRemoveFilter: (draftId: string) => void;
 }) => {
   const [openKeyModal, setOpenKeyModal] = useState(false);
   const [anchorElKey, setAnchorElKey] = useState<null | HTMLElement>(null);
   const [activeParameterName, setActiveParameterName] = useState<string>();
-
-  const idRef = useRef(uuidv4());
 
   return (
     <Stack gap="23px" direction="column">
@@ -59,17 +62,21 @@ const FilterByParameter = ({
           </TypographyMontserrat500>
           <ArrowUpIcon />
         </Button>
-        <LightBlueIconButton sx={{ width: "30px", height: "30px" }}>
+        <LightBlueIconButton
+          sx={{ width: "30px", height: "30px" }}
+          onClick={() => handleRemoveFilter(id)}
+        >
           <CrossIcon />
         </LightBlueIconButton>
       </Stack>
       <KeyContextModal
         openModal={openKeyModal}
-        generateId={idRef.current}
+        generateId={id}
         anchorEl={anchorElKey}
         setOpenModal={setOpenKeyModal}
         onFilterParameterChange={onFilterParameterChange}
         activeParameterName={activeParameterName}
+        dashboardParameterDraftId={dashboardParameterDraftId}
         setActiveParameterName={setActiveParameterName}
       />
     </Stack>
