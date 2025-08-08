@@ -13,7 +13,17 @@ export interface InputOrOutput {
 export interface TabElement {
   draftId: string;
   sourceId: string;
-  type: "LABEL";
+  type:
+    | "LABEL"
+    | "TEXT"
+    | "COLOR"
+    | "SELECT"
+    | "NUMBER"
+    | "RANGE"
+    | "CHECKBOX"
+    | "TOGGLE"
+    | "FILE"
+    | unknown;
   metadata: { text: string };
   value: {};
   name: string;

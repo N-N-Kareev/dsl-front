@@ -31,17 +31,17 @@ export default function ScriptWizardBlock() {
       <div style={{ height: "100vw" }}>
         <ConfigurationSectionsComponent
           configurationSections={scriptBlockDraft?.blockSections || null}
-          onUpdateConfigurationSections={(updatedSections) =>
-            setBlockData((prev) =>
-              prev
-                ? {
-                    ...prev,
-                    blockSections: updatedSections,
-                  }
-                : prev,
-            )
-          }
           scriptBlockDraftId={scriptBlockDraft?.draftId}
+          // onUpdateConfigurationSections={(updatedSections) =>
+          //   setBlockData((prev) =>
+          //     prev
+          //       ? {
+          //           ...prev,
+          //           blockSections: updatedSections,
+          //         }
+          //       : prev,
+          //   )
+          // }
         />
       </div>
     </div>
