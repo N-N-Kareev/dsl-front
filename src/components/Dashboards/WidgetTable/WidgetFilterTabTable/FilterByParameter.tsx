@@ -11,9 +11,18 @@ import React, { useState } from "react";
 import KeyContextModal from "../KeyContextModal";
 
 const FilterByParameter = ({
+  id,
   onFilterParameterChange,
+  handleRemoveFilter,
+  dashboardParameterDraftId,
 }: {
-  onFilterParameterChange: (dashboardParameterDraftId: string) => void;
+  id: string;
+  dashboardParameterDraftId: string;
+  onFilterParameterChange: (
+    dashboardParameterDraftId: string,
+    draftId: string,
+  ) => void;
+  handleRemoveFilter: (draftId: string) => void;
 }) => {
   const [openKeyModal, setOpenKeyModal] = useState(false);
   const [anchorElKey, setAnchorElKey] = useState<null | HTMLElement>(null);
@@ -53,16 +62,21 @@ const FilterByParameter = ({
           </TypographyMontserrat500>
           <ArrowUpIcon />
         </Button>
-        <LightBlueIconButton sx={{ width: "30px", height: "30px" }}>
+        <LightBlueIconButton
+          sx={{ width: "30px", height: "30px" }}
+          onClick={() => handleRemoveFilter(id)}
+        >
           <CrossIcon />
         </LightBlueIconButton>
       </Stack>
       <KeyContextModal
         openModal={openKeyModal}
+        generateId={id}
         anchorEl={anchorElKey}
         setOpenModal={setOpenKeyModal}
         onFilterParameterChange={onFilterParameterChange}
         activeParameterName={activeParameterName}
+        dashboardParameterDraftId={dashboardParameterDraftId}
         setActiveParameterName={setActiveParameterName}
       />
     </Stack>

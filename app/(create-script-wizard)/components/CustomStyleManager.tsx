@@ -73,9 +73,9 @@ export default function CustomStyleManager({
                 backgroundColor: 'rgba(16, 22, 28, 0.5)'
               },
               '& .MuiAccordionSummary-expandIconWrapper': {
-                transition: 'transform 0.3s ease', // Плавная анимация вращения
+                transition: 'transform 0.3s ease',
                 '&.Mui-expanded': {
-                  transform: 'rotate(180deg)' // Вращение на 180 градусов при раскрытии
+                  transform: 'rotate(180deg)'
                 }
               }
             }}

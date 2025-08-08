@@ -26,6 +26,7 @@ const theme = createTheme({
 interface Template {
   name: string;
   component: string;
+  styles: string;
 }
 
 const customTemplates: Template[] = [
@@ -36,6 +37,12 @@ const customTemplates: Template[] = [
         <h1 class="text-3xl font-bold text-white">Welcome to My Site</h1>
         <p class="text-gray-300">This is a custom home page template.</p>
       </div>
+    `,
+    styles: `
+      body {
+        background-color: #3D3AB81A;
+        border: 1px solid #3D3AB899;
+      }
     `
   },
   {
@@ -45,6 +52,12 @@ const customTemplates: Template[] = [
         <h1 class="text-3xl font-bold text-white">About Us</h1>
         <p class="text-gray-300">Learn more about our company.</p>
       </div>
+    `,
+    styles: `
+      body {
+        background-color: #3D3AB81A;
+        border: 1px solid #3D3AB899;
+      }
     `
   }
 ];
@@ -58,7 +71,8 @@ const gjsOptions: EditorConfig = {
     assets: [],
     pages: customTemplates.map((template) => ({
       name: template.name,
-      component: template.component
+      component: template.component,
+      styles: template.styles
     }))
   },
   plugins: ['gjs-plugin-resizable'],
@@ -105,6 +119,208 @@ export default function EditorPage() {
 
       registerComponents(editor);
 
+      // Рекурсивная функция для сбора скриптов и трейтов
+      const collectScriptsAndTraits = (
+        component: Component,
+        result: { scripts: string[]; traits: Record<string, any> }
+      ) => {
+        const componentType = component.get('type') || component.get('tagName');
+        const script = component.get('script');
+        if (script) {
+          console.log(
+            `Found script for component ${componentType} (ID: ${component.getId()}):`,
+            script
+          );
+          result.scripts.push(`
+            // Script for component ${componentType} (ID: ${component.getId()})
+            (function() {
+              ${typeof script === 'function' ? script.toString() : script}
+            })();
+          `);
+        } else {
+          console.log(
+            `No script found for component ${componentType} (ID: ${component.getId()})`
+          );
+        }
+
+        // Собираем трейты
+        const traits = component.get('traits');
+        if (traits && traits.length) {
+          const traitData: Record<string, any> = {};
+          traits.forEach((trait: any) => {
+            const traitName = trait.get('name');
+            const traitValue = trait.get('value');
+            if (traitValue !== undefined) {
+              traitData[traitName] = traitValue;
+              console.log(
+                `Found trait for component ${componentType} (ID: ${component.getId()}): ${traitName}=${JSON.stringify(traitValue)}`
+              );
+            }
+          });
+          if (Object.keys(traitData).length) {
+            result.traits[component.getId()] = {
+              type: componentType,
+              traits: traitData
+            };
+          }
+        }
+
+        component.get('components').forEach((child: Component) => {
+          collectScriptsAndTraits(child, result);
+        });
+      };
+
+      // Рекурсивная функция для сбора стилей
+      const collectStyles = (component: Component, styles: string[]) => {
+        const componentType = component.get('type') || component.get('tagName');
+        const componentStyles = component.get('styles');
+        if (componentStyles) {
+          console.log(
+            `Found styles for component ${componentType} (ID: ${component.getId()}):`,
+            componentStyles
+          );
+          styles.push(componentStyles);
+        } else {
+          console.log(
+            `No styles found for component ${componentType} (ID: ${component.getId()})`
+          );
+        }
+        component.get('components').forEach((child: Component) => {
+          collectStyles(child, styles);
+        });
+      };
+
+      // Добавляем команду экспорта
+      editor.Commands.add('export-code', {
+        run: (editor, sender, options = {}) => {
+          // Получаем HTML из редактора
+          const html = editor.getHtml();
+
+          // Получаем CSS из редактора
+          let css = editor.getCss({ avoidProtected: true }) || '';
+
+          // Собираем стили из компонентов
+          const componentStyles: string[] = [];
+          editor.getComponents().forEach((comp: Component) => {
+            collectStyles(comp, componentStyles);
+          });
+          css += componentStyles.length
+            ? '\n' + componentStyles.join('\n')
+            : '';
+
+          // Собираем скрипты и трейты из всех компонентов
+          const result = {
+            scripts: [] as string[],
+            traits: {} as Record<string, any>
+          };
+          editor.getComponents().forEach((comp: Component) => {
+            collectScriptsAndTraits(comp, result);
+          });
+
+          // Формируем JavaScript-код
+          const js = `
+            // Инициализация компонентов
+            document.addEventListener('DOMContentLoaded', function() {
+              const editor = { Commands: {}, Modal: { open: console.log } }; // Заглушка для editor
+              const componentTraits = ${JSON.stringify(result.traits, null, 2)};
+              // Применение трейтов к компонентам
+              Object.keys(componentTraits).forEach(id => {
+                const comp = document.querySelector('#' + id);
+                if (comp) {
+                  Object.entries(componentTraits[id].traits).forEach(([key, value]) => {
+                    comp.dataset[key] = JSON.stringify(value);
+                  });
+                  // Вызов скрипта компонента, если он есть
+                  const script = comp.closest('[data-component-id]')?.dataset.script;
+                  if (script) {
+                    try {
+                      eval(script);
+                    } catch (e) {
+                      console.error('Error executing script for component ' + id, e);
+                    }
+                  }
+                }
+              });
+              ${result.scripts.length ? result.scripts.join('\n') : '// No scripts found'}
+            });
+          `;
+
+          // Логируем содержимое для отладки
+          console.log('Collected scripts:', result.scripts);
+          console.log('Collected traits:', result.traits);
+          console.log(
+            'Components on canvas:',
+            editor.getComponents().map((c: Component) => ({
+              id: c.getId(),
+              type: c.get('type') || c.get('tagName')
+            }))
+          );
+
+          // Создаём содержимое файлов
+          const htmlFileContent = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exported Page</title>
+  <style>
+    ${css}
+  </style>
+</head>
+<body>
+  ${html}
+  <script>
+    ${js}
+  </script>
+</body>
+</html>
+          `;
+
+          const cssFileContent = css;
+          const jsFileContent = js;
+
+          // Создаём файлы для скачивания
+          const createDownloadFile = (
+            content: string,
+            filename: string,
+            mimeType: string
+          ) => {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          };
+
+          // Скачиваем файлы
+          createDownloadFile(htmlFileContent, 'index.html', 'text/html');
+          createDownloadFile(cssFileContent, 'styles.css', 'text/css');
+          createDownloadFile(
+            jsFileContent,
+            'script.js',
+            'application/javascript'
+          );
+
+          // Показываем модальное окно через CustomModal
+          editor.Modal.open({
+            title: 'Экспорт завершён',
+            content:
+              'Файлы index.html, styles.css и script.js успешно экспортированы!'
+          });
+
+          console.log('Exported files:', {
+            html: htmlFileContent,
+            css: cssFileContent,
+            js: jsFileContent
+          });
+        }
+      });
+
       editor.on('component:selected', (component: Component) => {
         if (component) {
           updateStyleManagerSectors(component);
@@ -134,6 +350,24 @@ export default function EditorPage() {
           }
         }
       );
+      editor.on('page:select', () => {
+        const mainComponent = editor.Pages.getSelected()?.getMainComponent();
+        const rules = editor.Css.getRules({
+          component: mainComponent,
+          json: true
+        });
+        editor.Css.remove(rules); // Удаляем стили, связанные с предыдущей страницей
+        console.log('Cleared styles for previous page');
+      });
+
+      editor.on('canvas:frame:load', ({ window }) => {
+        const canvasBody = window.document.body;
+        if (canvasBody) {
+          canvasBody.style.backgroundColor = '#3D3AB81A';
+          canvasBody.style.border = '1px solid #3D3AB899';
+          console.log('Canvas styles applied to new iframe');
+        }
+      });
 
       editor.on('load', () => {
         editor.Panels.addPanel({
@@ -155,6 +389,11 @@ export default function EditorPage() {
               id: 'redo',
               label: '↻',
               command: 'core:redo'
+            },
+            {
+              id: 'export',
+              label: '📤',
+              command: 'export-code'
             }
           ]
         });
@@ -162,7 +401,7 @@ export default function EditorPage() {
         const canvasBody = editor.Canvas.getBody();
         if (canvasBody) {
           canvasBody.style.backgroundColor = '#3D3AB81A';
-          canvasBody.style.border = '1px solid #3D3AB899'; // Добавляем границу
+          canvasBody.style.border = '1px solid #3D3AB899';
           console.log('Canvas background re-applied after load');
         }
         editor.refresh();

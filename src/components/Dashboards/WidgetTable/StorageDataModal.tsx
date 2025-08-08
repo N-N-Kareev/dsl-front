@@ -31,6 +31,8 @@ const StorageDataModal = ({
 
   const { storageData } = useAppSelector((state) => state.dashboard);
 
+  console.log("storageData", storageData);
+
   const data = storageData?.content.flat();
 
   return (

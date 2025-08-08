@@ -4,6 +4,10 @@ import { IWidgetMappings, IWidgetTemplate } from "@/src/models/IWidgetTemplate";
 import { IDashboard, PopupProps } from "@/src/models/IDashboard";
 import { IDraftDashboard } from "@/src/models/IDraftDashboard";
 import { Component } from "@/src/store/counter/componentSlice";
+import {
+  WidgetGeneratorMapping,
+  WidgetGeneratorSettings,
+} from "@/src/requests/Dashboard/WidgetGenerator/interfaces";
 
 type WidgetType =
   | "PIE_CHART"
@@ -83,6 +87,24 @@ export interface WidgetDraftComponents {
   content: WidgetDraftComponent[];
 }
 
+export interface WidgetGenerators {
+  content: {
+    id: string;
+    name: string;
+    type: string;
+  }[];
+  totalElements: number;
+}
+
+export interface WidgetGenerator {
+  id: string;
+  type: string;
+  name: string;
+  mappings: WidgetGeneratorMapping[];
+  settings: WidgetGeneratorSettings;
+  widgetTemplateId: string;
+}
+
 interface DashboardState {
   draggingWidgetTemplate: Omit<IWidgetTemplate, "icon"> | null;
   dashboard: IDashboard | null;
@@ -102,15 +124,17 @@ interface DashboardState {
   widgetTemplateMappings: WidgetTemplateMappings[] | null;
   storageData: StorageData | null;
   dashboardDraftParameters: DashboardDraftParameters | null;
-  coordsMenu: { x: number; y: number } | null; // Добавлено для меню
-  activeEl: DashboardWidget | null; // Добавлено для активного элемента
-  dragOverWidgetId: string | null; // Добавлено для перетаскивания
-  targetWidget: DashboardWidget | null; // Добавлено для целевого виджета
-  contextMenuCoords: { x: number; y: number } | null; // Добавлено для контекстного меню
-  menuTargetEl: any | null; // Добавлено для целевого элемента контекстного меню
+  coordsMenu: { x: number; y: number } | null;
+  activeEl: DashboardWidget | null;
+  dragOverWidgetId: string | null;
+  targetWidget: DashboardWidget | null;
+  contextMenuCoords: { x: number; y: number } | null;
+  menuTargetEl: any | null;
   dashboardParameters: DashboardParameters | null;
   widgetDraftComponents: WidgetDraftComponents | null;
   publicAccess: boolean | undefined;
+  widgetGenerators: WidgetGenerators | null;
+  widgetGenerator: WidgetGenerator | null;
 }
 
 const initialState: DashboardState = {
@@ -141,6 +165,8 @@ const initialState: DashboardState = {
   menuTargetEl: null,
   widgetDraftComponents: null,
   publicAccess: undefined,
+  widgetGenerators: null,
+  widgetGenerator: null,
 };
 
 export const dashboardSlice = createSlice({
@@ -328,6 +354,23 @@ export const dashboardSlice = createSlice({
     },
     setPublicAccess: (state, action: PayloadAction<boolean | undefined>) => {
       state.publicAccess = action.payload;
+    },
+    getWidgetGenerators: (state, action: PayloadAction<WidgetGenerators>) => {
+      state.widgetGenerators = action.payload;
+    },
+    getWidgetGeneratorById: (state, action: PayloadAction<WidgetGenerator>) => {
+      state.widgetGenerator = action.payload;
+    },
+    createWidgetGenerator: (state, action: PayloadAction<WidgetGenerator>) => {
+      state.widgetGenerator = action.payload;
+    },
+    updateWidgetGenerator: (state, action: PayloadAction<WidgetGenerator>) => {
+      state.widgetGenerator = action.payload;
+    },
+    deleteWidgetGenerator: (state, action: PayloadAction<boolean>) => {
+      if (action.payload) {
+        state.widgetGenerator = null;
+      }
     },
   },
 });

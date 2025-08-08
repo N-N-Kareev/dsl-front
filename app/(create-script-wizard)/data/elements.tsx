@@ -61,6 +61,7 @@ interface BaseTrait {
   name: string;
   label: string;
   changeProp?: boolean;
+  placeholder?: string;
 }
 
 interface TextTrait extends BaseTrait {
@@ -129,19 +130,23 @@ export interface ComponentContent {
   editable?: boolean;
   selectable?: boolean;
   resizable?: {
-    tl?: boolean; // Top-left corner
-    tc?: boolean; // Top-center
-    tr?: boolean; // Top-right
-    cl?: boolean; // Center-left
-    cr?: boolean; // Center-right
-    bl?: boolean; // Bottom-left
-    bc?: boolean; // Bottom-center
-    br?: boolean; // Bottom-right
-    minDim?: number; // Минимальная ширина/высота
-    maxDim?: number; // Максимальная ширина/высота
+    tl?: boolean;
+    tc?: boolean;
+    tr?: boolean;
+    cl?: boolean;
+    cr?: boolean;
+    bl?: boolean;
+    bc?: boolean;
+    br?: boolean;
+    minDim?: number;
+    maxDim?: number;
     updateTarget?: (
       el: HTMLElement,
-      rect: { width: number; height: number },
+      rect: {
+        h: string;
+        width: number;
+        height: number;
+      },
       options: any
     ) => void;
   };
@@ -165,19 +170,15 @@ export interface ComponentConfig {
   attributes?: Record<string, string>;
 }
 
-// Type guard to check if content is ComponentContent
 export function isComponentContent(
   content: unknown
 ): content is ComponentContent {
-  // Проверяем, что content существует и является объектом
   if (!content || typeof content !== 'object') {
     return false;
   }
 
-  // Приводим content к объекту для безопасного доступа к свойствам
   const obj = content as Record<string, unknown>;
 
-  // Проверяем наличие tagName (должно быть строкой) или components (должно быть массивом)
   return (
     (typeof obj.tagName === 'string' && obj.tagName !== '') ||
     (Array.isArray(obj.components) &&
@@ -185,8 +186,302 @@ export function isComponentContent(
   );
 }
 
-// Компоненты
 export const components: ComponentConfig[] = [
+  {
+    id: 'calendar',
+    type: 'calendar',
+    label: 'Calendar',
+    category: 'Data Visualization',
+    content: {
+      tagName: 'div',
+      attributes: {
+        class: 'calendar-container w-full',
+        'data-component-id': 'calendar'
+      },
+      components: [
+        {
+          tagName: 'input',
+          attributes: {
+            class: 'calendar-input',
+            type: 'date'
+          }
+        },
+        {
+          tagName: 'div',
+          attributes: {
+            class: 'calendar-info'
+          },
+          content:
+            'Selected: <span class="selected-date"></span><br>Today: <span class="current-date"></span>'
+        }
+      ],
+      droppable: false,
+      editable: true,
+      selectable: true
+    },
+    block: true,
+    icon: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="1" y="4" width="24" height="20" rx="2" stroke="white" stroke-width="1.5"/>
+    <path d="M1 10H25" stroke="white" stroke-width="1.5"/>
+    <path d="M7 2V6M19 2V6" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="5" y="12" width="3" height="3" fill="white"/>
+    <rect x="10" y="12" width="3" height="3" fill="white"/>
+    <rect x="15" y="12" width="3" height="3" fill="white"/>
+  </svg>`,
+    traits: [
+      {
+        id: 'calendar-type',
+        name: 'calendar-type',
+        label: 'Calendar Type',
+        type: 'select',
+        changeProp: true,
+        options: [
+          { id: 'normal', name: 'Normal', value: 'normal' },
+          { id: 'with-time', name: 'With Time', value: 'with-time' },
+          { id: 'time', name: 'Time', value: 'time' }
+        ],
+        value: 'normal'
+      },
+      {
+        id: 'value',
+        name: 'value',
+        label: 'Value',
+        type: 'text',
+        changeProp: true,
+        value: ''
+      },
+      {
+        id: 'selected-day-bg',
+        name: 'selected-day-bg',
+        label: 'Selected Day Background',
+        type: 'color',
+        changeProp: true,
+        value: '#4170FF80'
+      },
+      {
+        id: 'current-day-bg',
+        name: 'current-day-bg',
+        label: 'Current Day Background',
+        type: 'color',
+        changeProp: true,
+        value: '#2d374880'
+      }
+    ],
+    styles: `
+    .calendar-container {
+      background-color: #2d3748;
+      border: 1px solid #4a5568;
+      border-radius: 4px;
+      padding: 16px;
+      box-sizing: border-box;
+      max-width: 100vw;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .calendar-input {
+      background-color: #2d3748;
+      border: 1px solid #4a5568;
+      border-radius: 4px;
+      color: #ffffff;
+      padding: 8px;
+      font-size: 14px;
+      width: 100%;
+      max-width: 300px;
+    }
+    .calendar-input:focus {
+      outline: none;
+      border-color: #4170FF;
+    }
+    .calendar-info {
+      font-size: 12px;
+      color: #ffffff;
+    }
+    .selected-date {
+      background-color: #4170FF80;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .current-date {
+      background-color: #2d374880;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+  `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'styles',
+          name: 'Styles',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#2d3748'
+            },
+            {
+              id: 'selected-day-bg',
+              name: 'Selected Day Background',
+              property: 'selected-day-bg',
+              type: 'color',
+              default: '#4170FF80'
+            },
+            {
+              id: 'current-day-bg',
+              name: 'Current Day Background',
+              property: 'current-day-bg',
+              type: 'color',
+              default: '#2d374880'
+            }
+          ]
+        },
+        {
+          id: 'dimensions',
+          name: 'Dimensions',
+          open: false,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              units: ['px', 'vw'],
+              default: '100%'
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              units: ['px', 'vw'],
+              default: 800
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px', 'vw'],
+              default: 300
+            }
+          ]
+        }
+      ]
+    },
+    script: `
+    function validateDateTime(value, calendarType) {
+      if (!value) return null;
+      try {
+        if (calendarType === 'normal') {
+          // Expect YYYY-MM-DD
+          if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+            const date = new Date(value);
+            return isNaN(date.getTime()) ? null : value;
+          }
+        } else if (calendarType === 'with-time') {
+          // Expect YYYY-MM-DDTHH:mm
+          if (/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)) {
+            const date = new Date(value);
+            return isNaN(date.getTime()) ? null : value;
+          }
+        } else if (calendarType === 'time') {
+          // Expect HH:mm
+          if (/^\\d{2}:\\d{2}$/.test(value)) {
+            return value;
+          }
+        }
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateCalendar(model) {
+      const container = this;
+      const input = container.querySelector('.calendar-input');
+      const selectedDateSpan = container.querySelector('.selected-date');
+      const currentDateSpan = container.querySelector('.current-date');
+      const traits = model.getTraits();
+      const calendarTypeTrait = traits.find(t => t.getName() === 'calendar-type');
+      const valueTrait = traits.find(t => t.getName() === 'value');
+      const selectedDayBgTrait = traits.find(t => t.getName() === 'selected-day-bg');
+      const currentDayBgTrait = traits.find(t => t.getName() === 'current-day-bg');
+      const calendarType = calendarTypeTrait ? calendarTypeTrait.getValue() : 'normal';
+      let selectedValue = valueTrait ? valueTrait.getValue() : '';
+      const selectedDayBg = selectedDayBgTrait ? selectedDayBgTrait.getValue() : '#4170FF80';
+      const currentDayBg = currentDayBgTrait ? currentDayBgTrait.getValue() : '#2d374880';
+
+      // Update input type based on calendarType
+      input.type = calendarType === 'normal' ? 'date' :
+                   calendarType === 'with-time' ? 'datetime-local' :
+                   'time';
+
+      // Update CSS variables for selected and current day background
+      const styleId = 'calendar-styles-' + model.getId();
+      const styleElement = document.getElementById(styleId) || document.createElement('style');
+      styleElement.id = styleId;
+      styleElement.innerHTML = \`
+        .calendar-container[data-component-id="calendar"] .selected-date {
+          background-color: \${selectedDayBg};
+        }
+        .calendar-container[data-component-id="calendar"] .current-date {
+          background-color: \${currentDayBg};
+        }
+      \`;
+      document.head.appendChild(styleElement);
+
+      // Validate and set default value if invalid or empty
+      selectedValue = validateDateTime(selectedValue, calendarType);
+      if (!selectedValue) {
+        const today = new Date();
+        selectedValue = calendarType === 'time' ? '12:00' :
+                        calendarType === 'with-time' ? today.toISOString().slice(0, 16) :
+                        today.toISOString().slice(0, 10);
+        if (valueTrait) {
+          valueTrait.setValue(selectedValue);
+        }
+      }
+
+      // Set input value
+      input.value = calendarType === 'time' ? selectedValue :
+                    calendarType === 'with-time' ? selectedValue :
+                    selectedValue;
+
+      // Update displayed values
+      selectedDateSpan.textContent = selectedValue || 'None';
+      currentDateSpan.textContent = calendarType === 'time' ? new Date().toTimeString().slice(0, 5) :
+                                   calendarType === 'with-time' ? new Date().toISOString().slice(0, 16) :
+                                   new Date().toISOString().slice(0, 10);
+
+      // Handle input change
+      input.onchange = function() {
+        const newValue = input.value;
+        if (validateDateTime(newValue, calendarType)) {
+          if (valueTrait) {
+            valueTrait.setValue(newValue);
+          }
+          selectedDateSpan.textContent = newValue;
+          model.trigger('change');
+        } else {
+          editor.Modal.open({ title: 'Error', content: 'Invalid date/time format.' });
+        }
+      };
+    }
+
+    if (model && typeof editor !== 'undefined') {
+      model.on('change', () => {
+        updateCalendar.call(model.getEl(), model);
+      });
+      model.on('change:traits', () => {
+        updateCalendar.call(model.getEl(), model);
+      });
+    }
+  `
+  },
   {
     id: 'container',
     type: 'container',
@@ -337,7 +632,6 @@ export const components: ComponentConfig[] = [
                   el.style.height = rect.h + 'px';
                   console.log(`Section-content resized to height: ${rect.h}px`);
 
-                  // Получаем родительский компонент (section-wrapper)
                   const parentModel = component?.closest?.(
                     (c) => c.get('type') === 'section'
                   );
@@ -1986,6 +2280,19 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         class: 'component-button',
         'data-component-id': 'button'
       },
+      components: [
+        {
+          tagName: 'img',
+          attributes: {
+            class: 'button-icon',
+            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDEzLjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K',
+            style: 'display: inline-block;'
+          },
+          droppable: false,
+          editable: false,
+          selectable: false
+        }
+      ],
       droppable: false,
       editable: true,
       selectable: true
@@ -2009,7 +2316,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               name: 'Gap',
               property: 'gap',
               type: 'number',
-              default: '10px',
+              default: '6px',
               units: ['px', '%', 'auto', 'vw']
             },
             {
@@ -2031,7 +2338,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 131,
+              default: 'auto',
               units: ['px', '%', 'auto', 'vw']
             },
             {
@@ -2047,7 +2354,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               name: 'Min-Width',
               property: 'min-width',
               type: 'number',
-              default: 90,
+              default: 131,
               units: ['px', '%', 'vw']
             },
             {
@@ -2112,34 +2419,1004 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             value: 'column'
           }
         ]
+      },
+      {
+        id: 'select-icon',
+        name: 'selectIcon',
+        label: 'Select Icon',
+        type: 'select-icon',
+        changeProp: true,
+        value:
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0wIDUuMzMzMzRDMCAyLjM4NzgxIDIuMzg3ODEgMCA1LjMzMzM0IDBDOC4yNzg4NSAwIDEwLjY2NjcgMi4zODc4MSAxMC42NjY3IDUuMzMzMzRDMTAuNjY2NyA4LjI3ODg1IDguMjc4ODUgMTAuNjY2NyA1LjMzMzM0IDEwLjY2NjdDMi4zODc4MSAxMC42NjY3IDAgOC4yNzg4NSAwIDUuMzMzMzRaTTUuMzMzMzQgOS4zMzMzNEMzLjEyNDIgOS4zMzMzNCAxLjMzMzM0IDcuNTQyNDggMS4zMzMzNCA1LjMzMzM0QzEuMzMzMzQgMy4xMjQyIDMuMTI0MiAxLjMzMzM0IDUuMzMzMzQgMS4zMzMzNEM3LjU0MjQ4IDEuMzMzMzQgOS4zMzMzNCAzLjEyNDIgOS4zMzMzNCA1LjMzMzM0QzkuMzMzMzQgNy41NDI0OCA3LjU0MjQ4IDkuMzMzMzQgNS4zMzMzNCA5LjMzMzM0Wk0wIDI0VjEzLjMzMzRIMTAuNjY2N1YyNEgwWk0xLjMzMzM0IDIyLjY2NjZWMTE0LjY2NjZIOS4zMzMzNFYyMi42NjY2SDEuMzMzMzRaTTE0IDEwLjY2NjdMMTE4IDAgMTIgMTAuNjY2N0gyNFoyMS43MjAzIDkuMzMzMzRMMTE4IDIuNzE5NjRMMTE0LjI3OTcgOS4zMzMzNEgyMS43MjAzWk0xNy4zMzM0IDI0VjE5LjMzMzRIMTIuNjY2NlYxOEgxNy4zMzM0VjEzLjMzMzRIMTE4LjY2NjZWMThIMjMuMzMzNFYxOS4zMzM0SDE4LjY2NjZWMjRIMTI3LjMzMzRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4='
+      },
+      {
+        id: 'button-position',
+        name: 'buttonPosition',
+        label: 'Button Position',
+        type: 'select',
+        changeProp: true,
+        value: 'left',
+        options: [
+          {
+            id: 'left',
+            name: 'Left',
+            value: 'left'
+          },
+          {
+            id: 'right',
+            name: 'Right',
+            value: 'right'
+          }
+        ]
       }
     ],
     styles: `
-      .component-button {
-        padding: 8px 16px;
-        border: 1px solid #4170FF;
-        display: flex;
-        text-align:center;
-        justify-content: center;
-        align-items: center;
-        flex-direction: var(--flex-direction, row);
-        align-self: var(--button-align, flex-start);
-        border-radius:6px;
-        background-color: var(--background-color, #4170FF);
-        border-color: var(--active-border-color, #4170FF);
-        color: var(--color, #ffffff);
-        cursor: pointer;
-        transition: background-color 0.2s;
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+    .component-button {
+      padding: 8px 16px;
+      border: 1px solid var(--border-color, #4170FF);
+      display: flex;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      flex-direction: var(--flex-direction, row);
+      align-self: var(--button-align, flex-start);
+      border-radius: 6px;
+      background-color: var(--background-color, #4170FF);
+      border-color: var(--active-border-color, #4170FF);
+      color: var(--color, #ffffff);
+      cursor: pointer;
+      transition: background-color 0.2s;
+      gap: var(--gap, 10px);
+      font-family: 'Montserrat', sans-serif;
+    }
+    .component-button:hover {
+      background-color: #1d4ed8;
+    }
+    .button-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      display: var(--icon-display, inline-block);
+      order: var(--icon-order, 0);
+    }
+  `,
+    script: `
+    function updateButton(model) {
+      console.log('updateButton called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or button element');
+        return;
       }
-      .component-button:hover {
-        background-color: #1d4ed8;
+      const buttonEl = model.getEl();
+      const traits = model.getTraits();
+      try {
+        // Обновление текста кнопки
+        const textTrait = traits.find(t => t.getName() === 'text');
+        if (textTrait) {
+          const textNode = Array.from(buttonEl.childNodes).find(node => node.nodeType === Node.TEXT_NODE);
+          if (textNode) {
+            textNode.textContent = textTrait.getValue() || 'Enter text';
+          } else {
+            buttonEl.appendChild(document.createTextNode(textTrait.getValue() || 'Enter text'));
+          }
+          console.log('Text updated:', textTrait.getValue());
+        }
+        // Обновление иконки
+        const iconEl = buttonEl.querySelector('.button-icon');
+        const selectIconTrait = traits.find(t => t.getName() === 'selectIcon');
+        if (iconEl && selectIconTrait) {
+          const iconSrc = selectIconTrait.getValue();
+          console.log('Icon trait value:', iconSrc);
+          if (iconSrc && typeof iconSrc === 'string' && iconSrc.startsWith('data:image')) {
+            iconEl.src = iconSrc;
+            iconEl.style.setProperty('--icon-display', 'inline-block');
+            console.log('Icon updated, src:', iconSrc);
+          } else {
+            iconEl.style.setProperty('--icon-display', 'none');
+            console.log('Icon hidden: invalid or empty src');
+          }
+        } else {
+          console.warn('Icon element or selectIcon trait not found');
+        }
+        // Обновление позиции иконки
+        const positionTrait = traits.find(t => t.getName() === 'buttonPosition');
+        if (iconEl && positionTrait) {
+          const position = positionTrait.getValue() || 'left';
+          iconEl.style.setProperty('--icon-order', position === 'left' ? '0' : '1');
+          console.log('Icon position updated:', position);
+        }
+        // Обновление стилей
+        const styles = model.getStyle() || {};
+        const defaultStyles = {
+          'border-color': '#2563eb',
+          'background-color': '#4170FF',
+          'color': '#FFFFFF',
+          'font-size': '16px',
+          'gap': '10px',
+          'flex-direction': 'row'
+        };
+        Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+          const value = styles[prop] || fallback;
+          buttonEl.style.setProperty('--' + prop, value);
+        });
+        // Обновление flex-direction из трейта axis
+        const axisTrait = traits.find(t => t.getName() === 'axis');
+        if (axisTrait) {
+          buttonEl.style.setProperty('--flex-direction', axisTrait.getValue() || 'row');
+          console.log('Axis updated:', axisTrait.getValue());
+        }
+      } catch (e) {
+        console.error('Error updating button:', e);
       }
-    `,
+    }
+
+    if (model && model.getEl()) {
+      updateButton(model);
+    }
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateButton(model);
+    });
+    model.on('change:style', () => {
+      console.log('Style changed');
+      updateButton(model);
+    });
+    model.on('change:traits', () => {
+      console.log('Traits changed');
+      updateButton(model);
+    });
+    model.on('load', () => {
+      console.log('Model loaded');
+      updateButton(model);
+    });
+  `,
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
-</svg>
-`
+</svg>`
+  },
+  //Choice Chips
+  // {
+  //   id: 'choice-chips',
+  //   type: 'custom-choice-chips',
+  //   label: 'Choice Chips',
+  //   category: 'Components',
+  //   content: {
+  //     tagName: 'div',
+  //     components: [
+  //       {
+  //         tagName: 'button',
+  //         content: 'Option 1',
+  //         attributes: {
+  //           class: 'choice-chip active',
+  //           'data-component-id': 'choice-chip-1',
+  //           'data-choice-id': 'option1'
+  //         },
+  //         droppable: false,
+  //         editable: true,
+  //         selectable: true
+  //       },
+  //       {
+  //         tagName: 'button',
+  //         content: 'Option 2',
+  //         attributes: {
+  //           class: 'choice-chip',
+  //           'data-component-id': 'choice-chip-2',
+  //           'data-choice-id': 'option2'
+  //         },
+  //         droppable: false,
+  //         editable: true,
+  //         selectable: true
+  //       }
+  //     ],
+  //     attributes: {
+  //       class: 'choice-chips-container',
+  //       'data-component-id': 'choice-chips'
+  //     },
+  //     droppable: false,
+  //     editable: true,
+  //     selectable: true
+  //   },
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'chip-style',
+  //         name: 'Style',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'inactive-background-color',
+  //             name: 'Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: 'transparent',
+  //             selector: '.choice-chip:not(.active)'
+  //           },
+  //           {
+  //             id: 'inactive-border-color',
+  //             name: 'Border Color',
+  //             property: 'border-color',
+  //             type: 'color',
+  //             default: '#1B54FE',
+  //             selector: '.choice-chip:not(.active)'
+  //           },
+  //           {
+  //             id: 'inactive-border-width',
+  //             name: 'Border Width',
+  //             property: 'border-width',
+  //             type: 'number',
+  //             default: 1,
+  //             units: ['px'],
+  //             selector: '.choice-chip:not(.active)'
+  //           },
+  //           {
+  //             id: 'inactive-border-style',
+  //             name: 'Border Type',
+  //             property: 'border-style',
+  //             type: 'select',
+  //             default: 'solid',
+  //             options: [
+  //               { value: 'solid', label: 'Solid' },
+  //               { value: 'dashed', label: 'Dashed' },
+  //               { value: 'dotted', label: 'Dotted' },
+  //               { value: 'none', label: 'None' }
+  //             ],
+  //             selector: '.choice-chip:not(.active)'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'chip-active-style',
+  //         name: 'Style for Active',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'active-background-color',
+  //             name: 'Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#4170FF',
+  //             selector: '.choice-chip.active'
+  //           },
+  //           {
+  //             id: 'active-border-color',
+  //             name: 'Border Color',
+  //             property: 'border-color',
+  //             type: 'color',
+  //             default: '#1B54FE',
+  //             selector: '.choice-chip.active'
+  //           },
+  //           {
+  //             id: 'active-border-width',
+  //             name: 'Border Width',
+  //             property: 'border-width',
+  //             type: 'number',
+  //             default: 1,
+  //             units: ['px'],
+  //             selector: '.choice-chip.active'
+  //           },
+  //           {
+  //             id: 'active-border-style',
+  //             name: 'Border Type',
+  //             property: 'border-style',
+  //             type: 'select',
+  //             default: 'solid',
+  //             options: [
+  //               { value: 'solid', label: 'Solid' },
+  //               { value: 'dashed', label: 'Dashed' },
+  //               { value: 'dotted', label: 'Dotted' },
+  //               { value: 'none', label: 'None' }
+  //             ],
+  //             selector: '.choice-chip.active'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'chip-dimension',
+  //         name: 'Dimension',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'chip-width',
+  //             name: 'Width',
+  //             property: 'width',
+  //             type: 'number',
+  //             default: 162,
+  //             units: ['px', '%', 'auto', 'vw'],
+  //             selector: '.choice-chip'
+  //           },
+  //           {
+  //             id: 'chip-height',
+  //             name: 'Height',
+  //             property: 'height',
+  //             type: 'number',
+  //             default: 60,
+  //             units: ['px', '%', 'auto', 'vh'],
+  //             selector: '.choice-chip'
+  //           },
+  //           {
+  //             id: 'chip-min-width',
+  //             name: 'Min-Width',
+  //             property: 'min-width',
+  //             type: 'number',
+  //             default: 100,
+  //             units: ['px', '%', 'vw'],
+  //             selector: '.choice-chip'
+  //           },
+  //           {
+  //             id: 'chip-min-height',
+  //             name: 'Min-Height',
+  //             property: 'min-height',
+  //             type: 'number',
+  //             default: 36,
+  //             units: ['px', '%', 'vh'],
+  //             selector: '.choice-chip'
+  //           },
+  //           {
+  //             id: 'chip-max-width',
+  //             name: 'Max-Width',
+  //             property: 'max-width',
+  //             type: 'number',
+  //             default: 'none',
+  //             units: ['px', '%', 'vw', 'none'],
+  //             selector: '.choice-chip'
+  //           },
+  //           {
+  //             id: 'chip-max-height',
+  //             name: 'Max-Height',
+  //             property: 'max-height',
+  //             type: 'number',
+  //             default: 'none',
+  //             units: ['px', '%', 'vh', 'none'],
+  //             selector: '.choice-chip'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'chip-text',
+  //         name: 'Text',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'font-size',
+  //             name: 'Font Size',
+  //             property: 'font-size',
+  //             type: 'number',
+  //             default: 20,
+  //             units: ['px', '%', 'vw'],
+  //             selector: '.choice-chip'
+  //           },
+  //           {
+  //             id: 'text-color',
+  //             name: 'Color',
+  //             property: 'color',
+  //             type: 'color',
+  //             default: '#1B54FE',
+  //             selector: '.choice-chip'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   traits: [
+  //     {
+  //       id: 'options',
+  //       name: 'options',
+  //       type: 'list',
+  //       label: 'Options',
+  //       changeProp: true,
+  //       value: JSON.stringify([
+  //         { value: 'option1', label: 'Option 1' },
+  //         { value: 'option2', label: 'Option 2' }
+  //       ])
+  //     }
+  //   ],
+  //   styles: `
+  //   .choice-chips-container {
+  //     display: flex;
+  //     flex-direction: column;
+  //     gap: 8px;
+  //     align-items:1 center;
+  //     width: fit-content;
+  //     height: auto;
+  //     min-height: unset;
+  //     overflow: visible;
+  //     background-color: transparent !important;
+  //     border:none !important;
+  //   }
+  //   .choice-chip {
+  //     padding: 8px 16px;
+  //     border-radius: 20px;
+  //     display: inline-flex;
+  //     justify-content: center;
+  //     align-items: center;
+  //     cursor: pointer;
+  //     transition: all 0.2s ease;
+  //     font-size: 20px;
+  //     width: 162px;
+  //     min-width: 100px;
+  //     min-height: 36px;
+  //     height: 60px;
+  //   }
+  //   .choice-chip:not(.active) {
+  //     background-color: transparent;
+  //     border: 1px solid #1B54FE;
+  //     color: #1B54FE;
+  //   }
+  //   .choice-chip.active {
+  //     background-color: #4170FF;
+  //     border: 1px solid #1B54FE;
+  //     color: #1B54FE;
+  //   }
+  //   .choice-chip:hover {
+  //     filter: brightness(1.2);
+  //   }
+  // `,
+  //   script: `
+  //   function updateChoiceChips(model) {
+  //     console.log('updateChoiceChips called:', model.changed);
+  //     const container = model.getEl();
+  //     if (!container) {
+  //       console.error('No container element');
+  //       return;
+  //     }
+
+  //     // Get options from traits
+  //     const traits = model.getTraits();
+  //     const optionsTrait = traits.find(t => t.getName() === 'options');
+  //     let options = [
+  //               { value: 'option1', label: 'Option 1' },
+  //         { value: 'option2', label: 'Option 2' }
+  //     ];
+  //     try {
+  //       options = optionsTrait?.getValue() ? JSON.parse(optionsTrait.getValue()) : [          { value: 'option1', label: 'Option 1' },
+  //         { value: 'option2', label: 'Option 2' }];
+  //       console.log('Options parsed:', options);
+  //     } catch (e) {
+  //       console.error('Invalid JSON in options trait:', e);
+  //       return;
+  //     }
+
+  //     // Get current chips
+  //     const chips = container.querySelectorAll('.choice-chip');
+  //     const currentOptions = Array.from(chips).map(chip => ({
+  //       value: chip.getAttribute('data-choice-id'),
+  //       label: chip.textContent
+  //     }));
+
+  //     // Update chips if options changed
+  //     if (JSON.stringify(options) !== JSON.stringify(currentOptions)) {
+  //       console.log('Options changed, updating chips');
+  //       while (container.firstChild) {
+  //         container.removeChild(container.firstChild);
+  //       }
+  //       options.forEach((opt, index) => {
+  //         const chip = document.createElement('button');
+  //         chip.setAttribute('class', index === 0 ? 'choice-chip active' : 'choice-chip');
+  //         chip.setAttribute('data-component-id', 'choice-chip-' + (index + 1));
+  //         chip.setAttribute('data-choice-id', opt.value);
+  //         chip.textContent = opt.label;
+  //         container.appendChild(chip);
+  //       });
+  //     }
+
+  //     // Apply styles to chips
+  //     const chipsUpdated = container.querySelectorAll('.choice-chip');
+  //     const defaultStyles = {
+  //       'height': '60px',
+  //       'width': '162px',
+  //       'min-width': '100px',
+  //       'min-height': '36px',
+  //       'max-width': 'none',
+  //       'max-height': 'none',
+  //       'font-size': '20px',
+  //       'text-color': '#1B54FE'
+  //     };
+  //     const defaultActiveStyles = {
+  //       'active-background-color': '#4170FF',
+  //       'active-border-width': '1px',
+  //       'active-border-style': 'solid',
+  //       'active-border-color': '#1B54FE',
+  //       'text-color': '#1B54FE'
+  //     };
+  //     const defaultInactiveStyles = {
+  //       'inactive-background-color': 'transparent',
+  //       'inactive-border-width': '1px',
+  //       'inactive-border-style': 'solid',
+  //       'inactive-border-color': '#1B54FE',
+  //       'text-color': '#1B54FE'
+  //     };
+
+  //     chipsUpdated.forEach(chip => {
+  //       const styles = model.getStyle() || {};
+  //       // Apply common styles
+  //       Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+  //         chip.style.setProperty(prop === 'text-color' ? 'color' : prop, styles[prop] || fallback);
+  //       });
+
+  //       // Apply state-specific styles
+  //       if (chip.classList.contains('active')) {
+  //         chip.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['active-background-color']);
+  //         chip.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['active-border-color']);
+  //         chip.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['active-border-width']);
+  //         chip.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['active-border-style']);
+  //         chip.style.setProperty('color', styles['text-color'] || defaultActiveStyles['text-color']);
+  //       } else {
+  //         chip.style.setProperty('background-color', styles['inactive-background-color'] || defaultInactiveStyles['inactive-background-color']);
+  //         chip.style.setProperty('border-color', styles['inactive-border-color'] || defaultInactiveStyles['inactive-border-color']);
+  //         chip.style.setProperty('border-width', styles['inactive-border-width'] || defaultInactiveStyles['inactive-border-width']);
+  //         chip.style.setProperty('border-style', styles['inactive-border-style'] || defaultInactiveStyles['inactive-border-style']);
+  //         chip.style.setProperty('color', styles['text-color'] || defaultInactiveStyles['text-color']);
+  //       }
+
+  //       // Remove existing click handlers to prevent duplicates
+  //       if (chip._clickHandler) {
+  //         chip.removeEventListener('click', chip._clickHandler);
+  //       }
+
+  //       // Add click handler
+  //       chip._clickHandler = () => {
+  //         chipsUpdated.forEach(c => c.classList.remove('active'));
+  //         chip.classList.add('active');
+  //         chipsUpdated.forEach(c => {
+  //           if (c.classList.contains('active')) {
+  //             c.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['active-background-color']);
+  //             c.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['active-border-color']);
+  //             c.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['active-border-width']);
+  //             c.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['active-border-style']);
+  //             c.style.setProperty('color', styles['text-color'] || defaultActiveStyles['text-color']);
+  //           } else {
+  //             c.style.setProperty('background-color', styles['inactive-background-color'] || defaultInactiveStyles['inactive-background-color']);
+  //             c.style.setProperty('border-color', styles['inactive-border-color'] || defaultInactiveStyles['inactive-border-color']);
+  //             c.style.setProperty('border-width', styles['inactive-border-width'] || defaultInactiveStyles['inactive-border-width']);
+  //             c.style.setProperty('border-style', styles['inactive-border-style'] || defaultInactiveStyles['inactive-border-style']);
+  //             c.style.setProperty('color', styles['text-color'] || defaultInactiveStyles['text-color']);
+  //           }
+  //         });
+  //       };
+  //       chip.addEventListener('click', chip._clickHandler);
+  //     });
+
+  //     // Ensure container styles
+  //     container.style.setProperty('display', 'flex');
+  //     container.style.setProperty('flex-direction', 'column');
+  //     container.style.setProperty('gap', '8px');
+  //     container.style.setProperty('align-items', 'center');
+  //     container.style.setProperty('width', 'fit-content');
+  //     container.style.setProperty('height', 'auto');
+  //     container.style.setProperty('min-height', 'unset');
+  //     container.style.setProperty('overflow', 'visible');
+  //     container.style.setProperty('background-color', 'transparent');
+  //   }
+
+  //   // Initialize component
+  //   if (model && model.getEl()) {
+  //     console.log('Initializing choice-chips');
+  //     updateChoiceChips(model);
+  //   }
+
+  //   // Listen for changes
+  //   model.on('change change:style', () => {
+  //     console.log('Model or style changed');
+  //     updateChoiceChips(model);
+  //   });
+  // `,
+  //   block: true,
+  //   icon: `<svg width="28" height="16" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //   <path d="M6.37921 1.5C11.4322 1.81232 16.4972 1.5 21.5524 1.5C24.0047 1.5 25.7457 4.48417 25.9072 6.27099C26.0686 8.0578 26.451 13.1265 22.5926 13.9136C18.7342 14.7006 8.58808 14.5715 6.60803 14.2426C4.62798 13.9136 2 13.1884 2 8.0578C2 2.92717 4.41064 1.66072 4.84328 1.66072" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  // </svg>`
+  // },
+  {
+    id: 'choice-chips',
+    type: 'custom-choice-chips',
+    label: 'Choice Chips',
+    category: 'Components',
+    content: {
+      tagName: 'div',
+      components: [
+        {
+          tagName: 'button',
+          content: 'Option 1',
+          attributes: {
+            class: 'choice-chip',
+            'data-component-id': 'choice-chip-1',
+            'data-choice-id': 'option1'
+          },
+          droppable: false,
+          editable: true,
+          selectable: true
+        }
+      ],
+      attributes: {
+        class: 'choice-chips-container',
+        'data-component-id': 'choice-chips'
+      },
+      droppable: false,
+      editable: true,
+      selectable: true
+    },
+    styleConfig: {
+      sectors: [
+        {
+          id: 'chip-style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: 'transparent',
+              selector: '.choice-chip:not(.active)'
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: '#1B54FE',
+              selector: '.choice-chip:not(.active)'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: 'border-width',
+              type: 'number',
+              default: 1,
+              units: ['px'],
+              selector: '.choice-chip:not(.active)'
+            },
+            {
+              id: 'border-style',
+              name: 'Border Type',
+              property: 'border-style',
+              type: 'select',
+              default: 'solid',
+              options: [
+                { value: 'solid', label: 'Solid' },
+                { value: 'dashed', label: 'Dashed' },
+                { value: 'dotted', label: 'Dotted' },
+                { value: 'none', label: 'None' }
+              ],
+              selector: '.choice-chip:not(.active)'
+            }
+          ]
+        },
+        {
+          id: 'chip-active-style',
+          name: 'Active Style',
+          open: true,
+          properties: [
+            {
+              id: 'active-background-color',
+              name: 'Active Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#4170FF',
+              selector: '.choice-chip.active'
+            },
+            {
+              id: 'active-border-color',
+              name: 'Active Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: '#1B54FE',
+              selector: '.choice-chip.active'
+            },
+            {
+              id: 'active-border-width',
+              name: 'Active Border Width',
+              property: 'border-width',
+              type: 'number',
+              default: 1,
+              units: ['px'],
+              selector: '.choice-chip.active'
+            },
+            {
+              id: 'active-border-style',
+              name: 'Active Border Type',
+              property: 'border-style',
+              type: 'select',
+              default: 'solid',
+              options: [
+                { value: 'solid', label: 'Solid' },
+                { value: 'dashed', label: 'Dashed' },
+                { value: 'dotted', label: 'Dotted' },
+                { value: 'none', label: 'None' }
+              ],
+              selector: '.choice-chip.active'
+            }
+          ]
+        },
+        {
+          id: 'chip-dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'chip-width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 162,
+              units: ['px', '%', 'auto', 'vw'],
+              selector: '.choice-chip'
+            },
+            {
+              id: 'chip-height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 60,
+              units: ['px', '%', 'auto', 'vh'],
+              selector: '.choice-chip'
+            },
+            {
+              id: 'chip-min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              default: 100,
+              units: ['px', '%', 'vw'],
+              selector: '.choice-chip'
+            },
+            {
+              id: 'chip-min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              default: 36,
+              units: ['px', '%', 'vh'],
+              selector: '.choice-chip'
+            },
+            {
+              id: 'chip-max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 'none',
+              units: ['px', '%', 'vw', 'none'],
+              selector: '.choice-chip'
+            },
+            {
+              id: 'chip-max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'none',
+              units: ['px', '%', 'vh', 'none'],
+              selector: '.choice-chip'
+            }
+          ]
+        },
+        {
+          id: 'chip-text',
+          name: 'Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 20,
+              units: ['px', '%', 'vw'],
+              selector: '.choice-chip'
+            },
+            {
+              id: 'text-color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#1B54FE',
+              selector: '.choice-chip'
+            }
+          ]
+        }
+      ]
+    },
+    traits: [
+      {
+        id: 'options',
+        name: 'options',
+        type: 'list',
+        label: 'Options',
+        changeProp: true,
+        value: JSON.stringify([{ value: 'option1', label: 'Option 1' }])
+      }
+    ],
+    styles: `
+    .choice-chips-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      width: fit-content;
+      height: auto;
+      min-height: unset;
+      overflow: visible;
+      background-color: transparent !important;
+      border: none !important;
+    }
+    .choice-chip {
+      padding: 8px 16px;
+      border-radius: 20px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 20px;
+      width: 162px;
+      min-width: 100px;
+      min-height: 36px;
+      height: 60px;
+      background-color: transparent;
+      border: 1px solid #1B54FE;
+      color: #1B54FE;
+    }
+    .choice-chip.active {
+      background-color: #4170FF;
+      border: 1px solid #1B54FE;
+      color: #1B54FE;
+    }
+    .choice-chip:hover {
+      filter: brightness(1.2);
+    }
+  `,
+    script: `
+    function updateChoiceChips(model) {
+      console.log('updateChoiceChips called:', model.changed);
+      const container = model.getEl();
+      if (!container) {
+        console.error('No container element');
+        return;
+      }
+      
+      // Get options from traits
+      const traits = model.getTraits();
+      const optionsTrait = traits.find(t => t.getName() === 'options');
+      let options = [{ value: 'option1', label: 'Option 1' }];
+      try {
+        options = optionsTrait?.getValue() ? JSON.parse(optionsTrait.getValue()) : [{ value: 'option1', label: 'Option 1' }];
+        console.log('Options parsed:', options);
+      } catch (e) {
+        console.error('Invalid JSON in options trait:', e);
+        return;
+      }
+      
+      // Get current chips
+      const chips = container.querySelectorAll('.choice-chip');
+      const currentOptions = Array.from(chips).map(chip => ({
+        value: chip.getAttribute('data-choice-id'),
+        label: chip.textContent
+      }));
+      
+      // Update chips if options changed
+      if (JSON.stringify(options) !== JSON.stringify(currentOptions)) {
+        console.log('Options changed, updating chips');
+        while (container.firstChild) {
+          container.removeChild(container.firstChild);
+        }
+        options.forEach((opt, index) => {
+          const chip = document.createElement('button');
+          chip.setAttribute('class', 'choice-chip');
+          chip.setAttribute('data-component-id', 'choice-chip-' + (index + 1));
+          chip.setAttribute('data-choice-id', opt.value);
+          chip.textContent = opt.label;
+          container.appendChild(chip);
+        });
+      }
+      
+      // Apply styles to chips
+      const chipsUpdated = container.querySelectorAll('.choice-chip');
+      const defaultStyles = {
+        'height': '60px',
+        'width': '162px',
+        'min-width': '100px',
+        'min-height': '36px',
+        'max-width': 'none',
+        'max-height': 'none',
+        'font-size': '20px',
+        'text-color': '#1B54FE'
+      };
+      const defaultActiveStyles = {
+        'active-background-color': '#4170FF',
+        'active-border-width': '1px',
+        'active-border-style': 'solid',
+        'active-border-color': '#1B54FE',
+        'text-color': '#1B54FE'
+      };
+      const defaultInactiveStyles = {
+        'background-color': 'transparent',
+        'border-width': '1px',
+        'border-style': 'solid',
+        'border-color': '#1B54FE',
+        'text-color': '#1B54FE'
+      };
+      
+      chipsUpdated.forEach(chip => {
+        const styles = model.getStyle() || {};
+        // Apply common styles
+        Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+          chip.style.setProperty(prop === 'text-color' ? 'color' : prop, styles[prop] || fallback);
+        });
+        
+        // Apply state-specific styles
+        if (chip.classList.contains('active')) {
+          chip.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['active-background-color']);
+          chip.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['active-border-color']);
+          chip.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['active-border-width']);
+          chip.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['active-border-style']);
+          chip.style.setProperty('color', styles['text-color'] || defaultActiveStyles['text-color']);
+        } else {
+          chip.style.setProperty('background-color', styles['background-color'] || defaultInactiveStyles['background-color']);
+          chip.style.setProperty('border-color', styles['border-color'] || defaultInactiveStyles['border-color']);
+          chip.style.setProperty('border-width', styles['border-width'] || defaultInactiveStyles['border-width']);
+          chip.style.setProperty('border-style', styles['border-style'] || defaultInactiveStyles['border-style']);
+          chip.style.setProperty('color', styles['text-color'] || defaultInactiveStyles['text-color']);
+        }
+        
+        // Remove existing click handlers to prevent duplicates
+        if (chip._clickHandler) {
+          chip.removeEventListener('click', chip._clickHandler);
+        }
+        
+        // Add click handler for active state
+        chip._clickHandler = () => {
+          // Toggle active class
+          chip.classList.toggle('active');
+          
+          // Apply styles based on active state
+          chipsUpdated.forEach(c => {
+            if (c.classList.contains('active')) {
+              c.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['active-background-color']);
+              c.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['active-border-color']);
+              c.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['active-border-width']);
+              c.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['active-border-style']);
+              c.style.setProperty('color', styles['text-color'] || defaultActiveStyles['text-color']);
+            } else {
+              c.style.setProperty('background-color', styles['background-color'] || defaultInactiveStyles['background-color']);
+              c.style.setProperty('border-color', styles['border-color'] || defaultInactiveStyles['border-color']);
+              c.style.setProperty('border-width', styles['border-width'] || defaultInactiveStyles['border-width']);
+              c.style.setProperty('border-style', styles['border-style'] || defaultInactiveStyles['border-style']);
+              c.style.setProperty('color', styles['text-color'] || defaultInactiveStyles['text-color']);
+            }
+          });
+        };
+        chip.addEventListener('click', chip._clickHandler);
+      });
+      
+      // Ensure container styles
+      container.style.setProperty('display', 'flex');
+      container.style.setProperty('flex-direction', 'column');
+      container.style.setProperty('gap', '8px');
+      container.style.setProperty('align-items', 'center');
+      container.style.setProperty('width', 'fit-content');
+      container.style.setProperty('height', 'auto');
+      container.style.setProperty('min-height', 'unset');
+      container.style.setProperty('overflow', 'visible');
+      container.style.setProperty('background-color', 'transparent');
+    }
+    
+    // Initialize component
+    if (model && model.getEl()) {
+      console.log('Initializing choice-chips');
+      updateChoiceChips(model);
+    }
+    
+    // Listen for changes
+    model.on('change change:style', () => {
+      console.log('Model or style changed');
+      updateChoiceChips(model);
+    });
+  `,
+    block: true,
+    icon: `<svg width="28" height="16" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M6.37921 1.5C11.4322 1.81232 16.4972 1.5 21.5524 1.5C24.0047 1.5 25.7457 4.48417 25.9072 6.27099C26.0686 8.0578 26.451 13.1265 22.5926 13.9136C18.7342 14.7006 8.58808 14.5715 6.60803 14.2426C4.62798 13.9136 2 13.1884 2 8.0578C2 2.92717 4.41064 1.66072 4.84328 1.66072" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`
   },
   // Select Component
   {
@@ -2922,7 +4199,8 @@ model.on('style:property:change', () => {
       attributes: {
         href: '#',
         class: 'mui-link',
-        'data-component-id': '9'
+        'data-component-id': '9',
+        target: '_self'
       },
       content: 'Link',
       droppable: false,
@@ -2933,8 +4211,7 @@ model.on('style:property:change', () => {
     icon: `<svg width="22" height="14" viewBox="0 0 22 14" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M7 13C4.17157 13 2.75736 13 1.87868 12.1213C1 11.2426 1 9.8284 1 7C1 4.17157 1 2.75736 1.87868 1.87868C2.75736 1 4.17157 1 7 1C9.8284 1 11.2426 1 12.1213 1.87868C13 2.75736 13 4.17157 13 7" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M9 7C9 9.8284 9 11.2426 9.8787 12.1213C10.7574 13 12.1716 13 15 13C17.8284 13 19.2426 13 20.1213 12.1213C21 11.2426 21 9.8284 21 7C21 4.17157 21 2.75736 20.1213 1.87868C19.2426 1 17.8284 1 15 1" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
         id: 'href',
@@ -2943,12 +4220,34 @@ model.on('style:property:change', () => {
         label: 'URL',
         changeProp: true,
         value: '#'
+      },
+      // {
+      //   id: 'text',
+      //   name: 'text',
+      //   type: 'text',
+      //   label: 'Text',
+      //   changeProp: true,
+      //   value: 'Link'
+      // },
+      {
+        id: 'target',
+        name: 'target',
+        type: 'select',
+        label: 'Open Where',
+        changeProp: true,
+        value: '_self',
+        options: [
+          { id: '_self', name: 'Current Tab', value: '_self' },
+          { id: '_blank', name: 'New Tab', value: '_blank' },
+          { id: '_parent', name: 'Parent Frame', value: '_parent' },
+          { id: '_top', name: 'Top Frame', value: '_top' }
+        ]
       }
     ],
     styles: `
     .mui-link {
       display: inline-block;
-      height:fit-content;
+      height: fit-content;
       font-size: var(--font-size, 16px);
       font-weight: var(--font-weight, 400);
       color: var(--color, #4170FF);
@@ -3009,22 +4308,34 @@ model.on('style:property:change', () => {
         console.error('Link element not found');
         return;
       }
-      const href = model.getTrait('href')?.getValue() || '#';
-      const text = model.getTrait('text')?.getValue() || 'Link';
-      const target = model.getTrait('target')?.getValue() || '_self';
-      link.setAttribute('href', href);
-      link.textContent = text;
-      link.setAttribute('target', target);
-      console.log('Updated link:', { href, text, target });
+      try {
+        const href = model.getTrait('href')?.getValue() || '#';
+        const text = model.getTrait('text')?.getValue() || 'Link';
+        const target = model.getTrait('target')?.getValue() || '_self';
+        link.setAttribute('href', href);
+        link.textContent = text;
+        link.setAttribute('target', target);
+        // Обновление стилей из styleConfig
+        const styles = model.getStyle() || {};
+        const defaultStyles = {
+          'font-size': '16px',
+          'color': '#4170FF'
+        };
+        link.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
+        link.style.setProperty('--color', styles['color'] || defaultStyles['color']);
+        console.log('Updated link:', { href, text, target });
+      } catch (error) {
+        console.error('Error updating link:', error);
+      }
     }
-    
+
     if (model && model.getEl()) {
       console.log('Initial updateLink call');
       updateLink(model);
     }
-    
-    model.on('change:href change:text change:target', () => {
-      console.log('Trait changed, updating link');
+
+    model.on('change:href change:text change:target change:styles', () => {
+      console.log('Trait or styles changed, updating link');
       updateLink(model);
     });
   `
@@ -3044,21 +4355,33 @@ model.on('style:property:change', () => {
           attributes: { class: 'mui-download-file-row' },
           components: [
             {
-              tagName: 'span',
-              attributes: { class: 'mui-download-file-name' },
-              content: 'File name'
+              tagName: 'div',
+              attributes: { class: 'mui-download-file-container' },
+              components: [
+                {
+                  tagName: 'span',
+                  attributes: { class: 'mui-download-file-name' },
+                  content: 'File name',
+                  draggable: false
+                },
+                {
+                  tagName: 'button',
+                  attributes: {
+                    class: 'mui-download-remove-btn',
+                    type: 'button'
+                  },
+                  content: 'x',
+                  draggable: false,
+                  droppable: false
+                }
+              ],
+              draggable: false
             },
             {
               tagName: 'span',
               attributes: { class: 'mui-download-file-size' },
-              content: ''
-            },
-            {
-              tagName: 'button',
-              attributes: { class: 'mui-download-remove-btn', type: 'button' },
-              content: 'x',
-              draggable: false,
-              droppable: false
+              content: '',
+              draggable: false
             },
             {
               tagName: 'button',
@@ -3067,11 +4390,11 @@ model.on('style:property:change', () => {
                 type: 'button',
                 disabled: 'true'
               },
-              content: '+',
               draggable: false,
               droppable: false
             }
-          ]
+          ],
+          draggable: false
         },
         {
           tagName: 'div',
@@ -3094,10 +4417,11 @@ model.on('style:property:change', () => {
               draggable: false,
               droppable: false
             }
-          ]
+          ],
+          draggable: false
         }
       ],
-      draggable: true,
+      draggable: false,
       editable: true,
       selectable: true,
       droppable: false
@@ -3120,36 +4444,53 @@ model.on('style:property:change', () => {
     .mui-download-wrapper {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 35px;
       padding: 16px;
-      background-color: #121212;
+      background: transparent;
       border-radius: 8px;
       width: 100%;
-      max-width: 400px;
+      min-width: 252px;
+      max-width: 100vw;
       box-sizing: border-box;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
       font-family: 'Roboto', sans-serif;
-      border-width: 1px;
-      border-style: solid;
-      border-color: #ffffff;
+      border: none !important;
     }
     .mui-download-file-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      width: 100%;
+      min-width:252px;
+      width: auto;
+      background: transparent;
+      justify-content: space-between;
+    }
+    .mui-download-file-container {
+      display: flex;
+      align-items: center;
+      border: 1px solid #FFFFFF26;
+      border-radius: 4px;
+      padding: 4px 8px;
+      background: transparent;
+      height:34px;
+      gap: 0px;
     }
     .mui-download-file-name {
       flex-grow: 1;
       font-size: 16px;
       color: #ffffff;
+      background: transparent;
+      max-width: 80px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .mui-download-file-size {
       font-size: 14px;
       color: #cccccc;
+      background: transparent;
     }
     .mui-download-remove-btn {
-      background-color: #ff4444;
+      background: transparent;
       color: #ffffff;
       padding: 4px 8px;
       border: none;
@@ -3159,46 +4500,62 @@ model.on('style:property:change', () => {
       font-family: 'Roboto', sans-serif;
     }
     .mui-download-remove-btn:hover {
-      background-color: #cc0000;
+      background: #ffffff1a;
     }
     .mui-download-add-btn {
-      background-color: #3D3AB8;
-      color: #ffffff;
-      padding: 4px 8px;
-      border: none;
+      background: transparent;
+      width: 48px;
+      height: 38px;
+      border: 1px solid #FFFFFF26;
       border-radius: 4px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 0;
       font-family: 'Roboto', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      background-image: url('data:image/svg+xml;utf8,<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.7498 0C9.1295 0 9.4434 0.28201 9.4931 0.64808L9.5 0.74985L9.5012 8H16.7543C17.1685 8 17.5043 8.3358 17.5043 8.75C17.5043 9.1297 17.2221 9.4435 16.8561 9.4932L16.7543 9.5H9.5012L9.5032 16.7491C9.5033 17.1633 9.1676 17.4993 8.7534 17.4993C8.3737 17.4993 8.0598 17.2173 8.0101 16.8512L8.0032 16.7494L8.0012 9.5H0.752197C0.337977 9.5 0.00219727 9.1642 0.00219727 8.75C0.00219727 8.3703 0.284347 8.0565 0.650427 8.0068L0.752197 8H8.0012L8 0.75015C7.9999 0.33594 8.3356 0 8.7498 0Z" fill="%23596471"/></svg>');
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 18px 18px;
     }
     .mui-download-add-btn:disabled {
-      background-color: #4a4a4a;
+      background: transparent;
+      border: 1px solid #FFFFFF26;
       cursor: not-allowed;
+      background-image: url('data:image/svg+xml;,<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.7498 0C9.1295 0 9.4434 0.28201 9.4931 0.64808L9.5 0.74985L9.5012 8H16.7543C17.1685 8 17.5043 8.3358 17.5043 8.75C17.5043 9.1297 17.2221 9.4435 16.8561 9.4932L16.7543 9.5H9.5012L9.5032 16.7491C9.5033 17.1633 9.1676 17.4993 8.7534 17.4993C8.3737 17.4993 8.0598 17.2173 8.0101 16.8512L8.0032 16.7494L8.0012 9.5H0.752197C0.337977 9.5 0.00219727 9.1642 0.00219727 8.75C0.00219727 8.3703 0.284347 8.0565 0.650427 8.0068L0.752197 8H8.0012L8 0.75015C7.9999 0.33594 8.3356 0 8.7498 0Z" fill="%23596471"/></svg>');
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 18px 18px;
     }
     .mui-download-button-row {
       display: flex;
-      justify-content: center;
+      justify-content: flex-start;
     }
     .mui-download-choose-btn {
-      background-color: #3D3AB8;
-      color: #ffffff;
-      padding: 10px 20px;
-      border: 1px solid #ffffff;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 16px;
-      font-family: 'Roboto', sans-serif;
-      transition: background-color 0.2s, transform 0.2s;
-      width: 200px;
-      height: 40px;
-    }
+  background: transparent;
+  color: #ffffff;
+  padding: 10px 20px;
+  border: 1px solid #FFFFFF26;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: 'Roboto', sans-serif;
+  transition: background-color 0.2s, transform 0.2s;
+  height: 34px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
     .mui-download-choose-btn:hover {
-      background-color: #2a2a8a;
+      background: #ffffff1a;
       transform: translateY(-2px);
     }
     @media (max-width: 600px) {
       .mui-download-wrapper {
         padding: 12px;
+        min-width: 252px;
       }
       .mui-download-choose-btn {
         width: 100%;
@@ -3218,7 +4575,9 @@ model.on('style:property:change', () => {
               property: 'border-width',
               type: 'number',
               units: ['px', 'rem'],
-              default: 1
+              default: 1,
+              selector:
+                '.mui-download-file-container, .mui-download-add-btn, .mui-download-choose-btn'
             },
             {
               id: 'border-style',
@@ -3231,7 +4590,18 @@ model.on('style:property:change', () => {
                 { value: 'dotted', name: 'Dotted', id: 'dotted' },
                 { value: 'none', name: 'None', id: 'none' }
               ],
-              default: 'solid'
+              default: 'solid',
+              selector:
+                '.mui-download-file-container, .mui-download-add-btn, .mui-download-choose-btn'
+            },
+            {
+              id: 'file-name-max-width',
+              name: 'File Name Max Width',
+              property: 'max-width',
+              type: 'number',
+              units: ['px', 'auto'],
+              default: 'auto',
+              selector: '.mui-download-file-name'
             }
           ]
         },
@@ -3244,18 +4614,17 @@ model.on('style:property:change', () => {
               name: 'Background Color',
               property: 'background',
               type: 'color',
-              default: '#3D3AB8',
+              default: 'transparent',
               selector:
-                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
+                '.mui-download-choose-btn, .mui-download-add-btn, .mui-download-remove-btn'
             },
             {
               id: 'button-border-color',
               name: 'Border Color',
               property: 'border-color',
               type: 'color',
-              default: 'transparent',
-              selector:
-                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
+              default: '#FFFFFF26',
+              selector: '.mui-download-choose-btn, .mui-download-add-btn'
             },
             {
               id: 'button-border-width',
@@ -3263,13 +4632,11 @@ model.on('style:property:change', () => {
               property: 'border-width',
               type: 'number',
               units: ['px'],
-              default: 0,
-              selector:
-                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
+              default: 1,
+              selector: '.mui-download-choose-btn, .mui-download-add-btn'
             }
           ]
         },
-        ,
         {
           id: 'button-dimension',
           name: 'Button Dimension',
@@ -3290,8 +4657,26 @@ model.on('style:property:change', () => {
               property: 'height',
               type: 'number',
               units: ['px'],
-              default: 40,
+              default: 34,
               selector: '.mui-download-choose-btn'
+            },
+            {
+              id: 'add-button-width',
+              name: 'Add Button Width',
+              property: 'width',
+              type: 'number',
+              units: ['px'],
+              default: 48,
+              selector: '.mui-download-add-btn'
+            },
+            {
+              id: 'add-button-height',
+              name: 'Add Button Height',
+              property: 'height',
+              type: 'number',
+              units: ['px'],
+              default: 38,
+              selector: '.mui-download-add-btn'
             }
           ]
         },
@@ -3306,7 +4691,7 @@ model.on('style:property:change', () => {
               property: 'width',
               type: 'number',
               units: ['px', '%'],
-              default: 100,
+              default: 'auto',
               selector: '.mui-download-file-row'
             },
             {
@@ -3314,8 +4699,8 @@ model.on('style:property:change', () => {
               name: 'Height',
               property: 'height',
               type: 'number',
-              units: ['px'],
-              default: 40,
+              units: ['px', 'auto'],
+              default: 'auto',
               selector: '.mui-download-file-row'
             }
           ]
@@ -3330,8 +4715,8 @@ model.on('style:property:change', () => {
               name: 'Width',
               property: 'width',
               type: 'number',
-              units: ['px', '%'],
-              default: 100
+              units: ['px', '%', 'auto'],
+              default: 'auto'
             },
             {
               id: 'height',
@@ -3339,7 +4724,7 @@ model.on('style:property:change', () => {
               property: 'height',
               type: 'number',
               units: ['px', 'auto'],
-              default: 100
+              default: 'auto'
             },
             {
               id: 'min-width',
@@ -3347,7 +4732,7 @@ model.on('style:property:change', () => {
               property: 'min-width',
               type: 'number',
               units: ['px'],
-              default: 0
+              default: 252
             },
             {
               id: 'min-height',
@@ -3362,8 +4747,8 @@ model.on('style:property:change', () => {
               name: 'Max Width',
               property: 'max-width',
               type: 'number',
-              units: ['px'],
-              default: 400
+              units: ['px', '%', 'auto'],
+              default: 'auto'
             },
             {
               id: 'max-height',
@@ -3371,7 +4756,7 @@ model.on('style:property:change', () => {
               property: 'max-height',
               type: 'number',
               units: ['px', 'auto'],
-              default: 100
+              default: 200
             }
           ]
         },
@@ -4467,21 +5852,21 @@ initializeViewDocument(model);
           {
             id: crypto.randomUUID(),
             name: 'Layer 1',
-            color: '#ff0000',
+            color: '#4170FF1A',
             points: [
-              { label: 'Jan', value: 40, color: '#ff0000' },
-              { label: 'Feb', value: 30, color: '#ff0000' },
-              { label: 'Mar', value: 50, color: '#ff0000' }
+              { label: 'Jan', value: 40, color: '#4170FF1A' },
+              { label: 'Feb', value: 30, color: '#4170FF1A' },
+              { label: 'Mar', value: 50, color: '#4170FF1A' }
             ]
           },
           {
             id: crypto.randomUUID(),
             name: 'Layer 2',
-            color: '#00ff00',
+            color: '#4170FF1A',
             points: [
-              { label: 'Jan', value: 20, color: '#00ff00' },
-              { label: 'Feb', value: 25, color: '#00ff00' },
-              { label: 'Mar', value: 15, color: '#00ff00' }
+              { label: 'Jan', value: 20, color: '#4170FF1A' },
+              { label: 'Feb', value: 25, color: '#4170FF1A' },
+              { label: 'Mar', value: 15, color: '#4170FF1A' }
             ]
           }
         ])
@@ -4531,72 +5916,16 @@ initializeViewDocument(model);
     styleConfig: {
       sectors: [
         {
-          id: 'general',
-          name: 'General',
+          id: 'styles',
+          name: 'Styles',
           open: true,
           properties: [
             {
               id: 'background-color',
-              name: 'background-color',
+              name: 'Background Color',
               property: 'background-color',
               type: 'color',
               default: '#2d3748'
-            },
-            {
-              id: 'border-color',
-              name: 'border-color',
-              property: 'border-color',
-              type: 'color',
-              default: '#4a5568'
-            },
-            {
-              id: 'border-radius',
-              name: 'border-radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', '%'],
-              default: 4
-            },
-            {
-              id: 'padding',
-              name: 'padding',
-              property: 'padding',
-              type: 'composite',
-              properties: [
-                {
-                  id: 'padding-top',
-                  name: 'padding-top',
-                  property: 'padding-top',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-right',
-                  name: 'padding-right',
-                  property: 'padding-right',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-bottom',
-                  name: 'padding-bottom',
-                  property: 'padding-bottom',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-left',
-                  name: 'padding-left',
-                  property: 'padding-left',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                }
-              ],
-              default: '16px'
             }
           ]
         },
@@ -4607,19 +5936,15 @@ initializeViewDocument(model);
           properties: [
             {
               id: 'width',
-              name: 'width',
+              name: 'Width',
               property: 'width',
-              type: 'select',
-              options: [
-                { id: 'auto', name: 'Auto', value: 'auto' },
-                { id: 'full', name: 'Full', value: '100%' },
-                { id: 'half', name: 'Half', value: '50%' }
-              ],
+              type: 'number',
+              units: ['px', 'vw'],
               default: '100%'
             },
             {
               id: 'max-width',
-              name: 'max-width',
+              name: 'Max Width',
               property: 'max-width',
               type: 'number',
               units: ['px', 'vw'],
@@ -4627,7 +5952,7 @@ initializeViewDocument(model);
             },
             {
               id: 'height',
-              name: 'height',
+              name: 'Height',
               property: 'height',
               type: 'number',
               units: ['px'],
@@ -4635,11 +5960,49 @@ initializeViewDocument(model);
             },
             {
               id: 'max-height',
-              name: 'max-height',
+              name: 'Max Height',
               property: 'max-height',
               type: 'number',
               units: ['px', 'vh'],
               default: 600
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px', 'vw'],
+              default: 300
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['px', 'vh'],
+              default: 200
+            }
+          ]
+        },
+        {
+          id: 'header-text',
+          name: 'Header Text',
+          open: false,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              units: ['px'],
+              default: 14
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#ffffff'
             }
           ]
         }
@@ -4686,8 +6049,8 @@ editor.Commands.add('add-layer', {
     chartData.push({
       id: crypto.randomUUID(),
       name: \`Layer \${chartData.length + 1}\`,
-      color: '#ffffff',
-      points: [{ label: 'Point 1', value: 10, color: '#ffffff' }]
+      color: '#4170FF1A',
+      points: [{ label: 'Point 1', value: 10, color: '#4170FF1A' }]
     });
     chartDataTrait.setValue(JSON.stringify(chartData));
     updateChart.call(component.getEl(), component);
@@ -4827,11 +6190,11 @@ function updateChart(model) {
       {
         id: crypto.randomUUID(),
         name: 'Layer 1',
-        color: '#ff0000',
+        color: '#4170FF1A',
         points: [
-          { label: 'Jan', value: 40, color: '#ff0000' },
-          { label: 'Feb', value: 30, color: '#ff0000' },
-          { label: 'Mar', value: 50, color: '#ff0000' }
+          { label: 'Jan', value: 40, color: '#4170FF1A' },
+          { label: 'Feb', value: 30, color: '#4170FF1A' },
+          { label: 'Mar', value: 50, color: '#4170FF1A' }
         ]
       }
     ];
@@ -4853,11 +6216,11 @@ function updateChart(model) {
     validLayers.push({
       id: crypto.randomUUID(),
       name: 'Layer 1',
-      color: '#ff0000',
+      color: '#4170FF1A',
       points: [
-        { label: 'Jan', value: 40, color: '#ff0000' },
-        { label: 'Feb', value: 30, color: '#ff0000' },
-        { label: 'Mar', value: 50, color: '#ff0000' }
+        { label: 'Jan', value: 40, color: '#4170FF1A' },
+        { label: 'Feb', value: 30, color: '#4170FF1A' },
+        { label: 'Mar', value: 50, color: '#4170FF1A' }
       ]
     });
   }
@@ -5562,15 +6925,15 @@ if (model && typeof editor !== 'undefined') {
   `
   },
   {
-    id: 'circle-chart',
-    type: 'circle-chart',
-    label: 'Pie-Chart',
+    id: 'pie-chart-json',
+    type: 'pie-chart-json',
+    label: 'Pie Chart',
     category: 'Data Visualization',
     content: {
       tagName: 'canvas',
       attributes: {
-        class: 'circle-chart-canvas w-full h-[300px]',
-        'data-component-id': 'circle-chart'
+        class: 'pie-chart-canvas w-full h-[300px]',
+        'data-component-id': 'pie-chart-json'
       },
       droppable: false,
       editable: true,
@@ -5578,10 +6941,38 @@ if (model && typeof editor !== 'undefined') {
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M11.25 0V12.975L23.2103 16.563C23.676 15.4072 24 14.016 24 12.4282C24 5.56425 17.5898 0 11.25 0ZM9.75 2.25C4.52175 2.796 0 7.5195 0 13.125C0 19.131 4.869 24 10.875 24C15.2977 24 19.0973 21.3555 20.7968 17.5635L9.75 14.25V2.25Z" fill="white"/>
-</svg>
-`,
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M11.25 0V12.975L23.2103 16.563C23.676 15.4072 24 14.016 24 12.4282C24 5.56425 17.5898 0 11.25 0ZM9.75 2.25C4.52175 2.796 0 7.5195 0 13.125C0 19.131 4.869 24 10.875 24C15.2977 24 19.0973 21.3555 20.7968 17.5635L9.75 14.25V2.25Z" fill="white"/>
+  </svg>`,
     traits: [
+      {
+        id: 'chart-data',
+        name: 'chart-data',
+        type: 'json',
+        label: 'Chart Data',
+        changeProp: true,
+        value: JSON.stringify([
+          {
+            id: 'layer1',
+            name: 'Layer 1',
+            color: '#ff0000',
+            points: [
+              { label: 'Red', value: 30, color: '#ff0000' },
+              { label: 'Green', value: 20, color: '#00ff00' },
+              { label: 'Blue', value: 25, color: '#0000ff' }
+            ]
+          },
+          {
+            id: 'layer2',
+            name: 'Layer 2',
+            color: '#00ff00',
+            points: [
+              { label: 'Yellow', value: 15, color: '#ffff00' },
+              { label: 'Magenta', value: 10, color: '#ff00ff' },
+              { label: 'Cyan', value: 20, color: '#00ffff' }
+            ]
+          }
+        ])
+      },
       {
         id: 'chart-type',
         name: 'chart-type',
@@ -5597,137 +6988,25 @@ if (model && typeof editor !== 'undefined') {
       {
         id: 'title',
         name: 'title',
-        label: 'Chart Title',
+        label: 'Header',
         type: 'text',
         changeProp: true,
-        value: 'My Circle Chart'
-      },
-      // Point 1
-      {
-        id: 'point1-label',
-        name: 'point1-label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Red'
+        value: 'My Pie Chart'
       },
       {
-        id: 'point1-value',
-        name: 'point1-value',
-        label: 'Value',
-        type: 'number',
-        changeProp: true,
-        value: 30
+        id: 'add-layer',
+        name: 'add-layer',
+        label: 'Add Layer',
+        type: 'button',
+        command: 'add-layer'
       },
       {
-        id: 'point1-color',
-        name: 'point1-color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#ff0000'
+        id: 'remove-layer',
+        name: 'remove-layer',
+        label: 'Remove Layer',
+        type: 'button',
+        command: 'remove-layer'
       },
-      // Point 2
-      {
-        id: 'point2-label',
-        name: 'point2-label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Green'
-      },
-      {
-        id: 'point2-value',
-        name: 'point2-value',
-        label: 'Value',
-        type: 'number',
-        changeProp: true,
-        value: 20
-      },
-      {
-        id: 'point2-color',
-        name: 'point2-color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#00ff00'
-      },
-      // Point 3
-      {
-        id: 'point3-label',
-        name: 'point3-label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Blue'
-      },
-      {
-        id: 'point3-value',
-        name: 'point3-value',
-        label: 'Value',
-        type: 'number',
-        changeProp: true,
-        value: 25
-      },
-      {
-        id: 'point3-color',
-        name: 'point3-color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#0000ff'
-      },
-      // Point 4
-      {
-        id: 'point4-label',
-        name: 'point4-label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Yellow'
-      },
-      {
-        id: 'point4-value',
-        name: 'point4-value',
-        label: 'Value',
-        type: 'number',
-        changeProp: true,
-        value: 15
-      },
-      {
-        id: 'point4-color',
-        name: 'point4-color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#ffff00'
-      },
-      // Point 5
-      {
-        id: 'point5-label',
-        name: 'point5-label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Magenta'
-      },
-      {
-        id: 'point5-value',
-        name: 'point5-value',
-        label: 'Value',
-        type: 'number',
-        changeProp: true,
-        value: 10
-      },
-      {
-        id: 'point5-color',
-        name: 'point5-color',
-        label: 'Color',
-        type: 'color',
-        changeProp: true,
-        value: '#ff00ff'
-      },
-      // Add Point Button
       {
         id: 'add-point',
         name: 'add-point',
@@ -5735,97 +7014,42 @@ if (model && typeof editor !== 'undefined') {
         type: 'button',
         command: 'add-point'
       },
-      // Remove Point Button
       {
         id: 'remove-point',
         name: 'remove-point',
-        label: 'Remove Last Point',
+        label: 'Remove Point',
         type: 'button',
         command: 'remove-point'
       }
     ],
     styles: `
-      .circle-chart-canvas {
-        background-color: #2d3748;
-        border: 1px solid #4a5568;
-        border-radius: 4px;
-        padding: 16px;
-        box-sizing: border-box;
-        max-width: 100vw;
-        max-height: calc(100vh - 32px);
-        width: 100%;
-        height: 300px;
-      }
-    `,
+    .pie-chart-canvas {
+      background-color: var(--background-color, #2d3748);
+      border: 1px solid var(--border-color, #4a5568);
+      border-radius: var(--border-radius, 4px);
+      padding: var(--padding, 16px);
+      box-sizing: border-box;
+      max-width: var(--max-width, 100vw);
+      max-height: var(--max-height, calc(100vh - 32px));
+      min-width: var(--min-width, 300px);
+      min-height: var(--min-height, 200px);
+      width: var(--width, 100%);
+      height: var(--height, 300px);
+    }
+  `,
     styleConfig: {
       sectors: [
         {
-          id: 'general',
-          name: 'General',
+          id: 'styles',
+          name: 'Styles',
           open: true,
           properties: [
             {
               id: 'background-color',
-              name: 'background-color',
+              name: 'Background Color',
               property: 'background-color',
               type: 'color',
               default: '#2d3748'
-            },
-            {
-              id: 'border-color',
-              name: 'border-color',
-              property: 'border-color',
-              type: 'color',
-              default: '#4a5568'
-            },
-            {
-              id: 'border-radius',
-              name: 'border-radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', '%'],
-              default: 4
-            },
-            {
-              id: 'padding',
-              name: 'padding',
-              property: 'padding',
-              type: 'composite',
-              properties: [
-                {
-                  id: 'padding-top',
-                  name: 'padding-top',
-                  property: 'padding-top',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-right',
-                  name: 'padding-right',
-                  property: 'padding-right',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-bottom',
-                  name: 'padding-bottom',
-                  property: 'padding-bottom',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                },
-                {
-                  id: 'padding-left',
-                  name: 'padding-left',
-                  property: 'padding-left',
-                  type: 'number',
-                  units: ['px'],
-                  default: 16
-                }
-              ],
-              default: '16px'
             }
           ]
         },
@@ -5836,19 +7060,15 @@ if (model && typeof editor !== 'undefined') {
           properties: [
             {
               id: 'width',
-              name: 'width',
+              name: 'Width',
               property: 'width',
-              type: 'select',
-              options: [
-                { id: 'auto', name: 'Auto', value: 'auto' },
-                { id: 'full', name: 'Full', value: '100%' },
-                { id: 'half', name: 'Half', value: '50%' }
-              ],
+              type: 'number',
+              units: ['px', 'vw'],
               default: '100%'
             },
             {
               id: 'max-width',
-              name: 'max-width',
+              name: 'Max Width',
               property: 'max-width',
               type: 'number',
               units: ['px', 'vw'],
@@ -5856,7 +7076,7 @@ if (model && typeof editor !== 'undefined') {
             },
             {
               id: 'height',
-              name: 'height',
+              name: 'Height',
               property: 'height',
               type: 'number',
               units: ['px'],
@@ -5864,204 +7084,336 @@ if (model && typeof editor !== 'undefined') {
             },
             {
               id: 'max-height',
-              name: 'max-height',
+              name: 'Max Height',
               property: 'max-height',
               type: 'number',
               units: ['px', 'vh'],
               default: 600
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              units: ['px', 'vw'],
+              default: 300
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['px', 'vh'],
+              default: 200
+            }
+          ]
+        },
+        {
+          id: 'header-text',
+          name: 'Header Text',
+          open: false,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              units: ['px'],
+              default: 14
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#ffffff'
             }
           ]
         }
       ]
     },
     script: `
-      // Ensure Chart.js is loaded
-      if (typeof Chart === 'undefined') {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
-        script.onload = () => updateCircleChart.call(this, model);
-        script.onerror = () => console.error('Failed to load Chart.js');
-        document.head.appendChild(script);
-      } else {
-        updateCircleChart.call(this, model);
+    // Load Chart.js if not already loaded
+    if (typeof Chart === 'undefined') {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+      script.onload = () => {
+        if (model && model.getEl() && typeof editor !== 'undefined') {
+          updatePieChart.call(model.getEl(), model, editor);
+        }
+      };
+      script.onerror = () => console.error('Failed to load Chart.js');
+      document.head.appendChild(script);
+    } else {
+      if (model && model.getEl() && typeof editor !== 'undefined') {
+        updatePieChart.call(model.getEl(), model, editor);
       }
+    }
 
-      // Add point command
-      function addPoint({ component }) {
-        const traits = component.getTraits();
-        const pointTraits = traits.filter(t => t.getName().startsWith('point'));
-        const pointNumbers = pointTraits
-          .map(t => parseInt(t.getName().match(/point(\\d+)/)?.[1] || '0'))
-          .filter(n => !isNaN(n));
-        const nextPointNum = Math.max(...pointNumbers, 0) + 1;
-
-        component.addTraits([
-          {
-            id: 'point' + nextPointNum + '-label',
-            name: 'point' + nextPointNum + '-label',
-            label: 'Label',
-            type: 'text',
-            changeProp: true,
-            value: 'Segment ' + nextPointNum
-          },
-          {
-            id: 'point' + nextPointNum + '-value',
-            name: 'point' + nextPointNum + '-value',
-            label: 'Value',
-            type: 'number',
-            changeProp: true,
-            value: 10
-          },
-          {
-            id: 'point' + nextPointNum + '-color',
-            name: 'point' + nextPointNum + '-color',
-            label: 'Color',
-            type: 'color',
-            changeProp: true,
-            value: '#ffffff'
-          }
-        ]);
-
-        updateCircleChart.call(this, component);
-      }
-
-      // Remove point command
-      function removePoint({ component }) {
-        const traits = component.getTraits();
-        const pointTraits = traits.filter(t => t.getName().startsWith('point'));
-        const pointNumbers = pointTraits
-          .map(t => parseInt(t.getName().match(/point(\\d+)/)?.[1] || '0'))
-          .filter(n => !isNaN(n));
-        if (pointNumbers.length <= 1) return; // Keep at least one point
-
-        const lastPointNum = Math.max(...pointNumbers);
-        const traitsToRemove = [
-          'point' + lastPointNum + '-label',
-          'point' + lastPointNum + '-value',
-          'point' + lastPointNum + '-color'
-        ];
-
-        traitsToRemove.forEach(traitName => {
-          const trait = component.getTrait(traitName);
-          if (trait) component.removeTrait(traitName);
-        });
-
-        updateCircleChart.call(this, component);
-      }
-
-      // Register commands
-      if (typeof editor !== 'undefined') {
-        editor.Commands.add('add-point', addPoint);
-        editor.Commands.add('remove-point', removePoint);
-      }
-
-      function updateCircleChart(model) {
-        const canvas = this;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          console.warn('Canvas context not available');
+    // Add layer command
+    editor.Commands.add('add-layer', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'pie-chart-json') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart (JSON) component.' });
           return;
         }
-
-        const attributes = model.getAttributes();
-        const styles = getComputedStyle(canvas);
-        const traits = model.getTraits();
-
-        const chartType = attributes['data-chart-type'] || 'pie';
-        const title = attributes['data-title'] || 'My Circle Chart';
-
-        // Collect points from traits
-        const pointTraits = traits.filter(t => t.getName().startsWith('point'));
-        const pointGroups = {};
-        pointTraits.forEach(trait => {
-          const match = trait.getName().match(/point(\\d+)-(label|value|color)/);
-          if (match) {
-            const pointNum = match[1];
-            const prop = match[2];
-            if (!pointGroups[pointNum]) pointGroups[pointNum] = {};
-            pointGroups[pointNum][prop] = trait.getValue();
-          }
+        const chartTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing chart-data JSON:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
+        }
+        if (chartData.length >= 5) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 5 layers allowed.' });
+          return;
+        }
+        chartData.push({
+          id: crypto.randomUUID(),
+          name: 'Layer ' + (chartData.length + 1),
+          color: '#ffffff',
+          points: [{ label: 'New', value: 10, color: '#ffffff' }]
         });
+        chartTrait.setValue(JSON.stringify(chartData));
+        updatePieChart.call(component.getEl(), component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Layer added successfully!' });
+      }
+    });
 
-        const points = Object.entries(pointGroups)
-          .map(([num, props]) => ({
-            label: props.label || 'Segment ' + num,
-            value: parseFloat(props.value) || 0,
-            color: props.color || '#ffffff'
-          }))
-          .filter(p => p.value >= 0); // Allow points with valid values
+    // Remove layer command
+    editor.Commands.add('remove-layer', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'pie-chart-json') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart (JSON) component.' });
+          return;
+        }
+        const chartTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing chart-data JSON:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
+        }
+        if (chartData.length <= 1) {
+          editor.Modal.open({ title: 'Error', content: 'At least one layer must remain.' });
+          return;
+        }
+        const { layerIndex } = options;
+        if (typeof layerIndex === 'number' && layerIndex >= 0 && layerIndex < chartData.length) {
+          chartData.splice(layerIndex, 1);
+        } else {
+          chartData.pop();
+        }
+        chartTrait.setValue(JSON.stringify(chartData));
+        updatePieChart.call(component.getEl(), component, editor);
+        editor.Modal.open({ title: 'Success', content: \`Layer \${typeof layerIndex === 'number' ? layerIndex + 1 : 'last'} removed successfully!\` });
+      }
+    });
 
-        // Ensure at least one valid point
-        let validPoints = points.length > 0 ? points : [
-          { label: 'Default', value: 1, color: '#ffffff' }
+    // Add point command
+    editor.Commands.add('add-point', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'pie-chart-json') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart (JSON) component.' });
+          return;
+        }
+        const chartTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing chart-data JSON:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
+        }
+        const { layerIndex } = options;
+        if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
+          editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
+          return;
+        }
+        if (chartData[layerIndex].points.length >= 10) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 10 points per layer allowed.' });
+          return;
+        }
+        chartData[layerIndex].points.push({
+          label: 'Point ' + (chartData[layerIndex].points.length + 1),
+          value: 10,
+          color: chartData[layerIndex].color || '#ffffff'
+        });
+        chartTrait.setValue(JSON.stringify(chartData));
+        updatePieChart.call(component.getEl(), component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Point added successfully!' });
+      }
+    });
+
+    // Remove point command
+    editor.Commands.add('remove-point', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'pie-chart-json') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Pie Chart (JSON) component.' });
+          return;
+        }
+        const chartTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing chart-data JSON:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
+        }
+        const { layerIndex, pointIndex } = options;
+        if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
+          editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
+          return;
+        }
+        if (chartData[layerIndex].points.length <= 1) {
+          editor.Modal.open({ title: 'Error', content: 'At least one point must remain in a layer.' });
+          return;
+        }
+        if (typeof pointIndex === 'number' && pointIndex >= 0 && pointIndex < chartData[layerIndex].points.length) {
+          chartData[layerIndex].points.splice(pointIndex, 1);
+        } else {
+          chartData[layerIndex].points.pop();
+        }
+        chartTrait.setValue(JSON.stringify(chartData));
+        updatePieChart.call(component.getEl(), component, editor);
+        editor.Modal.open({ title: 'Success', content: \`Point \${typeof pointIndex === 'number' ? pointIndex + 1 : 'last'} removed successfully!\` });
+      }
+    });
+
+    function updatePieChart(model, editor) {
+      const canvas = this;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        console.warn('Canvas context not available');
+        return;
+      }
+
+      const traits = model.getTraits();
+      const chartType = traits.find(t => t.getName() === 'chart-type')?.getValue() || 'pie';
+      const title = traits.find(t => t.getName() === 'title')?.getValue() || 'My Pie Chart';
+      let chartData = [];
+      try {
+        const chartTrait = traits.find(t => t.getName() === 'chart-data');
+        chartData = chartTrait?.getValue() ? JSON.parse(chartTrait.getValue()) : [
+          {
+            id: 'layer1',
+            name: 'Layer 1',
+            color: '#ff0000',
+            points: [
+              { label: 'Red', value: 30, color: '#ff0000' },
+              { label: 'Green', value: 20, color: '#00ff00' },
+              { label: 'Blue', value: 25, color: '#0000ff' }
+            ]
+          }
         ];
+      } catch (e) {
+        console.error('Invalid JSON in chart-data trait:', e);
+        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+        chartData = [
+          {
+            id: 'layer1',
+            name: 'Layer 1',
+            color: '#ff0000',
+            points: [{ label: 'Default', value: 1, color: '#ff0000' }]
+          }
+        ];
+      }
 
-        // If no valid points, use defaults
-        if (points.length === 0) {
-          console.warn('No valid points provided, using default points');
-          validPoints = [
-            { label: 'Red', value: 30, color: '#ff0000' },
-            { label: 'Green', value: 20, color: '#00ff00' },
-            { label: 'Blue', value: 25, color: '#0000ff' },
-            { label: 'Yellow', value: 15, color: '#ffff00' },
-            { label: 'Magenta', value: 10, color: '#ff00ff' }
-          ];
-        }
+      // Validate and limit to 5 layers
+      if (chartData.length > 5) {
+        chartData = chartData.slice(0, 5);
+        const chartTrait = traits.find(t => t.getName() === 'chart-data');
+        chartTrait.setValue(JSON.stringify(chartData));
+        editor.Modal.open({ title: 'Warning', content: 'Maximum 5 layers allowed.' });
+      }
 
-        const labels = validPoints.map(p => p.label);
-        const values = validPoints.map(p => p.value);
-        const backgroundColors = validPoints.map(p => p.color);
-        const borderColors = validPoints.map(p => p.color);
+      // Validate each layer and ensure at least one point
+      chartData = chartData.map(layer => {
+        const validPoints = (layer.points || []).filter(p => p.label && p.value >= 0 && p.color);
+        return {
+          ...layer,
+          points: validPoints.length > 0 ? validPoints : [{ label: 'Default', value: 1, color: layer.color || '#ffffff' }]
+        };
+      });
 
-        const backgroundColor = styles.backgroundColor || '#2d3748';
-        const borderColor = styles.borderColor || '#4a5568';
+      // Use first layer's labels as reference
+      const labels = chartData[0]?.points.map(p => p.label) || ['Default'];
 
-        // Destroy existing chart if it exists
-        if (canvas.chart) {
-          canvas.chart.destroy();
-        }
+      const styles = model.getStyle() || {};
+      canvas.style.setProperty('--background-color', styles['background-color'] || '#2d3748');
+      canvas.style.setProperty('--border-color', styles['border-color'] || '#4a5568');
+      canvas.style.setProperty('--border-radius', styles['border-radius'] ? styles['border-radius'] + 'px' : '4px');
+      canvas.style.setProperty('--padding', styles['padding'] || '16px');
+      canvas.style.setProperty('--width', styles['width'] || '100%');
+      canvas.style.setProperty('--max-width', styles['max-width'] ? styles['max-width'] + 'px' : '100vw');
+      canvas.style.setProperty('--height', styles['height'] ? styles['height'] + 'px' : '300px');
+      canvas.style.setProperty('--max-height', styles['max-height'] ? styles['max-height'] + 'px' : 'calc(100vh - 32px)');
+      canvas.style.setProperty('--min-width', styles['min-width'] ? styles['min-width'] + 'px' : '300px');
+      canvas.style.setProperty('--min-height', styles['min-height'] ? styles['min-height'] + 'px' : '200px');
 
-        // Configure chart
-        const config = {
-          type: chartType,
-          data: {
-            labels: labels,
-            datasets: [{
-              label: title,
-              data: values,
-              backgroundColor: backgroundColors,
-              borderColor: borderColors,
-              borderWidth: 1
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              title: {
-                display: true,
-                text: title,
-                color: '#ffffff',
-                font: { size: 14 }
-              },
-              legend: {
-                position: 'top',
-                labels: {
-                  color: '#ffffff'
-                }
-              }
+      if (canvas.chart) {
+        canvas.chart.destroy();
+      }
+
+      const config = {
+        type: chartType,
+        data: {
+          labels: labels,
+          datasets: chartData.map(layer => ({
+            label: layer.name || \`Layer \${chartData.indexOf(layer) + 1}\`,
+            data: layer.points.map(p => p.value),
+            backgroundColor: layer.points.map(p => p.color || layer.color || '#ffffff'),
+            borderColor: layer.color || '#ffffff',
+            borderWidth: 1
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: title,
+              color: styles['color'] || '#ffffff',
+              font: { size: styles['font-size'] ? parseInt(styles['font-size']) : 14 }
+            },
+            legend: {
+              display: true,
+              position: 'top',
+              labels: { color: styles['color'] || '#ffffff' }
             }
           }
-        };
-
-        // Create new chart
-        try {
-          canvas.chart = new Chart(ctx, config);
-        } catch (error) {
-          console.error('Error creating circle chart:', error);
         }
+      };
+
+      try {
+        canvas.chart = new Chart(ctx, config);
+      } catch (error) {
+        console.error('Error creating pie chart:', error);
+        editor.Modal.open({ title: 'Error', content: 'Failed to create chart.' });
       }
-    `
+    }
+
+    // Update chart on model or trait changes
+    if (model && typeof editor !== 'undefined') {
+      model.on('change', () => {
+        updatePieChart.call(model.getEl(), model, editor);
+      });
+      model.on('change:traits', () => {
+        updatePieChart.call(model.getEl(), model, editor);
+      });
+    }
+  `
   },
   {
     id: 'bar-chart',
@@ -6948,8 +8300,7 @@ if (model && typeof editor !== 'undefined') {
 <path d="M5.5 20.5L7.5 10.5M18.5 20.5L16.5 10.5" stroke="white" stroke-linecap="round"/>
 <path d="M12 17.5V15.5" stroke="white" stroke-linecap="round"/>
 <path d="M12 7.5V4C12 3.7643 12 3.64645 12.0732 3.57322C12.1464 3.5 12.2643 3.5 12.5 3.5H18.5L16.5 5.5L18.5 7.5H12ZM12 7.5V12" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
         id: 'type',
@@ -6970,43 +8321,20 @@ if (model && typeof editor !== 'undefined') {
         value: 'vertical'
       },
       {
-        id: 'milestone1-title',
-        name: 'milestone1-title',
-        label: 'Milestone 1 Title',
-        type: 'text',
+        id: 'road-map',
+        name: 'road-map',
+        label: 'Road Map Data',
+        type: 'json',
         changeProp: true,
-        value: 'Milestone 1'
-      },
-      {
-        id: 'milestone1-description',
-        name: 'milestone1-description',
-        label: 'Milestone 1 Description',
-        type: 'text',
-        changeProp: true,
-        value: 'Description'
-      },
-      {
-        id: 'milestone1-date',
-        name: 'milestone1-date',
-        label: 'Milestone 1 Date',
-        type: 'text',
-        changeProp: true,
-        value: '2025-01-01'
-      },
-      {
-        id: 'milestone1-completed',
-        name: 'milestone1-completed',
-        label: 'Milestone 1 Completed',
-        type: 'checkbox',
-        changeProp: true,
-        value: false
-      },
-      {
-        id: 'remove-milestone-1',
-        name: 'remove-milestone-1',
-        label: 'Remove Milestone 1',
-        type: 'button',
-        command: 'remove-milestone-1'
+        value: JSON.stringify([
+          {
+            id: crypto.randomUUID(),
+            title: 'Milestone 1',
+            description: 'Description',
+            date: '2025-01-01',
+            status: 'planned'
+          }
+        ])
       },
       {
         id: 'add-milestone',
@@ -7014,6 +8342,13 @@ if (model && typeof editor !== 'undefined') {
         label: 'Add Milestone',
         type: 'button',
         command: 'add-milestone'
+      },
+      {
+        id: 'remove-milestone',
+        name: 'remove-milestone',
+        label: 'Remove Last Milestone',
+        type: 'button',
+        command: 'remove-milestone'
       }
     ],
     content: {
@@ -7023,73 +8358,7 @@ if (model && typeof editor !== 'undefined') {
         {
           tagName: 'div',
           attributes: { class: 'timeline' },
-          components: [
-            {
-              tagName: 'div',
-              attributes: { class: 'timeline-item', 'data-milestone-num': '1' },
-              components: [
-                {
-                  tagName: 'div',
-                  attributes: { class: 'timeline-opposite' },
-                  components: [
-                    {
-                      tagName: 'span',
-                      attributes: { class: 'timeline-date' },
-                      content: '2025-01-01'
-                    }
-                  ]
-                },
-                {
-                  tagName: 'div',
-                  attributes: { class: 'timeline-separator' },
-                  components: [
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'timeline-connector' }
-                    },
-                    {
-                      tagName: 'div',
-                      attributes: {
-                        class: 'timeline-dot',
-                        'data-milestone-num': '1'
-                      },
-                      components: [
-                        {
-                          tagName: 'svg',
-                          attributes: {
-                            class: 'completed-icon',
-                            viewBox: '0 0 24 24',
-                            style: 'display: none;'
-                          },
-                          content: '<path fill="#fff" d="M20 6L9 17l-5-5"/>'
-                        }
-                      ]
-                    },
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'timeline-connector' }
-                    }
-                  ]
-                },
-                {
-                  tagName: 'div',
-                  attributes: { class: 'timeline-content' },
-                  components: [
-                    {
-                      tagName: 'h3',
-                      attributes: { class: 'timeline-title' },
-                      content: 'Milestone 1'
-                    },
-                    {
-                      tagName: 'p',
-                      attributes: { class: 'timeline-description' },
-                      content: 'Description'
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
+          components: []
         }
       ]
     },
@@ -7154,7 +8423,7 @@ if (model && typeof editor !== 'undefined') {
     .timeline-dot {
       width: 16px;
       height: 16px;
-      background: #1976d2;
+      background: #757575; /* Default for planned */
       border-radius: 50%;
       margin: 10px 0;
       position: relative;
@@ -7166,16 +8435,14 @@ if (model && typeof editor !== 'undefined') {
     .timeline-dot:hover {
       transform: scale(1.2);
     }
+    .timeline-dot.planned {
+      background: #757575; /* Gray for planned */
+    }
+    .timeline-dot.in-progress {
+      background: #ffb300; /* Amber for in-progress */
+    }
     .timeline-dot.completed {
-      background: #388e3c !important;
-    }
-    .completed-icon {
-      width: 12px;
-      height: 12px;
-      display: none;
-    }
-    .timeline-dot.completed .completed-icon {
-      display: block;
+      background: #388e3c; /* Green for completed */
     }
     /* Vertical */
     .road-map[data-type="vertical"] .timeline:before {
@@ -7361,7 +8628,6 @@ if (model && typeof editor !== 'undefined') {
     .road-map[data-type="stepped"] .timeline-dot {
       width: 32px;
       height: 32px;
-      background: #1976d2;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -7372,14 +8638,6 @@ if (model && typeof editor !== 'undefined') {
     .road-map[data-type="stepped"] .timeline-dot:before {
       content: counter(step-counter);
       counter-increment: step-counter;
-    }
-    .road-map[data-type="stepped"] .timeline-dot.completed:before {
-      content: none;
-    }
-    .road-map[data-type="stepped"] .timeline-dot.completed .completed-icon {
-      display: block;
-      width: 20px;
-      height: 20px;
     }
     .road-map[data-type="stepped"] .timeline-content {
       flex: 1;
@@ -7624,15 +8882,23 @@ if (model && typeof editor !== 'undefined') {
               default: '#424242'
             },
             {
-              id: 'dot-color',
-              name: 'Dot Color',
+              id: 'dot-color-planned',
+              name: 'Dot Planned Color',
               property: 'background',
-              selector: '.timeline-dot',
+              selector: '.timeline-dot.planned',
               type: 'color',
-              default: '#1976d2'
+              default: '#757575'
             },
             {
-              id: 'dot-completed-color',
+              id: 'dot-color-in-progress',
+              name: 'Dot In-Progress Color',
+              property: 'background',
+              selector: '.timeline-dot.in-progress',
+              type: 'color',
+              default: '#ffb300'
+            },
+            {
+              id: 'dot-color-completed',
               name: 'Dot Completed Color',
               property: 'background',
               selector: '.timeline-dot.completed',
@@ -7673,7 +8939,183 @@ if (model && typeof editor !== 'undefined') {
           ]
         }
       ]
+    },
+    script: `
+editor.Commands.add('add-milestone', {
+  run: (editor, sender, options = {}) => {
+    const component = options.component || editor.getSelected();
+    if (!component) {
+      editor.Modal.open({ title: 'Error', content: 'Please select a Road Map component.' });
+      return;
     }
+    const roadmapDataTrait = component.getTrait('road-map');
+    let roadmapData = [];
+    try {
+      roadmapData = JSON.parse(roadmapDataTrait.getValue() || '[]');
+    } catch (e) {
+      console.error('Invalid JSON in roadmap-data:', e);
+      editor.Modal.open({ title: 'Error', content: 'Invalid road map data format.' });
+      return;
+    }
+    if (roadmapData.length >= 8) {
+      editor.Modal.open({ title: 'Error', content: 'Maximum 8 milestones allowed.' });
+      return;
+    }
+    roadmapData.push({
+      id: crypto.randomUUID(),
+      title: \`Milestone \${roadmapData.length + 1}\`,
+      description: 'Description',
+      date: '2025-01-01',
+      status: 'planned'
+    });
+    roadmapDataTrait.setValue(JSON.stringify(roadmapData));
+    updateRoadMap(component);
+    editor.Modal.open({ title: 'Success', content: 'Milestone added successfully!' });
+  }
+});
+
+editor.Commands.add('remove-milestone', {
+  run: (editor, sender, options = {}) => {
+    const component = options.component || editor.getSelected();
+    if (!component) {
+      editor.Modal.open({ title: 'Error', content: 'Please select a Road Map component.' });
+      return;
+    }
+    const roadmapDataTrait = component.getTrait('road-map');
+    let roadmapData = [];
+    try {
+      roadmapData = JSON.parse(roadmapDataTrait.getValue() || '[]');
+    } catch (e) {
+      console.error('Invalid JSON in roadmap-data:', e);
+      editor.Modal.open({ title: 'Error', content: 'Invalid road map data format.' });
+      return;
+    }
+    if (roadmapData.length <= 1) {
+      editor.Modal.open({ title: 'Error', content: 'At least one milestone must remain.' });
+      return;
+    }
+    roadmapData.pop();
+    roadmapDataTrait.setValue(JSON.stringify(roadmapData));
+    updateRoadMap(component);
+    editor.Modal.open({ title: 'Success', content: 'Last milestone removed successfully!' });
+  }
+});
+
+function updateRoadMap(component) {
+  const roadmapDataTrait = component.getTrait('road-map');
+  let roadmapData = [];
+  try {
+    roadmapData = JSON.parse(roadmapDataTrait.getValue() || '[]');
+  } catch (e) {
+    console.error('Invalid JSON in roadmap-data:', e);
+    roadmapData = [
+      {
+        id: crypto.randomUUID(),
+        title: 'Milestone 1',
+        description: 'Description',
+        date: '2025-01-01',
+        status: 'planned'
+      }
+    ];
+  }
+
+  if (roadmapData.length > 8) {
+    roadmapData = roadmapData.slice(0, 8);
+    roadmapDataTrait.setValue(JSON.stringify(roadmapData));
+    editor.Modal.open({ title: 'Warning', content: 'Maximum 8 milestones allowed.' });
+  }
+
+  const validMilestones = roadmapData.filter(milestone => 
+    typeof milestone.title === 'string' &&
+    typeof milestone.description === 'string' &&
+    typeof milestone.date === 'string' &&
+    ['planned', 'in-progress', 'completed'].includes(milestone.status)
+  );
+
+  if (validMilestones.length === 0) {
+    validMilestones.push({
+      id: crypto.randomUUID(),
+      title: 'Milestone 1',
+      description: 'Description',
+      date: '2025-01-01',
+      status: 'planned'
+    });
+  }
+
+  const timeline = component.find('.timeline')[0];
+  if (!timeline) return;
+
+  timeline.components(validMilestones.map((milestone, index) => ({
+    tagName: 'div',
+    attributes: { 
+      class: 'timeline-item', 
+      'data-milestone-num': index + 1,
+      style: \`--milestone-index: \${index};\`
+    },
+    components: [
+      {
+        tagName: 'div',
+        attributes: { class: 'timeline-opposite' },
+        components: [
+          {
+            tagName: 'span',
+            attributes: { class: 'timeline-date' },
+            content: milestone.date
+          }
+        ]
+      },
+      {
+        tagName: 'div',
+        attributes: { class: 'timeline-separator' },
+        components: [
+          {
+            tagName: 'div',
+            attributes: { class: 'timeline-connector' }
+          },
+          {
+            tagName: 'div',
+            attributes: { 
+              class: \`timeline-dot \${milestone.status}\`,
+              'data-milestone-num': index + 1
+            }
+          },
+          {
+            tagName: 'div',
+            attributes: { class: 'timeline-connector' }
+          }
+        ]
+      },
+      {
+        tagName: 'div',
+        attributes: { class: 'timeline-content' },
+        components: [
+          {
+            tagName: 'h3',
+            attributes: { class: 'timeline-title' },
+            content: milestone.title
+          },
+          {
+            tagName: 'p',
+            attributes: { class: 'timeline-description' },
+            content: milestone.description
+          }
+        ]
+      }
+    ]
+  })));
+
+  const typeTrait = component.getTrait('type');
+  const roadmapType = typeTrait.getValue() || 'vertical';
+  component.setAttributes({ class: 'road-map', 'data-type': roadmapType });
+}
+
+if (model && typeof editor !== 'undefined') {
+  model.on('change:traits', () => {
+    updateRoadMap(model);
+  });
+  updateRoadMap(model);
+}
+`
   },
   {
     id: 'counter',
@@ -7691,6 +9133,7 @@ if (model && typeof editor !== 'undefined') {
           attributes: {
             class: 'counter-controls flex items-center space-x-2'
           },
+          draggable: false,
           components: [
             {
               tagName: 'button',
@@ -7698,6 +9141,7 @@ if (model && typeof editor !== 'undefined') {
                 class: 'counter-decrement',
                 'data-action': 'decrement'
               },
+              draggable: false,
               content:
                 '<svg width="17" height="2" viewBox="0 0 17 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1H16" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
             },
@@ -7706,6 +9150,7 @@ if (model && typeof editor !== 'undefined') {
               attributes: {
                 class: 'counter-value text-lg font-semibold'
               },
+              draggable: false,
               content: '0'
             },
             {
@@ -7714,6 +9159,7 @@ if (model && typeof editor !== 'undefined') {
                 class: 'counter-increment',
                 'data-action': 'increment'
               },
+              draggable: false,
               content:
                 '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4.5V19.5M19.5 12H4.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
             }
@@ -7727,26 +9173,18 @@ if (model && typeof editor !== 'undefined') {
       {
         id: 'start',
         name: 'start',
-        label: 'Value Percent',
+        label: 'Start Value',
         type: 'number',
         changeProp: true,
         value: 0
       },
       {
-        id: 'button-color',
-        name: 'button-color',
-        label: 'Button Background Color',
-        type: 'color',
+        id: 'step',
+        name: 'step',
+        label: 'Step Value',
+        type: 'number',
         changeProp: true,
-        value: '#3D3AB8'
-      },
-      {
-        id: 'button-border-color',
-        name: 'button-border-color',
-        label: 'Button Border Color',
-        type: 'color',
-        changeProp: true,
-        value: 'transparent'
+        value: 1
       },
       {
         id: 'button-border-width',
@@ -7771,6 +9209,7 @@ if (model && typeof editor !== 'undefined') {
       border-radius: 4px;
       text-align: center;
       box-sizing: border-box;
+      background: transparent !important;
     }
     .counter-controls {
       display: flex;
@@ -7779,7 +9218,7 @@ if (model && typeof editor !== 'undefined') {
       gap: 8px;
     }
     .counter-value {
-      background: var(--input-background, rgba(217, 217, 217, 0.5));
+      background: rgba(217, 217, 217, 0.5);
       color: var(--color, #FFFFFF);
       font-size: var(--font-size, 18px);
       font-family: var(--font-family, 'Montserrat', sans-serif);
@@ -7789,11 +9228,12 @@ if (model && typeof editor !== 'undefined') {
       padding: 10px 18px;
       box-sizing: border-box;
     }
-    button.counter-increment, button.counter-decrement {
+    .counter-wrapper button.counter-increment,
+    .counter-wrapper button.counter-decrement {
       width: 40px;
       height: 40px;
-      background-color: var(--button-background-color, #3D3AB8);
-      border-color: var(--button-border-color, transparent);
+      background-color: #3D3AB8;
+      border-color: transparent;
       border-width: var(--button-border-width, 0px);
       border-style: solid;
       border-radius: 4px;
@@ -7803,10 +9243,12 @@ if (model && typeof editor !== 'undefined') {
       align-items: center;
       justify-content: center;
     }
-    button.counter-increment:hover, button.counter-decrement:hover {
+    .counter-wrapper button.counter-increment:hover,
+    .counter-wrapper button.counter-decrement:hover {
       opacity: 0.9;
     }
-    button.counter-increment:focus, button.counter-decrement:focus {
+    .counter-wrapper button.counter-increment:focus,
+    .counter-wrapper button.counter-decrement:focus {
       outline: none;
       box-shadow: 0 0 0 3px rgba(61, 58, 184, 0.2);
     }
@@ -7839,15 +9281,17 @@ if (model && typeof editor !== 'undefined') {
       }
       const wrapper = model.getEl();
       const valueEl = wrapper.querySelector('.counter-value');
+      const buttons = wrapper.querySelectorAll('.counter-increment, .counter-decrement');
       const startTrait = model.getTrait('start');
+      const borderWidthTrait = model.getTrait('button-border-width');
       const styles = model.getStyle() || {};
-      
+
       // Update value
       if (valueEl && startTrait) {
         valueEl.textContent = startTrait.getValue() || '0';
       }
 
-      // Apply styles
+      // Apply styles to wrapper
       wrapper.style.setProperty('--width', styles['width'] || '188px');
       wrapper.style.setProperty('--min-width', styles['min-width'] || '188px');
       wrapper.style.setProperty('--max-width', styles['max-width'] || '100%');
@@ -7856,17 +9300,21 @@ if (model && typeof editor !== 'undefined') {
       wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
       wrapper.style.setProperty('--font-size', styles['font-size'] || '18px');
       wrapper.style.setProperty('--color', styles['color'] || '#FFFFFF');
-      wrapper.style.setProperty('--input-background', styles['input-background'] || '#D9D9D980');
-      wrapper.style.setProperty('--input-min-width', styles['input-min-width'] || '90px');
-      wrapper.style.setProperty('--input-height', styles['input-height'] || '40px');
-      wrapper.style.setProperty('--input-border-radius', styles['input-border-radius'] || '4px');
-      wrapper.style.setProperty('--button-background-color', styles['background-color'] || '#3D3AB8');
-      wrapper.style.setProperty('--button-border-color', styles['border-color'] || 'transparent');
-      wrapper.style.setProperty('--button-border-width', styles['border-width'] || '0px');
-      
+
+      // Apply styles to buttons
+      buttons.forEach(button => {
+        button.style.setProperty('background-color', styles['background-color'] || '#3D3AB8');
+        button.style.setProperty('border-color', styles['border-color'] || 'transparent');
+        button.style.setProperty('border-width', borderWidthTrait?.getValue() + 'px' || '0px');
+      });
+
+      // Log for debugging
       console.log('Counter updated:', {
         value: startTrait?.getValue(),
-        styles: styles
+        buttonBackground: styles['background-color'] || '#3D3AB8',
+        buttonBorderColor: styles['border-color'] || 'transparent',
+        buttonBorderWidth: borderWidthTrait?.getValue() || '0',
+        wrapperBackground: wrapper.style.backgroundColor
       });
     }
 
@@ -8001,6 +9449,14 @@ if (model && typeof editor !== 'undefined') {
               type: 'color',
               default: '#FFFFFF',
               selector: '.counter-value'
+            },
+            {
+              id: 'form-background',
+              name: 'Background Color',
+              property: 'background',
+              type: 'color',
+              default: 'rgba(217, 217, 217, 0.5)',
+              selector: '.counter-value'
             }
           ]
         },
@@ -8015,7 +9471,8 @@ if (model && typeof editor !== 'undefined') {
               property: 'background-color',
               type: 'color',
               default: '#3D3AB8',
-              selector: '.counter-increment, .counter-decrement'
+              selector:
+                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
             },
             {
               id: 'button-border-color',
@@ -8023,7 +9480,8 @@ if (model && typeof editor !== 'undefined') {
               property: 'border-color',
               type: 'color',
               default: 'transparent',
-              selector: '.counter-increment, .counter-decrement'
+              selector:
+                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
             },
             {
               id: 'button-border-width',
@@ -8032,7 +9490,8 @@ if (model && typeof editor !== 'undefined') {
               type: 'number',
               units: ['px'],
               default: 0,
-              selector: '.counter-increment, .counter-decrement'
+              selector:
+                '.counter-wrapper .counter-increment, .counter-wrapper .counter-decrement'
             }
           ]
         }
@@ -8048,7 +9507,7 @@ if (model && typeof editor !== 'undefined') {
       tagName: 'img',
       attributes: {
         class: 'icon-element',
-        src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
+        src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNDUuNDk3OSAyOC42ODk5SDQwLjIxODVDNDAuMjE4NSAzMS40IDM5LjE0MTkgMzMuOTk5MSAzNy4yMjU2IDM1LjkxNTQgQzM1LjMwOTIgMzcuODMxNyAzMi43MTAyIDM4LjkwODMgMzAgMzguOTA4MyBDMjcuMjkgMzguOTA4MyAyNC42OTEgMzcuODMxNyAyMi43NzQ3IDM1LjkxNTQgQzIwLjg1ODQgMzMuOTk5MSAxOS43ODE4IDMxLjQgMTkuNzgxOCAyOC42ODk5SDUuNTAyMzNDNC4zNzYwOSAyOC43MTY0IDMuMzA1MzEgMjkuMTg0NSAyLjUyMTA3IDI5Ljk5MzIgQzEuNzM2ODMgMzAuODAyIDEuMzAxOTYgMzEuODg2NiAxLjMxMDE3IDMzLjAxMzFWMzMuMDEzMUMxLjMwMTk2IDU0Ljc3MjggMS43MzY4MyA1NS44NTc0IDIuNTIxMDcgNTYuNjY2MSBDMy4zMDUzMSA1Ny40NzQ5IDQuMzc2MDkgNTcuOTQzIDUuNTAyMzMgNTcuOTY5NEg1NC40OTc5QzU1LjYyNDIgNTcuOTQzIDU2LjY5NDkgNTcuNDc0OSA1Ny40NzkxIDU2LjY2NjEgQzU4LjI2MzMgNTUuODU3NCA1OC42OTgzIDU0Ljc3MjggNTguNjkwMSA1My42NDYzVjMzLjAxMzFDNTguNjk4MyAzMS44ODY2IDU4LjI2MzMgMzAuODAyIDU3LjQ3OTEgMjkuOTkzMiBDNTYuNjk0OSAyOS4xODQ1IDU1LjYyNDIgMjguNzE2NCA1NC40OTc5IDI4LjY4OTlaIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTEuNTUwNCAyOC40Mjc5VjEzLjk1MTlDNTEuNTUwNCA2LjY4MTE2IDUyLjcyOTQgMi4yOTI1MyA0Ni41MDY3IDIuMDMwNTJIMTQuMTQ4NkM3LjY2MzkyIDIuMDMwNTIgOC4zODQ0MSA2LjM1MzY3IDguMzg0NDEgMTIuOTAzOVYyOC43NTU0IiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTguMjA5NiAxMi43NzI5SDE3Ljk0NzZDMTcuNzU3MSAxMi43NzEyIDE3LjU3NDcgMTIuNjk0NyAxNy40NDAgMTIuNTYwMEMxNy4zMDUyIDEyLjQyNTIgMTcuMjI4OCAxMi4yNDI5IDE3LjIyNzEgMTIuMDUyNFYxMS43OTA0QzE3LjIyODggMTEuNTk5OCAxNy4zMDUyIDExLjQxNzUgMTcuNDQwIDExLjI4MjhDMTcuNTc0NyAxMS4xNDggMTcuNzU3MSAxMS4wNzE1IDE3Ljk0NzYgMTEuMDY5OEgxOC4yMDk2QzE4LjQwMDEgMTEuMDcxNSAxOC41ODI1IDExLjE0OCAxOC43MTcyIDExLjI4MjhDMTguODUyIDExLjQxNzUgMTguOTI4NSAxMS41OTk4IDE4LjkzMDIgMTEuNzkwNFYxMi4wNTI0QzE4LjkyODUgMTIuMjQyOSAxOC44NTIgMTIuNDI1MiAxOC43MTcyIDEyLjU2MDBDMTguNTgyNSAxMi42OTQ3IDE4LjQwMDEgMTIuNzcxMiAxOC4yMDk2IDEyLjc3MjlaIiBmaWxsPSIjNDE3MEZGIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMS4zMTAwNCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIi8+PHBhdGggZD0iTTIyLjAwODkgMTkuMTI2NkgyMS43NDY5QzIxLjU1NjMgMTkuMTI0OSAyMS4zNzQxIDE5LjA0ODUgMjEuMjM5MyAxOC45MTM3QzIxLjEwNDUgMTguNzc5IDIxLjAyODEgMTguNTk2NyAyMS4wMjY0IDE4LjQwNjFWMTguMTQ0MUMyMS4wMjgxIDE3Ljk1MzUgMjEuMTA0NSAxNy43NzEzIDIxLjIzOTMgMTcuNjM2NUMyMS4zNzQxIDE3LjUwMTggMjEuNTU2MyAxNy40MjUzIDIxLjc0NjkgMTcuNDIzNkgxMi4wMDg5QzIyLjE5OTUgMTcuNDI1MyAyMi4zODE3IDE3LjUwMTggMjIuNTE2NSAxNy42MzY1QzIyLjY1MTIgMTcuNzcxMyAyMi43Mjc3IDE3Ljk1MzUgMjIuNzI5NCAxOC4xNDQxVjE4LjQwNjFDMjIuNzM5NyAxOC41MDMzIDIyLjcyODIgMTguNjAxNSAyMi42OTU3IDE4LjY5MzZDIDIyLjY2MzEgMTguNzg1NyAyMi42MTAzIDE4Ljg2OTQgMjIuNTQxMyAxOC45Mzg0QzIyLjQ3MjIgMTkuMDA3NSAyMi4zODg1IDE5LjA2MDMgMjIuMjk2NCAxOS4wOTI4QzIyLjIwNDIgMTkuMTI1NCAyMi4xMDYgMTkuMTM3IDIyLjAwODkgMTkuMTI2NloiIGZpbGw9IiM0MTcwRkYiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIxLjMxMDA0IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiLz48cGF0aCBkPSJN NTEuNjgxNCAxMy4wMzQ5TDU4LjAzNTEgMzAuMzkzIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMS44OTk2NiAzMC41ODk1TDguMTg3ODcgMTMuNjg5OSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIzLjQ0OTcgMTEuOTIxNEgzNC45MTI2IiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjYuOTg3MSAxOC4yNzVIMzguNDQ5OSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+',
         alt: 'Icon'
       }
     },
@@ -8205,7 +9664,8 @@ if (model && typeof editor !== 'undefined') {
             class: 'password-input',
             id: 'password-input',
             placeholder: 'Enter password'
-          }
+          },
+          draggable: false
         },
         {
           tagName: 'button',
@@ -8213,13 +9673,15 @@ if (model && typeof editor !== 'undefined') {
             type: 'button',
             class: 'password-toggle'
           },
+          draggable: false,
           components: [
             {
               tagName: 'img',
               attributes: {
                 class: 'password-toggle-icon',
                 src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA5Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA5Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
-              }
+              },
+              draggable: false
             }
           ]
         },
@@ -8229,7 +9691,8 @@ if (model && typeof editor !== 'undefined') {
             class: 'password-footer-link',
             href: '#'
           },
-          content: 'Forget Password?'
+          content: 'Forget Password?',
+          draggable: false
         }
       ]
     },
@@ -8239,7 +9702,8 @@ if (model && typeof editor !== 'undefined') {
 <path d="M6.73265 10V14M5.00023 11L8.46433 13M8.4641 11L5 13" stroke="white" stroke-linecap="round"/>
 <path d="M17.2679 10V14M15.5354 11L18.9995 13M18.9993 11L15.5352 13" stroke="white" stroke-linecap="round"/>
 <path d="M22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C21.4816 5.82475 21.7706 6.69989 21.8985 8" stroke="white" stroke-linecap="round"/>
-</svg>`,
+</svg>
+`,
     traits: [
       {
         id: 'placeholder',
@@ -8892,42 +10356,81 @@ model.on('load', () => {
   },
   // Phone Component
   {
-    id: 'phone',
-    type: 'phone',
-    label: 'Telephone Input',
+    id: 'telephone',
+    type: 'telephone',
+    label: 'Telephone',
     category: 'Form',
     content: {
       tagName: 'div',
-      attributes: { class: 'phone-wrapper' },
+      attributes: {
+        class: 'telephone-input-container'
+      },
       components: [
         {
           tagName: 'input',
           attributes: {
             type: 'tel',
-            class: 'phone-input',
-            id: 'phone-input',
+            class: 'telephone-input',
+            id: 'telephone-input',
             placeholder: 'Enter phone number'
-          }
+          },
+          draggable: false
         },
         {
           tagName: 'button',
           attributes: {
             type: 'button',
-            class: 'phone-toggle'
+            class: 'telephone-toggle'
           },
+          draggable: false,
           components: [
             {
               tagName: 'img',
               attributes: {
-                class: 'phone-toggle-icon',
-                src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAyNCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMiAxNC45Njg4TDAgNC4zNzg3OFYxOEgyNFY0LjM3ODc4TDEyIDE0Ljk2ODhaTTEyLjAwMTIgMTEuNzc0NEwwIDEuMTc3MjJWMEgyNFYxLjE3NzIyTDEyLjAwMTIgMTEuNzc0NFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg=='
-              }
+                class: 'telephone-toggle-icon',
+                src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA5Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA5Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
+              },
+              draggable: false
             }
           ]
+        },
+        {
+          tagName: 'select',
+          attributes: {
+            class: 'country-code-selector',
+            id: 'country-code'
+          },
+          components: [
+            {
+              tagName: 'option',
+              attributes: {
+                value: '+1'
+              },
+              content: '🇺🇸 +1',
+              draggable: false
+            },
+            {
+              tagName: 'option',
+              attributes: {
+                value: '+7'
+              },
+              content: '🇷🇺 +7',
+              draggable: false
+            },
+            {
+              tagName: 'option',
+              attributes: {
+                value: '+44'
+              },
+              content: '🇬🇧 +44',
+              draggable: false
+            }
+          ],
+          draggable: false
         }
-      ]
+      ],
+      block: true
     },
-    block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M1.27396 3.94072C3.01237 2.88646 6.8401 1.00024 12 1.00024C17.1599 1.00024 20.9876 2.88646 22.726 3.94072C23.7251 4.54659 24.1355 5.69142 23.9609 6.75162L23.5032 9.531C23.2353 11.1572 21.704 12.247 20.101 11.9521L17.6354 11.4984C16.5887 11.3058 15.8888 10.2986 16.0637 9.23676L16.2935 7.84151C15.7061 7.49353 14.3714 6.90907 12 6.90907C9.62863 6.90907 8.29388 7.49353 7.70655 7.84151L7.93635 9.23676C8.11123 10.2986 7.41126 11.3058 6.36463 11.4984L3.89895 11.9521C2.29601 12.247 0.764683 11.1572 0.496841 9.531L0.0390735 6.75162C-0.135542 5.69142 0.274923 4.54659 1.27396 3.94072ZM12 2.96985C7.30768 2.96985 3.82761 4.68829 2.27451 5.63017C2.04751 5.76783 1.8986 6.06129 1.95897 6.42782L2.41674 9.2072C2.50602 9.74928 3.01646 10.1125 3.55077 10.0142L6.01645 9.56056L5.76984 8.06327C5.66906 7.45138 5.85834 6.69991 6.51793 6.26936C7.34118 5.73198 9.06148 4.93946 12 4.93946C14.9385 4.93946 16.6588 5.73198 17.4821 6.26936C18.1417 6.69991 18.3309 7.45138 18.2302 8.06327L17.9836 9.56056L20.4492 10.0142C20.9835 10.1125 21.494 9.74928 21.5833 9.2072L22.041 6.42782C22.1014 6.06129 21.9525 5.76783 21.7255 5.63017C20.1724 4.68829 16.6923 2.96985 12 2.96985Z" fill="white"/>
 <path d="M4 22.0002C4 21.448 4.44772 21.0002 5 21.0002H19C19.5523 21.0002 20 21.448 20 22.0002C20 22.5525 19.5523 23.0002 19 23.0002H5C4.44772 23.0002 4 22.5525 4 22.0002Z" fill="white"/>
@@ -8950,9 +10453,25 @@ model.on('load', () => {
         value: 'Enter phone number'
       },
       {
-        id: 'showIcon',
-        name: 'showIcon',
-        label: 'Show Icon',
+        id: 'type',
+        name: 'type',
+        label: 'Type',
+        type: 'select',
+        changeProp: true,
+        value: 'With Code Selector',
+        options: [
+          { value: 'Normal', name: 'Normal', id: 'normal' },
+          {
+            value: 'With Code Selector',
+            name: 'With Code Selector',
+            id: 'with-code-selector'
+          }
+        ]
+      },
+      {
+        id: 'showToggle',
+        name: 'showToggle',
+        label: 'Show Toggle',
         type: 'checkbox',
         changeProp: true,
         value: true
@@ -8963,67 +10482,318 @@ model.on('load', () => {
         label: 'Select Icon',
         type: 'select-icon',
         changeProp: true,
-        value:
-          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAyNCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMiAxNC45Njg4TDAgNC4zNzg3OFYxOEgyNFY0LjM3ODc4TDEyIDE0Ljk2ODhaTTEyLjAwMTIgMTEuNzc0NEwwIDEuMTc3MjJWMEgyNFYxLjE3NzIyTDEyLjAwMTIgMTEuNzc0NFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPg=='
+        value: `data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTEuMjczOTYgMy45NDA3MkMzLjAxMjM3IDIuODg2NDYgNi44NDAxIDEuMDAwMjQgMTIgMS4wMDAyNEMxNy4xNTk5IDEuMDAwMjQgMjAuOTg3NiAyLjg4NjQ2IDIyLjcyNiAzLjk0MDcyQzIzLjcyNTEgNC41NDY1OSAyNC4xMzU1IDUuNjkxNDIgMjMuOTYwOSA2Ljc1MTYyTDIzLjUwMzIgOS41MzFDMjMuMjM1MyAxMS4xNTcyIDIxLjcwNCAxMi4yNDcgMjAuMTAxIDExLjk1MjFMMTcuNjM1NCAxMS40OTg0QzE2LjU4ODcgMTEuMzA1OCAxNS44ODg4IDEwLjI5ODYgMTYuMDYzNyA5LjIzNjc2TDE2LjI5MzUgNy44NDE1MUMxNS43MDYxIDcuNDkzNTMgMTQuMzcxNCA2LjkwOTA3IDEyIDYuOTA5MDdDOS42Mjg2MyA2LjkwOTA3IDguMjkzODggNy40OTM1MyA3LjcwNjU1IDcuODQxNTFMNy45MzYzNSA5LjIzNjc2QzguMTExMjMgMTAuMjk4NiA3LjQxMTI2IDExLjMwNTggNi4zNjQ2MyAxMS40OTg0TDMuODk4OTUgMTEuOTUyMUMyLjI5NjAxIDEyLjI0NyAwLjc2NDY4MyAxMS4xNTcyIDAuNDk2ODQxIDkuNTMxTDAuMDM5MDczNSA2Ljc1MTYyQy0wLjEzNTU0MiA1LjY5MTQyIDAuMjc0OTIzIDQuNTQ2NTkgMS4yNzM5NiAzLjk0MDcyWk0xMiAyLjk2OTg1QzcuMzA3NjggMi45Njk4NSAzLjgyNzYxIDQuNjg4MjkgMi4yNzQ1MSA1LjYzMDE3QzIuMDQ3NTEgNS43Njc4MyAxLjg5ODYgNi4wNjEyOSAxLjk1ODk3IDYuNDI3ODJMMi40MTY3NCA5LjIwNzJDMi41MDYwMiA5Ljc0OTI4IDMuMDE2NDYgMTAuMTEyNSAzLjU1MDc3IDEwLjAxNDJMNi4wMTY0NSA5LjU2MDU2TDUuNzY5ODQgOC4wNjMyN0M1LjY2OTA2IDcuNDUxMzggNS44NTgzNCA2LjY5OTkxIDYuNTE3OTMgNi4yNjkzNkM3LjM0MTE4IDUuNzMxOTggOS4wNjE0OCA0LjkzOTQ2IDEyIDQuOTM5NDZDMTQuOTM4NSA0LjkzOTQ2IDE2LjY1ODggNS43MzE5OCAxNy40ODIxIDYuMjY5MzZDMTguMTQxNyA2LjY5OTkxIDE4LjMzMDkgNy40NTEzOCAxOC4yMzAyIDguMDYzMjdMMTcuOTgzNiA5LjU2MDU2TDIwLjQ0OTIgMTAuMDE0MkMyMC45ODM1IDEwLjExMjUgMjEuNDk0IDkuNzQ5MjggMjEuNTgzMyA5LjIwNzJMMjIuMDQxIDYuNDI3ODJDMjIuMTAxNCA2LjA2MTI5IDIxLjk1MjUgNS43Njc4MyAyMS43MjU1IDUuNjMwMTdDMjAuMTcyNCA0LjY4ODI5IDE2LjY5MjMgMi45Njk4NSAxMiAyLjk2OTg1WiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNNCAyMi4wMDAyQzQgMjEuNDQ4IDQuNDQ3NzIgMjEuMDAwMiA1IDIxLjAwMDJIMTlDMTkuNTUyMyAyMS4wMDAyIDIwIDIxLjQ0OCAyMCAyMi4wMDAyQzIwIDIyLjU1MjUgMTkuNTUyMyAyMy4wMDAyIDE5IDIzLjAwMDJINUM0LjQ0NzcyIDIzLjAwMDIgNCAyMi41NTI1IDQgMjIuMDAwMloiIGZpbGw9IndoaXRlIi8+PHBhdGggZD0iTTIgMTguMDAwMkMxLjQ0NzcyIDE4LjAwMDIgMSAxOC40NDggMSAxOS4wMDAyQzEgMTkuNTUyNSAxLjQ0NzcyIDIwLjAwMDIgMiAyMC4wMDAySDRDNC41NTIyOCAyMC4wMDAyIDUgMTkuNTUyNSA1IDE5LjAwMDJDNSAxOC40NDggNC41NTIyOCAxOC4wMDAyIDQgMTguMDAwMkgyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNMTkgMTkuMDAwMkMxOSAxOC40NDggMTkuNDQ3NyAxOC4wMDAyIDIwIDE4LjAwMDJIMjJDMjIuNTUyMyAxOC4wMDAyIDIzIDE4LjQ0OCAyMyAxOS4wMDAyQzIzIDE5LjU1MjUgMjIuNTUyMyAyMC4wMDAyIDIyIDIwLjAwMDJIMjBDMTkuNDQ3NyAyMC4wMDAyIDE5IDE5LjU1MjUgMTkgMTkuMDAwMloiIGZpbGw9IndoaXRlIi8+PHBhdGggZD0iTTE3IDE1LjAwMDJDMTYuNDQ3NyAxNS4wMDAyIDE2IDE1LjQ0OCAxNiAxNi4wMDAyQzE2IDE2LjU1MjUgMTYuNDQ3NyAxNy4wMDAyIDE3IDE3LjAwMDJIMTlDMTkuNTUyMyAxNy4wMDAyIDIwIDE2LjU1MjUgMjAgMTYuMDAwMkMyMCAxNS40NDggMTkuNTUyMyAxNS4wMDAyIDE5IDE1LjAwMDJIMTdaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik03IDE5LjAwMDJDNyAxOC40NDggNy40NDc3MSAxOC4wMDAyIDggMTguMDAwMkgxMEMxMC41NTIzIDE4LjAwMDIgMTEgMTguNDQ4IDExIDE5LjAwMDJDMTEgMTkuNTUyNSAxMC41NTIzIDIwLjAwMDIgMTAgMjAuMDAwMkg4QzcuNDQ3NzEgMjAuMDAwMiA3IDE5LjU1MjUgNyAxOS4wMDAyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNNSAxNS4wMDAyQzQuNDQ3NzIgMTUuMDAwMiA0IDE1LjQ0OCA0IDE2LjAwMDJDNCAxNi41NTI1IDQuNDQ3NzIgMTcuMDAwMiA1IDE3LjAwMDJIN0M3LjU1MjI5IDE3LjAwMDIgOCAxNi41NTI1IDggMTYuMDAwMkM4IDE1LjQ0OCA3LjU1MjI5IDE1LjAwMDIgNyAxNS4wMDAySDVaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik0xMyAxOS4wMDAyQzEzIDE4LjQ0OCAxMy40NDc3IDE4LjAwMDIgMTQgMTguMDAwMkgxNkMxNi41NTIzIDE4LjAwMDIgMTcgMTguNDQ4IDE3IDE5LjAwMDJDMTcgMTkuNTUyNSAxNi41NTIzIDIwLjAwMDIgMTYgMjAuMDAwMkgxNEMxMy40NDc3IDIwLjAwMDIgMTMgMTkuNTUyNSAxMyAxOS4wMDAyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNMTEgMTUuMDAwMkMxMC40NDc3IDE1LjAwMDIgMTAgMTUuNDQ4IDEwIDE2LjAwMDJDMTAgMTYuNTUyNSAxMC40NDc3IDE3LjAwMDIgMTEgMTcuMDAwMkgxM0MxMy41NTIzIDE3LjAwMDIgMTQgMTYuNTUyNSAxNCAxNi4wMDAyQzE0IDE1LjQ0OCAxMy41NTIzIDE1LjAwMDIgMTMgMTUuMDAwMkgxMVoiIGZpbGw9IndoaXRlIi8+PC9zdmc+`
       }
     ],
     styles: `
-      .phone-wrapper {
-        display:flex;
-        max-width: 300px;
-        padding: 16px;
-        border-radius: 4px;
-        text-align: left;
-      }
-      .phone-input {
-        width: 100%;
-        padding: 8px;
-        flex:1;
-        font-size: 14px;
-        border-radius: 4px;
-        outline: none;
-        transition: border-color 0.2s;
-      }
-      .phone-input:focus {
-        border-color: #3182ce;
-      }
-    `,
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+    .telephone-input-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 365px;
+      height: auto;
+      min-height: unset;
+      overflow: visible;
+      background: none !important;
+    }
+    .telephone-input {
+      width: 100%;
+      height: 48px;
+      padding: var(--input-padding, 0 44px 0 120px);
+      border: var(--border-width, 0px) solid var(--border-color, transparent);
+      border-radius: 6px;
+      font-size: var(--font-size, 16px);
+      color: var(--color, #FFFFFF);
+      background-color: var(--background-color, #FFFFFF1A);
+      font-family: 'Montserrat', sans-serif;
+      box-sizing: border-box;
+    }
+    .telephone-input:focus {
+      outline: none;
+      border-color: #3182ce;
+      box-shadow: 0 0 0 2px #FFFFFF1A;
+    }
+    .country-code-selector {
+      position: absolute;
+      left: 10px;
+      top: 24px;
+      transform: translateY(-50%);
+      width: 104px;
+      height: 34px;
+      background: #555555;
+      border: 1px solid #555555;
+      border-radius: 4px;
+      color: #FFFFFF;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px 24px 4px 8px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTcgMTBMMTIgMTVMMTcgMTAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=');
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 16px;
+      display: var(--display, inline-block);
+    }
+    .country-code-selector:hover {
+      background-color: #666666;
+    }
+    .country-code-selector:focus {
+      border-color: #3182ce;
+      box-shadow: 0 0 0 2px #FFFFFF1A;
+    }
+    .telephone-toggle {
+      position: absolute;
+      right: 10px;
+      top: 24px;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    .telephone-toggle-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+    .telephone-toggle:hover {
+      opacity: 0.8;
+    }
+  `,
     script: `
-      function updatePhoneField(model) {
-        console.log('updatePhoneField called:', model.changed);
-        if (!model || !model.getEl()) {
-          console.error('No model or wrapper element');
-          return;
-        }
-        const wrapper = model.getEl();
-        const traits = model.getTraits();
-        try {
-          const labelEl = wrapper.querySelector('.phone-label');
-          if (labelEl) {
-            const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Phone';
-            labelEl.textContent = label;
-          }
-          const inputEl = wrapper.querySelector('.phone-input');
-          if (inputEl) {
-            const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter phone number';
-            const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-            inputEl.placeholder = placeholder;
-            inputEl.required = required;
-          }
-        } catch (e) {
-          console.error('Error updating phone field:', e);
-        }
+    function updateTelephoneField(model) {
+      console.log('updateTelephoneField called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or wrapper element');
+        return;
       }
-      if (model && model.getEl()) {
-        updatePhoneField(model);
+
+      const container = model.getEl();
+      const traits = model.get('traits') || [];
+      const inputEl = container.querySelector('.telephone-input');
+      const selectorEl = container.querySelector('.country-code-selector');
+      const toggleEl = container.querySelector('.telephone-toggle');
+
+      if (!inputEl) {
+        console.error('Input element (.telephone-input) not found');
+        return;
+      }
+
+      try {
+        // Получение значений из трейтов с проверкой на существование
+        const placeholderTrait = traits.find(t => t.get('name') === 'placeholder');
+        const typeTrait = traits.find(t => t.get('name') === 'type');
+        const showToggleTrait = traits.find(t => t.get('name') === 'showToggle');
+        const selectImageTrait = traits.find(t => t.get('name') === 'selectImage');
+
+        const placeholder = placeholderTrait ? placeholderTrait.get('value') : 'Enter phone number';
+        const required = traits.find(t => t.get('name') === 'required')?.get('value') || false;
+        const type = typeTrait ? typeTrait.get('value') : 'With Code Selector';
+        const showToggle = showToggleTrait ? showToggleTrait.get('value') === true || showToggleTrait.get('value') === 'true' : true;
+        const selectImage = selectImageTrait ? selectImageTrait.get('value') : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZD0iTTEuMjczOTYgMy45NDA3MkMzLjAxMjM3IDIuODg2NDYgNi44NDAxIDEuMDAwMjQgMTIgMS4wMDAyNEMxNy4xNTk5IDEuMDAwMjQgMjAuOTg3NiAyLjg4NjQ2IDIyLjcyNiAzLjk0MDcyQzIzLjcyNTEgNC41NDY1OSAyNC4xMzU1IDUuNjkxNDIgMjMuOTYwOSA2Ljc1MTYyTDIzLjUwMzIgOS41MzFDMjMuMjM1MyAxMS4xNTcyIDIxLjcwNCAxMi4yNDcgMjAuMTAxIDExLjk1MjFMMTcuNjM1NCAxMS40OTg0QzE2LjU4ODcgMTEuMzA1OCAxNS44ODg4IDEwLjI5ODYgMTYuMDYzNyA5LjIzNjc2TDE2LjI5MzUgNy44NDE1MUMxNS43MDYxIDcuNDkzNTMgMTQuMzcxNCA2LjkwOTA3IDEyIDYuOTA5MDdDOS42Mjg2MyA2LjkwOTA3IDguMjkzODggNy40OTM1MyA3LjcwNjU1IDcuODQxNTFMNy45MzYzNSA5LjIzNjc2QzguMTExMjMgMTAuMjk4NiA3LjQxMTI2IDExLjMwNTggNi4zNjQ2MyAxMS40OTg0TDMuODk4OTUgMTEuOTUyMUMyLjI5NjAxIDEyLjI0NyAwLjc2NDY4MyAxMS4xNTcyIDAuNDk2ODQxIDkuNTMxTDAuMDM5MDczNSA2Ljc1MTYyQy0wLjEzNTU0MiA1LjY5MTQyIDAuMjc0OTIzIDQuNTQ2NTkgMS4yNzM5NiAzLjk0MDcyWk0xMiAyLjk2OTg1QzcuMzA3NjggMi45Njk4NSAzLjgyNzYxIDQuNjg4MjkgMi4yNzQ1MSA1LjYzMDE3QzIuMDQ3NTEgNS43Njc4MyAxLjg5ODYgNi4wNjEyOSAxLjk1ODk3IDYuNDI3ODJMMi40MTY3NCA5LjIwNzJDMi41MDYwMiA5Ljc0OTI4IDMuMDE2NDYgMTAuMTEyNSAzLjU1MDc3IDEwLjAxNDJMNi4wMTY0NSA5LjU2MDU2TDUuNzY5ODQgOC4wNjMyN0M1LjY2OTA2IDcuNDUxMzggNS44NTgzNCA2LjY5OTkxIDYuNTE3OTMgNi4yNjkzNkM3LjM0MTE4IDUuNzMxOTggOS4wNjE0OCA0LjkzOTQ2IDEyIDQuOTM5NDZDMTQuOTM4NSA0LjkzOTQ2IDE2LjY1ODggNS43MzE5OCAxNy40ODIxIDYuMjY5MzZDMTguMTQxNyA2LjY5OTkxIDE4LjMzMDkgNy40NTEzOCAxOC4yMzAyIDguMDYzMjdMMTcuOTgzNiA5LjU2MDU2TDIwLjQ0OTIgMTAuMDE0MkMyMC45ODM1IDEwLjExMjUgMjEuNDk0IDkuNzQ5MjggMjEuNTgzMyA5LjIwNzJMMjIuMDQxIDYuNDI3ODJDMjIuMTAxNCA2LjA2MTI5IDIxLjk1MjUgNS43Njc4MyAyMS43MjU1IDUuNjMwMTdDMjAuMTcyNCA0LjY4ODI5IDE2LjY5MjMgMi45Njk4NSAxMiAyLjk2OTg1WiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNNCAyMi4wMDAyQzQgMjEuNDQ4IDQuNDQ3NzIgMjEuMDAwMiA1IDIxLjAwMDJIMTlDMTkuNTUyMyAyMS4wMDAyIDIwIDIxLjQ0OCAyMCAyMi4wMDAyQzIwIDIyLjU1MjUgMTkuNTUyMyAyMy4wMDAyIDE5IDIzLjAwMDJINUM0LjQ0NzcyIDIzLjAwMDIgNCAyMi41NTI1IDQgMjIuMDAwMloiIGZpbGw9IndoaXRlIi8+PHBhdGggZD0iTTIgMTguMDAwMkMxLjQ0NzcyIDE4LjAwMDIgMSAxOC40NDggMSAxOS4wMDAyQzEgMTkuNTUyNSAxLjQ0NzcyIDIwLjAwMDIgMiAyMC4wMDAySDRDNC41NTIyOCAyMC4wMDAyIDUgMTkuNTUyNSA1IDE5LjAwMDJDNSAxOC40NDggNC41NTIyOCAxOC4wMDAyIDQgMTguMDAwMkgyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNMTkgMTkuMDAwMkMxOSAxOC40NDggMTkuNDQ3NyAxOC4wMDAyIDIwIDE4LjAwMDJIMjJDMjIuNTUyMyAxOC4wMDAyIDIzIDE4LjQ0OCAyMyAxOS4wMDAyQzIzIDE5LjU1MjUgMjIuNTUyMyAyMC4wMDAyIDIyIDIwLjAwMDJIMjBDMTkuNDQ3NyAyMC4wMDAyIDE5IDE5LjU1MjUgMTkgMTkuMDAwMloiIGZpbGw9IndoaXRlIi8+PHBhdGggZD0iTTE3IDE1LjAwMDJDMTYuNDQ3NyAxNS4wMDAyIDE2IDE1LjQ0OCAxNiAxNi4wMDAyQzE2IDE2LjU1MjUgMTYuNDQ3NyAxNy4wMDAyIDE3IDE3LjAwMDJIMTlDMTkuNTUyMyAxNy4wMDAyIDIwIDE2LjU1MjUgMjAgMTYuMDAwMkMyMCAxNS40NDggMTkuNTUyMyAxNS4wMDAyIDE5IDE1LjAwMDJIMTdaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik03IDE5LjAwMDJDNyAxOC40NDggNy40NDc3MSAxOC4wMDAyIDggMTguMDAwMkgxMEMxMC41NTIzIDE4LjAwMDIgMTEgMTguNDQ4IDExIDE5LjAwMDJDMTEgMTkuNTUyNSAxMC41NTIzIDIwLjAwMDIgMTAgMjAuMDAwMkg4QzcuNDQ3NzEgMjAuMDAwMiA3IDE5LjU1MjUgNyAxOS4wMDAyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNNSAxNS4wMDAyQzQuNDQ3NzIgMTUuMDAwMiA0IDE1LjQ0OCA0IDE2LjAwMDJDNCAxNi41NTI1IDQuNDQ3NzIgMTcuMDAwMiA1IDE3LjAwMDJIN0M3LjU1MjI5IDE3LjAwMDIgOCAxNi41NTI1IDggMTYuMDAwMkM4IDE1LjQ0OCA3LjU1MjI5IDE1LjAwMDIgNyAxNS4wMDAySDVaIiBmaWxsPSJ3aGl0ZSIvPjxwYXRoIGQ9Ik0xMyAxOS4wMDAyQzEzIDE4LjQ0OCAxMy40NDc3IDE4LjAwMDIgMTQgMTguMDAwMkgxNkMxNi41NTIzIDE4LjAwMDIgMTcgMTguNDQ4IDE3IDE5LjAwMDJDMTcgMTkuNTUyNSAxNi41NTIzIDIwLjAwMDIgMTYgMjAuMDAwMkgxNEMxMy40NDc3IDIwLjAwMDIgMTMgMTkuNTUyNSAxMyAxOS4wMDAyWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNMTEgMTUuMDAwMkMxMC40NDc3IDE1LjAwMDIgMTAgMTUuNDQ4IDEwIDE2LjAwMDJDMTAgMTYuNTUyNSAxMC40NDc3IDE3LjAwMDIgMTEgMTcuMDAwMkgxM0MxMy41NTIzIDE3LjAwMDIgMTQgMTYuNTUyNSAxNCAxNi4wMDAyQzE0IDE1LjQ0OCAxMy41NTIzIDE1LjAwMDIgMTMgMTUuMDAwMkgxMVoiIGZpbGw9IndoaXRlIi8+PC9zdmc+'
+
+        console.log('Traits retrieved:', { placeholder, required, type, showToggle, selectImage });
+
+        inputEl.placeholder = placeholder;
+        inputEl.required = required;
+        console.log('Input updated: placeholder=', placeholder, 'required=', required, 'type=', type);
+
+        // Обновление отступов и видимости селектора
+        const paddingValue = type === 'Normal' ? '0 44px 0 16px' : '0 44px 0 120px';
+        inputEl.style.setProperty('--input-padding', paddingValue);
+        inputEl.style.padding = paddingValue;
+        console.log('Applied padding:', inputEl.style.padding);
+
+        // Управление видимостью селектора через showToggle
+        if (selectorEl) {
+          const selectorDisplay = type === 'With Code Selector'  ? 'inline-block' : 'none';
+          selectorEl.style.setProperty('--display', selectorDisplay);
+          selectorEl.style.display = selectorDisplay;
+          console.log('Selector display set to:', selectorEl.style.display);
+        } else {
+          console.warn('Selector element (.country-code-selector) not found');
+        }
+
+        // Обновление кнопки toggle
+      if (toggleEl) {
+      toggleEl.style.display = showToggle ? 'inline-block' : 'none';
+      console.log('Toggle display set to:', toggleEl.style.display);
+
+      const iconEl = toggleEl.querySelector('.telephone-toggle-icon');
+      if (iconEl && selectImage) {
+        if (typeof selectImage === 'string' && selectImage.startsWith('data:image')) {
+          iconEl.src = selectImage;
+          console.log('Icon updated with data URL:', selectImage);
+        } else {
+          console.error('Invalid image source:', selectImage);
+        }
       } else {
-        console.error('Model or element not available');
+        console.error('Icon element (.telephone-toggle-icon) or selectImage trait not found');
       }
-      model.on('change', () => {
-        console.log('Model changed:', model.changed);
-        updatePhoneField(model);
-      });
-    `,
+
+      // Удаление предыдущих слушателей событий
+      if (toggleEl._clickHandler) {
+        toggleEl.removeEventListener('click', toggleEl._clickHandler);
+      }
+      toggleEl._clickHandler = () => {
+        if (typeTrait) {
+          const newType = type === 'Normal' ? 'With Code Selector' : 'Normal';
+          typeTrait.set('value', newType);
+          console.log('Toggled type to:', newType);
+
+          // Обновление padding и селектора
+          const newPadding = newType === 'Normal' ? '0 44px 0 16px' : '0 44px 0 120px';
+          model.setStyle({ '--input-padding': newPadding });
+          inputEl.style.padding = newPadding;
+          console.log('Updated padding on toggle:', newPadding);
+
+          if (selectorEl) {
+            const newDisplay = newType === 'With Code Selector' && showToggle ? 'inline-block' : 'none';
+            selectorEl.style.setProperty('--display', newDisplay);
+            selectorEl.style.display = newDisplay;
+            console.log('Toggled selector display to:', newDisplay);
+          }
+        }
+      };
+      toggleEl.addEventListener('click', toggleEl._clickHandler);
+    } else {
+      console.error('Toggle element (.telephone-toggle) not found');
+    }
+
+        // Обновление стилей из модели
+        const styles = model.getStyle() || {};
+        const defaultStyles = {
+          'border-color': 'transparent',
+          'background-color': '#FFFFFF1A',
+          'border-width': '0px',
+          'font-size': '16px',
+          'color': '#FFFFFF'
+        };
+        Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+          const value = styles[prop] || fallback;
+          inputEl.style.setProperty(\`--\${prop}\`, value);
+          console.log(\`Style applied: --\${prop}=\${value}\`);
+        });
+
+        // Ограничение ввода только цифрами
+        const restrictToNumbers = (e) => {
+          const cursorPosition = e.target.selectionStart;
+          const prevValue = inputEl.value;
+          inputEl.value = inputEl.value.replace(/[^0-9]/g, '');
+          if (prevValue !== inputEl.value) {
+            e.target.setSelectionRange(cursorPosition, cursorPosition);
+          }
+        };
+
+        inputEl.removeEventListener('input', inputEl._restrictToNumbers);
+        inputEl._restrictToNumbers = restrictToNumbers;
+        inputEl.addEventListener('input', restrictToNumbers);
+
+        // Применение маски номера телефона
+        let countryCode = selectorEl ? selectorEl.value : '+1';
+        const applyMask = () => {
+          let rawValue = inputEl.value.replace(/[^0-9]/g, '');
+          let maskedValue = '';
+
+          if (type === 'Normal') {
+            maskedValue = countryCode + ' ';
+          }
+
+          if (countryCode === '+1') {
+            if (rawValue.length > 0) maskedValue += '(' + rawValue.substring(0, 3);
+            if (rawValue.length >= 4) maskedValue += ') ' + rawValue.substring(3, 6);
+            if (rawValue.length >= 7) maskedValue += '-' + rawValue.substring(6, 10);
+          } else if (countryCode === '+7') {
+            if (rawValue.length > 0) maskedValue += '(' + rawValue.substring(0, 3);
+            if (rawValue.length >= 4) maskedValue += ') ' + rawValue.substring(3, 6);
+            if (rawValue.length >= 7) maskedValue += '-' + rawValue.substring(6, 8);
+            if (rawValue.length >= 9) maskedValue += '-' + rawValue.substring(8, 10);
+          } else if (countryCode === '+44') {
+            if (rawValue.length > 0) maskedValue += '(' + rawValue.substring(0, 2);
+            if (rawValue.length >= 3) maskedValue += ') ' + rawValue.substring(2, 6);
+            if (rawValue.length >= 7) maskedValue += '-' + rawValue.substring(6, 10);
+          }
+
+          if (inputEl.value !== maskedValue) {
+            const cursorPosition = inputEl.selectionStart;
+            inputEl.value = maskedValue;
+            inputEl.setSelectionRange(cursorPosition, cursorPosition);
+          }
+          console.log('Applied mask:', maskedValue);
+        };
+
+        inputEl.removeEventListener('input', inputEl._applyMask);
+        inputEl._applyMask = applyMask;
+        inputEl.addEventListener('input', applyMask);
+
+        if (selectorEl) {
+          selectorEl.removeEventListener('change', selectorEl._onCountryCodeChange);
+          selectorEl._onCountryCodeChange = () => {
+            countryCode = selectorEl.value;
+            inputEl.value = '';
+            applyMask();
+            console.log('Country code changed to:', countryCode);
+          };
+          selectorEl.addEventListener('change', selectorEl._onCountryCodeChange);
+        }
+
+        applyMask();
+      } catch (e) {
+        console.error('Error updating telephone field:', e);
+      }
+    }
+
+    function initializeWithRetry(model, retries = 5, delay = 200) {
+      if (!model || !model.getEl() || !model.get('traits')) {
+        if (retries > 0) {
+          console.log(\`Retrying initialization, attempts left: \${retries}\`);
+          setTimeout(() => initializeWithRetry(model, retries - 1, delay * 2), delay);
+        } else {
+          console.error('Failed to initialize: Model, element, or traits not available');
+        }
+        return;
+      }
+
+      console.log('Initializing telephone field');
+      // Принудительная установка начального значения showToggle
+      const showToggleTrait = model.get('traits').find(t => t.get('name') === 'showToggle');
+      if (showToggleTrait && showToggleTrait.get('value') !== true && showToggleTrait.get('value') !== 'true') {
+        showToggleTrait.set('value', true);
+        console.log('Forced showToggle to true');
+      }
+      updateTelephoneField(model);
+    }
+
+    initializeWithRetry(model);
+
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      console.log('Current type value:', model.get('traits').find(t => t.get('name') === 'type')?.get('value') || 'With Code Selector');
+      console.log('Current showToggle value:', model.get('traits').find(t => t.get('name') === 'showToggle')?.get('value') || true);
+      updateTelephoneField(model);
+    });
+    model.on('change:style', () => {
+      console.log('Style changed');
+      updateTelephoneField(model);
+    });
+    model.on('load', () => {
+      console.log('Model loaded');
+      setTimeout(() => updateTelephoneField(model), 0);
+    });
+
+    // Дополнительный слушатель для изменения трейтов
+    model.on('change:traits', () => {
+      console.log('Traits changed:', model.get('traits').map(t => ({ name: t.get('name'), value: t.get('value') })));
+      updateTelephoneField(model);
+    });
+  `,
     styleConfig: {
       sectors: [
         {
@@ -9060,7 +10830,7 @@ model.on('load', () => {
               name: 'Min-Height',
               property: 'min-height',
               type: 'number',
-              default: '48px',
+              default: '34px',
               units: ['px', '%', 'vh']
             },
             {
@@ -9118,8 +10888,8 @@ model.on('load', () => {
             {
               id: 'font-size',
               name: 'Font Size',
-              property: 'font-size',
               type: 'number',
+              property: 'font-size',
               default: 16,
               units: ['px']
             },
@@ -9135,6 +10905,388 @@ model.on('load', () => {
       ]
     }
   },
+  //   {
+  //     id: 'range',
+  //     type: 'range',
+  //     label: 'Range',
+  //     category: 'Form',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: { class: 'range-wrapper' },
+  //       components: [
+  //         {
+  //           tagName: 'label',
+  //           attributes: { class: 'range-label', for: 'range-input' },
+  //           content: 'Range',
+  //           draggable: false,
+  //           droppable: false
+  //         },
+  //         {
+  //           tagName: 'input',
+  //           attributes: {
+  //             type: 'range',
+  //             class: 'range-input',
+  //             id: 'range-input',
+  //             min: '0',
+  //             max: '100',
+  //             value: '50',
+  //             step: '1'
+  //           },
+  //           draggable: false,
+  //           droppable: false,
+  //           selectable: false
+  //         },
+  //         {
+  //           tagName: 'div',
+  //           attributes: { class: 'range-value-display' },
+  //           content: '50'
+  //         },
+  //         {
+  //           tagName: 'div',
+  //           attributes: { class: 'range-progress' },
+  //           components: [
+  //             {
+  //               tagName: 'div',
+  //               attributes: { class: 'range-progress-bar' }
+  //             },
+  //             {
+  //               tagName: 'span',
+  //               attributes: { class: 'range-progress-text' },
+  //               content: '50%'
+  //             }
+  //           ]
+  //         }
+  //       ],
+  //       draggable: false,
+  //       droppable: false
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M24 7.5C24 6.6 23.4 6 22.5 6H1.5C0.6 6 0 6.6 0 7.5V16.5C0 17.4 0.6 18 1.5 18H22.5C23.4 18 24 17.4 24 16.5V7.5ZM22.5 16.5H1.5V7.5H22.5V16.5Z" fill="white"/>
+  // <path d="M3 9H4.5V15H3V9Z" fill="white"/>
+  // </svg>`,
+  //     traits: [
+  //       {
+  //         id: 'min',
+  //         name: 'min',
+  //         label: 'Min value',
+  //         type: 'number',
+  //         changeProp: true,
+  //         value: 0
+  //       },
+  //       {
+  //         id: 'text',
+  //         name: 'text',
+  //         label: 'Text',
+  //         type: 'text',
+  //         changeProp: true,
+  //         value: 'Range'
+  //       },
+  //       {
+  //         id: 'max',
+  //         name: 'max',
+  //         label: 'Max value',
+  //         type: 'number',
+  //         changeProp: true,
+  //         value: 100
+  //       },
+  //       {
+  //         id: 'color',
+  //         name: 'color',
+  //         label: 'Color',
+  //         type: 'color',
+  //         changeProp: true,
+  //         value: '#3182ce'
+  //       },
+  //       {
+  //         id: 'step',
+  //         name: 'step',
+  //         label: 'Step',
+  //         type: 'number',
+  //         changeProp: true,
+  //         value: 1,
+  //         min: 0.1
+  //       },
+  //       {
+  //         id: 'type',
+  //         name: 'type',
+  //         label: 'Type',
+  //         type: 'select',
+  //         changeProp: true,
+  //         value: 'basic',
+  //         options: [
+  //           { id: 'basic', name: 'Basic', value: 'basic' },
+  //           { id: 'filled-text', name: 'Progress Bar', value: 'filled-text' }
+  //         ]
+  //       }
+  //     ],
+  //     styles: `
+  //     .range-wrapper {
+  //       max-width: var(--max-width, auto);
+  //       width: var(--width, 100%);
+  //       height: var(--height, auto);
+  //       min-width: var(--min-width, 262px);
+  //       min-height: var(--min-height, 50px);
+  //       max-height: var(--max-height, none);
+  //       padding: 16px;
+  //       text-align: left;
+  //       box-sizing: border-box;
+  //       position: relative;
+  //       --thumb-color: #3182ce;
+  //       user-select: none;
+  //     }
+  //     .range-label {
+  //       display: block;
+  //       font-size: 14px;
+  //       font-weight: bold;
+  //       color: #D3D6E7;
+  //       margin-bottom: 8px;
+  //       pointer-events: none;
+  //     }
+  //     .range-input {
+  //       width: 100%;
+  //       padding: 0;
+  //       background: transparent;
+  //       -webkit-appearance: none !important;
+  //       -moz-appearance: none !important;
+  //       appearance: none !important;
+  //       outline: none;
+  //       min-width: 262px;
+  //       pointer-events: auto;
+  //     }
+  //     .range-input::-webkit-slider-thumb {
+  //       -webkit-appearance: none !important;
+  //       width: 20px;
+  //       height: 20px;
+  //       border-radius: 50%;
+  //       background: #FFFFFF !important;
+  //       cursor: pointer;
+  //       border: 2px solid #fff;
+  //       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  //       margin-top: -6px;
+  //       pointer-events: auto;
+  //     }
+  //     .range-input::-moz-range-thumb {
+  //       width: 20px;
+  //       height: 20px;
+  //       border-radius: 50%;
+  //       background: var(--thumb-color) !important;
+  //       cursor: pointer;
+  //       border: 2px solid #fff;
+  //       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  //       pointer-events: auto;
+  //     }
+  //     .range-input::-webkit-slider-runnable-track {
+  //       height: 8px;
+  //       background: #FFFFFF1A;
+  //       border-radius: 4px;
+  //       min-width: 262px;
+  //       pointer-events: none;
+  //     }
+  //     .range-input::-moz-range-track {
+  //       height: 8px;
+  //       background: #FFFFFF1A;
+  //       border-radius: 4px;
+  //       min-width: 262px;
+  //       pointer-events: none;
+  //     }
+  //     .range-value-display {
+  //       display: none;
+  //       font-size: 12px;
+  //       color: #D3D6E7;
+  //       text-align: center;
+  //       margin-top: 4px;
+  //       pointer-events: none;
+  //     }
+  //     .range-progress {
+  //       display: none;
+  //       position: relative;
+  //       height: 30px;
+  //       background: #FFFFFF1A;
+  //       border-radius: 4px;
+  //       overflow: hidden;
+  //       min-width: 262px;
+  //       pointer-events: none;
+  //     }
+  //     .range-progress-bar {
+  //       height: 100%;
+  //       background: var(--thumb-color);
+  //       transition: width 0.2s ease;
+  //       pointer-events: none;
+  //     }
+  //     .range-progress-text {
+  //       position: absolute;
+  //       top: 50%;
+  //       left: 50%;
+  //       transform: translate(-50%, -50%);
+  //       color: #D3D6E7;
+  //       font-size: 14px;
+  //       font-weight: bold;
+  //       white-space: nowrap;
+  //       pointer-events: none;
+  //     }
+  //     .range-wrapper.filled-text .range-progress {
+  //       display: block;
+  //     }
+  //     .range-wrapper.filled-text .range-input {
+  //       display: none;
+  //     }
+  //     .range-wrapper.filled-text .range-value-display {
+  //       display: none;
+  //     }
+  //     .range-wrapper.basic .range-value-display {
+  //       display: block;
+  //     }
+  //     `,
+  //     script: `
+  //     function updateRangeField(model) {
+  //       if (!model || !model.getEl()) {
+  //         console.error('No model or wrapper element');
+  //         return;
+  //       }
+  //       const wrapper = model.getEl();
+  //       const traits = model.getTraits();
+  //       try {
+  //         // Update label
+  //         const labelEl = wrapper.querySelector('.range-label');
+  //         if (labelEl) {
+  //           const label = traits.find(t => t.getName() === 'text')?.getValue() || 'Range';
+  //           labelEl.textContent = label;
+  //         }
+  //         // Update input
+  //         const inputEl = wrapper.querySelector('.range-input');
+  //         if (inputEl) {
+  //           const min = parseFloat(traits.find(t => t.getName() === 'min')?.getValue() || 0);
+  //           const max = parseFloat(traits.find(t => t.getName() === 'max')?.getValue() || 100);
+  //           const step = parseFloat(traits.find(t => t.getName() === 'step')?.getValue() || 1);
+  //           const defaultValue = parseFloat(traits.find(t => t.getName() === 'value')?.getValue() || 50);
+  //           inputEl.setAttribute('type', 'range');
+  //           inputEl.min = min;
+  //           inputEl.max = max;
+  //           inputEl.step = step;
+  //           inputEl.value = Math.max(min, Math.min(max, defaultValue));
+  //           inputEl.style.width = '100%';
+  //           inputEl.style.padding = '0';
+  //           inputEl.style.background = 'transparent';
+  //           inputEl.style.webkitAppearance = 'none';
+  //           inputEl.style.mozAppearance = 'none';
+  //           inputEl.style.appearance = 'none';
+  //           // Prevent component drag when interacting with slider
+  //           inputEl.addEventListener('mousedown', (e) => {
+  //             e.stopPropagation();
+  //           });
+  //           inputEl.addEventListener('touchstart', (e) => {
+  //             e.stopPropagation();
+  //           });
+  //         }
+  //         // Update color
+  //         const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
+  //         wrapper.style.setProperty('--thumb-color', color);
+  //         // Update type and related elements
+  //         const type = traits.find(t => t.getName() === 'type')?.getValue() || 'basic';
+  //         wrapper.classList.remove('basic', 'filled-text');
+  //         wrapper.classList.add(type);
+  //         const progressBar = wrapper.querySelector('.range-progress-bar');
+  //         const progressText = wrapper.querySelector('.range-progress-text');
+  //         const valueDisplay = wrapper.querySelector('.range-value-display');
+  //         if (inputEl && valueDisplay) {
+  //           const updateValueDisplay = () => {
+  //             valueDisplay.textContent = inputEl.value;
+  //           };
+  //           updateValueDisplay();
+  //           inputEl.removeEventListener('input', updateValueDisplay);
+  //           inputEl.addEventListener('input', updateValueDisplay);
+  //         }
+  //         if (type === 'filled-text' && inputEl && progressBar && progressText) {
+  //           const updateProgress = () => {
+  //             const min = parseFloat(inputEl.min) || 0;
+  //             const max = parseFloat(inputEl.max) || 100;
+  //             const value = parseFloat(inputEl.value) || defaultValue;
+  //             const percentage = ((value - min) / (max - min)) * 100;
+  //             progressBar.style.width = \`\${percentage}%\`;
+  //             progressBar.style.background = color;
+  //             progressText.textContent = \`\${Math.round(percentage)}%\`;
+  //           };
+  //           updateProgress();
+  //           inputEl.removeEventListener('input', updateProgress);
+  //           inputEl.addEventListener('input', updateProgress);
+  //         }
+  //         // Force DOM update
+  //         wrapper.style.display = 'none';
+  //         setTimeout(() => wrapper.style.display = 'block', 0);
+  //       } catch (e) {
+  //         console.error('Error updating range field:', e);
+  //       }
+  //     }
+  //     if (model && model.getEl()) {
+  //       updateRangeField(model);
+  //     } else {
+  //       console.error('Model or element not available');
+  //     }
+  //     model.on('change', () => {
+  //       updateRangeField(model);
+  //     });
+  //     `,
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'dimension',
+  //           name: 'Dimension',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'number',
+  //               default: 100,
+  //               units: ['px', '%', 'vw']
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'number',
+  //               default: 0,
+  //               units: ['px', '%', 'vh']
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min-Width',
+  //               property: 'min-width',
+  //               type: 'number',
+  //               default: 262,
+  //               units: ['px', '%', 'vw']
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min-Height',
+  //               property: 'min-height',
+  //               type: 'number',
+  //               default: 50,
+  //               units: ['px', '%', 'vh']
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max-Width',
+  //               property: 'max-width',
+  //               type: 'number',
+  //               default: 300,
+  //               units: ['px', '%', 'vw']
+  //             },
+  //             {
+  //               id: 'max-height',
+  //               name: 'Max-Height',
+  //               property: 'max-height',
+  //               type: 'number',
+  //               default: 0,
+  //               units: ['px', '%', 'vh']
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     }
+  //   },
   {
     id: 'range',
     type: 'range',
@@ -9147,7 +11299,9 @@ model.on('load', () => {
         {
           tagName: 'label',
           attributes: { class: 'range-label', for: 'range-input' },
-          content: 'Range'
+          content: 'Range',
+          draggable: false,
+          droppable: false
         },
         {
           tagName: 'input',
@@ -9159,7 +11313,15 @@ model.on('load', () => {
             max: '100',
             value: '50',
             step: '1'
-          }
+          },
+          draggable: false,
+          droppable: false,
+          selectable: true
+        },
+        {
+          tagName: 'div',
+          attributes: { class: 'range-value-display' },
+          content: '50'
         },
         {
           tagName: 'div',
@@ -9172,17 +11334,20 @@ model.on('load', () => {
             {
               tagName: 'span',
               attributes: { class: 'range-progress-text' },
-              content: '50%'
+              content: 'Range'
             }
           ]
         }
-      ]
+      ],
+      draggable: false,
+      droppable: false,
+      selectable: true
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M24 7.5C24 6.6 23.4 6 22.5 6H1.5C0.6 6 0 6.6 0 7.5V16.5C0 17.4 0.6 18 1.5 18H22.5C23.4 18 24 17.4 24 16.5V7.5ZM22.5 16.5H1.5V7.5H22.5V16.5Z" fill="white"/>
-<path d="M3 9H4.5V15H3V9Z" fill="white"/>
-</svg>`,
+    <path d="M24 7.5C24 6.6 23.4 6 22.5 6H1.5C0.6 6 0 6.6 0 7.5V16.5C0 17.4 0.6 18 1.5 18H22.5C23.4 18 24 17.4 24 16.5V7.5ZM22.5 16.5H1.5V7.5H22.5V16.5Z" fill="white"/>
+    <path d="M3 9H4.5V15H3V9Z" fill="white"/>
+  </svg>`,
     traits: [
       {
         id: 'min',
@@ -9226,14 +11391,6 @@ model.on('load', () => {
         min: 0.1
       },
       {
-        id: 'value',
-        name: 'value',
-        label: 'Default value',
-        type: 'number',
-        changeProp: true,
-        value: 50
-      },
-      {
         id: 'type',
         name: 'type',
         label: 'Type',
@@ -9247,48 +11404,54 @@ model.on('load', () => {
       }
     ],
     styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap');
+
     .range-wrapper {
-      max-width: var(--max-width, 300px);
+      max-width: var(--max-width, auto);
       width: var(--width, 100%);
       height: var(--height, auto);
-      min-width: var(--min-width, 150px);
+      min-width: var(--min-width, 102px);
+      max-width: var(--min-width, 262px);
       min-height: var(--min-height, 50px);
       max-height: var(--max-height, none);
       padding: 16px;
-      background-color: #f7fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 4px;
       text-align: left;
       box-sizing: border-box;
       position: relative;
-      --thumb-color: #3182ce;
+      user-select: none;
+      font-family: 'Montserrat', sans-serif;
     }
     .range-label {
       display: block;
       font-size: 14px;
       font-weight: bold;
-      color: #1a202c;
+      color: #D3D6E7;
       margin-bottom: 8px;
+      pointer-events: none;
+      font-family: 'Montserrat', sans-serif;
     }
     .range-input {
       width: 100%;
       padding: 0;
-      background: transparent;
+      background: var(--track-color, #FFFFFF1A);
       -webkit-appearance: none !important;
       -moz-appearance: none !important;
       appearance: none !important;
       outline: none;
+      min-width: 262px;
+      pointer-events: auto;
     }
     .range-input::-webkit-slider-thumb {
       -webkit-appearance: none !important;
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: var(--thumb-color) !important;
+      background: #FFFFFF !important;
       cursor: pointer;
       border: 2px solid #fff;
       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
       margin-top: -6px;
+      pointer-events: auto;
     }
     .range-input::-moz-range-thumb {
       width: 20px;
@@ -9298,39 +11461,58 @@ model.on('load', () => {
       cursor: pointer;
       border: 2px solid #fff;
       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      pointer-events: auto;
     }
     .range-input::-webkit-slider-runnable-track {
       height: 8px;
-      background: #e2e8f0;
+      background: #FFFFFF1A;
       border-radius: 4px;
+      min-width: 262px;
+      pointer-events: none;
     }
     .range-input::-moz-range-track {
       height: 8px;
-      background: #e2e8f0;
+      background: #FFFFFF1A;
       border-radius: 4px;
+      min-width: 262px;
+      pointer-events: none;
+    }
+    .range-value-display {
+      display: none;
+      font-size: 12px;
+      color: #D3D6E7;
+      text-align: center;
+      margin-top: 4px;
+      pointer-events: none;
+      font-family: 'Montserrat', sans-serif;
     }
     .range-progress {
       display: none;
       position: relative;
       height: 30px;
-      background: #e2e8f0;
+      background: #FFFFFF1A;
       border-radius: 4px;
       overflow: hidden;
+      min-width: 100%;
+      pointer-events: none;
     }
     .range-progress-bar {
       height: 100%;
       background: var(--thumb-color);
       transition: width 0.2s ease;
+      pointer-events: none;
     }
     .range-progress-text {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      color: #fff;
+      color: #D3D6E7;
       font-size: 14px;
       font-weight: bold;
       white-space: nowrap;
+      pointer-events: none;
+      font-family: 'Montserrat', sans-serif;
     }
     .range-wrapper.filled-text .range-progress {
       display: block;
@@ -9338,10 +11520,18 @@ model.on('load', () => {
     .range-wrapper.filled-text .range-input {
       display: none;
     }
+    .range-wrapper.filled-text .range-value-display {
+      display: none;
+    }
+    .range-wrapper.filled-text .range-label {
+      display: none; /* Скрываем label в режиме filled-text */
+    }
+    .range-wrapper.basic .range-value-display {
+      display: block;
+    }
   `,
     script: `
     function updateRangeField(model) {
-      console.log('updateRangeField called:', model.changed);
       if (!model || !model.getEl()) {
         console.error('No model or wrapper element');
         return;
@@ -9349,13 +11539,17 @@ model.on('load', () => {
       const wrapper = model.getEl();
       const traits = model.getTraits();
       try {
-        // Обновление label
+        // Update label and progress text
         const labelEl = wrapper.querySelector('.range-label');
+        const progressText = wrapper.querySelector('.range-progress-text');
+        const label = traits.find(t => t.getName() === 'text')?.getValue() || 'Range';
         if (labelEl) {
-          const label = traits.find(t => t.getName() === 'text')?.getValue() || 'Range';
           labelEl.textContent = label;
         }
-        // Обновление input
+        if (progressText) {
+          progressText.textContent = label; // Устанавливаем текст из trait text
+        }
+        // Update input
         const inputEl = wrapper.querySelector('.range-input');
         if (inputEl) {
           const min = parseFloat(traits.find(t => t.getName() === 'min')?.getValue() || 0);
@@ -9367,63 +11561,56 @@ model.on('load', () => {
           inputEl.max = max;
           inputEl.step = step;
           inputEl.value = Math.max(min, Math.min(max, defaultValue));
-          // Принудительное восстановление стилей
           inputEl.style.width = '100%';
           inputEl.style.padding = '0';
           inputEl.style.background = 'transparent';
           inputEl.style.webkitAppearance = 'none';
           inputEl.style.mozAppearance = 'none';
           inputEl.style.appearance = 'none';
-          // Обновление события input
-          const updateEvent = new Event('input', { bubbles: true });
-          inputEl.dispatchEvent(updateEvent);
+          // Prevent component drag when interacting with slider
+          inputEl.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+          });
+          inputEl.addEventListener('touchstart', (e) => {
+            e.stopPropagation();
+          });
         }
-        // Обновление цвета
-        const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-        wrapper.style.setProperty('--thumb-color', color);
-        // Принудительное обновление стилей для прогресс-бара и ползунка
-        const progressBar = wrapper.querySelector('.range-progress-bar');
-        if (progressBar) {
-          progressBar.style.background = color;
-        }
-        if (inputEl && model.get('type') === 'basic') {
-          // Принудительное обновление стилей ползунка
-          inputEl.style.display = 'none';
-          setTimeout(() => {
-            inputEl.style.display = 'block';
-            inputEl.style.background = 'transparent';
-            inputEl.style.webkitAppearance = 'none';
-            inputEl.style.mozAppearance = 'none';
-            inputEl.style.appearance = 'none';
-            const updateEvent = new Event('input', { bubbles: true });
-            inputEl.dispatchEvent(updateEvent);
-          }, 0);
-        }
-        // Обновление типа верстки
+        // Update color
         const type = traits.find(t => t.getName() === 'type')?.getValue() || 'basic';
-        wrapper.classList.remove('filled-text');
-        if (type === 'filled-text') {
-          wrapper.classList.add('filled-text');
-          const progressText = wrapper.querySelector('.range-progress-text');
-          if (inputEl && progressBar && progressText) {
-            const updateProgress = () => {
-              const min = parseFloat(inputEl.min) || 0;
-              const max = parseFloat(inputEl.max) || 100;
-              const value = parseFloat(inputEl.value) || defaultValue;
-              const percentage = ((value - min) / (max - min)) * 100;
-              progressBar.style.width = \`\${percentage}%\`;
-              progressBar.style.background = color;
-              progressText.textContent = \`\${Math.round(percentage)}%\`;
-            };
-            updateProgress();
-            inputEl.removeEventListener('input', updateProgress);
-            inputEl.addEventListener('input', updateProgress);
-          }
-        } else {
-          inputEl.style.display = 'block';
+        const color = traits.find(t => t.getName() === 'color')?.getValue() || "#FFFFFF1A";
+        wrapper.style.setProperty('--thumb-color', color);
+        inputEl.style.background = color 
+        // wrapper.style.setProperty('--track-color', color); // Устанавливаем цвет трека
+        // Update type and related elements
+        wrapper.classList.remove('basic', 'filled-text');
+        wrapper.classList.add(type);
+        const progressBar = wrapper.querySelector('.range-progress-bar');
+        const valueDisplay = wrapper.querySelector('.range-value-display');
+        if (inputEl && valueDisplay) {
+          const updateValueDisplay = () => {
+            valueDisplay.textContent = inputEl.value;
+          };
+          updateValueDisplay();
+          inputEl.removeEventListener('input', updateValueDisplay);
+          inputEl.addEventListener('input', updateValueDisplay);
         }
-        // Принудительное обновление DOM
-        wrapper.style.display = 'none';
+        if (type === 'filled-text' && inputEl && progressBar) {
+          const updateProgress = () => {
+            const color = traits.find(t => t.getName() === 'color')?.getValue() || "#3182ce";
+            const min = parseFloat(inputEl.min) || 0;
+            const max = parseFloat(inputEl.max) || 100;
+            const value = parseFloat(inputEl.value) || defaultValue;
+            const percentage = ((value - min) / (max - min)) * 100;
+            progressBar.style.width = \`\${percentage}%\`;
+            progressBar.style.background = color;
+            // Текст в progressText обновляется только из trait text, поэтому здесь не меняем
+          };
+          updateProgress();
+          inputEl.removeEventListener('input', updateProgress);
+          inputEl.addEventListener('input', updateProgress);
+        }
+        // Force DOM update
+        // wrapper.style.display = 'none';
         setTimeout(() => wrapper.style.display = 'block', 0);
       } catch (e) {
         console.error('Error updating range field:', e);
@@ -9435,7 +11622,6 @@ model.on('load', () => {
       console.error('Model or element not available');
     }
     model.on('change', () => {
-      console.log('Model changed:', model.changed);
       updateRangeField(model);
     });
   `,
@@ -9451,8 +11637,8 @@ model.on('load', () => {
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 100,
-              units: ['px', '%', 'vw']
+              default: '100%',
+              units: ['%', 'px', 'vw']
             },
             {
               id: 'height',
@@ -9467,7 +11653,7 @@ model.on('load', () => {
               name: 'Min-Width',
               property: 'min-width',
               type: 'number',
-              default: 150,
+              default: 102,
               units: ['px', '%', 'vw']
             },
             {
@@ -9518,7 +11704,7 @@ model.on('load', () => {
         },
         {
           tagName: 'label',
-          attributes: { class: 'radio-label' }, // Удален атрибут for
+          attributes: { class: 'radio-label' },
           content: 'Radio'
         }
       ]
@@ -9529,6 +11715,24 @@ model.on('load', () => {
 <path d="M12 18C15.3137 18 18 15.2727 18 12C18 8.72727 15.3137 6 12 6C8.68629 6 6 8.72727 6 12C6 15.2727 8.68629 18 12 18Z" fill="white"/>
 </svg>`,
     traits: [
+      {
+        id: 'gap-x',
+        name: 'gapX',
+        label: 'Gap X',
+        type: 'number',
+        changeProp: true,
+        value: '10px',
+        units: ['px', '%', 'vh', 'auto']
+      },
+      {
+        id: 'gap-y',
+        name: 'gapY',
+        label: 'Gap Y',
+        type: 'number',
+        changeProp: true,
+        value: '10px',
+        units: ['px', '%', 'vh', 'auto']
+      },
       {
         id: 'label',
         name: 'label',
@@ -9581,11 +11785,17 @@ model.on('load', () => {
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      gap: 8px;
+      row-gap: var(--gap-y, 10px);
+      column-gap:var(--gap-x, 10px);
       --label-color: #FFFFFF;
       --radio-color: #3182ce;
       --radio-width: 20px;
       --radio-height: 20px;
+      --radio-min-width: 16px;
+      --radio-min-height: 16px;
+      --radio-max-width: 24px;
+      --radio-max-height: 24px;
+      --radio-border-radius: 50%;
     }
     .radio-label {
       font-size: var(--font-size, 14px);
@@ -9599,8 +11809,13 @@ model.on('load', () => {
       transition: all 0.2s;
       width: var(--radio-width, 20px);
       height: var(--radio-height, 20px);
+      min-width: var(--radio-min-width, 16px);
+      min-height: var(--radio-min-height, 16px);
+      max-width: var(--radio-max-width, 24px);
+      max-height: var(--radio-max-height, 24px);
+      border-radius: var(--radio-border-radius, 50%);
       accent-color: var(--radio-color);
-      z-index: 1; /* Гарантирует кликабельность */
+      z-index: 1;
     }
     .radio-input:focus {
       outline: 2px solid var(--radio-color);
@@ -9618,113 +11833,206 @@ model.on('load', () => {
     }
   `,
     script: `
-function updateRadioField(model) {
-  console.log('updateRadioField called:', model.changed);
-  if (!model || !model.getEl()) {
-    console.error('No model or wrapper element');
-    return;
-  }
-  const wrapper = model.getEl();
-  const traits = model.getTraits();
-  try {
-    // Обновление label
-    const labelEl = wrapper.querySelector('.radio-label');
-    if (labelEl) {
-      const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Radio';
-      labelEl.textContent = label;
-      console.log('Label updated:', label);
+    function formatGapValue(value, defaultUnit = 'px') {
+      if (value === 'auto') return 'auto';
+      if (typeof value === 'string' && (value.endsWith('px') || value.endsWith('%') || value.endsWith('vh'))) {
+        return value;
+      }
+      return \`\${value}\${defaultUnit}\`;
     }
-    // Обновление input
-    const inputEl = wrapper.querySelector('.radio-input');
-    if (inputEl) {
-      const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
-      const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-      const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
-      inputEl.checked = checked;
-      inputEl.style.accentColor = color;
-      wrapper.style.setProperty('--radio-color', color);
-      // Обновление позиции label
-      wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
-      wrapper.classList.add(\`label-position-\${labelPosition}\`);
-      // Обновление стилей из styleConfig
-      const styles = model.getStyle() || {};
-      console.log('Styles from model:', styles);
-      // Инициализация дефолтных стилей
-      const defaultStyles = {
-        'font-size': '14px',
-        'text-color': '#FFFFFF',
-        'radio-width': '20px',
-        'radio-height': '20px'
-      };
-      if (styles['font-size'] || defaultStyles['font-size']) {
-        wrapper.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
+
+    function updateRadioField(model) {
+      console.log('updateRadioField called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or wrapper element');
+        return;
       }
-      if (styles['text-color'] || defaultStyles['text-color']) {
-        const textColor = styles['text-color'] || defaultStyles['text-color'];
-        wrapper.style.setProperty('--label-color', textColor);
-        console.log('Label color updated:', textColor);
-      }
-      if (styles['radio-width'] || defaultStyles['radio-width']) {
-        wrapper.style.setProperty('--radio-width', styles['radio-width'] || defaultStyles['radio-width']);
-      }
-      if (styles['radio-height'] || defaultStyles['radio-height']) {
-        wrapper.style.setProperty('--radio-height', styles['radio-height'] || defaultStyles['radio-height']);
-      }
-      // Remove existing listeners to prevent duplicates
-      if (inputEl._changeHandler) {
-        inputEl.removeEventListener('change', inputEl._changeHandler);
-      }
-      if (inputEl._clickHandler) {
-        inputEl.removeEventListener('click', inputEl._clickHandler);
-      }
-      // Add change handler for input
-      inputEl._changeHandler = () => {
-        console.log('Input change event triggered, new state:', inputEl.checked);
-        const checkedTrait = traits.find(t => t.getName() === 'checked');
-        if (checkedTrait) {
-          console.log('Updating checked trait to:', inputEl.checked);
-          checkedTrait.setValue(inputEl.checked);
-        } else {
-          console.warn('Checked trait not found, using model.set');
-          model.set('checked', inputEl.checked, { silent: false });
+      const wrapper = model.getEl();
+      const traits = model.getTraits();
+      try {
+        // Обновление label
+        const labelEl = wrapper.querySelector('.radio-label');
+        if (labelEl) {
+          const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Radio';
+          labelEl.textContent = label;
+          console.log('Label updated:', label);
         }
-      };
-      inputEl.addEventListener('change', inputEl._changeHandler);
-      // Add click handler for input to ensure event triggering
-      inputEl._clickHandler = () => {
-        console.log('Input clicked, current state:', inputEl.checked);
-        inputEl.dispatchEvent(new Event('change'));
-      };
-      inputEl.addEventListener('click', inputEl._clickHandler);
-      console.log('Radio updated:', { checked, color, labelPosition });
-    } else {
-      console.error('No .radio-input element found');
+        // Обновление input
+        const inputEl = wrapper.querySelector('.radio-input');
+        if (inputEl) {
+          const gapX = formatGapValue(traits.find(t => t.getName() === 'gapX')?.getValue() || '10px');
+          const gapY = formatGapValue(traits.find(t => t.getName() === 'gapY')?.getValue() || '10px');
+          const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
+          const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
+          const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+          inputEl.checked = checked;
+          inputEl.style.accentColor = color;
+          wrapper.style.setProperty('--gap-x', gapX);
+          wrapper.style.setProperty('--gap-y', gapY);
+          wrapper.style.setProperty('--radio-color', color);
+          // Обновление позиции label
+          wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
+          wrapper.classList.add(\`label-position-\${labelPosition}\`);
+          // Обновление стилей из styleConfig
+          const styles = model.getStyle() || {};
+          console.log('Styles from model:', styles);
+          // Инициализация дефолтных стилей
+          const defaultStyles = {
+            'font-size': '14px',
+            'text-color': '#FFFFFF',
+            'width': 'auto',
+            'height': 'auto',
+            'min-width': '150px',
+            'min-height': '50px',
+            'max-width': '300px',
+            'max-height': 'none',
+            'radio-width': '20px',
+            'radio-height': '20px',
+            'radio-min-width': '16px',
+            'radio-min-height': '16px',
+            'radio-max-width': '24px',
+            'radio-max-height': '24px',
+            'radio-border-radius': '50%'
+          };
+          // Применение стилей для wrapper
+          wrapper.style.setProperty('--width', formatGapValue(styles['width'] || defaultStyles['width']));
+          wrapper.style.setProperty('--height', formatGapValue(styles['height'] || defaultStyles['height']));
+          wrapper.style.setProperty('--min-width', formatGapValue(styles['min-width'] || defaultStyles['min-width']));
+          wrapper.style.setProperty('--min-height', formatGapValue(styles['min-height'] || defaultStyles['min-height']));
+          wrapper.style.setProperty('--max-width', formatGapValue(styles['max-width'] || defaultStyles['max-width']));
+          wrapper.style.setProperty('--max-height', formatGapValue(styles['max-height'] || defaultStyles['max-height']));
+          // Применение стилей для input
+          wrapper.style.setProperty('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
+          wrapper.style.setProperty('--label-color', styles['text-color'] || defaultStyles['text-color']);
+          wrapper.style.setProperty('--radio-width', formatGapValue(styles['radio-width'] || defaultStyles['radio-width']));
+          wrapper.style.setProperty('--radio-height', formatGapValue(styles['radio-height'] || defaultStyles['radio-height']));
+          wrapper.style.setProperty('--radio-min-width', formatGapValue(styles['radio-min-width'] || defaultStyles['radio-min-width']));
+          wrapper.style.setProperty('--radio-min-height', formatGapValue(styles['radio-min-height'] || defaultStyles['radio-min-height']));
+          wrapper.style.setProperty('--radio-max-width', formatGapValue(styles['radio-max-width'] || defaultStyles['radio-max-width']));
+          wrapper.style.setProperty('--radio-max-height', formatGapValue(styles['radio-max-height'] || defaultStyles['radio-max-height']));
+          wrapper.style.setProperty('--radio-border-radius', formatGapValue(styles['radio-border-radius'] || defaultStyles['radio-border-radius']));
+          // Remove existing listeners to prevent duplicates
+          if (inputEl._changeHandler) {
+            inputEl.removeEventListener('change', inputEl._changeHandler);
+          }
+          if (inputEl._clickHandler) {
+            inputEl.removeEventListener('click', inputEl._clickHandler);
+          }
+          // Add change handler for input
+          inputEl._changeHandler = () => {
+            console.log('Input change event triggered, new state:', inputEl.checked);
+            const checkedTrait = traits.find(t => t.getName() === 'checked');
+            if (checkedTrait) {
+              console.log('Updating checked trait to:', inputEl.checked);
+              checkedTrait.setValue(inputEl.checked);
+            } else {
+              console.warn('Checked trait not found, using model.set');
+              model.set('checked', inputEl.checked, { silent: false });
+            }
+          };
+          inputEl.addEventListener('change', inputEl._changeHandler);
+          // Add click handler for input to ensure event triggering
+          inputEl._clickHandler = () => {
+            console.log('Input clicked, current state:', inputEl.checked);
+            inputEl.dispatchEvent(new Event('change'));
+          };
+          inputEl.addEventListener('click', inputEl._clickHandler);
+          console.log('Radio updated:', { checked, color, labelPosition });
+        } else {
+          console.error('No .radio-input element found');
+        }
+      } catch (error) {
+        console.error('Error updating radio field:', error);
+      }
     }
-  } catch (e) {
-    console.error('Error updating radio field:', e);
-  }
-}
-if (model && model.getEl()) {
-  console.log('Initializing radio field');
-  updateRadioField(model);
-} else {
-  console.error('Model or element not available');
-}
-model.on('change', () => {
-  console.log('Model changed:', model.changed);
-  updateRadioField(model);
-});
-model.on('change:style', () => {
-  console.log('Style changed');
-  updateRadioField(model);
-});
-model.on('load', () => {
-  console.log('Model loaded');
-  updateRadioField(model);
-});
-`,
+
+    if (model && model.getEl()) {
+      console.log('Initializing radio field');
+      updateRadioField(model);
+    } else {
+      console.error('Model or element not available');
+    }
+
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateRadioField(model);
+    });
+
+    model.on('change:styles', () => {
+      console.log('Styles changed:', model.changed);
+      updateRadioField(model);
+    });
+
+    model.on('load', () => {
+      console.log('Model loaded');
+      updateRadioField(model);
+    });
+  `,
     styleConfig: {
       sectors: [
+        {
+          id: 'radio-dimension',
+          name: 'Radio Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'radio-width',
+              name: 'Box Width',
+              property: 'radio-width',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            },
+            {
+              id: 'radio-height',
+              name: 'Box Height',
+              property: 'radio-height',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            },
+            {
+              id: 'radio-min-width',
+              name: 'Min-Width',
+              property: 'radio-min-width',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'radio-min-height',
+              name: 'Min-Height',
+              property: 'radio-min-height',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'radio-max-width',
+              name: 'Max-Width',
+              property: 'radio-max-width',
+              type: 'number',
+              default: 24,
+              units: ['px']
+            },
+            {
+              id: 'radio-max-height',
+              name: 'Max-Height',
+              property: 'radio-max-height',
+              type: 'number',
+              default: 24,
+              units: ['px']
+            },
+            {
+              id: 'radio-border-radius',
+              name: 'Radius',
+              property: 'radio-border-radius',
+              type: 'number',
+              default: 50,
+              units: ['%']
+            }
+          ]
+        },
         {
           id: 'dimension',
           name: 'Dimension',
@@ -9801,29 +12109,6 @@ model.on('load', () => {
               default: '#FFFFFF'
             }
           ]
-        },
-        {
-          id: 'radio-dimension',
-          name: 'Radio Dimension',
-          open: true,
-          properties: [
-            {
-              id: 'radio-width',
-              name: 'Radio Width',
-              property: 'radio-width',
-              type: 'number',
-              default: 20,
-              units: ['px']
-            },
-            {
-              id: 'radio-height',
-              name: 'Radio Height',
-              property: 'radio-height',
-              type: 'number',
-              default: 20,
-              units: ['px']
-            }
-          ]
         }
       ]
     }
@@ -9847,7 +12132,7 @@ model.on('load', () => {
         },
         {
           tagName: 'label',
-          attributes: { class: 'checkbox-label' }, // Удален атрибут for
+          attributes: { class: 'checkbox-label' },
           content: 'Check-box'
         }
       ]
@@ -9857,6 +12142,24 @@ model.on('load', () => {
 <path d="M8 12L11 15L16 9M4 16.8002V7.2002C4 6.08009 4 5.51962 4.21799 5.0918C4.40973 4.71547 4.71547 4.40973 5.0918 4.21799C5.51962 4 6.08009 4 7.2002 4H16.8002C17.9203 4 18.4796 4 18.9074 4.21799C19.2837 4.40973 19.5905 4.71547 19.7822 5.0918C20 5.5192 20 6.07899 20 7.19691V16.8036C20 17.9215 20 18.4805 19.7822 18.9079C19.5905 19.2842 19.2837 19.5905 18.9074 19.7822C18.48 20 17.921 20 16.8031 20H7.19691C6.07899 20 5.5192 20 5.0918 19.7822C4.71547 19.5905 4.40973 19.2842 4.21799 18.9079C4 18.4801 4 17.9203 4 16.8002Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`,
     traits: [
+      {
+        id: 'gap-x',
+        name: 'gapX',
+        label: 'Gap X',
+        type: 'number',
+        changeProp: true,
+        value: '10px',
+        units: ['px', '%', 'vh', 'auto']
+      },
+      {
+        id: 'gap-y',
+        name: 'gapY',
+        label: 'Gap Y',
+        type: 'number',
+        changeProp: true,
+        value: '10px',
+        units: ['px', '%', 'vh', 'auto']
+      },
       {
         id: 'label',
         name: 'label',
@@ -9871,7 +12174,7 @@ model.on('load', () => {
         label: 'Checked',
         type: 'checkbox',
         changeProp: true,
-        value: false // Установлено false для тестирования
+        value: false
       },
       {
         id: 'color',
@@ -9910,17 +12213,23 @@ model.on('load', () => {
       box-sizing: border-box;
       display: flex;
       align-items: center;
-      gap: 8px;
+      row-gap: var(--gap-y, 10px);
+      column-gap:var(--gap-x, 10px);
       --label-color: #FFFFFF;
       --checkbox-color: #4170FF;
       --checkbox-width: 20px;
       --checkbox-height: 20px;
+      --checkbox-min-width: 16px;
+      --checkbox-min-height: 16px;
+      --checkbox-max-width: 24px;
+      --checkbox-max-height: 24px;
+      --checkbox-border-radius: 4px;
     }
     .checkbox-label {
       font-size: var(--font-size, 14px);
       font-weight: bold;
       color: var(--label-color, #FFFFFF);
-      cursor: default; /* Изменено с pointer на default, чтобы метка не выглядела кликабельной */
+      cursor: default;
     }
     .checkbox-input {
       margin: 0;
@@ -9928,8 +12237,13 @@ model.on('load', () => {
       transition: all 0.2s;
       width: var(--checkbox-width, 20px);
       height: var(--checkbox-height, 20px);
+      min-width: var(--checkbox-min-width, 16px);
+      min-height: var(--checkbox-min-height, 16px);
+      max-width: var(--checkbox-max-width, 24px);
+      max-height: var(--checkbox-max-height, 24px);
+      border-radius: var(--checkbox-border-radius, 4px);
       accent-color: var(--checkbox-color);
-      z-index: 1; /* Добавлено для гарантии кликабельности */
+      z-index: 1;
     }
     .checkbox-input:focus {
       outline: 2px solid var(--checkbox-color);
@@ -9947,114 +12261,207 @@ model.on('load', () => {
     }
   `,
     script: `
-function updateCheckboxField(model) {
-  console.log('updateCheckboxField called:', model.changed);
-  if (!model || !model.getEl()) {
-    console.error('No model or wrapper element');
-    return;
-  }
-  const wrapper = model.getEl();
-  const traits = model.getTraits();
-  try {
-    // Обновление label
-    const labelEl = wrapper.querySelector('.checkbox-label');
-    if (labelEl) {
-      const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Check-box';
-      labelEl.textContent = label;
-      console.log('Label updated:', label);
+    function formatGapValue(value, defaultUnit = 'px') {
+      if (value === 'auto') return 'auto';
+      if (typeof value === 'string' && (value.endsWith('px') || value.endsWith('%') || value.endsWith('vh'))) {
+        return value;
+      }
+      return \`\${value}\${defaultUnit}\`;
     }
-    // Обновление input
-    const inputEl = wrapper.querySelector('.checkbox-input');
-    if (inputEl) {
-      const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
-      const checkboxColor = traits.find(t => t.getName() === 'color')?.getValue() || '#4170FF';
-      const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
-      inputEl.checked = checked;
-      inputEl.style.accentColor = checkboxColor;
-      wrapper.style.setProperty('--checkbox-color', checkboxColor);
-      // Обновление позиции label
-      wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
-      wrapper.classList.add(\`label-position-\${labelPosition}\`);
-      // Обновление стилей из styleConfig
-      const styles = model.getStyle() || {};
-      console.log('Styles from model:', styles);
-      // Инициализация дефолтных стилей
-      const defaultStyles = {
-        'font-size': '14px',
-        'text-color': '#FFFFFF',
-        'checkbox-width': '20px',
-        'checkbox-height': '20px'
-      };
-      if (styles['font-size'] || defaultStyles['font-size']) {
-        wrapper.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
+
+    function updateCheckboxField(model) {
+      console.log('updateCheckboxField called:', model.changed);
+      if (!model || !model.getEl()) {
+        console.error('No model or wrapper element');
+        return;
       }
-      if (styles['text-color'] || defaultStyles['text-color']) {
-        const textColor = styles['text-color'] || defaultStyles['text-color'];
-        wrapper.style.setProperty('--label-color', textColor);
-        console.log('Label color updated:', textColor);
-      }
-      if (styles['checkbox-width'] || defaultStyles['checkbox-width']) {
-        wrapper.style.setProperty('--checkbox-width', styles['checkbox-width'] || defaultStyles['checkbox-width']);
-      }
-      if (styles['checkbox-height'] || defaultStyles['checkbox-height']) {
-        wrapper.style.setProperty('--checkbox-height', styles['checkbox-height'] || defaultStyles['checkbox-height']);
-      }
-      // Remove existing listeners to prevent duplicates
-      if (inputEl._changeHandler) {
-        inputEl.removeEventListener('change', inputEl._changeHandler);
-      }
-      if (inputEl._clickHandler) {
-        inputEl.removeEventListener('click', inputEl._clickHandler);
-      }
-      // Add change handler for input
-      inputEl._changeHandler = () => {
-        console.log('Input change event triggered, new state:', inputEl.checked);
-        const checkedTrait = traits.find(t => t.getName() === 'checked');
-        if (checkedTrait) {
-          console.log('Updating checked trait to:', inputEl.checked);
-          checkedTrait.setValue(inputEl.checked);
-        } else {
-          console.warn('Checked trait not found, using model.set');
-          model.set('checked', inputEl.checked, { silent: false });
+      const wrapper = model.getEl();
+      const traits = model.getTraits();
+      try {
+        // Обновление label
+        const labelEl = wrapper.querySelector('.checkbox-label');
+        if (labelEl) {
+          const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Check-box';
+          labelEl.textContent = label;
+          console.log('Label updated:', label);
         }
-      };
-      inputEl.addEventListener('change', inputEl._changeHandler);
-      // Add click handler for input to ensure event triggering
-      inputEl._clickHandler = () => {
-        console.log('Input clicked, current state:', inputEl.checked);
-        // Состояние inputEl.checked обновится после клика, поэтому диспатчим change
-        inputEl.dispatchEvent(new Event('change'));
-      };
-      inputEl.addEventListener('click', inputEl._clickHandler);
-      console.log('Checkbox updated:', { checked, checkboxColor, labelPosition });
-    } else {
-      console.error('No .checkbox-input element found');
+        // Обновление input
+        const inputEl = wrapper.querySelector('.checkbox-input');
+        if (inputEl) {
+          const gapX = formatGapValue(traits.find(t => t.getName() === 'gapX')?.getValue() || '10px');
+          const gapY = formatGapValue(traits.find(t => t.getName() === 'gapY')?.getValue() || '10px');
+          const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
+          const checkboxColor = traits.find(t => t.getName() === 'color')?.getValue() || '#4170FF';
+          const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+          inputEl.checked = checked;
+          inputEl.style.accentColor = checkboxColor;
+          wrapper.style.setProperty('--checkbox-color', checkboxColor);
+          // Обновление gap
+          wrapper.style.setProperty('--gap-x', gapX);
+          wrapper.style.setProperty('--gap-y', gapY);
+          // Обновление позиции label
+          wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
+          wrapper.classList.add(\`label-position-\${labelPosition}\`);
+          // Обновление стилей из styleConfig
+          const styles = model.getStyle() || {};
+          console.log('Styles from model:', styles);
+          // Инициализация дефолтных стилей
+          const defaultStyles = {
+            'font-size': '14px',
+            'text-color': '#FFFFFF',
+            'width': 'auto',
+            'height': 'auto',
+            'min-width': '150px',
+            'min-height': '34px',
+            'max-width': '300px',
+            'max-height': 'none',
+            'checkbox-width': '20px',
+            'checkbox-height': '20px',
+            'checkbox-min-width': '16px',
+            'checkbox-min-height': '16px',
+            'checkbox-max-width': '24px',
+            'checkbox-max-height': '24px',
+            'checkbox-border-radius': '4px'
+          };
+          // Применение стилей для wrapper
+          wrapper.style.setProperty('--width', formatGapValue(styles['width'] || defaultStyles['width']));
+          wrapper.style.setProperty('--height', formatGapValue(styles['height'] || defaultStyles['height']));
+          wrapper.style.setProperty('--min-width', formatGapValue(styles['min-width'] || defaultStyles['min-width']));
+          wrapper.style.setProperty('--min-height', formatGapValue(styles['min-height'] || defaultStyles['min-height']));
+          wrapper.style.setProperty('--max-width', formatGapValue(styles['max-width'] || defaultStyles['max-width']));
+          wrapper.style.setProperty('--max-height', formatGapValue(styles['max-height'] || defaultStyles['max-height']));
+          // Применение стилей для input
+          wrapper.style.setProperty('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
+          wrapper.style.setProperty('--label-color', styles['text-color'] || defaultStyles['text-color']);
+          wrapper.style.setProperty('--checkbox-width', formatGapValue(styles['checkbox-width'] || defaultStyles['checkbox-width']));
+          wrapper.style.setProperty('--checkbox-height', formatGapValue(styles['checkbox-height'] || defaultStyles['checkbox-height']));
+          wrapper.style.setProperty('--checkbox-min-width', formatGapValue(styles['checkbox-min-width'] || defaultStyles['checkbox-min-width']));
+          wrapper.style.setProperty('--checkbox-min-height', formatGapValue(styles['checkbox-min-height'] || defaultStyles['checkbox-min-height']));
+          wrapper.style.setProperty('--checkbox-max-width', formatGapValue(styles['checkbox-max-width'] || defaultStyles['checkbox-max-width']));
+          wrapper.style.setProperty('--checkbox-max-height', formatGapValue(styles['checkbox-max-height'] || defaultStyles['checkbox-max-height']));
+          wrapper.style.setProperty('--checkbox-border-radius', formatGapValue(styles['checkbox-border-radius'] || defaultStyles['checkbox-border-radius']));
+          // Remove existing listeners to prevent duplicates
+          if (inputEl._changeHandler) {
+            inputEl.removeEventListener('change', inputEl._changeHandler);
+          }
+          if (inputEl._clickHandler) {
+            inputEl.removeEventListener('click', inputEl._clickHandler);
+          }
+          // Add change handler for input
+          inputEl._changeHandler = () => {
+            console.log('Input change event triggered, new state:', inputEl.checked);
+            const checkedTrait = traits.find(t => t.getName() === 'checked');
+            if (checkedTrait) {
+              console.log('Updating checked trait to:', inputEl.checked);
+              checkedTrait.setValue(inputEl.checked);
+            } else {
+              console.warn('Checked trait not found');
+              model.set('checked', inputEl.checked, { silent: false });
+            }
+          };
+          inputEl.addEventListener('change', inputEl._changeHandler);
+          // Add click handler for input to ensure event triggering
+          inputEl._clickHandler = () => {
+            console.log('Input clicked, current state:', inputEl.checked);
+            inputEl.dispatchEvent(new Event('change'));
+          };
+          inputEl.addEventListener('click', inputEl._clickHandler);
+          console.log('Checkbox updated:', { checked, checkboxColor, labelPosition, gapX, gapY });
+        } else {
+          console.error('No .checkbox-input element found');
+        }
+      } catch (error) {
+        console.error('Error updating checkbox field:', error);
+      }
     }
-  } catch (e) {
-    console.error('Error updating checkbox field:', e);
-  }
-}
-if (model && model.getEl()) {
-  console.log('Initializing checkbox field');
-  updateCheckboxField(model);
-} else {
-  console.error('Model or element not available');
-}
-model.on('change', () => {
-  console.log('Model changed:', model.changed);
-  updateCheckboxField(model);
-});
-model.on('change:style', () => {
-  console.log('Style changed');
-  updateCheckboxField(model);
-});
-model.on('load', () => {
-  console.log('Model loaded');
-  updateCheckboxField(model);
-});
-`,
+
+    if (model && model.getEl()) {
+      console.log('Initializing checkbox');
+      updateCheckboxField(model);
+    } else {
+      console.error('Model or element not available');
+    }
+
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateCheckboxField(model);
+    });
+
+    model.on('change:styles', () => {
+      console.log('Styles changed:', model.changed);
+      updateCheckboxField(model);
+    });
+
+    model.on('load', () => {
+      console.log('Model loaded');
+      updateCheckboxField(model);
+    });
+  `,
     styleConfig: {
       sectors: [
+        {
+          id: 'checkbox-dimension',
+          name: 'Checkbox Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'checkbox-width',
+              name: 'Box Width',
+              property: 'checkbox-width',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-height',
+              name: 'Box Height',
+              property: 'checkbox-height',
+              type: 'number',
+              default: 20,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-min-width',
+              name: 'Min-Width',
+              property: 'checkbox-min-width',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-min-height',
+              name: 'Min-Height',
+              property: 'checkbox-min-height',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-max-width',
+              name: 'Max-Width',
+              property: 'checkbox-max-width',
+              type: 'number',
+              default: 24,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-max-height',
+              name: 'Max-Height',
+              property: 'checkbox-max-height',
+              type: 'number',
+              default: 24,
+              units: ['px']
+            },
+            {
+              id: 'checkbox-border-radius',
+              name: 'Radius',
+              property: 'checkbox-border-radius',
+              type: 'number',
+              default: 4,
+              units: ['px']
+            }
+          ]
+        },
         {
           id: 'dimension',
           name: 'Dimension',
@@ -10065,7 +12472,7 @@ model.on('load', () => {
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 100,
+              default: '100',
               units: ['px', '%', 'vw']
             },
             {
@@ -10098,11 +12505,11 @@ model.on('load', () => {
               property: 'max-width',
               type: 'number',
               default: 300,
-              units: ['px', '%', 'vw']
+              units: ['px', '%']
             },
             {
               id: 'max-height',
-              name: 'Max directrice',
+              name: 'Max-Height',
               property: 'max-height',
               type: 'number',
               default: 0,
@@ -10129,29 +12536,6 @@ model.on('load', () => {
               property: 'text-color',
               type: 'color',
               default: '#FFFFFF'
-            }
-          ]
-        },
-        {
-          id: 'checkbox-dimension',
-          name: 'Check-box Dimension',
-          open: true,
-          properties: [
-            {
-              id: 'checkbox-width',
-              name: 'Checkbox Width',
-              property: 'checkbox-width',
-              type: 'number',
-              default: 20,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-height',
-              name: 'Checkbox Height',
-              property: 'checkbox-height',
-              type: 'number',
-              default: 20,
-              units: ['px']
             }
           ]
         }
@@ -10212,7 +12596,7 @@ model.on('load', () => {
       {
         id: 'speed-switching',
         name: 'speed-switching',
-        label: 'Speed Switching (s)',
+        label: 'Speed Switching',
         type: 'number',
         changeProp: true,
         value: 0.4,
@@ -10459,52 +12843,52 @@ model.on('load', () => {
               units: ['px', '%', 'vh']
             }
           ]
-        },
-        {
-          id: 'switch-text',
-          name: 'Switch Text',
-          open: true,
-          properties: [
-            {
-              id: 'font-size',
-              name: 'Font Size',
-              property: 'font-size',
-              type: 'number',
-              default: 14,
-              units: ['px']
-            },
-            {
-              id: 'text-color',
-              name: 'Text Color',
-              property: 'text-color',
-              type: 'color',
-              default: '#FFFFFF'
-            }
-          ]
-        },
-        {
-          id: 'switch-dimension',
-          name: 'Switch Dimension',
-          open: true,
-          properties: [
-            {
-              id: 'switch-width',
-              name: 'Switch Width',
-              property: 'switch-width',
-              type: 'number',
-              default: 50,
-              units: ['px']
-            },
-            {
-              id: 'switch-height',
-              name: 'Switch Height',
-              property: 'switch-height',
-              type: 'number',
-              default: 30,
-              units: ['px']
-            }
-          ]
         }
+        // {
+        //   id: 'switch-text',
+        //   name: 'Switch Text',
+        //   open: true,
+        //   properties: [
+        //     {
+        //       id: 'font-size',
+        //       name: 'Font Size',
+        //       property: 'font-size',
+        //       type: 'number',
+        //       default: 14,
+        //       units: ['px']
+        //     },
+        //     {
+        //       id: 'text-color',
+        //       name: 'Text Color',
+        //       property: 'text-color',
+        //       type: 'color',
+        //       default: '#FFFFFF'
+        //     }
+        //   ]
+        // },
+        // {
+        //   id: 'switch-dimension',
+        //   name: 'Switch Dimension',
+        //   open: true,
+        //   properties: [
+        //     {
+        //       id: 'switch-width',
+        //       name: 'Switch Width',
+        //       property: 'switch-width',
+        //       type: 'number',
+        //       default: 50,
+        //       units: ['px']
+        //     },
+        //     {
+        //       id: 'switch-height',
+        //       name: 'Switch Height',
+        //       property: 'switch-height',
+        //       type: 'number',
+        //       default: 30,
+        //       units: ['px']
+        //     }
+        //   ]
+        // }
       ]
     }
   },
@@ -10523,7 +12907,8 @@ model.on('load', () => {
             class: 'circle-image',
             src: '/images/CircleAltImage.svg',
             alt: 'Circle Image'
-          }
+          },
+          draggable: false
         }
       ]
     },
@@ -10697,14 +13082,11 @@ model.on('load', () => {
           tagName: 'img',
           attributes: {
             class: 'icon-element',
-            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
+            src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAKACAYAAAAMzckjAAAAAXNSR0IArs4c6QAAIABJREFUeF7t3Q/YplddH/jfJJPJv5lJJjOZ/5M0kVCpcWVXWJbKKrpbpAVdBEELCApUoQIKCCpagV5WWwW1RanKn61a6IIFWv9dFStiV5YV3S7VuGKwJJNJJpNkJpkkTCaZ/JnNPU68hjTzznOf53fu87zP+bzXlctcl/c5534+5/xyvtzve59nTfghQIAAAQIECBDoSmBNV5/WhyVAgAABAgQIEAgB0CIgQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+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71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACxFstP6AAAgAElEQVSV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTrorAg8ePx1/ee2/8xT33xH+99954MCL+5vnnxxPOPz8ed/75VcZcrZ1mbSAC4BevgL84ejSuPXo0Pn/vvXH0oYdOrL1hDX7pBRes1qXivhdQIKt+BUABsHR5C4ClctqlC3zu6NF43y23xN777ouD99//1/2vW7MmLlq7Nvace268dOvWeIKN+IRN1gYiAP7VUhvW3wduuy0+e/RoHHrU+tuwdm1cdd558fwtW+LLL7wwfe3rsD+BrPoVAAXA0uoRAEvltEsTuO+hh+K37rgjPnjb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AmD9FSAACoD1V5kRCCyAwN777osf37cvDhw7Fvc+9FA8dPKezoqI888+Oy5duzbeuHt3XHX++Qtwt26BQN8CAmD9+RcABcD6q8wIBBZI4PADD8R/vffe+NzRozE8HXzCBRfEjnXrYue6dQt0l26FQN8CAmD9+RcABcD6q8wIBAgQIEBghIAAOAKr8FIBUAAsXDqaESBAgACBOgICYB3XU3sVAAXA+qvMCAQIECBAYISAADgCq/BSAVAALFw6mhEgQIAAgToCAmAdV08AZ3dd+cyIGfv52NVXz3ilywgQIECAAAEBsP4a8ATQE8D6q8wIBAgQIEBghIAAOAKr8FIBUAAsXDqaESBAgACBOgICYB3XU3sVAAXA+qvMCAQIECBAYISAADgCq/BSAVAALFw6mhEgQIAAgToCAmAdV08AZ3f1EsjsVq4kQIAAAQIpAgJgCuOKnXgC6Alg/VVmBAIECBAgMEJAAByBVXipACgAFi4dzQgQIECAQB0BAbCO66m9CoACYP1VZgQCBAgQIDBCQAAcgVV4qQAoABYuHc0IECBAgEAdAQGwjqsngLO7eglkditXEiBAgACBFAEBMIVxxU48AfQEsP4qMwIBAgQIEBghIACOwCq8VAAUAAuXjmYECBAgQKCOgABYx/XUXgVAAbD+KjMCAQIECBAYISAAjsAqvFQAFAALl45mBAgQIECgjoAAWMfVE8DZXb0EMruVKwkQIECAQIqAAJjCuGInngB6Alh/lRmBAAECBAiMEBAAR2AVXioACoCFS0czAgQIECBQR0AArON6aq8CoABYf5UZgQABAgQIjBAQAEdgFV4qAAqAhUtHMwIECBAgUEdAAKzj6gng7K5eApndypUECBAgQCBFQABMYVyxE08APQGsv8qMQIAAAQIERggIgCOwCi8VAAXAwqWjGQECBAgQqCMgANZxPbVXAVAArL/KjECAAAECBEYICIAjsAovFQAFwMKloxkBAgQIEKgjIADWcfUEcHZXL4HMbuVKAgQIECCQIiAApjCu2IkngJ4A1l9lRiBAgAABAiMEBMARWIWXCoACYOHS0YwAAQIECNQREADruJ7aqwAoANZfZUYgQIAAAQIjBATAEViFlwqAAmDh0tGMAAECBAjUERAA67h6Aji7q5dAZrdyJQECBAgQSBEQAFMYV+zEE0BPAOuvMiMQIECAAIERAgLgCKzCSwVAAbBw6WhGgAABAgTqCAiAdVxP7VUAFADrrzIjECBAgACBEQIC4AiswksFQAGwcOloRoAAAQIE6ggIgHVcPQGc3dVLILNbuZIAAQIECKQICIApjCt24gmgJ4D1V5kRCBAgQIDACAEBcARW4aUCoABYuHQ0I0CAAAECdQQEwDqup/YqAAqA9VeZEQgQIECAwAgBAXAEVuGlAqAAWLh0NCNAgAABAnUEBMA6rp4Azu7qJZDZrVxJgAABAgRSBATAFMYVO/EE0BPA+qvMCAQIECBAYISAADgCq/BSAVAALFw6mhEgQIAAgToCAmAd11N7FQAFwAmmuTwAAAzQSURBVPqrzAgECBAgQGCEgAA4AqvwUgFQACxcOpoRIECAAIE6AgJgHVdPAGd39RLI7FauJECAAAECKQICYArjip14AugJYP1VZgQCBAgQIDBCQAAcgVV4qQAoABYuHc0IECBAgEAdAQGwjuupvQqAAmD9VWYEAgQIECAwQkAAHIFVeKkAKAAWLh3NCBAgQIBAHQEBsI6rJ4Czu3oJZHYrVxIgQIAAgRQBATCFccVOPAH0BLD+KjMCAQIECBAYISAAjsAqvFQAFAALl45mBAgQIECgjoAAWMf11F4FQAGw/iozAgECBAgQGCEgAI7AKrxUABQAC5eOZgQIECBAoI6AAFjH1RPA2V29BDK7lSsJECBAgECKgACYwrhiJ54AegJYf5UZgQABAgQIjBAQAEdgFV4qAAqAhUtHMwIECBAgUEdAAKzjemqvAqAAWH+VGYEAAQIECIwQEABHYBVeKgAKgIVLRzMCBAgQIFBHQACs4+oJ4OyuXgKZ3cqVBAgQIEAgRUAATGFcsRNPAD0BrL/KjECAAAECBEYICIAjsAovFQAFwMKloxkBAgQIEKgjIADWcT21VwFQAKy/yoxAgAABAgRGCAiAI7AKLxUABcDCpaMZAQIECBCoIyAA1nH1BHB2Vy+BzG7lSgIECBAgkCIgAKYwrtiJJ4ArG98bEefOOw2/+WVfFuesQT2vo/YECBAgsPwC9x8/Hs/6sz/L+KD3RcR5GR0tYx9Sycqz+vmIuGLeif/lxz8+tq9bN2832hMgQIAAgaUXOHDsWLzk2mszPud1EXFlRkfL2IcAuPKs/kFEfNW8E/9TV14ZV19wwbzdaE+AAAECBJZe4Jp77onXf354/jL3zycj4mlz97KkHQiAK0/sByPiBfPO/Zv37ImnX3TRvN1oT4AAAQIEll7gE3feGT+2b1/G5/xQRHxLRkfL2IcAuPKs/nREfO+8E/9d27fH87Zsmbcb7QkQIECAwNILfPjgwfiFAwcyPufPRMTrMjpaxj4EwJVn9Y0R8RPzTvxTN2yIt11++bzdaE+AAAECBJZe4M3XXx9//IUvZHzON0XET2Z0tIx9CIArz+oLI+L9GRPvRZAMRX0QIECAwDIL7Lvvvnj55z6X9RFfFBEfyOps2foRAFee0adHxO9lTPpLt22LF116aUZX+iBAgAABAksp8PM33xwfOXQo67N9bUR8IquzZetHADzzjA4r8ZIzX7byFTvXrYt3X3WV8wDnhdSeAAECBJZS4Njx4/Gya6+NW++/P+Pz3RkRF2d0tKx9CIBnntn3RMTLz3zZma/wFPDMRq4gQIAAgT4FPnTwYLwn5+WPAXA4xeNb+5Sc7VMLgGd2ek5EfPTMl812xSt37Ijnbt4828WuIkCAAAECHQh86q674i033JD5Sb8tIv51ZofL1pcAeOYZ3RgRt2R+ncw7rrgivvzCC888sisIECBAgMCSCyS/+DFoDV8BtyMi7lhyurk+ngA4G9+vRsQ3z3bpbFd97OqrZ7vQVQQIECBAYIkFnnHNNdmf7tcj4huzO122/gTA2Wb0VRHxrtkunf2q9151Vew599zZG7iSAAECBAgsicCfHjkSb7hu+Lre9J/XRMTPpve6ZB0KgLNN6LaI+MOISD/N+W2XXRZP3Tj8ltkPAQIECBDoQ2A46mU48qXCz96IeMrJP92q0P3ydCkAzj6Xb4iIt89++exXvmL79njO5s2xbo3pmF3NlQQIECCw2gTuP348hrd9f+mW4U/rq/x8X0S8o0rPS9apxDH7hK47+RTwibM3mf3KreecE0/buDGedcklfi08O5srCRAgQGAVCBw4dix+984743fuuCP2HztW644/c/LpX7UBat14i34FwHHqL4uI945rMv7qJ61fH1+5fn1sPuec2DL8s3btiX8/xxPC8ZhaECBAgMBkAsMTvkP33x8HH3ggDt5//4l//5MjR+JTd989xT0MZ/a+b4qBlmEMAXD8LH48Ioavl/FDgAABAgQILIbA8LWtX7cYt7I67kIAHD9Pz42ID49vpgUBAgQIECBQSeB5EfGRSn0vZbcCYNm0Dq+Xf3dZU60IECBAgACBRIHhpY/h5Q8/IwQEwBFYj7rUr4LL7bQkQIAAAQIZAu+PiBdndNRbHwJg+Yxf/PAXTX82IoYzAv0QIECAAAEC0wr8ZUR8RUTcM+2wyzGaADjfPD45Ij49XxdaEyBAgAABAgUCXxIRny9op0lECIDzL4MXRsTwCNoPAQIECBAgMI3A1zz81u9/mmao5RxFAMyZ17dGxFtyutILAQIECBAgsILA2x7+/w37rp85BATAOfAe1fSrHz4f8PfzutMTAQIECBAg8CiBF0XEB6jMLyAAzm94ag9XRsRvR8TjcrvVGwECBAgQ6Fpg+PLgb4iIP+paIfHDC4CJmCe7uiAifjEihv+V4ocAAQIECBCYT2D4lo/hSxgOz9eN1qcKCID11sPbI+IN9brXMwECBAgQWHqBn4uIVy/9p2zwAQXAuujD/2IZFq7vDq7rrHcCBAgQWC6B4anf8K1bvt6t0rwKgJVgH9XtyyLiNRHxxGmGMwoBAgQIEFiVAp+JiHdGxPtW5d2vopsWAKebrHUnQ+AQBC+fblgjESBAgACBhRfYezL4DeHv2MLf7RLcoAA4/SQOXx33/Ih4xsl/zp3+FoxIgAABAgSaC9wbEb8RER8/+ave4U1fPxMJCIATQZ9mmE0Pv9L+rIh4dkQ8MyIuans7RidAgAABAlUFbn/4+3s/ekrwu6vqaDo/rYAAuFiL4+kPHyGzMyJ2nfy/j/53TwsXa77cDQECBAh8scB9EbH/5D83Pca/fwLYYggIgIsxD+6CAAECBAgQIDCZgAA4GbWBCBAgQIAAAQKLISAALsY8uAsCBAgQIECAwGQCAuBk1AYiQIAAAQIECCyGgAC4GPPgLggQIECAAAECkwkIgJNRG4gAAQIECBAgsBgCAuBizIO7IECAAAECBAhMJiAATkZtIAIECBAgQIDAYggIgIsxD+6CAAECBAgQIDCZgAA4GbWBCBAgQIAAAQKLISAALsY8uAsCBAgQIECAwGQCAuBk1AYiQIAAAQIECCyGgAC4GPPgLggQIECAAAECkwkIgJNRG4gAAQIECBAgsBgCAuBizIO7IECAAAECBAhMJiAATkZtIAIECBAgQIDAYggIgIsxD+6CAAECBAgQIDCZgAA4GbWBCBAgQIAAAQKLISAALsY8uAsCBAgQIECAwGQCAuBk1AYiQIAAAQIECCyGgAC4GPPgLggQIECAAAECkwkIgJNRG4gAAQIECBAgsBgCAuBizIO7IECAAAECBAhMJiAATkZtIAIECBAgQIDAYggIgIsxD+6CAAECBAgQIDCZgAA4GbWBCBAgQIAAAQKLISAALsY8uAsCBAgQIECAwGQCAuBk1AYiQIAAAQIECCyGgAC4GPPgLggQIECAAAECkwkIgJNRG4gAAQIECBAgsBgCAuBizIO7IECAAAECBAhMJiAATkZtIAIECBAgQIDAYggIgIsxD+6CAAECBAgQIDCZgAA4GbWBCBAgQIAAAQKLISAALsY8uAsCBAgQIECAwGQCAuBk1AYiQIAAAQIECCyGgAC4GPPgLggQIECAAAECkwkIgJNRG4gAAQIECBAgsBgCAuBizIO7IECAAAECBAhMJiAATkZtIAIECBAgQIDAYggIgIsxD+6CAAECBAgQIDCZgAA4GbWBCBAgQIAAAQKLISAALsY8uAsCBAgQIECAwGQCAuBk1AYiQIAAAQIECCyGgAC4GPPgLggQIECAAAECkwkIgJNRG4gAAQIECBAgsBgCAuBizIO7IECAAAECBAhMJiAATkZtIAIECBAgQIDAYggIgIsxD+6CAAECBAgQIDCZgAA4GbWBCBAgQIAAAQKLISAALsY8uAsCBAgQIECAwGQCAuBk1AYiQIAAAQIECCyGgAC4GPPgLggQIECAAAECkwkIgJNRG4gAAQIECBAgsBgCAuBizIO7IECAAAECBAhMJiAATkZtIAIECBAgQIDAYggIgIsxD+6CAAECBAgQIDCZgAA4GbWBCBAgQIAAAQKLISAALsY8uAsCBAgQIECAwGQCAuBk1AYiQIAAAQIECCyGgAC4GPPgLggQIECAAAECkwkIgJNRG4gAAQIECBAgsBgCAuBizIO7IECAAAECBAhMJiAATkZtIAIECBAgQIDAYggIgIsxD+6CAAECBAgQIDCZgAA4GbWBCBAgQIAAAQKLISAALsY8uAsCBAgQIECAwGQCAuBk1AYiQIAAAQIECCyGgAC4GPPgLggQIECAAAECkwkIgJNRG4gAAQIECBAgsBgCAuBizIO7IECAAAECBAhMJvD/AxLBq4DtIq7iAAAAAElFTkSuQmCC',
             alt: 'Icon'
-          }
-        },
-        {
-          tagName: 'span',
-          attributes: { class: 'label' },
-          content: 'Button'
+          },
+          draggable: false,
+          selectable: true
         }
       ]
     },
@@ -10719,19 +13101,11 @@ model.on('load', () => {
       {
         id: 'selectImage',
         name: 'selectImage',
-        label: 'File icon',
+        label: 'Image',
         type: 'select-icon',
         changeProp: true,
         value:
-          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4='
-      },
-      {
-        id: 'label',
-        name: 'label',
-        label: 'Label',
-        type: 'text',
-        changeProp: true,
-        value: 'Button'
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAKACAYAAAAMzckjAAAAAXNSR0IArs4c6QAAIABJREFUeF7t3Q/YplddH/jfJJPJv5lJJjOZ/5M0kVCpcWVXWJbKKrpbpAVdBEELCApUoQIKCCpagV5WWwW1RanKn61a6IIFWv9dFStiV5YV3S7VuGKwJJNJJpNkJpkkTCaZ/JnNPU68hjTzznOf53fu87zP+bzXlctcl/c5534+5/xyvtzve59nTfghQIAAAQIECBDoSmBNV5/WhyVAgAABAgQIEAgB0CIgQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+LgECBAgQIEBAALQGCBAgQIAAAQKdCQiAnU24j0uAAAECBAgQEACtAQIECBAgQIBAZwICYGcT7uMSIECAAAECBARAa4AAAQIECBAg0JmAANjZhPu4BAgQIECAAAEB0BogQIAAAQIECHQmIAB2NuE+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71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACxFstP6AAAgAElEQVSV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTjkBjgawNRABsPJGG71Igq34FQAGwtIAEwFI57Qg0FsjaQATAxhNp+C4FsupXABQASwtIACyV045AY4GsDUQAbDyRhu9SIKt+BUABsLSABMBSOe0INBbI2kAEwMYTafguBbLqVwAUAEsLSAAsldOOQGOBrA1EAGw8kYbvUiCrfgVAAbC0gATAUjntCDQWyNpABMDGE2n4LgWy6lcAFABLC0gALJXTrorAg8ePx1/ee2/8xT33xH+99954MCL+5vnnxxPOPz8ed/75VcZcrZ1mbSAC4BevgL84ejSuPXo0Pn/vvXH0oYdOrL1hDX7pBRes1qXivhdQIKt+BUABsHR5C4ClctqlC3zu6NF43y23xN777ouD99//1/2vW7MmLlq7Nvace268dOvWeIKN+IRN1gYiAP7VUhvW3wduuy0+e/RoHHrU+tuwdm1cdd558fwtW+LLL7wwfe3rsD+BrPoVAAXA0uoRAEvltEsTuO+hh+K37rgjPnjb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AmD9FSAACoD1V5kRCCyAwN777osf37cvDhw7Fvc+9FA8dPKezoqI888+Oy5duzbeuHt3XHX++Qtwt26BQN8CAmD9+RcABcD6q8wIBBZI4PADD8R/vffe+NzRozE8HXzCBRfEjnXrYue6dQt0l26FQN8CAmD9+RcABcD6q8wIBAgQIEBghIAAOAKr8FIBUAAsXDqaESBAgACBOgICYB3XU3sVAAXA+qvMCAQIECBAYISAADgCq/BSAVAALFw6mhEgQIAAgToCAmAdV08AZ3dd+cyIGfv52NVXz3ilywgQIECAAAEBsP4a8ATQE8D6q8wIBAgQIEBghIAAOAKr8FIBUAAsXDqaESBAgACBOgICYB3XU3sVAAXA+qvMCAQIECBAYISAADgCq/BSAVAALFw6mhEgQIAAgToCAmAdV08AZ3f1EsjsVq4kQIAAAQIpAgJgCuOKnXgC6Alg/VVmBAIECBAgMEJAAByBVXipACgAFi4dzQgQIECAQB0BAbCO66m9CoACYP1VZgQCBAgQIDBCQAAcgVV4qQAoABYuHc0IECBAgEAdAQGwjqsngLO7eglkditXEiBAgACBFAEBMIVxxU48AfQEsP4qMwIBAgQIEBghIACOwCq8VAAUAAuXjmYECBAgQKCOgABYx/XUXgVAAbD+KjMCAQIECBAYISAAjsAqvFQAFAALl45mBAgQIECgjoAAWMfVE8DZXb0EMruVKwkQIECAQIqAAJjCuGInngB6Alh/lRmBAAECBAiMEBAAR2AVXioACoCFS0czAgQIECBQR0AArON6aq8CoABYf5UZgQABAgQIjBAQAEdgFV4qAAqAhUtHMwIECBAgUEdAAKzj6gng7K5eApndypUECBAgQCBFQABMYVyxE08APQGsv8qMQIAAAQIERggIgCOwCi8VAAXAwqWjGQECBAgQqCMgANZxPbVXAVAArL/KjECAAAECBEYICIAjsAovFQAFwMKloxkBAgQIEKgjIADWcfUEcHZXL4HMbuVKAgQIECCQIiAApjCu2IkngJ4A1l9lRiBAgAABAiMEBMARWIWXCoACYOHS0YwAAQIECNQREADruJ7aqwAoANZfZUYgQIAAAQIjBATAEViFlwqAAmDh0tGMAAECBAjUERAA67h6Aji7q5dAZrdyJQECBAgQSBEQAFMYV+zEE0BPAOuvMiMQIECAAIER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'
       },
       {
         id: 'bgColor',
@@ -10742,29 +13116,29 @@ model.on('load', () => {
         value: '#3182ce'
       },
       {
-        id: 'textColor',
-        name: 'textColor',
-        label: 'Text/Icon Color',
+        id: 'borderColor',
+        name: 'borderColor',
+        label: 'Border Color',
         type: 'color',
         changeProp: true,
-        value: '#ffffff'
+        value: 'transparent'
       }
     ],
     styles: `
     .button-icon {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background-color: var(--bg-color, #3182ce);
+      justify-content: center;
+      background-color: var(--bg-color, transparent);
       color: var(--text-color, #ffffff);
-      border: none;
+      border: '20px solid var(--border-color, transparent)';
+      border-color:transparent;
       border-radius: 6px;
-      height: var(--button-height, 40px);
-      padding: 0 16px;
-      font-size: 14px;
-      font-weight: 500;
+      width: 128px;
+      height: 113px;
       cursor: pointer;
       transition: all 0.2s;
+      padding:0;
     }
     .button-icon:hover {
       filter: brightness(1.1);
@@ -10775,16 +13149,9 @@ model.on('load', () => {
     }
     .icon-element {
       display: inline-block;
-      width: var(--image-width, 24px);
-      height: var(--image-height, 24px);
-      min-width: var(--image-min-width, 10px);
-      min-height: var(--image-min-height, 10px);
-      max-width: var(--image-max-width, 40px);
-      max-height: var(--image-max-height, 40px);
+      width: 100%;
+      height: 100%;
       object-fit: contain;
-    }
-    .label {
-      line-height: 1;
     }
   `,
     script: `
@@ -10797,12 +13164,9 @@ model.on('load', () => {
       const buttonEl = model.getEl();
       try {
         const imgEl = buttonEl.querySelector('.icon-element');
-        const labelEl = buttonEl.querySelector('.label');
         const selectImageTrait = model.getTrait('selectImage');
-        const labelTrait = model.getTrait('label');
         const bgColorTrait = model.getTrait('bgColor');
-        const textColorTrait = model.getTrait('textColor');
-        const sizeTrait = model.getTrait('size');
+        const borderColorTrait = model.getTrait('borderColor');
         if (imgEl && selectImageTrait && selectImageTrait.getValue()) {
           const src = selectImageTrait.getValue();
           if (typeof src === 'string' && src.startsWith('data:image')) {
@@ -10812,24 +13176,16 @@ model.on('load', () => {
             console.error('Invalid image source:', src);
           }
         }
-        if (labelEl && labelTrait) {
-          labelEl.textContent = labelTrait.getValue() || 'Button';
-        }
         if (bgColorTrait) {
-          buttonEl.style.setProperty('--bg-color', bgColorTrait.getValue() || '#3182ce');
+          buttonEl.style.setProperty('--bg-color', bgColorTrait.getValue() || 'transparent');
         }
         if (textColorTrait) {
-          buttonEl.style.setProperty('--text-color', textColorTrait.getValue() || '#ffffff');
-        }
-        if (sizeTrait) {
-          buttonEl.style.setProperty('--button-height', \`\${sizeTrait.getValue() || 40}px\`);
+          buttonEl.style.setProperty('--border-color', borderColorTrait.getValue() || 'transparent');
         }
         console.log('Button Icon updated:', {
           src: selectImageTrait?.getValue(),
-          label: labelTrait?.getValue(),
           bgColor: bgColorTrait?.getValue(),
-          textColor: textColorTrait?.getValue(),
-          size: sizeTrait?.getValue()
+          borderColor: borderColorTrait?.getValue()
         });
       } catch (e) {
         console.error('Error updating button icon:', e);
@@ -10855,55 +13211,55 @@ model.on('load', () => {
             {
               id: 'width',
               name: 'Width',
-              property: '--image-width',
+              property: 'width',
               type: 'number',
-              units: ['px'],
-              default: '24',
+              units: ['px', '%', 'vw'],
+              default: '100%',
               selector: '.icon-element'
             },
             {
               id: 'height',
               name: 'Height',
-              property: '--image-height',
+              property: 'height',
               type: 'number',
-              units: ['px'],
-              default: '24',
+              units: ['px', '%', 'vh'],
+              default: '100%',
               selector: '.icon-element'
             },
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: '--image-min-width',
+              property: 'min-width',
               type: 'number',
-              units: ['px'],
+              units: ['px', '%', 'vh'],
               default: '10',
               selector: '.icon-element'
             },
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: '--image-min-height',
+              property: 'min-height',
               type: 'number',
-              units: ['px'],
+              units: ['px', '%', 'vh'],
               default: '10',
               selector: '.icon-element'
             },
             {
               id: 'max-width',
               name: 'Max-Width',
-              property: '--image-max-width',
+              property: 'max-width',
               type: 'number',
-              units: ['px'],
-              default: '40',
+              units: ['px', '%', 'vh'],
+              default: '128',
               selector: '.icon-element'
             },
             {
               id: 'max-height',
               name: 'Max-Height',
-              property: '--image-max-height',
+              property: 'max-height',
               type: 'number',
-              units: ['px'],
-              default: '40',
+              units: ['px', '%', 'vh'],
+              default: '113',
               selector: '.icon-element'
             }
           ]
@@ -10914,7 +13270,7 @@ model.on('load', () => {
   {
     id: 'iframe',
     type: 'iframe',
-    label: 'iFrame',
+    label: 'Iframe',
     category: 'Media',
     content: {
       tagName: 'iframe',
@@ -10922,13 +13278,9 @@ model.on('load', () => {
         class: 'iframe-content',
         src: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
         frameborder: '0',
-        allowfullscreen: 'true'
+        allowfullscreen: true
       }
     },
-    block: true,
-    icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M16.0006 6.9997C18.2101 6.9997 20.0013 8.7909 20.0013 11.0003C20.0013 12.0154 19.6232 12.9422 19.0003 13.6475L19.0002 18.2484C19.0002 18.8192 18.3957 19.1678 17.9101 18.9173L17.8206 18.8632L16.0003 17.5909L14.1806 18.8632C13.7127 19.1901 13.0807 18.8943 13.008 18.3527L13.0011 18.2484L13.0001 13.6465C12.3777 12.9413 12 12.0149 12 11.0003C12 8.7909 13.7911 6.9997 16.0006 6.9997ZM17.4994 14.7108C17.0365 14.8979 16.5306 15.001 16.0006 15.001C15.4699 15.001 14.9633 14.8976 14.4999 14.71L14.5003 16.8089L15.5711 16.0618C15.7968 15.9041 16.0878 15.8844 16.3298 16.0027L16.4302 16.0618L17.4993 16.8089L17.4994 14.7108ZM17.25 0.00390625C18.7125 0.00390625 19.9084 1.14561 19.995 2.58638L20 2.75391L20.0014 7.9998C19.5971 7.4616 19.0867 7.0076 18.5013 6.66887L18.5 2.75391C18.5 2.1067 18.0081 1.57437 17.3778 1.51036L17.25 1.50391H2.75C2.10279 1.50391 1.57047 1.99578 1.50645 2.6261L1.5 2.75391V12.2539C1.5 12.9011 1.99187 13.4334 2.62219 13.4975L2.75 13.5039L11.6716 13.5051L11.7955 13.7076L11.9291 13.9043L12 13.9977L11.999 15.0039H2.75C1.28747 15.0039 0.0915999 13.8622 0.0050199 12.4214L0 12.2539V2.75391C0 1.29137 1.1417 0.0954961 2.58248 0.00891614L2.75 0.00390625H17.25ZM16.0006 8.4997C14.6196 8.4997 13.5 9.6193 13.5 11.0003C13.5 12.3814 14.6196 13.501 16.0006 13.501C17.3817 13.501 18.5013 12.3814 18.5013 11.0003C18.5013 9.6193 17.3817 8.4997 16.0006 8.4997ZM9.25 9.4997C9.6642 9.4997 10 9.8355 10 10.2497C10 10.6294 9.7178 10.9432 9.3518 10.9929L9.25 10.9997H4.75C4.33579 10.9997 4 10.6639 4 10.2497C4 9.87 4.28215 9.5562 4.64823 9.5065L4.75 9.4997H9.25ZM15.25 3.9997C15.6642 3.9997 16 4.33549 16 4.7497C16 5.1294 15.7178 5.44319 15.3518 5.49286L15.25 5.4997H4.75C4.33579 5.4997 4 5.16392 4 4.7497C4 4.37001 4.28215 4.05621 4.64823 4.00655L4.75 3.9997H15.25Z" fill="white"/>
-</svg>`,
     traits: [
       {
         id: 'src',
@@ -10940,17 +13292,21 @@ model.on('load', () => {
         placeholder: 'Enter iframe URL'
       }
     ],
+    block: true,
+    icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M16.0006 6.9997C18.2101 6.9997 20.0013 8.7909 20.0013 11.0003C20.0013 12.0154 19.6232 12.9422 19.0003 13.6475L19.0002 18.2484C19.0002 18.8192 18.3957 19.1678 17.9101 18.9173L17.8206 18.8632L16.0003 17.5909L14.1806 18.8632C13.7127 19.1901 13.0807 18.8943 13.008 18.3527L13.0011 18.2484L13.0001 13.6465C12.3777 12.9413 12 12.0149 12 11.0003C12 8.7909 13.7911 6.9997 16.0006 6.9997ZM17.4994 14.7108C17.0365 14.8979 16.5306 15.001 16.0006 15.001C15.4699 15.001 14.9633 14.8976 14.4999 14.71L14.5003 16.8089L15.5711 16.0618C15.7968 15.9041 16.0878 15.8844 16.3298 16.0027L16.4302 16.0618L17.4993 16.8089L17.4994 14.7108ZM17.25 0.00390625C18.7125 0.00390625 19.9084 1.14561 19.995 2.58638L20 2.75391L20.0014 7.9998C19.5971 7.4616 19.0867 7.0076 18.5013 6.66887L18.5 2.75391C18.5 2.1067 18.0081 1.57437 17.3778 1.51036L17.25 1.50391H2.75C2.10279 1.50391 1.57047 1.99578 1.50645 2.6261L1.5 2.75391V12.2539C1.5 12.9011 1.99187 13.4334 2.62219 13.4975L2.75 13.5039L11.6716 13.5051L11.7955 13.7076L11.9291 13.9043L12 13.9977L11.999 15.0039H2.75C1.28747 15.0039 0.0915999 13.8622 0.0050199 12.4214L0 12.2539V2.75391C0 1.29137 1.1417 0.0954961 2.58248 0.00891614L2.75 0.00390625H17.25ZM16.0006 8.4997C14.6196 8.4997 13.5 9.6193 13.5 11.0003C13.5 12.3814 14.6196 13.501 16.0006 13.501C17.3817 13.501 18.5013 12.3814 18.5013 11.0003C18.5013 9.6193 17.3817 8.4997 16.0006 8.4997ZM9.25 9.4997C9.6642 9.4997 10 9.8355 10 10.2497C10 10.6294 9.7178 10.9432 9.3518 10.9929L9.25 10.9997H4.75C4.33579 10.9997 4 10.6639 4 10.2497C4 9.87 4.28215 9.5562 4.64823 9.5065L4.75 9.4997H9.25ZM15.25 3.9997C15.6642 3.9997 16 4.33549 16 4.7497C16 5.1294 15.7178 5.44319 15.3518 5.49286L15.25 5.4997H4.75C4.33579 5.4997 4 5.16392 4 4.7497C4 4.37001 4.28215 4.05621 4.64823 4.00655L4.75 3.9997H15.25Z" fill="white"/>
+</svg>`,
     styles: `
     .iframe-content {
-      width: var(--iframe-width, 100%);
-      height: var(--iframe-height, 400px);
-      min-width: var(--iframe-min-width, auto);
-      min-height: var(--iframe-min-height, auto);
-      max-width: var(--iframe-max-width, none);
-      max-height: var(--iframe-max-height, none);
+      width: var(--width, 100%);
+      height: var(--height, 400px);
+      min-width: var(--min-width, auto);
+      min-height: var(--min-height, auto);
+      max-width: var(--max-width, none);
+      max-height: var(--max-height, none);
       background: #FFFFFF26;
-      border: var(--iframe-border-width, 2px) solid var(--iframe-border-color, #e2e8f0);
-      border-radius: var(--iframe-border-radius, 4px);
+      border: var(--border-width, 2px) solid var(--border-color, #e2e8f0);
+      border-radius: var(--border-radius, 4px);
       transition: all 0.2s;
       display: block;
       margin: 0 auto;
@@ -10958,44 +13314,52 @@ model.on('load', () => {
   `,
     script: `
     function updateIframe(model) {
-      console.log('updateIframe called:', model ? model.changed : 'no model');
-      if (!model || !model.getEl()) {
-        console.error('No model or iframe element');
-        return;
-      }
-      const iframeEl = model.getEl();
-      const srcTrait = model.getTrait('src');
-      try {
-        const src = srcTrait && srcTrait.getValue() ? srcTrait.getValue() : 'https://www.youtube.com/embed/dQw4w9WgXcQ';
-        console.log('Updating iframe src:', src);
-        iframeEl.src = src;
-        console.log('Iframe updated successfully:', { src });
-      } catch (e) {
-        console.error('Error updating iframe:', e);
-        iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
-      }
-    }
-    try {
-      if (model && model.getEl()) {
-        console.log('Initializing iframe component');
-        updateIframe(model);
-      } else {
-        console.error('Model or element not available during initialization');
-      }
-    } catch (e) {
-      console.error('Error during iframe initialization:', e);
-    }
-    try {
-      model.on('change', () => {
-        console.log('Model changed:', model.changed);
-        if (model.changed && model.changed.src !== undefined) {
-          updateIframe(model);
-        }
-      });
-    } catch (e) {
-      console.error('Error setting up model change listener:', e);
-    }
-  `,
+  console.log('updateIframe called');
+  if (!model || !model.getEl()) {
+    console.error('No model or iframe element');
+    return;
+  }
+  const iframeEl = model.getEl();
+  const srcTrait = model.getTrait('src');
+  let src = srcTrait && srcTrait.getValue() ? srcTrait.getValue() : 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+  console.log('Trait src value:', src);
+  if (!src || typeof src !== 'string' || src.trim() === '') {
+    console.error('Invalid or empty src value:', src);
+    iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+    console.log('Set fallback iframe src:', iframeEl.src);
+    return;
+  }
+  try {
+    new URL(src);
+    src = src + (src.includes('?') ? '&' : '?') + 't=' + new Date().getTime();
+    console.log('Updating iframe src to:', src);
+    iframeEl.src = src;
+    console.log('Iframe src updated:', iframeEl.src);
+  } catch (e) {
+    console.error('Invalid URL or error updating iframe:', e);
+    iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+    console.log('Set fallback iframe src:', iframeEl.src);
+  }
+}
+
+if (typeof model === 'undefined' || !model) {
+  console.error('Model or element not available during initialization');
+} else if (model.getEl()) {
+  console.log('Initializing iframe component');
+  updateIframe(model);
+} else {
+  console.error('Iframe element not available during initialization');
+}
+
+if (typeof model === 'undefined' || !model) {
+  console.error('Model not available for trait change listener');
+} else {
+  model.on('change:src', () => {
+    console.log('Trait src changed:', model.changed);
+    updateIframe(model);
+  });
+}
+    `,
     styleConfig: {
       sectors: [
         {
@@ -11006,7 +13370,7 @@ model.on('load', () => {
             {
               id: 'width',
               name: 'Width',
-              property: '--iframe-width',
+              property: 'width',
               type: 'number',
               units: ['px', '%'],
               default: '100%',
@@ -11015,7 +13379,7 @@ model.on('load', () => {
             {
               id: 'height',
               name: 'Height',
-              property: '--iframe-height',
+              property: 'height',
               type: 'number',
               units: ['px'],
               default: 400,
@@ -11024,7 +13388,7 @@ model.on('load', () => {
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: '--iframe-min-width',
+              property: 'min-width',
               type: 'number',
               units: ['px', '%'],
               default: 'auto',
@@ -11033,7 +13397,7 @@ model.on('load', () => {
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: '--iframe-min-height',
+              property: 'min-height',
               type: 'number',
               units: ['px'],
               default: 'auto',
@@ -11042,7 +13406,7 @@ model.on('load', () => {
             {
               id: 'max-width',
               name: 'Max-Width',
-              property: '--iframe-max-width',
+              property: 'max-width',
               type: 'number',
               units: ['px', '%'],
               default: 'none',
@@ -11051,7 +13415,7 @@ model.on('load', () => {
             {
               id: 'max-height',
               name: 'Max-Height',
-              property: '--iframe-max-height',
+              property: 'max-height',
               type: 'number',
               units: ['px'],
               default: 'none',
@@ -11066,82 +13430,62 @@ model.on('load', () => {
     id: 'drag-element',
     type: 'drag-element',
     label: 'Drag Element',
-    category: 'Interactive',
+    category: 'Basic',
     content: {
       tagName: 'div',
-      attributes: { class: 'drag-element-wrapper' },
+      attributes: { class: 'drag-element', draggable: 'true' },
       components: [
         {
-          tagName: 'div',
-          attributes: { class: 'drag-element', draggable: 'true' },
-          content: 'Drag Me'
+          tagName: 'img',
+          attributes: {
+            class: 'icon-element',
+            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
+            alt: 'Drag Icon'
+          },
+          draggable: false
         }
       ]
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M14 6H16V8H21C21.2652 8 21.5196 8.10536 21.7071 8.29289C21.8946 8.48043 22 8.73478 22 9V16.5L16 13L16.036 21.062L18.259 18.912L20.041 22H9C8.73478 22 8.48043 21.8946 8.29289 21.7071C8.10536 21.5196 8 21.2652 8 21V16H6V14H8V9C8 8.73478 8.10536 8.48043 8.29289 8.29289C8.48043 8.10536 8.73478 8 9 8H14V6ZM22 17.338V21C22.0001 21.1042 21.9839 21.2078 21.952 21.307L19.992 17.913L22 17.338ZM4 14V16H2V14H4ZM4 10V12H2V10H4ZM4 6V8H2V6H4ZM4 2V4H2V2H4ZM8 2V4H6V2H8ZM12 2V4H10V2H12ZM16 2V4H14V2H16Z" fill="white"/>
-</svg>
-`,
+  <path d="M14 6H16V8H21C21.2652 8 21.5196 8.10536 21.7071 8.29289C21.8946 8.48043 22 8.73478 22 9V16.5L16 13L16.036 21.062L18.259 18.912L20.041 22H9C8.73478 22 8.48043 21.8946 8.29289 21.7071C8.10536 21.5196 8 21.2652 8 21V16H6V14H8V9C8 8.73478 8.10536 8.48043 8.29289 8.29289C8.48043 8.10536 8.73478 8 9 8H14V6ZM22 17.338V21C22.0001 21.1042 21.9839 21.2078 21.952 21.307L19.992 17.913L22 17.338ZM4 14V16H2V14H4ZM4 10V12H2V10H4ZM4 6V8H2V6H4ZM4 2V4H2V2H4ZM8 2V4H6V2H8ZM12 2V4H10V2H12ZM16 2V4H14V2H16Z" fill="white"/>
+  </svg>
+  `,
     traits: [
       {
-        id: 'content',
-        name: 'content',
-        label: 'Content',
-        type: 'text',
+        id: 'selectImage',
+        name: 'selectImage',
+        label: 'Dragging Element',
+        type: 'select-icon',
         changeProp: true,
-        value: 'Drag Me'
-      },
-      {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
-        changeProp: true,
-        value: '#e2e8f0'
-      },
-      {
-        id: 'size',
-        name: 'size',
-        label: 'Size (px)',
-        type: 'number',
-        changeProp: true,
-        min: 50,
-        value: 100
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#3182ce'
+        value:
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIyNSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48L3N2Zz4='
       }
     ],
     styles: `
-    .drag-element-wrapper {
-      max-width: 300px;
-      padding: 16px;
-      background-color: #f7fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 4px;
-      text-align: center;
-    }
     .drag-element {
-      background-color: var(--bg-color, #e2e8f0);
-      border: 2px solid var(--border-color, #3182ce);
-      border-radius: 4px;
-      width: var(--size, 100px);
-      height: var(--size, 100px);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 128px;
+      height: 113px;
       cursor: move;
       transition: all 0.2s;
-      user-select: none;
     }
-    .drag-element:hover {
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    .drag-element.dragging {
+      opacity: 0.5;
+    }
+    .drag-element.drag-ghost {
+      transform: scale(1.1);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+      background-color: #f0f0f0;
+    }
+    .icon-element {
+      display: inline-block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
   `,
     script: `
@@ -11151,37 +13495,59 @@ model.on('load', () => {
         console.error('No model or wrapper element');
         return;
       }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
+      const dragEl = model.getEl();
       try {
-        const dragEl = wrapper.querySelector('.drag-element');
-        if (dragEl) {
-          const content = traits.find(t => t.getName() === 'content')?.getValue() || 'Drag Me';
-          const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#e2e8f0';
-          const size = traits.find(t => t.getName() === 'size')?.getValue() || 100;
-          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#3182ce';
-          dragEl.textContent = content;
-          dragEl.style.setProperty('--bg-color', bgColor);
-          dragEl.style.setProperty('--size', \`\${size}px\`);
-          dragEl.style.setProperty('--border-color', borderColor);
-          dragEl.setAttribute('draggable', 'true');
-          dragEl.addEventListener('dragstart', (e) => {
-            e.dataTransfer.setData('text/plain', model.cid);
-            console.log('Drag started:', model.cid);
-          });
-          console.log('Drag Element updated:', { content, bgColor, size, borderColor });
-        } else {
-          console.error('No .drag-element found');
+        const imgEl = dragEl.querySelector('.icon-element');
+        const selectImageTrait = model.getTrait('selectImage');
+        if (imgEl && selectImageTrait && selectImageTrait.getValue()) {
+          const src = selectImageTrait.getValue();
+          if (typeof src === 'string' && src.startsWith('data:image')) {
+            imgEl.src = src;
+            console.log('Image updated with data URL:', src);
+          } else {
+            console.error('Invalid image source:', src);
+          }
         }
+        console.log('Drag Element updated:', {
+          src: selectImageTrait?.getValue()
+        });
       } catch (e) {
         console.error('Error updating drag element:', e);
       }
     }
+
+    function handleDragStart(event, model) {
+      const dragEl = model.getEl();
+      dragEl.classList.add('dragging');
+
+      const ghostEl = dragEl.cloneNode(true);
+      ghostEl.classList.add('drag-ghost');
+      ghostEl.style.position = 'absolute';
+      ghostEl.style.top = '-9999px';
+      document.body.appendChild(ghostEl);
+
+      event.dataTransfer.setDragImage(ghostEl, 64, 56.5);
+      event.dataTransfer.setData('text/plain', model.getId());
+
+      setTimeout(() => {
+        document.body.removeChild(ghostEl);
+      }, 0);
+    }
+
+    function handleDragEnd(event, model) {
+      const dragEl = model.getEl();
+      dragEl.classList.remove('dragging');
+    }
+
     if (model && model.getEl()) {
       updateDragElement(model);
+      const dragEl = model.getEl();
+      dragEl.addEventListener('dragstart', (event) => handleDragStart(event, model));
+      dragEl.addEventListener('dragend', (event) => handleDragEnd(event, model));
     } else {
       console.error('Model or element not available');
     }
+
     model.on('change', () => {
       console.log('Model changed:', model.changed);
       updateDragElement(model);
@@ -11193,144 +13559,91 @@ model.on('load', () => {
     id: 'drag-area',
     type: 'drag-area',
     label: 'Drag Area',
-    category: 'Interactive',
+    category: 'Basic',
     content: {
       tagName: 'div',
-      attributes: { class: 'drag-area-wrapper' },
-      components: [
-        {
-          tagName: 'div',
-          attributes: { class: 'drag-area' },
-          content: 'Drop Here'
-        }
-      ]
+      attributes: { class: 'drag-area', droppable: 'true' },
+      components: []
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M16.0275 12.8199L24 17.5539L20.5964 18.5446L23.0292 22.8346L21.0464 24L18.6136 19.7112L16.0687 22.2169L16.0275 12.8199ZM13.7378 2.33089H16.0275V6.99267H21.7516C22.0552 6.99267 22.3464 7.11545 22.5611 7.33402C22.7758 7.55258 22.8964 7.84902 22.8964 8.15811V12.8199H20.6068V9.32356H9.15856V20.978H13.7378V23.3089H8.01374C7.71011 23.3089 7.41892 23.1861 7.20423 22.9675C6.98953 22.749 6.86892 22.4525 6.86892 22.1434V16.3162H4.57928V13.9853L5.60962 11.8875L6.86892 8.15811C6.86892 7.84902 6.98953 7.55258 7.20423 7.33402C7.41892 7.11545 13.4342 2.33089 13.7378 2.33089ZM4.57928 13.9853V16.3162H0V13.9853H4.57928ZM6.86892 9.32356L4.57928 13.9853H0V9.32356H6.86892ZM2.28964 2.33089H13.7378L6.86892 9.32356H0V2.33089H2.28964ZM4.57928 0V2.33089H0V0H4.57928ZM9.15856 0V2.33089H4.57928V0H9.15856ZM13.7378 0V2.33089H9.15856V0H13.7378ZM16.0275 0V2.33089H13.7378V0H16.0275Z" fill="white"/>
-</svg>
-`,
-    traits: [
-      {
-        id: 'width',
-        name: 'width',
-        label: 'Width (px)',
-        type: 'number',
-        changeProp: true,
-        min: 200,
-        value: 400
-      },
-      {
-        id: 'height',
-        name: 'height',
-        label: 'Height (px)',
-        type: 'number',
-        changeProp: true,
-        min: 200,
-        value: 300
-      },
-      {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
-        changeProp: true,
-        value: '#f7fafc'
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#d1d5db'
-      }
-    ],
+  <path d="M16.0275 12.8199L24 17.5539L20.5964 18.5446L23.0292 22.8346L21.0464 24L18.6136 19.7112L16.0687 22.2169L16.0275 12.8199ZM13.7378 2.33089H16.0275V6.99267H21.7516C22.0552 6.99267 22.3464 7.11545 22.5611 7.33402C22.7758 7.55258 22.8964 7.84902 22.8964 8.15811V12.8199H20.6068V9.32356H9.15856V20.978H13.7378V23.3089H8.01374C7.71011 23.3089 7.41892 23.1861 7.20423 22.9675C6.98953 22.749 6.86892 22.4525 6.86892 22.1434V16.3162H4.57928V13.9853L5.60962 11.8875L6.86892 8.15811C6.86892 7.84902 6.98953 7.55258 7.20423 7.33402C7.41892 7.11545 13.4342 2.33089 13.7378 2.33089ZM4.57928 13.9853V16.3162H0V13.9853H4.57928ZM6.86892 9.32356L4.57928 13.9853H0V9.32356H6.86892ZM2.28964 2.33089H13.7378L6.86892 9.32356H0V2.33089H2.28964ZM4.57928 0V2.33089H0V0H4.57928ZM9.15856 0V2.33089H4.57928V0H9.15856ZM13.7378 0V2.33089H9.15856V0H13.7378ZM16.0275 0V2.33089H13.7378V0H16.0275Z" fill="white"/>
+  </svg>
+  `,
+    traits: [],
     styles: `
-    .drag-area-wrapper {
-      max-width: 600px;
-      padding: 16px;
-      background-color: #f7fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 4px;
-      text-align: center;
-    }
     .drag-area {
-      width: var(--area-width, 400px);
-      height: var(--area-height, 300px);
-      background-color: var(--bg-color, #f7fafc);
-      border: 2px dashed var(--border-color, #d1d5db);
+      width: 100%;
+      height: 100%;
+      min-height: 200px;
+      background-color: transparent;
+      border: 2px solid #e0e0e0;
       border-radius: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: all 0.2s;
-      position: relative;
     }
     .drag-area.drag-over {
-      background-color: #edf2f7;
-      border-color: #3182ce;
+      border: 2px dashed #3182ce;
+      background-color: rgba(49, 130, 206, 0.1);
     }
   `,
     script: `
-    function updateDragArea(model) {
-      console.log('updateDragArea called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
-        return;
-      }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
-      try {
-        const areaEl = wrapper.querySelector('.drag-area');
-        if (areaEl) {
-          const width = traits.find(t => t.getName() === 'width')?.getValue() || 400;
-          const height = traits.find(t => t.getName() === 'height')?.getValue() || 300;
-          const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#f7fafc';
-          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#d1d5db';
-          areaEl.style.setProperty('--area-width', \`\${width}px\`);
-          areaEl.style.setProperty('--area-height', \`\${height}px\`);
-          areaEl.style.setProperty('--bg-color', bgColor);
-          areaEl.style.setProperty('--border-color', borderColor);
-          areaEl.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            areaEl.classList.add('drag-over');
-            console.log('Drag over');
-          });
-          areaEl.addEventListener('dragleave', () => {
-            areaEl.classList.remove('drag-over');
-            console.log('Drag leave');
-          });
-          areaEl.addEventListener('drop', (e) => {
-            e.preventDefault();
-            areaEl.classList.remove('drag-over');
-            const elementId = e.dataTransfer.getData('text/plain');
-            console.log('Dropped element ID:', elementId);
-            const element = document.querySelector(\'[data-gjs-cid="\${elementId}"]\');
-            if (element && !areaEl.contains(element)) {
-              areaEl.appendChild(element);
-              console.log('Element appended to drag area');
+    function handleDragOver(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.target.classList.add('drag-over');
+    }
+
+    function handleDragEnter(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.target.classList.add('drag-over');
+    }
+
+    function handleDragLeave(event) {
+      event.target.classList.remove('drag-over');
+    }
+
+    function handleDrop(event, model) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.target.classList.remove('drag-over');
+      
+      const componentId = event.dataTransfer.getData('text/plain');
+      console.log('Dropped component ID:', componentId);
+      
+      // Предполагается, что редактор (например, GrapesJS) обрабатывает добавление компонента
+      if (model && componentId) {
+        try {
+          const editor = model.getEditor && model.getEditor();
+          if (editor) {
+            const component = editor.Components.getById(componentId);
+            if (component) {
+              model.append(component.clone());
+              console.log('Component added to drag area:', componentId);
             } else {
-              console.warn('Element not found or already in area');
+              console.error('Component not found:', componentId);
             }
-          });
-          console.log('Drag Area updated:', { width, height, bgColor, borderColor });
-        } else {
-          console.error('No .drag-area found');
+          } else {
+            console.error('Editor not available');
+          }
+        } catch (e) {
+          console.error('Error adding component:', e);
         }
-      } catch (e) {
-        console.error('Error updating drag area:', e);
       }
     }
+
     if (model && model.getEl()) {
-      updateDragArea(model);
+      const dragAreaEl = model.getEl();
+      dragAreaEl.addEventListener('dragover', handleDragOver);
+      dragAreaEl.addEventListener('dragenter', handleDragEnter);
+      dragAreaEl.addEventListener('dragleave', handleDragLeave);
+      dragAreaEl.addEventListener('drop', (event) => handleDrop(event, model));
     } else {
       console.error('Model or element not available');
     }
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateDragArea(model);
-    });
   `,
     styleConfig: { sectors: [] }
   },
@@ -11338,135 +13651,590 @@ model.on('load', () => {
     id: 'news',
     type: 'news',
     label: 'News',
-    category: 'Content',
+    category: 'Interactive',
     content: {
       tagName: 'div',
       attributes: { class: 'news-wrapper' },
       components: [
         {
-          tagName: 'h3',
-          attributes: { class: 'news-title' },
-          content: 'Breaking News'
+          tagName: 'h2',
+          attributes: { class: 'news-header' },
+          content: 'Scrollable medium',
+          droppable: false,
+          draggable: false,
+          selectable: true,
+          hidden: true
         },
         {
-          tagName: 'img',
-          attributes: {
-            class: 'news-image',
-            src: 'https://via.placeholder.com/600x200'
-          }
-        },
-        {
-          tagName: 'p',
+          tagName: 'div',
           attributes: { class: 'news-content' },
-          content: 'This is a sample news article.'
+          components: [
+            ...Array(6)
+              .fill()
+              .map((_, i) => ({
+                type: 'news-item',
+                attributes: { class: 'news-item', 'data-item-index': `${i}` },
+                components: [
+                  {
+                    tagName: 'img',
+                    attributes: {
+                      src: 'https://via.placeholder.com/150',
+                      alt: `News ${i + 1}`
+                    },
+                    droppable: true,
+                    draggable: false
+                  },
+                  {
+                    tagName: 'h3',
+                    content: `News ${i + 1}`,
+                    droppable: true,
+                    draggable: false
+                  },
+                  {
+                    tagName: 'p',
+                    content: 'Description',
+                    droppable: true,
+                    draggable: false
+                  }
+                ]
+              }))
+          ],
+          droppable: false,
+          draggable: false,
+          selectable: true
         }
       ]
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M21.2727 24H2.72727C2.00396 24 1.31026 23.7252 0.7988 23.2359C0.287337 22.7467 0 22.0832 0 21.3913V0.521739C0 0.383365 0.0574673 0.250659 0.15976 0.152814C0.262052 0.0549688 0.400791 0 0.545455 0H19.0909C19.2356 0 19.3743 0.0549688 19.4766 0.152814C19.5789 0.250659 19.6364 0.383365 19.6364 0.521739V7.82609H23.4545C23.5992 7.82609 23.7379 7.88106 23.8402 7.9789C23.9425 8.07675 24 8.20945 24 8.34783V21.3913C24 22.0832 23.7127 22.7467 23.2012 23.2359C22.6897 23.7252 21.996 24 21.2727 24ZM18.5455 21.3913V1.04348H1.09091V21.3913C1.09091 21.8064 1.26331 22.2045 1.57019 22.4981C1.87707 22.7916 2.29328 22.9565 2.72727 22.9565H19.1029C18.7432 22.5071 18.5474 21.9573 18.5455 21.3913ZM22.9091 8.86957H19.6364V21.3913C19.6364 21.8064 19.8088 22.2045 20.1156 22.4981C20.4225 22.7916 20.8387 22.9565 21.2727 22.9565C21.7067 22.9565 22.1229 22.7916 22.4298 22.4981C22.7367 22.2045 22.9091 21.8064 22.9091 21.3913V8.86957ZM2.72727 20.3478C2.72727 20.2095 2.78474 20.0767 2.88703 19.9789C2.98933 19.8811 3.12806 19.8261 3.27273 19.8261H8.18182C8.32648 19.8261 8.46522 19.8811 8.56751 19.9789C8.66981 20.0767 8.72727 20.2095 8.72727 20.3478C8.72727 20.4862 8.66981 20.6189 8.56751 20.7168C8.46522 20.8146 8.32648 20.8696 8.18182 20.8696H3.27273C3.12806 20.8696 2.98933 20.8146 2.88703 20.7168C2.78474 20.6189 2.72727 20.4862 2.72727 20.3478ZM5.27236 11.8513C5.2235 11.9011 5.16467 11.941 5.09937 11.9686C5.03407 11.9962 4.96364 12.011 4.89225 12.0121C4.82086 12.0132 4.74998 12.0005 4.6838 11.9749C4.61763 11.9492 4.55751 11.9111 4.50703 11.8628C4.45654 11.8146 4.41671 11.7571 4.38991 11.6938C4.36311 11.6305 4.34988 11.5627 4.35101 11.4944C4.35213 11.4261 4.36759 11.3587 4.39646 11.2963C4.42534 11.2338 4.46704 11.1775 4.51909 11.1308L7.74 8.04991C7.75471 8.0235 7.77206 7.99851 7.79182 7.9753C7.8976 7.88071 8.03701 7.82809 8.18182 7.82809C8.32663 7.82809 8.46603 7.88071 8.57182 7.9753C8.59139 7.99864 8.60873 8.02361 8.62364 8.04991L10.9091 10.236L12.1036 9.09339C12.1183 9.06698 12.1357 9.04199 12.1555 9.01878C12.2074 8.95721 12.2745 8.9089 12.3507 8.87816C12.4269 8.84741 12.5099 8.83519 12.5923 8.84258C12.6747 8.84997 12.7538 8.87673 12.8227 8.9205C12.8917 8.96426 12.9482 9.02366 12.9873 9.09339L15.1173 11.1308C15.1693 11.1775 15.211 11.2338 15.2399 11.2963C15.2688 11.3587 15.2842 11.4261 15.2854 11.4944C15.2865 11.5627 15.2733 11.6305 15.2465 11.6938C15.2196 11.7571 15.1798 11.8146 15.1293 11.8628C15.0789 11.9111 15.0187 11.9492 14.9526 11.9749C14.8864 12.0005 14.8155 12.0132 14.7441 12.0121C14.6727 12.011 14.6023 11.9962 14.537 11.9686C14.4717 11.941 14.4129 11.9011 14.364 11.8513L12.5455 10.1118L11.6624 10.9565L11.8445 11.1308C11.8966 11.1775 11.9383 11.2338 11.9672 11.2963C11.996 11.3587 12.0115 11.4261 12.0126 11.4944C12.0138 11.5627 12.0005 11.6305 11.9737 11.6938C11.9469 11.7571 11.9071 11.8146 11.8566 11.8628C11.8061 11.9111 11.746 11.9492 11.6798 11.9749C11.6137 12.0005 11.5428 12.0132 11.4714 12.0121C11.4 12.011 11.3296 11.9962 11.2643 11.9686C11.199 11.941 11.1401 11.9011 11.0913 11.8513L8.18182 9.06835L5.27236 11.8513ZM11.4545 14.6087H16.3636C16.5083 14.6087 16.647 14.6637 16.7493 14.7615C16.8516 14.8594 16.9091 14.9921 16.9091 15.1304C16.9091 15.2688 16.8516 15.4015 16.7493 15.4994C16.647 15.5972 16.5083 15.6522 16.3636 15.6522H11.4545C11.3099 15.6522 11.1711 15.5972 11.0689 15.4994C10.9666 15.4015 10.9091 15.2688 10.9091 15.1304C10.9091 14.9921 10.9666 14.8594 11.0689 14.7615C11.1711 14.6637 11.3099 14.6087 11.4545 14.6087ZM11.4545 17.2174H16.3636C16.5083 17.2174 16.647 17.2724 16.7493 17.3702C16.8516 17.4681 16.9091 17.6008 16.9091 17.7391C16.9091 17.8775 16.8516 18.0102 16.7493 18.1081C16.647 18.2059 16.5083 18.2609 16.3636 18.2609H11.4545C11.3099 18.2609 11.1711 18.2059 11.0689 18.1081C10.9666 18.0102 10.9091 17.8775 10.9091 17.7391C10.9091 17.6008 10.9666 17.4681 11.0689 17.3702C11.1711 17.2724 11.3099 17.2174 11.4545 17.2174ZM11.4545 19.8261H16.3636C16.5083 19.8261 16.647 19.8811 16.7493 19.9789C16.8516 20.0767 16.9091 20.2095 16.9091 20.3478C16.9091 20.4862 16.8516 20.6189 16.7493 20.7168C16.647 20.8146 16.5083 20.8696 16.3636 20.8696H11.4545C11.3099 20.8696 11.1711 20.8146 11.0689 20.7168C10.9666 20.6189 10.9091 20.4862 10.9091 20.3478C10.9091 20.2095 10.9666 20.0767 11.0689 19.9789C11.1711 19.8811 11.3099 19.8261 11.4545 19.8261ZM12 7.56522C12 7.72 11.952 7.87131 11.8621 8.00001C11.7722 8.12871 11.6444 8.22902 11.4949 8.28825C11.3454 8.34749 11.1809 8.36299 11.0222 8.33279C10.8635 8.30259 10.7177 8.22806 10.6033 8.1186C10.4889 8.00916 10.4109 7.86971 10.3794 7.7179C10.3478 7.56609 10.364 7.40873 10.4259 7.26573C10.4878 7.12272 10.5927 7.0005 10.7273 6.9145C10.8618 6.82851 11.02 6.78261 11.1818 6.78261C11.3988 6.78261 11.6069 6.86506 11.7604 7.01183C11.9138 7.1586 12 7.35766 12 7.56522ZM13.6364 4.69565H6C5.85534 4.69565 5.7166 4.64068 5.61431 4.54284C5.51201 4.44499 5.45455 4.31229 5.45455 4.17391C5.45455 4.03554 5.51201 3.90283 5.61431 3.80499C5.7166 3.70714 5.85534 3.65217 6 3.65217H13.6364C13.781 3.65217 13.9198 3.70714 14.0221 3.80499C14.1244 3.90283 14.1818 4.03554 14.1818 4.17391C14.1818 4.31229 14.1244 4.44499 14.0221 4.54284C13.9198 4.64068 13.781 4.69565 13.6364 4.69565ZM3.27273 17.2174H8.18182C8.32648 17.2174 8.46522 17.2724 8.56751 17.3702C8.66981 17.4681 8.72727 17.6008 8.72727 17.7391C8.72727 17.8775 8.66981 18.0102 8.56751 18.1081C8.46522 18.2059 8.32648 18.2609 8.18182 18.2609H3.27273C3.12806 18.2609 2.98933 18.2059 2.88703 18.1081C2.78474 18.0102 2.72727 17.8775 2.72727 17.7391C2.72727 17.6008 2.78474 17.4681 2.88703 17.3702C2.98933 17.2724 3.12806 17.2174 3.27273 17.2174ZM8.72727 15.1304C8.72727 15.2688 8.66981 15.4015 8.56751 15.4994C8.46522 15.5972 8.32648 15.6522 8.18182 15.6522H3.27273C3.12806 15.6522 2.98933 15.5972 2.88703 15.4994C2.78474 15.4015 2.72727 15.2688 2.72727 15.1304C2.72727 14.9921 2.78474 14.8594 2.88703 14.7615C2.98933 14.6637 3.12806 14.6087 3.27273 14.6087H8.18182C8.32648 14.6087 8.46522 14.6637 8.56751 14.7615C8.66981 14.8594 8.72727 14.9921 8.72727 15.1304Z" fill="white"/>
-</svg>
-`,
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M21.2727 24H2.72727C2.00396 24 1.31026 23.7252 0.7988 23.2359C0.287337 22.7467 0 22.0832 0 21.3913V0.521739C0 0.383365 0.0574673 0.250659 0.15976 0.152814C0.262052 0.0549688 0.400791 0 0.545455 0H19.0909C19.2356 0 19.3743 0.0549688 19.4766 0.152814C19.5789 0.250659 19.6364 0.383365 19.6364 0.521739V7.82609H23.4545C23.5992 7.82609 23.7379 7.88106 23.8402 7.9789C23.9425 8.07675 24 8.20945 24 8.34783V21.3913C24 22.0832 23.7127 22.7467 23.2012 23.2359C22.6897 23.7252 21.996 24 21.2727 24ZM18.5455 21.3913V1.04348H1.09091V21.3913C1.09091 21.8064 1.26331 22.2045 1.57019 22.4981C1.87707 22.7916 2.29328 22.9565 2.72727 22.9565H19.1029C18.7432 22.5071 18.5474 21.9573 18.5455 21.3913ZM22.9091 8.86957H19.6364V21.3913C19.6364 21.8064 19.8088 22.2045 20.1156 22.4981C20.4225 22.7916 20.8387 22.9565 21.2727 22.9565C21.7067 22.9565 22.1229 22.7916 22.4298 22.4981C22.7367 22.2045 22.9091 21.8064 22.9091 21.3913V8.86957ZM2.72727 20.3478C2.72727 20.2095 2.78474 20.0767 2.88703 19.9789C2.98933 19.8811 3.12806 19.8261 3.27273 19.8261H8.18182C8.32648 19.8261 8.46522 19.8811 8.56751 19.9789C8.66981 20.0767 8.72727 20.2095 8.72727 20.3478C8.72727 20.4862 8.66981 20.6189 8.56751 20.7168C8.46522 20.8146 8.32648 20.8696 8.18182 20.8696H3.27273C3.12806 20.8696 2.98933 20.8146 2.88703 20.7168C2.78474 20.6189 2.72727 20.4862 2.72727 20.3478ZM5.27236 11.8513C5.2235 11.9011 5.16467 11.941 5.09937 11.9686C5.03407 11.9962 4.96364 12.011 4.89225 12.0121C4.82086 12.0132 4.74998 12.0005 4.6838 11.9749C4.61763 11.9492 4.55751 11.9111 4.50703 11.8628C4.45654 11.8146 4.41671 11.7571 4.38991 11.6938C4.36311 11.6305 4.34988 11.5627 4.35101 11.4944C4.35213 11.4261 4.36759 11.3587 4.39646 11.2963C4.42534 11.2338 4.46704 11.1775 4.51909 11.1308L7.74 8.04991C7.75471 8.0235 7.77206 7.99851 7.79182 7.9753C7.8976 7.88071 8.03701 7.82809 8.18182 7.82809C8.32663 7.82809 8.46603 7.88071 8.57182 7.9753C8.59139 7.99864 8.60873 8.02361 8.62364 8.04991L10.9091 10.236L12.1036 9.09339C12.1183 9.06698 12.1357 9.04199 12.1555 9.01878C12.2074 8.95721 12.2745 8.9089 12.3507 8.87816C12.4269 8.84741 12.5099 8.83519 12.5923 8.84258C12.6747 8.84997 12.7538 8.87673 12.8227 8.9205C12.8917 8.96426 12.9482 8.02366 12.9873 9.09339L15.1173 11.1308C15.1693 11.1775 15.211 11.2338 15.2399 11.2963C15.2688 11.3587 15.2842 11.4261 15.2854 11.4944C15.2865 11.5627 15.2733 11.6305 15.2465 11.6938C15.2196 11.7571 15.1798 11.8146 15.1293 11.8628C15.0789 11.9111 15.0187 11.9492 14.9526 11.9749C14.8864 12.0005 14.8155 12.0132 14.7441 12.0121C14.6727 12.011 14.6023 11.9962 14.537 11.9686C14.4717 11.941 14.4129 11.9011 14.364 11.8513L12.5455 10.1118L11.6624 10.9565L11.8445 11.1308C11.8966 11.1775 11.9383 11.2338 11.9672 11.2963C11.996 11.3587 12.0115 11.4261 12.0126 11.4944C12.0138 11.5627 12.0005 11.6305 11.9737 11.6938C11.9469 11.7571 11.9071 11.8146 11.8566 11.8628C11.8061 11.9111 11.746 11.9492 11.6798 11.9749C11.6137 12.0005 11.5428 12.0132 11.4714 12.0121C11.4 12.011 11.3296 11.9962 11.2643 11.9686C11.199 11.941 11.1401 11.9011 11.0913 11.8513L8.18182 9.06835L5.27236 11.8513ZM11.4545 14.6087H16.3636C16.5083 14.6087 16.647 14.6637 16.7493 14.7615C16.8516 14.8594 16.9091 14.9921 16.9091 15.1304C16.9091 15.2688 16.8516 15.4015 16.7493 15.4994C16.647 15.5972 16.5083 15.6522 16.3636 15.6522H11.4545C11.3099 15.6522 11.1711 15.5972 11.0689 15.4994C10.9666 15.4015 10.9091 15.2688 10.9091 15.1304C10.9091 14.9921 10.9666 14.8594 11.0689 14.7615C11.1711 14.6637 11.3099 14.6087 11.4545 14.6087ZM11.4545 17.2174H16.3636C16.5083 17.2174 16.647 17.2724 16.7493 17.3702C16.8516 17.4681 16.9091 17.6008 16.9091 17.7391C16.9091 17.8775 16.8516 18.0102 16.7493 18.1081C16.647 18.2059 16.5083 18.2609 16.3636 18.2609H11.4545C11.3099 18.2609 11.1711 18.2059 11.0689 18.1081C10.9666 18.0102 10.9091 17.8775 10.9091 17.7391C10.9091 17.6008 10.9666 17.4681 11.0689 17.3702C11.1711 17.2724 11.3099 17.2174 11.4545 17.2174ZM11.4545 19.8261H16.3636C16.5083 19.8261 16.647 19.8811 16.7493 19.9789C16.8516 20.0767 16.9091 20.2095 16.9091 20.3478C16.9091 20.4862 16.8516 20.6189 16.7493 20.7168C16.647 20.8146 16.5083 20.8696 16.3636 20.8696H11.4545C11.3099 20.8696 11.1711 20.8146 11.0689 20.7168C10.9666 20.6189 10.9091 20.4862 10.9091 20.3478C10.9091 20.2095 10.9666 20.0767 11.0689 19.9789C11.1711 19.8811 11.3099 19.8261 11.4545 19.8261ZM12 7.56522C12 7.72 11.952 7.87131 11.8621 8.00001C11.7722 8.12871 11.6444 8.22902 11.4949 8.28825C11.3454 8.34749 11.1809 8.36299 11.0222 8.33279C10.8635 8.30259 10.7177 8.22806 10.6033 8.1186C10.4889 8.00916 10.4109 7.86971 10.3794 7.7179C10.3478 7.56609 10.364 7.40873 10.4259 7.26573C10.4878 7.12272 10.5927 7.0005 10.7273 6.9145C10.8618 6.82851 11.02 6.78261 11.1818 6.78261C11.3988 6.78261 11.6069 6.86506 11.7604 7.01183C11.9138 7.1586 12 7.35766 12 7.56522ZM13.6364 4.69565H6C5.85534 4.69565 5.7166 4.64068 5.61431 4.54284C5.51201 4.44499 5.45455 4.31229 5.45455 4.17391C5.45455 4.03554 5.51201 3.90283 5.61431 3.80499C5.7166 3.70714 5.85534 3.65217 6 3.65217H13.6364C13.781 3.65217 13.9198 3.70714 14.0221 3.80499C14.1244 3.90283 14.1818 4.03554 14.1818 4.17391C14.1818 4.31229 14.1244 4.44499 14.0221 4.54284C13.9198 4.64068 13.781 4.69565 13.6364 4.69565ZM3.27273 17.2174H8.18182C8.32648 17.2174 8.46522 17.2724 8.56751 17.3702C8.66981 17.4681 8.72727 17.6008 8.72727 17.7391C8.72727 17.8775 8.66981 18.0102 8.56751 18.1081C8.46522 18.2059 8.32648 18.2609 8.18182 18.2609H3.27273C3.12806 18.2609 2.98933 18.2059 2.88703 18.1081C2.78474 18.0102 2.72727 17.8775 2.72727 17.7391C2.72727 17.6008 2.78474 17.4681 2.88703 17.3702C2.98933 17.2724 3.12806 17.2174 3.27273 17.2174ZM8.72727 15.1304C8.72727 15.2688 8.66981 15.4015 8.56751 15.4994C8.46522 15.5972 8.32648 15.6522 8.18182 15.6522H3.27273C3.12806 15.6522 2.98933 15.5972 2.88703 15.4994C2.78474 15.4015 2.72727 15.2688 2.72727 15.1304C2.72727 14.9921 2.78474 14.8594 2.88703 14.7615C2.98933 14.6637 3.12806 14.6087 3.27273 14.6087H8.18182C8.32648 14.6087 8.46522 14.6637 8.56751 14.7615C8.66981 14.8594 8.72727 14.9921 8.72727 15.1304Z" fill="white"/>
+  </svg>`,
     traits: [
       {
-        id: 'title',
-        name: 'title',
-        label: 'Title',
-        type: 'text',
+        id: 'cards',
+        name: 'cards',
+        label: 'News Cards',
+        type: 'json',
         changeProp: true,
-        value: 'Breaking News'
+        value: JSON.stringify([
+          ...Array(6)
+            .fill()
+            .map((_, i) => ({
+              title: `News ${i + 1}`,
+              description: 'Description',
+              image: 'https://via.placeholder.com/150'
+            }))
+        ])
       },
       {
-        id: 'content',
-        name: 'content',
-        label: 'Content',
-        type: 'text',
-        changeProp: true,
-        value: 'This is a sample news article.'
+        id: 'scrollable',
+        name: 'scrollable',
+        type: 'checkbox',
+        label: 'Scrollable',
+        value: false,
+        changeProp: true
       },
       {
-        id: 'image',
-        name: 'image',
-        label: 'Image URL',
-        type: 'text',
+        id: 'page',
+        name: 'page',
+        label: 'Full Page',
+        type: 'checkbox',
         changeProp: true,
-        value: 'https://via.placeholder.com/600x200'
+        value: false
       },
       {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
+        id: 'header',
+        name: 'header',
+        label: 'Header',
+        type: 'text',
         changeProp: true,
-        value: '#e2e8f0'
+        value: 'Scrollable medium'
+      },
+      {
+        id: 'pageType',
+        name: 'pageType',
+        label: 'Page Type',
+        type: 'select',
+        changeProp: true,
+        value: 'Home',
+        options: [
+          { value: 'Home', label: 'Home' },
+          { value: 'Blog', label: 'Blog' },
+          { value: 'About', label: 'About' },
+          { value: 'Contact', label: 'Contact' }
+        ]
+      },
+      {
+        id: 'addItem',
+        name: 'addItem',
+        label: 'Add Item',
+        type: 'button',
+        command: 'add-news-item'
+      },
+      {
+        id: 'removeLastItem',
+        name: 'removeLastItem',
+        label: 'Remove Last Item',
+        type: 'button',
+        command: 'remove-last-news-item'
       }
     ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: '#3D3AB8'
+            },
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#10161C80'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: 'border-width',
+              type: 'number',
+              default: '2',
+              units: ['px']
+            },
+            {
+              id: 'border-style',
+              name: 'Border Type',
+              property: 'border-style',
+              type: 'select',
+              default: 'solid',
+              options: [
+                { value: 'solid', label: 'Solid' },
+                { value: 'dashed', label: 'Dashed' },
+                { value: 'dotted', label: 'Dotted' },
+                { value: 'none', label: 'None' }
+              ]
+            },
+            {
+              id: 'item-border-color',
+              name: 'Item Border Color',
+              property: '--item-border-color',
+              type: 'color',
+              default: '#FFFFFF26'
+            },
+            {
+              id: 'item-border-width',
+              name: 'Item Border Width',
+              property: '--item-border-width',
+              type: 'number',
+              default: '1',
+              units: ['px']
+            },
+            {
+              id: 'item-border-style',
+              name: 'Item Border Type',
+              property: '--item-border-style',
+              type: 'select',
+              default: 'solid',
+              options: [
+                { value: 'solid', label: 'Solid' },
+                { value: 'dashed', label: 'Dashed' },
+                { value: 'dotted', label: 'Dotted' },
+                { value: 'none', label: 'None' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'Dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: '50%',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: '752px',
+              units: ['px', '%']
+            }
+          ]
+        },
+        {
+          id: 'Item Text',
+          name: 'Item Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: '--item-font-size',
+              type: 'number',
+              default: '16',
+              units: ['px']
+            },
+            {
+              id: 'item-text-color',
+              name: 'Text Color',
+              property: '--item-text-color',
+              type: 'color',
+              default: '#FFFFFF'
+            }
+          ]
+        }
+      ]
+    },
     styles: `
     .news-wrapper {
-      max-width: 600px;
-      padding: 16px;
-      background-color: #f7fafc;
-      border: 2px solid var(--border-color, #e2e8f0);
-      border-radius: 4px;
+      width: var(--width, auto);
+      min-width: var(--min-width, 50%);
+      max-width: var(--max-width, 752px);
+      padding: 0;
+      background-color: var(--background-color, #10161C80);
+      border: var(--border-width, 2px) var(--border-style, solid) var(--border-color, #3D3AB8);
+      border-radius: 12px;
       text-align: left;
+      display: flex;
+      flex-direction: column;
+      overflow-Y: var(--scrollable, hidden);
+      overflow-x: visible !important;
+      -webkit-overflow-scrolling: touch; /* Плавная прокрутка на мобильных */
+      scrollbar-width: none; /* Для Firefox */
+      -ms-overflow-style: none; /* Для IE/Edge */
     }
-    .news-title {
-      margin: 0 0 12px;
-      font-size: 1.5em;
-      color: #2d3748;
-    }
-    .news-image {
+
+    .news-wrapper::-webkit-scrollbar {
+          display: none;
+        }
+
+    .news-wrapper.full-page {
+      width: 100%;
+      min-width: 100%;
       max-width: 100%;
-      border-radius: 4px;
-      margin-bottom: 12px;
-      display: block;
+    }
+    .news-header {
+      padding: 16px;
+      margin: 0;
+      font-size: 24px;
+      color: var(--item-text-color, #FFFFFF);
+      display: none;
+      text-align:center;
     }
     .news-content {
+      padding: 16px;
+      flex: 1;
+      overflow-y: var(--scrollable, auto);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .news-item {
+      background-color: #10161C80;
+      border: var(--item-border-width, 1px) var(--item-border-style, solid) var(--item-border-color, #FFFFFF26);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+      min-height: 100px;
+    }
+    .news-item img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+    .news-item h3 {
       margin: 0;
-      color: #4a5568;
+      font-size: var(--item-font-size, 16px);
+      color: var(--item-text-color, #FFFFFF26);
+    }
+    .news-item p {
+      margin: 8px 0 0;
+      color: var(--item-text-color, #FFFFFF26);
+      font-size: calc(var(--item-font-size, 16px) - 2px);
+    }
+    @media (max-width: 600px) {
+      .news-wrapper {
+        min-width: 100%;
+        width: 100%;
+        max-width: none;
+      }
+      .news-item {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+      }
+      .news-item img {
+        width: 100%;
+        height: auto;
+      }
     }
   `,
     script: `
-    function updateNews(model) {
+    function updateNews(model, editor) {
       console.log('updateNews called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element:', { model, editor, el: model?.getEl() });
         return;
       }
       const wrapper = model.getEl();
       const traits = model.getTraits();
       try {
-        const titleEl = wrapper.querySelector('.news-title');
-        const imageEl = wrapper.querySelector('.news-image');
         const contentEl = wrapper.querySelector('.news-content');
-        if (titleEl && imageEl && contentEl) {
-          const title = traits.find(t => t.getName() === 'title')?.getValue() || 'Breaking News';
-          const content = traits.find(t => t.getName() === 'content')?.getValue() || 'This is a sample news article.';
-          const image = traits.find(t => t.getName() === 'image')?.getValue() || 'https://via.placeholder.com/600x200';
-          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
-          titleEl.textContent = title;
-          imageEl.src = image;
-          contentEl.textContent = content;
-          wrapper.style.setProperty('--border-color', borderColor);
-          console.log('News updated:', { title, content, image, borderColor });
-        } else {
-          console.error('Missing news elements');
+        const headerEl = wrapper.querySelector('.news-header');
+        if (!contentEl) {
+          console.error('Missing news-content element');
+          return;
         }
+        const cardsTrait = traits.find(t => t.getName() === 'cards');
+        const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+        const page = traits.find(t => t.getName() === 'page')?.getValue() || false;
+        const header = traits.find(t => t.getName() === 'header')?.getValue() || 'Scrollable medium';
+        const pageType = traits.find(t => t.getName() === 'pageType')?.getValue() || 'Home';
+
+        // Устанавливаем стили и атрибуты
+        wrapper.style.overflowY = scrollable;
+        wrapper.setAttribute('data-page-type', pageType);
+        if (page) {
+          wrapper.classList.add('full-page');
+        } else {
+          wrapper.classList.remove('full-page');
+        }
+
+        // Обновляем заголовок
+        if (headerEl) {
+          headerEl.textContent = header;
+          headerEl.style.display = header ? 'block' : 'none';
+        }
+
+        // Устанавливаем стили из styleConfig
+        const styles = model.getStyle() || {};
+        wrapper.style.setProperty('--width', page ? '100%' : (styles.width || 'auto'));
+        wrapper.style.setProperty('--min-width', page ? '100%' : (styles['min-width'] || '50%'));
+        wrapper.style.setProperty('--max-width', page ? '100%' : (styles['max-width'] || '752px'));
+        wrapper.style.setProperty('--background-color', styles['background-color'] || '#10161C80');
+        wrapper.style.setProperty('--border-color', styles['border-color'] || '#3D3AB8');
+        wrapper.style.setProperty('--border-width', styles['border-width'] || '2px');
+        wrapper.style.setProperty('--border-style', styles['border-style'] || 'solid');
+        wrapper.style.setProperty('--item-border-color', styles['--item-border-color'] || '#FFFFFF26');
+        wrapper.style.setProperty('--item-border-width', styles['--item-border-width'] || '1px');
+        wrapper.style.setProperty('--item-border-style', styles['--item-border-style'] || 'solid');
+        wrapper.style.setProperty('--item-font-size', styles['--item-font-size'] || '16px');
+        wrapper.style.setProperty('--item-text-color', styles['--item-text-color'] || '#FFFFFF26');
+
+        // Получаем текущее содержимое элементов
+        let cardsData = [];
+        try {
+          cardsData = cardsTrait?.getValue() ? JSON.parse(cardsTrait.getValue()) : [
+            ...Array(6).fill().map((_, i) => ({
+              title: \`News \${i + 1}\`,
+              description: 'Description',
+              image: 'https://via.placeholder.com/150'
+            }))
+          ];
+        } catch (e) {
+          console.error('Invalid JSON in cards trait:', e);
+          cardsData = [
+            ...Array(6).fill().map((_, i) => ({
+              title: \`News \${i + 1}\`,
+              description: 'Description',
+              image: 'https://via.placeholder.com/150'
+            }))
+          ];
+        }
+
+        // Проверяем текущее содержимое DOM
+        const existingItems = Array.from(wrapper.querySelectorAll('.news-item')).map(itemEl => {
+          const imgEl = itemEl.querySelector('img');
+          const h3El = itemEl.querySelector('h3');
+          const pEl = itemEl.querySelector('p');
+          return {
+            image: imgEl?.src || 'https://via.placeholder.com/150',
+            title: h3El?.textContent || '',
+            description: pEl?.textContent || ''
+          };
+        });
+
+        // Обновляем только если данные изменились
+        if (JSON.stringify(existingItems) !== JSON.stringify(cardsData)) {
+          console.log('Cards data changed, updating DOM');
+          contentEl.innerHTML = '';
+          model.find('.news-content')[0].components().reset();
+
+          cardsData.forEach((item, index) => {
+            model.find('.news-content')[0].append({
+              type: 'news-item',
+              attributes: { class: 'news-item', 'data-item-index': index },
+              components: [
+                {
+                  tagName: 'img',
+                  attributes: {
+                    src: item.image || 'https://via.placeholder.com/150',
+                    alt: item.title || \`News \${index + 1}\`
+                  },
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'h3',
+                  content: item.title || \`News \${index + 1}\`,
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'p',
+                  content: item.description || 'Description',
+                  droppable: true,
+                  draggable: false
+                }
+              ],
+              droppable: true,
+              draggable: false
+            });
+          });
+        } else {
+          console.log('No changes in cards data, skipping DOM update');
+        }
+
+        console.log('News updated:', { cardsData, scrollable, page, header, pageType });
       } catch (e) {
         console.error('Error updating news:', e);
       }
     }
+
+    // Регистрируем обработчики событий один раз
+    editor.Commands.add('add-news-item', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'news') {
+          editor.Modal.open({ title: 'Ошибка', content: 'Выберите компонент News.' });
+          return;
+        }
+        const cardsTrait = component.getTrait('cards');
+        let cardsData = [];
+        try {
+          cardsData = JSON.parse(cardsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing cards JSON:', e);
+        }
+        if (cardsData.length >= 20) {
+          editor.Modal.open({ title: 'Ошибка', content: 'Максимум 20 элементов.' });
+          return;
+        }
+        cardsData.push({
+          title: \`News \${cardsData.length + 1}\`,
+          description: 'Description',
+          image: 'https://via.placeholder.com/150'
+        });
+        cardsTrait.setValue(JSON.stringify(cardsData));
+        console.log('Card added:', cardsData);
+        updateNews(component, editor);
+        editor.Modal.open({ title: 'Успех', content: 'Элемент успешно добавлен!' });
+      }
+    });
+
+    editor.Commands.add('remove-last-news-item', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'news') {
+          editor.Modal.open({ title: 'Ошибка', content: 'Выберите компонент News.' });
+          return;
+        }
+        const cardsTrait = component.getTrait('cards');
+        let cardsData = [];
+        try {
+          cardsData = JSON.parse(cardsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing cards JSON:', e);
+        }
+        if (cardsData.length <= 1) {
+          editor.Modal.open({ title: 'Ошибка', content: 'Должен остаться хотя бы один элемент.' });
+          return;
+        }
+        cardsData.pop();
+        cardsTrait.setValue(JSON.stringify(cardsData));
+        console.log('Last card removed:', cardsData);
+        updateNews(component, editor);
+        editor.Modal.open({ title: 'Успех', content: 'Последний элемент успешно удален!' });
+      }
+    });
+
+    // Регистрируем обработчики событий один раз при инициализации
     if (model && model.getEl()) {
-      updateNews(model);
-    } else {
-      console.error('Model or element not available');
+      console.log('Initial updateNews call');
+      const cardsTrait = model.getTrait('cards');
+      editor.off('component:add component:remove component:update');
+      editor.on('component:add component:remove component:update', (component) => {
+        if (component.closest('.news-content')) {
+          const wrapper = model.getEl();
+          const updatedCards = [];
+          wrapper.querySelectorAll('.news-item').forEach((itemEl, i) => {
+            const imgEl = itemEl.querySelector('img');
+            const h3El = itemEl.querySelector('h3');
+            const pEl = itemEl.querySelector('p');
+            updatedCards.push({
+              image: imgEl?.src || 'https://via.placeholder.com/150',
+              title: h3El?.textContent || \`News \${i + 1}\`,
+              description: pEl?.textContent || 'Description'
+            });
+          });
+          cardsTrait.setValue(JSON.stringify(updatedCards));
+          console.log('Cards data updated:', updatedCards);
+          updateNews(model, editor);
+        }
+      });
+
+      editor.off('trait:change');
+      editor.on('trait:change', (trait) => {
+        if (trait.getName() === 'cards') {
+          let cardsData = [];
+          try {
+            cardsData = JSON.parse(trait.getValue() || '[]');
+            if (cardsData.length > 20) {
+              cardsData = cardsData.slice(0, 20);
+              editor.Modal.open({ title: 'Предупреждение', content: 'Максимум 20 элементов.' });
+              trait.setValue(JSON.stringify(cardsData));
+            }
+          } catch (e) {
+            console.error('Error parsing cards JSON:', e);
+          }
+        }
+        updateNews(model, editor);
+        console.log('Trait updated:', trait.getName());
+      });
+
+      updateNews(model, editor);
     }
+
     model.on('change', () => {
       console.log('Model changed:', model.changed);
-      updateNews(model);
+      updateNews(model, editor);
     });
-  `,
-    styleConfig: { sectors: [] }
+  `
   },
   {
     id: 'form',
@@ -11478,122 +14246,532 @@ model.on('load', () => {
       attributes: { class: 'form-wrapper' },
       components: [
         {
-          tagName: 'form',
-          attributes: { class: 'form-content' },
+          tagName: 'h2',
+          attributes: { class: 'form-header' },
+          content: 'Form Header',
+          droppable: false,
+          draggable: false,
+          selectable: true
+        },
+        {
+          tagName: 'div',
+          attributes: { class: 'form-container' },
           components: [
             {
-              tagName: 'input',
-              attributes: {
-                type: 'text',
-                class: 'form-input',
-                placeholder: 'Name'
-              }
+              tagName: 'div',
+              attributes: { class: 'form-nav vertical' },
+              components: [
+                {
+                  tagName: 'div',
+                  attributes: { class: 'tab-item active' },
+                  components: [
+                    {
+                      tagName: 'button',
+                      attributes: {
+                        class: 'tab-button',
+                        'data-value': 'tab1',
+                        title: 'Tab 1'
+                      },
+                      content: 'Tab 1',
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'button',
+                      attributes: { class: 'remove-tab', 'data-value': 'tab1' },
+                      content:
+                        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4L4 12M4 4L12 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
+                },
+                {
+                  tagName: 'div',
+                  attributes: { class: 'tab-item' },
+                  components: [
+                    {
+                      tagName: 'button',
+                      attributes: {
+                        class: 'tab-button',
+                        'data-value': 'tab2',
+                        title: 'Tab 2'
+                      },
+                      content: 'Tab 2',
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'button',
+                      attributes: { class: 'add-tab' },
+                      content:
+                        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 3V13M3 8H13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'button',
+                      attributes: { class: 'remove-tab', 'data-value': 'tab2' },
+                      content:
+                        '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4L4 12M4 4L12 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
+                }
+              ],
+              droppable: false,
+              draggable: false,
+              selectable: false
             },
             {
-              tagName: 'input',
-              attributes: {
-                type: 'email',
-                class: 'form-input',
-                placeholder: 'Email'
-              }
-            },
-            {
-              tagName: 'button',
-              attributes: { type: 'submit', class: 'form-button' },
-              content: 'Submit'
+              tagName: 'div',
+              attributes: { class: 'form-content' },
+              components: [
+                {
+                  tagName: 'div',
+                  attributes: {
+                    class: 'tab-pane active',
+                    'data-value': 'tab1'
+                  },
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
+                },
+                {
+                  tagName: 'div',
+                  attributes: { class: 'tab-pane', 'data-value': 'tab2' },
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
+                }
+              ],
+              droppable: true,
+              draggable: false,
+              selectable: true
             }
-          ]
+          ],
+          droppable: false,
+          draggable: false,
+          selectable: false
         }
       ]
     },
     block: true,
     icon: `<svg width="22" height="18" viewBox="0 0 22 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M4.5 8.443C4.29913 8.63027 4.06315 8.77591 3.8057 8.87151C3.54825 8.96711 3.27442 9.01078 3 9V8C3.74 8 3.948 7.583 4 7.429V4.569C3.952 4.426 3.749 4 3 4V3C3.27442 2.98922 3.54825 3.03289 3.8057 3.12849C4.06315 3.22409 4.29913 3.36973 4.5 3.557C4.70087 3.36973 4.93685 3.22409 5.1943 3.12849C5.45175 3.03289 5.72558 2.98922 6 3V4C5.26 4 5.052 4.417 5 4.571V7.431C5.048 7.574 5.251 8 6 8V9C5.72558 9.01078 5.45175 8.96711 5.1943 8.87151C4.93685 8.77591 4.70087 8.63027 4.5 8.443ZM22 1.5V16.5C21.9995 16.8977 21.8413 17.2789 21.5601 17.5601C21.2789 17.8413 20.8977 17.9995 20.5 18H1.5C1.10234 17.9995 0.721114 17.8413 0.439924 17.5601C0.158734 17.2789 0.000529159 16.8977 0 16.5V1.5C0.000529159 1.10234 0.158734 0.721114 0.439924 0.439924C0.721114 0.158734 1.10234 0.000529159 1.5 0H20.5C20.8977 0.000529159 21.2789 0.158734 21.5601 0.439924C21.8413 0.721114 21.9995 1.10234 22 1.5ZM21 1.5C21 1.36739 20.9473 1.24021 20.8536 1.14645C20.7598 1.05268 20.6326 1 20.5 1H1.5C1.36739 1 1.24021 1.05268 1.14645 1.14645C1.05268 1.24021 1 1.36739 1 1.5V16.5C1 16.6326 1.05268 16.7598 1.14645 16.8536C1.24021 16.9473 1.36739 17 1.5 17H20.5C20.6326 17 20.7598 16.9473 20.8536 16.8536C20.9473 16.7598 21 16.6326 21 16.5V1.5ZM12 9H13V8H12V9ZM8 9H9V8H8V9ZM14 9H15V8H14V9ZM10 9H11V8H10V9ZM18 9H19V8H18V9ZM16 9H17V8H16V9ZM6 15H7V14H6V15ZM8 15H9V14H8V15ZM10 15H11V14H10V15ZM4 15H5V14H4V15ZM12 15H13V14H12V15ZM18 15H19V14H18V15ZM16 15H17V14H16V15ZM14 15H15V14H14V15Z" fill="white"/>
-</svg>
-`,
+  <path d="M4.5 8.443C4.29913 8.63027 4.06315 8.77591 3.8057 8.87151C3.54825 8.96711 3.27442 9.01078 3 9V8C3.74 8 3.948 7.583 4 7.429V4.569C3.952 4.426 3.749 4 3 4V3C3.27442 2.98922 3.54825 3.03289 3.8057 3.12849C4.06315 3.22409 4.29913 3.36973 4.5 3.557C4.70087 3.36973 4.93685 3.22409 5.1943 3.12849C5.45175 3.03289 5.72558 2.98922 6 3V4C5.26 4 5.052 4.417 5 4.571V7.431C5.048 7.574 5.251 8 6 8V9C5.72558 9.01078 5.45175 8.96711 5.1943 8.87151C4.93685 8.77591 4.70087 8.63027 4.5 8.443ZM22 1.5V16.5C21.9995 16.8977 21.8413 17.2789 21.5601 17.5601C21.2789 17.8413 20.8977 17.9995 20.5 18H1.5C1.10234 17.9995 0.721114 17.8413 0.439924 17.5601C0.158734 17.2789 0.000529159 16.8977 0 16.5V1.5C0.000529159 1.10234 0.158734 0.721114 0.439924 0.439924C0.721114 0.158734 1.10234 0.000529159 1.5 0H20.5C20.8977 0.000529159 21.2789 0.158734 21.5601 0.439924C21.8413 0.721114 21.9995 1.10234 22 1.5ZM21 1.5C21 1.36739 20.9473 1.24021 20.8536 1.14645C20.7598 1.05268 20.6326 1 20.5 1H1.5C1.36739 1 1.24021 1.05268 1.14645 1.14645C1.05268 1.24021 1 1.36739 1 1.5V16.5C1 16.6326 1.05268 16.7598 1.14645 16.8536C1.24021 16.9473 1.36739 17 1.5 17H20.5C20.6326 17 20.7598 16.9473 20.8536 16.8536C20.9473 16.7598 21 16.6326 21 16.5V1.5ZM12 9H13V8H12V9ZM8 9H9V8H8V9ZM14 9H15V8H14V9ZM10 9H11V8H10V9ZM18 9H19V8H18V9ZM16 9H17V8H16V9ZM6 15H7V14H6V15ZM8 15H9V14H8V15ZM10 15H11V14H10V15ZM4 15H5V14H4V15ZM12 15H13V14H12V15ZM18 15H19V14H18V15ZM16 15H17V14H16V15ZM14 15H15V14H14V15Z" fill="white"/>
+  </svg>
+  `,
     traits: [
       {
-        id: 'action',
-        name: 'action',
-        label: 'Form Action URL',
-        type: 'text',
+        id: 'tabs',
+        name: 'tabs',
+        type: 'list',
+        label: 'Tabs',
         changeProp: true,
-        value: ''
+        value:
+          '[{"value":"tab1","label":"Tab 1","components":[]},{"value":"tab2","label":"Tab 2","components":[]}]'
       },
       {
-        id: 'buttonText',
-        name: 'buttonText',
-        label: 'Button Text',
+        id: 'headerText',
+        name: 'headerText',
         type: 'text',
+        label: 'Header Text',
         changeProp: true,
-        value: 'Submit'
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#e2e8f0'
+        value: 'Form Header'
       }
     ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Form Dimension',
+          name: 'Form Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: '758',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: '800',
+              units: ['px', '%']
+            }
+          ]
+        },
+        {
+          id: 'Header Text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: '24',
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF'
+            }
+          ]
+        }
+      ]
+    },
     styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
     .form-wrapper {
-      max-width: 400px;
-      padding: 16px;
-      background-color: #f7fafc;
-      border: 2px solid var(--border-color, #e2e8f0);
-      border-radius: 4px;
-      text-align: left;
-    }
-    .form-content {
+      min-width: 758px;
+      min-height: 800px;
+      width: var(--width, 758px);
+      height: var(--height, 800px);
+      padding: 16px 0px;
+      background-color: var(--bg-color, #10161C80);
+      border: 2px solid var(--border-color, #3D3AB8);
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
+      gap: 0px;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .form-header {
+      margin: 0 0 16px 0;
+      font-size: var(--font-size, 24px);
+      color: var(--color, #FFFFFF);
+      font-weight: 500;
+      font-family: 'Montserrat', sans-serif;
+      text-align: left;
+    }
+    .form-container {
+      display: flex;
+      flex-direction: row;
       gap: 12px;
+      flex: 1;
     }
-    .form-input {
-      padding: 8px;
-      border: 1px solid #e2e8f0;
+    .form-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 120px;
+      max-height: 600px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      background-color: transparent;
+      position: relative;
+      align-items: flex-start;
+    }
+    .form-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 320px;
+    }
+    .tab-item.active {
+      background-color: rgba(61, 58, 184, 0.6);
+      border: 1px solid #3D3AB8;
       border-radius: 4px;
-      font-size: 1em;
     }
-    .form-button {
+    .tab-button {
       padding: 8px 16px;
-      background-color: #3182ce;
-      color: white;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: calc(100% - 32px); /* 24px (remove-tab) + 8px (gap) */
+      max-width: calc(320 - 64px); /* Ограничение для ~15 символов */
+      text-align: left;
+      color: var(--tab-color, #FFFFFF26);
+      background: transparent;
+      font-size: 16px;
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tab-button:last-child {
+      width: calc(320 - 64px); /* 24px (add-tab) + 24px (remove-tab) + 16px (2 gaps) */
+    }
+    .tab-button:hover {
+      color: #ffffff;
+    }
+    .tab-button.active {
+      color: #ffffff;
+    }
+    .remove-tab {
+      width: 24px;
+      height: 24px;
+      padding: 0;
       border: none;
       border-radius: 4px;
       cursor: pointer;
-      transition: background-color 0.2s;
+      background-color: #3D3AB8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .form-button:hover {
-      background-color: #2b6cb0;
+    .remove-tab svg {
+      width: 16px;
+      height: 16px;
+    }
+    .add-tab {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background-color: #3D3AB8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .add-tab svg {
+      width: 16px;
+      height: 16px;
+    }
+    .form-content {
+      background-color: var(--bg-color, #10161C80);
+      padding: 12px;
+      border-radius: 4px;
+      flex: 1;
+      min-height: 400px;
+    }
+    .tab-pane {
+      display: none;
+      min-height: 100px;
+      padding: 16px;
+      border-radius: 4px;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    .tab-pane > * {
+      width: 100%;
+    }
+    @media (max-width: 768px) {
+      .form-wrapper {
+        min-width: 100%;
+        width: 100%;
+        max-width: none;
+      }
+      .form-container {
+        flex-direction: column;
+      }
+      .form-nav {
+        flex-direction: row;
+        min-width: 0;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: visible;
+        margin-bottom: 12px;
+      }
+      .tab-item {
+        flex-direction: column;
+        align-items: center;
+        width: auto;
+      }
+      .tab-item.active {
+        border: none;
+        background-color: transparent;
+      }
+      .tab-button {
+        width: auto;
+        max-width: 80px;
+        text-align: center;
+      }
+      .tab-button:last-child {
+        width: auto;
+        max-width: 80px;
+      }
+      .remove-tab, .add-tab {
+        width: 20px;
+        height: 20px;
+      }
+      .remove-tab svg, .add-tab svg {
+        width: 12px;
+        height: 12px;
+      }
     }
   `,
     script: `
-    function updateForm(model) {
+    function updateForm(model, editor) {
       console.log('updateForm called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element');
         return;
       }
       const wrapper = model.getEl();
       const traits = model.getTraits();
       try {
-        const formEl = wrapper.querySelector('.form-content');
-        const buttonEl = wrapper.querySelector('.form-button');
-        if (formEl && buttonEl) {
-          const action = traits.find(t => t.getName() === 'action')?.getValue() || '';
-          const buttonText = traits.find(t => t.getName() === 'buttonText')?.getValue() || 'Submit';
-          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
-          formEl.action = action;
-          buttonEl.textContent = buttonText;
-          wrapper.style.setProperty('--border-color', borderColor);
-          buttonEl.addEventListener('click', (e) => {
-            e.preventDefault();
-            console.log('Form submit clicked:', { action, buttonText });
+        const headerEl = wrapper.querySelector('.form-header');
+        const navEl = wrapper.querySelector('.form-nav');
+        const contentEl = wrapper.querySelector('.form-content');
+        if (headerEl && navEl && contentEl) {
+          const tabsTrait = traits.find(t => t.getName() === 'tabs');
+          const headerTextTrait = traits.find(t => t.getName() === 'headerText');
+          let tabs = [];
+          try {
+            tabs = tabsTrait?.getValue() ? JSON.parse(tabsTrait.getValue()) : [
+              { value: 'tab1', label: 'Tab 1', components: [] },
+              { value: 'tab2', label: 'Tab 2', components: [] }
+            ];
+          } catch (e) {
+            console.error('Invalid JSON in tabs trait:', e);
+          }
+
+          // Обновляем текст заголовка
+          headerEl.textContent = headerTextTrait?.getValue() || 'Form Header';
+
+          // Устанавливаем стили из styleConfig
+          const styles = model.getStyle() || {};
+          wrapper.style.setProperty('--width', styles.width || '758px');
+          wrapper.style.setProperty('--height', styles.height || '800px');
+          wrapper.style.setProperty('--bg-color', '#10161C80');
+          wrapper.style.setProperty('--border-color', '#3D3AB8');
+          headerEl.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '24px');
+          headerEl.style.setProperty('--color', styles.color || '#FFFFFF');
+
+          // Обновляем кнопки и добавляем remove-tab и add-tab
+          navEl.innerHTML = tabs.map((tab, i) => \`
+            <div class="tab-item \${i === 0 ? 'active' : ''}">
+              <button class="tab-button \${i === tabs.length - 1 ? 'last-child' : ''}" data-value="\${tab.value}" title="\${tab.label}">\${tab.label}</button>
+              \${i === tabs.length - 1 ? \`
+                <button class="add-tab">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 3V13M3 8H13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              \` : ''}
+              <button class="remove-tab" data-value="\${tab.value}">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 4L4 12M4 4L12 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          \`).join('');
+
+          // Обновляем содержимое вкладок
+          contentEl.innerHTML = '';
+          tabs.forEach((tab, i) => {
+            const pane = document.createElement('div');
+            pane.className = \`tab-pane\${i === 0 ? ' active' : ''}\`;
+            pane.setAttribute('data-value', tab.value);
+            pane.setAttribute('data-droppable', 'true');
+            contentEl.appendChild(pane);
+            // Восстанавливаем компоненты
+            const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
+            if (paneModel && tab.components && tab.components.length > 0) {
+              paneModel.components(tab.components);
+            }
           });
-          console.log('Form updated:', { action, buttonText, borderColor });
+
+          // Добавляем обработчики событий для tab-button
+          const buttons = navEl.querySelectorAll('.tab-button');
+          buttons.forEach(button => {
+            button.removeEventListener('click', handleTabClick);
+            button.addEventListener('click', handleTabClick);
+            function handleTabClick() {
+              const items = navEl.querySelectorAll('.tab-item');
+              items.forEach(item => item.classList.remove('active'));
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              panes.forEach(p => p.classList.remove('active'));
+              button.parentElement.classList.add('active');
+              const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
+              if (pane) {
+                pane.classList.add('active');
+                console.log('Tab switched:', button.dataset.value);
+              } else {
+                console.error('Pane not found for value:', button.dataset.value);
+              }
+            }
+          });
+
+          // Обработчики для remove-tab
+          const removeButtons = navEl.querySelectorAll('.remove-tab');
+          removeButtons.forEach(button => {
+            button.removeEventListener('click', handleRemoveTab);
+            button.addEventListener('click', handleRemoveTab);
+            function handleRemoveTab() {
+              editor.runCommand('remove-tab', { component: model, tabValue: button.dataset.value });
+            }
+          });
+
+          // Обработчик для add-tab
+          const addButton = navEl.querySelector('.add-tab');
+          if (addButton) {
+            addButton.removeEventListener('click', handleAddTab);
+            addButton.addEventListener('click', handleAddTab);
+            function handleAddTab() {
+              editor.runCommand('add-tab', { component: model });
+            }
+          }
+
+          // Сохраняем компоненты в трейт при изменении содержимого tab-pane
+          editor.on('component:add component:remove component:update', (component) => {
+            if (component.closest('.tab-pane')) {
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              const updatedTabs = Array.from(panes).map((pane, i) => ({
+                value: tabs[i]?.value || \`tab\${i + 1}\`,
+                label: tabs[i]?.label || \`Tab \${i + 1}\`,
+                components: editor.getWrapper().find(\`.tab-pane[data-value="\${tabs[i]?.value || \`tab\${i + 1}\`}"]\`)[0]?.components().toJSON() || []
+              }));
+              tabsTrait.setValue(JSON.stringify(updatedTabs));
+              console.log('Tabs updated with components:', updatedTabs);
+            }
+          });
+
+          // Перехватываем изменение трейта tabs
+          editor.on('trait:change:tabs', () => {
+            let tabs = [];
+            try {
+              tabs = JSON.parse(tabsTrait.getValue() || '[]');
+            } catch (e) {
+              console.error('Error parsing tabs JSON:', e);
+            }
+            if (tabs.length > 10) {
+              tabs = tabs.slice(0, 10);
+              editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
+            }
+            tabs = tabs.map((tab, i) => {
+              const existingValues = tabs.slice(0, i).map(t => t.value);
+              if (!tab.value || existingValues.includes(tab.value) || tab.value.startsWith('option')) {
+                return {
+                  value: \`tab\${i + 1}-\${Date.now()}\`,
+                  label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
+                  components: tab.components || []
+                };
+              }
+              return tab;
+            });
+            tabsTrait.setValue(JSON.stringify(tabs));
+            updateForm(model, editor);
+            console.log('Tabs trait updated:', tabs);
+          });
+
+          console.log('Form updated:', { tabs, headerText: headerTextTrait?.getValue() });
         } else {
           console.error('Missing form elements');
         }
@@ -11601,17 +14779,76 @@ model.on('load', () => {
         console.error('Error updating form:', e);
       }
     }
+
+    // Команда для добавления вкладки
+    editor.Commands.add('add-tab', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'form') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Form component.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length >= 10) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
+          return;
+        }
+        const newTab = { value: \`tab\${tabs.length + 1}-\${Date.now()}\`, label: \`Tab \${tabs.length + 1}\`, components: [] };
+        tabs.push(newTab);
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab added:', tabs);
+        updateForm(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab added successfully!' });
+      }
+    });
+
+    // Команда для удаления конкретной вкладки
+    editor.Commands.add('remove-tab', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        const tabValue = options.tabValue;
+        if (!component || component.get('type') !== 'form' || !tabValue) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Form component and specify a tab to remove.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length <= 1) {
+          editor.Modal.open({ title: 'Error', content: 'At least one tab must remain.' });
+          return;
+        }
+        tabs = tabs.filter(tab => tab.value !== tabValue);
+        // Если удалена активная вкладка, сделать первую вкладку активной
+        if (!tabs.some((tab, i) => i === 0 && document.querySelector(\`.tab-item[data-value="\${tab.value}"]\`)?.classList.contains('active'))) {
+          tabs[0].active = true;
+        }
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab removed:', tabValue, tabs);
+        updateForm(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab removed successfully!' });
+      }
+    });
+
     if (model && model.getEl()) {
-      updateForm(model);
-    } else {
-      console.error('Model or element not available');
+      console.log('Initial updateForm call');
+      updateForm(model, editor);
     }
     model.on('change', () => {
       console.log('Model changed:', model.changed);
-      updateForm(model);
+      updateForm(model, editor);
     });
-  `,
-    styleConfig: { sectors: [] }
+  `
   },
   {
     id: 'chat',
@@ -12128,92 +15365,54 @@ model.on('load', () => {
           attributes: { class: 'tabs-nav' },
           components: [
             {
+              tagName: 'button',
+              attributes: { class: 'tab-button active', 'data-value': 'tab1' },
+              content: 'Tab 1',
+              droppable: false,
+              draggable: false
+            },
+            {
+              tagName: 'button',
+              attributes: { class: 'tab-button', 'data-value': 'tab2' },
+              content: 'Tab 2',
+              droppable: false,
+              draggable: false
+            },
+            {
+              tagName: 'button',
+              attributes: { class: 'menu-button' },
+              content:
+                '<svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+              droppable: false,
+              draggable: false
+            },
+            {
               tagName: 'div',
-              attributes: { class: 'tabs-nav' },
+              attributes: { class: 'dropdown-menu', style: 'display: none;' },
               components: [
                 {
                   tagName: 'button',
-                  attributes: { class: 'tab-button active' },
-                  content: 'Tab 1',
-                  droppable: false,
-                  draggable: false
-                },
-                {
-                  tagName: 'button',
-                  attributes: { class: 'tab-button' },
-                  content: 'Tab 2',
-                  droppable: false,
-                  draggable: false
-                },
-                {
-                  tagName: 'button',
-                  attributes: { class: 'menu-button' },
-                  content: `<svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>`,
-                  droppable: false,
-                  draggable: false
-                },
-                {
-                  tagName: 'div',
                   attributes: {
-                    class: 'dropdown-menu',
-                    style: 'display: none;'
+                    class: 'dropdown-item',
+                    'data-action': 'add-tab'
                   },
-                  components: [
-                    {
-                      tagName: 'button',
-                      attributes: {
-                        class: 'dropdown-item',
-                        'data-action': 'add-tab'
-                      },
-                      content: 'Add Tab',
-                      droppable: false,
-                      draggable: false
-                    },
-                    {
-                      tagName: 'button',
-                      attributes: {
-                        class: 'dropdown-item',
-                        'data-action': 'remove-last-tab'
-                      },
-                      content: 'Remove Last Tab',
-                      droppable: false,
-                      draggable: false
-                    }
-                  ],
+                  content: 'Add Tab',
+                  droppable: false,
+                  draggable: false
+                },
+                {
+                  tagName: 'button',
+                  attributes: {
+                    class: 'dropdown-item',
+                    'data-action': 'remove-last-tab'
+                  },
+                  content: 'Remove Last Tab',
                   droppable: false,
                   draggable: false
                 }
               ],
               droppable: false,
-              draggable: false,
-              selectable: true
-            },
-            {
-              tagName: 'div',
-              attributes: { class: 'tabs-content' },
-              components: [
-                {
-                  tagName: 'div',
-                  attributes: { class: 'tab-pane active' },
-                  content: '',
-                  droppable: true,
-                  draggable: false,
-                  selectable: true
-                },
-                {
-                  tagName: 'div',
-                  attributes: { class: 'tab-pane' },
-                  content: '',
-                  droppable: true,
-                  draggable: false,
-                  selectable: true
-                }
-              ],
-              droppable: true,
-              draggable: false,
-              selectable: true
+              draggable: false
             }
           ],
           droppable: false,
@@ -12226,7 +15425,7 @@ model.on('load', () => {
           components: [
             {
               tagName: 'div',
-              attributes: { class: 'tab-pane active' },
+              attributes: { class: 'tab-pane active', 'data-value': 'tab1' },
               content: '',
               droppable: true,
               draggable: false,
@@ -12234,7 +15433,7 @@ model.on('load', () => {
             },
             {
               tagName: 'div',
-              attributes: { class: 'tab-pane' },
+              attributes: { class: 'tab-pane', 'data-value': 'tab2' },
               content: '',
               droppable: true,
               draggable: false,
@@ -12248,9 +15447,7 @@ model.on('load', () => {
       ]
     },
     block: true,
-    icon: `<svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M5.75 3.5C5.02065 3.5 4.32118 3.78973 3.80546 4.30546C3.28973 4.82118 3 5.52065 3 6.25V18.75C3 19.4793 3.28973 20.1788 3.80546 20.6945C4.32118 21.2103 5.02065 21.5 5.75 21.5H18.25C18.9793 21.5 19.6788 21.2103 20.1945 20.6945C20.7103 20.1788 21 19.4793 21 18.75V6.25C21 5.52065 20.7103 4.82118 20.1945 4.30546C19.6788 3.78973 18.9793 3.5 18.25 3.5H5.75ZM11 5V6.25C11 6.84674 11.2371 7.41903 11.659 7.84099C12.081 8.26295 12.6533 8.5 13.25 8.5H19.5V18.75C19.5 19.44 18.94 20 18.25 20H5.75C5.06 20 4.5 19.44 4.5 18.75V6.25C4.5 5.56 5.06 5 5.75 5H11ZM19.5 7H13.25C13.0511 7 12.8603 6.92098 12.7197 6.78033C12.579 6.63968 12.5 6.44891 12.5 6.25V5H18.25C18.94 5 19.5 5.56 19.5 6.25V7Z" fill="white"/>
-  </svg>`,
+    icon: '<svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.75 3.5C5.02065 3.5 4.32118 3.78973 3.80546 4.30546C3.28973 4.82118 3 5.52065 3 6.25V18.75C3 19.4793 3.28973 20.1788 3.80546 20.6945C4.32118 21.2103 5.02065 21.5 5.75 21.5H18.25C18.9793 21.5 19.6788 21.2103 20.1945 20.6945C20.7103 20.1788 21 19.4793 21 18.75V6.25C21 5.52065 20.7103 4.82118 20.1945 4.30546C19.6788 3.78973 18.9793 3.5 18.25 3.5H5.75ZM11 5V6.25C11 6.84674 11.2371 7.41903 11.659 7.84099C12.081 8.26295 12.6533 8.5 13.25 8.5H19.5V18.75C19.5 19.44 18.94 20 18.25 20H5.75C5.06 20 4.5 19.44 4.5 18.75V6.25C4.5 5.56 5.06 5 5.75 5H11ZM19.5 7H13.25C13.0511 7 12.8603 6.92098 12.7197 6.78033C12.579 6.63968 12.5 6.44891 12.5 6.25V5H18.25C18.94 5 19.5 5.56 19.5 6.25V7Z" fill="white"/></svg>',
     traits: [
       {
         id: 'tabs',
@@ -12258,10 +15455,8 @@ model.on('load', () => {
         type: 'list',
         label: 'Tabs',
         changeProp: true,
-        value: JSON.stringify([
-          { value: 'tab1', label: 'Tab 1', components: [] },
-          { value: 'tab2', label: 'Tab 2', components: [] }
-        ])
+        value:
+          '[{"value":"tab1","label":"Tab 1","components":[]},{"value":"tab2","label":"Tab 2","components":[]}]'
       },
       {
         id: 'orientation',
@@ -12326,9 +15521,11 @@ model.on('load', () => {
       ]
     },
     styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
     .tabs-wrapper {
       min-width: 50%;
-      width: auto;
+      width: var(--width, auto);
       max-width: 752px;
       height: var(--height, auto);
       padding: 16px;
@@ -12339,6 +15536,7 @@ model.on('load', () => {
       display: flex;
       flex-direction: var(--orientation, column);
       gap: 12px;
+      font-family: 'Montserrat', sans-serif;
     }
     .tabs-nav {
       display: flex;
@@ -12348,16 +15546,18 @@ model.on('load', () => {
       margin-right: var(--nav-margin-right, 0);
       flex-wrap: nowrap;
       background-color: transparent;
-      position: relative; /* Для позиционирования выпадающего меню */
+      position: relative;
+      align-items: center;
     }
     .tabs-nav.horizontal {
       max-width: 720px;
       overflow-x: auto;
       white-space: nowrap;
-      scrollbar-width: none; /* Firefox */
+      scrollbar-width: none;
+      padding-bottom: 4px;
     }
     .tabs-nav.horizontal::-webkit-scrollbar {
-      display: none; /* Chrome, Safari, Edge */
+      display: none;
     }
     .tabs-nav.vertical {
       flex-direction: column;
@@ -12366,10 +15566,10 @@ model.on('load', () => {
       min-width: 120px;
       max-height: 400px;
       overflow-y: auto;
-      scrollbar-width: none; /* Firefox */
+      scrollbar-width: none;
     }
     .tabs-nav.vertical::-webkit-scrollbar {
-      display: none; /* Chrome, Safari, Edge */
+      display: none;
     }
     .tab-button {
       padding: 8px 16px;
@@ -12385,6 +15585,7 @@ model.on('load', () => {
       overflow: hidden;
       text-overflow: ellipsis;
       font-size: var(--tab-font-size, 16px);
+      font-family: 'Montserrat', sans-serif;
     }
     .tab-button.horizontal:not(:last-child) {
       border-right: 1px solid #ffffff26;
@@ -12396,50 +15597,51 @@ model.on('load', () => {
       color: #ffffff;
       background: transparent;
     }
-      .menu-button {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  background-color: #3D3AB8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.menu-button svg {
-  width: 10px;
-  height: 2px;
-}
-.dropdown-menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  background-color: #10161C;
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  z-index: 1000;
-  min-width: 150px;
-  display: none;
-}
-.dropdown-menu.active {
-  display: block;
-}
-.dropdown-item {
-  display: block;
-  width: 100%;
-  padding: 8px 16px;
-  border: none;
-  background: none;
-  color: #ffffff;
-  text-align: left;
-  cursor: pointer;
-}
-.dropdown-item:hover {
-  background-color: #3D3AB8;
-}
+    .menu-button {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background-color: #3D3AB8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .menu-button svg {
+      width: 10px;
+      height: 2px;
+    }
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      background-color: #10161C;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      min-width: 150px;
+      display: none;
+    }
+    .dropdown-menu.active {
+      display: block;
+    }
+    .dropdown-item {
+      display: block;
+      width: 100%;
+      padding: 8px 16px;
+      border: none;
+      background: none;
+      color: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .dropdown-item:hover {
+      background-color: #3D3AB8;
+    }
     .tabs-content {
       background-color: var(--bg-color, #10161C80);
       padding: 12px;
@@ -12449,9 +15651,15 @@ model.on('load', () => {
     }
     .tab-pane {
       display: none;
+      min-height: 100px;
+      padding: 16px;
+      border-radius: 4px;
     }
     .tab-pane.active {
-      DISPLAY: block;
+      display: block;
+    }
+    .tab-pane > * {
+      width: 100%;
     }
     @media (max-width: 600px) {
       .tabs-wrapper {
@@ -12530,6 +15738,7 @@ model.on('load', () => {
 
           // Устанавливаем стили из styleConfig
           const styles = model.getStyle() || {};
+          wrapper.style.setProperty('--width', styles.width || 'auto');
           wrapper.style.setProperty('--height', styles.height || 'auto');
           wrapper.style.setProperty('--bg-color', '#10161C80');
           wrapper.style.setProperty('--border-color', '#3D3AB8');
@@ -12539,24 +15748,19 @@ model.on('load', () => {
           // Динамическая ширина/высота .tabs-nav и .tabs-wrapper
           const tabCount = tabs.length;
           if (orientation === 'horizontal') {
-            const navWidth = Math.min(tabCount * 100 + 32, 600); // 100px на вкладку + 32px для menu-button
+            const navWidth = Math.min(tabCount * 100 + 32, 720);
             navEl.style.width = \`\${navWidth}px\`;
-            wrapper.style.width = tabCount <= 6 ? '600px' : \`\${navWidth + 32}px\`; // +32px для padding
+            wrapper.style.width = tabCount <= 6 ? '600px' : \`\${navWidth + 32}px\`;
             navEl.style.overflowX = tabCount > 6 ? 'auto' : 'visible';
           } else {
-            const navHeight = Math.min(tabCount * 40 + 32, 400); // +32px для menu-button
+            const navHeight = Math.min(tabCount * 40 + 32, 400);
             navEl.style.height = \`\${navHeight}px\`;
             wrapper.style.width = 'auto';
-            if (tabCount > 10) {
-              navEl.style.height = '400px';
-              navEl.style.overflowY = 'auto';
-            } else {
-              navEl.style.overflowY = 'visible';
-            }
+            navEl.style.overflowY = tabCount > 10 ? 'auto' : 'visible';
           }
 
           // Обновляем кнопки и добавляем menu-button с dropdown-menu
-          navEl.innerHTML = tabs.map((tab, i) => \`<button class="tab-button \${i === 0 ? 'active' : ''} \${orientation}" data-index="\${i}" data-value="\${tab.value}">\${tab.label}</button>\`).join('') +
+          navEl.innerHTML = tabs.map((tab, i) => \`<button class="tab-button \${i === 0 ? 'active' : ''} \${orientation}" data-value="\${tab.value}">\${tab.label}</button>\`).join('') +
             \`<button class="menu-button"><svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>\` +
             \`<div class="dropdown-menu"><button class="dropdown-item" data-action="add-tab">Add Tab</button><button class="dropdown-item" data-action="remove-last-tab">Remove Last Tab</button></div>\`;
 
@@ -12568,11 +15772,7 @@ model.on('load', () => {
             pane.setAttribute('data-value', tab.value);
             pane.setAttribute('data-droppable', 'true');
             contentEl.appendChild(pane);
-          });
-
-          // Рендерим компоненты в tab-pane
-          const panes = contentEl.querySelectorAll('.tab-pane');
-          tabs.forEach((tab, i) => {
+            // Восстанавливаем компоненты
             const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
             if (paneModel && tab.components && tab.components.length > 0) {
               paneModel.components(tab.components);
@@ -12582,15 +15782,20 @@ model.on('load', () => {
           // Добавляем обработчики событий для tab-button
           const buttons = navEl.querySelectorAll('.tab-button');
           buttons.forEach(button => {
-            button.removeEventListener('click', handleTabClick); // Удаляем старые обработчики
+            button.removeEventListener('click', handleTabClick);
             button.addEventListener('click', handleTabClick);
             function handleTabClick() {
               buttons.forEach(b => b.classList.remove('active'));
+              const panes = contentEl.querySelectorAll('.tab-pane');
               panes.forEach(p => p.classList.remove('active'));
               button.classList.add('active');
               const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
-              if (pane) pane.classList.add('active');
-              console.log('Tab switched:', button.dataset.value);
+              if (pane) {
+                pane.classList.add('active');
+                console.log('Tab switched:', button.dataset.value);
+              } else {
+                console.error('Pane not found for value:', button.dataset.value);
+              }
             }
           });
 
@@ -12633,6 +15838,7 @@ model.on('load', () => {
           // Сохраняем компоненты в трейт при изменении содержимого tab-pane
           editor.on('component:add component:remove component:update', (component) => {
             if (component.closest('.tab-pane')) {
+              const panes = contentEl.querySelectorAll('.tab-pane');
               const updatedTabs = Array.from(panes).map((pane, i) => ({
                 value: tabs[i]?.value || \`tab\${i + 1}\`,
                 label: tabs[i]?.label || \`Tab \${i + 1}\`,
@@ -12656,9 +15862,10 @@ model.on('load', () => {
               editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
             }
             tabs = tabs.map((tab, i) => {
-              if (!tab.value || !tab.label || tab.label.startsWith('option')) {
+              const existingValues = tabs.slice(0, i).map(t => t.value);
+              if (!tab.value || existingValues.includes(tab.value) || tab.value.startsWith('option')) {
                 return {
-                  value: tab.value && !tab.value.startsWith('option') ? tab.value : \`tab\${i + 1}\`,
+                  value: \`tab\${i + 1}-\${Date.now()}\`,
                   label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
                   components: tab.components || []
                 };
@@ -12698,7 +15905,7 @@ model.on('load', () => {
           editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
           return;
         }
-        const newTab = { value: \`tab\${tabs.length + 1}\`, label: \`Tab \${tabs.length + 1}\`, components: [] };
+        const newTab = { value: \`tab\${tabs.length + 1}-\${Date.now()}\`, label: \`Tab \${tabs.length + 1}\`, components: [] };
         tabs.push(newTab);
         tabsTrait.setValue(JSON.stringify(tabs));
         console.log('Tab added:', tabs);
@@ -12748,414 +15955,1238 @@ model.on('load', () => {
     id: 'tree',
     type: 'tree',
     label: 'Tree',
-    category: 'Navigation',
+    category: 'Interactive',
     content: {
       tagName: 'div',
       attributes: { class: 'tree-wrapper' },
       components: [
         {
-          type: 'tree-node',
-          attributes: {
-            class: 'tree-node',
-            'data-collapsed': 'false',
-            'data-node-id': 'root-1'
-          },
+          tagName: 'h2',
+          attributes: { class: 'tree-header' },
+          content: 'Tree Header',
+          droppable: false,
+          draggable: false,
+          selectable: true
+        },
+        {
+          tagName: 'div',
+          attributes: { class: 'tree-container' },
           components: [
             {
               tagName: 'div',
-              attributes: { class: 'tree-node-content' },
+              attributes: { class: 'tree-nav vertical' },
               components: [
                 {
-                  tagName: 'svg',
-                  attributes: {
-                    class: 'tree-node-icon',
-                    width: '24',
-                    height: '24',
-                    viewBox: '0 0 24 24',
-                    fill: 'none',
-                    xmlns: 'http://www.w3.org/2000/svg'
-                  },
-                  content:
-                    '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+                  tagName: 'div',
+                  attributes: { class: 'tab-item active' },
+                  components: [
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'tab-controls' },
+                      components: [
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'toggle-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6L8 10L12 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: {
+                            class: 'tab-button',
+                            'data-value': 'tab1',
+                            title: 'Tab 1'
+                          },
+                          content: 'Tab 1',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'menu-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="4" cy="8" r="2" fill="white"/><circle cx="8" cy="8" r="2" fill="white"/><circle cx="12" cy="8" r="2" fill="white"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'div',
+                          attributes: { class: 'dropdown-menu' },
+                          components: [
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'add-sub-tab',
+                                'data-value': 'tab1'
+                              },
+                              content: 'Add Sub-Tab',
+                              droppable: false,
+                              draggable: false
+                            },
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'remove-tab',
+                                'data-value': 'tab1'
+                              },
+                              content: 'Remove Tab',
+                              droppable: false,
+                              draggable: false
+                            }
+                          ],
+                          droppable: false,
+                          draggable: false
+                        }
+                      ],
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'sub-nav' },
+                      components: [],
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
                 },
                 {
-                  tagName: 'span',
-                  attributes: { class: 'tree-node-label' },
-                  content: 'Root Node'
+                  tagName: 'div',
+                  attributes: { class: 'tab-item' },
+                  components: [
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'tab-controls' },
+                      components: [
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'toggle-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6L8 10L12 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: {
+                            class: 'tab-button last-child',
+                            'data-value': 'tab2',
+                            title: 'Tab 2'
+                          },
+                          content: 'Tab 2',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'button',
+                          attributes: { class: 'menu-tab' },
+                          content:
+                            '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="4" r="2" fill="white"/><circle cx="8" cy="8" r="2" fill="white"/><circle cx="8" cy="12" r="2" fill="white"/></svg>',
+                          droppable: false,
+                          draggable: false
+                        },
+                        {
+                          tagName: 'div',
+                          attributes: { class: 'dropdown-menu' },
+                          components: [
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'add-tab'
+                              },
+                              content: 'Add Tab',
+                              droppable: false,
+                              draggable: false
+                            },
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'add-sub-tab',
+                                'data-value': 'tab2'
+                              },
+                              content: 'Add Sub-Tab',
+                              droppable: false,
+                              draggable: false
+                            },
+                            {
+                              tagName: 'button',
+                              attributes: {
+                                class: 'dropdown-item',
+                                'data-action': 'remove-tab',
+                                'data-value': 'tab2'
+                              },
+                              content: 'Remove Tab',
+                              droppable: false,
+                              draggable: false
+                            }
+                          ],
+                          droppable: false,
+                          draggable: false
+                        }
+                      ],
+                      droppable: false,
+                      draggable: false
+                    },
+                    {
+                      tagName: 'div',
+                      attributes: { class: 'sub-nav' },
+                      components: [],
+                      droppable: false,
+                      draggable: false
+                    }
+                  ],
+                  droppable: false,
+                  draggable: false
                 }
-              ]
+              ],
+              droppable: false,
+              draggable: false,
+              selectable: false
             },
             {
-              tagName: 'ul',
-              attributes: { class: 'tree-node-children' },
+              tagName: 'div',
+              attributes: { class: 'tree-content' },
               components: [
                 {
-                  type: 'tree-node',
+                  tagName: 'div',
                   attributes: {
-                    class: 'tree-node',
-                    'data-collapsed': 'false',
-                    'data-node-id': 'child-1'
+                    class: 'tab-pane active',
+                    'data-value': 'tab1'
                   },
-                  components: [
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'tree-node-content' },
-                      components: [
-                        {
-                          tagName: 'svg',
-                          attributes: {
-                            class: 'tree-node-icon',
-                            width: '24',
-                            height: '24',
-                            viewBox: '0 0 24 24',
-                            fill: 'none',
-                            xmlns: 'http://www.w3.org/2000/svg'
-                          },
-                          content:
-                            '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                        },
-                        {
-                          tagName: 'span',
-                          attributes: { class: 'tree-node-label' },
-                          content: 'Child Node 1'
-                        }
-                      ]
-                    }
-                  ]
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
                 },
                 {
-                  type: 'tree-node',
-                  attributes: {
-                    class: 'tree-node',
-                    'data-collapsed': 'false',
-                    'data-node-id': 'child-2'
-                  },
-                  components: [
-                    {
-                      tagName: 'div',
-                      attributes: { class: 'tree-node-content' },
-                      components: [
-                        {
-                          tagName: 'svg',
-                          attributes: {
-                            class: 'tree-node-icon',
-                            width: '24',
-                            height: '24',
-                            viewBox: '0 0 24 24',
-                            fill: 'none',
-                            xmlns: 'http://www.w3.org/2000/svg'
-                          },
-                          content:
-                            '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                        },
-                        {
-                          tagName: 'span',
-                          attributes: { class: 'tree-node-label' },
-                          content: 'Child Node 2'
-                        }
-                      ]
-                    }
-                  ]
+                  tagName: 'div',
+                  attributes: { class: 'tab-pane', 'data-value': 'tab2' },
+                  content: '',
+                  droppable: true,
+                  draggable: false,
+                  selectable: true
                 }
-              ]
+              ],
+              droppable: true,
+              draggable: false,
+              selectable: true
             }
-          ]
+          ],
+          droppable: false,
+          draggable: false,
+          selectable: false
         }
       ]
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_131_18050)">
-<path d="M9.99935 21.3334H7.33268C7.15587 21.3334 6.9863 21.2631 6.86128 21.1381C6.73625 21.0131 6.66602 20.8435 6.66602 20.6667V18C6.66602 17.8232 6.73625 17.6537 6.86128 17.5286C6.9863 17.4036 7.15587 17.3334 7.33268 17.3334H9.99935C10.1762 17.3334 10.3457 17.4036 10.4708 17.5286C10.5958 17.6537 10.666 17.8232 10.666 18V20.6667C10.666 20.8435 10.5958 21.0131 10.4708 21.1381C10.3457 21.2631 10.1762 21.3334 9.99935 21.3334ZM7.99935 20H9.33268V18.6667H7.99935V20Z" fill="white"/>
-<path d="M10.0007 10.6667H7.33398C7.15717 10.6667 6.9876 10.7369 6.86258 10.8619C6.73756 10.987 6.66732 11.1565 6.66732 11.3333V12.1333H3.86732V8H4.66732C4.84413 8 5.0137 7.92976 5.13872 7.80474C5.26375 7.67971 5.33398 7.51014 5.33398 7.33333V4.66667C5.33398 4.48986 5.26375 4.32029 5.13872 4.19526C5.0137 4.07024 4.84413 4 4.66732 4H2.00065C1.82384 4 1.65427 4.07024 1.52925 4.19526C1.40422 4.32029 1.33398 4.48986 1.33398 4.66667V7.33333C1.33398 7.51014 1.40422 7.67971 1.52925 7.80474C1.65427 7.92976 1.82384 8 2.00065 8H2.80065V19.8667H7.04065C7.1821 19.8667 7.31776 19.8105 7.41777 19.7105C7.51779 19.6104 7.57398 19.4748 7.57398 19.3333C7.57398 19.1919 7.51779 19.0562 7.41777 18.9562C7.31776 18.8562 7.1821 18.8 7.04065 18.8H3.86732V13.2H6.66732V14C6.66732 14.1768 6.73756 14.3464 6.86258 14.4714C6.9876 14.5964 7.15717 14.6667 7.33398 14.6667H10.0007C10.1775 14.6667 10.347 14.5964 10.4721 14.4714C10.5971 14.3464 10.6673 14.1768 10.6673 14V11.3333C10.6673 11.1565 10.5971 10.987 10.4721 10.8619C10.347 10.7369 10.1775 10.6667 10.0007 10.6667ZM2.66732 5.33333H4.00065V6.66667H2.66732V5.33333ZM9.33398 13.3333H8.00065V12H9.33398V13.3333Z" fill="white"/>
-<path d="M22.666 6.00004C22.666 5.82323 22.5958 5.65366 22.4708 5.52864C22.3457 5.40361 22.1762 5.33337 21.9993 5.33337H6.66602V6.66671H21.9993C22.1762 6.66671 22.3457 6.59647 22.4708 6.47145C22.5958 6.34642 22.666 6.17685 22.666 6.00004Z" fill="white"/>
-<path d="M22 12H12V13.3333H22C22.1768 13.3333 22.3464 13.2631 22.4714 13.1381C22.5964 13.013 22.6667 12.8435 22.6667 12.6667C22.6667 12.4899 22.5964 12.3203 22.4714 12.1953C22.3464 12.0702 22.1768 12 22 12Z" fill="white"/>
-<path d="M22 18.6666H12V20H22C22.1768 20 22.3464 19.9297 22.4714 19.8047C22.5964 19.6797 22.6667 19.5101 22.6667 19.3333C22.6667 19.1565 22.5964 18.9869 22.4714 18.8619C22.3464 18.7369 22.1768 18.6666 22 18.6666Z" fill="white"/>
-</g>
-<defs>
-<clipPath id="clip0_131_18050">
-<rect width="24" height="24" fill="white"/>
-</clipPath>
-</defs>
-</svg>
-`,
+  <g clip-path="url(#clip0_131_18050)">
+  <path d="M9.99935 21.3334H7.33268C7.15587 21.3334 6.9863 21.2631 6.86128 21.1381C6.73625 21.0131 6.66602 20.8435 6.66602 20.6667V18C6.66602 17.8232 6.73625 17.6537 6.86128 17.5286C6.9863 17.4036 7.15587 17.3334 7.33268 17.3334H9.99935C10.1762 17.3334 10.3457 17.4036 10.4708 17.5286C10.5958 17.6537 10.666 17.8232 10.666 18V20.6667C10.666 20.8435 10.5958 21.0131 10.4708 21.1381C10.3457 21.2631 10.1762 21.3334 9.99935 21.3334ZM7.99935 20H9.33268V18.6667H7.99935V20Z" fill="white"/>
+  <path d="M10.0007 10.6667H7.33398C7.15717 10.6667 6.9876 10.7369 6.86258 10.8619C6.73756 10.987 6.66732 11.1565 6.66732 11.3333V12.1333H3.86732V8H4.66732C4.84413 8 5.0137 7.92976 5.13872 7.80474C5.26375 7.67971 5.33398 7.51014 5.33398 7.33333V4.66667C5.33398 4.48986 5.26375 4.32029 5.13872 4.19526C5.0137 4.07024 4.84413 4 4.66732 4H2.00065C1.82384 4 1.65427 4.07024 1.52925 4.19526C1.40422 4.32029 1.33398 4.48986 1.33398 4.66667V7.33333C1.33398 7.51014 1.40422 7.67971 1.52925 7.80474C1.65427 7.92976 1.82384 8 2.00065 8H2.80065V19.8667H7.04065C7.1821 19.8667 7.31776 19.8105 7.41777 19.7105C7.51779 19.6104 7.57398 19.4748 7.57398 19.3333C7.57398 19.1919 7.51779 19.0562 7.41777 18.9562C7.31776 18.8562 7.1821 18.8 7.04065 18.8H3.86732V13.2H6.66732V14C6.66732 14.1768 6.73756 14.3464 6.86258 14.4714C6.9876 14.5964 7.15717 14.6667 7.33398 14.6667H10.0007C10.1775 14.6667 10.347 14.5964 10.4721 14.4714C10.5971 14.3464 10.6673 14.1768 10.6673 14V11.3333C10.6673 11.1565 10.5971 10.987 10.4721 10.8619C10.347 10.7369 10.1775 10.6667 10.0007 10.6667ZM2.66732 5.33333H4.00065V6.66667H2.66732V5.33333ZM9.33398 13.3333H8.00065V12H9.33398V13.3333Z" fill="white"/>
+  <path d="M22.666 6.00004C22.666 5.82323 22.5958 5.65366 22.4708 5.52864C22.3457 5.40361 22.1762 5.33337 21.9993 5.33337H6.66602V6.66671H21.9993C22.1762 6.66671 22.3457 6.59647 22.4708 6.47145C22.5958 6.34642 22.666 6.17685 22.666 6.00004Z" fill="white"/>
+  <path d="M22 12H12V13.3333H22C22.1768 13.3333 22.3464 13.2631 22.4714 13.1381C22.5964 13.013 22.6667 12.8435 22.6667 12.6667C22.6667 12.4899 22.5964 12.3203 22.4714 12.1953C22.3464 12.0702 22.1768 12 22 12Z" fill="white"/>
+  <path d="M22 18.6666H12V20H22C22.1768 20 22.3464 19.9297 22.4714 19.8047C22.5964 19.6797 22.6667 19.5101 22.6667 19.3333C22.6667 19.1565 22.5964 18.9869 22.4714 18.8619C22.3464 18.7369 22.1768 18.6666 22 18.6666Z" fill="white"/>
+  </g>
+  <defs>
+  <clipPath id="clip0_131_18050">
+  <rect width="24" height="24" fill="white"/>
+  </clipPath>
+  </defs>
+  </svg>
+  `,
     traits: [
       {
-        id: 'nodes',
-        name: 'nodes',
-        label: 'Nodes (JSON)',
-        type: 'text',
+        id: 'tabs',
+        name: 'tabs',
+        type: 'list',
+        label: 'Tabs',
         changeProp: true,
-        value: JSON.stringify([
-          {
-            id: 'root-1',
-            title: 'Root Node',
-            children: [
-              { id: 'child-1', title: 'Child Node 1', children: [] },
-              { id: 'child-2', title: 'Child Node 2', children: [] }
-            ]
-          }
-        ])
+        value:
+          '[{"value":"tab1","label":"Tab 1","components":[],"subTabs":[]},{"value":"tab2","label":"Tab 2","components":[],"subTabs":[]}]'
       },
       {
-        id: 'addSibling',
-        name: 'addSibling',
-        label: 'Add Sibling Node',
-        type: 'button',
-        command: 'add-tree-sibling'
-      },
-      {
-        id: 'addChild',
-        name: 'addChild',
-        label: 'Add Child Node',
-        type: 'button',
-        command: 'add-tree-child'
+        id: 'headerText',
+        name: 'headerText',
+        type: 'text',
+        label: 'Header Text',
+        changeProp: true,
+        value: 'Tree Header'
       }
     ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Tree Dimension',
+          name: 'Tree Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: '1172',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: '800',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: '50%',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: '100%',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            }
+          ]
+        },
+        {
+          id: 'Header Text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: '24',
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF'
+            }
+          ]
+        }
+      ]
+    },
     styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
     .tree-wrapper {
+      min-width: 758px;
+      min-height: 800px;
+      width: var(--width, 758px);
+      height: var(--height, 800px);
       padding: 16px;
-      background-color: #121212;
-      border: 1px solid #424242;
-      border-radius: 4px;
-      font-family: 'Roboto', sans-serif;
-      min-width: 200px;
-    }
-    .tree-node {
-      margin: 4px 0;
-    }
-    .tree-node-content {
+      background-color: var(--bg-color, #10161C80);
+      border: 2px solid var(--border-color, #3D3AB8);
+      border-radius: 12px;
       display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .tree-header {
+      margin: 0 0 16px 0;
+      font-size: var(--font-size, 24px);
+      color: var(--color, #FFFFFF);
+      font-weight: 500;
+      font-family: 'Montserrat', sans-serif;
+      text-align: left;
+    }
+    .tree-container {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      flex: 1;
+    }
+    .tree-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 380px;
+      max-height: 600px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      background-color: transparent;
+      position: relative;
+      align-items: flex-start;
+    }
+    .tree-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 320px;
+      position: relative;
+    }
+    .tab-controls {
+      display: flex;
+      flex-direction: row;
       align-items: center;
-      padding: 4px 8px;
+      gap: 8px;
+    }
+    .tab-item.active {
+      border-radius: 4px;
+      padding: 4px;
+    }
+    .tab-item.collapsed .sub-nav {
+      display: none;
+    }
+    .tab-item.collapsed .toggle-tab svg {
+      transform: rotate(90deg);
+    }
+    .tab-button {
+      padding: 8px 16px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: calc(100% - 48px); /* 24px (toggle-tab) + 24px (menu-tab) + 8px (1 gap) */
+      max-width: 220px;
+      text-align: left;
+      color: var(--tab-color, #FFFFFF);
+      background: transparent;
+      font-size: 16px;
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tab-button.last-child {
+      width: calc(100% - 48px); /* Same as above, no extra buttons */
+    }
+    .tab-button:hover {
+      color: #ffffff;
+    }
+    .tab-button.active {
+      color: #ffffff;
+    }
+    .toggle-tab {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: none;
       border-radius: 4px;
       cursor: pointer;
-      transition: background-color 0.2s;
+      background-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .tree-node-content:hover {
-      background-color: #424242;
-    }
-    .tree-node-content.selected {
-      background-color: #616161;
-    }
-    .tree-node-icon {
-      margin-right: 8px;
+    .toggle-tab svg {
+      width: 16px;
+      height: 16px;
       transition: transform 0.2s;
     }
-    .tree-node[data-collapsed="true"] .tree-node-icon {
-      transform: rotate(-90deg);
-    }
-    .tree-node-label {
-      font-size: 14px;
-      color: #e0e0e0;
-      flex-grow: 1;
-    }
-    .tree-node-children {
-      margin-left: 24px;
-      list-style: none;
+    .menu-tab {
+      width: 24px;
+      height: 24px;
       padding: 0;
-      transition: all 0.2s;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background-color: #3D3AB8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
     }
-    .tree-node[data-collapsed="true"] > .tree-node-children {
+    .menu-tab svg {
+      width: 16px;
+      height: 16px;
+    }
+    .dropdown-menu {
       display: none;
+      position: absolute;
+      top: 28px;
+      right: 0;
+      background-color: #2d2d2d;
+      border: 1px solid #3D3AB8;
+      border-radius: 4px;
+      z-index: 10;
+      min-width: 120px;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px;
+    }
+    .dropdown-menu.open {
+      display: flex;
+    }
+    .dropdown-item {
+      padding: 8px 12px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 14px;
+      font-family: 'Montserrat', sans-serif;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+      border-radius: 2px;
+    }
+    .dropdown-item:hover {
+      background-color: #3D3AB8;
+    }
+    .sub-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 300px;
+      margin-left: 20px;
+    }
+    .tree-content {
+      background-color: var(--bg-color, #10161C80);
+      padding: 12px;
+      border-radius: 4px;
+      flex: 1;
+      min-height: 400px;
+    }
+    .tab-pane {
+      display: none;
+      min-height: 100px;
+      padding: 16px;
+      border-radius: 4px;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    .tab-pane > * {
+      width: 100%;
+    }
+    @media (max-width: 768px) {
+      .tree-wrapper {
+        min-width: 100%;
+        width: 100%;
+        max-width: none;
+      }
+      .tree-container {
+        flex-direction: column;
+      }
+      .tree-nav {
+        flex-direction: row;
+        min-width: 0;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: visible;
+        margin-bottom: 12px;
+      }
+      .tab-item {
+        flex-direction: column;
+        align-items: center;
+        width: auto;
+      }
+      .tab-controls {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+      .tab-item.active {
+        border: none;
+        background-color: transparent;
+        padding: 0;
+      }
+      .tab-button {
+        width: auto;
+        max-width: 80px;
+        text-align: center;
+      }
+      .tab-button.last-child {
+        width: auto;
+        max-width: 80px;
+      }
+      .toggle-tab, .menu-tab {
+        width: 20px;
+        height: 20px;
+      }
+      .toggle-tab svg, .menu-tab svg {
+        width: 12px;
+        height: 12px;
+      }
+      .dropdown-menu {
+        top: 24px;
+        right: -10px;
+        min-width: 100px;
+      }
+      .sub-nav {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        margin-left: 10px;
+      }
     }
   `,
     script: `
-    let selectedNodeId = null;
-    function updateTree(model) {
+    function updateTree(model, editor) {
       console.log('updateTree called:', model.changed);
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element');
+        return;
+      }
       const wrapper = model.getEl();
-      if (!wrapper) {
-        console.error('Wrapper element not found');
-        return;
-      }
-      let nodes = [];
+      const traits = model.getTraits();
       try {
-        nodes = JSON.parse(model.getTrait('nodes')?.getValue() || '[]');
-      } catch (e) {
-        console.error('Error parsing nodes JSON:', e);
-        return;
-      }
-      console.log('Nodes JSON:', nodes);
-      // Очистить существующие компоненты
-      model.components().reset();
-      // Рекурсивно построить дерево
-      function buildNode(node) {
-        const nodeId = node.id || 'node-' + Math.random().toString(36).substr(2, 9);
-        return {
-          type: 'tree-node',
-          attributes: { 
-            class: 'tree-node', 
-            'data-collapsed': 'false',
-            'data-node-id': nodeId
-          },
-          components: [
-            {
-              tagName: 'div',
-              attributes: { 
-                class: 'tree-node-content' + (nodeId === selectedNodeId ? ' selected' : '')
-              },
-              components: [
-                {
-                  tagName: 'svg',
-                  attributes: {
-                    class: 'tree-node-icon',
-                    width: '24',
-                    height: '24',
-                    viewBox: '0 0 24 24',
-                    fill: 'none',
-                    xmlns: 'http://www.w3.org/2000/svg'
-                  },
-                  content: '<path d="M6 9l6 6 6-6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-                },
-                { tagName: 'span', attributes: { class: 'tree-node-label' }, content: node.title || 'Node' }
-              ]
-            },
-            node.children && node.children.length ? {
-              tagName: 'ul',
-              attributes: { class: 'tree-node-children' },
-              components: node.children.map(buildNode)
-            } : null
-          ].filter(Boolean)
-        };
-      }
-      nodes.forEach(node => model.append(buildNode(node)));
-      // Добавить обработчик кликов с делегированием
-      console.log('Attaching click handler to wrapper');
-      wrapper.removeEventListener('click', handleNodeClick); // Удалить старый обработчик
-      wrapper.addEventListener('click', handleNodeClick);
-      function handleNodeClick(e) {
-        const content = e.target.closest('.tree-node-content');
-        if (!content) {
-          console.log('Click outside tree-node-content');
-          return;
-        }
-        e.stopPropagation();
-        e.preventDefault();
-        console.log('Node content clicked:', content);
-        const node = content.closest('.tree-node');
-        const nodeId = node.getAttribute('data-node-id');
-        console.log('Selected node ID:', nodeId);
-        const isCollapsed = node.getAttribute('data-collapsed') === 'true';
-        // Переключить сворачивание
-        node.setAttribute('data-collapsed', isCollapsed ? 'false' : 'true');
-        // Обновить выбор
-        selectedNodeId = nodeId;
-        // Убрать класс selected у всех и добавить к текущему
-        wrapper.querySelectorAll('.tree-node-content').forEach(c => c.classList.remove('selected'));
-        content.classList.add('selected');
-        console.log('Updated selectedNodeId:', selectedNodeId);
-      }
-    }
-    function addSibling({ component, editor }) {
-      console.log('add-tree-sibling command triggered');
-      if (!component || component.get('type') !== 'tree') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a tree component.' });
-        return;
-      }
-      try {
-        let nodes = JSON.parse(component.getTrait('nodes').getValue() || '[]');
-        nodes.push({ 
-          id: 'node-' + Math.random().toString(36).substr(2, 9),
-          title: 'New Node', 
-          children: [] 
-        });
-        component.getTrait('nodes').setValue(JSON.stringify(nodes));
-        updateTree(component);
-        editor.Modal.open({ title: 'Success', content: 'Sibling node added!' });
-      } catch (e) {
-        console.error('Error adding sibling:', e);
-        editor.Modal.open({ title: 'Error', content: 'Failed to add sibling node.' });
-      }
-    }
-    function addChild({ component, editor }) {
-      console.log('add-tree-child command triggered from script');
-      if (!component || component.get('type') !== 'tree') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a tree component.' });
-        return;
-      }
-      if (!selectedNodeId) {
-        console.warn('No node selected, selectedNodeId is null');
-        editor.Modal.open({ title: 'Error', content: 'Please select a node first.' });
-        return;
-      }
-      try {
-        let nodes = JSON.parse(component.getTrait('nodes').getValue() || '[]');
-        console.log('Parsed nodes for addChild:', nodes);
-        function findNodeAndAddChild(nodeArray) {
-          for (let node of nodeArray) {
-            if (node.id === selectedNodeId) {
-              if (!node.children) node.children = [];
-              node.children.push({
-                id: 'node-' + Math.random().toString(36).substr(2, 9),
-                title: 'New Child Node',
-                children: []
-              });
-              console.log('Added child to node:', node);
-              return true;
-            }
-            if (node.children && findNodeAndAddChild(node.children)) {
-              return true;
-            }
+        const headerEl = wrapper.querySelector('.tree-header');
+        const navEl = wrapper.querySelector('.tree-nav');
+        const contentEl = wrapper.querySelector('.tree-content');
+        if (headerEl && navEl && contentEl) {
+          const tabsTrait = traits.find(t => t.getName() === 'tabs');
+          const headerTextTrait = traits.find(t => t.getName() === 'headerText');
+          let tabs = [];
+          try {
+            tabs = tabsTrait?.getValue() ? JSON.parse(tabsTrait.getValue()) : [
+              { value: 'tab1', label: 'Tab 1', components: [], subTabs: [] },
+              { value: 'tab2', label: 'Tab 2', components: [], subTabs: [] }
+            ];
+          } catch (e) {
+            console.error('Invalid JSON in tabs trait:', e);
           }
-          return false;
+
+          // Обновляем текст заголовка
+          headerEl.textContent = headerTextTrait?.getValue() || 'Tree Header';
+
+          // Устанавливаем стили из styleConfig
+          const styles = model.getStyle() || {};
+          wrapper.style.setProperty('--width', styles.width || '758px');
+          wrapper.style.setProperty('--height', styles.height || '800px');
+          wrapper.style.setProperty('--bg-color', '#10161C80');
+          wrapper.style.setProperty('--border-color', '#3D3AB8');
+          headerEl.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '24px');
+          headerEl.style.setProperty('--color', styles.color || '#FFFFFF');
+
+          // Функция для генерации HTML вкладок
+          function generateTabHTML(tabs, level = 0) {
+            return tabs.map((tab, i) => \`
+              <div class="tab-item \${i === 0 && level === 0 ? 'active' : ''} \${tab.subTabs?.length ? '' : 'collapsed'}">
+                <div class="tab-controls">
+                  <button class="toggle-tab" data-value="\${tab.value}">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M4 6L8 10L12 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button class="tab-button \${i === tabs.length - 1 ? 'last-child' : ''}" data-value="\${tab.value}" title="\${tab.label}">\${tab.label}</button>
+                  <button class="menu-tab">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="4" cy="8" r="2" fill="white"/>
+                      <circle cx="8" cy="8" r="2" fill="white"/>
+                      <circle cx="12" cy="8" r="2" fill="white"/>
+                    </svg>
+                  </button>
+                  <div class="dropdown-menu">
+                    \${i === tabs.length - 1 && level === 0 ? \`
+                      <button class="dropdown-item" data-action="add-tab">Add Tab</button>
+                    \` : ''}
+                    <button class="dropdown-item" data-action="add-sub-tab" data-value="\${tab.value}">Add Sub-Tab</button>
+                    <button class="dropdown-item" data-action="remove-tab" data-value="\${tab.value}">Remove Tab</button>
+                  </div>
+                </div>
+                <div class="sub-nav">
+                  \${tab.subTabs?.length ? generateTabHTML(tab.subTabs, level + 1) : ''}
+                </div>
+              </div>
+            \`).join('');
+          }
+
+          // Обновляем навигацию
+          navEl.innerHTML = generateTabHTML(tabs);
+
+          // Обновляем содержимое вкладок
+          contentEl.innerHTML = '';
+          function generatePanes(tabs) {
+            tabs.forEach((tab, i) => {
+              const pane = document.createElement('div');
+              pane.className = \`tab-pane\${i === 0 && !tab.subTabs?.length ? ' active' : ''}\`;
+              pane.setAttribute('data-value', tab.value);
+              pane.setAttribute('data-droppable', 'true');
+              contentEl.appendChild(pane);
+              // Восстанавливаем компоненты
+              const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
+              if (paneModel && tab.components && tab.components.length > 0) {
+                paneModel.components(tab.components);
+              }
+              if (tab.subTabs?.length) {
+                generatePanes(tab.subTabs);
+              }
+            });
+          }
+          generatePanes(tabs);
+
+          // Добавляем обработчики событий для tab-button
+          const buttons = navEl.querySelectorAll('.tab-button');
+          buttons.forEach(button => {
+            button.removeEventListener('click', handleTabClick);
+            button.addEventListener('click', handleTabClick);
+            function handleTabClick() {
+              const items = navEl.querySelectorAll('.tab-item');
+              items.forEach(item => item.classList.remove('active'));
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              panes.forEach(p => p.classList.remove('active'));
+              button.closest('.tab-item').classList.add('active');
+              const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
+              if (pane) {
+                pane.classList.add('active');
+                // Разворачиваем родительские вкладки
+                let parent = button.closest('.tab-item');
+                while (parent && parent.classList.contains('tab-item')) {
+                  parent.classList.remove('collapsed');
+                  parent.querySelector('.toggle-tab svg')?.style.setProperty('transform', 'rotate(0deg)');
+                  parent = parent.parentElement.closest('.tab-item');
+                }
+                console.log('Tab switched:', button.dataset.value);
+              } else {
+                console.error('Pane not found for value:', button.dataset.value);
+              }
+            }
+          });
+
+          // Обработчики для toggle-tab
+          const toggleButtons = navEl.querySelectorAll('.toggle-tab');
+          toggleButtons.forEach(button => {
+            button.removeEventListener('click', handleToggleTab);
+            button.addEventListener('click', handleToggleTab);
+            function handleToggleTab() {
+              const tabItem = button.closest('.tab-item');
+              if (tabItem) {
+                tabItem.classList.toggle('collapsed');
+                const svg = button.querySelector('svg');
+                if (svg) {
+                  svg.style.transform = tabItem.classList.contains('collapsed') ? 'rotate(90deg)' : 'rotate(0deg)';
+                }
+              }
+            }
+          });
+
+          // Обработчики для menu-tab
+          const menuButtons = navEl.querySelectorAll('.menu-tab');
+          menuButtons.forEach(button => {
+            button.removeEventListener('click', handleMenuToggle);
+            button.addEventListener('click', handleMenuToggle);
+            function handleMenuToggle(e) {
+              e.stopPropagation();
+              const dropdown = button.nextElementSibling;
+              if (dropdown && dropdown.classList.contains('dropdown-menu')) {
+                const isOpen = dropdown.classList.contains('open');
+                // Закрываем все другие открытые меню
+                navEl.querySelectorAll('.dropdown-menu.open').forEach(menu => {
+                  menu.classList.remove('open');
+                });
+                // Переключаем текущее меню
+                if (!isOpen) {
+                  dropdown.classList.add('open');
+                }
+              }
+            }
+          });
+
+          // Обработчики для dropdown-item
+          const dropdownItems = navEl.querySelectorAll('.dropdown-item');
+          dropdownItems.forEach(item => {
+            item.removeEventListener('click', handleDropdownAction);
+            item.addEventListener('click', handleDropdownAction);
+            function handleDropdownAction(e) {
+              e.stopPropagation();
+              const action = item.dataset.action;
+              const tabValue = item.dataset.value;
+              if (action === 'add-tab') {
+                editor.runCommand('add-tab', { component: model });
+              } else if (action === 'add-sub-tab') {
+                editor.runCommand('add-sub-tab', { component: model, parentValue: tabValue });
+              } else if (action === 'remove-tab') {
+                editor.runCommand('remove-tab', { component: model, tabValue: tabValue });
+              }
+              // Закрываем меню после действия
+              item.closest('.dropdown-menu').classList.remove('open');
+            }
+          });
+
+          // Закрытие меню при клике вне
+          document.addEventListener('click', function closeMenu(e) {
+            if (!e.target.closest('.menu-tab') && !e.target.closest('.dropdown-menu')) {
+              navEl.querySelectorAll('.dropdown-menu.open').forEach(menu => {
+                menu.classList.remove('open');
+              });
+            }
+          });
+
+          // Сохраняем компоненты в трейт при изменении содержимого tab-pane
+          editor.on('component:add component:remove component:update', (component) => {
+            if (component.closest('.tab-pane')) {
+              const panes = contentEl.querySelectorAll('.tab-pane');
+              function updateTabs(tabs) {
+                return tabs.map((tab, i) => ({
+                  value: tab.value || \`tab\${i + 1}\`,
+                  label: tab.label || \`Tab \${i + 1}\`,
+                  components: editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0]?.components().toJSON() || [],
+                  subTabs: tab.subTabs ? updateTabs(tab.subTabs) : []
+                }));
+              }
+              const updatedTabs = updateTabs(tabs);
+              tabsTrait.setValue(JSON.stringify(updatedTabs));
+              console.log('Tabs updated with components:', updatedTabs);
+            }
+          });
+
+          // Перехватываем изменение трейта tabs
+          editor.on('trait:change:tabs', () => {
+            let tabs = [];
+            try {
+              tabs = JSON.parse(tabsTrait.getValue() || '[]');
+            } catch (e) {
+              console.error('Error parsing tabs JSON:', e);
+            }
+            if (tabs.length > 10) {
+              tabs = tabs.slice(0, 10);
+              editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
+            }
+            function ensureUniqueValues(tabs, level = 0) {
+              return tabs.map((tab, i) => {
+                const existingValues = tabs.slice(0, i).map(t => t.value);
+                const newTab = {
+                  value: tab.value && !existingValues.includes(tab.value) && !tab.value.startsWith('option') ? tab.value : \`tab\${level}-\${i + 1}-\${Date.now()}\`,
+                  label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
+                  components: tab.components || [],
+                  subTabs: tab.subTabs ? ensureUniqueValues(tab.subTabs, level + 1) : []
+                };
+                return newTab;
+              });
+            }
+            tabs = ensureUniqueValues(tabs);
+            tabsTrait.setValue(JSON.stringify(tabs));
+            updateTree(model, editor);
+            console.log('Tabs trait updated:', tabs);
+          });
+
+          console.log('Tree updated:', { tabs, headerText: headerTextTrait?.getValue() });
+        } else {
+          console.error('Missing tree elements');
         }
-        if (!findNodeAndAddChild(nodes)) {
-          console.error('Selected node not found:', selectedNodeId);
-          editor.Modal.open({ title: 'Error', content: 'Selected node not found.' });
-          return;
-        }
-        component.getTrait('nodes').setValue(JSON.stringify(nodes));
-        console.log('Updated nodes:', nodes);
-        updateTree(component);
-        editor.Modal.open({ title: 'Success', content: 'Child node added!' });
       } catch (e) {
-        console.error('Error adding child:', e);
-        editor.Modal.open({ title: 'Error', content: 'Failed to add child node.' });
+        console.error('Error updating tree:', e);
       }
     }
-    // Регистрация типа tree-node
-    editor.Components.addType('tree-node', {
-      model: {
-        defaults: {
-          type: 'tree-node',
-          tagName: 'li',
-          attributes: { class: 'tree-node', 'data-collapsed': 'false', 'data-node-id': '' },
-          draggable: true,
-          droppable: true,
-          styles: \`
-            .tree-node {
-              margin: 4px 0;
-            }
-          \`
+
+    // Команда для добавления вкладки
+    editor.Commands.add('add-tab', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'tree') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Tree component.' });
+          return;
         }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length >= 10) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
+          return;
+        }
+        const newTab = { value: \`tab\${tabs.length + 1}-\${Date.now()}\`, label: \`Tab \${tabs.length + 1}\`, components: [], subTabs: [] };
+        tabs.push(newTab);
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab added:', tabs);
+        updateTree(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab added successfully!' });
       }
     });
-    editor.Commands.add('add-tree-sibling', {
+
+    // Команда для добавления подуровня
+    editor.Commands.add('add-sub-tab', {
       run: (editor, sender, options = {}) => {
         const component = options.component || editor.getSelected();
-        addSibling({ component, editor });
+        const parentValue = options.parentValue;
+        if (!component || component.get('type') !== 'tree' || !parentValue) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Tree component and specify a parent tab.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        function addSubTab(tabs, parentValue) {
+          return tabs.map(tab => {
+            if (tab.value === parentValue) {
+              if (!tab.subTabs) tab.subTabs = [];
+              if (tab.subTabs.length >= 10) {
+                editor.Modal.open({ title: 'Error', content: 'Maximum 10 sub-tabs allowed.' });
+                return tab;
+              }
+              tab.subTabs.push({ value: \`tab\${tab.subTabs.length + 1}-\${Date.now()}\`, label: \`Sub Tab \${tab.subTabs.length + 1}\`, components: [], subTabs: [] });
+            } else if (tab.subTabs) {
+              tab.subTabs = addSubTab(tab.subTabs, parentValue);
+            }
+            return tab;
+          });
+        }
+        tabs = addSubTab(tabs, parentValue);
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Sub-tab added:', tabs);
+        updateTree(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Sub-tab added successfully!' });
       }
     });
-    editor.Commands.add('add-tree-child', {
+
+    // Команда для удаления вкладки
+    editor.Commands.add('remove-tab', {
       run: (editor, sender, options = {}) => {
         const component = options.component || editor.getSelected();
-        addChild({ component, editor });
+        const tabValue = options.tabValue;
+        if (!component || component.get('type') !== 'tree' || !tabValue) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Tree component and specify a tab to remove.' });
+          return;
+        }
+        const tabsTrait = component.getTrait('tabs');
+        let tabs = [];
+        try {
+          tabs = JSON.parse(tabsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing tabs JSON:', e);
+        }
+        if (tabs.length <= 1 && !options.parentTabs) {
+          editor.Modal.open({ title: 'Error', content: 'At least one tab must remain.' });
+          return;
+        }
+        function removeTab(tabs, tabValue) {
+          return tabs.filter(tab => {
+            if (tab.value === tabValue) return false;
+            if (tab.subTabs) tab.subTabs = removeTab(tab.subTabs, tabValue);
+            return true;
+          });
+        }
+        tabs = removeTab(tabs, tabValue);
+        // Если удалена активная вкладка, сделать первую вкладку активной
+        if (!tabs.some((tab, i) => i === 0 && document.querySelector(\`.tab-item[data-value="\${tab.value}"]\`)?.classList.contains('active'))) {
+          tabs[0].active = true;
+        }
+        tabsTrait.setValue(JSON.stringify(tabs));
+        console.log('Tab removed:', tabValue, tabs);
+        updateTree(component, editor);
+        editor.Modal.open({ title: 'Success', content: 'Tab removed successfully!' });
       }
     });
+
     if (model && model.getEl()) {
       console.log('Initial updateTree call');
-      updateTree(model);
+      updateTree(model, editor);
     }
-    model.on('change:nodes', () => {
-      console.log('Nodes trait changed, updating tree');
-      updateTree(model);
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateTree(model, editor);
     });
-  `,
-    styleConfig: {
-      sectors: []
-    }
+  `
   },
+  //   {
+  //     id: 'carousel',
+  //     type: 'carousel',
+  //     label: 'Carusel',
+  //     category: 'Interactive',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: { class: 'carousel-wrapper' },
+  //       components: [
+  //         {
+  //           tagName: 'div',
+  //           attributes: { class: 'carousel-slides' },
+  //           components: [
+  //             {
+  //               tagName: 'div',
+  //               attributes: { class: 'carousel-slide active' },
+  //               content: 'Slide 1'
+  //             },
+  //             {
+  //               tagName: 'div',
+  //               attributes: { class: 'carousel-slide' },
+  //               content: 'Slide 2'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           tagName: 'button',
+  //           attributes: { class: 'carousel-next' },
+  //           content:
+  //             '<svg width="16" height="16" viewBox="0 0 16 16" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M6 2l6 6-6 6"/></svg>'
+  //         },
+  //         {
+  //           tagName: 'button',
+  //           attributes: { class: 'carousel-prev' },
+  //           content:
+  //             '<svg width="16" height="16" viewBox="0 0 16 16" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M10 2L4 8l6 6"/></svg>'
+  //         }
+  //       ]
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M16.5 19.5H7.5C7.10218 19.5 6.72064 19.342 6.43934 19.0607C6.15804 18.7794 6 18.3978 6 18V6C6 5.60218 6.15804 5.22064 6.43934 4.93934C6.72064 4.65804 7.10218 4.5 7.5 4.5H16.5C16.8978 4.5 17.2794 4.65804 17.5607 4.93934C17.842 5.22064 18 5.60218 18 6V18C18 18.3978 17.842 18.7794 17.5607 19.0607C17.2794 19.342 16.8978 19.5 16.5 19.5ZM7.5 6V18H16.5V6H7.5ZM3 18H0V16.5H3V7.5H0V6H3C3.39782 6 3.77936 6.15804 4.06066 6.43934C4.34196 6.72064 4.5 7.10218 4.5 7.5V16.5C4.5 16.8978 4.34196 17.2794 4.06066 17.5607C3.77936 17.842 3.39782 18 3 18ZM24 18H21C20.6022 18 20.2206 17.842 19.9393 17.5607C19.658 17.2794 19.5 16.8978 19.5 16.5V7.5C19.5 7.10218 19.658 6.72064 19.9393 6.43934C20.2206 6.15804 20.6022 6 21 6H24V7.5H21V16.5H24V18Z" fill="white"/>
+  // </svg>`,
+  //     traits: [
+  //       {
+  //         id: 'slides',
+  //         name: 'slides',
+  //         label: 'Slides',
+  //         type: 'list',
+  //         changeProp: true,
+  //         value: '[{"content": "Slide 1"}, {"content": "Slide 2"}]'
+  //       },
+  //       {
+  //         id: 'bgColor',
+  //         name: 'bgColor',
+  //         label: 'Background Color',
+  //         type: 'color',
+  //         changeProp: true,
+  //         value: '#f7fafc'
+  //       },
+  //       {
+  //         id: 'borderColor',
+  //         name: 'borderColor',
+  //         label: 'Border Color',
+  //         type: 'color',
+  //         changeProp: true,
+  //         value: '#e2e8f0'
+  //       }
+  //     ],
+  //     styles: `
+  //     .carousel-wrapper {
+  //       width: 852px;
+  //       padding: 16px;
+  //       border: 2px solid var(--border-color, #e2e8f0);
+  //       border-radius: 4px;
+  //       position: relative;
+  //       box-sizing: border-box;
+  //       overflow: visible;
+  //     }
+  //     .carousel-slides {
+  //       position: relative;
+  //       overflow: hidden;
+  //       width: 852px;
+  //       height: 238px;
+  //     }
+  //     .carousel-slide {
+  //       position: absolute;
+  //       top: 0;
+  //       left: 0;
+  //       width: 852px;
+  //       height: 238px;
+  //       border: 2px solid #3D3AB8;
+  //       border-radius: 4px;
+  //       text-align: center;
+  //       line-height: 238px;
+  //       color: #4a5568;
+  //       opacity: 0;
+  //       transform: translateX(100%);
+  //       transition: opacity 0.3s ease, transform 0.3s ease;
+  //     }
+  //     .carousel-slide.active {
+  //       opacity: 1;
+  //       transform: translateX(0);
+  //     }
+  //     .carousel-slide.exiting {
+  //       opacity: 0;
+  //       transform: translateX(-100%);
+  //     }
+  //     .carousel-prev {
+  //       position: absolute;
+  //       left: 16px;
+  //       top: 50%;
+  //       transform: translateY(-50%);
+  //       width: 32px;
+  //       height: 32px;
+  //       background-color: #10161C80;
+  //       border: 2px solid #3D3AB8;
+  //       border-radius: 50%;
+  //       display: flex;
+  //       align-items: center;
+  //       justify-content: center;
+  //       cursor: pointer;
+  //       transition: background-color 0.2s;
+  //       z-index: 10;
+  //     }
+  //     .carousel-next {
+  //       position: absolute;
+  //       right: 16px;
+  //       top: 50%;
+  //       transform: translateY(-50%);
+  //       width: 32px;
+  //       height: 32px;
+  //       background-color: #10161C80;
+  //       border: 2px solid #3D3AB8;
+  //       border-radius: 50%;
+  //       display: flex;
+  //       align-items: center;
+  //       justify-content: center;
+  //       cursor: pointer;
+  //       transition: background-color 0.2s;
+  //       z-index: 10;
+  //     }
+  //     .carousel-prev:hover, .carousel-next:hover {
+  //       background-color: #10161C;
+  //     }
+  //   `,
+  //     script: `
+  //     function updateCarousel(model, editor) {
+  //       console.log('updateCarousel called:', model.changed);
+  //       if (!model || !model.getEl() || !editor) {
+  //         console.error('No model, editor, or wrapper element');
+  //         return;
+  //       }
+  //       const wrapper = model.getEl();
+  //       const traits = model.getTraits();
+  //       try {
+  //         const slidesEl = wrapper.querySelector('.carousel-slides');
+  //         const prevButton = wrapper.querySelector('.carousel-prev');
+  //         const nextButton = wrapper.querySelector('.carousel-next');
+  //         console.log('Prev button found:', prevButton);
+  //         console.log('Next button found:', nextButton);
+  //         if (slidesEl && prevButton && nextButton) {
+  //           let slides = [];
+  //           try {
+  //             slides = JSON.parse(traits.find(t => t.getName() === 'slides')?.getValue() || '[{"content": "Slide 1"}, {"content": "Slide 2"}]');
+  //           } catch (e) {
+  //             console.error('Invalid JSON in slides trait:', e);
+  //           }
+  //           const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
+  //           slidesEl.innerHTML = slides.map((slide, i) => \`<div class="carousel-slide\${i === 0 ? ' active' : ''}">\${slide.content}</div>\`).join('');
+  //           wrapper.style.setProperty('--border-color', borderColor);
+  //           let currentIndex = 0;
+  //           const slideEls = slidesEl.querySelectorAll('.carousel-slide');
+  //           function showSlide(newIndex, direction) {
+  //             if (slides.length <= 1) return; // Не пролистываем, если 1 слайд или меньше
+  //             if (newIndex < 0) newIndex = slides.length - 1;
+  //             if (newIndex >= slides.length) newIndex = 0;
+  //             if (currentIndex === newIndex) return;
+  //             const currentSlide = slideEls[currentIndex];
+  //             const newSlide = slideEls[newIndex];
+  //             if (currentSlide && newSlide) {
+  //               currentSlide.classList.remove('active');
+  //               currentSlide.classList.add('exiting');
+  //               newSlide.classList.remove('exiting');
+  //               newSlide.classList.add('active');
+  //               if (direction === 'next') {
+  //                 newSlide.style.transform = 'translateX(100%)';
+  //                 newSlide.style.opacity = '0';
+  //                 setTimeout(() => {
+  //                   newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+  //                   newSlide.style.transform = 'translateX(0)';
+  //                   newSlide.style.opacity = '1';
+  //                   currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+  //                   currentSlide.style.transform = 'translateX(-100%)';
+  //                   currentSlide.style.opacity = '0';
+  //                 }, 10);
+  //               } else {
+  //                 newSlide.style.transform = 'translateX(-100%)';
+  //                 newSlide.style.opacity = '0';
+  //                 setTimeout(() => {
+  //                   newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+  //                   newSlide.style.transform = 'translateX(0)';
+  //                   newSlide.style.opacity = '1';
+  //                   currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+  //                   currentSlide.style.transform = 'translateX(100%)';
+  //                   currentSlide.style.opacity = '0';
+  //                 }, 10);
+  //               }
+  //               setTimeout(() => {
+  //                 currentSlide.classList.remove('exiting');
+  //                 currentSlide.style.transition = '';
+  //                 currentSlide.style.transform = '';
+  //                 currentSlide.style.opacity = '';
+  //               }, 300);
+  //               currentIndex = newIndex;
+  //               console.log('Slide shown:', newIndex);
+  //             }
+  //           }
+  //           prevButton.addEventListener('click', () => {
+  //             showSlide(currentIndex - 1, 'prev');
+  //           });
+  //           nextButton.addEventListener('click', () => {
+  //             showSlide(currentIndex + 1, 'next');
+  //           });
+  //           // Перехватываем изменение трейта slides
+  //           editor.on('trait:change:slides', () => {
+  //             let slides = [];
+  //             try {
+  //               slides = JSON.parse(traits.find(t => t.getName() === 'slides')?.getValue() || '[]');
+  //             } catch (e) {
+  //               console.error('Error parsing slides JSON:', e);
+  //             }
+  //             if (slides.length > 10) {
+  //               slides = slides.slice(0, 10);
+  //               editor.Modal.open({ title: 'Warning', content: 'Maximum 10 slides allowed.' });
+  //             }
+  //             function ensureUniqueContent(tabs, level = 0) {
+  //               return tabs.map((slide, i) => {
+  //                 const existingContent = tabs.slice(0, i).map(t => t.content);
+  //                 const newSlide = {
+  //                   content: slide.content && !existingContent.includes(slide.content) ? slide.content : \`Slide \${i + 1}\`
+  //                 };
+  //                 return newSlide;
+  //               });
+  //             }
+  //             slides = ensureUniqueContent(slides);
+  //             traits.find(t => t.getName() === 'slides').setValue(JSON.stringify(slides));
+  //             updateCarousel(model, editor);
+  //             console.log('Slides trait updated:', slides);
+  //           });
+  //           console.log('Carousel updated:', { slides, borderColor });
+  //         } else {
+  //           console.error('Missing carousel elements:', { slidesEl, prevButton, nextButton });
+  //         }
+  //       } catch (e) {
+  //         console.error('Error updating carousel:', e);
+  //       }
+  //     }
+  //     if (model && model.getEl()) {
+  //       updateCarousel(model, editor);
+  //     } else {
+  //       console.error('Model or element not available');
+  //     }
+  //     model.on('change', () => {
+  //       console.log('Model changed:', model.changed);
+  //       updateCarousel(model, editor);
+  //     });
+  //   `,
+  //     styleConfig: { sectors: [] }
+  //   },
   {
     id: 'carousel',
     type: 'carousel',
@@ -13164,7 +17195,6 @@ model.on('load', () => {
     content: {
       tagName: 'div',
       attributes: { class: 'carousel-wrapper' },
-
       components: [
         {
           tagName: 'div',
@@ -13199,223 +17229,299 @@ model.on('load', () => {
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M16.5 19.5H7.5C7.10218 19.5 6.72064 19.342 6.43934 19.0607C6.15804 18.7794 6 18.3978 6 18V6C6 5.60218 6.15804 5.22064 6.43934 4.93934C6.72064 4.65804 7.10218 4.5 7.5 4.5H16.5C16.8978 4.5 17.2794 4.65804 17.5607 4.93934C17.842 5.22064 18 5.60218 18 6V18C18 18.3978 17.842 18.7794 17.5607 19.0607C17.2794 19.342 16.8978 19.5 16.5 19.5ZM7.5 6V18H16.5V6H7.5ZM3 18H0V16.5H3V7.5H0V6H3C3.39782 6 3.77936 6.15804 4.06066 6.43934C4.34196 6.72064 4.5 7.10218 4.5 7.5V16.5C4.5 16.8978 4.34196 17.2794 4.06066 17.5607C3.77936 17.842 3.39782 18 3 18ZM24 18H21C20.6022 18 20.2206 17.842 19.9393 17.5607C19.658 17.2794 19.5 16.8978 19.5 16.5V7.5C19.5 7.10218 19.658 6.72064 19.9393 6.43934C20.2206 6.15804 20.6022 6 21 6H24V7.5H21V16.5H24V18Z" fill="white"/>
-</svg>
-`,
+</svg>`,
     traits: [
       {
-        id: 'slides',
-        name: 'slides',
-        label: 'Slides (JSON)',
-        type: 'text',
+        id: 'slideCount',
+        name: 'slideCount',
+        label: 'Number of Slides',
+        type: 'number',
         changeProp: true,
-        value: '[{"content": "Slide 1"}, {"content": "Slide 2"}]',
-        attributes: { readonly: true }
+        value: 2,
+        min: 1,
+        max: 25
       },
       {
-        id: 'newSlide',
-        name: 'newSlide',
-        label: 'New Slide Content',
-        type: 'text',
-        changeProp: true,
-        value: ''
-      },
-      {
-        id: 'addSlide',
-        name: 'addSlide',
-        label: 'Add Slide',
-        type: 'button',
-        command: 'add-slide',
+        id: 'minMax',
+        name: 'minMax',
+        type: 'select',
+        label: 'Size',
+        options: [
+          { id: 'min', name: 'min', value: 'min' },
+          { id: 'max', name: 'max', value: 'max' }
+        ],
+        value: 'min',
         changeProp: true
-      },
-      {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
-        changeProp: true,
-        value: '#f7fafc'
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#e2e8f0'
       }
     ],
     styles: `
-      .carousel-wrapper {
-        max-width: 600px;
-        padding: 16px;
-        background-color: var(--bg-color, #f7fafc);
-        border: 2px solid var(--border-color, #e2e8f0);
-        border-radius: 4px;
-        position: relative;
-        box-sizing: border-box;
-        overflow: visible;
-      }
-      .carousel-slides {
-        position: relative;
-        overflow: hidden;
-        height: 200px;
-        width: 100%;
-      }
-      .carousel-slide {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: #e2e8f0;
-        border-radius: 4px;
-        text-align: center;
-        line-height: 200px;
-        color: #4a5568;
-        opacity: 0;
-        transform: translateX(100%);
-        transition: opacity 0.3s ease, transform 0.3s ease;
-      }
-      .carousel-slide.active {
-        opacity: 1;
-        transform: translateX(0);
-      }
-      .carousel-slide.exiting {
-        opacity: 0;
-        transform: translateX(-100%);
-      }
-      .carousel-prev {
-        position: absolute;
-        left: 16px !important;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 32px;
-        height: 32px;
-        background-color: rgba(49, 130, 206, 0.7);
-        border: none;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: background-color 0.2s;
-        z-index: 10;
-      }
-         .carousel-next {
-        position: absolute;
-        right: 16px ;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 32px;
-        height: 32px;
-        background-color: rgba(49, 130, 206, 0.7);
-        border: none;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: background-color 0.2s;
-        z-index: 10;
-      }
-      .carousel-prev:hover, .carousel-next:hover {
-        background-color: rgba(49, 130, 206, 1);
-      }
-    `,
+    .carousel-wrapper {
+      width: var(--slide-width, 852px);
+      padding: 16px;
+      border: 2px solid var(--border-color, #e2e8f0);
+      border-radius: 4px;
+      position: relative;
+      box-sizing: border-box;
+      overflow: visible;
+    }
+    .carousel-slides {
+      position: relative;
+      overflow: hidden;
+      width: var(--slide-width, 852px);
+      height: 238px;
+      margin:0 auto;
+    }
+    .carousel-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--slide-width, 852px);
+      height: 238px;
+      border: 2px solid #3D3AB8;
+      border-radius: 4px;
+      text-align: center;
+      line-height: 238px;
+      color: #4a5568;
+      opacity: 0;
+      transform: translateX(100%);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .carousel-slide.active {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .carousel-slide.exiting {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+    .carousel-prev {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      background-color: #10161C80;
+      border: 2px solid #3D3AB8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      z-index: 10;
+    }
+    .carousel-next {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      background-color: #10161C80;
+      border: 2px solid #3D3AB8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      z-index: 10;
+    }
+    .carousel-prev:hover, .carousel-next:hover {
+      background-color: #10161C;
+    }
+  `,
     script: `
-      function updateCarousel(model) {
-        console.log('updateCarousel called:', model.changed);
-        if (!model || !model.getEl()) {
-          console.error('No model or wrapper element');
-          return;
-        }
-        const wrapper = model.getEl();
-        const traits = model.getTraits();
-        try {
-          const slidesEl = wrapper.querySelector('.carousel-slides');
-          const prevButton = wrapper.querySelector('.carousel-prev');
-          const nextButton = wrapper.querySelector('.carousel-next');
-          console.log('Prev button found:', prevButton);
-          console.log('Next button found:', nextButton);
-          if (slidesEl && prevButton && nextButton) {
-            let slides = JSON.parse(traits.find(t => t.getName() === 'slides')?.getValue() || '[{"content": "Slide 1"}, {"content": "Slide 2"}]');
-            const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#f7fafc';
-            const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
-            slidesEl.innerHTML = slides.map((slide, i) => \`<div class="carousel-slide\${i === 0 ? ' active' : ''}">\${slide.content}</div>\`).join('');
-            wrapper.style.setProperty('--bg-color', bgColor);
-            wrapper.style.setProperty('--border-color', borderColor);
-            let currentIndex = 0;
-            const slideEls = slidesEl.querySelectorAll('.carousel-slide');
-            function showSlide(newIndex, direction) {
-              if (slides.length <= 1) return; // Не пролистываем, если 1 слайд или меньше
-              if (newIndex < 0) newIndex = slides.length - 1;
-              if (newIndex >= slides.length) newIndex = 0;
-              if (currentIndex === newIndex) return;
-              const currentSlide = slideEls[currentIndex];
-              const newSlide = slideEls[newIndex];
-              if (currentSlide && newSlide) {
-                currentSlide.classList.remove('active');
-                currentSlide.classList.add('exiting');
-                newSlide.classList.remove('exiting');
-                newSlide.classList.add('active');
-                if (direction === 'next') {
-                  newSlide.style.transform = 'translateX(100%)';
-                  newSlide.style.opacity = '0';
-                  setTimeout(() => {
-                    newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-                    newSlide.style.transform = 'translateX(0)';
-                    newSlide.style.opacity = '1';
-                    currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-                    currentSlide.style.transform = 'translateX(-100%)';
-                    currentSlide.style.opacity = '0';
-                  }, 10);
-                } else {
-                  newSlide.style.transform = 'translateX(-100%)';
-                  newSlide.style.opacity = '0';
-                  setTimeout(() => {
-                    newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-                    newSlide.style.transform = 'translateX(0)';
-                    newSlide.style.opacity = '1';
-                    currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-                    currentSlide.style.transform = 'translateX(100%)';
-                    currentSlide.style.opacity = '0';
-                  }, 10);
-                }
-                setTimeout(() => {
-                  currentSlide.classList.remove('exiting');
-                  currentSlide.style.transition = '';
-                  currentSlide.style.transform = '';
-                  currentSlide.style.opacity = '';
-                }, 300);
-                currentIndex = newIndex;
-                console.log('Slide shown:', newIndex);
-              }
-            }
-            prevButton.addEventListener('click', () => {
-              showSlide(currentIndex - 1, 'prev');
-            });
-            nextButton.addEventListener('click', () => {
-              showSlide(currentIndex + 1, 'next');
-            });
-            console.log('Carousel updated:', { slides, bgColor, borderColor });
-          } else {
-            console.error('Missing carousel elements:', { slidesEl, prevButton, nextButton });
+    function updateCarousel(model, editor) {
+      console.log('updateCarousel called:', model.changed);
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element');
+        return;
+      }
+      const wrapper = model.getEl();
+      const traits = model.getTraits();
+      try {
+        const slidesEl = wrapper.querySelector('.carousel-slides');
+        const prevButton = wrapper.querySelector('.carousel-prev');
+        const nextButton = wrapper.querySelector('.carousel-next');
+        console.log('Prev button found:', prevButton);
+        console.log('Next button found:', nextButton);
+        if (slidesEl && prevButton && nextButton) {
+          const slideCountTrait = traits.find(t => t.getName() === 'slideCount');
+          const minMaxTrait = traits.find(t => t.getName() === 'minMax');
+          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
+          let slideCount = slideCountTrait ? parseInt(slideCountTrait.getValue(), 10) : 2;
+          const minMax = minMaxTrait ? minMaxTrait.getValue() : 'min';
+          const slideWidth = minMax === 'min' ? 250 : 500;
+          // Ограничиваем количество слайдов
+          if (isNaN(slideCount) || slideCount < 1) {
+            slideCount = 2;
+            slideCountTrait.setValue(2);
+          } else if (slideCount > 25) {
+            slideCount = 25;
+            slideCountTrait.setValue(25);
+            editor.Modal.open({ title: 'Warning', content: 'Maximum 10 slides allowed.' });
           }
-        } catch (e) {
-          console.error('Error updating carousel:', e);
+          // Устанавливаем ширину слайдов
+          wrapper.style.setProperty('--slide-width', \`\${slideWidth}px\`);
+          // Генерируем слайды
+          slidesEl.innerHTML = Array.from({ length: slideCount }, (_, i) => 
+            \`<div class="carousel-slide\${i === 0 ? ' active' : ''}">Slide \${i + 1}</div>\`
+          ).join('');
+          wrapper.style.setProperty('--border-color', borderColor);
+          let currentIndex = 0;
+          const slideEls = slidesEl.querySelectorAll('.carousel-slide');
+          function showSlide(newIndex, direction) {
+            if (slideCount <= 1) return; // Не пролистываем, если 1 слайд или меньше
+            if (newIndex < 0) newIndex = slideCount - 1;
+            if (newIndex >= slideCount) newIndex = 0;
+            if (currentIndex === newIndex) return;
+            const currentSlide = slideEls[currentIndex];
+            const newSlide = slideEls[newIndex];
+            if (currentSlide && newSlide) {
+              currentSlide.classList.remove('active');
+              currentSlide.classList.add('exiting');
+              newSlide.classList.remove('exiting');
+              newSlide.classList.add('active');
+              if (direction === 'next') {
+                newSlide.style.transform = 'translateX(100%)';
+                newSlide.style.opacity = '0';
+                setTimeout(() => {
+                  newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+                  newSlide.style.transform = 'translateX(0)';
+                  newSlide.style.opacity = '1';
+                  currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+                  currentSlide.style.transform = 'translateX(-100%)';
+                  currentSlide.style.opacity = '0';
+                }, 10);
+              } else {
+                newSlide.style.transform = 'translateX(-100%)';
+                newSlide.style.opacity = '0';
+                setTimeout(() => {
+                  newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+                  newSlide.style.transform = 'translateX(0)';
+                  newSlide.style.opacity = '1';
+                  currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+                  currentSlide.style.transform = 'translateX(100%)';
+                  currentSlide.style.opacity = '0';
+                }, 10);
+              }
+              setTimeout(() => {
+                currentSlide.classList.remove('exiting');
+                currentSlide.style.transition = '';
+                currentSlide.style.transform = '';
+                currentSlide.style.opacity = '';
+              }, 300);
+              currentIndex = newIndex;
+              console.log('Slide shown:', newIndex);
+            }
+          }
+          prevButton.addEventListener('click', () => {
+            showSlide(currentIndex - 1, 'prev');
+          });
+          nextButton.addEventListener('click', () => {
+            showSlide(currentIndex + 1, 'next');
+          });
+          // Перехватываем изменение трейта slideCount
+          editor.on('trait:change:slideCount', () => {
+            let slideCount = parseInt(slideCountTrait.getValue(), 10);
+            if (isNaN(slideCount) || slideCount < 2) {
+              slideCount = 2;
+              slideCountTrait.setValue(2);
+            } else if (slideCount > 25) {
+              slideCount = 25;
+              slideCountTrait.setValue(25);
+              editor.Modal.open({ title: 'Warning', content: 'Maximum 10 slides allowed.' });
+            }
+            updateCarousel(model, editor);
+            console.log('Slide count updated:', slideCount);
+          });
+          // Перехватываем изменение трейта minMax
+          editor.on('trait:change:minMax', () => {
+            const minMax = minMaxTrait.getValue();
+            const slideWidth = minMax === 'min' ? 250 : 500;
+            wrapper.style.setProperty('--slide-width', \`\${slideWidth}px\`);
+            updateCarousel(model, editor);
+            console.log('Slide width updated:', slideWidth);
+          });
+          console.log('Carousel updated:', { slideCount, slideWidth, borderColor });
+        } else {
+          console.error('Missing carousel elements:', { slidesEl, prevButton, nextButton });
         }
+      } catch (e) {
+        console.error('Error updating carousel:', e);
       }
-      if (model && model.getEl()) {
-        updateCarousel(model);
-      } else {
-        console.error('Model or element not available');
-      }
-      model.on('change', () => {
-        console.log('Model changed:', model.changed);
-        updateCarousel(model);
-      });
-    `,
-    styleConfig: { sectors: [] }
+    }
+    if (model && model.getEl()) {
+      updateCarousel(model, editor);
+    } else {
+      console.error('Model or element not available');
+    }
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updateCarousel(model, editor);
+    });
+  `,
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: '50%',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: '752px',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     id: 'drawer',
@@ -13427,250 +17533,426 @@ model.on('load', () => {
       attributes: { class: 'drawer-wrapper' },
       components: [
         {
-          tagName: 'button',
-          attributes: { class: 'drawer-toggle' },
-          content: 'Open Drawer'
+          tagName: 'h2',
+          attributes: { class: 'drawer-header' },
+          content: 'Drawer Header',
+          droppable: false,
+          draggable: false,
+          selectable: true
         },
         {
           tagName: 'div',
-          attributes: { class: 'drawer-content' },
+          attributes: { class: 'drawer-container' },
           components: [
             {
-              tagName: 'ul',
-              attributes: { class: 'drawer-items' },
+              tagName: 'div',
+              attributes: { class: 'drawer-nav vertical' },
               components: [
-                { tagName: 'li', content: 'Item 1' },
-                { tagName: 'li', content: 'Item 2' }
-              ]
+                {
+                  tagName: 'button',
+                  attributes: { class: 'burger-menu' },
+                  content: `<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <g clip-path="url(#clip0_132_21324)">
+                    <path d="M5 22.5H18.75C19.4375 22.5 20 21.9375 20 21.25C20 20.5625 19.4375 20 18.75 20H5C4.3125 20 3.75 20.5625 3.75 21.25C3.75 21.9375 4.3125 22.5 5 22.5ZM5 16.25H15C15.6875 16.25 16.25 15.6875 16.25 15C16.25 14.3125 15.6875 13.75 15 13.75H5C4.3125 13.75 3.75 14.3125 3.75 15C3.75 15.6875 4.3125 16.25 5 16.25ZM3.75 8.75C3.75 9.4375 4.3125 10 5 10H18.75C19.4375 10 20 9.4375 20 8.75C20 8.0625 19.4375 7.5 18.75 7.5H5C4.3125 7.5 3.75 8.0625 3.75 8.75ZM25.375 18.6L21.775 15L25.375 11.4C25.8625 10.9125 25.8625 10.125 25.375 9.6375C24.8875 9.15 24.1 9.15 23.6125 9.6375L19.125 14.125C18.6375 14.6125 18.6375 15.4 19.125 15.8875L23.6125 20.375C24.1 20.8625 24.8875 20.8625 25.375 20.375C25.85 19.8875 25.8625 19.0875 25.375 18.6Z" fill="white"/>
+                  </g>
+                  <defs>
+                    <clipPath id="clip0_132_21324">
+                      <rect width="30" height="30" fill="white"/>
+                    </clipPath>
+                  </defs>
+                </svg>`,
+                  droppable: false,
+                  draggable: false
+                }
+              ],
+              droppable: true,
+              draggable: false,
+              selectable: false
             },
             {
-              tagName: 'button',
-              attributes: { class: 'drawer-add-button' },
-              content:
-                '<svg width="16" height="16" viewBox="0 0 16 16" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M8 2v12M2 8h12"/></svg>'
+              tagName: 'div',
+              attributes: { class: 'drawer-content' },
+              components: [],
+              droppable: true,
+              draggable: false,
+              selectable: true
             }
-          ]
+          ],
+          droppable: false,
+          draggable: false,
+          selectable: false
         }
       ]
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M3 3H21C21.2652 3 21.5196 3.10536 21.7071 3.29289C21.8946 3.48043 22 3.73478 22 4V20C22 20.2652 21.8946 20.5196 21.7071 20.7071C21.5196 20.8946 21.2652 21 21 21H3C2.73478 21 2.48043 20.8946 2.29289 20.7071C2.10536 20.5196 2 20.2652 2 20V4C2 3.73478 2.10536 3.48043 2.29289 3.29289C2.48043 3.10536 2.73478 3 3 3ZM9 5V19H20V5H9Z" fill="white"/>
-</svg>
-`,
+  <path d="M3 3H21C21.2652 3 21.5196 3.10536 21.7071 3.29289C21.8946 3.48043 22 3.73478 22 4V20C22 20.2652 21.8946 20.5196 21.7071 20.7071C21.5196 20.8946 21.2652 21 21 21H3C2.73478 21 2.48043 20.8946 2.29289 20.7071C2.10536 20.5196 2 20.2652 2 20V4C2 3.73478 2.10536 3.48043 2.29289 3.29289C2.48043 3.10536 2.73478 3 3 3ZM9 5V19H20V5H9Z" fill="white"/>
+  </svg>
+  `,
     traits: [
       {
-        id: 'items',
-        name: 'items',
-        label: 'Items (JSON)',
+        id: 'headerText',
+        name: 'headerText',
         type: 'text',
+        label: 'Header Text',
         changeProp: true,
-        value: '["Item 1", "Item 2"]',
-        attributes: { readonly: true }
+        value: 'Drawer Header'
       },
       {
-        id: 'newItem',
-        name: 'newItem',
-        label: 'New Item',
-        type: 'text',
+        id: 'isNavOpen',
+        name: 'isNavOpen',
+        type: 'checkbox',
+        label: 'Navigation Open',
         changeProp: true,
-        value: ''
+        value: true
       },
       {
-        id: 'position',
-        name: 'position',
-        label: 'Position',
-        type: 'select',
-        options: [
-          { value: 'left', label: 'Left' },
-          { value: 'right', label: 'Right' }
-        ],
+        id: 'selectImage',
+        name: 'selectImage',
+        label: 'Burger Icon',
+        type: 'select-icon',
         changeProp: true,
-        value: 'left'
-      },
-      {
-        id: 'bgColor',
-        name: 'bgColor',
-        label: 'Background Color',
-        type: 'color',
-        changeProp: true,
-        value: '#f7fafc'
-      },
-      {
-        id: 'borderColor',
-        name: 'borderColor',
-        label: 'Border Color',
-        type: 'color',
-        changeProp: true,
-        value: '#e2e8f0'
+        value:
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjMiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAyMyAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMiAxNS41SDE1Ljc1QzE2LjQzNzUgMTUuNSAxNyAxNC45Mzc1IDE3IDE0LjI1QzE3IDEzLjU2MjUgMTYuNDM3NSAxMyAxNS43NSAxM0gyQzEuMzEyNSAxMyAwLjc1IDEzLjU2MjUgMC43NSAxNC4yNUMwLjc1IDE0LjkzNzUgMS4zMTI1IDE1LjUgMiAxNS41Wk0yIDkuMjVIMTJDMTIuNjg3NSA5LjI1IDEzLjI1IDguNjg3NSAxMy4yNSA4QzEzLjI1IDcuMzEyNSAxMi42ODc1IDYuNzUgMTIgNi43NUgyQzEuMzEyNSA2Ljc1IDAuNzUgNy4zMTI1IDAuNzUgOEMwLjc1IDguNjg3NSAxLjMxMjUgOS4yNSAyIDkuMjVaTTAuNzUgMS43NUMwLjc1IDIuNDM3NSAxLjMxMjUgMyAyIDNIMTUuNzVDMTYuNDM3NSAzIDE3IDIuNDM3NSAxNyAxLjc1QzE3IDEuMDYyNSAxNi40Mzc1IDAuNSAxNS43NSAwLjVIMkMxLjMxMjUgMC41IDAuNzUgMS4wNjI1IDAuNzUgMS43NVpNMjIuMzc1IDExLjZMMTguNzc1IDhMMjIuMzc1IDQuNEMyMi44NjI1IDMuOTEyNSAyMi44NjI1IDMuMTI1IDIyLjM3NSAyLjYzNzVDMjEuODg3NSAyLjE1IDIxLjEgMi4xNSAyMC42MTI1IDIuNjM3NUwxNi4xMjUgNy4xMjVDMTUuNjM3NSA3LjYxMjUgMTUuNjM3NSA4LjQgMTYuMTI1IDguODg3NUwyMC42MTI1IDEzLjM3NUMyMS4xIDEzLjg2MjUgMjEuODg3NSAxMy44NjI1IDIyLjM3NSAxMy4zNzVDMjIuODUgMTIuODg3NSAyMi44NjI1IDEyLjA4NzUgMjIuMzc1IDExLjZaIiBmaWxsPSJ3aGl0ZSIvPiA8L3N2Zz4='
       }
     ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Drawer Dimension',
+          name: 'Drawer Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: '758',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: '800',
+              units: ['px', '%']
+            }
+          ]
+        },
+        {
+          id: 'Header Text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: '24',
+              units: ['px']
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF'
+            }
+          ]
+        }
+      ]
+    },
     styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
     .drawer-wrapper {
-      max-width: 400px;
-      padding: 16px;
-      background-color: #f7fafc;
-      border: 2px solid var(--border-color, #e2e8f0);
-      border-radius: 4px;
+      min-width: 758px;
+      min-height: 800px;
+      width: var(--width, 758px);
+      height: var(--height, 800px);
+      padding: 16px 0px;
+      background-color: var(--bg-color, #10161C80);
+      border: 2px solid var(--border-color, #3D3AB8);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 0px;
+      font-family: 'Montserrat', sans-serif;
       position: relative;
     }
-    .drawer-toggle {
-      padding: 8px 16px;
-      background-color: #3182ce;
-      color: white;
+    .drawer-header {
+      margin: 0 0 16px 0;
+      font-size: var(--font-size, 24px);
+      color: var(--color, #FFFFFF);
+      font-weight: 500;
+      font-family: 'Montserrat', sans-serif;
+      text-align: left;
+      padding-left: 16px;
+    }
+    .drawer-container {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      flex: 1;
+    }
+    .drawer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 220px;
+      max-height: auto;
+      overflow-y: auto;
+      scrollbar-width: none;
+      background-color: transparent;
+      position: relative;
+      align-items: flex-start;
+      transition: transform 0.3s ease, opacity 0.3s ease, width 0.3s ease, min-width 0.3s ease;
+    }
+    .drawer-nav.collapsed {
+      transform: translateX(-100%);
+      opacity: 0;
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      position: relative; /* Добавляем, чтобы позиционирование кнопки работало */
+    }
+    .drawer-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .burger-menu {
+      width: 40px;
+      height: 40px;
+      padding: 0;
       border: none;
       border-radius: 4px;
       cursor: pointer;
-      transition: background-color 0.2s;
-    }
-    .drawer-toggle:hover {
-      background-color: #2b6cb0;
-    }
-    .drawer-content {
-      position: fixed;
-      top: 0;
-      width: 250px;
-      height: 100%;
-      background-color: var(--bg-color, #f7fafc);
-      border: 2px solid var(--border-color, #e2e8f0);
-      padding: 16px;
-      transform: translateX(-100%);
-      transition: transform 0.3s ease;
-      z-index: 1000;
-    }
-    .drawer-content.right {
-      right: 0;
-      transform: translateX(100%);
-    }
-    .drawer-content.open {
-      transform: translateX(0);
-    }
-    .drawer-items {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 12px 0;
-      color: #4a5568;
-    }
-    .drawer-items li {
-      padding: 8px 0;
-    }
-    .drawer-add-button {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      width: 32px;
-      height: 32px;
-      background-color: #3182ce;
-      border: none;
-      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: background-color 0.2s;
+      background: transparent;
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
     }
-    .drawer-add-button:hover {
-      background-color: #2b6cb0;
+    .drawer-nav.collapsed .burger-menu {
+      position: absolute; /* Используем absolute вместо sticky */
+      right: -48px; /* Сдвигаем кнопку за пределы скрытого контейнера */
+      top: 16px;
+      opacity: 1; /* Обеспечиваем видимость кнопки */
+      width: 40px;
+      height: 40px;
+      z-index: 10; /* Убедимся, что кнопка поверх других элементов */
+    }
+    .burger-menu img, .burger-menu svg {
+      width: 30px;
+      height: 30px;
+    }
+    .drawer-content {
+      background-color: var(--bg-color, #10161C80);
+      padding: 12px;
+      border-radius: 4px;
+      flex: 1;
+      min-height: 400px;
+    }
+    // @media (max-width: 768px) {
+    //   .drawer-wrapper {
+    //     min-width: 100%;
+    //     width: 100%;
+    //     max-width: none;
+    //   }
+    //   .drawer-container {
+    //     flex-direction: column;
+    //   }
+    //   .drawer-nav {
+    //     flex-direction: column;
+    //     min-width: 0;
+    //     max-height: none;
+    //     overflow-x: auto;
+    //     overflow-y: visible;
+    //     margin-bottom: 12px;
+    //     transform: translateX(-100%);
+    //     opacity: 0;
+    //     width: 0;
+    //     min-width: 0;
+    //     overflow: hidden;
+    //   }
+    //   .drawer-nav:not(.collapsed) {
+    //     transform: translateX(0);
+    //     opacity: 1;
+    //     width: auto;
+    //     min-width: 120px;
+    //   }
+    //   .burger-menu {
+    //     position: absolute;
+    //     top: 16px;
+    //     left: 16px;
+    //     float: none;
+    //   }
+    //   .drawer-nav:not(.collapsed) .burger-menu {
+    //     left: auto;
+    //     right: 16px;
+    //   }
     }
   `,
     script: `
-    function updateDrawer(model) {
-      console.log('updateDrawer called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
-        return;
+// Функция debounce для ограничения частоты вызовов
+function debounce(func, wait) {
+  let timeout;
+  return function executedFunction(...args) {
+    const later = () => {
+      clearTimeout(timeout);
+      func(...args);
+    };
+    clearTimeout(timeout);
+    timeout = setTimeout(later, wait);
+  };
+}
+
+function updateDrawer(model) {
+  if (!model || !model.getEl()) {
+    console.error('No model or wrapper element');
+    return;
+  }
+  const wrapper = model.getEl();
+  const traits = model.getTraits();
+  try {
+    const headerEl = wrapper.querySelector('.drawer-header');
+    const navEl = wrapper.querySelector('.drawer-nav');
+    const contentEl = wrapper.querySelector('.drawer-content');
+    const burgerEl = wrapper.querySelector('.burger-menu');
+    if (headerEl && navEl && contentEl && burgerEl) {
+      const headerTextTrait = traits.find(t => t.getName() === 'headerText');
+      const isNavOpenTrait = traits.find(t => t.getName() === 'isNavOpen');
+      const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+
+      // Обновляем текст заголовка
+      headerEl.textContent = headerTextTrait?.getValue() || 'Drawer Header';
+
+      // Обновляем иконку burger-menu
+      const selectImage = selectImageTrait?.getValue() || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjMiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAyMyAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMiAxNS41SDE1Ljc1QzE2LjQzNzUgMTUuNSAxNyAxNC45Mzc1IDE3IDE0LjI1QzE3IDEzLjU2MjUgMTYuNDM3NSAxMyAxNS43NSAxM0gyQzEuMzEyNSAxMyAwLjc1IDEzLjU2MjUgMC43NSAxNC4yNUMwLjc1IDE0LjkzNzUgMS4zMTI1IDE1LjUgMiAxNS41Wk0yIDkuMjVIMTJDMTIuNjg3NSA5LjI1IDEzLjI1IDguNjg3NSAxMy4yNSA4QzEzLjI1IDcuMzEyNSAxMi42ODc1IDYuNzUgMTIgNi43NUgyQzEuMzEyNSA2Ljc1IDAuNzUgNy4zMTI1IDAuNzUgOEMwLjc1IDguNjg3NSAxLjMxMjUgOS4yNSAyIDkuMjVaTDAuNzUgMS43NUMwLjc1IDIuNDM3NSAxLjMxMjUgMyAyIDNIMTUuNzVDMTYuNDM3NSAzIDE3IDIuNDM3NSAxNyAxLjc1QzE3IDEuMDYyNSAxNi40Mzc1IDAuNSAxNS43NSAwLjVIMkMxLjMxMjUgMC41IDAuNzUgMS4wNjI1IDAuNzUgMS43NVpNMjIuMzc1IDExLjZMMTguNzc1IDhMMjIuMzc1IDQuNEMyMi44NjI1IDMuOTEyNSAyMi44NjI1IDMuMTI1IDIyLjM3NSAyLjYzNzVDMjEuODg3NSAyLjE1IDIxLjEgMi4xNSAyMC42MTI1IDIuNjM3NUwxNi4xMjUgNy4xMjVDMTUuNjM3NSA3LjYxMjUgMTUuNjM3NSA4LjQgMTYuMTI1IDguODg3NUwyMC42MTI1IDEzLjM3NUMyMS4xIDEzLjg2MjUgMjEuODg3NSAxMy44NjI1IDIyLjM3NSAxMy4zNzVDMjIuODUgMTIuODg3NSAyMi44NjI1IDEyLjA4NzUgMjIuMzc1IDExLjZaIiBmaWxsPSJ3aGl0ZSIvPiA8L3N2Zz4=';
+      if (selectImage && typeof selectImage === 'string' && selectImage.startsWith('data:image')) {
+        burgerEl.innerHTML = \`<img src="\${selectImage}" class="burger-icon" style="width: 30px; height: 30px;">\`;
+      } else {
+        console.error('Invalid burger icon source:', selectImage);
       }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
-      try {
-        const toggleButton = wrapper.querySelector('.drawer-toggle');
-        const contentEl = wrapper.querySelector('.drawer-content');
-        const itemsEl = contentEl.querySelector('.drawer-items');
-        const addButton = contentEl.querySelector('.drawer-add-button');
-        if (toggleButton && contentEl && itemsEl && addButton) {
-          let items = JSON.parse(traits.find(t => t.getName() === 'items')?.getValue() || '["Item 1", "Item 2"]');
-          const position = traits.find(t => t.getName() === 'position')?.getValue() || 'left';
-          const bgColor = traits.find(t => t.getName() === 'bgColor')?.getValue() || '#f7fafc';
-          const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
-          itemsEl.innerHTML = items.map(item => \`<li>\${item}</li>\`).join('');
-          contentEl.classList.toggle('right', position === 'right');
-          contentEl.style.setProperty('--bg-color', bgColor);
-          wrapper.style.setProperty('--border-color', borderColor);
-          toggleButton.addEventListener('click', () => {
-            contentEl.classList.toggle('open');
-            toggleButton.textContent = contentEl.classList.contains('open') ? 'Close Drawer' : 'Open Drawer';
-            console.log('Drawer toggled:', contentEl.classList.contains('open') ? 'open' : 'closed');
-          });
-          addButton.addEventListener('click', () => {
-            const newItem = traits.find(t => t.getName() === 'newItem')?.getValue()?.trim();
-            if (newItem) {
-              items = [...items, newItem];
-              model.setTrait('items', JSON.stringify(items));
-              model.setTrait('newItem', '');
-              console.log('New item added:', newItem);
-            } else {
-              console.warn('No new item provided');
-            }
-          });
-          console.log('Drawer updated:', { items, position, bgColor, borderColor });
-        } else {
-          console.error('Missing drawer elements');
-        }
-      } catch (e) {
-        console.error('Error updating drawer:', e);
+
+      // Обновляем состояние навигации
+      const isNavOpen = isNavOpenTrait?.getValue() !== false && isNavOpenTrait?.getValue() !== 'false';
+      navEl.classList.toggle('collapsed', !isNavOpen);
+
+      // Устанавливаем стили из styleConfig
+      const styles = model.getStyle() || {};
+      wrapper.style.setProperty('--width', styles.width || '758px');
+      wrapper.style.setProperty('--height', styles.height || '800px');
+      wrapper.style.setProperty('--bg-color', '#10161C80');
+      wrapper.style.setProperty('--border-color', '#3D3AB8');
+      headerEl.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '24px');
+      headerEl.style.setProperty('--color', styles.color || '#FFFFFF');
+
+      // Удаляем старый обработчик клика
+      if (burgerEl._clickHandler) {
+        burgerEl.removeEventListener('click', burgerEl._clickHandler);
       }
-    }
-    if (model && model.getEl()) {
-      updateDrawer(model);
+      burgerEl._clickHandler = () => {
+        console.log('handleBurgerClick triggered');
+        const newNavState = !isNavOpenTrait.getValue();
+        isNavOpenTrait.setValue(newNavState, { notify: false }); // Отключаем уведомление о событии
+        navEl.classList.toggle('collapsed', !newNavState);
+      };
+      burgerEl.addEventListener('click', burgerEl._clickHandler);
     } else {
-      console.error('Model or element not available');
+      console.error('Missing drawer elements');
     }
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateDrawer(model);
-    });
-  `,
-    styleConfig: { sectors: [] }
+  } catch (e) {
+    console.error('Error updating drawer:', e);
+  }
+}
+
+// Дебансированная версия updateDrawer
+const debouncedUpdateDrawer = debounce(updateDrawer, 100);
+
+// Проверяем, что model доступен
+if (model && model.getEl()) {
+  console.log('Initializing drawer');
+  updateDrawer(model);
+} else {
+  console.error('Model not available in script context');
+}
+
+// Обработка изменений модели
+model.on('change', () => {
+  console.log('Model changed:', model.changed);
+  debouncedUpdateDrawer(model);
+});
+model.on('change:style', () => {
+  console.log('Style changed');
+  debouncedUpdateDrawer(model);
+});
+model.on('load', () => {
+  console.log('Model loaded');
+  updateDrawer(model);
+});
+`
   },
-  // Panel
   {
     id: 'panel',
     type: 'panel',
     label: 'Panel',
-    category: 'Data Visualization',
+    category: 'Interactive',
     content: {
       tagName: 'div',
       attributes: { class: 'panel-wrapper' },
       components: [
         {
-          type: 'panel-card',
-          attributes: { class: 'panel-card' },
-          components: [
-            {
-              tagName: 'img',
-              attributes: {
-                src: 'https://via.placeholder.com/150',
-                alt: 'Product'
-              }
-            },
-            { tagName: 'h3', content: 'Product 1' },
-            { tagName: 'p', content: 'Description' }
-          ]
+          tagName: 'h2',
+          attributes: { class: 'panel-header' },
+          content: '',
+          droppable: false,
+          draggable: false,
+          selectable: true,
+          hidden: true
         },
         {
-          type: 'panel-card',
-          attributes: { class: 'panel-card' },
+          tagName: 'div',
+          attributes: { class: 'panel-content' },
           components: [
-            {
-              tagName: 'img',
-              attributes: {
-                src: 'https://via.placeholder.com/150',
-                alt: 'Product'
-              }
-            },
-            { tagName: 'h3', content: 'Product 2' },
-            { tagName: 'p', content: 'Description' }
-          ]
+            ...Array(6)
+              .fill()
+              .map((_, i) => ({
+                type: 'panel-card',
+                attributes: { class: 'panel-card', 'data-card-index': `${i}` },
+                components: [
+                  {
+                    tagName: 'img',
+                    attributes: {
+                      src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
+                      alt: `Product ${i + 1}`
+                    },
+                    droppable: true,
+                    draggable: false
+                  },
+                  {
+                    tagName: 'h3',
+                    content: `Product ${i + 1}`,
+                    droppable: true,
+                    draggable: false
+                  },
+                  {
+                    tagName: 'p',
+                    content: 'Description',
+                    droppable: true,
+                    draggable: false
+                  }
+                ]
+              }))
+          ],
+          droppable: false,
+          draggable: false,
+          selectable: true
         }
       ]
     },
@@ -13685,27 +17967,72 @@ model.on('load', () => {
 <rect width="24" height="24" fill="white"/>
 </clipPath>
 </defs>
-</svg>
-`,
+</svg>`,
     traits: [
+      {
+        id: 'cards',
+        name: 'cards',
+        label: 'Cards (JSON)',
+        type: 'json',
+        changeProp: true,
+        value: JSON.stringify([
+          ...Array(6)
+            .fill()
+            .map((_, i) => ({
+              title: `Product ${i + 1}`,
+              description: 'Description',
+              image:
+                'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
+            }))
+        ])
+      },
       {
         id: 'columns',
         name: 'columns',
         label: 'Columns',
         type: 'number',
         changeProp: true,
+        value: 2,
         min: 1,
-        max: 6,
-        value: 2
+        max: 4
       },
       {
-        id: 'cards',
-        name: 'cards',
-        label: 'Cards (JSON)',
+        id: 'scrollable',
+        name: 'scrollable',
+        label: 'Scrollable',
+        type: 'checkbox',
+        changeProp: true,
+        value: false
+      },
+      {
+        id: 'page',
+        name: 'page',
+        label: 'Page',
+        type: 'checkbox',
+        changeProp: true,
+        value: false
+      },
+      {
+        id: 'header',
+        name: 'header',
+        label: 'Header',
         type: 'text',
         changeProp: true,
-        value:
-          '[{"title": "Product 1", "description": "Description", "image": "https://via.placeholder.com/150"}, {"title": "Product 2", "description": "Description", "image": "https://via.placeholder.com/150"}]'
+        value: ''
+      },
+      {
+        id: 'pageType',
+        name: 'pageType',
+        label: 'Page Type',
+        type: 'select',
+        changeProp: true,
+        value: 'Home',
+        options: [
+          { value: 'Home', label: 'Home' },
+          { value: 'Blog', label: 'Blog' },
+          { value: 'About', label: 'About' },
+          { value: 'Contact', label: 'Contact' }
+        ]
       },
       {
         id: 'addCard',
@@ -13713,119 +18040,502 @@ model.on('load', () => {
         label: 'Add Card',
         type: 'button',
         command: 'add-panel-card'
+      },
+      {
+        id: 'removeLastCard',
+        name: 'removeLastCard',
+        label: 'Remove Last Card',
+        type: 'button',
+        command: 'remove-last-panel-card'
       }
     ],
+    styleConfig: {
+      sectors: [
+        {
+          id: 'Style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: '#3D3AB8'
+            },
+            {
+              id: 'color',
+              name: 'Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF26'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: 'border-width',
+              type: 'number',
+              default: '2',
+              units: ['px']
+            },
+            {
+              id: 'border-style',
+              name: 'Border Type',
+              property: 'border-style',
+              type: 'select',
+              default: 'solid',
+              options: [
+                { value: 'solid', label: 'Solid' },
+                { value: 'dashed', label: 'Dashed' },
+                { value: 'dotted', label: 'Dotted' },
+                { value: 'none', label: 'None' }
+              ]
+            },
+            {
+              id: 'element-border-color',
+              name: 'Element Border Color',
+              property: '--element-border-color',
+              type: 'color',
+              default: '#FFFFFF26'
+            },
+            {
+              id: 'element-color',
+              name: 'Element Color',
+              property: '--element-color',
+              type: 'color',
+              default: '#FFFFFF26'
+            },
+            {
+              id: 'element-border-width',
+              name: 'Element Border Width',
+              property: '--element-border-width',
+              type: 'number',
+              default: '1',
+              units: ['px']
+            },
+            {
+              id: 'element-border-style',
+              name: 'Element Border Type',
+              property: '--element-border-style',
+              type: 'select',
+              default: 'solid',
+              options: [
+                { value: 'solid', label: 'Solid' },
+                { value: 'dashed', label: 'Dashed' },
+                { value: 'dotted', label: 'Dotted' },
+                { value: 'none', label: 'None' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'Dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: '50%',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: '752px',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%']
+            }
+          ]
+        },
+        {
+          id: 'Element Text',
+          name: 'Element Text',
+          open: true,
+          properties: [
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: '--element-font-size',
+              type: 'number',
+              default: '16',
+              units: ['px']
+            },
+            {
+              id: 'element-text-color',
+              name: 'Color',
+              property: '--element-text-color',
+              type: 'color',
+              default: '#FFFFFF26'
+            }
+          ]
+        }
+      ]
+    },
     styles: `
     .panel-wrapper {
-      display: grid;
-      grid-template-columns: repeat(var(--columns, 2), 1fr);
-      gap: 16px;
+      width: var(--width, auto);
+      min-width: var(--min-width, 50%);
+      max-width: var(--max-width, 752px);
+      height: var(--height, auto);
+      min-height: var(--min-height, auto);
+      max-height: var(--max-height, auto);
+      padding: 0;
+      background-color: var(--bg-color, #10161C80);
+      border: var(--border-width, 2px) var(--border-style, solid) var(--border-color, #3D3AB8);
+      border-radius: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-wrapper.full-page {
+      width: 100%;
+      min-width: 100%;
+      max-width: 100%;
+    }
+    .panel-header {
       padding: 16px;
-      background-color: #f7fafc;
-      border-radius: 4px;
+      margin: 0;
+      font-size: 24px;
+      color: var(--element-text-color, #FFFFFF26);
+      display: none;
+    }
+    .panel-content {
+      padding: 16px;
+      flex: 1;
+      overflow-x: auto;
+      overflow-y: var(--scrollable, auto);
+      display: grid;
+      grid-template-columns: repeat(var(--columns, 2), minmax(150px, 1fr));
+      gap: 16px;
     }
     .panel-card {
-      background-color: #fff;
-      border: 1px solid #e2e8f0;
+      background-color: #10161C80;
+      border: var(--element-border-width, 1px) var(--element-border-style, solid) var(--element-border-color, #FFFFFF26);
       border-radius: 8px;
       padding: 16px;
       text-align: center;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
     .panel-card img {
       max-width: 100%;
       height: auto;
       border-radius: 4px;
+      margin-bottom: 12px;
     }
     .panel-card h3 {
       margin: 12px 0 8px;
-      font-size: 1.25rem;
-      color: #2d3748;
+      font-size: var(--element-font-size, 16px);
+      color: var(--element-text-color, #FFFFFF26);
     }
     .panel-card p {
-      color: #4a5568;
-      font-size: 0.875rem;
+      color: var(--element-text-color, #FFFFFF26);
+      font-size: calc(var(--element-font-size, 16px) - 2px);
+    }
+    @media (max-width: 600px) {
+      .panel-wrapper {
+        min-width: 100%;
+        width: 100%;
+        max-width: none;
+      }
+      .panel-content {
+        grid-template-columns: repeat(var(--columns, 1), minmax(100px, 1fr));
+      }
+      .panel-card h3 {
+        font-size: calc(var(--element-font-size, 16px) - 2px);
+      }
+      .panel-card p {
+        font-size: calc(var(--element-font-size, 16px) - 4px);
+      }
     }
   `,
     script: `
-    function updatePanel(model) {
+    function updatePanel(model, editor) {
       console.log('updatePanel called:', model.changed);
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element:', { model, editor, el: model?.getEl() });
+        return;
+      }
       const wrapper = model.getEl();
-      if (!wrapper) return;
-      const columns = model.getTrait('columns')?.getValue() || 2;
-      let cards = [];
+      const traits = model.getTraits();
       try {
-        cards = JSON.parse(model.getTrait('cards')?.getValue() || '[]');
-      } catch (e) {
-        console.error('Error parsing cards JSON:', e);
-        return;
-      }
-      wrapper.style.setProperty('--columns', columns);
-      // Очистить существующие компоненты
-      model.components().reset();
-      // Добавить карточки как компоненты
-      cards.forEach((card, index) => {
-        model.append({
-          type: 'panel-card',
-          attributes: { class: 'panel-card' },
-          components: [
-            {
-              tagName: 'img',
-              attributes: {
-                src: card.image || 'https://via.placeholder.com/150',
-                alt: 'Product'
-              }
-            },
-            {
-              tagName: 'h3',
-              content: card.title || 'Product ' + (index + 1)
-            },
-            {
-              tagName: 'p',
-              content: card.description || 'Description'
-            }
-          ]
+        const contentEl = wrapper.querySelector('.panel-content');
+        const headerEl = wrapper.querySelector('.panel-header');
+        if (!contentEl) {
+          console.error('Missing panel-content element');
+          return;
+        }
+        const cardsTrait = traits.find(t => t.getName() === 'cards');
+        const columns = traits.find(t => t.getName() === 'columns')?.getValue() || 2;
+        const scrollable = traits.find(t => t.getName() === 'scrollable')?.getValue() || false;
+        const page = traits.find(t => t.getName() === 'page')?.getValue() || false;
+        const header = traits.find(t => t.getName() === 'header')?.getValue() || '';
+        const pageType = traits.find(t => t.getName() === 'pageType')?.getValue() || 'Home';
+
+        // Устанавливаем столбцы и атрибуты
+        wrapper.style.setProperty('--columns', columns);
+        wrapper.style.setProperty('--scrollable', scrollable ? 'auto' : 'hidden');
+        wrapper.setAttribute('data-page-type', pageType);
+        if (page) {
+          wrapper.classList.add('full-page');
+        } else {
+          wrapper.classList.remove('full-page');
+        }
+
+        // Обновляем заголовок
+        if (headerEl) {
+          headerEl.textContent = header;
+          headerEl.style.display = header ? 'block' : 'none';
+        }
+
+        // Устанавливаем стили из styleConfig
+        const styles = model.getStyle() || {};
+        wrapper.style.setProperty('--width', page ? '100%' : (styles.width || 'auto'));
+        wrapper.style.setProperty('--min-width', page ? '100%' : (styles['min-width'] || '50%'));
+        wrapper.style.setProperty('--max-width', page ? '100%' : (styles['max-width'] || '752px'));
+        wrapper.style.setProperty('--height', styles.height || 'auto');
+        wrapper.style.setProperty('--min-height', styles['min-height'] || 'auto');
+        wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
+        wrapper.style.setProperty('--bg-color', '#10161C80');
+        wrapper.style.setProperty('--border-color', styles['border-color'] || '#3D3AB8');
+        wrapper.style.setProperty('--border-width', styles['border-width'] || '2px');
+        wrapper.style.setProperty('--border-style', styles['border-style'] || 'solid');
+        wrapper.style.setProperty('--element-border-color', styles['--element-border-color'] || '#FFFFFF26');
+        wrapper.style.setProperty('--element-color', styles['--element-color'] || '#FFFFFF26');
+        wrapper.style.setProperty('--element-border-width', styles['--element-border-width'] || '1px');
+        wrapper.style.setProperty('--element-border-style', styles['--element-border-style'] || 'solid');
+        wrapper.style.setProperty('--element-font-size', styles['--element-font-size'] || '16px');
+        wrapper.style.setProperty('--element-text-color', styles['--element-text-color'] || '#FFFFFF26');
+
+        // Получаем текущее содержимое карточек
+        let cardsData = [];
+        try {
+          cardsData = cardsTrait?.getValue() ? JSON.parse(cardsTrait.getValue()) : [
+            ...Array(6).fill().map((_, i) => ({
+              title: \`Product \${i + 1}\`,
+              description: 'Description',
+              image:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
+            }))
+          ];
+        } catch (e) {
+          console.error('Invalid JSON in cards trait:', e);
+          cardsData = [
+            ...Array(6).fill().map((_, i) => ({
+              title: \`Product \${i + 1}\`,
+              description: 'Description',
+              image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
+            }))
+          ];
+        }
+
+        // Проверяем текущее содержимое DOM
+        const existingCards = Array.from(wrapper.querySelectorAll('.panel-card')).map(cardEl => {
+          const imgEl = cardEl.querySelector('img');
+          const h3El = cardEl.querySelector('h3');
+          const pEl = cardEl.querySelector('p');
+          return {
+            image: imgEl?.src || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
+            title: h3El?.textContent || '',
+            description: pEl?.textContent || ''
+          };
         });
-      });
-    }
-    function addCard({ component, editor }) {
-      console.log('add-panel-card command triggered');
-      if (!component) {
-        editor.Modal.open({ title: 'Error', content: 'No panel selected.' });
-        return;
-      }
-      const cardsTrait = component.getTrait('cards');
-      if (!cardsTrait) {
-        editor.Modal.open({ title: 'Error', content: 'Cards trait not found.' });
-        return;
-      }
-      try {
-        let cards = JSON.parse(cardsTrait.getValue() || '[]');
-        cards.push({
-          title: \`Product \${cards.length + 1}\`,
-          description: 'Description',
-          image: 'https://via.placeholder.com/150'
-        });
-        cardsTrait.setValue(JSON.stringify(cards));
-        updatePanel(component);
-        editor.Modal.open({ title: 'Success', content: \`Card \${cards.length} added!\` });
+
+        // Обновляем только если данные изменились
+        if (JSON.stringify(existingCards) !== JSON.stringify(cardsData)) {
+          console.log('Cards data changed, updating DOM');
+          contentEl.innerHTML = '';
+          model.find('.panel-content')[0].components().reset();
+
+          cardsData.forEach((card, index) => {
+            model.find('.panel-content')[0].append({
+              type: 'panel-card',
+              attributes: { class: 'panel-card', 'data-card-index': index },
+              components: [
+                {
+                  tagName: 'img',
+                  attributes: {
+                    src: card.image || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
+                    alt: card.title || \`Product \${index + 1}\`
+                  },
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'h3',
+                  content: card.title || \`Product \${index + 1}\`,
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'p',
+                  content: card.description || 'Description',
+                  droppable: true,
+                  draggable: false
+                }
+              ],
+              droppable: true,
+              draggable: false
+            });
+          });
+        } else {
+          console.log('No changes in cards data, skipping DOM update');
+        }
+
+        console.log('Panel updated:', { cardsData, columns, scrollable, page, header, pageType });
       } catch (e) {
-        console.error('Error adding card:', e);
-        editor.Modal.open({ title: 'Error', content: 'Failed to add card.' });
+        console.error('Error updating panel:', e);
       }
     }
+
+    // Регистрируем обработчики событий один раз
     editor.Commands.add('add-panel-card', {
       run: (editor, sender, options = {}) => {
         const component = options.component || editor.getSelected();
-        addCard({ component, editor });
+        if (!component || component.get('type') !== 'panel') {
+          editor.Modal.open({ title: 'Ошибка', content: 'Выберите компонент Panel.' });
+          return;
+        }
+        const cardsTrait = component.getTrait('cards');
+        let cardsData = [];
+        try {
+          cardsData = JSON.parse(cardsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing cards JSON:', e);
+        }
+        if (cardsData.length >= 20) {
+          editor.Modal.open({ title: 'Ошибка', content: 'Максимум 20 карточек.' });
+          return;
+        }
+        cardsData.push({
+          title: \`Product \${cardsData.length + 1}\`,
+          description: 'Description',
+          image:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
+        });
+        cardsTrait.setValue(JSON.stringify(cardsData));
+        console.log('Card added:', cardsData);
+        updatePanel(component, editor);
+        editor.Modal.open({ title: 'Успех', content: 'Карточка успешно добавлена!' });
       }
     });
-    if (model && model.getEl()) updatePanel(model);
-    model.on('change:columns change:cards', () => updatePanel(model));
-  `,
-    styleConfig: {
-      sectors: []
+
+    editor.Commands.add('remove-last-panel-card', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component || component.get('type') !== 'panel') {
+          editor.Modal.open({ title: 'Ошибка', content: 'Выберите компонент Panel.' });
+          return;
+        }
+        const cardsTrait = component.getTrait('cards');
+        let cardsData = [];
+        try {
+          cardsData = JSON.parse(cardsTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Error parsing cards JSON:', e);
+        }
+        if (cardsData.length <= 1) {
+          editor.Modal.open({ title: 'Ошибка', content: 'Должна остаться хотя бы одна карточка.' });
+          return;
+        }
+        cardsData.pop();
+        cardsTrait.setValue(JSON.stringify(cardsData));
+        console.log('Last card removed:', cardsData);
+        updatePanel(component, editor);
+        editor.Modal.open({ title: 'Успех', content: 'Последняя карточка успешно удалена!' });
+      }
+    });
+
+    // Регистрируем обработчики событий один раз при инициализации
+    if (model && model.getEl()) {
+      console.log('Initial updatePanel call');
+      const cardsTrait = model.getTrait('cards');
+      editor.off('component:add component:remove component:update');
+      editor.on('component:add component:remove component:update', (component) => {
+        if (component.closest('.panel-content')) {
+          const wrapper = model.getEl();
+          const updatedCards = [];
+          wrapper.querySelectorAll('.panel-card').forEach((cardEl, i) => {
+            const imgEl = cardEl.querySelector('img');
+            const h3El = cardEl.querySelector('h3');
+            const pEl = cardEl.querySelector('p');
+            updatedCards.push({
+              image: imgEl?.src || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
+              title: h3El?.textContent || \`Product \${i + 1}\`,
+              description: pEl?.textContent || 'Description'
+            });
+          });
+          cardsTrait.setValue(JSON.stringify(updatedCards));
+          console.log('Cards data updated:', updatedCards);
+          updatePanel(model, editor);
+        }
+      });
+
+      editor.off('trait:change');
+      editor.on('trait:change', (trait) => {
+        if (trait.getName() === 'cards') {
+          let cardsData = [];
+          try {
+            cardsData = JSON.parse(trait.getValue() || '[]');
+            if (cardsData.length > 20) {
+              cardsData = cardsData.slice(0, 20);
+              editor.Modal.open({ title: 'Предупреждение', content: 'Максимум 20 карточек.' });
+              trait.setValue(JSON.stringify(cardsData));
+            }
+          } catch (e) {
+            console.error('Error parsing cards JSON:', e);
+          }
+        }
+        updatePanel(model, editor);
+        console.log('Trait updated:', trait.getName());
+      });
+
+      updatePanel(model, editor);
     }
+
+    model.on('change', () => {
+      console.log('Model changed:', model.changed);
+      updatePanel(model, editor);
+    });
+  `
   },
   // Badge
   {
@@ -13838,9 +18548,12 @@ model.on('load', () => {
       attributes: { class: 'button-link', href: '#' },
       components: [
         {
-          tagName: 'span',
-          attributes: { class: 'button-link-icon' },
-          content: ''
+          tagName: 'img',
+          attributes: {
+            class: 'button-link-icon',
+            src: ''
+          },
+          draggable: false
         },
         {
           tagName: 'span',
@@ -13860,24 +18573,11 @@ model.on('load', () => {
 </svg>`,
     traits: [
       {
-        id: 'icon',
-        name: 'icon',
-        type: 'select',
+        id: 'selectImage',
+        name: 'selectImage',
         label: 'Select Icon',
+        type: 'select-icon',
         changeProp: true,
-        options: [
-          { id: 'none', name: 'None', value: '' },
-          {
-            id: 'bell',
-            name: 'Bell',
-            value: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 1C6.89543 1 6 1.89543 6 3V4H5C4.44772 4 4 4.44772 4 5V11C4 11.5523 4.44772 12 5 12H11C11.5523 12 12 11.5523 12 11V5C12 4.44772 11.5523 4 11 4H10V3C10 1.89543 9.10457 1 8 1ZM8 2C8.55228 2 9 2.44772 9 3V4H7V3C7 2.44772 7.44772 2 8 2ZM5 13H11C12.1046 13 13 12.1046 13 11V5C13 3.89543 12.1046 3 11 3H10V3C10 1.34315 8.65685 0 7 0C5.34315 0 4 1.34315 4 3V3H5C3.89543 3 3 3.89543 3 5V11C3 12.1046 3.89543 13 5 13Z" fill="white"/></svg>`
-          },
-          {
-            id: 'star',
-            name: 'Star',
-            value: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 1.5L10.09 5.69L14.5 6.27L11.25 9.44L12.18 13.5L8 11.77L3.82 13.5L4.75 9.44L1.5 6.27L5.91 5.69L8 1.5Z" fill="white"/></svg>`
-          }
-        ],
         value: ''
       },
       {
@@ -13913,6 +18613,8 @@ model.on('load', () => {
       }
     ],
     styles: `
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
 .button-link {
   display: inline-flex;
   align-items: center;
@@ -13935,28 +18637,33 @@ model.on('load', () => {
   max-height: var(--max-height, none);
   position: relative; /* Для совместимости с дочерними элементами */
   padding: 0 12px; /* Добавляем отступы для контента */
+  font-family: Montserrat;
+
 }
 .button-link:hover {
   filter: brightness(1.1);
 }
-.button-link-icon {
-  min-width: 16px;
-  min-height: 16px;
-}
-.button-link-icon svg {
-  width: 16px;
-  height: 16px;
-  display: block;
-}
+
 .button-link-text {
   font-size: var(--text-font-size, 16px);
   color: var(--text-color, #ffffff);
 }
+
+.button-link-icon {
+  width: 16px !important;
+  height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
+  object-fit: contain;
+  display: inline-block;
+}
+
 .notification-count {
   display: inline-flex; /* Flex для центрирования */
   align-items: center; /* Вертикальное центрирование */
   justify-content: center; /* Горизонтальное центрирование */
-  width: var(--badge-width, 24px); /* Синхронизировано с styleConfig */
+  width: var(--badge-width, auto); /* Синхронизировано с styleConfig */
+  min-width:24px;
   height: var(--badge-height, 24px); /* Синхронизировано с styleConfig */
   margin-left: auto; /* Сдвигаем к правому краю */
   margin-right: 6px; /* Отступ 6px от правого края */
@@ -13992,17 +18699,24 @@ function updateButtonLink(model) {
     console.error('No button element');
     return;
   }
-  const icon = model.getTrait('icon')?.getValue() || '';
+  const icon = model.getTrait('selectImage')?.getValue() || '';
   const badgeValue = parseInt(model.getTrait('badge-value')?.getValue() || '14');
   const text = model.getTrait('text')?.getValue() || 'Add class';
   const axis = model.getTrait('axis')?.getValue() || 'right';
   
   // Обновление иконки
-  const iconSpan = model.find('.button-link-icon')[0];
-  if (iconSpan) {
-    iconSpan.set('content', icon);
-    console.log('Icon updated:', icon);
-  }
+   const iconEl = model.find('.button-link-icon')[0];
+    if (iconEl) {
+      if (typeof icon === 'string' && icon.startsWith('data:image')) {
+        iconEl.setAttributes({ src: icon });
+        console.log('Icon updated with data URL:', icon);
+      } else {
+        iconEl.setAttributes({ src: '' });
+        console.log('Icon cleared');
+      }
+    } else {
+      console.error('Icon element (.button-link-icon) not found');
+    }
   
   // Обновление текста
   const textSpan = model.find('.button-link-text')[0];
@@ -14110,7 +18824,7 @@ if (model && model.getEl()) {
   console.log('Initial updateButtonLink call');
   updateButtonLink(model);
 }
-model.on('change:icon change:badge-value change:text change:axis', () => {
+model.on('change:selectImage change:badge-value change:text change:axis', () => {
   console.log('Trait changed:', model.changed);
   updateButtonLink(model);
 });
@@ -14499,9 +19213,9 @@ model.on('style:property:change', () => {
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M8 3C8 2.44772 8.44772 2 9 2H15C15.5523 2 16 2.44772 16 3C16 3.55229 15.5523 4 15 4H13V20H15C15.5523 20 16 20.4477 16 21C16 21.5523 15.5523 22 15 22H9C8.44772 22 8 21.5523 8 21C8 20.4477 8.44772 20 9 20H11V4H9C8.44772 4 8 3.55228 8 3ZM7.788 6H8C8.55229 6 9 6.44772 9 7C9 7.55228 8.55229 8 8 8H7.83C6.95898 8 6.36686 8.0008 5.90945 8.03879C5.46401 8.07578 5.23663 8.1428 5.07805 8.22517C4.71277 8.41492 4.41493 8.71276 4.22517 9.07805C4.1428 9.23663 4.07578 9.46401 4.03879 9.90945C4.0008 10.3669 4 10.959 4 11.83V12.17C4 13.041 4.0008 13.6331 4.03879 14.0905C4.07578 14.536 4.1428 14.7634 4.22517 14.9219C4.41493 15.2872 4.71277 15.5851 5.07805 15.7748C5.23663 15.8572 5.46402 15.9242 5.90945 15.9612C6.36686 15.9992 6.95898 16 7.83 16H8C8.55229 16 9 16.4477 9 17C9 17.5523 8.55229 18 8 18H7.78798C6.96946 18 6.29393 18 5.74393 17.9543C5.17258 17.9069 4.64774 17.805 4.1561 17.5497C3.42553 17.1702 2.82985 16.5745 2.45035 15.8439C2.19496 15.3523 2.0931 14.8274 2.04565 14.2561C1.99998 13.7061 1.99999 13.0305 2 12.212V11.788C1.99999 10.9695 1.99998 10.2939 2.04565 9.74393C2.0931 9.17258 2.19496 8.64774 2.45035 8.1561C2.82985 7.42553 3.42553 6.82985 4.1561 6.45035C4.64774 6.19496 5.17258 6.0931 5.74393 6.04565C6.29393 5.99998 6.96947 5.99999 7.788 6ZM18.0905 8.03879C17.6331 8.0008 17.041 8 16.17 8H16C15.4477 8 15 7.55228 15 7C15 6.44772 15.4477 6 16 6H16.212C17.0305 5.99999 17.7061 5.99998 18.2561 6.04565C18.8274 6.0931 19.3523 6.19496 19.8439 6.45035C20.5745 6.82985 21.1702 7.42553 21.5497 8.1561C21.805 8.64774 21.9069 9.17258 21.9543 9.74393C22 10.2939 22 10.9695 22 11.788V12.212C22 13.0305 22 13.7061 21.9543 14.2561C21.9069 14.8274 21.805 15.3523 21.5497 15.8439C21.1702 16.5745 20.5745 17.1702 19.8439 17.5497C19.3523 17.805 18.8274 17.9069 18.2561 17.9543C17.7061 18 17.0305 18 16.212 18H16C15.4477 18 15 17.5523 15 17C15 16.4477 15.4477 16 16 16H16.17C17.041 16 17.6331 15.9992 18.0905 15.9612C18.536 15.9242 18.7634 15.8572 18.9219 15.7748C19.2872 15.5851 19.5851 15.2872 19.7748 14.9219C19.8572 14.7634 19.9242 14.536 19.9612 14.0905C19.9992 13.6331 20 13.041 20 12.17V11.83C20 10.959 19.9992 10.3669 19.9612 9.90945C19.9242 9.46401 19.8572 9.23663 19.7748 9.07805C19.5851 8.71277 19.2872 8.41492 18.9219 8.22517C18.7634 8.1428 18.536 8.07578 18.0905 8.03879Z" fill="white"/>
-</svg>
-`,
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M8 3C8 2.44772 8.44772 2 9 2H15C15.5523 2 16 2.44772 16 3C16 3.55229 15.5523 4 15 4H13V20H15C15.5523 20 16 20.4477 16 21C16 21.5523 15.5523 22 15 22H9C8.44772 22 8 21.5523 8 21C8 20.4477 8.44772 20 9 20H11V4H9C8.44772 4 8 3.55228 8 3ZM7.788 6H8C8.55229 6 9 6.44772 9 7C9 7.55228 8.55229 8 8 8H7.83C6.95898 8 6.36686 8.0008 5.90945 8.03879C5.46401 8.07578 5.23663 8.1428 5.07805 8.22517C4.71277 8.41492 4.41493 8.71276 4.22517 9.07805C4.1428 9.23663 4.07578 9.46401 4.03879 9.90945C4.0008 10.3669 4 10.959 4 11.83V12.17C4 13.041 4.0008 13.6331 4.03879 14.0905C4.07578 14.536 4.1428 14.7634 4.22517 14.9219C4.41493 15.2872 4.71277 15.5851 5.07805 15.7748C5.23663 15.8572 5.46402 15.9242 5.90945 15.9612C6.36686 15.9992 6.95898 16 7.83 16H8C8.55229 16 9 16.4477 9 17C9 17.5523 8.55229 18 8 18H7.78798C6.96946 18 6.29393 18 5.74393 17.9543C5.17258 17.9069 4.64774 17.805 4.1561 17.5497C3.42553 17.1702 2.82985 16.5745 2.45035 15.8439C2.19496 15.3523 2.0931 14.8274 2.04565 14.2561C1.99998 13.7061 1.99999 13.0305 2 12.212V11.788C1.99999 10.9695 1.99998 10.2939 2.04565 9.74393C2.0931 9.17258 2.19496 8.64774 2.45035 8.1561C2.82985 7.42553 3.42553 6.82985 4.1561 6.45035C4.64774 6.19496 5.17258 6.0931 5.74393 6.04565C6.29393 5.99998 6.96947 5.99999 7.788 6ZM18.0905 8.03879C17.6331 8.0008 17.041 8 16.17 8H16C15.4477 8 15 7.55228 15 7C15 6.44772 15.4477 6 16 6H16.212C17.0305 5.99999 17.7061 5.99998 18.2561 6.04565C18.8274 6.0931 19.3523 6.19496 19.8439 6.45035C20.5745 6.82985 21.1702 7.42553 21.5497 8.1561C21.805 8.64774 21.9069 9.17258 21.9543 9.74393C22 10.2939 22 10.9695 22 11.788V12.212C22 13.0305 22 13.7061 21.9543 14.2561C21.9069 14.8274 21.805 15.3523 21.5497 15.8439C21.1702 16.5745 20.5745 17.1702 19.8439 17.5497C19.3523 17.805 18.8274 17.9069 18.2561 17.9543C17.7061 18 17.0305 18 16.212 18H16C15.4477 18 15 17.5523 15 17C15 16.4477 15.4477 16 16 16H16.17C17.041 16 17.6331 15.9992 18.0905 15.9612C18.536 15.9242 18.7634 15.8572 18.9219 15.7748C19.2872 15.5851 19.5851 15.2872 19.7748 14.9219C19.8572 14.7634 19.9242 14.536 19.9612 14.0905C19.9992 13.6331 20 13.041 20 12.17V11.83C20 10.959 19.9992 10.3669 19.9612 9.90945C19.9242 9.46401 19.8572 9.23663 19.7748 9.07805C19.5851 8.71277 19.2872 8.41492 18.9219 8.22517C18.7634 8.1428 18.536 8.07578 18.0905 8.03879Z" fill="white"/>
+  </svg>
+  `,
     traits: [
       {
         id: 'selectImage',
@@ -14530,138 +19244,137 @@ model.on('style:property:change', () => {
       }
     ],
     styles: `
-.text-input-container {
-  position: relative;
-  display: flex;
-  width: 365px;
-  height: auto;
-  min-height: unset;
-  overflow: visible;
-}
-.text-input, .text-input-multiline {
-  width: 100%;
-  padding: 0 44px 0 16px;
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  color: #FFFFFF;
-  background: #FFFFFF1A;
-  box-sizing: border-box;
-}
-.text-input {
-  height: 48px;
-}
-.text-input-multiline {
-  height: 121px;
-  min-height: 121px;
-  padding: 12px 44px 12px 16px;
-  resize: vertical;
-}
-.text-input:focus, .text-input-multiline:focus {
-  outline: none;
-  border-color: #3182ce;
-  box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
-}
-.text-input-icon {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  cursor: pointer;
-  z-index: 10;
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-.text-input-multiline + .text-input-icon {
-  top: auto;
-  bottom: 10px;
-  transform: none;
-}
-.text-input-icon:hover {
-  opacity: 0.8;
-}
-`,
+  .text-input-container {
+    position: relative;
+    display: flex;
+    width: 365px;
+    height: auto;
+    min-height: unset;
+    overflow: visible;
+  }
+  .text-input, .text-input-multiline {
+    width: 100%;
+    padding: 0 44px 0 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    color: #FFFFFF;
+    background: #FFFFFF1A;
+    box-sizing: border-box;
+  }
+  .text-input {
+    height: 48px;
+  }
+  .text-input-multiline {
+    height: 121px;
+    min-height: 121px;
+    padding: 12px 44px 12px 16px;
+    resize: vertical;
+  }
+  .text-input:focus, .text-input-multiline:focus {
+    outline: none;
+    border-color: #3182ce;
+    box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
+  }
+  .text-input-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    z-index: 10;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+  .text-input-multiline + .text-input-icon {
+    top: auto;
+    bottom: 10px;
+    transform: none;
+  }
+  .text-input-icon:hover {
+    opacity: 0.8;
+  }
+  `,
     script: `
-function updateTextInput(model) {
-  console.log('updateTextInput called:', model.changed);
-  const container = model.getEl();
-  if (!container) {
-    console.error('No container element');
-    return;
-  }
-  const selectImageTrait = model.getTrait('selectImage');
-  let inputEl = container.querySelector('.text-input') || container.querySelector('.text-input-multiline');
-  const iconEl = container.querySelector('.text-input-icon');
-  const traits = model.getTraits();
-  const multiline = traits.find(t => t.getName() === 'multiline')?.getValue() || false;
-  const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
-  const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-  const value = traits.find(t => t.getName() === 'value')?.getValue() || '';
-
-
-  if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
-  const src = selectImageTrait.getValue();
-  if (typeof src === 'string' && src.startsWith('data:image')) {
-    iconEl.src = src;
-    console.log('Image updated with data URL:', src);
-  } else {
-    console.error('Invalid image source:', src);
-  }
-}
-
-  // Replace input with textarea or vice versa if multiline state changed
-  if ((multiline && inputEl.tagName !== 'TEXTAREA') || (!multiline && inputEl.tagName !== 'INPUT')) {
-    const newEl = document.createElement(multiline ? 'textarea' : 'input');
-    newEl.setAttribute('class', multiline ? 'text-input-multiline' : 'text-input');
-    if (!multiline) newEl.setAttribute('type', 'text');
-    newEl.setAttribute('placeholder', placeholder);
-    newEl.setAttribute('id', 'text-input');
-    newEl.value = value;
-    newEl.required = required;
-    inputEl.replaceWith(newEl);
-    inputEl = newEl;
-    // Force container to adapt to new element height
-    container.style.height = 'auto';
-    container.style.minHeight = multiline ? '121px' : '48px';
-  }
-
-  // Update attributes
-  inputEl.placeholder = placeholder;
-  inputEl.required = required;
-  inputEl.value = value;
-
-  // Remove existing listeners to prevent duplicates
-  if (iconEl._clickHandler) {
-    iconEl.removeEventListener('click', iconEl._clickHandler);
-  }
-  // Add click handler for icon
-  iconEl._clickHandler = () => {
-    console.log('Icon clicked, toggling multiline');
-    const multilineTrait = traits.find(t => t.getName() === 'multiline');
-    if (multilineTrait) {
-      multilineTrait.setValue(!multilineTrait.getValue());
+  function updateTextInput(model) {
+    console.log('updateTextInput called:', model.changed);
+    const container = model.getEl();
+    if (!container) {
+      console.error('No container element');
+      return;
     }
-  };
-  iconEl.addEventListener('click', iconEl._clickHandler);
+    const selectImageTrait = model.getTrait('selectImage');
+    let inputEl = container.querySelector('.text-input') || container.querySelector('.text-input-multiline');
+    const iconEl = container.querySelector('.text-input-icon');
+    const traits = model.getTraits();
+    const multiline = traits.find(t => t.getName() === 'multiline')?.getValue() || false;
+    const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
+    const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
+    const value = traits.find(t => t.getName() === 'value')?.getValue() || '';
 
-  // Update styles from model
-  const styles = model.getStyle() || {};
-  const defaultStyles = {
-    'border-color': '#3182ce',
-    'background-color': 'rgba(255, 255, 255, 0.1)',
-    'border-width': '0px',
-    'font-size': '16px',
-    'color': '#4a5568'
-  };
-  Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-    inputEl.style.setProperty(prop, styles[prop] || fallback);
-  });
-}
-if (model && model.getEl()) updateTextInput(model);
-model.on('change:placeholder change:required change:value change:multiline', () => updateTextInput(model));
-model.on('change:style', () => updateTextInput(model));
-`,
+    if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
+    const src = selectImageTrait.getValue();
+    if (typeof src === 'string' && src.startsWith('data:image')) {
+      iconEl.src = src;
+      console.log('Image updated with data URL:', src);
+    } else {
+      console.error('Invalid image source:', src);
+    }
+  }
+
+    // Replace input with textarea or vice versa if multiline state changed
+    if ((multiline && inputEl.tagName !== 'TEXTAREA') || (!multiline && inputEl.tagName !== 'INPUT')) {
+      const newEl = document.createElement(multiline ? 'textarea' : 'input');
+      newEl.setAttribute('class', multiline ? 'text-input-multiline' : 'text-input');
+      if (!multiline) newEl.setAttribute('type', 'text');
+      newEl.setAttribute('placeholder', placeholder);
+      newEl.setAttribute('id', 'text-input');
+      newEl.value = value;
+      newEl.required = required;
+      inputEl.replaceWith(newEl);
+      inputEl = newEl;
+      // Force container to adapt to new element height
+      container.style.height = 'auto';
+      container.style.minHeight = multiline ? '121px' : '48px';
+    }
+
+    // Update attributes
+    inputEl.placeholder = placeholder;
+    inputEl.required = required;
+    inputEl.value = value;
+
+    // Remove existing listeners to prevent duplicates
+    if (iconEl._clickHandler) {
+      iconEl.removeEventListener('click', iconEl._clickHandler);
+    }
+    // Add click handler for icon
+    iconEl._clickHandler = () => {
+      console.log('Icon clicked, toggling multiline');
+      const multilineTrait = traits.find(t => t.getName() === 'multiline');
+      if (multilineTrait) {
+        multilineTrait.setValue(!multilineTrait.getValue());
+      }
+    };
+    iconEl.addEventListener('click', iconEl._clickHandler);
+
+    // Update styles from model
+    const styles = model.getStyle() || {};
+    const defaultStyles = {
+      'border-color': '#3182ce',
+      'background-color': 'rgba(255, 255, 255, 0.1)',
+      'border-width': '0px',
+      'font-size': '16px',
+      'color': '#4a5568'
+    };
+    Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+      inputEl.style.setProperty(prop, styles[prop] || fallback);
+    });
+  }
+  if (model && model.getEl()) updateTextInput(model);
+  model.on('change:placeholder change:required change:value change:multiline', () => updateTextInput(model));
+  model.on('change:style', () => updateTextInput(model));
+  `,
     styleConfig: {
       sectors: [
         {
@@ -14905,184 +19618,298 @@ model.on('change:style', () => updateTextInput(model));
     id: 'grouper',
     type: 'grouper',
     label: 'Grouper',
-    category: 'Data Visualization',
+    category: 'Containers',
     content: {
       tagName: 'div',
-      attributes: { class: 'grouper-wrapper' },
+      attributes: { class: 'grouper-wrapper', 'data-type': 'default' },
       components: [
         {
           tagName: 'div',
+          attributes: { class: 'grouper-header' },
+          content: '<span class="grouper-title">Panel</span>',
+          selectable: false,
+          draggable: false,
+          hoverable: true
+        },
+        {
+          tagName: 'div',
           attributes: { class: 'grouper-content' },
-          components: [
-            {
-              tagName: 'p',
-              content: 'Sample Text',
-              attributes: { class: 'grouper-sample' },
-              draggable: true,
-              droppable: false
-            },
-            {
-              tagName: 'button',
-              content: 'Sample Button',
-              attributes: { class: 'grouper-sample-button' },
-              draggable: true,
-              droppable: false
-            }
-          ],
-          draggable: true,
-          droppable: true
+          content: '',
+          droppable: true,
+          editable: true,
+          selectable: false,
+          draggable: false
+        },
+        {
+          tagName: 'canvas',
+          attributes: { class: 'grouper-canvas' }
         }
-      ]
+      ],
+      droppable: false,
+      selectable: false,
+      draggable: false,
+      editable: true
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_131_18220)">
-<path d="M11.9998 5.34002C13.0547 5.34002 13.9098 4.48488 13.9098 3.43002C13.9098 2.37516 13.0547 1.52002 11.9998 1.52002C10.945 1.52002 10.0898 2.37516 10.0898 3.43002C10.0898 4.48488 10.945 5.34002 11.9998 5.34002Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-<path d="M9.14062 8.19997C9.14062 7.44145 9.44195 6.71399 9.9783 6.17764C10.5147 5.64129 11.2421 5.33997 12.0006 5.33997C12.7591 5.33997 13.4866 5.64129 14.023 6.17764C14.5593 6.71399 14.8606 7.44145 14.8606 8.19997" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-<path d="M19.6405 20.61C20.6953 20.61 21.5505 19.7549 21.5505 18.7C21.5505 17.6452 20.6953 16.79 19.6405 16.79C18.5856 16.79 17.7305 17.6452 17.7305 18.7C17.7305 19.7549 18.5856 20.61 19.6405 20.61Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-<path d="M16.7695 23.48C16.7695 22.7188 17.0719 21.9888 17.6101 21.4506C18.1484 20.9124 18.8784 20.61 19.6395 20.61C20.399 20.6126 21.1264 20.9162 21.6625 21.4541C22.1985 21.9921 22.4995 22.7205 22.4995 23.48" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-<path d="M4.35922 20.61C5.41408 20.61 6.26922 19.7549 6.26922 18.7C6.26922 17.6452 5.41408 16.79 4.35922 16.79C3.30436 16.79 2.44922 17.6452 2.44922 18.7C2.44922 19.7549 3.30436 20.61 4.35922 20.61Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-<path d="M1.5 23.48C1.5 22.7205 1.801 21.9921 2.33706 21.4541C2.87313 20.9162 3.60056 20.6126 4.36 20.61C5.12117 20.61 5.85117 20.9124 6.3894 21.4506C6.92763 21.9888 7.23 22.7188 7.23 23.48" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-<path d="M12 9.16003V13.93" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-<path d="M8.17969 16.8001L11.9997 13.9301L15.8197 16.8001" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
-</g>
-<defs>
-<clipPath id="clip0_131_18220">
-<rect width="24" height="24" fill="white"/>
-</clipPath>
-</defs>
-</svg>
-`,
+  <g clip-path="url(#clip0_131_18220)">
+  <path d="M11.9998 5.34002C13.0547 5.34002 13.9098 4.48488 13.9098 3.43002C13.9098 2.37516 13.0547 1.52002 11.9998 1.52002C10.945 1.52002 10.0898 2.37516 10.0898 3.43002C10.0898 4.48488 10.945 5.34002 11.9998 5.34002Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+  <path d="M9.14062 8.19997C9.14062 7.44145 9.44195 6.71399 9.9783 6.17764C10.5147 5.64129 11.2421 5.33997 12.0006 5.33997C12.7591 5.33997 13.4866 5.64129 14.023 6.17764C14.5593 6.71399 14.8606 7.44145 14.8606 8.19997" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+  <path d="M19.6405 20.61C20.6953 20.61 21.5505 19.7549 21.5505 18.7C21.5505 17.6452 20.6953 16.79 19.6405 16.79C18.5856 16.79 17.7305 17.6452 17.7305 18.7C17.7305 19.7549 18.5856 20.61 19.6405 20.61Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+  <path d="M16.7695 23.48C16.7695 22.7188 17.0719 21.9888 17.6101 21.4506C18.1484 20.9124 18.8784 20.61 19.6395 20.61C20.399 20.6126 21.1264 20.9162 21.6625 21.4541C22.1985 21.9921 22.4995 22.7205 22.4995 23.48" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+  <path d="M4.35922 20.61C5.41408 20.61 6.26922 19.7549 6.26922 18.7C6.26922 17.6452 5.41408 16.79 4.35922 16.79C3.30436 16.79 2.44922 17.6452 2.44922 18.7C2.44922 19.7549 3.30436 20.61 4.35922 20.61Z" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+  <path d="M1.5 23.48C1.5 22.7205 1.801 21.9921 2.33706 21.4541C2.87313 20.9162 3.60056 20.6126 4.36 20.61C5.12117 20.61 5.85117 20.9124 6.3894 21.4506C6.92763 21.9888 7.23 22.7188 7.23 23.48" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+  <path d="M12 9.16003V13.93" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+  <path d="M8.17969 16.8001L11.9997 13.9301L15.8197 16.8001" stroke="white" stroke-width="2" stroke-miterlimit="10"/>
+  </g>
+  <defs>
+  <clipPath id="clip0_131_18220">
+  <rect width="24" height="24" fill="white"/>
+  </clipPath>
+  </defs>
+  </svg>
+  `,
     traits: [
       {
-        id: 'groupName',
-        name: 'groupName',
-        label: 'Group Name',
+        id: 'title',
+        name: 'title',
+        label: 'Title',
         type: 'text',
         changeProp: true,
-        value: 'My Group'
+        value: 'Panel'
       },
       {
-        id: 'layout',
-        name: 'layout',
-        label: 'Layout',
+        id: 'type',
+        name: 'type',
+        label: 'Type',
         type: 'select',
-        changeProp: true,
         options: [
-          {
-            id: 'flex',
-            name: 'Flex',
-            value: ''
-          },
-          {
-            id: 'grid',
-            name: 'Grid',
-            value: ''
-          }
+          { id: 'default', name: 'default', value: 'default' },
+          { id: 'alternative', name: 'alternative', value: 'alternative' }
         ],
-        value: 'flex'
-      },
-      {
-        id: 'ungroup',
-        name: 'ungroup',
-        label: 'Ungroup',
-        type: 'button',
-        command: 'ungroup-components'
+        value: 'default',
+        changeProp: true
       }
     ],
     styles: `
     .grouper-wrapper {
-      padding: 16px;
-      border: 2px dashed #616161;
-      border-radius: 4px;
-      background-color: #121212;
-      min-height: 100px;
-      width: 100%;
+      width: 440px;
+      height: 244px;
+      position: relative;
+      font-family: 'Roboto', sans-serif;
+      transition: height 0.3s ease;
       box-sizing: border-box;
     }
-    .grouper-content {
+    .grouper-wrapper[data-type="alternative"] {
+      height: calc(244px - 2.5px * 2);
+    }
+    .grouper-header {
+      height: 58px;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      padding: 0 16px;
+      position: relative;
+      z-index: 2;
+      transition: height 0.3s ease;
+      border-bottom: 2.5px solid #3D3AB8;
     }
-    .grouper-content.grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-      gap: 8px;
-    }
-    .grouper-sample {
-      color: #e0e0e0;
-      font-family: 'Roboto', sans-serif;
-      margin: 0;
-    }
-    .grouper-sample-button {
-      padding: 8px 16px;
-      background-color: #424242;
-      color: #e0e0e0;
+    .grouper-wrapper[data-type="alternative"] .grouper-header {
+      height: 0;
+      padding: 0;
       border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-family: 'Roboto', sans-serif;
     }
-    .grouper-sample-button:hover {
-      background-color: #616161;
+    .grouper-title {
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 500;
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 3;
+      transition: all 0.3s ease;
+    }
+    .grouper-wrapper[data-type="alternative"] .grouper-title {
+      top: 0px;
+      font-size: 20px;
+      left: 12px;
+      right: auto;
+      padding: 0 4px;
+      color: #FFFFFF;
+      transform: translateY(-50%);
+      background: transparent;
+    }
+    .grouper-content {
+      padding: 16px;
+      height: calc(244px - 58px - 2.5px * 2);
+      overflow-y: auto;
+      display: block;
+      transition: height 0.3s ease;
+      position: relative;
+      z-index: 2;
+    }
+    .grouper-wrapper[data-type="alternative"] .grouper-content {
+      height: calc(244px - 2.5px * 2);
+      padding-top: 24px;
+    }
+    .grouper-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
     }
   `,
     script: `
-    function updateGrouper(model) {
-      console.log('updateGrouper called:', model.changed);
+    function updateGrouper(model, editor) {
+      if (!model || !model.getEl() || !editor) {
+        console.error('No model, editor, or wrapper element');
+        return;
+      }
       const wrapper = model.getEl();
-      const content = wrapper.querySelector('.grouper-content');
-      if (!wrapper || !content) {
-        console.error('Wrapper or content element not found');
-        return;
+      const titleEl = wrapper.querySelector('.grouper-title');
+      const canvas = wrapper.querySelector('.grouper-canvas');
+      const ctx = canvas.getContext('2d');
+      const traits = model.getTraits();
+      
+      // Update canvas size
+      canvas.width = wrapper.offsetWidth;
+      canvas.height = wrapper.offsetHeight;
+
+      // Update title
+      const title = traits.find(t => t.getName() === 'title')?.getValue() || 'Panel';
+      titleEl.textContent = title;
+
+      // Update type
+      const type = traits.find(t => t.getName() === 'type')?.getValue() || 'default';
+      wrapper.setAttribute('data-type', type);
+
+      // Draw border
+      function drawBorder() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#3D3AB8';
+        ctx.lineWidth = 2.5;
+
+        if (type === 'alternative') {
+          const titleRect = titleEl.getBoundingClientRect();
+          const wrapperRect = wrapper.getBoundingClientRect();
+          const labelX = titleRect.left - wrapperRect.left;
+          const labelWidth = titleRect.width;
+
+          // Draw rounded border with gap for title
+          const radius = 12;
+          ctx.beginPath();
+          ctx.moveTo(0, radius);
+          ctx.arcTo(0, 0, radius, 0, radius);
+          ctx.lineTo(labelX, 0);
+          ctx.moveTo(labelX + labelWidth, 0);
+          ctx.lineTo(canvas.width - radius, 0);
+          ctx.arcTo(canvas.width, 0, canvas.width, radius, radius);
+          ctx.lineTo(canvas.width, canvas.height - radius);
+          ctx.arcTo(canvas.width, canvas.height, canvas.width - radius, canvas.height, radius);
+          ctx.lineTo(radius, canvas.height);
+          ctx.arcTo(0, canvas.height, 0, canvas.height - radius, radius);
+          ctx.lineTo(0, radius);
+          ctx.stroke();
+        } else {
+          // Draw full rounded border for default type
+          const radius = 12;
+          ctx.beginPath();
+          ctx.moveTo(0, radius);
+          ctx.arcTo(0, 0, radius, 0, radius);
+          ctx.lineTo(canvas.width - radius, 0);
+          ctx.arcTo(canvas.width, 0, canvas.width, radius, radius);
+          ctx.lineTo(canvas.width, canvas.height - radius);
+          ctx.arcTo(canvas.width, canvas.height, canvas.width - radius, canvas.height, radius);
+          ctx.lineTo(radius, canvas.height);
+          ctx.arcTo(0, canvas.height, 0, canvas.height - radius, radius);
+          ctx.closePath();
+          ctx.stroke();
+        }
       }
-      const layout = model.getTrait('layout')?.getValue() || 'flex';
-      console.log('Applying layout:', layout);
-      content.classList.remove('flex', 'grid');
-      content.classList.add(layout);
-      const groupName = model.getTrait('groupName')?.getValue() || 'Unnamed Group';
-      wrapper.setAttribute('data-group-name', groupName);
-      console.log('Updated group name:', groupName);
-    }
-    function ungroupComponents({ component, editor }) {
-      console.log('ungroup-components command triggered');
-      if (!component || component.get('type') !== 'grouper') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Grouper component.' });
-        return;
-      }
-      const content = component.find('.grouper-content')[0];
-      if (!content) {
-        console.error('Content element not found');
-        editor.Modal.open({ title: 'Error', content: 'Content element not found.' });
-        return;
-      }
-      const parent = component.parent();
-      const components = content.components().models.slice();
-      console.log('Components to ungroup:', components.length);
-      components.forEach(comp => {
-        parent.append(comp.clone());
+
+      drawBorder();
+
+      // Handle resize
+      const resizeObserver = new ResizeObserver(() => {
+        canvas.width = wrapper.offsetWidth;
+        canvas.height = wrapper.offsetHeight;
+        drawBorder();
       });
-      component.remove();
-      editor.Modal.open({ title: 'Success', content: 'Group ungrouped successfully!' });
+      resizeObserver.observe(wrapper);
+
+      console.log('Grouper updated:', { title, type });
     }
-    editor.Commands.add('ungroup-components', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        ungroupComponents({ component, editor });
-      }
-    });
+
     if (model && model.getEl()) {
-      console.log('Initial updateGrouper call');
-      updateGrouper(model);
+      updateGrouper(model, editor);
+    } else {
+      console.error('Model or element not available');
     }
-    model.on('change:layout change:groupName', () => {
-      console.log('Trait changed, updating grouper');
-      updateGrouper(model);
+
+    model.on('change:title change:type', () => {
+      updateGrouper(model, editor);
     });
   `,
     styleConfig: {
-      sectors: []
+      sectors: [
+        {
+          id: 'Dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: '440',
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: '244',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-width',
+              name: 'Min Width',
+              property: 'min-width',
+              type: 'number',
+              default: '0',
+              units: ['px', '%']
+            },
+            {
+              id: 'min-height',
+              name: 'Min Height',
+              property: 'min-height',
+              type: 'number',
+              default: '0',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-width',
+              name: 'Max Width',
+              property: 'max-width',
+              type: 'number',
+              default: 'none',
+              units: ['px', '%']
+            },
+            {
+              id: 'max-height',
+              name: 'Max Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'none',
+              units: ['px', '%']
+            }
+          ]
+        }
+      ]
     }
   }
 ];
@@ -15092,38 +19919,6 @@ const registeredTypes = new Set<string>();
 const addTraitIfNotExists = (traits, newTrait) => {
   if (!traits.some((t) => t.name === newTrait.name)) traits.push(newTrait);
   return traits;
-};
-
-// Конфигурация трейтов для типов компонентов
-const traitConfigs = {
-  panel: [
-    {
-      id: 'columns',
-      name: 'columns',
-      type: 'number',
-      label: 'Columns',
-      changeProp: true,
-      min: 1,
-      max: 6,
-      value: 2
-    },
-    {
-      id: 'cards',
-      name: 'cards',
-      label: 'Cards (JSON)',
-      type: 'text',
-      changeProp: true,
-      value:
-        '[{"title": "Product 1", "description": "Description", "image": "https://via.placeholder.com/150"}]'
-    },
-    {
-      id: 'addCard',
-      name: 'addCard',
-      label: 'Add Card',
-      type: 'button',
-      command: 'add-panel-card'
-    }
-  ]
 };
 
 // Конфигурация команд
@@ -15976,11 +20771,6 @@ export function registerComponents(editor) {
 
     // Подготовка трейтов
     let traits = config.traits || [];
-    if (traitConfigs[config.type]) {
-      traitConfigs[config.type].forEach((trait) => {
-        traits = addTraitIfNotExists(traits, trait);
-      });
-    }
 
     // Регистрация компонента
     editor.Components.addType(config.type, {
@@ -16004,7 +20794,8 @@ export function registerComponents(editor) {
             ? config.content.content
             : undefined,
           traits,
-          styles: config.styles
+          styles: config.styles,
+          script: config.script
         },
         init() {
           applyInitialStyles(this, config.styleConfig);
@@ -16299,7 +21090,7 @@ export function registerComponents(editor) {
                 ? files[0].name
                 : 'File name';
               elements.fileSize.textContent = files.length
-                ? `${(files[0].size / (1024 * 1024)).toFixed(2)} MB`
+                ? `${(files[0].size / (1024 * 1024)).toFixed(1)} MB`
                 : '';
               elements.removeBtn.style.display = files.length
                 ? 'inline-block'
@@ -16367,116 +21158,7 @@ export function registerComponents(editor) {
                 const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
                 model.addAttributes({ [attrName]: value });
 
-                if (config.type === 'range') {
-                  if (trait.name === 'type') {
-                    const wrapper = model.getEl();
-                    wrapper.classList.toggle(
-                      'filled-text',
-                      value === 'filled-text'
-                    );
-                    if (
-                      value !== 'filled-text' &&
-                      model.find('.range-input')[0]
-                    ) {
-                      const input = model.find('.range-input')[0];
-                      input.setStyle({
-                        display: 'block',
-                        width: '100%',
-                        padding: '0',
-                        background: 'transparent',
-                        webkitAppearance: 'none',
-                        mozAppearance: 'none',
-                        appearance: 'none'
-                      });
-                      input.setAttributes({ type: 'range' });
-                      input.dispatchEvent(
-                        new Event('input', { bubbles: true })
-                      );
-                    }
-                  } else if (trait.name === 'text') {
-                    const label = model.find('.range-label')[0];
-                    if (label) label.set('content', value);
-                  } else if (
-                    ['min', 'max', 'step', 'value'].includes(trait.name)
-                  ) {
-                    const input = model.find('.range-input')[0];
-                    if (input) {
-                      const min = parseFloat(model.get('min') || 0);
-                      const max = parseFloat(model.get('max') || 100);
-                      const step = parseFloat(model.get('step') || 1);
-                      const val = Math.max(
-                        min,
-                        Math.min(max, parseFloat(model.get('value') || 50))
-                      );
-                      input.setAttributes({
-                        type: 'range',
-                        min,
-                        max,
-                        step,
-                        value: val
-                      });
-                      input.setStyle({
-                        width: '100%',
-                        padding: '0',
-                        background: 'transparent',
-                        webkitAppearance: 'none',
-                        mozAppearance: 'none',
-                        appearance: 'none'
-                      });
-                      if (model.get('type') === 'filled-text') {
-                        const percentage =
-                          ((parseFloat(input.getAttributes().value) - min) /
-                            (max - min)) *
-                          100;
-                        const progressBar = model.find(
-                          '.range-progress-bar'
-                        )[0];
-                        const progressText = model.find(
-                          '.range-progress-text'
-                        )[0];
-                        if (progressBar)
-                          progressBar.setStyle({ width: `${percentage}%` });
-                        if (progressText)
-                          progressText.set(
-                            'content',
-                            `${Math.round(percentage)}%`
-                          );
-                      }
-                      input.dispatchEvent(
-                        new Event('input', { bubbles: true })
-                      );
-                    }
-                  } else if (trait.name === 'color') {
-                    model.addStyle({ '--thumb-color': value });
-                    const progressBar = model.find('.range-progress-bar')[0];
-                    if (progressBar)
-                      progressBar.setStyle({ background: value });
-                    const input = model.find('.range-input')[0];
-                    if (input) {
-                      input.setStyle({
-                        display: 'none',
-                        webkitAppearance: 'none',
-                        mozAppearance: 'none',
-                        appearance: 'none'
-                      });
-                      setTimeout(() => {
-                        input.setStyle({
-                          display: 'block',
-                          width: '100%',
-                          padding: '0',
-                          background: 'transparent',
-                          webkitAppearance: 'none',
-                          mozAppearance: 'none',
-                          appearance: 'none'
-                        });
-                        input.setAttributes({ type: 'range' });
-                        input.dispatchEvent(
-                          new Event('input', { bubbles: true })
-                        );
-                      }, 0);
-                    }
-                  }
-                } else if (config.type === 'custom-button') {
+                if (config.type === 'custom-button') {
                   if (trait.name === 'axis') {
                     model.addStyle({ 'flex-direction': value });
                     const parent = model.parent();

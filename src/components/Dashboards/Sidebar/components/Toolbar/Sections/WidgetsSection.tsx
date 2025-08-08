@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { GridIcon, ListIcon, WidgetIcon } from "@/assets/icons";
 import { useDispatch } from "react-redux";
 import classNames from "classnames";
@@ -12,7 +12,6 @@ import { Button } from "@/src/components/UI/Button/Button";
 import { Group } from "@/src/components/Group/Group";
 import { IStorage } from "@/src/models/IStorage";
 import { TypographyMontserrat600 } from "@/src/styles/muiStyledGlobal";
-import { getCodeFromWidgetTemplateFile } from "@/src/requests/getCodeFromWidgetTemplateFile";
 import { useSearchParams } from "next/navigation";
 
 export const WidgetsSection: React.FC = () => {
@@ -63,8 +62,6 @@ export const WidgetsSection: React.FC = () => {
   };
 
   const onDragStart = (widget: IStorage) => {
-    console.log("widget Id::: drag-start", widget.id);
-
     dispatch(
       dashboardActions.setDraggingWidgetTemplate({
         ...widget,
@@ -129,12 +126,12 @@ export const WidgetsSection: React.FC = () => {
         style={{ marginRight: isOrderGrid ? "14px" : "" }}
       >
         {groups?.length
-          ? groups.map((group) => {
+          ? groups.map((group, index) => {
               return (
                 <Group
                   size={"md"}
                   isFullWidth
-                  key={group}
+                  key={index}
                   label={group || "No name"}
                 >
                   <div

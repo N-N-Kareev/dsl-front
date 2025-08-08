@@ -14,7 +14,7 @@ import { cx, MAIN_TXT_COLOR } from './common';
 import ColorElement from './ColorPicker';
 import { CustomSelect } from './Select';
 import { IconPickerModal } from '@/src/components/CreateFlowchartBlock/IconPickerModal/IconPickerModal';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { iconsStore } from '@/src/helpers/getIconsHelper';
 import * as AllIcons from '../../../public/icons/flowchartBlock';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -26,7 +26,6 @@ import {
   Typography,
   Button
 } from '@mui/material';
-import { ClearIcon } from '@mui/x-date-pickers/icons';
 
 interface CustomTraitManagerProps {
   traits: Trait[];
@@ -38,6 +37,16 @@ type ChartLayer = {
   color: string;
   points: { label: string; value: number; color: string }[];
 };
+
+type RoadMapMilestone = {
+  id: string;
+  title: string;
+  date: string; // e.g., "2025-07-10"
+  description: string;
+  status: string; // e.g., "planned", "in-progress", "completed"
+};
+
+type RoadMapData = RoadMapMilestone[];
 
 const accordionIcon = (
   <svg
@@ -199,7 +208,6 @@ export default function CustomTraitManager({
   };
 
   const handleButtonClick = (trait: Trait, options = {}) => {
-    const editor = (window as any).editor as Editor;
     if (!editor || typeof editor.getSelected !== 'function') {
       console.error(
         'Editor is not initialized or invalid in CustomTraitManager'
@@ -260,10 +268,14 @@ export default function CustomTraitManager({
     }
   };
 
-  const [editor, setEditor] = React.useState<Editor | null>(null);
   const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
   const [tableData, setTableData] = useState<string[][]>([]);
   const [chartData, setChartData] = useState<ChartLayer[]>([]);
+  const [cardsData, setCardsData] = useState<
+    { title: string; description: string; image: string }[]
+  >([]);
+  const [roadMapData, setRoadMapData] = useState<RoadMapMilestone[]>([]);
+  const [editor, setEditor] = useState<Editor>();
 
   const handleLayerColorChange = (
     trait: Trait,
@@ -297,7 +309,6 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик изменения значения ячейки
   const handleTableCellChange = (
     trait: Trait,
     rowIndex: number,
@@ -316,7 +327,6 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик изменения значения поля точки
   const handleChartPointChange = (
     trait: Trait,
     layerIndex: number,
@@ -340,16 +350,6 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик очистки точки
-  const handleClearPoint = (trait: Trait, index: number) => {
-    const newData = [...chartData];
-    newData[index] = { label: '', value: 0, color: '#ffffff' };
-    setChartData(newData);
-    console.log('Point cleared:', { index, chartData: newData });
-    handleTraitChange(trait, JSON.stringify(newData));
-  };
-
-  // Обработчик очистки значения ячейки
   const handleClearCell = (
     trait: Trait,
     rowIndex: number,
@@ -362,7 +362,24 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик добавления строки
+  const handleRoadMapFieldChange = (
+    trait: Trait,
+    milestoneIndex: number,
+    field: 'title' | 'date' | 'description' | 'status',
+    value: string
+  ) => {
+    const newData = [...roadMapData];
+    newData[milestoneIndex] = { ...newData[milestoneIndex], [field]: value };
+    setRoadMapData(newData);
+    console.log('Roadmap milestone updated:', {
+      milestoneIndex,
+      field,
+      value,
+      roadMapData: newData
+    });
+    handleTraitChange(trait, JSON.stringify(newData));
+  };
+
   const handleAddRow = (trait: Trait, editor: Editor) => {
     const newData = [...tableData];
     if (newData.length >= 20) {
@@ -378,7 +395,6 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик добавления столбца
   const handleAddColumn = (trait: Trait, editor: Editor) => {
     const newData = [...tableData];
     if (newData[0]?.length >= 10) {
@@ -395,28 +411,46 @@ export default function CustomTraitManager({
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Обработчик удаления конкретной колонки
-  const handleRemoveColumn = (
+  const handleCardFieldChange = (
     trait: Trait,
-    editor: Editor,
-    colIndex: number
+    cardIndex: number,
+    field: 'title' | 'description' | 'image',
+    value: string
   ) => {
-    const newData = [...tableData];
-    if (newData[0]?.length <= 1) {
-      editor.Modal.open({
-        title: 'Error',
-        content: 'At least one column must remain.'
-      });
-      return;
-    }
-    newData.forEach((row) => row.splice(colIndex, 1));
-    setTableData(newData);
-    console.log('Column removed:', { colIndex, tableData: newData });
+    const newData = [...cardsData];
+    newData[cardIndex] = { ...newData[cardIndex], [field]: value };
+    setCardsData(newData);
+    console.log('Card field updated:', {
+      cardIndex,
+      field,
+      value,
+      cardsData: newData
+    });
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
-  // Инициализация tableData
-  React.useEffect(() => {
+  const handleCardImageChange = (
+    trait: Trait,
+    cardIndex: number,
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const fileUrl = URL.createObjectURL(file);
+      handleCardFieldChange(trait, cardIndex, 'image', fileUrl);
+    }
+  };
+
+  const handleClearCardImage = (trait: Trait, cardIndex: number) => {
+    handleCardFieldChange(
+      trait,
+      cardIndex,
+      'image',
+      'https://via.placeholder.com/150'
+    );
+  };
+
+  useEffect(() => {
     traits.forEach((trait) => {
       if (trait.getType() === 'json' && trait.getName() === 'table-data') {
         try {
@@ -449,11 +483,11 @@ export default function CustomTraitManager({
                   {
                     id: crypto.randomUUID(),
                     name: 'Layer 1',
-                    color: '#ff0000',
+                    color: '#4170FF1A',
                     points: [
-                      { label: 'Jan', value: 40, color: '#ff0000' },
-                      { label: 'Feb', value: 30, color: '#ff0000' },
-                      { label: 'Mar', value: 50, color: '#ff0000' }
+                      { label: 'Jan', value: 40, color: '#4170FF1A' },
+                      { label: 'Feb', value: 30, color: '#4170FF1A' },
+                      { label: 'Mar', value: 50, color: '#4170FF1A' }
                     ]
                   }
                 ]
@@ -464,12 +498,68 @@ export default function CustomTraitManager({
             {
               id: crypto.randomUUID(),
               name: 'Layer 1',
-              color: '#ff0000',
+              color: '#4170FF1A',
               points: [
-                { label: 'Jan', value: 40, color: '#ff0000' },
-                { label: 'Feb', value: 30, color: '#ff0000' },
-                { label: 'Mar', value: 50, color: '#ff0000' }
+                { label: 'Jan', value: 40, color: '#4170FF1A' },
+                { label: 'Feb', value: 30, color: '#4170FF1A' },
+                { label: 'Mar', value: 50, color: '#4170FF1A' }
               ]
+            }
+          ]);
+        }
+      } else if (trait.getType() === 'json' && trait.getName() === 'cards') {
+        try {
+          const parsedData = JSON.parse(trait.getValue() || '[]');
+          setCardsData(
+            parsedData.length
+              ? parsedData
+              : [
+                  ...Array(6)
+                    .fill()
+                    .map((_, i) => ({
+                      title: `Info ${i + 1}`,
+                      description: 'Description',
+                      image: 'https://via.placeholder.com/150'
+                    }))
+                ]
+          );
+        } catch (e) {
+          console.error('Invalid JSON in cards trait:', e);
+          setCardsData([
+            ...Array(6)
+              .fill()
+              .map((_, i) => ({
+                title: `Info ${i + 1}`,
+                description: 'Description',
+                image: 'https://via.placeholder.com/150'
+              }))
+          ]);
+        }
+      } else if (trait.getType() === 'json' && trait.getName() === 'road-map') {
+        try {
+          const parsedData = JSON.parse(trait.getValue() || '[]');
+          setRoadMapData(
+            parsedData.length
+              ? parsedData
+              : [
+                  {
+                    id: crypto.randomUUID(),
+                    title: 'Milestone 1',
+                    date: '2025-07-10',
+                    description: 'Description',
+                    status: 'planned'
+                  }
+                ]
+          );
+        } catch (e) {
+          console.error('Invalid JSON in road-map trait:', e);
+          setRoadMapData([
+            {
+              id: crypto.randomUUID(),
+              title: 'Milestone 1',
+              date: '2025-07-10',
+              description: 'Description',
+              status: 'planned'
             }
           ]);
         }
@@ -477,8 +567,7 @@ export default function CustomTraitManager({
     });
   }, [traits]);
 
-  // Синхронизация chartData при изменении трейта chart-data
-  React.useEffect(() => {
+  useEffect(() => {
     if (!editor) return;
     const handleTraitChangeEvent = (changedTrait) => {
       if (changedTrait.getName() === 'chart-data') {
@@ -492,11 +581,11 @@ export default function CustomTraitManager({
                   {
                     id: crypto.randomUUID(),
                     name: 'Layer 1',
-                    color: '#ff0000',
+                    color: '#4170FF1A',
                     points: [
-                      { label: 'Jan', value: 40, color: '#ff0000' },
-                      { label: 'Feb', value: 30, color: '#ff0000' },
-                      { label: 'Mar', value: 50, color: '#ff0000' }
+                      { label: 'Jan', value: 40, color: '#4170FF1A' },
+                      { label: 'Feb', value: 30, color: '#4170FF1A' },
+                      { label: 'Mar', value: 50, color: '#4170FF1A' }
                     ]
                   }
                 ]
@@ -507,13 +596,42 @@ export default function CustomTraitManager({
             {
               id: crypto.randomUUID(),
               name: 'Layer 1',
-              color: '#ff0000',
+              color: '#4170FF1A',
               points: [
-                { label: 'Jan', value: 40, color: '#ff0000' },
-                { label: 'Feb', value: 30, color: '#ff0000' },
-                { label: 'Mar', value: 50, color: '#ff0000' }
+                { label: 'Jan', value: 40, color: '#4170FF1A' },
+                { label: 'Feb', value: 30, color: '#4170FF1A' },
+                { label: 'Mar', value: 50, color: '#4170FF1A' }
               ]
             }
+          ]);
+        }
+      } else if (changedTrait.getName() === 'cards') {
+        try {
+          const newValue = changedTrait.getValue();
+          const parsedData = JSON.parse(newValue || '[]');
+          setCardsData(
+            parsedData.length
+              ? parsedData
+              : [
+                  ...Array(6)
+                    .fill()
+                    .map((_, i) => ({
+                      title: `Product ${i + 1}`,
+                      description: 'Description',
+                      image: 'https://via.placeholder.com/150'
+                    }))
+                ]
+          );
+        } catch (e) {
+          console.error('Invalid JSON in cards trait:', e);
+          setCardsData([
+            ...Array(6)
+              .fill()
+              .map((_, i) => ({
+                title: `Product ${i + 1}`,
+                description: 'Description',
+                image: 'https://via.placeholder.com/150'
+              }))
           ]);
         }
       }
@@ -524,19 +642,24 @@ export default function CustomTraitManager({
     };
   }, [editor]);
 
-  React.useEffect(() => {
-    const editor = (window as any).editor as Editor;
-    setEditor(editor);
+  useEffect(() => {
+    const editorInstance = (window as any).editor as Editor;
+    setEditor(editorInstance);
   }, []);
 
   const isEditorReady = !!editor && typeof editor.getSelected === 'function';
 
   const generalTraits = traits.filter(
     (trait) =>
-      !trait.getName().startsWith('point') &&
       !trait.getName().startsWith('row') &&
       !trait.getName().startsWith('remove-row-') &&
-      trait.getName() !== 'add-row'
+      trait.getName() !== 'add-row' &&
+      trait.getName() !== 'addCard' &&
+      trait.getName() !== 'removeLastCard' &&
+      trait.getName() !== 'addItem' &&
+      trait.getName() !== 'removeLastItem' &&
+      trait.getName() !== 'add-milestone' &&
+      trait.getName() !== 'remove-milestone'
   );
   const pointTraits = traits.filter((trait) =>
     trait.getName().startsWith('point')
@@ -550,6 +673,14 @@ export default function CustomTraitManager({
   const removePointTrait = traits.find(
     (trait) => trait.getName() === 'remove-point'
   );
+  const addCardTrait = traits.find((trait) => trait.getName() === 'addCard');
+  const removeLastCardTrait = traits.find(
+    (trait) => trait.getName() === 'removeLastCard'
+  );
+  const cardsTrait = traits.find((trait) => trait.getName() === 'cards');
+  const cardsDataParsed = cardsTrait
+    ? JSON.parse(cardsTrait.getValue() || '[]')
+    : [];
 
   const pointGroups: { [key: string]: Trait[] } = {};
   pointTraits.forEach((trait) => {
@@ -566,12 +697,14 @@ export default function CustomTraitManager({
   return (
     <div
       className={cx(
-        'gjs-custom-trait-manager text-left mt-3 w-[350px]',
+        'gjs-custom-trait-manager text-left w-[350px] h-full',
         MAIN_TXT_COLOR
       )}
       style={{
         backgroundColor: 'rgba(16, 22, 28, 0.5)',
-        color: 'rgba(65, 112, 255, 1)'
+        color: 'rgba(65, 112, 255, 1)',
+        height: '100%',
+        fontFamily: 'Montserrat'
       }}
     >
       {traits.length > 0 && (
@@ -666,6 +799,65 @@ export default function CustomTraitManager({
                   });
 
                   switch (type) {
+                    case 'mask':
+                      return (
+                        <Box
+                          key={name}
+                          sx={{
+                            width: '100%',
+                            '& .MuiFormControl-root': {
+                              width: '100%'
+                            }
+                          }}
+                        >
+                          <Typography
+                            className={cx(
+                              'text-sm font-semibold',
+                              MAIN_TXT_COLOR
+                            )}
+                            style={{
+                              fontSize: '14px',
+                              marginBottom: '8px',
+                              fontFamily: 'Montserrat'
+                            }}
+                          >
+                            {label || name}
+                          </Typography>
+                          <TextField
+                            value={value || '+X (XXX) XXX-XXXX'}
+                            onChange={(e) => {
+                              const newValue = e.target.value;
+                              if (/^[0-9+\-\(\) X]*$/.test(newValue)) {
+                                handleTraitChange(trait, newValue);
+                              }
+                            }}
+                            placeholder='+X (XXX) XXX-XXXX'
+                            sx={{
+                              '& .MuiInputBase-root': {
+                                height: '34px',
+                                color: '#fff',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                borderRadius: '6px',
+                                border: 'none'
+                              },
+                              '& .MuiInputBase-input': {
+                                height: '34px',
+                                padding: '0 14px',
+                                boxSizing: 'border-box',
+                                border: 'none'
+                              },
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              },
+                              '&:hover .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              },
+                              '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                { border: 'none' }
+                            }}
+                          />
+                        </Box>
+                      );
                     case 'json':
                       if (name === 'table-data') {
                         return (
@@ -720,7 +912,10 @@ export default function CustomTraitManager({
                                           'text-sm font-semibold',
                                           MAIN_TXT_COLOR
                                         )}
-                                        style={{ fontSize: '14px' }}
+                                        style={{
+                                          fontSize: '14px',
+                                          fontFamily: 'Montserrat'
+                                        }}
                                       >
                                         Name
                                       </span>
@@ -804,7 +999,8 @@ export default function CustomTraitManager({
                                     )}
                                     style={{
                                       fontSize: '14px',
-                                      marginTop: '8px'
+                                      marginTop: '8px',
+                                      fontFamily: 'Montserrat'
                                     }}
                                   >
                                     Cells
@@ -995,7 +1191,10 @@ export default function CustomTraitManager({
                                         'text-sm font-semibold',
                                         MAIN_TXT_COLOR
                                       )}
-                                      style={{ fontSize: '14px' }}
+                                      style={{
+                                        fontSize: '14px',
+                                        fontFamily: 'Montserrat'
+                                      }}
                                     >
                                       Layer {layerIndex + 1}
                                     </span>
@@ -1026,7 +1225,10 @@ export default function CustomTraitManager({
                                               'text-xs',
                                               MAIN_TXT_COLOR
                                             )}
-                                            style={{ fontSize: '12px' }}
+                                            style={{
+                                              fontSize: '12px',
+                                              fontFamily: 'Montserrat'
+                                            }}
                                           >
                                             Name
                                           </span>
@@ -1080,7 +1282,10 @@ export default function CustomTraitManager({
                                               'text-xs',
                                               MAIN_TXT_COLOR
                                             )}
-                                            style={{ fontSize: '12px' }}
+                                            style={{
+                                              fontSize: '12px',
+                                              fontFamily: 'Montserrat'
+                                            }}
                                           >
                                             Color
                                           </span>
@@ -1208,7 +1413,10 @@ export default function CustomTraitManager({
                                           'text-sm font-semibold',
                                           MAIN_TXT_COLOR
                                         )}
-                                        style={{ fontSize: '14px' }}
+                                        style={{
+                                          fontSize: '14px',
+                                          fontFamily: 'Montserrat'
+                                        }}
                                       >
                                         Point {index + 1}
                                       </span>
@@ -1239,7 +1447,10 @@ export default function CustomTraitManager({
                                                 'text-xs',
                                                 MAIN_TXT_COLOR
                                               )}
-                                              style={{ fontSize: '12px' }}
+                                              style={{
+                                                fontSize: '12px',
+                                                fontFamily: 'Montserrat'
+                                              }}
                                             >
                                               X
                                             </span>
@@ -1292,7 +1503,10 @@ export default function CustomTraitManager({
                                                 'text-xs',
                                                 MAIN_TXT_COLOR
                                               )}
-                                              style={{ fontSize: '12px' }}
+                                              style={{
+                                                fontSize: '12px',
+                                                fontFamily: 'Montserrat'
+                                              }}
                                             >
                                               Y
                                             </span>
@@ -1348,7 +1562,10 @@ export default function CustomTraitManager({
                                               'text-xs',
                                               MAIN_TXT_COLOR
                                             )}
-                                            style={{ fontSize: '12px' }}
+                                            style={{
+                                              fontSize: '12px',
+                                              fontFamily: 'Montserrat'
+                                            }}
                                           >
                                             Color
                                           </span>
@@ -1464,6 +1681,747 @@ export default function CustomTraitManager({
                             </div>
                           </Box>
                         );
+                      } else if (name === 'cards') {
+                        return (
+                          <Box
+                            key={name}
+                            sx={{
+                              color: 'rgba(255, 255, 255, 1)',
+                              borderRadius: '6px',
+                              height: '100%',
+                              overflowY: 'auto',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '8px'
+                            }}
+                          >
+                            {cardsData.map((card, cardIndex) => (
+                              <Box
+                                key={`card-${cardIndex}`}
+                                sx={{
+                                  position: 'relative',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '8px',
+                                  borderRadius: '6px',
+                                  padding: '16px',
+                                  backgroundColor: '#2E3134',
+                                  transition: 'all 0.3s ease',
+                                  width: '310px',
+                                  maxWidth: '400px'
+                                }}
+                              >
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: '8px'
+                                  }}
+                                >
+                                  <span
+                                    className={cx(
+                                      'text-sm font-semibold',
+                                      MAIN_TXT_COLOR
+                                    )}
+                                    style={{
+                                      fontSize: '14px',
+                                      fontFamily: 'Montserrat'
+                                    }}
+                                  >
+                                    Card {cardIndex + 1}
+                                  </span>
+                                  <IconButton
+                                    onClick={() => {
+                                      const newData = [...cardsData];
+                                      if (newData.length <= 1) {
+                                        editor.Modal.open({
+                                          title: 'Ошибка',
+                                          content:
+                                            'Должна остаться хотя бы одна карточка.'
+                                        });
+                                        return;
+                                      }
+                                      newData.splice(cardIndex, 1);
+                                      handleTraitChange(
+                                        trait,
+                                        JSON.stringify(newData)
+                                      );
+                                    }}
+                                    title='Remove Card'
+                                    disabled={cardsData.length <= 1}
+                                    sx={{
+                                      backgroundColor: '#3D3AB8',
+                                      width: '36px',
+                                      height: '36px',
+                                      borderRadius: '6px',
+                                      '&:hover': { backgroundColor: '#d32f2f' },
+                                      '&:disabled': {
+                                        backgroundColor:
+                                          'rgba(244, 67, 54, 0.5)'
+                                      }
+                                    }}
+                                  >
+                                    <svg
+                                      width='12'
+                                      height='12'
+                                      viewBox='0 0 12 12'
+                                      fill='none'
+                                      xmlns='http://www.w3.org/2000/svg'
+                                    >
+                                      <path
+                                        fillRule='evenodd'
+                                        clipRule='evenodd'
+                                        d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
+                                        fill='white'
+                                      />
+                                    </svg>
+                                  </IconButton>
+                                </Box>
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '8px'
+                                  }}
+                                >
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
+                                    >
+                                      Title
+                                    </span>
+                                    <TextField
+                                      value={card.title || ''}
+                                      placeholder={`Product ${cardIndex + 1}`}
+                                      onChange={(e) =>
+                                        handleCardFieldChange(
+                                          trait,
+                                          cardIndex,
+                                          'title',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        width: '100%',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          backgroundColor:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '6px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    />
+                                  </Box>
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
+                                    >
+                                      Description
+                                    </span>
+                                    <TextField
+                                      value={card.description || ''}
+                                      placeholder='Description'
+                                      onChange={(e) =>
+                                        handleCardFieldChange(
+                                          trait,
+                                          cardIndex,
+                                          'description',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        width: '100%',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          backgroundColor:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '6px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    />
+                                  </Box>
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px',
+                                      position: 'relative'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
+                                    >
+                                      Image
+                                    </span>
+                                    <label
+                                      className={cx(
+                                        'inline-flex items-center justify-center gap-2',
+                                        'px-4 py-2 rounded border cursor-pointer',
+                                        'hover:bg-opacity-30 transition-colors'
+                                      )}
+                                      style={{
+                                        backgroundColor:
+                                          'rgba(65, 112, 255, 0.2)',
+                                        borderColor: 'rgba(65, 112, 255, 1)',
+                                        color: '#fff'
+                                      }}
+                                    >
+                                      <span className='flex items-center justify-center'>
+                                        <svg
+                                          width='18'
+                                          height='22'
+                                          viewBox='0 0 18 22'
+                                          fill='none'
+                                          xmlns='http://www.w3.org/2000/svg'
+                                          style={{ display: 'inline-block' }}
+                                        >
+                                          <path
+                                            d='M2.48585 0.714233C1.94027 0.714233 1.41702 0.930968 1.03123 1.31676C0.645445 1.70255 0.428711 2.22579 0.428711 2.77138V19.2285C0.428711 19.7741 0.645445 20.2973 1.03123 20.6831C1.41702 21.0689 1.94027 21.2857 2.48585 21.2857H15.5144C16.06 21.2857 16.5833 21.0689 16.969 20.6831C17.3548 20.2973 17.5716 19.7741 17.5716 19.2285V8.92395C17.5716 8.29909 17.323 7.69995 16.8816 7.25766L10.9407 1.3168C10.5549 0.93101 10.0317 0.714259 9.48614 0.714233H2.48585ZM1.71443 2.77138C1.71443 2.56678 1.7957 2.37056 1.94037 2.22589C2.08504 2.08122 2.28126 1.99995 2.48585 1.99995H9.00014V7.57138C9.00014 8.02603 9.18075 8.46207 9.50224 8.78356C9.82373 9.10505 10.2598 9.28566 10.7144 9.28566H16.2859V19.2285C16.2859 19.4331 16.2046 19.6293 16.0599 19.774C15.9152 19.9187 15.719 19.9999 15.5144 19.9999H2.48585C2.28126 19.9999 2.08504 19.9187 1.94037 19.774C1.7957 19.6293 1.71443 19.4331 1.71443 19.2285V2.77138ZM15.8059 7.99995H10.7144C10.6008 7.99995 10.4918 7.9548 10.4114 7.87442C10.331 7.79405 10.2859 7.68504 10.2859 7.57138V2.47995L15.8059 7.99995Z'
+                                            fill='currentColor'
+                                          />
+                                        </svg>
+                                      </span>
+                                      <span>Choose Image</span>
+                                      <input
+                                        type='file'
+                                        accept='image/*'
+                                        onChange={(e) =>
+                                          handleCardImageChange(
+                                            trait,
+                                            cardIndex,
+                                            e
+                                          )
+                                        }
+                                        className='hidden'
+                                      />
+                                    </label>
+                                    {cardIndex === cardsData.length - 1 && (
+                                      <IconButton
+                                        onClick={() => {
+                                          const newData = [...cardsData];
+                                          if (newData.length >= 20) {
+                                            editor.Modal.open({
+                                              title: 'Ошибка',
+                                              content: 'Максимум 20 карточек.'
+                                            });
+                                            return;
+                                          }
+                                          newData.push({
+                                            title: `Product ${newData.length + 1}`,
+                                            description: 'Description',
+                                            image:
+                                              'https://via.placeholder.com/150'
+                                          });
+                                          handleTraitChange(
+                                            trait,
+                                            JSON.stringify(newData)
+                                          );
+                                        }}
+                                        title='Add Card'
+                                        disabled={cardsData.length >= 20}
+                                        sx={{
+                                          alignSelf: 'end',
+                                          backgroundColor: '#4170ff',
+                                          width: '36px',
+                                          height: '36px',
+                                          borderRadius: '6px',
+                                          '&:hover': {
+                                            backgroundColor: '#365fd9'
+                                          },
+                                          '&:disabled': {
+                                            backgroundColor:
+                                              'rgba(65, 112, 255, 0.5)'
+                                          }
+                                        }}
+                                      >
+                                        <svg
+                                          width='18'
+                                          height='18'
+                                          viewBox='0 0 14 14'
+                                          fill='none'
+                                          xmlns='http://www.w3.org/2000/svg'
+                                        >
+                                          <path
+                                            d='M7 0.75V13.25M13.25 7H0.75'
+                                            stroke='white'
+                                            strokeWidth='1.5'
+                                            strokeLinecap='round'
+                                            strokeLinejoin='round'
+                                          />
+                                        </svg>
+                                      </IconButton>
+                                    )}
+                                  </Box>
+                                </Box>
+                              </Box>
+                            ))}
+                          </Box>
+                        );
+                      } else if (name === 'road-map') {
+                        return (
+                          <Box
+                            key={name}
+                            sx={{
+                              color: 'rgba(255, 255, 255, 1)',
+                              borderRadius: '6px',
+                              height: '100%',
+                              overflowY: 'auto',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '8px'
+                            }}
+                          >
+                            {roadMapData.map((milestone, milestoneIndex) => (
+                              <Box
+                                key={`milestone-${milestone.id}`}
+                                sx={{
+                                  position: 'relative',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '8px',
+                                  borderRadius: '6px',
+                                  padding: '16px',
+                                  backgroundColor: '#2E3134',
+                                  transition: 'all 0.3s ease',
+                                  width: '310px',
+                                  maxWidth: '400px'
+                                }}
+                              >
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    gap: '8px'
+                                  }}
+                                >
+                                  <span
+                                    className={cx(
+                                      'text-sm font-semibold',
+                                      MAIN_TXT_COLOR
+                                    )}
+                                    style={{
+                                      fontSize: '14px',
+                                      fontFamily: 'Montserrat'
+                                    }}
+                                  >
+                                    Milestone {milestoneIndex + 1}
+                                  </span>
+                                  <IconButton
+                                    onClick={() => {
+                                      const newData = [...roadMapData];
+                                      if (newData.length <= 1) {
+                                        editor.Modal.open({
+                                          title: 'Ошибка',
+                                          content:
+                                            'Должна остаться хотя бы одна веха.'
+                                        });
+                                        return;
+                                      }
+                                      newData.splice(milestoneIndex, 1);
+                                      setRoadMapData(newData);
+                                      handleTraitChange(
+                                        trait,
+                                        JSON.stringify(newData)
+                                      );
+                                    }}
+                                    title='Remove Milestone'
+                                    disabled={roadMapData.length <= 1}
+                                    sx={{
+                                      backgroundColor: '#3D3AB8',
+                                      width: '36px',
+                                      height: '36px',
+                                      borderRadius: '6px',
+                                      '&:hover': { backgroundColor: '#d32f2f' },
+                                      '&:disabled': {
+                                        backgroundColor:
+                                          'rgba(244, 67, 54, 0.5)'
+                                      }
+                                    }}
+                                  >
+                                    <svg
+                                      width='12'
+                                      height='12'
+                                      viewBox='0 0 12 12'
+                                      fill='none'
+                                      xmlns='http://www.w3.org/2000/svg'
+                                    >
+                                      <path
+                                        fillRule='evenodd'
+                                        clipRule='evenodd'
+                                        d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
+                                        fill='white'
+                                      />
+                                    </svg>
+                                  </IconButton>
+                                </Box>
+                                <Box
+                                  sx={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '8px'
+                                  }}
+                                >
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
+                                    >
+                                      Title
+                                    </span>
+                                    <TextField
+                                      value={milestone.title || ''}
+                                      placeholder={`Веха ${milestoneIndex + 1}`}
+                                      onChange={(e) =>
+                                        handleRoadMapFieldChange(
+                                          trait,
+                                          milestoneIndex,
+                                          'title',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        width: '100%',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          backgroundColor:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '6px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    />
+                                  </Box>
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
+                                    >
+                                      Date
+                                    </span>
+                                    <TextField
+                                      type='date'
+                                      value={milestone.date || ''}
+                                      onChange={(e) =>
+                                        handleRoadMapFieldChange(
+                                          trait,
+                                          milestoneIndex,
+                                          'date',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        width: '100%',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          backgroundColor:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '6px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    />
+                                  </Box>
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
+                                    >
+                                      Description
+                                    </span>
+                                    <TextField
+                                      value={milestone.description || ''}
+                                      placeholder='Описание'
+                                      onChange={(e) =>
+                                        handleRoadMapFieldChange(
+                                          trait,
+                                          milestoneIndex,
+                                          'description',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        width: '100%',
+                                        '& .MuiInputBase-root': {
+                                          height: '34px',
+                                          color: '#fff',
+                                          backgroundColor:
+                                            'rgba(255, 255, 255, 0.1)',
+                                          borderRadius: '6px',
+                                          border: 'none'
+                                        },
+                                        '& .MuiInputBase-input': {
+                                          height: '34px',
+                                          padding: '0 14px',
+                                          boxSizing: 'border-box',
+                                          border: 'none'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    />
+                                  </Box>
+                                  <Box
+                                    sx={{
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: '4px'
+                                    }}
+                                  >
+                                    <span
+                                      className={cx('text-xs', MAIN_TXT_COLOR)}
+                                      style={{
+                                        fontSize: '12px',
+                                        fontFamily: 'Montserrat'
+                                      }}
+                                    >
+                                      Status
+                                    </span>
+                                    <Select
+                                      value={milestone.status || 'planned'}
+                                      onChange={(e) =>
+                                        handleRoadMapFieldChange(
+                                          trait,
+                                          milestoneIndex,
+                                          'status',
+                                          e.target.value
+                                        )
+                                      }
+                                      sx={{
+                                        height: '34px',
+                                        color: '#fff',
+                                        backgroundColor:
+                                          'rgba(255, 255, 255, 0.1)',
+                                        borderRadius: '6px',
+                                        border: 'none',
+                                        '& .MuiSelect-select': {
+                                          padding: '0 14px',
+                                          height: '34px',
+                                          boxSizing: 'border-box'
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          border: 'none'
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
+                                          {
+                                            border: 'none'
+                                          }
+                                      }}
+                                    >
+                                      <MenuItem value='planned'>
+                                        Planned
+                                      </MenuItem>
+                                      <MenuItem value='in-progress'>
+                                        In process{' '}
+                                      </MenuItem>
+                                      <MenuItem value='completed'>
+                                        Completed
+                                      </MenuItem>
+                                    </Select>
+                                  </Box>
+                                  {milestoneIndex ===
+                                    roadMapData.length - 1 && (
+                                    <IconButton
+                                      onClick={() => {
+                                        const newData = [...roadMapData];
+                                        if (newData.length >= 20) {
+                                          editor.Modal.open({
+                                            title: 'Error',
+                                            content: 'Max 20 Milestones.'
+                                          });
+                                          return;
+                                        }
+                                        newData.push({
+                                          id: crypto.randomUUID(),
+                                          title: `Milestone ${newData.length + 1}`,
+                                          date: '2025-07-10',
+                                          description: 'Description',
+                                          status: 'planned'
+                                        });
+                                        setRoadMapData(newData);
+                                        handleTraitChange(
+                                          trait,
+                                          JSON.stringify(newData)
+                                        );
+                                      }}
+                                      title='Add Milestone'
+                                      disabled={roadMapData.length >= 20}
+                                      sx={{
+                                        alignSelf: 'end',
+                                        backgroundColor: '#4170ff',
+                                        width: '36px',
+                                        height: '36px',
+                                        borderRadius: '6px',
+                                        '&:hover': {
+                                          backgroundColor: '#365fd9'
+                                        },
+                                        '&:disabled': {
+                                          backgroundColor:
+                                            'rgba(65, 112, 255, 0.5)'
+                                        }
+                                      }}
+                                    >
+                                      <svg
+                                        width='14'
+                                        height='14'
+                                        viewBox='0 0 14 14'
+                                        fill='none'
+                                        xmlns='http://www.w3.org/2000/svg'
+                                      >
+                                        <path
+                                          d='M7 0.75V13.25M13.25 7H0.75'
+                                          stroke='white'
+                                          strokeWidth='1.5'
+                                          strokeLinecap='round'
+                                          strokeLinejoin='round'
+                                        />
+                                      </svg>
+                                    </IconButton>
+                                  )}
+                                </Box>
+                              </Box>
+                            ))}
+                          </Box>
+                        );
                       }
                       return (
                         <div
@@ -1475,7 +2433,10 @@ export default function CustomTraitManager({
                               'text-sm capitalize mb-[11px]',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -1542,7 +2503,10 @@ export default function CustomTraitManager({
                                 'block capitalize mb-[11px] text-sm',
                                 MAIN_TXT_COLOR
                               )}
-                              style={{ fontSize: '14px' }}
+                              style={{
+                                fontSize: '14px',
+                                fontFamily: 'Montserrat'
+                              }}
                             >
                               {label}
                             </label>
@@ -1713,7 +2677,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -1725,12 +2692,13 @@ export default function CustomTraitManager({
                               handleTraitChange(trait, e.target.value)
                             }
                             sx={{
+                              borderRadius: '6px !important',
                               background: 'rgba(255, 255, 255, 0.1)',
                               '& .MuiInputBase-root': {
                                 borderRadius: '6px !important',
                                 height: '34px',
                                 color: '#fff',
-                                background: 'rgba(255, 255, 255, 0.1)',
+                                background: 'transparent',
                                 border: 'none'
                               },
                               '& .MuiInputBase-input': {
@@ -1823,7 +2791,11 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px', borderRadius: '6px' }}
+                            style={{
+                              fontSize: '14px',
+                              borderRadius: '6px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -1840,23 +2812,28 @@ export default function CustomTraitManager({
                                 color: '#fff',
                                 background: 'rgba(255, 255, 255, 0.1)',
                                 borderRadius: '6px',
-                                border: 'none'
+                                border: 'none',
+                                fontFamily: 'Montserrat'
                               },
                               '& .MuiInputBase-input': {
                                 height: '34px',
                                 padding: '0 14px',
                                 boxSizing: 'border-box',
-                                border: 'none'
+                                border: 'none',
+                                fontFamily: 'Montserrat'
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
-                                border: 'none'
+                                border: 'none',
+                                fontFamily: 'Montserrat'
                               },
                               '&:hover .MuiOutlinedInput-notchedOutline': {
-                                border: 'none'
+                                border: 'none',
+                                fontFamily: 'Montserrat'
                               },
                               '&.Mui-focused .MuiOutlinedInput-notchedOutline':
                                 {
-                                  border: 'none'
+                                  border: 'none',
+                                  fontFamily: 'Montserrat'
                                 }
                             }}
                           />
@@ -1875,7 +2852,10 @@ export default function CustomTraitManager({
                                 'block capitalize mb-[11px] text-sm',
                                 MAIN_TXT_COLOR
                               )}
-                              style={{ fontSize: '14px' }}
+                              style={{
+                                fontSize: '14px',
+                                fontFamily: 'Montserrat'
+                              }}
                             >
                               {label}
                             </label>
@@ -1927,7 +2907,10 @@ export default function CustomTraitManager({
                                 'block capitalize mb-[11px] text-sm',
                                 MAIN_TXT_COLOR
                               )}
-                              style={{ fontSize: '14px' }}
+                              style={{
+                                fontSize: '14px',
+                                fontFamily: 'Montserrat'
+                              }}
                             >
                               {label}
                             </label>
@@ -1939,8 +2922,8 @@ export default function CustomTraitManager({
                                     handleTraitChange(trait, option.value)
                                   }
                                   style={{
-                                    flex: '1', // Растягиваем кнопки равномерно
-                                    minWidth: buttonWidth, // Минимальная ширина: 55px или 73.5px
+                                    flex: '1',
+                                    minWidth: buttonWidth,
                                     height: '34px',
                                     borderRadius: '6px',
                                     backgroundColor:
@@ -1975,7 +2958,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -1986,12 +2972,39 @@ export default function CustomTraitManager({
                               label: option.name || option.label
                             }))}
                             activeOption={
-                              value ? { value, label: value } : undefined
+                              value
+                                ? trait
+                                    .getOptions()
+                                    .find(
+                                      (option) =>
+                                        (option.value || option.id) === value
+                                    )
+                                  ? {
+                                      value: value,
+                                      label:
+                                        trait
+                                          .getOptions()
+                                          .find(
+                                            (option) =>
+                                              (option.value || option.id) ===
+                                              value
+                                          )?.name ||
+                                        trait
+                                          .getOptions()
+                                          .find(
+                                            (option) =>
+                                              (option.value || option.id) ===
+                                              value
+                                          )?.label ||
+                                        value
+                                    }
+                                  : undefined
+                                : undefined
                             }
                             onChange={(option) =>
                               handleTraitChange(trait, option.value)
                             }
-                            placeholder={value}
+                            placeholder={value ? undefined : 'Select option...'}
                             size='sm'
                             color='secondary'
                             truncateLength={20}
@@ -2022,7 +3035,10 @@ export default function CustomTraitManager({
                             label={
                               <span
                                 className={cx(MAIN_TXT_COLOR)}
-                                style={{ fontSize: '14px' }}
+                                style={{
+                                  fontSize: '14px',
+                                  fontFamily: 'Montserrat'
+                                }}
                               >
                                 {label}
                               </span>
@@ -2041,7 +3057,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -2064,7 +3083,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -2117,7 +3139,10 @@ export default function CustomTraitManager({
                                 'block capitalize mb-[11px] text-sm',
                                 MAIN_TXT_COLOR
                               )}
-                              style={{ fontSize: '14px' }}
+                              style={{
+                                fontSize: '14px',
+                                fontFamily: 'Montserrat'
+                              }}
                             >
                               {label}
                             </label>
@@ -2138,19 +3163,31 @@ export default function CustomTraitManager({
                                 onClick={() => setIsIconPickerOpen(true)}
                                 title='Select Icon'
                               >
-                                <svg
-                                  width='24'
-                                  height='24'
-                                  viewBox='0 0 24 24'
-                                  fill='none'
-                                  xmlns='http://www.w3.org/2000/svg'
-                                >
-                                  <path
-                                    d='M4 5C4 4.73478 4.10536 4.48043 4.29289 4.29289C4.48043 4.10536 4.73478 4 5 4H9C9.26522 4 9.51957 4.10536 9.70711 4.29289C9.89464 4.48043 10 4.73478 10 5V9C10 9.2652 9.89464 9.5196 9.70711 9.7071C9.51957 9.8946 9.26522 10 9 10H5C4.73478 10 4.48043 9.8946 4.29289 9.7071C4.10536 9.5196 4 9.2652 4 9V5ZM14 5C14 4.73478 14.1054 4.48043 14.2929 4.29289C14.4804 4.10536 14.7348 4 15 4H19C19.2652 4 19.5196 4.10536 19.7071 4.29289C19.8946 4.48043 20 4.73478 20 5V7C20 7.26522 19.8946 7.51957 19.7071 7.70711C19.5196 7.89464 19.2652 8 19 8H15C14.7348 8 14.4804 7.89464 14.2929 7.70711C14.1054 7.51957 14 7.26522 14 7V5ZM4 16C4 15.7348 4.10536 15.4804 4.29289 15.2929C4.48043 15.1054 4.73478 15 5 15H9C9.26522 15 9.51957 15.1054 9.70711 15.2929C9.89464 15.4804 10 15.7348 10 16V19C10 19.2652 9.89464 19.5196 9.70711 19.7071C9.51957 19.8946 9.26522 20 9 20H5C4.73478 20 4.48043 19.8946 4.29289 19.7071C4.10536 19.5196 4 19.2652 4 19V16ZM14 13C14 13.7348 14.1054 12.4804 14.2929 12.2929C14.4804 12.1054 14.7348 12 15 12H19C19.2652 12 19.5196 12.1054 19.7071 12.2929C19.8946 12.4804 20 12.7348 20 13V19C20 19.2652 19.8946 19.5196 19.7071 19.7071C19.5196 19.8946 19.2652 20 19 20H15C14.7348 20 14.4804 19.8946 14.2929 19.7071C14.1054 19.5196 14 19.2652 14 19V13Z'
-                                    stroke='white'
-                                    stroke-width='1.5'
+                                {value ? (
+                                  <img
+                                    src={value}
+                                    alt='Selected Icon'
+                                    style={{
+                                      width: '24px',
+                                      height: '24px',
+                                      objectFit: 'contain'
+                                    }}
                                   />
-                                </svg>
+                                ) : (
+                                  <svg
+                                    width='24'
+                                    height='24'
+                                    viewBox='0 0 24 24'
+                                    fill='none'
+                                    xmlns='http://www.w3.org/2000/svg'
+                                  >
+                                    <path
+                                      d='M4 5C4 4.73478 4.10536 4.48043 4.29289 4.29289C4.48043 4.10536 4.73478 4 5 4H9C9.26522 4 9.51957 4.10536 9.70711 4.29289C9.89464 4.48043 10 4.73478 10 5V9C10 9.2652 9.89464 9.5196 9.70711 9.7071C9.51957 9.8946 9.26522 10 9 10H5C4.73478 10 4.48043 9.8946 4.29289 9.7071C4.10536 9.5196 4 9.2652 4 9V5ZM14 5C14 4.73478 14.1054 4.48043 14.2929 4.29289C14.4804 4.10536 14.7348 4 15 4H19C19.2652 4 19.5196 4.10536 19.7071 4.29289C19.8946 4.48043 20 4.73478 20 5V7C20 7.26522 19.8946 7.51957 19.7071 7.70711C19.5196 7.89464 19.2652 8 19 8H15C14.7348 8 14.4804 7.89464 14.2929 7.70711C14.1054 7.51957 14 7.26522 14 7V5ZM4 16C4 15.7348 4.10536 15.4804 4.29289 15.2929C4.48043 15.1054 4.73478 15 5 15H9C9.26522 15 9.51957 15.1054 9.70711 15.2929C9.89464 15.4804 10 15.7348 10 16V19C10 19.2652 9.89464 19.5196 9.70711 19.7071C9.51957 19.8946 9.26522 20 9 20H5C4.73478 20 4.48043 19.8946 4.29289 19.7071C4.10536 19.5196 4 19.2652 4 19V16ZM14 13C14 13.7348 14.1054 12.4804 14.2929 12.2929C14.4804 12.1054 14.7348 12 15 12H19C19.2652 12 19.5196 12.1054 19.7071 12.2929C19.8946 12.4804 20 12.7348 20 13V19C20 19.2652 19.8946 19.5196 19.7071 19.7071C19.5196 19.8946 19.2652 20 19 20H15C14.7348 20 14.4804 19.8946 14.2929 19.7071C14.1054 19.5196 14 19.2652 14 19V13Z'
+                                      stroke='white'
+                                      stroke-width='1.5'
+                                    />
+                                  </svg>
+                                )}
                               </button>
                             </div>
                           </div>
@@ -2179,7 +3216,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -2232,8 +3272,7 @@ export default function CustomTraitManager({
                                       '& .MuiInputBase-root': {
                                         height: '34px',
                                         color: '#fff',
-                                        backgroundColor:
-                                          'rgba(65, 112, 255, 0.2)',
+                                        background: 'rgba(255, 255, 255, 0.1)',
                                         borderRadius: '4px',
                                         border: 'none'
                                       },
@@ -2396,7 +3435,10 @@ export default function CustomTraitManager({
                               'block capitalize mb-[11px] text-sm',
                               MAIN_TXT_COLOR
                             )}
-                            style={{ fontSize: '14px' }}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
                           >
                             {label}
                           </label>
@@ -2519,7 +3561,7 @@ export default function CustomTraitManager({
                             'block capitalize mb-[11px] text-sm',
                             MAIN_TXT_COLOR
                           )}
-                          style={{ fontSize: '14px' }}
+                          style={{ fontSize: '14px', fontFamily: 'Montserrat' }}
                         >
                           {label}
                         </label>
@@ -2661,6 +3703,9 @@ export default function CustomTraitManager({
                         'text-sm font-semibold mb-2',
                         MAIN_TXT_COLOR
                       )}
+                      style={{
+                        fontFamily: 'Montserrat'
+                      }}
                     >
                       Point {pointNum}
                     </h4>
@@ -2683,7 +3728,10 @@ export default function CustomTraitManager({
                                     'block capitalize mb-[11px] text-xs',
                                     MAIN_TXT_COLOR
                                   )}
-                                  style={{ fontSize: '14px' }}
+                                  style={{
+                                    fontSize: '14px',
+                                    fontFamily: 'Montserrat'
+                                  }}
                                 >
                                   {label}
                                 </label>

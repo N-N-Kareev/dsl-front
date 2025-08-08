@@ -46,7 +46,7 @@
     "fabric": "^5.3.0",
     "formik": "^2.4.6",
     "framer-motion": "^11.2.6",
-    "grapesjs": "^0.22.6",
+    "grapesjs": "^0.22.12",
     "grapesjs-blocks-basic": "^1.0.2",
     "grapesjs-mjml": "^1.0.6",
     "grapesjs-plugin-forms": "^2.0.6",

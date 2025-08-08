@@ -148,7 +148,7 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
         sx={{
           height: 36,
           fontSize: 14,
-          bgcolor: "#ffffff1a",
+          bgcolor: "#140a0a1a",
           color: "#fff",
           "& .MuiSelect-select": { paddingY: "8px" },
           "& .MuiOutlinedInput-notchedOutline": { borderColor: "#ffffff1a" },

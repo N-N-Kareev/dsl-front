@@ -153,6 +153,8 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
     dispatch(dashboardActions.updateWidget(updated));
   };
 
+  console.log("localWidgets", localWidgets);
+
   return (
     <div style={{ position: "relative", width: "100%", height: "100%" }}>
       {localWidgets.map((widget) => (

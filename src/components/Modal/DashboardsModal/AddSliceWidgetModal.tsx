@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { appActions } from "@/src/store/slices/app.slice";
 import { Button } from "../../UI/Button/Button";
@@ -10,15 +10,17 @@ import { Stack } from "@mui/system";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { LightBlueIconButton } from "@/src/styles/muiButtonStyles";
 import { Popover } from "@mui/material";
-import { sanitizePath } from "@/src/helpers/basePrefix";
 import { ModalItemWorking } from "../../AllModals/ProfileModal/style";
 import { useRouter } from "next/navigation";
-import { dashboardActions } from "@/src/store/slices/dashboard.slice";
+import TypeOfFilterDashboardsModal from "./TypeOfFilterDashboardsModal/TypeOfFilterDashboardsModal";
+import { store } from "@/src/store/store";
+import { getWidgetGeneratorsAction } from "@/src/store/actions/WidgetGenerator/getWidgetGeneratorsAction";
+import { deleteWidgetGeneratorAction } from "@/src/store/actions/WidgetGenerator/deleteWidgetGeneratorAction";
 
 export const AddSliceWidgetModal = ({
-  department,
+  dashboardRect,
 }: {
-  department: string | null;
+  dashboardRect: DOMRect | null;
 }) => {
   const [popoverPosition, setPopoverPosition] = useState<{
     top: number;
@@ -38,7 +40,15 @@ export const AddSliceWidgetModal = ({
   };
   const dispatch = useAppDispatch();
 
-  const { widgets } = useAppSelector((state) => state.dashboard);
+  const { widgetGenerators, dashboard } = useAppSelector(
+    (state) => state.dashboard,
+  );
+
+  useEffect(() => {
+    if (dashboard && dashboard.id) {
+      store.dispatch(getWidgetGeneratorsAction(dashboard.id));
+    }
+  }, [dashboard]);
 
   const close = () => {
     dispatch(appActions.clearModalContent());
@@ -47,17 +57,23 @@ export const AddSliceWidgetModal = ({
   const popoverButtons = [
     {
       title: "Remove",
-      method: (widgetTemplateId: string) => {
-        dispatch(dashboardActions.removeWidget(widgetTemplateId));
+      method: (widgetGeneratorId: string) => {
+        if (dashboard) {
+          store.dispatch(deleteWidgetGeneratorAction(widgetGeneratorId));
+          store.dispatch(getWidgetGeneratorsAction(dashboard.id));
+        }
       },
     },
     {
       title: "Open",
-      method: (widgetTemplateId: string, departmentId?: string | null) => {
+      method: (widgetGeneratorId: string) => {
         close();
-        router.push(
-          sanitizePath(
-            `/edit_widget?widgetTemplateId=${widgetTemplateId}&departmentId=${departmentId}`,
+        store.dispatch(
+          appActions.setModalContent(
+            <TypeOfFilterDashboardsModal
+              dashboardRect={dashboardRect}
+              widgetGeneratorId={widgetGeneratorId}
+            />,
           ),
         );
       },
@@ -67,7 +83,7 @@ export const AddSliceWidgetModal = ({
   return (
     <div
       className="relative z-10 bg-custom-linear-gradient mx-auto p-6 rounded-xl border border-dsl-gray-800 max-w-lg w-full"
-      style={{ width: "602px" }}
+      style={{ width: "602px", maxHeight: "90vh", overflowY: "auto" }}
     >
       <div className="flex justify-between items-center mb-6">
         <div className="font-medium">List of Slice Widgets</div>
@@ -82,98 +98,108 @@ export const AddSliceWidgetModal = ({
           marginBottom: "21px",
         }}
       >
-        {widgets.map((widget, index) => (
-          <Stack
-            key={index}
-            justifyContent="space-between"
-            direction="row"
-            sx={{
-              width: "100%",
-              height: "64px",
-              padding: "17px 21px 17px 40px",
-              backgroundColor: "rgba(16, 22, 28, 0.5)",
-            }}
-          >
-            <TypographyMontserrat500
+        {widgetGenerators?.content && widgetGenerators?.content.length > 0 ? (
+          widgetGenerators.content.map((widget, index) => (
+            <Stack
+              key={index}
+              justifyContent="space-between"
+              direction="row"
               sx={{
-                fontSize: "16px",
-                color: "rgba(65, 112, 255, 1)",
-              }}
-            >
-              {widget.name}
-            </TypographyMontserrat500>
-            <LightBlueIconButton
-              disableTouchRipple={true}
-              onClick={(event: React.MouseEvent<HTMLElement>) => {
-                handlePopoverOpen(index, event);
+                width: "100%",
+                height: "64px",
+                padding: "17px 21px 17px 40px",
+                backgroundColor: "rgba(16, 22, 28, 0.5)",
               }}
             >
               <TypographyMontserrat500
-                sx={{ fontSize: "16px", color: "#D3D6E7" }}
+                sx={{
+                  fontSize: "16px",
+                  color: "rgba(65, 112, 255, 1)",
+                }}
               >
-                ...
+                {widget.name}
               </TypographyMontserrat500>
-            </LightBlueIconButton>
-            {openPopoverIndex === index && popoverPosition && (
-              <Popover
-                open={true}
-                onClose={() => setOpenPopoverIndex(null)}
-                PaperProps={{
-                  sx: {
-                    backgroundColor: "transparent",
-                  },
-                }}
-                style={{
-                  position: "absolute",
-                  top: popoverPosition.top,
-                  left: popoverPosition.left,
-                  zIndex: 1000,
+              <LightBlueIconButton
+                disableTouchRipple={true}
+                onClick={(event: React.MouseEvent<HTMLElement>) => {
+                  handlePopoverOpen(index, event);
                 }}
               >
-                <Stack
-                  flexDirection={"column"}
-                  sx={{
-                    width: "182px",
-                    padding: "12px 6px",
-                    borderRadius: "10px",
-                    backgroundColor: "rgba(16, 22, 28)",
-                    border: "1px solid rgba(255, 255, 255, 0.15)",
+                <TypographyMontserrat500
+                  sx={{ fontSize: "16px", color: "#D3D6E7" }}
+                >
+                  ...
+                </TypographyMontserrat500>
+              </LightBlueIconButton>
+              {openPopoverIndex === index && popoverPosition && (
+                <Popover
+                  open={true}
+                  onClose={() => setOpenPopoverIndex(null)}
+                  PaperProps={{
+                    sx: {
+                      backgroundColor: "transparent",
+                    },
+                  }}
+                  style={{
+                    position: "absolute",
+                    top: popoverPosition.top,
+                    left: popoverPosition.left,
+                    zIndex: 1000,
                   }}
                 >
-                  {popoverButtons.map((item, index) => (
-                    <ModalItemWorking
-                      selected={false}
-                      key={index}
-                      onClick={() => {
-                        if (item.title === "Remove") {
+                  <Stack
+                    flexDirection={"column"}
+                    sx={{
+                      width: "182px",
+                      padding: "12px 6px",
+                      borderRadius: "10px",
+                      backgroundColor: "rgba(16, 22, 28)",
+                      border: "1px solid rgba(255, 255, 255, 0.15)",
+                    }}
+                  >
+                    {popoverButtons.map((item, index) => (
+                      <ModalItemWorking
+                        selected={false}
+                        key={index}
+                        onClick={() => {
                           item.method(widget.id);
-                        } else {
-                          item.method(widget.widgetTemplateId, department);
-                        }
-                      }}
-                      sx={{
-                        cursor: "pointer",
-                        p: "10px 0px 10px 24px",
-                        textTransform: "capitalize",
-                      }}
-                    >
-                      <TypographyMontserrat500
-                        noWrap
-                        sx={{ fontSize: "14px", lineHeight: 1 }}
+                        }}
+                        sx={{
+                          cursor: "pointer",
+                          p: "10px 0px 10px 24px",
+                          textTransform: "capitalize",
+                        }}
                       >
-                        {item.title}
-                      </TypographyMontserrat500>
-                    </ModalItemWorking>
-                  ))}
-                </Stack>
-              </Popover>
-            )}
+                        <TypographyMontserrat500
+                          noWrap
+                          sx={{ fontSize: "14px", lineHeight: 1 }}
+                        >
+                          {item.title}
+                        </TypographyMontserrat500>
+                      </ModalItemWorking>
+                    ))}
+                  </Stack>
+                </Popover>
+              )}
+            </Stack>
+          ))
+        ) : (
+          <Stack direction="row" justifyContent="center" width="100%">
+            <TypographyMontserrat500>No widget slices</TypographyMontserrat500>
           </Stack>
-        ))}
+        )}
       </Stack>
       <div className="flex justify-center gap-3">
         <div>
-          <Button>
+          <Button
+            onClick={() =>
+              dispatch(
+                appActions.setModalContent(
+                  <TypeOfFilterDashboardsModal dashboardRect={dashboardRect} />,
+                ),
+              )
+            }
+          >
             <PlusIcon />
           </Button>
         </div>

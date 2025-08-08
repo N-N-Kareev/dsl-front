@@ -51,7 +51,7 @@ export const IconPickerModal: React.FC<IconPickerModalProps> = ({
           ✕
         </button>
 
-        <h2 className="text-white text-xl font-semibold mb-3 ml-1">icon</h2>
+        <h2 className="text-white text-xl font-semibold mb-3 ml-1">Icons</h2>
 
         {/* Сетка иконок */}
         <div className="flex-1 items-center overflow-auto grid grid-cols-8 gap-1 px-1">
