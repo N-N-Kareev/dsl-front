@@ -16,6 +16,8 @@ import RightSidebar from '../components/RightSidebar';
 import LeftSidebar from '../components/LeftSidebar';
 import { registerComponents, components } from '../data/elements';
 import 'grapesjs/dist/css/grapes.min.css';
+import { useDispatch } from 'react-redux';
+import { setGrapeComponents } from '@/src/store/slices/grapeComponents.clice';
 
 const MAIN_BORDER_COLOR = 'border-gray-700';
 
@@ -83,6 +85,7 @@ const gjsOptions: EditorConfig = {
 
 export default function EditorPage() {
   const [selectedTab, setSelectedTab] = useState<number>(1);
+  const dispatch = useDispatch();
 
   const updateStyleManagerSectors = useCallback(
     (selectedComponent: Component | null) => {
@@ -118,6 +121,8 @@ export default function EditorPage() {
       (window as any).editor = editor;
 
       registerComponents(editor);
+      //Передача компонентов в Redux:
+      dispatch(setGrapeComponents(components));
 
       // Рекурсивная функция для сбора скриптов и трейтов
       const collectScriptsAndTraits = (

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { CreateFlowchartHeader } from "./CreateBlockHeader/CreateFlowchartHeader";
-import { Sidebar } from "./CreateBlockSidebar/CreateBlockSidebar";
+import { ComponentsSidebar } from "./CreateBlockSidebar/CreateBlockSidebar";
 import { Block } from "./Blockt/Block";
 import { DropElement } from "./types/types";
 import { DndProvider } from "react-dnd";
@@ -151,7 +151,7 @@ export const CreateFlowchartBlockView = ({
             />
           </div>
         )}
-        <Sidebar />
+        <ComponentsSidebar />
         <ConfigModeModal
           isOpen={showModal}
           mode={configMode}

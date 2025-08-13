@@ -156,7 +156,9 @@ export const ConfigurationModalSidebar: React.FC<
     // updateUI(sectionId, {
     //   activeTabIndex: section.tabs.length,
     // });
-    store.dispatch(createTabDraftAction(scriptBlockDraftId, sectionId, "", 1));
+    store.dispatch(
+      createTabDraftAction(scriptBlockDraftId, sectionId, "New Tab", 1),
+    );
   };
 
   const deleteTab = (sectionId: string, tabIndex: number) => {

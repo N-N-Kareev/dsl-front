@@ -32,7 +32,6 @@ export default function EditScript() {
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
   const [groupId, setGroupId] = useState<string>('');
-  console.log('scriptDraft', scriptDraft);
 
   useEffect(() => {
     if (departmentId) {
