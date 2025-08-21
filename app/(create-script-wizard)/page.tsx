@@ -80,5 +80,5 @@ export default function EditorPage() {
     return <Loading />;
   }
 
-  return <Editor />; // Рендерим компонент Editor
+  return <Editor />;
 }

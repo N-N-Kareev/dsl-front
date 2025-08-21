@@ -9,6 +9,7 @@ import GjsEditor, {
 } from '@grapesjs/react';
 import type { Editor, EditorConfig, Component } from 'grapesjs';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+
 import CustomModal from '../components/CustomModal';
 import CustomAssetManager from '../components/CustomAssetManager';
 import Topbar from '../components/Topbar';
@@ -142,7 +143,6 @@ export default function EditorPage() {
           );
         }
 
-        // Собираем трейты
         const traits = component.get('traits');
         if (traits && traits.length) {
           const traitData: Record<string, any> = {};
@@ -151,9 +151,6 @@ export default function EditorPage() {
             const traitValue = trait.get('value');
             if (traitValue !== undefined) {
               traitData[traitName] = traitValue;
-              console.log(
-                `Found trait for component ${componentType} (ID: ${component.getId()}): ${traitName}=${JSON.stringify(traitValue)}`
-              );
             }
           });
           if (Object.keys(traitData).length) {
@@ -169,15 +166,10 @@ export default function EditorPage() {
         });
       };
 
-      // Рекурсивная функция для сбора стилей
       const collectStyles = (component: Component, styles: string[]) => {
         const componentType = component.get('type') || component.get('tagName');
         const componentStyles = component.get('styles');
         if (componentStyles) {
-          console.log(
-            `Found styles for component ${componentType} (ID: ${component.getId()}):`,
-            componentStyles
-          );
           styles.push(componentStyles);
         } else {
           console.log(
@@ -189,16 +181,11 @@ export default function EditorPage() {
         });
       };
 
-      // Добавляем команду экспорта
       editor.Commands.add('export-code', {
         run: (editor, sender, options = {}) => {
-          // Получаем HTML из редактора
           const html = editor.getHtml();
-
-          // Получаем CSS из редактора
           let css = editor.getCss({ avoidProtected: true }) || '';
 
-          // Собираем стили из компонентов
           const componentStyles: string[] = [];
           editor.getComponents().forEach((comp: Component) => {
             collectStyles(comp, componentStyles);
@@ -207,7 +194,6 @@ export default function EditorPage() {
             ? '\n' + componentStyles.join('\n')
             : '';
 
-          // Собираем скрипты и трейты из всех компонентов
           const result = {
             scripts: [] as string[],
             traits: {} as Record<string, any>
@@ -215,10 +201,7 @@ export default function EditorPage() {
           editor.getComponents().forEach((comp: Component) => {
             collectScriptsAndTraits(comp, result);
           });
-
-          // Формируем JavaScript-код
           const js = `
-            // Инициализация компонентов
             document.addEventListener('DOMContentLoaded', function() {
               const editor = { Commands: {}, Modal: { open: console.log } }; // Заглушка для editor
               const componentTraits = ${JSON.stringify(result.traits, null, 2)};
@@ -243,8 +226,6 @@ export default function EditorPage() {
               ${result.scripts.length ? result.scripts.join('\n') : '// No scripts found'}
             });
           `;
-
-          // Логируем содержимое для отладки
           console.log('Collected scripts:', result.scripts);
           console.log('Collected traits:', result.traits);
           console.log(
@@ -254,8 +235,6 @@ export default function EditorPage() {
               type: c.get('type') || c.get('tagName')
             }))
           );
-
-          // Создаём содержимое файлов
           const htmlFileContent = `
 <!DOCTYPE html>
 <html lang="en">
@@ -278,8 +257,6 @@ export default function EditorPage() {
 
           const cssFileContent = css;
           const jsFileContent = js;
-
-          // Создаём файлы для скачивания
           const createDownloadFile = (
             content: string,
             filename: string,
@@ -295,8 +272,6 @@ export default function EditorPage() {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
           };
-
-          // Скачиваем файлы
           createDownloadFile(htmlFileContent, 'index.html', 'text/html');
           createDownloadFile(cssFileContent, 'styles.css', 'text/css');
           createDownloadFile(
@@ -305,7 +280,6 @@ export default function EditorPage() {
             'application/javascript'
           );
 
-          // Показываем модальное окно через CustomModal
           editor.Modal.open({
             title: 'Экспорт завершён',
             content:
@@ -355,7 +329,7 @@ export default function EditorPage() {
           component: mainComponent,
           json: true
         });
-        editor.Css.remove(rules); // Удаляем стили, связанные с предыдущей страницей
+        editor.Css.remove(rules);
         console.log('Cleared styles for previous page');
       });
 
@@ -396,7 +370,6 @@ export default function EditorPage() {
             }
           ]
         });
-        // Повторно устанавливаем фон после полной загрузки
         const canvasBody = editor.Canvas.getBody();
         if (canvasBody) {
           canvasBody.style.backgroundColor = '#3D3AB81A';

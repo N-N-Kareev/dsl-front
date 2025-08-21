@@ -88,7 +88,6 @@ export default function CustomTraitManager({
     let newValue =
       direction === 'up' ? currentValue + step : currentValue - step;
     newValue = Math.max(min, Math.min(max, newValue));
-    console.log(`Number cycle: ${trait.getName()} ${direction} to ${newValue}`);
     handleTraitChange(trait, newValue.toString());
   };
 
@@ -194,12 +193,10 @@ export default function CustomTraitManager({
   const handleIconSelect = (iconId: string, trait: Trait) => {
     const iconMeta = iconsStore.find((icon) => icon.id === iconId);
     if (!iconMeta) {
-      console.error(`Icon metadata for id ${iconId} not found`);
       return;
     }
     const iconSrc = getIconDataUrl(iconMeta.name);
     if (!iconSrc) {
-      console.error(`Failed to get data URL for ${iconMeta.name}`);
       return;
     }
     console.log(`Selected icon: ${iconSrc}`);
@@ -285,11 +282,6 @@ export default function CustomTraitManager({
     const newData = [...chartData];
     newData[layerIndex] = { ...newData[layerIndex], color };
     setChartData(newData);
-    console.log('Layer color updated:', {
-      layerIndex,
-      color,
-      chartData: newData
-    });
     handleTraitChange(trait, JSON.stringify(newData));
   };
 
@@ -439,15 +431,6 @@ export default function CustomTraitManager({
       const fileUrl = URL.createObjectURL(file);
       handleCardFieldChange(trait, cardIndex, 'image', fileUrl);
     }
-  };
-
-  const handleClearCardImage = (trait: Trait, cardIndex: number) => {
-    handleCardFieldChange(
-      trait,
-      cardIndex,
-      'image',
-      'https://via.placeholder.com/150'
-    );
   };
 
   useEffect(() => {
@@ -752,7 +735,7 @@ export default function CustomTraitManager({
                   style={{
                     color: 'rgba(65, 112, 255, 1)',
                     fontSize: '16px',
-                    fontWeight: 700
+                    fontWeight: 500
                   }}
                 >
                   General
@@ -3526,7 +3509,7 @@ export default function CustomTraitManager({
                   style={{
                     color: 'rgba(65, 112, 255, 1)',
                     fontSize: '16px',
-                    fontWeight: 700
+                    fontWeight: 500
                   }}
                 >
                   Rows
@@ -3679,7 +3662,7 @@ export default function CustomTraitManager({
               >
                 <span
                   className={cx(MAIN_TXT_COLOR)}
-                  style={{ fontSize: '14px' }}
+                  style={{ fontSize: '14px', fontWeight: 500 }}
                 >
                   Points
                 </span>

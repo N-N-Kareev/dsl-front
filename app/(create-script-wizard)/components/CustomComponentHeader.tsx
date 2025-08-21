@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useEditor } from '@grapesjs/react';
 import { cx } from './common';
-import { Box } from '@mui/material';
+import { Box, Tooltip } from '@mui/material';
 
 interface CustomComponentHeaderProps {
   className?: string;
@@ -19,7 +19,7 @@ export default function CustomComponentHeader({
     '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="gray"/></svg>';
 
   if (selectedComponent) {
-    // Отладка: выводим свойства компонента
+    // Логи для отладки
     console.log('Selected Component Properties:', {
       blockId: selectedComponent.get('blockId'),
       gjs_type: selectedComponent.get('gjs_type'),
@@ -32,22 +32,23 @@ export default function CustomComponentHeader({
         .map((c) => c.get('type') || c.get('tagName'))
     });
 
-    // Отладка: выводим ID всех блоков
     console.log(
       'Available Blocks:',
       blocks.map((b) => ({
         id: b.getId(),
         label: b.getLabel(),
-        media: b.getMedia()
+        media: b.getMedia(),
+        icon: b.get('icon') // Добавляем icon для отладки
       }))
     );
 
-    // Проверяем различные свойства для поиска блока
+    // Проверяем возможные идентификаторы
     const possibleBlockIds = [
       selectedComponent.get('blockId'),
       selectedComponent.get('gjs_type'),
       selectedComponent.get('type'),
       selectedComponent.getAttributes()['data-block'],
+      selectedComponent.getAttributes()['data-component-id'], // Добавляем data-component-id
       selectedComponent.get('tagName')
     ].filter(Boolean);
 
@@ -58,11 +59,13 @@ export default function CustomComponentHeader({
     }
 
     if (matchedBlock) {
-      blockLabel = matchedBlock.getLabel();
-      blockMedia = matchedBlock.getMedia() || blockMedia;
+      blockLabel = matchedBlock.getLabel() || 'Unnamed Block';
+      blockMedia =
+        matchedBlock.getMedia() || matchedBlock.get('icon') || blockMedia; // Используем icon, если media отсутствует
       console.log('Matched Block:', {
         id: matchedBlock.getId(),
-        label: blockLabel
+        label: blockLabel,
+        media: blockMedia
       });
     } else {
       blockLabel =
@@ -88,7 +91,14 @@ export default function CustomComponentHeader({
         className='h-8 w-8 flex items-center justify-center flex-shrink-0 overflow-hidden rounded'
         dangerouslySetInnerHTML={{ __html: blockMedia }}
       />
-      <span className='truncate'>{blockLabel}</span>
+      <span className='truncate'>
+        <Tooltip
+          title={blockLabel}
+          placement='top'
+        >
+          <span>{blockLabel}</span>
+        </Tooltip>
+      </span>
     </Box>
   );
 }
