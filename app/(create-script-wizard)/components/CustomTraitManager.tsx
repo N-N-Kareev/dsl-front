@@ -168,7 +168,6 @@ export default function CustomTraitManager({
   };
 
   const handleTraitChange = (trait: Trait, value: string | boolean) => {
-    console.log(`Setting trait ${trait.getName()} to:`, value);
     trait.setValue(value);
   };
 
@@ -2468,7 +2467,7 @@ export default function CustomTraitManager({
                           setTraitStates((prev) => ({
                             ...prev,
                             [traitName]: {
-                              value: numericValue,
+                              value: numericValue || 0,
                               unit: unitValue || 'px'
                             }
                           }));
@@ -2493,7 +2492,8 @@ export default function CustomTraitManager({
                             </label>
                             <TextField
                               type='number'
-                              value={currentValue}
+                              value={currentValue || 0}
+                              placeholder='Enter Value'
                               onChange={(e) => handleNumberChange(trait, e)}
                               style={{
                                 background: 'rgba(255, 255, 255, 0.1)',
@@ -3725,9 +3725,10 @@ export default function CustomTraitManager({
                                 </label>
                                 <TextField
                                   size='small'
+                                  placeholder='Enter Value'
                                   fullWidth
                                   type='number'
-                                  value={value || ''}
+                                  value={value || 0}
                                   onChange={(e) =>
                                     handleTraitChange(trait, e.target.value)
                                   }

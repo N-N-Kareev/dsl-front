@@ -2584,8 +2584,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           content: 'Button 1',
           attributes: {
             class: 'checkbox-chip active',
-            'data-component-id': 'checkbox-chip-1',
-            'data-choice-id': 'option1'
+            'data-component-id': 'checkbox-chip',
+            'data-choice-id': 'Button'
           },
           droppable: false,
           editable: true,
@@ -2704,8 +2704,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 162,
-              units: ['px', '%', 'auto', 'vw'],
+              default: 'auto',
+              units: ['px', '%', 'vw'],
               selector: '.checkbox-chip'
             },
             {
@@ -2714,7 +2714,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               property: 'height',
               type: 'number',
               default: 60,
-              units: ['px', '%', 'auto', 'vh'],
+              units: ['px', '%', 'vh'],
               selector: '.checkbox-chip'
             },
             {
@@ -2722,7 +2722,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               name: 'Min-Width',
               property: 'min-width',
               type: 'number',
-              default: 100,
+              default: 162,
               units: ['px', '%', 'vw'],
               selector: '.checkbox-chip'
             },
@@ -2740,8 +2740,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               name: 'Max-Width',
               property: 'max-width',
               type: 'number',
-              default: 'none',
-              units: ['px', '%', 'vw', 'none'],
+              default: 'auto',
+              units: ['px', '%', 'vw'],
               selector: '.checkbox-chip'
             },
             {
@@ -2750,7 +2750,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               property: 'max-height',
               type: 'number',
               default: 'none',
-              units: ['px', '%', 'vh', 'none'],
+              units: ['px', '%', 'vh'],
               selector: '.checkbox-chip'
             }
           ]
@@ -2783,12 +2783,12 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     },
     traits: [
       {
-        id: 'options',
-        name: 'options',
-        type: 'list',
-        label: 'Elements',
+        id: 'text',
+        name: 'text',
+        type: 'text',
+        label: 'Text',
         changeProp: true,
-        value: JSON.stringify([{ value: 'option1', label: 'Button 1' }])
+        value: 'Button 1'
       }
     ],
     styles: `
@@ -2832,156 +2832,138 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     }
   `,
     script: `
-    function updateCheckboxChips(model) {
-      console.log('updateCheckboxChips called:', model.changed);
-      const container = model.getEl();
-      if (!container) {
-        console.error('No container element');
-        return;
+  function updateCheckboxChips(model) {
+    console.log('updateCheckboxChips called:', model.changed);
+    const container = model.getEl();
+    if (!container) {
+      console.error('No container element');
+      return;
+    }
+
+    // Получаем текст из traits
+    const traits = model.getTraits();
+    const textTrait = traits.find(t => t.getName() === 'text');
+ const chipText = textTrait && textTrait.getValue()
+      ? textTrait.getValue()
+      : (textTrait ? textTrait.get('default') : 'Button');
+
+
+    // Очищаем контейнер и добавляем один чип
+    while (container.firstChild) {
+      container.removeChild(container.firstChild);
+    }
+    const chip = document.createElement('button');
+    chip.setAttribute('class', 'checkbox-chip active');
+    chip.setAttribute('data-component-id', 'checkbox-chip-1');
+    chip.setAttribute('data-choice-id', 'option1');
+    chip.textContent = chipText || 'Button';
+    container.appendChild(chip);
+
+    // Apply styles from styleConfig
+    const styles = model.getStyle() || {};
+    const defaultStyles = {
+      'width': '162px',
+      'height': '60px',
+      'min-width': '100px',
+      'min-height': '36px',
+      'max-width': 'none',
+      'max-height': 'none',
+      'font-size': '20px',
+      'color': '#1B54FE',
+      'inactive-background-color': 'transparent',
+      'inactive-border-color': '#1B54FE',
+      'inactive-border-width': '1',
+      'inactive-border-style': 'solid',
+      'active-background-color': '#4170FF',
+      'active-border-color': '#1B54FE',
+      'active-border-width': '1',
+      'active-border-style': 'solid'
+    };
+
+    const chipsUpdated = container.querySelectorAll('.checkbox-chip');
+    chipsUpdated.forEach(chip => {
+      // Общие стили
+      chip.style.setProperty('width', styles['width'] || defaultStyles['width']);
+      chip.style.setProperty('height', styles['height'] || defaultStyles['height']);
+      chip.style.setProperty('min-width', styles['min-width'] || defaultStyles['min-width']);
+      chip.style.setProperty('min-height', styles['min-height'] || defaultStyles['min-height']);
+      chip.style.setProperty('max-width', styles['max-width'] || defaultStyles['max-width']);
+      chip.style.setProperty('max-height', styles['max-height'] || defaultStyles['max-height']);
+      chip.style.setProperty('font-size', styles['font-size'] || defaultStyles['font-size']);
+      chip.style.setProperty('color', styles['color'] || defaultStyles['color']);
+
+      // Стили активного/неактивного состояния
+      if (chip.classList.contains('active')) {
+        chip.classList.remove('inactive');
+        chip.style.setProperty('background-color', styles['active-background-color'] || defaultStyles['active-background-color']);
+        chip.style.setProperty('border-color', styles['active-border-color'] || defaultStyles['active-border-color']);
+        chip.style.setProperty('border-width', (styles['active-border-width'] || defaultStyles['active-border-width']) + 'px');
+        chip.style.setProperty('border-style', styles['active-border-style'] || defaultStyles['active-border-style']);
+      } else {
+        chip.classList.add('inactive');
+        chip.style.setProperty('background-color', styles['inactive-background-color'] || defaultStyles['inactive-background-color']);
+        chip.style.setProperty('border-color', styles['inactive-border-color'] || defaultStyles['inactive-border-color']);
+        chip.style.setProperty('border-width', (styles['inactive-border-width'] || defaultStyles['inactive-border-width']) + 'px');
+        chip.style.setProperty('border-style', styles['inactive-border-style'] || defaultStyles['inactive-border-style']);
       }
 
-      // Get options from traits
-      const traits = model.getTraits();
-      const optionsTrait = traits.find(t => t.getName() === 'options');
-      let options = [
-        { value: 'option1', label: 'Button 1' },
-      ];
-      try {
-        options = optionsTrait?.getValue() ? JSON.parse(optionsTrait.getValue()) : options;
-        console.log('Options parsed:', options);
-      } catch (e) {
-        console.error('Invalid JSON in options trait:', e);
-        return;
+      // Удаляем старый обработчик
+      if (chip._clickHandler) {
+        chip.removeEventListener('click', chip._clickHandler);
       }
 
-      // Get current chips
-      const chips = container.querySelectorAll('.checkbox-chip');
-      const currentOptions = Array.from(chips).map(chip => ({
-        value: chip.getAttribute('data-choice-id'),
-        label: chip.textContent,
-        active: chip.classList.contains('active')
-      }));
-
-      // Update chips if options changed
-      if (JSON.stringify(options) !== JSON.stringify(currentOptions.map(opt => ({ value: opt.value, label: opt.label })))) {
-        console.log('Options changed, updating chips');
-        while (container.firstChild) {
-          container.removeChild(container.firstChild);
-        }
-        options.forEach((opt, index) => {
-          const chip = document.createElement('button');
-          chip.setAttribute('class', index === 0 ? 'checkbox-chip active' : 'checkbox-chip inactive');
-          chip.setAttribute('data-component-id', 'checkbox-chip-' + (index + 1));
-          chip.setAttribute('data-choice-id', opt.value);
-          chip.textContent = opt.label;
-          container.appendChild(chip);
-        });
-      }
-
-      // Apply styles from styleConfig
-      const chipsUpdated = container.querySelectorAll('.checkbox-chip');
-      const styles = model.getStyle() || {};
-      console.log('Styles from model:', styles); // Debugging
-      const defaultStyles = {
-        'width': '162px',
-        'height': '60px',
-        'min-width': '100px',
-        'min-height': '36px',
-        'max-width': 'none',
-        'max-height': 'none',
-        'font-size': '20px',
-        'color': '#1B54FE',
-        'inactive-background-color': 'transparent',
-        'inactive-border-color': '#1B54FE',
-        'inactive-border-width': '1',
-        'inactive-border-style': 'solid',
-        'active-background-color': '#4170FF',
-        'active-border-color': '#1B54FE',
-        'active-border-width': '1',
-        'active-border-style': 'solid'
-      };
-
-      chipsUpdated.forEach(chip => {
-        // Apply common styles (Dimension and Text)
-        chip.style.setProperty('width', styles['width'] || defaultStyles['width']);
-        chip.style.setProperty('height', styles['height'] || defaultStyles['height']);
-        chip.style.setProperty('min-width', styles['min-width'] || defaultStyles['min-width']);
-        chip.style.setProperty('min-height', styles['min-height'] || defaultStyles['min-height']);
-        chip.style.setProperty('max-width', styles['max-width'] || defaultStyles['max-width']);
-        chip.style.setProperty('max-height', styles['max-height'] || defaultStyles['max-height']);
-        chip.style.setProperty('font-size', styles['font-size'] || defaultStyles['font-size']);
-        chip.style.setProperty('color', styles['color'] || defaultStyles['color']);
-
-        // Apply state-specific styles
+      // Добавляем обработчик переключения
+      chip._clickHandler = () => {
+        chip.classList.toggle('active');
+        chip.classList.toggle('inactive');
         if (chip.classList.contains('active')) {
-          chip.classList.remove('inactive');
           chip.style.setProperty('background-color', styles['active-background-color'] || defaultStyles['active-background-color']);
           chip.style.setProperty('border-color', styles['active-border-color'] || defaultStyles['active-border-color']);
           chip.style.setProperty('border-width', (styles['active-border-width'] || defaultStyles['active-border-width']) + 'px');
           chip.style.setProperty('border-style', styles['active-border-style'] || defaultStyles['active-border-style']);
         } else {
-          chip.classList.add('inactive');
           chip.style.setProperty('background-color', styles['inactive-background-color'] || defaultStyles['inactive-background-color']);
           chip.style.setProperty('border-color', styles['inactive-border-color'] || defaultStyles['inactive-border-color']);
           chip.style.setProperty('border-width', (styles['inactive-border-width'] || defaultStyles['inactive-border-width']) + 'px');
           chip.style.setProperty('border-style', styles['inactive-border-style'] || defaultStyles['inactive-border-style']);
         }
-
-        // Remove existing click handlers to prevent duplicates
-        if (chip._clickHandler) {
-          chip.removeEventListener('click', chip._clickHandler);
-        }
-
-        // Add click handler for checkbox behavior
-        chip._clickHandler = () => {
-          chip.classList.toggle('active');
-          chip.classList.toggle('inactive');
-          // Re-apply state-specific styles
-          if (chip.classList.contains('active')) {
-            chip.style.setProperty('background-color', styles['active-background-color'] || defaultStyles['active-background-color']);
-            chip.style.setProperty('border-color', styles['active-border-color'] || defaultStyles['active-border-color']);
-            chip.style.setProperty('border-width', (styles['active-border-width'] || defaultStyles['active-border-width']) + 'px');
-            chip.style.setProperty('border-style', styles['active-border-style'] || defaultStyles['active-border-style']);
-          } else {
-            chip.style.setProperty('background-color', styles['inactive-background-color'] || defaultStyles['inactive-background-color']);
-            chip.style.setProperty('border-color', styles['inactive-border-color'] || defaultStyles['inactive-border-color']);
-            chip.style.setProperty('border-width', (styles['inactive-border-width'] || defaultStyles['inactive-border-width']) + 'px');
-            chip.style.setProperty('border-style', styles['inactive-border-style'] || defaultStyles['inactive-border-style']);
-          }
-        };
-        chip.addEventListener('click', chip._clickHandler);
-      });
-
-      // Ensure container styles
-      container.style.setProperty('display', 'flex');
-      container.style.setProperty('flex-direction', 'column');
-      container.style.setProperty('gap', '8px');
-      container.style.setProperty('align-items', 'center');
-      container.style.setProperty('width', 'fit-content');
-      container.style.setProperty('height', 'auto');
-      container.style.setProperty('min-height', 'unset');
-      container.style.setProperty('overflow', 'visible');
-      container.style.setProperty('background-color', 'transparent');
-    }
-
-    // Initialize component
-    if (model && model.getEl()) {
-      console.log('Initializing checkbox-chips');
-      updateCheckboxChips(model);
-    }
-
-    // Listen for changes
-    model.on('change:style change', () => {
-      console.log('Model or style changed');
-      updateCheckboxChips(model);
+      };
+      chip.addEventListener('click', chip._clickHandler);
     });
-  `,
+
+    // Стили контейнера
+    container.style.setProperty('display', 'flex');
+    container.style.setProperty('flex-direction', 'column');
+    container.style.setProperty('gap', '8px');
+    container.style.setProperty('align-items', 'center');
+    container.style.setProperty('width', 'fit-content');
+    container.style.setProperty('height', 'auto');
+    container.style.setProperty('min-height', 'unset');
+    container.style.setProperty('overflow', 'visible');
+    container.style.setProperty('background-color', 'transparent');
+  }
+
+  // Инициализация
+  if (model && model.getEl()) {
+    console.log('Initializing checkbox-chips');
+    updateCheckboxChips(model);
+  }
+
+  // Слушаем изменения
+  model.on('change:style change', () => {
+    console.log('Model or style changed');
+    updateCheckboxChips(model);
+  });
+  model.on('change:traits', () => {
+    console.log('Traits changed');
+    updateCheckboxChips(model);
+  });
+`,
     block: true,
     icon: `<svg width="28" height="16" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M6.37921 1.5C11.4322 1.81232 16.4972 1.5 21.5524 1.5C24.0047 1.5 25.7457 4.48417 25.9072 6.27099C26.0686 8.0578 26.451 13.1265 22.5926 13.9136C18.7342 14.7006 8.58808 14.5715 6.60803 14.2426C4.62798 13.9136 2 13.1884 2 8.0578C2 2.92717 4.41064 1.66072 4.84328 1.66072" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`
   },
-  // Select Component
   {
     id: 'custom-select',
     type: 'custom-select',
@@ -3114,7 +3096,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             },
             {
               id: 'min-width',
-              name: 'Min Width',
+              name: 'Min-Width',
               property: 'min-width',
               type: 'number',
               default: 150,
@@ -3122,7 +3104,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             },
             {
               id: 'min-height',
-              name: 'Min Height',
+              name: 'Min-Height',
               property: 'min-height',
               type: 'number',
               default: 34,
@@ -3130,7 +3112,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             },
             {
               id: 'max-width',
-              name: 'Max Width',
+              name: 'Max-Width',
               property: 'max-width',
               type: 'number',
               default: 'none',
@@ -3138,7 +3120,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             },
             {
               id: 'max-height',
-              name: 'Max Height',
+              name: 'Max-Height',
               property: 'max-height',
               type: 'number',
               default: 'none',
@@ -3182,14 +3164,6 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           { value: 'option2', label: 'Option 2' },
           { value: 'option3', label: 'Option 3' }
         ])
-      },
-      {
-        id: 'disabled',
-        name: 'disabled',
-        type: 'checkbox',
-        label: 'Disabled',
-        changeProp: true,
-        value: false
       },
       {
         id: 'multiple',
@@ -3560,11 +3534,11 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               name: 'Border Color',
               property: 'border-color',
               type: 'color',
-              default: '' // Пустое значение, чтобы граница не отображалась
+              default: ''
             },
             {
               id: 'background-color',
-              name: 'Background Color',
+              name: 'Color',
               property: 'background-color',
               type: 'color',
               default: 'rgba(255, 255, 255, 0.1)'
@@ -3594,7 +3568,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             },
             {
               id: 'min-width',
-              name: 'Min Width',
+              name: 'Min-Width',
               property: 'min-width',
               type: 'number',
               default: 0,
@@ -3602,7 +3576,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             },
             {
               id: 'min-height',
-              name: 'Min Height',
+              name: 'Min-Height',
               property: 'min-height',
               type: 'number',
               default: 0,
@@ -3610,7 +3584,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             },
             {
               id: 'max-width',
-              name: 'Max Width',
+              name: 'Max-Width',
               property: 'max-width',
               type: 'number',
               default: 0,
@@ -3618,7 +3592,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             },
             {
               id: 'max-height',
-              name: 'Max Height',
+              name: 'Max-Height',
               property: 'max-height',
               type: 'number',
               default: 0,
@@ -3641,7 +3615,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             },
             {
               id: 'color',
-              name: 'Text Color',
+              name: 'Color',
               property: 'color',
               type: 'color',
               default: '#FFFFFF'
@@ -4233,24 +4207,6 @@ model.on('style:property:change', () => {
               units: ['px'],
               default: 34,
               selector: '.mui-download-choose-btn'
-            },
-            {
-              id: 'add-button-width',
-              name: 'Add Button Width',
-              property: 'width',
-              type: 'number',
-              units: ['px'],
-              default: 48,
-              selector: '.mui-download-add-btn'
-            },
-            {
-              id: 'add-button-height',
-              name: 'Add Button Height',
-              property: 'height',
-              type: 'number',
-              units: ['px'],
-              default: 38,
-              selector: '.mui-download-add-btn'
             }
           ]
         },
@@ -4302,7 +4258,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'min-width',
-              name: 'Min Width',
+              name: 'Min-Width',
               property: 'min-width',
               type: 'number',
               units: ['px'],
@@ -4310,7 +4266,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'min-height',
-              name: 'Min Height',
+              name: 'Min-Height',
               property: 'min-height',
               type: 'number',
               units: ['px'],
@@ -4318,7 +4274,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'max-width',
-              name: 'Max Width',
+              name: 'Max-Width',
               property: 'max-width',
               type: 'number',
               units: ['px', '%', 'auto'],
@@ -4326,7 +4282,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'max-height',
-              name: 'Max Height',
+              name: 'Max-Height',
               property: 'max-height',
               type: 'number',
               units: ['px', 'auto'],
@@ -4567,7 +4523,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'min-width',
-              name: 'Min Width',
+              name: 'Min-Width',
               property: 'min-width',
               type: 'number',
               units: ['px', '%'],
@@ -4575,7 +4531,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'min-height',
-              name: 'Min Height',
+              name: 'Min-Height',
               property: 'min-height',
               type: 'number',
               units: ['px'],
@@ -4583,7 +4539,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'max-width',
-              name: 'Max Width',
+              name: 'Max-Width',
               property: 'max-width',
               type: 'number',
               units: ['px', '%'],
@@ -4591,7 +4547,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'max-height',
-              name: 'Max Height',
+              name: 'Max-Height',
               property: 'max-height',
               type: 'number',
               units: ['px'],
@@ -11341,7 +11297,7 @@ model.on('load', () => {
       {
         id: 'label-position',
         name: 'label-position',
-        label: 'Label Position',
+        label: 'Button Position',
         type: 'select',
         changeProp: true,
         value: 'right',
@@ -11638,7 +11594,7 @@ model.on('load', () => {
           properties: [
             {
               id: 'radio-width',
-              name: 'Box Width',
+              name: 'Box-Width',
               property: 'radio-width',
               type: 'number',
               default: 20,
@@ -11646,7 +11602,7 @@ model.on('load', () => {
             },
             {
               id: 'radio-height',
-              name: 'Box Height',
+              name: 'Box-Height',
               property: 'radio-height',
               type: 'number',
               default: 20,
@@ -11683,14 +11639,6 @@ model.on('load', () => {
               type: 'number',
               default: 24,
               units: ['px']
-            },
-            {
-              id: 'radio-border-radius',
-              name: 'Radius',
-              property: 'radio-border-radius',
-              type: 'number',
-              default: 50,
-              units: ['%']
             }
           ]
         },
@@ -11798,7 +11746,6 @@ model.on('load', () => {
               },
               droppable: false,
               selectable: true,
-              hoverable: true,
               draggable: false
             },
             {
@@ -11861,7 +11808,7 @@ model.on('load', () => {
       {
         id: 'label-position',
         name: 'label-position',
-        label: 'Label Position',
+        label: 'Button Position',
         type: 'select',
         changeProp: true,
         value: 'right',
@@ -12201,7 +12148,7 @@ setTimeout(function() {
           properties: [
             {
               id: 'checkbox-width',
-              name: 'Box Width',
+              name: 'Box-Width',
               property: 'checkbox-width',
               type: 'number',
               default: 20,
@@ -12209,7 +12156,7 @@ setTimeout(function() {
             },
             {
               id: 'checkbox-height',
-              name: 'Box Height',
+              name: 'Box-Height',
               property: 'checkbox-height',
               type: 'number',
               default: 20,
@@ -18912,7 +18859,7 @@ model.on('style:property:change', () => {
           properties: [
             {
               id: 'background-color',
-              name: 'Background Color',
+              name: 'Color',
               property: 'background-color',
               type: 'color',
               default: 'transparent'
@@ -18949,7 +18896,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'min-width',
-              name: 'Min Width',
+              name: 'Min-Width',
               property: 'min-width',
               type: 'number',
               default: 'auto',
@@ -18957,7 +18904,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'min-height',
-              name: 'Min Height',
+              name: 'Min-Height',
               property: 'min-height',
               type: 'number',
               default: 'auto',
@@ -18965,7 +18912,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'max-width',
-              name: 'Max Width',
+              name: 'Max-Width',
               property: 'max-width',
               type: 'number',
               default: 156,
@@ -18973,7 +18920,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'max-height',
-              name: 'Max Height',
+              name: 'Max-Height',
               property: 'max-height',
               type: 'number',
               default: 34,
