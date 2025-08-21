@@ -1152,19 +1152,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         minDim: 50,
         maxDim: 800,
         updateTarget: (el, rect, component) => {
-          console.log('Resizing Row triggered for element:', el);
-          console.log('New dimensions:', rect);
           el.style.height = `${rect.h}px`;
-          console.log(`Row resized to height: ${rect.h}px`);
-
-          component.set('attributes', {
-            ...component.getAttributes(),
-            'data-row-height': `${rect.h}px`
-          });
-          console.log(
-            'Updated data-row-height:',
-            component.getAttributes()['data-row-height']
-          );
         }
       }
     },
@@ -1200,6 +1188,18 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         type: 'checkbox',
         label: 'Scrollable',
         value: false,
+        changeProp: true
+      },
+      {
+        id: 'minMax',
+        name: 'minMax',
+        type: 'select',
+        label: 'Size',
+        options: [
+          { id: 'min', name: 'min', value: 'min' },
+          { id: 'max', name: 'max', value: 'max' }
+        ],
+        value: 'min',
         changeProp: true
       },
       {
@@ -1292,18 +1292,6 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           }
         ],
         value: 'stretch',
-        changeProp: true
-      },
-      {
-        id: 'minMax',
-        name: 'minMax',
-        type: 'select',
-        label: 'Size',
-        options: [
-          { id: 'min', name: 'min', value: 'min' },
-          { id: 'max', name: 'max', value: 'max' }
-        ],
-        value: 'min',
         changeProp: true
       }
     ],
@@ -1567,7 +1555,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         label: 'Number of Rows',
         min: 1,
         max: 12,
-        value: 4, // Изменено на 4 по аналогии с Row
+        value: 4,
         changeProp: true
       },
       {
@@ -1586,6 +1574,18 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         type: 'checkbox',
         label: 'Scrollable',
         value: false,
+        changeProp: true
+      },
+      {
+        id: 'minMax',
+        name: 'minMax',
+        type: 'select',
+        label: 'Size',
+        options: [
+          { id: 'min', name: 'min', value: 'min' },
+          { id: 'max', name: 'max', value: 'max' }
+        ],
+        value: 'min',
         changeProp: true
       },
       {
@@ -1678,18 +1678,6 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           }
         ],
         value: 'stretch',
-        changeProp: true
-      },
-      {
-        id: 'minMax',
-        name: 'minMax',
-        type: 'select',
-        label: 'Size',
-        options: [
-          { id: 'min', name: 'min', value: 'min' },
-          { id: 'max', name: 'max', value: 'max' }
-        ],
-        value: 'min',
         changeProp: true
       }
     ],
@@ -1918,15 +1906,15 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         class: 'mui-grid-wrapper',
         'data-component-id': 'grid',
         'data-grid-width': '100%',
-        'data-grid-height': '836px' // (370 + 32) × 2 + 2 × 16
+        'data-grid-height': '836px'
       },
-      components: [], // Пустой массив, ячейки добавляются через скрипт
+      components: [],
       droppable: true,
       editable: true,
       selectable: true,
       resizable: {
-        cr: true, // Правая сторона для ширины
-        bc: true, // Нижняя сторона для высоты
+        cr: true,
+        bc: true,
         minDim: 100,
         maxDim: 1200,
         updateTarget: (el, rect, component) => {
@@ -1943,7 +1931,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             'data-grid-height': `${rect.h}px`
           });
           console.log('Updated attributes:', component.getAttributes());
-          component.set('resized', true); // Отмечаем ручное изменение
+          component.set('resized', true);
           component.trigger('change:attributes');
         }
       }
@@ -2049,8 +2037,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       background-color: #3D3AB899;
       border-radius: 8px;
       min-height: 120px;
-      height: var(--grid-height, 836px);
-      width: var(--grid-width, 100%);
+      height:100%;
+      width: 100%;
       box-sizing: border-box;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
       font-family: 'Roboto', sans-serif;
