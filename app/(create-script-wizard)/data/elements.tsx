@@ -18403,8 +18403,8 @@ model.on('load', () => {
   min-height: var(--min-height, 32px);
   max-width: var(--max-width, 200px);
   max-height: var(--max-height, none);
-  position: relative; /* Для совместимости с дочерними элементами */
-  padding: 0 12px; /* Добавляем отступы для контента */
+  position: relative;
+  padding: 0 12px;
   font-family: Montserrat;
 
 }
@@ -18427,14 +18427,14 @@ model.on('load', () => {
 }
 
 .notification-count {
-  display: inline-flex; /* Flex для центрирования */
-  align-items: center; /* Вертикальное центрирование */
-  justify-content: center; /* Горизонтальное центрирование */
-  width: var(--badge-width, auto); /* Синхронизировано с styleConfig */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--badge-width, auto);
   min-width:24px;
-  height: var(--badge-height, 24px); /* Синхронизировано с styleConfig */
-  margin-left: auto; /* Сдвигаем к правому краю */
-  margin-right: 6px; /* Отступ 6px от правого края */
+  height: var(--badge-height, 24px);
+  margin-left: auto;
+  margin-right: 6px;
   background-color: var(--badge-color, #3D3AB8);
   color: var(--badge-text-color, #ffffff);
   font-size: var(--badge-font-size, 12px);
@@ -18660,7 +18660,7 @@ model.on('style:property:change', () => {
           properties: [
             {
               id: 'notification-count-width',
-              name: 'Badge Width',
+              name: 'Width',
               property: 'width',
               type: 'number',
               units: ['px'],
@@ -18669,7 +18669,7 @@ model.on('style:property:change', () => {
             },
             {
               id: 'notification-count-height',
-              name: 'Badge Height',
+              name: 'Height',
               property: 'height',
               type: 'number',
               units: ['px'],
