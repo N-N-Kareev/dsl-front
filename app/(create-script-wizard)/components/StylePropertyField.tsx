@@ -114,8 +114,10 @@ export default function StylePropertyField({
     if (newValue === '') {
       setCurrentUnit('-');
       handleChange('auto');
+      setCurrentValue('auto');
     } else if (currentUnit === '-') {
       handleChange('auto');
+      setCurrentValue('auto');
     } else {
       handleChange(newValue + currentUnit);
     }
@@ -125,7 +127,7 @@ export default function StylePropertyField({
     const newUnit = ev.target.value as string;
     setCurrentUnit(newUnit);
     if (newUnit === '-') {
-      setCurrentValue('');
+      setCurrentValue('auto');
       handleChange('auto');
     } else if (currentValue) {
       handleChange(currentValue + newUnit);
@@ -488,7 +490,7 @@ export default function StylePropertyField({
   if (hasUnits) {
     inputToRender = (
       <TextField
-        type='number'
+        type={currentUnit === '-' ? 'text' : 'number'}
         value={currentValue}
         onChange={handleNumberChange}
         style={{

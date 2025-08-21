@@ -2317,7 +2317,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               property: 'gap',
               type: 'number',
               default: '6px',
-              units: ['px', '%', 'auto', 'vw']
+              units: ['px', '%', 'vw']
             },
             {
               id: 'background-color',
@@ -2339,7 +2339,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               property: 'width',
               type: 'number',
               default: 'auto',
-              units: ['px', '%', 'auto', 'vw']
+              units: ['px', '%', 'vw']
             },
             {
               id: 'height',
@@ -2347,7 +2347,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               property: 'height',
               type: 'number',
               default: 44,
-              units: ['px', '%', 'auto', 'vh']
+              units: ['px', '%', 'vh']
             },
             {
               id: 'min-width',
@@ -2491,7 +2491,6 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       const buttonEl = model.getEl();
       const traits = model.getTraits();
       try {
-        // Обновление текста кнопки
         const textTrait = traits.find(t => t.getName() === 'text');
         if (textTrait) {
           const textNode = Array.from(buttonEl.childNodes).find(node => node.nodeType === Node.TEXT_NODE);
@@ -2502,7 +2501,6 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           }
           console.log('Text updated:', textTrait.getValue());
         }
-        // Обновление иконки
         const iconEl = buttonEl.querySelector('.button-icon');
         const selectIconTrait = traits.find(t => t.getName() === 'selectIcon');
         if (iconEl && selectIconTrait) {
@@ -2511,10 +2509,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           if (iconSrc && typeof iconSrc === 'string' && iconSrc.startsWith('data:image')) {
             iconEl.src = iconSrc;
             iconEl.style.setProperty('--icon-display', 'inline-block');
-            console.log('Icon updated, src:', iconSrc);
           } else {
             iconEl.style.setProperty('--icon-display', 'none');
-            console.log('Icon hidden: invalid or empty src');
           }
         } else {
           console.warn('Icon element or selectIcon trait not found');
@@ -2540,7 +2536,6 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           const value = styles[prop] || fallback;
           buttonEl.style.setProperty('--' + prop, value);
         });
-        // Обновление flex-direction из трейта axis
         const axisTrait = traits.find(t => t.getName() === 'axis');
         if (axisTrait) {
           buttonEl.style.setProperty('--flex-direction', axisTrait.getValue() || 'row');
@@ -2576,7 +2571,6 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
 <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
 </svg>`
   },
-  //Choice Chips
   {
     id: 'checkbox-chips',
     type: 'custom-checkbox-chips',

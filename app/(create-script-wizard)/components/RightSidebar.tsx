@@ -122,9 +122,9 @@ export default function RightSidebar({
         {activeTab === 0 && (
           <Box>
             <CustomComponentHeader />
-            <SelectorsProvider>
+            {/* <SelectorsProvider>
               {(props) => <CustomSelectorManager {...props} />}
-            </SelectorsProvider>
+            </SelectorsProvider> */}
             <TraitsProvider>
               {(props) => <CustomTraitManager {...props} />}
             </TraitsProvider>

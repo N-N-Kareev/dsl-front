@@ -738,7 +738,7 @@ export default function CustomTraitManager({
                     fontWeight: 500
                   }}
                 >
-                  General
+                  Main
                 </span>
               </AccordionSummary>
               <AccordionDetails
@@ -1209,7 +1209,7 @@ export default function CustomTraitManager({
                                               MAIN_TXT_COLOR
                                             )}
                                             style={{
-                                              fontSize: '12px',
+                                              fontSize: '14px',
                                               fontFamily: 'Montserrat'
                                             }}
                                           >
@@ -1374,7 +1374,6 @@ export default function CustomTraitManager({
                                         </IconButton>
                                       )}
                                   </Box>
-                                  {/* Points (ваша исходная верстка без изменений) */}
                                   {layer.points.map((point, index) => (
                                     <Box
                                       key={`point-${index}`}
@@ -1431,7 +1430,7 @@ export default function CustomTraitManager({
                                                 MAIN_TXT_COLOR
                                               )}
                                               style={{
-                                                fontSize: '12px',
+                                                fontSize: '14px',
                                                 fontFamily: 'Montserrat'
                                               }}
                                             >
@@ -1487,7 +1486,7 @@ export default function CustomTraitManager({
                                                 MAIN_TXT_COLOR
                                               )}
                                               style={{
-                                                fontSize: '12px',
+                                                fontSize: '14px',
                                                 fontFamily: 'Montserrat'
                                               }}
                                             >
@@ -1546,7 +1545,7 @@ export default function CustomTraitManager({
                                               MAIN_TXT_COLOR
                                             )}
                                             style={{
-                                              fontSize: '12px',
+                                              fontSize: '14px',
                                               fontFamily: 'Montserrat'
                                             }}
                                           >
@@ -1778,7 +1777,7 @@ export default function CustomTraitManager({
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
                                       style={{
-                                        fontSize: '12px',
+                                        fontSize: '14px',
                                         fontFamily: 'Montserrat'
                                       }}
                                     >
@@ -1835,7 +1834,7 @@ export default function CustomTraitManager({
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
                                       style={{
-                                        fontSize: '12px',
+                                        fontSize: '14px',
                                         fontFamily: 'Montserrat'
                                       }}
                                     >
@@ -1893,7 +1892,7 @@ export default function CustomTraitManager({
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
                                       style={{
-                                        fontSize: '12px',
+                                        fontSize: '14px',
                                         fontFamily: 'Montserrat'
                                       }}
                                     >
@@ -2118,7 +2117,7 @@ export default function CustomTraitManager({
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
                                       style={{
-                                        fontSize: '12px',
+                                        fontSize: '14px',
                                         fontFamily: 'Montserrat'
                                       }}
                                     >
@@ -2175,7 +2174,7 @@ export default function CustomTraitManager({
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
                                       style={{
-                                        fontSize: '12px',
+                                        fontSize: '14px',
                                         fontFamily: 'Montserrat'
                                       }}
                                     >
@@ -2232,7 +2231,7 @@ export default function CustomTraitManager({
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
                                       style={{
-                                        fontSize: '12px',
+                                        fontSize: '14px',
                                         fontFamily: 'Montserrat'
                                       }}
                                     >
@@ -2289,7 +2288,7 @@ export default function CustomTraitManager({
                                     <span
                                       className={cx('text-xs', MAIN_TXT_COLOR)}
                                       style={{
-                                        fontSize: '12px',
+                                        fontSize: '14px',
                                         fontFamily: 'Montserrat'
                                       }}
                                     >
@@ -2465,7 +2464,6 @@ export default function CustomTraitManager({
                         const currentUnit =
                           traitStates[traitName]?.unit || unitValue || 'px';
 
-                        // Инициализация состояния для нового трейта
                         if (!traitStates[traitName]) {
                           setTraitStates((prev) => ({
                             ...prev,
@@ -2788,6 +2786,7 @@ export default function CustomTraitManager({
                             onChange={(e) =>
                               handleTraitChange(trait, e.target.value)
                             }
+                            placeholder='Enter Value'
                             sx={{
                               height: '34px',
                               '& .MuiInputBase-root': {
@@ -2796,14 +2795,20 @@ export default function CustomTraitManager({
                                 background: 'rgba(255, 255, 255, 0.1)',
                                 borderRadius: '6px',
                                 border: 'none',
-                                fontFamily: 'Montserrat'
+                                fontFamily: 'Montserrat',
+                                fontSize: '14px'
                               },
                               '& .MuiInputBase-input': {
                                 height: '34px',
                                 padding: '0 14px',
                                 boxSizing: 'border-box',
                                 border: 'none',
-                                fontFamily: 'Montserrat'
+                                fontFamily: 'Montserrat',
+                                '&::placeholder': {
+                                  fontSize: '14px',
+                                  color: '#D3D6E7',
+                                  opacity: 1
+                                }
                               },
                               '& .MuiOutlinedInput-notchedOutline': {
                                 border: 'none',
