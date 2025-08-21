@@ -48,7 +48,6 @@ const SelectIcon: React.FC = () => (
   </svg>
 );
 
-// Styles for the Select component to prevent text shift on hover
 const selectStyles = `
   .active-option {
     padding: 8px 20px !important;
@@ -183,11 +182,14 @@ export const CustomSelect: React.FC<SelectProps> = ({
             style={{ width: 'calc(100% - 44px)' }}
           >
             <span
-              className={classNames({
-                'leading-[34px]': isSmall,
-                'leading-[44px]': isMedium,
-                'text-white': true
-              })}
+              className={classNames(
+                {
+                  'leading-[34px]': isSmall,
+                  'leading-[44px]': isMedium,
+                  'text-white': true
+                },
+                'text-[14px]'
+              )}
             >
               {truncatedLabel}
             </span>
@@ -198,7 +200,7 @@ export const CustomSelect: React.FC<SelectProps> = ({
                 'h-[34px] w-[34px]': isSmall,
                 'h-[44px] w-[44px]': isMedium
               },
-              'absolute top-0 right-0 flex justify-center items-center'
+              'absolute top-0 right-[8px] flex justify-center items-center'
             )}
           >
             <span className={classNames('select-icon', { open })}>
