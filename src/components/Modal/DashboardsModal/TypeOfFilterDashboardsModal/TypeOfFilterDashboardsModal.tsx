@@ -489,7 +489,7 @@ const TypeOfFilterDashboardsModal = ({
           +
         </BigLightBlueButton>
 
-        <Stack
+        {/* <Stack
           direction="row"
           padding="20px 23px"
           sx={{
@@ -511,7 +511,7 @@ const TypeOfFilterDashboardsModal = ({
           <TypographyMontserrat600 fontSize="14px">
             SHOW LIST
           </TypographyMontserrat600>
-        </Stack>
+        </Stack> */}
 
         <Stack direction="column" gap="5px" alignItems="start" width="100%">
           <TypographyMontserrat600>Filter Type</TypographyMontserrat600>
