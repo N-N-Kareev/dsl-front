@@ -5,6 +5,7 @@ import { ConfigurationSectionsComponent } from "../ScriptConfigComponent/ScriptC
 import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import { ScriptBlockDraft } from "@/src/store/counter/scriptBlockDraftSlice";
+import { components } from "@/app/(create-script-wizard)/data/elements";
 
 export default function ScriptWizardBlock() {
   const scriptBlockDraft = useSelector(
@@ -12,6 +13,11 @@ export default function ScriptWizardBlock() {
   );
 
   console.log("ScriptWizardBlock", scriptBlockDraft);
+  console.log("Components::", components);
+
+  ////////////dev
+  const typesOfAllComponents = components.map((comp) => comp.type);
+  console.log("Types of all components:", typesOfAllComponents);
 
   const [blockData, setBlockData] = useState<ScriptBlockDraft | null>(
     scriptBlockDraft,

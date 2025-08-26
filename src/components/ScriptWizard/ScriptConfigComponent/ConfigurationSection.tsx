@@ -10,6 +10,8 @@ import CloseIcon from "@mui/icons-material/Close";
 import { BlockSection } from "@/src/store/counter/scriptBlockDraftSlice";
 import { store } from "@/src/store/store";
 import { createElementDraftAction } from "@/src/store/actions/ScriptBlockDraft/CreateElementDraftAction";
+import { ComponentDragType, typeMap } from "../config/componentTypes";
+import { buildDefaultElementDraft } from "../config/elementDefaults";
 
 interface Props {
   section: BlockSection;
@@ -44,21 +46,11 @@ export const ConfigurationSection: React.FC<Props> = ({
 }) => {
   const [{ isOver }, drop] = useDrop({
     accept: "ELEMENT",
-    drop: (item: any) => {
+    drop: (item: { type: ComponentDragType; id: string }) => {
       const activeTab = section.tabs[ui.activeTabIndex];
       if (!activeTab) return;
 
-      const typeMap: Record<string, string> = {
-        text: "TEXT",
-        label: "LABEL",
-        color: "COLOR",
-        select: "SELECT",
-        number: "NUMBER",
-        range: "RANGE",
-        checkbox: "CHECKBOX",
-        toggle: "TOGGLE",
-        file: "FILE",
-      };
+      console.log("TYPE ELEMENT::", item.type);
 
       const mappedType = typeMap[item.type];
       if (!mappedType) {
@@ -66,21 +58,12 @@ export const ConfigurationSection: React.FC<Props> = ({
         return;
       }
 
-      console.log("!!!scriptBlockDraftId", scriptBlockDraftId);
+      const element = buildDefaultElementDraft(mappedType, item.id);
 
       const payload = {
         scriptBlockDraftId,
         tabId: activeTab.draftId,
-        element: {
-          type: mappedType,
-          metadata: {},
-          name: item.id,
-          x: 0,
-          y: 0,
-          width: 12,
-          height: 1,
-          value: {},
-        },
+        element,
       };
 
       store.dispatch(createElementDraftAction(payload));
