@@ -8,7 +8,7 @@ import {
 } from "@/src/styles/muiStyledGlobal";
 import { Switch } from "@mui/material";
 import { Stack } from "@mui/system";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { LightBlueIconButton } from "@/src/styles/muiButtonStyles";
 import { IWidgetMappings } from "@/src/models/IWidgetTemplate";
 import { Select } from "../../../UI/Select/Select";
@@ -33,9 +33,7 @@ const WidgetFilterTabTable = ({
       : false,
   );
   const [filterLastOnly, setFilterLastOnly] = useState(
-    widgetMapping?.mappings[0].filterLastOnly
-      ? widgetMapping?.mappings[0].filterLastOnly
-      : false,
+    !!widgetMapping?.mappings[0].filterLastOnly,
   );
 
   const filters = [
@@ -66,8 +64,21 @@ const WidgetFilterTabTable = ({
 
   console.log("filterMapping", filterMapping);
 
+  useEffect(() => {
+    if (filterConjunctionType) {
+      setActiveFilter({
+        label: filterMapping[0].type,
+        value: filterMapping[0].type,
+      });
+    }
+  }, [filterConjunctionType]);
+
   const onFilterConjunctionType = () => {
     setFilterConjunctionType(!filterConjunctionType);
+  };
+
+  const onFilterLastOnly = () => {
+    setFilterLastOnly(!filterLastOnly);
   };
 
   const onFilterChange = (option: any) => {
@@ -184,7 +195,7 @@ const WidgetFilterTabTable = ({
 
   console.log(
     "only parameter draftID",
-    filterMapping.filter((i: any) => i.type === "BY_PARAMETER")[0].id,
+    filterMapping.filter((i: any) => i.type === "BY_PARAMETER")[0]?.id,
   );
 
   console.log(
@@ -211,7 +222,7 @@ const WidgetFilterTabTable = ({
               AND/OR
             </TypographyMontserrat600>
             <Switch
-              value={filterConjunctionType}
+              checked={filterConjunctionType}
               onChange={onFilterConjunctionType}
             />
           </Stack>
@@ -225,9 +236,9 @@ const WidgetFilterTabTable = ({
               />
               {activeFilter.label === "BY_PARAMETER" && (
                 <FilterByParameter
-                  id={onlyFilterMapping.id}
+                  id={onlyFilterMapping?.id}
                   dashboardParameterDraftId={
-                    onlyFilterMapping.dashboardParameterDraftId
+                    onlyFilterMapping?.dashboardParameterDraftId
                   }
                   handleRemoveFilter={handleRemoveFilter}
                   onFilterParameterChange={onFilterParameterChange}
@@ -235,18 +246,18 @@ const WidgetFilterTabTable = ({
               )}
               {activeFilter.label === "BY_VALUE" && (
                 <FilterByValue
-                  id={onlyFilterMapping.id}
-                  filterCompareType={onlyFilterMapping.compareType}
-                  filterValue={onlyFilterMapping.value}
+                  id={onlyFilterMapping?.id}
+                  filterCompareType={onlyFilterMapping?.compareType}
+                  filterValue={onlyFilterMapping?.value}
                   handleRemoveFilter={handleRemoveFilter}
                   onFilterValueChange={onFilterValueChange}
                 />
               )}
               {activeFilter.label === "BY_INDEX" && (
                 <FilterByIndex
-                  id={onlyFilterMapping.id}
-                  filterCompareType={onlyFilterMapping.compareType}
-                  filterValue={onlyFilterMapping.value}
+                  id={onlyFilterMapping?.id}
+                  filterCompareType={onlyFilterMapping?.compareType}
+                  filterValue={onlyFilterMapping?.value}
                   handleRemoveFilter={handleRemoveFilter}
                   onFilterIndexChange={onFilterIndexChange}
                 />
@@ -335,7 +346,7 @@ const WidgetFilterTabTable = ({
             <TypographyMontserrat600 fontSize={14}>
               Get Last
             </TypographyMontserrat600>
-            <Switch value={filterLastOnly} onChange={() => setFilterLastOnly} />
+            <Switch checked={filterLastOnly} onChange={onFilterLastOnly} />
           </Stack>
           <Stack
             direction="row"
@@ -366,19 +377,6 @@ const WidgetFilterTabTable = ({
                       ),
                     ),
                   );
-                  console.log(
-                    widgetMapping?.mappings[0].storageId,
-                    widgetMapping?.mappings[0].tableName,
-                    widgetMapping?.mappings[0].columnName,
-                    widgetDraftId,
-                    widgetMapping?.mappings[0].draftId,
-                    filterConjunctionType,
-                    filterLastOnly,
-                    [onlyFilterMapping].map(
-                      ({ id: _, ...rest }: { id: any; [key: string]: any }) =>
-                        rest,
-                    ),
-                  );
                 } else {
                   store.dispatch(
                     updateWidgetDraftMappingAction(
@@ -393,19 +391,6 @@ const WidgetFilterTabTable = ({
                         ({ id: _, ...rest }: { id: any; [key: string]: any }) =>
                           rest,
                       ),
-                    ),
-                  );
-                  console.log(
-                    widgetMapping?.mappings[0].storageId,
-                    widgetMapping?.mappings[0].tableName,
-                    widgetMapping?.mappings[0].columnName,
-                    widgetDraftId,
-                    widgetMapping?.mappings[0].draftId,
-                    filterConjunctionType,
-                    filterLastOnly,
-                    filterMapping.map(
-                      ({ id: _, ...rest }: { id: any; [key: string]: any }) =>
-                        rest,
                     ),
                   );
                 }

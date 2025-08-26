@@ -5,6 +5,7 @@ import { AddCircleOutlineIcon, ShevronDownIcon } from "@/assets/icons";
 import classNames from "classnames";
 import { Button } from "../Button/Button";
 import clsx from "clsx";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 
 export interface OptionType {
   value: string;
@@ -110,6 +111,7 @@ export const Select: React.FC<SelectProps> = ({
                 type="button"
                 key={option.value}
                 onClick={() => onChangeSelectOption(option)}
+                style={{ color: "white" }}
               >
                 {option.label}
               </button>

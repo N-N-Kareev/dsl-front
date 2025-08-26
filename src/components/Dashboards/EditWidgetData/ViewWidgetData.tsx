@@ -11,6 +11,7 @@ import { publishWidgetTemplateDraft } from "@/src/requests/Mapping/publishWidget
 export const EditWidgetData: React.FC<any> = () => {
   const { currentStorage, targetWidget, widgetTemplateMappings, view } =
     useAppSelector((state) => state.dashboard);
+
   const dispatch = useAppDispatch();
   const [draggedItem, setDraggedItem] = useState<any | null>(null);
   const [openMenu, setOpenMenu] = useState<boolean>(false);

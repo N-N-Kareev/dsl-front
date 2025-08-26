@@ -485,6 +485,15 @@ const Grid: React.FC<ICanvasGridProps> = ({
                         dispatch(
                           dashboardActions.setCurrentStorage(findStorage),
                         );
+                        store.dispatch(
+                          dashboardActions.setTargetWidget(findWidget),
+                        );
+                        store.dispatch(
+                          dashboardActions.linkStorageToWidget({
+                            widgetId: findWidget.id,
+                            storageId: findStorage.id,
+                          }),
+                        );
                         dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
                       }
                     }
