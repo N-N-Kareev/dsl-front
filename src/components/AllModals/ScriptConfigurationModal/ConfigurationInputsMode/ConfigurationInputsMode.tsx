@@ -52,14 +52,9 @@ const ConfigurationInputsMode = () => {
   );
   const blockDraftId = scriptDraft.scriptBlockDraftId;
 
-  console.log("scriptDraft", scriptDraft);
-  console.log("scriptBlockDraft", scriptBlockDraft);
-  console.log("ioScript", ioScript);
-
   useEffect(() => {
     const initDraft = () => {
       const current = scriptDraft.scriptBlockDraftId;
-      console.log("current draftId:", current);
 
       if (current) {
         setLocalDraftId(current);
@@ -110,8 +105,8 @@ const ConfigurationInputsMode = () => {
     }
   }, [scriptBlockDraft]);
 
-  const handleRemoveField = (fieldIndex: number) => {
-    const field = fields.find((f) => f.index === fieldIndex);
+  const handleRemoveField = (fieldId: string) => {
+    const field = fields.find((f) => f.IOId === fieldId);
     if (field && scriptId && field.IOId && localDraftId) {
       store.dispatch(deleteIODraftAction(localDraftId, field.IOId));
     }
@@ -119,7 +114,7 @@ const ConfigurationInputsMode = () => {
   };
 
   const handleAddField = () => {
-    const newLabel = `New output`;
+    const newLabel = `New ${selectedTab.toLowerCase()} field`;
     const color = "#ffffff";
     const index = fields.length;
 
@@ -131,15 +126,15 @@ const ConfigurationInputsMode = () => {
     if (scriptId) store.dispatch(getIOScriptAction(scriptId));
   };
 
-  const handleLabelChange = (fieldIndex: number, newLabel: string) => {
+  const handleLabelChange = (fieldId: string, newLabel: string) => {
     const updatedFields = fields.map((field) =>
-      field.index === fieldIndex ? { ...field, label: newLabel } : field,
+      field.IOId === fieldId ? { ...field, label: newLabel } : field,
     );
     setFields(updatedFields);
   };
 
-  const handleLabelBlur = (fieldIndex: number) => {
-    const field = fields.find((f) => f.index === fieldIndex);
+  const handleLabelBlur = (fieldId: string) => {
+    const field = fields.find((f) => f.IOId === fieldId);
     if (field && scriptId && field.IOId && localDraftId) {
       store.dispatch(
         updateIODraftAction(
@@ -182,7 +177,7 @@ const ConfigurationInputsMode = () => {
             type="text"
             placeholder="Name"
             value={field.label}
-            onChange={(e) => handleLabelChange(field.index, e.target.value)}
+            onChange={(e) => handleLabelChange(field.IOId, e.target.value)}
             style={{
               flex: 1,
               height: "34px",
@@ -205,7 +200,7 @@ const ConfigurationInputsMode = () => {
             onBlur={(e) => {
               e.target.style.border = "2px solid transparent";
               e.target.style.color = "#D3D6E7";
-              handleLabelBlur(field.index);
+              handleLabelBlur(field.IOId);
             }}
           />
 
@@ -263,7 +258,7 @@ const ConfigurationInputsMode = () => {
 
           <SimpleMUIButton
             sx={{ width: "34px", height: "34px" }}
-            onClick={() => handleRemoveField(field.index)}
+            onClick={() => handleRemoveField(field.IOId)}
           >
             <CrossIcon />
           </SimpleMUIButton>

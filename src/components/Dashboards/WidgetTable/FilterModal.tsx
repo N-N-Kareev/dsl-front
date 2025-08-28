@@ -36,12 +36,12 @@ const FilterModal: React.FC<FilterModalProps> = ({
 }) => {
   const [inputValues, setInputValues] = useState<{ [key: string]: string }>({});
 
-  // useEffect(() => {
-  //   setInputValues((prevValues) => ({
-  //     ...prevValues,
-  //     [filterCompareType]: value,
-  //   }));
-  // }, [compareType, filterValue]);
+  useEffect(() => {
+    setInputValues((prevValues) => ({
+      ...prevValues,
+      [filterCompareType]: filterValue,
+    }));
+  }, [filterCompareType, filterValue]);
 
   const handleInputChange = (
     key: string,

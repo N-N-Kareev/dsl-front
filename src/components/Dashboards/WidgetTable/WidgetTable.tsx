@@ -227,8 +227,6 @@ const WidgetTable = ({
                         mapping.widgetTemplateMappingId ===
                         widgetTemplateMapping.sourceId,
                     );
-                    console.log("widgetTemplateMapping", widgetTemplateMapping);
-
                     return (
                       <Box key={i}>
                         {!filterWidgetMappings &&

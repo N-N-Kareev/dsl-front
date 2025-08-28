@@ -1,0 +1,32 @@
+"use client";
+
+import React from "react";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
+import { ScriptWizardSubHeader } from "@/src/components/AllSubHeaders/ScriptWizardSubHeader/ScriptWizardSubHeader";
+import { ComponentsSidebar } from "@/src/components/CreateFlowchartBlock/CreateBlockSidebar/CreateBlockSidebar";
+import { HTML5Backend } from "react-dnd-html5-backend";
+import { DndProvider } from "react-dnd";
+import ScriptWizardBlock from "./ScriptWizardBlock/ScriptWizardBlock";
+
+export default function ScriptWizardView() {
+  const scriptDraft = useSelector((state: State) => state.scriptDraft);
+
+  return (
+    <DndProvider backend={HTML5Backend}>
+      <div className="flex flex-row h-full shrink">
+        <div className="flex flex-col w-full shrink">
+          <ScriptWizardSubHeader
+            name={scriptDraft.name || ""}
+            create={false}
+            scriptDraftId={scriptDraft.draftId}
+          />
+          <ScriptWizardBlock />
+        </div>
+        <div className="flex flex-row h-full shrink">
+          <ComponentsSidebar />
+        </div>
+      </div>
+    </DndProvider>
+  );
+}
