@@ -12,9 +12,6 @@ export default function ScriptWizardBlock() {
     (state: State) => state.scriptBlockDraft,
   );
 
-  console.log("ScriptWizardBlock", scriptBlockDraft);
-  console.log("Components::", components);
-
   ////////////dev
   const typesOfAllComponents = components.map((comp) => comp.type);
   console.log("Types of all components:", typesOfAllComponents);
@@ -38,16 +35,6 @@ export default function ScriptWizardBlock() {
         <ConfigurationSectionsComponent
           configurationSections={scriptBlockDraft?.blockSections || null}
           scriptBlockDraftId={scriptBlockDraft?.draftId}
-          // onUpdateConfigurationSections={(updatedSections) =>
-          //   setBlockData((prev) =>
-          //     prev
-          //       ? {
-          //           ...prev,
-          //           blockSections: updatedSections,
-          //         }
-          //       : prev,
-          //   )
-          // }
         />
       </div>
     </div>

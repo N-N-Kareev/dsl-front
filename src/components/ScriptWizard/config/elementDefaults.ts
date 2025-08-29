@@ -128,8 +128,8 @@ const ELEMENT_DEFAULTS = {
     height: 1,
   },
   DATE: {
-    metadata: {},
-    value: { value: new Date().toISOString() },
+    metadata: { type: "DATE" },
+    value: {},
     width: 12,
     height: 1,
   },

@@ -5,12 +5,14 @@ import { store } from "@/src/store/store";
 export const updateElementTabDraftRequest = async (
   scriptBlockDraftId: string,
   elementId: string,
-  text: string,
-  name: string,
   x: number,
   y: number,
-  width: number,
-  height: number,
+  text?: string,
+  name?: string,
+  width?: number,
+  height?: number,
+  metadata?: Record<string, any>,
+  value?: Record<string, any>,
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem("accessToken");
@@ -30,9 +32,8 @@ export const updateElementTabDraftRequest = async (
           method: "PUT",
           headers,
           body: JSON.stringify({
-            metadata: {
-              text,
-            },
+            metadata: { ...metadata, text },
+            value,
             name,
             x,
             y,

@@ -86,7 +86,7 @@ export interface ValueMap {
   COLOR: { value: string };
   LOGIN: {};
   PROGRESS: { value: number };
-  DATE: { value: string };
+  DATE: {};
   LABEL: {};
   SELECT: { values: string[] };
   FILE: {};

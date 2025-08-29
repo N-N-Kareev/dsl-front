@@ -7,11 +7,23 @@ import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CloseIcon from "@mui/icons-material/Close";
 
-import { BlockSection } from "@/src/store/counter/scriptBlockDraftSlice";
+import {
+  BlockSection,
+  TabElement,
+} from "@/src/store/counter/scriptBlockDraftSlice";
 import { store } from "@/src/store/store";
 import { createElementDraftAction } from "@/src/store/actions/ScriptBlockDraft/CreateElementDraftAction";
-import { ComponentDragType, typeMap } from "../config/componentTypes";
+import {
+  ComponentDragType,
+  CreateElementDraftDTO,
+  typeMap,
+} from "../config/componentTypes";
 import { buildDefaultElementDraft } from "../config/elementDefaults";
+import { DraggableElement } from "../Element/Element";
+import { updateElementTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateElementTabDraftAction";
+import { it } from "node:test";
+import { ComponentConfig } from "@/app/(create-script-wizard)/data/elements";
+import { AnyGrapeComponent } from "@/src/store/slices/grapeComponents.clice";
 
 interface Props {
   section: BlockSection;
@@ -46,27 +58,50 @@ export const ConfigurationSection: React.FC<Props> = ({
 }) => {
   const [{ isOver }, drop] = useDrop({
     accept: "ELEMENT",
-    drop: (item: { type: ComponentDragType; id: string }) => {
-      const activeTab = section.tabs[ui.activeTabIndex];
-      if (!activeTab) return;
+    drop: (item: TabElement | AnyGrapeComponent, monitor) => {
+      const offset = monitor.getClientOffset();
+      if (!offset) return;
 
-      console.log("TYPE ELEMENT::", item.type);
+      const dropTarget = document.getElementById(`section-${section.draftId}`);
+      if (!dropTarget) return;
 
-      const mappedType = typeMap[item.type];
-      if (!mappedType) {
-        console.warn("Unknown component type:", item.type);
-        return;
+      const rect = dropTarget.getBoundingClientRect();
+      const x = offset.x - rect.left;
+      const y = offset.y - rect.top;
+
+      if (!("styleConfig" in item) && "draftId" in item) {
+        // существующий элемент — обновляем его позицию
+        store.dispatch(
+          updateElementTabDraftAction(
+            scriptBlockDraftId,
+            item.draftId,
+            x,
+            y,
+            undefined,
+            item.name,
+            item.width,
+            item.height,
+            item.metadata,
+            item.value,
+          ),
+        );
+      } else {
+        // новый элемент — создаём
+        const element = buildDefaultElementDraft(
+          typeMap[item.type as keyof typeof typeMap],
+          item.label || "No name",
+        );
+        element.x = x;
+        element.y = y;
+
+        store.dispatch(
+          createElementDraftAction({
+            scriptBlockDraftId,
+            tabId: section.tabs[ui.activeTabIndex].draftId,
+            element,
+          }),
+        );
       }
-
-      const element = buildDefaultElementDraft(mappedType, item.id);
-
-      const payload = {
-        scriptBlockDraftId,
-        tabId: activeTab.draftId,
-        element,
-      };
-
-      store.dispatch(createElementDraftAction(payload));
     },
     collect: (monitor) => ({
       isOver: monitor.isOver(),
@@ -120,7 +155,7 @@ export const ConfigurationSection: React.FC<Props> = ({
               })
             }
           >
-            {section.name || "Без имени"}
+            {section.name || "No name"}
           </span>
         )}
 
@@ -188,7 +223,7 @@ export const ConfigurationSection: React.FC<Props> = ({
                     })
                   }
                 >
-                  <span>{tab.name || "Без имени"}</span>
+                  <span>{tab.name || "No name"}</span>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -223,10 +258,33 @@ export const ConfigurationSection: React.FC<Props> = ({
               flexDirection: "column",
             }}
           >
-            <p>
-              Content for{" "}
-              <strong>{section.tabs[ui.activeTabIndex]?.name || "Tab"}</strong>
-            </p>
+            <div
+              id={`section-${section.draftId}`}
+              ref={(node) => {
+                if (node) drop(node);
+              }}
+              className="relative flex-grow overflow-auto"
+              style={{
+                minHeight: "200px",
+                border: "1px dashed #3D3AB8",
+                backgroundColor: isOver ? "#4444aa60" : "#3D3AB82B",
+              }}
+            >
+              {section.tabs[ui.activeTabIndex]?.elements.length ? (
+                section.tabs[ui.activeTabIndex]?.elements.map((el) => (
+                  <DraggableElement
+                    key={el.draftId}
+                    id={el.draftId}
+                    type={el.type as string}
+                    x={el.x || 20}
+                    y={el.y || 20}
+                    element={el as CreateElementDraftDTO}
+                  />
+                ))
+              ) : (
+                <p className="text-white/70">No content</p>
+              )}
+            </div>
 
             <div
               className="mt-4 flex justify-end"

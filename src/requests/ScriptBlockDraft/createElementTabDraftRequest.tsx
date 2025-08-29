@@ -1,5 +1,5 @@
+import { CreateElementDraftDTO } from "@/src/components/ScriptWizard/config/componentTypes";
 import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
-import { CreateElementDraftDTO } from "@/src/store/actions/ScriptBlockDraft/CreateElementDraftAction";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
 import { store } from "@/src/store/store";
 
