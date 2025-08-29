@@ -1,13 +1,13 @@
-import { ViewUpdate } from '@uiw/react-codemirror';
-import CodeMirror from '@uiw/react-codemirror';
-import { javascript } from '@codemirror/lang-javascript';
-import { jsCodeTheme } from './CustomThemes/CodeMirrorJsTheme';
+import { ViewUpdate } from "@uiw/react-codemirror";
+import CodeMirror from "@uiw/react-codemirror";
+import { javascript } from "@codemirror/lang-javascript";
+import { jsCodeTheme } from "./CustomThemes/CodeMirrorJsTheme";
 
 const CodeMirrorScriptComponent = ({
   setJsContent,
   jsContent,
   usingInSearchScripts,
-  readOnly
+  readOnly,
 }: {
   setJsContent:
     | React.Dispatch<React.SetStateAction<string>>
@@ -28,7 +28,7 @@ const CodeMirrorScriptComponent = ({
       theme={jsCodeTheme}
       onChange={onChangeJs}
       height={
-        usingInSearchScripts ? 'calc(100vh - 670px)' : 'calc(100vh - 405px)'
+        usingInSearchScripts ? "calc(100vh - 670px)" : "calc(100vh - 405px)"
       }
     />
   );

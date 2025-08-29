@@ -1,4 +1,4 @@
-import { ENodeType, INode } from '@/src/components';
+import { ENodeType, INode } from "@/src/components";
 
 export interface ITreeNode {
   id: string;
@@ -24,66 +24,117 @@ const sortNodesByName = (nodes: hasName[]) => {
   });
 };
 
+// export function buildTree(list: INode[]): ITreeNode {
+//   const clonedList = [...list];
+//   sortNodesByName(clonedList);
+//   const folders = clonedList.filter((node) => node.type === "FOLDER");
+//   const items = clonedList.filter((node) => node.type !== "FOLDER");
+
+//   const nodes = [...folders, ...items];
+
+//   const root: ITreeNode = {
+//     id: "root",
+//     name: "",
+//     type: ENodeType.FOLDER,
+//     isOpen: true,
+//     children: [],
+//   };
+
+//   let i = 0;
+
+//   while (nodes.length) {
+//     if (i >= nodes.length) {
+//       i = 0;
+//     }
+
+//     const node = nodes[i];
+
+//     if (node.path === "/") {
+//       root.children.push({
+//         type: node.type,
+//         id: node.id,
+//         name: node.name,
+//         isOpen: false,
+//         children: [],
+//       });
+//       sortChildren(root);
+
+//       removeFromList(nodes, node);
+//     } else {
+//       for (let parent of getAllNodesOf(root)) {
+//         const parentPath = getPathTo(root, parent.id) + parent.name + "/";
+
+//         if (node.path === parentPath) {
+//           parent.children.push({
+//             type: node.type,
+//             id: node.id,
+//             name: node.name,
+//             isOpen: false,
+//             children: [],
+//           });
+
+//           sortChildren(parent);
+
+//           removeFromList(nodes, node);
+
+//           break;
+//         }
+//       }
+//     }
+
+//     i++;
+//   }
+
+//   return root;
+// }
+
 export function buildTree(list: INode[]): ITreeNode {
   const clonedList = [...list];
   sortNodesByName(clonedList);
-  const folders = clonedList.filter((node) => node.type === 'FOLDER');
-  const items = clonedList.filter((node) => node.type !== 'FOLDER');
-
-  const nodes = [...folders, ...items];
 
   const root: ITreeNode = {
-    id: 'root',
-    name: '',
+    id: "root",
+    name: "",
     type: ENodeType.FOLDER,
     isOpen: true,
-    children: []
+    children: [],
   };
 
-  let i = 0;
+  const nodesMap = new Map<string, ITreeNode>();
+  nodesMap.set(root.id, root);
 
-  while (nodes.length) {
-    if (i >= nodes.length) {
-      i = 0;
-    }
-
-    const node = nodes[i];
-
-    if (node.path === '/') {
-      root.children.push({
-        type: node.type,
-        id: node.id,
-        name: node.name,
-        isOpen: false,
-        children: []
-      });
-      sortChildren(root);
-
-      removeFromList(nodes, node);
-    } else {
-      for (let parent of getAllNodesOf(root)) {
-        const parentPath = getPathTo(root, parent.id) + parent.name + '/';
-
-        if (node.path === parentPath) {
-          parent.children.push({
-            type: node.type,
-            id: node.id,
-            name: node.name,
-            isOpen: false,
-            children: []
-          });
-
-          sortChildren(parent);
-
-          removeFromList(nodes, node);
-
-          break;
-        }
-      }
-    }
-
-    i++;
+  for (const node of clonedList) {
+    nodesMap.set(node.id, {
+      id: node.id,
+      name: node.name,
+      type: node.type,
+      isOpen: false,
+      children: [],
+    });
   }
+
+  for (const node of clonedList) {
+    const treeNode = nodesMap.get(node.id)!;
+
+    if (node.path === "/") {
+      root.children.push(treeNode);
+    } else {
+      const parentPathParts = node.path.split("/").filter(Boolean);
+      const parentName = parentPathParts.pop()!;
+      const parentNode =
+        Array.from(nodesMap.values()).find(
+          (n) => n.name === parentName && n.type === ENodeType.FOLDER,
+        ) || root;
+
+      parentNode.children.push(treeNode);
+    }
+  }
+
+  const sortRecursively = (node: ITreeNode) => {
+    sortChildren(node);
+    node.children.forEach(sortRecursively);
+  };
+  sortRecursively(root);
 
   return root;
 }
@@ -95,7 +146,7 @@ export function removeFromList<T>(list: T[], item: T) {
 export const pathToNode = (
   root: ITreeNode,
   target: ITreeNode,
-  path: ITreeNode[] = []
+  path: ITreeNode[] = [],
 ): ITreeNode[] => {
   if (root.id === target.id) {
     return [...path, root];
@@ -129,7 +180,7 @@ export const getAllNodesOf = (node: ITreeNode): ITreeNode[] => {
 
 export const findNodeById = (
   root: ITreeNode,
-  id: string
+  id: string,
 ): ITreeNode | undefined => {
   if (root.id === id) {
     return root;
@@ -165,7 +216,7 @@ export const removeFromTree = (oldTree: ITreeNode, id: string) => {
 export const replaceNode = (
   tree: ITreeNode,
   id: string,
-  replacement: ITreeNode
+  replacement: ITreeNode,
 ): ITreeNode => {
   const newTree = structuredClone(tree);
   const parent = findParent(newTree, id);
@@ -178,7 +229,7 @@ export const replaceNode = (
 
 export const getPathTo = (root: ITreeNode, id: string): string => {
   const withoutSelf = pathToNode(root, findNodeById(root, id)!).slice(0, -1);
-  return [...withoutSelf.map((n) => n.name), ''].join('/');
+  return [...withoutSelf.map((n) => n.name), ""].join("/");
 };
 
 export const synchronizeTrees = (oldTree: ITreeNode, newTree: ITreeNode) => {

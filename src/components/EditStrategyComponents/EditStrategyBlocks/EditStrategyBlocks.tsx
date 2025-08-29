@@ -27,8 +27,6 @@ const EditStrategyBlocks = ({
     (state: State) => state.scriptBlockDraft,
   );
 
-  console.log("scriptBlockDraft", scriptBlockDraft);
-
   const io = scriptBlockDraft?.io ?? [];
   const inputs = io ? io.filter((item) => item.type === "INPUT") : [];
   const outputs = io ? io.filter((item) => item.type === "OUTPUT") : [];
