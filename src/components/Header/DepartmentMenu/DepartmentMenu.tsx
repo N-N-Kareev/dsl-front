@@ -61,6 +61,15 @@ const DepartmentMenu = ({
     }
   }, [departmentId, departments, path]);
 
+  useEffect(() => {
+    if (path === "/employee" || path === "/access_settings") {
+      if (!departmentId && departments) {
+        const id = departments[0]?.id;
+        router.push(`${path}?departmentId=${id}`);
+      }
+    }
+  }, [path, departmentId, departments]);
+
   const router = useRouter();
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
