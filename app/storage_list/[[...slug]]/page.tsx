@@ -1,7 +1,8 @@
 'use client';
 
+import { PureDashboardModal } from '@/src/components/Dashboards/Dashboard/PureDashboardForModal';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { MutableRefObject, useEffect, useRef, useState } from 'react';
+import React, { MutableRefObject, useEffect, useRef, useState } from 'react';
 
 function useListener<T extends keyof WindowEventMap>(
   event: T,
@@ -28,6 +29,10 @@ export default function StorageList(): JSX.Element {
     null
   ) as MutableRefObject<HTMLIFrameElement | null>;
 
+  const [isDashboardModalOpen, setIsDashboardModalOpen] =
+    useState<boolean>(false);
+  const [dashboardId, setDashboardId] = useState<string>('');
+
   const searchParamsRef = useRef(searchParams);
   searchParamsRef.current = searchParams;
 
@@ -43,6 +48,11 @@ export default function StorageList(): JSX.Element {
           targetOrigin: '*'
         }
       );
+    }
+    if (e.data?.openDashboardModal && e.data?.dashboardId) {
+      setDashboardId(e.data.dashboardId);
+      setIsDashboardModalOpen(true);
+      return;
     }
 
     const clearStateFromNextTrash = (state: any) => {
@@ -181,18 +191,29 @@ export default function StorageList(): JSX.Element {
   }, [pathname]);
 
   return (
-    <iframe
-      src='https://app.wizquant.com/storage'
-      // src='http://localhost:3000/storage'
-      allow='*'
-      height='100%'
-      width='100%'
-      ref={(r) => {
-        iframeRef.current = r;
-      }}
-      sandbox='allow-same-origin allow-scripts allow-popups allow-forms allow-top-navigation'
-    >
-      <span>not iframe</span>
-    </iframe>
+    <React.Fragment>
+      <iframe
+        src='https://app.wizquant.com/storage'
+        // src='http://localhost:3000/storage'
+        allow='*'
+        height='100%'
+        width='100%'
+        ref={(r) => {
+          iframeRef.current = r;
+        }}
+        sandbox='allow-same-origin allow-scripts allow-popups allow-forms allow-top-navigation'
+      >
+        <span>not iframe</span>
+      </iframe>
+
+      <PureDashboardModal
+        dashboardId={dashboardId}
+        isOpen={!!dashboardId && isDashboardModalOpen}
+        onClose={() => {
+          setIsDashboardModalOpen(false);
+          setDashboardId('');
+        }}
+      />
+    </React.Fragment>
   );
 }

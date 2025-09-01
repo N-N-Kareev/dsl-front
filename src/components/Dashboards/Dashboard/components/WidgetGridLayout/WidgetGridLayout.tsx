@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { Rnd } from "react-rnd";
-import { useAppDispatch } from "@/src/hooks/typedAsyncThunk";
+import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import {
   dashboardActions,
   DashboardWidget,
 } from "@/src/store/slices/dashboard.slice";
-import WidgetItem from "../WidgetItem/WidgetItem";
 import debounce from "lodash/debounce";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Rnd } from "react-rnd";
+import WidgetItem from "../WidgetItem/WidgetItem";
 
 type Props = {
   widgets: DashboardWidget[];
@@ -16,6 +16,7 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
   const dispatch = useAppDispatch();
   const [localWidgets, setLocalWidgets] = useState<DashboardWidget[]>([]);
   const lastMovedSet = useRef<Set<string>>(new Set());
+  const { isFullscreenMode } = useAppSelector((state) => state.common);
 
   useEffect(() => {
     setLocalWidgets(widgets.map((w) => ({ ...w })));
@@ -45,7 +46,11 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
     if (moved.has(widget.id)) return true;
     if (depth > maxDepth) return false;
 
-    const newPos = { ...widget, x: widget.x + dx, y: widget.y + dy };
+    const newPos = {
+      ...widget,
+      x: widget.x + dx,
+      y: widget.y + dy,
+    };
 
     const collisions = Object.values(widgetsMap).filter(
       (w) => w.id !== widget.id && isColliding(newPos, w),
@@ -149,19 +154,37 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
     x: number,
     y: number,
   ) => {
-    const updated = { ...widget, w, h, x, y };
+    const updated = {
+      ...widget,
+      w,
+      h,
+      x,
+      y,
+    };
     dispatch(dashboardActions.updateWidget(updated));
   };
 
-  console.log("localWidgets", localWidgets);
+  // console.log("localWidgets", localWidgets);
 
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%" }}>
+    <div
+      style={{
+        position: "relative",
+        width: "100%",
+        height: "100%",
+      }}
+    >
       {localWidgets.map((widget) => (
         <Rnd
           key={widget.id}
-          size={{ width: widget.w, height: widget.h }}
-          position={{ x: widget.x, y: widget.y }}
+          size={{
+            width: widget.w,
+            height: widget.h,
+          }}
+          position={{
+            x: widget.x,
+            y: widget.y,
+          }}
           onDrag={(e, d) => handleDrag(widget, d.x, d.y)}
           onDragStop={handleDragStop}
           onResizeStop={(e, dir, ref, delta, position) => {
@@ -170,16 +193,21 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
             handleResizeStop(widget, width, height, position.x, position.y);
           }}
           bounds="parent"
-          enableResizing={{
-            top: true,
-            right: true,
-            bottom: true,
-            left: true,
-            topRight: true,
-            bottomRight: true,
-            bottomLeft: true,
-            topLeft: true,
-          }}
+          disableDragging={isFullscreenMode}
+          enableResizing={
+            isFullscreenMode
+              ? false
+              : {
+                  top: true,
+                  right: true,
+                  bottom: true,
+                  left: true,
+                  topRight: true,
+                  bottomRight: true,
+                  bottomLeft: true,
+                  topLeft: true,
+                }
+          }
         >
           <WidgetItem widget={widget} />
         </Rnd>

@@ -1,26 +1,26 @@
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import ComponentsModal from "@/src/components/AllModals/ComponentsModal/ComponentsModal";
+import RectLoading from "@/src/components/Dashboards/Dashboard/components/Rect/RectLoading";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { IStorageTemp } from "@/src/models/IStorage";
+import { IWidgetTemplate } from "@/src/models/IWidgetTemplate";
+import { createWidgetDraftRequest } from "@/src/requests/Mapping/createWidgetDraftRequest";
+import { getMappingsWidget } from "@/src/requests/Mapping/getMappingsWidget";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { storagesAPI } from "@/src/store/api/storagesAPI";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { appActions } from "@/src/store/slices/app.slice";
 import { dashboardActions } from "@/src/store/slices/dashboard.slice";
-// import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
-import RectLoading from "../Rect/RectLoading";
-import { Menu } from "@mui/material";
+import { store } from "@/src/store/store";
 import { OptionsMenuItem } from "@/src/styles/muiEditorStyles";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import ManualBlockCanvas from "../ManualBlockCanvas/ManualBlockCanvas";
-import { createWidgetDraftRequest } from "@/src/requests/Mapping/createWidgetDraftRequest";
-import { appActions } from "@/src/store/slices/app.slice";
-import ComponentsModal from "@/src/components/AllModals/ComponentsModal/ComponentsModal";
-import { useCounter } from "usehooks-ts";
-import { getMappingsWidget } from "@/src/requests/Mapping/getMappingsWidget";
-import { storagesAPI } from "@/src/store/api/storagesAPI";
+import { Menu } from "@mui/material";
 import { useParams, useSearchParams } from "next/navigation";
-import { IWidgetTemplate } from "@/src/models/IWidgetTemplate";
-import { IStorageTemp } from "@/src/models/IStorage";
-import { store } from "@/src/store/store";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCounter } from "usehooks-ts";
+import ManualBlockCanvas from "../ManualBlockCanvas/ManualBlockCanvas";
+// import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
 import { WidgetGridLayout } from "../WidgetGridLayout/WidgetGridLayout";
-import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
-import { SnackType } from "@/src/store/counter/snackBarSlice";
 
 function generateUniqueName(
   baseName: string,
@@ -45,9 +45,6 @@ function generateUniqueName(
 interface ICanvasGridProps {
   width: number;
   height: number;
-  onStorage(): void;
-  onDashboard(): void;
-  onWidget(): void;
   create?: boolean;
   activeEl: any | null;
   setActiveEl: React.Dispatch<React.SetStateAction<any | null>>;
@@ -56,6 +53,12 @@ interface ICanvasGridProps {
   setSwitchDashboard: React.Dispatch<React.SetStateAction<any>>;
   setShowPopup: React.Dispatch<React.SetStateAction<any>>;
   setDashboardRect: React.Dispatch<React.SetStateAction<DOMRect | null>>;
+
+  onStorage(): void;
+
+  onDashboard(): void;
+
+  onWidget(): void;
 }
 
 export interface IWidgetTemplateFull extends IWidgetTemplate {
@@ -131,7 +134,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (dashboardId !== tempDashboard?.sourceId) {
+    if (dashboardId !== tempDashboard?.sourceId && create) {
       dispatch(dashboardActions.clearWidgets());
     }
   }, [dashboardId]);
