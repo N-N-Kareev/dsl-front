@@ -129,20 +129,10 @@ const WidgetTable = ({
 
   const filteredWidgets = targetWidget ? [targetWidget] : [];
 
-  console.log("widgetTemplateMappings", widgetTemplateMappings);
-
-  console.log("widgetMappings?.mappings", widgetMappings?.mappings);
-
   useEffect(() => {
     const container = document.querySelector(".widget-table-container");
     if (container) {
       const rect = container.getBoundingClientRect();
-      console.log("WidgetTable container dimensions:", {
-        width: rect.width,
-        height: rect.height,
-        left: rect.left,
-        top: rect.top,
-      });
     }
   }, [filteredWidgets, isOpenAxis, isOpenWidgetTemplateMapping]);
 
@@ -306,10 +296,11 @@ const WidgetTable = ({
                               alignItems: "center",
                               justifyContent: "space-between",
                               width: "100%",
-                              backgroundColor:
-                                widgetTemplateMapping.twoWayBinding
-                                  ? "rgba(250, 0, 14, 1)"
-                                  : "rgba(61, 58, 184, 1)",
+                              // backgroundColor:
+                              //   widgetTemplateMapping.twoWayBinding
+                              //     ? "rgba(250, 0, 14, 1)"
+                              //     : "rgba(61, 58, 184, 1)",
+                              backgroundColor: "rgba(61, 58, 184, 1)",
                               paddingLeft: "19px",
                               paddingRight: "11px",
                             }}
@@ -366,75 +357,70 @@ const WidgetTable = ({
                                 </LightBlueIconButton>
                               </Box>
                             )}
-                            {!widgetTemplateMapping.twoWayBinding && (
-                              <Box
-                                sx={{
-                                  display: "flex",
-                                  gap: "13px",
+                            {/* {!widgetTemplateMapping.twoWayBinding && ( */}
+                            <Box
+                              sx={{
+                                display: "flex",
+                                gap: "13px",
+                              }}
+                            >
+                              <LightBlueIconButton
+                                sx={{ width: "30px", height: "30px" }}
+                                onClick={(event) => {
+                                  setWidgetDraftId(filteredWidget.sourceId);
+                                  setAnchorEl(event.currentTarget);
+                                  setOpenModal(widgetTemplateMapping.draftId);
+                                  setStorageId(filterWidgetMappings?.storageId);
+                                  setDatabaseId(
+                                    filterWidgetMappings?.databaseId,
+                                  );
+                                  setTableName(filterWidgetMappings?.tableName);
+                                  setColumnName(
+                                    filterWidgetMappings?.columnName,
+                                  );
                                 }}
                               >
-                                <LightBlueIconButton
-                                  sx={{ width: "30px", height: "30px" }}
-                                  onClick={(event) => {
-                                    setWidgetDraftId(filteredWidget.sourceId);
-                                    setAnchorEl(event.currentTarget);
-                                    setOpenModal(widgetTemplateMapping.draftId);
-                                    setStorageId(
-                                      filterWidgetMappings?.storageId,
-                                    );
-                                    setDatabaseId(
-                                      filterWidgetMappings?.databaseId,
-                                    );
-                                    setTableName(
-                                      filterWidgetMappings?.tableName,
-                                    );
-                                    setColumnName(
-                                      filterWidgetMappings?.columnName,
-                                    );
-                                  }}
+                                <TypographyMontserrat500
+                                  sx={{ color: "white", fontSize: "16px" }}
                                 >
-                                  <TypographyMontserrat500
-                                    sx={{ color: "white", fontSize: "16px" }}
-                                  >
-                                    ...
-                                  </TypographyMontserrat500>
-                                </LightBlueIconButton>
-                                <button
-                                  onClick={() => {
-                                    if (
-                                      isOpenWidgetTemplateMapping.find(
+                                  ...
+                                </TypographyMontserrat500>
+                              </LightBlueIconButton>
+                              <button
+                                onClick={() => {
+                                  if (
+                                    isOpenWidgetTemplateMapping.find(
+                                      (itm) =>
+                                        itm === widgetTemplateMapping.draftId,
+                                    )
+                                  ) {
+                                    setIsOpenWidgetTemplateMapping((prev) => [
+                                      ...prev.filter(
                                         (itm) =>
-                                          itm === widgetTemplateMapping.draftId,
-                                      )
-                                    ) {
-                                      setIsOpenWidgetTemplateMapping((prev) => [
-                                        ...prev.filter(
-                                          (itm) =>
-                                            itm !==
-                                            widgetTemplateMapping.draftId,
-                                        ),
-                                      ]);
-                                    } else {
-                                      setIsOpenWidgetTemplateMapping((prev) => [
-                                        ...prev,
-                                        widgetTemplateMapping.draftId,
-                                      ]);
-                                    }
-                                  }}
-                                  className={classNames({
-                                    "-rotate-90": isOpenAxis.find(
-                                      (itm) => itm !== filteredWidget.id,
-                                    ),
-                                  })}
-                                >
-                                  <ShevronDownIcon
-                                    width={24}
-                                    height={24}
-                                    color="white"
-                                  />
-                                </button>
-                              </Box>
-                            )}
+                                          itm !== widgetTemplateMapping.draftId,
+                                      ),
+                                    ]);
+                                  } else {
+                                    setIsOpenWidgetTemplateMapping((prev) => [
+                                      ...prev,
+                                      widgetTemplateMapping.draftId,
+                                    ]);
+                                  }
+                                }}
+                                className={classNames({
+                                  "-rotate-90": isOpenAxis.find(
+                                    (itm) => itm !== filteredWidget.id,
+                                  ),
+                                })}
+                              >
+                                <ShevronDownIcon
+                                  width={24}
+                                  height={24}
+                                  color="white"
+                                />
+                              </button>
+                            </Box>
+                            {/* )} */}
                           </Box>
                         </Box>
                         {isOpenWidgetTemplateMapping.find(
