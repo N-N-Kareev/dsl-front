@@ -94,6 +94,7 @@ export interface ValueMap {
 }
 
 export interface ElementDraft<T extends ComponentType> {
+  draftId: string;
   type: T;
   metadata: MetadataMap[T];
   value: ValueMap[T];

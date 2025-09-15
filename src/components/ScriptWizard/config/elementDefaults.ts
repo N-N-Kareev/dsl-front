@@ -5,7 +5,7 @@ import {
   ElementDraft,
 } from "./componentTypes";
 
-const ELEMENT_DEFAULTS = {
+export const ELEMENT_DEFAULTS = {
   SELECT_MENU: {
     metadata: {
       // items: ["Option 1"],

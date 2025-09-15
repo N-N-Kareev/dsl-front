@@ -12,10 +12,6 @@ export default function ScriptWizardBlock() {
     (state: State) => state.scriptBlockDraft,
   );
 
-  ////////////dev
-  const typesOfAllComponents = components.map((comp) => comp.type);
-  console.log("Types of all components:", typesOfAllComponents);
-
   const [blockData, setBlockData] = useState<ScriptBlockDraft | null>(
     scriptBlockDraft,
   );

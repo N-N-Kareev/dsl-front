@@ -2,28 +2,14 @@
 
 import React from "react";
 import classNames from "classnames";
-import { useDrop } from "react-dnd";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CloseIcon from "@mui/icons-material/Close";
 
-import {
-  BlockSection,
-  TabElement,
-} from "@/src/store/counter/scriptBlockDraftSlice";
-import { store } from "@/src/store/store";
-import { createElementDraftAction } from "@/src/store/actions/ScriptBlockDraft/CreateElementDraftAction";
-import {
-  ComponentDragType,
-  CreateElementDraftDTO,
-  typeMap,
-} from "../config/componentTypes";
-import { buildDefaultElementDraft } from "../config/elementDefaults";
-import { DraggableElement } from "../Element/Element";
-import { updateElementTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateElementTabDraftAction";
-import { it } from "node:test";
-import { ComponentConfig } from "@/app/(create-script-wizard)/data/elements";
-import { AnyGrapeComponent } from "@/src/store/slices/grapeComponents.clice";
+import "grapesjs/dist/css/grapes.min.css";
+
+import { BlockSection } from "@/src/store/counter/scriptBlockDraftSlice";
+import { TabEditor } from "../TabEditor/TabEditor";
 
 interface Props {
   section: BlockSection;
@@ -56,68 +42,12 @@ export const ConfigurationSection: React.FC<Props> = ({
   deleteTab,
   addTab,
 }) => {
-  const [{ isOver }, drop] = useDrop({
-    accept: "ELEMENT",
-    drop: (item: TabElement | AnyGrapeComponent, monitor) => {
-      const offset = monitor.getClientOffset();
-      if (!offset) return;
-
-      const dropTarget = document.getElementById(`section-${section.draftId}`);
-      if (!dropTarget) return;
-
-      const rect = dropTarget.getBoundingClientRect();
-      const x = offset.x - rect.left;
-      const y = offset.y - rect.top;
-
-      if (!("styleConfig" in item) && "draftId" in item) {
-        // существующий элемент — обновляем его позицию
-        store.dispatch(
-          updateElementTabDraftAction(
-            scriptBlockDraftId,
-            item.draftId,
-            x,
-            y,
-            undefined,
-            item.name,
-            item.width,
-            item.height,
-            item.metadata,
-            item.value,
-          ),
-        );
-      } else {
-        // новый элемент — создаём
-        const element = buildDefaultElementDraft(
-          typeMap[item.type as keyof typeof typeMap],
-          item.label || "No name",
-        );
-        element.x = x;
-        element.y = y;
-
-        store.dispatch(
-          createElementDraftAction({
-            scriptBlockDraftId,
-            tabId: section.tabs[ui.activeTabIndex].draftId,
-            element,
-          }),
-        );
-      }
-    },
-    collect: (monitor) => ({
-      isOver: monitor.isOver(),
-    }),
-  });
-
   return (
     <div
-      ref={(node) => {
-        drop(node);
-      }}
       key={section.draftId}
       className="flex mt-5 flex-col border"
       style={{
         borderColor: "#3D3AB8",
-        backgroundColor: isOver ? "#4444aa60" : "#3D3AB82B",
       }}
     >
       <div
@@ -250,42 +180,20 @@ export const ConfigurationSection: React.FC<Props> = ({
               resize: "vertical",
               borderColor: "#3D3AB8",
               borderTopWidth: "1px",
-              backgroundColor: "#3D3AB82B",
-              minHeight: "100px",
-              maxHeight: "70vh",
+              backgroundColor: "#f2f2f82b",
+              // minHeight: "100px",
+              // maxHeight: "60vh",
               position: "relative",
               display: "flex",
               flexDirection: "column",
+              padding: "0px",
             }}
           >
-            <div
-              id={`section-${section.draftId}`}
-              ref={(node) => {
-                if (node) drop(node);
-              }}
-              className="relative flex-grow overflow-auto"
-              style={{
-                minHeight: "200px",
-                border: "1px dashed #3D3AB8",
-                backgroundColor: isOver ? "#4444aa60" : "#3D3AB82B",
-              }}
-            >
-              {section.tabs[ui.activeTabIndex]?.elements.length ? (
-                section.tabs[ui.activeTabIndex]?.elements.map((el) => (
-                  <DraggableElement
-                    key={el.draftId}
-                    id={el.draftId}
-                    type={el.type as string}
-                    x={el.x || 20}
-                    y={el.y || 20}
-                    element={el as CreateElementDraftDTO}
-                  />
-                ))
-              ) : (
-                <p className="text-white/70">No content</p>
-              )}
-            </div>
-
+            <TabEditor
+              sectionId={section.draftId}
+              scriptBlockDraftId={scriptBlockDraftId}
+              tabId={section.tabs[ui.activeTabIndex]?.draftId}
+            />
             <div
               className="mt-4 flex justify-end"
               style={{
@@ -297,7 +205,7 @@ export const ConfigurationSection: React.FC<Props> = ({
               <button
                 className="w-8 h-8 flex items-center justify-center text-white bg-[#4170FF] rounded hover:opacity-90"
                 title="Remove section"
-                style={{ backgroundColor: "#563dff" }}
+                style={{ backgroundColor: "#563dff", zIndex: 10 }}
                 onClick={() => deleteSection(section.draftId)}
               >
                 <CloseIcon className="text-white" fontSize="small" />
