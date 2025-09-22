@@ -2,14 +2,14 @@
 
 import React from "react";
 import classNames from "classnames";
-import { useDrop } from "react-dnd";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CloseIcon from "@mui/icons-material/Close";
 
+import "grapesjs/dist/css/grapes.min.css";
+
 import { BlockSection } from "@/src/store/counter/scriptBlockDraftSlice";
-import { store } from "@/src/store/store";
-import { createElementDraftAction } from "@/src/store/actions/ScriptBlockDraft/CreateElementDraftAction";
+import { TabEditor } from "../TabEditor/TabEditor";
 
 interface Props {
   section: BlockSection;
@@ -42,64 +42,12 @@ export const ConfigurationSection: React.FC<Props> = ({
   deleteTab,
   addTab,
 }) => {
-  const [{ isOver }, drop] = useDrop({
-    accept: "ELEMENT",
-    drop: (item: any) => {
-      const activeTab = section.tabs[ui.activeTabIndex];
-      if (!activeTab) return;
-
-      const typeMap: Record<string, string> = {
-        text: "TEXT",
-        label: "LABEL",
-        color: "COLOR",
-        select: "SELECT",
-        number: "NUMBER",
-        range: "RANGE",
-        checkbox: "CHECKBOX",
-        toggle: "TOGGLE",
-        file: "FILE",
-      };
-
-      const mappedType = typeMap[item.type];
-      if (!mappedType) {
-        console.warn("Unknown component type:", item.type);
-        return;
-      }
-
-      console.log("!!!scriptBlockDraftId", scriptBlockDraftId);
-
-      const payload = {
-        scriptBlockDraftId,
-        tabId: activeTab.draftId,
-        element: {
-          type: mappedType,
-          metadata: {},
-          name: item.id,
-          x: 0,
-          y: 0,
-          width: 12,
-          height: 1,
-          value: {},
-        },
-      };
-
-      store.dispatch(createElementDraftAction(payload));
-    },
-    collect: (monitor) => ({
-      isOver: monitor.isOver(),
-    }),
-  });
-
   return (
     <div
-      ref={(node) => {
-        drop(node);
-      }}
       key={section.draftId}
       className="flex mt-5 flex-col border"
       style={{
         borderColor: "#3D3AB8",
-        backgroundColor: isOver ? "#4444aa60" : "#3D3AB82B",
       }}
     >
       <div
@@ -137,7 +85,7 @@ export const ConfigurationSection: React.FC<Props> = ({
               })
             }
           >
-            {section.name || "Без имени"}
+            {section.name || "No name"}
           </span>
         )}
 
@@ -205,7 +153,7 @@ export const ConfigurationSection: React.FC<Props> = ({
                     })
                   }
                 >
-                  <span>{tab.name || "Без имени"}</span>
+                  <span>{tab.name || "No name"}</span>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -232,19 +180,20 @@ export const ConfigurationSection: React.FC<Props> = ({
               resize: "vertical",
               borderColor: "#3D3AB8",
               borderTopWidth: "1px",
-              backgroundColor: "#3D3AB82B",
-              minHeight: "100px",
-              maxHeight: "70vh",
+              backgroundColor: "#f2f2f82b",
+              // minHeight: "100px",
+              // maxHeight: "60vh",
               position: "relative",
               display: "flex",
               flexDirection: "column",
+              padding: "0px",
             }}
           >
-            <p>
-              Content for{" "}
-              <strong>{section.tabs[ui.activeTabIndex]?.name || "Tab"}</strong>
-            </p>
-
+            <TabEditor
+              sectionId={section.draftId}
+              scriptBlockDraftId={scriptBlockDraftId}
+              tabId={section.tabs[ui.activeTabIndex]?.draftId}
+            />
             <div
               className="mt-4 flex justify-end"
               style={{
@@ -256,7 +205,7 @@ export const ConfigurationSection: React.FC<Props> = ({
               <button
                 className="w-8 h-8 flex items-center justify-center text-white bg-[#4170FF] rounded hover:opacity-90"
                 title="Remove section"
-                style={{ backgroundColor: "#563dff" }}
+                style={{ backgroundColor: "#563dff", zIndex: 10 }}
                 onClick={() => deleteSection(section.draftId)}
               >
                 <CloseIcon className="text-white" fontSize="small" />

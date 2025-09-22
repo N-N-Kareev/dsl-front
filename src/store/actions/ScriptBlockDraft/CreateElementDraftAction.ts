@@ -1,27 +1,8 @@
 import { AppDispatch } from "@/src/store/store";
 import { getScriptBlockDraftAction } from "./getScriptBlockDraftAction";
 import { createElementTabDraftRequest } from "@/src/requests/ScriptBlockDraft/createElementTabDraftRequest";
+import { CreateElementDraftDTO } from "@/src/components/ScriptWizard/config/componentTypes";
 
-export interface CreateElementDraftDTO {
-  type:
-    | "LABEL"
-    | "TEXT"
-    | "COLOR"
-    | "SELECT"
-    | "NUMBER"
-    | "RANGE"
-    | "CHECKBOX"
-    | "TOGGLE"
-    | "FILE"
-    | unknown;
-  metadata: Record<string, any>;
-  name: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  value: any;
-}
 export interface CreateElementPayload {
   scriptBlockDraftId: string;
   tabId: string;
@@ -31,6 +12,7 @@ export interface CreateElementPayload {
 export const createElementDraftAction =
   ({ scriptBlockDraftId, tabId, element }: CreateElementPayload) =>
   async (dispatch: AppDispatch) => {
+    console.log("ELEMENT createElementDraftAction", element);
     try {
       const data = await createElementTabDraftRequest(
         element,

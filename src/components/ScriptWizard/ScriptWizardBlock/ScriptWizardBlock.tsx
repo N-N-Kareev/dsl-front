@@ -5,13 +5,12 @@ import { ConfigurationSectionsComponent } from "../ScriptConfigComponent/ScriptC
 import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import { ScriptBlockDraft } from "@/src/store/counter/scriptBlockDraftSlice";
+import { components } from "@/app/(create-script-wizard)/data/elements";
 
 export default function ScriptWizardBlock() {
   const scriptBlockDraft = useSelector(
     (state: State) => state.scriptBlockDraft,
   );
-
-  console.log("ScriptWizardBlock", scriptBlockDraft);
 
   const [blockData, setBlockData] = useState<ScriptBlockDraft | null>(
     scriptBlockDraft,
@@ -32,16 +31,6 @@ export default function ScriptWizardBlock() {
         <ConfigurationSectionsComponent
           configurationSections={scriptBlockDraft?.blockSections || null}
           scriptBlockDraftId={scriptBlockDraft?.draftId}
-          // onUpdateConfigurationSections={(updatedSections) =>
-          //   setBlockData((prev) =>
-          //     prev
-          //       ? {
-          //           ...prev,
-          //           blockSections: updatedSections,
-          //         }
-          //       : prev,
-          //   )
-          // }
         />
       </div>
     </div>

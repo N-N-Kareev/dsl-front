@@ -91,10 +91,10 @@ export const CreateFlowchartBlockView = ({
           updateElementTabDraftAction(
             scriptBlockDraft.draftId,
             el.draftId,
+            el.y,
+            el.x,
             el.metadata.text,
             el.name,
-            el.x,
-            el.y,
             el.width,
             el.height,
           ),

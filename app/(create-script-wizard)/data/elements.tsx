@@ -3812,6 +3812,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             class: 'mui-number-input',
             'data-component-id': 'number-input'
           },
+          draggable: false,
           droppable: false,
           editable: true,
           selectable: true
@@ -3822,6 +3823,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             class: 'mui-number-arrow mui-number-arrow-up',
             type: 'button'
           },
+          draggable: false,
           content: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.5 7L6 4.5L3.5 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
         },
         {
@@ -3830,6 +3832,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             class: 'mui-number-arrow mui-number-arrow-down',
             type: 'button'
           },
+          draggable: false,
           content: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 5L6 7.5L8.5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
         }
       ]
