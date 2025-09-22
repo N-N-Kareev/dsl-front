@@ -7,10 +7,7 @@ import {
 
 export const ELEMENT_DEFAULTS = {
   SELECT_MENU: {
-    metadata: {
-      // items: ["Option 1"],
-      // multiple: false
-    },
+    metadata: {},
     value: { values: [] },
     width: 12,
     height: 1,
@@ -71,8 +68,6 @@ export const ELEMENT_DEFAULTS = {
   },
   LINK: {
     metadata: {
-      // url: "https://example.com",
-      // text: "Link",
       target: "BLANK",
     },
     value: {},
@@ -153,8 +148,6 @@ export const ELEMENT_DEFAULTS = {
   },
   COUNTER: {
     metadata: {
-      // min: 0,
-      // max: 100,
       step: 1,
     },
     value: { value: 0 },

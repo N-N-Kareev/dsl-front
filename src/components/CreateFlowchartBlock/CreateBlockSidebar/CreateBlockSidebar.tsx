@@ -29,8 +29,6 @@ export const ComponentsSidebar = () => {
     (state: RooteState) => state.grapeComponents.components,
   );
 
-  console.log("Компоненты из стора:", componentsArr);
-
   useEffect(() => {
     dispatch(setGrapeComponents(components));
   }, [components, dispatch]);

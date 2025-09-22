@@ -77,7 +77,6 @@ export function ElementsMetaValueSidebar() {
         <div
           key={key}
           className="p-2 rounded hover:bg-gray-600 flex flex-col gap-2"
-          // style={{ backgroundColor: "#191e26" }}
         >
           <TypographyMontserrat400 fontSize="14px">
             {key}

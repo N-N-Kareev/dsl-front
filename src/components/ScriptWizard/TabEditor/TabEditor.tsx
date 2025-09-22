@@ -45,7 +45,6 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   const [{ isOver }, drop] = useDrop({
     accept: "ELEMENT",
     drop: (item: TabElement | AnyGrapeComponent, monitor) => {
-      console.log(item);
       const offset = monitor.getClientOffset();
       if (!offset) return;
 
@@ -120,7 +119,6 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       storageManager: false,
       panels: { defaults: [] },
       styleManager: { sectors: [] },
-      // blockManager: { appendTo: false },
       selectorManager: { componentFirst: true },
       dragMode: "absolute",
     });
@@ -232,12 +230,9 @@ export const TabEditor: React.FC<TabEditorProps> = ({
     editor.on("component:remove", (component) => {
       if (syncingRef.current) return;
 
-      console.log("Удаляем элемент:", component);
-
       const draftId = component.getAttributes()["data-draft-id"];
       if (!draftId) return;
 
-      console.log("Удаляем элемент:", draftId);
       store.dispatch(deleteElementTabDraftAction(scriptBlockDraftId, draftId));
     });
 
@@ -290,7 +285,6 @@ export const TabEditor: React.FC<TabEditorProps> = ({
         .set("script", gjsComponentConfig.script);
 
       if (gjsComponentConfig.styles) {
-        console.log("gjsComponentConfig.styles", gjsComponentConfig.styles);
         editor.addStyle(gjsComponentConfig.styles);
       }
     });

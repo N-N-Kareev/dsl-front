@@ -28,7 +28,6 @@ export default function ScriptWizardView() {
           <ScriptWizardBlock />
         </div>
         <div className="flex flex-row h-full shrink">
-          {/* <ComponentsSidebar /> */}
           {selectedElementId ? (
             <ElementsMetaValueSidebar />
           ) : (

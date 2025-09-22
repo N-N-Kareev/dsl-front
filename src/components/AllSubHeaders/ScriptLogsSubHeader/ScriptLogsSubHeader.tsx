@@ -67,8 +67,6 @@ const ScriptLogsSubHeader = ({
     label: string;
   }>();
 
-  console.log("prop status header:", scriptData.containerStatus);
-
   const handleInstanceChange = (option: { value: string; label: string }) => {
     if (!option) return;
     setSelectedInstance(option.value);
