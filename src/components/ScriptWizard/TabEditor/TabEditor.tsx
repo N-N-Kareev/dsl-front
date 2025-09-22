@@ -14,6 +14,7 @@ import { TabElement } from "@/src/store/counter/scriptBlockDraftSlice";
 import { State } from "@/src/store/initialState";
 import { useSelector } from "react-redux";
 import { deleteElementTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteElementTabDraftAction";
+import { selectElement } from "@/src/store/slices/selectedElementSlice";
 
 interface TabEditorProps {
   sectionId: string;
@@ -238,6 +239,17 @@ export const TabEditor: React.FC<TabEditorProps> = ({
 
       console.log("Удаляем элемент:", draftId);
       store.dispatch(deleteElementTabDraftAction(scriptBlockDraftId, draftId));
+    });
+
+    editor.on("component:selected", (cmp) => {
+      const draftId = cmp.getAttributes()["data-draft-id"];
+      if (draftId) {
+        store.dispatch(selectElement(draftId));
+      }
+    });
+
+    editor.on("component:deselected", () => {
+      store.dispatch(selectElement(null));
     });
   }, []);
 
