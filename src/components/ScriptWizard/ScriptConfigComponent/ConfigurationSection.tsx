@@ -21,6 +21,7 @@ interface Props {
   deleteSection: (sectionId: string) => void;
   deleteTab: (sectionId: string, tabId: string) => void;
   addTab: (sectionId: string) => void;
+  type: "BLOCK" | "CONFIGURATION";
 }
 
 export interface SectionUIState {
@@ -41,6 +42,7 @@ export const ConfigurationSection: React.FC<Props> = ({
   deleteSection,
   deleteTab,
   addTab,
+  type,
 }) => {
   return (
     <div
@@ -193,6 +195,7 @@ export const ConfigurationSection: React.FC<Props> = ({
               sectionId={section.draftId}
               scriptBlockDraftId={scriptBlockDraftId}
               tabId={section.tabs[ui.activeTabIndex]?.draftId}
+              type={type}
             />
             <div
               className="mt-4 flex justify-end"

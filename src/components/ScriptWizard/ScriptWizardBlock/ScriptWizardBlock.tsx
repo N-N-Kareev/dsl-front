@@ -29,8 +29,10 @@ export default function ScriptWizardBlock() {
     <div className="flex w-full">
       <div style={{ height: "100vw" }}>
         <ConfigurationSectionsComponent
-          configurationSections={scriptBlockDraft?.blockSections || null}
+          sections={scriptBlockDraft?.blockSections || null}
           scriptBlockDraftId={scriptBlockDraft?.draftId}
+          mode="CENTER"
+          type="BLOCK"
         />
       </div>
     </div>

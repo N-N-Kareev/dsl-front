@@ -28,8 +28,10 @@ interface TabDTO {
 
 interface ConfigurationSectionsSidebarProps {
   scriptBlockDraftId?: string | null;
-  configurationSections: BlockSection[] | null;
-  // onUpdateConfigurationSections: (updated: BlockSection[]) => void;/
+  sections: BlockSection[] | null;
+  mode: "CENTER" | "RIGHT";
+  onClose?: () => void;
+  type: "BLOCK" | "CONFIGURATION";
 }
 
 interface SectionUIState {
@@ -42,19 +44,15 @@ interface SectionUIState {
 
 export const ConfigurationSectionsComponent: React.FC<
   ConfigurationSectionsSidebarProps
-> = ({
-  scriptBlockDraftId,
-  configurationSections,
-  // onUpdateConfigurationSections,
-}) => {
+> = ({ scriptBlockDraftId, sections, mode, onClose, type }) => {
   const [sectionUIStates, setSectionUIStates] = useState<
     Record<string, SectionUIState>
   >({});
 
   useEffect(() => {
-    if (!configurationSections) return;
+    if (!sections) return;
     const initialUI: Record<string, SectionUIState> = {};
-    configurationSections.forEach((section) => {
+    sections.forEach((section) => {
       initialUI[section.draftId] = {
         isExpanded: true,
         activeTabIndex: 0,
@@ -63,8 +61,11 @@ export const ConfigurationSectionsComponent: React.FC<
         editingTabValue: "",
       };
     });
+
     setSectionUIStates(initialUI);
-  }, [configurationSections]);
+  }, [sections]);
+
+  const isSidebar = mode === "RIGHT";
 
   const updateUI = (id: string, updates: Partial<SectionUIState>) => {
     setSectionUIStates((prev) => ({
@@ -76,7 +77,14 @@ export const ConfigurationSectionsComponent: React.FC<
   const addSection = () => {
     if (!scriptBlockDraftId) return;
     store.dispatch(
-      createSectionDraftAction(scriptBlockDraftId, "BLOCK", 1, "", 2, 2),
+      createSectionDraftAction(
+        scriptBlockDraftId,
+        type,
+        sections?.length ? sections.length + 1 : 1,
+        "",
+        2,
+        2,
+      ),
     );
   };
 
@@ -115,23 +123,30 @@ export const ConfigurationSectionsComponent: React.FC<
     <div
       className={classNames(
         "text-white bg-[#2E2BA1] flex-col z-50 overflow-y-auto resize",
-        "fixed top-1/2 left-1/2 w-[60vw] transform -translate-x-1/2 -translate-y-1/2",
-        "rounded-lg shadow-lg border border-white/20 p-4",
+        isSidebar
+          ? "w-[26vw] h-[94vh] border-l border-white/20"
+          : "fixed top-1/2 left-1/2 w-[60vw] transform -translate-x-1/2 -translate-y-1/2 rounded-lg shadow-lg border border-white/20",
+        isSidebar ? "" : "p-4",
       )}
       style={{
         borderColor: "#3D3AB8",
-        minHeight: "200px",
-        maxHeight: "90vh",
-        height: "auto",
+        minHeight: isSidebar ? "300px" : "200px",
+        maxHeight: isSidebar ? "94vh" : "90vh",
+        height: isSidebar ? "94vh" : "auto",
         resize: "vertical",
         overflow: "auto",
       }}
     >
       <div className="flex items-center justify-between px-4 py-2">
         <h2 className="text-lg font-semibold">Configuration</h2>
+        {type === "CONFIGURATION" && (
+          <button onClick={onClose} className="text-white hover:opacity-70">
+            <CloseIcon />
+          </button>
+        )}
       </div>
 
-      {configurationSections?.map((section) => {
+      {sections?.map((section) => {
         const ui = sectionUIStates[section.draftId];
         if (!ui) return null;
 
@@ -147,6 +162,7 @@ export const ConfigurationSectionsComponent: React.FC<
             deleteSection={deleteSection}
             deleteTab={deleteTab}
             addTab={addTab}
+            type={type}
           />
         );
       })}
