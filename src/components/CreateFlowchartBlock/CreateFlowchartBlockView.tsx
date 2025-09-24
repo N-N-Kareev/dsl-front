@@ -140,8 +140,10 @@ export const CreateFlowchartBlockView = ({
         <ConfigurationSectionsComponent
           sections={scriptBlockDraft?.configurationSections || null}
           scriptBlockDraftId={scriptBlockDraft?.draftId}
+          onClose={() => setShowConfigSidebar(false)}
           mode="CENTER"
           type="CONFIGURATION"
+          isOpen={showConfigSidebar}
         />
         {showSettingSidebar && blockData && (
           <div

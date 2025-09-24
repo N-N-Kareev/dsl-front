@@ -4,6 +4,7 @@ import {
   ListItemButton,
   ListItemText,
   ListItemIcon,
+  Box,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useState } from "react";
@@ -13,8 +14,10 @@ import { sanitizePath } from "@/src/helpers/basePrefix";
 
 const MainSidebarChildren = ({
   groupedItems,
+  barOpen,
 }: {
   groupedItems: MainSidebarElementsInteraface[];
+  barOpen: boolean;
 }) => {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
@@ -23,21 +26,30 @@ const MainSidebarChildren = ({
   };
 
   return (
-    <Stack pl={2}>
+    <Stack pl={3}>
       {groupedItems.map((group, index) => (
         <div key={index}>
           <ListItemButton onClick={() => toggleGroup(group.title)}>
             {group.icon && <ListItemIcon>{group.icon}</ListItemIcon>}
-            <ListItemText primary={group.title} />
-            {openGroups[group.title] ? (
-              <ExpandMoreIcon sx={{ transform: "rotate(-90deg)" }} />
-            ) : (
-              <ExpandMoreIcon />
-            )}
+            {barOpen && <ListItemText primary={group.title} />}
+
+            {/* Box обертка для контроля иконки */}
+            <Box sx={{ display: "flex", alignItems: "center", ml: 0 }}>
+              <ExpandMoreIcon
+                sx={{
+                  transition: "0.2s",
+                  transform: openGroups[group.title]
+                    ? "rotate(-90deg)"
+                    : "rotate(0deg)",
+                  marginLeft: barOpen ? "0" : "-22px",
+                  marginRight: barOpen ? "-8px" : "10px",
+                }}
+              />
+            </Box>
           </ListItemButton>
 
           <Collapse in={openGroups[group.title]} timeout="auto" unmountOnExit>
-            <Stack pl={7}>
+            <Stack pl={5}>
               {group.children?.map((child, idx) => (
                 <Link
                   key={idx}
@@ -50,7 +62,7 @@ const MainSidebarChildren = ({
                         {child.icon}
                       </ListItemIcon>
                     )}
-                    <ListItemText primary={child.title} />
+                    {barOpen && <ListItemText primary={child.title} />}
                   </ListItemButton>
                 </Link>
               ))}

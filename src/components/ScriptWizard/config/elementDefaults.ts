@@ -49,8 +49,8 @@ export const ELEMENT_DEFAULTS = {
     height: 1,
   },
   BUTTON: {
-    metadata: { text: "Click me" },
-    value: {},
+    metadata: {},
+    value: { items: ["Click me"] },
     width: 6,
     height: 1,
   },
@@ -70,7 +70,10 @@ export const ELEMENT_DEFAULTS = {
     metadata: {
       target: "BLANK",
     },
-    value: {},
+    value: {
+      name: "name",
+      value: "https://example.com",
+    },
     width: 12,
     height: 1,
   },

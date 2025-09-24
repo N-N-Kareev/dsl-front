@@ -32,6 +32,7 @@ interface ConfigurationSectionsSidebarProps {
   mode: "CENTER" | "RIGHT";
   onClose?: () => void;
   type: "BLOCK" | "CONFIGURATION";
+  isOpen?: boolean;
 }
 
 interface SectionUIState {
@@ -44,7 +45,7 @@ interface SectionUIState {
 
 export const ConfigurationSectionsComponent: React.FC<
   ConfigurationSectionsSidebarProps
-> = ({ scriptBlockDraftId, sections, mode, onClose, type }) => {
+> = ({ scriptBlockDraftId, sections, mode, onClose, type, isOpen }) => {
   const [sectionUIStates, setSectionUIStates] = useState<
     Record<string, SectionUIState>
   >({});
@@ -119,6 +120,7 @@ export const ConfigurationSectionsComponent: React.FC<
     );
   };
 
+  if (!isOpen && type === "CONFIGURATION") return null;
   return (
     <div
       className={classNames(

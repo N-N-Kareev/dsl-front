@@ -39,7 +39,7 @@ export interface MetadataMap {
   CIRCLE_IMAGE: {};
   TEXT: { color: string };
   PHONE: {};
-  BUTTON: { text: string };
+  BUTTON: {};
   TOGGLE: { text: string; color: string };
   ICON: {};
   LINK: {
@@ -74,10 +74,12 @@ export interface ValueMap {
   CIRCLE_IMAGE: {};
   TEXT: { value: string };
   PHONE: { value: string };
-  BUTTON: {};
+  BUTTON: { items: string[] };
   TOGGLE: { value: boolean };
   ICON: {};
-  LINK: {};
+  LINK: {
+    name: string;
+  };
   PASSWORD: { value: string };
   EMAIL: { value: string };
   RANGE: { value: number };
@@ -128,8 +130,9 @@ export const typeMap = {
   color: "COLOR",
   "mui-upload": "FILE",
   "view-document": "VIEW_DOC",
-  Button: "BUTTON",
-  "button-link": "LINK",
+  // Button: "BUTTON",
+  "custom-button": "BUTTON",
+  "mui-link": "LINK",
   "image-icon": "ICON",
   "circle-image": "CIRCLE_IMAGE",
 } as const satisfies Record<string, ComponentType>;

@@ -73,7 +73,7 @@ const MainSidebarSingleElement = ({
 
       {item.children && item.children.length > 0 && (
         <Collapse in={open} timeout="auto" unmountOnExit>
-          <MainSidebarChildren groupedItems={item.children} />
+          <MainSidebarChildren groupedItems={item.children} barOpen={barOpen} />
         </Collapse>
       )}
     </>

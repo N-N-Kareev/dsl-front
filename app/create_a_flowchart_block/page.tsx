@@ -19,13 +19,11 @@ const CreateFlowchartBlock = () => {
   const [scriptDraftId, setScripDraftId] = useState<string>('');
   const [scriptBlockDraftId, setScripBlockDraftId] = useState<string>('');
   const [name, setName] = useState<string>('');
-
   const searchParams = useSearchParams();
+  const blockId = searchParams.get('scriptBlockDraftId');
+  const scriptId = searchParams.get('scriptDraftId');
 
   useEffect(() => {
-    const scriptId = searchParams.get('scriptDraftId');
-    const blockId = searchParams.get('scriptBlockDraftId');
-
     if (scriptId) {
       setScripDraftId(scriptId);
     }
@@ -34,6 +32,17 @@ const CreateFlowchartBlock = () => {
       setScripBlockDraftId(blockId);
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    if (scriptId && !name) {
+      console.log(
+        'Имя не найдено!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!будет загружено'
+      );
+      setName('Загрузка...');
+
+      store.dispatch(getScriptBlockDraftAction(scriptBlockDraftId));
+    }
+  }, []);
 
   useEffect(() => {
     if (scriptDraftId) {

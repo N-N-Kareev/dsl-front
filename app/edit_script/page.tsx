@@ -52,6 +52,14 @@ export default function EditScript() {
     }
   }, [scriptId]);
 
+  useEffect(() => {
+    if (scriptId && !scriptData) {
+      console.log('Script не найден!!!!!!будет загружено');
+
+      store.dispatch(getScriptOne(scriptId));
+    }
+  }, []);
+
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
     const scriptExist = openScripts.find((item) => item.id === currentId);
