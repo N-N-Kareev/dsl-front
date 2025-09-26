@@ -54,8 +54,6 @@ export default function EditScript() {
 
   useEffect(() => {
     if (scriptId && !scriptData) {
-      console.log('Script не найден!!!!!!будет загружено');
-
       store.dispatch(getScriptOne(scriptId));
     }
   }, []);

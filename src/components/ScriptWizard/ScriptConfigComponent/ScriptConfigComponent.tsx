@@ -2,11 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import classNames from "classnames";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
-import { useDrop } from "react-dnd";
 
 import { BlockSection } from "@/src/store/counter/scriptBlockDraftSlice";
 import { store } from "@/src/store/store";
@@ -16,20 +13,12 @@ import { createTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/creat
 import { updateTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateTabDraftAction";
 import { updateSectionDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateSectionDraftAction";
 import { deleteTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteTabDraftAction";
-import { createElementDraftAction } from "@/src/store/actions/ScriptBlockDraft/CreateElementDraftAction";
 import { ConfigurationSection } from "./ConfigurationSection";
-
-interface TabDTO {
-  id: string;
-  index: number;
-  name: string;
-  elements: any[];
-}
 
 interface ConfigurationSectionsSidebarProps {
   scriptBlockDraftId?: string | null;
   sections: BlockSection[] | null;
-  mode: "CENTER" | "RIGHT";
+  mode: "CENTER" | "RIGHT" | "SCRIPT_WIZARD";
   onClose?: () => void;
   type: "BLOCK" | "CONFIGURATION";
   isOpen?: boolean;
@@ -66,8 +55,6 @@ export const ConfigurationSectionsComponent: React.FC<
     setSectionUIStates(initialUI);
   }, [sections]);
 
-  const isSidebar = mode === "RIGHT";
-
   const updateUI = (id: string, updates: Partial<SectionUIState>) => {
     setSectionUIStates((prev) => ({
       ...prev,
@@ -101,7 +88,7 @@ export const ConfigurationSectionsComponent: React.FC<
     );
   };
 
-  const deleteTab = (sectionId: string, tabId: string) => {
+  const deleteTab = (tabId: string) => {
     if (!scriptBlockDraftId) return;
     store.dispatch(deleteTabDraftAction(scriptBlockDraftId, tabId));
   };
@@ -123,60 +110,71 @@ export const ConfigurationSectionsComponent: React.FC<
   if (!isOpen && type === "CONFIGURATION") return null;
   return (
     <div
-      className={classNames(
-        "text-white bg-[#2E2BA1] flex-col z-50 overflow-y-auto resize",
-        isSidebar
-          ? "w-[26vw] h-[94vh] border-l border-white/20"
-          : "fixed top-1/2 left-1/2 w-[60vw] transform -translate-x-1/2 -translate-y-1/2 rounded-lg shadow-lg border border-white/20",
-        isSidebar ? "" : "p-4",
-      )}
+      className="relative flex-1 overflow-hidden"
       style={{
-        borderColor: "#3D3AB8",
-        minHeight: isSidebar ? "300px" : "200px",
-        maxHeight: isSidebar ? "94vh" : "90vh",
-        height: isSidebar ? "94vh" : "auto",
-        resize: "vertical",
-        overflow: "auto",
+        maxWidth: "100%",
+        padding: "40px",
       }}
     >
-      <div className="flex items-center justify-between px-4 py-2">
-        <h2 className="text-lg font-semibold">Configuration</h2>
-        {type === "CONFIGURATION" && (
-          <button onClick={onClose} className="text-white hover:opacity-70">
-            <CloseIcon />
-          </button>
+      <div
+        className={classNames(
+          "text-white bg-[#2E2BA1] flex-col z-50 overflow-y-auto",
+          mode === "RIGHT" && "w-[26vw] h-[94vh] border-l border-white/20",
+          mode === "CENTER" &&
+            "fixed top-1/2 left-1/2 w-[60vw] transform -translate-x-1/2 -translate-y-1/2 rounded-lg shadow-lg border border-white/20",
+          mode === "SCRIPT_WIZARD" &&
+            "w-full h-full overflow-y-auto rounded-lg",
         )}
-      </div>
+        style={{
+          borderColor: "#3D3AB8",
+          minHeight: "200px",
+          maxWidth: "100%",
+          maxHeight: "95%",
+          overflow: "auto",
+          resize: mode === "SCRIPT_WIZARD" ? "vertical" : "both",
+          scrollbarWidth: "none",
+          padding: "0px 10px",
+        }}
+      >
+        <div className="flex items-center justify-between h-45 px-4 py-4 sticky top-0 bg-[#2E2BA1] z-10">
+          <h2 className="text-lg font-semibold">Configuration</h2>
+          {type === "CONFIGURATION" && (
+            <button onClick={onClose} className="text-white hover:opacity-70">
+              <CloseIcon />
+            </button>
+          )}
+        </div>
 
-      {sections?.map((section) => {
-        const ui = sectionUIStates[section.draftId];
-        if (!ui) return null;
+        {sections?.map((section) => {
+          const ui = sectionUIStates[section.draftId];
+          if (!ui) return null;
 
-        return (
-          <ConfigurationSection
-            key={section.draftId}
-            section={section}
-            ui={ui}
-            scriptBlockDraftId={scriptBlockDraftId!}
-            updateUI={updateUI}
-            renameTab={renameTab}
-            renameSection={renameSection}
-            deleteSection={deleteSection}
-            deleteTab={deleteTab}
-            addTab={addTab}
-            type={type}
-          />
-        );
-      })}
+          return (
+            <ConfigurationSection
+              key={section.draftId}
+              section={section}
+              ui={ui}
+              scriptBlockDraftId={scriptBlockDraftId!}
+              updateUI={updateUI}
+              renameTab={renameTab}
+              renameSection={renameSection}
+              deleteSection={deleteSection}
+              deleteTab={deleteTab}
+              addTab={addTab}
+              type={type}
+            />
+          );
+        })}
 
-      <div className="mt-4 flex justify-end">
-        <button
-          className="text-white items-center bg-[#4170FF] px-1.5 py-1 rounded-ms hover:opacity-90"
-          style={{ borderRadius: 3 }}
-          onClick={addSection}
-        >
-          <AddIcon fontSize="small" />
-        </button>
+        <div className="mt-4 flex justify-end">
+          <button
+            className="text-white items-center bg-[#4170FF] px-1.5 py-1 rounded-ms hover:opacity-90"
+            style={{ borderRadius: 3, margin: "10px" }}
+            onClick={addSection}
+          >
+            <AddIcon fontSize="small" />
+          </button>
+        </div>
       </div>
     </div>
   );

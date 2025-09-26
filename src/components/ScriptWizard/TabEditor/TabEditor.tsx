@@ -306,7 +306,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       className="relative flex-grow overflow-auto"
       style={{
         minHeight: "200px",
-        border: "10px solid #ffffffff",
+        border: "10px solid #4e31f0ff",
         backgroundColor: isOver ? "#4444aa60" : "#3D3AB82B",
         padding: "0",
         zIndex: "1",

@@ -182,9 +182,6 @@ export const ConfigurationSection: React.FC<Props> = ({
               resize: "vertical",
               borderColor: "#3D3AB8",
               borderTopWidth: "1px",
-              backgroundColor: "#f2f2f82b",
-              // minHeight: "100px",
-              // maxHeight: "60vh",
               position: "relative",
               display: "flex",
               flexDirection: "column",
@@ -208,7 +205,11 @@ export const ConfigurationSection: React.FC<Props> = ({
               <button
                 className="w-8 h-8 flex items-center justify-center text-white bg-[#4170FF] rounded hover:opacity-90"
                 title="Remove section"
-                style={{ backgroundColor: "#563dff", zIndex: 10 }}
+                style={{
+                  backgroundColor: "#563dff",
+                  zIndex: 10,
+                  margin: "10px",
+                }}
                 onClick={() => deleteSection(section.draftId)}
               >
                 <CloseIcon className="text-white" fontSize="small" />

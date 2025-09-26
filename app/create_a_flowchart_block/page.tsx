@@ -35,10 +35,7 @@ const CreateFlowchartBlock = () => {
 
   useEffect(() => {
     if (scriptId && !name) {
-      console.log(
-        'Имя не найдено!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!будет загружено'
-      );
-      setName('Загрузка...');
+      setName('Loading...');
 
       store.dispatch(getScriptBlockDraftAction(scriptBlockDraftId));
     }
@@ -68,8 +65,6 @@ const CreateFlowchartBlock = () => {
   const scriptBlockDraft = useSelector(
     (state: State) => state.scriptBlockDraft
   );
-
-  console.log('scriptBlockDraft', scriptBlockDraft);
 
   return (
     scriptBlockDraft && (

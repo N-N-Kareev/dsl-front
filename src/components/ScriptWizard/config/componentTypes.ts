@@ -79,6 +79,7 @@ export interface ValueMap {
   ICON: {};
   LINK: {
     name: string;
+    value: string;
   };
   PASSWORD: { value: string };
   EMAIL: { value: string };
