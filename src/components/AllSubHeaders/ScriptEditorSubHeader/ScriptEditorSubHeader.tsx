@@ -120,6 +120,7 @@ const ScriptEditorSubHeader = ({
         justifyContent: "space-between",
         alignItems: "center",
         padding: "0 40px 43px 40px",
+        marginTop: "24px",
       }}
     >
       <Stack sx={{ flexDirection: "row" }}>

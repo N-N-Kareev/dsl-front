@@ -55,6 +55,12 @@ export const IOField: React.FC<IOFieldProps> = ({
   onAdd,
   onLabelChange,
 }) => {
+  const [localLabel, setLocalLabel] = React.useState(label);
+
+  React.useEffect(() => {
+    setLocalLabel(label);
+  }, [label]);
+
   return (
     <Box display="flex" alignItems="center" gap={1} mb={1}>
       <IconButton
@@ -72,8 +78,9 @@ export const IOField: React.FC<IOFieldProps> = ({
       </IconButton>
       <TextField
         size="small"
-        value={label}
+        value={localLabel}
         variant="outlined"
+        onChange={(e) => setLocalLabel(e.target.value)}
         onBlur={(e) => onLabelChange(id, index, color, e.target.value)}
         sx={{
           flex: 1,

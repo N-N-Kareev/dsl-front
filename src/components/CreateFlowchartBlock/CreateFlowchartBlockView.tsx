@@ -15,6 +15,7 @@ import {
 import { store } from "@/src/store/store";
 import { putConfElementAction } from "@/src/store/actions/ScriptBlockDraft/putConfElementAction";
 import { updateElementTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateElementTabDraftAction";
+import { ConfigurationSectionsComponent } from "../ScriptWizard/ScriptConfigComponent/ScriptConfigComponent";
 
 export const CreateFlowchartBlockView = ({
   create,
@@ -123,7 +124,7 @@ export const CreateFlowchartBlockView = ({
             />
           </div>
         </div>
-        <ConfigurationModalSidebar
+        {/* <ConfigurationModalSidebar
           scriptBlockDraftId={scriptBlockDraft.draftId}
           isOpen={showConfigSidebar}
           mode={configMode}
@@ -135,6 +136,14 @@ export const CreateFlowchartBlockView = ({
               configurationSections: updatedSections,
             }))
           }
+        /> */}
+        <ConfigurationSectionsComponent
+          sections={scriptBlockDraft?.configurationSections || null}
+          scriptBlockDraftId={scriptBlockDraft?.draftId}
+          onClose={() => setShowConfigSidebar(false)}
+          mode="CENTER"
+          type="CONFIGURATION"
+          isOpen={showConfigSidebar}
         />
         {showSettingSidebar && blockData && (
           <div

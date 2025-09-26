@@ -52,6 +52,12 @@ export default function EditScript() {
     }
   }, [scriptId]);
 
+  useEffect(() => {
+    if (scriptId && !scriptData) {
+      store.dispatch(getScriptOne(scriptId));
+    }
+  }, []);
+
   const getScript = async () => {
     const data = await getCurrentScript(currentId);
     const scriptExist = openScripts.find((item) => item.id === currentId);

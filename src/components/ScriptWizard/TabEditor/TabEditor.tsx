@@ -20,12 +20,14 @@ interface TabEditorProps {
   sectionId: string;
   scriptBlockDraftId: string;
   tabId: string;
+  type: "BLOCK" | "CONFIGURATION";
 }
 
 export const TabEditor: React.FC<TabEditorProps> = ({
   sectionId,
   scriptBlockDraftId,
   tabId,
+  type,
 }) => {
   const editorRef = React.useRef<Editor | null>(null);
   const elementsRef = React.useRef<TabElement[]>([]);
@@ -35,8 +37,11 @@ export const TabEditor: React.FC<TabEditorProps> = ({
     (state: State) => state.scriptBlockDraft,
   );
 
+  const currentType =
+    type === "BLOCK" ? "blockSections" : "configurationSections";
+
   const elements: TabElement[] | [] =
-    scriptBlockDraft?.blockSections
+    scriptBlockDraft?.[currentType]
       .find((section) => section.draftId === sectionId)
       ?.tabs.find((tab) => tab.draftId === tabId)?.elements || [];
 
@@ -301,7 +306,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       className="relative flex-grow overflow-auto"
       style={{
         minHeight: "200px",
-        border: "10px solid #ffffffff",
+        border: "10px solid #4e31f0ff",
         backgroundColor: isOver ? "#4444aa60" : "#3D3AB82B",
         padding: "0",
         zIndex: "1",

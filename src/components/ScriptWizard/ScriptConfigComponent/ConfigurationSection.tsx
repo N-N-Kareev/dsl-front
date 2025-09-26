@@ -21,6 +21,7 @@ interface Props {
   deleteSection: (sectionId: string) => void;
   deleteTab: (sectionId: string, tabId: string) => void;
   addTab: (sectionId: string) => void;
+  type: "BLOCK" | "CONFIGURATION";
 }
 
 export interface SectionUIState {
@@ -41,6 +42,7 @@ export const ConfigurationSection: React.FC<Props> = ({
   deleteSection,
   deleteTab,
   addTab,
+  type,
 }) => {
   return (
     <div
@@ -180,9 +182,6 @@ export const ConfigurationSection: React.FC<Props> = ({
               resize: "vertical",
               borderColor: "#3D3AB8",
               borderTopWidth: "1px",
-              backgroundColor: "#f2f2f82b",
-              // minHeight: "100px",
-              // maxHeight: "60vh",
               position: "relative",
               display: "flex",
               flexDirection: "column",
@@ -193,6 +192,7 @@ export const ConfigurationSection: React.FC<Props> = ({
               sectionId={section.draftId}
               scriptBlockDraftId={scriptBlockDraftId}
               tabId={section.tabs[ui.activeTabIndex]?.draftId}
+              type={type}
             />
             <div
               className="mt-4 flex justify-end"
@@ -205,7 +205,11 @@ export const ConfigurationSection: React.FC<Props> = ({
               <button
                 className="w-8 h-8 flex items-center justify-center text-white bg-[#4170FF] rounded hover:opacity-90"
                 title="Remove section"
-                style={{ backgroundColor: "#563dff", zIndex: 10 }}
+                style={{
+                  backgroundColor: "#563dff",
+                  zIndex: 10,
+                  margin: "10px",
+                }}
                 onClick={() => deleteSection(section.draftId)}
               >
                 <CloseIcon className="text-white" fontSize="small" />
