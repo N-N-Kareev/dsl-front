@@ -51,6 +51,7 @@ const CodeMirrorComponent = ({
   const onChangeCss = useCallback((val: string, viewUpdate: ViewUpdate) => {
     setCssContent(val);
   }, []);
+
   return (
     <Box
       sx={{
