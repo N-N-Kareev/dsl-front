@@ -43,16 +43,8 @@ const MenuWidgetTable = ({
         setOpenEditConfigurationComponents(true);
       },
     },
-    // {
-    //   name: "Remove Values",
-    //   method: async () => {
-    //     store.dispatch(
-    //       deleteWidgetDraftMappingAction(widgetDraftId, widgetMappingDraftId),
-    //     );
-    //   },
-    // },
     {
-      name: "Remove Component",
+      name: "Remove Mapping",
       method: async () => {
         store.dispatch(
           deleteWidgetDraftMappingAction(widgetDraftId, widgetMappingDraftId),

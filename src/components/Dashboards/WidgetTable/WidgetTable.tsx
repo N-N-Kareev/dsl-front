@@ -55,6 +55,10 @@ const WidgetTable = ({
   const { widgetTemplateMappings, widgetMappings, targetWidget } =
     useAppSelector((state) => state.dashboard);
 
+  console.log("targetWidget", targetWidget);
+
+  console.log("widgetTemplateMappings", widgetTemplateMappings);
+
   useEffect(() => {
     if (targetWidget?.sourceId) {
       store.dispatch(getWidgetMappigsAction(targetWidget.sourceId));
