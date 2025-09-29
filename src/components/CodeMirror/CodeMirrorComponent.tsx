@@ -52,8 +52,6 @@ const CodeMirrorComponent = ({
     setCssContent(val);
   }, []);
 
-  console.log("visualistation", visualistation);
-
   return (
     <Box
       sx={{
