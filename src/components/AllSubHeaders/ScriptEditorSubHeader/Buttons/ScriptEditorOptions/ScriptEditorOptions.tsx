@@ -245,7 +245,9 @@ const ScriptEditorSelect = ({
         <OptionsMenuItem
           onClick={() => {
             router.push(
-              `/script_wizard?scriptDraftId=${scriptDraft.draftId}&blockDraftId=${scriptDraft.scriptBlockDraftId}`,
+              sanitizePath(
+                `/script_wizard?scriptDraftId=${scriptDraft.draftId}&blockDraftId=${scriptDraft.scriptBlockDraftId}`,
+              ),
             );
           }}
         >
