@@ -1,7 +1,6 @@
 import { useEditor } from '@grapesjs/react';
 import { mdiArrowDownDropCircle, mdiArrowUpDropCircle, mdiPlus } from '@mdi/js';
 import Icon from '@mdi/react';
-import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -19,7 +18,7 @@ import type {
   PropertyStack
 } from 'grapesjs';
 import { MAIN_TXT_COLOR, ROUND_BORDER_COLOR, cx } from './common';
-import ColorElement from './ColorPicker';
+import ColorElement from './ColorElement';
 import { useEffect, useState } from 'react';
 import { Box, Select } from '@mui/material';
 import { OptionType, CustomSelect } from './Select';
@@ -457,10 +456,10 @@ export default function StylePropertyField({
                     size='small'
                     onClick={() => layer.remove()}
                   >
-                    <Icon
+                    {/* <Icon
                       size={0.7}
                       path={mdiDelete}
-                    />
+                    /> */}
                   </IconButton>
                 </div>
                 {layer.isSelected() && (

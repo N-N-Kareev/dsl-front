@@ -90,7 +90,7 @@ export default function CustomLayerManager({
   }, [searchQuery, root]);
 
   const onDragStart = (ev: React.PointerEvent) => {
-    ev.stopPropagation(); // Останавливаем всплытие события
+    ev.stopPropagation();
     const { cmp } = getDragTarget(ev);
     if (!cmp || cmp === root) return; // Игнорируем клик на корневой слой
     setPointerDown(true);
@@ -138,7 +138,7 @@ export default function CustomLayerManager({
   };
 
   const onDragEnd = (ev: React.PointerEvent) => {
-    ev.stopPropagation(); // Останавливаем всплытие события
+    ev.stopPropagation();
     canMoveRes?.result &&
       canMoveRes.source?.move(canMoveRes.target!, { at: canMoveRes.index });
     setCanMoveRes({});
@@ -170,8 +170,8 @@ export default function CustomLayerManager({
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
-        overflow: 'hidden', // Изолируем layout
-        position: 'relative' // Фиксируем позиционирование
+        overflow: 'hidden',
+        position: 'relative'
       }}
     >
       <TextField

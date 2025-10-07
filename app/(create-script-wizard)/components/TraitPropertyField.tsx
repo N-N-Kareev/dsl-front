@@ -49,7 +49,7 @@ export default function TraitPropertyField({
   };
 
   const type = trait.getType();
-  console.log('Trait type:', { name: trait.getName(), type }); // Логирование типа
+  1;
   const defValue = trait.getDefault() || trait.attributes.placeholder;
   const value = trait.getValue();
   const valueWithDef = typeof value !== 'undefined' ? value : defValue;
