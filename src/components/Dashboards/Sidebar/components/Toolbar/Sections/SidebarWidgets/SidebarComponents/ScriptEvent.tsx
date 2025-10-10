@@ -83,7 +83,7 @@ export const SetEvent: React.FC<SetEventProps> = ({
   return (
     <Stack
       sx={{
-        position: "absolute",
+        // position: "absolute",
         top: 0,
         left: 0,
         width: "100%",

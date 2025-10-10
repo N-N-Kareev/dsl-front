@@ -1,5 +1,5 @@
 import { Button, Popover, Box, Stack, TextField } from "@mui/material";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { CustomInput } from "../../common/CustomInput/CustomInput";
 import {
   BigLightBlueButton,
@@ -11,14 +11,15 @@ interface FilterModalProps {
   anchorEl: HTMLElement | null;
   setOpenModal: React.Dispatch<React.SetStateAction<boolean>>;
   setCompareType: React.Dispatch<React.SetStateAction<string>>;
-  setValue: React.Dispatch<React.SetStateAction<string>>;
-  onChange: (compareType: string, value: string) => void;
+  onChange: (compareType: string, value: string, draftId: string) => void;
   compareType: string;
-  value: string;
   items: {
     name: string;
     value: string;
   }[];
+  id: string;
+  filterValue: string;
+  filterCompareType: string;
 }
 
 const FilterModal: React.FC<FilterModalProps> = ({
@@ -29,8 +30,18 @@ const FilterModal: React.FC<FilterModalProps> = ({
   onChange,
   compareType,
   items,
+  id,
+  filterCompareType,
+  filterValue,
 }) => {
   const [inputValues, setInputValues] = useState<{ [key: string]: string }>({});
+
+  useEffect(() => {
+    setInputValues((prevValues) => ({
+      ...prevValues,
+      [filterCompareType]: filterValue,
+    }));
+  }, [filterCompareType, filterValue]);
 
   const handleInputChange = (
     key: string,
@@ -44,7 +55,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
 
   const handleSave = () => {
     if (compareType && inputValues[compareType]) {
-      onChange(compareType, inputValues[compareType]);
+      onChange(compareType, inputValues[compareType], id);
       setOpenModal(false);
     }
   };
@@ -100,6 +111,8 @@ const FilterModal: React.FC<FilterModalProps> = ({
                 {item.name}
               </TypographyMontserrat500>
             </Button>
+
+            {/* {item.value === compareType && ( */}
             <Box
               sx={{
                 width: "84px",
@@ -111,9 +124,11 @@ const FilterModal: React.FC<FilterModalProps> = ({
                 placeholder="Value"
                 value={inputValues[item.value] || ""}
                 error={false}
+                disabled={compareType !== item.value}
                 handleChange={(e) => handleInputChange(item.value, e)}
               />
             </Box>
+            {/* )} */}
           </Stack>
         ))}
         <BigLightBlueButton

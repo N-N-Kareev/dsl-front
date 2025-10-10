@@ -65,6 +65,7 @@ const InputInterface = ({
   handleShowConfig: (e: ChangeEvent<HTMLInputElement>) => void;
   handleShowScript: (e: ChangeEvent<HTMLInputElement>) => void;
 }) => {
+  console.log("ouputs", outputs);
   return (
     <Box
       sx={{
@@ -147,22 +148,24 @@ const InputInterface = ({
       <Typography fontSize={14} fontWeight={600}>
         Number of Inputs
       </Typography>
-      {inputs.map((input, index) => (
-        <IOField
-          key={input.draftId}
-          id={input.draftId}
-          label={input.label}
-          color={input.color}
-          index={input.index}
-          isLast={index === inputs.length - 1}
-          onColorChange={(id, index, color, label) =>
-            handleColorChange(id, index, color, label)
-          }
-          onRemove={(id) => removeIO(id)}
-          onAdd={() => addIO("INPUT")}
-          onLabelChange={handleLabelChange}
-        />
-      ))}
+      {inputs
+        .sort((a, b) => a.index - b.index)
+        .map((input, index) => (
+          <IOField
+            key={input.draftId}
+            id={input.draftId}
+            label={input.label}
+            color={input.color}
+            index={input.index}
+            isLast={index === inputs.length - 1}
+            onColorChange={(id, index, color, label) =>
+              handleColorChange(id, index, color, label)
+            }
+            onRemove={(id) => removeIO(id)}
+            onAdd={() => addIO("INPUT")}
+            onLabelChange={handleLabelChange}
+          />
+        ))}
       {inputs.length === 0 && (
         <Button
           fullWidth
@@ -184,22 +187,24 @@ const InputInterface = ({
       <Typography fontSize={14} fontWeight={600} mt={2}>
         Number of Outputs
       </Typography>
-      {outputs.map((output, index) => (
-        <IOField
-          key={output.draftId}
-          id={output.draftId}
-          label={output.label}
-          color={output.color}
-          index={output.index}
-          isLast={index === outputs.length - 1}
-          onColorChange={(id, index, color, label) =>
-            handleColorChange(id, index, color, label)
-          }
-          onRemove={(id) => removeIO(id)}
-          onAdd={() => addIO("OUTPUT")}
-          onLabelChange={handleLabelChange}
-        />
-      ))}
+      {outputs
+        .sort((a, b) => a.index - b.index)
+        .map((output, index) => (
+          <IOField
+            key={output.draftId}
+            id={output.draftId}
+            label={output.label}
+            color={output.color}
+            index={output.index}
+            isLast={index === outputs.length - 1}
+            onColorChange={(id, index, color, label) =>
+              handleColorChange(id, index, color, label)
+            }
+            onRemove={(id) => removeIO(id)}
+            onAdd={() => addIO("OUTPUT")}
+            onLabelChange={handleLabelChange}
+          />
+        ))}
       {outputs.length === 0 && (
         <Button
           fullWidth

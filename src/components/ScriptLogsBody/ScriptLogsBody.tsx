@@ -1,14 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { Stack } from "@mui/material";
-import ScriptActionTable from "./ScriptActionTable/ScriptActionTable";
-import ScriptTerminal from "./ScriptTerminal/ScriptTerminal";
-import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import { LogsModal } from "./LogsModal/LogsModal";
-import { TabMUIButton } from "@/src/styles/muiButtonStyles";
 import { Log } from "@/src/store/counter/scriptLogsSlice";
 import { ScriptOne } from "@/src/store/counter/scriptOneSlice";
+import { TabMUIButton } from "@/src/styles/muiButtonStyles";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import { Stack } from "@mui/material";
+import { useState } from "react";
+import { LogsModal } from "./LogsModal/LogsModal";
+import ScriptTerminal from "./ScriptTerminal/ScriptTerminal";
 
 const ScriptLogsBody = ({
   scriptLogs,
@@ -41,9 +40,9 @@ const ScriptLogsBody = ({
       sx={{
         borderRadius: "6px",
         width: "100%",
-        height: "100%",
-        marginTop: "4px",
-        marginBottom: "100px",
+        // height: "100%",
+        // marginTop: "4px",
+        // marginBottom: "100px",
       }}
     >
       <LogsModal
@@ -67,7 +66,10 @@ const ScriptLogsBody = ({
         {buttons.map((button, index) => {
           return (
             <TabMUIButton
-              sx={{ width: "200px", height: "34px" }}
+              sx={{
+                width: "200px",
+                height: "34px",
+              }}
               selected={stateButton === button}
               onClick={() => setStateButton(button)}
               key={index}

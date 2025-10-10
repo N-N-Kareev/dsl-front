@@ -43,7 +43,7 @@ interface ConfigurationModalSidebarProps {
   mode: "CENTER" | "RIGHT";
   onClose: () => void;
   configurationSections: BlockSection[];
-  onUpdateConfigurationSections: (updated: BlockSection[]) => void;
+  // onUpdateConfigurationSections: (updated: BlockSection[]) => void;
 }
 
 export const ConfigurationModalSidebar: React.FC<
@@ -54,7 +54,7 @@ export const ConfigurationModalSidebar: React.FC<
   mode,
   onClose,
   configurationSections,
-  onUpdateConfigurationSections,
+  // onUpdateConfigurationSections,
 }) => {
   const [sectionUIStates, setSectionUIStates] = useState<
     Record<string, SectionUIState>
@@ -156,20 +156,22 @@ export const ConfigurationModalSidebar: React.FC<
     // updateUI(sectionId, {
     //   activeTabIndex: section.tabs.length,
     // });
-    store.dispatch(createTabDraftAction(scriptBlockDraftId, sectionId, "", 1));
+    store.dispatch(
+      createTabDraftAction(scriptBlockDraftId, sectionId, "New Tab", 1),
+    );
   };
 
   const deleteTab = (sectionId: string, tabIndex: number) => {
-    onUpdateConfigurationSections(
-      configurationSections.map((section) => {
-        if (section.draftId !== sectionId) return section;
-        const newTabs = section.tabs.filter((_, i) => i !== tabIndex);
-        return {
-          ...section,
-          tabs: newTabs.map((tab, i) => ({ ...tab, index: i })),
-        };
-      }),
-    );
+    // onUpdateConfigurationSections(
+    //   configurationSections.map((section) => {
+    //     if (section.draftId !== sectionId) return section;
+    //     const newTabs = section.tabs.filter((_, i) => i !== tabIndex);
+    //     return {
+    //       ...section,
+    //       tabs: newTabs.map((tab, i) => ({ ...tab, index: i })),
+    //     };
+    //   }),
+    // );
     updateUI(sectionId, { activeTabIndex: 0 });
   };
 

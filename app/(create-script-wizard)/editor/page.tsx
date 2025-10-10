@@ -411,6 +411,8 @@ export default function EditorPage() {
       (window as any).editor = editor;
 
       registerComponents(editor);
+      //Передача компонентов в Redux:
+      console.log('Registered components:', components);
 
       const collectScriptsAndTraits = (
         component: Component,

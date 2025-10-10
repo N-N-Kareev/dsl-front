@@ -38,25 +38,25 @@ const WidgetSettingsBuilderMapping = ({
     (state) => state.widgetTemplateDraftMappings,
   );
 
-  const handleToggleInput = (
-    widgetTemplateDraftId: string,
-    widgetTemplateMappingDraftId: string,
-    types: string[],
-    multiple: boolean,
-    twoWayBinding: boolean,
-    required: boolean,
-  ) => {
-    store.dispatch(
-      updateWidgetTemplateDraftMappingsAction(
-        widgetTemplateDraftId,
-        widgetTemplateMappingDraftId,
-        types,
-        multiple,
-        !twoWayBinding,
-        required,
-      ),
-    );
-  };
+  // const handleToggleInput = (
+  //   widgetTemplateDraftId: string,
+  //   widgetTemplateMappingDraftId: string,
+  //   types: string[],
+  //   multiple: boolean,
+  //   twoWayBinding: boolean,
+  //   required: boolean,
+  // ) => {
+  //   store.dispatch(
+  //     updateWidgetTemplateDraftMappingsAction(
+  //       widgetTemplateDraftId,
+  //       widgetTemplateMappingDraftId,
+  //       types,
+  //       multiple,
+  //       !twoWayBinding,
+  //       required,
+  //     ),
+  //   );
+  // };
 
   const handleToggleRequired = (
     widgetTemplateDraftId: string,
@@ -139,7 +139,7 @@ const WidgetSettingsBuilderMapping = ({
             }}
           >
             <TypographyMontserrat500>{mapping.name}</TypographyMontserrat500>
-            <Box
+            {/* <Box
               sx={{
                 display: "flex",
                 gap: "15px",
@@ -160,7 +160,7 @@ const WidgetSettingsBuilderMapping = ({
                   )
                 }
               />
-            </Box>
+            </Box> */}
             <Select
               value={selectData}
               onChange={(event: SelectChangeEvent<string>) => {

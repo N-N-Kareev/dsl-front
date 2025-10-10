@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { CreateFlowchartHeader } from "./CreateBlockHeader/CreateFlowchartHeader";
-import { Sidebar } from "./CreateBlockSidebar/CreateBlockSidebar";
+import { ComponentsSidebar } from "./CreateBlockSidebar/CreateBlockSidebar";
 import { Block } from "./Blockt/Block";
 import { DropElement } from "./types/types";
 import { DndProvider } from "react-dnd";
@@ -15,6 +15,7 @@ import {
 import { store } from "@/src/store/store";
 import { putConfElementAction } from "@/src/store/actions/ScriptBlockDraft/putConfElementAction";
 import { updateElementTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateElementTabDraftAction";
+import { ConfigurationSectionsComponent } from "../ScriptWizard/ScriptConfigComponent/ScriptConfigComponent";
 
 export const CreateFlowchartBlockView = ({
   create,
@@ -91,10 +92,10 @@ export const CreateFlowchartBlockView = ({
           updateElementTabDraftAction(
             scriptBlockDraft.draftId,
             el.draftId,
+            el.y,
+            el.x,
             el.metadata.text,
             el.name,
-            el.x,
-            el.y,
             el.width,
             el.height,
           ),
@@ -123,7 +124,7 @@ export const CreateFlowchartBlockView = ({
             />
           </div>
         </div>
-        <ConfigurationModalSidebar
+        {/* <ConfigurationModalSidebar
           scriptBlockDraftId={scriptBlockDraft.draftId}
           isOpen={showConfigSidebar}
           mode={configMode}
@@ -135,6 +136,14 @@ export const CreateFlowchartBlockView = ({
               configurationSections: updatedSections,
             }))
           }
+        /> */}
+        <ConfigurationSectionsComponent
+          sections={scriptBlockDraft?.configurationSections || null}
+          scriptBlockDraftId={scriptBlockDraft?.draftId}
+          onClose={() => setShowConfigSidebar(false)}
+          mode="CENTER"
+          type="CONFIGURATION"
+          isOpen={showConfigSidebar}
         />
         {showSettingSidebar && blockData && (
           <div
@@ -151,7 +160,7 @@ export const CreateFlowchartBlockView = ({
             />
           </div>
         )}
-        <Sidebar />
+        <ComponentsSidebar />
         <ConfigModeModal
           isOpen={showModal}
           mode={configMode}

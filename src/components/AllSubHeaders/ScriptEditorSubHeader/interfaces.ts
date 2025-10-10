@@ -1,5 +1,5 @@
-import { ScriptDraft } from '@/src/store/counter/scriptDraft';
-import { ScriptList } from '@/src/store/counter/scriptListSlice';
+import { ScriptDraft } from "@/src/store/counter/scriptDraft";
+import { ScriptList } from "@/src/store/counter/scriptListSlice";
 
 export interface ScriptEditorSubHeaderProps {
   content: string;
@@ -14,4 +14,5 @@ export interface ScriptEditorSubHeaderProps {
   isNew: boolean;
   scriptInfo: ScriptList | undefined;
   scriptDraft: ScriptDraft;
+  onBack: (() => void) | null;
 }

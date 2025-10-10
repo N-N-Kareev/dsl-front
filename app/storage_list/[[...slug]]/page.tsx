@@ -1,7 +1,8 @@
 'use client';
 
+import { PureDashboardModal } from '@/src/components/Dashboards/Dashboard/PureDashboardForModal';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { MutableRefObject, useEffect, useRef, useState } from 'react';
+import React, { MutableRefObject, useEffect, useRef, useState } from 'react';
 
 function useListener<T extends keyof WindowEventMap>(
   event: T,
@@ -28,6 +29,10 @@ export default function StorageList(): JSX.Element {
     null
   ) as MutableRefObject<HTMLIFrameElement | null>;
 
+  const [isDashboardModalOpen, setIsDashboardModalOpen] =
+    useState<boolean>(false);
+  const [dashboardId, setDashboardId] = useState<string>('');
+
   const searchParamsRef = useRef(searchParams);
   searchParamsRef.current = searchParams;
 
@@ -44,20 +49,74 @@ export default function StorageList(): JSX.Element {
         }
       );
     }
+    if (e.data?.openDashboardModal && e.data?.dashboardId) {
+      setDashboardId(e.data.dashboardId);
+      setIsDashboardModalOpen(true);
+      return;
+    }
+
+    const clearStateFromNextTrash = (state: any) => {
+      const clearState = {} as any;
+
+      for (let stateKey in state) {
+        if (!stateKey.startsWith('_')) {
+          clearState[stateKey] = state[stateKey];
+        }
+      }
+
+      return clearState;
+    };
+
+    const historyStateLifetimeEnd = (nextPath: string) => {
+      if (!history.state?.lifetime) {
+        return true;
+      }
+
+      return !history.state.lifetime.some((l: string) => nextPath.includes(l));
+    };
+
+    const getState = (nextPath: string) =>
+      clearStateFromNextTrash({
+        ...(historyStateLifetimeEnd(nextPath) ? null : history.state),
+        ...e.data?.state
+      });
+
+    if (e.data?.get_path) {
+      iframeRef.current?.contentWindow?.postMessage(
+        {
+          get_path_result: pathname,
+          state: history.state
+        },
+        { targetOrigin: '*' }
+      );
+    }
 
     if (e.data?.init_path) {
       notifyPathChanged();
     }
 
     if (e.data?.back_path) {
+      console.log('back_path');
+
       window.history.back();
+      // setTimeout(() => {
+      //   window.history.replaceState(e.data.state, '');
+      // }, 100);
+    }
+
+    if (e.data?.forward_path) {
+      console.log('forward_path');
+      window.history.forward();
+    }
+
+    if (e.data?.go) {
+      window.history.go(e.data.go);
     }
 
     if (e.data?.push_path) {
       const pushPath = e.data?.push_path;
-
       window.history.pushState(
-        null,
+        getState(pushPath),
         '',
         `${pushPath}?${searchParamsRef.current}`
       );
@@ -66,9 +125,28 @@ export default function StorageList(): JSX.Element {
     if (e.data?.replace_path) {
       const replacePath = e.data?.replace_path;
       window.history.replaceState(
-        null,
+        getState(replacePath),
         '',
-        `${replacePath}?${searchParamsRef.current}`
+        replacePath ? `${replacePath}?${searchParamsRef.current}` : undefined
+      );
+    }
+
+    if (e.data?.replace_state) {
+      console.log(e.data.state);
+      window.history.replaceState(
+        clearStateFromNextTrash({
+          ...history.state,
+          ...e.data?.state
+        }),
+        ''
+      );
+
+      iframeRef.current?.contentWindow?.postMessage(
+        {
+          get_path_result: pathname,
+          state: history.state
+        },
+        { targetOrigin: '*' }
       );
     }
   };
@@ -100,7 +178,10 @@ export default function StorageList(): JSX.Element {
 
   const notifyPathChanged = () => {
     iframeRef.current?.contentWindow?.postMessage(
-      { current_path: pathname },
+      {
+        current_path: pathname,
+        state: history.state
+      },
       { targetOrigin: '*' }
     );
   };
@@ -110,17 +191,29 @@ export default function StorageList(): JSX.Element {
   }, [pathname]);
 
   return (
-    <iframe
-      src='https://app.wizquant.com/storage'
-      allow='*'
-      height='100%'
-      width='100%'
-      ref={(r) => {
-        iframeRef.current = r;
-      }}
-      sandbox='allow-same-origin allow-scripts allow-popups allow-forms allow-top-navigation'
-    >
-      <span>not iframe</span>
-    </iframe>
+    <React.Fragment>
+      <iframe
+        src='https://app.wizquant.com/storage'
+        // src='http://localhost:3000/storage'
+        allow='*'
+        height='100%'
+        width='100%'
+        ref={(r) => {
+          iframeRef.current = r;
+        }}
+        sandbox='allow-same-origin allow-scripts allow-popups allow-forms allow-top-navigation'
+      >
+        <span>not iframe</span>
+      </iframe>
+
+      <PureDashboardModal
+        dashboardId={dashboardId}
+        isOpen={!!dashboardId && isDashboardModalOpen}
+        onClose={() => {
+          setIsDashboardModalOpen(false);
+          setDashboardId('');
+        }}
+      />
+    </React.Fragment>
   );
 }

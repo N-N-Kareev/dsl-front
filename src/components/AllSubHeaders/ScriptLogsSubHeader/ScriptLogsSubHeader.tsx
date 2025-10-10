@@ -1,40 +1,126 @@
 "use client";
 
-import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  OutlinedInput,
-  // Select,
-  Stack,
-} from "@mui/material";
+import { ArrowLeftIcon } from "@/public/icons/ArrowLeft.icon";
+import { PauseIcon } from "@/public/icons/Puse.icon";
+import { StopIcon } from "@/public/icons/Stop.icon";
+import { formatedDate, formatedTime } from "@/src/helpers/formatedDate";
+import { useWebSocketStatus } from "@/src/hooks/useGetStatusScriptsWS";
+import { pauseScriptOne } from "@/src/store/actions/pauseScriptOne";
+import { startScriptOne } from "@/src/store/actions/startScriptOne";
+import { stopScriptOne } from "@/src/store/actions/stopScriptOne";
+import { Instance } from "@/src/store/counter/instancesSlise";
+import { ScriptOne } from "@/src/store/counter/scriptOneSlice";
+import { store } from "@/src/store/store";
 
 import {
-  BigGreyButton,
   BigLightBlueButton,
   GreenButton,
   TypographyMontserrat500,
 } from "@/src/styles/muiStyledGlobal";
-import { PauseIcon } from "@/public/icons/Puse.icon";
-import { StopIcon } from "@/public/icons/Stop.icon";
-import { ArrowLeftIcon } from "@/public/icons/ArrowLeft.icon";
-import { ScriptOne } from "@/src/store/counter/scriptOneSlice";
-import { startScriptOne } from "@/src/store/actions/startScriptOne";
-import { RooteState, store } from "@/src/store/store";
-import { pauseScriptOne } from "@/src/store/actions/pauseScriptOne";
-import { stopScriptOne } from "@/src/store/actions/stopScriptOne";
-import { formatedDate, formatedTime } from "@/src/helpers/formatedDate";
-import { useRouter } from "next/navigation";
-import { sanitizePath } from "@/src/helpers/basePrefix";
-import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
-import { State } from "@/src/store/initialState";
-import { Instance } from "@/src/store/counter/instancesSlise";
-import ExpandMore from "@mui/icons-material/ExpandMore";
-import { Select } from "../../UI/Select/Select";
-import { fetchApiKey } from "@/src/requests/getApiKey";
-import { useWebSocketStatus } from "@/src/hooks/useGetStatusScriptsWS";
+import { Box, Stack } from "@mui/material";
+import { useState } from "react";
 import { EditableSelect } from "../../UI/EditableSelect/EditableSelect";
+
+const ActionButton = ({
+  scriptData,
+  selectedItem,
+}: {
+  scriptData: ScriptOne;
+  selectedItem: { value: string; label: string } | undefined;
+}) => {
+  return (
+    <>
+      {scriptData.containerStatus === "STOPPING" ||
+      scriptData.containerStatus === "COMPLETE" ||
+      !scriptData.containerStatus ? (
+        <Stack
+          flexDirection={"row"}
+          sx={{
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "4px",
+          }}
+        >
+          <GreenButton
+            disableTouchRipple={true}
+            onClick={() => {
+              store.dispatch(
+                startScriptOne(
+                  scriptData.id,
+                  selectedItem ? selectedItem.value : null,
+                ),
+              );
+            }}
+          >
+            <ArrowLeftIcon />
+          </GreenButton>
+        </Stack>
+      ) : scriptData.containerStatus === "STARTING" ? (
+        <Stack
+          flexDirection={"row"}
+          sx={{
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "4px",
+          }}
+        >
+          <GreenButton
+            disableTouchRipple={true}
+            onClick={() => {
+              store.dispatch(pauseScriptOne(scriptData.id));
+            }}
+          >
+            <PauseIcon />
+          </GreenButton>
+          <GreenButton
+            disableTouchRipple={true}
+            onClick={() => {
+              store.dispatch(stopScriptOne(scriptData.id));
+            }}
+          >
+            <StopIcon />
+          </GreenButton>
+        </Stack>
+      ) : scriptData.containerStatus === "PAUSING" ||
+        scriptData.containerStatus === "START_ERROR" ||
+        scriptData.containerStatus === "UNPAUSE_ERROR" ||
+        scriptData.containerStatus === "STOP_ERROR" ||
+        scriptData.containerStatus === "PAUSE_ERROR" ? (
+        <Stack
+          flexDirection={"row"}
+          sx={{
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "4px",
+          }}
+        >
+          <GreenButton
+            disableTouchRipple={true}
+            onClick={() => {
+              store.dispatch(
+                startScriptOne(
+                  scriptData.id,
+                  selectedItem ? selectedItem.value : null,
+                ),
+              );
+            }}
+          >
+            <ArrowLeftIcon />
+          </GreenButton>
+          <GreenButton
+            disableTouchRipple={true}
+            onClick={() => {
+              // store.dispatch(stopScriptOne(scriptData.id, selectedItem?.value));
+              store.dispatch(stopScriptOne(scriptData.id));
+            }}
+          >
+            <StopIcon />
+          </GreenButton>
+        </Stack>
+      ) : null}
+    </>
+  );
+};
 
 const ScriptLogsSubHeader = ({
   pageName,
@@ -44,6 +130,8 @@ const ScriptLogsSubHeader = ({
   instances,
   setSelectedInstance,
   apiKey,
+  onEdit,
+  showActionButton,
 }: {
   pageName: string;
   scriptData: ScriptOne;
@@ -52,9 +140,9 @@ const ScriptLogsSubHeader = ({
   instances: Instance[] | null;
   setSelectedInstance: React.Dispatch<React.SetStateAction<string>>;
   apiKey: string | null;
+  onEdit: () => void;
+  showActionButton?: boolean;
 }) => {
-  const router = useRouter();
-
   const instanceOptions = instances
     ? instances.map((instance) => ({
         value: instance.id,
@@ -66,8 +154,6 @@ const ScriptLogsSubHeader = ({
     value: string;
     label: string;
   }>();
-
-  console.log("prop status header:", scriptData.containerStatus);
 
   const handleInstanceChange = (option: { value: string; label: string }) => {
     if (!option) return;
@@ -119,24 +205,10 @@ const ScriptLogsSubHeader = ({
             gap: "14px",
           }}
         >
-          {/* <BigGreyButton
-            disableTouchRipple={true}
-            onClick={() => {
-              router.push(
-                sanitizePath(`/scripts?departmentId=${departmentId}`)
-              );
-            }}
-          >
-            Back
-          </BigGreyButton> */}
           <BigLightBlueButton
             disableTouchRipple={true}
             onClick={() => {
-              router.push(
-                sanitizePath(
-                  `/edit_script?scriptId=${scriptId}&departmentId=${departmentId}`,
-                ),
-              );
+              onEdit();
             }}
           >
             Edit
@@ -147,7 +219,7 @@ const ScriptLogsSubHeader = ({
       <Stack
         direction={"row"}
         sx={{
-          height: "10vh",
+          alignItems: "center",
           paddingLeft: "30px",
           paddingRight: "30px",
           background: "rgba(16, 22, 28, 0.50)",
@@ -165,136 +237,52 @@ const ScriptLogsSubHeader = ({
           }}
         >
           <Stack direction={"row"}>
-            <TypographyMontserrat500
-              sx={{
-                fontSize: "14px",
-                marginRight: "24px",
-              }}
-            >
-              {scriptData.containerStatus}
-            </TypographyMontserrat500>
-            {scriptData.containerStatus === "STOPPING" ||
-            scriptData.containerStatus === "COMPLETE" ||
-            !scriptData.containerStatus ? (
-              <Stack
-                flexDirection={"row"}
+            {scriptData.containerStatus && (
+              <TypographyMontserrat500
                 sx={{
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: "4px",
+                  fontSize: "14px",
+                  marginRight: "24px",
                 }}
               >
-                {/* 
-                раскомментировать, когда будет реализована логика add instance:
-                {selectedItem ? (
-                  <GreenButton
-                    disableTouchRipple={true}
-                    onClick={() => {
-                      if (!selectedItem) return;
-                      store.dispatch(
-                        startScriptOne(
-                          scriptData.id,
-                          selectedItem ? selectedItem.value : null,
-                        ),
-                      );
-                    }}
-                  >
-                    <ArrowLeftIcon />
-                  </GreenButton>
-                ) : null} */}
+                {scriptData.containerStatus}
+              </TypographyMontserrat500>
+            )}
 
-                {/* Закомментировать когда будет готова логика Add instance::: */}
-                <GreenButton
-                  disableTouchRipple={true}
-                  onClick={() => {
-                    if (!selectedItem) return;
-                    store.dispatch(
-                      startScriptOne(
-                        scriptData.id,
-                        selectedItem ? selectedItem.value : null,
-                      ),
-                    );
-                  }}
-                >
-                  <ArrowLeftIcon />
-                </GreenButton>
-              </Stack>
-            ) : scriptData.containerStatus === "STARTING" ? (
-              <Stack
-                flexDirection={"row"}
-                sx={{
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: "4px",
-                }}
-              >
-                <GreenButton
-                  disableTouchRipple={true}
-                  onClick={() => {
-                    store.dispatch(pauseScriptOne(scriptData.id));
-                  }}
-                >
-                  <PauseIcon />
-                </GreenButton>
-                <GreenButton
-                  disableTouchRipple={true}
-                  onClick={() => {
-                    store.dispatch(stopScriptOne(scriptData.id));
-                  }}
-                >
-                  <StopIcon />
-                </GreenButton>
-              </Stack>
-            ) : scriptData.containerStatus === "PAUSING" ||
-              scriptData.containerStatus === "START_ERROR" ||
-              scriptData.containerStatus === "UNPAUSE_ERROR" ||
-              scriptData.containerStatus === "STOP_ERROR" ||
-              scriptData.containerStatus === "PAUSE_ERROR" ? (
-              <Stack
-                flexDirection={"row"}
-                sx={{
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: "4px",
-                }}
-              >
-                <GreenButton
-                  disableTouchRipple={true}
-                  onClick={() => {
-                    store.dispatch(
-                      startScriptOne(
-                        scriptData.id,
-                        selectedItem ? selectedItem.value : null,
-                      ),
-                    );
-                  }}
-                >
-                  <ArrowLeftIcon />
-                </GreenButton>
-                <GreenButton
-                  disableTouchRipple={true}
-                  onClick={() => {
-                    // store.dispatch(stopScriptOne(scriptData.id, selectedItem?.value));
-                    store.dispatch(stopScriptOne(scriptData.id));
-                  }}
-                >
-                  <StopIcon />
-                </GreenButton>
-              </Stack>
-            ) : null}
+            {showActionButton && (
+              <ActionButton
+                scriptData={scriptData}
+                selectedItem={selectedItem}
+              />
+            )}
           </Stack>
-
-          <TypographyMontserrat500
-            suppressHydrationWarning={true}
+          <Box
             sx={{
-              marginTop: "14px",
-              fontSize: "14px",
-              color: "#FFFFFF80",
+              display: "flex",
+              flexDirection: "column",
+              gap: "2px",
+              marginTop: "5px",
             }}
           >
-            {`Created at ${created} by ${scriptData.createdByName}. Last updated at ${updated} by
-          ${scriptData.lastModifiedByName}.`}
-          </TypographyMontserrat500>
+            <TypographyMontserrat500
+              suppressHydrationWarning={true}
+              sx={{
+                fontSize: "14px",
+                color: "#FFFFFF80",
+              }}
+            >
+              {`Created at ${created} by ${scriptData.createdByName}.`}
+            </TypographyMontserrat500>
+
+            <TypographyMontserrat500
+              suppressHydrationWarning={true}
+              sx={{
+                fontSize: "14px",
+                color: "#FFFFFF80",
+              }}
+            >
+              {`Last updated at ${updated} by ${scriptData.lastModifiedByName}.`}
+            </TypographyMontserrat500>
+          </Box>
         </Stack>
 
         <Stack

@@ -71,7 +71,7 @@ export const ScriptInstanceDetails: React.FC<ScriptInstanceDetailsProps> = ({
   return (
     scriptInstances.content && (
       <Stack
-        className="p-4 bg-black bg-opacity-50 h-full"
+        className=" bg-black bg-opacity-50 h-full"
         sx={{
           position: "relative",
           top: -15,
@@ -80,7 +80,7 @@ export const ScriptInstanceDetails: React.FC<ScriptInstanceDetailsProps> = ({
           minHheight: "100%",
           backgroundColor: "#1a1d24",
           color: "#ffffff",
-          padding: 3,
+          // padding: 3,
           zIndex: 10,
         }}
       >
@@ -100,6 +100,7 @@ export const ScriptInstanceDetails: React.FC<ScriptInstanceDetailsProps> = ({
               direction="row"
               justifyContent="space-between"
               alignItems="center"
+              sx={{ padding: 3 }}
             >
               <TypographyMontserrat400 sx={{ fontSize: "15px" }}>
                 Scripts
@@ -116,6 +117,12 @@ export const ScriptInstanceDetails: React.FC<ScriptInstanceDetailsProps> = ({
                 overflowY: "auto",
                 marginTop: 2,
                 flexDirection: "column",
+                maxHeight: "85vh",
+                margin: 3,
+                scrollbarWidth: "none", // Firefox
+                "&::-webkit-scrollbar": {
+                  display: "none", // Chrome, Safari
+                },
               }}
             >
               <Stack>
@@ -206,7 +213,8 @@ export const ScriptInstanceDetails: React.FC<ScriptInstanceDetailsProps> = ({
                   paddingTop: 2,
                   flexDirection: "column",
                   justifyContent: "flex-end",
-                  marginTop: "10vh",
+                  marginTop: "5vh",
+                  marginBottom: "5vh",
                 }}
               >
                 <Stack

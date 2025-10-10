@@ -1,34 +1,32 @@
 'use client';
 
-import ScriptLogsBody from '@/src/components/ScriptLogsBody/ScriptLogsBody';
 import ScriptLogsSubHeader from '@/src/components/AllSubHeaders/ScriptLogsSubHeader/ScriptLogsSubHeader';
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { useDispatch, useSelector } from 'react-redux';
+import InstanceSettings from '@/src/components/AllTables/InstanceSettings/InstanceSettings';
 import { Loading } from '@/src/components/Loading/Loading';
-import {
-  Log,
-  LogsData,
-  scriptLogsSet
-} from '@/src/store/counter/scriptLogsSlice';
-import { RooteState, store } from '@/src/store/store';
+import ScriptLogsBody from '@/src/components/ScriptLogsBody/ScriptLogsBody';
+import { sanitizePath } from '@/src/helpers/basePrefix';
+import { useWebSocket } from '@/src/hooks/useWebSockets';
+import { fetchApiKey } from '@/src/requests/getApiKey';
 import { getScriptLogs } from '@/src/store/actions/getScriptLogs';
 import { getScriptOne } from '@/src/store/actions/getScriptOne';
-import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
-import { Box } from '@mui/system';
-import { fetchApiKey } from '@/src/requests/getApiKey';
-import { useWebSocket } from '@/src/hooks/useWebSockets';
 import { getScripts } from '@/src/store/actions/getScripts';
-import { State } from '@/src/store/initialState';
 import { Instance } from '@/src/store/counter/instancesSlise';
+import { LogsData } from '@/src/store/counter/scriptLogsSlice';
+import { ScriptOne } from '@/src/store/counter/scriptOneSlice';
 import { ScriptsData } from '@/src/store/counter/scriptsSlice';
-import InstanceSettings from '@/src/components/AllTables/InstanceSettings/InstanceSettings';
+import { State } from '@/src/store/initialState';
+import { store } from '@/src/store/store';
+import { Box } from '@mui/system';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 
 const WS_URL =
   process.env.NEXT_PUBLIC_WS_URL ||
   'wss://app.wizquant.com/lowcode/dashboard-service/ws';
 
 const ScriptLogs = () => {
+  const router = useRouter();
   const scriptLogs: LogsData = useSelector((state: State) => state.scriptLogs);
   const scriptData: ScriptOne = useSelector((state: State) => state.scriptOne);
   const scripts: ScriptsData = useSelector((state: State) => state.scripts);
@@ -101,7 +99,7 @@ const ScriptLogs = () => {
         sx={{
           paddingLeft: '30px',
           paddingRight: '30px',
-          height: '100vh',
+          // height: '100vh',
           overflowY: 'auto'
         }}
       >
@@ -113,6 +111,14 @@ const ScriptLogs = () => {
           instances={instances}
           setSelectedInstance={setSelectedInstance}
           apiKey={apiKey}
+          showActionButton={true}
+          onEdit={() => {
+            router.push(
+              sanitizePath(
+                `/edit_script?scriptId=${scriptId}&departmentId=${departmentId}`
+              )
+            );
+          }}
         />
         <InstanceSettings
           selectedInstance={selectedInstance}

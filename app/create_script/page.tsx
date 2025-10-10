@@ -15,7 +15,7 @@ import { store } from '@/src/store/store';
 import { TabMUIButton } from '@/src/styles/muiButtonStyles';
 import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
 import { Box, Grid, Stack } from '@mui/material';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { TabScriptItem } from './interfaces';
@@ -31,6 +31,7 @@ const ScriptEditor = () => {
   let scriptInfo = scriptList.find((item) => item.id === currentId);
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
+  const router = useRouter();
 
   useLayoutEffect(() => {
     if (currentId || scriptInfo) {
@@ -219,7 +220,7 @@ const ScriptEditor = () => {
   }, [scriptDraft.createdTimestamp]);
 
   return (
-    <>
+    <div style={{ marginTop: '40px' }}>
       <ScriptEditorSubHeader
         editMode
         pageName='Create new script'
@@ -229,6 +230,7 @@ const ScriptEditor = () => {
         isNew={true}
         scriptInfo={scriptInfo}
         scriptDraft={scriptDraft}
+        onBack={() => router.back()}
       />
       <Box
         sx={{
@@ -238,7 +240,7 @@ const ScriptEditor = () => {
           backgroundColor: '#10161C80',
           borderRadius: '6px',
           width: 'calc(100% - 80px)',
-          height: '100%',
+          height: 'calc(100% - 90px)',
           overflow: 'hidden'
         }}
       >
@@ -345,7 +347,7 @@ const ScriptEditor = () => {
           </Box>
         </Grid>
       </Box>
-    </>
+    </div>
   );
 };
 

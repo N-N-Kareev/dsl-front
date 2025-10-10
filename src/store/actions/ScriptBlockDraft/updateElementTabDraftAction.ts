@@ -10,24 +10,28 @@ export const updateElementTabDraftAction =
   (
     scriptBlockDraftId: string,
     elementId: string,
-    text: string,
-    name: string,
     x: number,
     y: number,
-    width: number,
-    height: number,
+    text?: string,
+    name?: string,
+    width?: number,
+    height?: number,
+    metadata?: Record<string, any>,
+    value?: Record<string, any>,
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptBlockDraft>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
       const data = await updateElementTabDraftRequest(
         scriptBlockDraftId,
         elementId,
-        text,
-        name,
         x,
         y,
+        text,
+        name,
         width,
         height,
+        metadata,
+        value,
       );
       if (data !== null) {
         dispatch(updateElementTabDraft(data));

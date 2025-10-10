@@ -22,9 +22,9 @@ export default function PureDashboardPage() {
   const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
     viewDashboardId || dashboardId
   );
-  dispatch(appActions.setFullscreenMode(true));
+
   const { height, width } = useWindowSize();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const fetchWidgets = useCallback(
     async (dashboardId: string, sessionId: string) => {
@@ -48,8 +48,8 @@ export default function PureDashboardPage() {
         preferredWidth: 200,
         preferredHeight: 200
       }));
-
       dispatch(dashboardActions.addWidgets(widgets));
+      dispatch(appActions.setFullscreenMode(true));
 
       setIsLoading(false);
     },
@@ -71,6 +71,8 @@ export default function PureDashboardPage() {
     );
   }, [dashboard]);
 
+  const voidCallback = useCallback(() => {}, []);
+
   return (
     <PageTransitionEffect dashboard={undefined}>
       {!isLoading ? (
@@ -78,17 +80,18 @@ export default function PureDashboardPage() {
           <div className='absolute left-0 top-0 w-full h-full max-h-[100vh]'>
             <MemoGrid
               activeEl={null}
-              setActiveEl={() => {}}
-              setSwitchDashboard={() => {}}
-              setShowPopup={() => {}}
-              onDashboard={() => {}}
-              onWidget={() => {}}
+              setActiveEl={voidCallback}
+              setSwitchDashboard={voidCallback}
+              setShowPopup={voidCallback}
+              onDashboard={voidCallback}
+              onWidget={voidCallback}
               create={false}
-              onStorage={() => {}}
+              onStorage={voidCallback}
               width={width}
               seeShowPopup={undefined}
               seeSwitchDashboard={undefined}
               height={height}
+              setDashboardRect={voidCallback}
             />
           </div>
         </div>
