@@ -228,15 +228,6 @@ const ScriptEditorSelect = ({
           </TypographyMontserrat500>
           <InfoIcon />
         </OptionsMenuItem>
-        <OptionsMenuItem
-          onClick={() => {
-            router.push(sanitizePath(`/editor`));
-          }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-            Create Widget
-          </TypographyMontserrat500>
-        </OptionsMenuItem>
       </Menu>
     </Box>
   );

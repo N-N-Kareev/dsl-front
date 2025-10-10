@@ -7,10 +7,30 @@ import TopbarButtons from './TopbarButtons';
 import CustomPageManager from './CustomPageManager';
 import { Typography } from '@mui/material';
 import { Stack } from '@mui/system';
+interface TopbarProps extends React.HTMLAttributes<HTMLDivElement> {
+  onCreateWidgetTemplate?: () => void;
+  departmentId?: string;
+  isSaving?: boolean;
+}
 
 export default function Topbar({
-  children
-}: React.HTMLAttributes<HTMLDivElement>) {
+  children,
+  onCreateWidgetTemplate,
+  departmentId,
+  isSaving = false,
+  ...props
+}: TopbarProps) {
+  const handleSave = async () => {
+    if (onCreateWidgetTemplate) {
+      await onCreateWidgetTemplate();
+    } else {
+      console.warn('Save function not implemented');
+    }
+  };
+
+  const handleBack = () => {
+    window.history.back();
+  };
   return (
     <div
       className={cx(
@@ -73,6 +93,7 @@ export default function Topbar({
         <div className='flex items-center gap-[4px]'>
           <Button
             variant='contained'
+            onClick={handleBack}
             sx={{
               width: '120px',
               height: '44px',
@@ -93,23 +114,30 @@ export default function Topbar({
           </Button>
           <Button
             variant='contained'
+            onClick={handleSave}
+            disabled={!departmentId || isSaving}
             sx={{
               width: '120px',
               height: '44px',
-              backgroundColor: 'rgba(65, 112, 255, 1)',
+              backgroundColor: departmentId
+                ? 'rgba(65, 112, 255, 1)'
+                : 'rgba(65, 112, 255, 0.5)',
               color: '#fff',
               borderRadius: '0.375rem',
               textTransform: 'none',
               fontSize: 16,
               border: 'none',
-              '&:hover': {
-                backgroundColor: 'rgba(65, 112, 255, 0.8)',
-                border: 'none'
-              },
+              '&:hover':
+                departmentId && !isSaving
+                  ? {
+                      backgroundColor: 'rgba(65, 112, 255, 0.8)',
+                      border: 'none'
+                    }
+                  : {},
               minWidth: '80px'
             }}
           >
-            Save
+            {isSaving ? 'Saving...' : 'Save'}
           </Button>
           <Button
             variant='contained'

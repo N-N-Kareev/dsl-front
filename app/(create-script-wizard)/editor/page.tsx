@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import GjsEditor, {
   AssetsProvider,
   Canvas,
@@ -18,6 +18,17 @@ import { registerComponents, components } from '../data/elements';
 import 'grapesjs/dist/css/grapes.min.css';
 import 'grapesjs-plugin-forms';
 import 'grapesjs-tabs';
+import { useSearchParams } from 'next/navigation';
+import { updateWidgetTemplateDraft } from '@/src/store/actions/updateWidgetTemplateDraft';
+import { uploadWidgetTemplateFileRequest } from '@/src/requests/uploadWidgetTemplateFileRequest';
+import { getWidgetTemplateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
+import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
+import { AppDispatch, RootState } from '../store/store';
+import { useDispatch, useSelector } from 'react-redux';
+import { State } from '@/src/store/initialState';
+import { store } from '@/src/store/store';
+import { widgetTemplateDraftUpdate } from '@/src/store/counter/widgetTemplateDraftSlice';
+import { getWidgetTemplateFilesRequest } from '@/src/requests/getWidgetTemplateFilesRequest';
 
 const MAIN_BORDER_COLOR = 'border-gray-700';
 
@@ -54,239 +65,6 @@ const customTemplates: Template[] = [
   }
 ];
 
-// const bodyStyleSectors = [
-//   {
-//     id: 'general',
-//     name: 'General',
-//     open: true,
-//     properties: [
-//       {
-//         name: 'Background Color',
-//         property: 'background-color',
-//         type: 'color',
-//         defaults: 'transparent'
-//       },
-//       {
-//         name: 'Margin',
-//         property: 'margin',
-//         type: 'composite',
-//         properties: [
-//           {
-//             name: 'Top',
-//             property: 'margin-top',
-//             type: 'number',
-//             units: ['px', '%', 'rem'],
-//             default: '0'
-//           },
-//           {
-//             name: 'Right',
-//             property: 'margin-right',
-//             type: 'number',
-//             units: ['px', '%', 'rem'],
-//             default: '0'
-//           },
-//           {
-//             name: 'Bottom',
-//             property: 'margin-bottom',
-//             type: 'number',
-//             units: ['px', '%', 'rem'],
-//             default: '0'
-//           },
-//           {
-//             name: 'Left',
-//             property: 'margin-left',
-//             type: 'number',
-//             units: ['px', '%', 'rem'],
-//             default: '0'
-//           }
-//         ]
-//       },
-//       {
-//         name: 'Padding',
-//         property: 'padding',
-//         type: 'composite',
-//         properties: [
-//           {
-//             name: 'Top',
-//             property: 'padding-top',
-//             type: 'number',
-//             units: ['px', '%', 'rem'],
-//             default: '0'
-//           },
-//           {
-//             name: 'Right',
-//             property: 'padding-right',
-//             type: 'number',
-//             units: ['px', '%', 'rem'],
-//             default: '0'
-//           },
-//           {
-//             name: 'Bottom',
-//             property: 'padding-bottom',
-//             type: 'number',
-//             units: ['px', '%', 'rem'],
-//             default: '0'
-//           },
-//           {
-//             name: 'Left',
-//             property: 'padding-left',
-//             type: 'number',
-//             units: ['px', '%', 'rem'],
-//             default: '0'
-//           }
-//         ]
-//       }
-//     ]
-//   },
-//   {
-//     id: 'typography',
-//     name: 'Typography',
-//     open: false,
-//     properties: [
-//       {
-//         name: 'Font Family',
-//         property: 'font-family',
-//         type: 'select',
-//         defaults: 'Roboto, sans-serif',
-//         options: [
-//           { value: 'Roboto, sans-serif', label: 'Roboto' },
-//           { value: 'Arial, sans-serif', label: 'Arial' },
-//           { value: 'Helvetica, sans-serif', label: 'Helvetica' },
-//           { value: 'Times New Roman, serif', label: 'Times New Roman' },
-//           { value: 'Georgia, serif', label: 'Georgia' }
-//         ]
-//       },
-//       {
-//         name: 'Font Size',
-//         property: 'font-size',
-//         type: 'number',
-//         units: ['px', 'rem', 'em'],
-//         default: '16'
-//       },
-//       {
-//         name: 'Color',
-//         property: 'color',
-//         type: 'color',
-//         defaults: '#ffffff'
-//       }
-//     ]
-//   },
-//   {
-//     id: 'layout',
-//     name: 'Layout',
-//     open: false,
-//     properties: [
-//       {
-//         name: 'Display',
-//         property: 'display',
-//         type: 'select',
-//         defaults: 'block',
-//         options: [
-//           { value: 'flex', label: 'Flex' },
-//           { value: 'grid', label: 'Grid' }
-//         ]
-//       },
-//       {
-//         id: 'body-justify-content',
-//         name: 'Main Axis Alignment',
-//         property: 'justify-content',
-//         type: 'select',
-//         defaults: 'flex-start',
-//         options: [
-//           {
-//             value: 'flex-start',
-//             label: 'Start',
-//             icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-//               <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
-//             </svg>`
-//           },
-//           {
-//             value: 'center',
-//             label: 'Center',
-//             icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-//               <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
-//             </svg>`
-//           },
-//           {
-//             value: 'flex-end',
-//             label: 'End',
-//             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-//               <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
-//             </svg>`
-//           },
-//           {
-//             value: 'space-between',
-//             label: 'Space Between',
-//             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-//               <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
-//             </svg>`
-//           },
-//           {
-//             value: 'space-around',
-//             label: 'Space Around',
-//             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-//               <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
-//             </svg>`
-//           }
-//         ]
-//       },
-//       {
-//         id: 'body-aligment-items',
-//         name: 'Cross Axis Alignment',
-//         property: 'align-items',
-//         type: 'select',
-//         defaults: 'stretch',
-//         options: [
-//           {
-//             value: 'flex-start',
-//             label: 'Start',
-//             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-//               <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-//               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-//               <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
-//             </svg>`
-//           },
-//           {
-//             value: 'center',
-//             label: 'Center',
-//             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-//               <path d="M20 19H0L0 17H20V19Z" fill="white"/>
-//               <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
-//               <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
-//             </svg>`
-//           },
-//           {
-//             value: 'flex-end',
-//             label: 'End',
-//             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-//               <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-//               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-//               <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
-//             </svg>`
-//           },
-//           {
-//             value: 'stretch',
-//             label: 'Stretch',
-//             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-//               <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-//               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-//               <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
-//             </svg>`
-//           }
-//         ]
-//       },
-//       {
-//         name: 'Gap',
-//         property: 'gap',
-//         type: 'number',
-//         units: ['px'],
-//         default: '0'
-//       }
-//     ]
-//   }
-// ];
-
-// 1️⃣ Исправленные сектора для body
 const bodyStyleSectors = [
   {
     id: 'general',
@@ -568,7 +346,26 @@ const gjsOptions: EditorConfig = {
 };
 
 export default function EditorPage() {
+  const dispatch = useDispatch<AppDispatch>();
   const [selectedTab, setSelectedTab] = useState<number>(1);
+  const [departmentId, setDepartmentId] = useState<string>('');
+  const [isSaving, setIsSaving] = useState(false);
+  const searchParams = useSearchParams();
+  const [name, setName] = useState<string>(`Test GrapesJSWidget ${Date.now()}`);
+  const [description, setDescription] = useState<string>('');
+  const [widgetTemplateId, setWidgetTemplateId] = useState<string>('');
+  const [widgetTemplateDraftId, setWidgetTemplateDraftId] =
+    useState<string>('');
+  const [isDraftReady, setIsDraftReady] = useState(false);
+
+  const widgetTemplateDraft = useSelector(
+    (state: State) => state.widgetTemplateDraft
+  );
+
+  const widgetTemplateFiles = useSelector(
+    (state: State) => state.widgetTemplateFiles
+  );
+  const groups = useSelector((state: State) => state.groups);
 
   const updateStyleManagerSectors = useCallback(
     (selectedComponent: Component | null) => {
@@ -615,7 +412,6 @@ export default function EditorPage() {
 
       registerComponents(editor);
 
-      // Исправление экспорта скриптов
       const collectScriptsAndTraits = (
         component: Component,
         result: { scripts: string[]; traits: Record<string, any> }
@@ -623,7 +419,6 @@ export default function EditorPage() {
         const componentType = component.get('type') || component.get('tagName');
         const script = component.get('script');
         if (script) {
-          // Оборачиваем скрипт в IIFE с передачей props
           result.scripts.push(`
             // Script for component ${componentType} (ID: ${component.getId()})
             (function() {
@@ -882,6 +677,442 @@ export default function EditorPage() {
     [updateStyleManagerSectors]
   );
 
+  // Эффект для обработки searchParams
+  // Эффект для обработки searchParams
+  useEffect(() => {
+    const depId = searchParams.get('departmentId');
+    const widgetId = searchParams.get('widgetTemplateId');
+
+    console.log('🔍 SearchParams:', { depId, widgetId });
+
+    if (depId) {
+      setDepartmentId(depId);
+
+      // Если есть widgetTemplateId, передаем его как sourceId
+      if (widgetId) {
+        setWidgetTemplateId(widgetId);
+        console.log('🔄 Creating draft with sourceId:', widgetId);
+        // Создаем черновик с указанием sourceId (widgetTemplateId)
+        store.dispatch(createWidgetTemplateDraft(depId, widgetId));
+      } else {
+        console.log('🔄 Creating new draft without sourceId');
+        // Создаем новый черновик без sourceId
+        store.dispatch(createWidgetTemplateDraft(depId));
+      }
+    }
+  }, [searchParams, dispatch]);
+
+  // Эффект для отслеживания создания черновика
+  useEffect(() => {
+    console.log('📦 widgetTemplateDraft state:', widgetTemplateDraft);
+
+    if (
+      widgetTemplateDraft.draftId &&
+      widgetTemplateDraft.draftId !== widgetTemplateDraftId
+    ) {
+      console.log('✅ New draft created:', widgetTemplateDraft.draftId);
+      setWidgetTemplateDraftId(widgetTemplateDraft.draftId);
+      setIsDraftReady(true);
+
+      // Загружаем файлы черновика
+      store.dispatch(getWidgetTemplateFiles(widgetTemplateDraft.draftId));
+    }
+  }, [widgetTemplateDraft, widgetTemplateDraftId, dispatch]);
+
+  // Улучшенный эффект для лучшего отслеживания
+  useEffect(() => {
+    if (widgetTemplateFiles) {
+      console.log('🔄 REDUX STATE UPDATE - Files:', {
+        total: widgetTemplateFiles.length,
+        details: widgetTemplateFiles.map((f) => ({
+          name: f.name,
+          type: f.contentType,
+          id: f.id,
+          size: f.contentLength
+        })),
+        timestamp: new Date().toISOString()
+      });
+
+      // Проверяем полноту файлов
+      const fileTypes = widgetTemplateFiles.map((f) => f.contentType);
+      const missingTypes = ['text/html', 'text/css', 'text/javascript'].filter(
+        (type) => !fileTypes.includes(type)
+      );
+
+      if (missingTypes.length > 0) {
+        console.warn('📋 Missing file types:', missingTypes);
+      } else {
+        console.log('✅ All required file types present');
+      }
+    }
+  }, [widgetTemplateFiles]);
+
+  // Эффект для отслеживания создания черновика
+  useEffect(() => {
+    console.log('📦 widgetTemplateDraft state:', widgetTemplateDraft);
+
+    if (
+      widgetTemplateDraft.draftId &&
+      widgetTemplateDraft.draftId !== widgetTemplateDraftId
+    ) {
+      console.log('✅ New draft created:', {
+        draftId: widgetTemplateDraft.draftId,
+        sourceId: widgetTemplateDraft.sourceId,
+        hasSourceId: !!widgetTemplateDraft.sourceId,
+        widgetTemplateId: widgetTemplateId,
+        fullDraft: widgetTemplateDraft
+      });
+
+      setWidgetTemplateDraftId(widgetTemplateDraft.draftId);
+      setIsDraftReady(true);
+
+      // Загружаем файлы черновика
+      store.dispatch(
+        getWidgetTemplateFiles(
+          widgetTemplateDraft.draftId,
+          widgetTemplateDraft.sourceId // sourceId
+        )
+      );
+    }
+  }, [widgetTemplateDraft, widgetTemplateDraftId, widgetTemplateId, dispatch]);
+
+  // Добавьте вызов этой функции после загрузки
+
+  const getEditorCode = useCallback(() => {
+    const editor = (window as any).editor;
+    if (!editor) {
+      console.warn('❌ Editor not found in window');
+      return { html: '', css: '', js: '' };
+    }
+
+    try {
+      const html = editor.getHtml();
+      const css = editor.getCss({ avoidProtected: true }) || '';
+      const js = editor.getJs() || '';
+
+      // Логирование контента
+      console.log('📝 HTML content:', html);
+      console.log('🎨 CSS content:', css);
+      console.log('⚡ JS content:', js);
+
+      return { html, css, js };
+    } catch (error) {
+      console.error('❌ Error getting editor code:', error);
+      return { html: '', css: '', js: '' };
+    }
+  }, []);
+
+  const handleCreateWidgetTemplate = useCallback(async () => {
+    if (!departmentId || !name?.trim() || !widgetTemplateDraftId) {
+      console.warn('🚫 Missing required fields:', {
+        departmentId,
+        name,
+        widgetTemplateDraftId
+      });
+      store.dispatch(
+        openSnackBarAction(SnackType.warning, 'Enter a widget name!', true)
+      );
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      // ШАГ 1: Получаем код из редактора
+      const { html, css, js } = getEditorCode();
+
+      if (!html || html.length < 100) {
+        throw new Error('No meaningful HTML content to save');
+      }
+
+      const groupId =
+        widgetTemplateDraft.groupId || groups.content?.[0]?.id || '';
+
+      console.log('🔍 Save parameters:', {
+        draftId: widgetTemplateDraftId,
+        sourceId: widgetTemplateDraft.sourceId,
+        name: name.trim(),
+        description: (description || '').trim(),
+        departmentId,
+        groupId
+      });
+
+      // ШАГ 2: Проверяем наличие файлов
+      if (!widgetTemplateFiles || widgetTemplateFiles.length === 0) {
+        throw new Error('No files found in Redux state');
+      }
+
+      console.log(
+        '📁 Files to upload:',
+        widgetTemplateFiles.map((file) => ({
+          name: file.name,
+          contentType: file.contentType,
+          path: file.path
+        }))
+      );
+
+      // ШАГ 3: Загружаем файлы с правильными параметрами
+      const uploadPromises = widgetTemplateFiles.map(async (file) => {
+        let content = '';
+        let fileType = '';
+
+        if (file.contentType === 'text/html') {
+          content = html;
+          fileType = 'HTML';
+        } else if (file.contentType === 'text/javascript') {
+          content = js;
+          fileType = 'JS';
+        } else if (file.contentType === 'text/css') {
+          content = css;
+          fileType = 'CSS';
+        } else {
+          console.log(
+            `⏭ Skipping unsupported file: ${file.name} (${file.contentType})`
+          );
+          return true;
+        }
+
+        console.log(`📤 Uploading ${fileType} file "${file.name}":`, {
+          contentLength: content.length,
+          draftId: widgetTemplateDraftId,
+          sourceId: widgetTemplateDraft.sourceId
+        });
+
+        try {
+          // ВАЖНО: Используем правильные параметры
+          await uploadWidgetTemplateFileRequest(
+            content,
+            widgetTemplateDraftId,
+            file.contentType,
+            file.name,
+            file.path,
+            widgetTemplateDraft.sourceId // Может быть undefined для новых черновиков
+          );
+          console.log(
+            `✅ ${fileType} file "${file.name}" uploaded successfully`
+          );
+          return true;
+        } catch (error) {
+          console.error(`❌ Failed to upload ${file.name}:`, error);
+          throw error;
+        }
+      });
+
+      await Promise.all(uploadPromises);
+
+      // ШАГ 4: Обновляем черновик
+      const updateResult = await store.dispatch(
+        updateWidgetTemplateDraft(
+          widgetTemplateDraftId,
+          name.trim(),
+          (description || '').trim(),
+          departmentId,
+          groupId,
+          true // Публикуем черновик
+        )
+      );
+
+      console.log('✅ Draft updated successfully:', updateResult);
+
+      // ШАГ 5: Обновляем файлы для проверки (с правильными параметрами)
+      if (updateResult.sourceId) {
+        // Если есть sourceId, используем его для получения файлов
+        await store.dispatch(
+          getWidgetTemplateFiles(updateResult.draftId, updateResult.sourceId)
+        );
+      } else {
+        // Для новых черновиков используем только draftId
+        await store.dispatch(getWidgetTemplateFiles(updateResult.draftId));
+      }
+
+      // Финальное логирование
+      console.log('✅ Widget template creation completed:', {
+        htmlLength: html.length,
+        cssLength: css.length,
+        jsLength: js.length,
+        filesUploaded: uploadPromises.length
+      });
+
+      // Успешное сообщение
+      const successMessage = `Widget template успешно создан!`;
+
+      if ((window as any).editor) {
+        (window as any).editor.Modal.open({
+          title: 'Успех',
+          content: successMessage
+        });
+      }
+
+      // Перенаправление
+      if (!widgetTemplateId) {
+        console.log(`🔄 Redirecting to /widgets?departmentId=${departmentId}`);
+        // router.push(sanitizePath(`/widgets?departmentId=${departmentId}`));
+      }
+    } catch (error) {
+      console.error('❌ Widget template creation failed:', error);
+      if ((window as any).editor) {
+        (window as any).editor.Modal.open({
+          title: 'Ошибка',
+          content: `Ошибка при создании widget template: ${error.message}`
+        });
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  }, [
+    departmentId,
+    widgetTemplateDraftId,
+    widgetTemplateDraft,
+    widgetTemplateFiles,
+    name,
+    description,
+    getEditorCode,
+    dispatch,
+    groups,
+    widgetTemplateId
+  ]);
+
+  // const handleCreateWidgetTemplate = useCallback(async () => {
+  //   if (!departmentId || !name?.trim() || !widgetTemplateDraftId) {
+  //     return;
+  //   }
+
+  //   setIsSaving(true);
+
+  //   try {
+  //     // ШАГ 1: Получаем код из редактора
+  //     const { html, css, js } = getEditorCode();
+
+  //     if (!html || html.length < 100) {
+  //       throw new Error('No meaningful HTML content to save');
+  //     }
+
+  //     const groupId =
+  //       widgetTemplateDraft.groupId || groups.content?.[0]?.id || '';
+
+  //     // ШАГ 2: Создаем WidgetTemplate
+  //     const updateResult = await store.dispatch(
+  //       updateWidgetTemplateDraft(
+  //         widgetTemplateDraftId,
+  //         name.trim(),
+  //         (description || '').trim(),
+  //         departmentId,
+  //         groupId,
+  //         true
+  //       )
+  //     );
+
+  //     const newDraftId = updateResult.draftId;
+  //     const sourceId = updateResult.sourceId;
+
+  //     // ШАГ 3: Получаем файлы из Redux состояния
+  //     await new Promise((resolve) => setTimeout(resolve, 1000));
+  //     const currentFiles = widgetTemplateFiles;
+
+  //     if (!currentFiles || currentFiles.length === 0) {
+  //       throw new Error('No files found in Redux state');
+  //     }
+
+  //     // Логирование информации о файлах
+  //     console.log(
+  //       '📁 Files to upload:',
+  //       currentFiles.map((file) => ({
+  //         name: file.name,
+  //         contentType: file.contentType,
+  //         path: file.path
+  //       }))
+  //     );
+
+  //     getWidgetTemplateFiles(widgetTemplateDraftId);
+
+  //     // ШАГ 4: Загружаем файлы с контентом из редактора
+  //     const uploadPromises = currentFiles.map(async (file) => {
+  //       let content = '';
+  //       let fileType = '';
+
+  //       if (file.contentType === 'text/html') {
+  //         content = html;
+  //         fileType = 'HTML';
+  //       } else if (file.contentType === 'text/javascript') {
+  //         content = js;
+  //         fileType = 'JS';
+  //       } else if (file.contentType === 'text/css') {
+  //         content = css;
+  //         fileType = 'CSS';
+  //       } else {
+  //         return Promise.resolve(true);
+  //       }
+
+  //       // Логирование содержимого каждого файла перед загрузкой
+  //       console.log(`📤 Uploading ${fileType} file "${file.name}":`, content);
+
+  //       try {
+  //       await uploadWidgetTemplateFileRequest(
+  //           content,
+  //           newDraftId,
+  //           file.contentType,
+  //           file.name,
+  //           file.path,
+  //           sourceId
+  //         );
+  //         console.log(
+  //           `✅ ${fileType} file "${file.name}" uploaded successfully`
+  //         );
+  //         return true;
+  //       } catch (error) {
+  //         console.error(`❌ Failed to upload ${file.name}:`, error);
+  //         return false;
+  //       }
+  //     });
+  //     const uploadResults = await Promise.all(uploadPromises);
+  //     const allUploadsSuccessful = uploadResults.every(
+  //       (result) => result === true
+  //     );
+
+  //     if (!allUploadsSuccessful) {
+  //       throw new Error('Some files failed to upload');
+  //     }
+
+  //     // Финальное логирование успешного сохранения
+  //     console.log('✅ All files uploaded successfully:', {
+  //       htmlLength: html.length,
+  //       cssLength: css.length,
+  //       jsLength: js.length,
+  //       filesUploaded: uploadResults.filter((r) => r).length
+  //     });
+
+  //     // Success message
+  //     const successMessage = `Widget template успешно создан! Контент из редактора сохранен в файлах.`;
+
+  //     if ((window as any).editor) {
+  //       (window as any).editor.Modal.open({
+  //         title: 'Успех',
+  //         content: successMessage
+  //       });
+  //     }
+  //   } catch (error) {
+  //     console.error('Widget template creation failed:', error);
+
+  //     if ((window as any).editor) {
+  //       (window as any).editor.Modal.open({
+  //         title: 'Ошибка',
+  //         content: `Ошибка при создании widget template: ${error.message}`
+  //       });
+  //     }
+  //   } finally {
+  //     setIsSaving(false);
+  //   }
+  // }, [
+  //   departmentId,
+  //   widgetTemplateDraftId,
+  //   widgetTemplateDraft,
+  //   widgetTemplateFiles,
+  //   name,
+  //   description,
+  //   getEditorCode,
+  //   dispatch
+  // ]);
+
   return (
     <ThemeProvider theme={theme}>
       <div
@@ -900,7 +1131,12 @@ export default function EditorPage() {
           options={gjsOptions}
           onEditor={onEditor}
         >
-          <Topbar className='min-h-[48px]' />
+          <Topbar
+            onCreateWidgetTemplate={handleCreateWidgetTemplate}
+            departmentId={departmentId}
+            className='min-h-[48px]'
+            isSaving={isSaving}
+          />
           <div className={`flex flex-grow ${MAIN_BORDER_COLOR}`}>
             <LeftSidebar
               className={`gjs-column-r w-[300px] border-l ${MAIN_BORDER_COLOR}`}
