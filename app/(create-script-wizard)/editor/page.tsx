@@ -9,29 +9,29 @@ import GjsEditor, {
 } from '@grapesjs/react';
 import type { Editor, EditorConfig, Component } from 'grapesjs';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { useDispatch, useSelector } from 'react-redux';
+import 'grapesjs-plugin-forms';
+import 'grapesjs-tabs';
+import { useRouter, useSearchParams } from 'next/navigation';
+
+import { registerComponents, components } from '../data/elements';
 import CustomModal from '../components/CustomModal';
 import CustomAssetManager from '../components/CustomAssetManager';
 import Topbar from '../components/Topbar';
 import RightSidebar from '../components/RightSidebar';
 import LeftSidebar from '../components/LeftSidebar';
-import { registerComponents, components } from '../data/elements';
-import 'grapesjs/dist/css/grapes.min.css';
-import 'grapesjs-plugin-forms';
-import 'grapesjs-tabs';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { updateWidgetTemplateDraft } from '@/src/store/actions/updateWidgetTemplateDraft';
 import { uploadWidgetTemplateFileRequest } from '@/src/requests/uploadWidgetTemplateFileRequest';
 import { getWidgetTemplateFiles } from '@/src/store/actions/getWidgetTemplateFiles';
 import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
-import { AppDispatch, RootState } from '../store/store';
-import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch } from '../store/store';
 import { State } from '@/src/store/initialState';
 import { store } from '@/src/store/store';
-import { widgetTemplateDraftUpdate } from '@/src/store/counter/widgetTemplateDraftSlice';
-import { getWidgetTemplateFilesRequest } from '@/src/requests/getWidgetTemplateFilesRequest';
 import { openSnackBarAction } from '@/src/store/actions/openSnackBar';
 import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { sanitizePath } from '@/src/helpers/basePrefix';
+
+import 'grapesjs/dist/css/grapes.min.css';
 
 const MAIN_BORDER_COLOR = 'border-gray-700';
 
@@ -39,7 +39,7 @@ const theme = createTheme({
   palette: { mode: 'dark' }
 });
 
-const customTemplates: Template[] = [
+const customTemplates: any[] = [
   {
     name: 'Home Page',
     component: `
@@ -260,34 +260,28 @@ const gjsOptions: EditorConfig = {
           if (el) {
             const comp = (window as any).editor
               ?.getWrapper()
-              .find((c) => c.getEl() === el)[0];
+              .find((c: { getEl: () => any }) => c.getEl() === el)[0];
             if (comp) {
               comp.addStyle({
                 width: `${width}px`,
                 height: `${height}px`
               });
-              console.log(`Размеры сохранены: ${width}x${height}`);
             }
           }
         }
       }
     },
     'grapesjs-tabs': {
-      tabsClasses: ['tabs'], // CSS-классы для контейнера вкладок
-      tabClasses: ['tab'], // CSS-классы для отдельных вкладок
-      panelClasses: ['panel'], // CSS-классы для панелей содержимого
-      // Дополнительные опции (опционально):
-      multiSelect: true, // Разрешить множественный выбор вкладок (по умолчанию false)
-      direction: 'horizontal', // Направление: 'horizontal' или 'vertical' (по умолчанию horizontal)
-      blockId: 'tabs', // ID блока в панели блоков (по умолчанию 'tabs')
-      label: 'Tabs', // Название блока в панели (по умолчанию 'Tabs')
+      tabsClasses: ['tabs'],
+      tabClasses: ['tab'],
+      panelClasses: ['panel'],
+      multiSelect: true,
+      direction: 'horizontal',
+      blockId: 'tabs',
+      label: 'Tabs',
       content: {
-        // Начальное содержимое блока (опционально, можно кастомизировать)
         type: 'tabs',
-        components: [
-          // { type: 'tab', title: 'Tab 1', components: [...] },
-          // { type: 'tab', title: 'Tab 2', components: [...] }
-        ]
+        components: []
       }
     }
   },
@@ -414,8 +408,6 @@ export default function EditorPage() {
       (window as any).editor = editor;
 
       registerComponents(editor);
-      //Передача компонентов в Redux:
-      console.log('Registered components:', components);
 
       const collectScriptsAndTraits = (
         component: Component,
@@ -526,34 +518,25 @@ export default function EditorPage() {
               ${result.scripts.length ? result.scripts.join('\n') : '// No scripts found'}
             });
           `;
-          console.log('Collected scripts:', result.scripts);
-          console.log('Collected traits:', result.traits);
-          console.log(
-            'Components on canvas:',
-            editor.getComponents().map((c: Component) => ({
-              id: c.getId(),
-              type: c.get('type') || c.get('tagName')
-            }))
-          );
           const htmlFileContent = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Exported Page</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <style>
-    ${css}
-  </style>
-</head>
-<body>
-  ${html}
-  <script>
-    ${js}
-  </script>
-</body>
-</html>
+            <!DOCTYPE html>
+            <html lang="en">
+              <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Exported Page</title>
+                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                <style>
+                  ${css}
+                </style>
+              </head>
+              <body>
+                ${html}
+                <script>
+                  ${js}
+                </script>
+              </body>
+            </html>
           `;
 
           const cssFileContent = css;
@@ -586,12 +569,6 @@ export default function EditorPage() {
             content:
               'Файлы index.html, styles.css и script.js успешно экспортированы!'
           });
-
-          console.log('Exported files:', {
-            html: htmlFileContent,
-            css: cssFileContent,
-            js: jsFileContent
-          });
         }
       });
 
@@ -620,17 +597,45 @@ export default function EditorPage() {
           const selected = editor.getSelected();
           if (selected) {
             selected.addStyle({ [property]: value });
-            console.log(`Style updated: ${property} = ${value}`);
           }
         }
       );
       editor.on('page:select', () => {
         const mainComponent = editor.Pages.getSelected()?.getMainComponent();
-        const rules = editor.Css.getRules({
-          component: mainComponent,
-          json: true
-        });
-        editor.Css.remove(rules);
+
+        if (mainComponent) {
+          const allRules = editor.Css.getRules();
+
+          const componentRules = allRules.filter((rule) => {
+            try {
+              const selectors = rule.getSelectors();
+              return selectors.some((selector: any) => {
+                try {
+                  return (
+                    selector.get('active') &&
+                    mainComponent.find(
+                      `[data-gjs-type="${selector.get('name')}"]`
+                    ).length > 0
+                  );
+                } catch {
+                  return false;
+                }
+              });
+            } catch {
+              return false;
+            }
+          });
+
+          componentRules.forEach((rule) => {
+            try {
+              editor.Css.remove(rule);
+            } catch (error) {
+              console.warn('Failed to remove CSS rule:', error);
+            }
+          });
+
+          console.log(`Removed ${componentRules.length} rules for component`);
+        }
       });
 
       editor.on('canvas:frame:load', ({ window }) => {
@@ -638,7 +643,6 @@ export default function EditorPage() {
         if (canvasBody) {
           canvasBody.style.backgroundColor = '#3D3AB81A';
           canvasBody.style.border = '1px solid #3D3AB899';
-          console.log('Canvas styles applied to new iframe');
         }
       });
 
@@ -674,7 +678,6 @@ export default function EditorPage() {
         if (canvasBody) {
           canvasBody.style.backgroundColor = '#3D3AB81A';
           canvasBody.style.border = '1px solid #3D3AB899';
-          console.log('Canvas background re-applied after load');
         }
         editor.refresh();
       });
@@ -692,35 +695,19 @@ export default function EditorPage() {
   }, [searchParams, dispatch]);
 
   useEffect(() => {
-    console.log('📦 widgetTemplateDraft state:', widgetTemplateDraft);
-
     if (
       widgetTemplateDraft.draftId &&
       widgetTemplateDraft.draftId !== widgetTemplateDraftId
     ) {
-      console.log('✅ New draft created:', widgetTemplateDraft.draftId);
       setWidgetTemplateDraftId(widgetTemplateDraft.draftId);
       setIsDraftReady(true);
 
-      // Загружаем файлы черновика
       store.dispatch(getWidgetTemplateFiles(widgetTemplateDraft.draftId));
     }
   }, [widgetTemplateDraft, widgetTemplateDraftId, dispatch]);
 
   useEffect(() => {
     if (widgetTemplateFiles) {
-      console.log('🔄 REDUX STATE UPDATE - Files:', {
-        total: widgetTemplateFiles.length,
-        details: widgetTemplateFiles.map((f) => ({
-          name: f.name,
-          type: f.contentType,
-          id: f.id,
-          size: f.contentLength
-        })),
-        timestamp: new Date().toISOString()
-      });
-
-      // Проверяем полноту файлов
       const fileTypes = widgetTemplateFiles.map((f) => f.contentType);
       const missingTypes = ['text/html', 'text/css', 'text/javascript'].filter(
         (type) => !fileTypes.includes(type)
@@ -735,20 +722,10 @@ export default function EditorPage() {
   }, [widgetTemplateFiles]);
 
   useEffect(() => {
-    console.log('📦 widgetTemplateDraft state:', widgetTemplateDraft);
-
     if (
       widgetTemplateDraft.draftId &&
       widgetTemplateDraft.draftId !== widgetTemplateDraftId
     ) {
-      console.log('✅ New draft created:', {
-        draftId: widgetTemplateDraft.draftId,
-        sourceId: widgetTemplateDraft.sourceId,
-        hasSourceId: !!widgetTemplateDraft.sourceId,
-        widgetTemplateId: widgetTemplateId,
-        fullDraft: widgetTemplateDraft
-      });
-
       setWidgetTemplateDraftId(widgetTemplateDraft.draftId);
       setIsDraftReady(true);
 
@@ -818,7 +795,6 @@ export default function EditorPage() {
       '--font-size-xl': '24px'
     };
 
-    // Добавляем переменные из компонентов с значениями по умолчанию
     variables.forEach((variable) => {
       const defaultValue =
         defaultVariables[variable as keyof typeof defaultVariables] ||
@@ -866,13 +842,10 @@ export default function EditorPage() {
     }
 
     try {
-      // Получаем HTML с красивым форматированием
       const html = editor.getHtml();
 
-      // Нормализуем HTML - добавляем DOCTYPE, head с ссылкой на CSS
       const normalizedHtml = normalizeHTML(html);
 
-      // Получаем CSS с отключенной минификацией
       const css =
         editor.getCss({
           avoidProtected: true,
@@ -880,25 +853,17 @@ export default function EditorPage() {
           clearStyles: false
         }) || '';
 
-      // Собираем CSS переменные
       const cssVariables = new Set<string>();
       editor.getComponents().forEach((comp: Component) => {
         collectCSSVariables(comp, cssVariables);
       });
 
-      // Генерируем блок CSS переменных
       const variablesBlock = generateCSSVariablesBlock(cssVariables, editor);
 
-      // Объединяем CSS переменные с основными стилями
       const fullCss = variablesBlock + css;
 
-      console.log('🎨 CSS Variables found:', Array.from(cssVariables));
-      console.log('📏 CSS Variables block length:', variablesBlock.length);
-
-      // Собираем JavaScript вручную
       let js = '';
 
-      // Улучшенная функция сбора скриптов
       const collectScriptsAndTraits = (
         component: Component,
         result: { scripts: string[]; traits: Record<string, any> }
@@ -907,11 +872,6 @@ export default function EditorPage() {
         const script = component.get('script');
 
         if (script) {
-          console.log(
-            `🔍 Found script for component: ${componentType}`,
-            script
-          );
-
           const scriptProps = component.get('script-props') || [];
           const traitData: Record<string, any> = {};
 
@@ -922,7 +882,6 @@ export default function EditorPage() {
             }
           });
 
-          // Формируем скрипт с правильным выполнением
           const scriptContent = `
 // Script for component: ${componentType} (ID: ${component.getId()})
 (function() {
@@ -942,7 +901,6 @@ export default function EditorPage() {
           result.scripts.push(scriptContent);
         }
 
-        // Рекурсивно обрабатываем дочерние компоненты
         const children = component.get('components');
         if (children && children.length > 0) {
           children.forEach((child: Component) => {
@@ -956,26 +914,15 @@ export default function EditorPage() {
         traits: {} as Record<string, any>
       };
 
-      // Собираем скрипты со всех компонентов
       const allComponents = editor.getComponents();
-      console.log(`📦 Total components to scan: ${allComponents.length}`);
 
       allComponents.forEach((comp: Component, index: number) => {
-        console.log(`🔍 Scanning component ${index + 1}:`, {
-          type: comp.get('type'),
-          id: comp.getId(),
-          hasScript: !!comp.get('script'),
-          hasChildren: comp.get('components')?.length || 0
-        });
         collectScriptsAndTraits(comp, result);
       });
 
-      // Формируем итоговый JS
       if (result.scripts.length > 0) {
         js = `// Widget Template Scripts
 document.addEventListener('DOMContentLoaded', function() {
-  console.log('Widget Template initialized');
-  
   ${result.scripts.join('\n\n  ')}
 });
       `;
@@ -986,17 +933,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
       `;
       }
-
-      console.log('📝 Content analysis:', {
-        htmlLength: normalizedHtml.length,
-        cssLength: fullCss.length,
-        jsLength: js.length,
-        scriptsFound: result.scripts.length,
-        cssVariablesFound: cssVariables.size,
-        variables: Array.from(cssVariables),
-        hasCSSLink: normalizedHtml.includes('index.css')
-      });
-
       return { html: normalizedHtml, css: fullCss, js };
     } catch (error) {
       console.error('❌ Error getting editor code:', error);
@@ -1013,14 +949,12 @@ document.addEventListener('DOMContentLoaded', function() {
       let inRule = false;
       let inComment = false;
 
-      // Разбиваем CSS на строки и обрабатываем каждую
       const lines = css.split('}');
 
       lines.forEach((line, index) => {
         line = line.trim();
         if (!line) return;
 
-        // Обработка комментариев
         if (line.includes('/*')) {
           inComment = true;
         }
@@ -1033,7 +967,6 @@ document.addEventListener('DOMContentLoaded', function() {
           return;
         }
 
-        // Если строка содержит открывающую скобку
         if (line.includes('{')) {
           const parts = line.split('{');
           const selector = parts[0].trim();
@@ -1043,7 +976,6 @@ document.addEventListener('DOMContentLoaded', function() {
           indentLevel++;
 
           if (properties) {
-            // Разбиваем свойства по точке с запятой
             const props = properties.split(';').filter((prop) => prop.trim());
             props.forEach((prop) => {
               if (prop.trim()) {
@@ -1052,7 +984,6 @@ document.addEventListener('DOMContentLoaded', function() {
             });
           }
         } else {
-          // Это свойства без селектора (может быть в середине правила)
           const properties = line.split(';').filter((prop) => prop.trim());
           properties.forEach((prop) => {
             if (prop.trim()) {
@@ -1061,7 +992,6 @@ document.addEventListener('DOMContentLoaded', function() {
           });
         }
 
-        // Закрываем правило если это конец блока
         if (index < lines.length - 1 || line.endsWith('}')) {
           indentLevel = Math.max(0, indentLevel - 1);
           formatted += '  '.repeat(indentLevel) + '}\n\n';
@@ -1075,7 +1005,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   };
 
-  // Улучшенная функция форматирования HTML
   const formatHTML = (html: string): string => {
     if (!html || html.trim() === '') return html;
 
@@ -1089,7 +1018,6 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!tag) return;
 
         if (tag.startsWith('</')) {
-          // Закрывающий тег
           indentLevel = Math.max(0, indentLevel - 1);
           formatted += '  '.repeat(indentLevel) + tag + '\n';
         } else if (
@@ -1097,23 +1025,19 @@ document.addEventListener('DOMContentLoaded', function() {
           !tag.endsWith('/>') &&
           !tag.includes('</')
         ) {
-          // Открывающий тег
           formatted += '  '.repeat(indentLevel) + tag + '\n';
           if (!tag.includes('/>') && !tag.startsWith('<!')) {
             indentLevel++;
           }
         } else if (tag.startsWith('<!')) {
-          // Комментарий
           formatted += '  '.repeat(indentLevel) + tag + '\n';
         } else if (tag.includes('</')) {
-          // Тег с содержимым
           const parts = tag.split('</');
           const openTag = parts[0];
           const closeTag = '</' + parts[1];
           formatted += '  '.repeat(indentLevel) + openTag + '\n';
           formatted += '  '.repeat(indentLevel) + closeTag + '\n';
         } else {
-          // Текст
           formatted += '  '.repeat(indentLevel) + tag + '\n';
         }
       });
@@ -1125,7 +1049,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   };
 
-  // Улучшенная функция форматирования JS
   const formatJS = (js: string): string => {
     if (!js || js.trim() === '') return js;
 
@@ -1161,7 +1084,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   };
 
-  // Обновленная функция formatCode
   const formatCode = (code: string, type: 'html' | 'css' | 'js'): string => {
     if (!code || code.trim() === '') return code;
 
@@ -1184,11 +1106,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
   const handleCreateWidgetTemplate = useCallback(async () => {
     if (!departmentId || !name?.trim() || !widgetTemplateDraftId) {
-      console.warn('🚫 Missing required fields:', {
-        departmentId,
-        name,
-        widgetTemplateDraftId
-      });
       store.dispatch(
         openSnackBarAction(SnackType.warning, 'Enter a widget name!', true)
       );
@@ -1198,51 +1115,23 @@ document.addEventListener('DOMContentLoaded', function() {
     setIsSaving(true);
 
     try {
-      // ШАГ 1: Получаем код из редактора
       const { html, css, js } = getEditorCode();
 
       if (!html || html.length < 100) {
         throw new Error('No meaningful HTML content to save');
       }
 
-      // ШАГ 2: Форматируем код
       const formattedHtml = formatCode(html, 'html');
       const formattedCss = formatCode(css, 'css');
       const formattedJs = formatCode(js, 'js');
 
-      console.log('📝 Formatted content lengths:', {
-        html: formattedHtml.length,
-        css: formattedCss.length,
-        js: formattedJs.length
-      });
-
       const groupId =
         widgetTemplateDraft.groupId || groups.content?.[0]?.id || '';
 
-      console.log('🔍 Save parameters:', {
-        draftId: widgetTemplateDraftId,
-        sourceId: widgetTemplateDraft.sourceId,
-        name: name.trim(),
-        description: (description || '').trim(),
-        departmentId,
-        groupId
-      });
-
-      // ШАГ 3: Проверяем наличие файлов
       if (!widgetTemplateFiles || widgetTemplateFiles.length === 0) {
         throw new Error('No files found in Redux state');
       }
 
-      console.log(
-        '📁 Files to upload:',
-        widgetTemplateFiles.map((file) => ({
-          name: file.name,
-          contentType: file.contentType,
-          path: file.path
-        }))
-      );
-
-      // ШАГ 4: Загружаем файлы с форматированным контентом
       const uploadPromises = widgetTemplateFiles.map(async (file) => {
         let content = '';
         let fileType = '';
@@ -1257,17 +1146,8 @@ document.addEventListener('DOMContentLoaded', function() {
           content = formattedCss;
           fileType = 'CSS';
         } else {
-          console.log(
-            `⏭ Skipping unsupported file: ${file.name} (${file.contentType})`
-          );
           return true;
         }
-
-        console.log(`📤 Uploading ${fileType} file "${file.name}":`, {
-          contentLength: content.length,
-          draftId: widgetTemplateDraftId,
-          sourceId: widgetTemplateDraft.sourceId
-        });
 
         try {
           const effectiveSourceId =
@@ -1281,9 +1161,6 @@ document.addEventListener('DOMContentLoaded', function() {
             file.path,
             effectiveSourceId
           );
-          console.log(
-            `✅ ${fileType} file "${file.name}" uploaded successfully`
-          );
           return true;
         } catch (error) {
           console.error(`❌ Failed to upload ${file.name}:`, error);
@@ -1293,7 +1170,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
       await Promise.all(uploadPromises);
 
-      // ШАГ 5: Обновляем и публикуем черновик
       const updateResult = await store.dispatch(
         updateWidgetTemplateDraft(
           widgetTemplateDraftId,
@@ -1305,18 +1181,6 @@ document.addEventListener('DOMContentLoaded', function() {
         )
       );
 
-      console.log('✅ Draft updated and published successfully:', updateResult);
-
-      // Финальное логирование
-      console.log('✅ Widget template creation completed:', {
-        htmlLength: formattedHtml.length,
-        cssLength: formattedCss.length,
-        jsLength: formattedJs.length,
-        filesUploaded: uploadPromises.length,
-        publishedDraftId: updateResult.draftId
-      });
-
-      // Успешное сообщение
       const successMessage = `Widget template успешно создан и опубликован!`;
 
       if ((window as any).editor) {
@@ -1326,7 +1190,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
       }
 
-      console.log(`🔄 Redirecting to /widgets?departmentId=${departmentId}`);
       router.push(sanitizePath(`/widgets?departmentId=${departmentId}`));
     } catch (error) {
       console.error('❌ Widget template creation failed:', error);
@@ -1393,9 +1256,10 @@ document.addEventListener('DOMContentLoaded', function() {
               <CustomModal
                 open={open}
                 title={title as React.ReactNode}
-                children={content as React.ReactNode}
                 close={close}
-              />
+              >
+                {content as React.ReactNode}
+              </CustomModal>
             )}
           </ModalProvider>
           <AssetsProvider>
