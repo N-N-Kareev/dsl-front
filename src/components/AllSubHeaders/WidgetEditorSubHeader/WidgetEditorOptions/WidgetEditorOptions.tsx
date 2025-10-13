@@ -215,7 +215,11 @@ const WidgetEditorOptions = ({
         </OptionsMenuItem>
         <OptionsMenuItem
           onClick={() => {
-            router.push(sanitizePath(`/editor?departmentId=${departmentId}`));
+            router.push(
+              sanitizePath(
+                `/editor?departmentId=${departmentId}&widgetTemplateId=${widgetTemplateId}`,
+              ),
+            );
           }}
         >
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
