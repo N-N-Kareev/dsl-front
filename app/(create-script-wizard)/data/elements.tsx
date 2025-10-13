@@ -32,7 +32,13 @@ interface CompositeProperty extends BaseStyleProperty {
 
 interface SelectProperty extends BaseStyleProperty {
   type: 'select';
-  options: { id: string; name: string; value: string; label?: string }[];
+  options: {
+    id: string;
+    name: string;
+    value: string;
+    label?: string;
+    icon?: string;
+  }[];
   default?: string;
 }
 
@@ -54,8 +60,6 @@ export interface StyleSector {
   open?: boolean;
   properties: StyleProperty[];
 }
-
-// Base interface for Trait
 interface BaseTrait {
   id: string;
   name: string;
@@ -73,6 +77,7 @@ interface NumberTrait extends BaseTrait {
   type: 'number';
   value?: number;
   min?: number;
+  step?: number;
   max?: number;
   units?: string[];
 }
@@ -88,13 +93,21 @@ interface SwitchTrait extends BaseTrait {
 
 interface SelectTrait extends BaseTrait {
   type: 'select';
-  options: { id: string; name: string; value: string; label?: string }[];
+  options: {
+    id: string;
+    name: string;
+    value: string;
+    label?: string;
+    icon?: string;
+    item?: any[];
+  }[];
   value?: string;
 }
 
 interface FileTrait extends BaseTrait {
   type: 'file';
   value?: string;
+  accept?: string;
 }
 interface ListTrait extends BaseTrait {
   type: 'list';
@@ -104,14 +117,14 @@ interface ListTrait extends BaseTrait {
     name: string;
     value: string;
     label?: string;
-    item?: any[];
+    item?: Trait[];
   }[];
   default?: string;
 }
 
 interface IconTrait extends BaseTrait {
   type: 'select-icon';
-  value?: string; // URL or path
+  value?: string;
 }
 
 interface ColorTrait extends BaseTrait {
@@ -124,6 +137,11 @@ interface ButtonTrait extends BaseTrait {
   command: string;
 }
 
+interface JSONTrait extends BaseTrait {
+  type: 'json';
+  value?: string;
+}
+
 export type Trait =
   | TextTrait
   | NumberTrait
@@ -134,7 +152,8 @@ export type Trait =
   | ButtonTrait
   | IconTrait
   | SwitchTrait
-  | ListTrait;
+  | ListTrait
+  | JSONTrait;
 
 export interface ComponentContent {
   type?: string;
@@ -147,6 +166,8 @@ export interface ComponentContent {
   components?: ComponentContent[];
   editable?: boolean;
   selectable?: boolean;
+  hidden?: boolean;
+  hoverable?: boolean;
   resizable?: {
     tl?: boolean;
     tc?: boolean;
@@ -679,23 +700,21 @@ export const components: ComponentConfig[] = [
       editable: true,
       selectable: true,
       resizable: {
-        tl: true, // верхний левый
-        tr: true, // верхний правый
-        bl: true, // нижний левый
-        br: true, // нижний правый
-        tc: true, // верхний центр
-        bc: true, // нижний центр
-        cr: true, // правый центр
-        cl: true, // левый центр
-        minDim: 50, // минимальный размер
-        maxDim: 5000, // максимальный размер
+        tl: true,
+        tr: true,
+        bl: true,
+        br: true,
+        tc: true,
+        bc: true,
+        cr: true,
+        cl: true,
+        minDim: 50,
+        maxDim: 5000,
         updateTarget: (el: HTMLElement, rect: any, component: Component) => {
-          // Обновляем ширину и высоту
           el.style.width = `${rect.w}px`;
           el.style.height = `${rect.h}px`;
-          el.style.flex = '0 0 auto'; // отключаем flex растягивание при ручном ресайзе
+          el.style.flex = '0 0 auto';
 
-          // Обновляем атрибуты
           el.setAttribute('data-container-width', `${rect.w}px`);
           el.setAttribute('data-container-height', `${rect.h}px`);
         }
@@ -931,7 +950,6 @@ export const components: ComponentConfig[] = [
                 updateTarget: (el, rect, component) => {
                   el.style.height = rect.h + 'px';
                   el.style.height = rect.h + 'px';
-                  console.log(`Section-content resized to height: ${rect.h}px`);
 
                   const parentModel = component?.closest?.(
                     (c: any) => c.get('type') === 'section'
@@ -1002,7 +1020,7 @@ export const components: ComponentConfig[] = [
             value: 'option2',
             label: 'Option 2',
             collapsed: false,
-            height: '100px' // Добавляем начальную высоту
+            height: '100px'
           }
         ]),
         options: {
@@ -1622,7 +1640,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'center',
@@ -1630,7 +1649,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'flex-end',
@@ -1638,7 +1658,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'space-between',
@@ -1646,7 +1667,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'space-around',
@@ -1654,7 +1676,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           }
         ],
         value: 'flex-start',
@@ -1674,7 +1697,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
               <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'center',
@@ -1684,7 +1708,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
               <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'flex-end',
@@ -1694,7 +1719,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
               <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'stretch',
@@ -1704,7 +1730,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
               <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           }
         ],
         value: 'stretch',
@@ -2102,7 +2129,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'center',
@@ -2110,7 +2138,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'flex-end',
@@ -2118,7 +2147,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'space-between',
@@ -2126,7 +2156,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'space-around',
@@ -2134,7 +2165,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           }
         ],
         value: 'flex-start',
@@ -2154,7 +2186,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
               <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'center',
@@ -2164,7 +2197,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
               <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'flex-end',
@@ -2174,7 +2208,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
               <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           },
           {
             value: 'stretch',
@@ -2184,7 +2219,8 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
               <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
             </svg>`,
-            id: ''
+            id: '',
+            name: ''
           }
         ],
         value: 'stretch',
@@ -2563,7 +2599,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         label: 'Gap X',
         min: 0,
         max: 32,
-        value: '16px',
+        value: 16,
         units: ['px', '%', 'auto'],
         changeProp: true
       },
@@ -2574,7 +2610,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         label: 'Gap Y',
         min: 0,
         max: 32,
-        value: '32px',
+        value: 32,
         units: ['px', '%', 'auto'],
         changeProp: true
       },
@@ -3684,10 +3720,30 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ],
               selector: '.choice-chip:not(.active)'
             }
@@ -3730,10 +3786,30 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ],
               selector: '.choice-chip.active'
             }
@@ -7167,506 +7243,6 @@ initializeViewDocument(model);
     }
   `
   },
-  //   {
-  //     id: 'chart',
-  //     type: 'chart',
-  //     label: 'Chart',
-  //     category: 'Main',
-  //     content: {
-  //       tagName: 'canvas',
-  //       attributes: {
-  //         class: 'chart-canvas w-full h-[300px]',
-  //         'data-component-id': 'chart'
-  //       },
-  //       droppable: false,
-  //       editable: true,
-  //       selectable: true
-  //     },
-  //     block: true,
-  //     icon: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-  // <path d="M6.76 19.24L11.56 10.6L16.36 15.4L23.08 3.88M1 1V25H25" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  // </svg>`,
-  //     traits: [
-  //       {
-  //         id: 'chart-type',
-  //         name: 'chart-type',
-  //         label: 'Chart Type',
-  //         type: 'select',
-  //         changeProp: true,
-  //         options: [
-  //           { id: 'line', name: 'Line Chart with Text', value: 'line' },
-  //           { id: 'bar', name: 'Chart with Values', value: 'bar' },
-  //           { id: 'bar-bg', name: 'Background Chart', value: 'bar-bg' },
-  //           { id: 'table', name: 'Chart for Table', value: 'table' },
-  //           { id: 'main-text', name: 'Chart for Main Text', value: 'main-text' }
-  //         ],
-  //         value: 'line'
-  //       },
-  //       {
-  //         id: 'title',
-  //         name: 'title',
-  //         label: 'Header',
-  //         type: 'text',
-  //         changeProp: true,
-  //         value: 'My Chart'
-  //       },
-  //       {
-  //         id: 'chart-data',
-  //         name: 'chart-data',
-  //         label: 'Chart Data',
-  //         type: 'json',
-  //         changeProp: true,
-  //         value: JSON.stringify([
-  //           {
-  //             id: crypto.randomUUID(),
-  //             name: 'Layer 1',
-  //             color: '#4170FF1A',
-  //             points: [
-  //               { label: 'Jan', value: 40, color: '#4170FF1A' },
-  //               { label: 'Feb', value: 30, color: '#4170FF1A' },
-  //               { label: 'Mar', value: 50, color: '#4170FF1A' }
-  //             ]
-  //           },
-  //           {
-  //             id: crypto.randomUUID(),
-  //             name: 'Layer 2',
-  //             color: '#4170FF1A',
-  //             points: [
-  //               { label: 'Jan', value: 20, color: '#4170FF1A' },
-  //               { label: 'Feb', value: 25, color: '#4170FF1A' },
-  //               { label: 'Mar', value: 15, color: '#4170FF1A' }
-  //             ]
-  //           }
-  //         ])
-  //       },
-  //       {
-  //         id: 'add-layer',
-  //         name: 'add-layer',
-  //         label: 'Add Layer',
-  //         type: 'button',
-  //         command: 'add-layer'
-  //       },
-  //       {
-  //         id: 'remove-layer',
-  //         name: 'remove-layer',
-  //         label: 'Remove Layer',
-  //         type: 'button',
-  //         command: 'remove-layer'
-  //       },
-  //       {
-  //         id: 'add-point',
-  //         name: 'add-point',
-  //         label: 'Add Point',
-  //         type: 'button',
-  //         command: 'add-point'
-  //       },
-  //       {
-  //         id: 'remove-point',
-  //         name: 'remove-point',
-  //         label: 'Remove Point',
-  //         type: 'button',
-  //         command: 'remove-point'
-  //       }
-  //     ],
-  //     styles: `
-  //     .chart-canvas {
-  //       background-color: #2d3748;
-  //       border: 1px solid #4a5568;
-  //       border-radius: 4px;
-  //       padding: 16px;
-  //       box-sizing: border-box;
-  //       max-width: 100vw;
-  //       max-height: calc(100vh - 32px);
-  //       width: 100%;
-  //       height: 300px;
-  //     }
-  //   `,
-  //     styleConfig: {
-  //       sectors: [
-  //         {
-  //           id: 'styles',
-  //           name: 'Styles',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'background-color',
-  //               name: 'Background Color',
-  //               property: 'background-color',
-  //               type: 'color',
-  //               default: '#2d3748'
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           id: 'dimensions',
-  //           name: 'Dimensions',
-  //           open: false,
-  //           properties: [
-  //             {
-  //               id: 'width',
-  //               name: 'Width',
-  //               property: 'width',
-  //               type: 'number',
-  //               units: ['px', 'vw'],
-  //               default: '100%'
-  //             },
-  //             {
-  //               id: 'max-width',
-  //               name: 'Max Width',
-  //               property: 'max-width',
-  //               type: 'number',
-  //               units: ['px', 'vw'],
-  //               default: 800
-  //             },
-  //             {
-  //               id: 'height',
-  //               name: 'Height',
-  //               property: 'height',
-  //               type: 'number',
-  //               units: ['px'],
-  //               default: 300
-  //             },
-  //             {
-  //               id: 'max-height',
-  //               name: 'Max Height',
-  //               property: 'max-height',
-  //               type: 'number',
-  //               units: ['px', 'vh'],
-  //               default: 600
-  //             },
-  //             {
-  //               id: 'min-width',
-  //               name: 'Min Width',
-  //               property: 'min-width',
-  //               type: 'number',
-  //               units: ['px', 'vw'],
-  //               default: 300
-  //             },
-  //             {
-  //               id: 'min-height',
-  //               name: 'Min Height',
-  //               property: 'min-height',
-  //               type: 'number',
-  //               units: ['px', 'vh'],
-  //               default: 200
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           id: 'header-text',
-  //           name: 'Header Text',
-  //           open: false,
-  //           properties: [
-  //             {
-  //               id: 'font-size',
-  //               name: 'Font Size',
-  //               property: 'font-size',
-  //               type: 'number',
-  //               units: ['px'],
-  //               default: 14
-  //             },
-  //             {
-  //               id: 'color',
-  //               name: 'Color',
-  //               property: 'color',
-  //               type: 'color',
-  //               default: '#ffffff'
-  //             }
-  //           ]
-  //         }
-  //       ]
-  //     },
-  //     script: `
-  // if (typeof Chart === 'undefined') {
-  //   const script = document.createElement('script');
-  //   script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
-  //   script.onload = () => {
-  //     if (model && model.getEl() && typeof editor !== 'undefined') {
-  //       updateChart.call(model.getEl(), model);
-  //     }
-  //   };
-  //   script.onerror = () => console.error('Failed to load Chart.js');
-  //   document.head.appendChild(script);
-  // } else {
-  //   if (model && model.getEl() && typeof editor !== 'undefined') {
-  //     updateChart.call(model.getEl(), model);
-  //   }
-  // }
-
-  // // Add layer command
-  // editor.Commands.add('add-layer', {
-  //   run: (editor, sender, options = {}) => {
-  //     const component = options.component || editor.getSelected();
-  //     if (!component) {
-  //       editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //       return;
-  //     }
-  //     const chartDataTrait = component.getTrait('chart-data');
-  //     let chartData = [];
-  //     try {
-  //       chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //     } catch (e) {
-  //       console.error('Invalid JSON in chart-data:', e);
-  //       editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //       return;
-  //     }
-  //     if (chartData.length >= 5) {
-  //       editor.Modal.open({ title: 'Error', content: 'Maximum 5 layers allowed.' });
-  //       return;
-  //     }
-  //     chartData.push({
-  //       id: crypto.randomUUID(),
-  //       name: \`Layer \${chartData.length + 1}\`,
-  //       color: '#4170FF1A',
-  //       points: [{ label: 'Point 1', value: 10, color: '#4170FF1A' }]
-  //     });
-  //     chartDataTrait.setValue(JSON.stringify(chartData));
-  //     updateChart.call(component.getEl(), component);
-  //     editor.Modal.open({ title: 'Success', content: 'Layer added successfully!' });
-  //   }
-  // });
-
-  // // Remove layer command
-  // editor.Commands.add('remove-layer', {
-  //   run: (editor, sender, options = {}) => {
-  //     const component = options.component || editor.getSelected();
-  //     if (!component) {
-  //       editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //       return;
-  //     }
-  //     const chartDataTrait = component.getTrait('chart-data');
-  //     let chartData = [];
-  //     try {
-  //       chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //     } catch (e) {
-  //       console.error('Invalid JSON in chart-data:', e);
-  //       editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //       return;
-  //     }
-  //     if (chartData.length <= 1) {
-  //       editor.Modal.open({ title: 'Error', content: 'At least one layer must remain.' });
-  //       return;
-  //     }
-  //     const { layerIndex } = options;
-  //     if (typeof layerIndex === 'number' && layerIndex >= 0 && layerIndex < chartData.length) {
-  //       chartData.splice(layerIndex, 1);
-  //     } else {
-  //       chartData.pop();
-  //     }
-  //     chartDataTrait.setValue(JSON.stringify(chartData));
-  //     updateChart.call(component.getEl(), component);
-  //     editor.Modal.open({ title: 'Success', content: \`Layer \${typeof layerIndex === 'number' ? layerIndex + 1 : 'last'} removed successfully!\` });
-  //   }
-  // });
-
-  // // Add point command
-  // editor.Commands.add('add-point', {
-  //   run: (editor, sender, options = {}) => {
-  //     const component = options.component || editor.getSelected();
-  //     if (!component) {
-  //       editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //       return;
-  //     }
-  //     const chartDataTrait = component.getTrait('chart-data');
-  //     let chartData = [];
-  //     try {
-  //       chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //     } catch (e) {
-  //       console.error('Invalid JSON in chart-data:', e);
-  //       editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //       return;
-  //     }
-  //     const { layerIndex } = options;
-  //     if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
-  //       editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
-  //       return;
-  //     }
-  //     if (chartData[layerIndex].points.length >= 10) {
-  //       editor.Modal.open({ title: 'Error', content: 'Maximum 10 points per layer allowed.' });
-  //       return;
-  //     }
-  //     chartData[layerIndex].points.push({
-  //       label: \`Point \${chartData[layerIndex].points.length + 1}\`,
-  //       value: 10,
-  //       color: chartData[layerIndex].color || '#ffffff'
-  //     });
-  //     chartDataTrait.setValue(JSON.stringify(chartData));
-  //     updateChart.call(component.getEl(), component);
-  //     editor.Modal.open({ title: 'Success', content: 'Point added successfully!' });
-  //   }
-  // });
-
-  // // Remove point command
-  // editor.Commands.add('remove-point', {
-  //   run: (editor, sender, options = {}) => {
-  //     const component = options.component || editor.getSelected();
-  //     if (!component) {
-  //       editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //       return;
-  //     }
-  //     const chartDataTrait = component.getTrait('chart-data');
-  //     let chartData = [];
-  //     try {
-  //       chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //     } catch (e) {
-  //       console.error('Invalid JSON in chart-data:', e);
-  //       editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //       return;
-  //     }
-  //     const { layerIndex, pointIndex } = options;
-  //     if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
-  //       editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
-  //       return;
-  //     }
-  //     if (chartData[layerIndex].points.length <= 1) {
-  //       editor.Modal.open({ title: 'Error', content: 'At least one point must remain in a layer.' });
-  //       return;
-  //     }
-  //     if (typeof pointIndex === 'number' && pointIndex >= 0 && pointIndex < chartData[layerIndex].points.length) {
-  //       chartData[layerIndex].points.splice(pointIndex, 1);
-  //     } else {
-  //       chartData[layerIndex].points.pop();
-  //     }
-  //     chartDataTrait.setValue(JSON.stringify(chartData));
-  //     updateChart.call(component.getEl(), component);
-  //     editor.Modal.open({ title: 'Success', content: \`Point \${typeof pointIndex === 'number' ? pointIndex + 1 : 'last'} removed successfully!\` });
-  //   }
-  // });
-
-  // function updateChart(model) {
-  //   const canvas = this;
-  //   const ctx = canvas.getContext('2d');
-  //   if (!ctx) {
-  //     console.warn('Canvas context not available');
-  //     return;
-  //   }
-
-  //   const attributes = model.getAttributes();
-  //   const styles = getComputedStyle(canvas);
-  //   const traits = model.getTraits();
-
-  //   const chartType = attributes['data-chart-type'] || 'line';
-  //   const title = attributes['data-title'] || 'My Chart';
-
-  //   const chartDataTrait = traits.find(t => t.getName() === 'chart-data');
-  //   let chartData = [];
-  //   try {
-  //     chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //   } catch (e) {
-  //     console.error('Invalid JSON in chart-data:', e);
-  //     chartData = [
-  //       {
-  //         id: crypto.randomUUID(),
-  //         name: 'Layer 1',
-  //         color: '#4170FF1A',
-  //         points: [
-  //           { label: 'Jan', value: 40, color: '#4170FF1A' },
-  //           { label: 'Feb', value: 30, color: '#4170FF1A' },
-  //           { label: 'Mar', value: 50, color: '#4170FF1A' }
-  //         ]
-  //       }
-  //     ];
-  //   }
-
-  //   if (chartData.length > 5) {
-  //     chartData = chartData.slice(0, 5);
-  //     chartDataTrait.setValue(JSON.stringify(chartData));
-  //     editor.Modal.open({ title: 'Warning', content: 'Maximum 5 layers allowed.' });
-  //   }
-
-  //   const validLayers = chartData.filter(layer =>
-  //     layer.points && Array.isArray(layer.points) && layer.points.length > 0 &&
-  //     layer.points.every(p => typeof p.label === 'string' && !isNaN(p.value) && p.color)
-  //   );
-
-  //   if (validLayers.length === 0) {
-  //     console.warn('No valid layers provided, using default layer');
-  //     validLayers.push({
-  //       id: crypto.randomUUID(),
-  //       name: 'Layer 1',
-  //       color: '#4170FF1A',
-  //       points: [
-  //         { label: 'Jan', value: 40, color: '#4170FF1A' },
-  //         { label: 'Feb', value: 30, color: '#4170FF1A' },
-  //         { label: 'Mar', value: 50, color: '#4170FF1A' }
-  //       ]
-  //     });
-  //   }
-
-  //   const labels = validLayers[0].points.map(p => p.label);
-  //   const datasets = validLayers.map(layer => ({
-  //     label: layer.name,
-  //     data: layer.points.map(p => p.value),
-  //     backgroundColor: layer.points.map(p => chartType === 'bar-bg' ? p.color : (chartType === 'bar' ? \`\${p.color}80\` : layer.color)),
-  //     borderColor: layer.color,
-  //     borderWidth: chartType === 'line' ? 2 : 1,
-  //     fill: chartType === 'line' || chartType === 'bar-bg',
-  //     tension: chartType === 'line' ? 0.4 : 0
-  //   }));
-
-  //   const backgroundColor = styles.backgroundColor || '#2d3748';
-  //   const borderColor = styles.borderColor || '#4a5568';
-
-  //   if (canvas.chart) {
-  //     canvas.chart.destroy();
-  //   }
-
-  //   let config = {
-  //     type: chartType === 'line' ? 'line' : 'bar',
-  //     data: {
-  //       labels: labels,
-  //       datasets: datasets
-  //     },
-  //     options: {
-  //       responsive: true,
-  //       maintainAspectRatio: false,
-  //       plugins: {
-  //         title: {
-  //           display: true,
-  //           text: title,
-  //           color: '#ffffff',
-  //           font: { size: 14 }
-  //         },
-  //         legend: {
-  //           display: chartType !== 'table' && chartType !== 'main-text',
-  //           labels: { color: '#ffffff' }
-  //         }
-  //       },
-  //       scales: {
-  //         x: {
-  //           display: chartType !== 'horizontalBar',
-  //           title: { display: chartType === 'table', text: 'X Axis', color: '#ffffff' },
-  //           ticks: { color: '#ffffff' },
-  //           grid: { color: '#4a5568' }
-  //         },
-  //         y: {
-  //           display: chartType === 'horizontalBar',
-  //           title: { display: chartType === 'table', text: 'Y Axis', color: '#ffffff' },
-  //           ticks: { color: '#ffffff' },
-  //           grid: { color: '#4a5568' }
-  //         }
-  //       }
-  //     }
-  //   };
-
-  //   try {
-  //     canvas.chart = new Chart(ctx, config);
-  //   } catch (error) {
-  //     console.error('Error creating chart:', error);
-  //     editor.Modal.open({ title: 'Error', content: 'Failed to create chart.' });
-  //   }
-  // }
-
-  // if (model && typeof editor !== 'undefined') {
-  //   model.on('change', () => {
-  //     updateChart.call(model.getEl(), model);
-  //   });
-  //   model.on('change:traits', () => {
-  //     updateChart.call(model.getEl(), model);
-  //   });
-  // }
-  // `
-  //   },
   {
     id: 'table',
     type: 'table',
@@ -7893,8 +7469,18 @@ initializeViewDocument(model);
         type: 'select',
         label: 'Type',
         options: [
-          { id: 'horizontal', value: 'horizontal', label: 'Horizontal' },
-          { id: 'vertical', value: 'vertical', label: 'Vertical' }
+          {
+            id: 'horizontal',
+            value: 'horizontal',
+            label: 'Horizontal',
+            name: ''
+          },
+          {
+            id: 'vertical',
+            value: 'vertical',
+            label: 'Vertical',
+            name: ''
+          }
         ],
         value: 'horizontal',
         changeProp: true
@@ -7945,7 +7531,7 @@ initializeViewDocument(model);
         type: 'number',
         label: 'Header Border Width',
         changeProp: true,
-        value: '1',
+        value: 1,
         units: ['px']
       },
       {
@@ -7954,7 +7540,7 @@ initializeViewDocument(model);
         type: 'number',
         label: 'Header Font Size',
         changeProp: true,
-        value: '20',
+        value: 20,
         units: ['px']
       },
       {
@@ -8438,274 +8024,6 @@ initializeViewDocument(model);
     updateTable(model, editor);
   });
 `
-    //   script: `
-    //   function updateTable(model, editor) {
-    //     console.log('updateTable called:', model.changed);
-    //     if (!model || !model.getEl() || !editor) {
-    //       console.error('No model, editor, or wrapper element');
-    //       return;
-    //     }
-    //     const wrapper = model.getEl();
-    //     const traits = model.getTraits();
-    //     try {
-    //       const contentEl = wrapper.querySelector('.table-content');
-    //       const tableEl = contentEl.querySelector('.table');
-    //       const headerEl = wrapper.querySelector('.table-header');
-    //       if (contentEl && tableEl && headerEl) {
-    //         const tableTrait = traits.find(t => t.getName() === 'table-data');
-    //         const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table';
-    //         const stickyHeader = traits.find(t => t.getName() === 'stickyHeader')?.getValue() || false;
-    //         const showHeader = traits.find(t => t.getName() === 'showHeader')?.getValue() !== false;
-    //         const headerColor = traits.find(t => t.getName() === 'headerColor')?.getValue() || '#10161C';
-    //         const headerBorderColor = traits.find(t => t.getName() === 'headerBorderColor')?.getValue() || '#3D3AB8';
-    //         const headerBorderWidth = traits.find(t => t.getName() === 'headerBorderWidth')?.getValue() || '1';
-    //         const headerFontSize = traits.find(t => t.getName() === 'headerFontSize')?.getValue() || '20';
-    //         const headerFontColor = traits.find(t => t.getName() === 'headerFontColor')?.getValue() || '#ffffff';
-    //         const orientation = traits.find(t => t.getName() === 'orientation')?.getValue() || 'horizontal';
-
-    //         // Устанавливаем ориентацию
-    //         wrapper.style.setProperty('--orientation', orientation === 'vertical' ? 'row' : 'column');
-
-    //         // Устанавливаем стили из styleConfig
-    //         const styles = model.getStyle() || {};
-    //         wrapper.style.setProperty('--width', styles.width || 'auto');
-    //         wrapper.style.setProperty('--height', styles.height || 'auto');
-    //         wrapper.style.setProperty('--min-width', styles['min-width'] || '50%');
-    //         wrapper.style.setProperty('--min-height', styles['min-height'] || 'auto');
-    //         wrapper.style.setProperty('--max-width', styles['max-width'] || '752px');
-    //         wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
-    //         wrapper.style.setProperty('--bg-color', '#10161C80');
-    //         wrapper.style.setProperty('--border-color', styles['border-color'] || '#3D3AB8');
-    //         wrapper.style.setProperty('--border-width', styles['border-width'] || '2px');
-    //         wrapper.style.setProperty('--color', styles.color || '#FFFFFF26');
-    //         wrapper.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '16px');
-
-    //         // Устанавливаем стили заголовка таблицы
-    //         wrapper.style.setProperty('--header-color', headerColor);
-    //         wrapper.style.setProperty('--header-border-color', headerBorderColor);
-    //         wrapper.style.setProperty('--header-border-width', \`\${headerBorderWidth}px\`);
-    //         wrapper.style.setProperty('--header-font-size', \`\${headerFontSize}px\`);
-    //         wrapper.style.setProperty('--header-font-color', headerFontColor);
-    //         wrapper.style.setProperty('--header-position', stickyHeader ? 'sticky' : 'static');
-    //         wrapper.style.setProperty('--header-top', stickyHeader ? '0' : 'auto');
-    //         wrapper.style.setProperty('--header-display', showHeader && headerText ? 'flex' : 'none');
-    //         headerEl.textContent = headerText;
-
-    //         // Обновляем содержимое таблицы
-    //         let tableData = [];
-    //         try {
-    //           tableData = tableTrait?.getValue() ? JSON.parse(tableTrait.getValue()) : [
-    //             ['Header 1', 'Header 2'],
-    //             ['Row 1, Col 1', 'Row 1, Col 2']
-    //           ];
-    //         } catch (e) {
-    //           console.error('Invalid JSON in table-data trait:', e);
-    //         }
-    //         tableEl.innerHTML = '';
-    //         const thead = document.createElement('thead');
-    //         const tr = document.createElement('tr');
-    //         tableData[0].forEach((cell, j) => {
-    //           const th = document.createElement('th');
-    //           th.textContent = cell;
-    //           th.setAttribute('data-droppable', 'true');
-    //           tr.appendChild(th);
-    //         });
-    //         thead.appendChild(tr);
-    //         tableEl.appendChild(thead);
-    //         const tbody = document.createElement('tbody');
-    //         tableData.slice(1).forEach((row, i) => {
-    //           const tr = document.createElement('tr');
-    //           row.forEach((cell, j) => {
-    //             const td = document.createElement('td');
-    //             td.textContent = cell;
-    //             td.setAttribute('data-droppable', 'true');
-    //             tr.appendChild(td);
-    //           });
-    //           tbody.appendChild(tr);
-    //         });
-    //         tableEl.appendChild(tbody);
-
-    //         // Обновляем компоненты в ячейках
-    //         tableData.forEach((row, i) => {
-    //           row.forEach((_, j) => {
-    //             const selector = i === 0
-    //               ? \`th:nth-child(\${j + 1})\`
-    //               : \`tbody tr:nth-child(\${i})\ td:nth-child(\${j + 1})\`;
-    //             const cellModel = editor.getWrapper().find(\`.table \${selector}\`)[0];
-    //             if (cellModel && tableData[i][j].components) {
-    //               cellModel.components(tableData[i][j].components);
-    //             }
-    //           });
-    //         });
-
-    //         // Сохраняем компоненты в трейт
-    //         editor.on('component:add component:remove component:update', (component) => {
-    //           if (component.closest('.table')) {
-    //             const updatedData = [];
-    //             const headerRow = Array.from(tableEl.querySelectorAll('thead tr th')).map(th => th.textContent);
-    //             updatedData.push(headerRow);
-    //             tableEl.querySelectorAll('tbody tr').forEach((tr, i) => {
-    //               const row = Array.from(tr.querySelectorAll('td')).map((td, j) => {
-    //                 const cellModel = editor.getWrapper().find(\`.table tbody tr:nth-child(\${i + 1}) td:nth-child(\${j + 1})\`)[0];
-    //                 return cellModel ? cellModel.getEl().textContent : tableData[i + 1][j];
-    //               });
-    //               updatedData.push(row);
-    //             });
-    //             tableTrait.setValue(JSON.stringify(updatedData));
-    //             console.log('Table data updated:', updatedData);
-    //           }
-    //         });
-
-    //         // Перехватываем изменение трейтов
-    //         editor.on('trait:change', (trait) => {
-    //           if (trait.getName() === 'table-data') {
-    //             let tableData = [];
-    //             try {
-    //               tableData = JSON.parse(trait.getValue() || '[]');
-    //             } catch (e) {
-    //               console.error('Error parsing table-data JSON:', e);
-    //             }
-    //             if (tableData.length > 20) {
-    //               tableData = tableData.slice(0, 20);
-    //               editor.Modal.open({ title: 'Warning', content: 'Maximum 20 rows allowed.' });
-    //             }
-    //             if (tableData.length > 0 && tableData[0].length > 10) {
-    //               tableData = tableData.map(row => row.slice(0, 10));
-    //               editor.Modal.open({ title: 'Warning', content: 'Maximum 10 columns allowed.' });
-    //             }
-    //             tableTrait.setValue(JSON.stringify(tableData));
-    //           }
-    //           updateTable(model, editor);
-    //           console.log('Trait updated:', trait.getName());
-    //         });
-
-    //         console.log('Table updated:', { tableData, orientation });
-    //       } else {
-    //         console.error('Missing table elements');
-    //       }
-    //     } catch (e) {
-    //       console.error('Error updating table:', e);
-    //     }
-    //   }
-
-    //   // Команда для добавления строки
-    //   editor.Commands.add('add-row', {
-    //     run: (editor, sender, options = {}) => {
-    //       const component = options.component || editor.getSelected();
-    //       if (!component || component.get('type') !== 'table') {
-    //         editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-    //         return;
-    //       }
-    //       const tableTrait = component.getTrait('table-data');
-    //       let tableData = [];
-    //       try {
-    //         tableData = JSON.parse(tableTrait.getValue() || '[]');
-    //       } catch (e) {
-    //         console.error('Error parsing table-data JSON:', e);
-    //       }
-    //       if (tableData.length >= 20) {
-    //         editor.Modal.open({ title: 'Error', content: 'Maximum 20 rows allowed.' });
-    //         return;
-    //       }
-    //       const newRow = Array(tableData[0]?.length || 2).fill('New Cell');
-    //       tableData.push(newRow);
-    //       tableTrait.setValue(JSON.stringify(tableData));
-    //       console.log('Row added:', tableData);
-    //       updateTable(component, editor);
-    //       editor.Modal.open({ title: 'Success', content: 'Row added successfully!' });
-    //     }
-    //   });
-
-    //   // Команда для удаления последней строки
-    //   editor.Commands.add('remove-last-row', {
-    //     run: (editor, sender, options = {}) => {
-    //       const component = options.component || editor.getSelected();
-    //       if (!component || component.get('type') !== 'table') {
-    //         editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-    //         return;
-    //       }
-    //       const tableTrait = component.getTrait('table-data');
-    //       let tableData = [];
-    //       try {
-    //         tableData = JSON.parse(tableTrait.getValue() || '[]');
-    //       } catch (e) {
-    //         console.error('Error parsing table-data JSON:', e);
-    //       }
-    //       if (tableData.length <= 1) {
-    //         editor.Modal.open({ title: 'Error', content: 'At least one row must remain.' });
-    //         return;
-    //       }
-    //       tableData.pop();
-    //       tableTrait.setValue(JSON.stringify(tableData));
-    //       console.log('Last row removed:', tableData);
-    //       updateTable(component, editor);
-    //       editor.Modal.open({ title: 'Success', content: 'Last row removed successfully!' });
-    //     }
-    //   });
-
-    //   // Команда для добавления столбца
-    //   editor.Commands.add('add-column', {
-    //     run: (editor, sender, options = {}) => {
-    //       const component = options.component || editor.getSelected();
-    //       if (!component || component.get('type') !== 'table') {
-    //         editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-    //         return;
-    //       }
-    //       const tableTrait = component.getTrait('table-data');
-    //       let tableData = [];
-    //       try {
-    //         tableData = JSON.parse(tableTrait.getValue() || '[]');
-    //       } catch (e) {
-    //         console.error('Error parsing table-data JSON:', e);
-    //       }
-    //       if (tableData[0]?.length >= 10) {
-    //         editor.Modal.open({ title: 'Error', content: 'Maximum 10 columns allowed.' });
-    //         return;
-    //       }
-    //       tableData = tableData.map((row, i) => [...row, i === 0 ? 'New Header' : 'New Cell']);
-    //       tableTrait.setValue(JSON.stringify(tableData));
-    //       console.log('Column added:', tableData);
-    //       updateTable(component, editor);
-    //       editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
-    //     }
-    //   });
-
-    //   // Команда для удаления последнего столбца
-    //   editor.Commands.add('remove-last-column', {
-    //     run: (editor, sender, options = {}) => {
-    //       const component = options.component || editor.getSelected();
-    //       if (!component || component.get('type') !== 'table') {
-    //         editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-    //         return;
-    //       }
-    //       const tableTrait = component.getTrait('table-data');
-    //       let tableData = [];
-    //       try {
-    //         tableData = JSON.parse(tableTrait.getValue() || '[]');
-    //       } catch (e) {
-    //         console.error('Error parsing table-data JSON:', e);
-    //       }
-    //       if (tableData[0]?.length <= 1) {
-    //         editor.Modal.open({ title: 'Error', content: 'At least one column must remain.' });
-    //         return;
-    //       }
-    //       tableData = tableData.map(row => row.slice(0, -1));
-    //       tableTrait.setValue(JSON.stringify(tableData));
-    //       console.log('Last column removed:', tableData);
-    //       updateTable(component, editor);
-    //       editor.Modal.open({ title: 'Success', content: 'Last column removed successfully!' });
-    //     }
-    //   });
-
-    //   if (model && model.getEl()) {
-    //     console.log('Initial updateTable call');
-    //     updateTable(model, editor);
-    //   }
-    //   model.on('change', () => {
-    //     console.log('Model changed:', model.changed);
-    //     updateTable(model, editor);
-    //   });
-    // `
   },
   {
     id: 'pie-chart-json',
@@ -8728,8 +8046,21 @@ initializeViewDocument(model);
         bc: true,
         minDim: 200,
         maxDim: 1200,
-        updateTarget:
-          "(el: HTMLElement, rect: any, component: Component) => { el.style.width = `${rect.w}px`; el.style.height = `${rect.h}px`; component.setStyle({ ...component.getStyle(), width: `${rect.w}px`, height: `${rect.h}px` }); component.setAttributes({ ...component.getAttributes(), 'data-chart-width': `${rect.w}px`, 'data-chart-height': `${rect.h}px` }); component.set('resized', true); }"
+        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+          el.style.width = `${rect.w}px`;
+          el.style.height = `${rect.h}px`;
+          component.setStyle({
+            ...component.getStyle(),
+            width: `${rect.w}px`,
+            height: `${rect.h}px`
+          });
+          component.setAttributes({
+            ...component.getAttributes(),
+            'data-chart-width': `${rect.w}px`,
+            'data-chart-height': `${rect.h}px`
+          });
+          component.set('resized', true);
+        }
       }
     },
     block: true,
@@ -12815,8 +12146,7 @@ model.on('load', () => {
           ],
           draggable: false
         }
-      ],
-      block: true
+      ]
     },
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M1.27396 3.94072C3.01237 2.88646 6.8401 1.00024 12 1.00024C17.1599 1.00024 20.9876 2.88646 22.726 3.94072C23.7251 4.54659 24.1355 5.69142 23.9609 6.75162L23.5032 9.531C23.2353 11.1572 21.704 12.247 20.101 11.9521L17.6354 11.4984C16.5887 11.3058 15.8888 10.2986 16.0637 9.23676L16.2935 7.84151C15.7061 7.49353 14.3714 6.90907 12 6.90907C9.62863 6.90907 8.29388 7.49353 7.70655 7.84151L7.93635 9.23676C8.11123 10.2986 7.41126 11.3058 6.36463 11.4984L3.89895 11.9521C2.29601 12.247 0.764683 11.1572 0.496841 9.531L0.0390735 6.75162C-0.135542 5.69142 0.274923 4.54659 1.27396 3.94072ZM12 2.96985C7.30768 2.96985 3.82761 4.68829 2.27451 5.63017C2.04751 5.76783 1.8986 6.06129 1.95897 6.42782L2.41674 9.2072C2.50602 9.74928 3.01646 10.1125 3.55077 10.0142L6.01645 9.56056L5.76984 8.06327C5.66906 7.45138 5.85834 6.69991 6.51793 6.26936C7.34118 5.73198 9.06148 4.93946 12 4.93946C14.9385 4.93946 16.6588 5.73198 17.4821 6.26936C18.1417 6.69991 18.3309 7.45138 18.2302 8.06327L17.9836 9.56056L20.4492 10.0142C20.9835 10.1125 21.494 9.74928 21.5833 9.2072L22.041 6.42782C22.1014 6.06129 21.9525 5.76783 21.7255 5.63017C20.1724 4.68829 16.6923 2.96985 12 2.96985Z" fill="white"/>
@@ -14118,7 +13448,7 @@ model.on('load', () => {
         label: 'Gap X',
         type: 'number',
         changeProp: true,
-        value: '10px',
+        value: 10,
         units: ['px', '%', 'vh', 'auto']
       },
       {
@@ -14127,7 +13457,7 @@ model.on('load', () => {
         label: 'Gap Y',
         type: 'number',
         changeProp: true,
-        value: '10px',
+        value: 10,
         units: ['px', '%', 'vh', 'auto']
       },
       {
@@ -16063,6 +15393,7 @@ model.on('load', () => {
     traits: [
       {
         id: 'src',
+        name: 'src',
         label: 'URL',
         type: 'text',
         changeProp: true,
@@ -16425,35 +15756,33 @@ model.on('load', () => {
           tagName: 'div',
           attributes: { class: 'news-content' },
           components: [
-            ...Array(6)
-              .fill()
-              .map((_, i) => ({
-                type: 'news-item',
-                attributes: { class: 'news-item', 'data-item-index': `${i}` },
-                components: [
-                  {
-                    tagName: 'img',
-                    attributes: {
-                      src: 'https://via.placeholder.com/150',
-                      alt: `News ${i + 1}`
-                    },
-                    droppable: true,
-                    draggable: false
+            ...Array(6).map((_, i) => ({
+              type: 'news-item',
+              attributes: { class: 'news-item', 'data-item-index': `${i}` },
+              components: [
+                {
+                  tagName: 'img',
+                  attributes: {
+                    src: 'https://via.placeholder.com/150',
+                    alt: `News ${i + 1}`
                   },
-                  {
-                    tagName: 'h3',
-                    content: `News ${i + 1}`,
-                    droppable: true,
-                    draggable: false
-                  },
-                  {
-                    tagName: 'p',
-                    content: 'Description',
-                    droppable: true,
-                    draggable: false
-                  }
-                ]
-              }))
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'h3',
+                  content: `News ${i + 1}`,
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'p',
+                  content: 'Description',
+                  droppable: true,
+                  draggable: false
+                }
+              ]
+            }))
           ],
           droppable: false,
           draggable: false,
@@ -16473,13 +15802,11 @@ model.on('load', () => {
         type: 'json',
         changeProp: true,
         value: JSON.stringify([
-          ...Array(6)
-            .fill()
-            .map((_, i) => ({
-              title: `News ${i + 1}`,
-              description: 'Description',
-              image: 'https://via.placeholder.com/150'
-            }))
+          ...Array(6).map((_, i) => ({
+            title: `News ${i + 1}`,
+            description: 'Description',
+            image: 'https://via.placeholder.com/150'
+          }))
         ])
       },
       {
@@ -16514,10 +15841,30 @@ model.on('load', () => {
         changeProp: true,
         value: 'Home',
         options: [
-          { value: 'Home', label: 'Home' },
-          { value: 'Blog', label: 'Blog' },
-          { value: 'About', label: 'About' },
-          { value: 'Contact', label: 'Contact' }
+          {
+            value: 'Home',
+            label: 'Home',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'Blog',
+            label: 'Blog',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'About',
+            label: 'About',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'Contact',
+            label: 'Contact',
+            id: '',
+            name: ''
+          }
         ]
       },
       {
@@ -16571,10 +15918,30 @@ model.on('load', () => {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ]
             },
             {
@@ -16599,10 +15966,30 @@ model.on('load', () => {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ]
             }
           ]
@@ -19806,35 +19193,33 @@ model.on('load', () => {
           tagName: 'div',
           attributes: { class: 'panel-content' },
           components: [
-            ...Array(6)
-              .fill()
-              .map((_, i) => ({
-                type: 'panel-card',
-                attributes: { class: 'panel-card', 'data-card-index': `${i}` },
-                components: [
-                  {
-                    tagName: 'img',
-                    attributes: {
-                      src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
-                      alt: `Product ${i + 1}`
-                    },
-                    droppable: true,
-                    draggable: false
+            ...Array(6).map((_, i) => ({
+              type: 'panel-card',
+              attributes: { class: 'panel-card', 'data-card-index': `${i}` },
+              components: [
+                {
+                  tagName: 'img',
+                  attributes: {
+                    src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
+                    alt: `Product ${i + 1}`
                   },
-                  {
-                    tagName: 'h3',
-                    content: `Product ${i + 1}`,
-                    droppable: true,
-                    draggable: false
-                  },
-                  {
-                    tagName: 'p',
-                    content: 'Description',
-                    droppable: true,
-                    draggable: false
-                  }
-                ]
-              }))
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'h3',
+                  content: `Product ${i + 1}`,
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'p',
+                  content: 'Description',
+                  droppable: true,
+                  draggable: false
+                }
+              ]
+            }))
           ],
           droppable: false,
           draggable: false,
@@ -19862,14 +19247,12 @@ model.on('load', () => {
         type: 'json',
         changeProp: true,
         value: JSON.stringify([
-          ...Array(6)
-            .fill()
-            .map((_, i) => ({
-              title: `Product ${i + 1}`,
-              description: 'Description',
-              image:
-                'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
-            }))
+          ...Array(6).map((_, i) => ({
+            title: `Product ${i + 1}`,
+            description: 'Description',
+            image:
+              'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
+          }))
         ])
       },
       {
@@ -19914,10 +19297,30 @@ model.on('load', () => {
         changeProp: true,
         value: 'Home',
         options: [
-          { value: 'Home', label: 'Home' },
-          { value: 'Blog', label: 'Blog' },
-          { value: 'About', label: 'About' },
-          { value: 'Contact', label: 'Contact' }
+          {
+            value: 'Home',
+            label: 'Home',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'Blog',
+            label: 'Blog',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'About',
+            label: 'About',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'Contact',
+            label: 'Contact',
+            id: '',
+            name: ''
+          }
         ]
       },
       {
@@ -19971,10 +19374,30 @@ model.on('load', () => {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ]
             },
             {
@@ -20006,10 +19429,30 @@ model.on('load', () => {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ]
             }
           ]
@@ -20902,7 +20345,6 @@ model.on('style:property:change', () => {
       ]
     }
   },
-  // Label Text
   {
     id: 'label-text',
     type: 'label-text',
@@ -20913,8 +20355,8 @@ model.on('style:property:change', () => {
       attributes: { class: 'label-text' },
       content: 'Label',
       resizable: {
-        cr: true, // Правый край для ширины
-        bc: true, // Нижний край для высоты
+        cr: true,
+        bc: true,
         minDim: 20,
         maxDim: 2000,
         updateTarget: (el: HTMLElement, rect: any, component: Component) => {
@@ -21815,681 +21257,6 @@ model.on('style:property:change', () => {
 
 const registeredTypes = new Set<string>();
 
-const addTraitIfNotExists = (traits, newTrait) => {
-  if (!traits.some((t) => t.name === newTrait.name)) traits.push(newTrait);
-  return traits;
-};
-
-// Конфигурация команд
-const commandConfigs = {
-  // Фрагмент для commandConfigs
-  'custom-select': {
-    'edit-options': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component || component.get('type') !== 'custom-select') {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Please select a Custom Select component.'
-        });
-      }
-      const optionsTrait = component.getTrait('options');
-      if (!optionsTrait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Options trait not found.'
-        });
-      let options;
-      try {
-        options = JSON.parse(optionsTrait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid options data.'
-        });
-      }
-      const modalContent = document.createElement('div');
-      modalContent.innerHTML = `
-      <style>
-        .option-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
-        .option-row input { flex: 1; padding: 5px; }
-        .option-row button { padding: 5px 10px; cursor: pointer; }
-        #add-option { margin-top: 10px; padding: 5px 10px; cursor: pointer; }
-        #options-list { max-height: 300px; overflow-y: auto; }
-      </style>
-      <div id="options-list"></div>
-      <button id="add-option">Add Option</button>
-    `;
-      const optionsList = modalContent.querySelector('#options-list');
-      const renderOptions = () => {
-        optionsList.innerHTML = '';
-        options.forEach((opt, index) => {
-          const row = document.createElement('div');
-          row.className = 'option-row';
-          row.innerHTML = `
-          <input type="text" class="option-value" value="${opt.value}" placeholder="Value" />
-          <input type="text" class="option-label" value="${opt.label}" placeholder="Label" />
-          <button class="remove-option">Remove</button>
-        `;
-          row.querySelector('.option-value').addEventListener('input', (e) => {
-            options[index].value = e.target.value;
-          });
-          row.querySelector('.option-label').addEventListener('input', (e) => {
-            options[index].label = e.target.value;
-          });
-          row.querySelector('.remove-option').addEventListener('click', () => {
-            options.splice(index, 1);
-            renderOptions();
-          });
-          optionsList.appendChild(row);
-        });
-      };
-      modalContent
-        .querySelector('#add-option')
-        .addEventListener('click', () => {
-          options.push({
-            value: `option${options.length + 1}`,
-            label: `Option ${options.length + 1}`
-          });
-          renderOptions();
-        });
-      renderOptions();
-      editor.Modal.open({
-        title: 'Edit Select Options',
-        content: modalContent
-      }).once('ok', () => {
-        try {
-          optionsTrait.setValue(JSON.stringify(options));
-          component.view.render();
-          editor.Modal.open({
-            title: 'Success',
-            content: 'Options updated successfully!'
-          });
-        } catch (e) {
-          editor.Modal.open({
-            title: 'Error',
-            content: 'Failed to save options.'
-          });
-        }
-      });
-    }
-  },
-  'mui-upload': {
-    'trigger-upload': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component || component.get('type') !== 'mui-upload') {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Please select an Upload component.'
-        });
-      }
-      const input = component.getEl().querySelector('.mui-upload-input');
-      if (!input)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Input element not found.'
-        });
-      const testInput = Object.assign(document.createElement('input'), {
-        type: 'file',
-        accept: '*/*',
-        multiple: false
-      });
-      document.body.appendChild(testInput);
-      testInput.addEventListener('change', (event) => {
-        input.files = event.target.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        testInput.remove();
-      });
-      testInput.click();
-    }
-  },
-  'mui-download': {
-    'trigger-upload-file': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component || component.get('type') !== 'mui-download') {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Please select a Download component.'
-        });
-      }
-      const input = component.getEl().querySelector('.mui-download-input');
-      if (!input)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Input element not found in Download component.'
-        });
-      const testInput = Object.assign(document.createElement('input'), {
-        type: 'file',
-        accept: input.accept || '*/*',
-        multiple: component.getTrait('multiple')?.getValue() || false
-      });
-      document.body.appendChild(testInput);
-      testInput.addEventListener('change', (event) => {
-        input.files = event.target.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        testInput.remove();
-      });
-      testInput.click();
-    }
-  },
-  'view-document': {
-    'trigger-upload': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Please select a view-document component.'
-        });
-      const input = component.getEl().querySelector('.view-document-input');
-      if (!input)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Input element not found in view-document.'
-        });
-      const testInput = Object.assign(document.createElement('input'), {
-        type: 'file',
-        accept:
-          input.accept || 'application/pdf,.pdf,image/png,image/jpeg,image/gif',
-        multiple: input.multiple
-      });
-      document.body.appendChild(testInput);
-      testInput.addEventListener('change', (event) => {
-        input.files = event.target.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        testInput.remove();
-      });
-      testInput.click();
-    }
-  },
-  carousel: {
-    'add-slide': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No carousel component selected.'
-        });
-      const slidesTrait = component.getTrait('slides');
-      const newSlideTrait = component.getTrait('newSlide');
-      if (!slidesTrait || !newSlideTrait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Required traits not found.'
-        });
-      let slides;
-      try {
-        slides = JSON.parse(slidesTrait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid slides data.'
-        });
-      }
-      const newSlideContent = newSlideTrait.getValue()?.trim();
-      if (!newSlideContent)
-        return editor.Modal.open({
-          title: 'Warning',
-          content: 'Please provide content for the new slide.'
-        });
-      slides.push({ content: newSlideContent });
-      slidesTrait.setValue(JSON.stringify(slides));
-      newSlideTrait.setValue('');
-      component.view.render();
-      executeScript(component, config.script);
-      editor.Modal.open({
-        title: 'Success',
-        content: `Slide ${slides.length} added successfully!`
-      });
-    }
-  },
-  list: {
-    'add-list-item': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No list component selected.'
-        });
-      const trait = component.getTrait('items');
-      if (!trait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Items trait not found.'
-        });
-      let items;
-      try {
-        items = JSON.parse(trait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid items data.'
-        });
-      }
-      items.push(`Item ${items.length + 1}`);
-      trait.setValue(JSON.stringify(items));
-      component.view.render();
-      executeScript(component, config.script);
-      editor.Modal.open({
-        title: 'Success',
-        content: `Item ${items.length} added successfully!`
-      });
-    }
-  },
-  tabs: {
-    'add-tab': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No tabs component selected.'
-        });
-      const trait = component.getTrait('tabs');
-      if (!trait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Tabs trait not found.'
-        });
-      let tabs;
-      try {
-        tabs = JSON.parse(trait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid tabs data.'
-        });
-      }
-      tabs.push({
-        name: `Tab ${tabs.length + 1}`,
-        content: `Content for Tab ${tabs.length + 1}`
-      });
-      trait.setValue(JSON.stringify(tabs));
-      component.view.render();
-      executeScript(component, config.script);
-      editor.Modal.open({
-        title: 'Success',
-        content: `Tab ${tabs.length} added successfully!`
-      });
-    }
-  },
-  tree: {
-    'add-tree-sibling': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component || component.get('type') !== 'tree') {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No tree component selected.'
-        });
-      }
-      const trait = component.getTrait('nodes');
-      if (!trait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Nodes trait not found.'
-        });
-      let nodes;
-      try {
-        nodes = JSON.parse(trait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid nodes data.'
-        });
-      }
-      nodes.push({
-        id: 'node-' + Math.random().toString(36).substr(2, 9),
-        title: `Node ${nodes.length + 1}`,
-        children: []
-      });
-      trait.setValue(JSON.stringify(nodes));
-      component.view.render();
-      executeScript(component, config.script);
-      editor.Modal.open({
-        title: 'Success',
-        content: `Node ${nodes.length} added successfully!`
-      });
-    },
-    'add-tree-child': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component || component.get('type') !== 'tree') {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No tree component selected.'
-        });
-      }
-      const trait = component.getTrait('nodes');
-      if (!trait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Nodes trait not found.'
-        });
-      let nodes;
-      try {
-        nodes = JSON.parse(trait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid nodes data.'
-        });
-      }
-      const selectedNode = component
-        .getEl()
-        .querySelector('.tree-node-content.selected');
-      if (!selectedNode)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Please select a node first.'
-        });
-      const nodeId = selectedNode
-        .closest('.tree-node')
-        .getAttribute('data-node-id');
-      const findNodeAndAddChild = (nodeArray) => {
-        for (let node of nodeArray) {
-          if (node.id === nodeId) {
-            node.children = node.children || [];
-            node.children.push({
-              id: 'node-' + Math.random().toString(36).substr(2, 9),
-              title: `Child ${node.children.length + 1}`,
-              children: []
-            });
-            return true;
-          }
-          if (node.children && findNodeAndAddChild(node.children)) return true;
-        }
-        return false;
-      };
-      if (!findNodeAndAddChild(nodes))
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Selected node not found.'
-        });
-      trait.setValue(JSON.stringify(nodes));
-      component.view.render();
-      executeScript(component, config.script);
-      editor.Modal.open({
-        title: 'Success',
-        content: 'Child node added successfully!'
-      });
-    }
-  },
-  'road-map': {
-    'add-milestone': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No road-map component selected.'
-        });
-      const traits = component.getTraits();
-      const milestoneNumbers = traits
-        .filter((t) => t.getName().match(/milestone(\d+)/))
-        .map((t) => parseInt(t.getName().match(/milestone(\d+)/)?.[1] || '0'))
-        .filter((n) => !isNaN(n));
-      const nextMilestoneNum = Math.max(...milestoneNumbers, 0) + 1;
-      const newTraits = [
-        {
-          id: `milestone${nextMilestoneNum}-title`,
-          name: `milestone${nextMilestoneNum}-title`,
-          label: `Milestone ${nextMilestoneNum} Title`,
-          type: 'text',
-          changeProp: true,
-          value: `Milestone ${nextMilestoneNum}`
-        },
-        {
-          id: `milestone${nextMilestoneNum}-description`,
-          name: `milestone${nextMilestoneNum}-description`,
-          label: `Milestone ${nextMilestoneNum} Description`,
-          type: 'text',
-          changeProp: true,
-          value: 'Description'
-        },
-        {
-          id: `milestone${nextMilestoneNum}-date`,
-          name: `milestone${nextMilestoneNum}-date`,
-          label: `Milestone ${nextMilestoneNum} Date`,
-          type: 'text',
-          changeProp: true,
-          value: '2025-01-01'
-        },
-        {
-          id: `milestone${nextMilestoneNum}-completed`,
-          name: `milestone${nextMilestoneNum}-completed`,
-          label: `Milestone ${nextMilestoneNum} Completed`,
-          type: 'checkbox',
-          changeProp: true,
-          value: false
-        },
-        {
-          id: `remove-milestone-${nextMilestoneNum}`,
-          name: `remove-milestone-${nextMilestoneNum}`,
-          label: `Remove Milestone ${nextMilestoneNum}`,
-          type: 'button',
-          command: `remove-milestone-${nextMilestoneNum}`
-        }
-      ];
-      if (
-        newTraits.some((t) =>
-          traits.some((existing) => existing.getName() === t.name)
-        )
-      ) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: `Duplicate trait names detected.`
-        });
-      }
-      newTraits.forEach((t) => component.addTrait(t));
-      const timeline = component.find('.timeline')[0];
-      if (!timeline)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Timeline element not found.'
-        });
-      timeline.append({
-        tagName: 'div',
-        attributes: {
-          class: 'timeline-item',
-          'data-milestone-num': nextMilestoneNum
-        },
-        components: [
-          {
-            tagName: 'div',
-            attributes: { class: 'timeline-opposite' },
-            content: '2025-01-01'
-          },
-          {
-            tagName: 'div',
-            attributes: { class: 'timeline-separator' },
-            components: [
-              { tagName: 'div', attributes: { class: 'timeline-connector' } },
-              { tagName: 'div', attributes: { class: 'timeline-dot' } },
-              { tagName: 'div', attributes: { class: 'timeline-connector' } }
-            ]
-          },
-          {
-            tagName: 'div',
-            attributes: { class: 'timeline-content' },
-            components: [
-              {
-                tagName: 'h3',
-                attributes: { class: 'timeline-title' },
-                content: `Milestone ${nextMilestoneNum}`
-              },
-              {
-                tagName: 'p',
-                attributes: { class: 'timeline-description' },
-                content: 'Description'
-              }
-            ]
-          }
-        ]
-      });
-      editor.Commands.add(`remove-milestone-${nextMilestoneNum}`, {
-        run: (editor, sender, { component } = {}) => {
-          component = component || editor.getSelected();
-          if (!component)
-            return editor.Modal.open({
-              title: 'Error',
-              content: 'No component selected.'
-            });
-          const traits = component.getTraits();
-          const milestoneTraits = traits.filter(
-            (t) =>
-              t.getName().startsWith(`milestone${nextMilestoneNum}`) ||
-              t.getName() === `remove-milestone-${nextMilestoneNum}`
-          );
-          if (!milestoneTraits.length)
-            return editor.Modal.open({
-              title: 'Warning',
-              content: `No traits found for milestone ${nextMilestoneNum}.`
-            });
-          milestoneTraits.forEach((t) => component.removeTrait(t.getName()));
-          const timeline = component.find('.timeline')[0];
-          if (timeline) {
-            const milestone = timeline.find(
-              `.timeline-item[data-milestone-num="${nextMilestoneNum}"]`
-            )[0];
-            if (milestone) milestone.remove();
-            else
-              return editor.Modal.open({
-                title: 'Warning',
-                content: `Milestone ${nextMilestoneNum} not found in the timeline.`
-              });
-          } else {
-            return editor.Modal.open({
-              title: 'Error',
-              content: 'Timeline element not found.'
-            });
-          }
-          const remainingMilestoneNumbers = Object.keys(
-            traits
-              .filter((t) => t.getName().startsWith('milestone'))
-              .reduce((acc, t) => {
-                const num = parseInt(
-                  t.getName().match(/milestone(\d+)/)?.[1] || '0'
-                );
-                if (!isNaN(num)) acc[num] = true;
-                return acc;
-              }, {})
-          )
-            .map(Number)
-            .filter((n) => !isNaN(n));
-          remainingMilestoneNumbers.forEach((num, index) => {
-            const milestone = timeline.find(
-              `.timeline-item[data-milestone-num="${num}"]`
-            )[0];
-            if (milestone)
-              milestone.setAttributes({ 'data-milestone-num': index + 1 });
-          });
-          component.view.render();
-        }
-      });
-      component.view.render();
-      editor.Modal.open({
-        title: 'Success',
-        content: `Milestone ${nextMilestoneNum} added successfully!`
-      });
-    }
-  },
-  chart: {
-    'add-point': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component) return;
-      try {
-        const addPointMatch = config.script?.match(
-          /function addPoint\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-        );
-        if (!addPointMatch) return;
-        const scriptFn = new Function(
-          'editor',
-          'component',
-          `${addPointMatch[0]} return addPoint({ component });`
-        );
-        scriptFn.call(this, editor, component);
-      } catch (error) {
-        console.error(`Error executing add-point for ${config.type}:`, error);
-      }
-    },
-    'remove-point': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component) return;
-      try {
-        const removePointMatch = config.script?.match(
-          /function removePoint\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-        );
-        if (!removePointMatch) return;
-        const scriptFn = new Function(
-          'editor',
-          'component',
-          `${removePointMatch[0]} return removePoint({ component });`
-        );
-        scriptFn.call(this, editor, component);
-      } catch (error) {
-        console.error(
-          `Error executing remove-point for ${config.type}:`,
-          error
-        );
-      }
-    }
-  },
-  table: {
-    'add-row': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component) return;
-      try {
-        const addRowMatch = config.script?.match(
-          /function addRow\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-        );
-        if (!addRowMatch) return;
-        const scriptFn = new Function(
-          'editor',
-          'component',
-          `${addRowMatch[0]} return addRow({ component, editor });`
-        );
-        scriptFn.call(this, editor, component);
-      } catch (error) {
-        console.error(`Error executing add-row for ${config.type}:`, error);
-      }
-    },
-    'add-column': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component) return;
-      try {
-        const addColumnMatch = config.script?.match(
-          /function addColumn\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-        );
-        if (!addColumnMatch) return;
-        const scriptFn = new Function(
-          'editor',
-          'component',
-          `${addColumnMatch[0]} return addColumn({ component });`
-        );
-        scriptFn.call(this, editor, component);
-      } catch (error) {
-        console.error(`Error executing add-column for ${config.type}:`, error);
-      }
-    },
-    'remove-column': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component) return;
-      try {
-        const removeColumnMatch = config.script?.match(
-          /function removeColumn\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-        );
-        if (!removeColumnMatch) return;
-        const scriptFn = new Function(
-          'editor',
-          'component',
-          `${removeColumnMatch[0]} return removeColumn({ component });`
-        );
-        scriptFn.call(this, editor, component);
-      } catch (error) {
-        console.error(
-          `Error executing remove-column for ${config.type}:`,
-          error
-        );
-      }
-    }
-  }
-};
-
 const applyInitialStyles = (model, styleConfig) => {
   if (!styleConfig?.sectors) {
     console.warn('No styleConfig sectors found for model:', model.get('type'));
@@ -22595,6 +21362,66 @@ const executeScript = (model, script, context = model.view.el) => {
     console.error(`Script error in ${model.get('type')}:`, error);
     alert(`Failed to execute script for ${model.get('type')}. Check console.`);
   }
+};
+
+// Добавьте эту функцию в registerComponents или в отдельный утилитный файл
+const createUniversalScript = (
+  componentId: string,
+  script: string,
+  traits: any[] = []
+) => {
+  return `
+(function() {
+  const componentId = '${componentId}';
+  const element = document.getElementById(componentId);
+  const traitsData = ${JSON.stringify(traits)};
+  
+  if (!element) {
+    console.warn('Element not found:', componentId);
+    return;
+  }
+
+  // Универсальные функции для работы с данными
+  function getTraitValue(traitName) {
+    // В редакторе
+    if (typeof model !== 'undefined' && model && model.getTrait) {
+      const trait = model.getTrait(traitName);
+      return trait ? trait.getValue() : null;
+    }
+    // На финальной странице
+    return element.getAttribute('data-' + traitName);
+  }
+
+  function getStyle(property) {
+    // В редакторе
+    if (typeof model !== 'undefined' && model && model.getStyle) {
+      return model.getStyle()[property];
+    }
+    // На финальной странице
+    return element.style[property] || getComputedStyle(element)[property];
+  }
+
+  function updateElement() {
+    try {
+      ${script}
+    } catch (error) {
+      console.error('Error in component script:', error);
+    }
+  }
+
+  // Инициализация
+  if (typeof model !== 'undefined') {
+    // В редакторе
+    if (model && model.on) {
+      model.on('change change:traits change:attributes', updateElement);
+      updateElement();
+    }
+  } else {
+    // На финальной странице
+    updateElement();
+  }
+})();
+  `.trim();
 };
 
 export function registerComponents(editor: Editor) {
@@ -22869,7 +21696,6 @@ export function registerComponents(editor: Editor) {
     }
   });
 
-  // UPDATED: Регистрация типа column-subcolumn с resizable
   editor.Components.addType('column-subcolumn', {
     model: {
       defaults: {
@@ -22922,7 +21748,6 @@ export function registerComponents(editor: Editor) {
     }
   });
 
-  // UPDATED: Регистрация типа row-column с resizable
   editor.Components.addType('row-column', {
     model: {
       defaults: {
@@ -23074,7 +21899,15 @@ export function registerComponents(editor: Editor) {
             : undefined,
           traits: config.traits || [],
           styles: config.styles,
-          resizable: config.content.resizable // Поддержка resizable из content
+          script: createUniversalScript(
+            '${component.getId()}',
+            config.script || '',
+            traits
+          ),
+          'script-props': traits
+            .map((trait) => trait.name || trait.id)
+            .filter(Boolean),
+          resizable: config.content.resizable
         },
         init() {
           applyInitialStyles(this, config);
