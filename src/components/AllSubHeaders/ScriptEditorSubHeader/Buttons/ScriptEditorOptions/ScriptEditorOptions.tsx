@@ -213,11 +213,15 @@ const ScriptEditorSelect = ({
           onClick={() => {
             if (scriptDraft.scriptBlockDraftId) {
               router.push(
-                `/create_a_flowchart_block?scriptDraftId=${scriptDraft.draftId}&scriptBlockDraftId=${scriptDraft.scriptBlockDraftId}&departmentId=${departmentId}`,
+                sanitizePath(
+                  `/create_a_flowchart_block?scriptDraftId=${scriptDraft.draftId}&scriptBlockDraftId=${scriptDraft.scriptBlockDraftId}&departmentId=${departmentId}`,
+                ),
               );
             } else {
               router.push(
-                `/create_a_flowchart_block?scriptDraftId=${scriptDraft.draftId}&departmentId=${departmentId}`,
+                sanitizePath(
+                  `/create_a_flowchart_block?scriptDraftId=${scriptDraft.draftId}&departmentId=${departmentId}`,
+                ),
               );
             }
           }}
