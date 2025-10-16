@@ -44,23 +44,6 @@ export const WidgetsSection: React.FC = () => {
     }
   };
 
-  const onWidgetClick = (widget: IStorage) => async () => {
-    dispatch(appActions.setToolbarIsOpen(false));
-    dispatch(
-      appActions.openToolbarSettings({
-        widgetTemplateId: null,
-        widgetId: widget.id,
-      }),
-    );
-
-    // dispatch(
-    //   appActions.setToolbarOrder({
-    //     type: "list",
-    //     widget,
-    //   }),
-    // );
-  };
-
   const onDragStart = (widget: IStorage) => {
     dispatch(
       dashboardActions.setDraggingWidgetTemplate({
@@ -182,7 +165,6 @@ export const WidgetsSection: React.FC = () => {
                               active={widget.id === widgetActive?.id}
                               onDragStart={() => onDragStart(widget)}
                               onDragEnd={onDragEnd}
-                              onClick={onWidgetClick(widget)}
                               color="dark"
                               icon={!widget.logoUrl ? WidgetIcon : undefined}
                               url={widget.logoUrl}

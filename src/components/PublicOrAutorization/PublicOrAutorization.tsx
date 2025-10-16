@@ -11,7 +11,7 @@ const PublicOrAutorization = ({
 }: {
   title: string;
   publicOrAutorization: boolean | undefined;
-  setPublicOrAutorization: Dispatch<SetStateAction<boolean | undefined>>;
+  setPublicOrAutorization: Dispatch<SetStateAction<boolean>>;
   isColumn: boolean;
 }) => {
   return (
@@ -26,8 +26,8 @@ const PublicOrAutorization = ({
       >
         <Stack direction="row" gap="14px">
           <CustomRadioButton
-            isActive={!publicOrAutorization}
-            onClick={() => setPublicOrAutorization(false)}
+            isActive={publicOrAutorization}
+            onClick={() => setPublicOrAutorization(true)}
           />
           <TypographyMontserrat500 sx={{ fontSize: "14px", color: "white" }}>
             Public
@@ -35,8 +35,8 @@ const PublicOrAutorization = ({
         </Stack>
         <Stack direction="row" gap="14px">
           <CustomRadioButton
-            isActive={publicOrAutorization}
-            onClick={() => setPublicOrAutorization(true)}
+            isActive={!publicOrAutorization}
+            onClick={() => setPublicOrAutorization(false)}
           />
           <TypographyMontserrat500 sx={{ fontSize: "14px", color: "white" }}>
             Authorization

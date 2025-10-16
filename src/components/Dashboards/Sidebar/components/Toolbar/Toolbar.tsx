@@ -3,7 +3,6 @@ import classNames from "classnames";
 import { WidgetsSection } from "@/src/components/Dashboards/Sidebar/components/Toolbar/Sections/WidgetsSection";
 import { DataSection } from "@/src/components/Dashboards/Sidebar/components/Toolbar/Sections/DataSection";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
-import { SidebarWrapper } from "./Sections/SidebarWidgets/SideBarWrapper";
 
 interface ToolbarProps {
   height: number;
@@ -50,12 +49,6 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     >
       <WidgetsSection />
       <DataSection onOpenSidebar={handleOpenSidebar} />
-
-      {/* <SidebarWrapper
-        itemId={selectedItemId}
-        onClose={handleCloseSidebar}
-        isOpen={isSidebarOpen}
-      /> */}
     </div>
   );
 };

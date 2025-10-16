@@ -83,6 +83,8 @@ const ScriptEditorSubHeader = ({
   const [publicOrAutorization, setPublicOrAutorization] =
     useState<boolean>(true);
 
+  console.log("publicOrAutorization", publicOrAutorization);
+
   const handleSave = async () => {
     if (!name) {
       setCheckName(true);
