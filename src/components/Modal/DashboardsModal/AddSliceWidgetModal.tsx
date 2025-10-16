@@ -16,6 +16,7 @@ import TypeOfFilterDashboardsModal from "./TypeOfFilterDashboardsModal/TypeOfFil
 import { store } from "@/src/store/store";
 import { getWidgetGeneratorsAction } from "@/src/store/actions/WidgetGenerator/getWidgetGeneratorsAction";
 import { deleteWidgetGeneratorAction } from "@/src/store/actions/WidgetGenerator/deleteWidgetGeneratorAction";
+import { Switch } from "@mui/material";
 
 export const AddSliceWidgetModal = ({
   dashboardRect,
@@ -87,6 +88,14 @@ export const AddSliceWidgetModal = ({
     >
       <div className="flex justify-between items-center mb-6">
         <div className="font-medium">List of Slice Widgets</div>
+        <Stack direction="row" gap="20px" alignItems="center">
+          <TypographyMontserrat500 fontSize="14px" color="white">
+            OR/AND
+          </TypographyMontserrat500>
+          <Stack direction="column" alignItems="start" paddingLeft="20px">
+            <Switch />
+          </Stack>
+        </Stack>
         <div>
           <Button onClick={close} size="sm" icon={CrossIcon} />
         </div>

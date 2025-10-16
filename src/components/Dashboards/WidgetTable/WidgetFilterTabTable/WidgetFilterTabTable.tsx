@@ -22,18 +22,27 @@ import { v4 as uuidv4 } from "uuid";
 const WidgetFilterTabTable = ({
   widgetDraftId,
   widgetMapping,
+  filterWidgetMappingId,
 }: {
   widgetDraftId: string | undefined;
   widgetMapping: IWidgetMappings | null;
+  filterWidgetMappingId: string | undefined;
 }) => {
-  const [filterConjunctionType, setFilterConjunctionType] = useState<boolean>(
-    widgetMapping?.mappings[0]?.filterConjunctionType &&
-      widgetMapping?.mappings[0]?.filterConjunctionType === "OR"
-      ? true
-      : false,
+  console.log("widgetDraftId", widgetDraftId);
+  console.log("widgetMapping", widgetMapping);
+
+  const findWidgetMappings = widgetMapping?.mappings.find(
+    (i) => i.draftId === filterWidgetMappingId,
   );
+
+  console.log("findWidgetMappings::::::::::", findWidgetMappings);
+
+  const [filterConjunctionType, setFilterConjunctionType] = useState<boolean>(
+    findWidgetMappings?.filterConjunctionType === "OR",
+  );
+
   const [filterLastOnly, setFilterLastOnly] = useState(
-    !!widgetMapping?.mappings[0].filterLastOnly,
+    !!findWidgetMappings?.filterLastOnly,
   );
 
   const filters = [
@@ -45,7 +54,7 @@ const WidgetFilterTabTable = ({
   const [activeFilter, setActiveFilter] = useState(filters[0]);
 
   const [filterMapping, setFilterMapping] = useState<any>(() => {
-    const filters = widgetMapping?.mappings?.[0]?.filters;
+    const filters = findWidgetMappings?.filters;
 
     if (filters && filters.length > 0) {
       return filters.map((item: any) => ({ ...item, id: uuidv4() }));
@@ -202,8 +211,6 @@ const WidgetFilterTabTable = ({
     "filterConjunctionType",
     widgetMapping?.mappings[0]?.filterConjunctionType,
   );
-
-  console.log("filterLastOnly", widgetMapping?.mappings[0].filterLastOnly);
 
   const onlyFilterMapping = filterMapping.filter(
     (i: any) => i.type === activeFilter.label,
@@ -362,13 +369,15 @@ const WidgetFilterTabTable = ({
             <BigLightBlueButton
               onClick={() => {
                 if (filterConjunctionType) {
+                  console.log("save 1");
+
                   store.dispatch(
                     updateWidgetDraftMappingAction(
-                      widgetMapping?.mappings[0].storageId,
-                      widgetMapping?.mappings[0].tableName,
-                      widgetMapping?.mappings[0].columnName,
+                      findWidgetMappings?.storageId,
+                      findWidgetMappings?.tableName,
+                      findWidgetMappings?.columnName,
                       widgetDraftId,
-                      widgetMapping?.mappings[0].draftId,
+                      findWidgetMappings?.draftId,
                       filterConjunctionType,
                       filterLastOnly,
                       [onlyFilterMapping].map(
@@ -378,13 +387,15 @@ const WidgetFilterTabTable = ({
                     ),
                   );
                 } else {
+                  console.log("save 2");
+
                   store.dispatch(
                     updateWidgetDraftMappingAction(
-                      widgetMapping?.mappings[0].storageId,
-                      widgetMapping?.mappings[0].tableName,
-                      widgetMapping?.mappings[0].columnName,
+                      findWidgetMappings?.storageId,
+                      findWidgetMappings?.tableName,
+                      findWidgetMappings?.columnName,
                       widgetDraftId,
-                      widgetMapping?.mappings[0].draftId,
+                      findWidgetMappings?.draftId,
                       filterConjunctionType,
                       filterLastOnly,
                       filterMapping.map(

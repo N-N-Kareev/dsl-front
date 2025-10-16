@@ -79,7 +79,7 @@ const TypeOfFilterDashboardsModal = ({
   ]);
 
   const [name, setName] = useState("");
-  const types = ["Slider", "Buttons", "Checkbox", "Date", "Select", "Input"];
+  const types = ["Slider", "Buttons", "Checkbox", "Date", "Select", "Search"];
   const [openModal, setOpenModal] = useState(false);
   const [activeType, setActiveType] = useState<string>("Slider");
 
@@ -434,9 +434,27 @@ const TypeOfFilterDashboardsModal = ({
             (t) => t.name === filter.table?.value,
           );
 
+          console.log("currentTable", currentTable);
+
+          console.log("currentTable?.columns", currentTable?.columns);
+
+          const typeFilters: Record<string, string[] | null> = {
+            Buttons: ["TEXT", "INTEGER"],
+            Slider: ["INTEGER", "DATE"],
+            Checkbox: ["TEXT", "INTEGER"],
+            Date: ["DATE"],
+            Select: ["TEXT", "INTEGER"],
+            Search: null,
+          };
+
+          const allowedTypes = typeFilters[activeType];
           const columnOptions: OptionType[] =
             currentTable?.columns
-              ?.filter((col) => col.nullable)
+              ?.filter(
+                (col) =>
+                  col.nullable &&
+                  (!allowedTypes || allowedTypes.includes(col.type)),
+              )
               .map((col) => ({
                 label: col.name,
                 value: col.name,
@@ -541,16 +559,6 @@ const TypeOfFilterDashboardsModal = ({
             ))}
           </Stack>
         </Stack>
-
-        <Stack direction="column" gap="9px" alignItems="start" width="100%">
-          <TypographyMontserrat500 fontSize="14px" color="white">
-            Show in one form
-          </TypographyMontserrat500>
-          <Stack direction="column" alignItems="start" paddingLeft="20px">
-            <Switch />
-          </Stack>
-        </Stack>
-
         <Stack direction="column" gap="9px" alignItems="start" width="100%">
           <TypographyMontserrat500 fontSize="14px" color="white">
             OR/AND

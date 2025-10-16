@@ -150,418 +150,445 @@ const WidgetTable = ({
         position: "relative",
       }}
     >
-      {filteredWidgets.map((filteredWidget, index) => (
-        <Box
-          key={index}
-          sx={{
-            width: "100%",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-start",
-          }}
-        >
+      {filteredWidgets.map((filteredWidget, index) => {
+        console.log("filteredWidget", filteredWidget);
+
+        return (
           <Box
+            key={index}
             sx={{
               width: "100%",
-              minWidth: "600px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
             }}
           >
             <Box
               sx={{
-                height: "40px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
                 width: "100%",
-                backgroundColor: "rgba(61, 58, 184, 1)",
-                paddingLeft: "19px",
-                paddingRight: "11px",
+                minWidth: "600px",
               }}
             >
               <Box
                 sx={{
+                  height: "40px",
                   display: "flex",
-                  justifyContent: "center",
                   alignItems: "center",
-                  gap: "14px",
+                  justifyContent: "space-between",
+                  width: "100%",
+                  backgroundColor: "rgba(61, 58, 184, 1)",
+                  paddingLeft: "19px",
+                  paddingRight: "11px",
                 }}
               >
-                <TypographyMontserrat600 sx={{ fontSize: "16px" }}>
-                  {filteredWidget.name}
-                </TypographyMontserrat600>
-              </Box>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    gap: "14px",
+                  }}
+                >
+                  <TypographyMontserrat600 sx={{ fontSize: "16px" }}>
+                    {filteredWidget.name}
+                  </TypographyMontserrat600>
+                </Box>
 
-              <button
-                onClick={() => {
-                  if (isOpenAxis.find((i) => i === filteredWidget.id)) {
-                    setIsOpenAxis((prev) => [
-                      ...prev.filter((i) => i !== filteredWidget.id),
-                    ]);
-                  } else {
-                    setIsOpenAxis((prev) => [...prev, filteredWidget.id]);
-                  }
-                }}
-                className={classNames({
-                  "-rotate-90": isOpenAxis.find((i) => i !== filteredWidget.id),
-                })}
-              >
-                <ShevronDownIcon width={24} height={24} color="white" />
-              </button>
-            </Box>
-            {isOpenAxis.find((i) => i === filteredWidget.id) &&
-              widgetTemplateMappings && (
-                <Box>
-                  {widgetTemplateMappings.map((widgetTemplateMapping, i) => {
-                    const filterWidgetMappings = widgetMappings?.mappings.find(
-                      (mapping) =>
-                        mapping.widgetTemplateMappingId ===
-                        widgetTemplateMapping.sourceId,
-                    );
-                    return (
-                      <Box key={i}>
-                        {!filterWidgetMappings &&
-                          widgetTemplateMapping.required && (
-                            <Stack
-                              sx={{
-                                maxWidth: "300px",
-                                padding: "5px 18px",
-                                border: "1px solid rgba(250, 29, 69, 1)",
-                                borderRadius: "6px",
-                              }}
-                            >
-                              <TypographyMontserrat500
-                                fontSize="16px"
+                <button
+                  onClick={() => {
+                    if (isOpenAxis.find((i) => i === filteredWidget.id)) {
+                      setIsOpenAxis((prev) => [
+                        ...prev.filter((i) => i !== filteredWidget.id),
+                      ]);
+                    } else {
+                      setIsOpenAxis((prev) => [...prev, filteredWidget.id]);
+                    }
+                  }}
+                  className={classNames({
+                    "-rotate-90": isOpenAxis.find(
+                      (i) => i !== filteredWidget.id,
+                    ),
+                  })}
+                >
+                  <ShevronDownIcon width={24} height={24} color="white" />
+                </button>
+              </Box>
+              {isOpenAxis.find((i) => i === filteredWidget.id) &&
+                widgetTemplateMappings && (
+                  <Box>
+                    {widgetTemplateMappings.map((widgetTemplateMapping, i) => {
+                      const filterWidgetMappings =
+                        widgetMappings?.mappings.find(
+                          (mapping) =>
+                            mapping.widgetTemplateMappingId ===
+                            widgetTemplateMapping.sourceId,
+                        );
+                      console.log("filterWidgetMappings", filterWidgetMappings);
+
+                      return (
+                        <Box key={i}>
+                          {!filterWidgetMappings &&
+                            widgetTemplateMapping.required && (
+                              <Stack
                                 sx={{
-                                  color: "rgba(250, 29, 69, 1)",
+                                  maxWidth: "300px",
+                                  padding: "5px 18px",
+                                  border: "1px solid rgba(250, 29, 69, 1)",
+                                  borderRadius: "6px",
                                 }}
                               >
-                                Link required component
-                              </TypographyMontserrat500>
+                                <TypographyMontserrat500
+                                  fontSize="16px"
+                                  sx={{
+                                    color: "rgba(250, 29, 69, 1)",
+                                  }}
+                                >
+                                  Link required component
+                                </TypographyMontserrat500>
+                              </Stack>
+                            )}
+                          {widgetMappings && filterWidgetMappings && (
+                            <Stack
+                              direction="row"
+                              alignItems="center"
+                              padding="16px"
+                            >
+                              <Stack
+                                sx={{
+                                  maxWidth: "300px",
+                                  padding: "5px 18px",
+                                  border: "1px solid white",
+                                  borderRadius: "6px",
+                                }}
+                              >
+                                <TypographyMontserrat500
+                                  fontSize="16px"
+                                  sx={{
+                                    color: "white",
+                                  }}
+                                >
+                                  Linked
+                                </TypographyMontserrat500>
+                              </Stack>
                             </Stack>
                           )}
-                        {widgetMappings && filterWidgetMappings && (
-                          <Stack
-                            direction="row"
-                            alignItems="center"
-                            padding="16px"
-                          >
-                            <Stack
-                              sx={{
-                                maxWidth: "300px",
-                                padding: "5px 18px",
-                                border: "1px solid white",
-                                borderRadius: "6px",
-                              }}
-                            >
-                              <TypographyMontserrat500
-                                fontSize="16px"
-                                sx={{
-                                  color: "white",
-                                }}
-                              >
-                                Linked
-                              </TypographyMontserrat500>
-                            </Stack>
-                          </Stack>
-                        )}
-                        <Box
-                          sx={{
-                            width: "100%",
-                            border:
-                              draggingOverIndex ===
-                              widgetTemplateMapping.draftId
-                                ? "2px solid red"
-                                : "none",
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "flex-start",
-                          }}
-                          onDragOver={(event) =>
-                            handleDragOver(widgetTemplateMapping.draftId, event)
-                          }
-                          onDrop={(event) =>
-                            handleDrop(
-                              filteredWidget.sourceId,
-                              event,
-                              filteredWidget.widgetTemplateId,
-                              widgetTemplateMapping.sourceId,
-                            )
-                          }
-                          onDragLeave={handleDragLeave}
-                        >
                           <Box
                             sx={{
-                              height: "40px",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "space-between",
                               width: "100%",
-                              // backgroundColor:
-                              //   widgetTemplateMapping.twoWayBinding
-                              //     ? "rgba(250, 0, 14, 1)"
-                              //     : "rgba(61, 58, 184, 1)",
-                              backgroundColor: "rgba(61, 58, 184, 1)",
-                              paddingLeft: "19px",
-                              paddingRight: "11px",
+                              border:
+                                draggingOverIndex ===
+                                widgetTemplateMapping.draftId
+                                  ? "2px solid red"
+                                  : "none",
+                              display: "flex",
+                              flexDirection: "column",
+                              alignItems: "flex-start",
                             }}
+                            onDragOver={(event) =>
+                              handleDragOver(
+                                widgetTemplateMapping.draftId,
+                                event,
+                              )
+                            }
+                            onDrop={(event) =>
+                              handleDrop(
+                                filteredWidget.sourceId,
+                                event,
+                                filteredWidget.widgetTemplateId,
+                                widgetTemplateMapping.sourceId,
+                              )
+                            }
+                            onDragLeave={handleDragLeave}
                           >
-                            <TypographyMontserrat600 sx={{ fontSize: "16px" }}>
-                              {widgetTemplateMapping.name}
-                              {(widgetTemplateMapping.required ||
-                                (widgetTemplateMapping.required &&
-                                  widgetTemplateMapping.multiple &&
-                                  filteredWidgets.indexOf(filteredWidget) ===
-                                    0)) && (
-                                <span style={{ color: "red" }}>*</span>
-                              )}
-                            </TypographyMontserrat600>
-                            {widgetMappings && filterWidgetMappings && (
-                              <Box
-                                sx={{
-                                  display: "flex",
-                                  justifyContent: "center",
-                                  alignItems: "center",
-                                  gap: "14px",
-                                }}
+                            <Box
+                              sx={{
+                                height: "40px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                width: "100%",
+                                // backgroundColor:
+                                //   widgetTemplateMapping.twoWayBinding
+                                //     ? "rgba(250, 0, 14, 1)"
+                                //     : "rgba(61, 58, 184, 1)",
+                                backgroundColor: "rgba(61, 58, 184, 1)",
+                                paddingLeft: "19px",
+                                paddingRight: "11px",
+                              }}
+                            >
+                              <TypographyMontserrat600
+                                sx={{ fontSize: "16px" }}
                               >
+                                {widgetTemplateMapping.name}
+                                {(widgetTemplateMapping.required ||
+                                  (widgetTemplateMapping.required &&
+                                    widgetTemplateMapping.multiple &&
+                                    filteredWidgets.indexOf(filteredWidget) ===
+                                      0)) && (
+                                  <span style={{ color: "red" }}>*</span>
+                                )}
+                              </TypographyMontserrat600>
+                              {widgetMappings && filterWidgetMappings && (
                                 <Box
                                   sx={{
                                     display: "flex",
                                     justifyContent: "center",
                                     alignItems: "center",
-                                    padding: "5px 11px",
-                                    height: "30px",
-                                    borderRadius: "6px",
-                                    background: "rgba(65, 112, 255, 1)",
+                                    gap: "14px",
+                                  }}
+                                >
+                                  <Box
+                                    sx={{
+                                      display: "flex",
+                                      justifyContent: "center",
+                                      alignItems: "center",
+                                      padding: "5px 11px",
+                                      height: "30px",
+                                      borderRadius: "6px",
+                                      background: "rgba(65, 112, 255, 1)",
+                                    }}
+                                  >
+                                    <TypographyMontserrat500
+                                      sx={{ fontSize: "16px" }}
+                                    >
+                                      {filterWidgetMappings?.columnName}
+                                    </TypographyMontserrat500>
+                                  </Box>
+
+                                  <LightBlueIconButton
+                                    sx={{ width: "30px", height: "30px" }}
+                                    onClick={() => {
+                                      store.dispatch(
+                                        deleteWidgetDraftMappingAction(
+                                          filteredWidget.sourceId,
+                                          filterWidgetMappings?.draftId,
+                                        ),
+                                      );
+                                    }}
+                                  >
+                                    <CrossIcon />
+                                  </LightBlueIconButton>
+                                </Box>
+                              )}
+                              {/* {!widgetTemplateMapping.twoWayBinding && ( */}
+                              <Box
+                                sx={{
+                                  display: "flex",
+                                  gap: "13px",
+                                }}
+                              >
+                                <LightBlueIconButton
+                                  sx={{ width: "30px", height: "30px" }}
+                                  onClick={(event) => {
+                                    setWidgetDraftId(filteredWidget.sourceId);
+                                    setAnchorEl(event.currentTarget);
+                                    setOpenModal(widgetTemplateMapping.draftId);
+                                    setStorageId(
+                                      filterWidgetMappings?.storageId,
+                                    );
+                                    setDatabaseId(
+                                      filterWidgetMappings?.databaseId,
+                                    );
+                                    setTableName(
+                                      filterWidgetMappings?.tableName,
+                                    );
+                                    setColumnName(
+                                      filterWidgetMappings?.columnName,
+                                    );
                                   }}
                                 >
                                   <TypographyMontserrat500
-                                    sx={{ fontSize: "16px" }}
+                                    sx={{ color: "white", fontSize: "16px" }}
                                   >
-                                    {filterWidgetMappings?.columnName}
+                                    ...
                                   </TypographyMontserrat500>
-                                </Box>
-
-                                <LightBlueIconButton
-                                  sx={{ width: "30px", height: "30px" }}
-                                  onClick={() => {
-                                    store.dispatch(
-                                      deleteWidgetDraftMappingAction(
-                                        filteredWidget.sourceId,
-                                        filterWidgetMappings?.draftId,
-                                      ),
-                                    );
-                                  }}
-                                >
-                                  <CrossIcon />
                                 </LightBlueIconButton>
-                              </Box>
-                            )}
-                            {/* {!widgetTemplateMapping.twoWayBinding && ( */}
-                            <Box
-                              sx={{
-                                display: "flex",
-                                gap: "13px",
-                              }}
-                            >
-                              <LightBlueIconButton
-                                sx={{ width: "30px", height: "30px" }}
-                                onClick={(event) => {
-                                  setWidgetDraftId(filteredWidget.sourceId);
-                                  setAnchorEl(event.currentTarget);
-                                  setOpenModal(widgetTemplateMapping.draftId);
-                                  setStorageId(filterWidgetMappings?.storageId);
-                                  setDatabaseId(
-                                    filterWidgetMappings?.databaseId,
-                                  );
-                                  setTableName(filterWidgetMappings?.tableName);
-                                  setColumnName(
-                                    filterWidgetMappings?.columnName,
-                                  );
-                                }}
-                              >
-                                <TypographyMontserrat500
-                                  sx={{ color: "white", fontSize: "16px" }}
-                                >
-                                  ...
-                                </TypographyMontserrat500>
-                              </LightBlueIconButton>
-                              <button
-                                onClick={() => {
-                                  if (
-                                    isOpenWidgetTemplateMapping.find(
-                                      (itm) =>
-                                        itm === widgetTemplateMapping.draftId,
-                                    )
-                                  ) {
-                                    setIsOpenWidgetTemplateMapping((prev) => [
-                                      ...prev.filter(
+                                <button
+                                  onClick={() => {
+                                    if (
+                                      isOpenWidgetTemplateMapping.find(
                                         (itm) =>
-                                          itm !== widgetTemplateMapping.draftId,
-                                      ),
-                                    ]);
-                                  } else {
-                                    setIsOpenWidgetTemplateMapping((prev) => [
-                                      ...prev,
-                                      widgetTemplateMapping.draftId,
-                                    ]);
-                                  }
-                                }}
-                                className={classNames({
-                                  "-rotate-90": isOpenAxis.find(
-                                    (itm) => itm !== filteredWidget.id,
-                                  ),
-                                })}
-                              >
-                                <ShevronDownIcon
-                                  width={24}
-                                  height={24}
-                                  color="white"
-                                />
-                              </button>
+                                          itm === widgetTemplateMapping.draftId,
+                                      )
+                                    ) {
+                                      setIsOpenWidgetTemplateMapping((prev) => [
+                                        ...prev.filter(
+                                          (itm) =>
+                                            itm !==
+                                            widgetTemplateMapping.draftId,
+                                        ),
+                                      ]);
+                                    } else {
+                                      setIsOpenWidgetTemplateMapping((prev) => [
+                                        ...prev,
+                                        widgetTemplateMapping.draftId,
+                                      ]);
+                                    }
+                                  }}
+                                  className={classNames({
+                                    "-rotate-90": isOpenAxis.find(
+                                      (itm) => itm !== filteredWidget.id,
+                                    ),
+                                  })}
+                                >
+                                  <ShevronDownIcon
+                                    width={24}
+                                    height={24}
+                                    color="white"
+                                  />
+                                </button>
+                              </Box>
+                              {/* )} */}
                             </Box>
-                            {/* )} */}
                           </Box>
-                        </Box>
-                        {isOpenWidgetTemplateMapping.find(
-                          (itm) => itm === widgetTemplateMapping.draftId,
-                        ) && (
-                          <>
-                            <Stack
-                              direction="row"
-                              alignItems="center"
-                              justifyContent="space-between"
-                              sx={{
-                                height: 40,
-                                width: "100%",
-                                pl: "19px",
-                                pr: "11px",
-                                backgroundColor: "rgba(61, 58, 184, 0.52)",
-                              }}
-                            >
-                              <TypographyMontserrat600
-                                sx={{ fontSize: "16px" }}
-                              >
-                                Stylization
-                              </TypographyMontserrat600>
-                              <button
-                                onClick={() => {
-                                  if (
-                                    widgetTemplateMapping.draftId ===
-                                    isOpenStylisation
-                                  ) {
-                                    setIsOpenStylisation("");
-                                  } else {
-                                    setIsOpenStylisation(
-                                      widgetTemplateMapping.draftId,
-                                    );
-                                  }
+                          {isOpenWidgetTemplateMapping.find(
+                            (itm) => itm === widgetTemplateMapping.draftId,
+                          ) && (
+                            <>
+                              <Stack
+                                direction="row"
+                                alignItems="center"
+                                justifyContent="space-between"
+                                sx={{
+                                  height: 40,
+                                  width: "100%",
+                                  pl: "19px",
+                                  pr: "11px",
+                                  backgroundColor: "rgba(61, 58, 184, 0.52)",
                                 }}
-                                className={classNames({
-                                  "-rotate-90":
-                                    filteredWidget.id !== isOpenStylisation,
-                                })}
                               >
-                                <ShevronDownIcon
-                                  width={24}
-                                  height={24}
-                                  color="white"
-                                />
-                              </button>
-                            </Stack>
-                            {widgetTemplateMapping.draftId ===
-                              isOpenStylisation && <WidgetTabTable />}
-                            <Stack
-                              direction="row"
-                              alignItems="center"
-                              justifyContent="space-between"
-                              sx={{
-                                height: 40,
-                                width: "100%",
-                                pl: "19px",
-                                pr: "11px",
-                                backgroundColor: "rgba(61, 58, 184, 0.52)",
-                              }}
-                            >
-                              <TypographyMontserrat600
-                                sx={{ fontSize: "16px" }}
-                              >
-                                Filter
-                              </TypographyMontserrat600>
-                              <button
-                                onClick={() => {
-                                  if (
-                                    widgetTemplateMapping.draftId ===
-                                    isOpenFilter
-                                  ) {
-                                    setIsOpenFilter("");
-                                  } else {
-                                    setIsOpenFilter(
-                                      widgetTemplateMapping.draftId,
-                                    );
-                                  }
+                                <TypographyMontserrat600
+                                  sx={{ fontSize: "16px" }}
+                                >
+                                  Stylization
+                                </TypographyMontserrat600>
+                                <button
+                                  onClick={() => {
+                                    if (
+                                      widgetTemplateMapping.draftId ===
+                                      isOpenStylisation
+                                    ) {
+                                      setIsOpenStylisation("");
+                                    } else {
+                                      setIsOpenStylisation(
+                                        widgetTemplateMapping.draftId,
+                                      );
+                                    }
+                                  }}
+                                  className={classNames({
+                                    "-rotate-90":
+                                      filteredWidget.id !== isOpenStylisation,
+                                  })}
+                                >
+                                  <ShevronDownIcon
+                                    width={24}
+                                    height={24}
+                                    color="white"
+                                  />
+                                </button>
+                              </Stack>
+                              {widgetTemplateMapping.draftId ===
+                                isOpenStylisation && <WidgetTabTable />}
+                              <Stack
+                                direction="row"
+                                alignItems="center"
+                                justifyContent="space-between"
+                                sx={{
+                                  height: 40,
+                                  width: "100%",
+                                  pl: "19px",
+                                  pr: "11px",
+                                  backgroundColor: "rgba(61, 58, 184, 0.52)",
                                 }}
-                                className={classNames({
-                                  "-rotate-90":
-                                    filteredWidget.id !== isOpenFilter,
-                                })}
                               >
-                                <ShevronDownIcon
-                                  width={24}
-                                  height={24}
-                                  color="white"
+                                <TypographyMontserrat600
+                                  sx={{ fontSize: "16px" }}
+                                >
+                                  Filter
+                                </TypographyMontserrat600>
+                                <button
+                                  onClick={() => {
+                                    if (
+                                      widgetTemplateMapping.draftId ===
+                                      isOpenFilter
+                                    ) {
+                                      setIsOpenFilter("");
+                                    } else {
+                                      setIsOpenFilter(
+                                        widgetTemplateMapping.draftId,
+                                      );
+                                    }
+                                  }}
+                                  className={classNames({
+                                    "-rotate-90":
+                                      filteredWidget.id !== isOpenFilter,
+                                  })}
+                                >
+                                  <ShevronDownIcon
+                                    width={24}
+                                    height={24}
+                                    color="white"
+                                  />
+                                </button>
+                              </Stack>
+                              {widgetTemplateMapping.draftId ===
+                                isOpenFilter && (
+                                <WidgetFilterTabTable
+                                  widgetDraftId={filteredWidget.sourceId}
+                                  widgetMapping={widgetMappings}
+                                  filterWidgetMappingId={
+                                    filterWidgetMappings?.draftId
+                                  }
                                 />
-                              </button>
-                            </Stack>
-                            {widgetTemplateMapping.draftId === isOpenFilter && (
-                              <WidgetFilterTabTable
-                                widgetDraftId={filteredWidget.sourceId}
-                                widgetMapping={widgetMappings}
-                              />
-                            )}
-                          </>
-                        )}
-                        {openModal === widgetTemplateMapping.draftId && (
-                          <MenuWidgetTable
-                            setOpenStorageData={setOpenStorageData}
-                            widgetTemplateMapping={widgetTemplateMapping}
-                            widgetDraftId={widgetDraftId}
-                            openModal={openModal}
-                            anchorEl={anchorEl}
-                            setOpenModal={setOpenModal}
-                            widgetTemplateId={filteredWidget.widgetTemplateId}
-                            setOpenEditConfigurationComponents={
-                              setOpenEditConfigurationComponents
-                            }
-                            widgetMappingDraftId={filterWidgetMappings?.draftId}
-                            setWidgetTemplateDraftId={setWidgetTemplateDraftId}
+                              )}
+                            </>
+                          )}
+                          {openModal === widgetTemplateMapping.draftId && (
+                            <MenuWidgetTable
+                              setOpenStorageData={setOpenStorageData}
+                              widgetTemplateMapping={widgetTemplateMapping}
+                              widgetDraftId={widgetDraftId}
+                              openModal={openModal}
+                              anchorEl={anchorEl}
+                              setOpenModal={setOpenModal}
+                              widgetTemplateId={filteredWidget.widgetTemplateId}
+                              setOpenEditConfigurationComponents={
+                                setOpenEditConfigurationComponents
+                              }
+                              widgetMappingDraftId={
+                                filterWidgetMappings?.draftId
+                              }
+                              setWidgetTemplateDraftId={
+                                setWidgetTemplateDraftId
+                              }
+                            />
+                          )}
+                          <EditConfigurationComponents
+                            openModal={openEditConfigurationComponents}
+                            handleCloseModal={async () => {
+                              setOpenEditConfigurationComponents(false);
+                              await publishWidgetTemplateDraft(
+                                widgetTemplateDraftId,
+                              );
+                              store.dispatch(
+                                getWidgetTemplateMappingsAction(
+                                  filteredWidget.widgetTemplateId,
+                                  setWidgetTemplateDraftId,
+                                ),
+                              );
+                            }}
+                            draftId={""}
+                            widgetTemplateDraftId={widgetTemplateDraftId}
                           />
-                        )}
-                        <EditConfigurationComponents
-                          openModal={openEditConfigurationComponents}
-                          handleCloseModal={async () => {
-                            setOpenEditConfigurationComponents(false);
-                            await publishWidgetTemplateDraft(
-                              widgetTemplateDraftId,
-                            );
-                            store.dispatch(
-                              getWidgetTemplateMappingsAction(
-                                filteredWidget.widgetTemplateId,
-                                setWidgetTemplateDraftId,
-                              ),
-                            );
-                          }}
-                          draftId={""}
-                          widgetTemplateDraftId={widgetTemplateDraftId}
-                        />
-                      </Box>
-                    );
-                  })}
-                </Box>
-              )}
+                        </Box>
+                      );
+                    })}
+                  </Box>
+                )}
+            </Box>
           </Box>
-        </Box>
-      ))}
+        );
+      })}
       <WidgetMappingsModal
         open={isWidgetMappingsOpen}
         widgetDraftId={widgetDraftId}

@@ -159,6 +159,8 @@ export const Dashboard = ({
     async (dashboardId: string, sessionId: string) => {
       const { content } = await getWidgets({ dashboardId, sessionId }).unwrap();
 
+      console.log("dashboardId, sessionId", dashboardId, sessionId);
+
       const widgets: DashboardWidget[] = content.map((widget) => ({
         id: widget.id,
         x: widget.x,
@@ -173,6 +175,8 @@ export const Dashboard = ({
         preferredWidth: 200,
         preferredHeight: 200,
       }));
+
+      console.log("fetch widgets:::", content);
 
       dispatch(dashboardActions.addWidgets(widgets));
     },
@@ -193,6 +197,11 @@ export const Dashboard = ({
           .then((res) => {
             dispatch(dashboardActions.setTempDashboard(res));
             dispatch(dashboardActions.setDashboard(dashboard));
+            console.log(
+              "res.draftId, dashboard.sessionId",
+              res.draftId,
+              dashboard.sessionId,
+            );
 
             getWidgetDraft({
               dashboardId: res.draftId,
@@ -215,6 +224,8 @@ export const Dashboard = ({
                   preferredWidth: 200,
                   preferredHeight: 200,
                 }));
+
+                console.log("useEffect get widgets:::", content);
 
                 dispatch(dashboardActions.addWidgets(widgets));
               });
