@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import GjsEditor, {
   AssetsProvider,
   Canvas,
@@ -32,6 +32,8 @@ import { SnackType } from '@/src/store/counter/snackBarSlice';
 import { sanitizePath } from '@/src/helpers/basePrefix';
 
 import 'grapesjs/dist/css/grapes.min.css';
+import { createComponentDraft } from '@/src/requests/Components/createComponentDraft';
+import { getComponents } from '@/src/store/actions/Component/getComponents';
 
 const MAIN_BORDER_COLOR = 'border-gray-700';
 
@@ -349,9 +351,14 @@ export default function EditorPage() {
   const searchParams = useSearchParams();
   const [name, setName] = useState<string>(`Test GrapesJSWidget ${Date.now()}`);
   const [description, setDescription] = useState<string>('');
-  const [widgetTemplateId, setWidgetTemplateId] = useState<string>('');
   const [widgetTemplateDraftId, setWidgetTemplateDraftId] =
     useState<string>('');
+  const draftStateRef = useRef({
+    widgetTemplateDraftId: '',
+    isDraftReady: false
+  });
+  const componentCreationInProgress = useRef<Set<string>>(new Set());
+
   const router = useRouter();
   const [isDraftReady, setIsDraftReady] = useState(false);
 
@@ -406,8 +413,319 @@ export default function EditorPage() {
   const onEditor = useCallback(
     (editor: Editor) => {
       (window as any).editor = editor;
-
       registerComponents(editor);
+      const createdComponents = new Set<string>();
+      const pendingComponents = new Set<string>();
+
+      // Сохраняем ссылки на обработчики
+      const eventHandlers = {
+        componentAdd: null as any,
+        componentClone: null as any,
+        blockDragStop: null as any,
+        componentUpdateType: null as any
+      };
+
+      // Рекурсивная функция для создания компонентов из всех вложенных элементов
+      const createComponentsRecursively = async (element: Component) => {
+        const elementId = element.getId();
+
+        // Создаем сам элемент, если он подходит
+        if (elementId && shouldCreateComponent(element)) {
+          await createComponentFromElement(element);
+        }
+
+        // Рекурсивно обрабатываем все дочерние компоненты
+        const children = element.get('components');
+        if (children && children.length > 0) {
+          for (const child of children) {
+            await createComponentsRecursively(child);
+          }
+        }
+      };
+
+      const createComponentFromElement = async (element: Component) => {
+        const {
+          widgetTemplateDraftId: currentDraftId,
+          isDraftReady: currentIsDraftReady
+        } = draftStateRef.current;
+
+        const elementId = element.getId();
+        if (!elementId) {
+          console.log('⚠️ Component has no ID, skipping');
+          return;
+        }
+
+        // Проверяем, не создается ли уже этот компонент
+        if (
+          pendingComponents.has(elementId) ||
+          componentCreationInProgress.current.has(elementId)
+        ) {
+          console.log(
+            '⏩ Component creation already in progress for:',
+            elementId
+          );
+          return;
+        }
+
+        // Проверяем, не был ли уже создан этот компонент
+        if (createdComponents.has(elementId)) {
+          console.log('⏩ Component already created:', elementId);
+          return;
+        }
+
+        // Проверяем готовность черновика
+        if (!currentDraftId || !currentIsDraftReady) {
+          console.warn('❌ Draft not ready for component creation');
+          return;
+        }
+
+        // Добавляем в набор обрабатываемых компонентов
+        pendingComponents.add(elementId);
+        componentCreationInProgress.current.add(elementId);
+
+        try {
+          console.log('🔄 Starting component creation process', {
+            elementType: element.get('type'),
+            elementId: elementId,
+            draftId: currentDraftId
+          });
+
+          const elementType =
+            element.get('type') || element.get('tagName') || 'component';
+          const timestamp = Date.now();
+          const randomSuffix = Math.random().toString(36).substring(2, 8);
+          const uniqueName = `${elementType}_${timestamp}_${randomSuffix}`
+            .replace(/-/g, '_')
+            .replace(/\b\w/g, (l) => l.toUpperCase());
+
+          const componentData: any = {
+            name: uniqueName,
+            description: `Auto-generated ${elementType} component (ID: ${elementId})`,
+            selector: `#${elementId}`,
+            cssClass: element.get('attributes')?.class || '',
+            data: JSON.stringify(
+              {
+                type: elementType,
+                elementId: elementId,
+                attributes: element.get('attributes') || {},
+                traits:
+                  element.get('traits')?.reduce((acc: any, trait: any) => {
+                    acc[trait.get('name')] = trait.get('value');
+                    return acc;
+                  }, {}) || {}
+              },
+              null,
+              2
+            ),
+            generators: [
+              {
+                eventType: 'CLICK',
+                action: 'SERVER_EVENT',
+                selector: `#${elementId}`
+              }
+            ]
+          };
+
+          const success = await createComponentDraft(
+            currentDraftId,
+            componentData
+          );
+
+          if (success) {
+            await store.dispatch(getComponents(currentDraftId));
+            console.log('✅ Component created successfully:', uniqueName);
+
+            // Помечаем компонент как созданный
+            createdComponents.add(elementId);
+
+            editor.Modal.open({
+              title: 'Component Created',
+              content: `Component "${uniqueName}" was successfully created.`,
+              attributes: { style: 'max-width: 400px;' }
+            });
+          } else {
+            throw new Error('API returned false - component creation failed');
+          }
+        } catch (error: any) {
+          console.error('❌ Failed to create component:', error);
+
+          if (
+            error.message?.includes('duplicate_component_name') ||
+            (error.response &&
+              error.response.data &&
+              error.response.data.error === 'duplicate_component_name')
+          ) {
+            console.warn(
+              '⚠️ Component name conflict, retrying with new name...'
+            );
+            setTimeout(async () => {
+              await createComponentFromElement(element);
+            }, 500);
+            return;
+          }
+
+          editor.Modal.open({
+            title: 'Error Creating Component',
+            content: `Failed to create component: ${error.message || 'Unknown error'}`,
+            attributes: { style: 'max-width: 400px;' }
+          });
+        } finally {
+          // Очищаем наборы
+          pendingComponents.delete(elementId);
+          setTimeout(() => {
+            componentCreationInProgress.current.delete(elementId);
+          }, 1000);
+        }
+      };
+
+      const shouldCreateComponent = (element: Component): boolean => {
+        const type = element.get('type') || element.get('tagName');
+        if (!type) return false;
+
+        const specialTypes = [
+          'button',
+          'input',
+          'form',
+          'select',
+          'textarea',
+          'image',
+          'video',
+          'chart',
+          'table',
+          'list',
+          'card',
+          'modal',
+          'accordion',
+          'tabs',
+          'navbar',
+          'custom-button',
+          'image-icon',
+          'label-text',
+          'column',
+          'row-column',
+          'table row',
+          'column-subcolumn',
+          'grid',
+          'grid-cell',
+          'row'
+        ];
+
+        return specialTypes.includes(type);
+      };
+
+      // ЕДИНЫЙ обработчик для создания компонентов (рекурсивный)
+      const handleComponentCreation = async (component: Component) => {
+        const elementId = component.getId();
+        if (!elementId) return;
+
+        // Ждем немного чтобы компонент стабилизировался в DOM
+        setTimeout(async () => {
+          const currentComponent = editor
+            .getComponents()
+            .find((c: Component) => c.getId() === elementId);
+
+          if (currentComponent) {
+            // Рекурсивно создаем компоненты для всех вложенных элементов
+            await createComponentsRecursively(currentComponent);
+          }
+        }, 1500); // Увеличиваем задержку для сложных структур
+      };
+
+      // Удаляем старые обработчики если они есть
+      if (eventHandlers.componentAdd) {
+        editor.off('component:add', eventHandlers.componentAdd);
+      }
+      if (eventHandlers.componentClone) {
+        editor.off('component:clone', eventHandlers.componentClone);
+      }
+      if (eventHandlers.blockDragStop) {
+        editor.off('block:drag:stop', eventHandlers.blockDragStop);
+      }
+      if (eventHandlers.componentUpdateType) {
+        editor.off('component:update:type', eventHandlers.componentUpdateType);
+      }
+
+      // Создаем новые обработчики и сохраняем ссылки
+      eventHandlers.componentAdd = (component: Component) => {
+        console.log(
+          '➕ Component added:',
+          component.get('type'),
+          component.getId()
+        );
+        handleComponentCreation(component);
+      };
+
+      eventHandlers.componentClone = (clonedComponent: Component) => {
+        console.log(
+          '📋 Component cloned:',
+          clonedComponent.get('type'),
+          clonedComponent.getId()
+        );
+        handleComponentCreation(clonedComponent);
+      };
+
+      eventHandlers.blockDragStop = (block: any) => {
+        console.log('🎯 Block drag stopped:', block?.get('label'));
+        const selected = editor.getSelected();
+        if (selected) {
+          handleComponentCreation(selected);
+        }
+      };
+
+      // Устанавливаем обработчики
+      editor.on('component:add', eventHandlers.componentAdd);
+      editor.on('component:clone', eventHandlers.componentClone);
+      editor.on('block:drag:stop', eventHandlers.blockDragStop);
+
+      // Обработчик для специальных компонентов (кнопки, формы и т.д.)
+      editor.on(
+        'component:update:type',
+        async (component: Component, previousType: string) => {
+          // Если компонент изменил тип на специальный, создаем запись
+          const newType = component.get('type');
+          const specialTypes = [
+            'button',
+            'input',
+            'form',
+            'select',
+            'textarea',
+            'image',
+            'video',
+            'chart',
+            'table',
+            'list',
+            'card',
+            'modal',
+            'accordion',
+            'tabs',
+            'navbar',
+            'custom-button',
+            'image-icon',
+            'label-text',
+            'column',
+            'row-column',
+            'table row',
+            'column-subcolumn',
+            'grid',
+            'grid-cell',
+            'row'
+          ];
+
+          if (specialTypes.includes(newType)) {
+            setTimeout(async () => {
+              await createComponentsRecursively(component);
+            }, 100);
+          }
+        }
+      );
+
+      // Добавляем обработчик для вложенных компонентов
+      editor.on('component:add', (parentComponent: Component) => {
+        // Когда добавляется новый компонент, проверяем его детей
+        setTimeout(async () => {
+          await createComponentsRecursively(parentComponent);
+        }, 2000);
+      });
 
       const collectScriptsAndTraits = (
         component: Component,
@@ -682,29 +1000,72 @@ export default function EditorPage() {
         editor.refresh();
       });
     },
-    [updateStyleManagerSectors]
+    [updateStyleManagerSectors, isDraftReady, widgetTemplateDraftId, dispatch]
   );
+
+  useEffect(() => {
+    return () => {
+      // Очищаем при размонтировании компонента
+      componentCreationInProgress.current.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    draftStateRef.current = {
+      widgetTemplateDraftId,
+      isDraftReady
+    };
+    console.log('🔄 Draft state ref updated:', draftStateRef.current);
+  }, [widgetTemplateDraftId, isDraftReady]);
+
+  // Обновите useEffect для лучшего отслеживания состояния
+  useEffect(() => {
+    console.log('📦 Widget template draft state changed:', {
+      draftId: widgetTemplateDraft.draftId,
+      isDraftReady,
+      widgetTemplateDraftId,
+      status: widgetTemplateDraft.status
+    });
+
+    if (
+      widgetTemplateDraft.draftId &&
+      widgetTemplateDraft.draftId !== widgetTemplateDraftId
+    ) {
+      console.log('🆕 New draft ID detected:', widgetTemplateDraft.draftId);
+      setWidgetTemplateDraftId(widgetTemplateDraft.draftId);
+
+      // Сразу устанавливаем готовность, если есть ID
+      setIsDraftReady(true);
+      console.log('✅ Draft marked as ready:', widgetTemplateDraft.draftId);
+
+      // Загружаем файлы черновика
+      store.dispatch(
+        getWidgetTemplateFiles(
+          widgetTemplateDraft.draftId,
+          widgetTemplateDraft.sourceId
+        )
+      );
+    }
+  }, [widgetTemplateDraft, widgetTemplateDraftId, dispatch]);
 
   useEffect(() => {
     const depId = searchParams.get('departmentId');
 
     if (depId) {
       setDepartmentId(depId);
+      console.log('🚀 Creating widget template draft for department:', depId);
       store.dispatch(createWidgetTemplateDraft(depId));
+
+      // Добавляем небольшую задержку перед инициализацией редактора
+      const timer = setTimeout(() => {
+        if ((window as any).editor) {
+          console.log('🎨 Editor initialized after draft creation');
+        }
+      }, 1000);
+
+      return () => clearTimeout(timer);
     }
   }, [searchParams, dispatch]);
-
-  useEffect(() => {
-    if (
-      widgetTemplateDraft.draftId &&
-      widgetTemplateDraft.draftId !== widgetTemplateDraftId
-    ) {
-      setWidgetTemplateDraftId(widgetTemplateDraft.draftId);
-      setIsDraftReady(true);
-
-      store.dispatch(getWidgetTemplateFiles(widgetTemplateDraft.draftId));
-    }
-  }, [widgetTemplateDraft, widgetTemplateDraftId, dispatch]);
 
   useEffect(() => {
     if (widgetTemplateFiles) {
@@ -720,23 +1081,6 @@ export default function EditorPage() {
       }
     }
   }, [widgetTemplateFiles]);
-
-  useEffect(() => {
-    if (
-      widgetTemplateDraft.draftId &&
-      widgetTemplateDraft.draftId !== widgetTemplateDraftId
-    ) {
-      setWidgetTemplateDraftId(widgetTemplateDraft.draftId);
-      setIsDraftReady(true);
-
-      store.dispatch(
-        getWidgetTemplateFiles(
-          widgetTemplateDraft.draftId,
-          widgetTemplateDraft.sourceId
-        )
-      );
-    }
-  }, [widgetTemplateDraft, widgetTemplateDraftId, widgetTemplateId, dispatch]);
 
   const collectCSSVariables = (
     component: Component,
@@ -826,6 +1170,7 @@ export default function EditorPage() {
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Widget Template</title>
         <link rel="stylesheet" href="index.css">
+        <script src="https://cdn.jsdelivr.net/npm/wz-library@latest/dist/wz.min.js"></script>
       </head>
       <body>
         ${bodyContent}
@@ -834,6 +1179,111 @@ export default function EditorPage() {
       </html>`;
   };
 
+  //   const getEditorCode = useCallback(() => {
+  //     const editor = (window as any).editor;
+  //     if (!editor) {
+  //       console.warn('❌ Editor not found in window');
+  //       return { html: '', css: '', js: '' };
+  //     }
+
+  //     try {
+  //       const html = editor.getHtml();
+
+  //       const normalizedHtml = normalizeHTML(html);
+
+  //       const css =
+  //         editor.getCss({
+  //           avoidProtected: true,
+  //           json: false,
+  //           clearStyles: false
+  //         }) || '';
+
+  //       const cssVariables = new Set<string>();
+  //       editor.getComponents().forEach((comp: Component) => {
+  //         collectCSSVariables(comp, cssVariables);
+  //       });
+
+  //       const variablesBlock = generateCSSVariablesBlock(cssVariables, editor);
+
+  //       const fullCss = variablesBlock + css;
+
+  //       let js = '';
+
+  //       const collectScriptsAndTraits = (
+  //         component: Component,
+  //         result: { scripts: string[]; traits: Record<string, any> }
+  //       ) => {
+  //         const componentType = component.get('type') || component.get('tagName');
+  //         const script = component.get('script');
+
+  //         if (script) {
+  //           const scriptProps = component.get('script-props') || [];
+  //           const traitData: Record<string, any> = {};
+
+  //           scriptProps.forEach((key: string) => {
+  //             const trait = component.getTrait(key);
+  //             if (trait) {
+  //               traitData[key] = trait.get('value');
+  //             }
+  //           });
+
+  //           const scriptContent = `
+  // // Script for component: ${componentType} (ID: ${component.getId()})
+  // (function() {
+  //   const props = ${JSON.stringify(traitData, null, 2)};
+  //   const componentElement = document.getElementById('${component.getId()}');
+
+  //   if (componentElement) {
+  //     try {
+  //       ${typeof script === 'function' ? script.toString() : script}
+  //     } catch (error) {
+  //       console.error('Error in component ${componentType} script:', error);
+  //     }
+  //   }
+  // })();
+  //         `.trim();
+
+  //           result.scripts.push(scriptContent);
+  //         }
+
+  //         const children = component.get('components');
+  //         if (children && children.length > 0) {
+  //           children.forEach((child: Component) => {
+  //             collectScriptsAndTraits(child, result);
+  //           });
+  //         }
+  //       };
+
+  //       const result = {
+  //         scripts: [] as string[],
+  //         traits: {} as Record<string, any>
+  //       };
+
+  //       const allComponents = editor.getComponents();
+
+  //       allComponents.forEach((comp: Component, index: number) => {
+  //         collectScriptsAndTraits(comp, result);
+  //       });
+
+  //       if (result.scripts.length > 0) {
+  //         js = `// Widget Template Scripts
+  // document.addEventListener('DOMContentLoaded', function() {
+  //   ${result.scripts.join('\n\n  ')}
+  // });
+  //       `;
+  //       } else {
+  //         js = `// No scripts found in components
+  // document.addEventListener('DOMContentLoaded', function() {
+  //   console.log('Widget Template loaded - no scripts');
+  // });
+  //       `;
+  //       }
+  //       return { html: normalizedHtml, css: fullCss, js };
+  //     } catch (error) {
+  //       console.error('❌ Error getting editor code:', error);
+  //       return { html: '', css: '', js: '' };
+  //     }
+  //   }, []);
   const getEditorCode = useCallback(() => {
     const editor = (window as any).editor;
     if (!editor) {
@@ -843,8 +1293,10 @@ export default function EditorPage() {
 
     try {
       const html = editor.getHtml();
+      console.log('🔄 Raw HTML from editor:', html?.substring(0, 200) + '...');
 
       const normalizedHtml = normalizeHTML(html);
+      console.log('🔄 Normalized HTML length:', normalizedHtml.length);
 
       const css =
         editor.getCss({
@@ -852,6 +1304,7 @@ export default function EditorPage() {
           json: false,
           clearStyles: false
         }) || '';
+      console.log('🔄 CSS length:', css.length);
 
       const cssVariables = new Set<string>();
       editor.getComponents().forEach((comp: Component) => {
@@ -859,7 +1312,6 @@ export default function EditorPage() {
       });
 
       const variablesBlock = generateCSSVariablesBlock(cssVariables, editor);
-
       const fullCss = variablesBlock + css;
 
       let js = '';
@@ -920,26 +1372,178 @@ export default function EditorPage() {
         collectScriptsAndTraits(comp, result);
       });
 
+      // Создаем JS код с WZ интеграцией
       if (result.scripts.length > 0) {
-        js = `// Widget Template Scripts
+        js = `// Widget Template Scripts with WZ Integration
 document.addEventListener('DOMContentLoaded', function() {
-  ${result.scripts.join('\n\n  ')}
+  console.log('[widget] DOMContentLoaded, widget template running');
+
+  // ======= WZ Integration =======
+  if (typeof WZ !== 'undefined') {
+    console.log('[widget] WZ library loaded, initializing components...');
+    
+    let widgetComponents = [];
+    let allColumnsData = {}; // хранилище для всех колонок
+
+    // ======= Показ карточек =======
+    function showCards(componentName, content) {
+      console.log(\\\`[widget] showCards вызвана для компонента: \\\${componentName}\\\`);
+      console.log("[widget] Сырой content:", content);
+
+      allColumnsData[componentName] = content;
+
+      // Проверяем, есть ли все колонки для рендера
+      const requiredColumns = ["avatar", "name", "age", "id"];
+      const hasAllColumns = requiredColumns.every((col) => allColumnsData[col]);
+      if (!hasAllColumns) {
+        console.log("[widget] Ждем оставшиеся колонки для рендера");
+        return;
+      }
+
+      // Здесь должна быть ваша логика рендера карточек
+      console.log("[widget] Все данные получены, можно рендерить карточки");
+      console.log("[widget] Данные для рендера:", allColumnsData);
+    }
+
+    // Bind components to WZ
+    WZ.bindComponents(function (components) {
+      widgetComponents = components;
+      console.log("[widget] Компоненты подключены:", components);
+
+      for (let component of components) {
+        if (!component.selector) continue;
+        console.log(\\\`[widget] Запрос данных для компонента: \\\${component.name}\\\`);
+        WZ.getMappingData(component.name, function (data) {
+          console.log(
+            \\\`[widget] Ответ getMappingData для \\\${component.name}:\\\`,
+            data
+          );
+          showCards(component.name, data.content);
+        });
+      }
+    });
+
+    // Add event listeners for WZ events
+    WZ.addEventListener("*", function (event) {
+      const eventData = JSON.parse(event.data);
+      if (eventData.type === "FILTER_MAPPING_DATA") {
+        const compName = eventData.componentName;
+        console.log(
+          \\\`[widget] FILTER_MAPPING_DATA получен для компонента: \\\${compName}\\\`
+        );
+        WZ.getMappingDataByFilter(
+          compName,
+          { filters: eventData.filters },
+          function (data) {
+            console.log(
+              \\\`[widget] Ответ getMappingDataByFilter для \\\${compName}:\\\`,
+              data
+            );
+            showCards(compName, data.content);
+          }
+        );
+      }
+    });
+  } else {
+    console.warn('[widget] WZ library not found - WZ integration disabled');
+  }
+
+  // Original component scripts from editor
+  ${result.scripts.join('\\n\\n  ')}
 });
       `;
       } else {
-        js = `// No scripts found in components
+        js = `// Widget Template with WZ Integration
 document.addEventListener('DOMContentLoaded', function() {
-  console.log('Widget Template loaded - no scripts');
+  console.log('[widget] DOMContentLoaded, widget template running');
+
+  // ======= WZ Integration =======
+  if (typeof WZ !== 'undefined') {
+    console.log('[widget] WZ library loaded, initializing components...');
+    
+    let widgetComponents = [];
+    let allColumnsData = {}; // хранилище для всех колонок
+
+    // ======= Показ карточек =======
+    function showCards(componentName, content) {
+      console.log(\\\`[widget] showCards вызвана для компонента: \\\${componentName}\\\`);
+      console.log("[widget] Сырой content:", content);
+
+      allColumnsData[componentName] = content;
+
+      // Проверяем, есть ли все колонки для рендера
+      const requiredColumns = ["avatar", "name", "age", "id"];
+      const hasAllColumns = requiredColumns.every((col) => allColumnsData[col]);
+      if (!hasAllColumns) {
+        console.log("[widget] Ждем оставшиеся колонки для рендера");
+        return;
+      }
+
+      // Здесь должна быть ваша логика рендера карточек
+      console.log("[widget] Все данные получены, можно рендерить карточки");
+      console.log("[widget] Данные для рендера:", allColumnsData);
+    }
+
+    // Bind components to WZ
+    WZ.bindComponents(function (components) {
+      widgetComponents = components;
+      console.log("[widget] Компоненты подключены:", components);
+
+      for (let component of components) {
+        if (!component.selector) continue;
+        console.log(\\\`[widget] Запрос данных для компонента: \\\${component.name}\\\`);
+        WZ.getMappingData(component.name, function (data) {
+          console.log(
+            \\\`[widget] Ответ getMappingData для \\\${component.name}:\\\`,
+            data
+          );
+          showCards(component.name, data.content);
+        });
+      }
+    });
+
+    // Add event listeners for WZ events
+    WZ.addEventListener("*", function (event) {
+      const eventData = JSON.parse(event.data);
+      if (eventData.type === "FILTER_MAPPING_DATA") {
+        const compName = eventData.componentName;
+        console.log(
+          \\\`[widget] FILTER_MAPPING_DATA получен для компонента: \\\${compName}\\\`
+        );
+        WZ.getMappingDataByFilter(
+          compName,
+          { filters: eventData.filters },
+          function (data) {
+            console.log(
+              \\\`[widget] Ответ getMappingDataByFilter для \\\${compName}:\\\`,
+              data
+            );
+            showCards(compName, data.content);
+          }
+        );
+      }
+    });
+  } else {
+    console.warn('[widget] WZ library not found - WZ integration disabled');
+  }
+
+  console.log('Widget Template loaded - WZ integration ready');
 });
       `;
       }
+
+      console.log('✅ Generated code successfully:', {
+        htmlLength: normalizedHtml.length,
+        cssLength: fullCss.length,
+        jsLength: js.length
+      });
+
       return { html: normalizedHtml, css: fullCss, js };
     } catch (error) {
       console.error('❌ Error getting editor code:', error);
       return { html: '', css: '', js: '' };
     }
   }, []);
-
   const formatCSS = (css: string): string => {
     if (!css || css.trim() === '') return css;
 
