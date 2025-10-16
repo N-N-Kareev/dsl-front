@@ -4,8 +4,6 @@ import {
   TypographyMontserrat500,
   TypographyMontserrat600,
 } from "@/src/styles/muiStyledGlobal";
-import { LightBlueIconButton } from "@/src/styles/muiButtonStyles";
-import { CrossIcon } from "@/public/icons/Cross.icon";
 import classNames from "classnames";
 import { ShevronDownIcon } from "@/assets/icons";
 import WidgetTabTable from "./WidgetTabTable";
@@ -16,12 +14,11 @@ import { IStorageTemp } from "@/src/models/IStorage";
 import { store } from "@/src/store/store";
 import { createWidgetMappingActions } from "@/src/store/actions/createWidgetMappingActions";
 import { getWidgetTemplateMappingsAction } from "@/src/store/actions/getWidgetTemplateMappingsAction";
-import { deleteWidgetDraftMappingAction } from "@/src/store/actions/deleteWidgetMappingAction";
-import StorageDataModal from "./StorageDataModal";
 import MenuWidgetTable from "./MenuWidgetTable";
 import { EditConfigurationComponents } from "../../AllModals/WidgetConfigurationModal/ConfigurationComponents/EditConfigurationComponents";
 import { publishWidgetTemplateDraft } from "@/src/requests/Mapping/publishWidgetTemplateDraft";
 import { getWidgetMappigsAction } from "@/src/store/actions/getWidgetMappigsAction";
+import StoragesInComponent from "./StoragesInComponent";
 
 const WidgetTable = ({
   openMenu,
@@ -47,10 +44,6 @@ const WidgetTable = ({
   const [openModal, setOpenModal] = useState("");
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [isWidgetMappingsOpen, setWidgetMappingsOpen] = useState(false);
-  const [storageId, setStorageId] = useState<string>();
-  const [databaseId, setDatabaseId] = useState<string>();
-  const [tableName, setTableName] = useState<string>();
-  const [columnName, setColumnName] = useState<string>();
 
   const { widgetTemplateMappings, widgetMappings, targetWidget } =
     useAppSelector((state) => state.dashboard);
@@ -69,6 +62,9 @@ const WidgetTable = ({
   >();
   const [isOpenFilter, setIsOpenFilter] = useState<string | undefined>();
   const [widgetTemplateDraftId, setWidgetTemplateDraftId] = useState("");
+  const [isOpenStoragesInComponent, setIsOpenStoragesInComponent] = useState<
+    string | undefined
+  >();
 
   useEffect(() => {
     if (targetWidget) {
@@ -151,8 +147,6 @@ const WidgetTable = ({
       }}
     >
       {filteredWidgets.map((filteredWidget, index) => {
-        console.log("filteredWidget", filteredWidget);
-
         return (
           <Box
             key={index}
@@ -217,17 +211,21 @@ const WidgetTable = ({
                 widgetTemplateMappings && (
                   <Box>
                     {widgetTemplateMappings.map((widgetTemplateMapping, i) => {
+                      const findWidgetMapping = widgetMappings?.mappings.find(
+                        (mapping) =>
+                          mapping.widgetTemplateMappingId ===
+                          widgetTemplateMapping.sourceId,
+                      );
+
                       const filterWidgetMappings =
-                        widgetMappings?.mappings.find(
+                        widgetMappings?.mappings.filter(
                           (mapping) =>
                             mapping.widgetTemplateMappingId ===
                             widgetTemplateMapping.sourceId,
                         );
-                      console.log("filterWidgetMappings", filterWidgetMappings);
-
                       return (
                         <Box key={i}>
-                          {!filterWidgetMappings &&
+                          {!findWidgetMapping &&
                             widgetTemplateMapping.required && (
                               <Stack
                                 sx={{
@@ -247,7 +245,7 @@ const WidgetTable = ({
                                 </TypographyMontserrat500>
                               </Stack>
                             )}
-                          {widgetMappings && filterWidgetMappings && (
+                          {widgetMappings && findWidgetMapping && (
                             <Stack
                               direction="row"
                               alignItems="center"
@@ -307,10 +305,6 @@ const WidgetTable = ({
                                 alignItems: "center",
                                 justifyContent: "space-between",
                                 width: "100%",
-                                // backgroundColor:
-                                //   widgetTemplateMapping.twoWayBinding
-                                //     ? "rgba(250, 0, 14, 1)"
-                                //     : "rgba(61, 58, 184, 1)",
                                 backgroundColor: "rgba(61, 58, 184, 1)",
                                 paddingLeft: "19px",
                                 paddingRight: "11px",
@@ -328,81 +322,12 @@ const WidgetTable = ({
                                   <span style={{ color: "red" }}>*</span>
                                 )}
                               </TypographyMontserrat600>
-                              {widgetMappings && filterWidgetMappings && (
-                                <Box
-                                  sx={{
-                                    display: "flex",
-                                    justifyContent: "center",
-                                    alignItems: "center",
-                                    gap: "14px",
-                                  }}
-                                >
-                                  <Box
-                                    sx={{
-                                      display: "flex",
-                                      justifyContent: "center",
-                                      alignItems: "center",
-                                      padding: "5px 11px",
-                                      height: "30px",
-                                      borderRadius: "6px",
-                                      background: "rgba(65, 112, 255, 1)",
-                                    }}
-                                  >
-                                    <TypographyMontserrat500
-                                      sx={{ fontSize: "16px" }}
-                                    >
-                                      {filterWidgetMappings?.columnName}
-                                    </TypographyMontserrat500>
-                                  </Box>
-
-                                  <LightBlueIconButton
-                                    sx={{ width: "30px", height: "30px" }}
-                                    onClick={() => {
-                                      store.dispatch(
-                                        deleteWidgetDraftMappingAction(
-                                          filteredWidget.sourceId,
-                                          filterWidgetMappings?.draftId,
-                                        ),
-                                      );
-                                    }}
-                                  >
-                                    <CrossIcon />
-                                  </LightBlueIconButton>
-                                </Box>
-                              )}
-                              {/* {!widgetTemplateMapping.twoWayBinding && ( */}
                               <Box
                                 sx={{
                                   display: "flex",
                                   gap: "13px",
                                 }}
                               >
-                                <LightBlueIconButton
-                                  sx={{ width: "30px", height: "30px" }}
-                                  onClick={(event) => {
-                                    setWidgetDraftId(filteredWidget.sourceId);
-                                    setAnchorEl(event.currentTarget);
-                                    setOpenModal(widgetTemplateMapping.draftId);
-                                    setStorageId(
-                                      filterWidgetMappings?.storageId,
-                                    );
-                                    setDatabaseId(
-                                      filterWidgetMappings?.databaseId,
-                                    );
-                                    setTableName(
-                                      filterWidgetMappings?.tableName,
-                                    );
-                                    setColumnName(
-                                      filterWidgetMappings?.columnName,
-                                    );
-                                  }}
-                                >
-                                  <TypographyMontserrat500
-                                    sx={{ color: "white", fontSize: "16px" }}
-                                  >
-                                    ...
-                                  </TypographyMontserrat500>
-                                </LightBlueIconButton>
                                 <button
                                   onClick={() => {
                                     if (
@@ -445,6 +370,59 @@ const WidgetTable = ({
                             (itm) => itm === widgetTemplateMapping.draftId,
                           ) && (
                             <>
+                              <Stack
+                                direction="row"
+                                alignItems="center"
+                                justifyContent="space-between"
+                                sx={{
+                                  height: 40,
+                                  width: "100%",
+                                  pl: "19px",
+                                  pr: "11px",
+                                  backgroundColor: "rgba(61, 58, 184, 0.52)",
+                                }}
+                              >
+                                <TypographyMontserrat600
+                                  sx={{ fontSize: "16px" }}
+                                >
+                                  Storages in Component
+                                </TypographyMontserrat600>
+                                <button
+                                  onClick={() => {
+                                    if (
+                                      widgetTemplateMapping.draftId ===
+                                      isOpenStoragesInComponent
+                                    ) {
+                                      setIsOpenStoragesInComponent("");
+                                    } else {
+                                      setIsOpenStoragesInComponent(
+                                        widgetTemplateMapping.draftId,
+                                      );
+                                    }
+                                  }}
+                                  className={classNames({
+                                    "-rotate-90":
+                                      filteredWidget.id !==
+                                      isOpenStoragesInComponent,
+                                  })}
+                                >
+                                  <ShevronDownIcon
+                                    width={24}
+                                    height={24}
+                                    color="white"
+                                  />
+                                </button>
+                              </Stack>
+                              {widgetTemplateMapping.draftId ===
+                                isOpenStoragesInComponent && (
+                                <StoragesInComponent
+                                  widgetDraftId={filteredWidget.sourceId}
+                                  widgetTemplateMappingId={
+                                    widgetTemplateMapping.sourceId
+                                  }
+                                  filterWidgetMappings={filterWidgetMappings}
+                                />
+                              )}
                               <Stack
                                 direction="row"
                                 alignItems="center"
@@ -537,7 +515,7 @@ const WidgetTable = ({
                                   widgetDraftId={filteredWidget.sourceId}
                                   widgetMapping={widgetMappings}
                                   filterWidgetMappingId={
-                                    filterWidgetMappings?.draftId
+                                    findWidgetMapping?.draftId
                                   }
                                 />
                               )}
@@ -555,9 +533,7 @@ const WidgetTable = ({
                               setOpenEditConfigurationComponents={
                                 setOpenEditConfigurationComponents
                               }
-                              widgetMappingDraftId={
-                                filterWidgetMappings?.draftId
-                              }
+                              widgetMappingDraftId={findWidgetMapping?.draftId}
                               setWidgetTemplateDraftId={
                                 setWidgetTemplateDraftId
                               }
@@ -593,14 +569,6 @@ const WidgetTable = ({
         open={isWidgetMappingsOpen}
         widgetDraftId={widgetDraftId}
         onClose={() => setWidgetMappingsOpen(false)}
-      />
-      <StorageDataModal
-        open={openStorageData}
-        onClose={() => setOpenStorageData(false)}
-        storageId={storageId}
-        databaseId={databaseId}
-        tableName={tableName}
-        columnName={columnName}
       />
     </Box>
   );
