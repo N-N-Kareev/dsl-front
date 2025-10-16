@@ -239,15 +239,6 @@ const ScriptEditorSelect = ({
         </OptionsMenuItem>
         <OptionsMenuItem
           onClick={() => {
-            router.push(sanitizePath(`/editor`));
-          }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-            Create Widget
-          </TypographyMontserrat500>
-        </OptionsMenuItem>
-        <OptionsMenuItem
-          onClick={() => {
             router.push(
               `/script_wizard?scriptDraftId=${scriptDraft.draftId}&blockDraftId=${scriptDraft.scriptBlockDraftId}`,
             );

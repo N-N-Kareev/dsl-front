@@ -11,6 +11,7 @@ import { WidgetInfoModal } from "@/src/components/WidgetEditorSubHeader/WidgetEd
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { Props } from "./interfaces";
 import { useRouter, useSearchParams } from "next/navigation";
+import { sanitizePath } from "@/src/helpers/basePrefix";
 
 const WidgetEditorOptions = ({
   openMappingEditor,
@@ -210,6 +211,19 @@ const WidgetEditorOptions = ({
         >
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
             Create Style UI
+          </TypographyMontserrat500>
+        </OptionsMenuItem>
+        <OptionsMenuItem
+          onClick={() => {
+            router.push(
+              sanitizePath(
+                `/editor?departmentId=${departmentId}&widgetTemplateId=${widgetTemplateId}`,
+              ),
+            );
+          }}
+        >
+          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+            Create Widget
           </TypographyMontserrat500>
         </OptionsMenuItem>
       </Menu>

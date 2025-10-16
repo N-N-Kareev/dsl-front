@@ -8,7 +8,6 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import CustomBlockManager from './CustomBlockManager';
 import { MAIN_TXT_COLOR, cx } from './common';
-import CustomSelectorManager from './CustomSelectorManager';
 import CustomStyleManager from './CustomStyleManager';
 import CustomTraitManager from './CustomTraitManager';
 import CustomComponentHeader from './CustomComponentHeader';
@@ -122,9 +121,9 @@ export default function RightSidebar({
         {activeTab === 0 && (
           <Box>
             <CustomComponentHeader />
-            <SelectorsProvider>
+            {/* <SelectorsProvider>
               {(props) => <CustomSelectorManager {...props} />}
-            </SelectorsProvider>
+            </SelectorsProvider> */}
             <TraitsProvider>
               {(props) => <CustomTraitManager {...props} />}
             </TraitsProvider>

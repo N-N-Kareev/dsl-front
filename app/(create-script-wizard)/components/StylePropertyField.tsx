@@ -1,7 +1,6 @@
 import { useEditor } from '@grapesjs/react';
 import { mdiArrowDownDropCircle, mdiArrowUpDropCircle, mdiPlus } from '@mdi/js';
 import Icon from '@mdi/react';
-import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -19,7 +18,7 @@ import type {
   PropertyStack
 } from 'grapesjs';
 import { MAIN_TXT_COLOR, ROUND_BORDER_COLOR, cx } from './common';
-import ColorElement from './ColorPicker';
+import ColorElement from './ColorElement';
 import { useEffect, useState } from 'react';
 import { Box, Select } from '@mui/material';
 import { OptionType, CustomSelect } from './Select';
@@ -114,8 +113,10 @@ export default function StylePropertyField({
     if (newValue === '') {
       setCurrentUnit('-');
       handleChange('auto');
+      setCurrentValue('auto');
     } else if (currentUnit === '-') {
       handleChange('auto');
+      setCurrentValue('auto');
     } else {
       handleChange(newValue + currentUnit);
     }
@@ -125,7 +126,7 @@ export default function StylePropertyField({
     const newUnit = ev.target.value as string;
     setCurrentUnit(newUnit);
     if (newUnit === '-') {
-      setCurrentValue('');
+      setCurrentValue('auto');
       handleChange('auto');
     } else if (currentValue) {
       handleChange(currentValue + newUnit);
@@ -134,8 +135,8 @@ export default function StylePropertyField({
     }
   };
   const handleUnitCycle = (direction: 'up' | 'down') => {
-    const step = 1; // Шаг изменения значения
-    let newValue = parseFloat(currentValue) || 0; // Парсим текущее значение, если не число — 0
+    const step = 1;
+    let newValue = parseFloat(currentValue) || 0;
 
     if (direction === 'up') {
       newValue += step;
@@ -143,11 +144,11 @@ export default function StylePropertyField({
       newValue -= step;
     }
 
-    setCurrentValue(newValue.toString()); // Обновляем значение в состоянии
+    setCurrentValue(newValue.toString());
     if (currentUnit === '-') {
-      handleChange('auto'); // Если нет единицы измерения, устанавливаем 'auto'
+      handleChange('auto');
     } else {
-      handleChange(newValue + currentUnit); // Устанавливаем новое значение с текущей единицей
+      handleChange(newValue + currentUnit);
     }
   };
 
@@ -455,10 +456,10 @@ export default function StylePropertyField({
                     size='small'
                     onClick={() => layer.remove()}
                   >
-                    <Icon
+                    {/* <Icon
                       size={0.7}
                       path={mdiDelete}
-                    />
+                    /> */}
                   </IconButton>
                 </div>
                 {layer.isSelected() && (
@@ -488,7 +489,7 @@ export default function StylePropertyField({
   if (hasUnits) {
     inputToRender = (
       <TextField
-        type='number'
+        type={currentUnit === '-' ? 'text' : 'number'}
         value={currentValue}
         onChange={handleNumberChange}
         style={{
@@ -540,7 +541,7 @@ export default function StylePropertyField({
               <Select
                 value={currentUnit}
                 onChange={handleUnitChange}
-                variant='standard'
+                variant='outlined'
                 disableUnderline
                 sx={{
                   '& .MuiSelect-select': {
@@ -560,18 +561,18 @@ export default function StylePropertyField({
                     overflow: 'hidden',
                     fontFamily: 'Montserrat'
                   },
-                  '& .MuiSelect-icon': {
-                    display: 'none',
-                    fontFamily: 'Montserrat'
-                  },
                   '& .MuiSelect-select.Mui-focused': {
-                    width: '24px',
-                    height: '24px',
                     border: '1px solid rgba(255, 255, 255, 0.15)',
                     borderRadius: '6px',
+                    width: '24px',
+                    height: '24px',
                     padding: '0 !important',
                     margin: '0 !important',
                     lineHeight: '24px',
+                    fontFamily: 'Montserrat'
+                  },
+                  '& .MuiSelect-icon': {
+                    display: 'none',
                     fontFamily: 'Montserrat'
                   },
                   width: '24px',
@@ -579,20 +580,55 @@ export default function StylePropertyField({
                   minWidth: '24px',
                   fontFamily: 'Montserrat'
                 }}
+                MenuProps={{
+                  PaperProps: {
+                    sx: {
+                      backgroundColor: 'black',
+                      border: '1px solid #2D3748',
+                      borderRadius: '0 0 6px 6px',
+                      boxShadow: 'none',
+                      marginTop: '4px',
+                      '& .MuiMenuItem-root': {
+                        padding: '8px 20px',
+                        margin: '0',
+                        textIndent: '0',
+                        textAlign: 'left',
+                        transform: 'none',
+                        transition: 'background-color 0.2s, color 0.2s',
+                        boxSizing: 'border-box',
+                        width: '100%',
+                        fontSize: '14px',
+                        color: 'white',
+                        fontFamily: 'Montserrat',
+                        '&:hover': {
+                          backgroundColor: 'rgba(42, 43, 107)',
+                          color: 'white'
+                        }
+                      }
+                    }
+                  }
+                }}
               >
                 {extendedUnits.map((unit: string) => (
                   <MenuItem
                     key={unit}
                     value={unit}
                     sx={{
-                      fontSize: '10px',
-                      width: 'auto',
-                      minHeight: '24px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      textAlign: 'center',
-                      fontFamily: 'Montserrat'
+                      padding: '8px 20px',
+                      margin: '0',
+                      textIndent: '0',
+                      textAlign: 'left',
+                      transform: 'none',
+                      transition: 'background-color 0.2s, color 0.2s',
+                      boxSizing: 'border-box',
+                      width: '100%',
+                      fontSize: '14px',
+                      color: 'white',
+                      fontFamily: 'Montserrat',
+                      '&:hover': {
+                        backgroundColor: 'rgba(42, 43, 107)',
+                        color: 'white'
+                      }
                     }}
                   >
                     {unit}

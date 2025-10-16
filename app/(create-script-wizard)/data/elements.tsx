@@ -1,4 +1,4 @@
-import { Editor } from 'grapesjs';
+import { Component, Editor } from 'grapesjs';
 
 // Base interface for StyleProperty
 interface BaseStyleProperty {
@@ -32,7 +32,13 @@ interface CompositeProperty extends BaseStyleProperty {
 
 interface SelectProperty extends BaseStyleProperty {
   type: 'select';
-  options: { id: string; name: string; value: string }[];
+  options: {
+    id: string;
+    name: string;
+    value: string;
+    label?: string;
+    icon?: string;
+  }[];
   default?: string;
 }
 
@@ -54,8 +60,6 @@ export interface StyleSector {
   open?: boolean;
   properties: StyleProperty[];
 }
-
-// Base interface for Trait
 interface BaseTrait {
   id: string;
   name: string;
@@ -73,6 +77,7 @@ interface NumberTrait extends BaseTrait {
   type: 'number';
   value?: number;
   min?: number;
+  step?: number;
   max?: number;
   units?: string[];
 }
@@ -81,31 +86,60 @@ interface CheckboxTrait extends BaseTrait {
   type: 'checkbox';
   value?: boolean;
 }
+interface SwitchTrait extends BaseTrait {
+  type: 'switch';
+  value?: boolean;
+}
 
 interface SelectTrait extends BaseTrait {
   type: 'select';
-  options: { id: string; name: string; value: string }[];
+  options: {
+    id: string;
+    name: string;
+    value: string;
+    label?: string;
+    icon?: string;
+    item?: any[];
+  }[];
   value?: string;
 }
 
 interface FileTrait extends BaseTrait {
   type: 'file';
-  value?: string; // URL or path
+  value?: string;
+  accept?: string;
+}
+interface ListTrait extends BaseTrait {
+  type: 'list';
+  value?: string;
+  options?: {
+    id: string;
+    name: string;
+    value: string;
+    label?: string;
+    item?: Trait[];
+  }[];
+  default?: string;
 }
 
 interface IconTrait extends BaseTrait {
   type: 'select-icon';
-  value?: string; // URL or path
+  value?: string;
 }
 
 interface ColorTrait extends BaseTrait {
   type: 'color';
-  value?: string; // HEX, RGB, etc.
+  value?: string;
 }
 
 interface ButtonTrait extends BaseTrait {
   type: 'button';
-  command: string; // Имя команды для выполнения
+  command: string;
+}
+
+interface JSONTrait extends BaseTrait {
+  type: 'json';
+  value?: string;
 }
 
 export type Trait =
@@ -116,7 +150,10 @@ export type Trait =
   | FileTrait
   | ColorTrait
   | ButtonTrait
-  | IconTrait;
+  | IconTrait
+  | SwitchTrait
+  | ListTrait
+  | JSONTrait;
 
 export interface ComponentContent {
   type?: string;
@@ -125,10 +162,12 @@ export interface ComponentContent {
   content?: string;
   styles?: string;
   droppable?: boolean;
-  draggable?: boolean;
+  draggable?: boolean | string;
   components?: ComponentContent[];
   editable?: boolean;
   selectable?: boolean;
+  hidden?: boolean;
+  hoverable?: boolean;
   resizable?: {
     tl?: boolean;
     tc?: boolean;
@@ -143,6 +182,7 @@ export interface ComponentContent {
     updateTarget?: (
       el: HTMLElement,
       rect: {
+        w: string;
         h: string;
         width: number;
         height: number;
@@ -187,342 +227,623 @@ export function isComponentContent(
 }
 
 export const components: ComponentConfig[] = [
-  {
-    id: 'calendar',
-    type: 'calendar',
-    label: 'Calendar',
-    category: 'Data Visualization',
-    content: {
-      tagName: 'div',
-      attributes: {
-        class: 'calendar-container w-full',
-        'data-component-id': 'calendar'
-      },
-      components: [
-        {
-          tagName: 'input',
-          attributes: {
-            class: 'calendar-input',
-            type: 'date'
-          }
-        },
-        {
-          tagName: 'div',
-          attributes: {
-            class: 'calendar-info'
-          },
-          content:
-            'Selected: <span class="selected-date"></span><br>Today: <span class="current-date"></span>'
-        }
-      ],
-      droppable: false,
-      editable: true,
-      selectable: true
-    },
-    block: true,
-    icon: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="1" y="4" width="24" height="20" rx="2" stroke="white" stroke-width="1.5"/>
-    <path d="M1 10H25" stroke="white" stroke-width="1.5"/>
-    <path d="M7 2V6M19 2V6" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-    <rect x="5" y="12" width="3" height="3" fill="white"/>
-    <rect x="10" y="12" width="3" height="3" fill="white"/>
-    <rect x="15" y="12" width="3" height="3" fill="white"/>
-  </svg>`,
-    traits: [
-      {
-        id: 'calendar-type',
-        name: 'calendar-type',
-        label: 'Calendar Type',
-        type: 'select',
-        changeProp: true,
-        options: [
-          { id: 'normal', name: 'Normal', value: 'normal' },
-          { id: 'with-time', name: 'With Time', value: 'with-time' },
-          { id: 'time', name: 'Time', value: 'time' }
-        ],
-        value: 'normal'
-      },
-      {
-        id: 'value',
-        name: 'value',
-        label: 'Value',
-        type: 'text',
-        changeProp: true,
-        value: ''
-      },
-      {
-        id: 'selected-day-bg',
-        name: 'selected-day-bg',
-        label: 'Selected Day Background',
-        type: 'color',
-        changeProp: true,
-        value: '#4170FF80'
-      },
-      {
-        id: 'current-day-bg',
-        name: 'current-day-bg',
-        label: 'Current Day Background',
-        type: 'color',
-        changeProp: true,
-        value: '#2d374880'
-      }
-    ],
-    styles: `
-    .calendar-container {
-      background-color: #2d3748;
-      border: 1px solid #4a5568;
-      border-radius: 4px;
-      padding: 16px;
-      box-sizing: border-box;
-      max-width: 100vw;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .calendar-input {
-      background-color: #2d3748;
-      border: 1px solid #4a5568;
-      border-radius: 4px;
-      color: #ffffff;
-      padding: 8px;
-      font-size: 14px;
-      width: 100%;
-      max-width: 300px;
-    }
-    .calendar-input:focus {
-      outline: none;
-      border-color: #4170FF;
-    }
-    .calendar-info {
-      font-size: 12px;
-      color: #ffffff;
-    }
-    .selected-date {
-      background-color: #4170FF80;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-    .current-date {
-      background-color: #2d374880;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-  `,
-    styleConfig: {
-      sectors: [
-        {
-          id: 'styles',
-          name: 'Styles',
-          open: true,
-          properties: [
-            {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#2d3748'
-            },
-            {
-              id: 'selected-day-bg',
-              name: 'Selected Day Background',
-              property: 'selected-day-bg',
-              type: 'color',
-              default: '#4170FF80'
-            },
-            {
-              id: 'current-day-bg',
-              name: 'Current Day Background',
-              property: 'current-day-bg',
-              type: 'color',
-              default: '#2d374880'
-            }
-          ]
-        },
-        {
-          id: 'dimensions',
-          name: 'Dimensions',
-          open: false,
-          properties: [
-            {
-              id: 'width',
-              name: 'Width',
-              property: 'width',
-              type: 'number',
-              units: ['px', 'vw'],
-              default: '100%'
-            },
-            {
-              id: 'max-width',
-              name: 'Max Width',
-              property: 'max-width',
-              type: 'number',
-              units: ['px', 'vw'],
-              default: 800
-            },
-            {
-              id: 'min-width',
-              name: 'Min Width',
-              property: 'min-width',
-              type: 'number',
-              units: ['px', 'vw'],
-              default: 300
-            }
-          ]
-        }
-      ]
-    },
-    script: `
-    function validateDateTime(value, calendarType) {
-      if (!value) return null;
-      try {
-        if (calendarType === 'normal') {
-          // Expect YYYY-MM-DD
-          if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
-            const date = new Date(value);
-            return isNaN(date.getTime()) ? null : value;
-          }
-        } else if (calendarType === 'with-time') {
-          // Expect YYYY-MM-DDTHH:mm
-          if (/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)) {
-            const date = new Date(value);
-            return isNaN(date.getTime()) ? null : value;
-          }
-        } else if (calendarType === 'time') {
-          // Expect HH:mm
-          if (/^\\d{2}:\\d{2}$/.test(value)) {
-            return value;
-          }
-        }
-        return null;
-      } catch (e) {
-        return null;
-      }
-    }
+  // {
+  //   id: 'calendar',
+  //   type: 'calendar',
+  //   label: 'Calendar',
+  //   category: 'Data Visualization',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'calendar-container w-full',
+  //       'data-component-id': 'calendar'
+  //     },
+  //     components: [
+  //       {
+  //         tagName: 'input',
+  //         attributes: {
+  //           class: 'calendar-input',
+  //           type: 'date'
+  //         }
+  //       },
+  //       {
+  //         tagName: 'div',
+  //         attributes: {
+  //           class: 'calendar-info'
+  //         },
+  //         content:
+  //           'Selected: <span class="selected-date"></span><br>Today: <span class="current-date"></span>'
+  //       }
+  //     ],
+  //     droppable: false,
+  //     editable: true,
+  //     selectable: true
+  //   },
+  //   block: true,
+  //   icon: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //   <rect x="1" y="4" width="24" height="20" rx="2" stroke="white" stroke-width="1.5"/>
+  //   <path d="M1 10H25" stroke="white" stroke-width="1.5"/>
+  //   <path d="M7 2V6M19 2V6" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  //   <rect x="5" y="12" width="3" height="3" fill="white"/>
+  //   <rect x="10" y="12" width="3" height="3" fill="white"/>
+  //   <rect x="15" y="12" width="3" height="3" fill="white"/>
+  // </svg>`,
+  //   traits: [
+  //     {
+  //       id: 'calendar-type',
+  //       name: 'calendar-type',
+  //       label: 'Calendar Type',
+  //       type: 'select',
+  //       changeProp: true,
+  //       options: [
+  //         { id: 'normal', name: 'Normal', value: 'normal' },
+  //         { id: 'with-time', name: 'With Time', value: 'with-time' },
+  //         { id: 'time', name: 'Time', value: 'time' }
+  //       ],
+  //       value: 'normal'
+  //     },
+  //     {
+  //       id: 'value',
+  //       name: 'value',
+  //       label: 'Value',
+  //       type: 'text',
+  //       changeProp: true,
+  //       value: ''
+  //     },
+  //     {
+  //       id: 'selected-day-bg',
+  //       name: 'selected-day-bg',
+  //       label: 'Selected Day Background',
+  //       type: 'color',
+  //       changeProp: true,
+  //       value: '#4170FF80'
+  //     },
+  //     {
+  //       id: 'current-day-bg',
+  //       name: 'current-day-bg',
+  //       label: 'Current Day Background',
+  //       type: 'color',
+  //       changeProp: true,
+  //       value: '#2d374880'
+  //     }
+  //   ],
+  //   styles: `
+  //   .calendar-container {
+  //     background-color: #2d3748;
+  //     border: 1px solid #4a5568;
+  //     border-radius: 4px;
+  //     padding: 16px;
+  //     box-sizing: border-box;
+  //     max-width: 100vw;
+  //     width: 100%;
+  //     display: flex;
+  //     flex-direction: column;
+  //     gap: 8px;
+  //   }
+  //   .calendar-input {
+  //     background-color: #2d3748;
+  //     border: 1px solid #4a5568;
+  //     border-radius: 4px;
+  //     color: #ffffff;
+  //     padding: 8px;
+  //     font-size: 14px;
+  //     width: 100%;
+  //     max-width: 300px;
+  //   }
+  //   .calendar-input:focus {
+  //     outline: none;
+  //     border-color: #4170FF;
+  //   }
+  //   .calendar-info {
+  //     font-size: 12px;
+  //     color: #ffffff;
+  //   }
+  //   .selected-date {
+  //     background-color: #4170FF80;
+  //     padding: 2px 6px;
+  //     border-radius: 4px;
+  //   }
+  //   .current-date {
+  //     background-color: #2d374880;
+  //     padding: 2px 6px;
+  //     border-radius: 4px;
+  //   }
+  // `,
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'styles',
+  //         name: 'Styles',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'background-color',
+  //             name: 'Background Color',
+  //             property: 'background-color',
+  //             type: 'color',
+  //             default: '#2d3748'
+  //           },
+  //           {
+  //             id: 'selected-day-bg',
+  //             name: 'Selected Day Background',
+  //             property: 'selected-day-bg',
+  //             type: 'color',
+  //             default: '#4170FF80'
+  //           },
+  //           {
+  //             id: 'current-day-bg',
+  //             name: 'Current Day Background',
+  //             property: 'current-day-bg',
+  //             type: 'color',
+  //             default: '#2d374880'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'dimensions',
+  //         name: 'Dimensions',
+  //         open: false,
+  //         properties: [
+  //           {
+  //             id: 'width',
+  //             name: 'Width',
+  //             property: 'width',
+  //             type: 'number',
+  //             units: ['px', 'vw'],
+  //             default: '100%'
+  //           },
+  //           {
+  //             id: 'max-width',
+  //             name: 'Max Width',
+  //             property: 'max-width',
+  //             type: 'number',
+  //             units: ['px', 'vw'],
+  //             default: 800
+  //           },
+  //           {
+  //             id: 'min-width',
+  //             name: 'Min Width',
+  //             property: 'min-width',
+  //             type: 'number',
+  //             units: ['px', 'vw'],
+  //             default: 300
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   },
+  //   script: `
+  //   function validateDateTime(value, calendarType) {
+  //     if (!value) return null;
+  //     try {
+  //       if (calendarType === 'normal') {
+  //         // Expect YYYY-MM-DD
+  //         if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+  //           const date = new Date(value);
+  //           return isNaN(date.getTime()) ? null : value;
+  //         }
+  //       } else if (calendarType === 'with-time') {
+  //         // Expect YYYY-MM-DDTHH:mm
+  //         if (/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)) {
+  //           const date = new Date(value);
+  //           return isNaN(date.getTime()) ? null : value;
+  //         }
+  //       } else if (calendarType === 'time') {
+  //         // Expect HH:mm
+  //         if (/^\\d{2}:\\d{2}$/.test(value)) {
+  //           return value;
+  //         }
+  //       }
+  //       return null;
+  //     } catch (e) {
+  //       return null;
+  //     }
+  //   }
 
-    function updateCalendar(model) {
-      const container = this;
-      const input = container.querySelector('.calendar-input');
-      const selectedDateSpan = container.querySelector('.selected-date');
-      const currentDateSpan = container.querySelector('.current-date');
-      const traits = model.getTraits();
-      const calendarTypeTrait = traits.find(t => t.getName() === 'calendar-type');
-      const valueTrait = traits.find(t => t.getName() === 'value');
-      const selectedDayBgTrait = traits.find(t => t.getName() === 'selected-day-bg');
-      const currentDayBgTrait = traits.find(t => t.getName() === 'current-day-bg');
-      const calendarType = calendarTypeTrait ? calendarTypeTrait.getValue() : 'normal';
-      let selectedValue = valueTrait ? valueTrait.getValue() : '';
-      const selectedDayBg = selectedDayBgTrait ? selectedDayBgTrait.getValue() : '#4170FF80';
-      const currentDayBg = currentDayBgTrait ? currentDayBgTrait.getValue() : '#2d374880';
+  //   function updateCalendar(model) {
+  //     const container = this;
+  //     const input = container.querySelector('.calendar-input');
+  //     const selectedDateSpan = container.querySelector('.selected-date');
+  //     const currentDateSpan = container.querySelector('.current-date');
+  //     const traits = model.getTraits();
+  //     const calendarTypeTrait = traits.find(t => t.getName() === 'calendar-type');
+  //     const valueTrait = traits.find(t => t.getName() === 'value');
+  //     const selectedDayBgTrait = traits.find(t => t.getName() === 'selected-day-bg');
+  //     const currentDayBgTrait = traits.find(t => t.getName() === 'current-day-bg');
+  //     const calendarType = calendarTypeTrait ? calendarTypeTrait.getValue() : 'normal';
+  //     let selectedValue = valueTrait ? valueTrait.getValue() : '';
+  //     const selectedDayBg = selectedDayBgTrait ? selectedDayBgTrait.getValue() : '#4170FF80';
+  //     const currentDayBg = currentDayBgTrait ? currentDayBgTrait.getValue() : '#2d374880';
 
-      // Update input type based on calendarType
-      input.type = calendarType === 'normal' ? 'date' :
-                   calendarType === 'with-time' ? 'datetime-local' :
-                   'time';
+  //     // Update input type based on calendarType
+  //     input.type = calendarType === 'normal' ? 'date' :
+  //                  calendarType === 'with-time' ? 'datetime-local' :
+  //                  'time';
 
-      // Update CSS variables for selected and current day background
-      const styleId = 'calendar-styles-' + model.getId();
-      const styleElement = document.getElementById(styleId) || document.createElement('style');
-      styleElement.id = styleId;
-      styleElement.innerHTML = \`
-        .calendar-container[data-component-id="calendar"] .selected-date {
-          background-color: \${selectedDayBg};
-        }
-        .calendar-container[data-component-id="calendar"] .current-date {
-          background-color: \${currentDayBg};
-        }
-      \`;
-      document.head.appendChild(styleElement);
+  //     // Update CSS variables for selected and current day background
+  //     const styleId = 'calendar-styles-' + model.getId();
+  //     const styleElement = document.getElementById(styleId) || document.createElement('style');
+  //     styleElement.id = styleId;
+  //     styleElement.innerHTML = \`
+  //       .calendar-container[data-component-id="calendar"] .selected-date {
+  //         background-color: \${selectedDayBg};
+  //       }
+  //       .calendar-container[data-component-id="calendar"] .current-date {
+  //         background-color: \${currentDayBg};
+  //       }
+  //     \`;
+  //     document.head.appendChild(styleElement);
 
-      // Validate and set default value if invalid or empty
-      selectedValue = validateDateTime(selectedValue, calendarType);
-      if (!selectedValue) {
-        const today = new Date();
-        selectedValue = calendarType === 'time' ? '12:00' :
-                        calendarType === 'with-time' ? today.toISOString().slice(0, 16) :
-                        today.toISOString().slice(0, 10);
-        if (valueTrait) {
-          valueTrait.setValue(selectedValue);
-        }
-      }
+  //     // Validate and set default value if invalid or empty
+  //     selectedValue = validateDateTime(selectedValue, calendarType);
+  //     if (!selectedValue) {
+  //       const today = new Date();
+  //       selectedValue = calendarType === 'time' ? '12:00' :
+  //                       calendarType === 'with-time' ? today.toISOString().slice(0, 16) :
+  //                       today.toISOString().slice(0, 10);
+  //       if (valueTrait) {
+  //         valueTrait.setValue(selectedValue);
+  //       }
+  //     }
 
-      // Set input value
-      input.value = calendarType === 'time' ? selectedValue :
-                    calendarType === 'with-time' ? selectedValue :
-                    selectedValue;
+  //     // Set input value
+  //     input.value = calendarType === 'time' ? selectedValue :
+  //                   calendarType === 'with-time' ? selectedValue :
+  //                   selectedValue;
 
-      // Update displayed values
-      selectedDateSpan.textContent = selectedValue || 'None';
-      currentDateSpan.textContent = calendarType === 'time' ? new Date().toTimeString().slice(0, 5) :
-                                   calendarType === 'with-time' ? new Date().toISOString().slice(0, 16) :
-                                   new Date().toISOString().slice(0, 10);
+  //     // Update displayed values
+  //     selectedDateSpan.textContent = selectedValue || 'None';
+  //     currentDateSpan.textContent = calendarType === 'time' ? new Date().toTimeString().slice(0, 5) :
+  //                                  calendarType === 'with-time' ? new Date().toISOString().slice(0, 16) :
+  //                                  new Date().toISOString().slice(0, 10);
 
-      // Handle input change
-      input.onchange = function() {
-        const newValue = input.value;
-        if (validateDateTime(newValue, calendarType)) {
-          if (valueTrait) {
-            valueTrait.setValue(newValue);
-          }
-          selectedDateSpan.textContent = newValue;
-          model.trigger('change');
-        } else {
-          editor.Modal.open({ title: 'Error', content: 'Invalid date/time format.' });
-        }
-      };
-    }
+  //     // Handle input change
+  //     input.onchange = function() {
+  //       const newValue = input.value;
+  //       if (validateDateTime(newValue, calendarType)) {
+  //         if (valueTrait) {
+  //           valueTrait.setValue(newValue);
+  //         }
+  //         selectedDateSpan.textContent = newValue;
+  //         model.trigger('change');
+  //       } else {
+  //         editor.Modal.open({ title: 'Error', content: 'Invalid date/time format.' });
+  //       }
+  //     };
+  //   }
 
-    if (model && typeof editor !== 'undefined') {
-      model.on('change', () => {
-        updateCalendar.call(model.getEl(), model);
-      });
-      model.on('change:traits', () => {
-        updateCalendar.call(model.getEl(), model);
-      });
-    }
-  `
-  },
+  //   if (model && typeof editor !== 'undefined') {
+  //     model.on('change', () => {
+  //       updateCalendar.call(model.getEl(), model);
+  //     });
+  //     model.on('change:traits', () => {
+  //       updateCalendar.call(model.getEl(), model);
+  //     });
+  //   }
+  // `
+  // },
+  // {
+  //   id: 'container',
+  //   type: 'container',
+  //   label: 'Container',
+  //   category: 'Main',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'container-wrapper',
+  //       'data-container-width': '100%',
+  //       'data-container-height': 'auto'
+  //     },
+  //     components: [],
+  //     droppable: true,
+  //     editable: true,
+  //     selectable: true,
+  //     resizable: {
+  //       cr: true,
+  //       bc: true,
+  //       minDim: 100,
+  //       maxDim: 2000,
+  //       updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+  //         const parent = el.parentElement;
+  //         if (parent && getComputedStyle(parent).display.includes('flex')) {
+  //           el.style.flexBasis = `${rect.w}px`;
+  //           el.style.minHeight = `${rect.h}px`;
+  //         } else {
+  //           el.style.width = `${rect.w}px`;
+  //           el.style.minHeight = `${rect.h}px`;
+  //         }
+  //         el.style.minHeight = `${rect.h}px`;
+  //       }
+  //     }
+  //   },
+  //   block: true,
+  //   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //   <path d="M8 4H7.2C6.0799 4 5.51984 4 5.09202 4.21799C4.71569 4.40973 4.40973 4.71569 4.21799 5.09202C4 5.51984 4 6.07989 4 7.2V8M4 11V13M4 16V16.8C4 17.9201 4 18.4802 4.21799 18.908C4.40973 19.2843 4.71569 19.5903 5.09202 19.782C5.51984 20 6.07989 20 7.2 20H8M11 20H13M16 20H16.8C17.9201 20 18.4802 20 18.908 19.782C19.2843 19.5903 19.5903 19.2843 19.782 18.908C20 18.4802 20 17.9201 20 16.8V16M20 13V11M20 8V7.2C20 6.0799 20 5.51984 19.782 5.09202C19.5903 4.71569 19.2843 4.40973 18.908 4.21799C18.4802 4 17.9201 4 16.8 4H16M13 4H11" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+  // </svg>`,
+  //   styles: `
+  //   .container-wrapper {
+  //     width: var(--width, auto);
+  //     min-width: var(--min-width, 100px);
+  //     max-width: var(--max-width, 100%);
+  //     height: auto;
+  //     min-height: var(--min-height, 100px);
+  //     max-height: var(--max-height, auto);
+  //     padding: 16px;
+  //     display: flex;
+  //     flex: 0 1 auto;
+  //     flex-direction: column;
+  //     justify-content: var(--justify, center);
+  //     align-items: var(--align, center);
+  //     box-sizing: border-box;
+  //     border: 1px solid #3D3AB8;
+  //     position: relative;
+  //     overflow: auto;
+  //   }
+  //   .container-wrapper .gjs-resizer {
+  //     background-color: red !important;
+  //     border: 2px solid yellow !important;
+  //     z-index: 10000 !important;
+  //     width: 12px !important;
+  //     height: 12px !important;
+  //     cursor: move !important;
+  //   }
+  //   @media (max-width: 600px) {
+  //     .container-wrapper {
+  //       min-width: 100%;
+  //       width: 100%;
+  //       max-width: none;
+  //     }
+  //   }
+  // `,
+  //   script: `
+  //   function updateContainer(model, editor) {
+  //     if (!model || !model.getEl() || !editor) return;
+  //     const wrapper = model.getEl();
+
+  //     const display = model.getTrait('display')?.getValue() || 'flex';
+  //     wrapper.style.display = display;
+
+  //     if (display === 'flex') {
+  //       wrapper.style.flexDirection = 'column';
+  //       wrapper.style.justifyContent = 'center';
+  //       wrapper.style.alignItems = 'center';
+  //     } else if (display === 'grid') {
+  //       wrapper.style.gridTemplateColumns = 'repeat(auto-fill, minmax(100px, 1fr))';
+  //       wrapper.style.gridTemplateRows = 'auto';
+  //       wrapper.style.gap = '16px';
+  //     }
+  //   }
+
+  //   if (model && model.getEl()) {
+  //     updateContainer(model, editor);
+  //   }
+
+  //   model.on('change:display change:style change:attributes', () => {
+  //     updateContainer(model, editor);
+  //   });
+  // `,
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'Dimension',
+  //         name: 'Dimension',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'width',
+  //             name: 'Width',
+  //             property: 'width',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vw', 'auto'],
+  //             default: '100%'
+  //           },
+  //           {
+  //             id: 'height',
+  //             name: 'Height',
+  //             property: 'height',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vw', 'auto'],
+  //             default: 'auto'
+  //           },
+  //           {
+  //             id: 'min-width',
+  //             name: 'Min Width',
+  //             property: 'min-width',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vw', 'auto'],
+  //             default: '800px'
+  //           },
+  //           {
+  //             id: 'min-height',
+  //             name: 'Min Height',
+  //             property: 'min-height',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vw', 'auto'],
+  //             default: '100%'
+  //           },
+  //           {
+  //             id: 'max-width',
+  //             name: 'Max Width',
+  //             property: 'max-width',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vw', 'auto'],
+  //             default: 'auto'
+  //           },
+  //           {
+  //             id: 'max-height',
+  //             name: 'Max Height',
+  //             property: 'max-height',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vw', 'auto'],
+  //             default: 'auto'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   }
+  // },
+
   {
     id: 'container',
     type: 'container',
     label: 'Container',
-    category: 'Templates',
+    category: 'Main',
     content: {
       tagName: 'div',
-      attributes: { class: 'container-wrapper' },
+      attributes: {
+        class: 'container-wrapper',
+        'data-container-width': '100%',
+        'data-container-height': '100%'
+      },
       components: [],
       droppable: true,
       editable: true,
-      selectable: true
+      selectable: true,
+      resizable: {
+        tl: true,
+        tr: true,
+        bl: true,
+        br: true,
+        tc: true,
+        bc: true,
+        cr: true,
+        cl: true,
+        minDim: 50,
+        maxDim: 5000,
+        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+          el.style.width = `${rect.w}px`;
+          el.style.height = `${rect.h}px`;
+          el.style.flex = '0 0 auto';
+
+          el.setAttribute('data-container-width', `${rect.w}px`);
+          el.setAttribute('data-container-height', `${rect.h}px`);
+        }
+      }
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M8 4H7.2C6.0799 4 5.51984 4 5.09202 4.21799C4.71569 4.40973 4.40973 4.71569 4.21799 5.09202C4 5.51984 4 6.07989 4 7.2V8M4 11V13M4 16V16.8C4 17.9201 4 18.4802 4.21799 18.908C4.40973 19.2843 4.71569 19.5903 5.09202 19.782C5.51984 20 6.07989 20 7.2 20H8M11 20H13M16 20H16.8C17.9201 20 18.4802 20 18.908 19.782C19.2843 19.5903 19.5903 19.2843 19.782 18.908C20 18.4802 20 17.9201 20 16.8V16M20 13V11M20 8V7.2C20 6.0799 20 5.51984 19.782 5.09202C19.5903 4.71569 19.2843 4.40973 18.908 4.21799C18.4802 4 17.9201 4 16.8 4H16M13 4H11" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`,
+      <path d="M8 4H7.2C6.0799 4 5.51984 4 5.09202 4.21799C4.71569 4.40973 4.40973 4.71569 4.21799 5.09202C4 5.51984 4 6.07989 4 7.2V8M4 11V13M4 16V16.8C4 17.9201 4 18.4802 4.21799 18.908C4.40973 19.2843 4.71569 19.5903 5.09202 19.782C5.51984 20 6.07989 20 7.2 20H8M11 20H13M16 20H16.8C17.9201 20 18.4802 20 18.908 19.782C19.2843 19.5903 19.5903 19.2843 19.782 18.908C20 18.4802 20 17.9201 20 16.8V16M20 13V11M20 8V7.2C20 6.0799 20 5.51984 19.782 5.09202C19.5903 4.71569 19.2843 4.40973 18.908 4.21799C18.4802 4 17.9201 4 16.8 4H16M13 4H11" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
     traits: [],
     styles: `
       .container-wrapper {
-        min-width:800px;
-        width:100%;
-        max-width: auto;
-        min-height:100%;
-        height:100%;
-        max-height:auto;
+        width: var(--width, 100%);
+        height: var(--height, 100%);
+        min-width: var(--min-width, 50px);
+        min-height: var(--min-height, auto););
+        max-width: var(--max-width, 100%);
+        max-height: var(--max-height, 100%);
         padding: 16px;
         display: flex;
+        flex: 1 1 auto;
         flex-direction: column;
-        justify-content: var(--align, center);
-        align-items: var(--align, center);
+        justify-content: var(--align, flex-start);
+        align-items: var(--align, stretch);
         box-sizing: border-box;
-        border:1px solid #3D3AB8;
+        border: 1px solid #3D3AB8;
+        position: relative;
+        overflow: auto;
+        background-color: var(--background-color, transparent);
+        
+        /* Для лучшего визуального отображения ресайза */
+        resize: both;
+        overflow: auto;
+      }
+      
+      /* Стили для ресайзеров */
+      .container-wrapper .gjs-resizer {
+        background-color: #4170FF !important;
+        border: 2px solid #FFFFFF !important;
+        z-index: 10000 !important;
+        width: 10px !important;
+        height: 10px !important;
+        border-radius: 50% !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.3) !important;
+      }
+      
+      .container-wrapper .gjs-resizer-h {
+        cursor: col-resize !important;
+      }
+      
+      .container-wrapper .gjs-resizer-v {
+        cursor: row-resize !important;
+      }
+      
+      /* Угловые ресайзеры */
+      .container-wrapper .gjs-resizer-tl,
+      .container-wrapper .gjs-resizer-tr,
+      .container-wrapper .gjs-resizer-bl,
+      .container-wrapper .gjs-resizer-br {
+        cursor: nwse-resize !important;
+      }
+      
+      @media (max-width: 600px) {
+        .container-wrapper {
+          width: 100% !important;
+          min-width: 100% !important;
+          max-width: 100% !important;
+        }
       }
     `,
     script: `
+      function updateContainer(model) {
+        console.log('updateContainer called');
+        const wrapper = model.getEl();
+        if (!wrapper) {
+          console.warn('Container wrapper not found');
+          return;
+        }
+
+        const styles = model.getStyle() || {};
+        
+        // Применяем стили из styleConfig
+        wrapper.style.setProperty('--width', styles.width || '100%');
+        wrapper.style.setProperty('--height', styles.height || '100%');
+        wrapper.style.setProperty('--min-width', styles['min-width'] || '50px');
+        wrapper.style.setProperty('--min-height', styles['min-height'] || '100%');
+        wrapper.style.setProperty('--max-width', styles['max-width'] || '100%');
+        wrapper.style.setProperty('--max-height', styles['max-height'] || '100%');
+        wrapper.style.setProperty('--background-color', styles['background-color'] || 'transparent');
+
+        // Устанавливаем flex свойства для заполнения пространства
+        wrapper.style.flex = '1 1 auto';
+        wrapper.style.alignSelf = 'stretch';
+        
+        console.log('Container updated with styles:', {
+          width: styles.width,
+          height: styles.height,
+          flex: wrapper.style.flex
+        });
+      }
+
+      // Инициализация при загрузке
+      model.on('loaded', () => {
+        console.log('Container loaded');
+        setTimeout(() => updateContainer(model), 10);
+      });
+
+      // Обновление при изменении стилей
+      model.on('change:style', () => {
+        console.log('Container style changed');
+        updateContainer(model);
+      });
+
+      // Обновление при рендере
+      model.on('render', () => {
+        console.log('Container rendered');
+        setTimeout(() => updateContainer(model), 10);
+      });
+
+      // Обработка ресайза
+      model.on('resize', () => {
+        console.log('Container resized');
+        updateContainer(model);
+      });
     `,
     styleConfig: {
       sectors: [
         {
-          id: 'Dimension',
+          id: 'dimension',
           name: 'Dimension',
           open: true,
           properties: [
@@ -539,31 +860,31 @@ export const components: ComponentConfig[] = [
               name: 'Height',
               property: 'height',
               type: 'number',
-              units: ['%', 'px', 'rem', 'vw', 'auto'],
-              default: '600px'
+              units: ['%', 'px', 'rem', 'vh', 'auto'],
+              default: '100%'
             },
             {
               id: 'min-width',
               name: 'Min Width',
               property: 'min-width',
               type: 'number',
-              units: ['%', 'px', 'rem', 'vw', 'auto'],
-              default: '100%'
+              units: ['%', 'px', 'rem', 'vw'],
+              default: '50px'
             },
             {
               id: 'min-height',
               name: 'Min Height',
               property: 'min-height',
               type: 'number',
-              units: ['%', 'px', 'rem', 'vw', 'auto'],
-              default: '100%'
+              units: ['%', 'px', 'rem', 'vh'],
+              default: '50px'
             },
             {
               id: 'max-width',
               name: 'Max Width',
               property: 'max-width',
               type: 'number',
-              units: ['%', 'px', 'rem', 'vw', 'auto'],
+              units: ['%', 'px', 'rem', 'vw'],
               default: '100%'
             },
             {
@@ -571,7 +892,7 @@ export const components: ComponentConfig[] = [
               name: 'Max Height',
               property: 'max-height',
               type: 'number',
-              units: ['%', 'px', 'rem', 'vw', 'auto'],
+              units: ['%', 'px', 'rem', 'vh'],
               default: '100%'
             }
           ]
@@ -627,13 +948,11 @@ export const components: ComponentConfig[] = [
                 minDim: 50,
                 maxDim: 800,
                 updateTarget: (el, rect, component) => {
-                  console.log('Resizing triggered for element:', el);
-                  console.log('New dimensions:', rect);
                   el.style.height = rect.h + 'px';
-                  console.log(`Section-content resized to height: ${rect.h}px`);
+                  el.style.height = rect.h + 'px';
 
                   const parentModel = component?.closest?.(
-                    (c) => c.get('type') === 'section'
+                    (c: any) => c.get('type') === 'section'
                   );
                   if (!parentModel || !parentModel.getAttributes) {
                     console.error(
@@ -643,7 +962,6 @@ export const components: ComponentConfig[] = [
                     return;
                   }
 
-                  // Обновляем высоту в data-sections
                   const sectionId = el.getAttribute('data-section-id');
                   let sectionsAttr =
                     parentModel.getAttributes()['data-sections'] || '[]';
@@ -694,7 +1012,7 @@ export const components: ComponentConfig[] = [
             value: 'option1',
             label: 'Option 1',
             collapsed: false,
-            height: '100px' // Добавляем начальную высоту
+            height: '100px'
           },
           {
             id: 'section2',
@@ -702,7 +1020,7 @@ export const components: ComponentConfig[] = [
             value: 'option2',
             label: 'Option 2',
             collapsed: false,
-            height: '100px' // Добавляем начальную высоту
+            height: '100px'
           }
         ]),
         options: {
@@ -1135,7 +1453,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     id: 'row',
     type: 'row',
     label: 'Row',
-    category: 'Templates',
+    category: 'Main',
     content: {
       tagName: 'div',
       attributes: {
@@ -1143,36 +1461,132 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         'data-component-id': 'row',
         'data-row-height': '120px'
       },
-      components: [],
+      components: [
+        {
+          type: 'column-subcolumn',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-column-subcolumn',
+            'data-subcolumn-id': 'subcolumn-1'
+          },
+          draggable: false,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 50,
+            maxDim: 1200,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        },
+        {
+          type: 'column-subcolumn',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-column-subcolumn',
+            'data-subcolumn-id': 'subcolumn-2'
+          },
+          draggable: false,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 50,
+            maxDim: 1200,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        },
+        {
+          type: 'column-subcolumn',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-column-subcolumn',
+            'data-subcolumn-id': 'subcolumn-3'
+          },
+          draggable: false,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 50,
+            maxDim: 1200,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        },
+        {
+          type: 'column-subcolumn',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-column-subcolumn',
+            'data-subcolumn-id': 'subcolumn-4'
+          },
+          draggable: false,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 50,
+            maxDim: 1200,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        }
+      ],
       droppable: true,
       editable: true,
       selectable: true,
+      draggable: '.container-wrapper, div',
       resizable: {
+        cr: true,
         bc: true,
         minDim: 50,
-        maxDim: 800,
-        updateTarget: (el, rect, component) => {
-          console.log('Resizing Row triggered for element:', el);
-          console.log('New dimensions:', rect);
+        maxDim: 2000,
+        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
           el.style.height = `${rect.h}px`;
-          console.log(`Row resized to height: ${rect.h}px`);
-
-          component.set('attributes', {
-            ...component.getAttributes(),
-            'data-row-height': `${rect.h}px`
-          });
-          console.log(
-            'Updated data-row-height:',
-            component.getAttributes()['data-row-height']
-          );
+          el.style.width = `${rect.w}px`;
         }
       }
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path opacity="0.4" d="M10.5 19.9V4.1C10.5 2.6 9.86 2 8.27 2H4.23C2.64 2 2 2.6 2 4.1V19.9C2 21.4 2.64 22 4.23 22H8.27C9.86 22 10.5 21.4 10.5 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M22 19.9V4.1C22 2.6 21.36 2 19.77 2H15.73C14.14 2 13.5 2.6 13.5 4.1V19.9C13.5 21.4 14.14 22 15.73 22H19.77C21.36 22 22 21.4 22 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`,
+      <path opacity="0.4" d="M10.5 19.9V4.1C10.5 2.6 9.86 2 8.27 2H4.23C2.64 2 2 2.6 2 4.1V19.9C2 21.4 2.64 22 4.23 22H8.27C9.86 22 10.5 21.4 10.5 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 19.9V4.1C22 2.6 21.36 2 19.77 2H15.73C14.14 2 13.5 2.6 13.5 4.1V19.9C13.5 21.4 14.14 22 15.73 22H19.77C21.36 22 22 21.4 22 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
     traits: [
       {
         id: 'subcolumns',
@@ -1197,9 +1611,21 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       {
         id: 'scrollable',
         name: 'scrollable',
-        type: 'checkbox',
+        type: 'switch',
         label: 'Scrollable',
         value: false,
+        changeProp: true
+      },
+      {
+        id: 'minMax',
+        name: 'minMax',
+        type: 'select',
+        label: 'Size',
+        options: [
+          { id: 'min', name: 'min', value: 'min' },
+          { id: 'max', name: 'max', value: 'max' }
+        ],
+        value: 'min',
         changeProp: true
       },
       {
@@ -1212,37 +1638,46 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             value: 'flex-start',
             label: 'Start',
             icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
-      </svg>`
+              <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'center',
             label: 'Center',
             icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
-      </svg>`
+              <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'flex-end',
             label: 'End',
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
-      </svg>`
+              <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'space-between',
             label: 'Space Between',
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
-      </svg>`
+              <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'space-around',
             label: 'Space Around',
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
-</svg>
-`
+              <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           }
         ],
         value: 'flex-start',
@@ -1258,282 +1693,248 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             value: 'flex-start',
             label: 'Start',
             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-        <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
-      </svg>`
+              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+              <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'center',
             label: 'Center',
             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M20 19H0L0 17H20V19Z" fill="white"/>
-        <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
-        <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
-      </svg>`
+              <path d="M20 19H0L0 17H20V19Z" fill="white"/>
+              <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
+              <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'flex-end',
             label: 'End',
             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-        <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
-      </svg>`
+              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+              <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'stretch',
             label: 'Stretch',
             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-        <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
-      </svg>`
+              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+              <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           }
         ],
         value: 'stretch',
         changeProp: true
-      },
-      {
-        id: 'minMax',
-        name: 'minMax',
-        type: 'select',
-        label: 'Size',
-        options: [
-          { id: 'min', name: 'min', value: 'min' },
-          { id: 'max', name: 'max', value: 'max' }
-        ],
-        value: 'min',
-        changeProp: true
       }
     ],
     styles: `
-    .mui-row-wrapper {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      gap: var(--spacing, 16px);
-      padding: 16px;
-      background-color: #3D3AB84D;
-      border: 2px solid #3D3AB8;
-      border-radius: 8px;
-      min-height: 120px;
-      width: var(--row-width, 620px); /* Фиксированная ширина для 4 ячеек при min */
-      box-sizing: border-box;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-      font-family: 'Roboto', sans-serif;
-      overflow-x: var(--scrollable, hidden);
-      overflow-y: visible !important;
-      justify-content: var(--main-axis-alignment, flex-start);
-      align-items: var(--cross-axis-alignment, stretch);
-      position: relative;
-      -webkit-overflow-scrolling: touch; /* Плавная прокрутка на мобильных */
-      scrollbar-width: none; /* Для Firefox */
-      -ms-overflow-style: none; /* Для IE/Edge */
-    }
-    .mui-row-wrapper::-webkit-scrollbar {
-      display: none;
-    }
-    .mui-column-subcolumn {
-      background-color: #3D3AB84D;  
-      border: 2px solid #3D3AB8;
-      color: #ffffff;
-      padding: 16px;
-      border-radius: 4px;
-      box-sizing: border-box;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s, box-shadow 0.2s;
-      flex: 0 0 auto; /* Отключаем растяжение подколонок */
-      width: var(--cell-size, 135px);
-      height: var(--cell-size, 135px); /* Гарантируем квадратную форму */
-      min-width: var(--cell-size, 135px);
-      min-height: var(--cell-size, 135px);
-      aspect-ratio: 1/1 !important;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1;
-    }
-    .mui-column-subcolumn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    }
-    .gjs-resizer {
-      background-color: red !important;
-      border: 2px solid yellow !important;
-      z-index: 10000 !important;
-      width: 12px !important;
-      height: 12px !important;
-      cursor: ns-resize !important;
-    }
-    @media (max-width: 600px) {
       .mui-row-wrapper {
-        flex-direction: column;
-        gap: calc(var(--spacing, 16px) / 2);
-        width: auto; /* Адаптивная ширина на мобильных */
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: var(--spacing, 16px);
+        padding: 16px;
+        background-color: #3D3AB84D;
+        border: 2px solid #3D3AB8;
+        border-radius: 8px;
+        min-height: 120px;
+        width: var(--row-width, fit-content);
+        box-sizing: border-box;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        font-family: 'Roboto', sans-serif;
+        overflow-x: var(--scrollable, hidden);
+        overflow-y: visible !important;
+        justify-content: var(--main-axis-alignment, flex-start);
+        align-items: var(--cross-axis-alignment, stretch);
+        position: relative;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .mui-row-wrapper::-webkit-scrollbar {
+        display: none;
       }
       .mui-column-subcolumn {
+        background-color: #3D3AB84D;
+        border: 2px solid #3D3AB8;
+        color: #ffffff;
+        padding: 16px;
+        border-radius: 4px;
+        box-sizing: border-box;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s, box-shadow 0.2s;
+        flex: 0 0 auto;
         width: var(--cell-size, 135px);
         height: var(--cell-size, 135px);
         min-width: var(--cell-size, 135px);
         min-height: var(--cell-size, 135px);
+        aspect-ratio: 1/1 !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
       }
-    }
-  `,
+      .mui-column-subcolumn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+      }
+      .gjs-resizer {
+        background-color: red !important;
+        border: 2px solid yellow !important;
+        z-index: 10000 !important;
+        width: 12px !important;
+        height: 12px !important;
+        cursor: ns-resize !important;
+      }
+      @media (max-width: 600px) {
+        .mui-row-wrapper {
+          flex-direction: column;
+          gap: calc(var(--spacing, 16px) / 2);
+          width: auto;
+        }
+        .mui-column-subcolumn {
+          width: var(--cell-size, 135px);
+          height: var(--cell-size, 135px);
+          min-width: var(--cell-size, 135px);
+          min-height: var(--cell-size, 135px);
+        }
+      }
+    `,
     script: `
-    let subcolumnCounter = 0;
-    function updateRow(model) {
-      console.log('updateRow called:', model.changed);
-      const wrapper = model.getEl();
-      if (!wrapper) {
-        console.error('Wrapper element not found');
-        return;
+      let subcolumnCounter = 4; // Начинаем с 4, так как 4 ячейки добавлены по умолчанию
+      function updateRow(model) {
+        console.log('updateRow called:', model.changed);
+        const wrapper = model.getEl();
+        if (!wrapper) {
+          console.error('Wrapper element not found');
+          return;
+        }
+        const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10) || 4;
+        const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10) || 16;
+        const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+        const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+        const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+        const minMax = model.getTrait('minMax')?.getValue() || 'min';
+        const cellSize = minMax === 'min' ? 135 : 270;
+
+        const fixedSubcolumns = 4;
+        const rowWidth = (fixedSubcolumns * cellSize) + ((fixedSubcolumns - 1) * spacing) + (2 * 16);
+
+        console.log('Row config:', { subcolumns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment, minMax, rowWidth });
+
+        wrapper.style.gap = \`\${spacing}px\`;
+        wrapper.style.overflowX = scrollable;
+        wrapper.style.setProperty('--cell-size', \`\${cellSize}px\`);
+        wrapper.style.setProperty('--row-width', \`\${rowWidth}px\`);
+        wrapper.style.justifyContent = mainAxisAlignment;
+        wrapper.style.alignItems = crossAxisAlignment;
+        wrapper.style.height = 'auto';
+        wrapper.style.width = 'fit-content';
+        wrapper.style.minWidth = 'fit-content';
+        wrapper.style.minHeight = \`\${cellSize + 32}px\`;
+
+        const subcolumnElements = model.find('.mui-column-subcolumn');
+        subcolumnElements.forEach(subcol => {
+          const el = subcol.getEl();
+          if (el) {
+            el.style.width = \`\${cellSize}px\`;
+            el.style.height = \`\${cellSize}px\`;
+            el.style.minWidth = \`\${cellSize}px\`;
+            el.style.minHeight = \`\${cellSize}px\`;
+            el.style.aspectRatio = '1/1';
+          }
+        });
+
+        const currentSubcolumns = subcolumnElements.length;
+        console.log('Current subcolumns:', currentSubcolumns);
+        if (subcolumns > currentSubcolumns) {
+          const maxSubcolumns = scrollable ? subcolumns : Math.min(subcolumns, fixedSubcolumns);
+          for (let i = currentSubcolumns; i < maxSubcolumns; i++) {
+            subcolumnCounter++;
+            model.append({
+              type: 'column-subcolumn',
+              tagName: 'div',
+              attributes: {
+                class: 'mui-column-subcolumn',
+                'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`,
+                style: \`width: \${cellSize}px; height: \${cellSize}px; min-width: \${cellSize}px; min-height: \${cellSize}px; aspect-ratio: 1/1;\`
+              },
+              draggable: false,
+              droppable: true,
+              editable: true,
+              selectable: true,
+            });
+            console.log('Added subcolumn:', subcolumnCounter);
+          }
+          if (!scrollable && subcolumns > fixedSubcolumns) {
+            console.log('Limiting subcolumns to 4 as scrollable is false');
+            model.getTrait('subcolumns').setValue(fixedSubcolumns);
+          }
+        } else if (subcolumns < currentSubcolumns) {
+          const subcolumnsToRemove = model.find('.mui-column-subcolumn').slice(subcolumns);
+          subcolumnsToRemove.forEach(subcol => subcol.remove());
+          console.log('Removed subcolumns:', currentSubcolumns - subcolumns);
+        }
       }
-      const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4');
-      const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
-      const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-      const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-      const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-      const minMax = model.getTrait('minMax')?.getValue() || 'min';
-      const cellSize = minMax === 'min' ? 135 : 270;
-
-      // Рассчитываем ширину контейнера для ровно 4 ячеек
-      const fixedSubcolumns = 4; // Фиксированное количество ячеек для расчёта ширины
-      const rowWidth = (fixedSubcolumns * cellSize) + ((fixedSubcolumns - 1) * spacing) + (2 * 16);
-
-      console.log('Row config:', { subcolumns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment, minMax, rowWidth });
-
-      // Устанавливаем стили для родительского контейнера
-      wrapper.style.gap = \`\${spacing}px\`;
-      wrapper.style.overflowX = scrollable;
-      wrapper.style.setProperty('--cell-size', \`\${cellSize}px\`);
-      wrapper.style.setProperty('--row-width', \`\${rowWidth}px\`);
-      wrapper.style.justifyContent = mainAxisAlignment;
-      wrapper.style.alignItems = crossAxisAlignment;
-      wrapper.style.height = 'auto'; // Позволяем родителю подстраиваться под содержимое
-      wrapper.style.minHeight = \`\${cellSize + 32}px\`; // Учитываем padding (16px сверху и снизу)
-
-      // Применяем размеры к подколонкам
-      const subcolumnElements = model.find('.mui-column-subcolumn');
-      subcolumnElements.forEach(subcol => {
-        const el = subcol.getEl();
-        el.style.width = \`\${cellSize}px\`;
-        el.style.height = \`\${cellSize}px\`; // Гарантируем квадратную форму
-        el.style.minWidth = \`\${cellSize}px\`;
-        el.style.minHeight = \`\${cellSize}px\`;
-        el.style.aspectRatio = '1/1'; // Принудительно задаём квадратное соотношение
+      function addRowColumn({ component, editor }) {
+        if (!component || component.get('type') !== 'row') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
+          return;
+        }
+        const subcolumnsTrait = component.getTrait('subcolumns');
+        const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0', 10) || 0;
+        const scrollable = component.getTrait('scrollable')?.getValue();
+        if (!scrollable && currentSubcolumns >= 4) {
+          editor.Modal.open({ title: 'Warning', content: 'Cannot add more than 4 columns unless Scrollable is enabled.' });
+          return;
+        }
+        subcolumnsTrait.setValue(currentSubcolumns + 1);
+        console.log('Incremented subcolumns to:', currentSubcolumns + 1);
+        updateRow(component);
+        editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
+      }
+      function removeRowColumn({ component, editor }) {
+        if (!component || component.get('type') !== 'row') {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
+          return;
+        }
+        const subcolumnsTrait = component.getTrait('subcolumns');
+        const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0', 10) || 0;
+        if (currentSubcolumns <= 1) {
+          editor.Modal.open({ title: 'Warning', content: 'At least one column is required.' });
+          return;
+        }
+        subcolumnsTrait.setValue(currentSubcolumns - 1);
+        console.log('Decremented subcolumns to:', currentSubcolumns - 1);
+        updateRow(component);
+        editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
+      }
+      if (model && model.getEl()) {
+        updateRow(model);
+      }
+      model.on('change:subcolumns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment change:minMax', () => {
+        updateRow(model);
       });
-
-      const currentSubcolumns = subcolumnElements.length;
-      console.log('Current subcolumns:', currentSubcolumns);
-      if (subcolumns > currentSubcolumns) {
-        // Ограничиваем добавление ячеек, если scrollable = false
-        const maxSubcolumns = scrollable ? subcolumns : Math.min(subcolumns, fixedSubcolumns);
-        for (let i = currentSubcolumns; i < maxSubcolumns; i++) {
-          subcolumnCounter++;
-          model.append({
-            type: 'column-subcolumn',
-            tagName: 'div',
-            attributes: {
-              class: 'mui-column-subcolumn',
-              'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`,
-              style: \`width: \${cellSize}px; height: \${cellSize}px; min-width: \${cellSize}px; min-height: \${cellSize}px; aspect-ratio: 1/1;\`
-            },
-            draggable: false,
-            droppable: true,
-            editable: true,
-            selectable: true
-          });
-          console.log('Added subcolumn:', subcolumnCounter);
+      model.on('change:attributes', () => {
+        const wrapper = model.getEl();
+        if (wrapper) {
+          const rowHeight = 'auto';
+          wrapper.style.height = rowHeight;
+          console.log('Updated row height:', rowHeight);
         }
-        if (!scrollable && subcolumns > fixedSubcolumns) {
-          console.log('Limiting subcolumns to 4 as scrollable is false');
-          model.getTrait('subcolumns').setValue(fixedSubcolumns);
-        }
-      } else if (subcolumns < currentSubcolumns) {
-        const subcolumnsToRemove = model.find('.mui-column-subcolumn').slice(subcolumns);
-        subcolumnsToRemove.forEach(subcol => subcol.remove());
-        console.log('Removed subcolumns:', currentSubcolumns - subcolumns);
-      }
-    }
-    function addRowColumn({ component, editor }) {
-      console.log('add-row-column command triggered');
-      if (!component || component.get('type') !== 'row') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
-        return;
-      }
-      const subcolumnsTrait = component.getTrait('subcolumns');
-      const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
-      const scrollable = component.getTrait('scrollable')?.getValue();
-      if (!scrollable && currentSubcolumns >= 4) {
-        editor.Modal.open({ title: 'Warning', content: 'Cannot add more than 4 columns unless Scrollable is enabled.' });
-        return;
-      }
-      subcolumnsTrait.setValue(currentSubcolumns + 1);
-      console.log('Incremented subcolumns to:', currentSubcolumns + 1);
-      updateRow(component);
-      editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
-    }
-    function removeRowColumn({ component, editor }) {
-      console.log('remove-row-column command triggered');
-      if (!component || component.get('type') !== 'row') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
-        return;
-      }
-      const subcolumnsTrait = component.getTrait('subcolumns');
-      const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0');
-      if (currentSubcolumns <= 1) {
-        editor.Modal.open({ title: 'Warning', content: 'At least one column is required.' });
-        return;
-      }
-      subcolumnsTrait.setValue(currentSubcolumns - 1);
-      console.log('Decremented subcolumns to:', currentSubcolumns - 1);
-      updateRow(component);
-      editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
-    }
-    editor.Components.addType('column-subcolumn', {
-      model: {
-        defaults: {
-          type: 'column-subcolumn',
-          tagName: 'div',
-          attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': '' },
-          draggable: true,
-          droppable: true,
-          editable: true,
-          selectable: true
-        }
-      }
-    });
-    editor.Commands.add('add-row-column', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        addRowColumn({ component, editor });
-      }
-    });
-    editor.Commands.add('remove-row-column', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        removeRowColumn({ component, editor });
-      }
-    });
-    if (model && model.getEl()) {
-      console.log('Initial updateRow call');
-      updateRow(model);
-    }
-    model.on('change:subcolumns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment change:minMax', () => {
-      console.log('Trait changed, updating row');
-      updateRow(model);
-    });
-    model.on('change:attributes', () => {
-      console.log('Attributes changed, updating row height');
-      const wrapper = model.getEl();
-      if (wrapper) {
-        const rowHeight = 'auto';
-        wrapper.style.height = rowHeight;
-        console.log('Updated row height:', rowHeight);
-      }
-    });
-  `,
+      });
+    `,
     styleConfig: {
       sectors: []
     }
@@ -1542,23 +1943,139 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     id: 'column',
     type: 'column',
     label: 'Column',
-    category: 'Templates',
+    category: 'Main',
     content: {
       tagName: 'div',
       attributes: {
         class: 'mui-column-wrapper',
         'data-component-id': 'column'
       },
-      components: [],
+      components: [
+        {
+          type: 'row-column',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-row-column',
+            'data-column-id': 'column-1'
+          },
+          draggable: true,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 50,
+            maxDim: 2000,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        },
+        {
+          type: 'row-column',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-row-column',
+            'data-column-id': 'column-2'
+          },
+          draggable: true,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 50,
+            maxDim: 2000,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        },
+        {
+          type: 'row-column',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-row-column',
+            'data-column-id': 'column-3'
+          },
+          draggable: true,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 50,
+            maxDim: 2000,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        },
+        {
+          type: 'row-column',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-row-column',
+            'data-column-id': 'column-4'
+          },
+          draggable: true,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 50,
+            maxDim: 2000,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        }
+      ],
       droppable: true,
       editable: true,
-      selectable: true
+      selectable: true,
+      draggable: '.container-wrapper, div',
+      resizable: {
+        cr: true,
+        bc: true,
+        minDim: 50,
+        maxDim: 2000,
+        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+          el.style.height = `${rect.h}px`;
+          el.style.width = `${rect.w}px`;
+        }
+      }
     },
     block: true,
     icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M18.9 1L3.1 1C1.6 1 1 1.64 1 3.23L1 7.27C1 8.86 1.6 9.5 3.1 9.5L18.9 9.5C20.4 9.5 21 8.86 21 7.27V3.23C21 1.64 20.4 1 18.9 1Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`,
+      <path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M18.9 1L3.1 1C1.6 1 1 1.64 1 3.23L1 7.27C1 8.86 1.6 9.5 3.1 9.5L18.9 9.5C20.4 9.5 21 8.86 21 7.27V3.23C21 1.64 20.4 1 18.9 1Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
     traits: [
       {
         id: 'columns',
@@ -1567,7 +2084,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         label: 'Number of Rows',
         min: 1,
         max: 12,
-        value: 4, // Изменено на 4 по аналогии с Row
+        value: 4,
         changeProp: true
       },
       {
@@ -1583,9 +2100,21 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       {
         id: 'scrollable',
         name: 'scrollable',
-        type: 'checkbox',
+        type: 'switch',
         label: 'Scrollable',
         value: false,
+        changeProp: true
+      },
+      {
+        id: 'minMax',
+        name: 'minMax',
+        type: 'select',
+        label: 'Size',
+        options: [
+          { id: 'min', name: 'min', value: 'min' },
+          { id: 'max', name: 'max', value: 'max' }
+        ],
+        value: 'min',
         changeProp: true
       },
       {
@@ -1598,37 +2127,46 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             value: 'flex-start',
             label: 'Start',
             icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
-      </svg>`
+              <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'center',
             label: 'Center',
             icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
-      </svg>`
+              <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'flex-end',
             label: 'End',
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
-      </svg>`
+              <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'space-between',
             label: 'Space Between',
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
-      </svg>`
+              <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'space-around',
             label: 'Space Around',
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
-</svg>
-`
+              <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           }
         ],
         value: 'flex-start',
@@ -1644,40 +2182,446 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             value: 'flex-start',
             label: 'Start',
             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-        <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
-      </svg>`
+              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+              <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'center',
             label: 'Center',
             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M20 19H0L0 17H20V19Z" fill="white"/>
-        <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
-        <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
-      </svg>`
+              <path d="M20 19H0L0 17H20V19Z" fill="white"/>
+              <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
+              <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'flex-end',
             label: 'End',
             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-        <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
-      </svg>`
+              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+              <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           },
           {
             value: 'stretch',
             label: 'Stretch',
             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-        <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-        <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
-      </svg>`
+              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+              <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
+            </svg>`,
+            id: '',
+            name: ''
           }
         ],
         value: 'stretch',
+        changeProp: true
+      }
+    ],
+    styles: `
+      .mui-column-wrapper {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: var(--spacing, 16px);
+        padding: 16px;
+        background-color: #3D3AB84D;
+        border: 2px solid #3D3AB8;
+        border-radius: 8px;
+        height: var(--column-height, 620px);
+        width: fit-content;
+        box-sizing: border-box;
+        font-family: 'Roboto', sans-serif;
+        overflow-y: var(--scrollable, hidden);
+        justify-content: var(--main-axis-alignment, flex-start);
+        align-items: var(--cross-axis-alignment, stretch);
+        position: relative;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .mui-column-wrapper::-webkit-scrollbar {
+        display: none;
+      }
+      .mui-row-column {
+        background-color: #3D3AB84D;
+        border: 2px solid #3D3AB8;
+        color: #ffffff;
+        padding: 16px;
+        border-radius: 4px;
+        box-sizing: border-box;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s, box-shadow 0.2s;
+        flex: 0 0 auto;
+        width: var(--cell-size, 135px);
+        height: var(--cell-size, 135px);
+        min-width: var(--cell-size, 135px);
+        min-height: var(--cell-size, 135px);
+        aspect-ratio: 1/1 !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+      }
+      .mui-row-column:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+      }
+      @media (max-width: 600px) {
+        .mui-column-wrapper {
+          gap: calc(var(--spacing, 16px) / 2);
+          height: auto;
+        }
+        .mui-row-column {
+          width: var(--cell-size, 135px);
+          height: var(--cell-size, 135px);
+          min-width: var(--cell-size, 135px);
+          min-height: var(--cell-size, 135px);
+        }
+      }
+    `,
+    script: `
+      let columnCounter = 4;
+      function updateColumn(model, editor) {
+        console.log('updateColumn called:', model.changed);
+        const wrapper = model.getEl();
+        if (!wrapper) {
+          console.error('Wrapper element not found');
+          return;
+        }
+        const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10) || 4;
+        const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10) || 16;
+        const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+        const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+        const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+        const minMax = model.getTrait('minMax')?.getValue() || 'min';
+        const cellSize = minMax === 'min' ? 135 : 270;
+        const fixedColumns = 4;
+        const columnHeight = (fixedColumns * cellSize) + ((fixedColumns - 1) * spacing) + (2 * 16);
+        console.log('Column config:', { columns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment, minMax, columnHeight });
+        wrapper.style.gap = \`\${spacing}px\`;
+        wrapper.style.overflowY = scrollable;
+        wrapper.style.setProperty('--cell-size', \`\${cellSize}px\`);
+        wrapper.style.setProperty('--column-height', \`\${columnHeight}px\`);
+        wrapper.style.justifyContent = mainAxisAlignment;
+        wrapper.style.alignItems = crossAxisAlignment;
+        wrapper.style.width = 'fit-content';
+        wrapper.style.maxWidth = 'fit-content';
+        wrapper.style.minWidth = \`\${cellSize + 32}px\`;
+        wrapper.style.minHeight = 'fit-content';
+        const columnElements = model.find('.mui-row-column');
+        columnElements.forEach(col => {
+          const el = col.getEl();
+          if (el) {
+            el.style.width = \`\${cellSize}px\`;
+            el.style.height = \`\${cellSize}px\`;
+            el.style.minWidth = \`\${cellSize}px\`;
+            el.style.minHeight = \`\${cellSize}px\`;
+            el.style.aspectRatio = '1/1';
+          }
+        });
+        const currentColumns = columnElements.length;
+        console.log('Current columns:', currentColumns);
+        if (columns > currentColumns) {
+          const maxColumns = scrollable ? columns : Math.min(columns, fixedColumns);
+          for (let i = currentColumns; i < maxColumns; i++) {
+            columnCounter++;
+            model.append({
+              type: 'row-column',
+              tagName: 'div',
+              attributes: {
+                class: 'mui-row-column',
+                'data-column-id': \`column-\${columnCounter}\`,
+                style: \`width: \${cellSize}px; height: \${cellSize}px; min-width: \${cellSize}px; min-height: \${cellSize}px; aspect-ratio: 1/1;\`
+              },
+              draggable: true,
+              droppable: true,
+              editable: true,
+              selectable: true,
+            });
+            console.log('Added column:', columnCounter);
+          }
+          if (!scrollable && columns > fixedColumns) {
+            console.log('Limiting columns to 4 as scrollable is false');
+            model.getTrait('columns').setValue(fixedColumns);
+          }
+        } else if (columns < currentColumns) {
+          const columnsToRemove = model.find('.mui-row-column').slice(columns);
+          columnsToRemove.forEach(col => col.remove());
+          console.log('Removed columns:', currentColumns - columns);
+        }
+      }
+      if (model && model.getEl()) {
+        updateColumn(model, editor);
+      }
+      model.on('change:columns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment change:minMax', () => {
+        updateColumn(model, editor);
+      });
+    `,
+    styleConfig: {
+      sectors: []
+    }
+  },
+  // Grid
+  {
+    id: 'grid',
+    type: 'grid',
+    label: 'Grid',
+    category: 'Main',
+    content: {
+      tagName: 'div',
+      attributes: {
+        class: 'mui-grid-wrapper',
+        'data-component-id': 'grid',
+        'data-grid-width': '100%',
+        'data-grid-height': 'auto'
+      },
+      components: [
+        {
+          type: 'grid-cell',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-grid-cell',
+            'data-cell-id': 'cell-1'
+          },
+          draggable: false,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 100,
+            maxDim: 1200,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        },
+        {
+          type: 'grid-cell',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-grid-cell',
+            'data-cell-id': 'cell-2'
+          },
+          draggable: false,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 100,
+            maxDim: 1200,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        },
+        {
+          type: 'grid-cell',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-grid-cell',
+            'data-cell-id': 'cell-3'
+          },
+          draggable: false,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 100,
+            maxDim: 1200,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        },
+        {
+          type: 'grid-cell',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-grid-cell',
+            'data-cell-id': 'cell-4'
+          },
+          draggable: false,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 100,
+            maxDim: 1200,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        },
+        {
+          type: 'grid-cell',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-grid-cell',
+            'data-cell-id': 'cell-5'
+          },
+          draggable: false,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 100,
+            maxDim: 1200,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        },
+        {
+          type: 'grid-cell',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-grid-cell',
+            'data-cell-id': 'cell-6'
+          },
+          draggable: false,
+          droppable: true,
+          editable: true,
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 100,
+            maxDim: 1200,
+            updateTarget: (
+              el: HTMLElement,
+              rect: any,
+              component: Component
+            ) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
+        }
+      ],
+      droppable: true,
+      editable: true,
+      selectable: true,
+      resizable: {
+        cr: true,
+        bc: true,
+        minDim: 100,
+        maxDim: 2000,
+        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+          el.style.height = `${rect.h}px`;
+          el.style.width = `${rect.w}px`;
+        }
+      }
+    },
+    block: true,
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M15.6 21.6H21.6V15.6H15.6V21.6ZM13.2 24H24V13.2H13.2V24ZM2.4 21.6H8.4V15.6H2.4V21.6ZM0 24H10.8V13.2H0V24ZM15.6 8.4H21.6V2.4H15.6V8.4ZM13.2 10.8H24V0H13.2V10.8ZM2.4 8.4H8.4V2.4H2.4V8.4ZM0 10.8H10.8V0H0V10.8Z" fill="white"/></svg>',
+    traits: [
+      {
+        id: 'axis',
+        name: 'axis',
+        type: 'select',
+        label: 'Axis',
+        options: [
+          { id: 'row', name: 'Row', value: 'row' },
+          { id: 'column', name: 'Column', value: 'column' }
+        ],
+        value: 'row',
+        changeProp: true
+      },
+      {
+        id: 'mainAxisCount',
+        name: 'mainAxisCount',
+        type: 'number',
+        label: 'Main Axis Count',
+        min: 1,
+        max: 12,
+        value: 3,
+        changeProp: true
+      },
+      {
+        id: 'crossAxisCount',
+        name: 'crossAxisCount',
+        type: 'number',
+        label: 'Cross Axis Count',
+        min: 1,
+        max: 12,
+        value: 2,
+        changeProp: true
+      },
+      {
+        id: 'gapX',
+        name: 'gapX',
+        type: 'number',
+        label: 'Gap X',
+        min: 0,
+        max: 32,
+        value: 16,
+        units: ['px', '%', 'auto'],
+        changeProp: true
+      },
+      {
+        id: 'gapY',
+        name: 'gapY',
+        type: 'number',
+        label: 'Gap Y',
+        min: 0,
+        max: 32,
+        value: 32,
+        units: ['px', '%', 'auto'],
+        changeProp: true
+      },
+      {
+        id: 'childAspectRatio',
+        name: 'childAspectRatio',
+        type: 'number',
+        label: 'Child Aspect Ratio',
+        min: 0.1,
+        step: 0.1,
+        value: 1,
         changeProp: true
       },
       {
@@ -1691,348 +2635,11 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         ],
         value: 'min',
         changeProp: true
-      }
-    ],
-    styles: `
-    .mui-column-wrapper {
-      display: flex;
-      flex-direction: column;
-      flex-wrap: nowrap;
-      gap: var(--spacing, 16px);
-      padding: 16px;
-      background-color: #3D3AB84D;
-      border: 2px solid #3D3AB8;
-      border-radius: 8px;
-      height: var(--column-height, 620px); /* Фиксированная высота для 4 ячеек при min */
-      width: 120px;
-      box-sizing: border-box;
-      font-family: 'Roboto', sans-serif;
-      overflow-y: var(--scrollable, hidden);
-      justify-content: var(--main-axis-alignment, flex-start);
-      align-items: var(--cross-axis-alignment, stretch);
-      position: relative;
-      -webkit-overflow-scrolling: touch; /* Плавная прокрутка на мобильных */
-      scrollbar-width: none; /* Для Firefox */
-      -ms-overflow-style: none; /* Для IE/Edge */
-    }
-    .mui-column-wrapper::-webkit-scrollbar {
-      display: none;
-    }
-    .mui-row-column {
-      background-color: #3D3AB84D;
-      border: 2px solid #3D3AB8;
-      color: #ffffff;
-      padding: 16px;
-      border-radius: 4px;
-      box-sizing: border-box;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s, box-shadow 0.2s;
-      flex: 0 0 auto; /* Отключаем растяжение ячеек */
-      width: var(--cell-size, 135px);
-      height: var(--cell-size, 135px); /* Гарантируем квадратную форму */
-      min-width: var(--cell-size, 135px);
-      min-height: var(--cell-size, 135px);
-      aspect-ratio: 1/1 !important;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1;
-    }
-    .mui-row-column:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    }
-    @media (max-width: 600px) {
-      .mui-column-wrapper {
-        gap: calc(var(--spacing, 16px) / 2);
-        height: auto; /* Адаптивная высота на мобильных */
-      }
-      .mui-row-column {
-        width: var(--cell-size, 135px);
-        height: var(--cell-size, 135px);
-        min-width: var(--cell-size, 135px);
-        min-height: var(--cell-size, 135px);
-      }
-    }
-  `,
-    script: `
-    let columnCounter = 0;
-    function updateColumn(model) {
-      console.log('updateColumn called:', model.changed);
-      const wrapper = model.getEl();
-      if (!wrapper) {
-        console.error('Wrapper element not found');
-        return;
-      }
-      const info = editor.Components.getType('row-column');
-      console.log(info);
-      const columns = parseInt(model.getTrait('columns')?.getValue() || '4');
-      const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16');
-      const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-      const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-      const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-      const minMax = model.getTrait('minMax')?.getValue() || 'min';
-      const cellSize = minMax === 'min' ? 135 : 270;
-
-      // Рассчитываем высоту контейнера для ровно 4 ячеек
-      const fixedColumns = 4; // Фиксированное количество ячеек для расчёта высоты
-      const columnHeight = (fixedColumns * cellSize) + ((fixedColumns - 1) * spacing) + (2 * 16);
-
-      console.log('Column config:', { columns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment, minMax, columnHeight });
-
-      // Устанавливаем стили для родительского контейнера
-      wrapper.style.gap = \`\${spacing}px\`;
-      wrapper.style.overflowY = scrollable;
-      wrapper.style.setProperty('--cell-size', \`\${cellSize}px\`);
-      wrapper.style.setProperty('--column-height', \`\${columnHeight}px\`);
-      wrapper.style.justifyContent = mainAxisAlignment;
-      wrapper.style.alignItems = crossAxisAlignment;
-      wrapper.style.width = 'auto'; // Позволяем ширине подстраиваться под содержимое
-      wrapper.style.minWidth = \`\${cellSize + 32}px\`; // Учитываем padding (16px слева и справа)
-
-      // Применяем размеры к ячейкам
-      const columnElements = model.find('.mui-row-column');
-      columnElements.forEach(col => {
-        const el = col.getEl();
-        el.style.width = \`\${cellSize}px\`;
-        el.style.height = \`\${cellSize}px\`; // Гарантируем квадратную форму
-        el.style.minWidth = \`\${cellSize}px\`;
-        el.style.minHeight = \`\${cellSize}px\`;
-        el.style.aspectRatio = '1/1'; // Принудительно задаём квадратное соотношение
-      });
-
-      const currentColumns = columnElements.length;
-      console.log('Current columns:', currentColumns);
-      if (columns > currentColumns) {
-        // Ограничиваем добавление ячеек, если scrollable = false
-        const maxColumns = scrollable ? columns : Math.min(columns, fixedColumns);
-        for (let i = currentColumns; i < maxColumns; i++) {
-          columnCounter++;
-          model.append({
-            type: 'row-column',
-            tagName: 'div',
-            attributes: {
-              class: 'mui-row-column',
-              'data-column-id': \`column-\${columnCounter}\`,
-              style: \`width: \${cellSize}px; height: \${cellSize}px; min-width: \${cellSize}px; min-height: \${cellSize}px; aspect-ratio: 1/1;\`
-            },
-            draggable: false,
-            droppable: true,
-            editable: true,
-            selectable: true
-          });
-          console.log('Added column:', columnCounter);
-        }
-        if (!scrollable && columns > fixedColumns) {
-          console.log('Limiting columns to 4 as scrollable is false');
-          model.getTrait('columns').setValue(fixedColumns);
-        }
-      } else if (columns < currentColumns) {
-        const columnsToRemove = model.find('.mui-row-column').slice(columns);
-        columnsToRemove.forEach(col => col.remove());
-        console.log('Removed columns:', currentColumns - columns);
-      }
-    }
-    function addRowColumn({ component, editor }) {
-      console.log('add-row-column command triggered');
-      if (!component || component.get('type') !== 'column') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
-        return;
-      }
-      const columnsTrait = component.getTrait('columns');
-      const currentColumns = parseInt(columnsTrait.getValue() || '0');
-      const scrollable = component.getTrait('scrollable')?.getValue();
-      if (!scrollable && currentColumns >= 4) {
-        editor.Modal.open({ title: 'Warning', content: 'Cannot add more than 4 rows unless Scrollable is enabled.' });
-        return;
-      }
-      columnsTrait.setValue(currentColumns + 1);
-      console.log('Incremented columns to:', currentColumns + 1);
-      updateColumn(component);
-      editor.Modal.open({ title: 'Success', content: 'Row added successfully!' });
-    }
-    function removeRowColumn({ component, editor }) {
-      console.log('remove-row-column command triggered');
-      if (!component || component.get('type') !== 'column') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Column component.' });
-        return;
-      }
-      const columnsTrait = component.getTrait('columns');
-      const currentColumns = parseInt(columnsTrait.getValue() || '0');
-      if (currentColumns <= 1) {
-        editor.Modal.open({ title: 'Warning', content: 'At least one row is required.' });
-        return;
-      }
-      columnsTrait.setValue(currentColumns - 1);
-      console.log('Decremented columns to:', currentColumns - 1);
-      updateColumn(component);
-      editor.Modal.open({ title: 'Success', content: 'Row removed successfully!' });
-    }
-    editor.Components.addType('row-column', {
-      model: {
-        defaults: {
-          type: 'row-column',
-          tagName: 'div',
-          attributes: { class: 'mui-row-column', 'data-column-id': '' },
-          draggable: true,
-          droppable: true,
-          editable: true,
-          selectable: true
-        }
-      }
-    });
-    editor.Commands.add('add-row-column', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        addRowColumn({ component, editor });
-      }
-    });
-    editor.Commands.add('remove-row-column', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        removeRowColumn({ component, editor });
-      }
-    });
-    if (model && model.getEl()) {
-      console.log('Initial updateColumn call');
-      updateColumn(model);
-    }
-    model.on('change:columns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment change:minMax', () => {
-      console.log('Trait changed, updating column');
-      updateColumn(model);
-    });
-  `,
-    styleConfig: {
-      sectors: []
-    }
-  },
-  // Grid
-  {
-    id: 'grid',
-    type: 'grid',
-    label: 'Grid',
-    category: 'Templates',
-    content: {
-      tagName: 'div',
-      attributes: {
-        class: 'mui-grid-wrapper',
-        'data-component-id': 'grid',
-        'data-grid-width': '100%',
-        'data-grid-height': '836px' // (370 + 32) × 2 + 2 × 16
-      },
-      components: [], // Пустой массив, ячейки добавляются через скрипт
-      droppable: true,
-      editable: true,
-      selectable: true,
-      resizable: {
-        cr: true, // Правая сторона для ширины
-        bc: true, // Нижняя сторона для высоты
-        minDim: 100,
-        maxDim: 1200,
-        updateTarget: (el, rect, component) => {
-          console.log('Resizing Grid triggered for element:', el);
-          console.log('New dimensions:', rect);
-          el.style.width = `${rect.w}px`;
-          el.style.height = `${rect.h}px`;
-          console.log(
-            `Grid resized to width: ${rect.w}px, height: ${rect.h}px`
-          );
-          component.set('attributes', {
-            ...component.getAttributes(),
-            'data-grid-width': `${rect.w}px`,
-            'data-grid-height': `${rect.h}px`
-          });
-          console.log('Updated attributes:', component.getAttributes());
-          component.set('resized', true); // Отмечаем ручное изменение
-          component.trigger('change:attributes');
-        }
-      }
-    },
-    block: true,
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path fill-rule="evenodd" clip-rule="evenodd" d="M15.6 21.6H21.6V15.6H15.6V21.6ZM13.2 24H24V13.2H13.2V24ZM2.4 21.6H8.4V15.6H2.4V21.6ZM0 24H10.8V13.2H0V24ZM15.6 8.4H21.6V2.4H15.6V8.4ZM13.2 10.8H24V0H13.2V10.8ZM2.4 8.4H8.4V2.4H2.4V8.4ZM0 10.8H10.8V0H0V10.8Z" fill="white"/>
-  </svg>`,
-    traits: [
-      {
-        id: 'axis',
-        name: 'axis',
-        type: 'select',
-        label: 'Axis',
-        options: [
-          { id: 'row', name: 'Row', value: 'row' },
-          { id: 'column', name: 'Column', value: 'column' }
-        ],
-        value: 'row', // По умолчанию ряд
-        changeProp: true
-      },
-      {
-        id: 'mainAxisCount',
-        name: 'mainAxisCount',
-        type: 'number',
-        label: 'Main Axis Count',
-        min: 1,
-        max: 12,
-        value: 3, // 3 по главной оси
-        changeProp: true
-      },
-      {
-        id: 'crossAxisCount',
-        name: 'crossAxisCount',
-        type: 'number',
-        label: 'Cross Axis Count',
-        min: 1,
-        max: 12,
-        value: 2, // 2 по поперечной оси
-        changeProp: true
-      },
-      {
-        id: 'gapX',
-        name: 'gapX',
-        type: 'number',
-        label: 'Gap X',
-        min: 0,
-        max: 32,
-        value: '16px', // Значение с единицей
-        units: ['px', '%', 'auto'], // Добавлены единицы
-        changeProp: true
-      },
-      {
-        id: 'gapY',
-        name: 'gapY',
-        type: 'number',
-        label: 'Gap Y',
-        min: 0,
-        max: 32,
-        value: '32px', // Значение с единицей
-        units: ['px', '%', 'auto'], // Добавлены единицы
-        changeProp: true
-      },
-      {
-        id: 'childAspectRatio',
-        name: 'childAspectRatio',
-        type: 'number',
-        label: 'Child Aspect Ratio',
-        min: 0.1,
-        step: 0.1,
-        value: 1, // 1:1 по умолчанию
-        changeProp: true
-      },
-      {
-        id: 'minMax',
-        name: 'minMax',
-        type: 'select', // Используем select для радиокнопок
-        label: 'Size',
-        options: [
-          { id: 'min', name: 'min', value: 'min' },
-          { id: 'max', name: 'max', value: 'max' }
-        ],
-        value: 'min', // По умолчанию min
-        changeProp: true
       },
       {
         id: 'scrollable',
         name: 'scrollable',
-        type: 'checkbox',
+        type: 'switch',
         label: 'Scrollable',
         value: false,
         changeProp: true
@@ -2041,15 +2648,15 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     styles: `
     .mui-grid-wrapper {
       display: grid;
-      grid-template-columns: var(--grid-template-columns, repeat(3, 1fr));
-      grid-template-rows: var(--grid-template-rows, repeat(2, 1fr));
+      grid-template-columns: var(--grid-template-columns, repeat(3, minmax(100px, 1fr)));
+      grid-template-rows: var(--grid-template-rows, repeat(2, minmax(100px, auto)));
       row-gap: var(--gap-y, 32px);
       column-gap: var(--gap-x, 16px);
       padding: 16px;
       background-color: #3D3AB899;
       border-radius: 8px;
       min-height: 120px;
-      height: var(--grid-height, 836px);
+      height: var(--grid-height, auto);
       width: var(--grid-width, 100%);
       box-sizing: border-box;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -2059,17 +2666,15 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       z-index: 1;
     }
     .mui-grid-cell {
-      background-color: #3D3AB899;
-      color: #ffffff;
-      padding: 16px;
-      border-radius: 4px;
-      width: 100%; 
-      height: 100%;
-      aspect-ratio: var(--child-aspect-ratio, 1);
-      box-sizing: border-box;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s, box-shadow 0.2s;
-      z-index: 1;
+  background-color: #3D3AB899;
+  color: #fff;
+  padding: 16px;
+  border-radius: 4px;
+  aspect-ratio: var(--child-aspect-ratio, 1);
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+  z-index: 1;
     }
     .mui-grid-cell:hover {
       transform: translateY(-2px);
@@ -2095,184 +2700,199 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
   `,
     styleConfig: { sectors: [] },
     script: `
-  let cellCounter = 0;
-  function parseUnitValue(value) {
-    if (!value || typeof value !== 'string' || value === 'auto') {
-      return { value: value === 'auto' ? 'auto' : '0', unit: value === 'auto' ? 'auto' : 'px' };
+    let cellCounter = 0;
+    function parseUnitValue(value) {
+      if (!value || typeof value !== 'string' || value === 'auto') {
+        return { value: value === 'auto' ? 'auto' : '0', unit: value === 'auto' ? 'auto' : 'px' };
+      }
+      const match = value.match(/^(\\d*\\.?\\d+)?([a-zA-Z%]*)$/);
+      if (!match) return { value: '0', unit: 'px' };
+      const [, num, unit] = match;
+      return { value: num || '0', unit: unit || 'px' };
     }
-    const match = value.match(/^(\d*\.?\d+)?([a-zA-Z%]*)$/);
-    if (!match) return { value: '0', unit: 'px' };
-    const [, num, unit] = match;
-    return { value: num || '0', unit: unit || 'px' };
-  }
-  function validateUnitValue(trait, value, unit) {
-    if (unit === 'auto') return 'auto';
-    const min = trait.attributes.min ?? 0;
-    const max = trait.attributes.max ?? Infinity;
-    const numValue = parseFloat(value) || 0;
-    const clampedValue = Math.max(min, Math.min(max, numValue));
-    return \`\${clampedValue}\${unit}\`;
-  }
-  function updateGrid(model) {
-    console.log('updateGrid called:', model.changed);
-    const wrapper = model.getEl();
-    if (!wrapper) {
-      console.error('Wrapper element not found');
-      return;
+    function validateUnitValue(trait, value, unit) {
+      if (unit === 'auto') return 'auto';
+      const min = trait.attributes.min ?? 0;
+      const max = trait.attributes.max ?? Infinity;
+      const numValue = parseFloat(value) || 0;
+      const clampedValue = Math.max(min, Math.min(max, numValue));
+      return \`\${clampedValue}\${unit}\`;
     }
-    const axis = model.getTrait('axis')?.getValue() || 'row';
-    const mainAxisCount = parseInt(model.getTrait('mainAxisCount')?.getValue() || '3');
-    const crossAxisCount = parseInt(model.getTrait('crossAxisCount')?.getValue() || '2');
-    const gapXData = parseUnitValue(model.getTrait('gapX')?.getValue() || '16px');
-    const gapYData = parseUnitValue(model.getTrait('gapY')?.getValue() || '32px');
-    const gapX = gapXData.unit === 'auto' ? 'auto' : validateUnitValue(model.getTrait('gapX'), gapXData.value, gapXData.unit);
-    const gapY = gapYData.unit === 'auto' ? 'auto' : validateUnitValue(model.getTrait('gapY'), gapYData.value, gapYData.unit);
-    const childAspectRatio = parseFloat(model.getTrait('childAspectRatio')?.getValue() || '1');
-    const scrollable = model.getTrait('scrollable')?.getValue() || false;
-    const minMax = model.getTrait('minMax')?.getValue() || 'min';
-    const padding = 16;
+    function updateGrid(model) {
+      console.log('updateGrid called:', model.changed);
+      const wrapper = model.getEl();
+      if (!wrapper) {
+        console.error('Wrapper element not found');
+        return;
+      }
+      const axis = model.getTrait('axis')?.getValue() || 'row';
+      const mainAxisCount = parseInt(model.getTrait('mainAxisCount')?.getValue() || '3');
+      const crossAxisCount = parseInt(model.getTrait('crossAxisCount')?.getValue() || '2');
+      const gapXData = parseUnitValue(model.getTrait('gapX')?.getValue() || '16px');
+      const gapYData = parseUnitValue(model.getTrait('gapY')?.getValue() || '32px');
+      const gapX = gapXData.unit === 'auto' ? 'auto' : validateUnitValue(model.getTrait('gapX'), gapXData.value, gapXData.unit);
+      const gapY = gapYData.unit === 'auto' ? 'auto' : validateUnitValue(model.getTrait('gapY'), gapYData.value, gapYData.unit);
+      const childAspectRatio = parseFloat(model.getTrait('childAspectRatio')?.getValue() || '1');
+      const scrollable = model.getTrait('scrollable')?.getValue() || false;
+      const minMax = model.getTrait('minMax')?.getValue() || 'min';
+      const padding = 16;
 
-    // Определение размеров ячеек в зависимости от minMax
-    const cellSize = minMax === 'min' ? 100 : 300; // 100px для min, 300px для max
-    console.log('Grid config:', { axis, mainAxisCount, crossAxisCount, gapX, gapY, childAspectRatio, scrollable, minMax, cellSize, padding });
+      const cellSize = minMax === 'min' ? 100 : 300;
+      console.log('Grid config:', { axis, mainAxisCount, crossAxisCount, gapX, gapY, childAspectRatio, scrollable, minMax, cellSize, padding });
 
-    // Установка CSS-переменных
-    wrapper.style.setProperty('--gap-x', gapX);
-    wrapper.style.setProperty('--gap-y', gapY);
-    wrapper.style.setProperty('--child-aspect-ratio', childAspectRatio);
-    wrapper.style.overflow = scrollable ? 'auto' : 'visible';
-    console.log('Applied gap:', { columnGap: gapX, rowGap: gapY });
+      wrapper.style.setProperty('--gap-x', gapX);
+      wrapper.style.setProperty('--gap-y', gapY);
+      wrapper.style.setProperty('--child-aspect-ratio', childAspectRatio);
+      wrapper.style.overflow = scrollable ? 'auto' : 'visible';
+      console.log('Applied gap:', { columnGap: gapX, rowGap: gapY });
 
-    // Установка размеров ячеек
-    const cells = model.find('.mui-grid-cell');
-    cells.forEach(cell => {
-      cell.getEl().style.minHeight = \`\${cellSize}px\`;
-      cell.getEl().style.minWidth = \`\${cellSize}px\`;
-      cell.getEl().style.width = \`\${cellSize}px\`;
-      cell.getEl().style.height = \`\${cellSize}px\`;
-    });
-    console.log('Applied cell size:', { minHeight: \`\${cellSize}px\`, minWidth: \`\${cellSize}px\` });
+      let rows, columns;
+      if (axis === 'row') {
+        columns = mainAxisCount;
+        rows = crossAxisCount;
+      } else {
+        rows = mainAxisCount;
+        columns = crossAxisCount;
+      }
 
-    // Расчет строк и столбцов
-    let rows, columns;
-    if (axis === 'row') {
-      columns = mainAxisCount;
-      rows = crossAxisCount;
-    } else {
-      rows = mainAxisCount;
-      columns = crossAxisCount;
-    }
+      wrapper.style.gridTemplateColumns = \`repeat(\${columns}, minmax(\${cellSize}px, 1fr))\`;
+      wrapper.style.gridTemplateRows = \`repeat(\${rows}, minmax(\${cellSize}px, auto))\`;
+      console.log('Grid layout:', { columns, rows, gridTemplateColumns: wrapper.style.gridTemplateColumns, gridTemplateRows: wrapper.style.gridTemplateRows });
 
-    // Установка фиксированных размеров для grid-template
-    wrapper.style.gridTemplateColumns = \`repeat(\${columns}, \${cellSize}px)\`;
-    wrapper.style.gridTemplateRows = \`repeat(\${rows}, \${cellSize}px)\`;
-    console.log('Grid layout:', { columns, rows, gridTemplateColumns: wrapper.style.gridTemplateColumns, gridTemplateRows: wrapper.style.gridTemplateRows });
+      const gapXValue = gapX === 'auto' ? 16 : parseFloat(gapX) || 16;
+      const gapYValue = gapY === 'auto' ? 32 : parseFloat(gapY) || 32;
+      const calculatedWidth = columns * cellSize + (columns - 1) * gapXValue + 2 * padding;
+      const calculatedHeight = rows * cellSize + (rows - 1) * gapYValue + 2 * padding;
 
-    // Расчет размеров контейнера
-    const gapXValue = gapX === 'auto' ? 16 : parseFloat(gapX) || 16;
-    const gapYValue = gapY === 'auto' ? 32 : parseFloat(gapY) || 32;
-    const calculatedWidth = columns * cellSize + (columns - 1) * gapXValue + 2 * padding;
-    const calculatedHeight = rows * cellSize + (rows - 1) * gapYValue + 2 * padding;
-    const currentWidth = model.getAttributes()['data-grid-width'] || '100%';
-    const currentHeight = model.getAttributes()['data-grid-height'] || '836px';
+      wrapper.style.minWidth = \`\${calculatedWidth}px\`;
+      wrapper.style.minHeight = scrollable ? '0' : \`\${calculatedHeight}px\`;
 
-    // Сброс resized при изменении gapX или gapY
-    if (model.changed.gapX || model.changed.gapY || model.changed.mainAxisCount || model.changed.crossAxisCount || model.changed.minMax) {
-      model.set('resized', false);
-    }
+      const resized = model.get('resized') || false;
+      const currentWidth = model.getAttributes()['data-grid-width'] || '100%';
+      const currentHeight = model.getAttributes()['data-grid-height'] || 'auto';
 
-    // Применение размеров контейнера
-    if (!model.get('resized')) {
-      wrapper.style.width = \`\${calculatedWidth}px\`;
-      wrapper.style.height = \`\${calculatedHeight}px\`;
-      model.set('attributes', {
-        ...model.getAttributes(),
-        'data-grid-width': \`\${calculatedWidth}px\`,
-        'data-grid-height': \`\${calculatedHeight}px\`
+      const width = resized ? currentWidth : 'fit-content';
+      const height = resized ? currentHeight : (scrollable ? \`\${calculatedHeight}px\` : 'fit-content');
+
+      wrapper.style.width = width;
+      wrapper.style.height = height;
+      console.log('Applied container dimensions:', { width: wrapper.style.width, height: wrapper.style.height });
+
+      if (model.changed.gapX || model.changed.gapY || model.changed.mainAxisCount || model.changed.crossAxisCount || model.changed.minMax || model.changed.axis) {
+        model.set('resized', false);
+      }
+
+      const minDim = Math.min(calculatedWidth, calculatedHeight);
+      model.set('resizable', { ...model.get('resizable'), minDim });
+
+      const currentCells = model.find('.mui-grid-cell').length;
+      const requiredCells = mainAxisCount * crossAxisCount;
+      console.log('Current cells:', currentCells, 'Required cells:', requiredCells);
+      if (requiredCells > currentCells) {
+        for (let i = currentCells; i < requiredCells; i++) {
+          cellCounter++;
+          model.append({
+          type: 'grid-cell',
+            tagName: 'div',
+            attributes: {
+              class: 'mui-grid-cell',
+              'data-cell-id': \`cell-\${cellCounter}\`
+            },
+            components: [],
+            draggable: false,
+            droppable: true,
+            editable: true,
+            selectable: true,
+            resizable: {
+              cr: true,
+              bc: true,
+              minDim: 100,
+              maxDim: 'auto',
+              updateTarget: (el, rect, component) => {
+                el.style.height = \`\${rect.h}px\`;
+                el.style.width = \`\${rect.w}px\`;
+              }
+            }
+          });
+          console.log('Added cell:', cellCounter);
+        }
+      } else if (requiredCells < currentCells) {
+        const cellsToRemove = model.find('.mui-grid-cell').slice(requiredCells);
+        cellsToRemove.forEach(cell => cell.remove());
+        console.log('Removed cells:', currentCells - requiredCells);
+      }
+
+      const cells = model.find('.mui-grid-cell');
+      cells.forEach(cell => {
+        cell.getEl().style.minHeight = \`\${cellSize}px\`;
+        cell.getEl().style.minWidth = \`\${cellSize}px\`;
+        if (!cell.get('resizable')) {
+          cell.set('resizable', {
+            cr: true,
+            bc: true,
+            minDim: 100,
+              maxDim: 'auto',
+            updateTarget: (el, rect, component) => {
+              el.style.height = \`\${rect.h}px\`;
+              el.style.width = \`\${rect.w}px\`;
+            }
+          });
+        }
       });
-    } else {
-      wrapper.style.width = currentWidth;
-      wrapper.style.height = currentHeight;
     }
-    console.log('Applied container dimensions:', { width: wrapper.style.width, height: wrapper.style.height });
-
-    // Обновление ячеек
-    const currentCells = model.find('.mui-grid-cell').length;
-    const requiredCells = mainAxisCount * crossAxisCount;
-    console.log('Current cells:', currentCells, 'Required cells:', requiredCells);
-    if (requiredCells > currentCells) {
-      for (let i = currentCells; i < requiredCells; i++) {
-        cellCounter++;
-        model.append({
+    editor.Components.addType('grid-cell', {
+      model: {
+        defaults: {
           type: 'grid-cell',
           tagName: 'div',
-          attributes: {
-            class: 'mui-grid-cell',
-            'data-cell-id': \`cell-\${cellCounter}\`
-          },
+          attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
           components: [],
           draggable: false,
           droppable: true,
           editable: true,
-          selectable: true
-        });
-        console.log('Added cell:', cellCounter);
-        const newCell = model.find('.mui-grid-cell')[i];
-        if (newCell) {
-          newCell.getEl().style.minHeight = \`\${cellSize}px\`;
-          newCell.getEl().style.minWidth = \`\${cellSize}px\`;
-          newCell.getEl().style.width = \`\${cellSize}px\`;
-          newCell.getEl().style.height = \`\${cellSize}px\`;
+          selectable: true,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 100,
+            maxDim: 'auto',
+            updateTarget: (el, rect, component) => {
+              el.style.height = \`\${rect.h}px\`;
+              el.style.width = \`\${rect.w}px\`;
+            }
+          }
         }
       }
-    } else if (requiredCells < currentCells) {
-      const cellsToRemove = model.find('.mui-grid-cell').slice(requiredCells);
-      cellsToRemove.forEach(cell => cell.remove());
-      console.log('Removed cells:', currentCells - requiredCells);
+    });
+    if (model && model.getEl()) {
+      console.log('Grid component initialized:', model);
+      console.log('Resizable config:', model.get('resizable'));
+      updateGrid(model);
     }
-  }
-  editor.Components.addType('grid-cell', {
-    model: {
-      defaults: {
-        type: 'grid-cell',
-        tagName: 'div',
-        attributes: { class: 'mui-grid-cell', 'data-cell-id': '' },
-        components: [],
-        draggable: false,
-        droppable: true,
-        editable: true,
-        selectable: true
+    model.on('change:axis change:mainAxisCount change:crossAxisCount change:gapX change:gapY change:childAspectRatio change:minMax change:scrollable', () => {
+      console.log('Trait changed, updating grid');
+      updateGrid(model);
+    });
+    model.on('change:attributes', () => {
+      console.log('Attributes changed, updating grid dimensions');
+      const wrapper = model.getEl();
+      if (wrapper) {
+        const width = model.getAttributes()['data-grid-width'] || '100%';
+        const height = model.getAttributes()['data-grid-height'] || 'auto';
+        wrapper.style.width = width;
+        wrapper.style.height = height;
+        console.log('Updated grid dimensions:', { width, height });
       }
-    }
-  });
-  if (model && model.getEl()) {
-    console.log('Grid component initialized:', model);
-    console.log('Resizable config:', model.get('resizable'));
-    updateGrid(model);
-  }
-  model.on('change:axis change:mainAxisCount change:crossAxisCount change:gapX change:gapY change:childAspectRatio change:minMax change:scrollable', () => {
-    console.log('Trait changed, updating grid');
-    updateGrid(model);
-  });
-  model.on('change:attributes', () => {
-    console.log('Attributes changed, updating grid dimensions');
-    const wrapper = model.getEl();
-    if (wrapper) {
-      const width = model.getAttributes()['data-grid-width'] || '100%';
-      const height = model.getAttributes()['data-grid-height'] || '836px';
-      wrapper.style.width = width;
-      wrapper.style.height = height;
-      console.log('Updated grid dimensions:', { width, height });
-    }
-  });
-`
+    });
+  `
   },
+
   // Button Component
   {
     id: 'button',
     type: 'custom-button',
     label: 'Button',
-    category: 'Components',
+    category: 'Main',
     content: {
       tagName: 'button',
       content: 'Enter text',
@@ -2282,6 +2902,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       },
       components: [
         {
+          type: 'image-icon',
           tagName: 'img',
           attributes: {
             class: 'button-icon',
@@ -2289,8 +2910,20 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             style: 'display: inline-block;'
           },
           droppable: false,
-          editable: false,
-          selectable: false
+          editable: true,
+          selectable: true,
+          draggable: false
+        },
+        {
+          type: 'label-text',
+          attributes: {
+            class: 'button-label'
+          },
+          content: 'Enter text',
+          droppable: false,
+          editable: true,
+          selectable: true,
+          draggable: false
         }
       ],
       droppable: false,
@@ -2306,25 +2939,33 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           properties: [
             {
               id: 'active-border-color',
-              name: 'Active Border Color',
+              name: 'Border Color',
               property: 'border-color',
               type: 'color',
               default: '#2563eb'
             },
             {
-              id: 'gap',
-              name: 'Gap',
-              property: 'gap',
-              type: 'number',
-              default: '6px',
-              units: ['px', '%', 'auto', 'vw']
-            },
-            {
               id: 'background-color',
-              name: 'Active Color',
+              name: 'Color',
               property: 'background-color',
               type: 'color',
               default: '#4170FF'
+            },
+            {
+              id: 'gap-x',
+              name: 'Gap X',
+              property: 'gap-x',
+              type: 'number',
+              default: 10,
+              units: ['px', '%', 'auto', 'vw']
+            },
+            {
+              id: 'gap-y',
+              name: 'Gap Y',
+              property: 'gap-y',
+              type: 'number',
+              default: 10,
+              units: ['px', '%', 'auto', 'vh']
             }
           ]
         },
@@ -2396,7 +3037,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         id: 'text',
         name: 'text',
         type: 'text',
-        label: 'Header',
+        label: 'Button Text',
         changeProp: true,
         value: 'Enter text'
       },
@@ -2421,18 +3062,9 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         ]
       },
       {
-        id: 'select-icon',
-        name: 'selectIcon',
-        label: 'Select Icon',
-        type: 'select-icon',
-        changeProp: true,
-        value:
-          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0wIDUuMzMzMzRDMCAyLjM4NzgxIDIuMzg3ODEgMCA1LjMzMzM0IDBDOC4yNzg4NSAwIDEwLjY2NjcgMi4zODc4MSAxMC42NjY3IDUuMzMzMzRDMTAuNjY2NyA4LjI3ODg1IDguMjc4ODUgMTAuNjY2NyA1LjMzMzM0IDEwLjY2NjdDMi4zODc4MSAxMC42NjY3IDAgOC4yNzg4NSAwIDUuMzMzMzRaTTUuMzMzMzQgOS4zMzMzNEMzLjEyNDIgOS4zMzMzNCAxLjMzMzM0IDcuNTQyNDggMS4zMzMzNCA1LjMzMzM0QzEuMzMzMzQgMy4xMjQyIDMuMTI0MiAxLjMzMzM0IDUuMzMzMzQgMS4zMzMzNEM3LjU0MjQ4IDEuMzMzMzQgOS4zMzMzNCAzLjEyNDIgOS4zMzMzNCA1LjMzMzM0QzkuMzMzMzQgNy41NDI0OCA3LjU0MjQ4IDkuMzMzMzQgNS4zMzMzNCA5LjMzMzM0Wk0wIDI0VjEzLjMzMzRIMTAuNjY2N1YyNEgwWk0xLjMzMzM0IDIyLjY2NjZWMTE0LjY2NjZIOS4zMzMzNFYyMi42NjY2SDEuMzMzMzRaTTE0IDEwLjY2NjdMMTE4IDAgMTIgMTAuNjY2N0gyNFoyMS43MjAzIDkuMzMzMzRMMTE4IDIuNzE5NjRMMTE0LjI3OTcgOS4zMzMzNEgyMS43MjAzWk0xNy4zMzM0IDI0VjE5LjMzMzRIMTIuNjY2NlYxOEgxNy4zMzM0VjEzLjMzMzRIMTE4LjY2NjZWMThIMjMuMzMzNFYxOS4zMzM0SDE4LjY2NjZWMjRIMTI3LjMzMzRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4='
-      },
-      {
         id: 'button-position',
         name: 'buttonPosition',
-        label: 'Button Position',
+        label: 'Text Position',
         type: 'select',
         changeProp: true,
         value: 'left',
@@ -2448,6 +3080,15 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             value: 'right'
           }
         ]
+      },
+      {
+        id: 'select-icon',
+        name: 'selectIcon',
+        label: 'Select Icon',
+        type: 'select-icon',
+        changeProp: true,
+        value:
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0wIDUuMzMzMzRDMCAyLjM4NzgxIDIuMzg3ODEgMCA1LjMzMzM0IDBDOC4yNzg4NSAwIDEwLjY2NjcgMi4zODc4MSAxMC42NjY3IDUuMzMzMzRDMTAuNjY2NyA4LjI3ODg1IDguMjc4ODUgMTAuNjY2NyA1LjMzMzM0IDEwLjY2NjdDMi4zODc4MSAxMC42NjY3IDAgOC4yNzg4NSAwIDUuMzMzMzRaTTUuMzMzMzQgOS4zMzMzNEMzLjEyNDIgOS4zMzMzNCAxLjMzMzM0IDcuNTQyNDggMS4zMzMzNCA1LjMzMzM0QzEuMzMzMzQgMy4xMjQyIDMuMTI0MiAxLjMzMzM0IDUuMzMzMzQgMS4zMzMzNEM3LjU0MjQ4IDEuMzMzMzQgOS4zMzMzNCAzLjEyNDIgOS4zMzMzNCA1LjMzMzM0QzkuMzMzMzQgNy41NDI0OCA3LjU0MjQ4IDkuMzMzMzQgNS4zMzMzNCA5LjMzMzM0Wk0wIDI0VjEzLjMzMzRIMTAuNjY2N1YyNEgwWk0xLjMzMzM0IDIyLjY2NjZWMTE0LjY2NjZIOS4zMzMzNFYyMi42NjY2SDEuMzMzMzRaTTE0IDEwLjY2NjdMMTE4IDAgMTIgMTAuNjY2N0gyNFoyMS43MjAzIDkuMzMzMzRMMTE4IDIuNzE5NjRMMTE0LjI3OTcgOS4zMzMzNEgyMS43MjAzWk0xNy4zMzM0IDI0VjE5LjMzMzRIMTIuNjY2NlYxOEgxNy4zMzM0VjEzLjMzMzRIMTE4LjY2NjZWMThIMjMuMzMzNFYxOS4zMzM0SDE4LjY2NjZWMjRIMTI3LjMzMzRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4='
       }
     ],
     styles: `
@@ -2482,531 +3123,104 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     }
   `,
     script: `
-    function updateButton(model) {
-      console.log('updateButton called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or button element');
-        return;
-      }
-      const buttonEl = model.getEl();
-      const traits = model.getTraits();
-      try {
-        // Обновление текста кнопки
-        const textTrait = traits.find(t => t.getName() === 'text');
-        if (textTrait) {
-          const textNode = Array.from(buttonEl.childNodes).find(node => node.nodeType === Node.TEXT_NODE);
-          if (textNode) {
-            textNode.textContent = textTrait.getValue() || 'Enter text';
-          } else {
-            buttonEl.appendChild(document.createTextNode(textTrait.getValue() || 'Enter text'));
-          }
-          console.log('Text updated:', textTrait.getValue());
-        }
-        // Обновление иконки
-        const iconEl = buttonEl.querySelector('.button-icon');
-        const selectIconTrait = traits.find(t => t.getName() === 'selectIcon');
-        if (iconEl && selectIconTrait) {
-          const iconSrc = selectIconTrait.getValue();
-          console.log('Icon trait value:', iconSrc);
-          if (iconSrc && typeof iconSrc === 'string' && iconSrc.startsWith('data:image')) {
-            iconEl.src = iconSrc;
-            iconEl.style.setProperty('--icon-display', 'inline-block');
-            console.log('Icon updated, src:', iconSrc);
-          } else {
-            iconEl.style.setProperty('--icon-display', 'none');
-            console.log('Icon hidden: invalid or empty src');
-          }
-        } else {
-          console.warn('Icon element or selectIcon trait not found');
-        }
-        // Обновление позиции иконки
-        const positionTrait = traits.find(t => t.getName() === 'buttonPosition');
-        if (iconEl && positionTrait) {
-          const position = positionTrait.getValue() || 'left';
-          iconEl.style.setProperty('--icon-order', position === 'left' ? '0' : '1');
-          console.log('Icon position updated:', position);
-        }
-        // Обновление стилей
-        const styles = model.getStyle() || {};
-        const defaultStyles = {
-          'border-color': '#2563eb',
-          'background-color': '#4170FF',
-          'color': '#FFFFFF',
-          'font-size': '16px',
-          'gap': '10px',
-          'flex-direction': 'row'
-        };
-        Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-          const value = styles[prop] || fallback;
-          buttonEl.style.setProperty('--' + prop, value);
-        });
-        // Обновление flex-direction из трейта axis
-        const axisTrait = traits.find(t => t.getName() === 'axis');
-        if (axisTrait) {
-          buttonEl.style.setProperty('--flex-direction', axisTrait.getValue() || 'row');
-          console.log('Axis updated:', axisTrait.getValue());
-        }
-      } catch (e) {
-        console.error('Error updating button:', e);
-      }
+  function updateButton(model) {
+    console.log('updateButton called:', model.changed);
+    if (!model || !model.getEl()) {
+      console.error('No model or button element');
+      return;
     }
+    const buttonEl = model.getEl();
+    const traits = model.getTraits();
 
-    if (model && model.getEl()) {
-      updateButton(model);
+    try {
+      // === СИНХРОНИЗАЦИЯ ТЕКСТА (вложенный label-text) ===
+      const labelEl = buttonEl.querySelector('.button-label, .label-text');
+      if (labelEl) {
+        const labelTrait = traits.find(t => t.getName() === 'text');
+        if (labelTrait) {
+          // если у вложенного label-text есть своё значение — оно приоритетнее
+          const childLabel = model.findType && model.findType('label-text')?.[0];
+          const childText = childLabel?.getTrait('text')?.getValue();
+
+          const finalLabel = childText || labelTrait.getValue() || 'Enter text';
+          labelEl.textContent = finalLabel;
+
+          // синхронизируем обратно
+          if (childLabel && childText !== labelTrait.getValue()) {
+            labelTrait.setValue(childText);
+          }
+
+          console.log('Label synced:', finalLabel);
+        }
+      }
+
+      // === СИНХРОНИЗАЦИЯ ИКОНКИ ===
+      const iconEl = buttonEl.querySelector('.button-icon');
+      const selectIconTrait = traits.find(t => t.getName() === 'selectIcon');
+      if (iconEl && selectIconTrait) {
+        const iconSrc = selectIconTrait.getValue();
+        if (iconSrc && typeof iconSrc === 'string' && iconSrc.startsWith('data:image')) {
+          iconEl.src = iconSrc;
+          iconEl.style.setProperty('--icon-display', 'inline-block');
+        } else {
+          iconEl.style.setProperty('--icon-display', 'none');
+        }
+      }
+
+      // === ПОЗИЦИЯ ИКОНКИ ===
+      const positionTrait = traits.find(t => t.getName() === 'buttonPosition');
+      if (iconEl && positionTrait) {
+        const position = positionTrait.getValue() || 'left';
+        iconEl.style.setProperty('--icon-order', position === 'left' ? '0' : '1');
+      }
+
+      // === СТИЛИ ===
+      const styles = model.getStyle() || {};
+      if (!styles['gap-x']) {
+        buttonEl.style.setProperty('--gap-x', '10px'); // дефолт
+      } else {
+        buttonEl.style.setProperty('--gap-x', styles['gap-x']);
+      }
+      if (!styles['gap-y']) {
+        buttonEl.style.setProperty('--gap-y', '10px'); // дефолт
+      } else {
+        buttonEl.style.setProperty('--gap-y', styles['gap-y']);
+      }
+      const defaultStyles = {
+        'border-color': '#2563eb',
+        'background-color': '#4170FF',
+        'color': '#FFFFFF',
+        'font-size': '16px',
+        'flex-direction': 'row'
+      };
+      Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+        const value = styles[prop] || fallback;
+        buttonEl.style.setProperty('--' + prop, value);
+      });
+
+      // === FLEX-DIRECTION из трейта axis ===
+      const axisTrait = traits.find(t => t.getName() === 'axis');
+      if (axisTrait) {
+        buttonEl.style.setProperty('--flex-direction', axisTrait.getValue() || 'column');
+      }
+
+    } catch (e) {
+      console.error('Error updating button:', e);
     }
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateButton(model);
-    });
-    model.on('change:style', () => {
-      console.log('Style changed');
-      updateButton(model);
-    });
-    model.on('change:traits', () => {
-      console.log('Traits changed');
-      updateButton(model);
-    });
-    model.on('load', () => {
-      console.log('Model loaded');
-      updateButton(model);
-    });
-  `,
+  }
+
+  if (model && model.getEl()) {
+    updateButton(model);
+  }
+
+  // слушатели
+  model.on('change change:style change:traits load', () => updateButton(model));
+`,
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
 </svg>`
   },
-  //Choice Chips
-  // {
-  //   id: 'choice-chips',
-  //   type: 'custom-choice-chips',
-  //   label: 'Choice Chips',
-  //   category: 'Components',
-  //   content: {
-  //     tagName: 'div',
-  //     components: [
-  //       {
-  //         tagName: 'button',
-  //         content: 'Option 1',
-  //         attributes: {
-  //           class: 'choice-chip active',
-  //           'data-component-id': 'choice-chip-1',
-  //           'data-choice-id': 'option1'
-  //         },
-  //         droppable: false,
-  //         editable: true,
-  //         selectable: true
-  //       },
-  //       {
-  //         tagName: 'button',
-  //         content: 'Option 2',
-  //         attributes: {
-  //           class: 'choice-chip',
-  //           'data-component-id': 'choice-chip-2',
-  //           'data-choice-id': 'option2'
-  //         },
-  //         droppable: false,
-  //         editable: true,
-  //         selectable: true
-  //       }
-  //     ],
-  //     attributes: {
-  //       class: 'choice-chips-container',
-  //       'data-component-id': 'choice-chips'
-  //     },
-  //     droppable: false,
-  //     editable: true,
-  //     selectable: true
-  //   },
-  //   styleConfig: {
-  //     sectors: [
-  //       {
-  //         id: 'chip-style',
-  //         name: 'Style',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'inactive-background-color',
-  //             name: 'Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: 'transparent',
-  //             selector: '.choice-chip:not(.active)'
-  //           },
-  //           {
-  //             id: 'inactive-border-color',
-  //             name: 'Border Color',
-  //             property: 'border-color',
-  //             type: 'color',
-  //             default: '#1B54FE',
-  //             selector: '.choice-chip:not(.active)'
-  //           },
-  //           {
-  //             id: 'inactive-border-width',
-  //             name: 'Border Width',
-  //             property: 'border-width',
-  //             type: 'number',
-  //             default: 1,
-  //             units: ['px'],
-  //             selector: '.choice-chip:not(.active)'
-  //           },
-  //           {
-  //             id: 'inactive-border-style',
-  //             name: 'Border Type',
-  //             property: 'border-style',
-  //             type: 'select',
-  //             default: 'solid',
-  //             options: [
-  //               { value: 'solid', label: 'Solid' },
-  //               { value: 'dashed', label: 'Dashed' },
-  //               { value: 'dotted', label: 'Dotted' },
-  //               { value: 'none', label: 'None' }
-  //             ],
-  //             selector: '.choice-chip:not(.active)'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'chip-active-style',
-  //         name: 'Style for Active',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'active-background-color',
-  //             name: 'Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: '#4170FF',
-  //             selector: '.choice-chip.active'
-  //           },
-  //           {
-  //             id: 'active-border-color',
-  //             name: 'Border Color',
-  //             property: 'border-color',
-  //             type: 'color',
-  //             default: '#1B54FE',
-  //             selector: '.choice-chip.active'
-  //           },
-  //           {
-  //             id: 'active-border-width',
-  //             name: 'Border Width',
-  //             property: 'border-width',
-  //             type: 'number',
-  //             default: 1,
-  //             units: ['px'],
-  //             selector: '.choice-chip.active'
-  //           },
-  //           {
-  //             id: 'active-border-style',
-  //             name: 'Border Type',
-  //             property: 'border-style',
-  //             type: 'select',
-  //             default: 'solid',
-  //             options: [
-  //               { value: 'solid', label: 'Solid' },
-  //               { value: 'dashed', label: 'Dashed' },
-  //               { value: 'dotted', label: 'Dotted' },
-  //               { value: 'none', label: 'None' }
-  //             ],
-  //             selector: '.choice-chip.active'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'chip-dimension',
-  //         name: 'Dimension',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'chip-width',
-  //             name: 'Width',
-  //             property: 'width',
-  //             type: 'number',
-  //             default: 162,
-  //             units: ['px', '%', 'auto', 'vw'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-height',
-  //             name: 'Height',
-  //             property: 'height',
-  //             type: 'number',
-  //             default: 60,
-  //             units: ['px', '%', 'auto', 'vh'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-min-width',
-  //             name: 'Min-Width',
-  //             property: 'min-width',
-  //             type: 'number',
-  //             default: 100,
-  //             units: ['px', '%', 'vw'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-min-height',
-  //             name: 'Min-Height',
-  //             property: 'min-height',
-  //             type: 'number',
-  //             default: 36,
-  //             units: ['px', '%', 'vh'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-max-width',
-  //             name: 'Max-Width',
-  //             property: 'max-width',
-  //             type: 'number',
-  //             default: 'none',
-  //             units: ['px', '%', 'vw', 'none'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'chip-max-height',
-  //             name: 'Max-Height',
-  //             property: 'max-height',
-  //             type: 'number',
-  //             default: 'none',
-  //             units: ['px', '%', 'vh', 'none'],
-  //             selector: '.choice-chip'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'chip-text',
-  //         name: 'Text',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'font-size',
-  //             name: 'Font Size',
-  //             property: 'font-size',
-  //             type: 'number',
-  //             default: 20,
-  //             units: ['px', '%', 'vw'],
-  //             selector: '.choice-chip'
-  //           },
-  //           {
-  //             id: 'text-color',
-  //             name: 'Color',
-  //             property: 'color',
-  //             type: 'color',
-  //             default: '#1B54FE',
-  //             selector: '.choice-chip'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   },
-  //   traits: [
-  //     {
-  //       id: 'options',
-  //       name: 'options',
-  //       type: 'list',
-  //       label: 'Options',
-  //       changeProp: true,
-  //       value: JSON.stringify([
-  //         { value: 'option1', label: 'Option 1' },
-  //         { value: 'option2', label: 'Option 2' }
-  //       ])
-  //     }
-  //   ],
-  //   styles: `
-  //   .choice-chips-container {
-  //     display: flex;
-  //     flex-direction: column;
-  //     gap: 8px;
-  //     align-items:1 center;
-  //     width: fit-content;
-  //     height: auto;
-  //     min-height: unset;
-  //     overflow: visible;
-  //     background-color: transparent !important;
-  //     border:none !important;
-  //   }
-  //   .choice-chip {
-  //     padding: 8px 16px;
-  //     border-radius: 20px;
-  //     display: inline-flex;
-  //     justify-content: center;
-  //     align-items: center;
-  //     cursor: pointer;
-  //     transition: all 0.2s ease;
-  //     font-size: 20px;
-  //     width: 162px;
-  //     min-width: 100px;
-  //     min-height: 36px;
-  //     height: 60px;
-  //   }
-  //   .choice-chip:not(.active) {
-  //     background-color: transparent;
-  //     border: 1px solid #1B54FE;
-  //     color: #1B54FE;
-  //   }
-  //   .choice-chip.active {
-  //     background-color: #4170FF;
-  //     border: 1px solid #1B54FE;
-  //     color: #1B54FE;
-  //   }
-  //   .choice-chip:hover {
-  //     filter: brightness(1.2);
-  //   }
-  // `,
-  //   script: `
-  //   function updateChoiceChips(model) {
-  //     console.log('updateChoiceChips called:', model.changed);
-  //     const container = model.getEl();
-  //     if (!container) {
-  //       console.error('No container element');
-  //       return;
-  //     }
-
-  //     // Get options from traits
-  //     const traits = model.getTraits();
-  //     const optionsTrait = traits.find(t => t.getName() === 'options');
-  //     let options = [
-  //               { value: 'option1', label: 'Option 1' },
-  //         { value: 'option2', label: 'Option 2' }
-  //     ];
-  //     try {
-  //       options = optionsTrait?.getValue() ? JSON.parse(optionsTrait.getValue()) : [          { value: 'option1', label: 'Option 1' },
-  //         { value: 'option2', label: 'Option 2' }];
-  //       console.log('Options parsed:', options);
-  //     } catch (e) {
-  //       console.error('Invalid JSON in options trait:', e);
-  //       return;
-  //     }
-
-  //     // Get current chips
-  //     const chips = container.querySelectorAll('.choice-chip');
-  //     const currentOptions = Array.from(chips).map(chip => ({
-  //       value: chip.getAttribute('data-choice-id'),
-  //       label: chip.textContent
-  //     }));
-
-  //     // Update chips if options changed
-  //     if (JSON.stringify(options) !== JSON.stringify(currentOptions)) {
-  //       console.log('Options changed, updating chips');
-  //       while (container.firstChild) {
-  //         container.removeChild(container.firstChild);
-  //       }
-  //       options.forEach((opt, index) => {
-  //         const chip = document.createElement('button');
-  //         chip.setAttribute('class', index === 0 ? 'choice-chip active' : 'choice-chip');
-  //         chip.setAttribute('data-component-id', 'choice-chip-' + (index + 1));
-  //         chip.setAttribute('data-choice-id', opt.value);
-  //         chip.textContent = opt.label;
-  //         container.appendChild(chip);
-  //       });
-  //     }
-
-  //     // Apply styles to chips
-  //     const chipsUpdated = container.querySelectorAll('.choice-chip');
-  //     const defaultStyles = {
-  //       'height': '60px',
-  //       'width': '162px',
-  //       'min-width': '100px',
-  //       'min-height': '36px',
-  //       'max-width': 'none',
-  //       'max-height': 'none',
-  //       'font-size': '20px',
-  //       'text-color': '#1B54FE'
-  //     };
-  //     const defaultActiveStyles = {
-  //       'active-background-color': '#4170FF',
-  //       'active-border-width': '1px',
-  //       'active-border-style': 'solid',
-  //       'active-border-color': '#1B54FE',
-  //       'text-color': '#1B54FE'
-  //     };
-  //     const defaultInactiveStyles = {
-  //       'inactive-background-color': 'transparent',
-  //       'inactive-border-width': '1px',
-  //       'inactive-border-style': 'solid',
-  //       'inactive-border-color': '#1B54FE',
-  //       'text-color': '#1B54FE'
-  //     };
-
-  //     chipsUpdated.forEach(chip => {
-  //       const styles = model.getStyle() || {};
-  //       // Apply common styles
-  //       Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-  //         chip.style.setProperty(prop === 'text-color' ? 'color' : prop, styles[prop] || fallback);
-  //       });
-
-  //       // Apply state-specific styles
-  //       if (chip.classList.contains('active')) {
-  //         chip.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['active-background-color']);
-  //         chip.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['active-border-color']);
-  //         chip.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['active-border-width']);
-  //         chip.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['active-border-style']);
-  //         chip.style.setProperty('color', styles['text-color'] || defaultActiveStyles['text-color']);
-  //       } else {
-  //         chip.style.setProperty('background-color', styles['inactive-background-color'] || defaultInactiveStyles['inactive-background-color']);
-  //         chip.style.setProperty('border-color', styles['inactive-border-color'] || defaultInactiveStyles['inactive-border-color']);
-  //         chip.style.setProperty('border-width', styles['inactive-border-width'] || defaultInactiveStyles['inactive-border-width']);
-  //         chip.style.setProperty('border-style', styles['inactive-border-style'] || defaultInactiveStyles['inactive-border-style']);
-  //         chip.style.setProperty('color', styles['text-color'] || defaultInactiveStyles['text-color']);
-  //       }
-
-  //       // Remove existing click handlers to prevent duplicates
-  //       if (chip._clickHandler) {
-  //         chip.removeEventListener('click', chip._clickHandler);
-  //       }
-
-  //       // Add click handler
-  //       chip._clickHandler = () => {
-  //         chipsUpdated.forEach(c => c.classList.remove('active'));
-  //         chip.classList.add('active');
-  //         chipsUpdated.forEach(c => {
-  //           if (c.classList.contains('active')) {
-  //             c.style.setProperty('background-color', styles['active-background-color'] || defaultActiveStyles['active-background-color']);
-  //             c.style.setProperty('border-color', styles['active-border-color'] || defaultActiveStyles['active-border-color']);
-  //             c.style.setProperty('border-width', styles['active-border-width'] || defaultActiveStyles['active-border-width']);
-  //             c.style.setProperty('border-style', styles['active-border-style'] || defaultActiveStyles['active-border-style']);
-  //             c.style.setProperty('color', styles['text-color'] || defaultActiveStyles['text-color']);
-  //           } else {
-  //             c.style.setProperty('background-color', styles['inactive-background-color'] || defaultInactiveStyles['inactive-background-color']);
-  //             c.style.setProperty('border-color', styles['inactive-border-color'] || defaultInactiveStyles['inactive-border-color']);
-  //             c.style.setProperty('border-width', styles['inactive-border-width'] || defaultInactiveStyles['inactive-border-width']);
-  //             c.style.setProperty('border-style', styles['inactive-border-style'] || defaultInactiveStyles['inactive-border-style']);
-  //             c.style.setProperty('color', styles['text-color'] || defaultInactiveStyles['text-color']);
-  //           }
-  //         });
-  //       };
-  //       chip.addEventListener('click', chip._clickHandler);
-  //     });
-
-  //     // Ensure container styles
-  //     container.style.setProperty('display', 'flex');
-  //     container.style.setProperty('flex-direction', 'column');
-  //     container.style.setProperty('gap', '8px');
-  //     container.style.setProperty('align-items', 'center');
-  //     container.style.setProperty('width', 'fit-content');
-  //     container.style.setProperty('height', 'auto');
-  //     container.style.setProperty('min-height', 'unset');
-  //     container.style.setProperty('overflow', 'visible');
-  //     container.style.setProperty('background-color', 'transparent');
-  //   }
-
-  //   // Initialize component
-  //   if (model && model.getEl()) {
-  //     console.log('Initializing choice-chips');
-  //     updateChoiceChips(model);
-  //   }
-
-  //   // Listen for changes
-  //   model.on('change change:style', () => {
-  //     console.log('Model or style changed');
-  //     updateChoiceChips(model);
-  //   });
-  // `,
-  //   block: true,
-  //   icon: `<svg width="28" height="16" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-  //   <path d="M6.37921 1.5C11.4322 1.81232 16.4972 1.5 21.5524 1.5C24.0047 1.5 25.7457 4.48417 25.9072 6.27099C26.0686 8.0578 26.451 13.1265 22.5926 13.9136C18.7342 14.7006 8.58808 14.5715 6.60803 14.2426C4.62798 13.9136 2 13.1884 2 8.0578C2 2.92717 4.41064 1.66072 4.84328 1.66072" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-  // </svg>`
-  // },
   {
     id: 'choice-chips',
     type: 'custom-choice-chips',
@@ -3075,10 +3289,30 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ],
               selector: '.choice-chip:not(.active)'
             }
@@ -3121,10 +3355,30 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ],
               selector: '.choice-chip.active'
             }
@@ -4193,19 +4447,19 @@ model.on('style:property:change', () => {
 `
   },
   {
-    id: '9',
+    id: 'custom-link',
     type: 'mui-link',
     label: 'Link',
-    category: 'Basic',
+    category: 'Main',
     content: {
       tagName: 'a',
       attributes: {
         href: '#',
         class: 'mui-link',
-        'data-component-id': '9',
+        'data-component-id': 'custom-link',
         target: '_self'
       },
-      content: 'Link',
+      content: 'Link', // Этот текст должен отображаться
       droppable: false,
       editable: true,
       selectable: true
@@ -4304,46 +4558,61 @@ model.on('style:property:change', () => {
       ]
     },
     script: `
-    function updateLink(model) {
-      console.log('updateLink called:', model.changed);
-      const link = model.getEl();
-      if (!link) {
-        console.error('Link element not found');
-        return;
-      }
-      try {
-        const href = model.getTrait('href')?.getValue() || '#';
-        const text = model.getTrait('text')?.getValue() || 'Link';
-        const target = model.getTrait('target')?.getValue() || '_self';
-        link.setAttribute('href', href);
-        link.textContent = text;
-        link.setAttribute('target', target);
-        // Обновление стилей из styleConfig
-        const styles = model.getStyle() || {};
-        const defaultStyles = {
-          'font-size': '16px',
-          'color': '#4170FF'
-        };
-        link.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
-        link.style.setProperty('--color', styles['color'] || defaultStyles['color']);
-        console.log('Updated link:', { href, text, target });
-      } catch (error) {
-        console.error('Error updating link:', error);
-      }
-    }
+function updateLink(model) {
+  const link = model.getEl();
+  if (!link) {
+    console.warn('Link element not found yet');
+    return;
+  }
 
-    if (model && model.getEl()) {
-      console.log('Initial updateLink call');
-      updateLink(model);
-    }
+  try {
+    // Получаем значения traits с дефолтами
+    const href = model.getTrait('href')?.getValue() || '#';
+    const text = model.getTrait('text')?.getValue() || 'Link';
+    const target = model.getTrait('target')?.getValue() || '_self';
 
-    model.on('change:href change:text change:target change:styles', () => {
-      console.log('Trait or styles changed, updating link');
-      updateLink(model);
-    });
-  `
+    // Устанавливаем атрибуты и текст
+    link.setAttribute('href', href);
+    link.textContent = 'Link'; // Это перезаписывает content из конфигурации
+    link.setAttribute('target', target);
+
+    // Обновляем стили из styleConfig с дефолтами
+    const styles = model.getStyle() || {};
+    const defaultStyles = {
+      'font-size': '16px',
+      'color': '#4170FF'
+    };
+    link.style.setProperty('--font-size', styles['font-size'] || defaultStyles['font-size']);
+    link.style.setProperty('--color', styles['color'] || defaultStyles['color']);
+
+    console.log('Updated link:', { href, text, target });
+  } catch (error) {
+    console.error('Error updating link:', error);
+  }
+}
+
+// Ждем полной инициализации компонента
+model.on('loaded', () => {
+  console.log('Component loaded, updating link');
+  updateLink(model);
+});
+
+// Слушаем изменения traits и стилей
+model.on('change:attributes:href change:attributes:text change:attributes:target change:style', () => {
+  console.log('Attributes or styles changed, updating link');
+  updateLink(model);
+});
+
+// Обновление при рендере элемента на канвасе
+model.on('render', () => {
+  console.log('Render event fired, updating link');
+  setTimeout(() => updateLink(model), 10); // Небольшая задержка для гарантии рендера
+});
+
+// Инициализация при создании
+setTimeout(() => updateLink(model), 0);
+`
   },
-  // Download Component
   {
     id: '10',
     type: 'mui-download',
@@ -5806,21 +6075,31 @@ initializeViewDocument(model);
     id: 'chart',
     type: 'chart',
     label: 'Chart',
-    category: 'Data Visualization',
+    category: 'Main',
     content: {
       tagName: 'canvas',
       attributes: {
-        class: 'chart-canvas w-full h-[300px]',
-        'data-component-id': 'chart'
+        class: 'chart-canvas w-full h-[auto]',
+        'data-component-id': 'chart',
+        'data-chart-width': '100%',
+        'data-chart-height': 'auto'
       },
       droppable: false,
       editable: true,
-      selectable: true
+      selectable: true,
+      resizable: {
+        cr: true,
+        bc: true,
+        minDim: 200,
+        maxDim: 1200,
+        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+          el.style.maxWidth = `${rect.w}px`;
+          el.style.maxHeight = `${rect.h}px`;
+        }
+      }
     },
     block: true,
-    icon: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M6.76 19.24L11.56 10.6L16.36 15.4L23.08 3.88M1 1V25H25" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`,
+    icon: '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.76 19.24L11.56 10.6L16.36 15.4L23.08 3.88M1 1V25H25" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     traits: [
       {
         id: 'chart-type',
@@ -5851,28 +6130,8 @@ initializeViewDocument(model);
         label: 'Chart Data',
         type: 'json',
         changeProp: true,
-        value: JSON.stringify([
-          {
-            id: crypto.randomUUID(),
-            name: 'Layer 1',
-            color: '#4170FF1A',
-            points: [
-              { label: 'Jan', value: 40, color: '#4170FF1A' },
-              { label: 'Feb', value: 30, color: '#4170FF1A' },
-              { label: 'Mar', value: 50, color: '#4170FF1A' }
-            ]
-          },
-          {
-            id: crypto.randomUUID(),
-            name: 'Layer 2',
-            color: '#4170FF1A',
-            points: [
-              { label: 'Jan', value: 20, color: '#4170FF1A' },
-              { label: 'Feb', value: 25, color: '#4170FF1A' },
-              { label: 'Mar', value: 15, color: '#4170FF1A' }
-            ]
-          }
-        ])
+        value:
+          '[{"id":"layer-1","name":"Layer 1","color":"#4170FF1A","points":[{"label":"Jan","value":40,"color":"#4170FF1A"},{"label":"Feb","value":30,"color":"#4170FF1A"},{"label":"Mar","value":50,"color":"#4170FF1A"}]},{"id":"layer-2","name":"Layer 2","color":"#FF6B6B1A","points":[{"label":"Jan","value":20,"color":"#FF6B6B1A"},{"label":"Feb","value":25,"color":"#FF6B6B1A"},{"label":"Mar","value":15,"color":"#FF6B6B1A"}]}]'
       },
       {
         id: 'add-layer',
@@ -5905,15 +6164,35 @@ initializeViewDocument(model);
     ],
     styles: `
     .chart-canvas {
-      background-color: #2d3748;
+      background-color: #10161C80;
       border: 1px solid #4a5568;
-      border-radius: 4px;
+      border-radius: 8px;
       padding: 16px;
       box-sizing: border-box;
       max-width: 100vw;
-      max-height: calc(100vh - 32px);
+      min-height: 'auto';
+      max-height: fit-content;
       width: 100%;
-      height: 300px;
+      height: auto;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+    .gjs-resizer {
+      background-color: #FF2D55 !important;
+      border: 2px solid #FFD700 !important;
+      z-index: 1000 !important;
+      width: 16px !important;
+      height: 16px !important;
+      cursor: move !important;
+      opacity: 1 !important;
+      display: block !important;
+    }
+    @media (max-width: 600px) {
+      .chart-canvas {
+        padding: 12px;
+        height: 250px;
+      }
     }
   `,
     styleConfig: {
@@ -5928,7 +6207,7 @@ initializeViewDocument(model);
               name: 'Background Color',
               property: 'background-color',
               type: 'color',
-              default: '#2d3748'
+              default: '#10161C80'
             }
           ]
         },
@@ -6012,301 +6291,368 @@ initializeViewDocument(model);
       ]
     },
     script: `
-if (typeof Chart === 'undefined') {
-  const script = document.createElement('script');
-  script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
-  script.onload = () => {
-    if (model && model.getEl() && typeof editor !== 'undefined') {
-      updateChart.call(model.getEl(), model);
-    }
-  };
-  script.onerror = () => console.error('Failed to load Chart.js');
-  document.head.appendChild(script);
-} else {
-  if (model && model.getEl() && typeof editor !== 'undefined') {
-    updateChart.call(model.getEl(), model);
-  }
-}
-
-// Add layer command
-editor.Commands.add('add-layer', {
-  run: (editor, sender, options = {}) => {
-    const component = options.component || editor.getSelected();
-    if (!component) {
-      editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-      return;
-    }
-    const chartDataTrait = component.getTrait('chart-data');
-    let chartData = [];
-    try {
-      chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-    } catch (e) {
-      console.error('Invalid JSON in chart-data:', e);
-      editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-      return;
-    }
-    if (chartData.length >= 5) {
-      editor.Modal.open({ title: 'Error', content: 'Maximum 5 layers allowed.' });
-      return;
-    }
-    chartData.push({
-      id: crypto.randomUUID(),
-      name: \`Layer \${chartData.length + 1}\`,
-      color: '#4170FF1A',
-      points: [{ label: 'Point 1', value: 10, color: '#4170FF1A' }]
-    });
-    chartDataTrait.setValue(JSON.stringify(chartData));
-    updateChart.call(component.getEl(), component);
-    editor.Modal.open({ title: 'Success', content: 'Layer added successfully!' });
-  }
-});
-
-// Remove layer command
-editor.Commands.add('remove-layer', {
-  run: (editor, sender, options = {}) => {
-    const component = options.component || editor.getSelected();
-    if (!component) {
-      editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-      return;
-    }
-    const chartDataTrait = component.getTrait('chart-data');
-    let chartData = [];
-    try {
-      chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-    } catch (e) {
-      console.error('Invalid JSON in chart-data:', e);
-      editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-      return;
-    }
-    if (chartData.length <= 1) {
-      editor.Modal.open({ title: 'Error', content: 'At least one layer must remain.' });
-      return;
-    }
-    const { layerIndex } = options;
-    if (typeof layerIndex === 'number' && layerIndex >= 0 && layerIndex < chartData.length) {
-      chartData.splice(layerIndex, 1);
-    } else {
-      chartData.pop();
-    }
-    chartDataTrait.setValue(JSON.stringify(chartData));
-    updateChart.call(component.getEl(), component);
-    editor.Modal.open({ title: 'Success', content: \`Layer \${typeof layerIndex === 'number' ? layerIndex + 1 : 'last'} removed successfully!\` });
-  }
-});
-
-// Add point command
-editor.Commands.add('add-point', {
-  run: (editor, sender, options = {}) => {
-    const component = options.component || editor.getSelected();
-    if (!component) {
-      editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-      return;
-    }
-    const chartDataTrait = component.getTrait('chart-data');
-    let chartData = [];
-    try {
-      chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-    } catch (e) {
-      console.error('Invalid JSON in chart-data:', e);
-      editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-      return;
-    }
-    const { layerIndex } = options;
-    if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
-      editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
-      return;
-    }
-    if (chartData[layerIndex].points.length >= 10) {
-      editor.Modal.open({ title: 'Error', content: 'Maximum 10 points per layer allowed.' });
-      return;
-    }
-    chartData[layerIndex].points.push({
-      label: \`Point \${chartData[layerIndex].points.length + 1}\`,
-      value: 10,
-      color: chartData[layerIndex].color || '#ffffff'
-    });
-    chartDataTrait.setValue(JSON.stringify(chartData));
-    updateChart.call(component.getEl(), component);
-    editor.Modal.open({ title: 'Success', content: 'Point added successfully!' });
-  }
-});
-
-// Remove point command
-editor.Commands.add('remove-point', {
-  run: (editor, sender, options = {}) => {
-    const component = options.component || editor.getSelected();
-    if (!component) {
-      editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-      return;
-    }
-    const chartDataTrait = component.getTrait('chart-data');
-    let chartData = [];
-    try {
-      chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-    } catch (e) {
-      console.error('Invalid JSON in chart-data:', e);
-      editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-      return;
-    }
-    const { layerIndex, pointIndex } = options;
-    if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
-      editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
-      return;
-    }
-    if (chartData[layerIndex].points.length <= 1) {
-      editor.Modal.open({ title: 'Error', content: 'At least one point must remain in a layer.' });
-      return;
-    }
-    if (typeof pointIndex === 'number' && pointIndex >= 0 && pointIndex < chartData[layerIndex].points.length) {
-      chartData[layerIndex].points.splice(pointIndex, 1);
-    } else {
-      chartData[layerIndex].points.pop();
-    }
-    chartDataTrait.setValue(JSON.stringify(chartData));
-    updateChart.call(component.getEl(), component);
-    editor.Modal.open({ title: 'Success', content: \`Point \${typeof pointIndex === 'number' ? pointIndex + 1 : 'last'} removed successfully!\` });
-  }
-});
-
-function updateChart(model) {
-  const canvas = this;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    console.warn('Canvas context not available');
-    return;
-  }
-
-  const attributes = model.getAttributes();
-  const styles = getComputedStyle(canvas);
-  const traits = model.getTraits();
-
-  const chartType = attributes['data-chart-type'] || 'line';
-  const title = attributes['data-title'] || 'My Chart';
-
-  const chartDataTrait = traits.find(t => t.getName() === 'chart-data');
-  let chartData = [];
-  try {
-    chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  } catch (e) {
-    console.error('Invalid JSON in chart-data:', e);
-    chartData = [
-      {
-        id: crypto.randomUUID(),
-        name: 'Layer 1',
-        color: '#4170FF1A',
-        points: [
-          { label: 'Jan', value: 40, color: '#4170FF1A' },
-          { label: 'Feb', value: 30, color: '#4170FF1A' },
-          { label: 'Mar', value: 50, color: '#4170FF1A' }
-        ]
-      }
+    // Load Chart.js with fallback
+    const loadScripts = [
+      { src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js', global: 'Chart', fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js' }
     ];
-  }
 
-  if (chartData.length > 5) {
-    chartData = chartData.slice(0, 5);
-    chartDataTrait.setValue(JSON.stringify(chartData));
-    editor.Modal.open({ title: 'Warning', content: 'Maximum 5 layers allowed.' });
-  }
+    let scriptsLoaded = false;
 
-  const validLayers = chartData.filter(layer => 
-    layer.points && Array.isArray(layer.points) && layer.points.length > 0 &&
-    layer.points.every(p => typeof p.label === 'string' && !isNaN(p.value) && p.color)
-  );
+    function loadScript(script) {
+      return new Promise((resolve, reject) => {
+        if (window[script.global]) {
+          resolve();
+          return;
+        }
+        const el = document.createElement('script');
+        el.src = script.src;
+        el.async = true;
+        el.onload = () => resolve();
+        el.onerror = () => {
+          if (script.fallback) {
+            console.warn('Primary CDN failed for Chart, trying fallback...');
+            el.src = script.fallback;
+            el.onload = () => resolve();
+            el.onerror = () => reject(new Error('Both CDNs failed for Chart'));
+            document.head.appendChild(el);
+          } else {
+            reject(new Error('Failed to load ' + script.src));
+          }
+        };
+        document.head.appendChild(el);
+      });
+    }
 
-  if (validLayers.length === 0) {
-    console.warn('No valid layers provided, using default layer');
-    validLayers.push({
-      id: crypto.randomUUID(),
-      name: 'Layer 1',
-      color: '#4170FF1A',
-      points: [
-        { label: 'Jan', value: 40, color: '#4170FF1A' },
-        { label: 'Feb', value: 30, color: '#4170FF1A' },
-        { label: 'Mar', value: 50, color: '#4170FF1A' }
-      ]
+    function loadLibraries() {
+      if (scriptsLoaded) return Promise.resolve();
+      return Promise.all(loadScripts.map(loadScript))
+        .then(() => {
+          scriptsLoaded = true;
+          console.log('Chart.js loaded successfully');
+        })
+        .catch(err => {
+          console.error(err.message);
+          editor.Modal.open({ title: 'Error', content: 'Failed to load Chart.js. Check your internet connection.' });
+          throw err;
+        });
+    }
+
+    // Memoized chart data and dimensions to prevent cyclic updates
+    let lastChartData = null;
+    let lastDimensions = null;
+
+    // Add layer command
+    editor.Commands.add('add-layer', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
+          return;
+        }
+        const chartDataTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Invalid JSON in chart-data:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
+        }
+        if (chartData.length >= 5) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 5 layers allowed.' });
+          return;
+        }
+        chartData.push({
+          id: crypto.randomUUID(),
+          name: 'Layer ' + (chartData.length + 1),
+          color: '#4170FF1A',
+          points: [{ label: 'Point 1', value: 10, color: '#4170FF1A' }]
+        });
+        chartDataTrait.setValue(JSON.stringify(chartData));
+        updateChart.call(component.getEl(), component);
+        editor.Modal.open({ title: 'Success', content: 'Layer added successfully!' });
+      }
     });
-  }
 
-  const labels = validLayers[0].points.map(p => p.label);
-  const datasets = validLayers.map(layer => ({
-    label: layer.name,
-    data: layer.points.map(p => p.value),
-    backgroundColor: layer.points.map(p => chartType === 'bar-bg' ? p.color : (chartType === 'bar' ? \`\${p.color}80\` : layer.color)),
-    borderColor: layer.color,
-    borderWidth: chartType === 'line' ? 2 : 1,
-    fill: chartType === 'line' || chartType === 'bar-bg',
-    tension: chartType === 'line' ? 0.4 : 0
-  }));
-
-  const backgroundColor = styles.backgroundColor || '#2d3748';
-  const borderColor = styles.borderColor || '#4a5568';
-
-  if (canvas.chart) {
-    canvas.chart.destroy();
-  }
-
-  let config = {
-    type: chartType === 'line' ? 'line' : 'bar',
-    data: {
-      labels: labels,
-      datasets: datasets
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        title: {
-          display: true,
-          text: title,
-          color: '#ffffff',
-          font: { size: 14 }
-        },
-        legend: {
-          display: chartType !== 'table' && chartType !== 'main-text',
-          labels: { color: '#ffffff' }
+    // Remove layer command
+    editor.Commands.add('remove-layer', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
+          return;
         }
-      },
-      scales: {
-        x: {
-          display: chartType !== 'horizontalBar',
-          title: { display: chartType === 'table', text: 'X Axis', color: '#ffffff' },
-          ticks: { color: '#ffffff' },
-          grid: { color: '#4a5568' }
-        },
-        y: {
-          display: chartType === 'horizontalBar',
-          title: { display: chartType === 'table', text: 'Y Axis', color: '#ffffff' },
-          ticks: { color: '#ffffff' },
-          grid: { color: '#4a5568' }
+        const chartDataTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Invalid JSON in chart-data:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
         }
+        if (chartData.length <= 1) {
+          editor.Modal.open({ title: 'Error', content: 'At least one layer must remain.' });
+          return;
+        }
+        const { layerIndex } = options;
+        if (typeof layerIndex === 'number' && layerIndex >= 0 && layerIndex < chartData.length) {
+          chartData.splice(layerIndex, 1);
+        } else {
+          chartData.pop();
+        }
+        chartDataTrait.setValue(JSON.stringify(chartData));
+        updateChart.call(component.getEl(), component);
+        editor.Modal.open({ title: 'Success', content: 'Layer ' + (typeof layerIndex === 'number' ? layerIndex + 1 : 'last') + ' removed successfully!' });
+      }
+    });
+
+    // Add point command
+    editor.Commands.add('add-point', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
+          return;
+        }
+        const chartDataTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Invalid JSON in chart-data:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
+        }
+        const { layerIndex } = options;
+        if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
+          editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
+          return;
+        }
+        if (chartData[layerIndex].points.length >= 10) {
+          editor.Modal.open({ title: 'Error', content: 'Maximum 10 points per layer allowed.' });
+          return;
+        }
+        chartData[layerIndex].points.push({
+          label: 'Point ' + (chartData[layerIndex].points.length + 1),
+          value: 10,
+          color: chartData[layerIndex].color || '#4170FF1A'
+        });
+        chartDataTrait.setValue(JSON.stringify(chartData));
+        updateChart.call(component.getEl(), component);
+        editor.Modal.open({ title: 'Success', content: 'Point added successfully!' });
+      }
+    });
+
+    // Remove point command
+    editor.Commands.add('remove-point', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected();
+        if (!component) {
+          editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
+          return;
+        }
+        const chartDataTrait = component.getTrait('chart-data');
+        let chartData = [];
+        try {
+          chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+        } catch (e) {
+          console.error('Invalid JSON in chart-data:', e);
+          editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
+          return;
+        }
+        const { layerIndex, pointIndex } = options;
+        if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
+          editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
+          return;
+        }
+        if (chartData[layerIndex].points.length <= 1) {
+          editor.Modal.open({ title: 'Error', content: 'At least one point must remain in a layer.' });
+          return;
+        }
+        if (typeof pointIndex === 'number' && pointIndex >= 0 && pointIndex < chartData[layerIndex].points.length) {
+          chartData[layerIndex].points.splice(pointIndex, 1);
+        } else {
+          chartData[layerIndex].points.pop();
+        }
+        chartDataTrait.setValue(JSON.stringify(chartData));
+        updateChart.call(component.getEl(), component);
+        editor.Modal.open({ title: 'Success', content: 'Point ' + (typeof pointIndex === 'number' ? pointIndex + 1 : 'last') + ' removed successfully!' });
+      }
+    });
+
+    function updateChart(model) {
+      const canvas = this;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        console.warn('Canvas context not available');
+        return;
+      }
+
+      if (!window.Chart) {
+        console.warn('Chart.js not loaded, loading...');
+        loadLibraries().then(() => updateChart.call(canvas, model));
+        return;
+      }
+
+      const attributes = model.getAttributes();
+      const styles = getComputedStyle(canvas);
+      const traits = model.getTraits();
+
+      const chartType = attributes['data-chart-type'] || traits.find(t => t.getName() === 'chart-type')?.getValue() || 'line';
+      const title = attributes['data-title'] || traits.find(t => t.getName() === 'title')?.getValue() || 'My Chart';
+      
+      // Use current styles if available, otherwise fall back to attributes or defaults
+      const currentWidth = canvas.style.width || attributes['data-chart-width'] || styles.width || '100%';
+      const currentHeight = canvas.style.height || attributes['data-chart-height'] || styles.height || '300px';
+      
+      // Memoize dimensions to prevent unnecessary updates
+      const currentDimensions = JSON.stringify({ width: currentWidth, height: currentHeight });
+
+      // Initialize chartData
+      let chartData = [];
+      try {
+        const chartDataValue = traits.find(t => t.getName() === 'chart-data').getValue() || '[]';
+        chartData = JSON.parse(chartDataValue);
+        // Memoize chart data to prevent cyclic updates
+        if (lastDimensions === currentDimensions && lastChartData && JSON.stringify(chartData) === lastChartData) {
+          console.log('No changes in chart data or dimensions, skipping update');
+          return;
+        }
+        lastChartData = JSON.stringify(chartData);
+        lastDimensions = currentDimensions;
+      } catch (e) {
+        console.error('Invalid JSON in chart-data:', e);
+        chartData = [
+          {
+            id: crypto.randomUUID(),
+            name: 'Layer 1',
+            color: '#4170FF1A',
+            points: [
+              { label: 'Jan', value: 40, color: '#4170FF1A' },
+              { label: 'Feb', value: 30, color: '#4170FF1A' },
+              { label: 'Mar', value: 50, color: '#4170FF1A' }
+            ]
+          }
+        ];
+        traits.find(t => t.getName() === 'chart-data').setValue(JSON.stringify(chartData));
+        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format, default values restored.' });
+      }
+
+      if (chartData.length > 5) {
+        chartData = chartData.slice(0, 5);
+        traits.find(t => t.getName() === 'chart-data').setValue(JSON.stringify(chartData));
+        editor.Modal.open({ title: 'Warning', content: 'Maximum 5 layers allowed.' });
+      }
+
+      const validLayers = chartData.filter(layer => 
+        layer.points && Array.isArray(layer.points) && layer.points.length > 0 &&
+        layer.points.every(p => typeof p.label === 'string' && !isNaN(p.value) && p.color)
+      );
+
+      if (validLayers.length === 0) {
+        console.warn('No valid layers provided, using default layer');
+        validLayers.push({
+          id: crypto.randomUUID(),
+          name: 'Layer 1',
+          color: '#4170FF1A',
+          points: [
+            { label: 'Jan', value: 40, color: '#4170FF1A' },
+            { label: 'Feb', value: 30, color: '#4170FF1A' },
+            { label: 'Mar', value: 50, color: '#4170FF1A' }
+          ]
+        });
+      }
+
+      const labels = validLayers[0].points.map(p => p.label);
+      const datasets = validLayers.map(layer => ({
+        label: layer.name,
+        data: layer.points.map(p => p.value),
+        backgroundColor: layer.points.map(p => chartType === 'bar-bg' ? p.color : (chartType === 'bar' ? \`\${p.color}80\` : layer.color)),
+        borderColor: layer.color,
+        borderWidth: chartType === 'line' ? 2 : 1,
+        fill: chartType === 'line' || chartType === 'bar-bg',
+        tension: chartType === 'line' ? 0.4 : 0
+      }));
+
+      if (canvas.chart) {
+        canvas.chart.destroy();
+      }
+
+      let config = {
+        type: chartType === 'line' ? 'line' : 'bar',
+        data: {
+          labels: labels,
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            title: {
+              display: true,
+              text: title,
+              color: '#ffffff',
+              font: { size: 14 }
+            },
+            legend: {
+              display: chartType !== 'table' && chartType !== 'main-text',
+              position: 'bottom',
+              labels: {
+                color: '#ffffff',
+                pointStyle: 'circle',
+                usePointStyle: true,
+                padding: 20
+              }
+            }
+          },
+          scales: {
+            x: {
+              display: chartType !== 'horizontalBar',
+              title: { display: chartType === 'table', text: 'X Axis', color: '#ffffff' },
+              ticks: { color: '#ffffff' },
+              grid: { color: '#4a5568' }
+            },
+            y: {
+              display: chartType === 'horizontalBar',
+              title: { display: chartType === 'table', text: 'Y Axis', color: '#ffffff' },
+              ticks: { color: '#ffffff' },
+              grid: { color: '#4a5568' }
+            }
+          }
+        }
+      };
+
+      try {
+        // Apply current dimensions to canvas
+        canvas.style.width = currentWidth;
+        canvas.style.height = currentHeight;
+        canvas.chart = new Chart(ctx, config);
+        console.log('Chart rendered with dimensions:', { width: currentWidth, height: currentHeight });
+      } catch (error) {
+        console.error('Error creating chart:', error);
+        editor.Modal.open({ title: 'Error', content: 'Failed to create chart.' });
       }
     }
-  };
 
-  try {
-    canvas.chart = new Chart(ctx, config);
-  } catch (error) {
-    console.error('Error creating chart:', error);
-    editor.Modal.open({ title: 'Error', content: 'Failed to create chart.' });
-  }
-}
+    // Initialize chart
+    if (model && model.getEl()) {
+      loadLibraries().then(() => updateChart.call(model.getEl(), model));
+    }
 
-if (model && typeof editor !== 'undefined') {
-  model.on('change', () => {
-    updateChart.call(model.getEl(), model);
-  });
-  model.on('change:traits', () => {
-    updateChart.call(model.getEl(), model);
-  });
-}
-`
+    // Event listeners
+    if (model && typeof editor !== 'undefined') {
+      model.on('change change:traits change:attributes', () => {
+        loadLibraries().then(() => updateChart.call(model.getEl(), model));
+      });
+    }
+  `
   },
   {
     id: 'table',
     type: 'table',
     label: 'Table',
-    category: 'Interactive',
+    category: 'Main',
     content: {
       tagName: 'div',
       attributes: { class: 'table-wrapper' },
@@ -6336,13 +6682,44 @@ if (model && typeof editor !== 'undefined') {
                           tagName: 'th',
                           content: 'Header 1',
                           droppable: true,
-                          draggable: false
+                          draggable: false,
+                          selectable: true,
+                          resizable: {
+                            cr: true, // Resize right (width/column)
+                            bc: true, // Resize bottom (height/row)
+                            minDim: 20,
+                            maxDim: 1000,
+                            updateTarget: (el, rect, component) => {
+                              el.style.width = `${rect.w}px`;
+                              el.style.height = `${rect.h}px`;
+                              component.setAttributes({
+                                ...component.getAttributes(),
+                                style: `width: ${rect.w}px; height: ${rect.h}px;`
+                              });
+                            }
+                          }
                         },
                         {
                           tagName: 'th',
                           content: 'Header 2',
                           droppable: true,
-                          draggable: false
+                          draggable: false,
+                          selectable: true,
+
+                          resizable: {
+                            cr: true, // Resize right (width/column)
+                            bc: true, // Resize bottom (height/row)
+                            minDim: 20,
+                            maxDim: 1000,
+                            updateTarget: (el, rect, component) => {
+                              el.style.width = `${rect.w}px`;
+                              el.style.height = `${rect.h}px`;
+                              component.setAttributes({
+                                ...component.getAttributes(),
+                                style: `width: ${rect.w}px; height: ${rect.h}px;`
+                              });
+                            }
+                          }
                         }
                       ]
                     }
@@ -6358,30 +6735,122 @@ if (model && typeof editor !== 'undefined') {
                           tagName: 'td',
                           content: 'Row 1, Col 1',
                           droppable: true,
-                          draggable: false
+                          draggable: false,
+                          selectable: true,
+                          resizable: {
+                            cr: true, // Resize right (width/column)
+                            bc: true, // Resize bottom (height/row)
+                            minDim: 20,
+                            maxDim: 1000,
+                            updateTarget: (el, rect, component) => {
+                              el.style.width = `${rect.w}px`;
+                              el.style.height = `${rect.h}px`;
+                              component.setAttributes({
+                                ...component.getAttributes(),
+                                style: `width: ${rect.w}px; height: ${rect.h}px;`
+                              });
+                            }
+                          }
                         },
                         {
                           tagName: 'td',
                           content: 'Row 1, Col 2',
                           droppable: true,
-                          draggable: false
+                          draggable: false,
+                          selectable: true,
+                          resizable: {
+                            cr: true, // Resize right (width/column)
+                            bc: true, // Resize bottom (height/row)
+                            minDim: 20,
+                            maxDim: 1000,
+                            updateTarget: (el, rect, component) => {
+                              el.style.width = `${rect.w}px`;
+                              el.style.height = `${rect.h}px`;
+                              component.setAttributes({
+                                ...component.getAttributes(),
+                                style: `width: ${rect.w}px; height: ${rect.h}px;`
+                              });
+                            }
+                          }
                         }
                       ]
                     }
-                  ]
+                  ],
+                  droppable: true,
+                  draggable: false,
+                  selectable: true,
+                  resizable: {
+                    cr: true, // Resize right (width/column)
+                    bc: true,
+                    minDim: 20,
+                    maxDim: 1000,
+                    updateTarget: (el, rect, component) => {
+                      el.style.width = `${rect.w}px`;
+                      el.style.height = `${rect.h}px`;
+                      component.setAttributes({
+                        ...component.getAttributes(),
+                        style: `width: ${rect.w}px; height: ${rect.h}px;`
+                      });
+                    }
+                  }
                 }
               ],
               attributes: { class: 'table' },
-              droppable: false,
+              droppable: true,
               draggable: false,
-              selectable: true
+              selectable: true,
+              resizable: {
+                cr: true, // Resize right (width/column)
+                bc: true, // Resize bottom (height/row)
+                minDim: 20,
+                maxDim: 2000,
+                updateTarget: (el, rect, component) => {
+                  el.style.width = `${rect.w}px`;
+                  el.style.height = `${rect.h}px`;
+                  component.setAttributes({
+                    ...component.getAttributes(),
+                    style: `width: ${rect.w}px; height: ${rect.h}px;`
+                  });
+                }
+              }
             }
           ],
-          droppable: false,
+          droppable: true,
           draggable: false,
-          selectable: true
+          selectable: true,
+          resizable: {
+            cr: true, // Resize right (width/column)
+            bc: true, // Resize bottom (height/row)
+            minDim: 20,
+            maxDim: 2000,
+            updateTarget: (el, rect, component) => {
+              el.style.width = `${rect.w}px`;
+              el.style.height = `${rect.h}px`;
+              component.setAttributes({
+                ...component.getAttributes(),
+                style: `width: ${rect.w}px; height: ${rect.h}px;`
+              });
+            }
+          }
         }
-      ]
+      ],
+      droppable: true,
+      draggable: false,
+      selectable: true,
+      resizable: {
+        cr: true, // Resize right (width/column)
+        bc: true, // Resize bottom (height/row)
+        minDim: 20,
+        maxDim: 2000,
+        updateTarget: (el, rect, component) => {
+          el.style.width = `${rect.w}px`;
+          el.style.height = `${rect.h}px`;
+          component.setAttributes({
+            ...component.getAttributes(),
+            style: `width: ${rect.w}px; height: ${rect.h}px;`
+          });
+        }
+      }
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -6405,8 +6874,18 @@ if (model && typeof editor !== 'undefined') {
         type: 'select',
         label: 'Type',
         options: [
-          { id: 'horizontal', value: 'horizontal', label: 'Horizontal' },
-          { id: 'vertical', value: 'vertical', label: 'Vertical' }
+          {
+            id: 'horizontal',
+            value: 'horizontal',
+            label: 'Horizontal',
+            name: ''
+          },
+          {
+            id: 'vertical',
+            value: 'vertical',
+            label: 'Vertical',
+            name: ''
+          }
         ],
         value: 'horizontal',
         changeProp: true
@@ -6457,7 +6936,7 @@ if (model && typeof editor !== 'undefined') {
         type: 'number',
         label: 'Header Border Width',
         changeProp: true,
-        value: '1',
+        value: 1,
         units: ['px']
       },
       {
@@ -6466,7 +6945,7 @@ if (model && typeof editor !== 'undefined') {
         type: 'number',
         label: 'Header Font Size',
         changeProp: true,
-        value: '20',
+        value: 20,
         units: ['px']
       },
       {
@@ -6612,7 +7091,7 @@ if (model && typeof editor !== 'undefined') {
     }
     .table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate; /* Используем separate для независимого ресайзинга ячеек */  
       color: var(--color, #FFFFFF26);
       font-size: var(--font-size, 16px);
     }
@@ -6638,6 +7117,20 @@ if (model && typeof editor !== 'undefined') {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
+    .table th,
+.table td {
+  max-width: none; /* Убираем ограничение ширины */
+  min-width: 100px; /* Минимальная ширина для удобства */
+  min-height: 50px; /* Минимальная высота для удобства */
+  overflow: visible; /* Разрешаем содержимому выходить за пределы */
+  white-space: normal; /* Разрешаем перенос текста */
+  padding: 8px 16px;
+  text-align: left;
+  box-sizing: border-box; /* Учитываем padding и border в размерах */
+  display: table-cell; /* Сохраняем поведение ячейки таблицы */
+  vertical-align: middle; /* Выравнивание содержимого */
+}
     .table tbody tr:last-child td:first-child {
       border-bottom-left-radius: 12px;
     }
@@ -6659,293 +7152,324 @@ if (model && typeof editor !== 'undefined') {
     }
   `,
     script: `
-    function updateTable(model, editor) {
-      console.log('updateTable called:', model.changed);
-      if (!model || !model.getEl() || !editor) {
-        console.error('No model, editor, or wrapper element');
+  function updateTable(model, editor) {
+    console.log('updateTable called:', model.changed);
+    if (!model || !model.getEl() || !editor) {
+      console.error('No model, editor, or wrapper element');
+      return;
+    }
+    const wrapper = model.getEl();
+    const traits = model.getTraits();
+    try {
+      const tableModel = model.find('.table')[0];
+      const headerEl = wrapper.querySelector('.table-header');
+      if (tableModel && headerEl) {
+        const tableTrait = traits.find(t => t.getName() === 'table-data');
+        const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table';
+        const stickyHeader = traits.find(t => t.getName() === 'stickyHeader')?.getValue() || false;
+        const showHeader = traits.find(t => t.getName() === 'showHeader')?.getValue() !== false;
+        const headerColor = traits.find(t => t.getName() === 'headerColor')?.getValue() || '#10161C';
+        const headerBorderColor = traits.find(t => t.getName() === 'headerBorderColor')?.getValue() || '#3D3AB8';
+        const headerBorderWidth = traits.find(t => t.getName() === 'headerBorderWidth')?.getValue() || '1';
+        const headerFontSize = traits.find(t => t.getName() === 'headerFontSize')?.getValue() || '20';
+        const headerFontColor = traits.find(t => t.getName() === 'headerFontColor')?.getValue() || '#ffffff';
+        const orientation = traits.find(t => t.getName() === 'orientation')?.getValue() || 'horizontal';
+
+        // Set orientation
+        wrapper.style.setProperty('--orientation', orientation === 'vertical' ? 'row' : 'column');
+
+        // Set styles from styleConfig
+        const styles = model.getStyle() || {};
+        wrapper.style.setProperty('--width', styles.width || 'auto');
+        wrapper.style.setProperty('--height', styles.height || 'auto');
+        wrapper.style.setProperty('--min-width', styles['min-width'] || '50%');
+        wrapper.style.setProperty('--min-height', styles['min-height'] || 'auto');
+        wrapper.style.setProperty('--max-width', styles['max-width'] || '752px');
+        wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
+        wrapper.style.setProperty('--bg-color', '#10161C80');
+        wrapper.style.setProperty('--border-color', styles['border-color'] || '#3D3AB8');
+        wrapper.style.setProperty('--border-width', styles['border-width'] || '2px');
+        wrapper.style.setProperty('--color', styles.color || '#FFFFFF26');
+        wrapper.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '16px');
+
+        // Set table header styles
+        wrapper.style.setProperty('--header-color', headerColor);
+        wrapper.style.setProperty('--header-border-color', headerBorderColor);
+        wrapper.style.setProperty('--header-border-width', \`\${headerBorderWidth}px\`);
+        wrapper.style.setProperty('--header-font-size', \`\${headerFontSize}px\`);
+        wrapper.style.setProperty('--header-font-color', headerFontColor);
+        wrapper.style.setProperty('--header-position', stickyHeader ? 'sticky' : 'static');
+        wrapper.style.setProperty('--header-top', stickyHeader ? '0' : 'auto');
+        wrapper.style.setProperty('--header-display', showHeader && headerText ? 'flex' : 'none');
+        headerEl.textContent = headerText;
+
+        // Parse table data (handle backward compatibility for strings)
+        let tableData = [];
+        try {
+          tableData = tableTrait?.getValue() ? JSON.parse(tableTrait.getValue()) : [
+            [{ content: 'Header 1' }, { content: 'Header 2' }],
+            [{ content: 'Row 1, Col 1' }, { content: 'Row 1, Col 2' }]
+          ];
+          // Normalize to objects if strings
+          tableData = tableData.map(row => row.map(cell => typeof cell === 'string' ? { content: cell } : cell));
+        } catch (e) {
+          console.error('Invalid JSON in table-data trait:', e);
+        }
+
+        // Clear and rebuild thead using GrapesJS API
+        const theadModel = tableModel.find('thead')[0];
+        theadModel.components('');
+        const headerTrModel = theadModel.append({ tagName: 'tr' })[0];
+        tableData[0].forEach(cellData => {
+          const thConfig = {
+            type: 'table-header-cell',
+            content: cellData.content || ''
+          };
+          if (cellData.components) {
+            thConfig.components = cellData.components;
+          }
+          headerTrModel.append(thConfig);
+        });
+
+        // Clear and rebuild tbody
+        const tbodyModel = tableModel.find('tbody')[0];
+        tbodyModel.components('');
+        tableData.slice(1).forEach(rowData => {
+          const trModel = tbodyModel.append({ tagName: 'tr' })[0];
+          rowData.forEach(cellData => {
+            const tdConfig = {
+              type: 'table-cell',
+              content: cellData.content || ''
+            };
+            if (cellData.components) {
+              tdConfig.components = cellData.components;
+            }
+            trModel.append(tdConfig);
+          });
+        });
+
+        console.log('Table updated:', { tableData, orientation });
+      } else {
+        console.error('Missing table elements');
+      }
+    } catch (e) {
+      console.error('Error updating table:', e);
+    }
+  }
+
+  // Listener to save updated table data when components change inside the table
+  editor.on('component:add component:remove component:update', (component) => {
+    const tableModel = component.closest('[type="table"]');
+    if (!tableModel) return;
+
+    const tableTrait = tableModel.getTrait('table-data');
+    const theadModel = tableModel.find('thead')[0];
+    const tbodyModel = tableModel.find('tbody')[0];
+
+    // Save header row
+    const headerRow = theadModel.find('th').map(th => {
+      const comps = th.components();
+      return comps.length > 0 ? { components: comps.models.map(m => m.toJSON()) } : { content: th.get('content') || th.getEl().textContent };
+    });
+
+    // Save body rows
+    const bodyRows = [];
+    tbodyModel.find('tr').forEach(tr => {
+      const row = tr.find('td').map(td => {
+        const comps = td.components();
+        return comps.length > 0 ? { components: comps.models.map(m => m.toJSON()) } : { content: td.get('content') || td.getEl().textContent };
+      });
+      bodyRows.push(row);
+    });
+
+    const updatedData = [headerRow, ...bodyRows];
+    tableTrait.setValue(JSON.stringify(updatedData));
+    console.log('Table data updated:', updatedData);
+  });
+
+  // Trait change listener (for manual JSON edits, etc.)
+  editor.on('trait:change', (trait) => {
+    if (trait.getName() === 'table-data') {
+      let tableData = [];
+      try {
+        tableData = JSON.parse(trait.getValue() || '[]');
+      } catch (e) {
+        console.error('Error parsing table-data JSON:', e);
+      }
+      if (tableData.length > 20) {
+        tableData = tableData.slice(0, 20);
+        editor.Modal.open({ title: 'Warning', content: 'Maximum 20 rows allowed.' });
+      }
+      if (tableData.length > 0 && tableData[0].length > 10) {
+        tableData = tableData.map(row => row.slice(0, 10));
+        editor.Modal.open({ title: 'Warning', content: 'Maximum 10 columns allowed.' });
+      }
+      trait.setValue(JSON.stringify(tableData));
+    }
+    updateTable(model, editor);
+    console.log('Trait updated:', trait.getName());
+  });
+
+  // Command to add row
+  editor.Commands.add('add-row', {
+    run: (editor, sender, options = {}) => {
+      const component = options.component || editor.getSelected();
+      if (!component || component.get('type') !== 'table') {
+        editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
         return;
       }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
+      const tableTrait = component.getTrait('table-data');
+      let tableData = [];
       try {
-        const contentEl = wrapper.querySelector('.table-content');
-        const tableEl = contentEl.querySelector('.table');
-        const headerEl = wrapper.querySelector('.table-header');
-        if (contentEl && tableEl && headerEl) {
-          const tableTrait = traits.find(t => t.getName() === 'table-data');
-          const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table';
-          const stickyHeader = traits.find(t => t.getName() === 'stickyHeader')?.getValue() || false;
-          const showHeader = traits.find(t => t.getName() === 'showHeader')?.getValue() !== false;
-          const headerColor = traits.find(t => t.getName() === 'headerColor')?.getValue() || '#10161C';
-          const headerBorderColor = traits.find(t => t.getName() === 'headerBorderColor')?.getValue() || '#3D3AB8';
-          const headerBorderWidth = traits.find(t => t.getName() === 'headerBorderWidth')?.getValue() || '1';
-          const headerFontSize = traits.find(t => t.getName() === 'headerFontSize')?.getValue() || '20';
-          const headerFontColor = traits.find(t => t.getName() === 'headerFontColor')?.getValue() || '#ffffff';
-          const orientation = traits.find(t => t.getName() === 'orientation')?.getValue() || 'horizontal';
-
-          // Устанавливаем ориентацию
-          wrapper.style.setProperty('--orientation', orientation === 'vertical' ? 'row' : 'column');
-
-          // Устанавливаем стили из styleConfig
-          const styles = model.getStyle() || {};
-          wrapper.style.setProperty('--width', styles.width || 'auto');
-          wrapper.style.setProperty('--height', styles.height || 'auto');
-          wrapper.style.setProperty('--min-width', styles['min-width'] || '50%');
-          wrapper.style.setProperty('--min-height', styles['min-height'] || 'auto');
-          wrapper.style.setProperty('--max-width', styles['max-width'] || '752px');
-          wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
-          wrapper.style.setProperty('--bg-color', '#10161C80');
-          wrapper.style.setProperty('--border-color', styles['border-color'] || '#3D3AB8');
-          wrapper.style.setProperty('--border-width', styles['border-width'] || '2px');
-          wrapper.style.setProperty('--color', styles.color || '#FFFFFF26');
-          wrapper.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '16px');
-
-          // Устанавливаем стили заголовка таблицы
-          wrapper.style.setProperty('--header-color', headerColor);
-          wrapper.style.setProperty('--header-border-color', headerBorderColor);
-          wrapper.style.setProperty('--header-border-width', \`\${headerBorderWidth}px\`);
-          wrapper.style.setProperty('--header-font-size', \`\${headerFontSize}px\`);
-          wrapper.style.setProperty('--header-font-color', headerFontColor);
-          wrapper.style.setProperty('--header-position', stickyHeader ? 'sticky' : 'static');
-          wrapper.style.setProperty('--header-top', stickyHeader ? '0' : 'auto');
-          wrapper.style.setProperty('--header-display', showHeader && headerText ? 'flex' : 'none');
-          headerEl.textContent = headerText;
-
-          // Обновляем содержимое таблицы
-          let tableData = [];
-          try {
-            tableData = tableTrait?.getValue() ? JSON.parse(tableTrait.getValue()) : [
-              ['Header 1', 'Header 2'],
-              ['Row 1, Col 1', 'Row 1, Col 2']
-            ];
-          } catch (e) {
-            console.error('Invalid JSON in table-data trait:', e);
-          }
-          tableEl.innerHTML = '';
-          const thead = document.createElement('thead');
-          const tr = document.createElement('tr');
-          tableData[0].forEach((cell, j) => {
-            const th = document.createElement('th');
-            th.textContent = cell;
-            th.setAttribute('data-droppable', 'true');
-            tr.appendChild(th);
-          });
-          thead.appendChild(tr);
-          tableEl.appendChild(thead);
-          const tbody = document.createElement('tbody');
-          tableData.slice(1).forEach((row, i) => {
-            const tr = document.createElement('tr');
-            row.forEach((cell, j) => {
-              const td = document.createElement('td');
-              td.textContent = cell;
-              td.setAttribute('data-droppable', 'true');
-              tr.appendChild(td);
-            });
-            tbody.appendChild(tr);
-          });
-          tableEl.appendChild(tbody);
-
-          // Обновляем компоненты в ячейках
-          tableData.forEach((row, i) => {
-            row.forEach((_, j) => {
-              const selector = i === 0
-                ? \`th:nth-child(\${j + 1})\`
-                : \`tbody tr:nth-child(\${i})\ td:nth-child(\${j + 1})\`;
-              const cellModel = editor.getWrapper().find(\`.table \${selector}\`)[0];
-              if (cellModel && tableData[i][j].components) {
-                cellModel.components(tableData[i][j].components);
-              }
-            });
-          });
-
-          // Сохраняем компоненты в трейт
-          editor.on('component:add component:remove component:update', (component) => {
-            if (component.closest('.table')) {
-              const updatedData = [];
-              const headerRow = Array.from(tableEl.querySelectorAll('thead tr th')).map(th => th.textContent);
-              updatedData.push(headerRow);
-              tableEl.querySelectorAll('tbody tr').forEach((tr, i) => {
-                const row = Array.from(tr.querySelectorAll('td')).map((td, j) => {
-                  const cellModel = editor.getWrapper().find(\`.table tbody tr:nth-child(\${i + 1}) td:nth-child(\${j + 1})\`)[0];
-                  return cellModel ? cellModel.getEl().textContent : tableData[i + 1][j];
-                });
-                updatedData.push(row);
-              });
-              tableTrait.setValue(JSON.stringify(updatedData));
-              console.log('Table data updated:', updatedData);
-            }
-          });
-
-          // Перехватываем изменение трейтов
-          editor.on('trait:change', (trait) => {
-            if (trait.getName() === 'table-data') {
-              let tableData = [];
-              try {
-                tableData = JSON.parse(trait.getValue() || '[]');
-              } catch (e) {
-                console.error('Error parsing table-data JSON:', e);
-              }
-              if (tableData.length > 20) {
-                tableData = tableData.slice(0, 20);
-                editor.Modal.open({ title: 'Warning', content: 'Maximum 20 rows allowed.' });
-              }
-              if (tableData.length > 0 && tableData[0].length > 10) {
-                tableData = tableData.map(row => row.slice(0, 10));
-                editor.Modal.open({ title: 'Warning', content: 'Maximum 10 columns allowed.' });
-              }
-              tableTrait.setValue(JSON.stringify(tableData));
-            }
-            updateTable(model, editor);
-            console.log('Trait updated:', trait.getName());
-          });
-
-          console.log('Table updated:', { tableData, orientation });
-        } else {
-          console.error('Missing table elements');
-        }
+        tableData = JSON.parse(tableTrait.getValue() || '[]');
       } catch (e) {
-        console.error('Error updating table:', e);
+        console.error('Error parsing table-data JSON:', e);
       }
+      if (tableData.length >= 20) {
+        editor.Modal.open({ title: 'Error', content: 'Maximum 20 rows allowed.' });
+        return;
+      }
+      const numCols = tableData[0]?.length || 2;
+      const newRow = Array(numCols).fill().map(() => ({ content: 'New Cell' }));
+      tableData.push(newRow);
+      tableTrait.setValue(JSON.stringify(tableData));
+      console.log('Row added:', tableData);
+      updateTable(component, editor);
+      editor.Modal.open({ title: 'Success', content: 'Row added successfully!' });
     }
+  });
 
-    // Команда для добавления строки
-    editor.Commands.add('add-row', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        if (!component || component.get('type') !== 'table') {
-          editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-          return;
-        }
-        const tableTrait = component.getTrait('table-data');
-        let tableData = [];
-        try {
-          tableData = JSON.parse(tableTrait.getValue() || '[]');
-        } catch (e) {
-          console.error('Error parsing table-data JSON:', e);
-        }
-        if (tableData.length >= 20) {
-          editor.Modal.open({ title: 'Error', content: 'Maximum 20 rows allowed.' });
-          return;
-        }
-        const newRow = Array(tableData[0]?.length || 2).fill('New Cell');
-        tableData.push(newRow);
-        tableTrait.setValue(JSON.stringify(tableData));
-        console.log('Row added:', tableData);
-        updateTable(component, editor);
-        editor.Modal.open({ title: 'Success', content: 'Row added successfully!' });
+  // Command to remove last row
+  editor.Commands.add('remove-last-row', {
+    run: (editor, sender, options = {}) => {
+      const component = options.component || editor.getSelected();
+      if (!component || component.get('type') !== 'table') {
+        editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
+        return;
       }
-    });
-
-    // Команда для удаления последней строки
-    editor.Commands.add('remove-last-row', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        if (!component || component.get('type') !== 'table') {
-          editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-          return;
-        }
-        const tableTrait = component.getTrait('table-data');
-        let tableData = [];
-        try {
-          tableData = JSON.parse(tableTrait.getValue() || '[]');
-        } catch (e) {
-          console.error('Error parsing table-data JSON:', e);
-        }
-        if (tableData.length <= 1) {
-          editor.Modal.open({ title: 'Error', content: 'At least one row must remain.' });
-          return;
-        }
-        tableData.pop();
-        tableTrait.setValue(JSON.stringify(tableData));
-        console.log('Last row removed:', tableData);
-        updateTable(component, editor);
-        editor.Modal.open({ title: 'Success', content: 'Last row removed successfully!' });
+      const tableTrait = component.getTrait('table-data');
+      let tableData = [];
+      try {
+        tableData = JSON.parse(tableTrait.getValue() || '[]');
+      } catch (e) {
+        console.error('Error parsing table-data JSON:', e);
       }
-    });
-
-    // Команда для добавления столбца
-    editor.Commands.add('add-column', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        if (!component || component.get('type') !== 'table') {
-          editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-          return;
-        }
-        const tableTrait = component.getTrait('table-data');
-        let tableData = [];
-        try {
-          tableData = JSON.parse(tableTrait.getValue() || '[]');
-        } catch (e) {
-          console.error('Error parsing table-data JSON:', e);
-        }
-        if (tableData[0]?.length >= 10) {
-          editor.Modal.open({ title: 'Error', content: 'Maximum 10 columns allowed.' });
-          return;
-        }
-        tableData = tableData.map((row, i) => [...row, i === 0 ? 'New Header' : 'New Cell']);
-        tableTrait.setValue(JSON.stringify(tableData));
-        console.log('Column added:', tableData);
-        updateTable(component, editor);
-        editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
+      if (tableData.length <= 1) {
+        editor.Modal.open({ title: 'Error', content: 'At least one row must remain.' });
+        return;
       }
-    });
-
-    // Команда для удаления последнего столбца
-    editor.Commands.add('remove-last-column', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        if (!component || component.get('type') !== 'table') {
-          editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-          return;
-        }
-        const tableTrait = component.getTrait('table-data');
-        let tableData = [];
-        try {
-          tableData = JSON.parse(tableTrait.getValue() || '[]');
-        } catch (e) {
-          console.error('Error parsing table-data JSON:', e);
-        }
-        if (tableData[0]?.length <= 1) {
-          editor.Modal.open({ title: 'Error', content: 'At least one column must remain.' });
-          return;
-        }
-        tableData = tableData.map(row => row.slice(0, -1));
-        tableTrait.setValue(JSON.stringify(tableData));
-        console.log('Last column removed:', tableData);
-        updateTable(component, editor);
-        editor.Modal.open({ title: 'Success', content: 'Last column removed successfully!' });
-      }
-    });
-
-    if (model && model.getEl()) {
-      console.log('Initial updateTable call');
-      updateTable(model, editor);
+      tableData.pop();
+      tableTrait.setValue(JSON.stringify(tableData));
+      console.log('Last row removed:', tableData);
+      updateTable(component, editor);
+      editor.Modal.open({ title: 'Success', content: 'Last row removed successfully!' });
     }
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateTable(model, editor);
-    });
-  `
+  });
+
+  // Command to add column
+  editor.Commands.add('add-column', {
+    run: (editor, sender, options = {}) => {
+      const component = options.component || editor.getSelected();
+      if (!component || component.get('type') !== 'table') {
+        editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
+        return;
+      }
+      const tableTrait = component.getTrait('table-data');
+      let tableData = [];
+      try {
+        tableData = JSON.parse(tableTrait.getValue() || '[]');
+      } catch (e) {
+        console.error('Error parsing table-data JSON:', e);
+      }
+      if (tableData[0]?.length >= 10) {
+        editor.Modal.open({ title: 'Error', content: 'Maximum 10 columns allowed.' });
+        return;
+      }
+      tableData = tableData.map((row, i) => [...row, { content: i === 0 ? 'New Header' : 'New Cell' }]);
+      tableTrait.setValue(JSON.stringify(tableData));
+      console.log('Column added:', tableData);
+      updateTable(component, editor);
+      editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
+    }
+  });
+
+  // Command to remove last column
+  editor.Commands.add('remove-last-column', {
+    run: (editor, sender, options = {}) => {
+      const component = options.component || editor.getSelected();
+      if (!component || component.get('type') !== 'table') {
+        editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
+        return;
+      }
+      const tableTrait = component.getTrait('table-data');
+      let tableData = [];
+      try {
+        tableData = JSON.parse(tableTrait.getValue() || '[]');
+      } catch (e) {
+        console.error('Error parsing table-data JSON:', e);
+      }
+      if (tableData[0]?.length <= 1) {
+        editor.Modal.open({ title: 'Error', content: 'At least one column must remain.' });
+        return;
+      }
+      tableData = tableData.map(row => row.slice(0, -1));
+      tableTrait.setValue(JSON.stringify(tableData));
+      console.log('Last column removed:', tableData);
+      updateTable(component, editor);
+      editor.Modal.open({ title: 'Success', content: 'Last column removed successfully!' });
+    }
+  });
+
+  if (model && model.getEl()) {
+    console.log('Initial updateTable call');
+    updateTable(model, editor);
+  }
+  model.on('change', () => {
+    console.log('Model changed:', model.changed);
+    updateTable(model, editor);
+  });
+`
   },
   {
     id: 'pie-chart-json',
     type: 'pie-chart-json',
     label: 'Pie Chart',
-    category: 'Data Visualization',
+    category: 'Main',
     content: {
       tagName: 'canvas',
       attributes: {
         class: 'pie-chart-canvas w-full h-[300px]',
-        'data-component-id': 'pie-chart-json'
+        'data-component-id': 'pie-chart-json',
+        'data-chart-width': '100%',
+        'data-chart-height': '300px'
       },
       droppable: false,
       editable: true,
-      selectable: true
+      selectable: true,
+      resizable: {
+        cr: true,
+        bc: true,
+        minDim: 200,
+        maxDim: 1200,
+        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+          el.style.width = `${rect.w}px`;
+          el.style.height = `${rect.h}px`;
+          component.setStyle({
+            ...component.getStyle(),
+            width: `${rect.w}px`,
+            height: `${rect.h}px`
+          });
+          component.setAttributes({
+            ...component.getAttributes(),
+            'data-chart-width': `${rect.w}px`,
+            'data-chart-height': `${rect.h}px`
+          });
+          component.set('resized', true);
+        }
+      }
     },
     block: true,
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path fill-rule="evenodd" clip-rule="evenodd" d="M11.25 0V12.975L23.2103 16.563C23.676 15.4072 24 14.016 24 12.4282C24 5.56425 17.5898 0 11.25 0ZM9.75 2.25C4.52175 2.796 0 7.5195 0 13.125C0 19.131 4.869 24 10.875 24C15.2977 24 19.0973 21.3555 20.7968 17.5635L9.75 14.25V2.25Z" fill="white"/>
-  </svg>`,
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.25 0V12.975L23.2103 16.563C23.676 15.4072 24 14.016 24 12.4282C24 5.56425 17.5898 0 11.25 0ZM9.75 2.25C4.52175 2.796 0 7.5195 0 13.125C0 19.131 4.869 24 10.875 24C15.2977 24 19.0973 21.3555 20.7968 17.5635L9.75 14.25V2.25Z" fill="white"/></svg>',
     traits: [
       {
         id: 'chart-data',
@@ -6953,28 +7477,8 @@ if (model && typeof editor !== 'undefined') {
         type: 'json',
         label: 'Chart Data',
         changeProp: true,
-        value: JSON.stringify([
-          {
-            id: 'layer1',
-            name: 'Layer 1',
-            color: '#ff0000',
-            points: [
-              { label: 'Red', value: 30, color: '#ff0000' },
-              { label: 'Green', value: 20, color: '#00ff00' },
-              { label: 'Blue', value: 25, color: '#0000ff' }
-            ]
-          },
-          {
-            id: 'layer2',
-            name: 'Layer 2',
-            color: '#00ff00',
-            points: [
-              { label: 'Yellow', value: 15, color: '#ffff00' },
-              { label: 'Magenta', value: 10, color: '#ff00ff' },
-              { label: 'Cyan', value: 20, color: '#00ffff' }
-            ]
-          }
-        ])
+        value:
+          '[{"id":"layer1","name":"Layer 1","color":"#ff6384","points":[{"label":"Red","value":30,"color":"#ff6384"},{"label":"Green","value":20,"color":"#36a2eb"},{"label":"Blue","value":25,"color":"#4bc0c0"}]},{"id":"layer2","name":"Layer 2","color":"#ffcd56","points":[{"label":"Yellow","value":15,"color":"#ffcd56"},{"label":"Magenta","value":10,"color":"#c678dd"},{"label":"Cyan","value":20,"color":"#4bc0c0"}]}]'
       },
       {
         id: 'chart-type',
@@ -7027,17 +7531,38 @@ if (model && typeof editor !== 'undefined') {
     ],
     styles: `
     .pie-chart-canvas {
-      background-color: var(--background-color, #2d3748);
-      border: 1px solid var(--border-color, #4a5568);
-      border-radius: var(--border-radius, 4px);
-      padding: var(--padding, 16px);
+      background-color: #10161C80;
+      border: 1px solid #4a5568;
+      border-radius: 8px;
+      padding: 16px;
       box-sizing: border-box;
-      max-width: var(--max-width, 100vw);
-      max-height: var(--max-height, calc(100vh - 32px));
-      min-width: var(--min-width, 300px);
-      min-height: var(--min-height, 200px);
-      width: var(--width, 100%);
-      height: var(--height, 300px);
+      max-width: 100vw;
+      max-height: calc(100vh - 32px);
+      min-width: 300px;
+      min-height: 200px;
+      width: 100%;
+      height: 300px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      font-family: 'Inter', sans-serif;
+      position: relative;
+      overflow: hidden;
+    }
+    .gjs-resizer {
+      background-color: #FF2D55 !important;
+      border: 2px solid #FFD700 !important;
+      z-index: 1000 !important;
+      width: 16px !important;
+      height: 16px !important;
+      cursor: move !important;
+      opacity: 1 !important;
+      display: block !important;
+    }
+    @media (max-width: 600px) {
+      .pie-chart-canvas {
+        padding: 12px;
+        height: 250px;
+        min-height: 200px;
+      }
     }
   `,
     styleConfig: {
@@ -7052,7 +7577,22 @@ if (model && typeof editor !== 'undefined') {
               name: 'Background Color',
               property: 'background-color',
               type: 'color',
-              default: '#2d3748'
+              default: '#10161C80'
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: '#4a5568'
+            },
+            {
+              id: 'border-radius',
+              name: 'Border Radius',
+              property: 'border-radius',
+              type: 'number',
+              units: ['px'],
+              default: 8
             }
           ]
         },
@@ -7136,22 +7676,55 @@ if (model && typeof editor !== 'undefined') {
       ]
     },
     script: `
-    // Load Chart.js if not already loaded
-    if (typeof Chart === 'undefined') {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
-      script.onload = () => {
-        if (model && model.getEl() && typeof editor !== 'undefined') {
-          updatePieChart.call(model.getEl(), model, editor);
+    // Load Chart.js with fallback
+    const loadScripts = [
+      { src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js', global: 'Chart', fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js' }
+    ];
+
+    let scriptsLoaded = false;
+
+    function loadScript(script) {
+      return new Promise((resolve, reject) => {
+        if (window[script.global]) {
+          resolve();
+          return;
         }
-      };
-      script.onerror = () => console.error('Failed to load Chart.js');
-      document.head.appendChild(script);
-    } else {
-      if (model && model.getEl() && typeof editor !== 'undefined') {
-        updatePieChart.call(model.getEl(), model, editor);
-      }
+        const el = document.createElement('script');
+        el.src = script.src;
+        el.async = true;
+        el.onload = () => resolve();
+        el.onerror = () => {
+          if (script.fallback) {
+            console.warn('Primary CDN failed for Chart, trying fallback...');
+            el.src = script.fallback;
+            el.onload = () => resolve();
+            el.onerror = () => reject(new Error('Both CDNs failed for Chart'));
+            document.head.appendChild(el);
+          } else {
+            reject(new Error('Failed to load ' + script.src));
+          }
+        };
+        document.head.appendChild(el);
+      });
     }
+
+    function loadLibraries() {
+      if (scriptsLoaded || window.Chart) return Promise.resolve();
+      return Promise.all(loadScripts.map(loadScript))
+        .then(() => {
+          scriptsLoaded = true;
+          console.log('Chart.js loaded successfully');
+        })
+        .catch(err => {
+          console.error(err.message);
+          editor.Modal.open({ title: 'Error', content: 'Failed to load Chart.js. Check your internet connection.' });
+          throw err;
+        });
+    }
+
+    // Memoized chart data and dimensions to prevent cyclic updates
+    let lastChartData = null;
+    let lastDimensions = null;
 
     // Add layer command
     editor.Commands.add('add-layer', {
@@ -7215,7 +7788,7 @@ if (model && typeof editor !== 'undefined') {
         }
         chartTrait.setValue(JSON.stringify(chartData));
         updatePieChart.call(component.getEl(), component, editor);
-        editor.Modal.open({ title: 'Success', content: \`Layer \${typeof layerIndex === 'number' ? layerIndex + 1 : 'last'} removed successfully!\` });
+        editor.Modal.open({ title: 'Success', content: 'Layer ' + (typeof layerIndex === 'number' ? layerIndex + 1 : 'last') + ' removed successfully!' });
       }
     });
 
@@ -7289,7 +7862,7 @@ if (model && typeof editor !== 'undefined') {
         }
         chartTrait.setValue(JSON.stringify(chartData));
         updatePieChart.call(component.getEl(), component, editor);
-        editor.Modal.open({ title: 'Success', content: \`Point \${typeof pointIndex === 'number' ? pointIndex + 1 : 'last'} removed successfully!\` });
+        editor.Modal.open({ title: 'Success', content: 'Point ' + (typeof pointIndex === 'number' ? pointIndex + 1 : 'last') + ' removed successfully!' });
       }
     });
 
@@ -7301,9 +7874,26 @@ if (model && typeof editor !== 'undefined') {
         return;
       }
 
+      if (!window.Chart) {
+        console.warn('Chart.js not loaded, loading...');
+        loadLibraries().then(() => updatePieChart.call(canvas, model, editor));
+        return;
+      }
+
+      const attributes = model.getAttributes();
+      const styles = getComputedStyle(canvas);
       const traits = model.getTraits();
-      const chartType = traits.find(t => t.getName() === 'chart-type')?.getValue() || 'pie';
-      const title = traits.find(t => t.getName() === 'title')?.getValue() || 'My Pie Chart';
+
+      const chartType = attributes['data-chart-type'] || traits.find(t => t.getName() === 'chart-type')?.getValue() || 'pie';
+      const title = attributes['data-title'] || traits.find(t => t.getName() === 'title')?.getValue() || 'My Pie Chart';
+      
+      // Use current styles if available, otherwise fall back to attributes or defaults
+      const currentWidth = canvas.style.width || attributes['data-chart-width'] || styles.width || '100%';
+      const currentHeight = canvas.style.height || attributes['data-chart-height'] || styles.height || '300px';
+      
+      // Memoize dimensions to prevent unnecessary updates
+      const currentDimensions = JSON.stringify({ width: currentWidth, height: currentHeight });
+      
       let chartData = [];
       try {
         const chartTrait = traits.find(t => t.getName() === 'chart-data');
@@ -7311,14 +7901,21 @@ if (model && typeof editor !== 'undefined') {
           {
             id: 'layer1',
             name: 'Layer 1',
-            color: '#ff0000',
+            color: '#ff6384',
             points: [
-              { label: 'Red', value: 30, color: '#ff0000' },
-              { label: 'Green', value: 20, color: '#00ff00' },
-              { label: 'Blue', value: 25, color: '#0000ff' }
+              { label: 'Red', value: 30, color: '#ff6384' },
+              { label: 'Green', value: 20, color: '#36a2eb' },
+              { label: 'Blue', value: 25, color: '#4bc0c0' }
             ]
           }
         ];
+        // Memoize chart data to prevent cyclic updates
+        if (lastDimensions === currentDimensions && lastChartData && JSON.stringify(chartData) === lastChartData) {
+          console.log('No changes in chart data or dimensions, skipping update');
+          return;
+        }
+        lastChartData = JSON.stringify(chartData);
+        lastDimensions = currentDimensions;
       } catch (e) {
         console.error('Invalid JSON in chart-data trait:', e);
         editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
@@ -7326,10 +7923,12 @@ if (model && typeof editor !== 'undefined') {
           {
             id: 'layer1',
             name: 'Layer 1',
-            color: '#ff0000',
-            points: [{ label: 'Default', value: 1, color: '#ff0000' }]
+            color: '#ff6384',
+            points: [{ label: 'Default', value: 1, color: '#ff6384' }]
           }
         ];
+        const chartTrait = traits.find(t => t.getName() === 'chart-data');
+        chartTrait.setValue(JSON.stringify(chartData));
       }
 
       // Validate and limit to 5 layers
@@ -7345,24 +7944,25 @@ if (model && typeof editor !== 'undefined') {
         const validPoints = (layer.points || []).filter(p => p.label && p.value >= 0 && p.color);
         return {
           ...layer,
-          points: validPoints.length > 0 ? validPoints : [{ label: 'Default', value: 1, color: layer.color || '#ffffff' }]
+          points: validPoints.length > 0 ? validPoints : [{ label: 'Default', value: 1, color: layer.color || '#ff6384' }]
         };
       });
 
       // Use first layer's labels as reference
       const labels = chartData[0]?.points.map(p => p.label) || ['Default'];
 
-      const styles = model.getStyle() || {};
-      canvas.style.setProperty('--background-color', styles['background-color'] || '#2d3748');
-      canvas.style.setProperty('--border-color', styles['border-color'] || '#4a5568');
-      canvas.style.setProperty('--border-radius', styles['border-radius'] ? styles['border-radius'] + 'px' : '4px');
-      canvas.style.setProperty('--padding', styles['padding'] || '16px');
-      canvas.style.setProperty('--width', styles['width'] || '100%');
-      canvas.style.setProperty('--max-width', styles['max-width'] ? styles['max-width'] + 'px' : '100vw');
-      canvas.style.setProperty('--height', styles['height'] ? styles['height'] + 'px' : '300px');
-      canvas.style.setProperty('--max-height', styles['max-height'] ? styles['max-height'] + 'px' : 'calc(100vh - 32px)');
-      canvas.style.setProperty('--min-width', styles['min-width'] ? styles['min-width'] + 'px' : '300px');
-      canvas.style.setProperty('--min-height', styles['min-height'] ? styles['min-height'] + 'px' : '200px');
+      // Apply styles
+      const modelStyles = model.getStyle() || {};
+      canvas.style.backgroundColor = modelStyles['background-color'] || '#10161C80';
+      canvas.style.borderColor = modelStyles['border-color'] || '#4a5568';
+      canvas.style.borderRadius = modelStyles['border-radius'] ? modelStyles['border-radius'] + 'px' : '8px';
+      canvas.style.padding = modelStyles['padding'] || '16px';
+      canvas.style.width = currentWidth;
+      canvas.style.height = currentHeight;
+      canvas.style.maxWidth = modelStyles['max-width'] ? modelStyles['max-width'] + 'px' : '100vw';
+      canvas.style.maxHeight = modelStyles['max-height'] ? modelStyles['max-height'] + 'px' : 'calc(100vh - 32px)';
+      canvas.style.minWidth = modelStyles['min-width'] ? modelStyles['min-width'] + 'px' : '300px';
+      canvas.style.minHeight = modelStyles['min-height'] ? modelStyles['min-height'] + 'px' : '200px';
 
       if (canvas.chart) {
         canvas.chart.destroy();
@@ -7373,9 +7973,9 @@ if (model && typeof editor !== 'undefined') {
         data: {
           labels: labels,
           datasets: chartData.map(layer => ({
-            label: layer.name || \`Layer \${chartData.indexOf(layer) + 1}\`,
+            label: layer.name || 'Layer ' + (chartData.indexOf(layer) + 1),
             data: layer.points.map(p => p.value),
-            backgroundColor: layer.points.map(p => p.color || layer.color || '#ffffff'),
+            backgroundColor: layer.points.map(p => p.color || layer.color || '#ff6384'),
             borderColor: layer.color || '#ffffff',
             borderWidth: 1
           }))
@@ -7387,13 +7987,22 @@ if (model && typeof editor !== 'undefined') {
             title: {
               display: true,
               text: title,
-              color: styles['color'] || '#ffffff',
-              font: { size: styles['font-size'] ? parseInt(styles['font-size']) : 14 }
+              color: modelStyles['color'] || '#ffffff',
+              font: { 
+                size: modelStyles['font-size'] ? parseInt(modelStyles['font-size']) : 14,
+                family: 'Inter, sans-serif'
+              }
             },
             legend: {
               display: true,
-              position: 'top',
-              labels: { color: styles['color'] || '#ffffff' }
+              position: 'bottom',
+              labels: { 
+                color: modelStyles['color'] || '#ffffff',
+                font: { family: 'Inter, sans-serif' },
+                pointStyle: 'circle',
+                usePointStyle: true,
+                padding: 20
+              }
             }
           }
         }
@@ -7401,19 +8010,26 @@ if (model && typeof editor !== 'undefined') {
 
       try {
         canvas.chart = new Chart(ctx, config);
+        console.log('Pie chart rendered with dimensions:', { width: currentWidth, height: currentHeight });
       } catch (error) {
         console.error('Error creating pie chart:', error);
         editor.Modal.open({ title: 'Error', content: 'Failed to create chart.' });
       }
     }
 
+    // Initialize chart
+    if (model && model.getEl()) {
+      loadLibraries().then(() => updatePieChart.call(model.getEl(), model, editor));
+    }
+
     // Update chart on model or trait changes
     if (model && typeof editor !== 'undefined') {
-      model.on('change', () => {
-        updatePieChart.call(model.getEl(), model, editor);
-      });
-      model.on('change:traits', () => {
-        updatePieChart.call(model.getEl(), model, editor);
+      let updateTimeout;
+      model.on('change change:traits change:attributes', () => {
+        clearTimeout(updateTimeout);
+        updateTimeout = setTimeout(() => {
+          loadLibraries().then(() => updatePieChart.call(model.getEl(), model, editor));
+        }, 100);
       });
     }
   `
@@ -7422,7 +8038,7 @@ if (model && typeof editor !== 'undefined') {
     id: 'bar-chart',
     type: 'bar-chart',
     label: 'Bar Chart',
-    category: 'Data Visualization',
+    category: 'Main',
     content: {
       tagName: 'canvas',
       attributes: {
@@ -8294,833 +8910,6 @@ if (model && typeof editor !== 'undefined') {
   `
   },
   {
-    id: 'road-map',
-    type: 'road-map',
-    label: 'Road Map',
-    category: 'Data Visualization',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M16.5 10.5H18.3C19.4201 10.5 19.9802 10.5 20.408 10.718C20.7843 10.9097 21.0903 11.2157 21.282 11.592C21.5 12.0198 21.5 12.5799 21.5 13.7V17.3C21.5 18.4201 21.5 18.9802 21.282 19.408C21.0903 19.7843 20.7843 20.0903 20.408 20.282C19.9802 20.5 19.4201 20.5 18.3 20.5H5.7C4.5799 20.5 4.01984 20.5 3.59202 20.282C3.21569 20.0903 2.90973 19.7843 2.71799 19.408C2.5 18.9802 2.5 18.4201 2.5 17.3V13.7C2.5 12.5799 2.5 12.0198 2.71799 11.592C2.90973 11.2157 3.21569 10.9097 3.59202 10.718C4.01984 10.5 4.5799 10.5 5.7 10.5H7.5" stroke="white" stroke-linecap="round"/>
-<path d="M5.5 20.5L7.5 10.5M18.5 20.5L16.5 10.5" stroke="white" stroke-linecap="round"/>
-<path d="M12 17.5V15.5" stroke="white" stroke-linecap="round"/>
-<path d="M12 7.5V4C12 3.7643 12 3.64645 12.0732 3.57322C12.1464 3.5 12.2643 3.5 12.5 3.5H18.5L16.5 5.5L18.5 7.5H12ZM12 7.5V12" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`,
-    traits: [
-      {
-        id: 'type',
-        name: 'type',
-        label: 'Roadmap Type',
-        type: 'select',
-        changeProp: true,
-        options: [
-          { id: 'vertical', name: 'Vertical', value: 'vertical' },
-          { id: 'horizontal', name: 'Horizontal', value: 'horizontal' },
-          { id: 'compact', name: 'Compact', value: 'compact' },
-          { id: 'card-based', name: 'Card-based', value: 'card-based' },
-          { id: 'stepped', name: 'Stepped', value: 'stepped' },
-          { id: 'circular', name: 'Circular', value: 'circular' },
-          { id: 'tree-like', name: 'Tree-like', value: 'tree-like' },
-          { id: 'minimal', name: 'Minimal', value: 'minimal' }
-        ],
-        value: 'vertical'
-      },
-      {
-        id: 'road-map',
-        name: 'road-map',
-        label: 'Road Map Data',
-        type: 'json',
-        changeProp: true,
-        value: JSON.stringify([
-          {
-            id: crypto.randomUUID(),
-            title: 'Milestone 1',
-            description: 'Description',
-            date: '2025-01-01',
-            status: 'planned'
-          }
-        ])
-      },
-      {
-        id: 'add-milestone',
-        name: 'add-milestone',
-        label: 'Add Milestone',
-        type: 'button',
-        command: 'add-milestone'
-      },
-      {
-        id: 'remove-milestone',
-        name: 'remove-milestone',
-        label: 'Remove Last Milestone',
-        type: 'button',
-        command: 'remove-milestone'
-      }
-    ],
-    content: {
-      tagName: 'div',
-      attributes: { class: 'road-map', 'data-type': 'vertical' },
-      components: [
-        {
-          tagName: 'div',
-          attributes: { class: 'timeline' },
-          components: []
-        }
-      ]
-    },
-    styles: `
-    .road-map {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 24px;
-      background: #121212;
-      color: #e0e0e0;
-      font-family: 'Roboto', sans-serif;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      border-radius: 8px;
-    }
-    .timeline {
-      position: relative;
-      padding: 0;
-      list-style: none;
-    }
-    .timeline-item {
-      opacity: 0;
-      animation: slideIn 0.5s ease forwards;
-      animation-delay: calc(0.1s * var(--milestone-index));
-    }
-    @keyframes slideIn {
-      from { transform: translateY(20px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .timeline-content {
-      background: #1e1e1e;
-      padding: 16px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-      transition: background 0.3s, transform 0.3s;
-    }
-    .timeline-content:hover {
-      background: #252525;
-      transform: translateY(-2px);
-    }
-    .timeline-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 500;
-      color: #e0e0e0;
-    }
-    .timeline-description {
-      margin: 8px 0 0;
-      font-size: 14px;
-      color: #b0b0b0;
-    }
-    .timeline-date {
-      display: inline-block;
-      background: #1e1e1e;
-      padding: 4px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      color: #b0b0b0;
-    }
-    .timeline-connector {
-      background: #424242;
-    }
-    .timeline-dot {
-      width: 16px;
-      height: 16px;
-      background: #757575; /* Default for planned */
-      border-radius: 50%;
-      margin: 10px 0;
-      position: relative;
-      transition: transform 0.3s, background 0.3s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .timeline-dot:hover {
-      transform: scale(1.2);
-    }
-    .timeline-dot.planned {
-      background: #757575; /* Gray for planned */
-    }
-    .timeline-dot.in-progress {
-      background: #ffb300; /* Amber for in-progress */
-    }
-    .timeline-dot.completed {
-      background: #388e3c; /* Green for completed */
-    }
-    /* Vertical */
-    .road-map[data-type="vertical"] .timeline:before {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 4px;
-      background: #424242;
-      left: 50%;
-      margin-left: -2px;
-      z-index: 0;
-    }
-    .road-map[data-type="vertical"] .timeline-item {
-      display: flex;
-      align-items: center;
-      position: relative;
-      margin: 24px 0;
-    }
-    .road-map[data-type="vertical"] .timeline-item:nth-child(odd) .timeline-content {
-      order: 1;
-      text-align: left;
-      padding-left: 24px;
-    }
-    .road-map[data-type="vertical"] .timeline-item:nth-child(odd) .timeline-opposite {
-      order: 0;
-      text-align: right;
-      padding-right: 24px;
-    }
-    .road-map[data-type="vertical"] .timeline-item:nth-child(even) .timeline-content {
-      order: 0;
-      text-align: right;
-      padding-right: 24px;
-    }
-    .road-map[data-type="vertical"] .timeline-item:nth-child(even) .timeline-opposite {
-      order: 1;
-      text-align: left;
-      padding-left: 24px;
-    }
-    .road-map[data-type="vertical"] .timeline-separator {
-      flex: 0 0 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: absolute;
-      left: 50%;
-      z-index: 1;
-    }
-    .road-map[data-type="vertical"] .timeline-connector {
-      width: 4px;
-      flex: 1;
-    }
-    /* Horizontal */
-    .road-map[data-type="horizontal"] .timeline {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-    }
-    .road-map[data-type="horizontal"] .timeline:before {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: #424242;
-      top: 50%;
-      margin-top: -2px;
-      z-index: 0;
-    }
-    .road-map[data-type="horizontal"] .timeline-item {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 0 12px;
-    }
-    .road-map[data-type="horizontal"] .timeline-opposite {
-      order: 0;
-      text-align: center;
-      padding-bottom: 12px;
-    }
-    .road-map[data-type="horizontal"] .timeline-content {
-      order: 1;
-      text-align: center;
-      padding-top: 12px;
-    }
-    .road-map[data-type="horizontal"] .timeline-separator {
-      position: static;
-      flex-direction: row;
-      justify-content: center;
-      margin: 12px 0;
-    }
-    .road-map[data-type="horizontal"] .timeline-connector {
-      width: auto;
-      height: 4px;
-      flex: 1;
-    }
-    /* Compact */
-    .road-map[data-type="compact"] .timeline:before {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 4px;
-      background: #424242;
-      left: 8px;
-      margin-left: 0;
-      z-index: 0;
-    }
-    .road-map[data-type="compact"] .timeline-item {
-      flex-direction: column;
-      align-items: flex-start;
-      margin: 24px 0;
-    }
-    .road-map[data-type="compact"] .timeline-opposite {
-      order: 0;
-      text-align: left;
-      padding: 0 24px 12px;
-    }
-    .road-map[data-type="compact"] .timeline-content {
-      order: 1;
-      text-align: left;
-      padding: 12px 24px;
-    }
-    .road-map[data-type="compact"] .timeline-separator {
-      align-items: flex-start;
-      margin-left: 4px;
-      position: static;
-    }
-    .road-map[data-type="compact"] .timeline-dot {
-      left: -6px;
-    }
-    /* Card-based */
-    .road-map[data-type="card-based"] .timeline {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
-    }
-    .road-map[data-type="card-based"] .timeline-item {
-      display: flex;
-      flex-direction: column;
-      margin: 0;
-      background: #1e1e1e;
-      border-radius: 8px;
-      padding: 16px;
-    }
-    .road-map[data-type="card-based"] .timeline-opposite {
-      order: 0;
-      text-align: left;
-      padding-bottom: 8px;
-    }
-    .road-map[data-type="card-based"] .timeline-content {
-      order: 1;
-      padding: 0;
-      box-shadow: none;
-      background: none;
-    }
-    .road-map[data-type="card-based"] .timeline-separator {
-      display: none;
-    }
-    /* Stepped */
-    .road-map[data-type="stepped"] .timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-    .road-map[data-type="stepped"] .timeline-item {
-      display: flex;
-      align-items: flex-start;
-      margin: 0;
-    }
-    .road-map[data-type="stepped"] .timeline-opposite {
-      display: none;
-    }
-    .road-map[data-type="stepped"] .timeline-separator {
-      flex: 0 0 40px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-right: 16px;
-    }
-    .road-map[data-type="stepped"] .timeline-dot {
-      width: 32px;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      color: #fff;
-      margin: 0;
-    }
-    .road-map[data-type="stepped"] .timeline-dot:before {
-      content: counter(step-counter);
-      counter-increment: step-counter;
-    }
-    .road-map[data-type="stepped"] .timeline-content {
-      flex: 1;
-      padding: 12px;
-    }
-    .road-map[data-type="stepped"] .timeline-connector {
-      display: none;
-    }
-    .road-map[data-type="stepped"] .timeline {
-      counter-reset: step-counter;
-    }
-    /* Circular */
-    .road-map[data-type="circular"] .timeline {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 400px;
-    }
-    .road-map[data-type="circular"] .timeline-item {
-      position: absolute;
-      width: 150px;
-      text-align: center;
-      transform-origin: center;
-    }
-    .road-map[data-type="circular"] .timeline-item:nth-child(1) { transform: rotate(0deg) translate(200px) rotate(0deg); }
-    .road-map[data-type="circular"] .timeline-item:nth-child(2) { transform: rotate(45deg) translate(200px) rotate(-45deg); }
-    .road-map[data-type="circular"] .timeline-item:nth-child(3) { transform: rotate(90deg) translate(200px) rotate(-90deg); }
-    .road-map[data-type="circular"] .timeline-item:nth-child(4) { transform: rotate(135deg) translate(200px) rotate(-135deg); }
-    .road-map[data-type="circular"] .timeline-item:nth-child(5) { transform: rotate(180deg) translate(200px) rotate(-180deg); }
-    .road-map[data-type="circular"] .timeline-item:nth-child(6) { transform: rotate(225deg) translate(200px) rotate(-225deg); }
-    .road-map[data-type="circular"] .timeline-item:nth-child(7) { transform: rotate(270deg) translate(200px) rotate(-270deg); }
-    .road-map[data-type="circular"] .timeline-item:nth-child(8) { transform: rotate(315deg) translate(200px) rotate(-315deg); }
-    .road-map[data-type="circular"] .timeline-opposite {
-      padding-bottom: 8px;
-    }
-    .road-map[data-type="circular"] .timeline-content {
-      padding: 12px;
-    }
-    .road-map[data-type="circular"] .timeline-separator {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 8px;
-    }
-    .road-map[data-type="circular"] .timeline-connector {
-      display: none;
-    }
-    .road-map[data-type="circular"] .timeline-dot {
-      margin: 0 auto;
-    }
-    /* Tree-like */
-    .road-map[data-type="tree-like"] .timeline {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 24px;
-    }
-    .road-map[data-type="tree-like"] .timeline-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-      width: 100%;
-    }
-    .road-map[data-type="tree-like"] .timeline-opposite {
-      order: 0;
-      padding-bottom: 8px;
-    }
-    .road-map[data-type="tree-like"] .timeline-content {
-      order: 1;
-      width: 200px;
-      text-align: center;
-    }
-    .road-map[data-type="tree-like"] .timeline-separator {
-      position: relative;
-      margin-bottom: 12px;
-    }
-    .road-map[data-type="tree-like"] .timeline-connector {
-      width: 4px;
-      height: 24px;
-      position: absolute;
-      top: -24px;
-      background: #424242;
-    }
-    .road-map[data-type="tree-like"] .timeline-item:first-child .timeline-connector:first-child {
-      display: none;
-    }
-    .road-map[data-type="tree-like"] .timeline-dot {
-      margin: 0 auto;
-    }
-    /* Minimal */
-    .road-map[data-type="minimal"] .timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .road-map[data-type="minimal"] .timeline-item {
-      display: flex;
-      flex-direction: column;
-      margin: 0;
-    }
-    .road-map[data-type="minimal"] .timeline-opposite {
-      padding-bottom: 4px;
-      font-size: 12px;
-    }
-    .road-map[data-type="minimal"] .timeline-content {
-      padding: 8px 0;
-      background: none;
-      box-shadow: none;
-    }
-    .road-map[data-type="minimal"] .timeline-separator {
-      display: none;
-    }
-    /* Responsive */
-    @media (max-width: 600px) {
-      .road-map[data-type="vertical"] .timeline:before,
-      .road-map[data-type="horizontal"] .timeline:before,
-      .road-map[data-type="tree-like"] .timeline:before {
-        left: 8px;
-        margin-left: 0;
-      }
-      .road-map[data-type="vertical"] .timeline-item,
-      .road-map[data-type="horizontal"] .timeline-item {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .road-map[data-type="vertical"] .timeline-item:nth-child(odd) .timeline-content,
-      .road-map[data-type="vertical"] .timeline-item:nth-child(even) .timeline-content,
-      .road-map[data-type="horizontal"] .timeline-content {
-        order: 1;
-        text-align: left;
-        padding: 12px 24px;
-      }
-      .road-map[data-type="vertical"] .timeline-item:nth-child(odd) .timeline-opposite,
-      .road-map[data-type="vertical"] .timeline-item:nth-child(even) .timeline-opposite,
-      .road-map[data-type="horizontal"] .timeline-opposite {
-        order: 0;
-        text-align: left;
-        padding: 0 24px 12px;
-      }
-      .road-map[data-type="vertical"] .timeline-separator,
-      .road-map[data-type="horizontal"] .timeline-separator {
-        align-items: flex-start;
-        margin-left: 4px;
-        position: static;
-      }
-      .road-map[data-type="vertical"] .timeline-dot,
-      .road-map[data-type="horizontal"] .timeline-dot {
-        left: -6px;
-      }
-      .road-map[data-type="circular"] .timeline {
-        flex-direction: column;
-        min-height: auto;
-      }
-      .road-map[data-type="circular"] .timeline-item {
-        position: static;
-        width: 100%;
-        transform: none;
-        margin: 12px 0;
-      }
-      .road-map[data-type="card-based"] .timeline {
-        grid-template-columns: 1fr;
-      }
-    }
-  `,
-    styleConfig: {
-      sectors: [
-        {
-          id: 'roadmap-styles',
-          name: 'Roadmap Styles',
-          open: true,
-          properties: [
-            {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#121212'
-            },
-            {
-              id: 'padding',
-              name: 'Padding',
-              property: 'padding',
-              type: 'composite',
-              properties: [
-                {
-                  id: 'padding-top',
-                  name: 'Top',
-                  property: 'padding-top',
-                  type: 'number',
-                  units: ['px', 'rem'],
-                  default: 24
-                },
-                {
-                  id: 'padding-right',
-                  name: 'Right',
-                  property: 'padding-right',
-                  type: 'number',
-                  units: ['px', 'rem'],
-                  default: 24
-                },
-                {
-                  id: 'padding-bottom',
-                  name: 'Bottom',
-                  property: 'padding-bottom',
-                  type: 'number',
-                  units: ['px', 'rem'],
-                  default: 24
-                },
-                {
-                  id: 'padding-left',
-                  name: 'Left',
-                  property: 'padding-left',
-                  type: 'number',
-                  units: ['px', 'rem'],
-                  default: 24
-                }
-              ],
-              default: '24px 24px 24px 24px'
-            },
-            {
-              id: 'border-radius',
-              name: 'Border Radius',
-              property: 'border-radius',
-              type: 'number',
-              units: ['px', '%'],
-              default: 8
-            }
-          ]
-        },
-        {
-          id: 'timeline-styles',
-          name: 'Timeline Styles',
-          open: false,
-          properties: [
-            {
-              id: 'timeline-color',
-              name: 'Timeline Color',
-              property: 'background',
-              selector: '.timeline:before, .timeline-connector',
-              type: 'color',
-              default: '#424242'
-            },
-            {
-              id: 'dot-color-planned',
-              name: 'Dot Planned Color',
-              property: 'background',
-              selector: '.timeline-dot.planned',
-              type: 'color',
-              default: '#757575'
-            },
-            {
-              id: 'dot-color-in-progress',
-              name: 'Dot In-Progress Color',
-              property: 'background',
-              selector: '.timeline-dot.in-progress',
-              type: 'color',
-              default: '#ffb300'
-            },
-            {
-              id: 'dot-color-completed',
-              name: 'Dot Completed Color',
-              property: 'background',
-              selector: '.timeline-dot.completed',
-              type: 'color',
-              default: '#388e3c'
-            }
-          ]
-        },
-        {
-          id: 'content-styles',
-          name: 'Content Styles',
-          open: false,
-          properties: [
-            {
-              id: 'content-background',
-              name: 'Content Background',
-              property: 'background',
-              selector: '.timeline-content',
-              type: 'color',
-              default: '#1e1e1e'
-            },
-            {
-              id: 'title-color',
-              name: 'Title Color',
-              property: 'color',
-              selector: '.timeline-title',
-              type: 'color',
-              default: '#e0e0e0'
-            },
-            {
-              id: 'description-color',
-              name: 'Description Color',
-              property: 'color',
-              selector: '.timeline-description',
-              type: 'color',
-              default: '#b0b0b0'
-            }
-          ]
-        }
-      ]
-    },
-    script: `
-editor.Commands.add('add-milestone', {
-  run: (editor, sender, options = {}) => {
-    const component = options.component || editor.getSelected();
-    if (!component) {
-      editor.Modal.open({ title: 'Error', content: 'Please select a Road Map component.' });
-      return;
-    }
-    const roadmapDataTrait = component.getTrait('road-map');
-    let roadmapData = [];
-    try {
-      roadmapData = JSON.parse(roadmapDataTrait.getValue() || '[]');
-    } catch (e) {
-      console.error('Invalid JSON in roadmap-data:', e);
-      editor.Modal.open({ title: 'Error', content: 'Invalid road map data format.' });
-      return;
-    }
-    if (roadmapData.length >= 8) {
-      editor.Modal.open({ title: 'Error', content: 'Maximum 8 milestones allowed.' });
-      return;
-    }
-    roadmapData.push({
-      id: crypto.randomUUID(),
-      title: \`Milestone \${roadmapData.length + 1}\`,
-      description: 'Description',
-      date: '2025-01-01',
-      status: 'planned'
-    });
-    roadmapDataTrait.setValue(JSON.stringify(roadmapData));
-    updateRoadMap(component);
-    editor.Modal.open({ title: 'Success', content: 'Milestone added successfully!' });
-  }
-});
-
-editor.Commands.add('remove-milestone', {
-  run: (editor, sender, options = {}) => {
-    const component = options.component || editor.getSelected();
-    if (!component) {
-      editor.Modal.open({ title: 'Error', content: 'Please select a Road Map component.' });
-      return;
-    }
-    const roadmapDataTrait = component.getTrait('road-map');
-    let roadmapData = [];
-    try {
-      roadmapData = JSON.parse(roadmapDataTrait.getValue() || '[]');
-    } catch (e) {
-      console.error('Invalid JSON in roadmap-data:', e);
-      editor.Modal.open({ title: 'Error', content: 'Invalid road map data format.' });
-      return;
-    }
-    if (roadmapData.length <= 1) {
-      editor.Modal.open({ title: 'Error', content: 'At least one milestone must remain.' });
-      return;
-    }
-    roadmapData.pop();
-    roadmapDataTrait.setValue(JSON.stringify(roadmapData));
-    updateRoadMap(component);
-    editor.Modal.open({ title: 'Success', content: 'Last milestone removed successfully!' });
-  }
-});
-
-function updateRoadMap(component) {
-  const roadmapDataTrait = component.getTrait('road-map');
-  let roadmapData = [];
-  try {
-    roadmapData = JSON.parse(roadmapDataTrait.getValue() || '[]');
-  } catch (e) {
-    console.error('Invalid JSON in roadmap-data:', e);
-    roadmapData = [
-      {
-        id: crypto.randomUUID(),
-        title: 'Milestone 1',
-        description: 'Description',
-        date: '2025-01-01',
-        status: 'planned'
-      }
-    ];
-  }
-
-  if (roadmapData.length > 8) {
-    roadmapData = roadmapData.slice(0, 8);
-    roadmapDataTrait.setValue(JSON.stringify(roadmapData));
-    editor.Modal.open({ title: 'Warning', content: 'Maximum 8 milestones allowed.' });
-  }
-
-  const validMilestones = roadmapData.filter(milestone => 
-    typeof milestone.title === 'string' &&
-    typeof milestone.description === 'string' &&
-    typeof milestone.date === 'string' &&
-    ['planned', 'in-progress', 'completed'].includes(milestone.status)
-  );
-
-  if (validMilestones.length === 0) {
-    validMilestones.push({
-      id: crypto.randomUUID(),
-      title: 'Milestone 1',
-      description: 'Description',
-      date: '2025-01-01',
-      status: 'planned'
-    });
-  }
-
-  const timeline = component.find('.timeline')[0];
-  if (!timeline) return;
-
-  timeline.components(validMilestones.map((milestone, index) => ({
-    tagName: 'div',
-    attributes: { 
-      class: 'timeline-item', 
-      'data-milestone-num': index + 1,
-      style: \`--milestone-index: \${index};\`
-    },
-    components: [
-      {
-        tagName: 'div',
-        attributes: { class: 'timeline-opposite' },
-        components: [
-          {
-            tagName: 'span',
-            attributes: { class: 'timeline-date' },
-            content: milestone.date
-          }
-        ]
-      },
-      {
-        tagName: 'div',
-        attributes: { class: 'timeline-separator' },
-        components: [
-          {
-            tagName: 'div',
-            attributes: { class: 'timeline-connector' }
-          },
-          {
-            tagName: 'div',
-            attributes: { 
-              class: \`timeline-dot \${milestone.status}\`,
-              'data-milestone-num': index + 1
-            }
-          },
-          {
-            tagName: 'div',
-            attributes: { class: 'timeline-connector' }
-          }
-        ]
-      },
-      {
-        tagName: 'div',
-        attributes: { class: 'timeline-content' },
-        components: [
-          {
-            tagName: 'h3',
-            attributes: { class: 'timeline-title' },
-            content: milestone.title
-          },
-          {
-            tagName: 'p',
-            attributes: { class: 'timeline-description' },
-            content: milestone.description
-          }
-        ]
-      }
-    ]
-  })));
-
-  const typeTrait = component.getTrait('type');
-  const roadmapType = typeTrait.getValue() || 'vertical';
-  component.setAttributes({ class: 'road-map', 'data-type': roadmapType });
-}
-
-if (model && typeof editor !== 'undefined') {
-  model.on('change:traits', () => {
-    updateRoadMap(model);
-  });
-  updateRoadMap(model);
-}
-`
-  },
-  {
     id: 'counter',
     type: 'counter',
     label: 'Counter',
@@ -9505,13 +9294,26 @@ if (model && typeof editor !== 'undefined') {
     id: 'image-icon',
     type: 'image-icon',
     label: 'Icon',
-    category: 'Decorative',
+    category: 'Main',
     content: {
       tagName: 'img',
       attributes: {
         class: 'icon-element',
         src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNDUuNDk3OSAyOC42ODk5SDQwLjIxODVDNDAuMjE4NSAzMS40IDM5LjE0MTkgMzMuOTk5MSAzNy4yMjU2IDM1LjkxNTQgQzM1LjMwOTIgMzcuODMxNyAzMi43MTAyIDM4LjkwODMgMzAgMzguOTA4MyBDMjcuMjkgMzguOTA4MyAyNC42OTEgMzcuODMxNyAyMi43NzQ3IDM1LjkxNTQgQzIwLjg1ODQgMzMuOTk5MSAxOS43ODE4IDMxLjQgMTkuNzgxOCAyOC42ODk5SDUuNTAyMzNDNC4zNzYwOSAyOC43MTY0IDMuMzA1MzEgMjkuMTg0NSAyLjUyMTA3IDI5Ljk5MzIgQzEuNzM2ODMgMzAuODAyIDEuMzAxOTYgMzEuODg2NiAxLjMxMDE3IDMzLjAxMzFWMzMuMDEzMUMxLjMwMTk2IDU0Ljc3MjggMS43MzY4MyA1NS44NTc0IDIuNTIxMDcgNTYuNjY2MSBDMy4zMDUzMSA1Ny40NzQ5IDQuMzc2MDkgNTcuOTQzIDUuNTAyMzMgNTcuOTY5NEg1NC40OTc5QzU1LjYyNDIgNTcuOTQzIDU2LjY5NDkgNTcuNDc0OSA1Ny40NzkxIDU2LjY2NjEgQzU4LjI2MzMgNTUuODU3NCA1OC42OTgzIDU0Ljc3MjggNTguNjkwMSA1My42NDYzVjMzLjAxMzFDNTguNjk4MyAzMS44ODY2IDU4LjI2MzMgMzAuODAyIDU3LjQ3OTEgMjkuOTkzMiBDNTYuNjk0OSAyOS4xODQ1IDU1LjYyNDIgMjguNzE2NCA1NC40OTc5IDI4LjY4OTlaIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTEuNTUwNCAyOC40Mjc5VjEzLjk1MTlDNTEuNTUwNCA2LjY4MTE2IDUyLjcyOTQgMi4yOTI1MyA0Ni41MDY3IDIuMDMwNTJIMTQuMTQ4NkM3LjY2MzkyIDIuMDMwNTIgOC4zODQ0MSA2LjM1MzY3IDguMzg0NDEgMTIuOTAzOVYyOC43NTU0IiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTguMjA5NiAxMi43NzI5SDE3Ljk0NzZDMTcuNzU3MSAxMi43NzEyIDE3LjU3NDcgMTIuNjk0NyAxNy40NDAgMTIuNTYwMEMxNy4zMDUyIDEyLjQyNTIgMTcuMjI4OCAxMi4yNDI5IDE3LjIyNzEgMTIuMDUyNFYxMS43OTA0QzE3LjIyODggMTEuNTk5OCAxNy4zMDUyIDExLjQxNzUgMTcuNDQwIDExLjI4MjhDMTcuNTc0NyAxMS4xNDggMTcuNzU3MSAxMS4wNzE1IDE3Ljk0NzYgMTEuMDY5OEgxOC4yMDk2QzE4LjQwMDEgMTEuMDcxNSAxOC41ODI1IDExLjE0OCAxOC43MTcyIDExLjI4MjhDMTguODUyIDExLjQxNzUgMTguOTI4NSAxMS41OTk4IDE4LjkzMDIgMTEuNzkwNFYxMi4wNTI0QzE4LjkyODUgMTIuMjQyOSAxOC44NTIgMTIuNDI1MiAxOC43MTcyIDEyLjU2MDBDMTguNTgyNSAxMi42OTQ3IDE4LjQwMDEgMTIuNzcxMiAxOC4yMDk2IDEyLjc3MjlaIiBmaWxsPSIjNDE3MEZGIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMS4zMTAwNCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIi8+PHBhdGggZD0iTTIyLjAwODkgMTkuMTI2NkgyMS43NDY5QzIxLjU1NjMgMTkuMTI0OSAyMS4zNzQxIDE5LjA0ODUgMjEuMjM5MyAxOC45MTM3QzIxLjEwNDUgMTguNzc5IDIxLjAyODEgMTguNTk2NyAyMS4wMjY0IDE4LjQwNjFWMTguMTQ0MUMyMS4wMjgxIDE3Ljk1MzUgMjEuMTA0NSAxNy43NzEzIDIxLjIzOTMgMTcuNjM2NUMyMS4zNzQxIDE3LjUwMTggMjEuNTU2MyAxNy40MjUzIDIxLjc0NjkgMTcuNDIzNkgxMi4wMDg5QzIyLjE5OTUgMTcuNDI1MyAyMi4zODE3IDE3LjUwMTggMjIuNTE2NSAxNy42MzY1QzIyLjY1MTIgMTcuNzcxMyAyMi43Mjc3IDE3Ljk1MzUgMjIuNzI5NCAxOC4xNDQxVjE4LjQwNjFDMjIuNzM5NyAxOC41MDMzIDIyLjcyODIgMTguNjAxNSAyMi42OTU3IDE4LjY5MzZDIDIyLjY2MzEgMTguNzg1NyAyMi42MTAzIDE4Ljg2OTQgMjIuNTQxMyAxOC45Mzg0QzIyLjQ3MjIgMTkuMDA3NSAyMi4zODg1IDE5LjA2MDMgMjIuMjk2NCAxOS4wOTI4QzIyLjIwNDIgMTkuMTI1NCAyMi4xMDYgMTkuMTM3IDIyLjAwODkgMTkuMTI2NloiIGZpbGw9IiM0MTcwRkYiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIxLjMxMDA0IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiLz48cGF0aCBkPSJN NTEuNjgxNCAxMy4wMzQ5TDU4LjAzNTEgMzAuMzkzIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMS44OTk2NiAzMC41ODk1TDguMTg3ODcgMTMuNjg5OSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIzLjQ0OTcgMTEuOTIxNEgzNC45MTI2IiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjYuOTg3MSAxOC4yNzVIMzguNDQ5OSIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+',
         alt: 'Icon'
+      },
+      droppable: true,
+      editable: true,
+      selectable: true,
+      resizable: {
+        cr: true, // Правый край для ширины
+        bc: true, // Нижний край для высоты
+        minDim: 10,
+        maxDim: 2000,
+        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+          el.style.height = `${rect.h}px`;
+          el.style.width = `${rect.w}px`;
+        }
       }
     },
     block: true,
@@ -9653,7 +9455,7 @@ if (model && typeof editor !== 'undefined') {
     id: 'password',
     type: 'password',
     label: 'Password',
-    category: 'Form',
+    category: 'Main',
     content: {
       tagName: 'div',
       attributes: {
@@ -10035,7 +9837,7 @@ if (model && typeof editor !== 'undefined') {
     id: 'email',
     type: 'email',
     label: 'Email Input',
-    category: 'Form',
+    category: 'Main',
     content: {
       tagName: 'div',
       attributes: { class: 'email-input-container' },
@@ -10431,8 +10233,7 @@ model.on('load', () => {
           ],
           draggable: false
         }
-      ],
-      block: true
+      ]
     },
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M1.27396 3.94072C3.01237 2.88646 6.8401 1.00024 12 1.00024C17.1599 1.00024 20.9876 2.88646 22.726 3.94072C23.7251 4.54659 24.1355 5.69142 23.9609 6.75162L23.5032 9.531C23.2353 11.1572 21.704 12.247 20.101 11.9521L17.6354 11.4984C16.5887 11.3058 15.8888 10.2986 16.0637 9.23676L16.2935 7.84151C15.7061 7.49353 14.3714 6.90907 12 6.90907C9.62863 6.90907 8.29388 7.49353 7.70655 7.84151L7.93635 9.23676C8.11123 10.2986 7.41126 11.3058 6.36463 11.4984L3.89895 11.9521C2.29601 12.247 0.764683 11.1572 0.496841 9.531L0.0390735 6.75162C-0.135542 5.69142 0.274923 4.54659 1.27396 3.94072ZM12 2.96985C7.30768 2.96985 3.82761 4.68829 2.27451 5.63017C2.04751 5.76783 1.8986 6.06129 1.95897 6.42782L2.41674 9.2072C2.50602 9.74928 3.01646 10.1125 3.55077 10.0142L6.01645 9.56056L5.76984 8.06327C5.66906 7.45138 5.85834 6.69991 6.51793 6.26936C7.34118 5.73198 9.06148 4.93946 12 4.93946C14.9385 4.93946 16.6588 5.73198 17.4821 6.26936C18.1417 6.69991 18.3309 7.45138 18.2302 8.06327L17.9836 9.56056L20.4492 10.0142C20.9835 10.1125 21.494 9.74928 21.5833 9.2072L22.041 6.42782C22.1014 6.06129 21.9525 5.76783 21.7255 5.63017C20.1724 4.68829 16.6923 2.96985 12 2.96985Z" fill="white"/>
@@ -10908,388 +10709,6 @@ model.on('load', () => {
       ]
     }
   },
-  //   {
-  //     id: 'range',
-  //     type: 'range',
-  //     label: 'Range',
-  //     category: 'Form',
-  //     content: {
-  //       tagName: 'div',
-  //       attributes: { class: 'range-wrapper' },
-  //       components: [
-  //         {
-  //           tagName: 'label',
-  //           attributes: { class: 'range-label', for: 'range-input' },
-  //           content: 'Range',
-  //           draggable: false,
-  //           droppable: false
-  //         },
-  //         {
-  //           tagName: 'input',
-  //           attributes: {
-  //             type: 'range',
-  //             class: 'range-input',
-  //             id: 'range-input',
-  //             min: '0',
-  //             max: '100',
-  //             value: '50',
-  //             step: '1'
-  //           },
-  //           draggable: false,
-  //           droppable: false,
-  //           selectable: false
-  //         },
-  //         {
-  //           tagName: 'div',
-  //           attributes: { class: 'range-value-display' },
-  //           content: '50'
-  //         },
-  //         {
-  //           tagName: 'div',
-  //           attributes: { class: 'range-progress' },
-  //           components: [
-  //             {
-  //               tagName: 'div',
-  //               attributes: { class: 'range-progress-bar' }
-  //             },
-  //             {
-  //               tagName: 'span',
-  //               attributes: { class: 'range-progress-text' },
-  //               content: '50%'
-  //             }
-  //           ]
-  //         }
-  //       ],
-  //       draggable: false,
-  //       droppable: false
-  //     },
-  //     block: true,
-  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  // <path d="M24 7.5C24 6.6 23.4 6 22.5 6H1.5C0.6 6 0 6.6 0 7.5V16.5C0 17.4 0.6 18 1.5 18H22.5C23.4 18 24 17.4 24 16.5V7.5ZM22.5 16.5H1.5V7.5H22.5V16.5Z" fill="white"/>
-  // <path d="M3 9H4.5V15H3V9Z" fill="white"/>
-  // </svg>`,
-  //     traits: [
-  //       {
-  //         id: 'min',
-  //         name: 'min',
-  //         label: 'Min value',
-  //         type: 'number',
-  //         changeProp: true,
-  //         value: 0
-  //       },
-  //       {
-  //         id: 'text',
-  //         name: 'text',
-  //         label: 'Text',
-  //         type: 'text',
-  //         changeProp: true,
-  //         value: 'Range'
-  //       },
-  //       {
-  //         id: 'max',
-  //         name: 'max',
-  //         label: 'Max value',
-  //         type: 'number',
-  //         changeProp: true,
-  //         value: 100
-  //       },
-  //       {
-  //         id: 'color',
-  //         name: 'color',
-  //         label: 'Color',
-  //         type: 'color',
-  //         changeProp: true,
-  //         value: '#3182ce'
-  //       },
-  //       {
-  //         id: 'step',
-  //         name: 'step',
-  //         label: 'Step',
-  //         type: 'number',
-  //         changeProp: true,
-  //         value: 1,
-  //         min: 0.1
-  //       },
-  //       {
-  //         id: 'type',
-  //         name: 'type',
-  //         label: 'Type',
-  //         type: 'select',
-  //         changeProp: true,
-  //         value: 'basic',
-  //         options: [
-  //           { id: 'basic', name: 'Basic', value: 'basic' },
-  //           { id: 'filled-text', name: 'Progress Bar', value: 'filled-text' }
-  //         ]
-  //       }
-  //     ],
-  //     styles: `
-  //     .range-wrapper {
-  //       max-width: var(--max-width, auto);
-  //       width: var(--width, 100%);
-  //       height: var(--height, auto);
-  //       min-width: var(--min-width, 262px);
-  //       min-height: var(--min-height, 50px);
-  //       max-height: var(--max-height, none);
-  //       padding: 16px;
-  //       text-align: left;
-  //       box-sizing: border-box;
-  //       position: relative;
-  //       --thumb-color: #3182ce;
-  //       user-select: none;
-  //     }
-  //     .range-label {
-  //       display: block;
-  //       font-size: 14px;
-  //       font-weight: bold;
-  //       color: #D3D6E7;
-  //       margin-bottom: 8px;
-  //       pointer-events: none;
-  //     }
-  //     .range-input {
-  //       width: 100%;
-  //       padding: 0;
-  //       background: transparent;
-  //       -webkit-appearance: none !important;
-  //       -moz-appearance: none !important;
-  //       appearance: none !important;
-  //       outline: none;
-  //       min-width: 262px;
-  //       pointer-events: auto;
-  //     }
-  //     .range-input::-webkit-slider-thumb {
-  //       -webkit-appearance: none !important;
-  //       width: 20px;
-  //       height: 20px;
-  //       border-radius: 50%;
-  //       background: #FFFFFF !important;
-  //       cursor: pointer;
-  //       border: 2px solid #fff;
-  //       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  //       margin-top: -6px;
-  //       pointer-events: auto;
-  //     }
-  //     .range-input::-moz-range-thumb {
-  //       width: 20px;
-  //       height: 20px;
-  //       border-radius: 50%;
-  //       background: var(--thumb-color) !important;
-  //       cursor: pointer;
-  //       border: 2px solid #fff;
-  //       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  //       pointer-events: auto;
-  //     }
-  //     .range-input::-webkit-slider-runnable-track {
-  //       height: 8px;
-  //       background: #FFFFFF1A;
-  //       border-radius: 4px;
-  //       min-width: 262px;
-  //       pointer-events: none;
-  //     }
-  //     .range-input::-moz-range-track {
-  //       height: 8px;
-  //       background: #FFFFFF1A;
-  //       border-radius: 4px;
-  //       min-width: 262px;
-  //       pointer-events: none;
-  //     }
-  //     .range-value-display {
-  //       display: none;
-  //       font-size: 12px;
-  //       color: #D3D6E7;
-  //       text-align: center;
-  //       margin-top: 4px;
-  //       pointer-events: none;
-  //     }
-  //     .range-progress {
-  //       display: none;
-  //       position: relative;
-  //       height: 30px;
-  //       background: #FFFFFF1A;
-  //       border-radius: 4px;
-  //       overflow: hidden;
-  //       min-width: 262px;
-  //       pointer-events: none;
-  //     }
-  //     .range-progress-bar {
-  //       height: 100%;
-  //       background: var(--thumb-color);
-  //       transition: width 0.2s ease;
-  //       pointer-events: none;
-  //     }
-  //     .range-progress-text {
-  //       position: absolute;
-  //       top: 50%;
-  //       left: 50%;
-  //       transform: translate(-50%, -50%);
-  //       color: #D3D6E7;
-  //       font-size: 14px;
-  //       font-weight: bold;
-  //       white-space: nowrap;
-  //       pointer-events: none;
-  //     }
-  //     .range-wrapper.filled-text .range-progress {
-  //       display: block;
-  //     }
-  //     .range-wrapper.filled-text .range-input {
-  //       display: none;
-  //     }
-  //     .range-wrapper.filled-text .range-value-display {
-  //       display: none;
-  //     }
-  //     .range-wrapper.basic .range-value-display {
-  //       display: block;
-  //     }
-  //     `,
-  //     script: `
-  //     function updateRangeField(model) {
-  //       if (!model || !model.getEl()) {
-  //         console.error('No model or wrapper element');
-  //         return;
-  //       }
-  //       const wrapper = model.getEl();
-  //       const traits = model.getTraits();
-  //       try {
-  //         // Update label
-  //         const labelEl = wrapper.querySelector('.range-label');
-  //         if (labelEl) {
-  //           const label = traits.find(t => t.getName() === 'text')?.getValue() || 'Range';
-  //           labelEl.textContent = label;
-  //         }
-  //         // Update input
-  //         const inputEl = wrapper.querySelector('.range-input');
-  //         if (inputEl) {
-  //           const min = parseFloat(traits.find(t => t.getName() === 'min')?.getValue() || 0);
-  //           const max = parseFloat(traits.find(t => t.getName() === 'max')?.getValue() || 100);
-  //           const step = parseFloat(traits.find(t => t.getName() === 'step')?.getValue() || 1);
-  //           const defaultValue = parseFloat(traits.find(t => t.getName() === 'value')?.getValue() || 50);
-  //           inputEl.setAttribute('type', 'range');
-  //           inputEl.min = min;
-  //           inputEl.max = max;
-  //           inputEl.step = step;
-  //           inputEl.value = Math.max(min, Math.min(max, defaultValue));
-  //           inputEl.style.width = '100%';
-  //           inputEl.style.padding = '0';
-  //           inputEl.style.background = 'transparent';
-  //           inputEl.style.webkitAppearance = 'none';
-  //           inputEl.style.mozAppearance = 'none';
-  //           inputEl.style.appearance = 'none';
-  //           // Prevent component drag when interacting with slider
-  //           inputEl.addEventListener('mousedown', (e) => {
-  //             e.stopPropagation();
-  //           });
-  //           inputEl.addEventListener('touchstart', (e) => {
-  //             e.stopPropagation();
-  //           });
-  //         }
-  //         // Update color
-  //         const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-  //         wrapper.style.setProperty('--thumb-color', color);
-  //         // Update type and related elements
-  //         const type = traits.find(t => t.getName() === 'type')?.getValue() || 'basic';
-  //         wrapper.classList.remove('basic', 'filled-text');
-  //         wrapper.classList.add(type);
-  //         const progressBar = wrapper.querySelector('.range-progress-bar');
-  //         const progressText = wrapper.querySelector('.range-progress-text');
-  //         const valueDisplay = wrapper.querySelector('.range-value-display');
-  //         if (inputEl && valueDisplay) {
-  //           const updateValueDisplay = () => {
-  //             valueDisplay.textContent = inputEl.value;
-  //           };
-  //           updateValueDisplay();
-  //           inputEl.removeEventListener('input', updateValueDisplay);
-  //           inputEl.addEventListener('input', updateValueDisplay);
-  //         }
-  //         if (type === 'filled-text' && inputEl && progressBar && progressText) {
-  //           const updateProgress = () => {
-  //             const min = parseFloat(inputEl.min) || 0;
-  //             const max = parseFloat(inputEl.max) || 100;
-  //             const value = parseFloat(inputEl.value) || defaultValue;
-  //             const percentage = ((value - min) / (max - min)) * 100;
-  //             progressBar.style.width = \`\${percentage}%\`;
-  //             progressBar.style.background = color;
-  //             progressText.textContent = \`\${Math.round(percentage)}%\`;
-  //           };
-  //           updateProgress();
-  //           inputEl.removeEventListener('input', updateProgress);
-  //           inputEl.addEventListener('input', updateProgress);
-  //         }
-  //         // Force DOM update
-  //         wrapper.style.display = 'none';
-  //         setTimeout(() => wrapper.style.display = 'block', 0);
-  //       } catch (e) {
-  //         console.error('Error updating range field:', e);
-  //       }
-  //     }
-  //     if (model && model.getEl()) {
-  //       updateRangeField(model);
-  //     } else {
-  //       console.error('Model or element not available');
-  //     }
-  //     model.on('change', () => {
-  //       updateRangeField(model);
-  //     });
-  //     `,
-  //     styleConfig: {
-  //       sectors: [
-  //         {
-  //           id: 'dimension',
-  //           name: 'Dimension',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'width',
-  //               name: 'Width',
-  //               property: 'width',
-  //               type: 'number',
-  //               default: 100,
-  //               units: ['px', '%', 'vw']
-  //             },
-  //             {
-  //               id: 'height',
-  //               name: 'Height',
-  //               property: 'height',
-  //               type: 'number',
-  //               default: 0,
-  //               units: ['px', '%', 'vh']
-  //             },
-  //             {
-  //               id: 'min-width',
-  //               name: 'Min-Width',
-  //               property: 'min-width',
-  //               type: 'number',
-  //               default: 262,
-  //               units: ['px', '%', 'vw']
-  //             },
-  //             {
-  //               id: 'min-height',
-  //               name: 'Min-Height',
-  //               property: 'min-height',
-  //               type: 'number',
-  //               default: 50,
-  //               units: ['px', '%', 'vh']
-  //             },
-  //             {
-  //               id: 'max-width',
-  //               name: 'Max-Width',
-  //               property: 'max-width',
-  //               type: 'number',
-  //               default: 300,
-  //               units: ['px', '%', 'vw']
-  //             },
-  //             {
-  //               id: 'max-height',
-  //               name: 'Max-Height',
-  //               property: 'max-height',
-  //               type: 'number',
-  //               default: 0,
-  //               units: ['px', '%', 'vh']
-  //             }
-  //           ]
-  //         }
-  //       ]
-  //     }
-  //   },
   {
     id: 'range',
     type: 'range',
@@ -11692,7 +11111,7 @@ model.on('load', () => {
     id: 'single-radio',
     type: 'single-radio',
     label: 'Radio',
-    category: 'Form',
+    category: 'Main',
     content: {
       tagName: 'div',
       attributes: { class: 'radio-wrapper label-position-right' },
@@ -11703,12 +11122,14 @@ model.on('load', () => {
             type: 'radio',
             class: 'radio-input',
             id: 'radio-input'
-          }
+          },
+          selectable: true
         },
         {
           tagName: 'label',
           attributes: { class: 'radio-label' },
-          content: 'Radio'
+          content: 'Radio',
+          selectable: false
         }
       ]
     },
@@ -11719,12 +11140,20 @@ model.on('load', () => {
 </svg>`,
     traits: [
       {
+        id: 'label',
+        name: 'label',
+        label: 'Text',
+        type: 'text',
+        changeProp: true,
+        value: 'Radio'
+      },
+      {
         id: 'gap-x',
         name: 'gapX',
         label: 'Gap X',
         type: 'number',
         changeProp: true,
-        value: '10px',
+        value: 10,
         units: ['px', '%', 'vh', 'auto']
       },
       {
@@ -11733,24 +11162,34 @@ model.on('load', () => {
         label: 'Gap Y',
         type: 'number',
         changeProp: true,
-        value: '10px',
+        value: 10,
         units: ['px', '%', 'vh', 'auto']
       },
       {
-        id: 'label',
-        name: 'label',
-        label: 'Label',
-        type: 'text',
+        id: 'axis',
+        name: 'axis',
+        label: 'Axis',
+        type: 'select',
         changeProp: true,
-        value: 'Radio'
+        value: 'horizontal',
+        options: [
+          { id: 'horizontal', name: 'Horizontal', value: 'horizontal' },
+          { id: 'vertical', name: 'Vertical', value: 'vertical' }
+        ]
       },
       {
-        id: 'checked',
-        name: 'checked',
-        label: 'Checked',
-        type: 'checkbox',
+        id: 'radio-position',
+        name: 'radio-position',
+        label: 'Radio Position',
+        type: 'select',
         changeProp: true,
-        value: false
+        value: 'left',
+        options: [
+          { id: 'left', name: 'Left', value: 'left' },
+          { id: 'right', name: 'Right', value: 'right' },
+          { id: 'top', name: 'Top', value: 'top' },
+          { id: 'bottom', name: 'Bottom', value: 'bottom' }
+        ]
       },
       {
         id: 'color',
@@ -11759,23 +11198,10 @@ model.on('load', () => {
         type: 'color',
         changeProp: true,
         value: '#3182ce'
-      },
-      {
-        id: 'label-position',
-        name: 'label-position',
-        label: 'Label Position',
-        type: 'select',
-        changeProp: true,
-        value: 'right',
-        options: [
-          { id: 'left', name: 'Left', value: 'left' },
-          { id: 'right', name: 'Right', value: 'right' },
-          { id: 'top', name: 'Top', value: 'top' },
-          { id: 'bottom', name: 'Bottom', value: 'bottom' }
-        ]
       }
     ],
     styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
     .radio-wrapper {
       max-width: var(--max-width, 300px);
       width: var(--width, auto);
@@ -11788,6 +11214,7 @@ model.on('load', () => {
       box-sizing: border-box;
       display: flex;
       align-items: center;
+      font-family: 'Montserrat', sans-serif;
       row-gap: var(--gap-y, 10px);
       column-gap:var(--gap-x, 10px);
       --label-color: #FFFFFF;
@@ -11823,154 +11250,199 @@ model.on('load', () => {
     .radio-input:focus {
       outline: 2px solid var(--radio-color);
     }
-    .radio-wrapper.label-position-left {
-      flex-direction: row-reverse;
-    }
-    .radio-wrapper.label-position-top {
+    .radio-wrapper.axis-vertical {
       flex-direction: column;
       align-items: flex-start;
     }
-    .radio-wrapper.label-position-bottom {
+
+    .radio-wrapper.axis-horizontal {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .radio-wrapper.radio-position-left {
+      flex-direction: row;
+    }
+
+    .radio-wrapper.radio-position-right {
+      flex-direction: row-reverse;
+    }
+
+    .radio-wrapper.radio-position-top {
       flex-direction: column-reverse;
-      align-items: flex-start;
+    }
+
+    .radio-wrapper.radio-position-bottom {
+      flex-direction: column;
     }
   `,
     script: `
-    function formatGapValue(value, defaultUnit = 'px') {
-      if (value === 'auto') return 'auto';
-      if (typeof value === 'string' && (value.endsWith('px') || value.endsWith('%') || value.endsWith('vh'))) {
-        return value;
+function formatGapValue(value, defaultUnit = 'px') {
+  if (value === 'auto') return 'auto';
+  if (typeof value === 'string' && (value.endsWith('px') || value.endsWith('%') || value.endsWith('vh'))) {
+    return value;
+  }
+  return \`\${value}\${defaultUnit}\`;
+}
+
+function updateRadioField(model) {
+  console.log('updateRadioField called:', model.changed);
+  if (!model || !model.getEl()) {
+    console.error('No model or wrapper element');
+    return;
+  }
+
+  const wrapper = model.getEl();
+  const traits = model.getTraits();
+
+  try {
+    // Обновление label (редактируемый вручную)
+    const labelEl = wrapper.querySelector('.radio-label');
+    if (labelEl) {
+      labelEl.setAttribute('contenteditable', 'true');
+      const labelTrait = traits.find(t => t.getName() === 'label');
+      if (labelTrait) {
+        const traitValue = labelTrait.getValue();
+        if (traitValue && labelEl.textContent.trim() !== traitValue) {
+          labelEl.textContent = traitValue;
+        }
+        // Обновляем trait при ручном редактировании текста
+        labelEl.addEventListener('input', () => {
+          labelTrait.setValue(labelEl.textContent.trim());
+        });
       }
-      return \`\${value}\${defaultUnit}\`;
     }
 
-    function updateRadioField(model) {
-      console.log('updateRadioField called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
-        return;
+    // Обновление input
+    const inputEl = wrapper.querySelector('.radio-input');
+    if (inputEl) {
+      const gapX = formatGapValue(traits.find(t => t.getName() === 'gapX')?.getValue() || '10px');
+      const gapY = formatGapValue(traits.find(t => t.getName() === 'gapY')?.getValue() || '10px');
+      const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
+      const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+      const axis = traits.find(t => t.getName() === 'axis')?.getValue() || 'x';
+      const radioPosition = traits.find(t => t.getName() === 'radio-position')?.getValue() || 'start';
+      
+      // Восстанавливаем состояние checked из модели
+      const checkedFromModel = model.get('checked') || false;
+      inputEl.checked = checkedFromModel;
+      if (checkedFromModel) {
+        inputEl.setAttribute('checked', 'true');
+      } else {
+        inputEl.removeAttribute('checked');
       }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
-      try {
-        // Обновление label
-        const labelEl = wrapper.querySelector('.radio-label');
-        if (labelEl) {
-          const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Radio';
-          labelEl.textContent = label;
-          console.log('Label updated:', label);
-        }
-        // Обновление input
-        const inputEl = wrapper.querySelector('.radio-input');
-        if (inputEl) {
-          const gapX = formatGapValue(traits.find(t => t.getName() === 'gapX')?.getValue() || '10px');
-          const gapY = formatGapValue(traits.find(t => t.getName() === 'gapY')?.getValue() || '10px');
-          const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
-          const color = traits.find(t => t.getName() === 'color')?.getValue() || '#3182ce';
-          const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
-          inputEl.checked = checked;
-          inputEl.style.accentColor = color;
-          wrapper.style.setProperty('--gap-x', gapX);
-          wrapper.style.setProperty('--gap-y', gapY);
-          wrapper.style.setProperty('--radio-color', color);
-          // Обновление позиции label
-          wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
-          wrapper.classList.add(\`label-position-\${labelPosition}\`);
-          // Обновление стилей из styleConfig
-          const styles = model.getStyle() || {};
-          console.log('Styles from model:', styles);
-          // Инициализация дефолтных стилей
-          const defaultStyles = {
-            'font-size': '14px',
-            'text-color': '#FFFFFF',
-            'width': 'auto',
-            'height': 'auto',
-            'min-width': '150px',
-            'min-height': '50px',
-            'max-width': '300px',
-            'max-height': 'none',
-            'radio-width': '20px',
-            'radio-height': '20px',
-            'radio-min-width': '16px',
-            'radio-min-height': '16px',
-            'radio-max-width': '24px',
-            'radio-max-height': '24px',
-            'radio-border-radius': '50%'
-          };
-          // Применение стилей для wrapper
-          wrapper.style.setProperty('--width', formatGapValue(styles['width'] || defaultStyles['width']));
-          wrapper.style.setProperty('--height', formatGapValue(styles['height'] || defaultStyles['height']));
-          wrapper.style.setProperty('--min-width', formatGapValue(styles['min-width'] || defaultStyles['min-width']));
-          wrapper.style.setProperty('--min-height', formatGapValue(styles['min-height'] || defaultStyles['min-height']));
-          wrapper.style.setProperty('--max-width', formatGapValue(styles['max-width'] || defaultStyles['max-width']));
-          wrapper.style.setProperty('--max-height', formatGapValue(styles['max-height'] || defaultStyles['max-height']));
-          // Применение стилей для input
-          wrapper.style.setProperty('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
-          wrapper.style.setProperty('--label-color', styles['text-color'] || defaultStyles['text-color']);
-          wrapper.style.setProperty('--radio-width', formatGapValue(styles['radio-width'] || defaultStyles['radio-width']));
-          wrapper.style.setProperty('--radio-height', formatGapValue(styles['radio-height'] || defaultStyles['radio-height']));
-          wrapper.style.setProperty('--radio-min-width', formatGapValue(styles['radio-min-width'] || defaultStyles['radio-min-width']));
-          wrapper.style.setProperty('--radio-min-height', formatGapValue(styles['radio-min-height'] || defaultStyles['radio-min-height']));
-          wrapper.style.setProperty('--radio-max-width', formatGapValue(styles['radio-max-width'] || defaultStyles['radio-max-width']));
-          wrapper.style.setProperty('--radio-max-height', formatGapValue(styles['radio-max-height'] || defaultStyles['radio-max-height']));
-          wrapper.style.setProperty('--radio-border-radius', formatGapValue(styles['radio-border-radius'] || defaultStyles['radio-border-radius']));
-          // Remove existing listeners to prevent duplicates
-          if (inputEl._changeHandler) {
-            inputEl.removeEventListener('change', inputEl._changeHandler);
-          }
-          if (inputEl._clickHandler) {
-            inputEl.removeEventListener('click', inputEl._clickHandler);
-          }
-          // Add change handler for input
-          inputEl._changeHandler = () => {
-            console.log('Input change event triggered, new state:', inputEl.checked);
-            const checkedTrait = traits.find(t => t.getName() === 'checked');
-            if (checkedTrait) {
-              console.log('Updating checked trait to:', inputEl.checked);
-              checkedTrait.setValue(inputEl.checked);
-            } else {
-              console.warn('Checked trait not found, using model.set');
-              model.set('checked', inputEl.checked, { silent: false });
-            }
-          };
-          inputEl.addEventListener('change', inputEl._changeHandler);
-          // Add click handler for input to ensure event triggering
-          inputEl._clickHandler = () => {
-            console.log('Input clicked, current state:', inputEl.checked);
-            inputEl.dispatchEvent(new Event('change'));
-          };
-          inputEl.addEventListener('click', inputEl._clickHandler);
-          console.log('Radio updated:', { checked, color, labelPosition });
+
+      // Удаляем старый обработчик клика (если был)
+      if (inputEl._clickHandler) inputEl.removeEventListener('click', inputEl._clickHandler);
+
+      // Новый обработчик клика
+      inputEl._clickHandler = (e) => {
+        e.preventDefault();
+        const newChecked = !model.get('checked');
+
+        // Сохраняем состояние в модель
+        model.set('checked', newChecked);
+        model.trigger('change:checked', newChecked);
+
+        // Применяем к DOM
+        inputEl.checked = newChecked;
+        if (newChecked) {
+          inputEl.setAttribute('checked', 'true');
         } else {
-          console.error('No .radio-input element found');
+          inputEl.removeAttribute('checked');
         }
-      } catch (error) {
-        console.error('Error updating radio field:', error);
-      }
-    }
 
-    if (model && model.getEl()) {
-      console.log('Initializing radio field');
-      updateRadioField(model);
+        console.log('Radio checked state (saved in model):', newChecked);
+      };
+
+      inputEl.addEventListener('click', inputEl._clickHandler);
+
+      // Цвет акцента
+      inputEl.style.accentColor = color;
+
+      // Применение отступов и цветов
+      wrapper.style.setProperty('--gap-x', gapX);
+      wrapper.style.setProperty('--gap-y', gapY);
+      wrapper.style.setProperty('--radio-color', color);
+
+      // Позиция радио и label
+      wrapper.classList.remove('radio-position-left', 'radio-position-right', 'radio-position-top', 'radio-position-bottom');
+      wrapper.classList.add(\`radio-position-\${radioPosition}\`);
+
+      // Добавляем направление (ось)
+      wrapper.classList.remove('axis-horizontal', 'axis-vertical');
+      wrapper.classList.add(axis === 'vertical' ? 'axis-vertical' : 'axis-horizontal');
+
+      // Обновление стилей из styleConfig
+      const styles = model.getStyle() || {};
+      console.log('Styles from model:', styles);
+
+      const defaultStyles = {
+        'font-size': '14px',
+        'text-color': '#FFFFFF',
+        'width': 'fit-content',
+        'height': 'auto',
+        'min-width': '150px',
+        'min-height': '50px',
+        'max-width': '300px',
+        'max-height': 'none',
+        'radio-width': '20px',
+        'radio-height': '20px',
+        'radio-min-width': '16px',
+        'radio-min-height': '16px',
+        'radio-max-width': '24px',
+        'radio-max-height': '24px',
+        'radio-border-radius': '50%'
+      };
+
+      wrapper.style.setProperty('--width', formatGapValue(styles['width'] || defaultStyles['width']));
+      wrapper.style.setProperty('--height', formatGapValue(styles['height'] || defaultStyles['height']));
+      wrapper.style.setProperty('--min-width', formatGapValue(styles['min-width'] || defaultStyles['min-width']));
+      wrapper.style.setProperty('--min-height', formatGapValue(styles['min-height'] || defaultStyles['min-height']));
+      wrapper.style.setProperty('--max-width', formatGapValue(styles['max-width'] || defaultStyles['max-width']));
+      wrapper.style.setProperty('--max-height', formatGapValue(styles['max-height'] || defaultStyles['max-height']));
+      wrapper.style.setProperty('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
+      wrapper.style.setProperty('--label-color', styles['text-color'] || defaultStyles['text-color']);
+      wrapper.style.setProperty('--radio-width', formatGapValue(styles['radio-width'] || defaultStyles['radio-width']));
+      wrapper.style.setProperty('--radio-height', formatGapValue(styles['radio-height'] || defaultStyles['radio-height']));
+      wrapper.style.setProperty('--radio-min-width', formatGapValue(styles['radio-min-width'] || defaultStyles['radio-min-width']));
+      wrapper.style.setProperty('--radio-min-height', formatGapValue(styles['radio-min-height'] || defaultStyles['radio-min-height']));
+      wrapper.style.setProperty('--radio-max-width', formatGapValue(styles['radio-max-width'] || defaultStyles['radio-max-width']));
+      wrapper.style.setProperty('--radio-max-height', formatGapValue(styles['radio-max-height'] || defaultStyles['radio-max-height']));
+      wrapper.style.setProperty('--radio-border-radius', formatGapValue(styles['radio-border-radius'] || defaultStyles['radio-border-radius']));
+
+      console.log('Radio updated:', { color, labelPosition, axis, radioPosition });
     } else {
-      console.error('Model or element not available');
+      console.error('No .radio-input element found');
     }
 
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateRadioField(model);
-    });
+  } catch (error) {
+    console.error('Error updating radio field:', error);
+  }
+}
 
-    model.on('change:styles', () => {
-      console.log('Styles changed:', model.changed);
-      updateRadioField(model);
-    });
+if (model && model.getEl()) {
+  console.log('Initializing radio field');
+  updateRadioField(model);
+} else {
+  console.error('Model or element not available');
+}
 
-    model.on('load', () => {
-      console.log('Model loaded');
-      updateRadioField(model);
-    });
-  `,
+model.on('change', () => {
+  console.log('Model changed:', model.changed);
+  updateRadioField(model);
+});
+
+model.on('change:styles', () => {
+  console.log('Styles changed:', model.changed);
+  updateRadioField(model);
+});
+
+model.on('load', () => {
+  console.log('Model loaded');
+  updateRadioField(model);
+});
+`,
     styleConfig: {
       sectors: [
         {
@@ -12120,7 +11592,7 @@ model.on('load', () => {
     id: 'single-checkbox',
     type: 'single-checkbox',
     label: 'Checkbox',
-    category: 'Form',
+    category: 'Main',
     content: {
       tagName: 'div',
       attributes: { class: 'checkbox-wrapper label-position-right' },
@@ -12136,7 +11608,18 @@ model.on('load', () => {
         {
           tagName: 'label',
           attributes: { class: 'checkbox-label' },
-          content: 'Check-box'
+          content: 'Check-box',
+          selectable: false,
+          resizable: {
+            cr: true,
+            bc: true,
+            minDim: 10,
+            maxDim: 2000,
+            updateTarget: (el: HTMLElement, rect: any) => {
+              el.style.height = `${rect.h}px`;
+              el.style.width = `${rect.w}px`;
+            }
+          }
         }
       ]
     },
@@ -12146,12 +11629,20 @@ model.on('load', () => {
 </svg>`,
     traits: [
       {
+        id: 'label',
+        name: 'label',
+        label: 'Text',
+        type: 'text',
+        changeProp: true,
+        value: 'Check-box'
+      },
+      {
         id: 'gap-x',
         name: 'gapX',
         label: 'Gap X',
         type: 'number',
         changeProp: true,
-        value: '10px',
+        value: 10,
         units: ['px', '%', 'vh', 'auto']
       },
       {
@@ -12160,37 +11651,33 @@ model.on('load', () => {
         label: 'Gap Y',
         type: 'number',
         changeProp: true,
-        value: '10px',
+        value: 10,
         units: ['px', '%', 'vh', 'auto']
       },
       {
-        id: 'label',
-        name: 'label',
-        label: 'Label',
-        type: 'text',
+        id: 'axis',
+        name: 'Axis',
+        type: 'select',
+        label: 'Axis',
         changeProp: true,
-        value: 'Check-box'
-      },
-      {
-        id: 'checked',
-        name: 'checked',
-        label: 'Checked',
-        type: 'checkbox',
-        changeProp: true,
-        value: false
-      },
-      {
-        id: 'color',
-        name: 'color',
-        label: 'Checkbox Color',
-        type: 'color',
-        changeProp: true,
-        value: '#4170FF'
+        value: 'row',
+        options: [
+          {
+            id: 'row',
+            name: 'Horizontal',
+            value: 'row'
+          },
+          {
+            id: 'column',
+            name: 'Vertical',
+            value: 'column'
+          }
+        ]
       },
       {
         id: 'label-position',
         name: 'label-position',
-        label: 'Label Position',
+        label: 'Checkbox Position',
         type: 'select',
         changeProp: true,
         value: 'right',
@@ -12203,6 +11690,7 @@ model.on('load', () => {
       }
     ],
     styles: `
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
     .checkbox-wrapper {
       max-width: var(--max-width, 300px);
       width: var(--width, auto);
@@ -12215,9 +11703,10 @@ model.on('load', () => {
       text-align: left;
       box-sizing: border-box;
       display: flex;
+      font-family: 'Montserrat', sans-serif;
       align-items: center;
       row-gap: var(--gap-y, 10px);
-      column-gap:var(--gap-x, 10px);
+      column-gap: var(--gap-x, 10px);
       --label-color: #FFFFFF;
       --checkbox-color: #4170FF;
       --checkbox-width: 20px;
@@ -12284,31 +11773,45 @@ model.on('load', () => {
         // Обновление label
         const labelEl = wrapper.querySelector('.checkbox-label');
         if (labelEl) {
-          const label = traits.find(t => t.getName() === 'label')?.getValue() || 'Check-box';
-          labelEl.textContent = label;
-          console.log('Label updated:', label);
+          labelEl.setAttribute('contenteditable', 'true');
+
+          // обновляем trait при ручном редактировании
+          labelEl.addEventListener('input', () => {
+            const newText = labelEl.textContent.trim();
+            const labelTrait = traits.find(t => t.getName() === 'label');
+            if (labelTrait) labelTrait.setValue(newText);
+          });
+
+          // если изменился trait, обновляем текст
+          const labelTrait = traits.find(t => t.getName() === 'label');
+          if (labelTrait) {
+            const traitValue = labelTrait.getValue();
+            if (traitValue && labelEl.textContent.trim() !== traitValue) {
+              labelEl.textContent = traitValue;
+            }
+          }
         }
+
         // Обновление input
         const inputEl = wrapper.querySelector('.checkbox-input');
         if (inputEl) {
           const gapX = formatGapValue(traits.find(t => t.getName() === 'gapX')?.getValue() || '10px');
           const gapY = formatGapValue(traits.find(t => t.getName() === 'gapY')?.getValue() || '10px');
-          const checked = traits.find(t => t.getName() === 'checked')?.getValue() || false;
+          const checked = model.getAttributes().checked || false;
           const checkboxColor = traits.find(t => t.getName() === 'color')?.getValue() || '#4170FF';
           const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+
+          // Синхронизация checked состояния
           inputEl.checked = checked;
-          inputEl.style.accentColor = checkboxColor;
           wrapper.style.setProperty('--checkbox-color', checkboxColor);
-          // Обновление gap
           wrapper.style.setProperty('--gap-x', gapX);
           wrapper.style.setProperty('--gap-y', gapY);
-          // Обновление позиции label
           wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
           wrapper.classList.add(\`label-position-\${labelPosition}\`);
+
           // Обновление стилей из styleConfig
           const styles = model.getStyle() || {};
           console.log('Styles from model:', styles);
-          // Инициализация дефолтных стилей
           const defaultStyles = {
             'font-size': '14px',
             'text-color': '#FFFFFF',
@@ -12326,14 +11829,12 @@ model.on('load', () => {
             'checkbox-max-height': '24px',
             'checkbox-border-radius': '4px'
           };
-          // Применение стилей для wrapper
           wrapper.style.setProperty('--width', formatGapValue(styles['width'] || defaultStyles['width']));
           wrapper.style.setProperty('--height', formatGapValue(styles['height'] || defaultStyles['height']));
           wrapper.style.setProperty('--min-width', formatGapValue(styles['min-width'] || defaultStyles['min-width']));
           wrapper.style.setProperty('--min-height', formatGapValue(styles['min-height'] || defaultStyles['min-height']));
           wrapper.style.setProperty('--max-width', formatGapValue(styles['max-width'] || defaultStyles['max-width']));
           wrapper.style.setProperty('--max-height', formatGapValue(styles['max-height'] || defaultStyles['max-height']));
-          // Применение стилей для input
           wrapper.style.setProperty('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
           wrapper.style.setProperty('--label-color', styles['text-color'] || defaultStyles['text-color']);
           wrapper.style.setProperty('--checkbox-width', formatGapValue(styles['checkbox-width'] || defaultStyles['checkbox-width']));
@@ -12343,32 +11844,30 @@ model.on('load', () => {
           wrapper.style.setProperty('--checkbox-max-width', formatGapValue(styles['checkbox-max-width'] || defaultStyles['checkbox-max-width']));
           wrapper.style.setProperty('--checkbox-max-height', formatGapValue(styles['checkbox-max-height'] || defaultStyles['checkbox-max-height']));
           wrapper.style.setProperty('--checkbox-border-radius', formatGapValue(styles['checkbox-border-radius'] || defaultStyles['checkbox-border-radius']));
-          // Remove existing listeners to prevent duplicates
+
+          // Удаление старых слушателей
           if (inputEl._changeHandler) {
             inputEl.removeEventListener('change', inputEl._changeHandler);
           }
           if (inputEl._clickHandler) {
             inputEl.removeEventListener('click', inputEl._clickHandler);
           }
-          // Add change handler for input
+
+          // Добавление нового обработчика для checked
           inputEl._changeHandler = () => {
             console.log('Input change event triggered, new state:', inputEl.checked);
-            const checkedTrait = traits.find(t => t.getName() === 'checked');
-            if (checkedTrait) {
-              console.log('Updating checked trait to:', inputEl.checked);
-              checkedTrait.setValue(inputEl.checked);
-            } else {
-              console.warn('Checked trait not found');
-              model.set('checked', inputEl.checked, { silent: false });
-            }
+            model.setAttributes({ ...model.getAttributes(), checked: inputEl.checked });
           };
+
           inputEl.addEventListener('change', inputEl._changeHandler);
-          // Add click handler for input to ensure event triggering
+
+          // Добавление обработчика клика
           inputEl._clickHandler = () => {
             console.log('Input clicked, current state:', inputEl.checked);
             inputEl.dispatchEvent(new Event('change'));
           };
           inputEl.addEventListener('click', inputEl._clickHandler);
+
           console.log('Checkbox updated:', { checked, checkboxColor, labelPosition, gapX, gapY });
         } else {
           console.error('No .checkbox-input element found');
@@ -12385,18 +11884,8 @@ model.on('load', () => {
       console.error('Model or element not available');
     }
 
-    model.on('change', () => {
+    model.on('change change:style change:traits load', () => {
       console.log('Model changed:', model.changed);
-      updateCheckboxField(model);
-    });
-
-    model.on('change:styles', () => {
-      console.log('Styles changed:', model.changed);
-      updateCheckboxField(model);
-    });
-
-    model.on('load', () => {
-      console.log('Model loaded');
       updateCheckboxField(model);
     });
   `,
@@ -12530,7 +12019,7 @@ model.on('load', () => {
               name: 'Font Size',
               property: 'font-size',
               type: 'number',
-              default: 14,
+              default: '14px',
               units: ['px']
             },
             {
@@ -12847,51 +12336,6 @@ model.on('load', () => {
             }
           ]
         }
-        // {
-        //   id: 'switch-text',
-        //   name: 'Switch Text',
-        //   open: true,
-        //   properties: [
-        //     {
-        //       id: 'font-size',
-        //       name: 'Font Size',
-        //       property: 'font-size',
-        //       type: 'number',
-        //       default: 14,
-        //       units: ['px']
-        //     },
-        //     {
-        //       id: 'text-color',
-        //       name: 'Text Color',
-        //       property: 'text-color',
-        //       type: 'color',
-        //       default: '#FFFFFF'
-        //     }
-        //   ]
-        // },
-        // {
-        //   id: 'switch-dimension',
-        //   name: 'Switch Dimension',
-        //   open: true,
-        //   properties: [
-        //     {
-        //       id: 'switch-width',
-        //       name: 'Switch Width',
-        //       property: 'switch-width',
-        //       type: 'number',
-        //       default: 50,
-        //       units: ['px']
-        //     },
-        //     {
-        //       id: 'switch-height',
-        //       name: 'Switch Height',
-        //       property: 'switch-height',
-        //       type: 'number',
-        //       default: 30,
-        //       units: ['px']
-        //     }
-        //   ]
-        // }
       ]
     }
   },
@@ -13076,12 +12520,13 @@ model.on('load', () => {
     id: 'button-icon',
     type: 'button-icon',
     label: 'Button Icon',
-    category: 'Basic',
+    category: 'Main',
     content: {
       tagName: 'button',
       attributes: { class: 'button-icon' },
       components: [
         {
+          type: 'image-icon',
           tagName: 'img',
           attributes: {
             class: 'icon-element',
@@ -13274,14 +12719,23 @@ model.on('load', () => {
     id: 'iframe',
     type: 'iframe',
     label: 'Iframe',
-    category: 'Media',
+    category: 'Main',
     content: {
       tagName: 'iframe',
       attributes: {
         class: 'iframe-content',
         src: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-        frameborder: '0',
-        allowfullscreen: true
+        frameborder: '0'
+      },
+      resizable: {
+        cr: true,
+        bc: true,
+        minDim: 100,
+        maxDim: 2000,
+        updateTarget: (el, rect) => {
+          el.style.height = `${rect.h}px`;
+          el.style.width = `${rect.w}px`;
+        }
       }
     },
     traits: [
@@ -13296,9 +12750,7 @@ model.on('load', () => {
       }
     ],
     block: true,
-    icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M16.0006 6.9997C18.2101 6.9997 20.0013 8.7909 20.0013 11.0003C20.0013 12.0154 19.6232 12.9422 19.0003 13.6475L19.0002 18.2484C19.0002 18.8192 18.3957 19.1678 17.9101 18.9173L17.8206 18.8632L16.0003 17.5909L14.1806 18.8632C13.7127 19.1901 13.0807 18.8943 13.008 18.3527L13.0011 18.2484L13.0001 13.6465C12.3777 12.9413 12 12.0149 12 11.0003C12 8.7909 13.7911 6.9997 16.0006 6.9997ZM17.4994 14.7108C17.0365 14.8979 16.5306 15.001 16.0006 15.001C15.4699 15.001 14.9633 14.8976 14.4999 14.71L14.5003 16.8089L15.5711 16.0618C15.7968 15.9041 16.0878 15.8844 16.3298 16.0027L16.4302 16.0618L17.4993 16.8089L17.4994 14.7108ZM17.25 0.00390625C18.7125 0.00390625 19.9084 1.14561 19.995 2.58638L20 2.75391L20.0014 7.9998C19.5971 7.4616 19.0867 7.0076 18.5013 6.66887L18.5 2.75391C18.5 2.1067 18.0081 1.57437 17.3778 1.51036L17.25 1.50391H2.75C2.10279 1.50391 1.57047 1.99578 1.50645 2.6261L1.5 2.75391V12.2539C1.5 12.9011 1.99187 13.4334 2.62219 13.4975L2.75 13.5039L11.6716 13.5051L11.7955 13.7076L11.9291 13.9043L12 13.9977L11.999 15.0039H2.75C1.28747 15.0039 0.0915999 13.8622 0.0050199 12.4214L0 12.2539V2.75391C0 1.29137 1.1417 0.0954961 2.58248 0.00891614L2.75 0.00390625H17.25ZM16.0006 8.4997C14.6196 8.4997 13.5 9.6193 13.5 11.0003C13.5 12.3814 14.6196 13.501 16.0006 13.501C17.3817 13.501 18.5013 12.3814 18.5013 11.0003C18.5013 9.6193 17.3817 8.4997 16.0006 8.4997ZM9.25 9.4997C9.6642 9.4997 10 9.8355 10 10.2497C10 10.6294 9.7178 10.9432 9.3518 10.9929L9.25 10.9997H4.75C4.33579 10.9997 4 10.6639 4 10.2497C4 9.87 4.28215 9.5562 4.64823 9.5065L4.75 9.4997H9.25ZM15.25 3.9997C15.6642 3.9997 16 4.33549 16 4.7497C16 5.1294 15.7178 5.44319 15.3518 5.49286L15.25 5.4997H4.75C4.33579 5.4997 4 5.16392 4 4.7497C4 4.37001 4.28215 4.05621 4.64823 4.00655L4.75 3.9997H15.25Z" fill="white"/>
-</svg>`,
+    icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16.0006 6.9997C18.2101 6.9997 20.0013 8.7909 20.0013 11.0003C20.0013 12.0154 19.6232 12.9422 19.0003 13.6475L19.0002 18.2484C19.0002 18.8192 18.3957 19.1678 17.9101 18.9173L17.8206 18.8632L16.0003 17.5909L14.1806 18.8632C13.7127 19.1901 13.0807 18.8943 13.008 18.3527L13.0011 18.2484L13.0001 13.6465C12.3777 12.9413 12 12.0149 12 11.0003C12 8.7909 13.7911 6.9997 16.0006 6.9997ZM17.4994 14.7108C17.0365 14.8979 16.5306 15.001 16.0006 15.001C15.4699 15.001 14.9633 14.8976 14.4999 14.71L14.5003 16.8089L15.5711 16.0618C15.7968 15.9041 16.0878 15.8844 16.3298 16.0027L16.4302 16.0618L17.4993 16.8089L17.4994 14.7108ZM17.25 0.00390625C18.7125 0.00390625 19.9084 1.14561 19.995 2.58638L20 2.75391L20.0014 7.9998C19.5971 7.4616 19.0867 7.0076 18.5013 6.66887L18.5 2.75391C18.5 2.1067 18.0081 1.57437 17.3778 1.51036L17.25 1.50391H2.75C2.10279 1.50391 1.57047 1.99578 1.50645 2.6261L1.5 2.75391V12.2539C1.5 12.9011 1.99187 13.4334 2.62219 13.4975L2.75 13.5039L11.6716 13.5051L11.7955 13.7076L11.9291 13.9043L12 13.9977L11.999 15.0039H2.75C1.28747 15.0039 0.0915999 13.8622 0.0050199 12.4214L0 12.2539V2.75391C0 1.29137 1.1417 0.0954961 2.58248 0.00891614L2.75 0.00390625H17.25ZM16.0006 8.4997C14.6196 8.4997 13.5 9.6193 13.5 11.0003C13.5 12.3814 14.6196 13.501 16.0006 13.501C17.3817 13.501 18.5013 12.3814 18.5013 11.0003C18.5013 9.6193 17.3817 8.4997 16.0006 8.4997ZM9.25 9.4997C9.6642 9.4997 10 9.8355 10 10.2497C10 10.6294 9.7178 10.9432 9.3518 10.9929L9.25 10.9997H4.75C4.33579 10.9997 4 10.6639 4 10.2497C4 9.87 4.28215 9.5562 4.64823 9.5065L4.75 9.4997H9.25ZM15.25 3.9997C15.6642 3.9997 16 4.33549 16 4.7497C16 5.1294 15.7178 5.44319 15.3518 5.49286L15.25 5.4997H4.75C4.33579 5.4997 4 5.16392 4 4.7497C4 4.37001 4.28215 4.05621 4.64823 4.00655L4.75 3.9997H15.25Z" fill="white"/></svg>`,
     styles: `
     .iframe-content {
       width: var(--width, 100%);
@@ -13317,52 +12769,32 @@ model.on('load', () => {
   `,
     script: `
     function updateIframe(model) {
-  console.log('updateIframe called');
-  if (!model || !model.getEl()) {
-    console.error('No model or iframe element');
-    return;
-  }
-  const iframeEl = model.getEl();
-  const srcTrait = model.getTrait('src');
-  let src = srcTrait && srcTrait.getValue() ? srcTrait.getValue() : 'https://www.youtube.com/embed/dQw4w9WgXcQ';
-  console.log('Trait src value:', src);
-  if (!src || typeof src !== 'string' || src.trim() === '') {
-    console.error('Invalid or empty src value:', src);
-    iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
-    console.log('Set fallback iframe src:', iframeEl.src);
-    return;
-  }
-  try {
-    new URL(src);
-    src = src + (src.includes('?') ? '&' : '?') + 't=' + new Date().getTime();
-    console.log('Updating iframe src to:', src);
-    iframeEl.src = src;
-    console.log('Iframe src updated:', iframeEl.src);
-  } catch (e) {
-    console.error('Invalid URL or error updating iframe:', e);
-    iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
-    console.log('Set fallback iframe src:', iframeEl.src);
-  }
-}
+      if (!model || !model.getEl()) return;
+      const iframeEl = model.getEl();
+      const attrs = model.getAttributes();
+      let src = attrs.src || 'https://www.youtube.com/embed/dQw4w9WgXcQ';
 
-if (typeof model === 'undefined' || !model) {
-  console.error('Model or element not available during initialization');
-} else if (model.getEl()) {
-  console.log('Initializing iframe component');
-  updateIframe(model);
-} else {
-  console.error('Iframe element not available during initialization');
-}
+      if (!src || typeof src !== 'string' || src.trim() === '') {
+        iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+        return;
+      }
 
-if (typeof model === 'undefined' || !model) {
-  console.error('Model not available for trait change listener');
-} else {
-  model.on('change:src', () => {
-    console.log('Trait src changed:', model.changed);
-    updateIframe(model);
-  });
-}
-    `,
+      try {
+        new URL(src);
+        iframeEl.src = src;
+      } catch (e) {
+        console.error('Invalid URL', e);
+        iframeEl.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ';
+      }
+    }
+
+    if (model && model.getEl()) {
+      updateIframe(model);
+      model.on('change:attributes:src', () => {
+        updateIframe(model);
+      });
+    }
+  `,
     styleConfig: {
       sectors: [
         {
@@ -13672,35 +13104,33 @@ if (typeof model === 'undefined' || !model) {
           tagName: 'div',
           attributes: { class: 'news-content' },
           components: [
-            ...Array(6)
-              .fill()
-              .map((_, i) => ({
-                type: 'news-item',
-                attributes: { class: 'news-item', 'data-item-index': `${i}` },
-                components: [
-                  {
-                    tagName: 'img',
-                    attributes: {
-                      src: 'https://via.placeholder.com/150',
-                      alt: `News ${i + 1}`
-                    },
-                    droppable: true,
-                    draggable: false
+            ...Array(6).map((_, i) => ({
+              type: 'news-item',
+              attributes: { class: 'news-item', 'data-item-index': `${i}` },
+              components: [
+                {
+                  tagName: 'img',
+                  attributes: {
+                    src: 'https://via.placeholder.com/150',
+                    alt: `News ${i + 1}`
                   },
-                  {
-                    tagName: 'h3',
-                    content: `News ${i + 1}`,
-                    droppable: true,
-                    draggable: false
-                  },
-                  {
-                    tagName: 'p',
-                    content: 'Description',
-                    droppable: true,
-                    draggable: false
-                  }
-                ]
-              }))
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'h3',
+                  content: `News ${i + 1}`,
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'p',
+                  content: 'Description',
+                  droppable: true,
+                  draggable: false
+                }
+              ]
+            }))
           ],
           droppable: false,
           draggable: false,
@@ -13720,13 +13150,11 @@ if (typeof model === 'undefined' || !model) {
         type: 'json',
         changeProp: true,
         value: JSON.stringify([
-          ...Array(6)
-            .fill()
-            .map((_, i) => ({
-              title: `News ${i + 1}`,
-              description: 'Description',
-              image: 'https://via.placeholder.com/150'
-            }))
+          ...Array(6).map((_, i) => ({
+            title: `News ${i + 1}`,
+            description: 'Description',
+            image: 'https://via.placeholder.com/150'
+          }))
         ])
       },
       {
@@ -13761,10 +13189,30 @@ if (typeof model === 'undefined' || !model) {
         changeProp: true,
         value: 'Home',
         options: [
-          { value: 'Home', label: 'Home' },
-          { value: 'Blog', label: 'Blog' },
-          { value: 'About', label: 'About' },
-          { value: 'Contact', label: 'Contact' }
+          {
+            value: 'Home',
+            label: 'Home',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'Blog',
+            label: 'Blog',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'About',
+            label: 'About',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'Contact',
+            label: 'Contact',
+            id: '',
+            name: ''
+          }
         ]
       },
       {
@@ -13818,10 +13266,30 @@ if (typeof model === 'undefined' || !model) {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ]
             },
             {
@@ -13846,10 +13314,30 @@ if (typeof model === 'undefined' || !model) {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ]
             }
           ]
@@ -15355,606 +14843,6 @@ if (typeof model === 'undefined' || !model) {
   `
   },
   {
-    id: 'tabs',
-    type: 'tabs',
-    label: 'Tabs',
-    category: 'Interactive',
-    content: {
-      tagName: 'div',
-      attributes: { class: 'tabs-wrapper' },
-      components: [
-        {
-          tagName: 'div',
-          attributes: { class: 'tabs-nav' },
-          components: [
-            {
-              tagName: 'button',
-              attributes: { class: 'tab-button active', 'data-value': 'tab1' },
-              content: 'Tab 1',
-              droppable: false,
-              draggable: false
-            },
-            {
-              tagName: 'button',
-              attributes: { class: 'tab-button', 'data-value': 'tab2' },
-              content: 'Tab 2',
-              droppable: false,
-              draggable: false
-            },
-            {
-              tagName: 'button',
-              attributes: { class: 'menu-button' },
-              content:
-                '<svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-              droppable: false,
-              draggable: false
-            },
-            {
-              tagName: 'div',
-              attributes: { class: 'dropdown-menu', style: 'display: none;' },
-              components: [
-                {
-                  tagName: 'button',
-                  attributes: {
-                    class: 'dropdown-item',
-                    'data-action': 'add-tab'
-                  },
-                  content: 'Add Tab',
-                  droppable: false,
-                  draggable: false
-                },
-                {
-                  tagName: 'button',
-                  attributes: {
-                    class: 'dropdown-item',
-                    'data-action': 'remove-last-tab'
-                  },
-                  content: 'Remove Last Tab',
-                  droppable: false,
-                  draggable: false
-                }
-              ],
-              droppable: false,
-              draggable: false
-            }
-          ],
-          droppable: false,
-          draggable: false,
-          selectable: false
-        },
-        {
-          tagName: 'div',
-          attributes: { class: 'tabs-content' },
-          components: [
-            {
-              tagName: 'div',
-              attributes: { class: 'tab-pane active', 'data-value': 'tab1' },
-              content: '',
-              droppable: true,
-              draggable: false,
-              selectable: true
-            },
-            {
-              tagName: 'div',
-              attributes: { class: 'tab-pane', 'data-value': 'tab2' },
-              content: '',
-              droppable: true,
-              draggable: false,
-              selectable: true
-            }
-          ],
-          droppable: true,
-          draggable: false,
-          selectable: true
-        }
-      ]
-    },
-    block: true,
-    icon: '<svg width="24" height="25" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.75 3.5C5.02065 3.5 4.32118 3.78973 3.80546 4.30546C3.28973 4.82118 3 5.52065 3 6.25V18.75C3 19.4793 3.28973 20.1788 3.80546 20.6945C4.32118 21.2103 5.02065 21.5 5.75 21.5H18.25C18.9793 21.5 19.6788 21.2103 20.1945 20.6945C20.7103 20.1788 21 19.4793 21 18.75V6.25C21 5.52065 20.7103 4.82118 20.1945 4.30546C19.6788 3.78973 18.9793 3.5 18.25 3.5H5.75ZM11 5V6.25C11 6.84674 11.2371 7.41903 11.659 7.84099C12.081 8.26295 12.6533 8.5 13.25 8.5H19.5V18.75C19.5 19.44 18.94 20 18.25 20H5.75C5.06 20 4.5 19.44 4.5 18.75V6.25C4.5 5.56 5.06 5 5.75 5H11ZM19.5 7H13.25C13.0511 7 12.8603 6.92098 12.7197 6.78033C12.579 6.63968 12.5 6.44891 12.5 6.25V5H18.25C18.94 5 19.5 5.56 19.5 6.25V7Z" fill="white"/></svg>',
-    traits: [
-      {
-        id: 'tabs',
-        name: 'tabs',
-        type: 'list',
-        label: 'Tabs',
-        changeProp: true,
-        value:
-          '[{"value":"tab1","label":"Tab 1","components":[]},{"value":"tab2","label":"Tab 2","components":[]}]'
-      },
-      {
-        id: 'orientation',
-        name: 'orientation',
-        type: 'select',
-        label: 'Type',
-        options: [
-          { id: 'horizontal', value: 'horizontal', label: 'Horizontal' },
-          { id: 'vertical', value: 'vertical', label: 'Vertical' }
-        ],
-        value: 'horizontal',
-        changeProp: true
-      }
-    ],
-    styleConfig: {
-      sectors: [
-        {
-          id: 'Tab Dimension',
-          name: 'Tab Dimension',
-          open: true,
-          properties: [
-            {
-              id: 'width',
-              name: 'Width',
-              property: 'width',
-              type: 'number',
-              default: 'auto',
-              units: ['px', '%']
-            },
-            {
-              id: 'height',
-              name: 'Height',
-              property: 'height',
-              type: 'number',
-              default: 'auto',
-              units: ['px', '%']
-            }
-          ]
-        },
-        {
-          id: 'Tab Text',
-          name: 'Tab Text',
-          open: true,
-          properties: [
-            {
-              id: 'font-size',
-              name: 'Font Size',
-              property: 'font-size',
-              type: 'number',
-              default: '16',
-              units: ['px']
-            },
-            {
-              id: 'color',
-              name: 'Color',
-              property: 'color',
-              type: 'color',
-              default: '#FFFFFF26'
-            }
-          ]
-        }
-      ]
-    },
-    styles: `
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-
-    .tabs-wrapper {
-      min-width: 50%;
-      width: var(--width, auto);
-      max-width: 752px;
-      height: var(--height, auto);
-      padding: 16px;
-      background-color: var(--bg-color, #10161C80);
-      border: 2px solid var(--border-color, #3D3AB8);
-      border-radius: 12px;
-      text-align: left;
-      display: flex;
-      flex-direction: var(--orientation, column);
-      gap: 12px;
-      font-family: 'Montserrat', sans-serif;
-    }
-    .tabs-nav {
-      display: flex;
-      flex-direction: var(--nav-orientation, row);
-      gap: 8px;
-      margin-bottom: var(--nav-margin-bottom, 12px);
-      margin-right: var(--nav-margin-right, 0);
-      flex-wrap: nowrap;
-      background-color: transparent;
-      position: relative;
-      align-items: center;
-    }
-    .tabs-nav.horizontal {
-      max-width: 720px;
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
-      padding-bottom: 4px;
-    }
-    .tabs-nav.horizontal::-webkit-scrollbar {
-      display: none;
-    }
-    .tabs-nav.vertical {
-      flex-direction: column;
-      margin-bottom: 0;
-      margin-right: 12px;
-      min-width: 120px;
-      max-height: 400px;
-      overflow-y: auto;
-      scrollbar-width: none;
-    }
-    .tabs-nav.vertical::-webkit-scrollbar {
-      display: none;
-    }
-    .tab-button {
-      padding: 8px 16px;
-      border: none;
-      cursor: pointer;
-      transition: color 0.2s;
-      white-space: nowrap;
-      width: auto;
-      max-width: 100px;
-      text-align: left;
-      color: var(--tab-color, #FFFFFF26);
-      background: transparent;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: var(--tab-font-size, 16px);
-      font-family: 'Montserrat', sans-serif;
-    }
-    .tab-button.horizontal:not(:last-child) {
-      border-right: 1px solid #ffffff26;
-    }
-    .tab-button.vertical:not(:last-child) {
-      border-bottom: 1px solid #ffffff26;
-    }
-    .tab-button.active {
-      color: #ffffff;
-      background: transparent;
-    }
-    .menu-button {
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      background-color: #3D3AB8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .menu-button svg {
-      width: 10px;
-      height: 2px;
-    }
-    .dropdown-menu {
-      position: absolute;
-      top: calc(100% + 4px);
-      right: 0;
-      background-color: #10161C;
-      border-radius: 4px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-      z-index: 1000;
-      min-width: 150px;
-      display: none;
-    }
-    .dropdown-menu.active {
-      display: block;
-    }
-    .dropdown-item {
-      display: block;
-      width: 100%;
-      padding: 8px 16px;
-      border: none;
-      background: none;
-      color: #ffffff;
-      text-align: left;
-      cursor: pointer;
-      font-family: 'Montserrat', sans-serif;
-    }
-    .dropdown-item:hover {
-      background-color: #3D3AB8;
-    }
-    .tabs-content {
-      background-color: var(--bg-color, #10161C80);
-      padding: 12px;
-      border-radius: 4px;
-      flex: 1;
-      min-height: 400px;
-    }
-    .tab-pane {
-      display: none;
-      min-height: 100px;
-      padding: 16px;
-      border-radius: 4px;
-    }
-    .tab-pane.active {
-      display: block;
-    }
-    .tab-pane > * {
-      width: 100%;
-    }
-    @media (max-width: 600px) {
-      .tabs-wrapper {
-        flex-direction: column;
-        min-width: 100%;
-        width: 100%;
-        max-width: none;
-      }
-      .tabs-nav {
-        flex-direction: row;
-        margin-right: 0;
-        margin-bottom: 12px;
-      }
-      .tabs-nav.vertical {
-        flex-direction: row;
-        min-width: 0;
-        max-height: none;
-        overflow-y: none;
-      }
-      .tab-button {
-        width: auto;
-        text-align: center;
-        max-width: 80px;
-      }
-      .tab-button.vertical:not(:last-child) {
-        border-bottom: none;
-        border-right: 1px solid #ffffff26;
-      }
-      .menu-button {
-        width: 24px;
-        height: 24px;
-      }
-      .dropdown-menu {
-        right: 0;
-        min-width: 120px;
-      }
-    }
-  `,
-    script: `
-    function updateTabs(model, editor) {
-      console.log('updateTabs called:', model.changed);
-      if (!model || !model.getEl() || !editor) {
-        console.error('No model, editor, or wrapper element');
-        return;
-      }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
-      try {
-        const navEl = wrapper.querySelector('.tabs-nav');
-        const contentEl = wrapper.querySelector('.tabs-content');
-        if (navEl && contentEl) {
-          const tabsTrait = traits.find(t => t.getName() === 'tabs');
-          let tabs = [];
-          try {
-            tabs = tabsTrait?.getValue() ? JSON.parse(tabsTrait.getValue()) : [
-              { value: 'tab1', label: 'Tab 1', components: [] },
-              { value: 'tab2', label: 'Tab 2', components: [] }
-            ];
-          } catch (e) {
-            console.error('Invalid JSON in tabs trait:', e);
-          }
-          const orientation = traits.find(t => t.getName() === 'orientation')?.getValue() || 'horizontal';
-
-          // Устанавливаем ориентацию
-          wrapper.style.setProperty('--orientation', orientation === 'vertical' ? 'row' : 'column');
-          wrapper.style.setProperty('--nav-orientation', orientation === 'vertical' ? 'column' : 'row');
-          wrapper.style.setProperty('--nav-margin-bottom', orientation === 'vertical' ? '0' : '12px');
-          wrapper.style.setProperty('--nav-margin-right', orientation === 'vertical' ? '12px' : '0');
-          if (orientation === 'vertical') {
-            navEl.classList.add('vertical');
-            navEl.classList.remove('horizontal');
-          } else {
-            navEl.classList.add('horizontal');
-            navEl.classList.remove('vertical');
-          }
-
-          // Устанавливаем стили из styleConfig
-          const styles = model.getStyle() || {};
-          wrapper.style.setProperty('--width', styles.width || 'auto');
-          wrapper.style.setProperty('--height', styles.height || 'auto');
-          wrapper.style.setProperty('--bg-color', '#10161C80');
-          wrapper.style.setProperty('--border-color', '#3D3AB8');
-          wrapper.style.setProperty('--tab-font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '16px');
-          wrapper.style.setProperty('--tab-color', styles.color || '#FFFFFF26');
-
-          // Динамическая ширина/высота .tabs-nav и .tabs-wrapper
-          const tabCount = tabs.length;
-          if (orientation === 'horizontal') {
-            const navWidth = Math.min(tabCount * 100 + 32, 720);
-            navEl.style.width = \`\${navWidth}px\`;
-            wrapper.style.width = tabCount <= 6 ? '600px' : \`\${navWidth + 32}px\`;
-            navEl.style.overflowX = tabCount > 6 ? 'auto' : 'visible';
-          } else {
-            const navHeight = Math.min(tabCount * 40 + 32, 400);
-            navEl.style.height = \`\${navHeight}px\`;
-            wrapper.style.width = 'auto';
-            navEl.style.overflowY = tabCount > 10 ? 'auto' : 'visible';
-          }
-
-          // Обновляем кнопки и добавляем menu-button с dropdown-menu
-          navEl.innerHTML = tabs.map((tab, i) => \`<button class="tab-button \${i === 0 ? 'active' : ''} \${orientation}" data-value="\${tab.value}">\${tab.label}</button>\`).join('') +
-            \`<button class="menu-button"><svg width="10" height="2" viewBox="0 0 10 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1H5.01M1 1H1.01M9 1H9.01" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>\` +
-            \`<div class="dropdown-menu"><button class="dropdown-item" data-action="add-tab">Add Tab</button><button class="dropdown-item" data-action="remove-last-tab">Remove Last Tab</button></div>\`;
-
-          // Обновляем содержимое вкладок
-          contentEl.innerHTML = '';
-          tabs.forEach((tab, i) => {
-            const pane = document.createElement('div');
-            pane.className = \`tab-pane\${i === 0 ? ' active' : ''}\`;
-            pane.setAttribute('data-value', tab.value);
-            pane.setAttribute('data-droppable', 'true');
-            contentEl.appendChild(pane);
-            // Восстанавливаем компоненты
-            const paneModel = editor.getWrapper().find(\`.tab-pane[data-value="\${tab.value}"]\`)[0];
-            if (paneModel && tab.components && tab.components.length > 0) {
-              paneModel.components(tab.components);
-            }
-          });
-
-          // Добавляем обработчики событий для tab-button
-          const buttons = navEl.querySelectorAll('.tab-button');
-          buttons.forEach(button => {
-            button.removeEventListener('click', handleTabClick);
-            button.addEventListener('click', handleTabClick);
-            function handleTabClick() {
-              buttons.forEach(b => b.classList.remove('active'));
-              const panes = contentEl.querySelectorAll('.tab-pane');
-              panes.forEach(p => p.classList.remove('active'));
-              button.classList.add('active');
-              const pane = contentEl.querySelector(\`.tab-pane[data-value="\${button.dataset.value}"]\`);
-              if (pane) {
-                pane.classList.add('active');
-                console.log('Tab switched:', button.dataset.value);
-              } else {
-                console.error('Pane not found for value:', button.dataset.value);
-              }
-            }
-          });
-
-          // Обработчики для menu-button и dropdown-menu
-          const menuButton = navEl.querySelector('.menu-button');
-          const dropdownMenu = navEl.querySelector('.dropdown-menu');
-          if (menuButton && dropdownMenu) {
-            menuButton.removeEventListener('click', toggleMenu);
-            menuButton.addEventListener('click', toggleMenu);
-            function toggleMenu() {
-              dropdownMenu.classList.toggle('active');
-            }
-
-            document.removeEventListener('click', closeMenuOutside);
-            document.addEventListener('click', closeMenuOutside);
-            function closeMenuOutside(e) {
-              if (!menuButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
-                dropdownMenu.classList.remove('active');
-              }
-            }
-
-            const dropdownItems = dropdownMenu.querySelectorAll('.dropdown-item');
-            dropdownItems.forEach(item => {
-              item.removeEventListener('click', handleDropdownItem);
-              item.addEventListener('click', handleDropdownItem);
-              function handleDropdownItem() {
-                const action = item.dataset.action;
-                if (action === 'add-tab') {
-                  editor.runCommand('add-tab', { component: model });
-                } else if (action === 'remove-last-tab') {
-                  editor.runCommand('remove-last-tab', { component: model });
-                }
-                dropdownMenu.classList.remove('active');
-              }
-            });
-          } else {
-            console.error('Menu button or dropdown menu not found');
-          }
-
-          // Сохраняем компоненты в трейт при изменении содержимого tab-pane
-          editor.on('component:add component:remove component:update', (component) => {
-            if (component.closest('.tab-pane')) {
-              const panes = contentEl.querySelectorAll('.tab-pane');
-              const updatedTabs = Array.from(panes).map((pane, i) => ({
-                value: tabs[i]?.value || \`tab\${i + 1}\`,
-                label: tabs[i]?.label || \`Tab \${i + 1}\`,
-                components: editor.getWrapper().find(\`.tab-pane[data-value="\${tabs[i]?.value || \`tab\${i + 1}\`}"]\`)[0]?.components().toJSON() || []
-              }));
-              tabsTrait.setValue(JSON.stringify(updatedTabs));
-              console.log('Tabs updated with components:', updatedTabs);
-            }
-          });
-
-          // Перехватываем изменение трейта tabs
-          editor.on('trait:change:tabs', () => {
-            let tabs = [];
-            try {
-              tabs = JSON.parse(tabsTrait.getValue() || '[]');
-            } catch (e) {
-              console.error('Error parsing tabs JSON:', e);
-            }
-            if (tabs.length > 10) {
-              tabs = tabs.slice(0, 10);
-              editor.Modal.open({ title: 'Warning', content: 'Maximum 10 tabs allowed.' });
-            }
-            tabs = tabs.map((tab, i) => {
-              const existingValues = tabs.slice(0, i).map(t => t.value);
-              if (!tab.value || existingValues.includes(tab.value) || tab.value.startsWith('option')) {
-                return {
-                  value: \`tab\${i + 1}-\${Date.now()}\`,
-                  label: tab.label && !tab.label.startsWith('option') ? tab.label : \`Tab \${i + 1}\`,
-                  components: tab.components || []
-                };
-              }
-              return tab;
-            });
-            tabsTrait.setValue(JSON.stringify(tabs));
-            updateTabs(model, editor);
-            console.log('Tabs trait updated:', tabs);
-          });
-
-          console.log('Tabs updated:', { tabs, orientation });
-        } else {
-          console.error('Missing tabs elements');
-        }
-      } catch (e) {
-        console.error('Error updating tabs:', e);
-      }
-    }
-
-    // Команда для добавления вкладки
-    editor.Commands.add('add-tab', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        if (!component || component.get('type') !== 'tabs') {
-          editor.Modal.open({ title: 'Error', content: 'Please select a Tabs component.' });
-          return;
-        }
-        const tabsTrait = component.getTrait('tabs');
-        let tabs = [];
-        try {
-          tabs = JSON.parse(tabsTrait.getValue() || '[]');
-        } catch (e) {
-          console.error('Error parsing tabs JSON:', e);
-        }
-        if (tabs.length >= 10) {
-          editor.Modal.open({ title: 'Error', content: 'Maximum 10 tabs allowed.' });
-          return;
-        }
-        const newTab = { value: \`tab\${tabs.length + 1}-\${Date.now()}\`, label: \`Tab \${tabs.length + 1}\`, components: [] };
-        tabs.push(newTab);
-        tabsTrait.setValue(JSON.stringify(tabs));
-        console.log('Tab added:', tabs);
-        updateTabs(component, editor);
-        editor.Modal.open({ title: 'Success', content: 'Tab added successfully!' });
-      }
-    });
-
-    // Команда для удаления последней вкладки
-    editor.Commands.add('remove-last-tab', {
-      run: (editor, sender, options = {}) => {
-        const component = options.component || editor.getSelected();
-        if (!component || component.get('type') !== 'tabs') {
-          editor.Modal.open({ title: 'Error', content: 'Please select a Tabs component.' });
-          return;
-        }
-        const tabsTrait = component.getTrait('tabs');
-        let tabs = [];
-        try {
-          tabs = JSON.parse(tabsTrait.getValue() || '[]');
-        } catch (e) {
-          console.error('Error parsing tabs JSON:', e);
-        }
-        if (tabs.length <= 1) {
-          editor.Modal.open({ title: 'Error', content: 'At least one tab must remain.' });
-          return;
-        }
-        tabs.pop();
-        tabsTrait.setValue(JSON.stringify(tabs));
-        console.log('Last tab removed:', tabs);
-        updateTabs(component, editor);
-        editor.Modal.open({ title: 'Success', content: 'Last tab removed successfully!' });
-      }
-    });
-
-    if (model && model.getEl()) {
-      console.log('Initial updateTabs call');
-      updateTabs(model, editor);
-    }
-    model.on('change', () => {
-      console.log('Model changed:', model.changed);
-      updateTabs(model, editor);
-    });
-  `
-  },
-  {
     id: 'tree',
     type: 'tree',
     label: 'Tree',
@@ -16920,276 +15808,6 @@ if (typeof model === 'undefined' || !model) {
     });
   `
   },
-  //   {
-  //     id: 'carousel',
-  //     type: 'carousel',
-  //     label: 'Carusel',
-  //     category: 'Interactive',
-  //     content: {
-  //       tagName: 'div',
-  //       attributes: { class: 'carousel-wrapper' },
-  //       components: [
-  //         {
-  //           tagName: 'div',
-  //           attributes: { class: 'carousel-slides' },
-  //           components: [
-  //             {
-  //               tagName: 'div',
-  //               attributes: { class: 'carousel-slide active' },
-  //               content: 'Slide 1'
-  //             },
-  //             {
-  //               tagName: 'div',
-  //               attributes: { class: 'carousel-slide' },
-  //               content: 'Slide 2'
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           tagName: 'button',
-  //           attributes: { class: 'carousel-next' },
-  //           content:
-  //             '<svg width="16" height="16" viewBox="0 0 16 16" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M6 2l6 6-6 6"/></svg>'
-  //         },
-  //         {
-  //           tagName: 'button',
-  //           attributes: { class: 'carousel-prev' },
-  //           content:
-  //             '<svg width="16" height="16" viewBox="0 0 16 16" fill="white" xmlns="http://www.w3.org/2000/svg"><path d="M10 2L4 8l6 6"/></svg>'
-  //         }
-  //       ]
-  //     },
-  //     block: true,
-  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  // <path d="M16.5 19.5H7.5C7.10218 19.5 6.72064 19.342 6.43934 19.0607C6.15804 18.7794 6 18.3978 6 18V6C6 5.60218 6.15804 5.22064 6.43934 4.93934C6.72064 4.65804 7.10218 4.5 7.5 4.5H16.5C16.8978 4.5 17.2794 4.65804 17.5607 4.93934C17.842 5.22064 18 5.60218 18 6V18C18 18.3978 17.842 18.7794 17.5607 19.0607C17.2794 19.342 16.8978 19.5 16.5 19.5ZM7.5 6V18H16.5V6H7.5ZM3 18H0V16.5H3V7.5H0V6H3C3.39782 6 3.77936 6.15804 4.06066 6.43934C4.34196 6.72064 4.5 7.10218 4.5 7.5V16.5C4.5 16.8978 4.34196 17.2794 4.06066 17.5607C3.77936 17.842 3.39782 18 3 18ZM24 18H21C20.6022 18 20.2206 17.842 19.9393 17.5607C19.658 17.2794 19.5 16.8978 19.5 16.5V7.5C19.5 7.10218 19.658 6.72064 19.9393 6.43934C20.2206 6.15804 20.6022 6 21 6H24V7.5H21V16.5H24V18Z" fill="white"/>
-  // </svg>`,
-  //     traits: [
-  //       {
-  //         id: 'slides',
-  //         name: 'slides',
-  //         label: 'Slides',
-  //         type: 'list',
-  //         changeProp: true,
-  //         value: '[{"content": "Slide 1"}, {"content": "Slide 2"}]'
-  //       },
-  //       {
-  //         id: 'bgColor',
-  //         name: 'bgColor',
-  //         label: 'Background Color',
-  //         type: 'color',
-  //         changeProp: true,
-  //         value: '#f7fafc'
-  //       },
-  //       {
-  //         id: 'borderColor',
-  //         name: 'borderColor',
-  //         label: 'Border Color',
-  //         type: 'color',
-  //         changeProp: true,
-  //         value: '#e2e8f0'
-  //       }
-  //     ],
-  //     styles: `
-  //     .carousel-wrapper {
-  //       width: 852px;
-  //       padding: 16px;
-  //       border: 2px solid var(--border-color, #e2e8f0);
-  //       border-radius: 4px;
-  //       position: relative;
-  //       box-sizing: border-box;
-  //       overflow: visible;
-  //     }
-  //     .carousel-slides {
-  //       position: relative;
-  //       overflow: hidden;
-  //       width: 852px;
-  //       height: 238px;
-  //     }
-  //     .carousel-slide {
-  //       position: absolute;
-  //       top: 0;
-  //       left: 0;
-  //       width: 852px;
-  //       height: 238px;
-  //       border: 2px solid #3D3AB8;
-  //       border-radius: 4px;
-  //       text-align: center;
-  //       line-height: 238px;
-  //       color: #4a5568;
-  //       opacity: 0;
-  //       transform: translateX(100%);
-  //       transition: opacity 0.3s ease, transform 0.3s ease;
-  //     }
-  //     .carousel-slide.active {
-  //       opacity: 1;
-  //       transform: translateX(0);
-  //     }
-  //     .carousel-slide.exiting {
-  //       opacity: 0;
-  //       transform: translateX(-100%);
-  //     }
-  //     .carousel-prev {
-  //       position: absolute;
-  //       left: 16px;
-  //       top: 50%;
-  //       transform: translateY(-50%);
-  //       width: 32px;
-  //       height: 32px;
-  //       background-color: #10161C80;
-  //       border: 2px solid #3D3AB8;
-  //       border-radius: 50%;
-  //       display: flex;
-  //       align-items: center;
-  //       justify-content: center;
-  //       cursor: pointer;
-  //       transition: background-color 0.2s;
-  //       z-index: 10;
-  //     }
-  //     .carousel-next {
-  //       position: absolute;
-  //       right: 16px;
-  //       top: 50%;
-  //       transform: translateY(-50%);
-  //       width: 32px;
-  //       height: 32px;
-  //       background-color: #10161C80;
-  //       border: 2px solid #3D3AB8;
-  //       border-radius: 50%;
-  //       display: flex;
-  //       align-items: center;
-  //       justify-content: center;
-  //       cursor: pointer;
-  //       transition: background-color 0.2s;
-  //       z-index: 10;
-  //     }
-  //     .carousel-prev:hover, .carousel-next:hover {
-  //       background-color: #10161C;
-  //     }
-  //   `,
-  //     script: `
-  //     function updateCarousel(model, editor) {
-  //       console.log('updateCarousel called:', model.changed);
-  //       if (!model || !model.getEl() || !editor) {
-  //         console.error('No model, editor, or wrapper element');
-  //         return;
-  //       }
-  //       const wrapper = model.getEl();
-  //       const traits = model.getTraits();
-  //       try {
-  //         const slidesEl = wrapper.querySelector('.carousel-slides');
-  //         const prevButton = wrapper.querySelector('.carousel-prev');
-  //         const nextButton = wrapper.querySelector('.carousel-next');
-  //         console.log('Prev button found:', prevButton);
-  //         console.log('Next button found:', nextButton);
-  //         if (slidesEl && prevButton && nextButton) {
-  //           let slides = [];
-  //           try {
-  //             slides = JSON.parse(traits.find(t => t.getName() === 'slides')?.getValue() || '[{"content": "Slide 1"}, {"content": "Slide 2"}]');
-  //           } catch (e) {
-  //             console.error('Invalid JSON in slides trait:', e);
-  //           }
-  //           const borderColor = traits.find(t => t.getName() === 'borderColor')?.getValue() || '#e2e8f0';
-  //           slidesEl.innerHTML = slides.map((slide, i) => \`<div class="carousel-slide\${i === 0 ? ' active' : ''}">\${slide.content}</div>\`).join('');
-  //           wrapper.style.setProperty('--border-color', borderColor);
-  //           let currentIndex = 0;
-  //           const slideEls = slidesEl.querySelectorAll('.carousel-slide');
-  //           function showSlide(newIndex, direction) {
-  //             if (slides.length <= 1) return; // Не пролистываем, если 1 слайд или меньше
-  //             if (newIndex < 0) newIndex = slides.length - 1;
-  //             if (newIndex >= slides.length) newIndex = 0;
-  //             if (currentIndex === newIndex) return;
-  //             const currentSlide = slideEls[currentIndex];
-  //             const newSlide = slideEls[newIndex];
-  //             if (currentSlide && newSlide) {
-  //               currentSlide.classList.remove('active');
-  //               currentSlide.classList.add('exiting');
-  //               newSlide.classList.remove('exiting');
-  //               newSlide.classList.add('active');
-  //               if (direction === 'next') {
-  //                 newSlide.style.transform = 'translateX(100%)';
-  //                 newSlide.style.opacity = '0';
-  //                 setTimeout(() => {
-  //                   newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-  //                   newSlide.style.transform = 'translateX(0)';
-  //                   newSlide.style.opacity = '1';
-  //                   currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-  //                   currentSlide.style.transform = 'translateX(-100%)';
-  //                   currentSlide.style.opacity = '0';
-  //                 }, 10);
-  //               } else {
-  //                 newSlide.style.transform = 'translateX(-100%)';
-  //                 newSlide.style.opacity = '0';
-  //                 setTimeout(() => {
-  //                   newSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-  //                   newSlide.style.transform = 'translateX(0)';
-  //                   newSlide.style.opacity = '1';
-  //                   currentSlide.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-  //                   currentSlide.style.transform = 'translateX(100%)';
-  //                   currentSlide.style.opacity = '0';
-  //                 }, 10);
-  //               }
-  //               setTimeout(() => {
-  //                 currentSlide.classList.remove('exiting');
-  //                 currentSlide.style.transition = '';
-  //                 currentSlide.style.transform = '';
-  //                 currentSlide.style.opacity = '';
-  //               }, 300);
-  //               currentIndex = newIndex;
-  //               console.log('Slide shown:', newIndex);
-  //             }
-  //           }
-  //           prevButton.addEventListener('click', () => {
-  //             showSlide(currentIndex - 1, 'prev');
-  //           });
-  //           nextButton.addEventListener('click', () => {
-  //             showSlide(currentIndex + 1, 'next');
-  //           });
-  //           // Перехватываем изменение трейта slides
-  //           editor.on('trait:change:slides', () => {
-  //             let slides = [];
-  //             try {
-  //               slides = JSON.parse(traits.find(t => t.getName() === 'slides')?.getValue() || '[]');
-  //             } catch (e) {
-  //               console.error('Error parsing slides JSON:', e);
-  //             }
-  //             if (slides.length > 10) {
-  //               slides = slides.slice(0, 10);
-  //               editor.Modal.open({ title: 'Warning', content: 'Maximum 10 slides allowed.' });
-  //             }
-  //             function ensureUniqueContent(tabs, level = 0) {
-  //               return tabs.map((slide, i) => {
-  //                 const existingContent = tabs.slice(0, i).map(t => t.content);
-  //                 const newSlide = {
-  //                   content: slide.content && !existingContent.includes(slide.content) ? slide.content : \`Slide \${i + 1}\`
-  //                 };
-  //                 return newSlide;
-  //               });
-  //             }
-  //             slides = ensureUniqueContent(slides);
-  //             traits.find(t => t.getName() === 'slides').setValue(JSON.stringify(slides));
-  //             updateCarousel(model, editor);
-  //             console.log('Slides trait updated:', slides);
-  //           });
-  //           console.log('Carousel updated:', { slides, borderColor });
-  //         } else {
-  //           console.error('Missing carousel elements:', { slidesEl, prevButton, nextButton });
-  //         }
-  //       } catch (e) {
-  //         console.error('Error updating carousel:', e);
-  //       }
-  //     }
-  //     if (model && model.getEl()) {
-  //       updateCarousel(model, editor);
-  //     } else {
-  //       console.error('Model or element not available');
-  //     }
-  //     model.on('change', () => {
-  //       console.log('Model changed:', model.changed);
-  //       updateCarousel(model, editor);
-  //     });
-  //   `,
-  //     styleConfig: { sectors: [] }
-  //   },
   {
     id: 'carousel',
     type: 'carousel',
@@ -17923,35 +16541,33 @@ model.on('load', () => {
           tagName: 'div',
           attributes: { class: 'panel-content' },
           components: [
-            ...Array(6)
-              .fill()
-              .map((_, i) => ({
-                type: 'panel-card',
-                attributes: { class: 'panel-card', 'data-card-index': `${i}` },
-                components: [
-                  {
-                    tagName: 'img',
-                    attributes: {
-                      src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
-                      alt: `Product ${i + 1}`
-                    },
-                    droppable: true,
-                    draggable: false
+            ...Array(6).map((_, i) => ({
+              type: 'panel-card',
+              attributes: { class: 'panel-card', 'data-card-index': `${i}` },
+              components: [
+                {
+                  tagName: 'img',
+                  attributes: {
+                    src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg==',
+                    alt: `Product ${i + 1}`
                   },
-                  {
-                    tagName: 'h3',
-                    content: `Product ${i + 1}`,
-                    droppable: true,
-                    draggable: false
-                  },
-                  {
-                    tagName: 'p',
-                    content: 'Description',
-                    droppable: true,
-                    draggable: false
-                  }
-                ]
-              }))
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'h3',
+                  content: `Product ${i + 1}`,
+                  droppable: true,
+                  draggable: false
+                },
+                {
+                  tagName: 'p',
+                  content: 'Description',
+                  droppable: true,
+                  draggable: false
+                }
+              ]
+            }))
           ],
           droppable: false,
           draggable: false,
@@ -17979,14 +16595,12 @@ model.on('load', () => {
         type: 'json',
         changeProp: true,
         value: JSON.stringify([
-          ...Array(6)
-            .fill()
-            .map((_, i) => ({
-              title: `Product ${i + 1}`,
-              description: 'Description',
-              image:
-                'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
-            }))
+          ...Array(6).map((_, i) => ({
+            title: `Product ${i + 1}`,
+            description: 'Description',
+            image:
+              'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDEiIHZpZXdCb3g9IjAgMCA0MCA0MSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4gPHJlY3QgeT0iMC4yNSIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMjAiIGZpbGw9IiM0MTcwRkYiLz4gPHBhdGggZD0iTTExLjkxMSAxNy42MzI3QzEyLjI4MDMgMTYuNDkwNSAxMi44ODg2IDE1LjQ0MjEgMTMuNjkxMyAxNC41NTM2QzEzLjgyNzEgMTQuNDAzNCAxNC4wNCAxNC4zNDk4IDE0LjIzMDcgMTQuNDE4TDE2LjE0OSAxNS4xMDM5QzE2LjY2OSAxNS4yODk4IDE3LjI0MTMgMTUuMDE4OCAxNy40MjcyIDE0LjQ5ODhDMTcuNDQ1NCAxNC40NDc2IDE3LjQ1OTUgMTQuMzk1MSAxNy40NjkyIDE0LjM0MTdMMTcuODM0NyAxMi4zMzU3QzE3Ljg3MSAxMi4xMzYzIDE4LjAyNDIgMTEuOTc4NSAxOC4yMjI1IDExLjkzNjNDMTguODAyNyAxMS44MTI4IDE5LjM5NzYgMTEuNzUgMjAuMDAwMyAxMS43NUMyMC42MDI2IDExLjc1IDIxLjE5NzEgMTEuODEyNyAyMS43NzcgMTEuOTM2MUMyMS45NzUyIDExLjk3ODIgMjIuMTI4NCAxMi4xMzU5IDIyLjE2NDggMTIuMzM1M0wyMi41MzEzIDE0LjM0MTdDMjIuNjMwMyAxNC44ODUgMjMuMTUxMSAxNS4yNDUxIDIzLjY5NDQgMTUuMTQ2QzIzLjc0NzkgMTUuMTM2MyAyMy44MDA0IDE1LjEyMjIgMjMuODUxNSAxNS4xMDRMMjUuNzY5OCAxNC40MThDMjUuOTYwNSAxNC4zNDk4IDI2LjE3MzUgMTQuNDAzNCAyNi4zMDkyIDE0LjU1MzZDMjcuMTExOSAxNS40NDIxIDI3LjcyMDIgMTYuNDkwNSAyOC4wODk1IDE3LjYzMjdDMjguMTUxOCAxNy44MjUzIDI4LjA5MTggMTguMDM2NiAyNy45Mzc0IDE4LjE2NzZMMjYuMzgyNiAxOS40ODc3QzI1Ljk2MTYgMTkuODQ1MiAyNS45MTAxIDIwLjQ3NjMgMjYuMjY3NSAyMC44OTczQzI2LjMwMjcgMjAuOTM4NyAyNi4zNDEyIDIwLjk3NzEgMjYuMzgyNSAyMS4wMTIzTDI3LjkzNzQgMjIuMzMyNEMyOC4wOTE4IDIyLjQ2MzQgMjguMTUxOCAyMi42NzQ3IDI4LjA4OTUgMjIuODY3M0MyNy43MjAyIDI0LjAwOTUgMjcuMTExOSAyNS4wNTc5IDI2LjMwOTIgMjUuOTQ2NEMyNi4xNzM1IDI2LjA5NjYgMjUuOTYwNSAyNi4xNTAyIDI1Ljc2OTggMjYuMDgyTDIzLjg1MTYgMjUuMzk2MUMyMy4zMzE1IDI1LjIxMDIgMjIuNzU5MiAyNS40ODEyIDIyLjU3MzQgMjYuMDAxMkMyMi41NTUxIDI2LjA1MjQgMjIuNTQxIDI2LjEwNDkgMjIuNTMxMiAyNi4xNTg1TDIyLjE2NDggMjguMTY0N0MyMi4xMjg0IDI4LjM2NDEgMjEuOTc1MiAyOC41MjE4IDIxLjc3NyAyOC41NjM5QzIxLjE5NzEgMjguNjg3MyAyMC42MDI2IDI4Ljc1IDIwLjAwMDMgMjguNzVDMTkuMzk3NiAyOC43NSAxOC44MDI3IDI4LjY4NzIgMTguMjIyNSAyOC41NjM3QzE4LjAyNDIgMjguNTIxNSAxNy44NzEgMjguMzYzNyAxNy44MzQ3IDI4LjE2NDNMMTcuNDY5MyAyNi4xNTg0QzE3LjM3MDIgMjUuNjE1IDE2Ljg0OTQgMjUuMjU0OSAxNi4zMDYxIDI1LjM1NEMxNi4yNTI2IDI1LjM2MzcgMTYuMjAwMSAyNS4zNzc4IDE2LjE0OTEgMjUuMzk2MUwxNC4yMzA3IDI2LjA4MkMxNC4wNCAyNi4xNTAyIDEzLjgyNzEgMjYuMDk2NiAxMy42OTEzIDI1Ljk0NjRDMTIuODg4NiAyNS4wNTc5IDEyLjI4MDMgMjQuMDA5NSAxMS45MTEgMjIuODY3M0MxMS44NDg3IDIyLjY3NDcgMTEuOTA4OCAyMi40NjM0IDEyLjA2MzEgMjIuMzMyNEwxMy42MTggMjEuMDEyM0MxNC4wMzkgMjAuNjU0OCAxNC4wOTA1IDIwLjAyMzcgMTMuNzMzIDE5LjYwMjdDMTMuNjk3OCAxOS41NjE0IDEzLjY1OTQgMTkuNTIyOSAxMy42MTggMTkuNDg3OEwxMi4wNjMxIDE4LjE2NzZDMTEuOTA4OCAxOC4wMzY2IDExLjg0ODcgMTcuODI1MyAxMS45MTEgMTcuNjMyN1pNMTIuOTcxNSAxNy42MjcxTDE0LjI2NTIgMTguNzI1NUMxNC4zNDggMTguNzk1OCAxNC40MjUgMTguODcyNyAxNC40OTUzIDE4Ljk1NTVDMTUuMjEwMiAxOS43OTc1IDE1LjEwNzIgMjEuMDU5NiAxNC4yNjUyIDIxLjc3NDZMMTIuOTcxNSAyMi44NzI5QzEzLjI2MzYgMjMuNjU1MSAxMy42ODUgMjQuMzgyMiAxNC4yMTY1IDI1LjAyNTFMMTUuODEyNSAyNC40NTQ0QzE1LjkxNDcgMjQuNDE3OSAxNi4wMTk4IDI0LjM4OTcgMTYuMTI2NyAyNC4zNzAyQzE3LjIxMzMgMjQuMTcyIDE4LjI1NDkgMjQuODkyMyAxOC40NTMxIDI1Ljk3OUwxOC43NTcgMjcuNjQ3NUMxOS4xNjQ5IDI3LjcxNTUgMTkuNTgwMyAyNy43NSAyMC4wMDAzIDI3Ljc1QzIwLjQyIDI3Ljc1IDIwLjgzNTEgMjcuNzE1NiAyMS4yNDI3IDI3LjY0NzZMMjEuNTQ3NSAyNS45Nzg5QzIxLjU2NyAyNS44NzIxIDIxLjU5NTEgMjUuNzY3IDIxLjYzMTcgMjUuNjY0N0MyMi4wMDM0IDI0LjYyNDYgMjMuMTQ3OSAyNC4wODI3IDI0LjE4ODIgMjQuNDU0NEwyNS43ODQgMjUuMDI1MUMyNi4zMTU1IDI0LjM4MjIgMjYuNzM2OSAyMy42NTUxIDI3LjAyOSAyMi44NzI5TDI1LjczNTMgMjEuNzc0NUMyNS42NTI1IDIxLjcwNDIgMjUuNTc1NiAyMS42MjczIDI1LjUwNTMgMjEuNTQ0NUMyNC43OTAzIDIwLjcwMjUgMjQuODkzMyAxOS40NDA0IDI1LjczNTMgMTguNzI1NEwyNy4wMjkgMTcuNjI3MUMyNi43MzY5IDE2Ljg0NDkgMjYuMzE1NSAxNi4xMTc4IDI1Ljc4NCAxNS40NzQ5TDI0LjE4ODEgMTYuMDQ1NkMyNC4wODU4IDE2LjA4MjEgMjMuOTgwNyAxNi4xMTAzIDIzLjg3MzkgMTYuMTI5OEMyMi43ODcyIDE2LjMyOCAyMS43NDU3IDE1LjYwNzcgMjEuNTQ3NSAxNC41MjEyTDIxLjI0MjcgMTIuODUyM0MyMC44MzUxIDEyLjc4NDQgMjAuNDIgMTIuNzUgMjAuMDAwMyAxMi43NUMxOS41ODAzIDEyLjc1IDE5LjE2NDkgMTIuNzg0NSAxOC43NTcgMTIuODUyNUwxOC40NTMgMTQuNTIxQzE4LjQzMzUgMTQuNjI3OSAxOC40MDU0IDE0LjczMyAxOC4zNjg4IDE0LjgzNTNDMTcuOTk3MSAxNS44NzU0IDE2Ljg1MjYgMTYuNDE3MyAxNS44MTI0IDE2LjA0NTZMMTQuMjE2NSAxNS40NzQ5QzEzLjY4NSAxNi4xMTc4IDEzLjI2MzYgMTYuODQ0OSAxMi45NzE1IDE3LjYyNzFaTTE3LjUwMDMgMjAuMjVDMTcuNTAwMyAxOC44NjkzIDE4LjYxOTYgMTcuNzUgMjAuMDAwMyAxNy43NUMyMS4zODEgMTcuNzUgMjIuNTAwMyAxOC44NjkzIDIyLjUwMDMgMjAuMjVDMjIuNTAwMyAyMS42MzA3IDIxLjM4MSAyMi43NSAyMC4wMDAzIDIyLjc1QzE4LjYxOTYgMjIuNzUgMTcuNTAwMyAyMS42MzA3IDE3LjUwMDMgMjAuMjVaTTE4LjUwMDMgMjAuMjVDMTguNTAwMyAyMS4wNzg0IDE5LjE3MTggMjEuNzUgMjAuMDAwMyAyMS43NUMyMC44Mjg3IDIxLjc1IDIxLjUwMDMgMjEuMDc4NCAyMS41MDAzIDIwLjI1QzIxLjUwMDMgMTkuNDIxNiAyMC44Mjg3IDE4Ljc1IDIwLjAwMDMgMTguNzVDMTkuMTcxOCAxOC43NSAxOC41MDAzIDE5LjQyMTYgMTguNTAwMyAyMC4yNVoiIGZpbGw9IndoaXRlIi8+IDwvc3ZnPg=='
+          }))
         ])
       },
       {
@@ -18031,10 +16645,30 @@ model.on('load', () => {
         changeProp: true,
         value: 'Home',
         options: [
-          { value: 'Home', label: 'Home' },
-          { value: 'Blog', label: 'Blog' },
-          { value: 'About', label: 'About' },
-          { value: 'Contact', label: 'Contact' }
+          {
+            value: 'Home',
+            label: 'Home',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'Blog',
+            label: 'Blog',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'About',
+            label: 'About',
+            id: '',
+            name: ''
+          },
+          {
+            value: 'Contact',
+            label: 'Contact',
+            id: '',
+            name: ''
+          }
         ]
       },
       {
@@ -18088,10 +16722,30 @@ model.on('load', () => {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ]
             },
             {
@@ -18123,10 +16777,30 @@ model.on('load', () => {
               type: 'select',
               default: 'solid',
               options: [
-                { value: 'solid', label: 'Solid' },
-                { value: 'dashed', label: 'Dashed' },
-                { value: 'dotted', label: 'Dotted' },
-                { value: 'none', label: 'None' }
+                {
+                  value: 'solid',
+                  label: 'Solid',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dashed',
+                  label: 'Dashed',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'dotted',
+                  label: 'Dotted',
+                  id: '',
+                  name: ''
+                },
+                {
+                  value: 'none',
+                  label: 'None',
+                  id: '',
+                  name: ''
+                }
               ]
             }
           ]
@@ -19019,16 +17693,25 @@ model.on('style:property:change', () => {
       ]
     }
   },
-  // Label Text
   {
     id: 'label-text',
     type: 'label-text',
     label: 'Label Text',
-    category: 'Content',
+    category: 'Main',
     content: {
       tagName: 'span',
       attributes: { class: 'label-text' },
-      content: 'Label'
+      content: 'Label',
+      resizable: {
+        cr: true,
+        bc: true,
+        minDim: 20,
+        maxDim: 2000,
+        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+          el.style.height = `${rect.h}px`;
+          el.style.width = `${rect.w}px`;
+        }
+      }
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -19047,21 +17730,21 @@ model.on('style:property:change', () => {
     styles: `
 .label-text {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: center;      /* центр по вертикали */
+  justify-content: center;  /* центр по горизонтали */
   width: var(--width, 58px);
   height: var(--height, 34px);
-  font-size: var(--font-size, 16px);
+  min-height: var(--min-height, auto);
+  font-size: var(--font-size, 14px);
   color: var(--color, #4a5568);
   padding: 4px;
   border: none;
   border-radius: 4px;
   background-color: var(--background-color, transparent);
   box-sizing: border-box;
-  text-align: center;
-  overflow: hidden; /* Скрываем переполнение */
-  text-overflow: ellipsis; /* Добавляем многоточие */
-  white-space: nowrap; /* Запрещаем перенос текста */
+  overflow: hidden; 
+  text-overflow: ellipsis; 
+  // white-space: nowrap;
 }
 
 /* Граница появляется, если задан --border-color */
@@ -19076,7 +17759,7 @@ model.on('style:property:change', () => {
       const label = model.getEl();
       if (!label) return;
       const text = model.getTrait('text')?.getValue() || 'Label';
-      const fontSize = model.getTrait('fontSize')?.getValue() || 16;
+      const fontSize = model.getTrait('fontSize')?.getValue() || 14;
       const color = model.getTrait('color')?.getValue() || '#4a5568';
       label.textContent = text;
       label.style.setProperty('--font-size', \`\${fontSize}px\`);
@@ -19173,7 +17856,7 @@ model.on('style:property:change', () => {
               name: 'Font Size',
               property: 'font-size',
               type: 'number',
-              default: 16,
+              default: 14,
               units: ['px', 'rem', 'em']
             },
             {
@@ -19192,7 +17875,7 @@ model.on('style:property:change', () => {
     id: 'text-input',
     type: 'text-input',
     label: 'Text Input',
-    category: 'Form',
+    category: 'Main',
     content: {
       tagName: 'div',
       attributes: { class: 'text-input-container' },
@@ -19203,10 +17886,13 @@ model.on('style:property:change', () => {
             type: 'text',
             class: 'text-input',
             placeholder: 'Enter text'
-          }
+          },
+          draggable: false
         },
         {
+          type: 'image-icon',
           tagName: 'img',
+          draggable: false,
           attributes: {
             class: 'text-input-icon',
             src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik04IDNDOCAyLjQ0NzcyIDguNDQ3NzIgMiA5IDIgSDE1QzE1LjU1MjMgMiAxNiAyLjQ0NzcyIDE2IDNDMTYgMy41NTIyOSAxNS41NTIzIDQgMTUgNEgxM1YyMEgxNUMxNS41NTIzIDIwIDE2IDIwLjQ0NzcgMTYgMjFDMTYgMjEuNTUyMyAxNS41NTIzIDIyIDE1IDIySDlDOC40NDc3MiAyMiA4IDIxLjU1MjMgOCAyMUM4IDIwLjQ0NzcgOC40NDc3MiAyMCA5IDIwSDExVjRIOC40NDc3MiA0IDggMy41NTIyOCA4IDNaTTcuNzg4IDZIOC4wNTUyOSAxMCA5IDcuNDQ3NzIgOSAxN0M5IDcuNTUyMjggOC41NTIyOSA4IDggOEg3LjgzQzYuOTU4OTggOC4wMDExIDYuMzY2ODYgOC4wMDEyIDUuOTA5NDUgOC4wMzg3OUM1LjQ2NDAxIDguMDc1NzggNS4yMzY2MyA4LjE0MjggNS4wNzgwNSA4LjIyNTE3QzQuNzEyNzcgOC40MTQ5MiA0LjQxNDkzIDguNzEyNzYgNC4yMjUxNyA5LjA3ODA1QzQuMTQyOCAxMC4yMzY2MyA0LjA3NTc4IDkuNDY0MDEgNC4wMzg3OSA5LjkwOTQ1QzQuMDAxMiAxMC4zNjY5IDQgMTAuOTU5IDQgMTEuODNWMTIuMTdDNC4wMDExIDEzLjA0MSAxMC4wMDExIDEzLjYzMzEgNC4wMzg3OSAxNC4wOTA1QzQuMDc1NzggMTQuNTM2IDQuMTQyOCAxNC43NjM0IDQuMjI1MTcgMTQuOTIxOUM0LjQxNDkzIDE1LjI4NzIgNC43MTI3NyAxNS41ODUxIDUuMDc4MDUgMTUuNzc0OEM1LjIzNjYzIDE1Ljg1NzIgNS40NjQwMiAxNS45MjQyIDUuOTA5NDUgMTUuOTYxMkM2LjM2Njg2IDE1Ljk5OTIgNi45NTg5OCAxNiA3LjgzIDE2SDhDOC41NTIyOSAxNiA5IDE2LjQ0NzcgOSAxN0M5IDE3LjU1MjMgOC41NTIyOSAxOCA4IDE4SDcuNzg3OThDNi45Njk0NiAxOCA2LjI5MzkzIDE4IDUuNzQzOTMgMTcuOTU0M0M1LjE3MjU4IDE3LjkwNjkgNC42NDc3NCAxNy44MDUgNC4xNTYxIDE3LjU0OTdDMi41NTUzIDE3LjE3MDIgMi44Mjk4NSAxNi41NzQ1IDIuNDUwMzUgMTUuODQzOUMyLjE5NDk2IDE1LjM1MjMgMi4wOTMxIDE0LjgyNzQgMi4wNDU2NSAxNC4yNTYxQzEuOTk5OTggMTMuNzA2MSAxLjk5OTk5IDEzLjAzMDUgMiAxMi4yMTJWMTUuNzg4QzEuOTk5OTkgMTAuOTY5NSAxLjk5OTk4IDEwLjI5MzkgMi4wNDU2NSA5Ljc0MzkzQzIuMDkzMSA5LjE3MjU4IDIuMTk0OTYgOC42NDc3NCAyLjQ1MDM1IDguMTU2MUMyLjgyOTg1IDcuNDI1NTMgMy40MjU1MyA2LjgyOTg1IDQuMTU2MSA2LjQ1MDM1QzQuNjQ3NzQgNi4xOTQ5NiA1LjE3MjU4IDYuMDkzMSA1Ljc0MzkzIDYuMDQ1NjVDNi4yOTM5MyA1Ljk5OTk4IDYuOTY5NDcgNS45OTk5OSA3Ljc4OCA2Wk0xOC4wOTA1IDguMDM4NzlDMTcuNjMzMSA4LjAwMTIgMTcuMDQxIDggMTYuMTcgOEgxNkMxNS40NDc3IDggMTUgNy41NTIyOCAxNSA3QzE1IDYuNDQ3NzIgMTUuNDQ3NyA2IDE2IDZIMTYuMjEyQzE3LjAzMDUgNS45OTk5OSAxNy43MDYxIDUuOTk5OTggMTguMjU2MSA2LjA0NTY1QzE4LjgyNzQgNi4wOTMxIDE5LjM1MjMgNi4xOTQ5NiAxOS44NDM5IDYuNDUwMzVDMjAuNTc0NSA2LjgyOTg1IDIxLjE3MDIgNy40MjU1MyAyMS41NDk3IDguMTU2MUMyMS44MDUgOC42NDc3NCAyMS45MDY5IDkuMTcyNTggMjEuOTU0MyA5Ljc0MzkzQzIyIDEwLjI5MzkgMjIgMTAuOTY5NSAyMiAxMS43ODhWMTIuMjEyQzIyIDEzLjAzMDUgMjIgMTMuNzA2MSAyMS45NTQzIDE0LjI1NjFDMjEuOTA2OSAxNC44Mjc0IDIxLjgwNSAxNS4zNTIzIDIxLjU0OTcgMTUuODQzOUMyMS4xNzAyIDE2LjU3NDUgMjAuNTc0NSAxNy4xNzAyIDE5Ljg0MzkgMTcuNTQ5N0MxOS4zNTIzIDE3LjgwNSAxOC44Mjc0IDE3LjkwNjkgMTguMjU2MSAxNy45NTQzQzE3LjcwNjEgMTggMTcuMDMwNSAxOCAxNi4yMTIgMThIMTZDMTUuNDQ3NyAxOCAxNSAxNy41NTIzIDE1IDE3QzE1IDE2LjQ0NzcgMTUuNDQ3NyAxNiAxNiAxNkgxNi4xN0MxNy4wNDEgMTYgMTcuNjMzMSAxNS45OTkyIDE4LjA5MDUgMTUuOTYxMkMxOC41MzYgMTUuOTI0MiAxOC43NjM0IDE1Ljg1NzIgMTguOTIxOSAxNS43NzQ4QzE5LjI4NzIgMTUuNTg1MSAxOS41ODUxIDE1LjI4NzIgMTkuNzc0OCAxNC45MjE5QzE5Ljg1NzIgMTQuNzYzNCAxOS45MjQyIDE0LjUzNiAxOS45NjEyIDE0LjA5MDVDMTkuOTk5MiAxMy42MzMxIDIwIDEzLjA0MSAyMCAxMi4xN1YxMS44M0MyMCAxMC45NTkgMTkuOTk5MiAxMC4zNjY5IDE5Ljk2MTIgOS45MDk0NUMxOS45MjQyIDkuNDY0MDEgMTkuODU3MiA5LjIzNjYzIDE5Ljc3NDggOS4wNzgwNUMxOS41ODUxIDguNzEyNzcgMTkuMjg3MiA4LjQxNDkyIDE4LjkyMTkgOC4yMjUxN0MxOC43NjM0IDguMTQyOCAxOC41MzYgOC4wNzU3OCAxOC4wOTA1IDguMDM4Nzl6IiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4='
@@ -19251,7 +17937,7 @@ model.on('style:property:change', () => {
     position: relative;
     display: flex;
     width: 365px;
-    height: auto;
+    height: 50px;
     min-height: unset;
     overflow: visible;
   }
@@ -19338,7 +18024,7 @@ model.on('style:property:change', () => {
       inputEl.replaceWith(newEl);
       inputEl = newEl;
       // Force container to adapt to new element height
-      container.style.height = 'auto';
+      container.style.height = '48px';
       container.style.minHeight = multiline ? '121px' : '48px';
     }
 
@@ -19919,681 +18605,6 @@ model.on('style:property:change', () => {
 
 const registeredTypes = new Set<string>();
 
-const addTraitIfNotExists = (traits, newTrait) => {
-  if (!traits.some((t) => t.name === newTrait.name)) traits.push(newTrait);
-  return traits;
-};
-
-// Конфигурация команд
-const commandConfigs = {
-  // Фрагмент для commandConfigs
-  'custom-select': {
-    'edit-options': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component || component.get('type') !== 'custom-select') {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Please select a Custom Select component.'
-        });
-      }
-      const optionsTrait = component.getTrait('options');
-      if (!optionsTrait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Options trait not found.'
-        });
-      let options;
-      try {
-        options = JSON.parse(optionsTrait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid options data.'
-        });
-      }
-      const modalContent = document.createElement('div');
-      modalContent.innerHTML = `
-      <style>
-        .option-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
-        .option-row input { flex: 1; padding: 5px; }
-        .option-row button { padding: 5px 10px; cursor: pointer; }
-        #add-option { margin-top: 10px; padding: 5px 10px; cursor: pointer; }
-        #options-list { max-height: 300px; overflow-y: auto; }
-      </style>
-      <div id="options-list"></div>
-      <button id="add-option">Add Option</button>
-    `;
-      const optionsList = modalContent.querySelector('#options-list');
-      const renderOptions = () => {
-        optionsList.innerHTML = '';
-        options.forEach((opt, index) => {
-          const row = document.createElement('div');
-          row.className = 'option-row';
-          row.innerHTML = `
-          <input type="text" class="option-value" value="${opt.value}" placeholder="Value" />
-          <input type="text" class="option-label" value="${opt.label}" placeholder="Label" />
-          <button class="remove-option">Remove</button>
-        `;
-          row.querySelector('.option-value').addEventListener('input', (e) => {
-            options[index].value = e.target.value;
-          });
-          row.querySelector('.option-label').addEventListener('input', (e) => {
-            options[index].label = e.target.value;
-          });
-          row.querySelector('.remove-option').addEventListener('click', () => {
-            options.splice(index, 1);
-            renderOptions();
-          });
-          optionsList.appendChild(row);
-        });
-      };
-      modalContent
-        .querySelector('#add-option')
-        .addEventListener('click', () => {
-          options.push({
-            value: `option${options.length + 1}`,
-            label: `Option ${options.length + 1}`
-          });
-          renderOptions();
-        });
-      renderOptions();
-      editor.Modal.open({
-        title: 'Edit Select Options',
-        content: modalContent
-      }).once('ok', () => {
-        try {
-          optionsTrait.setValue(JSON.stringify(options));
-          component.view.render();
-          editor.Modal.open({
-            title: 'Success',
-            content: 'Options updated successfully!'
-          });
-        } catch (e) {
-          editor.Modal.open({
-            title: 'Error',
-            content: 'Failed to save options.'
-          });
-        }
-      });
-    }
-  },
-  'mui-upload': {
-    'trigger-upload': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component || component.get('type') !== 'mui-upload') {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Please select an Upload component.'
-        });
-      }
-      const input = component.getEl().querySelector('.mui-upload-input');
-      if (!input)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Input element not found.'
-        });
-      const testInput = Object.assign(document.createElement('input'), {
-        type: 'file',
-        accept: '*/*',
-        multiple: false
-      });
-      document.body.appendChild(testInput);
-      testInput.addEventListener('change', (event) => {
-        input.files = event.target.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        testInput.remove();
-      });
-      testInput.click();
-    }
-  },
-  'mui-download': {
-    'trigger-upload-file': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component || component.get('type') !== 'mui-download') {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Please select a Download component.'
-        });
-      }
-      const input = component.getEl().querySelector('.mui-download-input');
-      if (!input)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Input element not found in Download component.'
-        });
-      const testInput = Object.assign(document.createElement('input'), {
-        type: 'file',
-        accept: input.accept || '*/*',
-        multiple: component.getTrait('multiple')?.getValue() || false
-      });
-      document.body.appendChild(testInput);
-      testInput.addEventListener('change', (event) => {
-        input.files = event.target.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        testInput.remove();
-      });
-      testInput.click();
-    }
-  },
-  'view-document': {
-    'trigger-upload': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Please select a view-document component.'
-        });
-      const input = component.getEl().querySelector('.view-document-input');
-      if (!input)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Input element not found in view-document.'
-        });
-      const testInput = Object.assign(document.createElement('input'), {
-        type: 'file',
-        accept:
-          input.accept || 'application/pdf,.pdf,image/png,image/jpeg,image/gif',
-        multiple: input.multiple
-      });
-      document.body.appendChild(testInput);
-      testInput.addEventListener('change', (event) => {
-        input.files = event.target.files;
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        testInput.remove();
-      });
-      testInput.click();
-    }
-  },
-  carousel: {
-    'add-slide': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No carousel component selected.'
-        });
-      const slidesTrait = component.getTrait('slides');
-      const newSlideTrait = component.getTrait('newSlide');
-      if (!slidesTrait || !newSlideTrait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Required traits not found.'
-        });
-      let slides;
-      try {
-        slides = JSON.parse(slidesTrait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid slides data.'
-        });
-      }
-      const newSlideContent = newSlideTrait.getValue()?.trim();
-      if (!newSlideContent)
-        return editor.Modal.open({
-          title: 'Warning',
-          content: 'Please provide content for the new slide.'
-        });
-      slides.push({ content: newSlideContent });
-      slidesTrait.setValue(JSON.stringify(slides));
-      newSlideTrait.setValue('');
-      component.view.render();
-      executeScript(component, config.script);
-      editor.Modal.open({
-        title: 'Success',
-        content: `Slide ${slides.length} added successfully!`
-      });
-    }
-  },
-  list: {
-    'add-list-item': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No list component selected.'
-        });
-      const trait = component.getTrait('items');
-      if (!trait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Items trait not found.'
-        });
-      let items;
-      try {
-        items = JSON.parse(trait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid items data.'
-        });
-      }
-      items.push(`Item ${items.length + 1}`);
-      trait.setValue(JSON.stringify(items));
-      component.view.render();
-      executeScript(component, config.script);
-      editor.Modal.open({
-        title: 'Success',
-        content: `Item ${items.length} added successfully!`
-      });
-    }
-  },
-  tabs: {
-    'add-tab': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No tabs component selected.'
-        });
-      const trait = component.getTrait('tabs');
-      if (!trait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Tabs trait not found.'
-        });
-      let tabs;
-      try {
-        tabs = JSON.parse(trait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid tabs data.'
-        });
-      }
-      tabs.push({
-        name: `Tab ${tabs.length + 1}`,
-        content: `Content for Tab ${tabs.length + 1}`
-      });
-      trait.setValue(JSON.stringify(tabs));
-      component.view.render();
-      executeScript(component, config.script);
-      editor.Modal.open({
-        title: 'Success',
-        content: `Tab ${tabs.length} added successfully!`
-      });
-    }
-  },
-  tree: {
-    'add-tree-sibling': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component || component.get('type') !== 'tree') {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No tree component selected.'
-        });
-      }
-      const trait = component.getTrait('nodes');
-      if (!trait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Nodes trait not found.'
-        });
-      let nodes;
-      try {
-        nodes = JSON.parse(trait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid nodes data.'
-        });
-      }
-      nodes.push({
-        id: 'node-' + Math.random().toString(36).substr(2, 9),
-        title: `Node ${nodes.length + 1}`,
-        children: []
-      });
-      trait.setValue(JSON.stringify(nodes));
-      component.view.render();
-      executeScript(component, config.script);
-      editor.Modal.open({
-        title: 'Success',
-        content: `Node ${nodes.length} added successfully!`
-      });
-    },
-    'add-tree-child': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component || component.get('type') !== 'tree') {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No tree component selected.'
-        });
-      }
-      const trait = component.getTrait('nodes');
-      if (!trait)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Nodes trait not found.'
-        });
-      let nodes;
-      try {
-        nodes = JSON.parse(trait.getValue() || '[]');
-      } catch (e) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Invalid nodes data.'
-        });
-      }
-      const selectedNode = component
-        .getEl()
-        .querySelector('.tree-node-content.selected');
-      if (!selectedNode)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Please select a node first.'
-        });
-      const nodeId = selectedNode
-        .closest('.tree-node')
-        .getAttribute('data-node-id');
-      const findNodeAndAddChild = (nodeArray) => {
-        for (let node of nodeArray) {
-          if (node.id === nodeId) {
-            node.children = node.children || [];
-            node.children.push({
-              id: 'node-' + Math.random().toString(36).substr(2, 9),
-              title: `Child ${node.children.length + 1}`,
-              children: []
-            });
-            return true;
-          }
-          if (node.children && findNodeAndAddChild(node.children)) return true;
-        }
-        return false;
-      };
-      if (!findNodeAndAddChild(nodes))
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Selected node not found.'
-        });
-      trait.setValue(JSON.stringify(nodes));
-      component.view.render();
-      executeScript(component, config.script);
-      editor.Modal.open({
-        title: 'Success',
-        content: 'Child node added successfully!'
-      });
-    }
-  },
-  'road-map': {
-    'add-milestone': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'No road-map component selected.'
-        });
-      const traits = component.getTraits();
-      const milestoneNumbers = traits
-        .filter((t) => t.getName().match(/milestone(\d+)/))
-        .map((t) => parseInt(t.getName().match(/milestone(\d+)/)?.[1] || '0'))
-        .filter((n) => !isNaN(n));
-      const nextMilestoneNum = Math.max(...milestoneNumbers, 0) + 1;
-      const newTraits = [
-        {
-          id: `milestone${nextMilestoneNum}-title`,
-          name: `milestone${nextMilestoneNum}-title`,
-          label: `Milestone ${nextMilestoneNum} Title`,
-          type: 'text',
-          changeProp: true,
-          value: `Milestone ${nextMilestoneNum}`
-        },
-        {
-          id: `milestone${nextMilestoneNum}-description`,
-          name: `milestone${nextMilestoneNum}-description`,
-          label: `Milestone ${nextMilestoneNum} Description`,
-          type: 'text',
-          changeProp: true,
-          value: 'Description'
-        },
-        {
-          id: `milestone${nextMilestoneNum}-date`,
-          name: `milestone${nextMilestoneNum}-date`,
-          label: `Milestone ${nextMilestoneNum} Date`,
-          type: 'text',
-          changeProp: true,
-          value: '2025-01-01'
-        },
-        {
-          id: `milestone${nextMilestoneNum}-completed`,
-          name: `milestone${nextMilestoneNum}-completed`,
-          label: `Milestone ${nextMilestoneNum} Completed`,
-          type: 'checkbox',
-          changeProp: true,
-          value: false
-        },
-        {
-          id: `remove-milestone-${nextMilestoneNum}`,
-          name: `remove-milestone-${nextMilestoneNum}`,
-          label: `Remove Milestone ${nextMilestoneNum}`,
-          type: 'button',
-          command: `remove-milestone-${nextMilestoneNum}`
-        }
-      ];
-      if (
-        newTraits.some((t) =>
-          traits.some((existing) => existing.getName() === t.name)
-        )
-      ) {
-        return editor.Modal.open({
-          title: 'Error',
-          content: `Duplicate trait names detected.`
-        });
-      }
-      newTraits.forEach((t) => component.addTrait(t));
-      const timeline = component.find('.timeline')[0];
-      if (!timeline)
-        return editor.Modal.open({
-          title: 'Error',
-          content: 'Timeline element not found.'
-        });
-      timeline.append({
-        tagName: 'div',
-        attributes: {
-          class: 'timeline-item',
-          'data-milestone-num': nextMilestoneNum
-        },
-        components: [
-          {
-            tagName: 'div',
-            attributes: { class: 'timeline-opposite' },
-            content: '2025-01-01'
-          },
-          {
-            tagName: 'div',
-            attributes: { class: 'timeline-separator' },
-            components: [
-              { tagName: 'div', attributes: { class: 'timeline-connector' } },
-              { tagName: 'div', attributes: { class: 'timeline-dot' } },
-              { tagName: 'div', attributes: { class: 'timeline-connector' } }
-            ]
-          },
-          {
-            tagName: 'div',
-            attributes: { class: 'timeline-content' },
-            components: [
-              {
-                tagName: 'h3',
-                attributes: { class: 'timeline-title' },
-                content: `Milestone ${nextMilestoneNum}`
-              },
-              {
-                tagName: 'p',
-                attributes: { class: 'timeline-description' },
-                content: 'Description'
-              }
-            ]
-          }
-        ]
-      });
-      editor.Commands.add(`remove-milestone-${nextMilestoneNum}`, {
-        run: (editor, sender, { component } = {}) => {
-          component = component || editor.getSelected();
-          if (!component)
-            return editor.Modal.open({
-              title: 'Error',
-              content: 'No component selected.'
-            });
-          const traits = component.getTraits();
-          const milestoneTraits = traits.filter(
-            (t) =>
-              t.getName().startsWith(`milestone${nextMilestoneNum}`) ||
-              t.getName() === `remove-milestone-${nextMilestoneNum}`
-          );
-          if (!milestoneTraits.length)
-            return editor.Modal.open({
-              title: 'Warning',
-              content: `No traits found for milestone ${nextMilestoneNum}.`
-            });
-          milestoneTraits.forEach((t) => component.removeTrait(t.getName()));
-          const timeline = component.find('.timeline')[0];
-          if (timeline) {
-            const milestone = timeline.find(
-              `.timeline-item[data-milestone-num="${nextMilestoneNum}"]`
-            )[0];
-            if (milestone) milestone.remove();
-            else
-              return editor.Modal.open({
-                title: 'Warning',
-                content: `Milestone ${nextMilestoneNum} not found in the timeline.`
-              });
-          } else {
-            return editor.Modal.open({
-              title: 'Error',
-              content: 'Timeline element not found.'
-            });
-          }
-          const remainingMilestoneNumbers = Object.keys(
-            traits
-              .filter((t) => t.getName().startsWith('milestone'))
-              .reduce((acc, t) => {
-                const num = parseInt(
-                  t.getName().match(/milestone(\d+)/)?.[1] || '0'
-                );
-                if (!isNaN(num)) acc[num] = true;
-                return acc;
-              }, {})
-          )
-            .map(Number)
-            .filter((n) => !isNaN(n));
-          remainingMilestoneNumbers.forEach((num, index) => {
-            const milestone = timeline.find(
-              `.timeline-item[data-milestone-num="${num}"]`
-            )[0];
-            if (milestone)
-              milestone.setAttributes({ 'data-milestone-num': index + 1 });
-          });
-          component.view.render();
-        }
-      });
-      component.view.render();
-      editor.Modal.open({
-        title: 'Success',
-        content: `Milestone ${nextMilestoneNum} added successfully!`
-      });
-    }
-  },
-  chart: {
-    'add-point': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component) return;
-      try {
-        const addPointMatch = config.script?.match(
-          /function addPoint\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-        );
-        if (!addPointMatch) return;
-        const scriptFn = new Function(
-          'editor',
-          'component',
-          `${addPointMatch[0]} return addPoint({ component });`
-        );
-        scriptFn.call(this, editor, component);
-      } catch (error) {
-        console.error(`Error executing add-point for ${config.type}:`, error);
-      }
-    },
-    'remove-point': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component) return;
-      try {
-        const removePointMatch = config.script?.match(
-          /function removePoint\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-        );
-        if (!removePointMatch) return;
-        const scriptFn = new Function(
-          'editor',
-          'component',
-          `${removePointMatch[0]} return removePoint({ component });`
-        );
-        scriptFn.call(this, editor, component);
-      } catch (error) {
-        console.error(
-          `Error executing remove-point for ${config.type}:`,
-          error
-        );
-      }
-    }
-  },
-  table: {
-    'add-row': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component) return;
-      try {
-        const addRowMatch = config.script?.match(
-          /function addRow\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-        );
-        if (!addRowMatch) return;
-        const scriptFn = new Function(
-          'editor',
-          'component',
-          `${addRowMatch[0]} return addRow({ component, editor });`
-        );
-        scriptFn.call(this, editor, component);
-      } catch (error) {
-        console.error(`Error executing add-row for ${config.type}:`, error);
-      }
-    },
-    'add-column': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component) return;
-      try {
-        const addColumnMatch = config.script?.match(
-          /function addColumn\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-        );
-        if (!addColumnMatch) return;
-        const scriptFn = new Function(
-          'editor',
-          'component',
-          `${addColumnMatch[0]} return addColumn({ component });`
-        );
-        scriptFn.call(this, editor, component);
-      } catch (error) {
-        console.error(`Error executing add-column for ${config.type}:`, error);
-      }
-    },
-    'remove-column': (editor, sender, { component } = {}) => {
-      component = component || editor.getSelected();
-      if (!component) return;
-      try {
-        const removeColumnMatch = config.script?.match(
-          /function removeColumn\s*\(\s*{[^}]*}\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-        );
-        if (!removeColumnMatch) return;
-        const scriptFn = new Function(
-          'editor',
-          'component',
-          `${removeColumnMatch[0]} return removeColumn({ component });`
-        );
-        scriptFn.call(this, editor, component);
-      } catch (error) {
-        console.error(
-          `Error executing remove-column for ${config.type}:`,
-          error
-        );
-      }
-    }
-  }
-};
-
 const applyInitialStyles = (model, styleConfig) => {
   if (!styleConfig?.sectors) {
     console.warn('No styleConfig sectors found for model:', model.get('type'));
@@ -20701,8 +18712,441 @@ const executeScript = (model, script, context = model.view.el) => {
   }
 };
 
-export function registerComponents(editor) {
+// Добавьте эту функцию в registerComponents или в отдельный утилитный файл
+const createUniversalScript = (
+  componentId: string,
+  script: string,
+  traits: any[] = []
+) => {
+  return `
+(function() {
+  const componentId = '${componentId}';
+  const element = document.getElementById(componentId);
+  const traitsData = ${JSON.stringify(traits)};
+  
+  if (!element) {
+    console.warn('Element not found:', componentId);
+    return;
+  }
+
+  // Универсальные функции для работы с данными
+  function getTraitValue(traitName) {
+    // В редакторе
+    if (typeof model !== 'undefined' && model && model.getTrait) {
+      const trait = model.getTrait(traitName);
+      return trait ? trait.getValue() : null;
+    }
+    // На финальной странице
+    return element.getAttribute('data-' + traitName);
+  }
+
+  function getStyle(property) {
+    // В редакторе
+    if (typeof model !== 'undefined' && model && model.getStyle) {
+      return model.getStyle()[property];
+    }
+    // На финальной странице
+    return element.style[property] || getComputedStyle(element)[property];
+  }
+
+  function updateElement() {
+    try {
+      ${script}
+    } catch (error) {
+      console.error('Error in component script:', error);
+    }
+  }
+
+  // Инициализация
+  if (typeof model !== 'undefined') {
+    // В редакторе
+    if (model && model.on) {
+      model.on('change change:traits change:attributes', updateElement);
+      updateElement();
+    }
+  } else {
+    // На финальной странице
+    updateElement();
+  }
+})();
+  `.trim();
+};
+
+export function registerComponents(editor: Editor) {
   const registeredTypes = new Set();
+  editor.Components.addType('table-header-cell', {
+    model: {
+      defaults: {
+        tagName: 'th',
+        droppable: true,
+        draggable: false,
+        selectable: true,
+        hoverable: true,
+        resizable: {
+          cr: true, // Resize right (width/column)
+          bc: true, // Resize bottom (height/row)
+          minDim: 20,
+          maxDim: 1000,
+          // Optional: Custom update if needed
+          updateTarget: (el, rect, component) => {
+            el.style.width = `${rect.w}px`;
+            el.style.height = `${rect.h}px`;
+            component.setAttributes({
+              ...component.getAttributes(),
+              style: `width: ${rect.w}px; height: ${rect.h}px;`
+            });
+          }
+        }
+      }
+    }
+  });
+
+  // Define table-cell type
+  editor.Components.addType('table-cell', {
+    model: {
+      defaults: {
+        tagName: 'td',
+        droppable: true,
+        draggable: false,
+        selectable: true,
+        hoverable: true,
+        resizable: {
+          cr: true, // Resize right (width/column)
+          bc: true, // Resize bottom (height/row)
+          minDim: 20,
+          maxDim: 1000,
+          updateTarget: (el, rect) => {
+            el.style.width = `${rect.w}px`;
+            el.style.height = `${rect.h}px`;
+          }
+        }
+      }
+    }
+  });
+
+  editor.Components.addType('tabs', {
+    model: {
+      defaults: {
+        type: 'tabs',
+        tagName: 'div',
+        attributes: { class: 'tabs-wrapper' },
+        draggable: '.container-wrapper, div',
+        droppable: true,
+        editable: true,
+        selectable: true,
+        resizable: {
+          cr: true,
+          bc: true,
+          minDim: 100,
+          maxDim: 1200,
+          updateTarget: (el, rect) => {
+            el.style.width = `${rect.w}px`;
+            el.style.height = `${rect.h}px`;
+          }
+        }
+      },
+      init() {
+        this.on('change:attributes', this.updateTabs.bind(this));
+        this.on('change:orientation', this.updateTabs.bind(this));
+      }
+    },
+    view: {
+      onRender() {
+        executeScript(
+          this.model,
+          components.find((c) => c.type === 'tabs')?.script,
+          editor
+        );
+      }
+    }
+  });
+
+  // Команды для Tabs (добавьте в registerComponents)
+  editor.Commands.add('add-tab', {
+    run: (editor, sender, options = {}) => {
+      const component = options.component || editor.getSelected();
+      if (!component || component.get('type') !== 'tabs') {
+        editor.Modal.open({
+          title: 'Error',
+          content: 'Please select a Tabs component.'
+        });
+        return;
+      }
+      const tabsTrait = component.getTrait('tabs');
+      let tabs = [];
+      try {
+        tabs = JSON.parse(tabsTrait.getValue() || '[]');
+      } catch (e) {
+        console.error('Error parsing tabs JSON:', e);
+      }
+      if (tabs.length >= 10) {
+        editor.Modal.open({
+          title: 'Error',
+          content: 'Maximum 10 tabs allowed.'
+        });
+        return;
+      }
+      const newTab = {
+        value: `tab${tabs.length + 1}-${Date.now()}`,
+        label: `Tab ${tabs.length + 1}`,
+        components: []
+      };
+      tabs.push(newTab);
+      tabsTrait.setValue(JSON.stringify(tabs));
+      executeScript(
+        component,
+        components.find((c) => c.type === 'tabs')?.script,
+        editor
+      );
+      editor.Modal.open({
+        title: 'Success',
+        content: 'Tab added successfully!'
+      });
+    }
+  });
+
+  editor.Commands.add('remove-last-tab', {
+    run: (editor, sender, options = {}) => {
+      const component = options.component || editor.getSelected();
+      if (!component || component.get('type') !== 'tabs') {
+        editor.Modal.open({
+          title: 'Error',
+          content: 'Please select a Tabs component.'
+        });
+        return;
+      }
+      const tabsTrait = component.getTrait('tabs');
+      let tabs = [];
+      try {
+        tabs = JSON.parse(tabsTrait.getValue() || '[]');
+      } catch (e) {
+        console.error('Error parsing tabs JSON:', e);
+      }
+      if (tabs.length <= 1) {
+        editor.Modal.open({
+          title: 'Error',
+          content: 'At least one tab must remain.'
+        });
+        return;
+      }
+      tabs.pop();
+      tabsTrait.setValue(JSON.stringify(tabs));
+      executeScript(
+        component,
+        components.find((c) => c.type === 'tabs')?.script,
+        editor
+      );
+      editor.Modal.open({
+        title: 'Success',
+        content: 'Last tab removed successfully!'
+      });
+    }
+  });
+
+  editor.Components.addType('grid-cell', {
+    model: {
+      defaults: {
+        type: 'grid-cell',
+        tagName: 'div',
+        attributes: {
+          class: 'mui-grid-cell',
+          'data-cell-id': '',
+          'data-cell-width': '100px',
+          'data-cell-height': '100px'
+        },
+        draggable: false,
+        droppable: true,
+        editable: true,
+        selectable: true,
+        resizable: {
+          tl: true,
+          tr: true,
+          bl: true,
+          br: true,
+          minDim: 50,
+          maxDim: 400,
+          updateTarget: function (el, rect, component) {
+            const size = Math.max(rect.w, rect.h);
+            const clampedSize = Math.max(50, Math.min(400, size));
+            console.log('Resizing Grid Cell to:', { size: clampedSize });
+
+            // Обновляем стили ячейки
+            el.style.width = `${clampedSize}px`;
+            el.style.height = `${clampedSize}px`;
+            el.style.minWidth = `${clampedSize}px`;
+            el.style.minHeight = `${clampedSize}px`;
+            el.style.aspectRatio = '1/1';
+            el.style.setProperty('--cell-size', `${clampedSize}px`);
+
+            // Обновляем атрибуты ячейки
+            const currentAttributes =
+              typeof component.getAttributes === 'function'
+                ? component.getAttributes()
+                : el.attributes
+                  ? Object.fromEntries(
+                      Array.from(el.attributes).map((attr) => [
+                        attr.name,
+                        attr.value
+                      ])
+                    )
+                  : {};
+            if (typeof component.set === 'function') {
+              component.set('attributes', {
+                ...currentAttributes,
+                'data-cell-width': `${clampedSize}px`,
+                'data-cell-height': `${clampedSize}px`
+              });
+            } else {
+              console.warn(
+                'component.set is not available, updating attributes directly on element'
+              );
+              el.setAttribute('data-cell-width', `${clampedSize}px`);
+              el.setAttribute('data-cell-height', `${clampedSize}px`);
+            }
+
+            // Обновляем стили в styleConfig
+            const currentStyles =
+              typeof component.getStyle === 'function'
+                ? component.getStyle()
+                : {};
+            if (typeof component.setStyle === 'function') {
+              component.setStyle({
+                ...currentStyles,
+                width: `${clampedSize}px`,
+                height: `${clampedSize}px`,
+                'min-width': `${clampedSize}px`,
+                'min-height': `${clampedSize}px`,
+                'aspect-ratio': '1/1'
+              });
+            }
+
+            // Обновляем родительский Grid
+            const parent = component.closest('grid');
+            if (parent && parent.getEl()) {
+              parent
+                .getEl()
+                .style.setProperty('--cell-size', `${clampedSize}px`);
+              executeScript(
+                parent,
+                components.find((c) => c.type === 'grid')?.script,
+                editor
+              );
+              // Обновляем minMax родителя, если размер > 135px
+              if (clampedSize > 135 && parent.getTrait('minMax')) {
+                parent.getTrait('minMax').setValue('max');
+              }
+            }
+
+            console.log('Resized grid-cell to:', clampedSize + 'px');
+          }
+        }
+      }
+    }
+  });
+
+  editor.Components.addType('column-subcolumn', {
+    model: {
+      defaults: {
+        type: 'column-subcolumn',
+        tagName: 'div',
+        attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': '' },
+        draggable: false,
+        droppable: true,
+        editable: true,
+        selectable: true,
+        resizable: {
+          tl: true,
+          tr: true,
+          bl: true,
+          br: true,
+          minDim: 50,
+          maxDim: 400,
+          updateTarget: function (el, rect, component) {
+            const size = Math.max(rect.w, rect.h);
+            const clampedSize = Math.max(50, Math.min(400, size));
+
+            el.style.width = `${clampedSize}px`;
+            el.style.height = `${clampedSize}px`;
+            el.style.minWidth = `${clampedSize}px`;
+            el.style.minHeight = `${clampedSize}px`;
+            el.style.aspectRatio = '1/1';
+
+            // FIXED: Используем component.parent вместо component.parent()
+            const parent = component.parent;
+            if (parent && parent.getEl()) {
+              const wrapper = parent.getEl();
+              wrapper.style.setProperty('--cell-size', `${clampedSize}px`);
+
+              if (parent.get('type') === 'row') {
+                executeScript(
+                  parent,
+                  components.find((c) => c.type === 'row')?.script,
+                  editor
+                );
+                if (clampedSize > 135) {
+                  parent.getTrait('minMax').setValue('max');
+                }
+              }
+            }
+
+            console.log('Resized subcolumn to:', clampedSize + 'px');
+          }
+        }
+      }
+    }
+  });
+
+  editor.Components.addType('row-column', {
+    model: {
+      defaults: {
+        type: 'row-column',
+        tagName: 'div',
+        attributes: { class: 'mui-row-column', 'data-column-id': '' },
+        draggable: true,
+        droppable: true,
+        editable: true,
+        selectable: true,
+        resizable: {
+          tl: true,
+          tr: true,
+          bl: true,
+          br: true,
+          minDim: 50,
+          maxDim: 400,
+          updateTarget: function (el, rect, component) {
+            const size = Math.max(rect.w, rect.h);
+            const clampedSize = Math.max(50, Math.min(400, size));
+
+            el.style.width = `${clampedSize}px`;
+            el.style.height = `${clampedSize}px`;
+            el.style.minWidth = `${clampedSize}px`;
+            el.style.minHeight = `${clampedSize}px`;
+            el.style.aspectRatio = '1/1';
+
+            // FIXED: Используем component.parent вместо component.parent()
+            const parent = component.parent;
+            if (parent && parent.getEl()) {
+              const wrapper = parent.getEl();
+              wrapper.style.setProperty('--cell-size', `${clampedSize}px`);
+
+              if (parent.get('type') === 'column') {
+                executeScript(
+                  parent,
+                  components.find((c) => c.type === 'column')?.script,
+                  editor
+                );
+                if (clampedSize > 135) {
+                  parent.getTrait('minMax').setValue('max');
+                }
+              }
+            }
+
+            console.log('Resized row-column to:', clampedSize + 'px');
+          }
+        }
+      }
+    }
+  });
 
   editor.Components.addType('counter-value', {
     isComponent: (el) =>
@@ -20772,910 +19216,68 @@ export function registerComponents(editor) {
       return;
     }
 
-    // Подготовка трейтов
     let traits = config.traits || [];
 
     // Регистрация компонента
+
     editor.Components.addType(config.type, {
+      isComponent: (el) =>
+        el.tagName ===
+          (isComponentContent(config.content)
+            ? config.content.tagName.toUpperCase()
+            : 'DIV') &&
+        el.classList.contains(
+          isComponentContent(config.content)
+            ? config.content.attributes.class
+            : config.type
+        ),
       model: {
         defaults: {
           type: config.type,
           tagName: isComponentContent(config.content)
             ? config.content.tagName
             : 'div',
-          draggable: config.type === 'grid-cell' ? '.grid' : true,
-          droppable: ['grid', 'row', 'column', 'panel', 'grid-cell'].includes(
-            config.type
-          ),
+          draggable: config.content.draggable || '.container-wrapper, div',
+          droppable: config.content.droppable || false,
           attributes: isComponentContent(config.content)
             ? config.content.attributes || { class: config.type }
             : { class: config.type },
           components: isComponentContent(config.content)
             ? config.content.components
             : undefined,
-          content: isComponentContent(config.content)
-            ? config.content.content
-            : undefined,
-          traits,
+          traits: config.traits || [],
           styles: config.styles,
-          script: config.script
+          script: createUniversalScript(
+            '${component.getId()}',
+            config.script || '',
+            traits
+          ),
+          'script-props': traits
+            .map((trait) => trait.name || trait.id)
+            .filter(Boolean),
+          resizable: config.content.resizable
         },
         init() {
-          applyInitialStyles(this, config.styleConfig);
-
-          // Регистрация команд
-          if (commandConfigs[config.type]) {
-            Object.entries(commandConfigs[config.type]).forEach(
-              ([name, command]) => {
-                editor.Commands.add(name, command);
-              }
-            );
-          }
-
-          if (config.type === 'button-link') {
-            const updateButtonLink = (model) => {
-              console.log('updateButtonLink called:', model.changed);
-              const button = model.getEl();
-              if (!button) {
-                console.error('No button element');
-                return;
-              }
-              const icon = model.getTrait('icon')?.getValue() || '';
-              const badgeValue = parseInt(
-                model.getTrait('badge-value')?.getValue() || '0'
-              );
-              const text = model.getTrait('text')?.getValue() || 'Add class';
-              const axis = model.getTrait('axis')?.getValue() || 'right';
-
-              // Обновление иконки
-              const iconSpan = model.find('.button-link-icon')[0];
-              if (iconSpan) {
-                iconSpan.set('content', icon);
-                console.log('Icon updated:', icon);
-              }
-
-              // Обновление текста
-              const textSpan = model.find('.button-link-text')[0];
-              if (textSpan && textSpan.getEl()) {
-                textSpan.set('content', text);
-                console.log('Text updated:', text);
-              }
-
-              // Обновление счетчика
-              const countSpan = model.find('.notification-count')[0];
-              if (countSpan && countSpan.getEl()) {
-                countSpan.set('content', badgeValue.toString());
-                if (badgeValue > 0) {
-                  countSpan.addClass('visible');
-                } else {
-                  countSpan.removeClass('visible');
-                }
-                // Настройка отступов в зависимости от axis
-                countSpan.getEl().style.margin = '';
-                if (axis === 'right') {
-                  countSpan.getEl().style.marginLeft = 'auto';
-                  countSpan.getEl().style.marginRight = '6px';
-                } else if (axis === 'left') {
-                  countSpan.getEl().style.marginRight = 'auto';
-                  countSpan.getEl().style.marginLeft = '6px';
-                } else if (axis === 'top') {
-                  countSpan.getEl().style.marginBottom = 'auto';
-                  countSpan.getEl().style.marginTop = '6px';
-                } else if (axis === 'bottom') {
-                  countSpan.getEl().style.marginTop = 'auto';
-                  countSpan.getEl().style.marginBottom = '6px';
-                }
-                console.log('Badge value updated:', badgeValue);
-              }
-
-              // Обновление позиции через Axis
-              button.classList.remove(
-                'axis-left',
-                'axis-right',
-                'axis-top',
-                'axis-bottom'
-              );
-              button.classList.add('axis-' + axis);
-              console.log('Axis updated:', axis);
-
-              // Обновление стилей для .button-link
-              const styles = model.getStyle() || {};
-              if (styles['background-color']) {
-                button.style.backgroundColor = styles['background-color'];
-              }
-              if (styles['border-color']) {
-                button.style.borderColor = styles['border-color'];
-              }
-              if (styles['border-style']) {
-                button.style.borderStyle = styles['border-style'];
-              }
-              if (styles['border-width']) {
-                button.style.borderWidth = styles['border-width'];
-              }
-              if (styles['width']) {
-                button.style.width = styles['width'];
-              }
-              if (styles['height']) {
-                button.style.height = styles['height'];
-              }
-              if (styles['min-width']) {
-                button.style.minWidth = styles['min-width'];
-              }
-              if (styles['min-height']) {
-                button.style.minHeight = styles['min-height'];
-              }
-              if (styles['max-width']) {
-                button.style.maxWidth = styles['max-width'];
-              }
-              if (styles['max-height']) {
-                button.style.maxHeight = styles['max-height'];
-              }
-
-              // Обновление стилей для .button-link-text
-              const textStyles = model.getStyle('.button-link-text') || {};
-              if (textSpan && textSpan.getEl()) {
-                if (textStyles['font-size']) {
-                  textSpan.getEl().style.fontSize = textStyles['font-size'];
-                }
-                if (textStyles['color']) {
-                  textSpan.getEl().style.color = textStyles['color'];
-                }
-              }
-
-              // Обновление стилей для .notification-count
-              const badgeStyles = model.getStyle('.notification-count') || {};
-              if (countSpan && countSpan.getEl()) {
-                if (badgeStyles['background-color']) {
-                  countSpan.getEl().style.backgroundColor =
-                    badgeStyles['background-color'];
-                }
-                if (badgeStyles['font-size']) {
-                  countSpan.getEl().style.fontSize = badgeStyles['font-size'];
-                }
-                if (badgeStyles['color']) {
-                  countSpan.getEl().style.color = badgeStyles['color'];
-                }
-                if (badgeStyles['width']) {
-                  countSpan.getEl().style.width = badgeStyles['width'];
-                }
-                if (badgeStyles['height']) {
-                  countSpan.getEl().style.height = badgeStyles['height'];
-                }
-              }
-              console.log('Styles updated:', {
-                styles,
-                textStyles,
-                badgeStyles
-              });
-            };
-
-            // Первоначальный вызов
-            updateButtonLink(this);
-
-            // Слушатели изменений
-            this.on(
-              'change:icon change:badge-value change:text change:axis',
-              () => {
-                console.log('Trait changed:', this.changed);
-                updateButtonLink(this);
-              }
-            );
-            this.on('style:property:change', () => {
-              console.log('Style property changed');
-              updateButtonLink(this);
-            });
-          }
-
-          // Фрагмент для model.init в addType('custom-select')
-          if (config.type === 'custom-select') {
-            this.on(
-              'change:options change:placeholder change:disabled change:multiple',
-              (model, value, opts) => {
-                const selectEl = model.getEl();
-                if (!selectEl) return;
-                if (opts.property === 'options') {
-                  let options = [];
-                  try {
-                    options = JSON.parse(value || '[]');
-                  } catch (e) {
-                    console.error('Invalid options JSON:', e);
-                    return;
-                  }
-                  const multiple = model.get('multiple') || false;
-                  const placeholder =
-                    model.get('placeholder') || 'Select an option';
-                  const displayPlaceholder =
-                    placeholder.length > 5
-                      ? placeholder.slice(0, 5) + '...'
-                      : placeholder;
-                  const allOptions = multiple
-                    ? options
-                    : [
-                        {
-                          value: '',
-                          label: displayPlaceholder,
-                          disabled: true,
-                          selected: true
-                        },
-                        ...options
-                      ];
-                  while (selectEl.firstChild)
-                    selectEl.removeChild(selectEl.firstChild);
-                  allOptions.forEach((opt) => {
-                    const optionEl = document.createElement('option');
-                    optionEl.value = opt.value;
-                    optionEl.text = opt.label;
-                    if (opt.disabled) optionEl.disabled = true;
-                    if (opt.selected) optionEl.selected = true;
-                    selectEl.appendChild(optionEl);
-                  });
-                } else if (opts.property === 'placeholder') {
-                  const multiple = model.get('multiple') || false;
-                  if (!multiple) {
-                    const firstOption =
-                      selectEl.querySelector('option:first-child');
-                    if (firstOption) {
-                      const displayPlaceholder =
-                        value.length > 5 ? value.slice(0, 5) + '...' : value;
-                      firstOption.text = displayPlaceholder;
-                    }
-                  }
-                } else if (opts.property === 'disabled') {
-                  selectEl.disabled = value;
-                } else if (opts.property === 'multiple') {
-                  selectEl.multiple = value;
-                  if (value) {
-                    selectEl.setAttribute('size', selectEl.options.length || 3);
-                    const firstOption =
-                      selectEl.querySelector('option:first-child');
-                    if (firstOption && firstOption.disabled)
-                      firstOption.remove();
-                  } else {
-                    selectEl.removeAttribute('size');
-                    let options = [];
-                    try {
-                      options = JSON.parse(model.get('options') || '[]');
-                    } catch (e) {
-                      console.error('Invalid options JSON:', e);
-                      return;
-                    }
-                    const placeholder =
-                      model.get('placeholder') || 'Select an option';
-                    const displayPlaceholder =
-                      placeholder.length > 5
-                        ? placeholder.slice(0, 5) + '...'
-                        : placeholder;
-                    const allOptions = [
-                      {
-                        value: '',
-                        label: displayPlaceholder,
-                        disabled: true,
-                        selected: true
-                      },
-                      ...options
-                    ];
-                    while (selectEl.firstChild)
-                      selectEl.removeChild(selectEl.firstChild);
-                    allOptions.forEach((opt) => {
-                      const optionEl = document.createElement('option');
-                      optionEl.value = opt.value;
-                      optionEl.text = opt.label;
-                      if (opt.disabled) optionEl.disabled = true;
-                      if (opt.selected) optionEl.selected = true;
-                      selectEl.appendChild(optionEl);
-                    });
-                  }
-                }
-                model.view.render();
-              }
-            );
-          }
-
-          // Специфичная инициализация
-          if (config.type === 'mui-download') {
-            this.set('files', []);
-            this.updateFileDisplay = (component) => {
-              const elements = {
-                fileName: component
-                  .getEl()
-                  .querySelector('.mui-download-file-name'),
-                fileSize: component
-                  .getEl()
-                  .querySelector('.mui-download-file-size'),
-                removeBtn: component
-                  .getEl()
-                  .querySelector('.mui-download-remove-btn'),
-                addBtn: component.getEl().querySelector('.mui-download-add-btn')
-              };
-              if (Object.values(elements).some((el) => !el)) return;
-              const files = component.get('files') || [];
-              elements.fileName.textContent = files.length
-                ? files[0].name
-                : 'File name';
-              elements.fileSize.textContent = files.length
-                ? `${(files[0].size / (1024 * 1024)).toFixed(1)} MB`
-                : '';
-              elements.removeBtn.style.display = files.length
-                ? 'inline-block'
-                : 'none';
-              elements.addBtn.disabled = !component
-                .getTrait('multiple')
-                ?.getValue();
-            };
-            this.on('change:multiple', (model, value) => {
-              const input = model.getEl().querySelector('.mui-download-input');
-              if (input) input.multiple = value;
-              this.updateFileDisplay(model);
-              model.view.render();
-            });
-          }
-          if (config.type === 'tree') {
-            editor.Components.addType('tree-node', {
-              model: {
-                defaults: {
-                  type: 'tree-node',
-                  tagName: 'li',
-                  attributes: {
-                    class: 'tree-node',
-                    'data-collapsed': 'false',
-                    'data-node-id': ''
-                  },
-                  draggable: true,
-                  droppable: true
-                }
-              }
-            });
-          }
-
-          if (config.type === 'panel') {
-            editor.Components.addType('panel-card', {
-              model: {
-                defaults: {
-                  type: 'panel-card',
-                  tagName: 'div',
-                  attributes: { class: 'panel-card' },
-                  components: [
-                    {
-                      tagName: 'img',
-                      attributes: {
-                        src: 'https://via.placeholder.com/150',
-                        alt: 'Product'
-                      }
-                    },
-                    { tagName: 'h3', content: 'Product' },
-                    { tagName: 'p', content: 'Description' }
-                  ],
-                  draggable: '.panel-wrapper',
-                  droppable: false,
-                  selectable: true,
-                  editable: true
-                }
-              }
-            });
-          }
-
-          // Обработка изменений трейтов
-          traits.forEach((trait) => {
+          applyInitialStyles(this, config);
+          executeScript(this, config.script, editor);
+          config.traits?.forEach((trait) => {
             if (trait.changeProp) {
-              this.on(`change:${trait.name}`, (model, value) => {
+              this.on(`change:${trait.name}`, () => {
                 const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
-                model.addAttributes({ [attrName]: value });
-
-                if (config.type === 'custom-button') {
-                  if (trait.name === 'axis') {
-                    model.addStyle({ 'flex-direction': value });
-                    const parent = model.parent();
-                    if (parent) parent.addStyle({ display: 'flex' });
-                  } else if (trait.name === 'button-position') {
-                    model.addStyle({ 'align-self': value });
-                    const parent = model.parent();
-                    if (parent) parent.addStyle({ display: 'flex' });
-                  } else if (trait.name === 'text') {
-                    model.set('content', value);
-                  }
-                } else if (
-                  config.type === 'road-map' &&
-                  trait.name.startsWith('milestone')
-                ) {
-                  const match = trait.name.match(/milestone(\d+)-(.+)/);
-                  if (match) {
-                    const milestoneNum = parseInt(match[1]);
-                    const property = match[2];
-                    const timeline = model.find('.timeline')[0];
-                    if (timeline) {
-                      const milestone = timeline.find(
-                        `.timeline-item[data-milestone-num="${milestoneNum}"]`
-                      )[0];
-                      if (milestone) {
-                        if (property === 'title') {
-                          const title = milestone.find('.timeline-title')[0];
-                          if (title) title.set('content', value);
-                        } else if (property === 'description') {
-                          const desc = milestone.find(
-                            '.timeline-description'
-                          )[0];
-                          if (desc) desc.set('content', value);
-                        } else if (property === 'date') {
-                          const date = milestone.find('.timeline-opposite')[0];
-                          if (date) date.set('content', value);
-                        } else if (property === 'completed') {
-                          const dot = milestone.find('.timeline-dot')[0];
-                          if (dot)
-                            dot[value ? 'addClass' : 'removeClass'](
-                              'completed'
-                            );
-                        }
-                      }
-                    }
-                  }
-                } else if (
-                  config.type === 'carousel' &&
-                  trait.name === 'newSlide' &&
-                  value?.trim()
-                ) {
-                  editor.runCommand('add-slide', { component: model });
-                } else if (config.type === 'icon' && trait.name === 'label') {
-                  const label = model.find('.icon-label')[0];
-                  if (label) label.set('content', value);
-                } else if (
-                  config.type === 'panel' &&
-                  trait.name === 'columns'
-                ) {
-                  model
-                    .getEl()
-                    .style.setProperty(
-                      '--columns',
-                      Math.max(1, Math.min(6, parseInt(value) || 2))
-                    );
-                } else if (
-                  ['custom-switch', 'custom-radio', 'custom-checkbox'].includes(
-                    config.type
-                  ) &&
-                  trait.name === 'checked'
-                ) {
-                  const input = model.find('input')[0];
-                  if (input) input.setAttributes({ checked: value });
-                } else if (
-                  ['custom-switch', 'custom-radio', 'custom-checkbox'].includes(
-                    config.type
-                  ) &&
-                  trait.name === 'label'
-                ) {
-                  const span =
-                    model.find(
-                      'span:not(.switch-track):not(.switch-thumb)'
-                    )[0] || model.find('span')[0];
-                  if (span) span.set('content', value);
-                } else if (
-                  ['custom-switch', 'custom-radio'].includes(config.type) &&
-                  trait.name === 'disabled'
-                ) {
-                  const input = model.find('input')[0];
-                  if (input) input.setAttributes({ disabled: value });
-                } else if (
-                  config.type === 'custom-radio' &&
-                  trait.name === 'name'
-                ) {
-                  const input = model.find('input')[0];
-                  if (input) input.setAttributes({ name: value });
-                } else if (config.type === 'progress') {
-                  if (['value', 'max'].includes(trait.name)) {
-                    model.setAttributes({ [trait.name]: value });
-                    const percentage =
-                      ((parseFloat(model.getAttributes()['value']) || 0) /
-                        (parseFloat(model.getAttributes()['max']) || 100)) *
-                      100;
-                    const bar = model.find('.progress-bar')[0];
-                    if (bar) bar.setStyle({ width: `${percentage}%` });
-                  } else if (trait.name === 'show-label') {
-                    model.setAttributes({ 'show-label': value });
-                    let label = model.find('.progress-label')[0];
-                    const percentage =
-                      ((parseFloat(model.getAttributes()['value']) || 0) /
-                        (parseFloat(model.getAttributes()['max']) || 100)) *
-                      100;
-                    if (value) {
-                      if (!label) {
-                        label = model.append({
-                          tagName: 'div',
-                          attributes: { class: 'progress-label' },
-                          content: `${Math.round(percentage)}%`
-                        })[0];
-                      } else {
-                        label.set({ content: `${Math.round(percentage)}%` });
-                        label.addClass('visible');
-                      }
-                    } else if (label) {
-                      label.removeClass('visible');
-                    }
-                  }
-                } else if (
-                  config.type === 'counter' &&
-                  ['start', 'end'].includes(trait.name)
-                ) {
-                  const counter = model.find('.counter')[0];
-                  if (counter && trait.name === 'end')
-                    counter.set('content', value);
-                } else if (
-                  ['circle-image', 'image-icon'].includes(config.type) &&
-                  trait.name === 'selectImage' &&
-                  value
-                ) {
-                  const img = model.find('img')[0];
-                  if (img) img.setAttributes({ src: value });
-                } else if (
-                  ['circle-image', 'image-icon'].includes(config.type) &&
-                  trait.name === 'alt'
-                ) {
-                  const img = model.find('img')[0];
-                  if (img) img.setAttributes({ alt: value });
-                } else if (config.type === 'view-doc') {
-                  model.setAttributes({ [trait.name]: value });
-                  const fileNameSpan = model.find('.file-name')[0];
-                  if (fileNameSpan && trait.name === 'file-name')
-                    fileNameSpan.set('content', value);
-                } else if (
-                  config.type === 'button-icon' &&
-                  trait.name === 'text'
-                ) {
-                  const textSpan = model.find('button > span:last-child')[0];
-                  if (textSpan) textSpan.set('content', value);
-                }
-                executeScript(model, config.script);
-                model.view.render();
+                const traitValue = this.getTrait(trait.name)?.getValue();
+                this.addAttributes({ [attrName]: traitValue });
+                executeScript(this, config.script, editor);
+                this.view.render();
               });
-            }
-            if (
-              config.type === 'road-map' &&
-              trait.type === 'button' &&
-              trait.name.startsWith('remove-milestone-')
-            ) {
-              const milestoneNum = parseInt(
-                trait.name.match(/remove-milestone-(\d+)/)?.[1] || '0'
-              );
-              if (milestoneNum) {
-                editor.Commands.add(`remove-milestone-${milestoneNum}`, {
-                  run: (editor, sender, { component } = {}) => {
-                    component = component || editor.getSelected();
-                    if (!component)
-                      return editor.Modal.open({
-                        title: 'Error',
-                        content: `No component selected.`
-                      });
-                    const traits = component.getTraits();
-                    const milestoneTraits = traits.filter(
-                      (t) =>
-                        t.getName().startsWith(`milestone${milestoneNum}`) ||
-                        t.getName() === `remove-milestone-${milestoneNum}`
-                    );
-                    if (!milestoneTraits.length)
-                      return editor.Modal.open({
-                        title: 'Warning',
-                        content: `No traits found for milestone ${milestoneNum}.`
-                      });
-                    milestoneTraits.forEach((t) =>
-                      component.removeTrait(t.getName())
-                    );
-                    const timeline = component.find('.timeline')[0];
-                    if (timeline) {
-                      const milestone = timeline.find(
-                        `.timeline-item[data-milestone-num="${milestoneNum}"]`
-                      )[0];
-                      if (milestone) milestone.remove();
-                      else
-                        return editor.Modal.open({
-                          title: 'Warning',
-                          content: `Milestone ${milestoneNum} not found in the timeline.`
-                        });
-                    } else {
-                      return editor.Modal.open({
-                        title: 'Error',
-                        content: 'Timeline element not found.'
-                      });
-                    }
-                    const remainingMilestoneNumbers = Object.keys(
-                      traits
-                        .filter((t) => t.getName().startsWith('milestone'))
-                        .reduce((acc, t) => {
-                          const num = parseInt(
-                            t.getName().match(/milestone(\d+)/)?.[1] || '0'
-                          );
-                          if (!isNaN(num)) acc[num] = true;
-                          return acc;
-                        }, {})
-                    )
-                      .map(Number)
-                      .filter((n) => !isNaN(n));
-                    remainingMilestoneNumbers.forEach((num, index) => {
-                      const milestone = timeline.find(
-                        `.timeline-item[data-milestone-num="${num}"]`
-                      )[0];
-                      if (milestone)
-                        milestone.setAttributes({
-                          'data-milestone-num': index + 1
-                        });
-                    });
-                    component.view.render();
-                  }
-                });
-              }
             }
           });
         }
       },
       view: {
         onRender() {
-          const { model, el } = this;
-          console.log(`Render ${config.type}, DOM:`, el.outerHTML);
-          console.log(
-            `Inline styles for counter-increment:`,
-            el.querySelector('.counter-increment')?.getAttribute('style')
-          );
-          console.log(
-            `Inline styles for counter-decrement:`,
-            el.querySelector('.counter-decrement')?.getAttribute('style')
-          );
-          console.log(
-            `Inline styles for counter-value:`,
-            el.querySelector('.counter-value')?.getAttribute('style')
-          );
-          console.log(
-            `Inline styles for counter-controls:`,
-            el.querySelector('.counter-controls')?.getAttribute('style')
-          );
-          console.log(
-            `Inline styles for counter-wrapper:`,
-            el.getAttribute('style')
-          );
-          applyInitialStyles(model, config);
-          executeScript(model, config.script);
-
-          if (config.type === 'mui-download') {
-            const elements = {
-              input: el.querySelector('.mui-download-input'),
-              chooseBtn: el.querySelector('.mui-download-choose-btn'),
-              removeBtn: el.querySelector('.mui-download-remove-btn'),
-              addBtn: el.querySelector('.mui-download-add-btn')
-            };
-            if (Object.values(elements).some((e) => !e)) return;
-            elements.input.multiple =
-              model.getTrait('multiple')?.getValue() || false;
-            ['chooseBtn', 'input', 'removeBtn', 'addBtn'].forEach((key) => {
-              const newEl = elements[key].cloneNode(true);
-              elements[key].parentNode.replaceChild(newEl, elements[key]);
-              elements[key] = newEl;
-            });
-            elements.chooseBtn.addEventListener('click', () =>
-              editor.runCommand('trigger-upload-file', { component: model })
-            );
-            elements.input.addEventListener('change', (event) => {
-              model.set('files', Array.from(event.target.files));
-              model.updateFileDisplay(model);
-              model.view.render();
-            });
-            elements.removeBtn.addEventListener('click', () => {
-              model.set('files', []);
-              elements.input.value = '';
-              model.updateFileDisplay(model);
-              model.view.render();
-            });
-            elements.addBtn.addEventListener('click', () => {
-              if (elements.input.multiple)
-                editor.runCommand('trigger-upload-file', { component: model });
-            });
-            model.updateFileDisplay(model);
-          }
-
-          if (config.type === 'single-checkbox') {
-            traits.forEach((trait) => {
-              if (trait.changeProp) {
-                this.on(`change:${trait.name}`, (model, value) => {
-                  const wrapper = model.getEl();
-                  const input = model.find('.checkbox-input')[0];
-                  const label = model.find('.checkbox-label')[0];
-                  if (trait.name === 'label' && label) {
-                    label.set('content', value);
-                  } else if (trait.name === 'checked' && input) {
-                    input.setAttributes({ checked: value });
-                  } else if (trait.name === 'color' && input) {
-                    input.setStyle({ accentColor: value });
-                    wrapper.style.setProperty('--checkbox-color', value);
-                    input.style.display = 'none';
-                    setTimeout(() => {
-                      input.style.display = 'block';
-                    }, 10);
-                  }
-                  model.view.render();
-                });
-              }
-            });
-          }
-
-          if (config.type === 'custom-button') {
-            const axis = model.get('axis') || 'row';
-            const buttonPosition = model.get('button-position') || 'flex-start';
-            Object.assign(el.style, {
-              display: 'flex',
-              flexDirection: axis,
-              alignSelf: buttonPosition
-            });
-            const parent = model.parent();
-            if (parent) parent.addStyle({ display: 'flex' });
-          }
-
-          if (config.type === 'range') {
-            traits.forEach((trait) => {
-              if (trait.changeProp) {
-                this.on(`change:${trait.name}`, (model, value) => {
-                  const wrapper = model.getEl();
-                  const input = model.find('.range-input')[0];
-                  const progressBar = model.find('.range-progress-bar')[0];
-                  const progressText = model.find('.range-progress-text')[0];
-                  const label = model.find('.range-label')[0];
-                  if (trait.name === 'type') {
-                    wrapper.classList.toggle(
-                      'filled-text',
-                      value === 'filled-text'
-                    );
-                    if (input && value !== 'filled-text') {
-                      input.setStyle({
-                        display: 'block',
-                        width: '100%',
-                        padding: '0',
-                        background: 'transparent',
-                        webkitAppearance: 'none',
-                        mozAppearance: 'none',
-                        appearance: 'none'
-                      });
-                      input.setAttributes({ type: 'range' });
-                      input.dispatchEvent(
-                        new Event('input', { bubbles: true })
-                      );
-                    }
-                  } else if (trait.name === 'text' && label) {
-                    label.set('content', value);
-                  } else if (
-                    ['min', 'max', 'step', 'value'].includes(trait.name) &&
-                    input
-                  ) {
-                    const min = parseFloat(model.get('min') || 0);
-                    const max = parseFloat(model.get('max') || 100);
-                    const step = parseFloat(model.get('step') || 1);
-                    const val = Math.max(
-                      min,
-                      Math.min(max, parseFloat(model.get('value') || 50))
-                    );
-                    input.setAttributes({
-                      type: 'range',
-                      min,
-                      max,
-                      step,
-                      value: val
-                    });
-                    input.setStyle({
-                      width: '100%',
-                      padding: '0',
-                      background: 'transparent',
-                      webkitAppearance: 'none',
-                      mozAppearance: 'none',
-                      appearance: 'none'
-                    });
-                    if (
-                      model.get('type') === 'filled-text' &&
-                      progressBar &&
-                      progressText
-                    ) {
-                      const percentage =
-                        ((parseFloat(input.getAttributes().value) - min) /
-                          (max - min)) *
-                        100;
-                      progressBar.setStyle({ width: `${percentage}%` });
-                      progressText.set('content', `${Math.round(percentage)}%`);
-                    }
-                    input.dispatchEvent(new Event('input', { bubbles: true }));
-                  } else if (trait.name === 'color') {
-                    wrapper.style.setProperty('--thumb-color', value);
-                    if (progressBar)
-                      progressBar.setStyle({ background: value });
-                    if (input) {
-                      input.setStyle({
-                        display: 'none',
-                        webkitAppearance: 'none',
-                        mozAppearance: 'none',
-                        appearance: 'none'
-                      });
-                      setTimeout(() => {
-                        input.setStyle({
-                          display: 'block',
-                          width: '100%',
-                          padding: '0',
-                          background: 'transparent',
-                          webkitAppearance: 'none',
-                          mozAppearance: 'none',
-                          appearance: 'none'
-                        });
-                        input.setAttributes({ type: 'range' });
-                        input.dispatchEvent(
-                          new Event('input', { bubbles: true })
-                        );
-                      }, 0);
-                    }
-                  }
-                  wrapper.style.display = 'none';
-                  setTimeout(() => (wrapper.style.display = 'block'), 0);
-                  model.view.render();
-                });
-              }
-            });
-          }
-
-          if (config.type === 'view-document') {
-            const input = el.querySelector('.view-document-input');
-            if (input) {
-              input.multiple = model.get('multiple') || false;
-              input.accept = model.get('fileType') || 'application/pdf,image/*';
-            }
-            const fileNameSpan = el.querySelector('.file-name');
-            if (fileNameSpan)
-              fileNameSpan.textContent =
-                model.get('file-name') || 'No file selected';
-            executeScript(model, config.script);
-          }
-
-          if (config.type === 'panel') {
-            Object.assign(el.style, {
-              '--columns': model.get('columns') || 2,
-              gap: '16px',
-              padding: '16px'
-            });
-          }
-
-          if (
-            ['chart', 'circle-chart', 'bar-chart', 'table'].includes(
-              config.type
-            )
-          ) {
-            [
-              'add-point',
-              'remove-point',
-              'add-row',
-              'add-column',
-              'remove-column'
-            ].forEach((cmd) => {
-              if (commandConfigs[config.type]?.[cmd])
-                editor.Commands.add(cmd, commandConfigs[config.type][cmd]);
-            });
-            if (config.type === 'table') {
-              ['1', '2', '3'].forEach((rowNum) => {
-                editor.Commands.add(`remove-row-${rowNum}`, {
-                  run: (editor, sender, { component } = {}) => {
-                    component = component || editor.getSelected();
-                    if (!component) return;
-                    try {
-                      const removeRowMatch = config.script?.match(
-                        /function removeRow\s*\(\s*rowNum,\s*options\s*\)\s*{[\s\S]*?}(?=\s*(?:function|\}))/
-                      );
-                      if (!removeRowMatch) return;
-                      const scriptFn = new Function(
-                        'editor',
-                        'rowNum',
-                        'component',
-                        `${removeRowMatch[0]} return removeRow(${rowNum}, { component });`
-                      );
-                      scriptFn.call(this, editor, rowNum, component);
-                    } catch (error) {
-                      console.error(
-                        `Error executing remove-row-${rowNum} for ${config.type}:`,
-                        error
-                      );
-                    }
-                  }
-                });
-              });
-            }
-          }
-
-          executeScript(model, config.script);
+          applyInitialStyles(this.model, config);
+          executeScript(this.model, config.script, editor);
+          this.renderChildren();
         }
       }
     });

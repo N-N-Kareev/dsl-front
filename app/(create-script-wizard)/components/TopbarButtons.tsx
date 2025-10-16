@@ -12,7 +12,6 @@ interface CommandButton {
   disabled?: () => boolean;
 }
 
-// Компоненты иконок (без изменений, но убедитесь, что все SVG имеют width="24" height="24")
 const UndoIcon: React.FC<{ isActive?: boolean }> = ({ isActive = true }) => (
   <svg
     width='24'
@@ -63,7 +62,7 @@ const JsCodeIcon = () => (
 
 const OutlineIcon = () => (
   <svg
-    width='18' // Изменено с 18 на 24 для унификации
+    width='18'
     height='18'
     viewBox='0 0 18 18'
     fill='none'

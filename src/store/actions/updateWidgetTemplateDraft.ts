@@ -33,6 +33,7 @@ export const updateWidgetTemplateDraft =
 
       if (data !== null) {
         dispatch(widgetTemplateDraftUpdate(data));
+        return data;
       }
     } catch (e) {
       return console.log(e);

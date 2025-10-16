@@ -22,7 +22,9 @@ const style = {
 };
 
 interface CustomModalProps extends Omit<ModalProps, 'title'> {
+  open: boolean;
   title: React.ReactNode;
+  children?: React.ReactNode;
   close: () => void;
 }
 

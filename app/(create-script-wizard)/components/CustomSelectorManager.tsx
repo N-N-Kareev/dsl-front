@@ -7,7 +7,6 @@ import { cx } from './common';
 import { Typography, TextField } from '@mui/material';
 import { CustomSelect } from './Select';
 
-// Компонент TypographyMontserrat500
 const TypographyMontserrat500 = ({ children, ...props }) => (
   <Typography
     {...props}
@@ -21,7 +20,6 @@ const TypographyMontserrat500 = ({ children, ...props }) => (
   </Typography>
 );
 
-// Компонент OptionsOpenIcon
 const OptionsOpenIcon = () => (
   <svg
     width='24'
@@ -100,13 +98,7 @@ export default function CustomSelectorManager({
           </TypographyMontserrat500>
           <CustomSelect
             maxWidth='202px'
-            options={[
-              { value: '', label: 'Basic' },
-              ...states.map((state) => ({
-                value: state.id,
-                label: state.getName()
-              }))
-            ]}
+            options={[{ value: '', label: 'Basic' }]}
             activeOption={
               selectedState
                 ? {

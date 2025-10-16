@@ -54,7 +54,7 @@ export default function CustomStyleManager({
           disableGutters
           sx={{
             fontSize: '16px',
-            fontWeight: '700',
+            fontWeight: '500',
             color: 'rgba(65, 112, 255, 1)',
             backgroundColor: 'rgba(16, 22, 28, 0.5)',
             '&.MuiAccordion-root': {
