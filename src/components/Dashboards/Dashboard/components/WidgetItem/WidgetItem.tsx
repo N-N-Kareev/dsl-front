@@ -7,6 +7,7 @@ import {
 import { skipToken } from "@reduxjs/toolkit/query";
 import React, { useState } from "react";
 import { SyncLoader } from "react-spinners";
+import { appActions } from "@/src/store/slices/app.slice";
 
 interface WidgetItemProps {
   widget: DashboardWidget;
@@ -35,10 +36,29 @@ const WidgetItem: React.FC<WidgetItemProps> = ({ widget }) => {
 
   // if (!htmlUrl) return <div>Loading...</div>;
 
+  const onWidgetClick = (widget: DashboardWidget) => async () => {
+    dispatch(appActions.setToolbarIsOpen(false));
+    dispatch(
+      appActions.openToolbarSettings({
+        widgetTemplateId: widget.widgetTemplateId,
+        // widgetId: widget.id,
+        widgetId: widget.sourceId as string,
+      }),
+    );
+
+    // dispatch(
+    //   appActions.setToolbarOrder({
+    //     type: "list",
+    //     widget,
+    //   }),
+    // );
+  };
+
   return (
     <>
       <div
-        onDoubleClick={(e) => {
+        onContextMenu={(e) => {
+          e.preventDefault();
           dispatch(dashboardActions.setMenuTargetEl(widget));
           dispatch(
             dashboardActions.setContextMenuCoords({
@@ -47,6 +67,7 @@ const WidgetItem: React.FC<WidgetItemProps> = ({ widget }) => {
             }),
           );
         }}
+        onDoubleClick={onWidgetClick(widget)}
         style={{
           width: "100%",
           height: "100%",

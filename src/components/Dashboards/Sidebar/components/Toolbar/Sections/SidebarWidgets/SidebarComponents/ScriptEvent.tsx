@@ -56,7 +56,13 @@ export const SetEvent: React.FC<SetEventProps> = ({
   const selectWidgets = widgets.map((widget) => ({
     value: String(widget.sourceId),
     label: widget.name,
+    widgetTemplateId: widget.widgetTemplateId,
   }));
+
+  const getWidgetTemplateId = (widgetId: string) => {
+    const widget = widgets.find((w) => w.id === widgetId);
+    return widget ? widget.widgetTemplateId : undefined;
+  };
 
   const components = useSelector((state: State) => state.componentList);
 
@@ -66,6 +72,7 @@ export const SetEvent: React.FC<SetEventProps> = ({
   }));
 
   const onConnect = async () => {
+    const widgetTemplateId = getWidgetTemplateId(widgetDraftId);
     if (selectedTrigger && selectedWidget && selectedComponent && componentId) {
       await saveConnectionScriptAndComponentRequest(
         widgetDraftId,
