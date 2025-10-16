@@ -19,8 +19,6 @@ export const StorageTable: React.FC<StorageTableProps> = ({
   setDraggedItem,
   currentStorage,
 }) => {
-  console.log(draggedItem);
-
   useEffect(() => {
     store.dispatch(
       getCurrentStorageDbAction(currentStorage.id, currentStorage.databaseId),

@@ -10,7 +10,10 @@ import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
 import { storagesAPI } from "@/src/store/api/storagesAPI";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
 import { appActions } from "@/src/store/slices/app.slice";
-import { dashboardActions } from "@/src/store/slices/dashboard.slice";
+import {
+  dashboardActions,
+  DashboardWidget,
+} from "@/src/store/slices/dashboard.slice";
 import { store } from "@/src/store/store";
 import { OptionsMenuItem } from "@/src/styles/muiEditorStyles";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
@@ -21,6 +24,7 @@ import { useCounter } from "usehooks-ts";
 import ManualBlockCanvas from "../ManualBlockCanvas/ManualBlockCanvas";
 // import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
 import { WidgetGridLayout } from "../WidgetGridLayout/WidgetGridLayout";
+import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
 
 function generateUniqueName(
   baseName: string,
@@ -99,6 +103,8 @@ const Grid: React.FC<ICanvasGridProps> = ({
     contextMenuCoords,
     menuTargetEl,
   } = useAppSelector((state) => state.dashboard);
+
+  const [getWidgetDraft] = dashboardsAPI.useGetWidgetDraftMutation();
 
   // const dashboardDraftId = localStorage.getItem("dashboardDraftId") || "";
   // console.warn(
@@ -471,35 +477,72 @@ const Grid: React.FC<ICanvasGridProps> = ({
               </OptionsMenuItem>
               <OptionsMenuItem
                 onClick={async () => {
-                  const findWidget = widgets.find(
-                    (widgetItem) => widgetItem.id === menuTargetEl.id,
-                  );
-                  if (findWidget) {
+                  try {
+                    const { content } = await getWidgetDraft({
+                      dashboardId: String(tempDashboard?.draftId),
+                      //@ts-ignore
+                      sessionId: tempDashboard.sessionId,
+                    }).unwrap();
+
+                    console.log("content", content);
+
+                    const widgets: DashboardWidget[] = content.map(
+                      (widget) => ({
+                        id: widget.sourceId,
+                        x: widget.x,
+                        y: widget.y,
+                        w: widget.width,
+                        h: widget.height,
+                        name: widget.name,
+                        sourceId: widget.draftId,
+                        htmlRootUrl: widget.htmlRootUrl,
+                        widgetTemplateId: widget.widgetTemplateId,
+                        type: "INFO_BLOCK",
+                        preferredWidth: 200,
+                        preferredHeight: 200,
+                      }),
+                    );
+
+                    console.log("useEffect get widgets:::", content);
+
+                    const findWidget = widgets.find(
+                      (widgetItem) => widgetItem.id === menuTargetEl.id,
+                    );
+
+                    console.log("click mapping widgets", widgets);
+                    console.log("click mapping findwidget", findWidget);
+
+                    if (!findWidget) return;
+
                     const widgetMappings = await getMappingsWidget(
                       findWidget.id,
                     );
-                    if (widgetMappings.mappings) {
-                      const findStorage: any = storages?.content.find(
-                        (storageItem) =>
-                          storageItem.id ===
-                          widgetMappings.mappings[0].storageId,
-                      );
-                      if (findStorage) {
-                        dispatch(
-                          dashboardActions.setCurrentStorage(findStorage),
-                        );
-                        store.dispatch(
-                          dashboardActions.setTargetWidget(findWidget),
-                        );
-                        store.dispatch(
-                          dashboardActions.linkStorageToWidget({
-                            widgetId: findWidget.id,
-                            storageId: findStorage.id,
-                          }),
-                        );
-                        dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
-                      }
-                    }
+
+                    if (!widgetMappings.mappings?.length) return;
+
+                    const findStorage: any = storages?.content.find(
+                      (storageItem) =>
+                        storageItem.id === widgetMappings.mappings[0].storageId,
+                    );
+
+                    if (!findStorage) return;
+
+                    dispatch(dashboardActions.setCurrentStorage(findStorage));
+                    store.dispatch(
+                      dashboardActions.setTargetWidget(findWidget),
+                    );
+                    store.dispatch(
+                      dashboardActions.linkStorageToWidget({
+                        widgetId: findWidget.id,
+                        storageId: findStorage.id,
+                      }),
+                    );
+                    dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
+                  } catch (err) {
+                    console.error(
+                      "Ошибка при загрузке/маппинге виджетов:",
+                      err,
+                    );
                   }
                 }}
                 sx={{ height: "40px" }}

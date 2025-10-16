@@ -109,6 +109,8 @@ const WidgetEditorSubHeader = ({
         openSnackBarAction(SnackType.warning, "Enter a widget name!", true),
       );
     } else {
+      console.log("html", html);
+
       await Promise.all(
         widgetTemplateFiles.map(async (file) => {
           if (file.contentType === "text/html") {

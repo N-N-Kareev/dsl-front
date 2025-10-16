@@ -5,7 +5,10 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
-import { dashboardActions } from "@/src/store/slices/dashboard.slice";
+import {
+  dashboardActions,
+  DashboardWidget,
+} from "@/src/store/slices/dashboard.slice";
 import { Button } from "@/src/components/UI/Button/Button";
 import ActiviesModal from "@/src/components/AllModals/ActiviesModal/ActiviesModal";
 import { addDashboardFile } from "@/src/requests/addDashboardFile";
@@ -57,6 +60,7 @@ export const Header = ({
   const [createWidgetDraft] = dashboardsAPI.useCreateWidgetDraftMutation();
   const [updateWidgetDraft] = dashboardsAPI.useUpdateWidgetDraftMutation();
   const [deleteWidgetDraft] = dashboardsAPI.useDeleteWidgetDraftMutation();
+  const [getWidgetDraft] = dashboardsAPI.useGetWidgetDraftMutation();
 
   const handleCloseModal = useCallback(() => {
     setOpenActivities(false);
@@ -142,6 +146,8 @@ export const Header = ({
   );
 
   const onDashboardSaveClick = useCallback(async () => {
+    console.log("onDashboardSaveClick");
+
     if (!dashboard || !createdDashboard || !tempDashboard) return;
 
     const createRes = { ...tempDashboard };
@@ -194,6 +200,8 @@ export const Header = ({
   ]);
 
   const onWidgetSaveClick = useCallback(async () => {
+    console.log("onWidgetSaveClick");
+
     if (
       !dashboard ||
       (!widgets.length && !widgetsDeleted.length) ||
@@ -234,8 +242,31 @@ export const Header = ({
       }
     }
 
-    for (const el of widgets) {
+    const { content } = await getWidgetDraft({
+      dashboardId: String(tempDashboard?.draftId),
+      //@ts-ignore
+      sessionId: tempDashboard.sessionId,
+    }).unwrap();
+
+    const updWidgets: DashboardWidget[] = content.map((widget) => ({
+      id: widget.sourceId,
+      x: widget.x,
+      y: widget.y,
+      w: widget.width,
+      h: widget.height,
+      name: widget.name,
+      sourceId: widget.draftId,
+      htmlRootUrl: widget.htmlRootUrl,
+      widgetTemplateId: widget.widgetTemplateId,
+      type: "INFO_BLOCK",
+      preferredWidth: 200,
+      preferredHeight: 200,
+    }));
+
+    for (const el of updWidgets) {
       if (el?.sourceId) {
+        console.log("цикл, el?.sourceId:::", el?.sourceId);
+
         await updateWidgetDraft({
           ...el,
           draftId: createRes.draftId,
@@ -243,6 +274,8 @@ export const Header = ({
           width: el.w,
         }).unwrap();
       } else {
+        console.log("нет el?.sourceId:::", el);
+
         await createWidgetDraft({
           ...el,
           draftId: createRes.draftId,
