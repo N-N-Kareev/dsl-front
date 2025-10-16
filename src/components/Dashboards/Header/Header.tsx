@@ -200,8 +200,6 @@ export const Header = ({
   ]);
 
   const onWidgetSaveClick = useCallback(async () => {
-    console.log("onWidgetSaveClick");
-
     if (
       !dashboard ||
       (!widgets.length && !widgetsDeleted.length) ||
@@ -248,25 +246,29 @@ export const Header = ({
       sessionId: tempDashboard.sessionId,
     }).unwrap();
 
-    const updWidgets: DashboardWidget[] = content.map((widget) => ({
-      id: widget.sourceId,
-      x: widget.x,
-      y: widget.y,
-      w: widget.width,
-      h: widget.height,
-      name: widget.name,
-      sourceId: widget.draftId,
-      htmlRootUrl: widget.htmlRootUrl,
-      widgetTemplateId: widget.widgetTemplateId,
-      type: "INFO_BLOCK",
-      preferredWidth: 200,
-      preferredHeight: 200,
-    }));
+    const updWidgets: DashboardWidget[] = content.map((widget) => {
+      const match = widgets.find(
+        (w) => w.sourceId === widget.draftId || w.id === widget.sourceId,
+      );
+
+      return {
+        id: widget.sourceId,
+        x: match?.x ?? widget.x,
+        y: match?.y ?? widget.y,
+        w: match?.w ?? widget.width,
+        h: match?.h ?? widget.height,
+        name: widget.name,
+        sourceId: widget.draftId,
+        htmlRootUrl: widget.htmlRootUrl,
+        widgetTemplateId: widget.widgetTemplateId,
+        type: "INFO_BLOCK",
+        preferredWidth: match?.w ?? widget.width ?? 200,
+        preferredHeight: match?.h ?? widget.height ?? 200,
+      };
+    });
 
     for (const el of updWidgets) {
       if (el?.sourceId) {
-        console.log("цикл, el?.sourceId:::", el?.sourceId);
-
         await updateWidgetDraft({
           ...el,
           draftId: createRes.draftId,
@@ -274,8 +276,6 @@ export const Header = ({
           width: el.w,
         }).unwrap();
       } else {
-        console.log("нет el?.sourceId:::", el);
-
         await createWidgetDraft({
           ...el,
           draftId: createRes.draftId,
