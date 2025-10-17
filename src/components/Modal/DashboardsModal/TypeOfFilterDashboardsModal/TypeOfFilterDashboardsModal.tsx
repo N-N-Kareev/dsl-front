@@ -438,12 +438,39 @@ const TypeOfFilterDashboardsModal = ({
 
           console.log("currentTable?.columns", currentTable?.columns);
 
+          // INTEGER, REAL, TEXT, RICH_TEXT, DATE, SELECT, DASHBOARD, EXTERNAL_SELECT, STORAGE_CARD,
+          // STORAGE_CARD_LITE, BOOLEAN, FILE, BUTTON, SCRIPT, COLOR, LINK, TASK, DOCUMENT, PROGRESS,
+          //  NUMBER, RATING, MAIL, PHONE, GRAPH, IMAGE, PANEL_DATA
+
           const typeFilters: Record<string, string[] | null> = {
-            Buttons: ["TEXT", "INTEGER"],
-            Slider: ["INTEGER", "DATE"],
-            Checkbox: ["TEXT", "INTEGER"],
+            Buttons: [
+              "TEXT",
+              "NUMBER",
+              "EXTERNAL_SELECT",
+              "SELECT",
+              "INTEGER",
+              "RATING",
+              "PROGRESS",
+            ],
+            Slider: ["NUMBER", "RATING", "PROGRESS", "DATE"],
+            Checkbox: [
+              "TEXT",
+              "EXTERNAL_SELECT",
+              "Directory",
+              "SELECT",
+              "RATING",
+              "PROGRESS",
+            ],
             Date: ["DATE"],
-            Select: ["TEXT", "INTEGER"],
+            Select: [
+              "TEXT",
+              "NUMBER",
+              "EXTERNAL_SELECT",
+              "SELECT",
+              "RATING",
+              "PROGRESS",
+              "INTEGER",
+            ],
             Search: null,
           };
 
