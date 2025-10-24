@@ -1738,79 +1738,72 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         changeProp: true
       }
     ],
+    // УДАЛИ style и ВЕРНИ styles:
     styles: `
-      .mui-row-wrapper {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        gap: var(--spacing, 16px);
-        padding: 16px;
-        background-color: #3D3AB84D;
-        border: 2px solid #3D3AB8;
-        border-radius: 8px;
-        min-height: 120px;
-        width: var(--row-width, fit-content);
-        box-sizing: border-box;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        font-family: 'Roboto', sans-serif;
-        overflow-x: var(--scrollable, hidden);
-        overflow-y: visible !important;
-        justify-content: var(--main-axis-alignment, flex-start);
-        align-items: var(--cross-axis-alignment, stretch);
-        position: relative;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-      }
-      .mui-row-wrapper::-webkit-scrollbar {
-        display: none;
-      }
-      .mui-column-subcolumn {
-        background-color: #3D3AB84D;
-        border: 2px solid #3D3AB8;
-        color: #ffffff;
-        padding: 16px;
-        border-radius: 4px;
-        box-sizing: border-box;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-        transition: transform 0.2s, box-shadow 0.2s;
-        flex: 0 0 auto;
-        width: var(--cell-size, 135px);
-        height: var(--cell-size, 135px);
-        min-width: var(--cell-size, 135px);
-        min-height: var(--cell-size, 135px);
-        aspect-ratio: 1/1 !important;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 1;
-      }
-      .mui-column-subcolumn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-      }
-      .gjs-resizer {
-        background-color: red !important;
-        border: 2px solid yellow !important;
-        z-index: 10000 !important;
-        width: 12px !important;
-        height: 12px !important;
-        cursor: ns-resize !important;
-      }
-      @media (max-width: 600px) {
-        .mui-row-wrapper {
-          flex-direction: column;
-          gap: calc(var(--spacing, 16px) / 2);
-          width: auto;
-        }
-        .mui-column-subcolumn {
-          width: var(--cell-size, 135px);
-          height: var(--cell-size, 135px);
-          min-width: var(--cell-size, 135px);
-          min-height: var(--cell-size, 135px);
-        }
-      }
-    `,
+  .mui-row-wrapper {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    padding: 16px;
+    background-color: #3D3AB84D;
+    border: 2px solid #3D3AB8;
+    border-radius: 8px;
+    min-height: 120px;
+    width: fit-content;
+    box-sizing: border-box;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    font-family: 'Roboto', sans-serif;
+    overflow-y: visible !important;
+    position: relative;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .mui-column-subcolumn {
+    background-color: #3D3AB84D;
+    border: 2px solid #3D3AB8;
+    color: #ffffff;
+    padding: 16px;
+    border-radius: 4px;
+    box-sizing: border-box;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+    flex: 0 0 auto;
+    width: 135px;
+    height: 135px;
+    min-width: 135px;
+    min-height: 135px;
+    aspect-ratio: 1/1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+  }
+  .mui-column-subcolumn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  }
+  .gjs-resizer {
+    background-color: red !important;
+    border: 2px solid yellow !important;
+    z-index: 10000 !important;
+    width: 12px !important;
+    height: 12px !important;
+    cursor: ns-resize !important;
+  }
+  @media (max-width: 600px) {
+    .mui-row-wrapper {
+      flex-direction: column;
+      width: auto;
+    }
+    .mui-column-subcolumn {
+      width: 135px;
+      height: 135px;
+      min-width: 135px;
+      min-height: 135px;
+    }
+  }
+`,
     script: `
       let subcolumnCounter = 4; // Начинаем с 4, так как 4 ячейки добавлены по умолчанию
       function updateRow(model) {
@@ -2888,6 +2881,681 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
   },
 
   // Button Component
+  //   {
+  //     id: 'button',
+  //     type: 'custom-button',
+  //     label: 'Button',
+  //     category: 'Main',
+  //     content: {
+  //       tagName: 'button',
+  //       content: 'Enter text',
+  //       attributes: {
+  //         class: 'component-button',
+  //         'data-component-id': 'button'
+  //       },
+  //       components: [
+  //         {
+  //           type: 'image-icon',
+  //           tagName: 'img',
+  //           attributes: {
+  //             class: 'button-icon',
+  //             // src: '',
+  //             src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDEzLjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K',
+  //             style: 'display: inline-block;'
+  //           },
+  //           droppable: false,
+  //           editable: true,
+  //           selectable: true,
+  //           draggable: false
+  //         },
+  //         {
+  //           type: 'label-text',
+  //           attributes: {
+  //             class: 'button-label'
+  //           },
+  //           content: 'Enter text',
+  //           droppable: false,
+  //           editable: false,
+  //           selectable: true,
+  //           draggable: false
+  //         }
+  //       ],
+  //       droppable: false,
+  //       editable: true,
+  //       selectable: true
+  //     },
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'style',
+  //           name: 'Style',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'active-border-color',
+  //               name: 'Border Color',
+  //               property: 'border-color',
+  //               type: 'color',
+  //               default: '#2563eb'
+  //             },
+  //             {
+  //               id: 'background-color',
+  //               name: 'Color',
+  //               property: 'background-color',
+  //               type: 'color',
+  //               default: '#4170FF'
+  //             },
+  //             {
+  //               id: 'gap-x',
+  //               name: 'Gap X',
+  //               property: 'gap-x',
+  //               type: 'number',
+  //               default: 10,
+  //               units: ['px', '%', 'auto', 'vw']
+  //             },
+  //             {
+  //               id: 'gap-y',
+  //               name: 'Gap Y',
+  //               property: 'gap-y',
+  //               type: 'number',
+  //               default: 10,
+  //               units: ['px', '%', 'auto', 'vh']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'size',
+  //           name: 'Size',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'auto', 'vw']
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'number',
+  //               default: 44,
+  //               units: ['px', '%', 'auto', 'vh']
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min-Width',
+  //               property: 'min-width',
+  //               type: 'number',
+  //               default: 131,
+  //               units: ['px', '%', 'vw']
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min-Height',
+  //               property: 'min-height',
+  //               type: 'number',
+  //               default: 40,
+  //               units: ['px', '%', 'vh']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'header-text',
+  //           name: 'Header Text',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'font-size',
+  //               name: 'Font Size',
+  //               property: 'font-size',
+  //               type: 'number',
+  //               default: 16,
+  //               units: ['px', '%', 'auto', 'vw']
+  //             },
+  //             {
+  //               id: 'color',
+  //               name: 'Color',
+  //               property: 'color',
+  //               type: 'color',
+  //               default: '#FFFFFF'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+  //     traits: [
+  //       {
+  //         id: 'text',
+  //         name: 'text',
+  //         type: 'text',
+  //         label: 'Button Text',
+  //         changeProp: true,
+  //         value: 'Enter text'
+  //       },
+  //       {
+  //         id: 'axis',
+  //         name: 'Axis',
+  //         type: 'select',
+  //         label: 'Axis',
+  //         changeProp: true,
+  //         value: 'row',
+  //         options: [
+  //           {
+  //             id: 'row',
+  //             name: 'Horizontal',
+  //             value: 'row'
+  //           },
+  //           {
+  //             id: 'column',
+  //             name: 'Vertical',
+  //             value: 'column'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'button-position',
+  //         name: 'buttonPosition',
+  //         label: 'Text Position',
+  //         type: 'select',
+  //         changeProp: true,
+  //         value: 'left',
+  //         options: [
+  //           {
+  //             id: 'left',
+  //             name: 'Left',
+  //             value: 'left'
+  //           },
+  //           {
+  //             id: 'right',
+  //             name: 'Right',
+  //             value: 'right'
+  //           }
+  //         ]
+  //       },
+  //       {
+  //         id: 'select-icon',
+  //         name: 'selectIcon',
+  //         label: 'Select Icon',
+  //         type: 'select-icon',
+  //         changeProp: true,
+  //         value:
+  //           'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0wIDUuMzMzMzRDMCAyLjM4NzgxIDIuMzg3ODEgMCA1LjMzMzM0IDBDOC4yNzg4NSAwIDEwLjY2NjcgMi4zODc4MSAxMC42NjY3IDUuMzMzMzRDMTAuNjY2NyA4LjI3ODg1IDguMjc4ODUgMTAuNjY2NyA1LjMzMzM0IDEwLjY2NjdDMi4zODc4MSAxMC42NjY3IDAgOC4yNzg4NSAwIDUuMzMzMzRaTTUuMzMzMzQgOS4zMzMzNEMzLjEyNDIgOS4zMzMzNCAxLjMzMzM0IDcuNTQyNDggMS4zMzMzNCA1LjMzMzM0QzEuMzMzMzQgMy4xMjQyIDMuMTI0MiAxLjMzMzM0IDUuMzMzMzQgMS4zMzMzNEM3LjU0MjQ4IDEuMzMzMzQgOS4zMzMzNCAzLjEyNDIgOS4zMzMzNCA1LjMzMzM0QzkuMzMzMzQgNy41NDI0OCA3LjU0MjQ4IDkuMzMzMzQgNS4zMzMzNCA5LjMzMzM0Wk0wIDI0VjEzLjMzMzRIMTAuNjY2N1YyNEgwWk0xLjMzMzM0IDIyLjY2NjZWMTE0LjY2NjZIOS4zMzMzNFYyMi42NjY2SDEuMzMzMzRaTTE0IDEwLjY2NjdMMTE4IDAgMTIgMTAuNjY2N0gyNFoyMS43MjAzIDkuMzMzMzRMMTE4IDIuNzE5NjRMMTE0LjI3OTcgOS4zMzMzNEgyMS43MjAzWk0xNy4zMzM0IDI0VjE5LjMzMzRIMTIuNjY2NlYxOEgxNy4zMzM0VjEzLjMzMzRIMTE4LjY2NjZWMThIMjMuMzMzNFYxOS4zMzM0SDE4LjY2NjZWMjRIMTI3LjMzMzRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4='
+  //       }
+  //     ],
+  //     styles: `
+  // @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+  // .component-button {
+  //   padding: 8px 16px;
+  //   border: 1px solid var(--border-color, #4170FF);
+  //   display: flex;
+  //   text-align: center;
+  //   justify-content: center;
+  //   align-items: center;
+  //   flex-direction: var(--flex-direction, row);
+  //   align-self: var(--button-align, flex-start);
+  //   border-radius: 6px;
+  //   background-color: var(--background-color, #4170FF);
+  //   border-color: var(--active-border-color, #4170FF);
+  //   color: var(--color, #ffffff);
+  //   cursor: pointer;
+  //   transition: background-color 0.2s;
+  //   gap: var(--gap, 10px); /* ОСНОВНОЙ GAP */
+  //   font-family: 'Montserrat', sans-serif;
+  // }
+  // .component-button:hover {
+  //   background-color: #1d4ed8;
+  // }
+  // .button-icon {
+  //   width: var(--icon-width, 20px);
+  //   height: var(--icon-height, 20px);
+  //   object-fit: contain;
+  //   display: var(--icon-display, inline-block);
+  //   order: var(--icon-order, 0);
+  // }
+  // .button-label {
+  //   margin: 0;
+  //   padding: 0;
+  //   pointer-events: none;
+  // }
+  // `,
+  //     script: `
+  //   function updateButton(model) {
+  //   console.log('updateButton called:', model.changed);
+  //   if (!model || !model.getEl()) {
+  //     console.error('No model or button element');
+  //     return;
+  //   }
+  //   const buttonEl = model.getEl();
+  //   const traits = model.getTraits();
+
+  //   try {
+  //     // === СИНХРОНИЗАЦИЯ ТЕКСТА ===
+  //     const labelEl = buttonEl.querySelector('.button-label, .label-text');
+  //     const labelTrait = traits.find(t => t.getName() === 'text');
+
+  //     if (labelEl && labelTrait) {
+  //       const finalText = labelTrait.getValue() || 'Enter text';
+  //       labelEl.textContent = finalText;
+
+  //       const labelComponent = model.findType('label-text')?.[0];
+  //       if (labelComponent) {
+  //         labelComponent.set('content', finalText);
+  //         const childTextTrait = labelComponent.getTrait('text');
+  //         if (childTextTrait) {
+  //           childTextTrait.setValue(finalText);
+  //         }
+  //       }
+  //       model.set('content', finalText);
+  //     }
+
+  //     // === СИНХРОНИЗАЦИЯ ИКОНКИ ===
+  //     const iconEl = buttonEl.querySelector('.button-icon');
+  //     const selectIconTrait = traits.find(t => t.getName() === 'selectIcon');
+
+  //     if (iconEl && selectIconTrait) {
+  //       const iconSrc = selectIconTrait.getValue();
+  //       const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K';
+
+  //       const finalIconSrc = iconSrc && typeof iconSrc === 'string' && iconSrc.startsWith('data:image')
+  //         ? iconSrc
+  //         : defaultIcon;
+
+  //       iconEl.src = finalIconSrc;
+  //       iconEl.style.setProperty('--icon-display', 'inline-block');
+
+  //       const iconComponent = model.findType('image-icon')?.[0];
+  //       if (iconComponent) {
+  //         iconComponent.addAttributes({
+  //           src: finalIconSrc,
+  //           style: iconEl.getAttribute('style') || 'display: inline-block; width: 20px; height: 20px;'
+  //         });
+
+  //         const iconStyles = iconComponent.getStyle();
+  //         const currentWidth = iconEl.style.width || iconEl.getAttribute('width') || '20px';
+  //         const currentHeight = iconEl.style.height || iconEl.getAttribute('height') || '20px';
+
+  //         iconComponent.setStyle({
+  //           ...iconStyles,
+  //           'width': currentWidth,
+  //           'height': currentHeight
+  //         });
+
+  //         iconEl.style.setProperty('--icon-width', currentWidth);
+  //         iconEl.style.setProperty('--icon-height', currentHeight);
+  //       }
+  //     }
+
+  //     // === ВАЖНО: ОБРАБОТКА GAP ===
+  //     const styles = model.getStyle() || {};
+
+  //     // Объединяем gap-x и gap-y в одно свойство gap
+  //     const gapX = styles['gap-x'] || '10px';
+  //     const gapY = styles['gap-y'] || '10px';
+
+  //     // Если axis вертикальный, меняем местами gap
+  //     const axisTrait = traits.find(t => t.getName() === 'axis');
+  //     const isColumn = axisTrait && axisTrait.getValue() === 'column';
+
+  //     if (isColumn) {
+  //       // Для вертикальной ориентации: gap = gap-y gap-x
+  //       buttonEl.style.gap = gapY + ' ' + gapX;
+  //     } else {
+  //       // Для горизонтальной ориентации: gap = gap-y gap-x
+  //       buttonEl.style.gap = gapY + ' ' + gapX;
+  //     }
+
+  //     console.log('Gap applied:', { gapX, gapY, isColumn, finalGap: buttonEl.style.gap });
+
+  //     // === ОСТАЛЬНЫЕ СТИЛИ ===
+  //     const defaultStyles = {
+  //       'border-color': '#2563eb',
+  //       'background-color': '#4170FF',
+  //       'color': '#FFFFFF',
+  //       'font-size': '16px',
+  //       'flex-direction': 'row'
+  //     };
+
+  //     Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+  //       const value = styles[prop] || fallback;
+  //       buttonEl.style.setProperty('--' + prop, value);
+  //     });
+
+  //     // === FLEX-DIRECTION из трейта axis ===
+  //     if (axisTrait) {
+  //       const direction = axisTrait.getValue() || 'row';
+  //       buttonEl.style.setProperty('--flex-direction', direction);
+  //       buttonEl.style.flexDirection = direction;
+  //     }
+
+  //     // === ПОЗИЦИЯ ИКОНКИ ===
+  //     const positionTrait = traits.find(t => t.getName() === 'buttonPosition');
+  //     if (iconEl && positionTrait) {
+  //       const position = positionTrait.getValue() || 'left';
+  //       iconEl.style.setProperty('--icon-order', position === 'left' ? '0' : '1');
+  //     }
+
+  //   } catch (e) {
+  //     console.error('Error updating button:', e);
+  //   }
+  // }
+
+  //   // Функция для принудительного сохранения текста при изменении
+  //   function saveTextToComponents(model, text) {
+  //     const labelComponent = model.findType('label-text')?.[0];
+  //     if (labelComponent) {
+  //       labelComponent.set('content', text);
+  //       // Также обновляем трейт label-text если он есть
+  //       const childTextTrait = labelComponent.getTrait('text');
+  //       if (childTextTrait) {
+  //         childTextTrait.setValue(text);
+  //       }
+  //     }
+  //     model.set('content', text);
+  //   }
+
+  //   // Инициализация при загрузке
+  //   if (model && model.getEl()) {
+  //     const selectIconTrait = model.getTrait('selectIcon');
+  //     if (selectIconTrait && !selectIconTrait.getValue()) {
+  //       selectIconTrait.setValue('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDEzLjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K');
+  //     }
+
+  //     // При загрузке синхронизируем текст из трейта в компоненты
+  //     const labelTrait = model.getTrait('text');
+  //     if (labelTrait) {
+  //       const text = labelTrait.getValue() || 'Enter text';
+  //       saveTextToComponents(model, text);
+  //     }
+
+  //     updateButton(model);
+  //   }
+
+  //   // Слушатели изменений
+  //   model.on('change:attributes change:style change:traits load', () => {
+  //     setTimeout(() => updateButton(model), 10);
+  //   });
+
+  //   // Особый слушатель для изменения текста - принудительно сохраняем
+  //   model.on('change:traits', (model, changed) => {
+  //     if (changed && changed.text) {
+  //       const labelTrait = model.getTrait('text');
+  //       if (labelTrait) {
+  //         const text = labelTrait.getValue() || 'Enter text';
+  //         saveTextToComponents(model, text);
+  //       }
+  //       setTimeout(() => updateButton(model), 10);
+  //     }
+  //   });
+  // `,
+  //     //     script: `
+  //     //   function updateButton(model) {
+  //     //     console.log('updateButton called:', model.changed);
+  //     //     if (!model || !model.getEl()) {
+  //     //       console.error('No model or button element');
+  //     //       return;
+  //     //     }
+  //     //     const buttonEl = model.getEl();
+  //     //     const traits = model.getTraits();
+
+  //     //     try {
+  //     //       // === ПРОСТАЯ СИНХРОНИЗАЦИЯ ТЕКСТА ТОЛЬКО ИЗ ТРЕЙТА BUTTON ===
+  //     //       const labelEl = buttonEl.querySelector('.button-label, .label-text');
+  //     //       const labelTrait = traits.find(t => t.getName() === 'text');
+
+  //     //       if (labelEl && labelTrait) {
+  //     //         const finalText = labelTrait.getValue() || 'Enter text';
+  //     //         labelEl.textContent = finalText;
+
+  //     //         // Обновляем content основного компонента
+  //     //         model.set('content', finalText);
+
+  //     //         console.log('Text updated from Button trait:', finalText);
+  //     //       }
+
+  //     //       // === СИНХРОНИЗАЦИЯ ИКОНКИ И ЕЕ РАЗМЕРОВ ===
+  //     //       const iconEl = buttonEl.querySelector('.button-icon');
+  //     //       const selectIconTrait = traits.find(t => t.getName() === 'selectIcon');
+
+  //     //       if (iconEl && selectIconTrait) {
+  //     //         const iconSrc = selectIconTrait.getValue();
+  //     //         const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDEzLjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K';
+
+  //     //         const finalIconSrc = iconSrc && typeof iconSrc === 'string' && iconSrc.startsWith('data:image')
+  //     //           ? iconSrc
+  //     //           : defaultIcon;
+
+  //     //         // Обновляем DOM
+  //     //         iconEl.src = finalIconSrc;
+  //     //         iconEl.style.setProperty('--icon-display', 'inline-block');
+
+  //     //         // Сохраняем размеры иконки
+  //     //         const iconComponent = model.findType('image-icon')?.[0];
+  //     //         if (iconComponent) {
+  //     //           // Обновляем атрибуты
+  //     //           iconComponent.addAttributes({
+  //     //             src: finalIconSrc,
+  //     //             style: iconEl.getAttribute('style') || 'display: inline-block; width: 20px; height: 20px;'
+  //     //           });
+
+  //     //           // Сохраняем стили размеров
+  //     //           const iconStyles = iconComponent.getStyle();
+  //     //           const currentWidth = iconEl.style.width || iconEl.getAttribute('width') || '20px';
+  //     //           const currentHeight = iconEl.style.height || iconEl.getAttribute('height') || '20px';
+
+  //     //           iconComponent.setStyle({
+  //     //             ...iconStyles,
+  //     //             'width': currentWidth,
+  //     //             'height': currentHeight
+  //     //           });
+
+  //     //           // Обновляем CSS переменные
+  //     //           iconEl.style.setProperty('--icon-width', currentWidth);
+  //     //           iconEl.style.setProperty('--icon-height', currentHeight);
+  //     //         }
+  //     //       }
+
+  //     //       // === ПОЗИЦИЯ ИКОНКИ ===
+  //     //       const positionTrait = traits.find(t => t.getName() === 'buttonPosition');
+  //     //       if (iconEl && positionTrait) {
+  //     //         const position = positionTrait.getValue() || 'left';
+  //     //         iconEl.style.setProperty('--icon-order', position === 'left' ? '0' : '1');
+  //     //       }
+
+  //     //       // === СТИЛИ КНОПКИ ===
+  //     //       const styles = model.getStyle() || {};
+
+  //     //       buttonEl.style.setProperty('--gap-x', styles['gap-x'] || '10px');
+  //     //       buttonEl.style.setProperty('--gap-y', styles['gap-y'] || '10px');
+
+  //     //       const defaultStyles = {
+  //     //         'border-color': '#2563eb',
+  //     //         'background-color': '#4170FF',
+  //     //         'color': '#FFFFFF',
+  //     //         'font-size': '16px',
+  //     //         'flex-direction': 'row'
+  //     //       };
+
+  //     //       Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+  //     //         const value = styles[prop] || fallback;
+  //     //         buttonEl.style.setProperty('--' + prop, value);
+  //     //       });
+
+  //     //       // === FLEX-DIRECTION из трейта axis ===
+  //     //       const axisTrait = traits.find(t => t.getName() === 'axis');
+  //     //       if (axisTrait) {
+  //     //         buttonEl.style.setProperty('--flex-direction', axisTrait.getValue() || 'row');
+  //     //       }
+
+  //     //     } catch (e) {
+  //     //       console.error('Error updating button:', e);
+  //     //     }
+  //     //   }
+
+  //     //   // Инициализация при загрузке
+  //     //   if (model && model.getEl()) {
+  //     //     const selectIconTrait = model.getTrait('selectIcon');
+  //     //     if (selectIconTrait && !selectIconTrait.getValue()) {
+  //     //       selectIconTrait.setValue('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDE3LjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K');
+  //     //     }
+
+  //     //     updateButton(model);
+  //     //   }
+
+  //     //   // Слушатели изменений - ТОЛЬКО для трейтов и стилей Button
+  //     //   model.on('change:attributes change:style change:traits load', () => {
+  //     //     setTimeout(() => updateButton(model), 10);
+  //     //   });
+  //     // `,
+  //     //   styles: `
+  //     //   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+  //     //   .component-button {
+  //     //     padding: 8px 16px;
+  //     //     border: 1px solid var(--border-color, #4170FF);
+  //     //     display: flex;
+  //     //     text-align: center;
+  //     //     justify-content: center;
+  //     //     align-items: center;
+  //     //     flex-direction: var(--flex-direction, row);
+  //     //     align-self: var(--button-align, flex-start);
+  //     //     border-radius: 6px;
+  //     //     background-color: var(--background-color, #4170FF);
+  //     //     border-color: var(--active-border-color, #4170FF);
+  //     //     color: var(--color, #ffffff);
+  //     //     cursor: pointer;
+  //     //     transition: background-color 0.2s;
+  //     //     gap: var(--gap, 10px);
+  //     //     font-family: 'Montserrat', sans-serif;
+  //     //   }
+  //     //   .component-button:hover {
+  //     //     background-color: #1d4ed8;
+  //     //   }
+  //     //   .button-icon {
+  //     //     width: 20px;
+  //     //     height: 20px;
+  //     //     object-fit: contain;
+  //     //     display: var(--icon-display, inline-block);
+  //     //     order: var(--icon-order, 0);
+  //     //   }
+  //     // `,
+  //     //     script: `
+  //     //   function updateButton(model) {
+  //     //     console.log('updateButton called:', model.changed);
+  //     //     if (!model || !model.getEl()) {
+  //     //       console.error('No model or button element');
+  //     //       return;
+  //     //     }
+  //     //     const buttonEl = model.getEl();
+  //     //     const traits = model.getTraits();
+
+  //     //     try {
+  //     //       // === СИНХРОНИЗАЦИЯ ТЕКСТА ===
+  //     //       const labelEl = buttonEl.querySelector('.button-label, .label-text');
+  //     //       if (labelEl) {
+  //     //         const labelTrait = traits.find(t => t.getName() === 'text');
+  //     //         if (labelTrait) {
+  //     //           const childLabel = model.findType && model.findType('label-text')?.[0];
+  //     //           const childText = childLabel?.getTrait('text')?.getValue();
+
+  //     //           const finalLabel = childText || labelTrait.getValue() || 'Enter text';
+  //     //           labelEl.textContent = finalLabel;
+
+  //     //           if (childLabel && childText !== labelTrait.getValue()) {
+  //     //             labelTrait.setValue(childText);
+  //     //           }
+  //     //           console.log('Label synced:', finalLabel);
+  //     //         }
+  //     //       }
+
+  //     //       // === СИНХРОНИЗАЦИЯ ИКОНКИ ===
+  //     //       const iconEl = buttonEl.querySelector('.button-icon');
+  //     //       const selectIconTrait = traits.find(t => t.getName() === 'selectIcon');
+
+  //     //       if (iconEl && selectIconTrait) {
+  //     //         const iconSrc = selectIconTrait.getValue();
+
+  //     //         // Определяем дефолтную иконку (берем из значения трейта по умолчанию)
+  //     //         const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDEzLjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K';
+
+  //     //         // Используем иконку из трейта или дефолтную
+  //     //         const finalIconSrc = iconSrc && typeof iconSrc === 'string' && iconSrc.startsWith('data:image')
+  //     //           ? iconSrc
+  //     //           : defaultIcon;
+
+  //     //         // Обновляем DOM
+  //     //         iconEl.src = finalIconSrc;
+  //     //         iconEl.style.setProperty('--icon-display', 'inline-block');
+
+  //     //         // ОБНОВЛЯЕМ ИСХОДНУЮ МОДЕЛЬ
+  //     //         const iconComponent = model.findType('image-icon')?.[0];
+  //     //         if (iconComponent) {
+  //     //           iconComponent.addAttributes({ src: finalIconSrc });
+  //     //         }
+
+  //     //         console.log('Icon updated:', finalIconSrc);
+  //     //       }
+
+  //     //       // === ПОЗИЦИЯ ИКОНКИ ===
+  //     //       const positionTrait = traits.find(t => t.getName() === 'buttonPosition');
+  //     //       if (iconEl && positionTrait) {
+  //     //         const position = positionTrait.getValue() || 'left';
+  //     //         iconEl.style.setProperty('--icon-order', position === 'left' ? '0' : '1');
+  //     //       }
+
+  //     //       // === СТИЛИ ===
+  //     //       const styles = model.getStyle() || {};
+
+  //     //       // Обновляем gap
+  //     //       buttonEl.style.setProperty('--gap-x', styles['gap-x'] || '10px');
+  //     //       buttonEl.style.setProperty('--gap-y', styles['gap-y'] || '10px');
+
+  //     //       // Обновляем остальные стили
+  //     //       const defaultStyles = {
+  //     //         'border-color': '#2563eb',
+  //     //         'background-color': '#4170FF',
+  //     //         'color': '#FFFFFF',
+  //     //         'font-size': '16px',
+  //     //         'flex-direction': 'row'
+  //     //       };
+
+  //     //       Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+  //     //         const value = styles[prop] || fallback;
+  //     //         buttonEl.style.setProperty('--' + prop, value);
+  //     //       });
+
+  //     //       // === FLEX-DIRECTION из трейта axis ===
+  //     //       const axisTrait = traits.find(t => t.getName() === 'axis');
+  //     //       if (axisTrait) {
+  //     //         buttonEl.style.setProperty('--flex-direction', axisTrait.getValue() || 'row');
+  //     //       }
+
+  //     //     } catch (e) {
+  //     //       console.error('Error updating button:', e);
+  //     //     }
+  //     //   }
+
+  //     //   // Инициализация при загрузке
+  //     //   if (model && model.getEl()) {
+  //     //     // Убедимся, что дефолтная иконка установлена при первом рендере
+  //     //     const selectIconTrait = model.getTrait('selectIcon');
+  //     //     if (selectIconTrait && !selectIconTrait.getValue()) {
+  //     //       selectIconTrait.setValue('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDEzLjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K');
+  //     //     }
+
+  //     //     updateButton(model);
+  //     //   }
+
+  //     //   // Слушатели изменений
+  //     //   model.on('change:attributes change:style change:traits load', () => updateButton(model));
+  //     // `,
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
+  // </svg>`
+  //   },
+
   {
     id: 'button',
     type: 'custom-button',
@@ -2906,8 +3574,9 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           tagName: 'img',
           attributes: {
             class: 'button-icon',
-            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDEzLjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K',
-            style: 'display: inline-block;'
+            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K',
+            style:
+              'display: inline-block; width: 20px; height: 20px; object-fit: contain;'
           },
           droppable: false,
           editable: true,
@@ -2921,7 +3590,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
           },
           content: 'Enter text',
           droppable: false,
-          editable: true,
+          editable: false,
           selectable: true,
           draggable: false
         }
@@ -3092,129 +3761,226 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       }
     ],
     styles: `
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-    .component-button {
-      padding: 8px 16px;
-      border: 1px solid var(--border-color, #4170FF);
-      display: flex;
-      text-align: center;
-      justify-content: center;
-      align-items: center;
-      flex-direction: var(--flex-direction, row);
-      align-self: var(--button-align, flex-start);
-      border-radius: 6px;
-      background-color: var(--background-color, #4170FF);
-      border-color: var(--active-border-color, #4170FF);
-      color: var(--color, #ffffff);
-      cursor: pointer;
-      transition: background-color 0.2s;
-      gap: var(--gap, 10px);
-      font-family: 'Montserrat', sans-serif;
-    }
-    .component-button:hover {
-      background-color: #1d4ed8;
-    }
-    .button-icon {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
-      display: var(--icon-display, inline-block);
-      order: var(--icon-order, 0);
-    }
-  `,
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+.component-button {
+  padding: 8px 16px;
+  border: 1px solid #4170FF;
+  display: flex;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 6px;
+  background-color: #4170FF;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-family: 'Montserrat', sans-serif;
+}
+.component-button:hover {
+  background-color: #1d4ed8;
+}
+.button-icon {
+  object-fit: contain;
+  display: inline-block;
+}
+.button-label {
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+`,
     script: `
-  function updateButton(model) {
-    console.log('updateButton called:', model.changed);
-    if (!model || !model.getEl()) {
-      console.error('No model or button element');
-      return;
+function updateButton(model) {
+  console.log('updateButton called:', model.changed);
+  if (!model || !model.getEl()) {
+    console.error('No model or button element');
+    return;
+  }
+  
+  const buttonEl = model.getEl();
+  const traits = model.getTraits();
+  const styles = model.getStyle() || {};
+
+  try {
+    // === СИНХРОНИЗАЦИЯ ТЕКСТА ===
+    const labelEl = buttonEl.querySelector('.button-label, .label-text');
+    const labelTrait = traits.find(t => t.getName() === 'text');
+    
+    if (labelEl && labelTrait) {
+      const finalText = labelTrait.getValue() || 'Enter text';
+      labelEl.textContent = finalText;
+      
+      const labelComponent = model.findType('label-text')?.[0];
+      if (labelComponent) {
+        labelComponent.set('content', finalText);
+        const childTextTrait = labelComponent.getTrait('text');
+        if (childTextTrait) {
+          childTextTrait.setValue(finalText);
+        }
+      }
+      model.set('content', finalText);
     }
-    const buttonEl = model.getEl();
-    const traits = model.getTraits();
 
-    try {
-      // === СИНХРОНИЗАЦИЯ ТЕКСТА (вложенный label-text) ===
-      const labelEl = buttonEl.querySelector('.button-label, .label-text');
-      if (labelEl) {
-        const labelTrait = traits.find(t => t.getName() === 'text');
-        if (labelTrait) {
-          // если у вложенного label-text есть своё значение — оно приоритетнее
-          const childLabel = model.findType && model.findType('label-text')?.[0];
-          const childText = childLabel?.getTrait('text')?.getValue();
+    // === СИНХРОНИЗАЦИЯ ИКОНКИ ===
+    const iconEl = buttonEl.querySelector('.button-icon');
+    const selectIconTrait = traits.find(t => t.getName() === 'selectIcon');
+    
+    if (iconEl && selectIconTrait) {
+      const iconSrc = selectIconTrait.getValue();
+      const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDEzLjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K';
+      
+      const finalIconSrc = iconSrc && typeof iconSrc === 'string' && iconSrc.startsWith('data:image') 
+        ? iconSrc 
+        : defaultIcon;
 
-          const finalLabel = childText || labelTrait.getValue() || 'Enter text';
-          labelEl.textContent = finalLabel;
-
-          // синхронизируем обратно
-          if (childLabel && childText !== labelTrait.getValue()) {
-            labelTrait.setValue(childText);
-          }
-
-          console.log('Label synced:', finalLabel);
-        }
+      iconEl.src = finalIconSrc;
+      
+      const iconComponent = model.findType('image-icon')?.[0];
+      if (iconComponent) {
+        iconComponent.addAttributes({ 
+          src: finalIconSrc
+        });
       }
+    }
 
-      // === СИНХРОНИЗАЦИЯ ИКОНКИ ===
-      const iconEl = buttonEl.querySelector('.button-icon');
-      const selectIconTrait = traits.find(t => t.getName() === 'selectIcon');
-      if (iconEl && selectIconTrait) {
-        const iconSrc = selectIconTrait.getValue();
-        if (iconSrc && typeof iconSrc === 'string' && iconSrc.startsWith('data:image')) {
-          iconEl.src = iconSrc;
-          iconEl.style.setProperty('--icon-display', 'inline-block');
-        } else {
-          iconEl.style.setProperty('--icon-display', 'none');
-        }
-      }
+    // === ОСНОВНЫЕ INLINE СТИЛИ ДЛЯ КНОПКИ ===
+    const buttonStyles = {
+      // Размеры
+      'width': styles['width'] || 'auto',
+      'height': styles['height'] || '44px',
+      'min-width': styles['min-width'] || '131px',
+      'min-height': styles['min-height'] || '40px',
+      
+      // Цвета
+      'border-color': styles['border-color'] || '#2563eb',
+      'background-color': styles['background-color'] || '#4170FF',
+      'color': styles['color'] || '#FFFFFF',
+      
+      // Текст
+      'font-size': styles['font-size'] || '16px',
+      
+      // Flex свойства
+      'display': 'flex',
+      'flex-direction': 'row',
+      'align-items': 'center',
+      'justify-content': 'center',
+      'text-align': 'center',
+      
+      // Отступы и границы
+      'padding': '8px 16px',
+      'border': '1px solid',
+      'border-radius': '6px',
+      
+      // Прочие
+      'cursor': 'pointer',
+      'transition': 'background-color 0.2s',
+      'font-family': "'Montserrat', sans-serif"
+    };
 
-      // === ПОЗИЦИЯ ИКОНКИ ===
-      const positionTrait = traits.find(t => t.getName() === 'buttonPosition');
-      if (iconEl && positionTrait) {
-        const position = positionTrait.getValue() || 'left';
-        iconEl.style.setProperty('--icon-order', position === 'left' ? '0' : '1');
-      }
+    // === ОБРАБОТКА GAP ===
+    const gapX = styles['gap-x'] || '10px';
+    const gapY = styles['gap-y'] || '10px';
+    const axisTrait = traits.find(t => t.getName() === 'axis');
+    const isColumn = axisTrait && axisTrait.getValue() === 'column';
+    
+    // Устанавливаем gap и flex-direction
+    buttonStyles['gap'] = isColumn ? gapY + ' ' + gapX : gapY + ' ' + gapX;
+    buttonStyles['flex-direction'] = isColumn ? 'column' : 'row';
 
-      // === СТИЛИ ===
-      const styles = model.getStyle() || {};
-      if (!styles['gap-x']) {
-        buttonEl.style.setProperty('--gap-x', '10px'); // дефолт
-      } else {
-        buttonEl.style.setProperty('--gap-x', styles['gap-x']);
-      }
-      if (!styles['gap-y']) {
-        buttonEl.style.setProperty('--gap-y', '10px'); // дефолт
-      } else {
-        buttonEl.style.setProperty('--gap-y', styles['gap-y']);
-      }
-      const defaultStyles = {
-        'border-color': '#2563eb',
-        'background-color': '#4170FF',
-        'color': '#FFFFFF',
-        'font-size': '16px',
-        'flex-direction': 'row'
+    // === ПОЗИЦИЯ ИКОНКИ ===
+    const positionTrait = traits.find(t => t.getName() === 'buttonPosition');
+    if (iconEl && positionTrait) {
+      const position = positionTrait.getValue() || 'left';
+      iconEl.style.order = position === 'left' ? '0' : '1';
+    }
+
+    // ПРИМЕНЯЕМ ВСЕ СТИЛИ К КНОПКЕ
+    Object.entries(buttonStyles).forEach(([prop, value]) => {
+      buttonEl.style[prop] = value;
+    });
+
+    // === ОБНОВЛЯЕМ СТИЛИ ИКОНКИ ===
+    if (iconEl) {
+      const iconStyles = {
+        'display': 'inline-block',
+        'width': '20px',
+        'height': '20px',
+        'object-fit': 'contain'
       };
-      Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-        const value = styles[prop] || fallback;
-        buttonEl.style.setProperty('--' + prop, value);
+      
+      Object.entries(iconStyles).forEach(([prop, value]) => {
+        iconEl.style[prop] = value;
       });
+    }
 
-      // === FLEX-DIRECTION из трейта axis ===
-      const axisTrait = traits.find(t => t.getName() === 'axis');
-      if (axisTrait) {
-        buttonEl.style.setProperty('--flex-direction', axisTrait.getValue() || 'column');
-      }
+    // === ОБНОВЛЯЕМ СТИЛИ ТЕКСТА ===
+    if (labelEl) {
+      const labelStyles = {
+        'margin': '0',
+        'padding': '0',
+        'pointer-events': 'none',
+        'font-size': styles['font-size'] || '16px',
+        'color': styles['color'] || '#FFFFFF'
+      };
+      
+      Object.entries(labelStyles).forEach(([prop, value]) => {
+        labelEl.style[prop] = value;
+      });
+    }
 
-    } catch (e) {
-      console.error('Error updating button:', e);
+    console.log('Button styles applied inline:', buttonStyles);
+
+  } catch (e) {
+    console.error('Error updating button:', e);
+  }
+}
+
+// Функция для принудительного сохранения текста при изменении
+function saveTextToComponents(model, text) {
+  const labelComponent = model.findType('label-text')?.[0];
+  if (labelComponent) {
+    labelComponent.set('content', text);
+    const childTextTrait = labelComponent.getTrait('text');
+    if (childTextTrait) {
+      childTextTrait.setValue(text);
     }
   }
+  model.set('content', text);
+}
 
-  if (model && model.getEl()) {
-    updateButton(model);
+// Инициализация при загрузке
+if (model && model.getEl()) {
+  const selectIconTrait = model.getTrait('selectIcon');
+  if (selectIconTrait && !selectIconTrait.getValue()) {
+    selectIconTrait.setValue('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDEzLjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K');
   }
+  
+  // При загрузке синхронизируем текст из трейта в компоненты
+  const labelTrait = model.getTrait('text');
+  if (labelTrait) {
+    const text = labelTrait.getValue() || 'Enter text';
+    saveTextToComponents(model, text);
+  }
+  
+  updateButton(model);
+}
 
-  // слушатели
-  model.on('change change:style change:traits load', () => updateButton(model));
+// Слушатели изменений
+model.on('change:attributes change:style change:traits load', () => {
+  setTimeout(() => updateButton(model), 10);
+});
+
+// Особый слушатель для изменения текста - принудительно сохраняем
+model.on('change:traits', (model, changed) => {
+  if (changed && changed.text) {
+    const labelTrait = model.getTrait('text');
+    if (labelTrait) {
+      const text = labelTrait.getValue() || 'Enter text';
+      saveTextToComponents(model, text);
+    }
+    setTimeout(() => updateButton(model), 10);
+  }
+});
 `,
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

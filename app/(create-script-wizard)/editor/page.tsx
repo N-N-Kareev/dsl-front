@@ -34,6 +34,7 @@ import { sanitizePath } from '@/src/helpers/basePrefix';
 import 'grapesjs/dist/css/grapes.min.css';
 import { createComponentDraft } from '@/src/requests/Components/createComponentDraft';
 import { getComponents } from '@/src/store/actions/Component/getComponents';
+import { Button } from '@mui/material';
 
 const MAIN_BORDER_COLOR = 'border-gray-700';
 
@@ -57,8 +58,6 @@ const customTemplates: any[] = [
     name: 'About Page',
     component: `
       <div class="container mx-auto p-4">
-        <h1 class="text-3xl font-bold text-white">About Us</h1>
-        <p class="text-gray-300">Learn more about our company.</p>
       </div>
     `,
     styles: `
@@ -234,7 +233,7 @@ const bodyStyleSectors = [
 ];
 
 const gjsOptions: EditorConfig = {
-  height: '100vh',
+  height: '100%',
   storageManager: true,
   undoManager: { trackSelection: true },
   selectorManager: { componentFirst: true },
@@ -351,6 +350,9 @@ export default function EditorPage() {
   const searchParams = useSearchParams();
   const [name, setName] = useState<string>(`Test GrapesJSWidget ${Date.now()}`);
   const [description, setDescription] = useState<string>('');
+  const [isTitleModalOpen, setIsTitleModalOpen] = useState(false);
+  const [tempName, setTempName] = useState(name);
+  const [tempDescription, setTempDescription] = useState(description);
   const [widgetTemplateDraftId, setWidgetTemplateDraftId] =
     useState<string>('');
   const draftStateRef = useRef({
@@ -371,6 +373,22 @@ export default function EditorPage() {
   );
   const groups = useSelector((state: State) => state.groups);
 
+  const handleOpenTitleModal = () => {
+    setTempName(name);
+    setTempDescription(description);
+    setIsTitleModalOpen(true);
+  };
+
+  const handleSaveTitleData = () => {
+    setName(tempName);
+    setDescription(tempDescription);
+    setIsTitleModalOpen(false);
+  };
+
+  const handleCloseTitleModal = () => {
+    setIsTitleModalOpen(false);
+  };
+
   const updateStyleManagerSectors = useCallback(
     (selectedComponent: Component | null) => {
       const editor = (window as any).editor as Editor;
@@ -386,7 +404,6 @@ export default function EditorPage() {
       let sectorsToAdd = [];
 
       if (selectedComponent.is('wrapper')) {
-        // Для body используем bodyStyleSectors
         sectorsToAdd = bodyStyleSectors;
       } else {
         const componentType = selectedComponent.get('type');
@@ -417,7 +434,6 @@ export default function EditorPage() {
       const createdComponents = new Set<string>();
       const pendingComponents = new Set<string>();
 
-      // Сохраняем ссылки на обработчики
       const eventHandlers = {
         componentAdd: null as any,
         componentClone: null as any,
@@ -425,16 +441,13 @@ export default function EditorPage() {
         componentUpdateType: null as any
       };
 
-      // Рекурсивная функция для создания компонентов из всех вложенных элементов
       const createComponentsRecursively = async (element: Component) => {
         const elementId = element.getId();
 
-        // Создаем сам элемент, если он подходит
         if (elementId && shouldCreateComponent(element)) {
           await createComponentFromElement(element);
         }
 
-        // Рекурсивно обрабатываем все дочерние компоненты
         const children = element.get('components');
         if (children && children.length > 0) {
           for (const child of children) {
@@ -455,7 +468,6 @@ export default function EditorPage() {
           return;
         }
 
-        // Проверяем, не создается ли уже этот компонент
         if (
           pendingComponents.has(elementId) ||
           componentCreationInProgress.current.has(elementId)
@@ -467,7 +479,6 @@ export default function EditorPage() {
           return;
         }
 
-        // Проверяем, не был ли уже создан этот компонент
         if (createdComponents.has(elementId)) {
           console.log('⏩ Component already created:', elementId);
           return;
@@ -479,7 +490,7 @@ export default function EditorPage() {
           return;
         }
 
-        // Добавляем в набор обрабатываемых компонентов
+        // Добавляем в набор обрабатываемых компонентовx
         pendingComponents.add(elementId);
         componentCreationInProgress.current.add(elementId);
 
@@ -1018,7 +1029,6 @@ export default function EditorPage() {
     console.log('🔄 Draft state ref updated:', draftStateRef.current);
   }, [widgetTemplateDraftId, isDraftReady]);
 
-  // Обновите useEffect для лучшего отслеживания состояния
   useEffect(() => {
     console.log('📦 Widget template draft state changed:', {
       draftId: widgetTemplateDraft.draftId,
@@ -1164,126 +1174,21 @@ export default function EditorPage() {
     }
 
     return `<!DOCTYPE html>
-      <html lang="en">
-      <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Widget Template</title>
-        <link rel="stylesheet" href="index.css">
-        <script src="https://cdn.jsdelivr.net/npm/wz-library@latest/dist/wz.min.js"></script>
-      </head>
-      <body>
-        ${bodyContent}
-      </body>
-      <script src="index.js"></script>
-      </html>`;
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${name}</title>
+    <link rel="stylesheet" href="index.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/wz-library@1.0.0/dist/wz.min.js"></script>
+  </head>
+  <body>
+    ${bodyContent}
+  </body>
+  <script defer src="index.js"></script>
+  </html>`;
   };
 
-  //   const getEditorCode = useCallback(() => {
-  //     const editor = (window as any).editor;
-  //     if (!editor) {
-  //       console.warn('❌ Editor not found in window');
-  //       return { html: '', css: '', js: '' };
-  //     }
-
-  //     try {
-  //       const html = editor.getHtml();
-
-  //       const normalizedHtml = normalizeHTML(html);
-
-  //       const css =
-  //         editor.getCss({
-  //           avoidProtected: true,
-  //           json: false,
-  //           clearStyles: false
-  //         }) || '';
-
-  //       const cssVariables = new Set<string>();
-  //       editor.getComponents().forEach((comp: Component) => {
-  //         collectCSSVariables(comp, cssVariables);
-  //       });
-
-  //       const variablesBlock = generateCSSVariablesBlock(cssVariables, editor);
-
-  //       const fullCss = variablesBlock + css;
-
-  //       let js = '';
-
-  //       const collectScriptsAndTraits = (
-  //         component: Component,
-  //         result: { scripts: string[]; traits: Record<string, any> }
-  //       ) => {
-  //         const componentType = component.get('type') || component.get('tagName');
-  //         const script = component.get('script');
-
-  //         if (script) {
-  //           const scriptProps = component.get('script-props') || [];
-  //           const traitData: Record<string, any> = {};
-
-  //           scriptProps.forEach((key: string) => {
-  //             const trait = component.getTrait(key);
-  //             if (trait) {
-  //               traitData[key] = trait.get('value');
-  //             }
-  //           });
-
-  //           const scriptContent = `
-  // // Script for component: ${componentType} (ID: ${component.getId()})
-  // (function() {
-  //   const props = ${JSON.stringify(traitData, null, 2)};
-  //   const componentElement = document.getElementById('${component.getId()}');
-
-  //   if (componentElement) {
-  //     try {
-  //       ${typeof script === 'function' ? script.toString() : script}
-  //     } catch (error) {
-  //       console.error('Error in component ${componentType} script:', error);
-  //     }
-  //   }
-  // })();
-  //         `.trim();
-
-  //           result.scripts.push(scriptContent);
-  //         }
-
-  //         const children = component.get('components');
-  //         if (children && children.length > 0) {
-  //           children.forEach((child: Component) => {
-  //             collectScriptsAndTraits(child, result);
-  //           });
-  //         }
-  //       };
-
-  //       const result = {
-  //         scripts: [] as string[],
-  //         traits: {} as Record<string, any>
-  //       };
-
-  //       const allComponents = editor.getComponents();
-
-  //       allComponents.forEach((comp: Component, index: number) => {
-  //         collectScriptsAndTraits(comp, result);
-  //       });
-
-  //       if (result.scripts.length > 0) {
-  //         js = `// Widget Template Scripts
-  // document.addEventListener('DOMContentLoaded', function() {
-  //   ${result.scripts.join('\n\n  ')}
-  // });
-  //       `;
-  //       } else {
-  //         js = `// No scripts found in components
-  // document.addEventListener('DOMContentLoaded', function() {
-  //   console.log('Widget Template loaded - no scripts');
-  // });
-  //       `;
-  //       }
-  //       return { html: normalizedHtml, css: fullCss, js };
-  //     } catch (error) {
-  //       console.error('❌ Error getting editor code:', error);
-  //       return { html: '', css: '', js: '' };
-  //     }
-  //   }, []);
   const getEditorCode = useCallback(() => {
     const editor = (window as any).editor;
     if (!editor) {
@@ -1314,223 +1219,312 @@ export default function EditorPage() {
       const variablesBlock = generateCSSVariablesBlock(cssVariables, editor);
       const fullCss = variablesBlock + css;
 
-      let js = '';
-
-      const collectScriptsAndTraits = (
-        component: Component,
-        result: { scripts: string[]; traits: Record<string, any> }
-      ) => {
-        const componentType = component.get('type') || component.get('tagName');
-        const script = component.get('script');
-
-        if (script) {
-          const scriptProps = component.get('script-props') || [];
-          const traitData: Record<string, any> = {};
-
-          scriptProps.forEach((key: string) => {
-            const trait = component.getTrait(key);
-            if (trait) {
-              traitData[key] = trait.get('value');
-            }
-          });
-
-          const scriptContent = `
-// Script for component: ${componentType} (ID: ${component.getId()})
-(function() {
-  const props = ${JSON.stringify(traitData, null, 2)};
-  const componentElement = document.getElementById('${component.getId()}');
-  
-  if (componentElement) {
-    try {
-      ${typeof script === 'function' ? script.toString() : script}
-    } catch (error) {
-      console.error('Error in component ${componentType} script:', error);
-    }
-  }
-})();
-        `.trim();
-
-          result.scripts.push(scriptContent);
+      // Собираем уникальные типы компонентов с канваса
+      const componentTypes = new Set<string>();
+      const componentMappings = new Map<string, string>(); // Для связи componentId с columnName
+      const collectComponentTypes = (comp: Component) => {
+        const type = comp.get('type') || comp.get('tagName') || 'default';
+        componentTypes.add(type.toLowerCase());
+        const componentId = comp.getAttributes()['data-component-id'];
+        if (componentId) {
+          // Привязываем componentId к columnName (предполагаем, что маппинг будет привязан позже)
+          componentMappings.set(componentId, componentId); // Временная заглушка
         }
-
-        const children = component.get('components');
-        if (children && children.length > 0) {
-          children.forEach((child: Component) => {
-            collectScriptsAndTraits(child, result);
-          });
-        }
+        comp.get('components')?.forEach((child: Component) => {
+          collectComponentTypes(child);
+        });
       };
-
-      const result = {
-        scripts: [] as string[],
-        traits: {} as Record<string, any>
-      };
-
-      const allComponents = editor.getComponents();
-
-      allComponents.forEach((comp: Component, index: number) => {
-        collectScriptsAndTraits(comp, result);
+      editor.getComponents().forEach((comp: Component) => {
+        collectComponentTypes(comp);
       });
 
-      // Создаем JS код с WZ интеграцией
-      if (result.scripts.length > 0) {
-        js = `// Widget Template Scripts with WZ Integration
-document.addEventListener('DOMContentLoaded', function() {
-  console.log('[widget] DOMContentLoaded, widget template running');
-
-  // ======= WZ Integration =======
-  if (typeof WZ !== 'undefined') {
-    console.log('[widget] WZ library loaded, initializing components...');
-    
-    let widgetComponents = [];
-    let allColumnsData = {}; // хранилище для всех колонок
-
-    // ======= Показ карточек =======
-    function showCards(componentName, content) {
-      console.log(\\\`[widget] showCards вызвана для компонента: \\\${componentName}\\\`);
-      console.log("[widget] Сырой content:", content);
-
-      allColumnsData[componentName] = content;
-
-      // Проверяем, есть ли все колонки для рендера
-      const requiredColumns = ["avatar", "name", "age", "id"];
-      const hasAllColumns = requiredColumns.every((col) => allColumnsData[col]);
-      if (!hasAllColumns) {
-        console.log("[widget] Ждем оставшиеся колонки для рендера");
-        return;
+      // Генерируем рендереры только для типов с канваса
+      const renderersCode = [];
+      if (
+        componentTypes.has('text') ||
+        componentTypes.has('span') ||
+        componentTypes.has('label')
+      ) {
+        renderersCode.push(`
+    text: function(componentName, data, targetElement) {
+      console.log(\`[widget] Rendering text component: \${componentName}\`, data);
+      if (data && data.length > 0 && data[0].length > 0) {
+        targetElement.textContent = data[0][0];
+      } else if (targetElement.dataset.text) {
+        targetElement.textContent = targetElement.dataset.text; // Fallback на data-text
       }
-
-      // Здесь должна быть ваша логика рендера карточек
-      console.log("[widget] Все данные получены, можно рендерить карточки");
-      console.log("[widget] Данные для рендера:", allColumnsData);
-    }
-
-    // Bind components to WZ
-    WZ.bindComponents(function (components) {
-      widgetComponents = components;
-      console.log("[widget] Компоненты подключены:", components);
-
-      for (let component of components) {
-        if (!component.selector) continue;
-        console.log(\\\`[widget] Запрос данных для компонента: \\\${component.name}\\\`);
-        WZ.getMappingData(component.name, function (data) {
-          console.log(
-            \\\`[widget] Ответ getMappingData для \\\${component.name}:\\\`,
-            data
-          );
-          showCards(component.name, data.content);
-        });
+    }`);
       }
-    });
-
-    // Add event listeners for WZ events
-    WZ.addEventListener("*", function (event) {
-      const eventData = JSON.parse(event.data);
-      if (eventData.type === "FILTER_MAPPING_DATA") {
-        const compName = eventData.componentName;
-        console.log(
-          \\\`[widget] FILTER_MAPPING_DATA получен для компонента: \\\${compName}\\\`
-        );
-        WZ.getMappingDataByFilter(
-          compName,
-          { filters: eventData.filters },
-          function (data) {
-            console.log(
-              \\\`[widget] Ответ getMappingDataByFilter для \\\${compName}:\\\`,
-              data
-            );
-            showCards(compName, data.content);
-          }
-        );
+      if (
+        componentTypes.has('image') ||
+        componentTypes.has('img') ||
+        componentTypes.has('avatar')
+      ) {
+        renderersCode.push(`
+    image: function(componentName, data, targetElement) {
+      console.log(\`[widget] Rendering image component: \${componentName}\`, data);
+      if (data && data.length > 0 && data[0].length > 0) {
+        targetElement.src = data[0][0];
+        targetElement.alt = componentName;
       }
-    });
-  } else {
-    console.warn('[widget] WZ library not found - WZ integration disabled');
+    }`);
+      }
+      if (componentTypes.has('button') || componentTypes.has('custom-button')) {
+        renderersCode.push(`
+    button: function(componentName, data, targetElement) {
+      console.log(\`[widget] Rendering button component: \${componentName}\`, data);
+      const label = targetElement.querySelector('.button-label');
+      if (label && data && data.length > 0 && data[0].length > 0) {
+        label.textContent = data[0][0];
+      } else if (label && label.dataset.text) {
+        label.textContent = label.dataset.text; // Fallback на data-text
+      }
+    }`);
+      }
+      renderersCode.push(`
+    default: function(componentName, data, targetElement) {
+      console.log(\`[widget] Default render for: \${componentName}\`, data);
+      if (data && data.length > 0 && data[0].length > 0) {
+        targetElement.textContent = data[0][0];
+      }
+    }`);
+
+      // Собираем информацию о компонентах для кастомизации
+      let customRenderers = '';
+      editor.getComponents().forEach((comp: Component) => {
+        const type = comp.get('type') || comp.get('tagName');
+        const id = comp.getId();
+        const selector = comp.get('selector') || `#${id}`;
+        const componentId = comp.getAttributes()['data-component-id'] || 'none';
+        const traits = comp.get('traits')?.map((t: any) => t.get('name')) || [];
+        customRenderers += `
+    // Component: ${type} (ID: ${id}, Selector: ${selector}, ComponentId: ${componentId}, Traits: ${JSON.stringify(traits)})`;
+      });
+
+      const js = `// Universal Widget JS with WZ Integration (Canvas-based Renderers + Mappings + Filters)
+window.addEventListener("DOMContentLoaded", function() {
+  console.log("[widget] DOMContentLoaded, universal widget running");
+
+  let widgetComponents = [];
+  let componentData = {};
+  const componentRenderers = {};
+  const componentMappings = new Map(); // componentId -> columnName
+
+  // ======= РЕНДЕРЕРЫ (ТОЛЬКО ДЛЯ КОМПОНЕНТОВ С КАНВАСА) =======
+  const renderers = {
+${renderersCode.join(',\n')}
+${customRenderers}
+  };
+
+  // ======= ОПРЕДЕЛЕНИЕ ТИПА КОМПОНЕНТА =======
+  function detectComponentType(componentName, selector) {
+    const lowerName = componentName.toLowerCase();
+    const lowerSelector = selector.toLowerCase();
+    if (lowerName.includes('image') || lowerName.includes('avatar') || lowerSelector.includes('img')) return 'image';
+    if (lowerName.includes('button') || lowerSelector.includes('btn') || lowerSelector.includes('button')) return 'button';
+    if (lowerName.includes('text') || lowerName.includes('label') || lowerSelector.includes('span')) return 'text';
+    return 'default';
   }
 
-  // Original component scripts from editor
-  ${result.scripts.join('\\n\\n  ')}
-});
-      `;
-      } else {
-        js = `// Widget Template with WZ Integration
-document.addEventListener('DOMContentLoaded', function() {
-  console.log('[widget] DOMContentLoaded, widget template running');
-
-  // ======= WZ Integration =======
-  if (typeof WZ !== 'undefined') {
-    console.log('[widget] WZ library loaded, initializing components...');
-    
-    let widgetComponents = [];
-    let allColumnsData = {}; // хранилище для всех колонок
-
-    // ======= Показ карточек =======
-    function showCards(componentName, content) {
-      console.log(\\\`[widget] showCards вызвана для компонента: \\\${componentName}\\\`);
-      console.log("[widget] Сырой content:", content);
-
-      allColumnsData[componentName] = content;
-
-      // Проверяем, есть ли все колонки для рендера
-      const requiredColumns = ["avatar", "name", "age", "id"];
-      const hasAllColumns = requiredColumns.every((col) => allColumnsData[col]);
-      if (!hasAllColumns) {
-        console.log("[widget] Ждем оставшиеся колонки для рендера");
-        return;
-      }
-
-      // Здесь должна быть ваша логика рендера карточек
-      console.log("[widget] Все данные получены, можно рендерить карточки");
-      console.log("[widget] Данные для рендера:", allColumnsData);
+  // ======= ДИНАМИЧЕСКИЙ РЕНДЕР КОМПОНЕНТА =======
+  function renderComponent(componentName, data) {
+    console.log(\`[widget] Rendering component: \${componentName}\`, data);
+    const component = widgetComponents.find(c => c.name === componentName);
+    if (!component || !component.selector) {
+      console.warn(\`[widget] Component \${componentName} not found or no selector\`);
+      return;
     }
-
-    // Bind components to WZ
-    WZ.bindComponents(function (components) {
-      widgetComponents = components;
-      console.log("[widget] Компоненты подключены:", components);
-
-      for (let component of components) {
-        if (!component.selector) continue;
-        console.log(\\\`[widget] Запрос данных для компонента: \\\${component.name}\\\`);
-        WZ.getMappingData(component.name, function (data) {
-          console.log(
-            \\\`[widget] Ответ getMappingData для \\\${component.name}:\\\`,
-            data
-          );
-          showCards(component.name, data.content);
-        });
-      }
-    });
-
-    // Add event listeners for WZ events
-    WZ.addEventListener("*", function (event) {
-      const eventData = JSON.parse(event.data);
-      if (eventData.type === "FILTER_MAPPING_DATA") {
-        const compName = eventData.componentName;
-        console.log(
-          \\\`[widget] FILTER_MAPPING_DATA получен для компонента: \\\${compName}\\\`
-        );
-        WZ.getMappingDataByFilter(
-          compName,
-          { filters: eventData.filters },
-          function (data) {
-            console.log(
-              \\\`[widget] Ответ getMappingDataByFilter для \\\${compName}:\\\`,
-              data
-            );
-            showCards(compName, data.content);
-          }
-        );
-      }
-    });
-  } else {
-    console.warn('[widget] WZ library not found - WZ integration disabled');
+    const targetElement = document.querySelector(component.selector);
+    if (!targetElement) {
+      console.warn(\`[widget] Target element not found for selector: \${component.selector}\`);
+      return;
+    }
+    const componentType = detectComponentType(componentName, component.selector);
+    const renderer = renderers[componentType] || renderers.default;
+    try {
+      renderer(componentName, data, targetElement);
+      console.log(\`[widget] Successfully rendered \${componentName} as \${componentType}\`);
+    } catch (error) {
+      console.error(\`[widget] Error rendering component \${componentName}:\`, error);
+    }
   }
 
-  console.log('Widget Template loaded - WZ integration ready');
+  // ======= ОБРАБОТКА ДАННЫХ КОМПОНЕНТА =======
+  function handleComponentData(componentName, content) {
+    console.log(\`[widget] Data received for component: \${componentName}\`, content);
+    componentData[componentName] = content;
+    renderComponent(componentName, content);
+    if (window.onComponentData) {
+      window.onComponentData(componentName, content, componentData);
+    }
+  }
+
+  // ======= ИНИЦИАЛИЗАЦИЯ WZ =======
+  if (!window.WZ) {
+    console.error("[widget] WZ.js не подключен!");
+    return;
+  }
+
+  WZ.bindComponents(function (components) {
+    widgetComponents = components;
+    console.log("[widget] Components connected:", components);
+    components.forEach(component => {
+      if (component.selector) {
+        const componentType = detectComponentType(component.name, component.selector);
+        componentRenderers[component.name] = componentType;
+        console.log(\`[widget] Component \${component.name} detected as \${componentType}\`);
+      }
+    });
+
+    // Запрашиваем маппинги для виджета
+    WZ.getWidgetMappings(result => {
+      console.log("[widget] Mappings received:", result.mappings);
+      result.mappings.forEach(mapping => {
+        const component = components.find(c => c.id === mapping.componentId);
+        if (component) {
+          componentMappings.set(mapping.componentId, mapping.columnName);
+          console.log(\`[widget] Mapping \${mapping.componentId} -> \${mapping.columnName}\`);
+          WZ.getMappingData(component.name, function (data) {
+            console.log(\`[widget] Data for \${component.name} (\${mapping.columnName}):\`, data);
+            handleComponentData(component.name, data.content);
+          });
+        }
+      });
+    });
+  });
+
+  // ======= ФИЛЬТРЫ (ДЛЯ МАППИНГОВ И BUTTON-LIKE КОМПОНЕНТОВ) =======
+  const blocks = document.querySelector(".blocks");
+  const collapseButton = document.querySelector(".collapse");
+  if (blocks) {
+    const mappings = [];
+    const componentsMap = new Map();
+    const dataMap = new Map();
+    const filtersMap = new Map();
+
+    if (collapseButton) {
+      collapseButton.addEventListener("click", () => {
+        blocks.classList.toggle("collapsed");
+        collapseButton.classList.toggle("rotated");
+      });
+    }
+
+    WZ.getWidget((widget) => {
+      const titleElement = document.querySelector(".title");
+      if (titleElement) titleElement.innerText = widget.name;
+    });
+
+    WZ.getComponents(components => {
+      components.forEach(component => {
+        componentsMap.set(component.id, component);
+      });
+
+      WZ.getWidgetMappings(result => {
+        blocks.innerHTML = '';
+        mappings.push(...result.mappings);
+
+        mappings.forEach(mapping => {
+          const subtitle = document.createElement("div");
+          subtitle.classList.add("subtitle");
+          WZ.getStorage(mapping.storageId, (storage) => {
+            subtitle.innerText = storage.name + ': ' + mapping.columnName;
+          });
+
+          const subtitleWrapper = document.createElement("div");
+          subtitleWrapper.classList.add("subtitleWrapper");
+          subtitleWrapper.appendChild(subtitle);
+
+          const buttonsWrapper = document.createElement("div");
+          buttonsWrapper.classList.add("buttonsWrapper");
+
+          const block = document.createElement("div");
+          block.classList.add("block");
+          block.appendChild(subtitleWrapper);
+          block.appendChild(buttonsWrapper);
+
+          blocks.appendChild(block);
+
+          getData(mapping.id, componentsMap.get(mapping.componentId), mapping.columnName, buttonsWrapper);
+        });
+      });
+    });
+
+    function getData(mappingId, component, columnName, buttonsWrapper) {
+      WZ.getMappingData(component.name, function(response) {
+        let dataSet = new Set(response[0].content.map((v) => v[0]));
+        dataSet.forEach((value) => dataMap.set(String(value), value));
+        buildUi(mappingId, dataSet.keys(), columnName, buttonsWrapper);
+      });
+    }
+
+    function buildUi(mappingId, data, columnName, buttonsWrapper) {
+      data.forEach((dt) => {
+        const button = document.createElement("div"); // Изменено на div для стилизации как chip
+        button.classList.add("filterButton");
+        button.textContent = String(dt);
+        buttonsWrapper.appendChild(button);
+
+        button.addEventListener("click", () => {
+          if (button.classList.contains("active")) {
+            button.classList.remove("active");
+          } else {
+            button.classList.add("active");
+          }
+          let filterValues = Array.prototype.slice.call(document.querySelectorAll(".filterButton"))
+            .filter(btn => btn.parentNode === button.parentNode && btn.classList.contains("active"))
+            .map(btn => dataMap.get(btn.innerText));
+          filtersMap.set(mappingId, {
+            "columnName": columnName,
+            "values": filterValues
+          });
+          WZ.sendFilterMappingData([...filtersMap.values()]);
+        });
+      });
+    }
+  }
+
+  // ======= ОБРАБОТКА СОБЫТИЙ WZ =======
+  WZ.addEventListener("*", function (event) {
+    let eventData;
+    try {
+      eventData = JSON.parse(event.data);
+      console.log("[widget] WZ event received:", eventData);
+    } catch (error) {
+      console.error("[widget] Failed to parse WZ event data:", error);
+      return;
+    }
+    if (eventData.type === "FILTER_MAPPING_DATA") {
+      const compName = eventData.componentName;
+      WZ.getMappingDataByFilter(compName, { filters: eventData.filters }, function (data) {
+        console.log(\`[widget] Filtered data for \${compName}:\`, data);
+        handleComponentData(compName, data.content);
+      });
+    }
+  });
+
+  // ======= API ДЛЯ КАСТОМИЗАЦИИ =======
+  window.widgetAPI = {
+    getComponentData: function() {
+      return componentData;
+    },
+    getComponent: function(componentName) {
+      return componentData[componentName];
+    },
+    rerenderComponent: function(componentName) {
+      const data = componentData[componentName];
+      if (data) {
+        renderComponent(componentName, data);
+      }
+    },
+    addRenderer: function(componentType, renderFunction) {
+      renderers[componentType] = renderFunction;
+      console.log(\`[widget] Custom renderer added for type: \${componentType}\`);
+    }
+  };
+
+  console.log("[widget] Universal WZ integration initialized");
 });
       `;
-      }
 
       console.log('✅ Generated code successfully:', {
         htmlLength: normalizedHtml.length,
@@ -1544,6 +1538,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return { html: '', css: '', js: '' };
     }
   }, []);
+
   const formatCSS = (css: string): string => {
     if (!css || css.trim() === '') return css;
 
@@ -1838,9 +1833,12 @@ document.addEventListener('DOMContentLoaded', function() {
         >
           <Topbar
             onCreateWidgetTemplate={handleCreateWidgetTemplate}
+            onOpenTitleModal={handleOpenTitleModal}
             departmentId={departmentId}
-            className='min-h-[48px]'
             isSaving={isSaving}
+            widgetName={name}
+            widgetDescription={description}
+            className='min-h-[48px]'
           />
           <div className={`flex flex-grow ${MAIN_BORDER_COLOR}`}>
             <LeftSidebar
@@ -1882,6 +1880,107 @@ document.addEventListener('DOMContentLoaded', function() {
             )}
           </AssetsProvider>
         </GjsEditor>
+        <CustomModal
+          open={isTitleModalOpen}
+          title='Edit Widget Template'
+          close={handleCloseTitleModal}
+        >
+          <div style={{ padding: '20px', minWidth: '400px' }}>
+            <div style={{ marginBottom: '16px' }}>
+              <label
+                htmlFor='widget-name'
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  fontWeight: 'bold',
+                  color: '#fff'
+                }}
+              >
+                Title *
+              </label>
+              <input
+                id='widget-name'
+                type='text'
+                value={tempName}
+                onChange={(e) => setTempName(e.target.value)}
+                placeholder='Enter widget template title'
+                style={{
+                  width: '100%',
+                  padding: '8px 12px',
+                  borderRadius: '4px',
+                  border: '1px solid #555',
+                  backgroundColor: '#333',
+                  color: '#fff',
+                  fontSize: '14px'
+                }}
+              />
+            </div>
+
+            <div style={{ marginBottom: '20px' }}>
+              <label
+                htmlFor='widget-description'
+                style={{
+                  display: 'block',
+                  marginBottom: '8px',
+                  fontWeight: 'bold',
+                  color: '#fff'
+                }}
+              >
+                Description
+              </label>
+              <textarea
+                id='widget-description'
+                value={tempDescription}
+                onChange={(e) => setTempDescription(e.target.value)}
+                placeholder='Enter widget template description'
+                rows={3}
+                style={{
+                  width: '100%',
+                  padding: '8px 12px',
+                  borderRadius: '4px',
+                  border: '1px solid #555',
+                  backgroundColor: '#333',
+                  color: '#fff',
+                  fontSize: '14px',
+                  resize: 'vertical'
+                }}
+              />
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '8px'
+              }}
+            >
+              <Button
+                onClick={handleCloseTitleModal}
+                sx={{
+                  color: '#fff',
+                  border: '1px solid #555',
+                  textTransform: 'none'
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSaveTitleData}
+                variant='contained'
+                disabled={!tempName.trim()}
+                sx={{
+                  backgroundColor: '#4170FF',
+                  textTransform: 'none',
+                  '&:hover': {
+                    backgroundColor: '#3155CC'
+                  }
+                }}
+              >
+                Save
+              </Button>
+            </div>
+          </div>
+        </CustomModal>
       </div>
     </ThemeProvider>
   );
