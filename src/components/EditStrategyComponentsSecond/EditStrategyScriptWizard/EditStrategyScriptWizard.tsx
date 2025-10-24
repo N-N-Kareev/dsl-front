@@ -65,8 +65,10 @@ const EditStrategyScriptWizard = () => {
           <Box
             sx={{
               display: "flex",
+              flexDirection: "row",
               justifyContent: "space-between",
-              alignItems: "center",
+              alignItems: "start",
+              gap: "13px",
             }}
           >
             <TypographyMontserrat600 fontSize="16px">
@@ -75,7 +77,14 @@ const EditStrategyScriptWizard = () => {
             <SmallIconButton>
               <CrossIcon />
             </SmallIconButton>
-
+          </Box>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
             <ScriptWizardInner inputs={inputs} />
           </Box>
         </Box>
