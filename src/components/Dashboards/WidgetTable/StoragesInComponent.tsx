@@ -14,11 +14,14 @@ import EyeIcon from "@/app/(create-script-wizard)/icons/EyeIcon";
 import StorageDataModal from "./StorageDataModal";
 import { createWidgetMappingActions } from "@/src/store/actions/createWidgetMappingActions";
 import { updateWidgetDraftMappingAction } from "@/src/store/actions/updateWidgetDraftMappingAction";
+import SettingsIcon from "@mui/icons-material/Settings";
 
 const StoragesInComponent = ({
   widgetDraftId,
   filterWidgetMappings,
   widgetTemplateMappingId,
+  actualMappingIdForSettings,
+  setActualMappingIdForSettings,
 }: {
   widgetDraftId: string | undefined;
   widgetTemplateMappingId: string;
@@ -36,6 +39,8 @@ const StoragesInComponent = ({
         databaseId: string;
       }[]
     | undefined;
+  actualMappingIdForSettings: string;
+  setActualMappingIdForSettings: React.Dispatch<React.SetStateAction<string>>;
 }) => {
   const searchParams = useSearchParams();
   const departmentId = searchParams.get("departmentId");
@@ -184,6 +189,7 @@ const StoragesInComponent = ({
         gap="13px"
       >
         {mappings?.map((mapping, index) => {
+          const actualMapping = filterWidgetMappings?.[index];
           const tableOptions: OptionType[] =
             currentStorageDb?.tables.map((t) => ({
               label: t.name,
@@ -243,6 +249,7 @@ const StoragesInComponent = ({
                 alignItems="center"
                 justifyContent="space-between"
                 height="164px"
+                gap="10px"
               >
                 <LightBlueIconButton
                   sx={{
@@ -269,6 +276,20 @@ const StoragesInComponent = ({
                   <CrossIcon />
                 </LightBlueIconButton>
                 <Box height="100%"></Box>
+                <LightBlueIconButton
+                  sx={{ width: "30px", height: "30px" }}
+                  onClick={() => {
+                    setActualMappingIdForSettings(
+                      filterWidgetMappings?.[index].draftId ?? "",
+                    );
+                    console.log(
+                      "actualMappingIdForSettings",
+                      actualMappingIdForSettings,
+                    );
+                  }}
+                >
+                  <SettingsIcon sx={{ color: "white" }} />
+                </LightBlueIconButton>
                 <LightBlueIconButton
                   sx={{ width: "30px", height: "30px" }}
                   onClick={() => {

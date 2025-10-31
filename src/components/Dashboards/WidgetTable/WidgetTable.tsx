@@ -44,6 +44,8 @@ const WidgetTable = ({
   const [openModal, setOpenModal] = useState("");
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [isWidgetMappingsOpen, setWidgetMappingsOpen] = useState(false);
+  const [actualMappingIdForSettings, setActualMappingIdForSettings] =
+    useState("");
 
   const { widgetTemplateMappings, widgetMappings, targetWidget } =
     useAppSelector((state) => state.dashboard);
@@ -421,104 +423,124 @@ const WidgetTable = ({
                                     widgetTemplateMapping.sourceId
                                   }
                                   filterWidgetMappings={filterWidgetMappings}
-                                />
-                              )}
-                              <Stack
-                                direction="row"
-                                alignItems="center"
-                                justifyContent="space-between"
-                                sx={{
-                                  height: 40,
-                                  width: "100%",
-                                  pl: "19px",
-                                  pr: "11px",
-                                  backgroundColor: "rgba(61, 58, 184, 0.52)",
-                                }}
-                              >
-                                <TypographyMontserrat600
-                                  sx={{ fontSize: "16px" }}
-                                >
-                                  Stylization
-                                </TypographyMontserrat600>
-                                <button
-                                  onClick={() => {
-                                    if (
-                                      widgetTemplateMapping.draftId ===
-                                      isOpenStylisation
-                                    ) {
-                                      setIsOpenStylisation("");
-                                    } else {
-                                      setIsOpenStylisation(
-                                        widgetTemplateMapping.draftId,
-                                      );
-                                    }
-                                  }}
-                                  className={classNames({
-                                    "-rotate-90":
-                                      filteredWidget.id !== isOpenStylisation,
-                                  })}
-                                >
-                                  <ShevronDownIcon
-                                    width={24}
-                                    height={24}
-                                    color="white"
-                                  />
-                                </button>
-                              </Stack>
-                              {widgetTemplateMapping.draftId ===
-                                isOpenStylisation && <WidgetTabTable />}
-                              <Stack
-                                direction="row"
-                                alignItems="center"
-                                justifyContent="space-between"
-                                sx={{
-                                  height: 40,
-                                  width: "100%",
-                                  pl: "19px",
-                                  pr: "11px",
-                                  backgroundColor: "rgba(61, 58, 184, 0.52)",
-                                }}
-                              >
-                                <TypographyMontserrat600
-                                  sx={{ fontSize: "16px" }}
-                                >
-                                  Filter
-                                </TypographyMontserrat600>
-                                <button
-                                  onClick={() => {
-                                    if (
-                                      widgetTemplateMapping.draftId ===
-                                      isOpenFilter
-                                    ) {
-                                      setIsOpenFilter("");
-                                    } else {
-                                      setIsOpenFilter(
-                                        widgetTemplateMapping.draftId,
-                                      );
-                                    }
-                                  }}
-                                  className={classNames({
-                                    "-rotate-90":
-                                      filteredWidget.id !== isOpenFilter,
-                                  })}
-                                >
-                                  <ShevronDownIcon
-                                    width={24}
-                                    height={24}
-                                    color="white"
-                                  />
-                                </button>
-                              </Stack>
-                              {widgetTemplateMapping.draftId ===
-                                isOpenFilter && (
-                                <WidgetFilterTabTable
-                                  widgetDraftId={filteredWidget.sourceId}
-                                  widgetMapping={widgetMappings}
-                                  filterWidgetMappingId={
-                                    findWidgetMapping?.draftId
+                                  actualMappingIdForSettings={
+                                    actualMappingIdForSettings
+                                  }
+                                  setActualMappingIdForSettings={
+                                    setActualMappingIdForSettings
                                   }
                                 />
                               )}
+                              {actualMappingIdForSettings &&
+                                filterWidgetMappings?.find(
+                                  (wdgt) =>
+                                    wdgt.draftId === actualMappingIdForSettings,
+                                ) && (
+                                  <>
+                                    <Stack
+                                      direction="row"
+                                      alignItems="center"
+                                      justifyContent="space-between"
+                                      sx={{
+                                        height: 40,
+                                        width: "100%",
+                                        pl: "19px",
+                                        pr: "11px",
+                                        backgroundColor:
+                                          "rgba(61, 58, 184, 0.52)",
+                                      }}
+                                    >
+                                      <TypographyMontserrat600
+                                        sx={{ fontSize: "16px" }}
+                                      >
+                                        Stylization
+                                      </TypographyMontserrat600>
+                                      <button
+                                        onClick={() => {
+                                          if (
+                                            widgetTemplateMapping.draftId ===
+                                            isOpenStylisation
+                                          ) {
+                                            setIsOpenStylisation("");
+                                          } else {
+                                            setIsOpenStylisation(
+                                              widgetTemplateMapping.draftId,
+                                            );
+                                          }
+                                        }}
+                                        className={classNames({
+                                          "-rotate-90":
+                                            filteredWidget.id !==
+                                            isOpenStylisation,
+                                        })}
+                                      >
+                                        <ShevronDownIcon
+                                          width={24}
+                                          height={24}
+                                          color="white"
+                                        />
+                                      </button>
+                                    </Stack>
+                                    {widgetTemplateMapping.draftId ===
+                                      isOpenStylisation && <WidgetTabTable />}
+                                    <Stack
+                                      direction="row"
+                                      alignItems="center"
+                                      justifyContent="space-between"
+                                      sx={{
+                                        height: 40,
+                                        width: "100%",
+                                        pl: "19px",
+                                        pr: "11px",
+                                        backgroundColor:
+                                          "rgba(61, 58, 184, 0.52)",
+                                      }}
+                                    >
+                                      <TypographyMontserrat600
+                                        sx={{ fontSize: "16px" }}
+                                      >
+                                        Filter
+                                      </TypographyMontserrat600>
+                                      <button
+                                        onClick={() => {
+                                          if (
+                                            widgetTemplateMapping.draftId ===
+                                            isOpenFilter
+                                          ) {
+                                            setIsOpenFilter("");
+                                          } else {
+                                            setIsOpenFilter(
+                                              widgetTemplateMapping.draftId,
+                                            );
+                                          }
+                                        }}
+                                        className={classNames({
+                                          "-rotate-90":
+                                            filteredWidget.id !== isOpenFilter,
+                                        })}
+                                      >
+                                        <ShevronDownIcon
+                                          width={24}
+                                          height={24}
+                                          color="white"
+                                        />
+                                      </button>
+                                    </Stack>
+                                    {widgetTemplateMapping.draftId ===
+                                      isOpenFilter && (
+                                      <WidgetFilterTabTable
+                                        widgetDraftId={filteredWidget.sourceId}
+                                        widgetMapping={widgetMappings}
+                                        // filterWidgetMappingId={
+                                        //   findWidgetMapping?.draftId
+                                        // }
+                                        actualMappingIdForSettings={
+                                          actualMappingIdForSettings
+                                        }
+                                      />
+                                    )}
+                                  </>
+                                )}
                             </>
                           )}
                           {openModal === widgetTemplateMapping.draftId && (
