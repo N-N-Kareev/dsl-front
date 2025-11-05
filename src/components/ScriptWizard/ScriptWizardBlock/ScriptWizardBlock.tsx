@@ -27,10 +27,11 @@ export default function ScriptWizardBlock() {
   return (
     <div className="flex flex-1 " style={{ maxHeight: "1800px" }}>
       <ConfigurationSectionsComponent
-        sections={scriptBlockDraft?.blockSections || null}
+        sections={scriptBlockDraft?.configurationSections || null}
         scriptBlockDraftId={scriptBlockDraft?.draftId}
         mode="SCRIPT_WIZARD"
         type="BLOCK"
+        targetSection="CONFIGURATION"
       />
     </div>
   );

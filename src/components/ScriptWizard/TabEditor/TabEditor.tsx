@@ -20,14 +20,14 @@ interface TabEditorProps {
   sectionId: string;
   scriptBlockDraftId: string;
   tabId: string;
-  type: "BLOCK" | "CONFIGURATION";
+  targetSection: "CONFIGURATION" | "BLOCK";
 }
 
 export const TabEditor: React.FC<TabEditorProps> = ({
   sectionId,
   scriptBlockDraftId,
   tabId,
-  type,
+  targetSection,
 }) => {
   const editorRef = React.useRef<Editor | null>(null);
   const elementsRef = React.useRef<TabElement[]>([]);
@@ -38,7 +38,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   );
 
   const currentType =
-    type === "BLOCK" ? "blockSections" : "configurationSections";
+    targetSection === "BLOCK" ? "blockSections" : "configurationSections";
 
   const elements: TabElement[] | [] =
     scriptBlockDraft?.[currentType]

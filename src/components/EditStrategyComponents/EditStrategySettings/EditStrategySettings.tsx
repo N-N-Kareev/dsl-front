@@ -6,36 +6,76 @@ import {
   TabMUIButton,
 } from "@/src/styles/muiButtonStyles";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import { Box } from "@mui/system";
-import React, { useState } from "react";
-import EditStrategyBlocks from "../EditStrategyBlocks/EditStrategyBlocks";
-import CustomSelect from "../../WidgetSettingsBuilder/SettingsBuilderCSSUI/CustomSelect/CustomSelect";
-import { IconButton } from "@mui/material";
+import { Box, IconButton } from "@mui/material";
+import React, { useState, useMemo } from "react";
 import DashboardIcon from "@/public/icons/Dashboard.icon";
 import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
 import { CrossIcon } from "@/public/icons/Cross.icon";
+import CustomSelect from "../../WidgetSettingsBuilder/SettingsBuilderCSSUI/CustomSelect/CustomSelect";
+import EditStrategyBlocks from "../EditStrategyBlocks/EditStrategyBlocks";
 import EditStrategyConfiguration from "../EditStrategyConfiguration/EditStrategyConfiguration";
 import { deleteScriptBlockDraftAction } from "@/src/store/actions/ScriptBlockDraft/deleteScriptBlockDraftAction";
 import { store } from "@/src/store/store";
 import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
+import EditStrategyColumns from "../../EditStrategyComponentsSecond/EditStrategyColumns/EditStrategyColumns";
+import EditStrategyScriptWizard from "../../EditStrategyComponentsSecond/EditStrategyScriptWizard/EditStrategyScriptWizard";
 
 const EditStrategySettings = ({
   scriptBlockDraftId,
 }: {
   scriptBlockDraftId: string;
 }) => {
-  const buttons = ["Blocks", "Configuration"];
+  const scriptBlockDraft = useSelector(
+    (state: State) => state.scriptBlockDraft,
+  );
 
-  const [activeButton, setActiveButton] = useState("Blocks");
+  const [activeButton, setActiveButton] = useState(() => {
+    if (scriptBlockDraft?.type === "SCRIPT_GENERATOR") {
+      return "Script Wizard";
+    }
+    return "Blocks";
+  });
+
+  React.useEffect(() => {
+    if (scriptBlockDraft?.type === "SCRIPT_GENERATOR") {
+      setActiveButton("Script Wizard");
+    } else {
+      setActiveButton("Blocks");
+    }
+  }, [scriptBlockDraft?.type]);
 
   const onRemove = async () => {
     store.dispatch(deleteScriptBlockDraftAction(scriptBlockDraftId));
   };
 
-  const scriptBlockDraft = useSelector(
-    (state: State) => state.scriptBlockDraft,
-  );
+  // Определяем какие вкладки показывать
+  const buttons = useMemo(() => {
+    if (scriptBlockDraft?.type === "SCRIPT_GENERATOR") {
+      return ["Script Wizard", "Columns"];
+    }
+    return ["Blocks", "Configuration"];
+  }, [scriptBlockDraft?.type]);
+
+  const renderActiveTab = () => {
+    if (scriptBlockDraft?.type === "SCRIPT_GENERATOR") {
+      if (activeButton === "Script Wizard")
+        return (
+          <EditStrategyScriptWizard
+            configurationSections={scriptBlockDraft?.configurationSections}
+            io={scriptBlockDraft?.io}
+          />
+        );
+      if (activeButton === "Columns")
+        return <EditStrategyColumns io={scriptBlockDraft?.io} />;
+    } else {
+      if (activeButton === "Blocks")
+        return <EditStrategyBlocks scriptBlockDraftId={scriptBlockDraftId} />;
+      if (activeButton === "Configuration")
+        return <EditStrategyConfiguration />;
+    }
+    return null;
+  };
 
   return (
     <Box
@@ -48,6 +88,7 @@ const EditStrategySettings = ({
         marginBottom: "4px",
       }}
     >
+      {/* === Вкладки === */}
       <Box
         sx={{
           display: "flex",
@@ -56,60 +97,31 @@ const EditStrategySettings = ({
           height: "34px",
         }}
       >
-        {buttons.map((button, index) => {
-          if (scriptBlockDraft?.content?.configuration) {
-            return (
-              <TabMUIButton
-                key={index}
-                selected={activeButton === button}
-                onClick={() => {
-                  setActiveButton(button);
-                }}
-                sx={{
-                  padding: "0",
-                  margin: "0",
-                  minWidth: "180px",
-                  p: "0 20px 0 20px",
-                  height: "100%",
-                  background: activeButton === button ? "#547FFF" : "black",
-                }}
-              >
-                <TypographyMontserrat500
-                  noWrap
-                  sx={{ fontSize: "14px", marginRight: "15px" }}
-                >
-                  {button}
-                </TypographyMontserrat500>
-              </TabMUIButton>
-            );
-          } else if (button === "Blocks") {
-            return (
-              <TabMUIButton
-                key={index}
-                selected={activeButton === button}
-                onClick={() => {
-                  setActiveButton(button);
-                }}
-                sx={{
-                  padding: "0",
-                  margin: "0",
-                  minWidth: "180px",
-                  p: "0 20px 0 20px",
-                  height: "100%",
-                  background: activeButton === button ? "#547FFF" : "black",
-                }}
-              >
-                <TypographyMontserrat500
-                  noWrap
-                  sx={{ fontSize: "14px", marginRight: "15px" }}
-                >
-                  {button}
-                </TypographyMontserrat500>
-              </TabMUIButton>
-            );
-          }
-        })}
+        {buttons.map((button) => (
+          <TabMUIButton
+            key={button}
+            selected={activeButton === button}
+            onClick={() => setActiveButton(button)}
+            sx={{
+              padding: "0",
+              margin: "0",
+              minWidth: "180px",
+              p: "0 20px",
+              height: "100%",
+              background: activeButton === button ? "#547FFF" : "black",
+            }}
+          >
+            <TypographyMontserrat500
+              noWrap
+              sx={{ fontSize: "14px", marginRight: "15px" }}
+            >
+              {button}
+            </TypographyMontserrat500>
+          </TabMUIButton>
+        ))}
       </Box>
+
+      {/* === Контент активной вкладки === */}
       <Box
         sx={{
           display: "flex",
@@ -120,11 +132,9 @@ const EditStrategySettings = ({
           gap: "15px",
         }}
       >
-        {activeButton === "Blocks" ? (
-          <EditStrategyBlocks scriptBlockDraftId={scriptBlockDraftId} />
-        ) : (
-          <EditStrategyConfiguration />
-        )}
+        {renderActiveTab()}
+
+        {/* === Правая панель === */}
         <Box
           sx={{
             display: "flex",
@@ -132,63 +142,71 @@ const EditStrategySettings = ({
             alignItems: "end",
           }}
         >
-          <Box
-            sx={{
-              display: "flex",
-              gap: "34px",
-            }}
-          >
+          {scriptBlockDraft?.type === "SCRIPT_GENERATOR" ? null : (
             <Box
               sx={{
                 display: "flex",
-                flexDirection: "column",
-                gap: "10px",
-                alignItems: "start",
+                gap: "34px",
               }}
             >
-              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                Choice Section
-              </TypographyMontserrat500>
-              <CustomSelect value="th" onChange={(e) => {}} items={["th"]} />
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "10px",
-                alignItems: "start",
-              }}
-            >
-              <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                Add Section
-              </TypographyMontserrat500>
-              <Box sx={{ display: "flex", gap: "6px" }}>
-                <IconButton
-                  sx={{
-                    width: "34px",
-                    height: "34px",
-                    border: "1px dashed rgba(65, 112, 255, 1)",
-                    background: "rgba(65, 112, 255, 0.2)",
-                    borderRadius: "6px",
-                  }}
-                >
-                  <DashboardIcon />
-                </IconButton>
-                <TextFieldConfCustom
-                  placeholder=""
-                  InputLabelProps={{ shrink: false, style: { height: "34px" } }}
-                  variant="outlined"
-                  inputProps={{ style: { height: "34px", padding: "0 14px" } }}
-                  onChange={(e) => {}}
-                  value=""
-                  sx={{ width: "168px", height: "34px" }}
-                />
-                <LightBlueIconButton>
-                  <CrossIcon />
-                </LightBlueIconButton>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "10px",
+                  alignItems: "start",
+                }}
+              >
+                <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                  Choice Section
+                </TypographyMontserrat500>
+                <CustomSelect value="th" onChange={() => {}} items={["th"]} />
+              </Box>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "10px",
+                  alignItems: "start",
+                }}
+              >
+                <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                  Add Section
+                </TypographyMontserrat500>
+                <Box sx={{ display: "flex", gap: "6px" }}>
+                  <IconButton
+                    sx={{
+                      width: "34px",
+                      height: "34px",
+                      border: "1px dashed rgba(65, 112, 255, 1)",
+                      background: "rgba(65, 112, 255, 0.2)",
+                      borderRadius: "6px",
+                    }}
+                  >
+                    <DashboardIcon />
+                  </IconButton>
+                  <TextFieldConfCustom
+                    placeholder=""
+                    InputLabelProps={{
+                      shrink: false,
+                      style: { height: "34px" },
+                    }}
+                    variant="outlined"
+                    inputProps={{
+                      style: { height: "34px", padding: "0 14px" },
+                    }}
+                    onChange={() => {}}
+                    value=""
+                    sx={{ width: "168px", height: "34px" }}
+                  />
+                  <LightBlueIconButton>
+                    <CrossIcon />
+                  </LightBlueIconButton>
+                </Box>
               </Box>
             </Box>
-          </Box>
+          )}
+
           <MediumMUIButton onClick={onRemove}>
             <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
               Remove

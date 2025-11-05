@@ -13,6 +13,8 @@ import { GroupData } from "@/src/store/counter/groupSlice";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ScriptDraft } from "@/src/store/counter/scriptDraft";
 import { sanitizePath } from "@/src/helpers/basePrefix";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
 
 const ScriptEditorSelect = ({
   marginRight,
@@ -58,10 +60,15 @@ const ScriptEditorSelect = ({
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [departmentId, setDepartmentId] = useState<string>("");
   const [scriptId, setScriptId] = useState<string>("");
+  const [openedOption, setOpenedOption] = useState<string | null>(null);
   const open = Boolean(anchorEl);
   const router = useRouter();
 
   const searchParams = useSearchParams();
+
+  const scriptBlockDraft = useSelector(
+    (state: State) => state.scriptBlockDraft,
+  );
 
   useEffect(() => {
     const depId = searchParams.get("departmentId");
@@ -82,8 +89,6 @@ const ScriptEditorSelect = ({
     setAnchorEl(null);
   };
 
-  const [openedOption, setOpenedOption] = useState<string | null>(null);
-
   const handleOptionClose = () => {
     setOpenedOption(null);
   };
@@ -91,6 +96,36 @@ const ScriptEditorSelect = ({
   const handleCloseInfoModal = () => {
     setOpenInfoModal(false);
   };
+
+  // Логика отображения кнопок
+  const [showFlowchartButton, setShowFlowchartButton] = useState(false);
+  const [showScriptWizardButton, setShowScriptWizardButton] = useState(false);
+  const [flowchartText, setFlowchartText] = useState("");
+  const [scriptWizardText, setScriptWizardText] = useState("");
+
+  useEffect(() => {
+    // Если блок вообще отсутствует в редаксе - показываем обе кнопки
+    if (!scriptBlockDraft || !scriptBlockDraft.type) {
+      setShowFlowchartButton(true);
+      setShowScriptWizardButton(true);
+      setFlowchartText("Create a Flowchart Block");
+      setScriptWizardText("Create Script Wizard");
+      return;
+    }
+
+    // Если блок есть - проверяем его тип
+    if (scriptBlockDraft.type === "SCRIPT_GENERATOR") {
+      // Это Script Wizard - показываем только кнопку "Open Script Wizard"
+      setShowFlowchartButton(false);
+      setShowScriptWizardButton(true);
+      setScriptWizardText("Open Script Wizard");
+    } else {
+      // Это обычный блок - показываем только "Open a Flowchart Block"
+      setShowFlowchartButton(true);
+      setShowScriptWizardButton(false);
+      setFlowchartText("Open a Flowchart Block");
+    }
+  }, [scriptBlockDraft]);
 
   return (
     <Box sx={{ marginRight: `${marginRight}` }}>
@@ -209,48 +244,43 @@ const ScriptEditorSelect = ({
           </TypographyMontserrat500>
           <InfoIcon />
         </OptionsMenuItem>
-        <OptionsMenuItem
-          onClick={() => {
-            if (scriptDraft.scriptBlockDraftId) {
-              router.push(
-                sanitizePath(
-                  `/create_a_flowchart_block?scriptDraftId=${scriptDraft.draftId}&scriptBlockDraftId=${scriptDraft.scriptBlockDraftId}&departmentId=${departmentId}`,
-                ),
+        {/* Flowchart Button */}
+        {showFlowchartButton && (
+          <OptionsMenuItem
+            onClick={() => {
+              const url = sanitizePath(
+                `/create_a_flowchart_block?scriptDraftId=${scriptDraft.draftId}&departmentId=${departmentId}`,
               );
-            } else {
-              router.push(
-                sanitizePath(
-                  `/create_a_flowchart_block?scriptDraftId=${scriptDraft.draftId}&departmentId=${departmentId}`,
-                ),
-              );
-            }
-          }}
-        >
-          <TypographyMontserrat500
-            sx={{
-              fontSize: "14px",
+              router.push(url);
             }}
           >
-            {scriptDraft.scriptBlockDraftId
-              ? "Open a Flowchart Block"
-              : "Create a Flowchart Block"}
-          </TypographyMontserrat500>
-          <InfoIcon />
-        </OptionsMenuItem>
-        <OptionsMenuItem
-          onClick={() => {
-            router.push(
-              sanitizePath(
-                `/script_wizard?scriptDraftId=${scriptDraft.draftId}&blockDraftId=${scriptDraft.scriptBlockDraftId}`,
-              ),
-            );
-          }}
-        >
-          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-            Create Script Wizard
-          </TypographyMontserrat500>
-          <InfoIcon />
-        </OptionsMenuItem>
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              {flowchartText}
+            </TypographyMontserrat500>
+            <InfoIcon />
+          </OptionsMenuItem>
+        )}
+        {/* Script Wizard Button */}
+        {showScriptWizardButton && (
+          <OptionsMenuItem
+            onClick={() => {
+              const mode =
+                scriptBlockDraft?.type === "SCRIPT_GENERATOR"
+                  ? "edit"
+                  : "create";
+              router.push(
+                sanitizePath(
+                  `/script_wizard?scriptDraftId=${scriptDraft.draftId}&block=${mode}`,
+                ),
+              );
+            }}
+          >
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              {scriptWizardText}
+            </TypographyMontserrat500>
+            <InfoIcon />
+          </OptionsMenuItem>
+        )}
       </Menu>
     </Box>
   );
