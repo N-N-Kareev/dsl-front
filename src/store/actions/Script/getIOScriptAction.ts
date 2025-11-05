@@ -9,7 +9,6 @@ export const getIOScriptAction =
   ): ThunkAction<void, RooteState, unknown, PayloadAction<IOScript>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
-      console.log("Script ID", scriptId);
       const data = await getIOScriptRequest(scriptId);
       if (data !== null) {
         dispatch(getIOScript(data));

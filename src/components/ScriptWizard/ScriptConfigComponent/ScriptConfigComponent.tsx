@@ -20,8 +20,9 @@ interface ConfigurationSectionsSidebarProps {
   sections: BlockSection[] | null;
   mode: "CENTER" | "RIGHT" | "SCRIPT_WIZARD";
   onClose?: () => void;
-  type: "BLOCK" | "CONFIGURATION";
+  type: "CONFIGURATION" | "BLOCK";
   isOpen?: boolean;
+  targetSection: "CONFIGURATION" | "BLOCK";
 }
 
 interface SectionUIState {
@@ -34,7 +35,15 @@ interface SectionUIState {
 
 export const ConfigurationSectionsComponent: React.FC<
   ConfigurationSectionsSidebarProps
-> = ({ scriptBlockDraftId, sections, mode, onClose, type, isOpen }) => {
+> = ({
+  scriptBlockDraftId,
+  sections,
+  mode,
+  onClose,
+  type,
+  isOpen,
+  targetSection,
+}) => {
   const [sectionUIStates, setSectionUIStates] = useState<
     Record<string, SectionUIState>
   >({});
@@ -67,7 +76,7 @@ export const ConfigurationSectionsComponent: React.FC<
     store.dispatch(
       createSectionDraftAction(
         scriptBlockDraftId,
-        type,
+        targetSection,
         sections?.length ? sections.length + 1 : 1,
         "",
         2,
@@ -161,7 +170,7 @@ export const ConfigurationSectionsComponent: React.FC<
               deleteSection={deleteSection}
               deleteTab={deleteTab}
               addTab={addTab}
-              type={type}
+              targetSection={targetSection}
             />
           );
         })}
