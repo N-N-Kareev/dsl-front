@@ -306,6 +306,7 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
                                       background: "rgba(255, 255, 255, 0.15)",
                                       borderRadius: "4px",
                                       height: "34px",
+                                      width: "300px",
                                     }}
                                   >
                                     <TypographyMontserrat500
@@ -399,6 +400,7 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
                     background: "rgba(255, 255, 255, 0.15)",
                     borderRadius: "4px",
                     height: "34px",
+                    width: "300px",
                   }}
                 >
                   <TypographyMontserrat500 sx={{ fontSize: "14px" }}>

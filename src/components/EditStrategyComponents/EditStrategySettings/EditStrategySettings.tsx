@@ -67,7 +67,12 @@ const EditStrategySettings = ({
           />
         );
       if (activeButton === "Columns")
-        return <EditStrategyColumns io={scriptBlockDraft?.io} />;
+        return (
+          <EditStrategyColumns
+            io={scriptBlockDraft?.io}
+            localDraftId={scriptBlockDraftId}
+          />
+        );
     } else {
       if (activeButton === "Blocks")
         return <EditStrategyBlocks scriptBlockDraftId={scriptBlockDraftId} />;
