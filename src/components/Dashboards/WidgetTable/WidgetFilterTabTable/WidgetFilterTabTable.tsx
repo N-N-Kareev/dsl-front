@@ -118,6 +118,9 @@ const WidgetFilterTabTable = ({
 
   const onFilterConjunctionType = () => {
     setFilterConjunctionType(!filterConjunctionType);
+    if (!filterConjunctionType) {
+      setFilterMapping([filterMapping[0]]);
+    }
   };
 
   const onFilterLastOnly = () => {
@@ -154,7 +157,6 @@ const WidgetFilterTabTable = ({
       const filtered = prev.filter((fm: any) => fm.id !== id);
 
       return [
-        ...filtered,
         {
           // draftId: widgetMapping?.mappings[0].draftId,
           id: id,
@@ -162,6 +164,7 @@ const WidgetFilterTabTable = ({
           compareType: compareType,
           value: value,
         },
+        ...filtered,
       ];
     });
   };
@@ -175,7 +178,6 @@ const WidgetFilterTabTable = ({
       const filtered = prev.filter((fm: any) => fm.id !== id);
 
       return [
-        ...filtered,
         {
           // draftId: widgetMapping?.mappings[0].draftId,
           id: id,
@@ -183,6 +185,7 @@ const WidgetFilterTabTable = ({
           compareType: compareType,
           value: value,
         },
+        ...filtered,
       ];
     });
   };
