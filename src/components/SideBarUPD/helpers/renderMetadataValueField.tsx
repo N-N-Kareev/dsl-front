@@ -1,20 +1,27 @@
+"use client";
+import React, { useState } from "react";
 import { ComponentType } from "../../ScriptWizard/config/componentTypes";
 
 const baseInputClass =
   "bg-[#4b4f57] text-white rounded border border-gray-600 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500";
 
-export function renderField(
-  type: ComponentType,
-  key: string,
-  value: any,
-  onChange: (v: any) => void,
-) {
+export const RenderField: React.FC<{
+  type: ComponentType;
+  keyProp: string;
+  value: any;
+  onChange: (key: string, value: any) => void;
+}> = ({ type, keyProp, value, onChange }) => {
+  const [localValue, setLocalValue] = useState(value);
+
   if (typeof value === "boolean") {
     return (
       <input
         type="checkbox"
-        checked={value}
-        onChange={(e) => onChange(e.target.checked)}
+        checked={!!localValue}
+        onChange={(e) => {
+          setLocalValue(e.target.checked);
+          onChange(keyProp, e.target.checked);
+        }}
         className="w-4 h-4 accent-blue-500"
       />
     );
@@ -24,8 +31,9 @@ export function renderField(
     return (
       <input
         type="number"
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
+        value={localValue}
+        onChange={(e) => setLocalValue(e.target.value)}
+        onBlur={() => onChange(keyProp, Number(localValue))}
         className={baseInputClass}
       />
     );
@@ -34,9 +42,13 @@ export function renderField(
   if (Array.isArray(value)) {
     return (
       <textarea
-        value={value.join(",")}
-        onChange={(e) =>
-          onChange(e.target.value.split(",").map((s) => s.trim()))
+        value={localValue.join(",")}
+        onChange={(e) => setLocalValue(e.target.value.split(","))}
+        onBlur={() =>
+          onChange(
+            keyProp,
+            localValue.map((s: string) => s.trim()),
+          )
         }
         className={`${baseInputClass} resize-none`}
       />
@@ -46,9 +58,10 @@ export function renderField(
   return (
     <input
       type="text"
-      value={value ?? ""}
-      onChange={(e) => onChange(e.target.value)}
+      value={localValue ?? ""}
+      onChange={(e) => setLocalValue(e.target.value)}
+      onBlur={() => onChange(keyProp, localValue)}
       className={baseInputClass}
     />
   );
-}
+};

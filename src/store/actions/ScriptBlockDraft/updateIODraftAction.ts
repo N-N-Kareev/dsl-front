@@ -13,6 +13,7 @@ export const updateIODraftAction =
     index: number,
     color: string,
     label: string,
+    icon?: string,
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptBlockDraft>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
@@ -22,6 +23,7 @@ export const updateIODraftAction =
         index,
         color,
         label,
+        icon,
       );
       if (data !== null) {
         dispatch(updateIODraft(data));

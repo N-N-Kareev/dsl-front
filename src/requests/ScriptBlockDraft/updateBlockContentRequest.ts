@@ -10,6 +10,7 @@ export const updateBlockContentRequest = async (
   type: string,
   showConfig: boolean,
   showScript: boolean,
+  icon?: string,
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem("accessToken");
@@ -31,7 +32,7 @@ export const updateBlockContentRequest = async (
           body: JSON.stringify(
             type === "INPUT"
               ? {
-                  icon: "test",
+                  icon: icon,
                   title: title,
                   subTitle: subTitle,
                   description: text,

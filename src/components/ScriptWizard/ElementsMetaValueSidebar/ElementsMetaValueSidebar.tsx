@@ -5,8 +5,8 @@ import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import { store } from "@/src/store/store";
 import { updateElementTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateElementTabDraftAction";
-import { renderField } from "../../SideBarUPD/helpers/renderMetadataValueField";
 import { TypographyMontserrat400 } from "@/src/styles/muiStyledGlobal";
+import { RenderField } from "../../SideBarUPD/helpers/renderMetadataValueField";
 
 export function ElementsMetaValueSidebar() {
   const selectedElementId = useSelector(
@@ -19,9 +19,11 @@ export function ElementsMetaValueSidebar() {
 
   if (!selectedElementId || !scriptBlockDraft) return null;
 
-  const element = scriptBlockDraft.blockSections
+  const element = scriptBlockDraft.configurationSections
     .flatMap((s) => s.tabs.flatMap((t) => t.elements))
     .find((el) => el.draftId === selectedElementId);
+
+  console.log("Element for sidebar: ", element);
 
   if (!element) return null;
 
@@ -81,9 +83,12 @@ export function ElementsMetaValueSidebar() {
           <TypographyMontserrat400 fontSize="14px">
             {key}
           </TypographyMontserrat400>
-          {renderField(element.type, key, val, (newVal) =>
-            handleChangeMetadata(key, newVal),
-          )}
+          <RenderField
+            type={element.type}
+            keyProp={key}
+            value={val}
+            onChange={handleChangeMetadata}
+          />
         </div>
       ))}
 
@@ -97,9 +102,12 @@ export function ElementsMetaValueSidebar() {
           <TypographyMontserrat400 fontSize="14px">
             {key}
           </TypographyMontserrat400>
-          {renderField(element.type, key, val, (newVal) =>
-            handleChangeValue(key, newVal),
-          )}
+          <RenderField
+            type={element.type}
+            keyProp={key}
+            value={val}
+            onChange={handleChangeValue}
+          />
         </div>
       ))}
     </div>

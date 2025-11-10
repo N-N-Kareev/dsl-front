@@ -39,7 +39,14 @@ export interface MetadataMap {
   CIRCLE_IMAGE: {};
   TEXT: { color: string };
   PHONE: {};
-  BUTTON: {};
+  BUTTON: {
+    items: {
+      id: string;
+      // image: string;
+      name: string;
+      color: string;
+    }[];
+  };
   TOGGLE: { text: string; color: string };
   ICON: {};
   LINK: {

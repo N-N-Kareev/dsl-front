@@ -5,6 +5,7 @@ import { Box, IconButton, TextField, Select, MenuItem } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import { GridIcon } from "@/public/icons/Grid.icon";
+import { IconPickerModal } from "../../IconPickerModal/IconPickerModal";
 
 interface IOFieldProps {
   id: string;
@@ -12,11 +13,13 @@ interface IOFieldProps {
   color: string;
   isLast: boolean;
   index: number;
+  icon?: string;
   onColorChange: (
     id: string,
     index: number,
     color: string,
     label: string,
+    icon?: string,
   ) => void;
   onRemove: (id: string) => void;
   onAdd: () => void;
@@ -25,6 +28,7 @@ interface IOFieldProps {
     index: number,
     color: string,
     newLabel: string,
+    icon?: string,
   ) => void;
 }
 
@@ -50,12 +54,14 @@ export const IOField: React.FC<IOFieldProps> = ({
   color,
   isLast,
   index,
+  icon,
   onColorChange,
   onRemove,
   onAdd,
   onLabelChange,
 }) => {
   const [localLabel, setLocalLabel] = React.useState(label);
+  const [isOpenModal, setIsOpenModal] = React.useState(false);
 
   React.useEffect(() => {
     setLocalLabel(label);
@@ -65,6 +71,7 @@ export const IOField: React.FC<IOFieldProps> = ({
     <Box display="flex" alignItems="center" gap={1} mb={1}>
       <IconButton
         size="small"
+        onClick={() => setIsOpenModal(true)}
         sx={{
           bgcolor: "#4170FF33",
           color: "#fff",
@@ -74,14 +81,30 @@ export const IOField: React.FC<IOFieldProps> = ({
           padding: 0,
         }}
       >
-        <GridIcon fontSize="small" />
+        {icon ? (
+          (() => {
+            try {
+              const IconComponent =
+                require("@/src/helpers/getIconsHelper").getIconById(icon);
+              return IconComponent ? (
+                <IconComponent />
+              ) : (
+                <GridIcon fontSize="small" />
+              );
+            } catch {
+              return <GridIcon fontSize="small" />;
+            }
+          })()
+        ) : (
+          <GridIcon fontSize="small" />
+        )}
       </IconButton>
       <TextField
         size="small"
         value={localLabel}
         variant="outlined"
         onChange={(e) => setLocalLabel(e.target.value)}
-        onBlur={(e) => onLabelChange(id, index, color, e.target.value)}
+        onBlur={(e) => onLabelChange(id, index, color, e.target.value, icon)}
         sx={{
           flex: 1,
           bgcolor: "#FFFFFF1A",
@@ -103,7 +126,7 @@ export const IOField: React.FC<IOFieldProps> = ({
       />
       <Select
         value={color}
-        onChange={(e) => onColorChange(id, index, e.target.value, label)}
+        onChange={(e) => onColorChange(id, index, e.target.value, label, icon)}
         size="small"
         sx={{
           width: 32,
@@ -188,6 +211,15 @@ export const IOField: React.FC<IOFieldProps> = ({
           <AddIcon fontSize="small" />
         </IconButton>
       )}
+      <IconPickerModal
+        open={isOpenModal}
+        selectedId={icon || ""}
+        onClose={() => setIsOpenModal(false)}
+        onSelect={(iconId) => {
+          onLabelChange(id, index, color, localLabel, iconId);
+          setIsOpenModal(false);
+        }}
+      />
     </Box>
   );
 };

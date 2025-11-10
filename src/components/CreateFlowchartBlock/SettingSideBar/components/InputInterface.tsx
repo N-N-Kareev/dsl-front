@@ -13,10 +13,7 @@ import {
 import { Box, Stack } from "@mui/system";
 import React, { ChangeEvent } from "react";
 import { IOField } from "../IOField/IOField";
-import {
-  InputOrOutput,
-  ScriptBlockDraft,
-} from "@/src/store/counter/scriptBlockDraftSlice";
+import { InputOrOutput } from "@/src/store/counter/scriptBlockDraftSlice";
 
 const InputInterface = ({
   title,
@@ -58,6 +55,7 @@ const InputInterface = ({
     index: number,
     color: string,
     newLabel: string,
+    icon?: string,
   ) => void;
   outputs: InputOrOutput[];
   showScript: boolean;
@@ -157,6 +155,7 @@ const InputInterface = ({
             label={input.label}
             color={input.color}
             index={input.index}
+            icon={input.icon}
             isLast={index === inputs.length - 1}
             onColorChange={(id, index, color, label) =>
               handleColorChange(id, index, color, label)
@@ -196,6 +195,7 @@ const InputInterface = ({
             label={output.label}
             color={output.color}
             index={output.index}
+            icon={output.icon}
             isLast={index === outputs.length - 1}
             onColorChange={(id, index, color, label) =>
               handleColorChange(id, index, color, label)

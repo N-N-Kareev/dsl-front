@@ -17,6 +17,8 @@ export default function ScriptWizardView() {
     (state: State) => state.selectedElement.elementId,
   );
 
+  console.log("Selected: ", selectedElementId);
+
   return (
     <DndProvider backend={HTML5Backend}>
       <div className="flex flex-row h-full shrink overflow-auto">

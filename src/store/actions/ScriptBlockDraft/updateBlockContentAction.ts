@@ -15,6 +15,7 @@ export const updateBlockContentAction =
     type: string,
     showConfig: boolean,
     showScript: boolean,
+    icon?: string,
   ): ThunkAction<void, RooteState, unknown, PayloadAction<ScriptBlockDraft>> =>
   async (dispatch): Promise<void | unknown> => {
     try {
@@ -26,6 +27,7 @@ export const updateBlockContentAction =
         type,
         showConfig,
         showScript,
+        icon,
       );
       if (data !== null) {
         dispatch(updateBlockContentDraft(data));

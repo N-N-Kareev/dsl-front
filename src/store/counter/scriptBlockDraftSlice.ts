@@ -9,6 +9,7 @@ export interface InputOrOutput {
   type: "INPUT" | "OUTPUT";
   color: string;
   label: string;
+  icon?: string;
 }
 
 export interface TabElement {
@@ -49,6 +50,7 @@ interface Content {
   text: string;
   script: boolean;
   configuration: boolean;
+  icon?: string;
 }
 
 export interface ScriptBlockDraft {
