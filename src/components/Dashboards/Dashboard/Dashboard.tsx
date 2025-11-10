@@ -233,13 +233,25 @@ export const Dashboard = ({
       }
     }
   }, [dashboardId, dashboard, tempDashboard, viewDashboardId]);
-
   return (
     <div className="relative h-full bg-black bg-opacity-50">
       <div
         className="absolute left-0 top-0 w-full h-full"
         ref={gridWrapperRef}
         onClick={onExtendedToolbar}
+        style={{
+          maxWidth: "100%",
+          maxHeight: "100%",
+          width:
+            tempDashboard?.modalWidth && !isFullscreenMode
+              ? `${tempDashboard?.modalWidth}px`
+              : "100%",
+          height:
+            tempDashboard?.modalHeight && !isFullscreenMode
+              ? `${tempDashboard?.modalHeight}px`
+              : "100%",
+          borderRadius: "16px",
+        }}
       >
         {isLoaded ? (
           <MemoGrid

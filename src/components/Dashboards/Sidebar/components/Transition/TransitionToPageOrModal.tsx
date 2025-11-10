@@ -52,15 +52,13 @@ const TransitionToPageOrModal = ({
     dispatch(appActions.closeToolbarSettings());
   };
 
-  const openTransitionToPage = (component: WidgetDraftComponent) => {
+  const openTransitionToPage = () => {
     dispatch(appActions.openTransitionToPageOrModal(false));
-    setActiveComponent(component);
     setIsTransition("OPEN_DASHBOARD");
     dispatch(appActions.openTransitionToPage(true));
   };
-  const openTransitionToModal = (component: WidgetDraftComponent) => {
+  const openTransitionToModal = () => {
     dispatch(appActions.openTransitionToPageOrModal(false));
-    setActiveComponent(component);
     setIsTransition("POPUP_WIDGET");
     dispatch(appActions.openTransitionToModal(true));
   };
@@ -98,6 +96,8 @@ const TransitionToPageOrModal = ({
                 onClick={(event) => {
                   setAnchorEl(event.currentTarget);
                   setOpenModal(true);
+                  setActiveComponent(component);
+                  console.log("setActiveComponent", component);
                 }}
               >
                 <TypographyMontserrat500
@@ -138,16 +138,12 @@ const TransitionToPageOrModal = ({
                   gap: "10px",
                 }}
               >
-                <BigLightBlueButton
-                  onClick={() => openTransitionToPage(component)}
-                >
+                <BigLightBlueButton onClick={() => openTransitionToPage()}>
                   <TypographyMontserrat500 fontSize="16px">
                     Add Page
                   </TypographyMontserrat500>
                 </BigLightBlueButton>
-                <BigLightBlueButton
-                  onClick={() => openTransitionToModal(component)}
-                >
+                <BigLightBlueButton onClick={() => openTransitionToModal()}>
                   <TypographyMontserrat500 fontSize="16px">
                     Add Modal
                   </TypographyMontserrat500>
