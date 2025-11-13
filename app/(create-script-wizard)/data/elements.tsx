@@ -2920,6 +2920,439 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     }
   },
 
+  // {
+  //   id: 'column',
+  //   type: 'column',
+  //   label: 'Column',
+  //   category: 'Main',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'mui-column-wrapper',
+  //       'data-component-id': 'column'
+  //     },
+  //     components: [
+  //       {
+  //         type: 'row-column',
+  //         tagName: 'div',
+  //         attributes: {
+  //           class: 'mui-row-column',
+  //           'data-column-id': 'column-1'
+  //         },
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true,
+  //         resizable: {
+  //           cr: true,
+  //           bc: true,
+  //           minDim: 50,
+  //           maxDim: 2000,
+  //           updateTarget: (
+  //             el: HTMLElement,
+  //             rect: any,
+  //             component: Component
+  //           ) => {
+  //             el.style.height = `${rect.h}px`;
+  //             el.style.width = `${rect.w}px`;
+  //           }
+  //         }
+  //       },
+  //       {
+  //         type: 'row-column',
+  //         tagName: 'div',
+  //         attributes: {
+  //           class: 'mui-row-column',
+  //           'data-column-id': 'column-2'
+  //         },
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true,
+  //         resizable: {
+  //           cr: true,
+  //           bc: true,
+  //           minDim: 50,
+  //           maxDim: 2000,
+  //           updateTarget: (
+  //             el: HTMLElement,
+  //             rect: any,
+  //             component: Component
+  //           ) => {
+  //             el.style.height = `${rect.h}px`;
+  //             el.style.width = `${rect.w}px`;
+  //           }
+  //         }
+  //       },
+  //       {
+  //         type: 'row-column',
+  //         tagName: 'div',
+  //         attributes: {
+  //           class: 'mui-row-column',
+  //           'data-column-id': 'column-3'
+  //         },
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true,
+  //         resizable: {
+  //           cr: true,
+  //           bc: true,
+  //           minDim: 50,
+  //           maxDim: 2000,
+  //           updateTarget: (
+  //             el: HTMLElement,
+  //             rect: any,
+  //             component: Component
+  //           ) => {
+  //             el.style.height = `${rect.h}px`;
+  //             el.style.width = `${rect.w}px`;
+  //           }
+  //         }
+  //       },
+  //       {
+  //         type: 'row-column',
+  //         tagName: 'div',
+  //         attributes: {
+  //           class: 'mui-row-column',
+  //           'data-column-id': 'column-4'
+  //         },
+  //         draggable: true,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true,
+  //         resizable: {
+  //           cr: true,
+  //           bc: true,
+  //           minDim: 50,
+  //           maxDim: 2000,
+  //           updateTarget: (
+  //             el: HTMLElement,
+  //             rect: any,
+  //             component: Component
+  //           ) => {
+  //             el.style.height = `${rect.h}px`;
+  //             el.style.width = `${rect.w}px`;
+  //           }
+  //         }
+  //       }
+  //     ],
+  //     droppable: true,
+  //     editable: true,
+  //     selectable: true,
+  //     draggable: '.container-wrapper, div',
+  //     resizable: {
+  //       cr: true,
+  //       bc: true,
+  //       minDim: 50,
+  //       maxDim: 2000,
+  //       updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+  //         el.style.height = `${rect.h}px`;
+  //         el.style.width = `${rect.w}px`;
+  //       }
+  //     }
+  //   },
+  //   block: true,
+  //   icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //     <path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  //     <path d="M18.9 1L3.1 1C1.6 1 1 1.64 1 3.23L1 7.27C1 8.86 1.6 9.5 3.1 9.5L18.9 9.5C20.4 9.5 21 8.86 21 7.27V3.23C21 1.64 20.4 1 18.9 1Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  //   </svg>`,
+  //   traits: [
+  //     {
+  //       id: 'columns',
+  //       name: 'columns',
+  //       type: 'number',
+  //       label: 'Number of Rows',
+  //       min: 1,
+  //       max: 12,
+  //       value: 4,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'spacing',
+  //       name: 'spacing',
+  //       type: 'number',
+  //       label: 'Gap',
+  //       min: 0,
+  //       max: 32,
+  //       value: 16,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'scrollable',
+  //       name: 'scrollable',
+  //       type: 'switch',
+  //       label: 'Scrollable',
+  //       value: false,
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'minMax',
+  //       name: 'minMax',
+  //       type: 'select',
+  //       label: 'Size',
+  //       options: [
+  //         { id: 'min', name: 'min', value: 'min' },
+  //         { id: 'max', name: 'max', value: 'max' }
+  //       ],
+  //       value: 'min',
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'main-axis-alignment',
+  //       name: 'main-axis-alignment',
+  //       type: 'select',
+  //       label: 'Main Axis Alignment',
+  //       options: [
+  //         {
+  //           value: 'flex-start',
+  //           label: 'Start',
+  //           icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //             <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
+  //           </svg>`,
+  //           id: '',
+  //           name: ''
+  //         },
+  //         {
+  //           value: 'center',
+  //           label: 'Center',
+  //           icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //             <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
+  //           </svg>`,
+  //           id: '',
+  //           name: ''
+  //         },
+  //         {
+  //           value: 'flex-end',
+  //           label: 'End',
+  //           icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //             <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
+  //           </svg>`,
+  //           id: '',
+  //           name: ''
+  //         },
+  //         {
+  //           value: 'space-between',
+  //           label: 'Space Between',
+  //           icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //             <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
+  //           </svg>`,
+  //           id: '',
+  //           name: ''
+  //         },
+  //         {
+  //           value: 'space-around',
+  //           label: 'Space Around',
+  //           icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //             <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
+  //           </svg>`,
+  //           id: '',
+  //           name: ''
+  //         }
+  //       ],
+  //       value: 'flex-start',
+  //       changeProp: true
+  //     },
+  //     {
+  //       id: 'cross-axis-alignment',
+  //       name: 'cross-axis-alignment',
+  //       type: 'select',
+  //       label: 'Cross Axis Alignment',
+  //       options: [
+  //         {
+  //           value: 'flex-start',
+  //           label: 'Start',
+  //           icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //             <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+  //             <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+  //             <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
+  //           </svg>`,
+  //           id: '',
+  //           name: ''
+  //         },
+  //         {
+  //           value: 'center',
+  //           label: 'Center',
+  //           icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //             <path d="M20 19H0L0 17H20V19Z" fill="white"/>
+  //             <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
+  //             <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
+  //           </svg>`,
+  //           id: '',
+  //           name: ''
+  //         },
+  //         {
+  //           value: 'flex-end',
+  //           label: 'End',
+  //           icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //             <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+  //             <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+  //             <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
+  //           </svg>`,
+  //           id: '',
+  //           name: ''
+  //         },
+  //         {
+  //           value: 'stretch',
+  //           label: 'Stretch',
+  //           icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //             <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+  //             <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+  //             <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
+  //           </svg>`,
+  //           id: '',
+  //           name: ''
+  //         }
+  //       ],
+  //       value: 'stretch',
+  //       changeProp: true
+  //     }
+  //   ],
+  //   styles: `
+  //     .mui-column-wrapper {
+  //       display: flex;
+  //       flex-direction: column;
+  //       flex-wrap: nowrap;
+  //       gap: var(--spacing, 16px);
+  //       padding: 16px;
+  //       background-color: #3D3AB84D;
+  //       border: 2px solid #3D3AB8;
+  //       border-radius: 8px;
+  //       height: var(--column-height, 620px);
+  //       width: fit-content;
+  //       box-sizing: border-box;
+  //       font-family: 'Roboto', sans-serif;
+  //       overflow-y: var(--scrollable, hidden);
+  //       justify-content: var(--main-axis-alignment, flex-start);
+  //       align-items: var(--cross-axis-alignment, stretch);
+  //       position: relative;
+  //       -webkit-overflow-scrolling: touch;
+  //       scrollbar-width: none;
+  //       -ms-overflow-style: none;
+  //     }
+  //     .mui-column-wrapper::-webkit-scrollbar {
+  //       display: none;
+  //     }
+  //     .mui-row-column {
+  //       background-color: #3D3AB84D;
+  //       border: 2px solid #3D3AB8;
+  //       color: #ffffff;
+  //       padding: 16px;
+  //       border-radius: 4px;
+  //       box-sizing: border-box;
+  //       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //       transition: transform 0.2s, box-shadow 0.2s;
+  //       flex: 0 0 auto;
+  //       width: var(--cell-size, 135px);
+  //       height: var(--cell-size, 135px);
+  //       min-width: var(--cell-size, 135px);
+  //       min-height: var(--cell-size, 135px);
+  //       aspect-ratio: 1/1 !important;
+  //       display: flex;
+  //       align-items: center;
+  //       justify-content: center;
+  //       z-index: 1;
+  //     }
+  //     .mui-row-column:hover {
+  //       transform: translateY(-2px);
+  //       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  //     }
+  //     @media (max-width: 600px) {
+  //       .mui-column-wrapper {
+  //         gap: calc(var(--spacing, 16px) / 2);
+  //         height: auto;
+  //       }
+  //       .mui-row-column {
+  //         width: var(--cell-size, 135px);
+  //         height: var(--cell-size, 135px);
+  //         min-width: var(--cell-size, 135px);
+  //         min-height: var(--cell-size, 135px);
+  //       }
+  //     }
+  //   `,
+  //   script: `
+  //     let columnCounter = 4;
+  //     function updateColumn(model, editor) {
+  //       console.log('updateColumn called:', model.changed);
+  //       const wrapper = model.getEl();
+  //       if (!wrapper) {
+  //         console.error('Wrapper element not found');
+  //         return;
+  //       }
+  //       const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10) || 4;
+  //       const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10) || 16;
+  //       const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+  //       const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+  //       const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+  //       const minMax = model.getTrait('minMax')?.getValue() || 'min';
+  //       const cellSize = minMax === 'min' ? 135 : 270;
+  //       const fixedColumns = 4;
+  //       const columnHeight = (fixedColumns * cellSize) + ((fixedColumns - 1) * spacing) + (2 * 16);
+  //       console.log('Column config:', { columns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment, minMax, columnHeight });
+  //       wrapper.style.gap = \`\${spacing}px\`;
+  //       wrapper.style.overflowY = scrollable;
+  //       wrapper.style.setProperty('--cell-size', \`\${cellSize}px\`);
+  //       wrapper.style.setProperty('--column-height', \`\${columnHeight}px\`);
+  //       wrapper.style.justifyContent = mainAxisAlignment;
+  //       wrapper.style.alignItems = crossAxisAlignment;
+  //       wrapper.style.width = 'fit-content';
+  //       wrapper.style.maxWidth = 'fit-content';
+  //       wrapper.style.minWidth = \`\${cellSize + 32}px\`;
+  //       wrapper.style.minHeight = 'fit-content';
+  //       const columnElements = model.find('.mui-row-column');
+  //       columnElements.forEach(col => {
+  //         const el = col.getEl();
+  //         if (el) {
+  //           el.style.width = \`\${cellSize}px\`;
+  //           el.style.height = \`\${cellSize}px\`;
+  //           el.style.minWidth = \`\${cellSize}px\`;
+  //           el.style.minHeight = \`\${cellSize}px\`;
+  //           el.style.aspectRatio = '1/1';
+  //         }
+  //       });
+  //       const currentColumns = columnElements.length;
+  //       console.log('Current columns:', currentColumns);
+  //       if (columns > currentColumns) {
+  //         const maxColumns = scrollable ? columns : Math.min(columns, fixedColumns);
+  //         for (let i = currentColumns; i < maxColumns; i++) {
+  //           columnCounter++;
+  //           model.append({
+  //             type: 'row-column',
+  //             tagName: 'div',
+  //             attributes: {
+  //               class: 'mui-row-column',
+  //               'data-column-id': \`column-\${columnCounter}\`,
+  //               style: \`width: \${cellSize}px; height: \${cellSize}px; min-width: \${cellSize}px; min-height: \${cellSize}px; aspect-ratio: 1/1;\`
+  //             },
+  //             draggable: true,
+  //             droppable: true,
+  //             editable: true,
+  //             selectable: true,
+  //           });
+  //           console.log('Added column:', columnCounter);
+  //         }
+  //         if (!scrollable && columns > fixedColumns) {
+  //           console.log('Limiting columns to 4 as scrollable is false');
+  //           model.getTrait('columns').setValue(fixedColumns);
+  //         }
+  //       } else if (columns < currentColumns) {
+  //         const columnsToRemove = model.find('.mui-row-column').slice(columns);
+  //         columnsToRemove.forEach(col => col.remove());
+  //         console.log('Removed columns:', currentColumns - columns);
+  //       }
+  //     }
+  //     if (model && model.getEl()) {
+  //       updateColumn(model, editor);
+  //     }
+  //     model.on('change:columns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment change:minMax', () => {
+  //       updateColumn(model, editor);
+  //     });
+  //   `,
+  //   styleConfig: {
+  //     sectors: []
+  //   }
+  // },
+
   {
     id: 'column',
     type: 'column',
@@ -2948,13 +3381,47 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             bc: true,
             minDim: 50,
             maxDim: 2000,
-            updateTarget: (
-              el: HTMLElement,
-              rect: any,
-              component: Component
-            ) => {
-              el.style.height = `${rect.h}px`;
-              el.style.width = `${rect.w}px`;
+            updateTarget: (el, rect) => {
+              const width = rect.width || rect.w;
+              const height = rect.height || rect.h;
+              const size = Math.max(width, height);
+              const clampedSize = Math.max(50, Math.min(2000, size));
+
+              console.log('Resizing row-column to:', clampedSize + 'px');
+
+              // Применяем стили к DOM
+              el.style.width = clampedSize + 'px';
+              el.style.height = clampedSize + 'px';
+              el.style.minWidth = clampedSize + 'px';
+              el.style.minHeight = clampedSize + 'px';
+              el.style.aspectRatio = '1/1';
+
+              // Получаем компонент через редактор
+              const editor = (window as any).editor;
+              if (editor) {
+                const component = editor.getSelected();
+                if (component && component.getEl() === el) {
+                  // Сохраняем стили в модель GrapesJS
+                  const styles = {
+                    width: clampedSize + 'px',
+                    height: clampedSize + 'px',
+                    'min-width': clampedSize + 'px',
+                    'min-height': clampedSize + 'px',
+                    'aspect-ratio': '1/1'
+                  };
+
+                  component.setStyle(styles);
+                  component.trigger('change:style');
+
+                  // Сохраняем размер в пользовательских атрибутах
+                  component.addAttributes({
+                    'data-custom-width': clampedSize + 'px',
+                    'data-custom-height': clampedSize + 'px'
+                  });
+
+                  console.log('Styles saved to model:', styles);
+                }
+              }
             }
           }
         },
@@ -2974,13 +3441,47 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             bc: true,
             minDim: 50,
             maxDim: 2000,
-            updateTarget: (
-              el: HTMLElement,
-              rect: any,
-              component: Component
-            ) => {
-              el.style.height = `${rect.h}px`;
-              el.style.width = `${rect.w}px`;
+            updateTarget: (el, rect) => {
+              const width = rect.width || rect.w;
+              const height = rect.height || rect.h;
+              const size = Math.max(width, height);
+              const clampedSize = Math.max(50, Math.min(2000, size));
+
+              console.log('Resizing row-column to:', clampedSize + 'px');
+
+              // Применяем стили к DOM
+              el.style.width = clampedSize + 'px';
+              el.style.height = clampedSize + 'px';
+              el.style.minWidth = clampedSize + 'px';
+              el.style.minHeight = clampedSize + 'px';
+              el.style.aspectRatio = '1/1';
+
+              // Получаем компонент через редактор
+              const editor = (window as any).editor;
+              if (editor) {
+                const component = editor.getSelected();
+                if (component && component.getEl() === el) {
+                  // Сохраняем стили в модель GrapesJS
+                  const styles = {
+                    width: clampedSize + 'px',
+                    height: clampedSize + 'px',
+                    'min-width': clampedSize + 'px',
+                    'min-height': clampedSize + 'px',
+                    'aspect-ratio': '1/1'
+                  };
+
+                  component.setStyle(styles);
+                  component.trigger('change:style');
+
+                  // Сохраняем размер в пользовательских атрибутах
+                  component.addAttributes({
+                    'data-custom-width': clampedSize + 'px',
+                    'data-custom-height': clampedSize + 'px'
+                  });
+
+                  console.log('Styles saved to model:', styles);
+                }
+              }
             }
           }
         },
@@ -3000,13 +3501,47 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             bc: true,
             minDim: 50,
             maxDim: 2000,
-            updateTarget: (
-              el: HTMLElement,
-              rect: any,
-              component: Component
-            ) => {
-              el.style.height = `${rect.h}px`;
-              el.style.width = `${rect.w}px`;
+            updateTarget: (el, rect) => {
+              const width = rect.width || rect.w;
+              const height = rect.height || rect.h;
+              const size = Math.max(width, height);
+              const clampedSize = Math.max(50, Math.min(2000, size));
+
+              console.log('Resizing row-column to:', clampedSize + 'px');
+
+              // Применяем стили к DOM
+              el.style.width = clampedSize + 'px';
+              el.style.height = clampedSize + 'px';
+              el.style.minWidth = clampedSize + 'px';
+              el.style.minHeight = clampedSize + 'px';
+              el.style.aspectRatio = '1/1';
+
+              // Получаем компонент через редактор
+              const editor = (window as any).editor;
+              if (editor) {
+                const component = editor.getSelected();
+                if (component && component.getEl() === el) {
+                  // Сохраняем стили в модель GrapesJS
+                  const styles = {
+                    width: clampedSize + 'px',
+                    height: clampedSize + 'px',
+                    'min-width': clampedSize + 'px',
+                    'min-height': clampedSize + 'px',
+                    'aspect-ratio': '1/1'
+                  };
+
+                  component.setStyle(styles);
+                  component.trigger('change:style');
+
+                  // Сохраняем размер в пользовательских атрибутах
+                  component.addAttributes({
+                    'data-custom-width': clampedSize + 'px',
+                    'data-custom-height': clampedSize + 'px'
+                  });
+
+                  console.log('Styles saved to model:', styles);
+                }
+              }
             }
           }
         },
@@ -3026,13 +3561,47 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             bc: true,
             minDim: 50,
             maxDim: 2000,
-            updateTarget: (
-              el: HTMLElement,
-              rect: any,
-              component: Component
-            ) => {
-              el.style.height = `${rect.h}px`;
-              el.style.width = `${rect.w}px`;
+            updateTarget: (el, rect) => {
+              const width = rect.width || rect.w;
+              const height = rect.height || rect.h;
+              const size = Math.max(width, height);
+              const clampedSize = Math.max(50, Math.min(2000, size));
+
+              console.log('Resizing row-column to:', clampedSize + 'px');
+
+              // Применяем стили к DOM
+              el.style.width = clampedSize + 'px';
+              el.style.height = clampedSize + 'px';
+              el.style.minWidth = clampedSize + 'px';
+              el.style.minHeight = clampedSize + 'px';
+              el.style.aspectRatio = '1/1';
+
+              // Получаем компонент через редактор
+              const editor = (window as any).editor;
+              if (editor) {
+                const component = editor.getSelected();
+                if (component && component.getEl() === el) {
+                  // Сохраняем стили в модель GrapesJS
+                  const styles = {
+                    width: clampedSize + 'px',
+                    height: clampedSize + 'px',
+                    'min-width': clampedSize + 'px',
+                    'min-height': clampedSize + 'px',
+                    'aspect-ratio': '1/1'
+                  };
+
+                  component.setStyle(styles);
+                  component.trigger('change:style');
+
+                  // Сохраняем размер в пользовательских атрибутах
+                  component.addAttributes({
+                    'data-custom-width': clampedSize + 'px',
+                    'data-custom-height': clampedSize + 'px'
+                  });
+
+                  console.log('Styles saved to model:', styles);
+                }
+              }
             }
           }
         }
@@ -3046,7 +3615,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         bc: true,
         minDim: 50,
         maxDim: 2000,
-        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+        updateTarget: (el, rect) => {
           el.style.height = `${rect.h}px`;
           el.style.width = `${rect.w}px`;
         }
@@ -3054,9 +3623,9 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     },
     block: true,
     icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M18.9 1L3.1 1C1.6 1 1 1.64 1 3.23L1 7.27C1 8.86 1.6 9.5 3.1 9.5L18.9 9.5C20.4 9.5 21 8.86 21 7.27V3.23C21 1.64 20.4 1 18.9 1Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>`,
+    <path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18.9 1L3.1 1C1.6 1 1 1.64 1 3.23L1 7.27C1 8.86 1.6 9.5 3.1 9.5L18.9 9.5C20.4 9.5 21 8.86 21 7.27V3.23C21 1.64 20.4 1 18.9 1Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
     traits: [
       {
         id: 'columns',
@@ -3209,150 +3778,252 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
       }
     ],
     styles: `
+    .mui-column-wrapper {
+      display: flex;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: var(--spacing, 16px);
+      padding: 16px;
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      border-radius: 8px;
+      height: var(--column-height, 620px);
+      width: fit-content;
+      box-sizing: border-box;
+      font-family: 'Roboto', sans-serif;
+      overflow-y: var(--scrollable, hidden);
+      justify-content: var(--main-axis-alignment, flex-start);
+      align-items: var(--cross-axis-alignment, stretch);
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .mui-column-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+    .mui-row-column {
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      color: #ffffff;
+      padding: 16px;
+      border-radius: 4px;
+      box-sizing: border-box;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      flex: 0 0 auto;
+      width: var(--cell-size, 135px);
+      height: var(--cell-size, 135px);
+      min-width: var(--cell-size, 135px);
+      min-height: var(--cell-size, 135px);
+      aspect-ratio: 1/1 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+    .mui-row-column:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    }
+    @media (max-width: 600px) {
       .mui-column-wrapper {
-        display: flex;
-        flex-direction: column;
-        flex-wrap: nowrap;
-        gap: var(--spacing, 16px);
-        padding: 16px;
-        background-color: #3D3AB84D;
-        border: 2px solid #3D3AB8;
-        border-radius: 8px;
-        height: var(--column-height, 620px);
-        width: fit-content;
-        box-sizing: border-box;
-        font-family: 'Roboto', sans-serif;
-        overflow-y: var(--scrollable, hidden);
-        justify-content: var(--main-axis-alignment, flex-start);
-        align-items: var(--cross-axis-alignment, stretch);
-        position: relative;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-      }
-      .mui-column-wrapper::-webkit-scrollbar {
-        display: none;
+        gap: calc(var(--spacing, 16px) / 2);
+        height: auto;
       }
       .mui-row-column {
-        background-color: #3D3AB84D;
-        border: 2px solid #3D3AB8;
-        color: #ffffff;
-        padding: 16px;
-        border-radius: 4px;
-        box-sizing: border-box;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-        transition: transform 0.2s, box-shadow 0.2s;
-        flex: 0 0 auto;
         width: var(--cell-size, 135px);
         height: var(--cell-size, 135px);
         min-width: var(--cell-size, 135px);
         min-height: var(--cell-size, 135px);
-        aspect-ratio: 1/1 !important;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 1;
       }
-      .mui-row-column:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-      }
-      @media (max-width: 600px) {
-        .mui-column-wrapper {
-          gap: calc(var(--spacing, 16px) / 2);
-          height: auto;
-        }
-        .mui-row-column {
-          width: var(--cell-size, 135px);
-          height: var(--cell-size, 135px);
-          min-width: var(--cell-size, 135px);
-          min-height: var(--cell-size, 135px);
-        }
-      }
-    `,
+    }
+  `,
     script: `
-      let columnCounter = 4;
-      function updateColumn(model, editor) {
-        console.log('updateColumn called:', model.changed);
-        const wrapper = model.getEl();
-        if (!wrapper) {
-          console.error('Wrapper element not found');
-          return;
-        }
-        const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10) || 4;
-        const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10) || 16;
-        const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-        const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-        const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-        const minMax = model.getTrait('minMax')?.getValue() || 'min';
-        const cellSize = minMax === 'min' ? 135 : 270;
-        const fixedColumns = 4;
-        const columnHeight = (fixedColumns * cellSize) + ((fixedColumns - 1) * spacing) + (2 * 16);
-        console.log('Column config:', { columns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment, minMax, columnHeight });
-        wrapper.style.gap = \`\${spacing}px\`;
-        wrapper.style.overflowY = scrollable;
-        wrapper.style.setProperty('--cell-size', \`\${cellSize}px\`);
-        wrapper.style.setProperty('--column-height', \`\${columnHeight}px\`);
-        wrapper.style.justifyContent = mainAxisAlignment;
-        wrapper.style.alignItems = crossAxisAlignment;
-        wrapper.style.width = 'fit-content';
-        wrapper.style.maxWidth = 'fit-content';
-        wrapper.style.minWidth = \`\${cellSize + 32}px\`;
-        wrapper.style.minHeight = 'fit-content';
-        const columnElements = model.find('.mui-row-column');
-        columnElements.forEach(col => {
-          const el = col.getEl();
-          if (el) {
-            el.style.width = \`\${cellSize}px\`;
-            el.style.height = \`\${cellSize}px\`;
-            el.style.minWidth = \`\${cellSize}px\`;
-            el.style.minHeight = \`\${cellSize}px\`;
-            el.style.aspectRatio = '1/1';
-          }
-        });
-        const currentColumns = columnElements.length;
-        console.log('Current columns:', currentColumns);
-        if (columns > currentColumns) {
-          const maxColumns = scrollable ? columns : Math.min(columns, fixedColumns);
-          for (let i = currentColumns; i < maxColumns; i++) {
-            columnCounter++;
-            model.append({
-              type: 'row-column',
-              tagName: 'div',
-              attributes: {
-                class: 'mui-row-column',
-                'data-column-id': \`column-\${columnCounter}\`,
-                style: \`width: \${cellSize}px; height: \${cellSize}px; min-width: \${cellSize}px; min-height: \${cellSize}px; aspect-ratio: 1/1;\`
-              },
-              draggable: true,
-              droppable: true,
-              editable: true,
-              selectable: true,
-            });
-            console.log('Added column:', columnCounter);
-          }
-          if (!scrollable && columns > fixedColumns) {
-            console.log('Limiting columns to 4 as scrollable is false');
-            model.getTrait('columns').setValue(fixedColumns);
-          }
-        } else if (columns < currentColumns) {
-          const columnsToRemove = model.find('.mui-row-column').slice(columns);
-          columnsToRemove.forEach(col => col.remove());
-          console.log('Removed columns:', currentColumns - columns);
-        }
-      }
-      if (model && model.getEl()) {
-        updateColumn(model, editor);
-      }
-      model.on('change:columns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment change:minMax', () => {
-        updateColumn(model, editor);
+    let columnCounter = 4;
+    
+    function updateColumn(model) {
+      const wrapper = model.getEl();
+      if (!wrapper) return;
+      
+      // Получаем значения трейтов
+      const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10);
+      const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
+      const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+      const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+      const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+      const minMax = model.getTrait('minMax')?.getValue() || 'min';
+      const cellSize = minMax === 'min' ? 135 : 270;
+
+      // Сохраняем стили wrapper в модель
+      const wrapperStyles = {
+        'gap': spacing + 'px',
+        'overflow-y': scrollable,
+        'justify-content': mainAxisAlignment,
+        'align-items': crossAxisAlignment,
+        'height': 'auto',
+        'width': 'fit-content',
+        'min-width': 'fit-content',
+        'min-height': (cellSize * 4 + spacing * 3 + 32) + 'px'
+      };
+
+      // Применяем и сохраняем стили
+      Object.entries(wrapperStyles).forEach(([prop, value]) => {
+        wrapper.style[prop] = value;
       });
-    `,
+      model.setStyle(wrapperStyles);
+
+      // Обновляем row-columns
+      updateRowColumns(model, columns, cellSize);
+    }
+
+    function updateRowColumns(model, targetCount, cellSize) {
+      const currentRowColumns = model.find('.mui-row-column');
+      const currentCount = currentRowColumns.length;
+
+      if (targetCount > currentCount) {
+        addRowColumns(model, targetCount - currentCount, cellSize);
+      } else if (targetCount < currentCount) {
+        removeRowColumns(model, currentCount - targetCount);
+      }
+      
+      // Обновляем размеры существующих row-columns, но СОХРАНЯЕМ кастомные размеры
+      currentRowColumns.forEach(rowCol => {
+        // Проверяем, есть ли кастомный размер
+        const customWidth = rowCol.getAttributes()['data-custom-width'];
+        const customHeight = rowCol.getAttributes()['data-custom-height'];
+        
+        if (customWidth && customHeight) {
+          // Если есть кастомный размер, используем его
+          updateRowColumnSize(rowCol, parseInt(customWidth));
+        } else {
+          // Иначе используем размер из трейта
+          updateRowColumnSize(rowCol, cellSize);
+        }
+      });
+    }
+
+    function addRowColumns(model, count, cellSize) {
+      for (let i = 0; i < count; i++) {
+        columnCounter++;
+        const newRowColumn = model.append({
+          type: 'row-column',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-row-column',
+            'data-column-id': 'column-' + columnCounter
+          },
+          draggable: true,
+          droppable: true,
+          editable: true,
+          selectable: true,
+        });
+        
+        setTimeout(() => {
+          updateRowColumnSize(newRowColumn, cellSize);
+        }, 50);
+      }
+    }
+
+    function removeRowColumns(model, count) {
+      const rowColumns = model.find('.mui-row-column');
+      const toRemove = rowColumns.slice(-count);
+      toRemove.forEach(rowCol => rowCol.remove());
+    }
+
+    function updateRowColumnSize(rowCol, cellSize) {
+      const el = rowCol.getEl();
+      if (!el) return;
+
+      const styles = {
+        'width': cellSize + 'px',
+        'height': cellSize + 'px',
+        'min-width': cellSize + 'px',
+        'min-height': cellSize + 'px',
+        'aspect-ratio': '1/1'
+      };
+
+      // Применяем к DOM
+      Object.entries(styles).forEach(([prop, value]) => {
+        el.style[prop] = value;
+      });
+
+      // Сохраняем в модель
+      rowCol.setStyle(styles);
+    }
+
+    // Функция для принудительного сохранения размеров при ресайзе
+    function forceSaveRowColumnSize(rowCol) {
+      const el = rowCol.getEl();
+      if (!el) return;
+
+      const computedStyle = window.getComputedStyle(el);
+      const width = computedStyle.width;
+      const height = computedStyle.height;
+
+      if (width && height) {
+        const styles = {
+          'width': width,
+          'height': height,
+          'min-width': width,
+          'min-height': height,
+          'aspect-ratio': '1/1'
+        };
+
+        // Сохраняем в модель
+        rowCol.setStyle(styles);
+        
+        // Сохраняем в атрибуты для надежности
+        rowCol.addAttributes({
+          'data-custom-width': width,
+          'data-custom-height': height
+        });
+
+        console.log('Force saved row-column size:', width, height);
+      }
+    }
+
+    // Инициализация
+    if (model && model.getEl()) {
+      updateColumn(model);
+    }
+
+    // Слушатели изменений трейтов
+    const traitsToWatch = [
+      'columns', 'spacing', 'scrollable', 
+      'main-axis-alignment', 'cross-axis-alignment', 'minMax'
+    ];
+    
+    traitsToWatch.forEach(traitName => {
+      model.on('change:' + traitName, () => {
+        setTimeout(() => updateColumn(model), 10);
+      });
+    });
+
+    // Слушатель для завершения ресайза
+    model.on('component:resize:end', (component) => {
+      if (component && component.get('type') === 'row-column') {
+        console.log('Resize ended, forcing save...');
+        setTimeout(() => {
+          forceSaveRowColumnSize(component);
+        }, 100);
+      }
+    });
+
+    // Слушатель для любых изменений row-columns
+    model.on('component:update', (component) => {
+      if (component && component.get('type') === 'row-column') {
+        console.log('Row-column updated, checking styles...');
+        setTimeout(() => {
+          forceSaveRowColumnSize(component);
+        }, 50);
+      }
+    });
+  `,
     styleConfig: {
       sectors: []
     }
   },
-
   // Grid
   {
     id: 'grid',
@@ -7360,1262 +8031,6 @@ initializeViewDocument(model);
       ]
     }
   },
-
-  // {
-  //   id: 'chart',
-  //   type: 'chart',
-  //   label: 'Chart',
-  //   category: 'Main',
-  //   content: {
-  //     tagName: 'canvas',
-  //     attributes: {
-  //       class: 'chart-canvas w-full h-[auto]',
-  //       'data-component-id': 'chart',
-  //       'data-chart-width': '100%',
-  //       'data-chart-height': 'auto'
-  //     },
-  //     droppable: false,
-  //     editable: true,
-  //     selectable: true,
-  //     resizable: {
-  //       cr: true,
-  //       bc: true,
-  //       minDim: 200,
-  //       maxDim: 1200,
-  //       updateTarget: (el: HTMLElement, rect: any, component: Component) => {
-  //         el.style.maxWidth = `${rect.w}px`;
-  //         el.style.maxHeight = `${rect.h}px`;
-  //       }
-  //     }
-  //   },
-  //   block: true,
-  //   icon: '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.76 19.24L11.56 10.6L16.36 15.4L23.08 3.88M1 1V25H25" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  //   traits: [
-  //     {
-  //       id: 'chart-type',
-  //       name: 'chart-type',
-  //       label: 'Chart Type',
-  //       type: 'select',
-  //       changeProp: true,
-  //       options: [
-  //         { id: 'line', name: 'Line Chart with Text', value: 'line' },
-  //         { id: 'bar', name: 'Chart with Values', value: 'bar' },
-  //         { id: 'bar-bg', name: 'Background Chart', value: 'bar-bg' },
-  //         { id: 'table', name: 'Chart for Table', value: 'table' },
-  //         { id: 'main-text', name: 'Chart for Main Text', value: 'main-text' }
-  //       ],
-  //       value: 'line'
-  //     },
-  //     {
-  //       id: 'title',
-  //       name: 'title',
-  //       label: 'Header',
-  //       type: 'text',
-  //       changeProp: true,
-  //       value: 'My Chart'
-  //     },
-  //     {
-  //       id: 'chart-data',
-  //       name: 'chart-data',
-  //       label: 'Chart Data',
-  //       type: 'json',
-  //       changeProp: true,
-  //       value:
-  //         '[{"id":"layer-1","name":"Layer 1","color":"#4170FF1A","points":[{"label":"Jan","value":40,"color":"#4170FF1A"},{"label":"Feb","value":30,"color":"#4170FF1A"},{"label":"Mar","value":50,"color":"#4170FF1A"}]},{"id":"layer-2","name":"Layer 2","color":"#FF6B6B1A","points":[{"label":"Jan","value":20,"color":"#FF6B6B1A"},{"label":"Feb","value":25,"color":"#FF6B6B1A"},{"label":"Mar","value":15,"color":"#FF6B6B1A"}]}]'
-  //     },
-  //     {
-  //       id: 'add-layer',
-  //       name: 'add-layer',
-  //       label: 'Add Layer',
-  //       type: 'button',
-  //       command: 'add-layer'
-  //     },
-  //     {
-  //       id: 'remove-layer',
-  //       name: 'remove-layer',
-  //       label: 'Remove Layer',
-  //       type: 'button',
-  //       command: 'remove-layer'
-  //     },
-  //     {
-  //       id: 'add-point',
-  //       name: 'add-point',
-  //       label: 'Add Point',
-  //       type: 'button',
-  //       command: 'add-point'
-  //     },
-  //     {
-  //       id: 'remove-point',
-  //       name: 'remove-point',
-  //       label: 'Remove Point',
-  //       type: 'button',
-  //       command: 'remove-point'
-  //     }
-  //   ],
-  //   styles: `
-  //   .chart-canvas {
-  //     background-color: #10161C80;
-  //     border: 1px solid #4a5568;
-  //     border-radius: 8px;
-  //     padding: 16px;
-  //     box-sizing: border-box;
-  //     max-width: 100vw;
-  //     min-height: 'auto';
-  //     max-height: fit-content;
-  //     width: 100%;
-  //     height: auto;
-  //     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  //     font-family: 'Inter', sans-serif;
-  //     overflow: hidden;
-  //   }
-  //   .gjs-resizer {
-  //     background-color: #FF2D55 !important;
-  //     border: 2px solid #FFD700 !important;
-  //     z-index: 1000 !important;
-  //     width: 16px !important;
-  //     height: 16px !important;
-  //     cursor: move !important;
-  //     opacity: 1 !important;
-  //     display: block !important;
-  //   }
-  //   @media (max-width: 600px) {
-  //     .chart-canvas {
-  //       padding: 12px;
-  //       height: 250px;
-  //     }
-  //   }
-  // `,
-  //   styleConfig: {
-  //     sectors: [
-  //       {
-  //         id: 'styles',
-  //         name: 'Styles',
-  //         open: true,
-  //         properties: [
-  //           {
-  //             id: 'background-color',
-  //             name: 'Background Color',
-  //             property: 'background-color',
-  //             type: 'color',
-  //             default: '#10161C80'
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'dimensions',
-  //         name: 'Dimensions',
-  //         open: false,
-  //         properties: [
-  //           {
-  //             id: 'width',
-  //             name: 'Width',
-  //             property: 'width',
-  //             type: 'number',
-  //             units: ['px', 'vw'],
-  //             default: '100%'
-  //           },
-  //           {
-  //             id: 'max-width',
-  //             name: 'Max Width',
-  //             property: 'max-width',
-  //             type: 'number',
-  //             units: ['px', 'vw'],
-  //             default: 800
-  //           },
-  //           {
-  //             id: 'height',
-  //             name: 'Height',
-  //             property: 'height',
-  //             type: 'number',
-  //             units: ['px'],
-  //             default: 300
-  //           },
-  //           {
-  //             id: 'max-height',
-  //             name: 'Max Height',
-  //             property: 'max-height',
-  //             type: 'number',
-  //             units: ['px', 'vh'],
-  //             default: 600
-  //           },
-  //           {
-  //             id: 'min-width',
-  //             name: 'Min Width',
-  //             property: 'min-width',
-  //             type: 'number',
-  //             units: ['px', 'vw'],
-  //             default: 300
-  //           },
-  //           {
-  //             id: 'min-height',
-  //             name: 'Min Height',
-  //             property: 'min-height',
-  //             type: 'number',
-  //             units: ['px', 'vh'],
-  //             default: 200
-  //           }
-  //         ]
-  //       },
-  //       {
-  //         id: 'header-text',
-  //         name: 'Header Text',
-  //         open: false,
-  //         properties: [
-  //           {
-  //             id: 'font-size',
-  //             name: 'Font Size',
-  //             property: 'font-size',
-  //             type: 'number',
-  //             units: ['px'],
-  //             default: 14
-  //           },
-  //           {
-  //             id: 'color',
-  //             name: 'Color',
-  //             property: 'color',
-  //             type: 'color',
-  //             default: '#ffffff'
-  //           }
-  //         ]
-  //       }
-  //     ]
-  //   },
-  //   script: `
-  //   // Load Chart.js with fallback
-  //   const loadScripts = [
-  //     { src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js', global: 'Chart', fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js' }
-  //   ];
-
-  //   let scriptsLoaded = false;
-
-  //   function loadScript(script) {
-  //     return new Promise((resolve, reject) => {
-  //       if (window[script.global]) {
-  //         resolve();
-  //         return;
-  //       }
-  //       const el = document.createElement('script');
-  //       el.src = script.src;
-  //       el.async = true;
-  //       el.onload = () => resolve();
-  //       el.onerror = () => {
-  //         if (script.fallback) {
-  //           console.warn('Primary CDN failed for Chart, trying fallback...');
-  //           el.src = script.fallback;
-  //           el.onload = () => resolve();
-  //           el.onerror = () => reject(new Error('Both CDNs failed for Chart'));
-  //           document.head.appendChild(el);
-  //         } else {
-  //           reject(new Error('Failed to load ' + script.src));
-  //         }
-  //       };
-  //       document.head.appendChild(el);
-  //     });
-  //   }
-
-  //   function loadLibraries() {
-  //     if (scriptsLoaded) return Promise.resolve();
-  //     return Promise.all(loadScripts.map(loadScript))
-  //       .then(() => {
-  //         scriptsLoaded = true;
-  //         console.log('Chart.js loaded successfully');
-  //       })
-  //       .catch(err => {
-  //         console.error(err.message);
-  //         editor.Modal.open({ title: 'Error', content: 'Failed to load Chart.js. Check your internet connection.' });
-  //         throw err;
-  //       });
-  //   }
-
-  //   // Memoized chart data and dimensions to prevent cyclic updates
-  //   let lastChartData = null;
-  //   let lastDimensions = null;
-
-  //   // Add layer command
-  //   editor.Commands.add('add-layer', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       if (!component) {
-  //         editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //         return;
-  //       }
-  //       const chartDataTrait = component.getTrait('chart-data');
-  //       let chartData = [];
-  //       try {
-  //         chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //       } catch (e) {
-  //         console.error('Invalid JSON in chart-data:', e);
-  //         editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //         return;
-  //       }
-  //       if (chartData.length >= 5) {
-  //         editor.Modal.open({ title: 'Error', content: 'Maximum 5 layers allowed.' });
-  //         return;
-  //       }
-  //       chartData.push({
-  //         id: crypto.randomUUID(),
-  //         name: 'Layer ' + (chartData.length + 1),
-  //         color: '#4170FF1A',
-  //         points: [{ label: 'Point 1', value: 10, color: '#4170FF1A' }]
-  //       });
-  //       chartDataTrait.setValue(JSON.stringify(chartData));
-  //       updateChart.call(component.getEl(), component);
-  //       editor.Modal.open({ title: 'Success', content: 'Layer added successfully!' });
-  //     }
-  //   });
-
-  //   // Remove layer command
-  //   editor.Commands.add('remove-layer', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       if (!component) {
-  //         editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //         return;
-  //       }
-  //       const chartDataTrait = component.getTrait('chart-data');
-  //       let chartData = [];
-  //       try {
-  //         chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //       } catch (e) {
-  //         console.error('Invalid JSON in chart-data:', e);
-  //         editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //         return;
-  //       }
-  //       if (chartData.length <= 1) {
-  //         editor.Modal.open({ title: 'Error', content: 'At least one layer must remain.' });
-  //         return;
-  //       }
-  //       const { layerIndex } = options;
-  //       if (typeof layerIndex === 'number' && layerIndex >= 0 && layerIndex < chartData.length) {
-  //         chartData.splice(layerIndex, 1);
-  //       } else {
-  //         chartData.pop();
-  //       }
-  //       chartDataTrait.setValue(JSON.stringify(chartData));
-  //       updateChart.call(component.getEl(), component);
-  //       editor.Modal.open({ title: 'Success', content: 'Layer ' + (typeof layerIndex === 'number' ? layerIndex + 1 : 'last') + ' removed successfully!' });
-  //     }
-  //   });
-
-  //   // Add point command
-  //   editor.Commands.add('add-point', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       if (!component) {
-  //         editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //         return;
-  //       }
-  //       const chartDataTrait = component.getTrait('chart-data');
-  //       let chartData = [];
-  //       try {
-  //         chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //       } catch (e) {
-  //         console.error('Invalid JSON in chart-data:', e);
-  //         editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //         return;
-  //       }
-  //       const { layerIndex } = options;
-  //       if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
-  //         editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
-  //         return;
-  //       }
-  //       if (chartData[layerIndex].points.length >= 10) {
-  //         editor.Modal.open({ title: 'Error', content: 'Maximum 10 points per layer allowed.' });
-  //         return;
-  //       }
-  //       chartData[layerIndex].points.push({
-  //         label: 'Point ' + (chartData[layerIndex].points.length + 1),
-  //         value: 10,
-  //         color: chartData[layerIndex].color || '#4170FF1A'
-  //       });
-  //       chartDataTrait.setValue(JSON.stringify(chartData));
-  //       updateChart.call(component.getEl(), component);
-  //       editor.Modal.open({ title: 'Success', content: 'Point added successfully!' });
-  //     }
-  //   });
-
-  //   // Remove point command
-  //   editor.Commands.add('remove-point', {
-  //     run: (editor, sender, options = {}) => {
-  //       const component = options.component || editor.getSelected();
-  //       if (!component) {
-  //         editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //         return;
-  //       }
-  //       const chartDataTrait = component.getTrait('chart-data');
-  //       let chartData = [];
-  //       try {
-  //         chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //       } catch (e) {
-  //         console.error('Invalid JSON in chart-data:', e);
-  //         editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //         return;
-  //       }
-  //       const { layerIndex, pointIndex } = options;
-  //       if (typeof layerIndex !== 'number' || layerIndex < 0 || layerIndex >= chartData.length) {
-  //         editor.Modal.open({ title: 'Error', content: 'Invalid layer index.' });
-  //         return;
-  //       }
-  //       if (chartData[layerIndex].points.length <= 1) {
-  //         editor.Modal.open({ title: 'Error', content: 'At least one point must remain in a layer.' });
-  //         return;
-  //       }
-  //       if (typeof pointIndex === 'number' && pointIndex >= 0 && pointIndex < chartData[layerIndex].points.length) {
-  //         chartData[layerIndex].points.splice(pointIndex, 1);
-  //       } else {
-  //         chartData[layerIndex].points.pop();
-  //       }
-  //       chartDataTrait.setValue(JSON.stringify(chartData));
-  //       updateChart.call(component.getEl(), component);
-  //       editor.Modal.open({ title: 'Success', content: 'Point ' + (typeof pointIndex === 'number' ? pointIndex + 1 : 'last') + ' removed successfully!' });
-  //     }
-  //   });
-
-  //   function updateChart(model) {
-  //     const canvas = this;
-  //     const ctx = canvas.getContext('2d');
-  //     if (!ctx) {
-  //       console.warn('Canvas context not available');
-  //       return;
-  //     }
-
-  //     if (!window.Chart) {
-  //       console.warn('Chart.js not loaded, loading...');
-  //       loadLibraries().then(() => updateChart.call(canvas, model));
-  //       return;
-  //     }
-
-  //     const attributes = model.getAttributes();
-  //     const styles = getComputedStyle(canvas);
-  //     const traits = model.getTraits();
-
-  //     const chartType = attributes['data-chart-type'] || traits.find(t => t.getName() === 'chart-type')?.getValue() || 'line';
-  //     const title = attributes['data-title'] || traits.find(t => t.getName() === 'title')?.getValue() || 'My Chart';
-
-  //     // Use current styles if available, otherwise fall back to attributes or defaults
-  //     const currentWidth = canvas.style.width || attributes['data-chart-width'] || styles.width || '100%';
-  //     const currentHeight = canvas.style.height || attributes['data-chart-height'] || styles.height || '300px';
-
-  //     // Memoize dimensions to prevent unnecessary updates
-  //     const currentDimensions = JSON.stringify({ width: currentWidth, height: currentHeight });
-
-  //     // Initialize chartData
-  //     let chartData = [];
-  //     try {
-  //       const chartDataValue = traits.find(t => t.getName() === 'chart-data').getValue() || '[]';
-  //       chartData = JSON.parse(chartDataValue);
-  //       // Memoize chart data to prevent cyclic updates
-  //       if (lastDimensions === currentDimensions && lastChartData && JSON.stringify(chartData) === lastChartData) {
-  //         console.log('No changes in chart data or dimensions, skipping update');
-  //         return;
-  //       }
-  //       lastChartData = JSON.stringify(chartData);
-  //       lastDimensions = currentDimensions;
-  //     } catch (e) {
-  //       console.error('Invalid JSON in chart-data:', e);
-  //       chartData = [
-  //         {
-  //           id: crypto.randomUUID(),
-  //           name: 'Layer 1',
-  //           color: '#4170FF1A',
-  //           points: [
-  //             { label: 'Jan', value: 40, color: '#4170FF1A' },
-  //             { label: 'Feb', value: 30, color: '#4170FF1A' },
-  //             { label: 'Mar', value: 50, color: '#4170FF1A' }
-  //           ]
-  //         }
-  //       ];
-  //       traits.find(t => t.getName() === 'chart-data').setValue(JSON.stringify(chartData));
-  //       editor.Modal.open({ title: 'Error', content: 'Invalid chart data format, default values restored.' });
-  //     }
-
-  //     if (chartData.length > 5) {
-  //       chartData = chartData.slice(0, 5);
-  //       traits.find(t => t.getName() === 'chart-data').setValue(JSON.stringify(chartData));
-  //       editor.Modal.open({ title: 'Warning', content: 'Maximum 5 layers allowed.' });
-  //     }
-
-  //     const validLayers = chartData.filter(layer =>
-  //       layer.points && Array.isArray(layer.points) && layer.points.length > 0 &&
-  //       layer.points.every(p => typeof p.label === 'string' && !isNaN(p.value) && p.color)
-  //     );
-
-  //     if (validLayers.length === 0) {
-  //       console.warn('No valid layers provided, using default layer');
-  //       validLayers.push({
-  //         id: crypto.randomUUID(),
-  //         name: 'Layer 1',
-  //         color: '#4170FF1A',
-  //         points: [
-  //           { label: 'Jan', value: 40, color: '#4170FF1A' },
-  //           { label: 'Feb', value: 30, color: '#4170FF1A' },
-  //           { label: 'Mar', value: 50, color: '#4170FF1A' }
-  //         ]
-  //       });
-  //     }
-
-  //     const labels = validLayers[0].points.map(p => p.label);
-  //     const datasets = validLayers.map(layer => ({
-  //       label: layer.name,
-  //       data: layer.points.map(p => p.value),
-  //       backgroundColor: layer.points.map(p => chartType === 'bar-bg' ? p.color : (chartType === 'bar' ? \`\${p.color}80\` : layer.color)),
-  //       borderColor: layer.color,
-  //       borderWidth: chartType === 'line' ? 2 : 1,
-  //       fill: chartType === 'line' || chartType === 'bar-bg',
-  //       tension: chartType === 'line' ? 0.4 : 0
-  //     }));
-
-  //     if (canvas.chart) {
-  //       canvas.chart.destroy();
-  //     }
-
-  //     let config = {
-  //       type: chartType === 'line' ? 'line' : 'bar',
-  //       data: {
-  //         labels: labels,
-  //         datasets: datasets
-  //       },
-  //       options: {
-  //         responsive: true,
-  //         maintainAspectRatio: false,
-  //         plugins: {
-  //           title: {
-  //             display: true,
-  //             text: title,
-  //             color: '#ffffff',
-  //             font: { size: 14 }
-  //           },
-  //           legend: {
-  //             display: chartType !== 'table' && chartType !== 'main-text',
-  //             position: 'bottom',
-  //             labels: {
-  //               color: '#ffffff',
-  //               pointStyle: 'circle',
-  //               usePointStyle: true,
-  //               padding: 20
-  //             }
-  //           }
-  //         },
-  //         scales: {
-  //           x: {
-  //             display: chartType !== 'horizontalBar',
-  //             title: { display: chartType === 'table', text: 'X Axis', color: '#ffffff' },
-  //             ticks: { color: '#ffffff' },
-  //             grid: { color: '#4a5568' }
-  //           },
-  //           y: {
-  //             display: chartType === 'horizontalBar',
-  //             title: { display: chartType === 'table', text: 'Y Axis', color: '#ffffff' },
-  //             ticks: { color: '#ffffff' },
-  //             grid: { color: '#4a5568' }
-  //           }
-  //         }
-  //       }
-  //     };
-
-  //     try {
-  //       // Apply current dimensions to canvas
-  //       canvas.style.width = currentWidth;
-  //       canvas.style.height = currentHeight;
-  //       canvas.chart = new Chart(ctx, config);
-  //       console.log('Chart rendered with dimensions:', { width: currentWidth, height: currentHeight });
-  //     } catch (error) {
-  //       console.error('Error creating chart:', error);
-  //       editor.Modal.open({ title: 'Error', content: 'Failed to create chart.' });
-  //     }
-  //   }
-
-  //       function initChartRuntime(canvas, chartData, chartType, title) {
-  //     if (!window.Chart) {
-  //       console.warn('Chart.js not loaded');
-  //       setTimeout(() => initChartRuntime(canvas, chartData, chartType, title), 100);
-  //       return;
-  //     }
-
-  //     const ctx = canvas.getContext('2d');
-  //     if (!ctx) return;
-
-  //     // Уничтожаем существующий график
-  //     if (canvas.chart) {
-  //       canvas.chart.destroy();
-  //     }
-
-  //     const labels = chartData[0]?.points?.map(p => p.label) || [];
-  //     const datasets = chartData.map(layer => ({
-  //       label: layer.name,
-  //       data: layer.points.map(p => p.value),
-  //       backgroundColor: layer.points.map(p =>
-  //         chartType === 'bar-bg' ? p.color :
-  //         (chartType === 'bar' ? \`\${p.color}80\` : layer.color)
-  //       ),
-  //       borderColor: layer.color,
-  //       borderWidth: chartType === 'line' ? 2 : 1,
-  //       fill: chartType === 'line' || chartType === 'bar-bg',
-  //       tension: chartType === 'line' ? 0.4 : 0
-  //     }));
-
-  //     const config = {
-  //       type: chartType === 'line' ? 'line' : 'bar',
-  //       data: { labels, datasets },
-  //       options: {
-  //         responsive: true,
-  //         maintainAspectRatio: false,
-  //         plugins: {
-  //           title: {
-  //             display: true,
-  //             text: title,
-  //             color: '#ffffff',
-  //             font: { size: 14 }
-  //           },
-  //           legend: {
-  //             display: chartType !== 'table' && chartType !== 'main-text',
-  //             position: 'bottom',
-  //             labels: {
-  //               color: '#ffffff',
-  //               pointStyle: 'circle',
-  //               usePointStyle: true,
-  //               padding: 20
-  //             }
-  //           }
-  //         },
-  //         scales: {
-  //           x: {
-  //             display: chartType !== 'horizontalBar',
-  //             ticks: { color: '#ffffff' },
-  //             grid: { color: '#4a5568' }
-  //           },
-  //           y: {
-  //             display: chartType === 'horizontalBar',
-  //             ticks: { color: '#ffffff' },
-  //             grid: { color: '#4a5568' }
-  //           }
-  //         }
-  //       }
-  //     };
-
-  //     try {
-  //       canvas.chart = new Chart(ctx, config);
-  //     } catch (error) {
-  //        console.error('Error creating chart:', error);
-  //     }
-  //   }
-
-  //   // Рантайм инициализация
-  //   if (typeof model === 'undefined') {
-  //     // Мы в рантайме, а не в редакторе
-  //     const canvas = this;
-  //     const chartDataAttr = canvas.getAttribute('data-chart-data');
-  //     const chartType = canvas.getAttribute('data-chart-type') || 'line';
-  //     const title = canvas.getAttribute('data-title') || 'My Chart';
-
-  //     if (chartDataAttr) {
-  //       try {
-  //         const chartData = JSON.parse(chartDataAttr);
-  //         initChartRuntime(canvas, chartData, chartType, title);
-  //       } catch (e) {
-  //         console.error('Invalid chart data:', e);
-  //       }
-  //     }
-  //   }
-
-  //   // Initialize chart
-  //   if (model && model.getEl()) {
-  //     loadLibraries().then(() => updateChart.call(model.getEl(), model));
-  //   }
-
-  //   // Event listeners
-  //   if (model && typeof editor !== 'undefined') {
-  //     model.on('change change:traits change:attributes', () => {
-  //       loadLibraries().then(() => updateChart.call(model.getEl(), model));
-  //     });
-  //   }
-
-  // `
-  // },
-
-  // {
-  //   id: 'chart',
-  //   type: 'chart',
-  //   label: 'Chart',
-  //   category: 'Main',
-  //   content: {
-  //     tagName: 'div',
-  //     attributes: {
-  //       class: 'chart-container w-full h-auto',
-  //       'data-component-id': 'chart'
-  //     },
-  //     components: [{
-  //       tagName: 'canvas',
-  //       attributes: {
-  //         class: 'chart-canvas',
-  //         'data-chart-element': 'true'
-  //       }
-  //     }],
-  //     droppable: false,
-  //     editable: true,
-  //     selectable: true,
-  //     resizable: {
-  //       cr: true,
-  //       bc: true,
-  //       minDim: 200,
-  //       maxDim: 1200,
-  //       updateTarget: (el, rect, component) => {
-  //         const canvas = el.querySelector('canvas');
-  //         if (canvas) {
-  //           canvas.style.maxWidth = `${rect.w}px`;
-  //           canvas.style.maxHeight = `${rect.h}px`;
-  //         }
-  //       }
-  //     }
-  //   },
-  //   block: true,
-  //   icon: '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.76 19.24L11.56 10.6L16.36 15.4L23.08 3.88M1 1V25H25" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  //   traits: [
-  //     {
-  //       id: 'chart-type',
-  //       name: 'chart-type',
-  //       label: 'Chart Type',
-  //       type: 'select',
-  //       changeProp: true,
-  //       options: [
-  //         { id: 'line', name: 'Line Chart with Text', value: 'line' },
-  //         { id: 'bar', name: 'Chart with Values', value: 'bar' },
-  //         { id: 'bar-bg', name: 'Background Chart', value: 'bar-bg' },
-  //         { id: 'table', name: 'Chart for Table', value: 'table' },
-  //         { id: 'main-text', name: 'Chart for Main Text', value: 'main-text' }
-  //       ],
-  //       value: 'line'
-  //     },
-  //     {
-  //       id: 'title',
-  //       name: 'title',
-  //       label: 'Header',
-  //       type: 'text',
-  //       changeProp: true,
-  //       value: 'My Chart'
-  //     },
-  //     {
-  //       id: 'chart-data',
-  //       name: 'chart-data',
-  //       label: 'Chart Data',
-  //       type: 'json',
-  //       changeProp: true,
-  //       value: '[{"id":"layer-1","name":"Layer 1","color":"#4170FF","points":[{"label":"Jan","value":40,"color":"#4170FF"},{"label":"Feb","value":30,"color":"#4170FF"},{"label":"Mar","value":50,"color":"#4170FF"}]},{"id":"layer-2","name":"Layer 2","color":"#FF6B6B","points":[{"label":"Jan","value":20,"color":"#FF6B6B"},{"label":"Feb","value":25,"color":"#FF6B6B"},{"label":"Mar","value":15,"color":"#FF6B6B"}]}]'
-  //     },
-  //     {
-  //       id: 'add-layer',
-  //       name: 'add-layer',
-  //       label: 'Add Layer',
-  //       type: 'button',
-  //       command: 'chart:add-layer'
-  //     },
-  //     {
-  //       id: 'remove-layer',
-  //       name: 'remove-layer',
-  //       label: 'Remove Layer',
-  //       type: 'button',
-  //       command: 'chart:remove-layer'
-  //     },
-  //     {
-  //       id: 'add-point',
-  //       name: 'add-point',
-  //       label: 'Add Point',
-  //       type: 'button',
-  //       command: 'chart:add-point'
-  //     },
-  //     {
-  //       id: 'remove-point',
-  //       name: 'remove-point',
-  //       label: 'Remove Point',
-  //       type: 'button',
-  //       command: 'chart:remove-point'
-  //     }
-  //   ],
-  //   styles: `
-  //   .chart-container {
-  //     background-color: #10161C;
-  //     border: 1px solid #4a5568;
-  //     border-radius: 8px;
-  //     padding: 20px;
-  //     box-sizing: border-box;
-  //     width: 100%;
-  //     height: auto;
-  //     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  //     font-family: 'Inter', sans-serif;
-  //     overflow: hidden;
-  //   }
-  //   .chart-canvas {
-  //     width: 100% !important;
-  //     height: 300px !important;
-  //     max-width: 100%;
-  //   }
-  //   .gjs-resizer {
-  //     background-color: #FF2D55 !important;
-  //     border: 2px solid #FFD700 !important;
-  //     z-index: 1000 !important;
-  //     width: 16px !important;
-  //     height: 16px !important;
-  //     cursor: move !important;
-  //     opacity: 1 !important;
-  //     display: block !important;
-  //   }
-  //   @media (max-width: 600px) {
-  //     .chart-container {
-  //       padding: 12px;
-  //     }
-  //     .chart-canvas {
-  //       height: 250px !important;
-  //     }
-  //   }
-  // `,
-  //   script: `
-  //   // Load Chart.js with fallback
-  //   const loadScripts = [
-  //     {
-  //       src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js',
-  //       global: 'Chart',
-  //       fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js'
-  //     }
-  //   ];
-
-  //   let scriptsLoaded = false;
-  //   let chartInstance = null;
-
-  //   function loadScript(script) {
-  //     return new Promise((resolve, reject) => {
-  //       if (window[script.global]) {
-  //         resolve();
-  //         return;
-  //       }
-  //       const el = document.createElement('script');
-  //       el.src = script.src;
-  //       el.async = true;
-  //       el.onload = () => resolve();
-  //       el.onerror = () => {
-  //         if (script.fallback) {
-  //           console.warn('Primary CDN failed for Chart, trying fallback...');
-  //           el.src = script.fallback;
-  //           el.onload = () => resolve();
-  //           el.onerror = () => reject(new Error('Both CDNs failed for Chart'));
-  //           document.head.appendChild(el);
-  //         } else {
-  //           reject(new Error('Failed to load ' + script.src));
-  //         }
-  //       };
-  //       document.head.appendChild(el);
-  //     });
-  //   }
-
-  //   function loadLibraries() {
-  //     if (scriptsLoaded) return Promise.resolve();
-  //     return Promise.all(loadScripts.map(loadScript))
-  //       .then(() => {
-  //         scriptsLoaded = true;
-  //         console.log('Chart.js loaded successfully');
-  //       })
-  //       .catch(err => {
-  //         console.error('Chart.js loading error:', err.message);
-  //         if (typeof editor !== 'undefined') {
-  //           editor.Modal.open({
-  //             title: 'Error',
-  //             content: 'Failed to load Chart.js. Check your internet connection.'
-  //           });
-  //         }
-  //         throw err;
-  //       });
-  //   }
-
-  //   // Initialize chart in editor
-  //   function initChartEditor(model) {
-  //     const container = model.getEl();
-  //     if (!container) {
-  //       console.warn('Chart container not found');
-  //       return;
-  //     }
-
-  //     const canvas = container.querySelector('canvas');
-  //     if (!canvas) {
-  //       console.warn('Chart canvas not found');
-  //       return;
-  //     }
-
-  //     // Get traits data
-  //     const traits = model.getTraits();
-  //     const chartType = traits.find(t => t.getName() === 'chart-type')?.getValue() || 'line';
-  //     const title = traits.find(t => t.getName() === 'title')?.getValue() || 'My Chart';
-
-  //     let chartData = [];
-  //     try {
-  //       const chartDataValue = traits.find(t => t.getName() === 'chart-data')?.getValue() || '[]';
-  //       chartData = JSON.parse(chartDataValue);
-  //       console.log('Chart data loaded:', chartData);
-  //     } catch (e) {
-  //       console.error('Invalid JSON in chart-data:', e);
-  //       // Default fallback data
-  //       chartData = [{
-  //         id: 'layer-1',
-  //         name: 'Layer 1',
-  //         color: '#4170FF',
-  //         points: [
-  //           { label: 'Jan', value: 40, color: '#4170FF' },
-  //           { label: 'Feb', value: 30, color: '#4170FF' },
-  //           { label: 'Mar', value: 50, color: '#4170FF' }
-  //         ]
-  //       }];
-  //       // Update trait with valid data
-  //       const chartDataTrait = traits.find(t => t.getName() === 'chart-data');
-  //       if (chartDataTrait) {
-  //         chartDataTrait.setValue(JSON.stringify(chartData));
-  //       }
-  //     }
-
-  //     // Save data to attributes for export
-  //     container.setAttribute('data-chart-type', chartType);
-  //     container.setAttribute('data-title', title);
-  //     container.setAttribute('data-chart-data', JSON.stringify(chartData));
-
-  //     // Load and render chart
-  //     loadLibraries().then(() => {
-  //       renderChart(canvas, chartData, chartType, title);
-  //     }).catch(err => {
-  //       console.error('Failed to initialize chart:', err);
-  //     });
-  //   }
-
-  //   // Render chart function
-  //   function renderChart(canvas, chartData, chartType, title) {
-  //     const ctx = canvas.getContext('2d');
-  //     if (!ctx) {
-  //       console.error('Canvas context not available');
-  //       return;
-  //     }
-
-  //     // Destroy existing chart
-  //     if (chartInstance) {
-  //       chartInstance.destroy();
-  //       chartInstance = null;
-  //     }
-
-  //     const validLayers = chartData.filter(layer =>
-  //       layer.points && Array.isArray(layer.points) && layer.points.length > 0
-  //     );
-
-  //     if (validLayers.length === 0) {
-  //       console.warn('No valid data for chart');
-  //       // Draw placeholder
-  //       ctx.fillStyle = '#4a5568';
-  //       ctx.font = '16px Arial';
-  //       ctx.textAlign = 'center';
-  //       ctx.fillText('No chart data available', canvas.width / 2, canvas.height / 2);
-  //       return;
-  //     }
-
-  //     const labels = validLayers[0].points.map(p => p.label);
-  //     const datasets = validLayers.map(layer => ({
-  //       label: layer.name,
-  //       data: layer.points.map(p => p.value),
-  //       backgroundColor: layer.points.map(p =>
-  //         chartType === 'bar-bg' ? p.color + '80' :
-  //         (chartType === 'bar' ? layer.color + '80' : 'transparent')
-  //       ),
-  //       borderColor: layer.color,
-  //       borderWidth: chartType === 'line' ? 3 : 2,
-  //       fill: chartType === 'line' || chartType === 'bar-bg',
-  //       tension: chartType === 'line' ? 0.4 : 0,
-  //       pointBackgroundColor: layer.color,
-  //       pointBorderColor: '#ffffff',
-  //       pointBorderWidth: 2
-  //     }));
-
-  //     const config = {
-  //       type: chartType === 'line' ? 'line' : 'bar',
-  //       data: { labels, datasets },
-  //       options: {
-  //         responsive: true,
-  //         maintainAspectRatio: false,
-  //         plugins: {
-  //           title: {
-  //             display: true,
-  //             text: title,
-  //             color: '#ffffff',
-  //             font: { size: 16, weight: 'bold' }
-  //           },
-  //           legend: {
-  //             display: chartType !== 'table' && chartType !== 'main-text',
-  //             position: 'top',
-  //             labels: {
-  //               color: '#ffffff',
-  //               pointStyle: 'circle',
-  //               usePointStyle: true,
-  //               padding: 20,
-  //               font: { size: 12 }
-  //             }
-  //           }
-  //         },
-  //         scales: {
-  //           x: {
-  //             display: true,
-  //             ticks: { color: '#ffffff' },
-  //             grid: { color: '#4a5568' }
-  //           },
-  //           y: {
-  //             display: true,
-  //             ticks: { color: '#ffffff' },
-  //             grid: { color: '#4a5568' }
-  //           }
-  //         }
-  //       }
-  //     };
-
-  //     try {
-  //       chartInstance = new window.Chart(ctx, config);
-  //       console.log('Chart rendered successfully');
-  //     } catch (error) {
-  //       console.error('Error creating chart:', error);
-  //     }
-  //   }
-
-  //   // Runtime initialization (for exported HTML)
-  //   function initChartRuntime(container) {
-  //     const canvas = container.querySelector('canvas');
-  //     if (!canvas) {
-  //       console.warn('Chart canvas not found in runtime');
-  //       return;
-  //     }
-
-  //     const chartType = container.getAttribute('data-chart-type') || 'line';
-  //     const title = container.getAttribute('data-title') || 'My Chart';
-  //     const chartDataAttr = container.getAttribute('data-chart-data');
-
-  //     if (!chartDataAttr) {
-  //       console.warn('No chart data found in runtime');
-  //       return;
-  //     }
-
-  //     let chartData = [];
-  //     try {
-  //       // Decode HTML entities and parse JSON
-  //       const decodedData = chartDataAttr
-  //         .replace(/&quot;/g, '"')
-  //         .replace(/&amp;/g, '&')
-  //         .replace(/&lt;/g, '<')
-  //         .replace(/&gt;/g, '>');
-  //       chartData = JSON.parse(decodedData);
-  //       console.log('Runtime chart data loaded:', chartData);
-  //     } catch (e) {
-  //       console.error('Invalid chart data in runtime:', e);
-  //       return;
-  //     }
-
-  //     loadLibraries().then(() => {
-  //       renderChart(canvas, chartData, chartType, title);
-  //     }).catch(err => {
-  //       console.error('Failed to load chart in runtime:', err);
-  //     });
-  //   }
-
-  //   // Commands (only in editor)
-  //   if (typeof editor !== 'undefined') {
-  //     // Add layer command
-  //     editor.Commands.add('chart:add-layer', {
-  //       run: (editor, sender, options = {}) => {
-  //         const component = options.component || editor.getSelected();
-  //         if (!component || component.get('type') !== 'chart') {
-  //           editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //           return;
-  //         }
-
-  //         const chartDataTrait = component.getTrait('chart-data');
-  //         let chartData = [];
-  //         try {
-  //           chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //         } catch (e) {
-  //           console.error('Invalid JSON in chart-data:', e);
-  //           editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //           return;
-  //         }
-
-  //         if (chartData.length >= 5) {
-  //           editor.Modal.open({ title: 'Error', content: 'Maximum 5 layers allowed.' });
-  //           return;
-  //         }
-
-  //         const newLayerId = 'layer-' + (chartData.length + 1);
-  //         chartData.push({
-  //           id: newLayerId,
-  //           name: 'Layer ' + (chartData.length + 1),
-  //           color: getRandomColor(),
-  //           points: [
-  //             { label: 'Point 1', value: 10, color: getRandomColor() },
-  //             { label: 'Point 2', value: 20, color: getRandomColor() },
-  //             { label: 'Point 3', value: 15, color: getRandomColor() }
-  //           ]
-  //         });
-
-  //         chartDataTrait.setValue(JSON.stringify(chartData));
-  //         initChartEditor(component);
-  //         editor.Modal.open({ title: 'Success', content: 'Layer added successfully!' });
-  //       }
-  //     });
-
-  //     // Remove layer command
-  //     editor.Commands.add('chart:remove-layer', {
-  //       run: (editor, sender, options = {}) => {
-  //         const component = options.component || editor.getSelected();
-  //         if (!component || component.get('type') !== 'chart') {
-  //           editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //           return;
-  //         }
-
-  //         const chartDataTrait = component.getTrait('chart-data');
-  //         let chartData = [];
-  //         try {
-  //           chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //         } catch (e) {
-  //           console.error('Invalid JSON in chart-data:', e);
-  //           editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //           return;
-  //         }
-
-  //         if (chartData.length <= 1) {
-  //           editor.Modal.open({ title: 'Error', content: 'At least one layer must remain.' });
-  //           return;
-  //         }
-
-  //         chartData.pop();
-  //         chartDataTrait.setValue(JSON.stringify(chartData));
-  //         initChartEditor(component);
-  //         editor.Modal.open({ title: 'Success', content: 'Layer removed successfully!' });
-  //       }
-  //     });
-
-  //     // Add point command
-  //     editor.Commands.add('chart:add-point', {
-  //       run: (editor, sender, options = {}) => {
-  //         const component = options.component || editor.getSelected();
-  //         if (!component || component.get('type') !== 'chart') {
-  //           editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //           return;
-  //         }
-
-  //         const chartDataTrait = component.getTrait('chart-data');
-  //         let chartData = [];
-  //         try {
-  //           chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //         } catch (e) {
-  //           console.error('Invalid JSON in chart-data:', e);
-  //           editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //           return;
-  //         }
-
-  //         if (chartData.length === 0) {
-  //           editor.Modal.open({ title: 'Error', content: 'No layers available. Add a layer first.' });
-  //           return;
-  //         }
-
-  //         // Add point to all layers
-  //         chartData.forEach(layer => {
-  //           if (layer.points.length >= 10) {
-  //             editor.Modal.open({ title: 'Error', content: 'Maximum 10 points per layer allowed.' });
-  //             return;
-  //           }
-
-  //           const newPointLabel = 'Point ' + (layer.points.length + 1);
-  //           const newPointValue = Math.floor(Math.random() * 100) + 1;
-  //           layer.points.push({
-  //             label: newPointLabel,
-  //             value: newPointValue,
-  //             color: layer.color
-  //           });
-  //         });
-
-  //         chartDataTrait.setValue(JSON.stringify(chartData));
-  //         initChartEditor(component);
-  //         editor.Modal.open({ title: 'Success', content: 'Point added to all layers!' });
-  //       }
-  //     });
-
-  //     // Remove point command
-  //     editor.Commands.add('chart:remove-point', {
-  //       run: (editor, sender, options = {}) => {
-  //         const component = options.component || editor.getSelected();
-  //         if (!component || component.get('type') !== 'chart') {
-  //           editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-  //           return;
-  //         }
-
-  //         const chartDataTrait = component.getTrait('chart-data');
-  //         let chartData = [];
-  //         try {
-  //           chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-  //         } catch (e) {
-  //           console.error('Invalid JSON in chart-data:', e);
-  //           editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-  //           return;
-  //         }
-
-  //         if (chartData.length === 0) {
-  //           editor.Modal.open({ title: 'Error', content: 'No layers available.' });
-  //           return;
-  //         }
-
-  //         // Remove last point from all layers
-  //         let canRemove = true;
-  //         chartData.forEach(layer => {
-  //           if (layer.points.length <= 1) {
-  //             canRemove = false;
-  //           }
-  //         });
-
-  //         if (!canRemove) {
-  //           editor.Modal.open({ title: 'Error', content: 'At least one point must remain in each layer.' });
-  //           return;
-  //         }
-
-  //         chartData.forEach(layer => {
-  //           layer.points.pop();
-  //         });
-
-  //         chartDataTrait.setValue(JSON.stringify(chartData));
-  //         initChartEditor(component);
-  //         editor.Modal.open({ title: 'Success', content: 'Point removed from all layers!' });
-  //       }
-  //     });
-
-  //     // Helper function for random colors
-  //     function getRandomColor() {
-  //       const colors = [
-  //         '#4170FF', '#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0',
-  //         '#118AB2', '#EF476F', '#073B4C', '#7209B7', '#F72585'
-  //       ];
-  //       return colors[Math.floor(Math.random() * colors.length)];
-  //     }
-  //   }
-
-  //   // Initialize based on context
-  //   if (typeof model !== 'undefined') {
-  //     // In editor
-  //     if (model.getEl()) {
-  //       // Initial render
-  //       setTimeout(() => initChartEditor(model), 100);
-
-  //       // Listen for trait changes
-  //       model.on('change:traits', () => {
-  //         setTimeout(() => initChartEditor(model), 100);
-  //       });
-  //     }
-  //   } else {
-  //     // In runtime (exported HTML)
-  //     const container = this;
-  //     if (container && container.getAttribute('data-component-id') === 'chart') {
-  //       setTimeout(() => initChartRuntime(container), 100);
-  //     }
-  //   }
-  // `,
-  //   styleConfig: {
-  //     sectors: []
-  //   }
-  // },
 
   {
     id: 'chart',
