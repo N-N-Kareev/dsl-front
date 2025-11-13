@@ -6,6 +6,7 @@ import { IDashboard } from "@/src/models/IDashboard";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import clsx from "clsx";
 import { DashboardAnimationDataProvider } from "@/src/components/Dashboards/Dashboard/DashboardAnimationContext";
+import { useSearchParams } from "next/navigation";
 
 const PageTransitionEffect = ({
   children,
@@ -16,7 +17,9 @@ const PageTransitionEffect = ({
   dashboard: IDashboard | undefined;
   start?: boolean;
 }) => {
-  const { isFullscreenMode } = useAppSelector((state) => state.common);
+  // const { isFullscreenMode } = useAppSelector((state) => state.common);
+  const searchParams = useSearchParams();
+  const viewMode = searchParams.get("viewMode") === "true";
 
   const controls = useAnimationControls();
 
@@ -25,8 +28,8 @@ const PageTransitionEffect = ({
       <motion.div
         className={clsx(
           "w-full flex h-screen bg-custom-linear-gradient overflow-hidden",
-          isFullscreenMode && "absolute left-0 top-0",
-          isFullscreenMode && "transform",
+          viewMode && "absolute left-0 top-0",
+          viewMode && "transform",
         )}
         style={{
           // width: isFullscreenMode && dashboard?.modalWidth ? dashboard?.modalWidth : '100%',

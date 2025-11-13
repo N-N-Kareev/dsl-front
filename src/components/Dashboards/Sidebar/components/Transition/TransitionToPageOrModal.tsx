@@ -25,7 +25,7 @@ const TransitionToPageOrModal = ({
     React.SetStateAction<WidgetDraftComponent | null>
   >;
   setIsTransition: React.Dispatch<
-    React.SetStateAction<"OPEN_DASHBOARD" | "POPUP_WIDGET" | null>
+    React.SetStateAction<"OPEN_DASHBOARD" | "POPUP_DASHBOARD" | null>
   >;
 }) => {
   const [openModal, setOpenModal] = useState(false);
@@ -37,6 +37,7 @@ const TransitionToPageOrModal = ({
 
   useEffect(() => {
     if (toolbar.settings?.widgetId) {
+      console.log("getWidgetDraftComponentsAction");
       store.dispatch(
         getWidgetDraftComponentsAction(toolbar.settings?.widgetId),
       );
@@ -46,6 +47,8 @@ const TransitionToPageOrModal = ({
   const widgetDraftComponents = useAppSelector(
     (state) => state.dashboard.widgetDraftComponents,
   );
+
+  console.log("widgetDraftComponents", widgetDraftComponents);
 
   const onCloseClick = () => {
     dispatch(appActions.openTransition(false));
@@ -59,7 +62,7 @@ const TransitionToPageOrModal = ({
   };
   const openTransitionToModal = () => {
     dispatch(appActions.openTransitionToPageOrModal(false));
-    setIsTransition("POPUP_WIDGET");
+    setIsTransition("POPUP_DASHBOARD");
     dispatch(appActions.openTransitionToModal(true));
   };
 

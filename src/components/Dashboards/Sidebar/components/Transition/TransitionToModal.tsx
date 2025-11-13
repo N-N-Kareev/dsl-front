@@ -29,6 +29,8 @@ const TransitionToModal = ({
 }) => {
   const dispatch = useDispatch();
   const [departmentId, setDepartmentId] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(true);
+
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -38,22 +40,28 @@ const TransitionToModal = ({
     }
   }, [searchParams]);
 
-  const { data: departments } = departmentsAPI.useGetAllQuery();
-  const { data: widgetTemplates } = widgetsAPI.useGetWidgetTemplatesQuery(
-    { departmentId: departmentId as string },
-    { skip: !departments },
+  useEffect(() => {
+    if (departmentId) {
+      store.dispatch(
+        getDashboards(1, departmentId, undefined, 100, setLoading),
+      );
+    }
+  }, [departmentId]);
+
+  const dashboards: DashboardsData = useSelector(
+    (state: State) => state.dashboards,
   );
 
-  const modals =
-    widgetTemplates?.content.map((dashboard) => ({
+  const pages =
+    dashboards?.content?.map((dashboard) => ({
       label: dashboard.name,
       value: dashboard.id,
     })) ?? [];
 
-  const [activeModal, setActiveModal] = useState<any>(modals[0]);
+  const [activePage, setActivePage] = useState<any>();
 
-  const onModalChange = (option: any) => {
-    setActiveModal(option);
+  const onPageChange = (option: any) => {
+    setActivePage(option);
     setActiveModalId(option.value);
   };
 
@@ -63,7 +71,7 @@ const TransitionToModal = ({
   };
 
   const openTransitionParameters = () => {
-    if (activeModal) {
+    if (activePage) {
       dispatch(appActions.openTransitionToModal(false));
       dispatch(appActions.openTransitionParameters(true));
     }
@@ -96,9 +104,10 @@ const TransitionToModal = ({
       <Stack direction="row" gap="9px">
         <Select
           label=""
-          onChange={onModalChange}
-          options={modals}
-          activeOption={activeModal}
+          onChange={onPageChange}
+          options={pages}
+          activeOption={activePage}
+          placeholder="Select modal"
           size="sm"
         />
         <BigLightBlueButton

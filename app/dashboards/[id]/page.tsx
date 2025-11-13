@@ -14,8 +14,6 @@ export default function Page() {
   const { data: dashboard } =
     dashboardsAPI.useGetDashboardByIdQuery(dashboardId);
 
-  console.log('test');
-
   return (
     <PageTransitionEffect
       start={false}

@@ -51,7 +51,7 @@ export const Sidebar: React.FC = () => {
   const [activeModalId, setActiveModalId] = useState<string | null>(null);
 
   const [isTransition, setIsTransition] = useState<
-    "OPEN_DASHBOARD" | "POPUP_WIDGET" | null
+    "OPEN_DASHBOARD" | "POPUP_DASHBOARD" | null
   >(null);
 
   return (
