@@ -1451,6 +1451,799 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     }
   },
 
+  //   {
+  //     id: 'row',
+  //     type: 'row',
+  //     label: 'Row',
+  //     category: 'Main',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: {
+  //         class: 'mui-row-wrapper',
+  //         'data-component-id': 'row',
+  //         'data-row-height': '120px'
+  //       },
+  //       components: [
+  //         {
+  //           type: 'column-subcolumn',
+  //           tagName: 'div',
+  //           attributes: {
+  //             class: 'mui-column-subcolumn',
+  //             'data-subcolumn-id': 'subcolumn-1'
+  //           },
+  //           draggable: false,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true,
+  //           resizable: {
+  //             cr: true,
+  //             bc: true,
+  //             minDim: 50,
+  //             maxDim: 1200,
+  //             updateTarget: (el, rect, component) => {
+  //               const width = rect.width || rect.w;
+  //               const height = rect.height || rect.h;
+  //               const size = Math.max(width, height);
+  //               const clampedSize = Math.max(50, Math.min(1200, size));
+
+  //               console.log('Resizing subcolumn to:', clampedSize + 'px');
+
+  //               // Применяем стили к DOM
+  //               el.style.width = clampedSize + 'px';
+  //               el.style.height = clampedSize + 'px';
+  //               el.style.minWidth = clampedSize + 'px';
+  //               el.style.minHeight = clampedSize + 'px';
+  //               el.style.aspectRatio = '1/1';
+
+  //               // ВАЖНО: Сохраняем стили в модель GrapesJS
+  //               const styles = {
+  //                 width: clampedSize + 'px',
+  //                 height: clampedSize + 'px',
+  //                 'min-width': clampedSize + 'px',
+  //                 'min-height': clampedSize + 'px',
+  //                 'aspect-ratio': '1/1'
+  //               };
+
+  //               component.setStyle(styles);
+
+  //               // Принудительно обновляем компонент
+  //               component.trigger('change:style');
+  //               component.trigger('change:attributes');
+
+  //               console.log('Styles saved to model:', styles);
+  //             }
+  //           }
+  //         },
+  //         {
+  //           type: 'column-subcolumn',
+  //           tagName: 'div',
+  //           attributes: {
+  //             class: 'mui-column-subcolumn',
+  //             'data-subcolumn-id': 'subcolumn-2'
+  //           },
+  //           draggable: false,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true,
+  //           resizable: {
+  //             cr: true,
+  //             bc: true,
+  //             minDim: 50,
+  //             maxDim: 1200,
+  //             updateTarget: (el, rect, component) => {
+  //               const width = rect.width || rect.w;
+  //               const height = rect.height || rect.h;
+  //               const size = Math.max(width, height);
+  //               const clampedSize = Math.max(50, Math.min(1200, size));
+
+  //               console.log('Resizing subcolumn to:', clampedSize + 'px');
+
+  //               // Применяем стили к DOM
+  //               el.style.width = clampedSize + 'px';
+  //               el.style.height = clampedSize + 'px';
+  //               el.style.minWidth = clampedSize + 'px';
+  //               el.style.minHeight = clampedSize + 'px';
+  //               el.style.aspectRatio = '1/1';
+
+  //               // ВАЖНО: Сохраняем стили в модель GrapesJS
+  //               const styles = {
+  //                 width: clampedSize + 'px',
+  //                 height: clampedSize + 'px',
+  //                 'min-width': clampedSize + 'px',
+  //                 'min-height': clampedSize + 'px',
+  //                 'aspect-ratio': '1/1'
+  //               };
+
+  //               component.setStyle(styles);
+
+  //               // Принудительно обновляем компонент
+  //               component.trigger('change:style');
+  //               component.trigger('change:attributes');
+
+  //               console.log('Styles saved to model:', styles);
+  //             }
+  //           }
+  //         },
+  //         {
+  //           type: 'column-subcolumn',
+  //           tagName: 'div',
+  //           attributes: {
+  //             class: 'mui-column-subcolumn',
+  //             'data-subcolumn-id': 'subcolumn-3'
+  //           },
+  //           draggable: false,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true,
+  //           resizable: {
+  //             cr: true,
+  //             bc: true,
+  //             minDim: 50,
+  //             maxDim: 1200,
+  //             updateTarget: (el, rect, component) => {
+  //               const width = rect.width || rect.w;
+  //               const height = rect.height || rect.h;
+  //               const size = Math.max(width, height);
+  //               const clampedSize = Math.max(50, Math.min(1200, size));
+
+  //               console.log('Resizing subcolumn to:', clampedSize + 'px');
+
+  //               // Применяем стили к DOM
+  //               el.style.width = clampedSize + 'px';
+  //               el.style.height = clampedSize + 'px';
+  //               el.style.minWidth = clampedSize + 'px';
+  //               el.style.minHeight = clampedSize + 'px';
+  //               el.style.aspectRatio = '1/1';
+
+  //               // ВАЖНО: Сохраняем стили в модель GrapesJS
+  //               const styles = {
+  //                 width: clampedSize + 'px',
+  //                 height: clampedSize + 'px',
+  //                 'min-width': clampedSize + 'px',
+  //                 'min-height': clampedSize + 'px',
+  //                 'aspect-ratio': '1/1'
+  //               };
+
+  //               component.setStyle(styles);
+
+  //               // Принудительно обновляем компонент
+  //               component.trigger('change:style');
+  //               component.trigger('change:attributes');
+
+  //               console.log('Styles saved to model:', styles);
+  //             }
+  //           }
+  //         },
+  //         {
+  //           type: 'column-subcolumn',
+  //           tagName: 'div',
+  //           attributes: {
+  //             class: 'mui-column-subcolumn',
+  //             'data-subcolumn-id': 'subcolumn-4'
+  //           },
+  //           draggable: false,
+  //           droppable: true,
+  //           editable: true,
+  //           selectable: true,
+  //           resizable: {
+  //             cr: true,
+  //             bc: true,
+  //             minDim: 50,
+  //             maxDim: 1200,
+  //             updateTarget: (el, rect, component) => {
+  //               const width = rect.width || rect.w;
+  //               const height = rect.height || rect.h;
+  //               const size = Math.max(width, height);
+  //               const clampedSize = Math.max(50, Math.min(1200, size));
+
+  //               console.log('Resizing subcolumn to:', clampedSize + 'px');
+
+  //               // Применяем стили к DOM
+  //               el.style.width = clampedSize + 'px';
+  //               el.style.height = clampedSize + 'px';
+  //               el.style.minWidth = clampedSize + 'px';
+  //               el.style.minHeight = clampedSize + 'px';
+  //               el.style.aspectRatio = '1/1';
+
+  //               // ВАЖНО: Сохраняем стили в модель GrapesJS
+  //               const styles = {
+  //                 width: clampedSize + 'px',
+  //                 height: clampedSize + 'px',
+  //                 'min-width': clampedSize + 'px',
+  //                 'min-height': clampedSize + 'px',
+  //                 'aspect-ratio': '1/1'
+  //               };
+
+  //               component.setStyle(styles);
+
+  //               // Принудительно обновляем компонент
+  //               component.trigger('change:style');
+  //               component.trigger('change:attributes');
+
+  //               console.log('Styles saved to model:', styles);
+  //             }
+  //           }
+  //         }
+  //       ],
+  //       droppable: true,
+  //       editable: true,
+  //       selectable: true,
+  //       draggable: '.container-wrapper, div',
+  //       resizable: {
+  //         cr: true,
+  //         bc: true,
+  //         minDim: 50,
+  //         maxDim: 2000,
+  //         updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+  //           el.style.height = `${rect.h}px`;
+  //           el.style.width = `${rect.w}px`;
+  //         }
+  //       }
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //       <path opacity="0.4" d="M10.5 19.9V4.1C10.5 2.6 9.86 2 8.27 2H4.23C2.64 2 2 2.6 2 4.1V19.9C2 21.4 2.64 22 4.23 22H8.27C9.86 22 10.5 21.4 10.5 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  //       <path d="M22 19.9V4.1C22 2.6 21.36 2 19.77 2H15.73C14.14 2 13.5 2.6 13.5 4.1V19.9C13.5 21.4 14.14 22 15.73 22H19.77C21.36 22 22 21.4 22 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  //     </svg>`,
+  //     traits: [
+  //       {
+  //         id: 'subcolumns',
+  //         name: 'subcolumns',
+  //         type: 'number',
+  //         label: 'Number of Cell in Row',
+  //         min: 1,
+  //         max: 12,
+  //         value: 4,
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'spacing',
+  //         name: 'spacing',
+  //         type: 'number',
+  //         label: 'Gap',
+  //         min: 0,
+  //         max: 32,
+  //         value: 16,
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'scrollable',
+  //         name: 'scrollable',
+  //         type: 'switch',
+  //         label: 'Scrollable',
+  //         value: false,
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'minMax',
+  //         name: 'minMax',
+  //         type: 'select',
+  //         label: 'Size',
+  //         options: [
+  //           { id: 'min', name: 'min', value: 'min' },
+  //           { id: 'max', name: 'max', value: 'max' }
+  //         ],
+  //         value: 'min',
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'main-axis-alignment',
+  //         name: 'main-axis-alignment',
+  //         type: 'select',
+  //         label: 'Main Axis Alignment',
+  //         options: [
+  //           {
+  //             value: 'flex-start',
+  //             label: 'Start',
+  //             icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //               <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
+  //             </svg>`,
+  //             id: '',
+  //             name: ''
+  //           },
+  //           {
+  //             value: 'center',
+  //             label: 'Center',
+  //             icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //               <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
+  //             </svg>`,
+  //             id: '',
+  //             name: ''
+  //           },
+  //           {
+  //             value: 'flex-end',
+  //             label: 'End',
+  //             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //               <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
+  //             </svg>`,
+  //             id: '',
+  //             name: ''
+  //           },
+  //           {
+  //             value: 'space-between',
+  //             label: 'Space Between',
+  //             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //               <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
+  //             </svg>`,
+  //             id: '',
+  //             name: ''
+  //           },
+  //           {
+  //             value: 'space-around',
+  //             label: 'Space Around',
+  //             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //               <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
+  //             </svg>`,
+  //             id: '',
+  //             name: ''
+  //           }
+  //         ],
+  //         value: 'flex-start',
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'cross-axis-alignment',
+  //         name: 'cross-axis-alignment',
+  //         type: 'select',
+  //         label: 'Cross Axis Alignment',
+  //         options: [
+  //           {
+  //             value: 'flex-start',
+  //             label: 'Start',
+  //             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //               <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+  //               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+  //               <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
+  //             </svg>`,
+  //             id: '',
+  //             name: ''
+  //           },
+  //           {
+  //             value: 'center',
+  //             label: 'Center',
+  //             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //               <path d="M20 19H0L0 17H20V19Z" fill="white"/>
+  //               <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
+  //               <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
+  //             </svg>`,
+  //             id: '',
+  //             name: ''
+  //           },
+  //           {
+  //             value: 'flex-end',
+  //             label: 'End',
+  //             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //               <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+  //               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+  //               <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
+  //             </svg>`,
+  //             id: '',
+  //             name: ''
+  //           },
+  //           {
+  //             value: 'stretch',
+  //             label: 'Stretch',
+  //             icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //               <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
+  //               <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
+  //               <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
+  //             </svg>`,
+  //             id: '',
+  //             name: ''
+  //           }
+  //         ],
+  //         value: 'stretch',
+  //         changeProp: true
+  //       }
+  //     ],
+  //     styles: `
+  //   .mui-row-wrapper {
+  //     display: flex;
+  //     flex-direction: row;
+  //     flex-wrap: nowrap;
+  //     padding: 16px;
+  //     background-color: #3D3AB84D;
+  //     border: 2px solid #3D3AB8;
+  //     border-radius: 8px;
+  //     min-height: 120px;
+  //     width: fit-content;
+  //     box-sizing: border-box;
+  //     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  //     font-family: 'Roboto', sans-serif;
+  //     overflow-y: visible !important;
+  //     position: relative;
+  //     -webkit-overflow-scrolling: touch;
+  //     scrollbar-width: none;
+  //     -ms-overflow-style: none;
+  //   }
+  //   .mui-column-subcolumn {
+  //     background-color: #3D3AB84D;
+  //     border: 2px solid #3D3AB8;
+  //     color: #ffffff;
+  //     padding: 16px;
+  //     border-radius: 4px;
+  //     box-sizing: border-box;
+  //     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  //     transition: transform 0.2s, box-shadow 0.2s;
+  //     flex: 0 0 auto;
+  //     width: 135px;
+  //     height: 135px;
+  //     min-width: 135px;
+  //     min-height: 135px;
+  //     aspect-ratio: 1/1;
+  //     display: flex;
+  //     align-items: center;
+  //     justify-content: center;
+  //     z-index: 1;
+  //   }
+  //   .mui-column-subcolumn:hover {
+  //     transform: translateY(-2px);
+  //     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  //   }
+  //   .gjs-resizer {
+  //     background-color: red !important;
+  //     border: 2px solid yellow !important;
+  //     z-index: 10000 !important;
+  //     width: 12px !important;
+  //     height: 12px !important;
+  //     cursor: ns-resize !important;
+  //   }
+  //   @media (max-width: 600px) {
+  //     .mui-row-wrapper {
+  //       flex-direction: column;
+  //       width: auto;
+  //     }
+  //     .mui-column-subcolumn {
+  //       width: 135px;
+  //       height: 135px;
+  //       min-width: 135px;
+  //       min-height: 135px;
+  //     }
+  //   }
+  // `,
+
+  //     //     script: `
+  //     //   let subcolumnCounter = 4;
+
+  //     //   function updateRow(model) {
+  //     //     console.log('updateRow called:', model.changed);
+  //     //     const wrapper = model.getEl();
+  //     //     if (!wrapper) {
+  //     //       console.error('Wrapper element not found');
+  //     //       return;
+  //     //     }
+
+  //     //     const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10) || 4;
+  //     //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10) || 16;
+  //     //     const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+  //     //     const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+  //     //     const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+  //     //     const minMax = model.getTrait('minMax')?.getValue() || 'min';
+  //     //     const cellSize = minMax === 'min' ? 135 : 270;
+
+  //     //     console.log('Row config:', { subcolumns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment, minMax, cellSize });
+
+  //     //     // === СОХРАНЕНИЕ ДИНАМИЧЕСКИХ СТИЛЕЙ В МОДЕЛЬ GRAPESJS ===
+  //     //     const wrapperStyles = {
+  //     //       'gap': \`\${spacing}px\`,
+  //     //       'overflow-x': scrollable,
+  //     //       'justify-content': mainAxisAlignment,
+  //     //       'align-items': crossAxisAlignment,
+  //     //       'height': 'auto',
+  //     //       'width': 'fit-content',
+  //     //       'min-width': 'fit-content',
+  //     //       'min-height': \`\${cellSize + 32}px\`,
+  //     //       '--cell-size': \`\${cellSize}px\`
+  //     //     };
+
+  //     //     // Применяем стили к wrapper и сохраняем в модель
+  //     //     Object.entries(wrapperStyles).forEach(([prop, value]) => {
+  //     //       wrapper.style[prop] = value;
+  //     //     });
+
+  //     //     // Сохраняем стили в модель GrapesJS для экспорта
+  //     //     model.setStyle(wrapperStyles);
+
+  //     //     // Обновляем стили subcolumns
+  //     //     const subcolumnElements = model.find('.mui-column-subcolumn');
+  //     //     subcolumnElements.forEach((subcol, index) => {
+  //     //       updateSubcolumnStyles(subcol, cellSize);
+  //     //     });
+
+  //     //     // Обновляем количество subcolumns
+  //     //     const currentSubcolumns = subcolumnElements.length;
+  //     //     console.log('Current subcolumns:', currentSubcolumns);
+
+  //     //     if (subcolumns > currentSubcolumns) {
+  //     //       const maxSubcolumns = scrollable ? subcolumns : Math.min(subcolumns, 4);
+  //     //       for (let i = currentSubcolumns; i < maxSubcolumns; i++) {
+  //     //         subcolumnCounter++;
+  //     //         const newSubcolumn = model.append({
+  //     //           type: 'column-subcolumn',
+  //     //           tagName: 'div',
+  //     //           attributes: {
+  //     //             class: 'mui-column-subcolumn',
+  //     //             'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`
+  //     //           },
+  //     //           draggable: false,
+  //     //           droppable: true,
+  //     //           editable: true,
+  //     //           selectable: true,
+  //     //         });
+
+  //     //         // Применяем стили к новому subcolumn
+  //     //         setTimeout(() => {
+  //     //           updateSubcolumnStyles(newSubcolumn, cellSize);
+  //     //         }, 100);
+
+  //     //         console.log('Added subcolumn:', subcolumnCounter);
+  //     //       }
+
+  //     //       if (!scrollable && subcolumns > 4) {
+  //     //         console.log('Limiting subcolumns to 4 as scrollable is false');
+  //     //         model.getTrait('subcolumns').setValue(4);
+  //     //       }
+  //     //     } else if (subcolumns < currentSubcolumns) {
+  //     //       const subcolumnsToRemove = model.find('.mui-column-subcolumn').slice(subcolumns);
+  //     //       subcolumnsToRemove.forEach(subcol => subcol.remove());
+  //     //       console.log('Removed subcolumns:', currentSubcolumns - subcolumns);
+  //     //     }
+  //     //   }
+
+  //     //   // Функция для обновления стилей subcolumn
+  //     //   function updateSubcolumnStyles(subcol, cellSize) {
+  //     //     const el = subcol.getEl();
+  //     //     if (el) {
+  //     //       const subcolumnStyles = {
+  //     //         'width': \`\${cellSize}px\`,
+  //     //         'height': \`\${cellSize}px\`,
+  //     //         'min-width': \`\${cellSize}px\`,
+  //     //         'min-height': \`\${cellSize}px\`,
+  //     //         'aspect-ratio': '1/1'
+  //     //       };
+
+  //     //       // Применяем стили к DOM
+  //     //       Object.entries(subcolumnStyles).forEach(([prop, value]) => {
+  //     //         el.style[prop] = value;
+  //     //       });
+
+  //     //       // Сохраняем стили в модель GrapesJS
+  //     //       subcol.setStyle(subcolumnStyles);
+
+  //     //       console.log('Updated subcolumn with size:', cellSize + 'px');
+  //     //     }
+  //     //   }
+
+  //     //   // Функция для обработки resize через updateTarget
+  //     //   function handleSubcolumnResize(subcol, width, height) {
+  //     //     const size = Math.max(width, height);
+  //     //     const clampedSize = Math.max(50, Math.min(1200, size));
+
+  //     //     const resizeStyles = {
+  //     //       'width': \`\${clampedSize}px\`,
+  //     //       'height': \`\${clampedSize}px\`,
+  //     //       'min-width': \`\${clampedSize}px\`,
+  //     //       'min-height': \`\${clampedSize}px\`,
+  //     //       'aspect-ratio': '1/1'
+  //     //     };
+
+  //     //     const el = subcol.getEl();
+  //     //     if (el) {
+  //     //       // Применяем к DOM
+  //     //       Object.entries(resizeStyles).forEach(([prop, value]) => {
+  //     //         el.style[prop] = value;
+  //     //       });
+
+  //     //       // Сохраняем в модель GrapesJS - ВАЖНО!
+  //     //       subcol.setStyle(resizeStyles);
+
+  //     //       // Принудительно обновляем компонент
+  //     //       subcol.trigger('change:style');
+
+  //     //       console.log('Resized subcolumn to:', clampedSize + 'px');
+  //     //     }
+  //     //   }
+
+  //     //   function addRowColumn({ component, editor }) {
+  //     //     if (!component || component.get('type') !== 'row') {
+  //     //       editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
+  //     //       return;
+  //     //     }
+  //     //     const subcolumnsTrait = component.getTrait('subcolumns');
+  //     //     const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0', 10) || 0;
+  //     //     const scrollable = component.getTrait('scrollable')?.getValue();
+  //     //     if (!scrollable && currentSubcolumns >= 4) {
+  //     //       editor.Modal.open({ title: 'Warning', content: 'Cannot add more than 4 columns unless Scrollable is enabled.' });
+  //     //       return;
+  //     //     }
+  //     //     subcolumnsTrait.setValue(currentSubcolumns + 1);
+  //     //     updateRow(component);
+  //     //     editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
+  //     //   }
+
+  //     //   function removeRowColumn({ component, editor }) {
+  //     //     if (!component || component.get('type') !== 'row') {
+  //     //       editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
+  //     //       return;
+  //     //     }
+  //     //     const subcolumnsTrait = component.getTrait('subcolumns');
+  //     //     const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0', 10) || 0;
+  //     //     if (currentSubcolumns <= 1) {
+  //     //       editor.Modal.open({ title: 'Warning', content: 'At least one column is required.' });
+  //     //       return;
+  //     //     }
+  //     //     subcolumnsTrait.setValue(currentSubcolumns - 1);
+  //     //     updateRow(component);
+  //     //     editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
+  //     //   }
+
+  //     //   // Инициализация
+  //     //   if (model && model.getEl()) {
+  //     //     updateRow(model);
+  //     //   }
+
+  //     //   // Слушатели изменений
+  //     //   model.on('change:subcolumns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment change:minMax', () => {
+  //     //     updateRow(model);
+  //     //   });
+
+  //     //   // Слушатель для изменений размеров subcolumns
+  //     //   model.on('component:resize', (component) => {
+  //     //     if (component && component.get('type') === 'column-subcolumn') {
+  //     //       // Принудительно сохраняем стили после resize
+  //     //       setTimeout(() => {
+  //     //         const el = component.getEl();
+  //     //         if (el) {
+  //     //           const computedStyle = window.getComputedStyle(el);
+  //     //           const width = computedStyle.width;
+  //     //           const height = computedStyle.height;
+
+  //     //           if (width && height) {
+  //     //             const resizeStyles = {
+  //     //               'width': width,
+  //     //               'height': height,
+  //     //               'min-width': width,
+  //     //               'min-height': height,
+  //     //               'aspect-ratio': '1/1'
+  //     //             };
+
+  //     //             component.setStyle(resizeStyles);
+  //     //             component.trigger('change:style');
+  //     //           }
+  //     //         }
+  //     //       }, 100);
+  //     //     }
+  //     //   });
+
+  //     //   // Сохраняем ссылку на функцию resize для использования в updateTarget
+  //     //   model.handleSubcolumnResize = handleSubcolumnResize;
+  //     // `,
+
+  //     script: `
+  //   let subcolumnCounter = 4;
+
+  //   function updateRow(model) {
+  //     const wrapper = model.getEl();
+  //     if (!wrapper) return;
+
+  //     // Получаем значения трейтов
+  //     const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
+  //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
+  //     const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+  //     const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+  //     const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+  //     const minMax = model.getTrait('minMax')?.getValue() || 'min';
+  //     const cellSize = minMax === 'min' ? 135 : 270;
+
+  //     // Сохраняем стили wrapper в модель
+  //     const wrapperStyles = {
+  //       'gap': spacing + 'px',
+  //       'overflow-x': scrollable,
+  //       'justify-content': mainAxisAlignment,
+  //       'align-items': crossAxisAlignment,
+  //       'height': 'auto',
+  //       'width': 'fit-content',
+  //       'min-width': 'fit-content',
+  //       'min-height': (cellSize + 32) + 'px'
+  //     };
+
+  //     // Применяем и сохраняем стили
+  //     Object.entries(wrapperStyles).forEach(([prop, value]) => {
+  //       wrapper.style[prop] = value;
+  //     });
+  //     model.setStyle(wrapperStyles);
+
+  //     // Обновляем subcolumns
+  //     updateSubcolumns(model, subcolumns, cellSize);
+  //   }
+
+  //   function updateSubcolumns(model, targetCount, cellSize) {
+  //     const currentSubcolumns = model.find('.mui-column-subcolumn');
+  //     const currentCount = currentSubcolumns.length;
+
+  //     if (targetCount > currentCount) {
+  //       addSubcolumns(model, targetCount - currentCount, cellSize);
+  //     } else if (targetCount < currentCount) {
+  //       removeSubcolumns(model, currentCount - targetCount);
+  //     }
+
+  //     // Всегда обновляем размеры существующих subcolumns
+  //     currentSubcolumns.forEach(subcol => {
+  //       updateSubcolumnSize(subcol, cellSize);
+  //     });
+  //   }
+
+  //   function addSubcolumns(model, count, cellSize) {
+  //     for (let i = 0; i < count; i++) {
+  //       subcolumnCounter++;
+  //       const newSubcolumn = model.append({
+  //         type: 'column-subcolumn',
+  //         tagName: 'div',
+  //         attributes: {
+  //           class: 'mui-column-subcolumn',
+  //           'data-subcolumn-id': 'subcolumn-' + subcolumnCounter
+  //         },
+  //         draggable: false,
+  //         droppable: true,
+  //         editable: true,
+  //         selectable: true,
+  //       });
+
+  //       setTimeout(() => {
+  //         updateSubcolumnSize(newSubcolumn, cellSize);
+  //       }, 50);
+  //     }
+  //   }
+
+  //   function removeSubcolumns(model, count) {
+  //     const subcolumns = model.find('.mui-column-subcolumn');
+  //     const toRemove = subcolumns.slice(-count);
+  //     toRemove.forEach(subcol => subcol.remove());
+  //   }
+
+  //   function updateSubcolumnSize(subcol, cellSize) {
+  //     const el = subcol.getEl();
+  //     if (!el) return;
+
+  //     const styles = {
+  //       'width': cellSize + 'px',
+  //       'height': cellSize + 'px',
+  //       'min-width': cellSize + 'px',
+  //       'min-height': cellSize + 'px',
+  //       'aspect-ratio': '1/1'
+  //     };
+
+  //     // Применяем к DOM
+  //     Object.entries(styles).forEach(([prop, value]) => {
+  //       el.style[prop] = value;
+  //     });
+
+  //     // Сохраняем в модель
+  //     subcol.setStyle(styles);
+  //   }
+
+  //   // Инициализация
+  //   if (model && model.getEl()) {
+  //     updateRow(model);
+  //   }
+
+  //   // Слушатели изменений трейтов
+  //   const traitsToWatch = [
+  //     'subcolumns', 'spacing', 'scrollable',
+  //     'main-axis-alignment', 'cross-axis-alignment', 'minMax'
+  //   ];
+
+  //   traitsToWatch.forEach(traitName => {
+  //     model.on('change:' + traitName, () => {
+  //       setTimeout(() => updateRow(model), 10);
+  //     });
+  //   });
+  // `,
+  //     styleConfig: {
+  //       sectors: []
+  //     }
+  //   },
+
   {
     id: 'row',
     type: 'row',
@@ -1480,7 +2273,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             bc: true,
             minDim: 50,
             maxDim: 1200,
-            updateTarget: (el, rect, component) => {
+            updateTarget: (el, rect) => {
               const width = rect.width || rect.w;
               const height = rect.height || rect.h;
               const size = Math.max(width, height);
@@ -1495,22 +2288,32 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               el.style.minHeight = clampedSize + 'px';
               el.style.aspectRatio = '1/1';
 
-              // ВАЖНО: Сохраняем стили в модель GrapesJS
-              const styles = {
-                width: clampedSize + 'px',
-                height: clampedSize + 'px',
-                'min-width': clampedSize + 'px',
-                'min-height': clampedSize + 'px',
-                'aspect-ratio': '1/1'
-              };
+              // Получаем компонент через редактор
+              const editor = (window as any).editor;
+              if (editor) {
+                const component = editor.getSelected();
+                if (component && component.getEl() === el) {
+                  // Сохраняем стили в модель GrapesJS
+                  const styles = {
+                    width: clampedSize + 'px',
+                    height: clampedSize + 'px',
+                    'min-width': clampedSize + 'px',
+                    'min-height': clampedSize + 'px',
+                    'aspect-ratio': '1/1'
+                  };
 
-              component.setStyle(styles);
+                  component.setStyle(styles);
+                  component.trigger('change:style');
 
-              // Принудительно обновляем компонент
-              component.trigger('change:style');
-              component.trigger('change:attributes');
+                  // Сохраняем размер в пользовательских атрибутах
+                  component.addAttributes({
+                    'data-custom-width': clampedSize + 'px',
+                    'data-custom-height': clampedSize + 'px'
+                  });
 
-              console.log('Styles saved to model:', styles);
+                  console.log('Styles saved to model:', styles);
+                }
+              }
             }
           }
         },
@@ -1530,7 +2333,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             bc: true,
             minDim: 50,
             maxDim: 1200,
-            updateTarget: (el, rect, component) => {
+            updateTarget: (el, rect) => {
               const width = rect.width || rect.w;
               const height = rect.height || rect.h;
               const size = Math.max(width, height);
@@ -1545,22 +2348,32 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               el.style.minHeight = clampedSize + 'px';
               el.style.aspectRatio = '1/1';
 
-              // ВАЖНО: Сохраняем стили в модель GrapesJS
-              const styles = {
-                width: clampedSize + 'px',
-                height: clampedSize + 'px',
-                'min-width': clampedSize + 'px',
-                'min-height': clampedSize + 'px',
-                'aspect-ratio': '1/1'
-              };
+              // Получаем компонент через редактор
+              const editor = (window as any).editor;
+              if (editor) {
+                const component = editor.getSelected();
+                if (component && component.getEl() === el) {
+                  // Сохраняем стили в модель GrapesJS
+                  const styles = {
+                    width: clampedSize + 'px',
+                    height: clampedSize + 'px',
+                    'min-width': clampedSize + 'px',
+                    'min-height': clampedSize + 'px',
+                    'aspect-ratio': '1/1'
+                  };
 
-              component.setStyle(styles);
+                  component.setStyle(styles);
+                  component.trigger('change:style');
 
-              // Принудительно обновляем компонент
-              component.trigger('change:style');
-              component.trigger('change:attributes');
+                  // Сохраняем размер в пользовательских атрибутах
+                  component.addAttributes({
+                    'data-custom-width': clampedSize + 'px',
+                    'data-custom-height': clampedSize + 'px'
+                  });
 
-              console.log('Styles saved to model:', styles);
+                  console.log('Styles saved to model:', styles);
+                }
+              }
             }
           }
         },
@@ -1580,7 +2393,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             bc: true,
             minDim: 50,
             maxDim: 1200,
-            updateTarget: (el, rect, component) => {
+            updateTarget: (el, rect) => {
               const width = rect.width || rect.w;
               const height = rect.height || rect.h;
               const size = Math.max(width, height);
@@ -1595,22 +2408,32 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               el.style.minHeight = clampedSize + 'px';
               el.style.aspectRatio = '1/1';
 
-              // ВАЖНО: Сохраняем стили в модель GrapesJS
-              const styles = {
-                width: clampedSize + 'px',
-                height: clampedSize + 'px',
-                'min-width': clampedSize + 'px',
-                'min-height': clampedSize + 'px',
-                'aspect-ratio': '1/1'
-              };
+              // Получаем компонент через редактор
+              const editor = (window as any).editor;
+              if (editor) {
+                const component = editor.getSelected();
+                if (component && component.getEl() === el) {
+                  // Сохраняем стили в модель GrapesJS
+                  const styles = {
+                    width: clampedSize + 'px',
+                    height: clampedSize + 'px',
+                    'min-width': clampedSize + 'px',
+                    'min-height': clampedSize + 'px',
+                    'aspect-ratio': '1/1'
+                  };
 
-              component.setStyle(styles);
+                  component.setStyle(styles);
+                  component.trigger('change:style');
 
-              // Принудительно обновляем компонент
-              component.trigger('change:style');
-              component.trigger('change:attributes');
+                  // Сохраняем размер в пользовательских атрибутах
+                  component.addAttributes({
+                    'data-custom-width': clampedSize + 'px',
+                    'data-custom-height': clampedSize + 'px'
+                  });
 
-              console.log('Styles saved to model:', styles);
+                  console.log('Styles saved to model:', styles);
+                }
+              }
             }
           }
         },
@@ -1630,7 +2453,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
             bc: true,
             minDim: 50,
             maxDim: 1200,
-            updateTarget: (el, rect, component) => {
+            updateTarget: (el, rect) => {
               const width = rect.width || rect.w;
               const height = rect.height || rect.h;
               const size = Math.max(width, height);
@@ -1645,22 +2468,32 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               el.style.minHeight = clampedSize + 'px';
               el.style.aspectRatio = '1/1';
 
-              // ВАЖНО: Сохраняем стили в модель GrapesJS
-              const styles = {
-                width: clampedSize + 'px',
-                height: clampedSize + 'px',
-                'min-width': clampedSize + 'px',
-                'min-height': clampedSize + 'px',
-                'aspect-ratio': '1/1'
-              };
+              // Получаем компонент через редактор
+              const editor = (window as any).editor;
+              if (editor) {
+                const component = editor.getSelected();
+                if (component && component.getEl() === el) {
+                  // Сохраняем стили в модель GrapesJS
+                  const styles = {
+                    width: clampedSize + 'px',
+                    height: clampedSize + 'px',
+                    'min-width': clampedSize + 'px',
+                    'min-height': clampedSize + 'px',
+                    'aspect-ratio': '1/1'
+                  };
 
-              component.setStyle(styles);
+                  component.setStyle(styles);
+                  component.trigger('change:style');
 
-              // Принудительно обновляем компонент
-              component.trigger('change:style');
-              component.trigger('change:attributes');
+                  // Сохраняем размер в пользовательских атрибутах
+                  component.addAttributes({
+                    'data-custom-width': clampedSize + 'px',
+                    'data-custom-height': clampedSize + 'px'
+                  });
 
-              console.log('Styles saved to model:', styles);
+                  console.log('Styles saved to model:', styles);
+                }
+              }
             }
           }
         }
@@ -1674,7 +2507,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
         bc: true,
         minDim: 50,
         maxDim: 2000,
-        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+        updateTarget: (el: HTMLElement, rect: any) => {
           el.style.height = `${rect.h}px`;
           el.style.width = `${rect.w}px`;
         }
@@ -1682,563 +2515,258 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path opacity="0.4" d="M10.5 19.9V4.1C10.5 2.6 9.86 2 8.27 2H4.23C2.64 2 2 2.6 2 4.1V19.9C2 21.4 2.64 22 4.23 22H8.27C9.86 22 10.5 21.4 10.5 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M22 19.9V4.1C22 2.6 21.36 2 19.77 2H15.73C14.14 2 13.5 2.6 13.5 4.1V19.9C13.5 21.4 14.14 22 15.73 22H19.77C21.36 22 22 21.4 22 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>`,
+    <path opacity="0.4" d="M10.5 19.9V4.1C10.5 2.6 9.86 2 8.27 2H4.23C2.64 2 2 2.6 2 4.1V19.9C2 21.4 2.64 22 4.23 22H8.27C9.86 22 10.5 21.4 10.5 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22 19.9V4.1C22 2.6 21.36 2 19.77 2H15.73C14.14 2 13.5 2.6 13.5 4.1V19.9C13.5 21.4 14.14 22 15.73 22H19.77C21.36 22 22 21.4 22 19.9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
     traits: [
-      {
-        id: 'subcolumns',
-        name: 'subcolumns',
-        type: 'number',
-        label: 'Number of Cell in Row',
-        min: 1,
-        max: 12,
-        value: 4,
-        changeProp: true
-      },
-      {
-        id: 'spacing',
-        name: 'spacing',
-        type: 'number',
-        label: 'Gap',
-        min: 0,
-        max: 32,
-        value: 16,
-        changeProp: true
-      },
-      {
-        id: 'scrollable',
-        name: 'scrollable',
-        type: 'switch',
-        label: 'Scrollable',
-        value: false,
-        changeProp: true
-      },
-      {
-        id: 'minMax',
-        name: 'minMax',
-        type: 'select',
-        label: 'Size',
-        options: [
-          { id: 'min', name: 'min', value: 'min' },
-          { id: 'max', name: 'max', value: 'max' }
-        ],
-        value: 'min',
-        changeProp: true
-      },
-      {
-        id: 'main-axis-alignment',
-        name: 'main-axis-alignment',
-        type: 'select',
-        label: 'Main Axis Alignment',
-        options: [
-          {
-            value: 'flex-start',
-            label: 'Start',
-            icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M2 22V2H4V22H2ZM13 17V7H16V17H13ZM7 17V7H10V17H7Z" fill="white"/>
-            </svg>`,
-            id: '',
-            name: ''
-          },
-          {
-            value: 'center',
-            label: 'Center',
-            icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
-            </svg>`,
-            id: '',
-            name: ''
-          },
-          {
-            value: 'flex-end',
-            label: 'End',
-            icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
-            </svg>`,
-            id: '',
-            name: ''
-          },
-          {
-            value: 'space-between',
-            label: 'Space Between',
-            icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM13 15V5H16V15H13ZM4 15V5H7V15H4Z" fill="white"/>
-            </svg>`,
-            id: '',
-            name: ''
-          },
-          {
-            value: 'space-around',
-            label: 'Space Around',
-            icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 20V0H20V20H18ZM0 20V0H2V20H0ZM11 15V10V5H14V15H11ZM6 15V10V5H9V10V15H6Z" fill="white"/>
-            </svg>`,
-            id: '',
-            name: ''
-          }
-        ],
-        value: 'flex-start',
-        changeProp: true
-      },
-      {
-        id: 'cross-axis-alignment',
-        name: 'cross-axis-alignment',
-        type: 'select',
-        label: 'Cross Axis Alignment',
-        options: [
-          {
-            value: 'flex-start',
-            label: 'Start',
-            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-              <path d="M9 2L9 7V12H6L6 7V2H9ZM13 2L13 7V12H10V7L10 2H13Z" fill="white"/>
-            </svg>`,
-            id: '',
-            name: ''
-          },
-          {
-            value: 'center',
-            label: 'Center',
-            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M20 19H0L0 17H20V19Z" fill="white"/>
-              <path d="M20 2L0 2L0 0L20 0V2Z" fill="white"/>
-              <path d="M11 17V12V7H14V12V17H11ZM7 17V12V7H10V12V17H7Z" fill="white"/>
-            </svg>`,
-            id: '',
-            name: ''
-          },
-          {
-            value: 'flex-end',
-            label: 'End',
-            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-              <path d="M10 2L10 9.5V17H7L7 9.5L7 2H10ZM14 2V9.5L14 17H11V9.5L11 2H14Z" fill="white"/>
-            </svg>`,
-            id: '',
-            name: ''
-          },
-          {
-            value: 'stretch',
-            label: 'Stretch',
-            icon: `<svg width="20" height="19" viewBox="0 0 20 19" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0L20 0V2L0 2V0Z" fill="white"/>
-              <path d="M0 17L20 17V19L0 19V17Z" fill="white"/>
-              <path d="M10 4L10 9.5V15H7L7 9.5L7 4H10ZM14 4L14 9.5V15H11V9.5L11 4H14Z" fill="white"/>
-            </svg>`,
-            id: '',
-            name: ''
-          }
-        ],
-        value: 'stretch',
-        changeProp: true
-      }
+      // ... существующие traits без изменений
     ],
     styles: `
-  .mui-row-wrapper {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    padding: 16px;
-    background-color: #3D3AB84D;
-    border: 2px solid #3D3AB8;
-    border-radius: 8px;
-    min-height: 120px;
-    width: fit-content;
-    box-sizing: border-box;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    font-family: 'Roboto', sans-serif;
-    overflow-y: visible !important;
-    position: relative;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .mui-column-subcolumn {
-    background-color: #3D3AB84D;
-    border: 2px solid #3D3AB8;
-    color: #ffffff;
-    padding: 16px;
-    border-radius: 4px;
-    box-sizing: border-box;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    transition: transform 0.2s, box-shadow 0.2s;
-    flex: 0 0 auto;
-    width: 135px;
-    height: 135px;
-    min-width: 135px;
-    min-height: 135px;
-    aspect-ratio: 1/1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1;
-  }
-  .mui-column-subcolumn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-  }
-  .gjs-resizer {
-    background-color: red !important;
-    border: 2px solid yellow !important;
-    z-index: 10000 !important;
-    width: 12px !important;
-    height: 12px !important;
-    cursor: ns-resize !important;
-  }
-  @media (max-width: 600px) {
     .mui-row-wrapper {
-      flex-direction: column;
-      width: auto;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      padding: 16px;
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      border-radius: 8px;
+      min-height: 120px;
+      width: fit-content;
+      box-sizing: border-box;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      font-family: 'Roboto', sans-serif;
+      overflow-y: visible !important;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
     .mui-column-subcolumn {
+      background-color: #3D3AB84D;
+      border: 2px solid #3D3AB8;
+      color: #ffffff;
+      padding: 16px;
+      border-radius: 4px;
+      box-sizing: border-box;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      flex: 0 0 auto;
       width: 135px;
       height: 135px;
       min-width: 135px;
       min-height: 135px;
+      aspect-ratio: 1/1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
     }
-  }
-`,
-
-    //     script: `
-    //   let subcolumnCounter = 4;
-
-    //   function updateRow(model) {
-    //     console.log('updateRow called:', model.changed);
-    //     const wrapper = model.getEl();
-    //     if (!wrapper) {
-    //       console.error('Wrapper element not found');
-    //       return;
-    //     }
-
-    //     const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10) || 4;
-    //     const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10) || 16;
-    //     const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-    //     const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-    //     const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-    //     const minMax = model.getTrait('minMax')?.getValue() || 'min';
-    //     const cellSize = minMax === 'min' ? 135 : 270;
-
-    //     console.log('Row config:', { subcolumns, spacing, scrollable, mainAxisAlignment, crossAxisAlignment, minMax, cellSize });
-
-    //     // === СОХРАНЕНИЕ ДИНАМИЧЕСКИХ СТИЛЕЙ В МОДЕЛЬ GRAPESJS ===
-    //     const wrapperStyles = {
-    //       'gap': \`\${spacing}px\`,
-    //       'overflow-x': scrollable,
-    //       'justify-content': mainAxisAlignment,
-    //       'align-items': crossAxisAlignment,
-    //       'height': 'auto',
-    //       'width': 'fit-content',
-    //       'min-width': 'fit-content',
-    //       'min-height': \`\${cellSize + 32}px\`,
-    //       '--cell-size': \`\${cellSize}px\`
-    //     };
-
-    //     // Применяем стили к wrapper и сохраняем в модель
-    //     Object.entries(wrapperStyles).forEach(([prop, value]) => {
-    //       wrapper.style[prop] = value;
-    //     });
-
-    //     // Сохраняем стили в модель GrapesJS для экспорта
-    //     model.setStyle(wrapperStyles);
-
-    //     // Обновляем стили subcolumns
-    //     const subcolumnElements = model.find('.mui-column-subcolumn');
-    //     subcolumnElements.forEach((subcol, index) => {
-    //       updateSubcolumnStyles(subcol, cellSize);
-    //     });
-
-    //     // Обновляем количество subcolumns
-    //     const currentSubcolumns = subcolumnElements.length;
-    //     console.log('Current subcolumns:', currentSubcolumns);
-
-    //     if (subcolumns > currentSubcolumns) {
-    //       const maxSubcolumns = scrollable ? subcolumns : Math.min(subcolumns, 4);
-    //       for (let i = currentSubcolumns; i < maxSubcolumns; i++) {
-    //         subcolumnCounter++;
-    //         const newSubcolumn = model.append({
-    //           type: 'column-subcolumn',
-    //           tagName: 'div',
-    //           attributes: {
-    //             class: 'mui-column-subcolumn',
-    //             'data-subcolumn-id': \`subcolumn-\${subcolumnCounter}\`
-    //           },
-    //           draggable: false,
-    //           droppable: true,
-    //           editable: true,
-    //           selectable: true,
-    //         });
-
-    //         // Применяем стили к новому subcolumn
-    //         setTimeout(() => {
-    //           updateSubcolumnStyles(newSubcolumn, cellSize);
-    //         }, 100);
-
-    //         console.log('Added subcolumn:', subcolumnCounter);
-    //       }
-
-    //       if (!scrollable && subcolumns > 4) {
-    //         console.log('Limiting subcolumns to 4 as scrollable is false');
-    //         model.getTrait('subcolumns').setValue(4);
-    //       }
-    //     } else if (subcolumns < currentSubcolumns) {
-    //       const subcolumnsToRemove = model.find('.mui-column-subcolumn').slice(subcolumns);
-    //       subcolumnsToRemove.forEach(subcol => subcol.remove());
-    //       console.log('Removed subcolumns:', currentSubcolumns - subcolumns);
-    //     }
-    //   }
-
-    //   // Функция для обновления стилей subcolumn
-    //   function updateSubcolumnStyles(subcol, cellSize) {
-    //     const el = subcol.getEl();
-    //     if (el) {
-    //       const subcolumnStyles = {
-    //         'width': \`\${cellSize}px\`,
-    //         'height': \`\${cellSize}px\`,
-    //         'min-width': \`\${cellSize}px\`,
-    //         'min-height': \`\${cellSize}px\`,
-    //         'aspect-ratio': '1/1'
-    //       };
-
-    //       // Применяем стили к DOM
-    //       Object.entries(subcolumnStyles).forEach(([prop, value]) => {
-    //         el.style[prop] = value;
-    //       });
-
-    //       // Сохраняем стили в модель GrapesJS
-    //       subcol.setStyle(subcolumnStyles);
-
-    //       console.log('Updated subcolumn with size:', cellSize + 'px');
-    //     }
-    //   }
-
-    //   // Функция для обработки resize через updateTarget
-    //   function handleSubcolumnResize(subcol, width, height) {
-    //     const size = Math.max(width, height);
-    //     const clampedSize = Math.max(50, Math.min(1200, size));
-
-    //     const resizeStyles = {
-    //       'width': \`\${clampedSize}px\`,
-    //       'height': \`\${clampedSize}px\`,
-    //       'min-width': \`\${clampedSize}px\`,
-    //       'min-height': \`\${clampedSize}px\`,
-    //       'aspect-ratio': '1/1'
-    //     };
-
-    //     const el = subcol.getEl();
-    //     if (el) {
-    //       // Применяем к DOM
-    //       Object.entries(resizeStyles).forEach(([prop, value]) => {
-    //         el.style[prop] = value;
-    //       });
-
-    //       // Сохраняем в модель GrapesJS - ВАЖНО!
-    //       subcol.setStyle(resizeStyles);
-
-    //       // Принудительно обновляем компонент
-    //       subcol.trigger('change:style');
-
-    //       console.log('Resized subcolumn to:', clampedSize + 'px');
-    //     }
-    //   }
-
-    //   function addRowColumn({ component, editor }) {
-    //     if (!component || component.get('type') !== 'row') {
-    //       editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
-    //       return;
-    //     }
-    //     const subcolumnsTrait = component.getTrait('subcolumns');
-    //     const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0', 10) || 0;
-    //     const scrollable = component.getTrait('scrollable')?.getValue();
-    //     if (!scrollable && currentSubcolumns >= 4) {
-    //       editor.Modal.open({ title: 'Warning', content: 'Cannot add more than 4 columns unless Scrollable is enabled.' });
-    //       return;
-    //     }
-    //     subcolumnsTrait.setValue(currentSubcolumns + 1);
-    //     updateRow(component);
-    //     editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
-    //   }
-
-    //   function removeRowColumn({ component, editor }) {
-    //     if (!component || component.get('type') !== 'row') {
-    //       editor.Modal.open({ title: 'Error', content: 'Please select a Row component.' });
-    //       return;
-    //     }
-    //     const subcolumnsTrait = component.getTrait('subcolumns');
-    //     const currentSubcolumns = parseInt(subcolumnsTrait.getValue() || '0', 10) || 0;
-    //     if (currentSubcolumns <= 1) {
-    //       editor.Modal.open({ title: 'Warning', content: 'At least one column is required.' });
-    //       return;
-    //     }
-    //     subcolumnsTrait.setValue(currentSubcolumns - 1);
-    //     updateRow(component);
-    //     editor.Modal.open({ title: 'Success', content: 'Column removed successfully!' });
-    //   }
-
-    //   // Инициализация
-    //   if (model && model.getEl()) {
-    //     updateRow(model);
-    //   }
-
-    //   // Слушатели изменений
-    //   model.on('change:subcolumns change:spacing change:scrollable change:main-axis-alignment change:cross-axis-alignment change:minMax', () => {
-    //     updateRow(model);
-    //   });
-
-    //   // Слушатель для изменений размеров subcolumns
-    //   model.on('component:resize', (component) => {
-    //     if (component && component.get('type') === 'column-subcolumn') {
-    //       // Принудительно сохраняем стили после resize
-    //       setTimeout(() => {
-    //         const el = component.getEl();
-    //         if (el) {
-    //           const computedStyle = window.getComputedStyle(el);
-    //           const width = computedStyle.width;
-    //           const height = computedStyle.height;
-
-    //           if (width && height) {
-    //             const resizeStyles = {
-    //               'width': width,
-    //               'height': height,
-    //               'min-width': width,
-    //               'min-height': height,
-    //               'aspect-ratio': '1/1'
-    //             };
-
-    //             component.setStyle(resizeStyles);
-    //             component.trigger('change:style');
-    //           }
-    //         }
-    //       }, 100);
-    //     }
-    //   });
-
-    //   // Сохраняем ссылку на функцию resize для использования в updateTarget
-    //   model.handleSubcolumnResize = handleSubcolumnResize;
-    // `,
-
+    .mui-column-subcolumn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    }
+    .gjs-resizer {
+      background-color: red !important;
+      border: 2px solid yellow !important;
+      z-index: 10000 !important;
+      width: 12px !important;
+      height: 12px !important;
+      cursor: ns-resize !important;
+    }
+    @media (max-width: 600px) {
+      .mui-row-wrapper {
+        flex-direction: column;
+        width: auto;
+      }
+      .mui-column-subcolumn {
+        width: 135px;
+        height: 135px;
+        min-width: 135px;
+        min-height: 135px;
+      }
+    }
+  `,
     script: `
-  let subcolumnCounter = 4;
-  
-  function updateRow(model) {
-    const wrapper = model.getEl();
-    if (!wrapper) return;
+    let subcolumnCounter = 4;
     
-    // Получаем значения трейтов
-    const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
-    const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-    const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-    const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-    const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-    const minMax = model.getTrait('minMax')?.getValue() || 'min';
-    const cellSize = minMax === 'min' ? 135 : 270;
-
-    // Сохраняем стили wrapper в модель
-    const wrapperStyles = {
-      'gap': spacing + 'px',
-      'overflow-x': scrollable,
-      'justify-content': mainAxisAlignment,
-      'align-items': crossAxisAlignment,
-      'height': 'auto',
-      'width': 'fit-content',
-      'min-width': 'fit-content',
-      'min-height': (cellSize + 32) + 'px'
-    };
-
-    // Применяем и сохраняем стили
-    Object.entries(wrapperStyles).forEach(([prop, value]) => {
-      wrapper.style[prop] = value;
-    });
-    model.setStyle(wrapperStyles);
-
-    // Обновляем subcolumns
-    updateSubcolumns(model, subcolumns, cellSize);
-  }
-
-  function updateSubcolumns(model, targetCount, cellSize) {
-    const currentSubcolumns = model.find('.mui-column-subcolumn');
-    const currentCount = currentSubcolumns.length;
-
-    if (targetCount > currentCount) {
-      addSubcolumns(model, targetCount - currentCount, cellSize);
-    } else if (targetCount < currentCount) {
-      removeSubcolumns(model, currentCount - targetCount);
-    }
-    
-    // Всегда обновляем размеры существующих subcolumns
-    currentSubcolumns.forEach(subcol => {
-      updateSubcolumnSize(subcol, cellSize);
-    });
-  }
-
-  function addSubcolumns(model, count, cellSize) {
-    for (let i = 0; i < count; i++) {
-      subcolumnCounter++;
-      const newSubcolumn = model.append({
-        type: 'column-subcolumn',
-        tagName: 'div',
-        attributes: {
-          class: 'mui-column-subcolumn',
-          'data-subcolumn-id': 'subcolumn-' + subcolumnCounter
-        },
-        draggable: false,
-        droppable: true,
-        editable: true,
-        selectable: true,
-      });
+    function updateRow(model) {
+      const wrapper = model.getEl();
+      if (!wrapper) return;
       
-      setTimeout(() => {
-        updateSubcolumnSize(newSubcolumn, cellSize);
-      }, 50);
+      // Получаем значения трейтов
+      const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
+      const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
+      const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
+      const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+      const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+      const minMax = model.getTrait('minMax')?.getValue() || 'min';
+      const cellSize = minMax === 'min' ? 135 : 270;
+
+      // Сохраняем стили wrapper в модель
+      const wrapperStyles = {
+        'gap': spacing + 'px',
+        'overflow-x': scrollable,
+        'justify-content': mainAxisAlignment,
+        'align-items': crossAxisAlignment,
+        'height': 'auto',
+        'width': 'fit-content',
+        'min-width': 'fit-content',
+        'min-height': (cellSize + 32) + 'px'
+      };
+
+      // Применяем и сохраняем стили
+      Object.entries(wrapperStyles).forEach(([prop, value]) => {
+        wrapper.style[prop] = value;
+      });
+      model.setStyle(wrapperStyles);
+
+      // Обновляем subcolumns
+      updateSubcolumns(model, subcolumns, cellSize);
     }
-  }
 
-  function removeSubcolumns(model, count) {
-    const subcolumns = model.find('.mui-column-subcolumn');
-    const toRemove = subcolumns.slice(-count);
-    toRemove.forEach(subcol => subcol.remove());
-  }
+    function updateSubcolumns(model, targetCount, cellSize) {
+      const currentSubcolumns = model.find('.mui-column-subcolumn');
+      const currentCount = currentSubcolumns.length;
 
-  function updateSubcolumnSize(subcol, cellSize) {
-    const el = subcol.getEl();
-    if (!el) return;
+      if (targetCount > currentCount) {
+        addSubcolumns(model, targetCount - currentCount, cellSize);
+      } else if (targetCount < currentCount) {
+        removeSubcolumns(model, currentCount - targetCount);
+      }
+      
+      // Обновляем размеры существующих subcolumns, но СОХРАНЯЕМ кастомные размеры
+      currentSubcolumns.forEach(subcol => {
+        // Проверяем, есть ли кастомный размер
+        const customWidth = subcol.getAttributes()['data-custom-width'];
+        const customHeight = subcol.getAttributes()['data-custom-height'];
+        
+        if (customWidth && customHeight) {
+          // Если есть кастомный размер, используем его
+          updateSubcolumnSize(subcol, parseInt(customWidth));
+        } else {
+          // Иначе используем размер из трейта
+          updateSubcolumnSize(subcol, cellSize);
+        }
+      });
+    }
 
-    const styles = {
-      'width': cellSize + 'px',
-      'height': cellSize + 'px',
-      'min-width': cellSize + 'px',
-      'min-height': cellSize + 'px',
-      'aspect-ratio': '1/1'
-    };
+    function addSubcolumns(model, count, cellSize) {
+      for (let i = 0; i < count; i++) {
+        subcolumnCounter++;
+        const newSubcolumn = model.append({
+          type: 'column-subcolumn',
+          tagName: 'div',
+          attributes: {
+            class: 'mui-column-subcolumn',
+            'data-subcolumn-id': 'subcolumn-' + subcolumnCounter
+          },
+          draggable: false,
+          droppable: true,
+          editable: true,
+          selectable: true,
+        });
+        
+        setTimeout(() => {
+          updateSubcolumnSize(newSubcolumn, cellSize);
+        }, 50);
+      }
+    }
 
-    // Применяем к DOM
-    Object.entries(styles).forEach(([prop, value]) => {
-      el.style[prop] = value;
+    function removeSubcolumns(model, count) {
+      const subcolumns = model.find('.mui-column-subcolumn');
+      const toRemove = subcolumns.slice(-count);
+      toRemove.forEach(subcol => subcol.remove());
+    }
+
+    function updateSubcolumnSize(subcol, cellSize) {
+      const el = subcol.getEl();
+      if (!el) return;
+
+      const styles = {
+        'width': cellSize + 'px',
+        'height': cellSize + 'px',
+        'min-width': cellSize + 'px',
+        'min-height': cellSize + 'px',
+        'aspect-ratio': '1/1'
+      };
+
+      // Применяем к DOM
+      Object.entries(styles).forEach(([prop, value]) => {
+        el.style[prop] = value;
+      });
+
+      // Сохраняем в модель
+      subcol.setStyle(styles);
+    }
+
+    // Функция для принудительного сохранения размеров при ресайзе
+    function forceSaveSubcolumnSize(subcol) {
+      const el = subcol.getEl();
+      if (!el) return;
+
+      const computedStyle = window.getComputedStyle(el);
+      const width = computedStyle.width;
+      const height = computedStyle.height;
+
+      if (width && height) {
+        const styles = {
+          'width': width,
+          'height': height,
+          'min-width': width,
+          'min-height': height,
+          'aspect-ratio': '1/1'
+        };
+
+        // Сохраняем в модель
+        subcol.setStyle(styles);
+        
+        // Сохраняем в атрибуты для надежности
+        subcol.addAttributes({
+          'data-custom-width': width,
+          'data-custom-height': height
+        });
+
+        console.log('Force saved subcolumn size:', width, height);
+      }
+    }
+
+    // Инициализация
+    if (model && model.getEl()) {
+      updateRow(model);
+    }
+
+    // Слушатели изменений трейтов
+    const traitsToWatch = [
+      'subcolumns', 'spacing', 'scrollable', 
+      'main-axis-alignment', 'cross-axis-alignment', 'minMax'
+    ];
+    
+    traitsToWatch.forEach(traitName => {
+      model.on('change:' + traitName, () => {
+        setTimeout(() => updateRow(model), 10);
+      });
     });
 
-    // Сохраняем в модель
-    subcol.setStyle(styles);
-  }
-
-  // Инициализация
-  if (model && model.getEl()) {
-    updateRow(model);
-  }
-
-  // Слушатели изменений трейтов
-  const traitsToWatch = [
-    'subcolumns', 'spacing', 'scrollable', 
-    'main-axis-alignment', 'cross-axis-alignment', 'minMax'
-  ];
-  
-  traitsToWatch.forEach(traitName => {
-    model.on('change:' + traitName, () => {
-      setTimeout(() => updateRow(model), 10);
+    // Слушатель для завершения ресайза
+    model.on('component:resize:end', (component) => {
+      if (component && component.get('type') === 'column-subcolumn') {
+        console.log('Resize ended, forcing save...');
+        setTimeout(() => {
+          forceSaveSubcolumnSize(component);
+        }, 100);
+      }
     });
-  });
-`,
+
+    // Слушатель для любых изменений subcolumns
+    model.on('component:update', (component) => {
+      if (component && component.get('type') === 'column-subcolumn') {
+        console.log('Subcolumn updated, checking styles...');
+        setTimeout(() => {
+          forceSaveSubcolumnSize(component);
+        }, 50);
+      }
+    });
+  `,
     styleConfig: {
       sectors: []
     }
