@@ -4,7 +4,7 @@ import { SyncLoader } from "react-spinners";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { appActions } from "@/src/store/slices/app.slice";
 import { FullScreenIcon } from "@/assets/icons";
-import { useParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
 import {
   dashboardActions,
@@ -22,6 +22,8 @@ import { widgetsAPI } from "@/src/store/api/widgetsAPI";
 import WidgetsModal from "../../AllModals/WidgetsModal/WidgetsModal";
 import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { fetchApiKey } from "@/src/requests/getApiKey";
+import { PopupDashboard } from "./components/NewPopupDashboard/PopupDashboard";
 
 export const Dashboard = ({
   create,
@@ -31,7 +33,10 @@ export const Dashboard = ({
   setDashboardRect: React.Dispatch<React.SetStateAction<DOMRect | null>>;
 }) => {
   const dispatch = useAppDispatch();
-  const { isFullscreenMode, toolbar, isSidebarFullOpened } = useAppSelector(
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const { toolbar, isSidebarFullOpened } = useAppSelector(
     (state) => state.common,
   );
   const { tempDashboard, viewDashboardId, popup } = useAppSelector(
@@ -43,8 +48,12 @@ export const Dashboard = ({
   const [gridHeight, setGridHeight] = useState<number>(0);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [activeEl, setActiveEl] = useState<any | null>(null);
+  const [targetDashboardId, setTargetDashboardId] = useState<string>("");
   const params = useParams<{ id: string }>();
   const dashboardId = params?.id as string;
+  const viewMode = searchParams.get("viewMode") === "true";
+  const departmentId = searchParams.get("departmentId");
+
   const { value: isOpenStorage, toggle: toggleStorage } = useBoolean(false);
   const { value: isOpenDashboard, toggle: toggleDashboard } = useBoolean(false);
   const { value: isOpenWidget, toggle: toggleWidget } = useBoolean(false);
@@ -56,6 +65,8 @@ export const Dashboard = ({
   const [getWidgets] = dashboardsAPI.useGetWidgetsMutation();
   const [createDraftFromDashboard] =
     dashboardsAPI.useCreateDraftFromDashboardMutation();
+  const [apiKey, setApiKey] = useState<string | null>(null);
+
   const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
     viewDashboardId || dashboardId,
   );
@@ -65,12 +76,20 @@ export const Dashboard = ({
     if (viewDashboardId) {
       dispatch(dashboardActions.setViewDashboardId(null));
       setTimeout(() => {
-        dispatch(appActions.setFullscreenMode(!isFullscreenMode));
+        // dispatch(appActions.setFullscreenMode(!isFullscreenMode));
+        router.replace(
+          `${window.location.pathname}?viewMode=${!viewMode}&departmentId=${departmentId}`,
+          { scroll: true },
+        );
       }, 400);
     } else {
-      dispatch(appActions.setFullscreenMode(!isFullscreenMode));
+      // dispatch(appActions.setFullscreenMode(!isFullscreenMode));
+      router.replace(
+        `${window.location.pathname}?viewMode=${!viewMode}&departmentId=${departmentId}`,
+        { scroll: true },
+      );
     }
-  }, [dispatch, isFullscreenMode, viewDashboardId]);
+  }, [dispatch, viewMode, viewDashboardId]);
 
   const onExtendedToolbar = useCallback(() => {
     if (toolbar.extended) dispatch(appActions.setToolbarExtended(false));
@@ -137,6 +156,15 @@ export const Dashboard = ({
   );
 
   useEffect(() => {
+    const fetchApiKeyAsync = async () => {
+      const fetchedApiKey = await fetchApiKey();
+      setApiKey(fetchedApiKey);
+    };
+
+    fetchApiKeyAsync();
+  }, []);
+
+  useEffect(() => {
     setTimeout(() => setIsLoaded(true), 10);
   }, []);
 
@@ -149,7 +177,7 @@ export const Dashboard = ({
 
   useEffect(() => {
     updateGridSize();
-  }, [updateGridSize, isFullscreenMode, isSidebarFullOpened]);
+  }, [updateGridSize, viewMode, isSidebarFullOpened]);
 
   useEffect(() => {
     setTimeout(updateGridSize, 180);
@@ -158,9 +186,6 @@ export const Dashboard = ({
   const fetchWidgets = useCallback(
     async (dashboardId: string, sessionId: string) => {
       const { content } = await getWidgets({ dashboardId, sessionId }).unwrap();
-
-      console.log("dashboardId, sessionId", dashboardId, sessionId);
-
       const widgets: DashboardWidget[] = content.map((widget) => ({
         id: widget.id,
         x: widget.x,
@@ -176,7 +201,7 @@ export const Dashboard = ({
         preferredHeight: 200,
       }));
 
-      console.log("fetch widgets:::", content);
+      console.log("fetch widgets:::", widgets);
 
       dispatch(dashboardActions.addWidgets(widgets));
     },
@@ -184,10 +209,10 @@ export const Dashboard = ({
   );
 
   useEffect(() => {
-    if (isFullscreenMode && dashboard) {
+    if (viewMode && dashboard) {
       fetchWidgets(viewDashboardId || dashboard.id, dashboard.sessionId);
     }
-  }, [isFullscreenMode, viewDashboardId, dashboard, fetchWidgets]);
+  }, [viewMode, viewDashboardId, dashboard, fetchWidgets]);
 
   useEffect(() => {
     if (dashboardId && dashboard && !viewDashboardId) {
@@ -197,11 +222,6 @@ export const Dashboard = ({
           .then((res) => {
             dispatch(dashboardActions.setTempDashboard(res));
             dispatch(dashboardActions.setDashboard(dashboard));
-            console.log(
-              "res.draftId, dashboard.sessionId",
-              res.draftId,
-              dashboard.sessionId,
-            );
 
             getWidgetDraft({
               dashboardId: res.draftId,
@@ -225,7 +245,7 @@ export const Dashboard = ({
                   preferredHeight: 200,
                 }));
 
-                console.log("useEffect get widgets:::", content);
+                console.log("useEffect get widgets:::", widgets);
 
                 dispatch(dashboardActions.addWidgets(widgets));
               });
@@ -233,21 +253,84 @@ export const Dashboard = ({
       }
     }
   }, [dashboardId, dashboard, tempDashboard, viewDashboardId]);
+
+  const switchDashboard = async (data: any) => {
+    const fullUrl = `${window.location.origin}/dashboards/${data.data.dashboardId}?viewMode=true&departmentId=${departmentId}`;
+    router.push(fullUrl);
+  };
+
+  const showPopupDashboard = (data: any) => {
+    setTargetDashboardId(data.data.dashboardId);
+  };
+
+  useEffect(() => {
+    function connectWebSocket() {
+      if (dashboard?.sessionId && apiKey) {
+        const url = `${process.env.NEXT_PUBLIC_SOCKET_URL}/ws/dashboard_sessions/${dashboard?.sessionId}/dashboard`;
+        const ws = new WebSocket(url);
+
+        ws.onopen = function () {
+          ws.send(
+            JSON.stringify({
+              type: "AUTH",
+              apiKey: apiKey,
+            }),
+          );
+        };
+
+        ws.onmessage = function (message) {
+          const messageData = JSON.parse(message.data);
+
+          switch (messageData.type) {
+            case "OPEN_DASHBOARD":
+              switchDashboard(messageData);
+              break;
+
+            case "POPUP_DASHBOARD":
+              showPopupDashboard(messageData);
+              break;
+
+            default:
+              console.log("Unknown WS message type:", messageData.type);
+          }
+        };
+
+        ws.onerror = function (err) {
+          console.error("WebSocket error:", err);
+          ws.close();
+        };
+
+        ws.onclose = function () {
+          console.log("Socket closed. Reconnecting in 3 sec");
+          setTimeout(connectWebSocket, 3000);
+        };
+
+        return ws;
+      }
+    }
+
+    const ws = connectWebSocket();
+
+    return () => {
+      ws?.close();
+    };
+  }, [dashboard?.sessionId, apiKey]);
+
   return (
-    <div className="relative h-full bg-black bg-opacity-50">
+    <div className="relative h-full bg-opacity-50">
       <div
-        className="absolute left-0 top-0 w-full h-full"
+        className="absolute left-0 top-0 w-full h-full bg-black"
         ref={gridWrapperRef}
         onClick={onExtendedToolbar}
         style={{
           maxWidth: "100%",
           maxHeight: "100%",
           width:
-            tempDashboard?.modalWidth && !isFullscreenMode
+            tempDashboard?.modalWidth && !viewMode
               ? `${tempDashboard?.modalWidth}px`
               : "100%",
           height:
-            tempDashboard?.modalHeight && !isFullscreenMode
+            tempDashboard?.modalHeight && !viewMode
               ? `${tempDashboard?.modalHeight}px`
               : "100%",
           borderRadius: "16px",
@@ -301,6 +384,13 @@ export const Dashboard = ({
           handleCloseModal={toggleWidget}
         />
       )}
+      <PopupDashboard
+        dashboardId={targetDashboardId}
+        isOpen={!!targetDashboardId}
+        onClose={() => {
+          setTargetDashboardId("");
+        }}
+      />
     </div>
   );
 };

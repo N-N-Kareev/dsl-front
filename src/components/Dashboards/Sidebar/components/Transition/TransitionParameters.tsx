@@ -30,18 +30,21 @@ const TransitionParameters = ({
   activeComponent: WidgetDraftComponent | null;
   activePageId: string | null;
   activeModalId: string | null;
-  isTransition: "OPEN_DASHBOARD" | "POPUP_WIDGET" | null;
+  isTransition: "OPEN_DASHBOARD" | "POPUP_DASHBOARD" | null;
 }) => {
   const dispatch = useDispatch();
 
   const { dashboardParameters } = useAppSelector((state) => state.dashboard);
+  console.log("dashboardParameters", dashboardParameters);
 
   const { toolbar } = useAppSelector((state) => state.common);
 
   useEffect(() => {
-    if (activePageId) {
+    if (activePageId && !activeModalId) {
       // store.dispatch(getDashboardDraftParametersAction(activePageId));
       store.dispatch(getDashboardParametersAction(activePageId));
+    } else if (activeModalId) {
+      store.dispatch(getDashboardParametersAction(activeModalId));
     }
   }, [activePageId]);
 

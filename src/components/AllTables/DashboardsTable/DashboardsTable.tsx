@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   BlueLink,
@@ -11,22 +11,22 @@ import {
   TableCellStyled,
   TableRowStyled,
   TableStyled,
-  TableWrapperBox
-} from '@/src/styles/muiStyledGlobal';
-import { TableBody, TableContainer, TableHead } from '@mui/material';
-import { TextIcon } from '@/public/icons/Text.icon';
-import { titles } from './constants';
-import { useState } from 'react';
-import { TypographyMontserrat500 } from '@/src/styles/muiStyledGlobal';
-import { DescriptionModal } from '../../AllModals/DescriptionModal/DescriptionModal';
-import { sanitizePath } from '@/src/helpers/basePrefix';
-import { Dashboard } from '@/src/store/counter/dashboardsSlice';
-import { formatedDate, formatedTime } from '@/src/helpers/formatedDate';
-import Link from 'next/link';
+  TableWrapperBox,
+} from "@/src/styles/muiStyledGlobal";
+import { TableBody, TableContainer, TableHead } from "@mui/material";
+import { TextIcon } from "@/public/icons/Text.icon";
+import { titles } from "./constants";
+import { useState } from "react";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+import { DescriptionModal } from "../../AllModals/DescriptionModal/DescriptionModal";
+import { sanitizePath } from "@/src/helpers/basePrefix";
+import { Dashboard } from "@/src/store/counter/dashboardsSlice";
+import { formatedDate, formatedTime } from "@/src/helpers/formatedDate";
+import Link from "next/link";
 
 export const DashboardsTable = ({
   dataPage,
-  departmentId
+  departmentId,
 }: {
   departmentId: string;
   dataPage: Dashboard[] | null;
@@ -56,38 +56,35 @@ export const DashboardsTable = ({
     <TableWrapperBox>
       <TableContainer
         sx={{
-          width: '100%'
+          width: "100%",
         }}
       >
-        <TableStyled sx={{ borderSpacing: '0' }}>
+        <TableStyled sx={{ borderSpacing: "0" }}>
           <TableHead>
-            <TableRowStyled sx={{ height: '44px' }}>
-              <TableCellLeft sx={{ width: '17%' }}>
+            <TableRowStyled sx={{ height: "44px" }}>
+              <TableCellLeft sx={{ width: "17%" }}>
                 <TypographyMontserrat500
-                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  sx={{ fontSize: "16px", color: "#D3D6E7" }}
                 >
-                  {'Name'}
+                  {"Name"}
                 </TypographyMontserrat500>
               </TableCellLeft>
               {titles.map((item, index) => (
                 <TableCellStyled
                   key={index}
-                  align='center'
-                  sx={{ width: '10.5%' }}
+                  align="center"
+                  sx={{ width: "10.5%" }}
                 >
                   <TypographyMontserrat500
-                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    sx={{ fontSize: "16px", color: "#D3D6E7" }}
                   >
                     {item}
                   </TypographyMontserrat500>
                 </TableCellStyled>
               ))}
-              <TableCellRight
-                align='center'
-                sx={{ width: '14%' }}
-              >
+              <TableCellRight align="center" sx={{ width: "14%" }}>
                 <TypographyMontserrat500
-                  sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                  sx={{ fontSize: "16px", color: "#D3D6E7" }}
                 >
                   Number of widgets
                 </TypographyMontserrat500>
@@ -98,49 +95,43 @@ export const DashboardsTable = ({
       </TableContainer>
       <TableContainer
         sx={{
-          height: 'calc(100vh - 387px)',
-          overflow: 'auto',
+          height: "calc(100vh - 387px)",
+          overflow: "auto",
 
-          '&::-webkit-scrollbar': {
-            width: '4px'
+          "&::-webkit-scrollbar": {
+            width: "4px",
           },
-          '&::-webkit-scrollbar-track': {
-            background: 'transparent'
+          "&::-webkit-scrollbar-track": {
+            background: "transparent",
           },
-          '&::-webkit-scrollbar-thumb': {
-            backgroundColor: '#D9D9D9',
-            borderRadius: '8px'
+          "&::-webkit-scrollbar-thumb": {
+            backgroundColor: "#D9D9D9",
+            borderRadius: "8px",
           },
-          scrollbarWidth: 'thin',
-          scrollbarColor: 'rgba(0,0,0,.1) transparent'
+          scrollbarWidth: "thin",
+          scrollbarColor: "rgba(0,0,0,.1) transparent",
         }}
       >
         <TableStyled>
           <TableBody>
             {dataPage?.map((row: Dashboard, index: number) => (
-              <TableRowStyled
-                key={index}
-                sx={{ height: '64px' }}
-              >
-                <TableCellStyled sx={{ width: '17%', padding: '0 0 0 37px' }}>
+              <TableRowStyled key={index} sx={{ height: "64px" }}>
+                <TableCellStyled sx={{ width: "17%", padding: "0 0 0 37px" }}>
                   <Link
                     href={sanitizePath(
-                      `/dashboards/${row.id}?departmentId=${departmentId}`
+                      `/dashboards/${row.id}?viewMode=false&departmentId=${departmentId}`,
                     )}
-                    style={{ textDecoration: 'none' }}
+                    style={{ textDecoration: "none" }}
                   >
                     <TypographyMontserrat500
-                      sx={{ fontSize: '16px', width: '100%', color: '#4170FF' }}
+                      sx={{ fontSize: "16px", width: "100%", color: "#4170FF" }}
                       noWrap
                     >
                       {row.name}
                     </TypographyMontserrat500>
                   </Link>
                 </TableCellStyled>
-                <TableCellStyled
-                  align='center'
-                  sx={{ width: '10.5%' }}
-                >
+                <TableCellStyled align="center" sx={{ width: "10.5%" }}>
                   <SmallIconButton
                     disableTouchRipple={true}
                     onClick={() => {
@@ -159,60 +150,47 @@ export const DashboardsTable = ({
                     />
                   )}
                 </TableCellStyled>
-                <TableCellStyled
-                  align='center'
-                  sx={{ width: '10.5%' }}
-                >
+                <TableCellStyled align="center" sx={{ width: "10.5%" }}>
                   <TypographyMontserrat500
                     sx={{
-                      fontSize: '16px',
-                      color: '#D3D6E7'
+                      fontSize: "16px",
+                      color: "#D3D6E7",
                     }}
                   >
-                    {formatedDate(row.createdTimestamp, 'DD/MM/YYYY')}
+                    {formatedDate(row.createdTimestamp, "DD/MM/YYYY")}
                   </TypographyMontserrat500>
                 </TableCellStyled>
-                <TableCellStyled
-                  align='center'
-                  sx={{ width: '10.5%' }}
-                >
+                <TableCellStyled align="center" sx={{ width: "10.5%" }}>
                   <TypographyMontserrat500
-                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    sx={{ fontSize: "16px", color: "#D3D6E7" }}
                   >
-                    {formatedDate(row.lastModifiedTimestamp, 'DD/MM/YYYY')}
+                    {formatedDate(row.lastModifiedTimestamp, "DD/MM/YYYY")}
                   </TypographyMontserrat500>
                 </TableCellStyled>
-                <TableCellStyled
-                  align='center'
-                  sx={{ width: '10.5%' }}
-                >
+                <TableCellStyled align="center" sx={{ width: "10.5%" }}>
                   <TypographyMontserrat500
-                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    sx={{ fontSize: "16px", color: "#D3D6E7" }}
                   >
                     {row.lastModifiedByName}
                   </TypographyMontserrat500>
                 </TableCellStyled>
-                <TableCellStyled
-                  align='center'
-                  sx={{ width: '10.5%' }}
-                >
+                <TableCellStyled align="center" sx={{ width: "10.5%" }}>
                   <TypographyMontserrat500
-                    sx={{ fontSize: '16px', color: '#D3D6E7' }}
+                    sx={{ fontSize: "16px", color: "#D3D6E7" }}
                   >
                     {row.groupName}
                   </TypographyMontserrat500>
                 </TableCellStyled>
-                <TableCellStyled
-                  align='center'
-                  sx={{ width: '14%' }}
-                >
+                <TableCellStyled align="center" sx={{ width: "14%" }}>
                   <GridBox>
                     <NumberBox>
                       <IconButtonWithoutBackground
                         disableTouchRipple={true}
-                        sx={{ cursor: 'auto' }}
+                        sx={{ cursor: "auto" }}
                       >
-                        <TypographyMontserrat500 sx={{ fontSize: '16px', lineHeight: '14px' }}>
+                        <TypographyMontserrat500
+                          sx={{ fontSize: "16px", lineHeight: "14px" }}
+                        >
                           {row.widgetCount}
                         </TypographyMontserrat500>
                       </IconButtonWithoutBackground>
