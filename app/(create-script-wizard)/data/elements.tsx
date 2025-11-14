@@ -709,14 +709,48 @@ export const components: ComponentConfig[] = [
         cr: true,
         cl: true,
         minDim: 50,
-        maxDim: 5000,
-        updateTarget: (el: HTMLElement, rect: any, component: Component) => {
-          el.style.width = `${rect.w}px`;
-          el.style.height = `${rect.h}px`;
-          el.style.flex = '0 0 auto';
+        maxDim: 1500,
+        updateTarget: (el, rect) => {
+          const width = rect.width || rect.w;
+          const height = rect.height || rect.h;
+          const size = Math.max(width, height);
+          const clampedSize = Math.max(50, Math.min(1200, size));
 
-          el.setAttribute('data-container-width', `${rect.w}px`);
-          el.setAttribute('data-container-height', `${rect.h}px`);
+          console.log('Resizing subcolumn to:', clampedSize + 'px');
+
+          // Применяем стили к DOM
+          el.style.width = clampedSize + 'px';
+          el.style.height = clampedSize + 'px';
+          el.style.minWidth = clampedSize + 'px';
+          el.style.minHeight = clampedSize + 'px';
+          el.style.aspectRatio = '1/1';
+
+          // Получаем компонент через редактор
+          const editor = (window as any).editor;
+          if (editor) {
+            const component = editor.getSelected();
+            if (component && component.getEl() === el) {
+              // Сохраняем стили в модель GrapesJS
+              const styles = {
+                width: clampedSize + 'px',
+                height: clampedSize + 'px',
+                'min-width': clampedSize + 'px',
+                'min-height': clampedSize + 'px',
+                'aspect-ratio': '1/1'
+              };
+
+              component.setStyle(styles);
+              component.trigger('change:style');
+
+              // Сохраняем размер в пользовательских атрибутах
+              component.addAttributes({
+                'data-custom-width': clampedSize + 'px',
+                'data-custom-height': clampedSize + 'px'
+              });
+
+              console.log('Styles saved to model:', styles);
+            }
+          }
         }
       }
     },
