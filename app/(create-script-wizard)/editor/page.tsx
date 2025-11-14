@@ -233,8 +233,7 @@ const bodyStyleSectors = [
 ];
 
 const gjsOptions: EditorConfig = {
-  height: '100%',
-  storageManager: true,
+  height: '100vh',
   undoManager: { trackSelection: true },
   selectorManager: { componentFirst: true },
   projectData: {
@@ -720,7 +719,6 @@ export default function EditorPage() {
       );
 
       editor.on('component:add', (parentComponent: Component) => {
-        // Когда добавляется новый компонент, проверяем его детей
         setTimeout(async () => {
           await createComponentsRecursively(parentComponent);
         }, 2000);
@@ -799,207 +797,6 @@ export default function EditorPage() {
           collectStyles(child, styles);
         });
       };
-
-      //       editor.Commands.add('export-code', {
-      //         run: (editor, sender, options = {}) => {
-      //           const html = editor.getHtml();
-      //           let css = editor.getCss({ avoidProtected: true }) || '';
-
-      //           const componentStyles: string[] = [];
-      //           editor.getComponents().forEach((comp: Component) => {
-      //             collectStyles(comp, componentStyles);
-      //           });
-      //           css += componentStyles.length
-      //             ? '\n' + componentStyles.join('\n')
-      //             : '';
-
-      //           const result = {
-      //             scripts: [] as string[],
-      //             traits: {} as Record<string, any>
-      //           };
-      //           editor.getComponents().forEach((comp: Component) => {
-      //             collectScriptsAndTraits(comp, result);
-      //           });
-      //           const js = `
-      // // === УНИВЕРСАЛЬНЫЙ WZ WIDGET JS ===
-      // // Автоматически привязывает маппинги к компонентам по data-component-id
-      // window.addEventListener("DOMContentLoaded", function() {
-      //   console.log("[widget] Universal WZ widget initialized");
-
-      //   const componentRenderers = {
-      //     text: function(el, data) {
-      //       if (data?.[0]?.[0] != null) el.textContent = data[0][0];
-      //     },
-      //     button: function(el, data) {
-      //       const label = el.querySelector('.button-label') || el;
-      //       if (data?.[0]?.[0] != null) label.textContent = data[0][0];
-      //     },
-      //     image: function(el, data) {
-      //       if (data?.[0]?.[0] != null) {
-      //         el.src = data[0][0];
-      //         el.alt = el.dataset.componentId || 'image';
-      //       }
-      //     },
-      //     default: function(el, data) {
-      //       if (data?.[0]?.[0] != null) el.textContent = data[0][0];
-      //     }
-      //   };
-
-      //   // Находим все компоненты с data-component-id
-      //   const components = document.querySelectorAll('[data-component-id]');
-      //   const componentMap = new Map(); // componentId → { el, name, mapping }
-
-      //   components.forEach(el => {
-      //     const componentId = el.dataset.componentId;
-      //     if (!componentId) return;
-
-      //     componentMap.set(componentId, {
-      //       el,
-      //       name: componentId,
-      //       type: detectType(el)
-      //     });
-      //   });
-
-      //   function detectType(el) {
-      //     const tag = el.tagName.toLowerCase();
-      //     const classes = el.className.toLowerCase();
-      //     if (tag === 'img' || classes.includes('image') || classes.includes('avatar')) return 'image';
-      //     if (tag === 'button' || classes.includes('button') || classes.includes('btn')) return 'button';
-      //     if (tag === 'input' || tag === 'textarea' || tag === 'select') return 'input';
-      //     return 'text';
-      //   }
-
-      //   // Инициализация WZ
-      //   if (!window.WZ) {
-      //     console.error("[widget] WZ.js not loaded!");
-      //     return;
-      //   }
-
-      //   WZ.bindComponents(function(components) {
-      //     console.log("[widget] WZ components:", components);
-
-      //     // Привязываем маппинги
-      //     WZ.getWidgetMappings(result => {
-      //       const mappings = result.mappings || [];
-      //       console.log("[widget] Mappings:", mappings);
-
-      //       mappings.forEach(mapping => {
-      //         const component = components.find(c =>
-      //           c.name === mapping.componentId ||
-      //           c.id === mapping.componentId ||
-      //           c.selector === mapping.selector
-      //         );
-
-      //         if (!component) return;
-
-      //         const target = componentMap.get(component.name) ||
-      //                       componentMap.get(component.id) ||
-      //                       document.querySelector(component.selector);
-
-      //         if (!target) {
-      //           console.warn(\`[widget] Element not found for \${component.name}\`);
-      //           return;
-      //         }
-
-      //         // Сохраняем маппинг
-      //         const compData = componentMap.get(component.name) || {};
-      //         compData.mapping = mapping;
-      //         componentMap.set(component.name, { ...compData, el: target });
-
-      //         // Запрашиваем данные
-      //         WZ.getMappingData(component.name, response => {
-      //           console.log(\`[widget] Data for \${component.name}:\`, response);
-
-      //           const content = response?.[0]?.content;
-      //           if (!content) return;
-
-      //           const values = content.map(row => row[0]).filter(Boolean);
-      //           const renderer = componentRenderers[detectType(target.el)] || componentRenderers.default;
-      //           renderer(target.el, content);
-
-      //           // Сохраняем для фильтров
-      //           window.widgetData = window.widgetData || {};
-      //           window.widgetData[component.name] = values;
-      //         });
-      //       });
-      //     });
-      //   });
-
-      //   // === ФИЛЬТРЫ (опционально) ===
-      //   WZ.addEventListener("*", function(event) {
-      //     try {
-      //       const data = JSON.parse(event.data);
-      //       if (data.type === "FILTER_MAPPING_DATA") {
-      //         const compName = data.componentName;
-      //         WZ.getMappingDataByFilter(compName, { filters: data.filters }, response => {
-      //           const content = response?.[0]?.content;
-      //           if (!content) return;
-
-      //           const el = document.querySelector(\`[data-component-id="\${compName}"]\`);
-      //           if (!el) return;
-
-      //           const renderer = componentRenderers[detectType(el)] || componentRenderers.default;
-      //           renderer(el, content);
-      //         });
-      //       }
-      //     } catch (e) {}
-      //   });
-
-      //   console.log("[widget] Universal mapping ready for", componentMap.size, "components");
-      // });
-      // `;
-      //           const htmlFileContent = `
-      //             <!DOCTYPE html>
-      //             <html lang="en">
-      //               <head>
-      //                 <meta charset="UTF-8">
-      //                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      //                 <title>Exported Page</title>
-      //                 <style>
-      //                   ${css}
-      //                 </style>
-      //               </head>
-      //               <body>
-      //                 ${html}
-      //                 <script>
-      //                   ${js}
-      //                 </script>
-      //               </body>
-      //             </html>
-      //           `;
-
-      //           const cssFileContent = css;
-      //           const jsFileContent = js;
-      //           const createDownloadFile = (
-      //             content: string,
-      //             filename: string,
-      //             mimeType: string
-      //           ) => {
-      //             const blob = new Blob([content], { type: mimeType });
-      //             const url = URL.createObjectURL(blob);
-      //             const a = document.createElement('a');
-      //             a.href = url;
-      //             a.download = filename;
-      //             document.body.appendChild(a);
-      //             a.click();
-      //             document.body.removeChild(a);
-      //             URL.revokeObjectURL(url);
-      //           };
-      //           createDownloadFile(htmlFileContent, 'index.html', 'text/html');
-      //           createDownloadFile(cssFileContent, 'styles.css', 'text/css');
-      //           createDownloadFile(
-      //             jsFileContent,
-      //             'script.js',
-      //             'application/javascript'
-      //           );
-
-      //           editor.Modal.open({
-      //             title: 'Экспорт завершён',
-      //             content:
-      //               'Файлы index.html, styles.css и script.js успешно экспортированы!'
-      //           });
-      //         }
-      //       });
 
       editor.Commands.add('export-code', {
         run: (editor, sender, options = {}) => {
@@ -2742,7 +2539,7 @@ ${chartScript}
         style={{
           display: 'flex',
           flexDirection: 'column',
-          height: '100vh',
+          height: 'auto',
           overflow: 'hidden'
         }}
       >

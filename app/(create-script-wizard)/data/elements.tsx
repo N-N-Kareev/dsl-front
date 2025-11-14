@@ -1451,6 +1451,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
     }
   },
 
+  //Row
   {
     id: 'row',
     type: 'row',
@@ -2254,7 +2255,8 @@ model.on('change:attributes', () => {
       tagName: 'div',
       attributes: {
         class: 'mui-column-wrapper',
-        'data-component-id': 'column'
+        'data-component-id': 'column',
+        'data-column-height': '300px'
       },
       components: [
         {
@@ -2264,7 +2266,7 @@ model.on('change:attributes', () => {
             class: 'mui-row-column',
             'data-column-id': 'column-1'
           },
-          draggable: true,
+          draggable: false,
           droppable: true,
           editable: true,
           selectable: true,
@@ -2272,12 +2274,12 @@ model.on('change:attributes', () => {
             cr: true,
             bc: true,
             minDim: 50,
-            maxDim: 2000,
+            maxDim: 1200,
             updateTarget: (el, rect) => {
               const width = rect.width || rect.w;
               const height = rect.height || rect.h;
               const size = Math.max(width, height);
-              const clampedSize = Math.max(50, Math.min(2000, size));
+              const clampedSize = Math.max(50, Math.min(1200, size));
 
               console.log('Resizing row-column to:', clampedSize + 'px');
 
@@ -2324,7 +2326,7 @@ model.on('change:attributes', () => {
             class: 'mui-row-column',
             'data-column-id': 'column-2'
           },
-          draggable: true,
+          draggable: false,
           droppable: true,
           editable: true,
           selectable: true,
@@ -2332,12 +2334,12 @@ model.on('change:attributes', () => {
             cr: true,
             bc: true,
             minDim: 50,
-            maxDim: 2000,
+            maxDim: 1200,
             updateTarget: (el, rect) => {
               const width = rect.width || rect.w;
               const height = rect.height || rect.h;
               const size = Math.max(width, height);
-              const clampedSize = Math.max(50, Math.min(2000, size));
+              const clampedSize = Math.max(50, Math.min(1200, size));
 
               console.log('Resizing row-column to:', clampedSize + 'px');
 
@@ -2384,7 +2386,7 @@ model.on('change:attributes', () => {
             class: 'mui-row-column',
             'data-column-id': 'column-3'
           },
-          draggable: true,
+          draggable: false,
           droppable: true,
           editable: true,
           selectable: true,
@@ -2392,12 +2394,12 @@ model.on('change:attributes', () => {
             cr: true,
             bc: true,
             minDim: 50,
-            maxDim: 2000,
+            maxDim: 1200,
             updateTarget: (el, rect) => {
               const width = rect.width || rect.w;
               const height = rect.height || rect.h;
               const size = Math.max(width, height);
-              const clampedSize = Math.max(50, Math.min(2000, size));
+              const clampedSize = Math.max(50, Math.min(1200, size));
 
               console.log('Resizing row-column to:', clampedSize + 'px');
 
@@ -2444,7 +2446,7 @@ model.on('change:attributes', () => {
             class: 'mui-row-column',
             'data-column-id': 'column-4'
           },
-          draggable: true,
+          draggable: false,
           droppable: true,
           editable: true,
           selectable: true,
@@ -2452,12 +2454,12 @@ model.on('change:attributes', () => {
             cr: true,
             bc: true,
             minDim: 50,
-            maxDim: 2000,
+            maxDim: 1200,
             updateTarget: (el, rect) => {
               const width = rect.width || rect.w;
               const height = rect.height || rect.h;
               const size = Math.max(width, height);
-              const clampedSize = Math.max(50, Math.min(2000, size));
+              const clampedSize = Math.max(50, Math.min(1200, size));
 
               console.log('Resizing row-column to:', clampedSize + 'px');
 
@@ -2507,12 +2509,259 @@ model.on('change:attributes', () => {
         bc: true,
         minDim: 50,
         maxDim: 2000,
-        updateTarget: (el, rect) => {
+        updateTarget: (el: HTMLElement, rect: any) => {
           el.style.height = `${rect.h}px`;
           el.style.width = `${rect.w}px`;
         }
       }
     },
+    // content: {
+    //   tagName: 'div',
+    //   attributes: {
+    //     class: 'mui-column-wrapper',
+    //     'data-component-id': 'column'
+    //   },
+    //   components: [
+    //     {
+    //       type: 'row-column',
+    //       tagName: 'div',
+    //       attributes: {
+    //         class: 'mui-row-column',
+    //         'data-column-id': 'column-1'
+    //       },
+    //       draggable: true,
+    //       droppable: true,
+    //       editable: true,
+    //       selectable: true,
+    //       resizable: {
+    //         cr: true,
+    //         bc: true,
+    //         minDim: 50,
+    //         maxDim: 2000,
+    //         updateTarget: (el, rect) => {
+    //           const width = rect.width || rect.w;
+    //           const height = rect.height || rect.h;
+    //           const size = Math.max(width, height);
+    //           const clampedSize = Math.max(50, Math.min(2000, size));
+
+    //           console.log('Resizing row-column to:', clampedSize + 'px');
+
+    //           el.style.width = clampedSize + 'px';
+    //           el.style.height = clampedSize + 'px';
+    //           el.style.minWidth = clampedSize + 'px';
+    //           el.style.minHeight = clampedSize + 'px';
+    //           el.style.aspectRatio = '1/1';
+
+    //           const editor = (window as any).editor;
+    //           if (editor) {
+    //             const component = editor.getSelected();
+    //             if (component && component.getEl() === el) {
+    //               const styles = {
+    //                 width: clampedSize + 'px',
+    //                 height: clampedSize + 'px',
+    //                 'min-width': clampedSize + 'px',
+    //                 'min-height': clampedSize + 'px',
+    //                 'aspect-ratio': '1/1'
+    //               };
+
+    //               component.setStyle(styles);
+    //               component.trigger('change:style');
+
+    //               component.addAttributes({
+    //                 'data-custom-width': clampedSize + 'px',
+    //                 'data-custom-height': clampedSize + 'px'
+    //               });
+
+    //               console.log('Styles saved to model:', styles);
+    //             }
+    //           }
+    //         }
+    //       }
+    //     },
+    //     {
+    //       type: 'row-column',
+    //       tagName: 'div',
+    //       attributes: {
+    //         class: 'mui-row-column',
+    //         'data-column-id': 'column-2'
+    //       },
+    //       draggable: true,
+    //       droppable: true,
+    //       editable: true,
+    //       selectable: true,
+    //       resizable: {
+    //         cr: true,
+    //         bc: true,
+    //         minDim: 50,
+    //         maxDim: 2000,
+    //         updateTarget: (el, rect) => {
+    //           const width = rect.width || rect.w;
+    //           const height = rect.height || rect.h;
+    //           const size = Math.max(width, height);
+    //           const clampedSize = Math.max(50, Math.min(2000, size));
+
+    //           console.log('Resizing row-column to:', clampedSize + 'px');
+
+    //           el.style.width = clampedSize + 'px';
+    //           el.style.height = clampedSize + 'px';
+    //           el.style.minWidth = clampedSize + 'px';
+    //           el.style.minHeight = clampedSize + 'px';
+    //           el.style.aspectRatio = '1/1';
+
+    //           const editor = (window as any).editor;
+    //           if (editor) {
+    //             const component = editor.getSelected();
+    //             if (component && component.getEl() === el) {
+    //               const styles = {
+    //                 width: clampedSize + 'px',
+    //                 height: clampedSize + 'px',
+    //                 'min-width': clampedSize + 'px',
+    //                 'min-height': clampedSize + 'px',
+    //                 'aspect-ratio': '1/1'
+    //               };
+
+    //               component.setStyle(styles);
+    //               component.trigger('change:style');
+
+    //               component.addAttributes({
+    //                 'data-custom-width': clampedSize + 'px',
+    //                 'data-custom-height': clampedSize + 'px'
+    //               });
+
+    //               console.log('Styles saved to model:', styles);
+    //             }
+    //           }
+    //         }
+    //       }
+    //     },
+    //     {
+    //       type: 'row-column',
+    //       tagName: 'div',
+    //       attributes: {
+    //         class: 'mui-row-column',
+    //         'data-column-id': 'column-3'
+    //       },
+    //       draggable: true,
+    //       droppable: true,
+    //       editable: true,
+    //       selectable: true,
+    //       resizable: {
+    //         cr: true,
+    //         bc: true,
+    //         minDim: 50,
+    //         maxDim: 2000,
+    //         updateTarget: (el, rect) => {
+    //           const width = rect.width || rect.w;
+    //           const height = rect.height || rect.h;
+    //           const size = Math.max(width, height);
+    //           const clampedSize = Math.max(50, Math.min(2000, size));
+
+    //           console.log('Resizing row-column to:', clampedSize + 'px');
+
+    //           el.style.width = clampedSize + 'px';
+    //           el.style.height = clampedSize + 'px';
+    //           el.style.minWidth = clampedSize + 'px';
+    //           el.style.minHeight = clampedSize + 'px';
+    //           el.style.aspectRatio = '1/1';
+
+    //           const editor = (window as any).editor;
+    //           if (editor) {
+    //             const component = editor.getSelected();
+    //             if (component && component.getEl() === el) {
+    //               const styles = {
+    //                 width: clampedSize + 'px',
+    //                 height: clampedSize + 'px',
+    //                 'min-width': clampedSize + 'px',
+    //                 'min-height': clampedSize + 'px',
+    //                 'aspect-ratio': '1/1'
+    //               };
+
+    //               component.setStyle(styles);
+    //               component.trigger('change:style');
+
+    //               component.addAttributes({
+    //                 'data-custom-width': clampedSize + 'px',
+    //                 'data-custom-height': clampedSize + 'px'
+    //               });
+
+    //               console.log('Styles saved to model:', styles);
+    //             }
+    //           }
+    //         }
+    //       }
+    //     },
+    //     {
+    //       type: 'row-column',
+    //       tagName: 'div',
+    //       attributes: {
+    //         class: 'mui-row-column',
+    //         'data-column-id': 'column-4'
+    //       },
+    //       draggable: true,
+    //       droppable: true,
+    //       editable: true,
+    //       selectable: true,
+    //       resizable: {
+    //         cr: true,
+    //         bc: true,
+    //         minDim: 50,
+    //         maxDim: 2000,
+    //         updateTarget: (el, rect) => {
+    //           const width = rect.width || rect.w;
+    //           const height = rect.height || rect.h;
+    //           const size = Math.max(width, height);
+    //           const clampedSize = Math.max(50, Math.min(2000, size));
+
+    //           console.log('Resizing row-column to:', clampedSize + 'px');
+
+    //           el.style.width = clampedSize + 'px';
+    //           el.style.height = clampedSize + 'px';
+    //           el.style.minWidth = clampedSize + 'px';
+    //           el.style.minHeight = clampedSize + 'px';
+    //           el.style.aspectRatio = '1/1';
+
+    //           const editor = (window as any).editor;
+    //           if (editor) {
+    //             const component = editor.getSelected();
+    //             if (component && component.getEl() === el) {
+    //               const styles = {
+    //                 width: clampedSize + 'px',
+    //                 height: clampedSize + 'px',
+    //                 'min-width': clampedSize + 'px',
+    //                 'min-height': clampedSize + 'px',
+    //                 'aspect-ratio': '1/1'
+    //               };
+
+    //               component.setStyle(styles);
+    //               component.trigger('change:style');
+
+    //               component.addAttributes({
+    //                 'data-custom-width': clampedSize + 'px',
+    //                 'data-custom-height': clampedSize + 'px'
+    //               });
+
+    //               console.log('Styles saved to model:', styles);
+    //             }
+    //           }
+    //         }
+    //       }
+    //     }
+    //   ],
+    //   droppable: true,
+    //   editable: true,
+    //   selectable: true,
+    //   draggable: '.container-wrapper, div',
+    //   resizable: {
+    //     cr: true,
+    //     bc: true,
+    //     minDim: 50,
+    //     maxDim: 2000,
+    //     updateTarget: (el, rect) => {
+    //       el.style.height = `${rect.h}px`;
+    //       el.style.width = `${rect.w}px`;
+    //     }
+    //   }
+    // },
     block: true,
     icon: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path opacity="0.4" d="M18.9 12.5L3.1 12.5C1.6 12.5 1 13.14 1 14.73L1 18.77C1 20.36 1.6 21 3.1 21H18.9C20.4 21 21 20.36 21 18.77V14.73C21 13.14 20.4 12.5 18.9 12.5Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2671,247 +2920,560 @@ model.on('change:attributes', () => {
     ],
     styles: `
     .mui-column-wrapper {
-      display: flex;
-      flex-direction: column;
-      flex-wrap: nowrap;
-      gap: var(--spacing, 16px);
-      padding: 16px;
-      background-color: #3D3AB84D;
-      border: 2px solid #3D3AB8;
-      border-radius: 8px;
-      height: var(--column-height, 620px);
-      width: fit-content;
-      box-sizing: border-box;
-      font-family: 'Roboto', sans-serif;
-      overflow-y: var(--scrollable, hidden);
-      justify-content: var(--main-axis-alignment, flex-start);
-      align-items: var(--cross-axis-alignment, stretch);
-      position: relative;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-    .mui-column-wrapper::-webkit-scrollbar {
-      display: none;
-    }
-    .mui-row-column {
-      background-color: #3D3AB84D;
-      border: 2px solid #3D3AB8;
-      color: #ffffff;
-      padding: 16px;
-      border-radius: 4px;
-      box-sizing: border-box;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-      transition: transform 0.2s, box-shadow 0.2s;
-      flex: 0 0 auto;
-      width: var(--cell-size, 135px);
-      height: var(--cell-size, 135px);
-      min-width: var(--cell-size, 135px);
-      min-height: var(--cell-size, 135px);
-      aspect-ratio: 1/1 !important;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1;
-    }
-    .mui-row-column:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    }
-    @media (max-width: 600px) {
-      .mui-column-wrapper {
-        gap: calc(var(--spacing, 16px) / 2);
-        height: auto;
-      }
-      .mui-row-column {
-        width: var(--cell-size, 135px);
-        height: var(--cell-size, 135px);
-        min-width: var(--cell-size, 135px);
-        min-height: var(--cell-size, 135px);
-      }
-    }
-  `,
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  padding: 16px;
+  background-color: #3D3AB84D;
+  border: 2px solid #3D3AB8;
+  border-radius: 8px;
+  min-height: 200px;
+  box-sizing: border-box;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  font-family: 'Roboto', sans-serif;
+  overflow-x: hidden !important;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+  width: fit-content !important; /* Важно: ширина по содержимому */
+}
+
+/* Стили для вертикального скролла */
+.scrollable-column {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  flex-wrap: nowrap !important;
+  height: 100vh !important; /* Фиксированная высота для скролла */
+  max-height: 100vh !important;
+}
+
+.non-scrollable-column {
+  overflow-y: hidden !important;
+  overflow-x: hidden !important;
+  height: fit-content !important;
+  max-height: none !important;
+}
+
+/* Полностью скрываем скроллбар */
+.scrollable-column::-webkit-scrollbar {
+  display: none !important;
+}
+
+.scrollable-column {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+.mui-row-column {
+  background-color: #3D3AB84D;
+  border: 2px solid #3D3AB8;
+  color: #ffffff;
+  padding: 16px;
+  border-radius: 4px;
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+  flex: 0 0 auto;
+  width: 135px;
+  height: 135px;
+  min-width: 135px;
+  min-height: 135px;
+  aspect-ratio: 1/1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+/* Стили для режима max */
+.column-max-mode .mui-row-column {
+  width: 270px;
+  height: 270px;
+  min-width: 270px;
+  min-height: 270px;
+}
+
+.mui-row-column:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+.gjs-resizer {
+  background-color: red !important;
+  border: 2px solid yellow !important;
+  z-index: 10000 !important;
+  width: 12px !important;
+  height: 12px !important;
+  cursor: ns-resize !important;
+}
+
+@media (max-width: 600px) {
+  .mui-column-wrapper {
+    flex-direction: row;
+    width: auto !important;
+    height: auto !important;
+  }
+  
+  .scrollable-column {
+    height: 300px !important;
+    max-height: 300px !important;
+  }
+  
+  .mui-row-column {
+    width: 100px;
+    height: 100px;
+    min-width: 100px;
+    min-height: 100px;
+  }
+  
+  .column-max-mode .mui-row-column {
+    width: 150px;
+    height: 150px;
+    min-width: 150px;
+    min-height: 150px;
+  }
+}
+    `,
+    //     styles: `
+    //     .mui-column-wrapper {
+    //   display: flex;
+    //   flex-direction: column;
+    //   flex-wrap: nowrap;
+    //   padding: 16px;
+    //   background-color: #3D3AB84D;
+    //   border: 2px solid #3D3AB8;
+    //   border-radius: 8px;
+    //   box-sizing: border-box;
+    //   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    //   font-family: 'Roboto', sans-serif;
+    //   overflow-x: visible !important;
+    //   position: relative;
+    //   -webkit-overflow-scrolling: touch;
+    //   height: 100% !important;
+    //   min-height: 300px;
+    //   max-height: 100vh !important; /* Ограничение максимальной высоты */
+    // }
+
+    // /* Стили для режима min - уменьшенный контейнер */
+    // .column-min-mode {
+    //   height: 50% !important;
+    //   min-height: 200px !important;
+    //   max-height: 50vh !important; /* Половина высоты viewport */
+    // }
+
+    // /* Стили для режима max - полная высота с ограничением */
+    // .column-max-mode {
+    //   height: 100% !important;
+    //   min-height: 300px !important;
+    //   max-height: 100vh !important; /* Максимум высота viewport */
+    // }
+
+    // /* Стили для вертикального скролла */
+    // .scrollable-column {
+    //   overflow-y: auto !important;
+    //   flex-wrap: nowrap !important;
+    //   height: 100% !important;
+    //   max-height: 100vh !important;
+    //   min-height: 200px !important;
+    // }
+
+    // .non-scrollable-column {
+    //   overflow-y: hidden !important;
+    //   height: auto !important;
+    //   max-height: none !important;
+    //   min-height: auto !important;
+    // }
+
+    // /* Полностью скрываем скроллбар */
+    // .scrollable-column::-webkit-scrollbar {
+    //   display: none !important;
+    // }
+
+    // .scrollable-column {
+    //   -ms-overflow-style: none !important;
+    //   scrollbar-width: none !important;
+    // }
+
+    // .mui-row-column {
+    //   background-color: #3D3AB84D;
+    //   border: 2px solid #3D3AB8;
+    //   color: #ffffff;
+    //   padding: 16px;
+    //   border-radius: 4px;
+    //   box-sizing: border-box;
+    //   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    //   transition: transform 0.2s, box-shadow 0.2s;
+    //   flex: 1 1 auto;
+    //   width: 100% !important;
+    //   min-width: 100px !important;
+    //   aspect-ratio: 1/1;
+    //   display: flex;
+    //   align-items: center;
+    //   justify-content: center;
+    //   z-index: 1;
+    // }
+
+    // /* Адаптивные размеры ячеек для режима min */
+    // .column-min-mode .mui-row-column {
+    //   height: calc((100% - var(--column-gap, 16px) * (var(--column-count, 4) - 1)) / var(--column-count, 4)) !important;
+    //   min-height: 60px !important;
+    //   max-height: 120px !important;
+    // }
+
+    // /* Адаптивные размеры ячеек для режима max */
+    // .column-max-mode .mui-row-column {
+    //   height: calc((100% - var(--column-gap, 16px) * (var(--column-count, 4) - 1)) / var(--column-count, 4)) !important;
+    //   min-height: 80px !important;
+    //   max-height: 200px !important;
+    // }
+
+    // .mui-row-column:hover {
+    //   transform: translateY(-2px);
+    //   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    // }
+
+    // .gjs-resizer {
+    //   background-color: red !important;
+    //   border: 2px solid yellow !important;
+    //   z-index: 10000 !important;
+    //   width: 12px !important;
+    //   height: 12px !important;
+    //   cursor: ns-resize !important;
+    // }
+
+    // @media (max-width: 600px) {
+    //   .mui-column-wrapper {
+    //     flex-direction: row;
+    //     width: auto !important;
+    //     height: auto !important;
+    //     max-height: none !important;
+    //   }
+
+    //   .scrollable-column {
+    //     height: auto !important;
+    //     max-height: none !important;
+    //   }
+
+    //   .mui-row-column {
+    //     width: 100px;
+    //     height: 100px;
+    //     min-width: 100px;
+    //     min-height: 100px;
+    //     max-height: none !important;
+    //   }
+
+    //   .column-min-mode,
+    //   .column-max-mode {
+    //     height: auto !important;
+    //     max-height: none !important;
+    //   }
+    // }
+    //     `,
     script: `
     let columnCounter = 4;
+let isResizing = false;
+
+function updateColumn(model) {
+  if (isResizing) return;
+  
+  const wrapper = model.getEl();
+  if (!wrapper) return;
+  
+  // Получаем значения трейтов
+  const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10);
+  const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
+  const scrollable = model.getTrait('scrollable')?.getValue() || false;
+  const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
+  const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
+  const minMax = model.getTrait('minMax')?.getValue() || 'min';
+  const cellSize = minMax === 'min' ? 135 : 270;
+
+  // Сохраняем режим в атрибуты компонента
+  model.addAttributes({
+    'data-column-mode': minMax,
+    'data-cell-size': cellSize
+  });
+
+  // Управление классами min/max
+  wrapper.classList.remove('column-min-mode', 'column-max-mode');
+  wrapper.classList.add(minMax === 'min' ? 'column-min-mode' : 'column-max-mode');
+
+  // Рассчитываем ширину контейнера на основе размера ячеек
+  const containerWidth = cellSize + 32; // cellSize + padding
+
+  // Управление overflow и размерами
+  let overflowY = 'visible';
+  let heightStyle = 'fit-content';
+  let widthStyle = containerWidth + 'px';
+  
+  if (scrollable) {
+    overflowY = 'auto';
+    heightStyle = '100vh';
+    wrapper.classList.add('scrollable-column');
+    wrapper.classList.remove('non-scrollable-column');
+  } else {
+    overflowY = 'hidden';
+    heightStyle = 'fit-content';
+    wrapper.classList.add('non-scrollable-column');
+    wrapper.classList.remove('scrollable-column');
+  }
+
+  // Сохраняем стили wrapper в модель
+  const wrapperStyles = {
+    'gap': spacing + 'px',
+    'overflow-y': overflowY,
+    'overflow-x': 'hidden',
+    'justify-content': mainAxisAlignment,
+    'align-items': crossAxisAlignment,
+    'width': widthStyle,
+    'height': heightStyle,
+    'min-height': '200px',
+    'min-width': containerWidth + 'px',
+    'flex-wrap': 'nowrap'
+  };
+
+  // Применяем и сохраняем стили
+  Object.entries(wrapperStyles).forEach(([prop, value]) => {
+    wrapper.style[prop] = value;
+  });
+  model.setStyle(wrapperStyles);
+
+  // Обновляем row-columns
+  updateRowColumns(model, columns, cellSize);
+}
+
+function updateRowColumns(model, targetCount, cellSize) {
+  const currentRowColumns = model.find('.mui-row-column');
+  const currentCount = currentRowColumns.length;
+
+  if (targetCount > currentCount) {
+    addRowColumns(model, targetCount - currentCount, cellSize);
+  } else if (targetCount < currentCount) {
+    removeRowColumns(model, currentCount - targetCount);
+  }
+  
+  // Обновляем размеры существующих row-columns
+  currentRowColumns.forEach(rowCol => {
+    const customWidth = rowCol.getAttributes()['data-custom-width'];
+    const customHeight = rowCol.getAttributes()['data-custom-height'];
     
-    function updateColumn(model) {
-      const wrapper = model.getEl();
-      if (!wrapper) return;
-      
-      // Получаем значения трейтов
-      const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10);
-      const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-      const scrollable = model.getTrait('scrollable')?.getValue() ? 'auto' : 'hidden';
-      const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-      const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-      const minMax = model.getTrait('minMax')?.getValue() || 'min';
-      const cellSize = minMax === 'min' ? 135 : 270;
-
-      // Сохраняем стили wrapper в модель
-      const wrapperStyles = {
-        'gap': spacing + 'px',
-        'overflow-y': scrollable,
-        'justify-content': mainAxisAlignment,
-        'align-items': crossAxisAlignment,
-        'height': 'auto',
-        'width': 'fit-content',
-        'min-width': 'fit-content',
-        'min-height': (cellSize * 4 + spacing * 3 + 32) + 'px'
-      };
-
-      // Применяем и сохраняем стили
-      Object.entries(wrapperStyles).forEach(([prop, value]) => {
-        wrapper.style[prop] = value;
-      });
-      model.setStyle(wrapperStyles);
-
-      // Обновляем row-columns
-      updateRowColumns(model, columns, cellSize);
+    // Если есть кастомные размеры - используем их, иначе используем размер из трейта
+    if (customWidth && customHeight) {
+      updateRowColumnSize(rowCol, parseInt(customWidth), false);
+    } else {
+      // Принудительно устанавливаем размер из текущего режима min/max
+      updateRowColumnSize(rowCol, cellSize, true); // forceSave = true чтобы сохранить в модель
     }
+  });
+}
 
-    function updateRowColumns(model, targetCount, cellSize) {
-      const currentRowColumns = model.find('.mui-row-column');
-      const currentCount = currentRowColumns.length;
+function addRowColumns(model, count, cellSize) {
+  for (let i = 0; i < count; i++) {
+    columnCounter++;
+    const newRowColumn = model.append({
+      type: 'row-column',
+      tagName: 'div',
+      attributes: {
+        class: 'mui-row-column',
+        'data-column-id': 'column-' + columnCounter
+      },
+      draggable: false,
+      droppable: true,
+      editable: true,
+      selectable: true,
+      resizable: {
+        cr: true,
+        bc: true,
+        minDim: 50,
+        maxDim: 1200,
+        updateTarget: (el, rect) => {
+          const width = rect.width || rect.w;
+          const height = rect.height || rect.h;
+          const size = Math.max(width, height);
+          const clampedSize = Math.max(50, Math.min(1200, size));
 
-      if (targetCount > currentCount) {
-        addRowColumns(model, targetCount - currentCount, cellSize);
-      } else if (targetCount < currentCount) {
-        removeRowColumns(model, currentCount - targetCount);
-      }
-      
-      // Обновляем размеры существующих row-columns, но СОХРАНЯЕМ кастомные размеры
-      currentRowColumns.forEach(rowCol => {
-        // Проверяем, есть ли кастомный размер
-        const customWidth = rowCol.getAttributes()['data-custom-width'];
-        const customHeight = rowCol.getAttributes()['data-custom-height'];
-        
-        if (customWidth && customHeight) {
-          // Если есть кастомный размер, используем его
-          updateRowColumnSize(rowCol, parseInt(customWidth));
-        } else {
-          // Иначе используем размер из трейта
-          updateRowColumnSize(rowCol, cellSize);
+          console.log('Resizing new row-column to:', clampedSize + 'px');
+
+          // Применяем стили к DOM
+          el.style.width = clampedSize + 'px';
+          el.style.height = clampedSize + 'px';
+          el.style.minWidth = clampedSize + 'px';
+          el.style.minHeight = clampedSize + 'px';
+          el.style.aspectRatio = '1/1';
+
+          // Получаем компонент через редактор
+          const editor = (window).editor;
+          if (editor) {
+            const component = editor.getSelected();
+            if (component && component.getEl() === el) {
+              // Сохраняем стили в модель GrapesJS
+              const styles = {
+                width: clampedSize + 'px',
+                height: clampedSize + 'px',
+                'min-width': clampedSize + 'px',
+                'min-height': clampedSize + 'px',
+                'aspect-ratio': '1/1'
+              };
+
+              component.setStyle(styles);
+              component.trigger('change:style');
+
+              // Сохраняем размер в пользовательских атрибутах
+              component.addAttributes({
+                'data-custom-width': clampedSize + 'px',
+                'data-custom-height': clampedSize + 'px'
+              });
+
+              console.log('Styles saved to model:', styles);
+            }
+          }
         }
-      });
-    }
-
-    function addRowColumns(model, count, cellSize) {
-      for (let i = 0; i < count; i++) {
-        columnCounter++;
-        const newRowColumn = model.append({
-          type: 'row-column',
-          tagName: 'div',
-          attributes: {
-            class: 'mui-row-column',
-            'data-column-id': 'column-' + columnCounter
-          },
-          draggable: true,
-          droppable: true,
-          editable: true,
-          selectable: true,
-        });
-        
-        setTimeout(() => {
-          updateRowColumnSize(newRowColumn, cellSize);
-        }, 50);
       }
-    }
-
-    function removeRowColumns(model, count) {
-      const rowColumns = model.find('.mui-row-column');
-      const toRemove = rowColumns.slice(-count);
-      toRemove.forEach(rowCol => rowCol.remove());
-    }
-
-    function updateRowColumnSize(rowCol, cellSize) {
-      const el = rowCol.getEl();
-      if (!el) return;
-
-      const styles = {
-        'width': cellSize + 'px',
-        'height': cellSize + 'px',
-        'min-width': cellSize + 'px',
-        'min-height': cellSize + 'px',
-        'aspect-ratio': '1/1'
-      };
-
-      // Применяем к DOM
-      Object.entries(styles).forEach(([prop, value]) => {
-        el.style[prop] = value;
-      });
-
-      // Сохраняем в модель
-      rowCol.setStyle(styles);
-    }
-
-    // Функция для принудительного сохранения размеров при ресайзе
-    function forceSaveRowColumnSize(rowCol) {
-      const el = rowCol.getEl();
-      if (!el) return;
-
-      const computedStyle = window.getComputedStyle(el);
-      const width = computedStyle.width;
-      const height = computedStyle.height;
-
-      if (width && height) {
-        const styles = {
-          'width': width,
-          'height': height,
-          'min-width': width,
-          'min-height': height,
-          'aspect-ratio': '1/1'
-        };
-
-        // Сохраняем в модель
-        rowCol.setStyle(styles);
-        
-        // Сохраняем в атрибуты для надежности
-        rowCol.addAttributes({
-          'data-custom-width': width,
-          'data-custom-height': height
-        });
-
-        console.log('Force saved row-column size:', width, height);
-      }
-    }
-
-    // Инициализация
-    if (model && model.getEl()) {
-      updateColumn(model);
-    }
-
-    // Слушатели изменений трейтов
-    const traitsToWatch = [
-      'columns', 'spacing', 'scrollable', 
-      'main-axis-alignment', 'cross-axis-alignment', 'minMax'
-    ];
+    });
     
-    traitsToWatch.forEach(traitName => {
-      model.on('change:' + traitName, () => {
-        setTimeout(() => updateColumn(model), 10);
-      });
+    setTimeout(() => {
+      // При создании новой ячейки принудительно сохраняем размер из текущего режима
+      updateRowColumnSize(newRowColumn, cellSize, true);
+    }, 50);
+  }
+}
+
+function removeRowColumns(model, count) {
+  const rowColumns = model.find('.mui-row-column');
+  const toRemove = rowColumns.slice(-count);
+  toRemove.forEach(rowCol => rowCol.remove());
+}
+
+function updateRowColumnSize(rowCol, cellSize, forceSave = true) {
+  const el = rowCol.getEl();
+  if (!el) return;
+
+  const styles = {
+    'width': cellSize + 'px',
+    'height': cellSize + 'px',
+    'min-width': cellSize + 'px',
+    'min-height': cellSize + 'px',
+    'aspect-ratio': '1/1'
+  };
+
+  // Применяем к DOM
+  Object.entries(styles).forEach(([prop, value]) => {
+    el.style[prop] = value;
+  });
+
+  // Сохраняем в модель только если forceSave = true
+  if (forceSave) {
+    rowCol.setStyle(styles);
+  }
+}
+
+// Функция для принудительного сохранения размеров при ресайзе
+function forceSaveRowColumnSize(rowCol) {
+  const el = rowCol.getEl();
+  if (!el) return;
+
+  const computedStyle = window.getComputedStyle(el);
+  const width = computedStyle.width;
+  const height = computedStyle.height;
+
+  if (width && height) {
+    const styles = {
+      'width': width,
+      'height': height,
+      'min-width': width,
+      'min-height': height,
+      'aspect-ratio': '1/1'
+    };
+
+    // Сохраняем в модель
+    rowCol.setStyle(styles);
+    
+    // Сохраняем в атрибуты для надежности
+    rowCol.addAttributes({
+      'data-custom-width': width,
+      'data-custom-height': height
     });
 
-    // Слушатель для завершения ресайза
-    model.on('component:resize:end', (component) => {
-      if (component && component.get('type') === 'row-column') {
-        console.log('Resize ended, forcing save...');
-        setTimeout(() => {
-          forceSaveRowColumnSize(component);
-        }, 100);
-      }
-    });
+    console.log('Force saved row-column size:', width, height);
+  }
+}
 
-    // Слушатель для любых изменений row-columns
-    model.on('component:update', (component) => {
-      if (component && component.get('type') === 'row-column') {
-        console.log('Row-column updated, checking styles...');
-        setTimeout(() => {
-          forceSaveRowColumnSize(component);
-        }, 50);
+// Инициализация
+if (model && model.getEl()) {
+  updateColumn(model);
+}
+
+// Слушатели изменений трейтов
+const traitsToWatch = [
+  'columns', 'spacing', 'scrollable', 
+  'main-axis-alignment', 'cross-axis-alignment', 'minMax'
+];
+
+// В массиве traitsToWatch обновите обработчик для minMax
+traitsToWatch.forEach(traitName => {
+  const trait = model.getTrait(traitName);
+  if (trait) {
+    trait.on('change', () => {
+      console.log('Trait changed:', traitName, trait.getValue());
+      
+      // Для minMax принудительно обновляем все ячейки
+      if (traitName === 'minMax') {
+        const minMax = trait.getValue();
+        const cellSize = minMax === 'min' ? 135 : 270;
+        const columns = parseInt(model.getTrait('columns')?.getValue() || '4', 10);
+        
+        // Сбрасываем кастомные размеры при изменении режима
+        const currentRowColumns = model.find('.mui-row-column');
+        currentRowColumns.forEach(rowCol => {
+          rowCol.addAttributes({
+            'data-custom-width': '',
+            'data-custom-height': ''
+          });
+        });
+        
+        updateRowColumns(model, columns, cellSize);
       }
+      
+      setTimeout(() => updateColumn(model), 10);
     });
-  `,
+  }
+});
+
+// Слушатель для начала ресайза
+model.on('component:resize:start', (resizedComponent) => {
+  isResizing = true;
+  console.log('Resize started');
+});
+
+// Слушатель для завершения ресайза
+model.on('component:resize:end', (resizedComponent) => {
+  isResizing = false;
+  
+  if (resizedComponent && resizedComponent.getEl && resizedComponent.getEl().classList.contains('mui-row-column')) {
+    console.log('Resize ended, forcing save...');
+    setTimeout(() => {
+      forceSaveRowColumnSize(resizedComponent);
+    }, 100);
+  }
+});
+
+// Слушатель для любых изменений row-columns
+model.on('component:update', (updatedComponent) => {
+  if (isResizing) return;
+  
+  if (updatedComponent && updatedComponent.getEl && updatedComponent.getEl().classList.contains('mui-row-column')) {
+    console.log('Row-column updated, checking styles...');
+    setTimeout(() => {
+      forceSaveRowColumnSize(updatedComponent);
+    }, 50);
+  }
+});
+
+// Слушатель изменения самого компонента column
+model.on('change:attributes', () => {
+  if (isResizing) return;
+  setTimeout(() => updateColumn(model), 10);
+});    
+    `,
     styleConfig: {
       sectors: []
     }
