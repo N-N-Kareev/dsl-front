@@ -1,0 +1,47 @@
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
+import { store } from "@/src/store/store";
+
+export const deleteSectionWidgetTemplateDraftConfigurationRequest = async (
+  widgetTemplateDraftId: string,
+  sectionId: string,
+) => {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  const accessToken = sessionStorage.getItem("accessToken");
+
+  if (!accessToken) {
+    //window.open(redirectUrl);
+    return null;
+  } else {
+    const headers = {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    };
+    try {
+      const response: Response = await fetch(
+        `${API_URL}/widget_template_drafts/${widgetTemplateDraftId}/conf/sections/${sectionId}`,
+        {
+          method: "DELETE",
+          headers,
+        },
+      );
+      const data = await response.json();
+
+      if (response.ok) {
+        store.dispatch(
+          openSnackBarAction(
+            SnackType.success,
+            "Delete section successfully",
+            true,
+          ),
+        );
+
+        return data;
+      } else {
+        store.dispatch(openSnackBarAction(SnackType.error, data.message, true));
+      }
+    } catch (e) {
+      return console.log(e);
+    }
+  }
+};

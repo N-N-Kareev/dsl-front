@@ -109,6 +109,8 @@ const WidgetSettingsBuilderMapping = ({
       })
     : [];
 
+  console.log("sortedMappings", sortedMappings);
+
   return (
     <Box
       sx={{
@@ -253,7 +255,7 @@ const WidgetSettingsBuilderMapping = ({
                 onClick={() => {
                   router.push(
                     sanitizePath(
-                      `/widget_configuration?departmentId=${departmentId}&widgetTemplateId=${widgetTemplateId}`,
+                      `/widget_configuration?departmentId=${departmentId}&widgetTemplateId=${widgetTemplateId}&widgetTemplateMappingId=${mapping.sourceId}`,
                     ),
                   );
                 }}
