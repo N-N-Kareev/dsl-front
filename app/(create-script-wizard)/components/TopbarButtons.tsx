@@ -1,7 +1,7 @@
 import { useEditor } from '@grapesjs/react';
 import { mdiBorderRadius } from '@mdi/js';
 import Icon from '@mdi/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { CustomSelect } from './Select'; // Импортируем ваш кастомный Select
 
 interface CommandButton {
@@ -62,16 +62,12 @@ const JsCodeIcon = () => (
 
 const OutlineIcon = () => (
   <svg
-    width='18'
-    height='18'
-    viewBox='0 0 18 18'
-    fill='none'
-    xmlns='http://www.w3.org/2000/svg'
+    width='22'
+    height='22'
+    viewBox='0 0 24 24'
+    fill='currentColor'
   >
-    <path
-      d='M1.5 2.75C1.5 2.05964 2.05964 1.5 2.75 1.5H4.75C5.16421 1.5 5.5 1.16421 5.5 0.75C5.5 0.33579 5.16421 0 4.75 0H2.75C1.23122 0 0 1.23122 0 2.75V4.75C0 5.16421 0.33579 5.5 0.75 5.5C1.16421 5.5 1.5 5.16421 1.5 4.75V2.75ZM1.5 15.25C1.5 15.9404 2.05964 16.5 2.75 16.5H4.75C5.16421 16.5 5.5 16.8358 5.5 17.25C5.5 17.6642 5.16421 18 4.75 18H2.75C1.23122 18 0 16.7688 0 15.25V13.25C0 12.8358 0.33579 12.5 0.75 12.5C1.16421 12.5 1.5 12.8358 1.5 13.25V15.25ZM15.25 1.5C15.9404 1.5 16.5 2.05964 16.5 2.75V4.75C16.5 5.16421 16.8358 5.5 17.25 5.5C17.6642 5.5 18 5.16421 18 4.75V2.75C18 1.23122 16.7688 0 15.25 0H13.25C12.8358 0 12.5 0.33579 12.5 0.75C12.5 1.16421 12.8358 1.5 13.25 1.5H15.25ZM16.5 15.25C16.5 15.9404 15.9404 16.5 15.25 16.5H13.25C12.8358 16.5 12.5 16.8358 12.5 17.25C12.5 17.6642 12.8358 18 13.25 18H15.25C16.7688 18 18 16.7688 18 15.25V13.25C18 12.8358 17.6642 12.5 17.25 12.5C16.8358 12.5 16.5 12.8358 16.5 13.25V15.25Z'
-      fill='white'
-    />
+    <path d='M15,5H17V3H15M15,21H17V19H15M11,5H13V3H11M19,5H21V3H19M19,9H21V7H19M19,21H21V19H19M19,13H21V11H19M19,17H21V15H19M3,5H5V3H3M3,9H5V7H3M3,13H5V11H3M3,17H5V15H3M3,21H5V19H3M11,21H13V19H11M7,21H9V19H7M7,5H9V3H7V5Z'></path>
   </svg>
 );
 
@@ -122,12 +118,45 @@ const FrameIcon = () => {
   );
 };
 
+const FullscreenIcon = () => (
+  <svg
+    width='18'
+    height='18'
+    viewBox='0 0 18 18'
+    fill='none'
+    xmlns='http://www.w3.org/2000/svg'
+  >
+    <path
+      d='M1.5 2.75C1.5 2.05964 2.05964 1.5 2.75 1.5H4.75C5.16421 1.5 5.5 1.16421 5.5 0.75C5.5 0.33579 5.16421 0 4.75 0H2.75C1.23122 0 0 1.23122 0 2.75V4.75C0 5.16421 0.33579 5.5 0.75 5.5C1.16421 5.5 1.5 5.16421 1.5 4.75V2.75ZM1.5 15.25C1.5 15.9404 2.05964 16.5 2.75 16.5H4.75C5.16421 16.5 5.5 16.8358 5.5 17.25C5.5 17.6642 5.16421 18 4.75 18H2.75C1.23122 18 0 16.7688 0 15.25V13.25C0 12.8358 0.33579 12.5 0.75 12.5C1.16421 12.5 1.5 12.8358 1.5 13.25V15.25ZM15.25 1.5C15.9404 1.5 16.5 2.05964 16.5 2.75V4.75C16.5 5.16421 16.8358 5.5 17.25 5.5C17.6642 5.5 18 5.16421 18 4.75V2.75C18 1.23122 16.7688 0 15.25 0H13.25C12.8358 0 12.5 0.33579 12.5 0.75C12.5 1.16421 12.8358 1.5 13.25 1.5H15.25ZM16.5 15.25C16.5 15.9404 15.9404 16.5 15.25 16.5H13.25C12.8358 16.5 12.5 16.8358 12.5 17.25C12.5 17.6642 12.8358 18 13.25 18H15.25C16.7688 18 18 16.7688 18 15.25V13.25C18 12.8358 17.6642 12.5 17.25 12.5C16.8358 12.5 16.5 12.8358 16.5 13.25V15.25Z'
+      fill='white'
+    />
+  </svg>
+);
+
+const PreviewIcon = () => (
+  <svg
+    width='24'
+    height='24'
+    viewBox='0 0 24 24'
+    fill='none'
+    xmlns='http://www.w3.org/2000/svg'
+  >
+    <path
+      d='M12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9ZM12 17C9.23858 17 7 14.7614 7 12C7 9.23858 9.23858 7 12 7C14.7614 7 17 9.23858 17 12C17 14.7614 14.7614 17 12 17ZM12 4.5C7 4.5 2.73 7.61 1 12C2.73 16.39 7 19.5 12 19.5C17 19.5 21.27 16.39 23 12C21.27 7.61 17 4.5 12 4.5Z'
+      fill='white'
+    />
+  </svg>
+);
+
 export default function TopbarButtons({
   className
 }: React.HTMLAttributes<HTMLDivElement>) {
   const editor = useEditor();
   const [, setUpdateCounter] = useState(0);
   const { UndoManager, Commands, Canvas } = editor;
+
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isPreview, setIsPreview] = useState(false);
 
   const zoomOptions = [
     { value: '50', label: '50%' },
@@ -142,79 +171,174 @@ export default function TopbarButtons({
   const [canvasWidth, setCanvasWidth] = useState('800');
   const [canvasHeight, setCanvasHeight] = useState('500');
 
-  useEffect(() => {
-    const updateCanvas = () => {
-      try {
-        const zoom = Canvas.getZoom()?.toString();
-        const matchedZoom =
-          zoomOptions.find(
-            (opt) =>
-              Math.abs(parseFloat(opt.value) - parseFloat(zoom) * 100) < 1
-          )?.value || '100';
-        setCurrentZoom(matchedZoom);
+  // Используем useRef для хранения флага, чтобы избежать лишних обновлений
+  const isUpdatingRef = useRef(false);
 
-        const canvasElement = document.querySelector('#gjs .gjs-frame');
-        if (canvasElement) {
-          const width = canvasElement.offsetWidth;
-          const height = canvasElement.offsetHeight;
-          setCanvasWidth(width.toString());
-          setCanvasHeight(height.toString());
-        }
-      } catch (error) {
-        console.warn('Failed to get canvas data:', error);
-        setCurrentZoom('100');
-        setCanvasWidth('800');
-        setCanvasHeight('500');
+  // Используем useCallback для стабильной ссылки на функцию
+  const updateCanvas = useCallback(() => {
+    if (isUpdatingRef.current) return;
+
+    isUpdatingRef.current = true;
+
+    try {
+      const zoom = Canvas.getZoom()?.toString();
+      const matchedZoom =
+        zoomOptions.find(
+          (opt) => Math.abs(parseFloat(opt.value) - parseFloat(zoom) * 100) < 1
+        )?.value || '100';
+
+      // Обновляем состояние только если значения изменились
+      setCurrentZoom((prev) => (prev !== matchedZoom ? matchedZoom : prev));
+
+      const canvasElement = document.querySelector('#gjs .gjs-frame');
+      if (canvasElement) {
+        const width = canvasElement.offsetWidth;
+        const height = canvasElement.offsetHeight;
+        setCanvasWidth((prev) =>
+          prev !== width.toString() ? width.toString() : prev
+        );
+        setCanvasHeight((prev) =>
+          prev !== height.toString() ? height.toString() : prev
+        );
       }
-    };
+    } catch (error) {
+      console.warn('Failed to get canvas data:', error);
+    }
 
+    setTimeout(() => {
+      isUpdatingRef.current = false;
+    }, 100);
+  }, [Canvas, zoomOptions]);
+
+  useEffect(() => {
     editor.on('update', updateCanvas);
+
     updateCanvas();
+
     return () => {
       editor.off('update', updateCanvas);
     };
-  }, [editor, Canvas]);
+  }, [editor, updateCanvas]);
 
-  const handleZoomChange = (option: { value: string; label: string }) => {
-    const zoomValue = parseFloat(option.value);
-    setCurrentZoom(option.value);
-    try {
-      Canvas.setZoom(zoomValue);
-    } catch (error) {
-      console.warn('Failed to set zoom level:', error);
+  const handleZoomChange = useCallback(
+    (option: { value: string; label: string }) => {
+      const zoomValue = parseFloat(option.value) / 100;
+      setCurrentZoom(option.value);
       try {
-        Commands.run('core:canvas-zoom', { zoom: zoomValue });
-      } catch (cmdError) {
-        console.warn('Failed to run zoom command:', cmdError);
+        Canvas.setZoom(zoomValue);
+      } catch (error) {
+        console.warn('Failed to set zoom level:', error);
+        try {
+          Commands.run('core:canvas-zoom', { zoom: zoomValue });
+        } catch (cmdError) {
+          console.warn('Failed to run zoom command:', cmdError);
+        }
       }
-    }
-  };
+    },
+    [Canvas, Commands]
+  );
 
-  const handleWidthChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const widthValue = parseInt(event.target.value, 10);
-    setCanvasWidth(event.target.value);
-    try {
-      const canvasElement = document.querySelector('#gjs .gjs-frame');
-      if (canvasElement) {
-        canvasElement.style.width = `${widthValue}px`;
-      }
-    } catch (error) {
-      console.warn('Failed to set canvas width:', error);
-    }
-  };
+  const handleWidthChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const widthValue = parseInt(event.target.value, 10);
+      if (isNaN(widthValue) || widthValue < 100) return;
 
-  const handleHeightChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const heightValue = parseInt(event.target.value, 10);
-    setCanvasHeight(event.target.value);
-    try {
-      const canvasElement = document.querySelector('#gjs .gjs-frame');
-      if (canvasElement) {
-        canvasElement.style.height = `${heightValue}px`;
+      setCanvasWidth(event.target.value);
+      try {
+        const canvasElement = document.querySelector('#gjs .gjs-frame');
+        if (canvasElement) {
+          canvasElement.style.width = `${widthValue}px`;
+        }
+      } catch (error) {
+        console.warn('Failed to set canvas width:', error);
       }
-    } catch (error) {
-      console.warn('Failed to set canvas height:', error);
+    },
+    []
+  );
+
+  const handleHeightChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const heightValue = parseInt(event.target.value, 10);
+      if (isNaN(heightValue) || heightValue < 100) return;
+
+      setCanvasHeight(event.target.value);
+      try {
+        const canvasElement = document.querySelector('#gjs .gjs-frame');
+        if (canvasElement) {
+          canvasElement.style.height = `${heightValue}px`;
+        }
+      } catch (error) {
+        console.warn('Failed to set canvas height:', error);
+      }
+    },
+    []
+  );
+
+  const toggleFullscreen = useCallback(() => {
+    const grapesJsContainer = document.getElementById('gjs');
+    if (!grapesJsContainer) return;
+
+    if (!isFullscreen) {
+      if (grapesJsContainer.requestFullscreen) {
+        grapesJsContainer.requestFullscreen();
+      } else if ((grapesJsContainer as any).webkitRequestFullscreen) {
+        (grapesJsContainer as any).webkitRequestFullscreen();
+      } else if ((grapesJsContainer as any).msRequestFullscreen) {
+        (grapesJsContainer as any).msRequestFullscreen();
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if ((document as any).webkitExitFullscreen) {
+        (document as any).webkitExitFullscreen();
+      } else if ((document as any).msExitFullscreen) {
+        (document as any).msExitFullscreen();
+      }
     }
-  };
+  }, [isFullscreen]);
+
+  const togglePreview = useCallback(() => {
+    if (!isPreview) {
+      Commands.run('core:preview');
+      setIsPreview(true);
+
+      const checkPreviewClose = () => {
+        const modal = editor.Modal;
+        if (!modal.isOpen()) {
+          setIsPreview(false);
+          editor.off('modal:close', checkPreviewClose);
+        }
+      };
+
+      editor.on('modal:close', checkPreviewClose);
+    } else {
+      Commands.stop('core:preview');
+      setIsPreview(false);
+    }
+  }, [isPreview, Commands, editor]);
+
+  // Обработчик полноэкранного режима
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    document.addEventListener('msfullscreenchange', handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener(
+        'webkitfullscreenchange',
+        handleFullscreenChange
+      );
+      document.removeEventListener(
+        'msfullscreenchange',
+        handleFullscreenChange
+      );
+    };
+  }, []);
 
   const cmdButtons: CommandButton[] = [
     {
@@ -241,18 +365,58 @@ export default function TopbarButtons({
     },
     {
       id: 'core:open-js-code',
-      iconComponent: <JsCodeIcon />, // Новый компонент иконки
-      options: {
-        /* Опции для команды, если нужны */
-      }
+      iconComponent: <JsCodeIcon />,
+      options: {}
     },
     {
       id: 'core:component-outline',
       iconComponent: <OutlineIcon />
+    },
+    {
+      id: 'core:fullscreen',
+      iconComponent: <FullscreenIcon />,
+      options: {}
+    },
+    {
+      id: 'core:preview',
+      iconComponent: <PreviewIcon />,
+      options: {}
     }
   ];
 
+  // Используем useCallback для обработчиков команд
+  const handleCommandClick = useCallback(
+    (id: string, options: any = {}) => {
+      if (id === 'core:fullscreen') {
+        toggleFullscreen();
+      } else if (id === 'core:preview') {
+        togglePreview();
+      } else {
+        Commands.isActive(id) ? Commands.stop(id) : Commands.run(id, options);
+      }
+    },
+    [Commands, toggleFullscreen, togglePreview]
+  );
+
   useEffect(() => {
+    // Команда для полноэкранного режима
+    editor.Commands.add('core:fullscreen', {
+      run(editor) {
+        toggleFullscreen();
+      }
+    });
+
+    // Команда для предпросмотра
+    editor.Commands.add('core:preview', {
+      run(editor) {
+        togglePreview();
+      },
+      stop(editor) {
+        togglePreview();
+      }
+    });
+
+    // Команда для JS кода
     editor.Commands.add('core:open-js-code', {
       run(editor) {
         let jsCode = editor.getJs();
@@ -278,7 +442,6 @@ export default function TopbarButtons({
         saveButton.innerText = 'Save';
         saveButton.style.marginTop = '10px';
         saveButton.onclick = () => {
-          editor.getJs(); // Устанавливаем новый JS-код
           editor.Modal.close();
         };
 
@@ -292,12 +455,15 @@ export default function TopbarButtons({
         });
       }
     });
+
     const cmdEvent = 'run stop';
     const updateEvent = 'update';
+
     const updateCounter = () => setUpdateCounter((value) => value + 1);
     const onCommand = (id: string) => {
       cmdButtons.find((btn) => btn.id === id) && updateCounter();
     };
+
     editor.on(cmdEvent, onCommand);
     editor.on(updateEvent, updateCounter);
 
@@ -305,7 +471,7 @@ export default function TopbarButtons({
       editor.off(cmdEvent, onCommand);
       editor.off(updateEvent, updateCounter);
     };
-  }, [editor]);
+  }, [editor, cmdButtons, toggleFullscreen, togglePreview]);
 
   return (
     <div className={`flex gap-[4px] items-center ${className || ''}`}>
@@ -331,14 +497,21 @@ export default function TopbarButtons({
             cursor: not-allowed;
           }
           .topbar-button.active {
-            color: rgb(125, 211, 252); /* text-sky-300 */
+            color: rgb(125, 211, 252);
           }
           .topbar-button.frame {
             background-color: rgba(42, 43, 107, 1);
             border: 1px solid #4170FF !important;
           }
+          .topbar-button.fullscreen-active {
+            background-color: rgba(125, 211, 252, 0.2);
+          }
+          .topbar-button.preview-active {
+            background-color: rgba(125, 211, 252, 0.2);
+          }
         `}
       </style>
+
       <input
         type='number'
         value={canvasWidth}
@@ -355,6 +528,7 @@ export default function TopbarButtons({
         placeholder='Высота'
         min='100'
       />
+
       {cmdButtons
         .slice(0, cmdButtons.findIndex((btn) => btn.id === 'core:frame') + 1)
         .map(({ id, iconComponent, disabled, options = {} }) => (
@@ -364,16 +538,13 @@ export default function TopbarButtons({
             className={`topbar-button ${id === 'core:frame' ? 'frame' : ''} ${
               Commands.isActive(id) ? 'active' : ''
             }`}
-            onClick={() =>
-              Commands.isActive(id)
-                ? Commands.stop(id)
-                : Commands.run(id, options)
-            }
+            onClick={() => handleCommandClick(id, options)}
             disabled={disabled?.()}
           >
             {iconComponent}
           </button>
         ))}
+
       <CustomSelect
         maxWidth='120px'
         options={zoomOptions}
@@ -388,20 +559,21 @@ export default function TopbarButtons({
         className='h-full'
         placeholder='Zoom'
       />
+
       {cmdButtons
         .slice(cmdButtons.findIndex((btn) => btn.id === 'core:frame') + 1)
         .map(({ id, iconComponent, disabled, options = {} }) => (
           <button
             key={id}
             type='button'
-            className={`topbar-button ${id === 'core:frame' ? 'frame' : ''} ${
+            className={`topbar-button ${
+              id === 'core:fullscreen' && isFullscreen
+                ? 'fullscreen-active'
+                : ''
+            } ${id === 'core:preview' && isPreview ? 'preview-active' : ''} ${
               Commands.isActive(id) ? 'active' : ''
             }`}
-            onClick={() =>
-              Commands.isActive(id)
-                ? Commands.stop(id)
-                : Commands.run(id, options)
-            }
+            onClick={() => handleCommandClick(id, options)}
             disabled={disabled?.()}
           >
             {iconComponent}

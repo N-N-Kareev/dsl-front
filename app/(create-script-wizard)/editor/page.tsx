@@ -797,6 +797,78 @@ export default function EditorPage() {
           collectStyles(child, styles);
         });
       };
+      // Добавьте команду preview здесь
+      // В функции onEditor в EditorPage
+      editor.Commands.add('core:preview', {
+        run: (editor, sender, options = {}) => {
+          console.log('🔄 Starting preview mode...');
+
+          try {
+            const html = editor.getHtml();
+            const css = editor.getCss();
+
+            // Создаем безопасный HTML
+            const safeHtml = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Preview</title>
+          <style>
+            ${css}
+            body { 
+              margin: 0; 
+              padding: 20px; 
+              background: #f5f5f5;
+              font-family: system-ui, -apple-system, sans-serif;
+            }
+            .preview-wrapper {
+              max-width: 1200px;
+              margin: 0 auto;
+              background: white;
+              padding: 20px;
+              border-radius: 8px;
+              box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            }
+          </style>
+        </head>
+        <body>
+          <div class="preview-wrapper">
+            ${html}
+          </div>
+          <script>
+            // Безопасный скрипт для preview
+            console.log('Preview loaded successfully');
+          </script>
+        </body>
+        </html>
+      `;
+
+            // Открываем в новом окне без blob для избежания CORS
+            const previewWindow = window.open('', '_blank');
+            if (previewWindow) {
+              previewWindow.document.write(safeHtml);
+              previewWindow.document.close();
+            } else {
+              editor.Modal.open({
+                title: 'Preview Error',
+                content: 'Please allow popups to view the preview.'
+              });
+            }
+          } catch (error) {
+            console.error('Preview error:', error);
+            editor.Modal.open({
+              title: 'Error',
+              content: 'Could not generate preview. Please try again.'
+            });
+          }
+        },
+
+        stop: (editor) => {
+          console.log('Preview stopped');
+        }
+      });
 
       editor.Commands.add('export-code', {
         run: (editor, sender, options = {}) => {
@@ -1144,6 +1216,12 @@ window.addEventListener("DOMContentLoaded", function() {
               id: 'export',
               label: '📤',
               command: 'export-code'
+            },
+            {
+              id: 'preview', // Новая кнопка предпросмотра
+              label: '👀',
+              command: 'core:preview',
+              context: 'core:preview'
             }
           ]
         });
@@ -1336,7 +1414,6 @@ window.addEventListener("DOMContentLoaded", function() {
       const variablesBlock = generateCSSVariablesBlock(cssVariables, editor);
       const fullCss = variablesBlock + css;
 
-      // Собираем информацию о всех компонентах с канваса
       const canvasComponents: Array<{
         id: string;
         type: string;

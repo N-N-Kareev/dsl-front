@@ -683,6 +683,258 @@ export const components: ComponentConfig[] = [
   //   }
   // },
 
+  // {
+  //   id: 'container',
+  //   type: 'container',
+  //   label: 'Container',
+  //   category: 'Main',
+  //   content: {
+  //     tagName: 'div',
+  //     attributes: {
+  //       class: 'container-wrapper',
+  //       'data-container-width': '100%',
+  //       'data-container-height': '100%'
+  //     },
+  //     components: [],
+  //     droppable: true,
+  //     editable: true,
+  //     selectable: true,
+  //     resizable: {
+  //       tl: true,
+  //       tr: true,
+  //       bl: true,
+  //       br: true,
+  //       tc: true,
+  //       bc: true,
+  //       cr: true,
+  //       cl: true,
+  //       minDim: 50,
+  //       maxDim: 1500,
+  //       updateTarget: (el, rect) => {
+  //         const width = rect.width || rect.w;
+  //         const height = rect.height || rect.h;
+  //         const size = Math.max(width, height);
+  //         const clampedSize = Math.max(50, Math.min(1200, size));
+
+  //         console.log('Resizing subcolumn to:', clampedSize + 'px');
+
+  //         // Применяем стили к DOM
+  //         el.style.width = clampedSize + 'px';
+  //         el.style.height = clampedSize + 'px';
+  //         el.style.minWidth = clampedSize + 'px';
+  //         el.style.minHeight = clampedSize + 'px';
+  //         el.style.aspectRatio = '1/1';
+
+  //         // Получаем компонент через редактор
+  //         const editor = (window as any).editor;
+  //         if (editor) {
+  //           const component = editor.getSelected();
+  //           if (component && component.getEl() === el) {
+  //             // Сохраняем стили в модель GrapesJS
+  //             const styles = {
+  //               width: clampedSize + 'px',
+  //               height: clampedSize + 'px',
+  //               'min-width': clampedSize + 'px',
+  //               'min-height': clampedSize + 'px',
+  //               'aspect-ratio': '1/1'
+  //             };
+
+  //             component.setStyle(styles);
+  //             component.trigger('change:style');
+
+  //             // Сохраняем размер в пользовательских атрибутах
+  //             component.addAttributes({
+  //               'data-custom-width': clampedSize + 'px',
+  //               'data-custom-height': clampedSize + 'px'
+  //             });
+
+  //             console.log('Styles saved to model:', styles);
+  //           }
+  //         }
+  //       }
+  //     }
+  //   },
+  //   block: true,
+  //   icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //     <path d="M8 4H7.2C6.0799 4 5.51984 4 5.09202 4.21799C4.71569 4.40973 4.40973 4.71569 4.21799 5.09202C4 5.51984 4 6.07989 4 7.2V8M4 11V13M4 16V16.8C4 17.9201 4 18.4802 4.21799 18.908C4.40973 19.2843 4.71569 19.5903 5.09202 19.782C5.51984 20 6.07989 20 7.2 20H8M11 20H13M16 20H16.8C17.9201 20 18.4802 20 18.908 19.782C19.2843 19.5903 19.5903 19.2843 19.782 18.908C20 18.4802 20 17.9201 20 16.8V16M20 13V11M20 8V7.2C20 6.0799 20 5.51984 19.782 5.09202C19.5903 4.71569 19.2843 4.40973 18.908 4.21799C18.4802 4 17.9201 4 16.8 4H16M13 4H11" stroke="white" stroke-linecap="round" stroke-linejoin="round"/>
+  //   </svg>`,
+  //   traits: [],
+  //   styles: `
+  //     .container-wrapper {
+  //       width: var(--width, 100%);
+  //       height: var(--height, 100%);
+  //       min-width: var(--min-width, 50px);
+  //       min-height: var(--min-height, auto););
+  //       max-width: var(--max-width, 100%);
+  //       max-height: var(--max-height, 100%);
+  //       padding: 16px;
+  //       display: flex;
+  //       flex: 1 1 auto;
+  //       flex-direction: column;
+  //       justify-content: var(--align, flex-start);
+  //       align-items: var(--align, stretch);
+  //       box-sizing: border-box;
+  //       border: 1px solid #3D3AB8;
+  //       position: relative;
+  //       overflow: auto;
+  //       background-color: var(--background-color, transparent);
+
+  //       /* Для лучшего визуального отображения ресайза */
+  //       resize: both;
+  //       overflow: auto;
+  //     }
+
+  //     /* Стили для ресайзеров */
+  //     .container-wrapper .gjs-resizer {
+  //       background-color: #4170FF !important;
+  //       border: 2px solid #FFFFFF !important;
+  //       z-index: 10000 !important;
+  //       width: 10px !important;
+  //       height: 10px !important;
+  //       border-radius: 50% !important;
+  //       box-shadow: 0 2px 4px rgba(0,0,0,0.3) !important;
+  //     }
+
+  //     .container-wrapper .gjs-resizer-h {
+  //       cursor: col-resize !important;
+  //     }
+
+  //     .container-wrapper .gjs-resizer-v {
+  //       cursor: row-resize !important;
+  //     }
+
+  //     /* Угловые ресайзеры */
+  //     .container-wrapper .gjs-resizer-tl,
+  //     .container-wrapper .gjs-resizer-tr,
+  //     .container-wrapper .gjs-resizer-bl,
+  //     .container-wrapper .gjs-resizer-br {
+  //       cursor: nwse-resize !important;
+  //     }
+
+  //     @media (max-width: 600px) {
+  //       .container-wrapper {
+  //         width: 100% !important;
+  //         min-width: 100% !important;
+  //         max-width: 100% !important;
+  //       }
+  //     }
+  //   `,
+  //   script: `
+  //     function updateContainer(model) {
+  //       console.log('updateContainer called');
+  //       const wrapper = model.getEl();
+  //       if (!wrapper) {
+  //         console.warn('Container wrapper not found');
+  //         return;
+  //       }
+
+  //       const styles = model.getStyle() || {};
+
+  //       // Применяем стили из styleConfig
+  //       wrapper.style.setProperty('--width', styles.width || '100%');
+  //       wrapper.style.setProperty('--height', styles.height || '100%');
+  //       wrapper.style.setProperty('--min-width', styles['min-width'] || '50px');
+  //       wrapper.style.setProperty('--min-height', styles['min-height'] || '100%');
+  //       wrapper.style.setProperty('--max-width', styles['max-width'] || '100%');
+  //       wrapper.style.setProperty('--max-height', styles['max-height'] || '100%');
+  //       wrapper.style.setProperty('--background-color', styles['background-color'] || 'transparent');
+
+  //       // Устанавливаем flex свойства для заполнения пространства
+  //       wrapper.style.flex = '1 1 auto';
+  //       wrapper.style.alignSelf = 'stretch';
+
+  //       console.log('Container updated with styles:', {
+  //         width: styles.width,
+  //         height: styles.height,
+  //         flex: wrapper.style.flex
+  //       });
+  //     }
+
+  //     // Инициализация при загрузке
+  //     model.on('loaded', () => {
+  //       console.log('Container loaded');
+  //       setTimeout(() => updateContainer(model), 10);
+  //     });
+
+  //     // Обновление при изменении стилей
+  //     model.on('change:style', () => {
+  //       console.log('Container style changed');
+  //       updateContainer(model);
+  //     });
+
+  //     // Обновление при рендере
+  //     model.on('render', () => {
+  //       console.log('Container rendered');
+  //       setTimeout(() => updateContainer(model), 10);
+  //     });
+
+  //     // Обработка ресайза
+  //     model.on('resize', () => {
+  //       console.log('Container resized');
+  //       updateContainer(model);
+  //     });
+  //   `,
+  //   styleConfig: {
+  //     sectors: [
+  //       {
+  //         id: 'dimension',
+  //         name: 'Dimension',
+  //         open: true,
+  //         properties: [
+  //           {
+  //             id: 'width',
+  //             name: 'Width',
+  //             property: 'width',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vw', 'auto'],
+  //             default: '100%'
+  //           },
+  //           {
+  //             id: 'height',
+  //             name: 'Height',
+  //             property: 'height',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vh', 'auto'],
+  //             default: '100%'
+  //           },
+  //           {
+  //             id: 'min-width',
+  //             name: 'Min Width',
+  //             property: 'min-width',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vw'],
+  //             default: '350px'
+  //           },
+  //           {
+  //             id: 'min-height',
+  //             name: 'Min Height',
+  //             property: 'min-height',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vh'],
+  //             default: '50px'
+  //           },
+  //           {
+  //             id: 'max-width',
+  //             name: 'Max Width',
+  //             property: 'max-width',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vw'],
+  //             default: '100%'
+  //           },
+  //           {
+  //             id: 'max-height',
+  //             name: 'Max Height',
+  //             property: 'max-height',
+  //             type: 'number',
+  //             units: ['%', 'px', 'rem', 'vh'],
+  //             default: '100%'
+  //           }
+  //         ]
+  //       }
+  //     ]
+  //   }
+  // },
+
   {
     id: 'container',
     type: 'container',
@@ -713,17 +965,15 @@ export const components: ComponentConfig[] = [
         updateTarget: (el, rect) => {
           const width = rect.width || rect.w;
           const height = rect.height || rect.h;
-          const size = Math.max(width, height);
-          const clampedSize = Math.max(50, Math.min(1200, size));
 
-          console.log('Resizing subcolumn to:', clampedSize + 'px');
+          console.log('Resizing container to:', width + 'px', height + 'px');
 
           // Применяем стили к DOM
-          el.style.width = clampedSize + 'px';
-          el.style.height = clampedSize + 'px';
-          el.style.minWidth = clampedSize + 'px';
-          el.style.minHeight = clampedSize + 'px';
-          el.style.aspectRatio = '1/1';
+          el.style.width = width + 'px';
+          el.style.height = height + 'px';
+          el.style.minWidth = '50px';
+          el.style.minHeight = '50px';
+          el.style.flex = '0 0 auto'; // Отключаем flex растяжение при ресайзе
 
           // Получаем компонент через редактор
           const editor = (window as any).editor;
@@ -732,11 +982,11 @@ export const components: ComponentConfig[] = [
             if (component && component.getEl() === el) {
               // Сохраняем стили в модель GrapesJS
               const styles = {
-                width: clampedSize + 'px',
-                height: clampedSize + 'px',
-                'min-width': clampedSize + 'px',
-                'min-height': clampedSize + 'px',
-                'aspect-ratio': '1/1'
+                width: width + 'px',
+                height: height + 'px',
+                'min-width': '50px',
+                'min-height': '50px',
+                flex: '0 0 auto'
               };
 
               component.setStyle(styles);
@@ -744,11 +994,11 @@ export const components: ComponentConfig[] = [
 
               // Сохраняем размер в пользовательских атрибутах
               component.addAttributes({
-                'data-custom-width': clampedSize + 'px',
-                'data-custom-height': clampedSize + 'px'
+                'data-custom-width': width + 'px',
+                'data-custom-height': height + 'px'
               });
 
-              console.log('Styles saved to model:', styles);
+              console.log('Container styles saved to model:', styles);
             }
           }
         }
@@ -764,7 +1014,7 @@ export const components: ComponentConfig[] = [
         width: var(--width, 100%);
         height: var(--height, 100%);
         min-width: var(--min-width, 50px);
-        min-height: var(--min-height, auto););
+        min-height: var(--min-height, 50px);
         max-width: var(--max-width, 100%);
         max-height: var(--max-height, 100%);
         padding: 16px;
@@ -779,9 +1029,11 @@ export const components: ComponentConfig[] = [
         overflow: auto;
         background-color: var(--background-color, transparent);
         
-        /* Для лучшего визуального отображения ресайза */
-        resize: both;
-        overflow: auto;
+        /* Для автоматического заполнения пространства */
+        align-self: stretch;
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: auto;
       }
       
       /* Стили для ресайзеров */
@@ -811,6 +1063,11 @@ export const components: ComponentConfig[] = [
         cursor: nwse-resize !important;
       }
       
+      /* Стиль для контейнера при ресайзе */
+      .container-wrapper.resizing {
+        flex: 0 0 auto !important;
+      }
+      
       @media (max-width: 600px) {
         .container-wrapper {
           width: 100% !important;
@@ -820,6 +1077,42 @@ export const components: ComponentConfig[] = [
       }
     `,
     script: `
+      function initializeContainer(model) {
+        console.log('initializeContainer called');
+        const wrapper = model.getEl();
+        if (!wrapper) {
+          console.warn('Container wrapper not found');
+          return;
+        }
+
+        // Устанавливаем начальные стили для заполнения пространства
+        const initialStyles = {
+          'width': '100%',
+          'height': '100%',
+          'min-width': '50px',
+          'min-height': '50px',
+          'max-width': '100%',
+          'max-height': '100%',
+          'flex': '1 1 auto',
+          'align-self': 'stretch'
+        };
+
+        // Применяем стили к модели
+        model.setStyle(initialStyles);
+        
+        // Применяем стили к DOM
+        Object.keys(initialStyles).forEach(property => {
+          const value = initialStyles[property];
+          if (property === 'flex') {
+            wrapper.style.flex = value;
+          } else {
+            wrapper.style[property] = value;
+          }
+        });
+
+        console.log('Container initialized with full space styles');
+      }
+
       function updateContainer(model) {
         console.log('updateContainer called');
         const wrapper = model.getEl();
@@ -830,18 +1123,20 @@ export const components: ComponentConfig[] = [
 
         const styles = model.getStyle() || {};
         
-        // Применяем стили из styleConfig
+        // Применяем стили из styleConfig с приоритетом на flex свойства
         wrapper.style.setProperty('--width', styles.width || '100%');
         wrapper.style.setProperty('--height', styles.height || '100%');
         wrapper.style.setProperty('--min-width', styles['min-width'] || '50px');
-        wrapper.style.setProperty('--min-height', styles['min-height'] || '100%');
+        wrapper.style.setProperty('--min-height', styles['min-height'] || '50px');
         wrapper.style.setProperty('--max-width', styles['max-width'] || '100%');
         wrapper.style.setProperty('--max-height', styles['max-height'] || '100%');
         wrapper.style.setProperty('--background-color', styles['background-color'] || 'transparent');
 
-        // Устанавливаем flex свойства для заполнения пространства
-        wrapper.style.flex = '1 1 auto';
-        wrapper.style.alignSelf = 'stretch';
+        // Устанавливаем flex свойства для заполнения пространства (если не в режиме ресайза)
+        if (!wrapper.classList.contains('resizing')) {
+          wrapper.style.flex = styles.flex || '1 1 auto';
+          wrapper.style.alignSelf = styles.alignSelf || 'stretch';
+        }
         
         console.log('Container updated with styles:', {
           width: styles.width,
@@ -853,7 +1148,10 @@ export const components: ComponentConfig[] = [
       // Инициализация при загрузке
       model.on('loaded', () => {
         console.log('Container loaded');
-        setTimeout(() => updateContainer(model), 10);
+        setTimeout(() => {
+          initializeContainer(model);
+          updateContainer(model);
+        }, 10);
       });
 
       // Обновление при изменении стилей
@@ -866,6 +1164,28 @@ export const components: ComponentConfig[] = [
       model.on('render', () => {
         console.log('Container rendered');
         setTimeout(() => updateContainer(model), 10);
+      });
+
+      // Обработка начала ресайза
+      model.on('resize:start', () => {
+        const wrapper = model.getEl();
+        if (wrapper) {
+          wrapper.classList.add('resizing');
+          wrapper.style.flex = '0 0 auto';
+        }
+      });
+
+      // Обработка окончания ресайза
+      model.on('resize:end', () => {
+        const wrapper = model.getEl();
+        if (wrapper) {
+          wrapper.classList.remove('resizing');
+          // После ресайза возвращаем flex свойства, если не установлены фиксированные размеры
+          const styles = model.getStyle() || {};
+          if (!styles.width || styles.width === '100%') {
+            wrapper.style.flex = '1 1 auto';
+          }
+        }
       });
 
       // Обработка ресайза
