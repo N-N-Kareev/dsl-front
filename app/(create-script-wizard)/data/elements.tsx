@@ -1255,6 +1255,566 @@ export const components: ComponentConfig[] = [
     }
   },
 
+  //   {
+  //     id: 'section',
+  //     type: 'section',
+  //     label: 'Section',
+  //     category: 'Templates',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: { class: 'section-wrapper' },
+  //       components: [
+  //         {
+  //           tagName: 'section',
+  //           attributes: { class: 'section-inner', 'data-section-id': 'section1' },
+  //           components: [
+  //             {
+  //               tagName: 'div',
+  //               attributes: {
+  //                 class: 'section-header',
+  //                 'data-section-id': 'section1'
+  //               },
+  //               content: `
+  //               <span class="section-title">Section 1</span>
+  //               <span class="section-toggle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10L12 15L17 10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  //             `,
+  //               droppable: false,
+  //               selectable: true,
+  //               draggable: false
+  //             },
+  //             {
+  //               tagName: 'div',
+  //               attributes: {
+  //                 class: 'section-content',
+  //                 'data-section-id': 'section1'
+  //               },
+  //               draggable: false,
+  //               droppable: true,
+  //               selectable: true,
+  //               resizable: {
+  //                 tl: false,
+  //                 tr: false,
+  //                 cl: false,
+  //                 cr: false,
+  //                 bl: false,
+  //                 br: false,
+  //                 tc: false,
+  //                 bc: true,
+  //                 minDim: 50,
+  //                 maxDim: 800,
+  //                 updateTarget: (el, rect) => {
+  //                   const width = rect.width || rect.w;
+  //                   const height = rect.height || rect.h;
+
+  //                   console.log(
+  //                     'Resizing container to:',
+  //                     width + 'px',
+  //                     height + 'px'
+  //                   );
+
+  //                   // Применяем стили к DOM
+  //                   el.style.width = width + 'px';
+  //                   el.style.height = height + 'px';
+  //                   el.style.minWidth = '50px';
+  //                   el.style.minHeight = '50px';
+  //                   el.style.flex = '0 0 auto'; // Отключаем flex растяжение при ресайзе
+
+  //                   // Получаем компонент через редактор
+  //                   const editor = (window as any).editor;
+  //                   if (editor) {
+  //                     const component = editor.getSelected();
+  //                     if (component && component.getEl() === el) {
+  //                       // Сохраняем стили в модель GrapesJS
+  //                       const styles = {
+  //                         width: width + 'px',
+  //                         height: height + 'px',
+  //                         'min-width': '50px',
+  //                         'min-height': '50px',
+  //                         flex: '0 0 auto'
+  //                       };
+
+  //                       component.setStyle(styles);
+  //                       component.trigger('change:style');
+
+  //                       // Сохраняем размер в пользовательских атрибутах
+  //                       component.addAttributes({
+  //                         'data-custom-width': width + 'px',
+  //                         'data-custom-height': height + 'px'
+  //                       });
+
+  //                       console.log('Container styles saved to model:', styles);
+  //                     }
+  //                   }
+  //                 }
+  //               }
+  //             }
+  //           ]
+  //         }
+  //       ],
+  //       droppable: false,
+  //       editable: true,
+  //       selectable: true,
+  //       draggable: false
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //     <path fill-rule="evenodd" clip-rule="evenodd" d="M21.9699 13.4769H18.2776C17.6776 13.4769 17.1699 12.9692 17.1699 12.3692V11.6308C17.1699 11.0308 17.6776 10.5231 18.2776 10.5231H21.9699C22.5699 10.5231 23.0776 11.0308 23.0776 11.6308V12.3692C23.0776 12.9692 22.5699 13.4769 21.9699 13.4769Z" fill="white"/>
+  //     <path fill-rule="evenodd" clip-rule="evenodd" d="M13.8469 13.4769H10.1546C9.55457 13.4769 9.04688 12.9692 9.04688 12.3692V11.6308C9.04688 11.0308 9.55457 10.5231 10.1546 10.5231H13.8469C14.4469 10.5231 14.9546 11.0308 14.9546 11.6308V12.3692C14.9546 12.9692 14.4469 13.4769 13.8469 13.4769Z" fill="white"/>
+  //     <path fill-rule="evenodd" clip-rule="evenodd" d="M5.72383 13.4769H2.03152C1.38537 13.4769 0.923828 12.9692 0.923828 12.3692V11.6308C0.923828 11.0308 1.43152 10.5231 2.03152 10.5231H5.72383C6.32383 10.5231 6.83152 11.0308 6.83152 11.6308V12.3692C6.83152 12.9692 6.32383 13.4769 5.72383 13.4769Z" fill="white"/>
+  //     <path fill-rule="evenodd" clip-rule="evenodd" d="M20.1235 15.6923H3.87731C3.04654 15.6923 2.40039 16.3384 2.40039 17.1692V20.8615C2.40039 21.6923 3.04654 22.3384 3.87731 22.3384H20.1235C20.9542 22.3384 21.6004 21.6923 21.6004 20.8615V17.1692C21.6004 16.3384 20.9081 15.6923 20.1235 15.6923ZM19.385 19.7538C19.385 19.9384 19.2004 20.123 19.0158 20.123H4.98501C4.80039 20.123 4.61578 19.9384 4.61578 19.7538V18.2769C4.61578 18.0923 4.80039 17.9076 4.98501 17.9076H19.0158C19.2004 17.9076 19.385 18.0923 19.385 18.2769V19.7538Z" fill="white"/>
+  //     <path fill-rule="evenodd" clip-rule="evenodd" d="M20.1235 1.6615H3.87731C3.04654 1.6615 2.40039 2.30765 2.40039 3.13842V6.83073C2.40039 7.6615 3.04654 8.30765 3.87731 8.30765H20.1235C20.9542 8.30765 21.6004 7.6615 21.6004 6.83073V3.13842C21.6004 2.30765 20.9081 1.6615 20.1235 1.6615ZM19.385 5.72304C19.385 5.90765 19.2004 6.09227 19.0158 6.09227H4.98501C4.80039 6.09227 4.61578 5.90765 4.61578 5.72304V4.24611C4.61578 4.0615 4.80039 3.87688 4.98501 3.87688H19.0158C19.2004 3.87688 19.385 4.0615 19.385 4.24611V5.72304Z" fill="white"/>
+  //   </svg>`,
+  //     traits: [
+  //       {
+  //         id: 'sections',
+  //         name: 'sections',
+  //         type: 'list',
+  //         label: 'Sections',
+  //         changeProp: true,
+  //         value: JSON.stringify([
+  //           {
+  //             id: 'section1',
+  //             title: 'Option 1',
+  //             value: 'option1',
+  //             label: 'Option 1',
+  //             collapsed: false,
+  //             height: '100px'
+  //           },
+  //           {
+  //             id: 'section2',
+  //             title: 'Option 2',
+  //             value: 'option2',
+  //             label: 'Option 2',
+  //             collapsed: false,
+  //             height: '100px'
+  //           }
+  //         ]),
+  //         options: {
+  //           item: [
+  //             {
+  //               id: 'title',
+  //               name: 'title',
+  //               label: 'Section Title',
+  //               type: 'text',
+  //               changeProp: true
+  //             },
+  //             {
+  //               id: 'collapsed',
+  //               name: 'collapsed',
+  //               label: 'Collapsed',
+  //               type: 'checkbox',
+  //               changeProp: true,
+  //               value: false
+  //             }
+  //           ]
+  //         }
+  //       }
+  //     ],
+  //     styles: `
+  //         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+  //     .section-wrapper {
+  //       display: flex;
+  //       flex-direction: column;
+  //       gap: 8px;
+  //       padding: 16px;
+  //       background-color: transparent !important;
+  //       overflow-y: auto;
+  //       width: 100%;
+  //       box-sizing: border-box;
+  //       position: relative; /* Для ресайзинга .section-wrapper, если нужно */
+  //       font-family: Montserrat;
+  //     }
+
+  //     .section-inner {
+  //       display: flex;
+  //       flex-direction: column;
+  //     }
+
+  //     .section-header {
+  //       display: flex;
+  //       align-items: center;
+  //       justify-content: space-between;
+  //       padding: 8px;
+  //     }
+
+  //     .section-title {
+  //       font-size: 20px;
+  //       font-weight: bold;
+  //       color: #FFFFFF;
+  //     }
+
+  //     .section-toggle {
+  //       cursor: pointer;
+  //     }
+
+  //     .section-content {
+  //       display: flex;
+  //       flex-direction: column;
+  //       padding: 16px;
+  //       background-color: var(--bg-color, #3D3AB899);
+  //       border-radius: 6px;
+  //       min-height: 100px; /* Минимальная высота для пустого контента */
+  //       position: relative; /* Необходимо для ресайзинга */
+  //       width: 100%; /* По умолчанию полная ширина */
+  //       box-sizing: border-box;
+  //       overflow: visible; /* Убедитесь, что маркеры не обрезаются */
+  //       height:auto;
+  //     }
+
+  //     .section-content.collapsed {
+  //       display: none !important;
+  //     }
+
+  //     /* Tablet (≤ 992px) */
+  //     @media (max-width: 992px) {
+  //       .section-wrapper {
+  //         padding: 12px;
+  //         gap: 6px;
+  //       }
+  //       .section-header {
+  //         padding: 6px;
+  //       }
+  //       .section-title {
+  //         font-size: 18px;
+  //       }
+  //       .section-content {
+  //         padding: 12px;
+  //       }
+  //     }
+
+  //     /* Mobile (≤ 768px) */
+  //     @media (max-width: 768px) {
+  //       .section-wrapper {
+  //         padding: 8px;
+  //         gap: 4px;
+  //         border-radius: 6px;
+  //         border: 1px solid #3D3AB8;
+  //       }
+  //       .section-header {
+  //         padding: 4px;
+  //       }
+  //       .section-title {
+  //         font-size: 16px;
+  //       }
+  //       .section-content {
+  //         padding: 8px;
+  //       }
+  //       .section-toggle svg {
+  //         width: 12px;
+  //         height: 12px;
+  //       }
+  //     }
+
+  //     /* Стилизация маркеров ресайзинга */
+  //     .gjs-resizer {
+  //       background-color: #3D3AB8;
+  //       border: 2px solid #FFFFFF;
+  //       z-index: 1000;
+  //     }`,
+  //     script: `function updateSection(model) {
+  //   if (typeof window === 'undefined') {
+  //     console.warn('updateSection: Skipping execution on server-side');
+  //     return;
+  //   }
+
+  //   console.log('updateSection called:', model?.changed);
+  //   const wrapper = model?.getEl?.();
+  //   if (!wrapper || !(wrapper instanceof HTMLElement)) {
+  //     console.error('No wrapper element or not an HTMLElement:', wrapper);
+  //     return;
+  //   }
+  //   console.log('Wrapper element:', wrapper);
+
+  //   // Получаем данные секций из атрибута data-sections
+  //   let sections = [];
+  //   try {
+  //     const sectionsAttr = model.getAttributes?.()['data-sections'] || '[]';
+  //     sections = JSON.parse(sectionsAttr);
+  //   } catch (e) {
+  //     console.error('Invalid JSON in data-sections attribute:', e);
+  //     return;
+  //   }
+
+  //   // Если data-sections пуст, синхронизируем с начальной структурой
+  //   if (sections.length === 0) {
+  //     sections = [
+  //       { id: 'section1', title: 'Section 1', value: 'section1', label: 'Section 1', collapsed: false, height: '100px' }
+  //     ];
+  //     model.set?.('attributes', {
+  //       ...model.getAttributes?.(),
+  //       'data-sections': JSON.stringify(sections)
+  //     });
+  //     console.log('Initialized data-sections:', sections);
+  //   }
+
+  //   // Нормализуем данные секций
+  //   sections = sections.map((section, index) => ({
+  //     ...section,
+  //     id: section.id || \`section\${index + 1}\`,
+  //     title: section.label || section.title || \`Section \${index + 1}\`,
+  //     value: section.value || \`section\${index + 1}\`,
+  //     label: section.label || section.title || \`Section \${index + 1}\`,
+  //     collapsed: section.collapsed !== undefined ? section.collapsed : false,
+  //     height: section.height || '100px' // Устанавливаем высоту по умолчанию
+  //   }));
+  //   console.log('Sections from data-sections:', sections);
+
+  //   // Сохраняем существующий контент .section-content
+  //   const contentMap = new Map();
+  //   wrapper.querySelectorAll('.section-content').forEach(contentEl => {
+  //     const sectionId = contentEl.getAttribute('data-section-id');
+  //     if (sectionId) {
+  //       contentMap.set(sectionId, Array.from(contentEl.childNodes));
+  //       console.log(\`Saved content for section \${sectionId}\`, contentMap.get(sectionId));
+  //     }
+  //   });
+
+  //   // Обновляем DOM
+  //   const currentSections = Array.from(wrapper.querySelectorAll('.section-inner'));
+  //   if (currentSections.length !== sections.length || sections.some((s, i) => s.id !== currentSections[i]?.getAttribute('data-section-id'))) {
+  //     console.log('Rebuilding DOM due to missing or mismatched sections');
+  //     wrapper.innerHTML = '';
+  //     sections.forEach(section => {
+  //       console.log(\`Creating section \${section.id}\`);
+  //       const sectionEl = document.createElement('section');
+  //       sectionEl.className = 'section-inner';
+  //       sectionEl.setAttribute('data-section-id', section.id);
+  //       sectionEl.setAttribute('draggable', 'false');
+  //       sectionEl.setAttribute('data-gjs-draggable', 'false');
+  //       sectionEl.innerHTML = \`
+  //         <div class="section-header" data-section-id="\${section.id}" draggable="false" data-gjs-draggable="false">
+  //           <span class="section-title">\${section.title}</span>
+  //           <span class="section-toggle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10L12 15L17 10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  //         </div>
+  //         <div class="section-content \${section.collapsed ? 'collapsed' : ''}" data-section-id="\${section.id}" draggable="false" data-gjs-draggable="false" data-gjs-droppable="true" data-gjs-resizable="true" style="height: \${section.height};">
+  //         </div>
+  //       \`;
+  //       wrapper.appendChild(sectionEl);
+
+  //       // Восстанавливаем сохранённый контент
+  //       const contentEl = sectionEl.querySelector('.section-content');
+  //       if (contentEl && contentMap.has(section.id)) {
+  //         const savedContent = contentMap.get(section.id);
+  //         console.log(\`Restoring content for section \${section.id}\`, savedContent);
+  //         savedContent.forEach(node => contentEl.appendChild(node));
+  //       }
+
+  //       // Применяем настройки resizable к .section-content
+  //       if (contentEl && model?.editor) {
+  //         model.editor.getWrapper().find(contentEl).forEach(comp => {
+  //           comp.set({
+  //             resizable: {
+  //               tl: false,
+  //               tr: false,
+  //               cl: false,
+  //               cr: false,
+  //               bl: false,
+  //               br: false,
+  //               tc: false,
+  //               bc: true,
+  //               minDim: 50,
+  //               maxDim: 800,
+  //               updateTarget: (el, rect, component) => {
+  //                 console.log('Resizing triggered for element:', el);
+  //                 console.log('New dimensions:', rect);
+  //                 el.style.height = \`\${rect.h}px\`;
+  //                 console.log(\`Section-content resized to height: \${rect.h}px\`);
+
+  //                 // Получаем родительский компонент (section-wrapper)
+  //                 const parentModel = component?.closest?.(c => c.get('type') === 'section');
+  //                 if (!parentModel || !parentModel.getAttributes) {
+  //                   console.error('Parent model not found or getAttributes not available:', parentModel);
+  //                   return;
+  //                 }
+
+  //                 // Обновляем высоту в data-sections
+  //                 const sectionId = el.getAttribute('data-section-id');
+  //                 let sectionsAttr = parentModel.getAttributes()['data-sections'] || '[]';
+  //                 let sections = JSON.parse(sectionsAttr);
+  //                 sections = sections.map(section =>
+  //                   section.id === sectionId ? { ...section, height: \`\${rect.h}px\` } : section
+  //                 );
+  //                 parentModel.set('attributes', {
+  //                   ...parentModel.getAttributes(),
+  //                   'data-sections': JSON.stringify(sections)
+  //                 });
+  //                 console.log('Updated data-sections with new height:', sections);
+  //               }
+  //             }
+  //           });
+  //         });
+  //       }
+  //     });
+  //   }
+
+  //   // Обновляем состояние секций и добавляем обработчики
+  //   wrapper.querySelectorAll('.section-inner').forEach(sectionEl => {
+  //     const sectionId = sectionEl.getAttribute('data-section-id');
+  //     const sectionData = sections.find(s => s.id === sectionId);
+  //     if (sectionData) {
+  //       const titleEl = sectionEl.querySelector('.section-title');
+  //       const content = sectionEl.querySelector('.section-content');
+  //       const toggle = sectionEl.querySelector('.section-toggle');
+
+  //       if (titleEl && titleEl.textContent !== sectionData.title) {
+  //         console.log(\`Updating title for section \${sectionId}: \${sectionData.title}\`);
+  //         titleEl.textContent = sectionData.title;
+  //       }
+
+  //       if (content && toggle) {
+  //         content.classList.toggle('collapsed', sectionData.collapsed);
+  //         toggle.classList.toggle('collapsed', sectionData.collapsed);
+  //         console.log(\`Section \${sectionId} collapsed state: \${sectionData.collapsed}\`);
+
+  //         // Устанавливаем высоту из данных секции
+  //         content.style.height = sectionData.height;
+
+  //         // Запрещаем перетаскивание для дочерних компонентов
+  //         content.querySelectorAll('[data-gjs-type]').forEach(child => {
+  //           child.setAttribute('draggable', 'false');
+  //           child.setAttribute('data-gjs-draggable', 'false');
+  //           console.log(\`Set draggable=false for child component in section \${sectionId}\`, child);
+  //         });
+
+  //         // Удаляем старый обработчик
+  //         if (toggle._clickHandler) {
+  //           toggle.removeEventListener('click', toggle._clickHandler);
+  //         }
+
+  //         // Добавляем новый обработчик
+  //         toggle._clickHandler = () => {
+  //           console.log(\`Toggle clicked for section \${sectionId}\`);
+  //           const newSections = sections.map(s =>
+  //             s.id === sectionId ? { ...s, collapsed: !s.collapsed } : s
+  //           );
+  //           try {
+  //             // Обновляем атрибут data-sections
+  //             const currentAttributes = model.getAttributes?.();
+  //             model.set?.('attributes', { ...currentAttributes, 'data-sections': JSON.stringify(newSections) });
+  //             console.log('data-sections attribute updated:', newSections);
+  //             console.log('New data-sections value:', model.getAttributes?.()['data-sections']);
+  //             // Вызываем событие для обновления DOM
+  //             model.trigger?.('change:attributes');
+  //           } catch (e) {
+  //             console.error('Error updating data-sections attribute:', e);
+  //           }
+  //         };
+  //         toggle.addEventListener('click', toggle._clickHandler);
+  //       } else {
+  //         console.warn(\`Section \${sectionId} missing content or toggle element\`);
+  //       }
+  //     } else {
+  //       console.log(\`Removing section \${sectionId} from DOM as it is not in trait\`);
+  //       sectionEl.remove();
+  //     }
+  //   });
+  // }
+
+  // // Инициализация
+  // if (typeof window !== 'undefined' && model && model.getEl?.()) {
+  //   model.on?.('load', () => {
+  //     console.log('Model loaded, initializing section');
+  //     updateSection(model);
+  //   });
+
+  //   model.on?.('change:attributes', () => {
+  //     console.log('Attributes changed, updating section');
+  //     updateSection(model);
+  //   });
+
+  //   model.on?.('component:update component:add component:remove', () => {
+  //     console.log('Component updated, added or removed, updating section');
+  //     updateSection(model);
+  //   });
+  // } else {
+  //   console.error('Model or element not available during initialization');
+  // }`,
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'section-styles',
+  //           name: 'Section Styles',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'number',
+  //               units: ['px', 'rem', 'vw', 'auto'],
+  //               default: '100vw'
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min Width',
+  //               property: 'min-width',
+  //               type: 'number',
+  //               units: ['px', 'rem', 'vw', 'auto'],
+  //               default: '100vw'
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'number',
+  //               units: ['px', 'rem', 'vh', 'auto'],
+  //               default: '50vh'
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min Height',
+  //               property: 'min-height',
+  //               type: 'number',
+  //               units: ['px', 'rem', 'vh', 'auto'],
+  //               default: '50vh'
+  //             },
+  //             {
+  //               id: 'padding',
+  //               name: 'Padding',
+  //               property: 'padding',
+  //               type: 'number',
+  //               units: ['px', 'rem'],
+  //               default: 16
+  //             },
+  //             {
+  //               id: 'background-color',
+  //               name: 'Background Color',
+  //               property: 'background-color',
+  //               type: 'color',
+  //               default: '#3D3AB899',
+  //               selector: '.section-content'
+  //             },
+  //             {
+  //               id: 'border-color',
+  //               name: 'Border Color',
+  //               property: 'border-color',
+  //               type: 'color',
+  //               default: '#3D3AB8',
+  //               selector: '.section-wrapper'
+  //             },
+  //             {
+  //               id: 'border-width',
+  //               name: 'Border Width',
+  //               property: 'border-width',
+  //               type: 'number',
+  //               units: ['px'],
+  //               default: 1,
+  //               selector: '.section-wrapper'
+  //             },
+  //             {
+  //               id: 'border-radius',
+  //               name: 'Border Radius',
+  //               property: 'border-radius',
+  //               type: 'number',
+  //               units: ['px', 'rem'],
+  //               default: 6,
+  //               selector: '.section-wrapper'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     }
+  //   },
   {
     id: 'section',
     type: 'section',
@@ -1302,38 +1862,55 @@ export const components: ComponentConfig[] = [
                 bc: true,
                 minDim: 50,
                 maxDim: 800,
-                updateTarget: (el, rect, component) => {
-                  el.style.height = rect.h + 'px';
-                  el.style.height = rect.h + 'px';
+                updateTarget: (el, rect) => {
+                  const height = rect.height || rect.h;
 
-                  const parentModel = component?.closest?.(
-                    (c: any) => c.get('type') === 'section'
-                  );
-                  if (!parentModel || !parentModel.getAttributes) {
-                    console.error(
-                      'Parent model not found or getAttributes not available:',
-                      parentModel
-                    );
-                    return;
-                  }
-
-                  const sectionId = el.getAttribute('data-section-id');
-                  let sectionsAttr =
-                    parentModel.getAttributes()['data-sections'] || '[]';
-                  let sections = JSON.parse(sectionsAttr);
-                  sections = sections.map((section: { id: string | null }) =>
-                    section.id === sectionId
-                      ? { ...section, height: '${rect.h}px' }
-                      : section
-                  );
-                  parentModel.set('attributes', {
-                    ...parentModel.getAttributes(),
-                    'data-sections': JSON.stringify(sections)
-                  });
                   console.log(
-                    'Updated data-sections with new height:',
-                    sections
+                    'Resizing section content to height:',
+                    height + 'px'
                   );
+
+                  // Применяем стили к DOM
+                  el.style.height = height + 'px';
+                  el.style.minHeight = '50px';
+
+                  // Получаем компонент через редактор
+                  const editor = (window as any).editor;
+                  if (editor) {
+                    const component = editor.getSelected();
+                    if (component && component.getEl() === el) {
+                      // Сохраняем высоту в стилях
+                      const styles = {
+                        height: height + 'px',
+                        'min-height': '50px'
+                      };
+
+                      component.setStyle(styles);
+                      component.trigger('change:style');
+
+                      // Обновляем высоту в data-sections
+                      const sectionId = el.getAttribute('data-section-id');
+                      const parentModel = component.parent().parent();
+                      if (parentModel) {
+                        let sectionsAttr =
+                          parentModel.getAttributes()['data-sections'] || '[]';
+                        let sections = JSON.parse(sectionsAttr);
+                        sections = sections.map((section) =>
+                          section.id === sectionId
+                            ? { ...section, height: height + 'px' }
+                            : section
+                        );
+                        parentModel.set('attributes', {
+                          ...parentModel.getAttributes(),
+                          'data-sections': JSON.stringify(sections)
+                        });
+                        console.log(
+                          'Updated data-sections with new height:',
+                          sections
+                        );
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1363,19 +1940,11 @@ export const components: ComponentConfig[] = [
         value: JSON.stringify([
           {
             id: 'section1',
-            title: 'Option 1',
-            value: 'option1',
-            label: 'Option 1',
+            title: 'Section 1',
+            value: 'section1',
+            label: 'Section 1',
             collapsed: false,
-            height: '100px'
-          },
-          {
-            id: 'section2',
-            title: 'Option 2',
-            value: 'option2',
-            label: 'Option 2',
-            collapsed: false,
-            height: '100px'
+            height: '200px'
           }
         ]),
         options: {
@@ -1388,12 +1957,35 @@ export const components: ComponentConfig[] = [
               changeProp: true
             },
             {
+              id: 'height',
+              name: 'height',
+              label: 'Height',
+              type: 'text',
+              changeProp: true,
+              value: '200px'
+            },
+            {
               id: 'collapsed',
               name: 'collapsed',
               label: 'Collapsed',
               type: 'checkbox',
               changeProp: true,
               value: false
+            }
+          ],
+          // Кнопки для добавления/удаления секций
+          buttons: [
+            {
+              id: 'add',
+              label: '+ Add Section',
+              className: 'gjs-btn-primary',
+              command: 'trait:add:section'
+            },
+            {
+              id: 'delete',
+              label: 'Delete',
+              className: 'gjs-btn-danger',
+              command: 'trait:delete:section'
             }
           ]
         }
@@ -1410,30 +2002,41 @@ export const components: ComponentConfig[] = [
       overflow-y: auto;
       width: 100%;
       box-sizing: border-box;
-      position: relative; /* Для ресайзинга .section-wrapper, если нужно */
+      position: relative;
       font-family: Montserrat;
     }
 
     .section-inner {
       display: flex;
       flex-direction: column;
+      border: 1px solid #3D3AB8;
+      border-radius: 6px;
+      overflow: hidden;
     }
 
     .section-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px;
+      padding: 12px 16px;
+      background-color: #3D3AB8;
+      cursor: pointer;
+      user-select: none;
     }
 
     .section-title {
-      font-size: 20px;
-      font-weight: bold;
+      font-size: 16px;
+      font-weight: 500;
       color: #FFFFFF;
     }
 
     .section-toggle {
       cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .section-toggle.collapsed {
+      transform: rotate(-90deg);
     }
 
     .section-content {
@@ -1441,17 +2044,34 @@ export const components: ComponentConfig[] = [
       flex-direction: column;
       padding: 16px;
       background-color: var(--bg-color, #3D3AB899);
-      border-radius: 6px;
-      min-height: 100px; /* Минимальная высота для пустого контента */
-      position: relative; /* Необходимо для ресайзинга */
-      width: 100%; /* По умолчанию полная ширина */
+      min-height: 50px;
+      position: relative;
+      width: 100%;
       box-sizing: border-box;
-      overflow: visible; /* Убедитесь, что маркеры не обрезаются */
-      height:auto;
+      overflow: visible;
+      transition: height 0.3s ease;
     }
 
     .section-content.collapsed {
       display: none !important;
+    }
+
+    /* Стили для ресайзеров */
+    .section-content .gjs-resizer {
+      background-color: #4170FF !important;
+      border: 2px solid #FFFFFF !important;
+      z-index: 1000 !important;
+      width: 12px !important;
+      height: 12px !important;
+      border-radius: 50% !important;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3) !important;
+    }
+
+    .section-content .gjs-resizer-bc {
+      bottom: -6px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      cursor: ns-resize !important;
     }
 
     /* Tablet (≤ 992px) */
@@ -1461,13 +2081,13 @@ export const components: ComponentConfig[] = [
         gap: 6px;
       }
       .section-header {
-        padding: 6px;
+        padding: 10px 14px;
       }
       .section-title {
-        font-size: 18px;
+        font-size: 15px;
       }
       .section-content {
-        padding: 12px;
+        padding: 14px;
       }
     }
 
@@ -1476,77 +2096,45 @@ export const components: ComponentConfig[] = [
       .section-wrapper {
         padding: 8px;
         gap: 4px;
-        border-radius: 6px;
-        border: 1px solid #3D3AB8;
       }
       .section-header {
-        padding: 4px;
+        padding: 8px 12px;
       }
       .section-title {
-        font-size: 16px;
+        font-size: 14px;
       }
       .section-content {
-        padding: 8px;
+        padding: 12px;
       }
       .section-toggle svg {
-        width: 12px;
-        height: 12px;
+        width: 14px;
+        height: 14px;
       }
-    }
-
-    /* Стилизация маркеров ресайзинга */
-    .gjs-resizer {
-      background-color: #3D3AB8;
-      border: 2px solid #FFFFFF;
-      z-index: 1000;
     }`,
-    script: `function updateSection(model) {
+    script: `
+function updateSection(model) {
   if (typeof window === 'undefined') {
     console.warn('updateSection: Skipping execution on server-side');
     return;
   }
 
-  console.log('updateSection called:', model?.changed);
+  console.log('updateSection called');
   const wrapper = model?.getEl?.();
   if (!wrapper || !(wrapper instanceof HTMLElement)) {
     console.error('No wrapper element or not an HTMLElement:', wrapper);
     return;
   }
-  console.log('Wrapper element:', wrapper);
 
-  // Получаем данные секций из атрибута data-sections
+  // Получаем данные секций из trait
   let sections = [];
   try {
-    const sectionsAttr = model.getAttributes?.()['data-sections'] || '[]';
-    sections = JSON.parse(sectionsAttr);
+    const sectionsValue = model.get?.('sections') || '[]';
+    sections = JSON.parse(sectionsValue);
+    console.log('Sections from trait:', sections);
   } catch (e) {
-    console.error('Invalid JSON in data-sections attribute:', e);
-    return;
+    console.error('Invalid JSON in sections trait:', e);
+    sections = [];
   }
-
-  // Если data-sections пуст, синхронизируем с начальной структурой
-  if (sections.length === 0) {
-    sections = [
-      { id: 'section1', title: 'Section 1', value: 'section1', label: 'Section 1', collapsed: false, height: '100px' }
-    ];
-    model.set?.('attributes', {
-      ...model.getAttributes?.(),
-      'data-sections': JSON.stringify(sections)
-    });
-    console.log('Initialized data-sections:', sections);
-  }
-
-  // Нормализуем данные секций
-  sections = sections.map((section, index) => ({
-    ...section,
-    id: section.id || \`section\${index + 1}\`,
-    title: section.label || section.title || \`Section \${index + 1}\`,
-    value: section.value || \`section\${index + 1}\`,
-    label: section.label || section.title || \`Section \${index + 1}\`,
-    collapsed: section.collapsed !== undefined ? section.collapsed : false,
-    height: section.height || '100px' // Устанавливаем высоту по умолчанию
-  }));
-  console.log('Sections from data-sections:', sections);
 
   // Сохраняем существующий контент .section-content
   const contentMap = new Map();
@@ -1554,169 +2142,169 @@ export const components: ComponentConfig[] = [
     const sectionId = contentEl.getAttribute('data-section-id');
     if (sectionId) {
       contentMap.set(sectionId, Array.from(contentEl.childNodes));
-      console.log(\`Saved content for section \${sectionId}\`, contentMap.get(sectionId));
+      console.log(\`Saved content for section \${sectionId}\`, contentMap.get(sectionId).length);
     }
   });
 
-  // Обновляем DOM
-  const currentSections = Array.from(wrapper.querySelectorAll('.section-inner'));
-  if (currentSections.length !== sections.length || sections.some((s, i) => s.id !== currentSections[i]?.getAttribute('data-section-id'))) {
-    console.log('Rebuilding DOM due to missing or mismatched sections');
-    wrapper.innerHTML = '';
-    sections.forEach(section => {
-      console.log(\`Creating section \${section.id}\`);
-      const sectionEl = document.createElement('section');
-      sectionEl.className = 'section-inner';
-      sectionEl.setAttribute('data-section-id', section.id);
-      sectionEl.setAttribute('draggable', 'false');
-      sectionEl.setAttribute('data-gjs-draggable', 'false');
-      sectionEl.innerHTML = \`
-        <div class="section-header" data-section-id="\${section.id}" draggable="false" data-gjs-draggable="false">
-          <span class="section-title">\${section.title}</span>
-          <span class="section-toggle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10L12 15L17 10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
-        <div class="section-content \${section.collapsed ? 'collapsed' : ''}" data-section-id="\${section.id}" draggable="false" data-gjs-draggable="false" data-gjs-droppable="true" data-gjs-resizable="true" style="height: \${section.height};">
-        </div>
-      \`;
-      wrapper.appendChild(sectionEl);
+  // Очищаем wrapper и перестраиваем секции
+  wrapper.innerHTML = '';
+  
+  sections.forEach((section, index) => {
+    console.log(\`Creating section \${section.id}\`);
+    const sectionEl = document.createElement('section');
+    sectionEl.className = 'section-inner';
+    sectionEl.setAttribute('data-section-id', section.id);
+    sectionEl.setAttribute('draggable', 'false');
+    sectionEl.setAttribute('data-gjs-draggable', 'false');
+    
+    sectionEl.innerHTML = \`
+      <div class="section-header" data-section-id="\${section.id}" draggable="false" data-gjs-draggable="false">
+        <span class="section-title">\${section.title || \`Section \${index + 1}\`}</span>
+        <span class="section-toggle \${section.collapsed ? 'collapsed' : ''}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 10L12 15L17 10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+      <div class="section-content \${section.collapsed ? 'collapsed' : ''}" 
+           data-section-id="\${section.id}" 
+           draggable="false" 
+           data-gjs-draggable="false" 
+           data-gjs-droppable="true" 
+           data-gjs-resizable="true" 
+           style="height: \${section.height || '200px'}; min-height: 50px;">
+      </div>
+    \`;
+    
+    wrapper.appendChild(sectionEl);
 
-      // Восстанавливаем сохранённый контент
-      const contentEl = sectionEl.querySelector('.section-content');
-      if (contentEl && contentMap.has(section.id)) {
-        const savedContent = contentMap.get(section.id);
-        console.log(\`Restoring content for section \${section.id}\`, savedContent);
-        savedContent.forEach(node => contentEl.appendChild(node));
+    // Восстанавливаем сохранённый контент
+    const contentEl = sectionEl.querySelector('.section-content');
+    if (contentEl && contentMap.has(section.id)) {
+      const savedContent = contentMap.get(section.id);
+      console.log(\`Restoring \${savedContent.length} nodes for section \${section.id}\`);
+      savedContent.forEach(node => contentEl.appendChild(node.cloneNode(true)));
+    }
+
+    // Настраиваем ресайзинг для секции
+    setupSectionResizing(model, sectionEl, section.id);
+    
+    // Добавляем обработчик toggle
+    setupSectionToggle(model, sectionEl, section.id);
+  });
+
+  console.log('Section update completed');
+}
+
+function setupSectionResizing(parentModel, sectionEl, sectionId) {
+  const contentEl = sectionEl.querySelector('.section-content');
+  if (!contentEl) return;
+
+  // Настраиваем ресайзинг через GrapesJS API
+  const editor = parentModel.editor;
+  if (!editor) return;
+
+  const contentComponent = editor.getWrapper().find(contentEl)[0];
+  if (!contentComponent) return;
+
+  contentComponent.set({
+    resizable: {
+      tl: false,
+      tr: false,
+      cl: false,
+      cr: false,
+      bl: false,
+      br: false,
+      tc: false,
+      bc: true,
+      minDim: 50,
+      maxDim: 800,
+      updateTarget: (el, rect) => {
+        const height = rect.height || rect.h;
+        console.log(\`Resizing section \${sectionId} to height: \${height}px\`);
+
+        // Применяем высоту к элементу
+        el.style.height = height + 'px';
+
+        // Обновляем высоту в trait
+        updateSectionHeightInTrait(parentModel, sectionId, height + 'px');
       }
-
-      // Применяем настройки resizable к .section-content
-      if (contentEl && model?.editor) {
-        model.editor.getWrapper().find(contentEl).forEach(comp => {
-          comp.set({
-            resizable: {
-              tl: false,
-              tr: false,
-              cl: false,
-              cr: false,
-              bl: false,
-              br: false,
-              tc: false,
-              bc: true,
-              minDim: 50,
-              maxDim: 800,
-              updateTarget: (el, rect, component) => {
-                console.log('Resizing triggered for element:', el);
-                console.log('New dimensions:', rect);
-                el.style.height = \`\${rect.h}px\`;
-                console.log(\`Section-content resized to height: \${rect.h}px\`);
-
-                // Получаем родительский компонент (section-wrapper)
-                const parentModel = component?.closest?.(c => c.get('type') === 'section');
-                if (!parentModel || !parentModel.getAttributes) {
-                  console.error('Parent model not found or getAttributes not available:', parentModel);
-                  return;
-                }
-
-                // Обновляем высоту в data-sections
-                const sectionId = el.getAttribute('data-section-id');
-                let sectionsAttr = parentModel.getAttributes()['data-sections'] || '[]';
-                let sections = JSON.parse(sectionsAttr);
-                sections = sections.map(section =>
-                  section.id === sectionId ? { ...section, height: \`\${rect.h}px\` } : section
-                );
-                parentModel.set('attributes', {
-                  ...parentModel.getAttributes(),
-                  'data-sections': JSON.stringify(sections)
-                });
-                console.log('Updated data-sections with new height:', sections);
-              }
-            }
-          });
-        });
-      }
-    });
-  }
-
-  // Обновляем состояние секций и добавляем обработчики
-  wrapper.querySelectorAll('.section-inner').forEach(sectionEl => {
-    const sectionId = sectionEl.getAttribute('data-section-id');
-    const sectionData = sections.find(s => s.id === sectionId);
-    if (sectionData) {
-      const titleEl = sectionEl.querySelector('.section-title');
-      const content = sectionEl.querySelector('.section-content');
-      const toggle = sectionEl.querySelector('.section-toggle');
-
-      if (titleEl && titleEl.textContent !== sectionData.title) {
-        console.log(\`Updating title for section \${sectionId}: \${sectionData.title}\`);
-        titleEl.textContent = sectionData.title;
-      }
-
-      if (content && toggle) {
-        content.classList.toggle('collapsed', sectionData.collapsed);
-        toggle.classList.toggle('collapsed', sectionData.collapsed);
-        console.log(\`Section \${sectionId} collapsed state: \${sectionData.collapsed}\`);
-
-        // Устанавливаем высоту из данных секции
-        content.style.height = sectionData.height;
-
-        // Запрещаем перетаскивание для дочерних компонентов
-        content.querySelectorAll('[data-gjs-type]').forEach(child => {
-          child.setAttribute('draggable', 'false');
-          child.setAttribute('data-gjs-draggable', 'false');
-          console.log(\`Set draggable=false for child component in section \${sectionId}\`, child);
-        });
-
-        // Удаляем старый обработчик
-        if (toggle._clickHandler) {
-          toggle.removeEventListener('click', toggle._clickHandler);
-        }
-
-        // Добавляем новый обработчик
-        toggle._clickHandler = () => {
-          console.log(\`Toggle clicked for section \${sectionId}\`);
-          const newSections = sections.map(s =>
-            s.id === sectionId ? { ...s, collapsed: !s.collapsed } : s
-          );
-          try {
-            // Обновляем атрибут data-sections
-            const currentAttributes = model.getAttributes?.();
-            model.set?.('attributes', { ...currentAttributes, 'data-sections': JSON.stringify(newSections) });
-            console.log('data-sections attribute updated:', newSections);
-            console.log('New data-sections value:', model.getAttributes?.()['data-sections']);
-            // Вызываем событие для обновления DOM
-            model.trigger?.('change:attributes');
-          } catch (e) {
-            console.error('Error updating data-sections attribute:', e);
-          }
-        };
-        toggle.addEventListener('click', toggle._clickHandler);
-      } else {
-        console.warn(\`Section \${sectionId} missing content or toggle element\`);
-      }
-    } else {
-      console.log(\`Removing section \${sectionId} from DOM as it is not in trait\`);
-      sectionEl.remove();
     }
   });
 }
 
+function updateSectionHeightInTrait(parentModel, sectionId, newHeight) {
+  try {
+    const sectionsValue = parentModel.get?.('sections') || '[]';
+    let sections = JSON.parse(sectionsValue);
+    
+    sections = sections.map(section =>
+      section.id === sectionId ? { ...section, height: newHeight } : section
+    );
+    
+    parentModel.set('sections', JSON.stringify(sections));
+    console.log('Updated section height in trait:', sections);
+  } catch (e) {
+    console.error('Error updating section height in trait:', e);
+  }
+}
+
+function setupSectionToggle(parentModel, sectionEl, sectionId) {
+  const toggleEl = sectionEl.querySelector('.section-toggle');
+  const contentEl = sectionEl.querySelector('.section-content');
+  
+  if (!toggleEl || !contentEl) return;
+
+  // Удаляем старый обработчик
+  if (toggleEl._clickHandler) {
+    toggleEl.removeEventListener('click', toggleEl._clickHandler);
+  }
+
+  // Добавляем новый обработчик
+  toggleEl._clickHandler = () => {
+    console.log(\`Toggle clicked for section \${sectionId}\`);
+    
+    try {
+      const sectionsValue = parentModel.get?.('sections') || '[]';
+      let sections = JSON.parse(sectionsValue);
+      
+      sections = sections.map(section =>
+        section.id === sectionId ? { ...section, collapsed: !section.collapsed } : section
+      );
+      
+      parentModel.set('sections', JSON.stringify(sections));
+      console.log('Updated collapsed state in trait:', sections);
+      
+      // Применяем изменения к DOM
+      const isCollapsed = sections.find(s => s.id === sectionId)?.collapsed;
+      contentEl.classList.toggle('collapsed', isCollapsed);
+      toggleEl.classList.toggle('collapsed', isCollapsed);
+      
+    } catch (e) {
+      console.error('Error updating collapsed state:', e);
+    }
+  };
+  
+  toggleEl.addEventListener('click', toggleEl._clickHandler);
+}
+
 // Инициализация
-if (typeof window !== 'undefined' && model && model.getEl?.()) {
-  model.on?.('load', () => {
-    console.log('Model loaded, initializing section');
+if (typeof window !== 'undefined' && model) {
+  model.on('load', () => {
+    console.log('Section model loaded');
+    setTimeout(() => updateSection(model), 100);
+  });
+
+  model.on('change:sections', () => {
+    console.log('Sections trait changed');
     updateSection(model);
   });
 
-  model.on?.('change:attributes', () => {
-    console.log('Attributes changed, updating section');
-    updateSection(model);
+  // Обработка изменений в дочерних компонентах
+  model.on('component:update component:add component:remove', () => {
+    console.log('Component structure changed');
+    setTimeout(() => updateSection(model), 50);
   });
-
-  model.on?.('component:update component:add component:remove', () => {
-    console.log('Component updated, added or removed, updating section');
-    updateSection(model);
-  });
-} else {
-  console.error('Model or element not available during initialization');
 }`,
     styleConfig: {
       sectors: [
@@ -1731,7 +2319,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               property: 'width',
               type: 'number',
               units: ['px', 'rem', 'vw', 'auto'],
-              default: '100vw'
+              default: '100%'
             },
             {
               id: 'min-width',
@@ -1739,7 +2327,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               property: 'min-width',
               type: 'number',
               units: ['px', 'rem', 'vw', 'auto'],
-              default: '100vw'
+              default: '100%'
             },
             {
               id: 'height',
@@ -1747,7 +2335,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               property: 'height',
               type: 'number',
               units: ['px', 'rem', 'vh', 'auto'],
-              default: '50vh'
+              default: 'auto'
             },
             {
               id: 'min-height',
@@ -1755,7 +2343,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               property: 'min-height',
               type: 'number',
               units: ['px', 'rem', 'vh', 'auto'],
-              default: '50vh'
+              default: 'auto'
             },
             {
               id: 'padding',
@@ -1766,6 +2354,15 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               default: 16
             },
             {
+              id: 'gap',
+              name: 'Gap between sections',
+              property: 'gap',
+              type: 'number',
+              units: ['px', 'rem'],
+              default: 8,
+              selector: '.section-wrapper'
+            },
+            {
               id: 'background-color',
               name: 'Background Color',
               property: 'background-color',
@@ -1774,12 +2371,20 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               selector: '.section-content'
             },
             {
+              id: 'header-bg-color',
+              name: 'Header Background',
+              property: 'background-color',
+              type: 'color',
+              default: '#3D3AB8',
+              selector: '.section-header'
+            },
+            {
               id: 'border-color',
               name: 'Border Color',
               property: 'border-color',
               type: 'color',
               default: '#3D3AB8',
-              selector: '.section-wrapper'
+              selector: '.section-inner'
             },
             {
               id: 'border-width',
@@ -1788,7 +2393,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               type: 'number',
               units: ['px'],
               default: 1,
-              selector: '.section-wrapper'
+              selector: '.section-inner'
             },
             {
               id: 'border-radius',
@@ -1797,7 +2402,7 @@ if (typeof window !== 'undefined' && model && model.getEl?.()) {
               type: 'number',
               units: ['px', 'rem'],
               default: 6,
-              selector: '.section-wrapper'
+              selector: '.section-inner'
             }
           ]
         }
