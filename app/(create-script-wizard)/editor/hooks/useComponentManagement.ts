@@ -3,6 +3,7 @@ import type { Component } from 'grapesjs';
 import { store } from '@/src/store/store';
 import { createComponentDraft } from '@/src/requests/Components/createComponentDraft';
 import { getComponents } from '@/src/store/actions/Component/getComponents';
+import { specialTypes } from '../editorConfig';
 
 interface UseComponentManagementProps {
   componentCreationInProgress: React.MutableRefObject<Set<string>>;
@@ -18,37 +19,6 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
   const shouldCreateComponent = useCallback((element: Component): boolean => {
     const type = element.get('type') || element.get('tagName');
     if (!type) return false;
-
-    const specialTypes = [
-      'button',
-      'input',
-      'form',
-      'select',
-      'textarea',
-      'image',
-      'video',
-      'chart',
-      'table',
-      'list',
-      'card',
-      'modal',
-      'accordion',
-      'tabs',
-      'navbar',
-      'custom-button',
-      'image-icon',
-      'label-text',
-      'column',
-      'row-column',
-      'table row',
-      'column-subcolumn',
-      'grid',
-      'grid-cell',
-      'row',
-      'pie-chart-json',
-      'bar-chart',
-      'mui-link'
-    ];
 
     return specialTypes.includes(type);
   }, []);
@@ -235,36 +205,6 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
         previousType: string
       ) => {
         const newType = component.get('type');
-        const specialTypes = [
-          'button',
-          'input',
-          'form',
-          'select',
-          'textarea',
-          'image',
-          'video',
-          'chart',
-          'table',
-          'list',
-          'card',
-          'modal',
-          'accordion',
-          'tabs',
-          'navbar',
-          'custom-button',
-          'image-icon',
-          'label-text',
-          'column',
-          'row-column',
-          'table row',
-          'column-subcolumn',
-          'grid',
-          'grid-cell',
-          'row',
-          'pie-chart-json',
-          'bar-chart',
-          'mui-link'
-        ];
 
         if (specialTypes.includes(newType)) {
           setTimeout(async () => {

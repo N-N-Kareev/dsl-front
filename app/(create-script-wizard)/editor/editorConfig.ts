@@ -328,5 +328,8 @@ export const specialTypes = [
   'column-subcolumn',
   'grid',
   'grid-cell',
-  'row'
+  'row',
+  'pie-chart-json',
+  'bar-chart',
+  'mui-link'
 ];
