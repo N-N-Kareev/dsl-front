@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import type { Editor, Component } from 'grapesjs';
+
 import {
   generateWidgetJS,
   normalizeHTMLWithCharts,

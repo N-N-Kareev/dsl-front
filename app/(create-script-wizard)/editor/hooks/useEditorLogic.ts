@@ -1,6 +1,6 @@
 import { useCallback, useRef, useEffect } from 'react';
 import type { Editor, Component } from 'grapesjs';
-import { store } from '@/src/store/store';
+
 import { bodyStyleSectors } from '../editorConfig';
 import { components, registerComponents } from '../../data/elements';
 import { useComponentManagement } from './useComponentManagement';

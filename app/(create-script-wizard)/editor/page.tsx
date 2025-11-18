@@ -23,13 +23,13 @@ import { getWidgetTemplateFiles } from '@/src/store/actions/getWidgetTemplateFil
 import { createWidgetTemplateDraft } from '@/src/store/actions/createWidgetTemplateDraft';
 import { AppDispatch } from '../store/store';
 import { store } from '@/src/store/store';
-
-import 'grapesjs/dist/css/grapes.min.css';
 import { gjsOptions, MAIN_BORDER_COLOR, theme } from './editorConfig';
 import { useEditorState } from './hooks/useEditorState';
 import { useEditorLogic } from './hooks/useEditorLogic';
 import { useWidgetSave } from './hooks/useWidgetSave';
 import { useCodeGeneration } from './hooks/useCodeGeneration';
+
+import 'grapesjs/dist/css/grapes.min.css';
 
 export default function EditorPage() {
   const dispatch = useDispatch<AppDispatch>();
