@@ -25,7 +25,6 @@ const nextConfig = {
       canvas: 'commonjs canvas'
     });
 
-    // config.infrastructureLogging = { debug: /PackFileCache/ };
     return config;
   }
 };

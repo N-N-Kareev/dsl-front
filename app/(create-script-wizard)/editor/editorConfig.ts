@@ -337,3 +337,12 @@ export const specialTypes = [
   'thead',
   'tbody'
 ];
+
+export const zoomOptions = [
+  { value: '50', label: '50%' },
+  { value: '75', label: '75%' },
+  { value: '100', label: '100%' },
+  { value: '125', label: '125%' },
+  { value: '150', label: '150%' },
+  { value: '200', label: '200%' }
+];
