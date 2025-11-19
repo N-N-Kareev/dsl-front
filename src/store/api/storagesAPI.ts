@@ -1,13 +1,13 @@
-import {baseAPI} from "@/src/store/api/baseAPI";
-import {IStorage} from "@/src/models/IStorage";
+import { baseAPI } from "@/src/store/api/baseAPI";
+import { IStorage } from "@/src/models/IStorage";
 
 interface GetAllStoragesArgs {
   departmentId: string;
-  type?: 'TABLE' | 'CARD' | 'DASHBOARD';
+  type?: "TABLE" | "CARD" | "DASHBOARD";
   groupId?: string;
   page?: number;
   size?: number;
-  sort?: 'asc' | 'desc';
+  sort?: "asc" | "desc";
 }
 
 interface GetAllStoragesResponseBody {
@@ -17,13 +17,16 @@ interface GetAllStoragesResponseBody {
 
 export const storagesAPI = baseAPI.injectEndpoints({
   endpoints: (builder) => ({
-    getAllStorages: builder.query<GetAllStoragesResponseBody, GetAllStoragesArgs>({
-      query: ({ departmentId, page = 0, size = 20 }) => ({
-        url: '/storages',
-        method: 'GET',
+    getAllStorages: builder.query<
+      GetAllStoragesResponseBody,
+      GetAllStoragesArgs
+    >({
+      query: ({ departmentId, page = 0, size = 1000 }) => ({
+        url: "/storages",
+        method: "GET",
         params: { departmentId, page, size },
       }),
-      providesTags: ['Storages'],
+      providesTags: ["Storages"],
     }),
   }),
 });
