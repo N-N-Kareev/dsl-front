@@ -33,6 +33,7 @@ import { useEffect, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { getWidgetTemplateDraftMappingsAction } from '@/src/store/actions/getWidgetTemplateDraftMappingsAction';
+import { getWidgetTemplateConfigurationsAction } from '@/src/store/actions/WidgetTemplateConfigurations/getWidgetTemplateConfigurationsAction';
 
 export default function EditWidget() {
   const dispatch = useDispatch();
@@ -146,6 +147,20 @@ export default function EditWidget() {
     };
   }, []);
 
+  useEffect(() => {
+    store.dispatch(
+      getWidgetTemplateConfigurationsAction(widgetTemplateId, 'UI')
+    );
+  }, [widgetTemplateId]);
+
+  const widgetTemplateConfigurations = useSelector(
+    (state: State) => state.widgetTemplateConfigurations
+  );
+
+  const widgetTemplateDraftMappings = useSelector(
+    (state: State) => state.widgetTemplateDraftMappings
+  );
+
   return (
     <FormProvider {...methods}>
       <Box
@@ -181,11 +196,15 @@ export default function EditWidget() {
           setOpenInfoModal={setOpenInfoModal}
           isNew={false}
         />
-        <WidgetSettingsBuilder
-          widgetTemplateDraftId={widgetTemplateDraft.draftId}
-          widgetTemplateId={widgetTemplateId}
-          departmentId={departmentId}
-        />
+        {((widgetTemplateConfigurations?.sections?.length ?? 0) > 0 ||
+          (widgetTemplateDraftMappings?.mappings?.length ?? 0) > 0) && (
+          <WidgetSettingsBuilder
+            widgetTemplateDraftId={widgetTemplateDraft.draftId}
+            widgetTemplateId={widgetTemplateId}
+            departmentId={departmentId}
+          />
+        )}
+
         {modeMapping ? (
           <MappingEditor close={() => setModeMapping(false)} />
         ) : null}

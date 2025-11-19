@@ -24,6 +24,7 @@ import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
 import { fetchApiKey } from "@/src/requests/getApiKey";
 import { PopupDashboard } from "./components/NewPopupDashboard/PopupDashboard";
+import { getDashboardParameters } from "@/src/requests/Dashboard/getDashboardParameters";
 
 export const Dashboard = ({
   create,
@@ -49,6 +50,9 @@ export const Dashboard = ({
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [activeEl, setActiveEl] = useState<any | null>(null);
   const [targetDashboardId, setTargetDashboardId] = useState<string>("");
+  const [targetDashboardParameters, setTargetDashboardParameters] = useState<
+    URLSearchParams[]
+  >([]);
   const params = useParams<{ id: string }>();
   const dashboardId = params?.id as string;
   const viewMode = searchParams.get("viewMode") === "true";
@@ -67,9 +71,15 @@ export const Dashboard = ({
     dashboardsAPI.useCreateDraftFromDashboardMutation();
   const [apiKey, setApiKey] = useState<string | null>(null);
 
-  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
-    viewDashboardId || dashboardId,
+  const transitionParameters = Object.fromEntries(
+    Array.from(searchParams.entries()).filter(
+      ([key, value]) => key !== "viewMode" && key !== "departmentId",
+    ),
   );
+  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery({
+    id: viewDashboardId! || dashboardId!,
+    params: transitionParameters,
+  });
   const [addWidgetActions] = widgetsAPI.useAddWidgetActionsMutation();
 
   const onToggleFullscreenMode = useCallback(() => {
@@ -201,8 +211,6 @@ export const Dashboard = ({
         preferredHeight: 200,
       }));
 
-      console.log("fetch widgets:::", widgets);
-
       dispatch(dashboardActions.addWidgets(widgets));
     },
     [dispatch, getWidgets],
@@ -245,8 +253,6 @@ export const Dashboard = ({
                   preferredHeight: 200,
                 }));
 
-                console.log("useEffect get widgets:::", widgets);
-
                 dispatch(dashboardActions.addWidgets(widgets));
               });
           });
@@ -254,13 +260,84 @@ export const Dashboard = ({
     }
   }, [dashboardId, dashboard, tempDashboard, viewDashboardId]);
 
-  const switchDashboard = async (data: any) => {
-    const fullUrl = `${window.location.origin}/dashboards/${data.data.dashboardId}?viewMode=true&departmentId=${departmentId}`;
-    router.push(fullUrl);
+  const switchDashboard = async (data: {
+    type: "OPEN_DASHBOARD";
+    target: "DASHBOARD";
+    data: {
+      dashboardId: string;
+      mappingValues: {
+        columnName: string;
+        dashboardParameterId: string;
+        mappingValueString: string;
+      }[];
+    };
+    sourceWidgetId: string;
+  }) => {
+    if (data.data.mappingValues) {
+      if (data.data.dashboardId) {
+        const anotherDashboardParameters = await getDashboardParameters(
+          data.data.dashboardId,
+        );
+        const transformParameters = data.data.mappingValues.map(
+          (mappingValue) => {
+            const foundParameter = anotherDashboardParameters.content.find(
+              (parameter: { id: string; name: string }) =>
+                parameter.id === mappingValue.dashboardParameterId,
+            );
+            return new URLSearchParams({
+              [foundParameter.name]: JSON.stringify({
+                columnName: mappingValue.columnName,
+                mappingValueString: mappingValue.mappingValueString,
+              }),
+            });
+          },
+        );
+        if (transformParameters) {
+          const fullUrl = `${window.location.origin}/dashboards/${data.data.dashboardId}?viewMode=true&departmentId=${departmentId}&${transformParameters}`;
+          router.push(fullUrl);
+        }
+      }
+    }
   };
 
-  const showPopupDashboard = (data: any) => {
-    setTargetDashboardId(data.data.dashboardId);
+  const showPopupDashboard = async (data: {
+    type: "POPUP_DASHBOARD";
+    target: "DASHBOARD";
+    data: {
+      dashboardId: string;
+      mappingValues: {
+        columnName: string;
+        dashboardParameterId: string;
+        mappingValueString: string;
+      }[];
+    };
+    sourceWidgetId: string;
+  }) => {
+    if (data.data.mappingValues) {
+      if (data.data.dashboardId) {
+        const anotherDashboardParameters = await getDashboardParameters(
+          data.data.dashboardId,
+        );
+        const transformParameters = data.data.mappingValues.map(
+          (mappingValue) => {
+            const foundParameter = anotherDashboardParameters.content.find(
+              (parameter: { id: string; name: string }) =>
+                parameter.id === mappingValue.dashboardParameterId,
+            );
+            return new URLSearchParams({
+              [foundParameter.name]: JSON.stringify({
+                columnName: mappingValue.columnName,
+                mappingValueString: mappingValue.mappingValueString,
+              }),
+            });
+          },
+        );
+        if (transformParameters) {
+          setTargetDashboardId(data.data.dashboardId);
+          setTargetDashboardParameters(transformParameters);
+        }
+      }
+    }
   };
 
   useEffect(() => {
@@ -386,6 +463,7 @@ export const Dashboard = ({
       )}
       <PopupDashboard
         dashboardId={targetDashboardId}
+        targetDashboardParameters={targetDashboardParameters}
         isOpen={!!targetDashboardId}
         onClose={() => {
           setTargetDashboardId("");

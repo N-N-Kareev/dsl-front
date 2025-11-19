@@ -1,26 +1,107 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import Box from "@mui/material/Box";
 import { WidgetConfigurationHeader } from "./WidgetConfigurationHeader";
-import { WidgetConfigurationSidebar } from "./WidgetConfigurationSidebar";
-import { WidgetConfigurationConstructor } from "./WidgetConfigurationConstructor";
+import { WidgetConfigurationSectionsComponent } from "./WidgetConfigurationComponent";
+import { WidgetComponentsSidebar } from "./WidgetComponentsSidebar";
+import { store } from "@/src/store/store";
+import { getWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/getWidgetTemplateDraftConfigurationsAction";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
+import { WidgetTemplateDraft } from "@/src/store/counter/widgetTemplateDraftSlice";
+import { WidgetConfigurationElementsMetaValueSidebar } from "./WidgetConfigurationElementsMetaValueSidebar";
 
 export const WidgetView = ({
-  create,
   name,
+  widgetTemplateDraft,
+  widgetTemplateMappingDraftId,
 }: {
-  create?: boolean;
   name: string;
+  widgetTemplateMappingDraftId?: string;
+  widgetTemplateDraft: WidgetTemplateDraft;
 }) => {
+  useEffect(() => {
+    if (widgetTemplateDraft.draftId) {
+      store.dispatch(
+        getWidgetTemplateDraftConfigurationsAction(
+          widgetTemplateDraft.draftId,
+          widgetTemplateMappingDraftId ? "MAPPING" : "UI",
+          widgetTemplateMappingDraftId,
+        ),
+      );
+    }
+  }, [widgetTemplateDraft.draftId, widgetTemplateMappingDraftId]);
+
+  const widgetTemplateDraftConfigurations = useSelector(
+    (state: State) => state.widgetTemplateDraftConfigurations,
+  );
+
+  const selectedElementId = useSelector(
+    (state: State) => state.selectedElement.elementId,
+  );
+
   return (
-    <div className="flex h-full gap-2">
-      <div className="flex flex-col w-full shrink">
-        <WidgetConfigurationHeader create={create || false} name={name} />
-        <div className="grow h-full">
-          <WidgetConfigurationConstructor />
-        </div>
-      </div>
-      <WidgetConfigurationSidebar />
-    </div>
+    <Box
+      sx={{
+        display: "flex",
+        height: "100vh",
+        minHeight: 0,
+        gap: 2,
+      }}
+    >
+      <Box
+        component="main"
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          flexGrow: 1,
+          minHeight: 0,
+          overflow: "hidden",
+        }}
+      >
+        <WidgetConfigurationHeader
+          name={name}
+          widgetTemplateDraft={widgetTemplateDraft}
+          widgetTemplateMappingDraftId={widgetTemplateMappingDraftId}
+        />
+        <Box
+          sx={{
+            flexGrow: 1,
+            minHeight: 0,
+            overflow: "auto",
+          }}
+        >
+          <WidgetConfigurationSectionsComponent
+            isOpen
+            mode="CENTER"
+            onClose={() => {}}
+            type="CONFIGURATION"
+            targetSection="CONFIGURATION"
+            widgetTemplateMappingDraftId={widgetTemplateMappingDraftId}
+            widgetTemplateDraftId={widgetTemplateDraft.draftId}
+            sections={widgetTemplateDraftConfigurations.sections}
+          />
+        </Box>
+      </Box>
+      <Box
+        component="aside"
+        sx={{
+          width: 280,
+          flexShrink: 0,
+          display: "flex",
+          flexDirection: "column",
+          minHeight: "100%",
+        }}
+      >
+        {selectedElementId ? (
+          <WidgetConfigurationElementsMetaValueSidebar
+            widgetTemplateDraftId={widgetTemplateDraft.draftId}
+          />
+        ) : (
+          <WidgetComponentsSidebar />
+        )}
+      </Box>
+    </Box>
   );
 };

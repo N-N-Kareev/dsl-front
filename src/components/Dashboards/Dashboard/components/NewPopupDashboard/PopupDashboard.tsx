@@ -7,24 +7,35 @@ import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
 import { DashboardWidget } from "@/src/store/slices/dashboard.slice";
 import { ModaLBox } from "@/src/styles/muiStyledGlobal";
 import { Modal } from "@mui/material";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { WidgetFrame } from "./WidgetFrame";
 
 export const PopupDashboard = ({
   dashboardId,
   isOpen,
   onClose,
+  targetDashboardParameters,
 }: {
   dashboardId: string;
   isOpen: boolean;
   onClose: () => void;
+  targetDashboardParameters: URLSearchParams[];
 }) => {
-  const dispatch = useAppDispatch();
   const [getWidgets] = dashboardsAPI.useGetWidgetsMutation();
   const { viewDashboardId } = useAppSelector((state) => state.dashboard);
-  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
-    viewDashboardId || dashboardId,
-  );
+  const mergedParameters = useMemo(() => {
+    const finalParams: Record<string, string> = {};
+    targetDashboardParameters.forEach((searchParams) => {
+      const currentParams = Object.fromEntries(searchParams.entries());
+      Object.assign(finalParams, currentParams);
+    });
+
+    return finalParams;
+  }, [targetDashboardParameters]);
+  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery({
+    id: viewDashboardId || dashboardId,
+    params: mergedParameters,
+  });
   const [widgets, setWidgets] = useState<DashboardWidget[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 

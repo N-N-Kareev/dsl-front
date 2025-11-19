@@ -38,7 +38,9 @@ export const Grid: React.FC<ICanvasGridProps> = ({ width, height }) => {
     }
   }, [tempDashboard]);
 
-  const { data } = dashboardsAPI.useGetDashboardByIdQuery(params?.id as string);
+  const { data } = dashboardsAPI.useGetDashboardByIdQuery({
+    id: params?.id as string
+  });
 
   const onAddWidgetHandle = async (
     id: string,

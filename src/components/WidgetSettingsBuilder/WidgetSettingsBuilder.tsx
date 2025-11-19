@@ -6,6 +6,7 @@ import { Box } from "@mui/system";
 import React, { useState } from "react";
 import WidgetSettingsBuilderCSSUI from "./WidgetSettingsBuilderCSSUI/WidgetSettingsBuilderCSSUI";
 import WidgetSettingsBuilderMapping from "./WidgetSettingsBuilderMapping/WidgetSettingsBuilderMapping";
+import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 
 const WidgetSettingsBuilder = ({
   widgetTemplateDraftId,
@@ -16,9 +17,27 @@ const WidgetSettingsBuilder = ({
   widgetTemplateId: string;
   departmentId: string;
 }) => {
-  const buttons = ["CSS UI", "Mapping"];
+  const widgetTemplateConfigurations = useAppSelector(
+    (state) => state.widgetTemplateConfigurations,
+  );
 
-  const [activeButton, setActiveButton] = useState("CSS UI");
+  const widgetTemplateDraftMappings = useAppSelector(
+    (state) => state.widgetTemplateDraftMappings,
+  );
+
+  const buttons = [
+    // Показываем CSS UI только если sections не пустой
+    ...(widgetTemplateConfigurations.sections &&
+    widgetTemplateConfigurations.sections.length > 0
+      ? ["CSS UI"]
+      : []),
+    ...(widgetTemplateDraftMappings.mappings &&
+    widgetTemplateDraftMappings.mappings.length > 0
+      ? ["Mapping"]
+      : []),
+  ];
+
+  const [activeButton, setActiveButton] = useState(buttons[0]);
 
   return (
     <Box
@@ -43,14 +62,12 @@ const WidgetSettingsBuilder = ({
           <TabMUIButton
             key={index}
             selected={activeButton === button}
-            onClick={() => {
-              setActiveButton(button);
-            }}
+            onClick={() => setActiveButton(button)}
             sx={{
               padding: "0",
               margin: "0",
               minWidth: "180px",
-              p: "0 20px 0 20px",
+              p: "0 20px",
               height: "100%",
               background: activeButton === button ? "#547FFF" : "black",
             }}
@@ -73,7 +90,7 @@ const WidgetSettingsBuilder = ({
         }}
       >
         {activeButton === "CSS UI" ? (
-          <WidgetSettingsBuilderCSSUI />
+          <WidgetSettingsBuilderCSSUI widgetTemplateId={widgetTemplateId} />
         ) : (
           <WidgetSettingsBuilderMapping
             widgetTemplateDraftId={widgetTemplateDraftId}

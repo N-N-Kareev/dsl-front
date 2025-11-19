@@ -43,8 +43,14 @@ export const Header = ({
     publicAccess,
   } = useAppSelector((state) => state.dashboard);
 
+  const transitionParameters = Object.fromEntries(
+    Array.from(searchParams.entries()).filter(
+      ([key, value]) => key !== "viewMode" && key !== "departmentId",
+    ),
+  );
+
   const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
-    dashboardId,
+    { id: dashboardId, params: transitionParameters },
     {
       skip: !dashboardId,
     },
@@ -146,8 +152,6 @@ export const Header = ({
   );
 
   const onDashboardSaveClick = useCallback(async () => {
-    console.log("onDashboardSaveClick");
-
     if (!dashboard || !createdDashboard || !tempDashboard) return;
 
     const createRes = { ...tempDashboard };
