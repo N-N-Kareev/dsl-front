@@ -49,8 +49,17 @@ export const ELEMENT_DEFAULTS = {
     height: 1,
   },
   BUTTON: {
-    metadata: {},
-    value: { items: ["Click me"] },
+    metadata: {
+      items: [
+        {
+          id: "button-1",
+          // image: "",
+          name: "Button 1",
+          color: "#4935e3",
+        },
+      ],
+    },
+    value: { values: ["Click me"] },
     width: 6,
     height: 1,
   },

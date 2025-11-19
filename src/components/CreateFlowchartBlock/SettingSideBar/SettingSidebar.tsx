@@ -22,6 +22,7 @@ import { createBlockDraftAction } from "@/src/store/actions/ScriptBlockDraft/cre
 import InputInterface from "./components/InputInterface";
 import TwinBlockInterface from "./components/TwinBlockInterface";
 import RhombusInterface from "./components/RhombusInterface";
+import { set } from "lodash";
 
 interface SettingSidebarProps {
   data: ScriptBlockDraft;
@@ -39,6 +40,7 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
   const [subtitle, setSubtitle] = useState<string>(
     data.content?.subTitle ?? "",
   );
+  const [icon, setIcon] = useState<string>(data.content?.icon || "📦");
   const [text, setText] = useState<string>(data.content?.text ?? "");
   const [showConfig, setShowConfig] = useState<boolean>(
     data.content?.configuration ?? false,
@@ -63,8 +65,11 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
     index: number,
     color: string,
     label: string,
+    icon?: string,
   ) => {
-    store.dispatch(updateIODraftAction(data.draftId, id, index, color, label));
+    store.dispatch(
+      updateIODraftAction(data.draftId, id, index, color, label, icon),
+    );
   };
 
   const handleChange = (field: keyof BlockData, value: any) => {
@@ -100,9 +105,10 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
     index: number,
     color: string,
     newLabel: string,
+    icon?: string,
   ) => {
     store.dispatch(
-      updateIODraftAction(data.draftId, id, index, color, newLabel),
+      updateIODraftAction(data.draftId, id, index, color, newLabel, icon),
     );
   };
 
@@ -116,6 +122,7 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
         data.type,
         showConfig,
         showScript,
+        icon,
       ),
     );
   };
@@ -182,11 +189,11 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
           showConfig={showConfig}
           handleShowConfig={handleShowConfig}
           handleShowScript={handleShowScript}
-          inputs={inputs}
           handleColorChange={handleColorChange}
           removeIO={removeIO}
           addIO={addIO}
           handleLabelChange={handleLabelChange}
+          inputs={inputs}
           outputs={outputs}
         />
       )}
@@ -237,10 +244,11 @@ export const SettingSidebar: React.FC<SettingSidebarProps> = ({
       </Button>
       <IconPickerModal
         open={isIconModalOpen}
-        // selectedId={data.icon}
-        selectedId="📦"
+        selectedId={data.content?.icon || "📦"}
         onClose={() => setIsIconModalOpen(false)}
-        onSelect={(iconId) => handleChange("icon", iconId)}
+        onSelect={(iconId) => {
+          setIcon(iconId);
+        }}
       />
     </Box>
   );

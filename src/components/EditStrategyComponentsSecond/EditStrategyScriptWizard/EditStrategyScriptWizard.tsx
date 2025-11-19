@@ -4,27 +4,23 @@ import React, { useEffect, useState } from "react";
 import { Box } from "@mui/system";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import { CrossIcon } from "@/public/icons/Cross.icon";
 import NumberCircle from "../../WidgetSettingsBuilder/SettingsBuilderCSSUI/NumberCircle/NumberCircle";
+import classNames from "classnames";
 import {
   TypographyMontserrat500,
   TypographyMontserrat600,
-  SmallIconButton,
 } from "@/src/styles/muiStyledGlobal";
-import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
-import { BlockSection } from "@/src/store/counter/scriptBlockDraftSlice";
-import classNames from "classnames";
+import { store } from "@/src/store/store";
+import { updateScriptInstanceElementValueAction } from "@/src/store/actions/Script/updateScriptInstanceElementValueAction";
+import { useSearchParams } from "next/navigation";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
+import { ScriptInstanseConfigurationSection } from "@/src/store/counter/scriptInstanceBlockSlice";
+import { ComponentType } from "../../ScriptWizard/config/componentTypes";
+import { RenderField } from "../../SideBarUPD/helpers/renderMetadataValueField";
 
 interface EditStrategyScriptWizardProps {
-  configurationSections: BlockSection[] | null;
-  io?: {
-    draftId: string;
-    sourceId: string;
-    index: number;
-    type: string;
-    color: string;
-    label: string;
-  }[];
+  configurationSections: ScriptInstanseConfigurationSection[] | null;
 }
 
 interface SectionUIState {
@@ -32,35 +28,74 @@ interface SectionUIState {
   activeTabIndex: number;
 }
 
+interface ConfigElement<T extends ComponentType = ComponentType> {
+  id: string;
+  value: any;
+  type: T;
+  metadata: Record<string, any>;
+  color: string;
+  name: string;
+}
+
+const DEFAULT_CARD_WIDTH = "760px";
 const TAB_BG_ACTIVE = "bg-[#5D5AE0] text-white";
 const TAB_BG_INACTIVE = "bg-transparent text-white/80 hover:text-white";
-const DEFAULT_CARD_WIDTH = "760px";
 
-const colorCycle = [
-  "rgba(255, 204, 77, 1)",
-  "rgba(138, 10, 244, 1)",
-  "rgba(255, 0, 199, 1)",
-  "rgba(0, 161, 255, 1)",
-  "rgba(0, 200, 120, 1)",
-];
+// Генерация случайного цвета
 
-const formatValueForDisplay = (val: any): string => {
-  if (val === null || val === undefined) return "";
-  if (typeof val === "string") return val;
-  if (typeof val === "number") return String(val);
-  try {
-    return JSON.stringify(val);
-  } catch {
-    return String(val);
-  }
+export const generateRandomColor = (): string => {
+  const random = crypto.getRandomValues(new Uint32Array(1))[0];
+
+  const hex = random.toString(16).slice(0, 6).padEnd(6, "0");
+
+  return `#${hex}`;
+};
+
+// Хук для генерации уникальных цветов для элементов
+const useElementsWithColors = (
+  configurationSections: ScriptInstanseConfigurationSection[] | null,
+) => {
+  const [coloredElements, setColoredElements] = useState<
+    Record<string, string>
+  >({});
+
+  useEffect(() => {
+    if (!configurationSections) return;
+
+    const usedColors = new Set<string>();
+    const colorsMap: Record<string, string> = {};
+
+    configurationSections.forEach((section) => {
+      section.tabs.forEach((tab) => {
+        tab.elements.forEach((el) => {
+          let color = generateRandomColor();
+          while (usedColors.has(color)) {
+            color = generateRandomColor();
+          }
+          usedColors.add(color);
+          colorsMap[el.id] = color;
+        });
+      });
+    });
+
+    setColoredElements(colorsMap);
+  }, [configurationSections]);
+
+  return coloredElements;
 };
 
 const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
   configurationSections,
-  io,
 }) => {
+  const searchParams = useSearchParams();
+  const scriptId = searchParams.get("scriptId");
   const [uiState, setUiState] = useState<Record<string, SectionUIState>>({});
+  const elementColors = useElementsWithColors(configurationSections);
+  const instance = useSelector((state: State) => state.scriptInstanceDraft);
 
+  const [configElements, setConfigElements] = useState<ConfigElement[]>([]);
+
+  // Инициализация UI состояния секций
   useEffect(() => {
     if (!configurationSections) {
       setUiState({});
@@ -68,7 +103,7 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
     }
     const initial: Record<string, SectionUIState> = {};
     configurationSections.forEach((s) => {
-      initial[s.draftId] = {
+      initial[s.id] = {
         isExpanded: true,
         activeTabIndex: s.tabs && s.tabs.length ? 0 : -1,
       };
@@ -76,17 +111,54 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
     setUiState(initial);
   }, [configurationSections]);
 
+  // Формируем массив configElements
+  useEffect(() => {
+    if (!configurationSections) return;
+
+    const allElements: ConfigElement[] = [];
+    configurationSections.forEach((section) => {
+      section.tabs.forEach((tab) => {
+        tab.elements.forEach((el) => {
+          allElements.push({
+            id: el.id,
+            name: el.name,
+            value: el.value || "",
+            metadata: el.metadata,
+            color: elementColors[el.id] || "#fff",
+            type: el.type,
+          });
+        });
+      });
+    });
+    setConfigElements(allElements);
+  }, [configurationSections, elementColors]);
+
   const toggleSection = (id: string) =>
     setUiState((prev) => ({
       ...prev,
       [id]: { ...prev[id], isExpanded: !prev[id].isExpanded },
     }));
 
-  const setActiveTab = (sectionId: string, tabIndex: number) =>
+  const setActiveTab = (sectionId: string, tabIndex: number) => {
     setUiState((prev) => ({
       ...prev,
       [sectionId]: { ...prev[sectionId], activeTabIndex: tabIndex },
     }));
+  };
+
+  if (!scriptId || !instance) return null;
+
+  const handleBlur = (key: string, value: any, el: ConfigElement | null) => {
+    if (!el) return;
+    store.dispatch(
+      updateScriptInstanceElementValueAction(
+        scriptId,
+        instance?.draftId,
+        el.id,
+        { ...el.value, [key]: value },
+      ),
+    );
+  };
 
   if (!configurationSections || configurationSections.length === 0) {
     return (
@@ -103,9 +175,9 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
     );
   }
 
-  // Вся обёртка — одна карточка, как в макете
   return (
     <Box>
+      {/* Параметры */}
       <Box
         sx={{
           width: DEFAULT_CARD_WIDTH,
@@ -119,9 +191,7 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
           overflowY: "auto",
           maxHeight: "50vh",
           scrollbarWidth: "thin",
-          "&::-webkit-scrollbar": {
-            width: "6px",
-          },
+          "&::-webkit-scrollbar": { width: "6px" },
           "&::-webkit-scrollbar-thumb": {
             backgroundColor: "rgba(255,255,255,0.2)",
             borderRadius: "4px",
@@ -131,11 +201,9 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
           },
         }}
       >
-        {/* Заголовок карточки */}
         <Box
           sx={{
             display: "flex",
-            flexDirection: "row",
             justifyContent: "space-between",
             alignItems: "start",
             gap: "13px",
@@ -144,224 +212,136 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
           <TypographyMontserrat600 fontSize="16px">
             Parameters
           </TypographyMontserrat600>
-          {/* <SmallIconButton onClick={onClose}>
-          <CrossIcon />
-        </SmallIconButton> */}
         </Box>
 
-        {/* Внутри карточки — перечисление секций (НЕ отдельные карточки) */}
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "16px",
-            width: "100%",
-          }}
-        >
-          {configurationSections.map((section, sectionIndex) => {
-            const sUi = uiState[section.draftId] || {
-              isExpanded: true,
-              activeTabIndex: section.tabs?.[0] ? 0 : -1,
-            };
-
-            return (
+        {configurationSections.map((section, sectionIndex) => {
+          const sUi = uiState[section.id] || {
+            isExpanded: true,
+            activeTabIndex: section.tabs?.[0] ? 0 : -1,
+          };
+          return (
+            <Box
+              key={section.id}
+              sx={{ display: "flex", flexDirection: "column", gap: 1 }}
+            >
+              {/* Заголовок секции */}
               <Box
-                key={section.draftId}
-                sx={{ display: "flex", flexDirection: "column", gap: 1 }}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 2,
+                }}
               >
-                {/* Секция: заголовок (сворачиваемый) */}
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 2,
-                  }}
-                >
-                  <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                    {section.name || `Section ${sectionIndex + 1}`}
-                  </TypographyMontserrat500>
-
-                  <Box>
-                    <button
-                      onClick={() => toggleSection(section.draftId)}
-                      style={{
-                        background: "transparent",
-                        border: "none",
-                        cursor: "pointer",
-                        padding: 4,
-                      }}
-                      aria-label={
-                        sUi.isExpanded ? "Collapse section" : "Expand section"
-                      }
-                    >
-                      {sUi.isExpanded ? (
-                        <KeyboardArrowUpIcon sx={{ color: "#fff" }} />
-                      ) : (
-                        <KeyboardArrowDownIcon sx={{ color: "#fff" }} />
-                      )}
-                    </button>
-                  </Box>
+                <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                  {section.name || `Section ${sectionIndex + 1}`}
+                </TypographyMontserrat500>
+                <Box>
+                  <button
+                    onClick={() => toggleSection(section.id)}
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                      padding: 4,
+                    }}
+                    aria-label={
+                      sUi.isExpanded ? "Collapse section" : "Expand section"
+                    }
+                  >
+                    {sUi.isExpanded ? (
+                      <KeyboardArrowUpIcon sx={{ color: "#fff" }} />
+                    ) : (
+                      <KeyboardArrowDownIcon sx={{ color: "#fff" }} />
+                    )}
+                  </button>
                 </Box>
+              </Box>
 
-                {/* Контент секции: табы + полоса + элементы */}
-                {sUi.isExpanded && (
-                  <Box sx={{ display: "flex", flexDirection: "column" }}>
-                    {/* Табы */}
-                    <Box
-                      sx={{
-                        display: "flex",
-                        gap: 1,
-                        overflowX: "auto",
-                        pb: 0.5,
-                      }}
-                    >
-                      {section.tabs.map((tab, tabIdx) => {
-                        const isActive = sUi.activeTabIndex === tabIdx;
-                        return (
-                          <Box
-                            key={tab.draftId}
-                            onClick={() =>
-                              setActiveTab(section.draftId, tabIdx)
-                            }
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 1,
-                              px: 3,
-                              py: "6px",
-                              cursor: "pointer",
-                              borderTopLeftRadius: "6px",
-                              borderTopRightRadius: "6px",
-                              userSelect: "none",
-                            }}
-                            className={classNames(
-                              isActive ? TAB_BG_ACTIVE : TAB_BG_INACTIVE,
-                            )}
-                          >
-                            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                              {tab.name || `Tab ${tabIdx + 1}`}
-                            </TypographyMontserrat500>
-                          </Box>
-                        );
-                      })}
-                    </Box>
-
-                    {/* Полоска под табами */}
-                    <Box
-                      sx={{
-                        height: "1px",
-                        background: "rgba(246, 246, 251, 0.5)",
-                        width: "100%",
-                      }}
-                    />
-
-                    {/* Элементы активного таба */}
-                    <Box
-                      sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 2,
-                        pt: 1,
-                      }}
-                    >
-                      {section.tabs &&
-                      section.tabs[sUi.activeTabIndex] &&
-                      section.tabs[sUi.activeTabIndex].elements &&
-                      section.tabs[sUi.activeTabIndex].elements.length > 0 ? (
-                        section.tabs[sUi.activeTabIndex].elements.map(
-                          (el, elIndex) => {
-                            const circleColor =
-                              colorCycle[elIndex % colorCycle.length] ||
-                              colorCycle[0];
-                            return (
-                              <Box
-                                key={el.draftId}
-                                sx={{
-                                  display: "flex",
-                                  justifyContent: "flex-start",
-                                  alignItems: "center",
-                                  gap: "10px",
-                                }}
-                              >
-                                <NumberCircle
-                                  name={(elIndex + 1).toString()}
-                                  color={circleColor}
-                                  isPosition={false}
-                                  isCSSUI
-                                />
-
-                                <Box
-                                  sx={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "8px",
-                                  }}
-                                >
-                                  <Box
-                                    sx={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      padding: "8px 47px 9px 18px",
-                                      background: "rgba(255, 255, 255, 0.15)",
-                                      borderRadius: "4px",
-                                      height: "34px",
-                                      width: "300px",
-                                    }}
-                                  >
-                                    <TypographyMontserrat500
-                                      sx={{ fontSize: "14px" }}
-                                    >
-                                      {el.name || "parameter_name"}
-                                    </TypographyMontserrat500>
-                                  </Box>
-
-                                  <TextFieldConfCustom
-                                    placeholder="Enter parameter key"
-                                    InputLabelProps={{
-                                      shrink: false,
-                                      style: { height: "34px" },
-                                    }}
-                                    variant="outlined"
-                                    inputProps={{
-                                      style: {
-                                        height: "34px",
-                                        padding: "0 14px",
-                                      },
-                                    }}
-                                    value={formatValueForDisplay(
-                                      (el as any).value,
-                                    )}
-                                    sx={{ width: "300px", height: "34px" }}
-                                    disabled
-                                  />
-                                </Box>
-                              </Box>
-                            );
-                          },
-                        )
-                      ) : (
+              {/* Контент секции */}
+              {sUi.isExpanded && (
+                <Box sx={{ display: "flex", flexDirection: "column" }}>
+                  {/* Табы */}
+                  <Box
+                    sx={{ display: "flex", gap: 1, overflowX: "auto", pb: 0.5 }}
+                  >
+                    {section.tabs.map((tab, tabIdx) => {
+                      const isActive = sUi.activeTabIndex === tabIdx;
+                      return (
                         <Box
+                          key={tab.id}
+                          onClick={() => setActiveTab(section.id, tabIdx)}
                           sx={{
-                            color: "rgba(255,255,255,0.6)",
-                            fontSize: "14px",
-                            pl: 1,
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            px: 3,
+                            py: "6px",
+                            cursor: "pointer",
+                            borderTopLeftRadius: "6px",
+                            borderTopRightRadius: "6px",
+                            userSelect: "none",
+                          }}
+                          className={classNames(
+                            isActive ? TAB_BG_ACTIVE : TAB_BG_INACTIVE,
+                          )}
+                        >
+                          <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+                            {tab.name || `Tab ${tabIdx + 1}`}
+                          </TypographyMontserrat500>
+                        </Box>
+                      );
+                    })}
+                  </Box>
+
+                  <Box
+                    sx={{
+                      height: "1px",
+                      background: "rgba(246, 246, 251, 0.5)",
+                      width: "100%",
+                    }}
+                  />
+
+                  {/* Элементы активного таба */}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 2,
+                      pt: 1,
+                    }}
+                  >
+                    {section.tabs[sUi.activeTabIndex]?.elements.map(
+                      (el, elIndex) => (
+                        <Box
+                          key={el.id}
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "10px",
                           }}
                         >
-                          No elements in this tab
+                          <NumberCircle
+                            name={(elIndex + 1).toString()}
+                            color={elementColors[el.id]}
+                            isPosition={false}
+                            isCSSUI
+                          />
+                          <TypographyMontserrat500>
+                            {el.name}
+                          </TypographyMontserrat500>
                         </Box>
-                      )}
-                    </Box>
+                      ),
+                    )}
                   </Box>
-                )}
-              </Box>
-            );
-          })}
-        </Box>
-
-        {/* Configuration label under all */}
+                </Box>
+              )}
+            </Box>
+          );
+        })}
       </Box>
-      {/* Configuration label under all */}
+
+      {/* Configuration */}
       <Box
         sx={{ pt: 2, display: "flex", flexDirection: "column", gap: "14px" }}
       >
@@ -369,74 +349,44 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
           Configuration
         </TypographyMontserrat500>
 
-        {io && io.length > 0 ? (
-          io.map((input, index) => (
+        {configElements.length > 0 ? (
+          configElements.map((el, index) => (
             <Box
-              key={input.draftId}
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-              }}
+              key={el.id}
+              sx={{ display: "flex", alignItems: "center", gap: "10px" }}
             >
               <NumberCircle
                 name={(index + 1).toString()}
-                color={input.color}
+                color={el.color}
                 isPosition={false}
                 isCSSUI
               />
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                }}
-              >
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    padding: "8px 47px 9px 18px",
-                    background: "rgba(255, 255, 255, 0.15)",
-                    borderRadius: "4px",
-                    height: "34px",
-                    width: "300px",
-                  }}
-                >
-                  <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-                    {input.label || "parameter_name"}
-                  </TypographyMontserrat500>
-                </Box>
+              <TypographyMontserrat500 sx={{ minWidth: "140px" }}>
+                {el.name}
+              </TypographyMontserrat500>
 
-                <TextFieldConfCustom
-                  placeholder="Enter parameter key"
-                  InputLabelProps={{
-                    shrink: false,
-                    style: { height: "34px" },
-                  }}
-                  variant="outlined"
-                  inputProps={{
-                    style: {
-                      height: "34px",
-                      padding: "0 14px",
-                    },
-                  }}
-                  value={input.sourceId || ""}
-                  sx={{ width: "300px", height: "34px" }}
-                  disabled
-                />
-              </Box>
+              {Object.entries(el.value).map(([key, val]) => (
+                <div
+                  key={key}
+                  className="p-2 rounded hover:bg-gray-600 flex flex-col gap-2"
+                >
+                  <RenderField
+                    type={el.type}
+                    keyProp={key}
+                    value={val}
+                    onChange={handleBlur}
+                    elem={el}
+                    inline={true}
+                  />
+                </div>
+              ))}
             </Box>
           ))
         ) : (
           <TypographyMontserrat500
-            sx={{
-              fontSize: "14px",
-              color: "rgba(255,255,255,0.6)",
-              pl: 1,
-            }}
+            sx={{ fontSize: "14px", color: "rgba(255,255,255,0.6)", pl: 1 }}
           >
-            No configuration inputs
+            No configuration elements
           </TypographyMontserrat500>
         )}
       </Box>

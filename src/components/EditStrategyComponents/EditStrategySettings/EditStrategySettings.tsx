@@ -7,7 +7,7 @@ import {
 } from "@/src/styles/muiButtonStyles";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { Box, IconButton } from "@mui/material";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import DashboardIcon from "@/public/icons/Dashboard.icon";
 import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
 import { CrossIcon } from "@/public/icons/Cross.icon";
@@ -20,14 +20,21 @@ import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import EditStrategyColumns from "../../EditStrategyComponentsSecond/EditStrategyColumns/EditStrategyColumns";
 import EditStrategyScriptWizard from "../../EditStrategyComponentsSecond/EditStrategyScriptWizard/EditStrategyScriptWizard";
+import { createScriptInstanceDraftAction } from "@/src/store/actions/Script/createScriptInstanceDraftAction";
+import { clearScriptInstanceBlock } from "@/src/store/counter/scriptInstanceBlockSlice";
 
 const EditStrategySettings = ({
   scriptBlockDraftId,
+  scriptId,
 }: {
   scriptBlockDraftId: string;
+  scriptId: string;
 }) => {
   const scriptBlockDraft = useSelector(
     (state: State) => state.scriptBlockDraft,
+  );
+  const instanceBlock = useSelector(
+    (state: State) => state.scriptInstanceBlock,
   );
 
   const [activeButton, setActiveButton] = useState(() => {
@@ -37,13 +44,30 @@ const EditStrategySettings = ({
     return "Blocks";
   });
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (scriptBlockDraft?.type === "SCRIPT_GENERATOR") {
       setActiveButton("Script Wizard");
     } else {
       setActiveButton("Blocks");
     }
   }, [scriptBlockDraft?.type]);
+
+  useEffect(() => {
+    const createInstanceDraft = async () => {
+      if (!scriptBlockDraft) return;
+      try {
+        store.dispatch(createScriptInstanceDraftAction(scriptId, null));
+      } catch (err) {
+        console.error("Failed to create instance draft:", err);
+      }
+    };
+
+    createInstanceDraft();
+
+    return () => {
+      store.dispatch(clearScriptInstanceBlock());
+    };
+  }, [scriptId]);
 
   const onRemove = async () => {
     store.dispatch(deleteScriptBlockDraftAction(scriptBlockDraftId));
@@ -62,8 +86,7 @@ const EditStrategySettings = ({
       if (activeButton === "Script Wizard")
         return (
           <EditStrategyScriptWizard
-            configurationSections={scriptBlockDraft?.configurationSections}
-            io={scriptBlockDraft?.io}
+            configurationSections={instanceBlock?.configurationSections}
           />
         );
       if (activeButton === "Columns")

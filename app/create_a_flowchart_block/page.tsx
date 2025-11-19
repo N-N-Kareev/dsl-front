@@ -20,24 +20,20 @@ const CreateFlowchartBlock = () => {
   const [scriptBlockDraftId, setScripBlockDraftId] = useState<string>('');
   const [name, setName] = useState<string>('');
   const searchParams = useSearchParams();
-  const blockId = searchParams.get('scriptBlockDraftId');
   const scriptId = searchParams.get('scriptDraftId');
 
   useEffect(() => {
     if (scriptId) {
       setScripDraftId(scriptId);
     }
-
-    if (blockId) {
-      setScripBlockDraftId(blockId);
-    }
   }, [searchParams]);
 
   useEffect(() => {
     if (scriptId && !name) {
       setName('Loading...');
-
-      store.dispatch(getScriptBlockDraftAction(scriptBlockDraftId));
+      if (scriptBlockDraftId) {
+        store.dispatch(getScriptBlockDraftAction(scriptBlockDraftId));
+      }
     }
   }, []);
 
@@ -48,19 +44,16 @@ const CreateFlowchartBlock = () => {
         if (draft) {
           setName(draft.name);
         }
+        if (draft.scriptBlockDraftId) {
+          setScripBlockDraftId(draft.scriptBlockDraftId);
+        } else if (!draft.scriptBlockDraftId) {
+          store.dispatch(createBlockDraftAction(scriptDraftId, 'INPUT'));
+        }
       };
 
       fetchScriptDraft();
     }
   }, [scriptDraftId]);
-
-  useEffect(() => {
-    if (scriptDraftId && scriptBlockDraftId) {
-      store.dispatch(getScriptBlockDraftAction(scriptBlockDraftId));
-    } else if (scriptDraftId && !scriptBlockDraftId) {
-      store.dispatch(createBlockDraftAction(scriptDraftId, 'INPUT'));
-    }
-  }, [scriptDraftId, scriptBlockDraftId]);
 
   const scriptBlockDraft = useSelector(
     (state: State) => state.scriptBlockDraft

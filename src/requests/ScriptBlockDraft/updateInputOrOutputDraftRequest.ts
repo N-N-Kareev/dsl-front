@@ -8,6 +8,7 @@ export const updateInputOrOutputDraftRequest = async (
   index: number,
   color: string,
   label: string,
+  icon?: string,
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem("accessToken");
@@ -30,6 +31,7 @@ export const updateInputOrOutputDraftRequest = async (
             index,
             color,
             label,
+            icon,
           }),
         },
       );

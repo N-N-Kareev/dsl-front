@@ -26,6 +26,8 @@ import { ScriptBlockDraft } from "./counter/scriptBlockDraftSlice";
 import { ScriptInstances } from "./counter/scriptInstancesSlice";
 import { IOScript } from "./counter/ioScriptSlice";
 import { SelectedElementState } from "./slices/selectedElementSlice";
+import { ScriptInstanceDraft } from "./counter/scriptInstanceDraftSlice";
+import { ScriptInstanceBlock } from "./counter/scriptInstanceBlockSlice";
 import { WidgetConfiguration } from "./counter/widgetConfigurationsSlice";
 
 export interface State {
@@ -59,6 +61,8 @@ export interface State {
   menuTargetEl: any | null; // Добавлено для целевого элемента контекстного меню
   scriptBlockDraft: ScriptBlockDraft | null;
   scriptInstances: ScriptInstances;
+  scriptInstanceDraft: ScriptInstanceDraft | null;
+  scriptInstanceBlock: ScriptInstanceBlock;
   ioScript: IOScript;
   valueInputScript: { id: string; value: string }[]; // Добавлено для хранения значения ввода
   selectedElement: SelectedElementState;
@@ -99,6 +103,8 @@ export const initialState: State = {
   menuTargetEl: null, // Добавлено для целевого элемента контекстного меню
   scriptBlockDraft: {} as ScriptBlockDraft,
   scriptInstances: {} as ScriptInstances,
+  scriptInstanceDraft: {} as ScriptInstanceDraft,
+  scriptInstanceBlock: {} as ScriptInstanceBlock,
   ioScript: {} as IOScript,
   valueInputScript: [] as { id: string; value: string }[], // Добавлено для хранения значения ввода настроек Скрипта.
   selectedElement: {} as { elementId: string; elementType: string },

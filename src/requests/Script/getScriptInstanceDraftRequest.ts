@@ -1,0 +1,38 @@
+import { store } from "@/src/store/store";
+import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { SnackType } from "@/src/store/counter/snackBarSlice";
+
+export const getScriptInstanceDraftRequest = async (
+  scriptId: string,
+  instanceDraftId: string,
+) => {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  const accessToken = sessionStorage.getItem("accessToken");
+
+  if (!accessToken) return null;
+
+  try {
+    const response = await fetch(
+      `${API_URL}/scripts/${scriptId}/instance_drafts/${instanceDraftId}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+      },
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      store.dispatch(openSnackBarAction(SnackType.error, data.message, true));
+      return null;
+    }
+
+    return data;
+  } catch (error: any) {
+    store.dispatch(openSnackBarAction(SnackType.error, error.message, true));
+    return null;
+  }
+};

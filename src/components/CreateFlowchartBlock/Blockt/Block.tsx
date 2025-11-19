@@ -242,8 +242,8 @@ export const Block = ({
     }
   }, [elements]);
 
-  const IconComponent = scriptBlockDraft.icon
-    ? getIconById(scriptBlockDraft.icon)
+  const IconComponent = scriptBlockDraft?.content?.icon
+    ? getIconById(scriptBlockDraft.content.icon)
     : null;
 
   const isRhombus = scriptBlockDraft.type === "RHOMBUS";
@@ -308,7 +308,6 @@ export const Block = ({
               }}
             >
               {IconComponent ? <IconComponent /> : "📦"}
-              {/* 📦 */}
             </div>
             <div
               style={{
@@ -340,8 +339,7 @@ export const Block = ({
               className="w-5 h-5 flex items-center justify-center text-[#3D3AB8] text-s font-bold"
               style={{ marginLeft: 15 }}
             >
-              {/* {IconComponent ? <IconComponent /> : "📦"} */}
-              📦
+              {IconComponent ? <IconComponent /> : "📦"}
             </div>
             <Stack direction="column" alignItems="start">
               <TypographyMontserrat600

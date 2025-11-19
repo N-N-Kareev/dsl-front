@@ -24,7 +24,7 @@ export default function ScriptWizardView() {
           <ScriptWizardSubHeader
             name={scriptDraft.name || ""}
             create={false}
-            scriptDraftId={scriptDraft.draftId}
+            scriptDraft={scriptDraft}
           />
           <div className="overflow-auto">
             <ScriptWizardBlock />

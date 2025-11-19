@@ -32,7 +32,6 @@ export default function EditScript() {
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
   const [groupId, setGroupId] = useState<string>('');
-  console.log('scriptDraft', scriptDraft);
   const router = useRouter();
 
   useEffect(() => {
@@ -127,7 +126,6 @@ export default function EditScript() {
   useEffect(() => {
     if (!currentId) return;
     getScript();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentId]);
 
   useEffect(() => {
@@ -184,6 +182,8 @@ export default function EditScript() {
     (state: State) => state.scriptBlockDraft
   );
 
+  if (!scriptId) return null;
+
   return (
     <Box
       sx={{
@@ -207,6 +207,7 @@ export default function EditScript() {
       {scriptDraft.scriptBlockDraftId && scriptBlockDraft && (
         <EditStrategySettings
           scriptBlockDraftId={scriptDraft.scriptBlockDraftId}
+          scriptId={scriptId}
         />
       )}
       <Box
