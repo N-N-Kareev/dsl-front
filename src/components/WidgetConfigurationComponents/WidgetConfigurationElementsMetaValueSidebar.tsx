@@ -5,8 +5,8 @@ import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import { store } from "@/src/store/store";
 import { TypographyMontserrat400 } from "@/src/styles/muiStyledGlobal";
-import { renderField } from "../SideBarUPD/helpers/renderMetadataValueField";
 import { updateElementOnTabWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/updateElementOnTabWidgetTemplateDraftConfigurationsAction";
+import { RenderField } from "../SideBarUPD/helpers/renderMetadataValueField";
 
 export function WidgetConfigurationElementsMetaValueSidebar({
   widgetTemplateDraftId,
@@ -81,9 +81,12 @@ export function WidgetConfigurationElementsMetaValueSidebar({
           <TypographyMontserrat400 fontSize="14px">
             {key}
           </TypographyMontserrat400>
-          {renderField(element.type, key, val, (newVal) =>
-            handleChangeMetadata(key, newVal),
-          )}
+          <RenderField
+            type={element.type}
+            keyProp={key}
+            value={val}
+            onChange={(newVal) => handleChangeMetadata(key, newVal)}
+          />
         </div>
       ))}
       {Object.entries(element.value).map(([key, val]) => (
@@ -94,9 +97,12 @@ export function WidgetConfigurationElementsMetaValueSidebar({
           <TypographyMontserrat400 fontSize="14px">
             {key}
           </TypographyMontserrat400>
-          {renderField(element.type, key, val, (newVal) =>
-            handleChangeValue(key, newVal),
-          )}
+          <RenderField
+            type={element.type}
+            keyProp={key}
+            value={val}
+            onChange={(newVal) => handleChangeValue(key, newVal)}
+          />
         </div>
       ))}
     </div>

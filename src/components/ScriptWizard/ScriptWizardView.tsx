@@ -23,7 +23,6 @@ export default function ScriptWizardView() {
         <div className="flex flex-col w-full">
           <ScriptWizardSubHeader
             name={scriptDraft.name || ""}
-            create={false}
             scriptDraft={scriptDraft}
           />
           <div className="overflow-auto">
