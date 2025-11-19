@@ -418,6 +418,8 @@ const WidgetTable = ({
                               {widgetTemplateMapping.draftId ===
                                 isOpenStoragesInComponent && (
                                 <StoragesInComponent
+                                  isRequired={widgetTemplateMapping.required}
+                                  isMultiple={widgetTemplateMapping.multiple}
                                   widgetDraftId={filteredWidget.sourceId}
                                   widgetTemplateMappingId={
                                     widgetTemplateMapping.sourceId

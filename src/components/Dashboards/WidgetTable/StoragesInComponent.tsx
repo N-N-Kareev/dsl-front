@@ -17,12 +17,16 @@ import { updateWidgetDraftMappingAction } from "@/src/store/actions/updateWidget
 import SettingsIcon from "@mui/icons-material/Settings";
 
 const StoragesInComponent = ({
+  isRequired,
+  isMultiple,
   widgetDraftId,
   filterWidgetMappings,
   widgetTemplateMappingId,
   actualMappingIdForSettings,
   setActualMappingIdForSettings,
 }: {
+  isRequired: boolean;
+  isMultiple: boolean;
   widgetDraftId: string | undefined;
   widgetTemplateMappingId: string;
   filterWidgetMappings:
@@ -252,6 +256,10 @@ const StoragesInComponent = ({
                 gap="10px"
               >
                 <LightBlueIconButton
+                  disabled={
+                    (isRequired && mappings.length == 1) ||
+                    (isRequired && isMultiple && index === 0)
+                  }
                   sx={{
                     width: "30px",
                     height: "30px",
@@ -321,7 +329,11 @@ const StoragesInComponent = ({
             </Stack>
           );
         })}
-        <BigLightBlueButton sx={{ height: "30px" }} onClick={handleAddFilter}>
+        <BigLightBlueButton
+          disabled={!isMultiple && mappings.length > 0}
+          sx={{ height: "30px" }}
+          onClick={handleAddFilter}
+        >
           +
         </BigLightBlueButton>
       </Stack>
