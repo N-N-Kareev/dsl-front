@@ -102,6 +102,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
     tempDashboard,
     contextMenuCoords,
     menuTargetEl,
+    dashboard,
   } = useAppSelector((state) => state.dashboard);
 
   const [getWidgetDraft] = dashboardsAPI.useGetWidgetDraftMutation();
@@ -360,12 +361,11 @@ const Grid: React.FC<ICanvasGridProps> = ({
   const onOpenTransitionToPageOrModal = async () => {
     try {
       if (!menuTargetEl.sourceId) {
-        console.log("click1");
-
         const { content } = await getWidgetDraft({
           dashboardId: String(tempDashboard?.draftId),
           //@ts-ignore
-          sessionId: tempDashboard.sessionId,
+          // sessionId: tempDashboard.sessionId,
+          sessionId: dashboard?.sessionId,
         }).unwrap();
 
         const widgets: DashboardWidget[] = content.map((widget) => ({
@@ -404,8 +404,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
         dispatch(appActions.openTransitionToPageOrModal(true));
         dispatch(dashboardActions.addWidgets(widgets));
       } else {
-        console.log("click2");
-
         dispatch(
           appActions.openToolbarSettings({
             widgetTemplateId: menuTargetEl.widgetTemplateId,
@@ -433,7 +431,8 @@ const Grid: React.FC<ICanvasGridProps> = ({
         const { content } = await getWidgetDraft({
           dashboardId: String(tempDashboard?.draftId),
           //@ts-ignore
-          sessionId: tempDashboard.sessionId,
+          // sessionId: tempDashboard.sessionId,
+          sessionId: dashboard?.sessionId,
         }).unwrap();
 
         const widgets: DashboardWidget[] = content.map((widget) => ({
@@ -479,7 +478,6 @@ const Grid: React.FC<ICanvasGridProps> = ({
         dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
         dispatch(dashboardActions.addWidgets(widgets));
       } else {
-        console.log("click4");
         const findWidget = widgets.find(
           (widgetItem) => widgetItem.id === menuTargetEl.id,
         );

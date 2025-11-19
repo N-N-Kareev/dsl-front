@@ -1,25 +1,25 @@
-// Sidebar.tsx (исправленный)
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Paper from "@mui/material/Paper";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemAvatar from "@mui/material/ListItemAvatar";
+import ListItemText from "@mui/material/ListItemText";
+import Avatar from "@mui/material/Avatar";
 import { useDrag } from "react-dnd";
-import { TypographyMontserrat400 } from "@/src/styles/muiStyledGlobal";
 import { useDispatch, useSelector } from "react-redux";
 import { RooteState } from "@/src/store/store";
-import {
-  setGrapeComponents,
-  UIComponent,
-} from "@/src/store/slices/grapeComponents.clice";
+import { setGrapeComponents } from "@/src/store/slices/grapeComponents.clice";
 import { components } from "@/app/(create-script-wizard)/data/elements";
 import { typeMap } from "./config/componentTypes";
+import classNames from "classnames";
+import { GridIcon, ListIcon } from "@/assets/icons";
+import { Button } from "../UI/Button/Button";
 
-const getIcon = (iconText: string) => {
+const getIconElement = (iconText?: string) => {
   if (!iconText) return null;
-
-  return (
-    <span
-      className="inline-flex items-center justify-center"
-      dangerouslySetInnerHTML={{ __html: iconText }}
-    />
-  );
+  return <span dangerouslySetInnerHTML={{ __html: iconText }} />;
 };
 
 export const WidgetComponentsSidebar = () => {
@@ -28,63 +28,158 @@ export const WidgetComponentsSidebar = () => {
     (state: RooteState) => state.grapeComponents.components,
   );
 
+  const [mode, setMode] = useState<"compact" | "full">("full");
+
   useEffect(() => {
     dispatch(setGrapeComponents(components));
-  }, [components, dispatch]);
+  }, [dispatch]);
 
-  console.log("componentsArr", componentsArr);
-
-  const filteredComponents = componentsArr.filter((comp) =>
+  const filteredComponents = (componentsArr || []).filter((comp) =>
     Object.keys(typeMap).includes(comp.type),
   );
 
-  console.log("filteredComponents", filteredComponents);
+  const isGrid = mode === "compact";
+  const isList = mode === "full";
+
+  const onOrderChange = (newMode: "grid" | "list") => {
+    setMode(newMode === "grid" ? "compact" : "full");
+  };
 
   return (
-    <div
-      className="w-50 p-4 border-r border-gray-700"
-      style={{ backgroundColor: "#262b34" }}
+    <Paper
+      square
+      elevation={0}
+      sx={{
+        height: "100%",
+        bgcolor: "#262b34",
+        color: "white",
+        p: 2,
+        minHeight: 0,
+        overflowY: "auto",
+        pb: 10,
+      }}
     >
-      <TypographyMontserrat400
-        textAlign="center"
-        marginTop="15px"
-        marginBottom="50px"
+      <Typography
+        variant="subtitle1"
+        align="center"
+        sx={{ mb: 2, mt: 1, fontWeight: 600 }}
       >
-        Components
-      </TypographyMontserrat400>
-      {filteredComponents.map((comp) => (
-        <div key={comp.id || comp.type}>
-          <DraggableItem key={comp.id} item={comp} />
-        </div>
-      ))}
-    </div>
+        Elements
+      </Typography>
+
+      {/* Mode Switcher */}
+      <Box className="items-center flex gap-2 justify-end" sx={{ mb: 4 }}>
+        <Button
+          onClick={() => onOrderChange("grid")}
+          fitContent
+          size="sm"
+          icon={GridIcon}
+          color={isGrid ? "primary" : "dark"}
+        />
+        <Button
+          onClick={() => onOrderChange("list")}
+          fitContent
+          size="sm"
+          icon={ListIcon}
+          color={isList ? "primary" : "dark"}
+        />
+      </Box>
+
+      {/* Компоненты */}
+      <List
+        disablePadding
+        sx={{
+          m: 0,
+          display: "flex",
+          flexDirection: isGrid ? "row" : "column",
+          flexWrap: isGrid ? "wrap" : "nowrap",
+          gap: isGrid ? 1 : 0,
+        }}
+      >
+        {filteredComponents.map((comp) => (
+          <Box
+            key={comp.id || comp.type}
+            sx={{
+              mb: isGrid ? 0 : 1,
+              width: isGrid ? 56 : "100%",
+              flexShrink: 0,
+            }}
+          >
+            <DraggableItem item={comp} compact={isGrid} />
+          </Box>
+        ))}
+      </List>
+    </Paper>
   );
 };
 
-const DraggableItem = ({ item }: { item: any }) => {
-  const ref = useRef<HTMLDivElement>(null);
+const DraggableItem = ({ item, compact }: { item: any; compact: boolean }) => {
+  const ref = useRef<HTMLLIElement>(null);
 
-  const [, drag] = useDrag(() => ({
-    type: "ELEMENT",
-    item,
-  }));
+  const [, drag] = useDrag(
+    () => ({
+      type: "ELEMENT",
+      item,
+    }),
+    [item],
+  );
 
   useEffect(() => {
-    if (ref.current) {
-      drag(ref.current);
-    }
+    if (ref.current) drag(ref.current);
   }, [drag]);
 
   return (
-    <div
+    <ListItem
       ref={ref}
-      className="cursor-move p-2 mt-2 bg-gray-700 rounded hover:bg-gray-600 flex items-center"
-      style={{ backgroundColor: "#191e26" }}
+      sx={{
+        bgcolor: "#191e26",
+        borderRadius: 2,
+        cursor: "grab",
+        justifyContent: "center",
+        alignItems: "center",
+        flexDirection: "row",
+        textAlign: "left",
+        paddingLeft: !compact ? "5px" : "0",
+        "&:hover": { bgcolor: "rgba(255,255,255,0.05)" },
+        width: "100%",
+      }}
+      disableGutters
     >
-      <span className="flex-shrink-0" style={{ width: 24, height: 24 }}>
-        {getIcon((item as UIComponent).icon)}
-      </span>
-      <span className="ml-2">{item.type}</span>
-    </div>
+      <Box
+        sx={{
+          width: 40, // квадратный контейнер
+          height: 40,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          flexShrink: 0,
+        }}
+      >
+        <Avatar
+          sx={{
+            width: 28,
+            height: 28,
+            bgcolor: "transparent",
+            border: "none",
+          }}
+        >
+          {getIconElement(item.icon)}
+        </Avatar>
+      </Box>
+
+      {!compact && (
+        <ListItemText
+          primary={
+            <Typography
+              variant="body2"
+              sx={{ color: "white", fontSize: 13, lineHeight: "1.2" }}
+            >
+              {item.type}
+            </Typography>
+          }
+          sx={{ ml: 1.5 }} // отступ 12px от квадрата
+        />
+      )}
+    </ListItem>
   );
 };

@@ -23,8 +23,9 @@ export const DropDownSelect = ({ create }: { create?: boolean }) => {
   const params = useParams<{ id: string }>();
   const dashboardId = params?.id as string;
 
-  const { data: dashboard } =
-    dashboardsAPI.useGetDashboardByIdQuery(dashboardId);
+  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery({
+    id: dashboardId,
+  });
   const [deleteDashboard] = dashboardsAPI.useDeleteDashboardByIdMutation();
   const searchParams = useSearchParams();
   const department = searchParams.get("departmentId");

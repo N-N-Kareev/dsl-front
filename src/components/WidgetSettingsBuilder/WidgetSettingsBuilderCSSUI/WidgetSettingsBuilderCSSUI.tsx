@@ -8,22 +8,35 @@ import { Popover } from "@mui/material";
 import { Box, Stack } from "@mui/system";
 import { ModalItemWorking } from "../../AllModals/ProfileModal/style";
 
-const WidgetSettingsBuilderCSSUI = () => {
+const WidgetSettingsBuilderCSSUI = ({
+  widgetTemplateId,
+}: {
+  widgetTemplateId: string;
+}) => {
   const modalButtons = ["Remove", "Open Constructor"];
   const [openModal, setOpenModal] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <Box sx={{ position: "relative" }}>
-      <SettingsBuilderCSSUI isCSSUI />
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "flex-start",
+        position: "relative",
+        gap: "10px",
+        width: "100%",
+      }}
+    >
+      <SettingsBuilderCSSUI isCSSUI widgetTemplateId={widgetTemplateId} />
+
       <MediumMUIButton
         ref={buttonRef}
         onClick={(event) => {
           setAnchorEl(event.currentTarget);
           setOpenModal(true);
         }}
-        sx={{ position: "absolute", top: "0", right: "0" }}
       >
         <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
           ...
@@ -32,7 +45,7 @@ const WidgetSettingsBuilderCSSUI = () => {
       <Popover
         open={openModal}
         anchorEl={anchorEl}
-        onClose={(e) => setOpenModal(false)}
+        onClose={() => setOpenModal(false)}
         anchorOrigin={{
           vertical: "bottom",
           horizontal: "left",
@@ -64,7 +77,7 @@ const WidgetSettingsBuilderCSSUI = () => {
             <ModalItemWorking
               selected={false}
               key={index}
-              onClick={(e) => {}}
+              onClick={() => {}}
               sx={{
                 cursor: "pointer",
                 p: "10px 0px 10px 24px",

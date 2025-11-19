@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import Box from "@mui/material/Box";
 import { WidgetConfigurationHeader } from "./WidgetConfigurationHeader";
 import { WidgetConfigurationSectionsComponent } from "./WidgetConfigurationComponent";
 import { WidgetComponentsSidebar } from "./WidgetComponentsSidebar";
@@ -22,8 +23,6 @@ export const WidgetView = ({
 }) => {
   useEffect(() => {
     if (widgetTemplateDraft.draftId) {
-      console.log("widgetTemplateDraftId", widgetTemplateDraft.draftId);
-
       store.dispatch(
         getWidgetTemplateDraftConfigurationsAction(
           widgetTemplateDraft.draftId,
@@ -42,20 +41,37 @@ export const WidgetView = ({
     (state: State) => state.selectedElement.elementId,
   );
 
-  console.log(
-    "widgetTemplateDraftConfigurations",
-    widgetTemplateDraftConfigurations,
-  );
-
   return (
-    <div className="flex h-full gap-2">
-      <div className="flex flex-col w-full shrink">
+    <Box
+      sx={{
+        display: "flex",
+        height: "100vh",
+        minHeight: 0,
+        gap: 2,
+      }}
+    >
+      <Box
+        component="main"
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          flexGrow: 1,
+          minHeight: 0,
+          overflow: "hidden",
+        }}
+      >
         <WidgetConfigurationHeader
           name={name}
           widgetTemplateDraft={widgetTemplateDraft}
           widgetTemplateMappingDraftId={widgetTemplateMappingDraftId}
         />
-        <div className="grow h-full">
+        <Box
+          sx={{
+            flexGrow: 1,
+            minHeight: 0,
+            overflow: "auto",
+          }}
+        >
           <WidgetConfigurationSectionsComponent
             isOpen
             mode="CENTER"
@@ -66,9 +82,18 @@ export const WidgetView = ({
             widgetTemplateDraftId={widgetTemplateDraft.draftId}
             sections={widgetTemplateDraftConfigurations.sections}
           />
-        </div>
-      </div>
-      <div className="flex flex-row h-full shrink">
+        </Box>
+      </Box>
+      <Box
+        component="aside"
+        sx={{
+          width: 280,
+          flexShrink: 0,
+          display: "flex",
+          flexDirection: "column",
+          minHeight: "100%",
+        }}
+      >
         {selectedElementId ? (
           <WidgetConfigurationElementsMetaValueSidebar
             widgetTemplateDraftId={widgetTemplateDraft.draftId}
@@ -76,7 +101,7 @@ export const WidgetView = ({
         ) : (
           <WidgetComponentsSidebar />
         )}
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 };

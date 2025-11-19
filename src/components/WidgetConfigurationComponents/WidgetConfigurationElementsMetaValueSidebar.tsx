@@ -63,8 +63,8 @@ export function WidgetConfigurationElementsMetaValueSidebar({
 
   return (
     <div
-      className="w-64 p-4 border-l border-gray-700 text-white flex flex-col gap-3"
-      style={{ backgroundColor: "#262b34" }}
+      className="p-4 border-l border-gray-700 text-white flex flex-col gap-3"
+      style={{ backgroundColor: "#262b34", height: "100%", width: "280px" }}
     >
       <TypographyMontserrat400
         textAlign="center"
@@ -73,8 +73,6 @@ export function WidgetConfigurationElementsMetaValueSidebar({
       >
         Element Settings
       </TypographyMontserrat400>
-
-      {/* METADATA */}
       {Object.entries(element.metadata).map(([key, val]) => (
         <div
           key={key}
@@ -88,13 +86,10 @@ export function WidgetConfigurationElementsMetaValueSidebar({
           )}
         </div>
       ))}
-
-      {/* VALUE */}
       {Object.entries(element.value).map(([key, val]) => (
         <div
           key={key}
           className="p-2 rounded hover:bg-gray-600 flex flex-col gap-2"
-          // style={{ backgroundColor: "#191e26" }}
         >
           <TypographyMontserrat400 fontSize="14px">
             {key}

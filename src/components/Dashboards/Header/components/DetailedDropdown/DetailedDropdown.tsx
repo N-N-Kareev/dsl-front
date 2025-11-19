@@ -22,6 +22,8 @@ export const DetailedDropdown = ({
   dashboardRect: DOMRect | null;
 }) => {
   const dispatch = useAppDispatch();
+  const searchParams = useSearchParams();
+
   const router = useRouter();
   const { createdDashboard, tempDashboard, publicAccess } = useAppSelector(
     (state) => state.dashboard,
@@ -29,11 +31,17 @@ export const DetailedDropdown = ({
   const [isOpen, setIsOpen] = React.useState<boolean>(false);
   const params = useParams<{ id: string }>();
   const dashboardId = params?.id as string;
+  const transitionParameters = Object.fromEntries(
+    Array.from(searchParams.entries()).filter(
+      ([key, value]) => key !== "viewMode" && key !== "departmentId",
+    ),
+  );
 
-  const { data: dashboard } =
-    dashboardsAPI.useGetDashboardByIdQuery(dashboardId);
+  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery({
+    id: dashboardId,
+    params: transitionParameters,
+  });
   const [deleteDashboard] = dashboardsAPI.useDeleteDashboardByIdMutation();
-  const searchParams = useSearchParams();
   const department = searchParams.get("departmentId");
   const [publish] = dashboardsAPI.usePublishDraftMutation();
   const [createDashboard, { isLoading: isLoadingCreate }] =

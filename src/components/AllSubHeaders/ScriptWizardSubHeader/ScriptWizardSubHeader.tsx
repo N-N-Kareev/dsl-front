@@ -51,7 +51,7 @@ export const ScriptWizardSubHeader = ({
   } = useAppSelector((state) => state.dashboard);
 
   const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
-    dashboardId,
+    { id: dashboardId },
     {
       skip: !dashboardId,
     },
