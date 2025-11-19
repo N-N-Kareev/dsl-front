@@ -7865,15 +7865,19 @@ if (typeof model !== 'undefined') {
           attributes: { class: 'table-content' },
           components: [
             {
+              type: 'table',
               tagName: 'table',
               components: [
                 {
+                  type: 'thead',
                   tagName: 'thead',
                   components: [
                     {
+                      type: 'tr',
                       tagName: 'tr',
                       components: [
                         {
+                          type: 'th',
                           tagName: 'th',
                           content: 'Header 1',
                           droppable: true,
@@ -7895,6 +7899,7 @@ if (typeof model !== 'undefined') {
                           }
                         },
                         {
+                          type: 'th',
                           tagName: 'th',
                           content: 'Header 2',
                           droppable: true,
@@ -7921,12 +7926,15 @@ if (typeof model !== 'undefined') {
                   ]
                 },
                 {
+                  type: 'tbody',
                   tagName: 'tbody',
                   components: [
                     {
+                      type: 'tr',
                       tagName: 'tr',
                       components: [
                         {
+                          type: 'td',
                           tagName: 'td',
                           content: 'Row 1, Col 1',
                           droppable: true,
@@ -7948,6 +7956,7 @@ if (typeof model !== 'undefined') {
                           }
                         },
                         {
+                          type: 'td',
                           tagName: 'td',
                           content: 'Row 1, Col 2',
                           droppable: true,

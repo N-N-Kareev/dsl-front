@@ -331,5 +331,9 @@ export const specialTypes = [
   'row',
   'pie-chart-json',
   'bar-chart',
-  'mui-link'
+  'mui-link',
+  'tr',
+  'th',
+  'thead',
+  'tbody'
 ];
