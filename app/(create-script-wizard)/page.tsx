@@ -5,21 +5,24 @@ import { store } from '@/src/store/store';
 import { getCompany } from '@/src/store/actions/getCompany';
 import { getUser } from '@/src/store/actions/getUser';
 import { getActivities } from '@/src/store/actions/getActivities';
-import { Activitie, ActivitieData } from '@/src/store/counter/activitiesSlice';
+import { ActivitieData } from '@/src/store/counter/activitiesSlice';
 import { useSelector } from 'react-redux';
 import { State } from '@/src/store/initialState';
 import { Loading } from '@/src/components/Loading/Loading';
 import { getActivityMetadataAction } from '@/src/store/actions/getActivityMetadataAction';
 import { getUsers } from '@/src/store/actions/getUsers';
 import { useSearchParams } from 'next/navigation';
-import Editor from './editor/page'; // Предполагается, что это ваш компонент Editor
 
-export default function EditorPage() {
+import dynamic from 'next/dynamic';
+
+const Editor = dynamic(() => import('./editor/page'), {
+  ssr: false,
+  loading: () => <Loading />
+});
+
+export default function EditorLayout() {
   const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useState<string>('ALL');
-  const [type, setType] = useState<string>('ALL');
-  const [dataPage, setDataPage] = useState<Activitie[]>([]);
-  const [filteredData, setFilteredData] = useState<Activitie[]>([]);
   const [departmentId, setDepartmentId] = useState<string>('');
   const [action, setAction] = useState<string>('ALL');
   const [employee, setEmployee] = useState<string>('ALL');
