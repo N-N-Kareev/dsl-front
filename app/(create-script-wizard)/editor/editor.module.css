@@ -1,12 +1,12 @@
 .editorContainer {
   display: flex;
   height: 100vh;
-  background: #363a42; /* Фон редактора */
+  background: #363a42;
 }
 
 .leftPanel {
   width: 250px;
-  background: #22272e; /* Новый фон */
+  background: #22272e;
   color: #fff;
   padding: 10px;
 }
@@ -22,7 +22,7 @@
 
 .rightPanel {
   width: 300px;
-  background: #22272e; /* Новый фон */
+  background: #22272e;
   color: #fff;
 }
 
