@@ -294,8 +294,8 @@ export const Dashboard = ({
           },
         );
         if (transformParameters) {
-          const fullUrl = `${sanitizePath(window.location.origin)}/dashboards/${data.data.dashboardId}?viewMode=true&departmentId=${departmentId}&${transformParameters}`;
-          router.push(fullUrl);
+          const fullUrl = `/dashboards/${data.data.dashboardId}?viewMode=true&departmentId=${departmentId}&${transformParameters}`;
+          router.push(sanitizePath(fullUrl));
         }
       }
     }
