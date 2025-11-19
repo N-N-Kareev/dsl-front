@@ -33,8 +33,6 @@ export const ComponentsSidebar = () => {
     dispatch(setGrapeComponents(components));
   }, [components, dispatch]);
 
-  console.log("componentsArr", componentsArr);
-
   const filteredComponents = componentsArr.filter((comp) =>
     Object.keys(typeMap).includes(comp.type),
   );

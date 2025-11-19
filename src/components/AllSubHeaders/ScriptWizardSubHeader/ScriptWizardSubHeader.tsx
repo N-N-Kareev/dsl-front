@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { useParams, useRouter } from "next/navigation";
+import { useAppDispatch } from "@/src/hooks/typedAsyncThunk";
 import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
 import { Button } from "@/src/components/UI/Button/Button";
 import { Box } from "@mui/system";
@@ -14,45 +14,19 @@ import { CustomCheckbox, SimpleMUIButton } from "@/src/styles/muiButtonStyles";
 import { InfoIcon } from "@/public/icons/Info.icon";
 import TextLineIcon from "@/public/icons/TextLine.icon";
 import { publishScriptBlockDraftRequest } from "@/src/requests/ScriptBlockDraft/publishScriptBlockDraftRequest";
-import { store } from "@/src/store/store";
+// import { store } from "@/src/store/store";
 import { ScriptDraft } from "@/src/store/counter/scriptDraft";
 import { getScriptBlockDraftAction } from "@/src/store/actions/ScriptBlockDraft/getScriptBlockDraftAction";
 
 export const ScriptWizardSubHeader = ({
   name,
-  create,
   scriptDraft,
 }: {
   name: string;
-  create?: boolean;
   scriptDraft: ScriptDraft;
 }) => {
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const params = useParams<{ id: string }>();
-  const dashboardId = params?.id as string;
-
-  const {
-    currentStorage,
-    widgets,
-    tempWidgets,
-    createdDashboard,
-    tempDashboard,
-    widgetsDeleted,
-  } = useAppSelector((state) => state.dashboard);
-
-  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
-    { id: dashboardId },
-    {
-      skip: !dashboardId,
-    },
-  );
-
-  const department = searchParams.get("departmentId");
-  const [openActivities, setOpenActivities] = useState<boolean>(false);
-
-  const [updateDraft] = dashboardsAPI.useUpdateDraftMutation();
-  const [publish] = dashboardsAPI.usePublishDraftMutation();
   const [createDashboard, { isLoading: isLoadingCreate }] =
     dashboardsAPI.useCreateDraftMutation();
 
@@ -61,10 +35,6 @@ export const ScriptWizardSubHeader = ({
       dispatch(getScriptBlockDraftAction(scriptDraft.scriptBlockDraftId));
     }
   }, [scriptDraft.scriptBlockDraftId]);
-
-  const currentStorage = useAppSelector(
-    (state) => state.dashboard.currentStorage,
-  );
 
   const handleSave = async () => {
     try {
@@ -103,23 +73,23 @@ export const ScriptWizardSubHeader = ({
         </Box>
       </div>
 
-      {currentStorage ? (
+      {/* {currentStorage ? (
         <div className="flex gap-3">
           <Button onClick={() => router.back()} color="secondary">
             Back
           </Button>
           <Button>Save Data</Button>
         </div>
-      ) : (
-        <div className="flex gap-3">
-          <Button onClick={() => router.back()} color="secondary">
-            Back
-          </Button>
-          <Button disabled={isLoadingCreate} onClick={handleSave}>
-            Save Data
-          </Button>
-        </div>
-      )}
+      ) : ( */}
+      <div className="flex gap-3">
+        <Button onClick={() => router.back()} color="secondary">
+          Back
+        </Button>
+        <Button disabled={isLoadingCreate} onClick={handleSave}>
+          Save Data
+        </Button>
+      </div>
+      {/* )} */}
     </div>
   );
 };
