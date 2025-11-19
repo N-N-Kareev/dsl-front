@@ -205,7 +205,9 @@ const WidgetEditorOptions = ({
           onClick={() => {
             handleClose();
             router.push(
-              `/widget_configuration?widgetTemplateId=${widgetTemplateId}&departmentId=${departmentId}`,
+              sanitizePath(
+                `/widget_configuration?widgetTemplateId=${widgetTemplateId}&departmentId=${departmentId}`,
+              ),
             );
           }}
         >

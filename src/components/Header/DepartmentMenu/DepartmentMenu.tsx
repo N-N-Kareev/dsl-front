@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
+import { sanitizePath } from "@/src/helpers/basePrefix";
 const privateWritePath = [
   "/scripts",
   "/widgets",
@@ -65,7 +66,7 @@ const DepartmentMenu = ({
     if (path === "/employee" || path === "/access_settings") {
       if (!departmentId && departments) {
         const id = departments[0]?.id;
-        router.push(`${path}?departmentId=${id}`);
+        router.push(sanitizePath(`${path}?departmentId=${id}`));
       }
     }
   }, [path, departmentId, departments]);
@@ -200,11 +201,15 @@ const DepartmentMenu = ({
                   privateWritePath.includes(path) &&
                   !accessWritePath.find((item) => item.id === department.id)
                 ) {
-                  router.push(`/storage_list?departmentId=${department.id}`);
+                  router.push(
+                    sanitizePath(`/storage_list?departmentId=${department.id}`),
+                  );
                   handleMenuClose();
                   return;
                 }
-                router.push(`${path}?departmentId=${department.id}`);
+                router.push(
+                  sanitizePath(`${path}?departmentId=${department.id}`),
+                );
                 handleMenuClose();
               }
             }}

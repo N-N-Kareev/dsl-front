@@ -1,13 +1,14 @@
-'use client';
+"use client";
 
-import { Stack } from '@mui/system';
-import { Props } from './interfaces';
-import { ModalItemWorking } from '../ProfileModal/style';
-import { data } from './constants';
-import { createDepartmentDraft } from '@/src/requests/createDepartmentDraft';
-import { store } from '@/src/store/store';
-import { deleteDepartmentAction } from '@/src/store/actions/deleteDepartmentAction';
-import { useRouter } from 'next/navigation';
+import { Stack } from "@mui/system";
+import { Props } from "./interfaces";
+import { ModalItemWorking } from "../ProfileModal/style";
+import { data } from "./constants";
+import { createDepartmentDraft } from "@/src/requests/createDepartmentDraft";
+import { store } from "@/src/store/store";
+import { deleteDepartmentAction } from "@/src/store/actions/deleteDepartmentAction";
+import { useRouter } from "next/navigation";
+import { sanitizePath } from "@/src/helpers/basePrefix";
 
 export const MoreDepartmentModal = ({
   departmentId,
@@ -16,17 +17,17 @@ export const MoreDepartmentModal = ({
   setDepartmnetDraftId,
   deletable,
   setDepartmentId,
-  departments
+  departments,
 }: Props): JSX.Element => {
   const router = useRouter();
   return (
     <Stack
       sx={{
-        padding: '12px 6px',
-        backgroundColor: 'rgba(16, 22, 28)',
-        border: '1px solid rgba(255, 255, 255, 0.15)',
-        borderRadius: '10px',
-        width: '120px'
+        padding: "12px 6px",
+        backgroundColor: "rgba(16, 22, 28)",
+        border: "1px solid rgba(255, 255, 255, 0.15)",
+        borderRadius: "10px",
+        width: "120px",
       }}
     >
       {data.map((item, index) => (
@@ -34,24 +35,26 @@ export const MoreDepartmentModal = ({
           key={index}
           selected={false}
           onClick={() => {
-            if (item === 'Add') {
+            if (item === "Add") {
               createDepartmentDraft(
                 setOpenAddDepartmentModal,
-                setDepartmnetDraftId
+                setDepartmnetDraftId,
               );
             }
-            if (item === 'Edit' && departmentId) {
+            if (item === "Edit" && departmentId) {
               createDepartmentDraft(
                 setOpenEditDepartmentModal,
                 setDepartmnetDraftId,
-                departmentId
+                departmentId,
               );
             }
 
-            if (item === 'Delete' && deletable && departmentId) {
-              setDepartmentId('');
+            if (item === "Delete" && deletable && departmentId) {
+              setDepartmentId("");
               router.push(
-                `${window.location.pathname}?departmentId=${departments[0]?.id}`
+                sanitizePath(
+                  `${window.location.pathname}?departmentId=${departments[0]?.id}`,
+                ),
               );
               store.dispatch(deleteDepartmentAction(departmentId));
             }

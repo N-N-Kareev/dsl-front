@@ -9,6 +9,7 @@ import { appActions } from '@/src/store/slices/app.slice';
 import { Button } from '@/src/components/UI/Button/Button';
 import { DashboardSettingsModal } from '@/src/components/Modal/DashboardSettingsModal/DashboardSettingsModal';
 import { addDashboardFile } from '@/src/requests/addDashboardFile';
+import { sanitizePath } from '@/src/helpers/basePrefix';
 
 export const DetailedDropdown: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -112,7 +113,7 @@ export const DetailedDropdown: React.FC = () => {
   const onDeleteClick = async () => {
     const department = searchParams.get('departmentId');
     await deleteDashboard(dashboardId);
-    router.push(`/dashboards?departmentId=${department}`);
+    router.push(sanitizePath(`/dashboards?departmentId=${department}`));
   };
 
   const onMouseEnter = () => {
