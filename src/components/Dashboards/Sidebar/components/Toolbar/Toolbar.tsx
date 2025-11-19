@@ -35,20 +35,28 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     <div
       className={classNames(
         {
-          "pl-1 pr-3.5": toolbar.order === "list",
+          "pl-1": toolbar.order === "list",
           "blur-sm pointer-events-none": view === "EDIT_WIDGET_DATA",
         },
-        "w-full z-20 !h-full",
+        "w-full z-20 !h-full shrink-0 flex flex-col gap-1 transition-all duration-300",
       )}
       style={{
-        height,
+        // height,
         backgroundColor: "#10161C80",
         paddingLeft: "6px",
-        maxHeight: "100%",
+        paddingRight: "0px",
+        maxHeight: "94.5vh",
+        borderRadius: "16px",
+        scrollbarWidth: "none",
       }}
     >
-      <WidgetsSection />
-      <DataSection onOpenSidebar={handleOpenSidebar} />
+      <div
+        className="flex-1 overflow-y-auto p-1 flex flex-col gap-4 hide-scrollbar"
+        style={{ scrollbarWidth: "none" }}
+      >
+        <WidgetsSection />
+        <DataSection onOpenSidebar={handleOpenSidebar} />
+      </div>
     </div>
   );
 };
