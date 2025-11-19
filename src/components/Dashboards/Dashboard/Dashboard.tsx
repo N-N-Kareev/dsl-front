@@ -25,6 +25,7 @@ import { SnackType } from "@/src/store/counter/snackBarSlice";
 import { fetchApiKey } from "@/src/requests/getApiKey";
 import { PopupDashboard } from "./components/NewPopupDashboard/PopupDashboard";
 import { getDashboardParameters } from "@/src/requests/Dashboard/getDashboardParameters";
+import { sanitizePath } from "@/src/helpers/basePrefix";
 
 export const Dashboard = ({
   create,
@@ -293,7 +294,7 @@ export const Dashboard = ({
           },
         );
         if (transformParameters) {
-          const fullUrl = `${window.location.origin}/dashboards/${data.data.dashboardId}?viewMode=true&departmentId=${departmentId}&${transformParameters}`;
+          const fullUrl = `${sanitizePath(window.location.origin)}/dashboards/${data.data.dashboardId}?viewMode=true&departmentId=${departmentId}&${transformParameters}`;
           router.push(fullUrl);
         }
       }
