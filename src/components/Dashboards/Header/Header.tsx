@@ -64,6 +64,8 @@ export const Header = ({
   const [createDashboard, { isLoading: isLoadingCreate }] =
     dashboardsAPI.useCreateDraftMutation();
   const [createWidgetDraft] = dashboardsAPI.useCreateWidgetDraftMutation();
+  const [createDraftFromDashboard] =
+    dashboardsAPI.useCreateDraftFromDashboardMutation();
   const [updateWidgetDraft] = dashboardsAPI.useUpdateWidgetDraftMutation();
   const [deleteWidgetDraft] = dashboardsAPI.useDeleteWidgetDraftMutation();
   const [getWidgetDraft] = dashboardsAPI.useGetWidgetDraftMutation();
@@ -154,7 +156,9 @@ export const Header = ({
   const onDashboardSaveClick = useCallback(async () => {
     if (!dashboard || !createdDashboard || !tempDashboard) return;
 
-    const createRes = { ...tempDashboard };
+    const createRes = await createDraftFromDashboard({
+      sourceId: dashboard.id,
+    }).unwrap();
 
     const updateRes = await updateDraft({
       draftId: createRes.draftId,
@@ -164,6 +168,8 @@ export const Header = ({
       columns: createdDashboard.columns ?? dashboard.columns ?? 1,
       rows: createdDashboard.rows ?? dashboard.rows ?? 1,
       publicAccess: publicAccess,
+      modalWidth: createdDashboard.modalWidth ?? dashboard.modalWidth,
+      modalHeight: createdDashboard.modalHeight ?? dashboard.modalHeight,
     }).unwrap();
 
     if (createdDashboard?.file) {
@@ -182,6 +188,8 @@ export const Header = ({
       columns: updateRes.columns || 1,
       rows: updateRes.rows || 1,
       publicAccess: publicAccess,
+      modalWidth: updateRes.modalWidth || 0,
+      modalHeight: updateRes.modalHeight || 0,
     }).unwrap();
 
     dispatch(dashboardActions.setCreatedDashboard(null));
@@ -228,12 +236,8 @@ export const Header = ({
       description: createdDashboard?.description ?? dashboard.description,
       columns: createdDashboard?.columns ?? dashboard.columns,
       rows: createdDashboard?.rows ?? dashboard.rows,
-      ...(createdDashboard?.modalWidth && {
-        modalWidth: createdDashboard.modalWidth,
-      }),
-      ...(createdDashboard?.modalHeight && {
-        modalHeight: createdDashboard.modalHeight,
-      }),
+      modalWidth: createdDashboard?.modalWidth ?? dashboard.modalWidth,
+      modalHeight: createdDashboard?.modalHeight ?? dashboard.modalHeight,
       publicAccess: publicAccess,
     }).unwrap();
 
@@ -296,12 +300,8 @@ export const Header = ({
       description: updateRes.description,
       columns: updateRes.columns,
       rows: updateRes.rows,
-      ...(createdDashboard?.modalWidth && {
-        modalWidth: createdDashboard.modalWidth,
-      }),
-      ...(createdDashboard?.modalHeight && {
-        modalHeight: createdDashboard.modalHeight,
-      }),
+      modalWidth: updateRes.modalWidth || 0,
+      modalHeight: updateRes.modalHeight || 0,
       publicAccess: publicAccess,
     }).unwrap();
 

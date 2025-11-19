@@ -404,12 +404,12 @@ export const Dashboard = ({
           maxWidth: "100%",
           maxHeight: "100%",
           width:
-            tempDashboard?.modalWidth && !viewMode
-              ? `${tempDashboard?.modalWidth}px`
+            dashboard?.modalWidth && !viewMode
+              ? `${dashboard?.modalWidth}px`
               : "100%",
           height:
-            tempDashboard?.modalHeight && !viewMode
-              ? `${tempDashboard?.modalHeight}px`
+            dashboard?.modalHeight && !viewMode
+              ? `${dashboard?.modalHeight}px`
               : "100%",
           borderRadius: "16px",
         }}
