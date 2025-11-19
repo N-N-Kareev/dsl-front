@@ -28,6 +28,7 @@ export interface WidgetTemplateDraft {
   htmlRootUrl: string;
   groupId?: string;
   mappings: Mapping[];
+  publicAccess: boolean;
 }
 
 export const widgetTemplateDraftSlice = createSlice({

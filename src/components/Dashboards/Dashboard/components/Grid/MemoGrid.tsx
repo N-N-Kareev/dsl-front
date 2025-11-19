@@ -102,6 +102,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
     tempDashboard,
     contextMenuCoords,
     menuTargetEl,
+    dashboard,
   } = useAppSelector((state) => state.dashboard);
 
   const [getWidgetDraft] = dashboardsAPI.useGetWidgetDraftMutation();
@@ -357,21 +358,152 @@ const Grid: React.FC<ICanvasGridProps> = ({
     }
   };
 
-  const onOpenTransitionToPageOrModal = () => {
-    if (widgets) {
-      dispatch(
-        appActions.openToolbarSettings({
-          widgetTemplateId: menuTargetEl.widgetTemplateId,
-          widgetId: menuTargetEl.sourceId,
-        }),
-      );
-      dispatch(
-        appActions.setToolbarOrder({
-          type: "list",
-        }),
-      );
-      dispatch(appActions.openTransition(true));
-      dispatch(appActions.openTransitionToPageOrModal(true));
+  const onOpenTransitionToPageOrModal = async () => {
+    try {
+      if (!menuTargetEl.sourceId) {
+        const { content } = await getWidgetDraft({
+          dashboardId: String(tempDashboard?.draftId),
+          //@ts-ignore
+          // sessionId: tempDashboard.sessionId,
+          sessionId: dashboard?.sessionId,
+        }).unwrap();
+
+        const widgets: DashboardWidget[] = content.map((widget) => ({
+          id: widget.sourceId,
+          x: widget.x,
+          y: widget.y,
+          w: widget.width,
+          h: widget.height,
+          name: widget.name,
+          sourceId: widget.draftId,
+          htmlRootUrl: widget.htmlRootUrl,
+          widgetTemplateId: widget.widgetTemplateId,
+          type: "INFO_BLOCK",
+          preferredWidth: 200,
+          preferredHeight: 200,
+        }));
+
+        const findWidget = widgets.find(
+          (widgetItem) => widgetItem.id === menuTargetEl.id,
+        );
+
+        if (!findWidget) return;
+
+        dispatch(
+          appActions.openToolbarSettings({
+            widgetTemplateId: findWidget.widgetTemplateId,
+            widgetId: String(findWidget.sourceId),
+          }),
+        );
+        dispatch(
+          appActions.setToolbarOrder({
+            type: "list",
+          }),
+        );
+        dispatch(appActions.openTransition(true));
+        dispatch(appActions.openTransitionToPageOrModal(true));
+        dispatch(dashboardActions.addWidgets(widgets));
+      } else {
+        dispatch(
+          appActions.openToolbarSettings({
+            widgetTemplateId: menuTargetEl.widgetTemplateId,
+            widgetId: menuTargetEl.sourceId,
+          }),
+        );
+        dispatch(
+          appActions.setToolbarOrder({
+            type: "list",
+          }),
+        );
+        dispatch(appActions.openTransition(true));
+        dispatch(appActions.openTransitionToPageOrModal(true));
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const onOpenMappingMode = async () => {
+    try {
+      if (!menuTargetEl.sourceId) {
+        console.log("click3");
+
+        const { content } = await getWidgetDraft({
+          dashboardId: String(tempDashboard?.draftId),
+          //@ts-ignore
+          // sessionId: tempDashboard.sessionId,
+          sessionId: dashboard?.sessionId,
+        }).unwrap();
+
+        const widgets: DashboardWidget[] = content.map((widget) => ({
+          id: widget.sourceId,
+          x: widget.x,
+          y: widget.y,
+          w: widget.width,
+          h: widget.height,
+          name: widget.name,
+          sourceId: widget.draftId,
+          htmlRootUrl: widget.htmlRootUrl,
+          widgetTemplateId: widget.widgetTemplateId,
+          type: "INFO_BLOCK",
+          preferredWidth: 200,
+          preferredHeight: 200,
+        }));
+
+        const findWidget = widgets.find(
+          (widgetItem) => widgetItem.id === menuTargetEl.id,
+        );
+
+        if (!findWidget) return;
+
+        const widgetMappings = await getMappingsWidget(findWidget.id);
+
+        if (!widgetMappings.mappings?.length) return;
+
+        const findStorage: any = storages?.content.find(
+          (storageItem) =>
+            storageItem.id === widgetMappings.mappings[0].storageId,
+        );
+
+        if (!findStorage) return;
+
+        dispatch(dashboardActions.setCurrentStorage(findStorage));
+        store.dispatch(dashboardActions.setTargetWidget(findWidget));
+        store.dispatch(
+          dashboardActions.linkStorageToWidget({
+            widgetId: findWidget.id,
+            storageId: findStorage.id,
+          }),
+        );
+        dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
+        dispatch(dashboardActions.addWidgets(widgets));
+      } else {
+        const findWidget = widgets.find(
+          (widgetItem) => widgetItem.id === menuTargetEl.id,
+        );
+        if (findWidget) {
+          const widgetMappings = await getMappingsWidget(findWidget.id);
+          if (widgetMappings.mappings) {
+            const findStorage: any = storages?.content.find(
+              (storageItem) =>
+                storageItem.id === widgetMappings.mappings[0].storageId,
+            );
+            if (findStorage) {
+              dispatch(dashboardActions.setCurrentStorage(findStorage));
+              store.dispatch(dashboardActions.setTargetWidget(findWidget));
+              store.dispatch(
+                dashboardActions.linkStorageToWidget({
+                  widgetId: findWidget.id,
+                  storageId: findStorage.id,
+                }),
+              );
+              dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Ошибка при загрузке/маппинге виджетов:", err);
     }
   };
 
@@ -476,75 +608,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
                 </TypographyMontserrat500>
               </OptionsMenuItem>
               <OptionsMenuItem
-                onClick={async () => {
-                  try {
-                    const { content } = await getWidgetDraft({
-                      dashboardId: String(tempDashboard?.draftId),
-                      //@ts-ignore
-                      sessionId: tempDashboard.sessionId,
-                    }).unwrap();
-
-                    console.log("content", content);
-
-                    const widgets: DashboardWidget[] = content.map(
-                      (widget) => ({
-                        id: widget.sourceId,
-                        x: widget.x,
-                        y: widget.y,
-                        w: widget.width,
-                        h: widget.height,
-                        name: widget.name,
-                        sourceId: widget.draftId,
-                        htmlRootUrl: widget.htmlRootUrl,
-                        widgetTemplateId: widget.widgetTemplateId,
-                        type: "INFO_BLOCK",
-                        preferredWidth: 200,
-                        preferredHeight: 200,
-                      }),
-                    );
-
-                    console.log("useEffect get widgets:::", content);
-
-                    const findWidget = widgets.find(
-                      (widgetItem) => widgetItem.id === menuTargetEl.id,
-                    );
-
-                    console.log("click mapping widgets", widgets);
-                    console.log("click mapping findwidget", findWidget);
-
-                    if (!findWidget) return;
-
-                    const widgetMappings = await getMappingsWidget(
-                      findWidget.id,
-                    );
-
-                    if (!widgetMappings.mappings?.length) return;
-
-                    const findStorage: any = storages?.content.find(
-                      (storageItem) =>
-                        storageItem.id === widgetMappings.mappings[0].storageId,
-                    );
-
-                    if (!findStorage) return;
-
-                    dispatch(dashboardActions.setCurrentStorage(findStorage));
-                    store.dispatch(
-                      dashboardActions.setTargetWidget(findWidget),
-                    );
-                    store.dispatch(
-                      dashboardActions.linkStorageToWidget({
-                        widgetId: findWidget.id,
-                        storageId: findStorage.id,
-                      }),
-                    );
-                    dispatch(dashboardActions.setView("EDIT_WIDGET_DATA"));
-                  } catch (err) {
-                    console.error(
-                      "Ошибка при загрузке/маппинге виджетов:",
-                      err,
-                    );
-                  }
-                }}
+                onClick={onOpenMappingMode}
                 sx={{ height: "40px" }}
               >
                 <TypographyMontserrat500 sx={{ fontSize: "14px" }}>

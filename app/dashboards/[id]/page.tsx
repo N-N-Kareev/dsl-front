@@ -3,16 +3,28 @@
 import React from 'react';
 import { DashboardView } from '@/app/dashboards/[id]/dashboard.view';
 import classNames from 'classnames';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { dashboardsAPI } from '@/src/store/api/dashboardsAPI';
 import PageTransitionEffect from '@/src/components/Dashboards/Dashboard/components/PageTransitionEffect/PageTransitionEffect';
 
 export default function Page() {
-  const params = useParams<{ id: string }>();
-  const dashboardId = params?.id as string;
+  const searchParams = useSearchParams();
 
-  const { data: dashboard } =
-    dashboardsAPI.useGetDashboardByIdQuery(dashboardId);
+  const params = useParams<{ id: string }>();
+
+  const dashboardId = params?.id as string;
+  console.log('dashboardId', dashboardId);
+
+  const transitionParameters = Object.fromEntries(
+    Array.from(searchParams.entries()).filter(
+      ([key, value]) => key !== 'viewMode' && key !== 'departmentId'
+    )
+  );
+
+  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery({
+    id: dashboardId,
+    params: transitionParameters
+  });
 
   return (
     <PageTransitionEffect

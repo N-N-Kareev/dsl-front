@@ -45,6 +45,7 @@ const Configuration = ({
             color={input.color}
             value={input.value}
             method={input.method}
+            index={index}
           />
         ))}
       </Box>

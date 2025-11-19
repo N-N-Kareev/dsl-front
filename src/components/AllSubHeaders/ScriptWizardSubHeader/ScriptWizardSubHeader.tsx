@@ -31,6 +31,28 @@ export const ScriptWizardSubHeader = ({
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const dashboardId = params?.id as string;
+
+  const {
+    currentStorage,
+    widgets,
+    tempWidgets,
+    createdDashboard,
+    tempDashboard,
+    widgetsDeleted,
+  } = useAppSelector((state) => state.dashboard);
+
+  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
+    { id: dashboardId },
+    {
+      skip: !dashboardId,
+    },
+  );
+
+  const department = searchParams.get("departmentId");
+  const [openActivities, setOpenActivities] = useState<boolean>(false);
+
+  const [updateDraft] = dashboardsAPI.useUpdateDraftMutation();
+  const [publish] = dashboardsAPI.usePublishDraftMutation();
   const [createDashboard, { isLoading: isLoadingCreate }] =
     dashboardsAPI.useCreateDraftMutation();
 

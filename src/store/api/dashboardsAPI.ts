@@ -38,6 +38,11 @@ type CreateDraftWidgetDto = Pick<
 
 type CreateDraftFromDashboardDto = { sourceId: string; departmentId?: string };
 
+interface GetDashboardArgs {
+  id: string;
+  params?: Record<string, any>;
+}
+
 export type UpdateDraftDto = any;
 
 export const dashboardsAPI = baseAPI.injectEndpoints({
@@ -143,9 +148,11 @@ export const dashboardsAPI = baseAPI.injectEndpoints({
       }),
       providesTags: ["Dashboards"],
     }),
-    getDashboardById: builder.query<IDashboard, string>({
-      query: (id) => ({
+    getDashboardById: builder.query<IDashboard, GetDashboardArgs>({
+      query: ({ id, params }) => ({
         url: `/dashboards/${id}`,
+        method: "GET",
+        params: params,
       }),
       providesTags: ["Dashboard"],
     }),

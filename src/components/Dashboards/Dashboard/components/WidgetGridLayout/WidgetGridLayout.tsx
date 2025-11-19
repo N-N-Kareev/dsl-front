@@ -7,6 +7,7 @@ import debounce from "lodash/debounce";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Rnd } from "react-rnd";
 import WidgetItem from "../WidgetItem/WidgetItem";
+import { useSearchParams } from "next/navigation";
 
 type Props = {
   widgets: DashboardWidget[];
@@ -16,11 +17,14 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
   const dispatch = useAppDispatch();
   const [localWidgets, setLocalWidgets] = useState<DashboardWidget[]>([]);
   const lastMovedSet = useRef<Set<string>>(new Set());
-  const { isFullscreenMode } = useAppSelector((state) => state.common);
+  const searchParams = useSearchParams();
+  const viewMode = searchParams.get("viewMode") === "true";
 
   useEffect(() => {
     setLocalWidgets(widgets.map((w) => ({ ...w })));
   }, [widgets]);
+
+  console.log("localWidgets", localWidgets);
 
   const isColliding = (a: DashboardWidget, b: DashboardWidget) => {
     return !(
@@ -164,8 +168,6 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
     dispatch(dashboardActions.updateWidget(updated));
   };
 
-  // console.log("localWidgets", localWidgets);
-
   return (
     <div
       style={{
@@ -193,9 +195,9 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
             handleResizeStop(widget, width, height, position.x, position.y);
           }}
           bounds="parent"
-          disableDragging={isFullscreenMode}
+          disableDragging={viewMode}
           enableResizing={
-            isFullscreenMode
+            viewMode
               ? false
               : {
                   top: true,

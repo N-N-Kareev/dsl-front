@@ -37,6 +37,10 @@ import { grapeComponentsSlice } from "./slices/grapeComponents.clice";
 import { selectedElementSlice } from "./slices/selectedElementSlice";
 import { scriptInstanceDraftSlice } from "./counter/scriptInstanceDraftSlice";
 import { scriptInstanceBlockSlice } from "./counter/scriptInstanceBlockSlice";
+import { widgetConfigurationsSlice } from "./counter/widgetConfigurationsSlice";
+import { widgetDraftConfigurationsSlice } from "./counter/widgetDraftConfigurationsSlice";
+import { widgetTemplateConfigurationsSlice } from "./counter/widgetTemplateConfigurationsSlice";
+import { widgetTemplateDraftConfigurationsSlice } from "./counter/widgetTemplateDraftConfigurationSlice";
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -77,4 +81,9 @@ export const rootReducer = combineReducers({
   valueInputScript: valueInputScriptSlice.reducer,
   grapeComponents: grapeComponentsSlice.reducer,
   selectedElement: selectedElementSlice.reducer,
+  widgetConfigurations: widgetConfigurationsSlice.reducer,
+  widgetDraftConfigurations: widgetDraftConfigurationsSlice.reducer,
+  widgetTemplateConfigurations: widgetTemplateConfigurationsSlice.reducer,
+  widgetTemplateDraftConfigurations:
+    widgetTemplateDraftConfigurationsSlice.reducer,
 });

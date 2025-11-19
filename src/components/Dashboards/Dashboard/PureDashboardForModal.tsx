@@ -26,9 +26,9 @@ export const PureDashboardModal = ({
   const dispatch = useAppDispatch();
   const [getWidgets] = dashboardsAPI.useGetWidgetsMutation();
   const { viewDashboardId } = useAppSelector((state) => state.dashboard);
-  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
-    viewDashboardId || dashboardId,
-  );
+  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery({
+    id: viewDashboardId || dashboardId,
+  });
 
   const [isLoading, setIsLoading] = useState(true);
 
