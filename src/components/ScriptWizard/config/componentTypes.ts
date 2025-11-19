@@ -81,7 +81,7 @@ export interface ValueMap {
   CIRCLE_IMAGE: {};
   TEXT: { value: string };
   PHONE: { value: string };
-  BUTTON: { items: string[] };
+  BUTTON: { values: string[] };
   TOGGLE: { value: boolean };
   ICON: {};
   LINK: {

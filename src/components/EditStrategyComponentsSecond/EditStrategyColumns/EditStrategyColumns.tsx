@@ -68,11 +68,11 @@ const EditStrategyColumns: React.FC<EditStrategyColumnsProps> = ({
   const handleAddField = () => {
     if (!localDraftId) return;
     const index = fields.length;
-    const newLabel = `New input field`;
+    const newLabel = `New output field`;
     const color = "#ffffff";
 
     store.dispatch(
-      createIODraftAction(localDraftId, index, color, newLabel, "INPUT"),
+      createIODraftAction(localDraftId, index, color, newLabel, "OUTPUT"),
     );
     if (scriptId) store.dispatch(getIOScriptAction(scriptId));
   };
@@ -120,10 +120,10 @@ const EditStrategyColumns: React.FC<EditStrategyColumnsProps> = ({
     );
   };
 
-  // ======== Фильтрация INPUT ========
-  // const inputs = fields.filter((f) => f.type === "INPUT");
+  // ======== Фильтрация OUTPUT ========
+  const outputs = fields.filter((f) => f.type === "OUTPUT");
 
-  if (fields.length === 0) {
+  if (outputs.length === 0) {
     return (
       <Box
         sx={{
@@ -132,7 +132,7 @@ const EditStrategyColumns: React.FC<EditStrategyColumnsProps> = ({
           fontSize: "14px",
         }}
       >
-        No input parameters found
+        No output parameters found
       </Box>
     );
   }
@@ -152,7 +152,7 @@ const EditStrategyColumns: React.FC<EditStrategyColumnsProps> = ({
       </TypographyMontserrat500>
 
       <Stack gap="14px" width="100%">
-        {fields.map((input) => (
+        {outputs.map((input) => (
           <Stack
             key={input.draftId}
             direction="row"

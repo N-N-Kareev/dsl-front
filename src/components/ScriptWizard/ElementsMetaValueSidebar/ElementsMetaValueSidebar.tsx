@@ -23,8 +23,6 @@ export function ElementsMetaValueSidebar() {
     .flatMap((s) => s.tabs.flatMap((t) => t.elements))
     .find((el) => el.draftId === selectedElementId);
 
-  console.log("Element for sidebar: ", element);
-
   if (!element) return null;
 
   const handleChangeMetadata = (key: string, value: any) => {

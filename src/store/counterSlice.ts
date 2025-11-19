@@ -35,6 +35,8 @@ import { ioScriptSlice } from "./counter/ioScriptSlice";
 import { valueInputScriptSlice } from "./counter/valueInputScriptSlice";
 import { grapeComponentsSlice } from "./slices/grapeComponents.clice";
 import { selectedElementSlice } from "./slices/selectedElementSlice";
+import { scriptInstanceDraftSlice } from "./counter/scriptInstanceDraftSlice";
+import { scriptInstanceBlockSlice } from "./counter/scriptInstanceBlockSlice";
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -69,6 +71,8 @@ export const rootReducer = combineReducers({
   instances: instancesReducer,
   scriptBlockDraft: scriptBlockDraftSlice.reducer,
   scriptInstances: scriptInstancesSlice.reducer,
+  scriptInstanceDraft: scriptInstanceDraftSlice.reducer,
+  scriptInstanceBlock: scriptInstanceBlockSlice.reducer,
   ioScript: ioScriptSlice.reducer,
   valueInputScript: valueInputScriptSlice.reducer,
   grapeComponents: grapeComponentsSlice.reducer,

@@ -1,20 +1,9 @@
-import React, { useState, useCallback, useMemo } from "react";
+"use client";
+import React, { useEffect } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
-import { dashboardActions } from "@/src/store/slices/dashboard.slice";
 import { Button } from "@/src/components/UI/Button/Button";
-import ActiviesModal from "@/src/components/AllModals/ActiviesModal/ActiviesModal";
-import { addDashboardFile } from "@/src/requests/addDashboardFile";
-import { appActions } from "@/src/store/slices/app.slice";
-import { GetOutModal } from "@/src/components/Modal/DashboardsModal/GetOutModal";
-import { NameModal } from "@/src/components/Modal/DashboardsModal/NameModal";
-import { sanitizePath } from "@/src/helpers/basePrefix";
-import { store } from "@/src/store/store";
-import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
-import { SnackType } from "@/src/store/counter/snackBarSlice";
 import { Box } from "@mui/system";
 import {
   IconButtonWithoutBackground,
@@ -25,67 +14,50 @@ import { CustomCheckbox, SimpleMUIButton } from "@/src/styles/muiButtonStyles";
 import { InfoIcon } from "@/public/icons/Info.icon";
 import TextLineIcon from "@/public/icons/TextLine.icon";
 import { publishScriptBlockDraftRequest } from "@/src/requests/ScriptBlockDraft/publishScriptBlockDraftRequest";
+import { store } from "@/src/store/store";
+import { ScriptDraft } from "@/src/store/counter/scriptDraft";
+import { getScriptBlockDraftAction } from "@/src/store/actions/ScriptBlockDraft/getScriptBlockDraftAction";
 
 export const ScriptWizardSubHeader = ({
-  create,
   name,
-  scriptDraftId,
+  create,
+  scriptDraft,
 }: {
-  create?: boolean;
   name: string;
-  scriptDraftId: string;
+  create?: boolean;
+  scriptDraft: ScriptDraft;
 }) => {
   const dispatch = useAppDispatch();
-  const searchParams = useSearchParams();
-  const params = useParams<{ id: string }>();
   const router = useRouter();
+  const params = useParams<{ id: string }>();
   const dashboardId = params?.id as string;
-
-  const {
-    currentStorage,
-    widgets,
-    tempWidgets,
-    createdDashboard,
-    tempDashboard,
-    widgetsDeleted,
-  } = useAppSelector((state) => state.dashboard);
-
-  const { data: dashboard } = dashboardsAPI.useGetDashboardByIdQuery(
-    dashboardId,
-    {
-      skip: !dashboardId,
-    },
-  );
-
-  const department = searchParams.get("departmentId");
-  const [openActivities, setOpenActivities] = useState<boolean>(false);
-
-  const [updateDraft] = dashboardsAPI.useUpdateDraftMutation();
-  const [publish] = dashboardsAPI.usePublishDraftMutation();
   const [createDashboard, { isLoading: isLoadingCreate }] =
     dashboardsAPI.useCreateDraftMutation();
-  const [createWidgetDraft] = dashboardsAPI.useCreateWidgetDraftMutation();
-  const [updateWidgetDraft] = dashboardsAPI.useUpdateWidgetDraftMutation();
-  const [deleteWidgetDraft] = dashboardsAPI.useDeleteWidgetDraftMutation();
 
-  const onDataSaveClick = useCallback(() => {
-    // dispatch(dashboardActions.setCurrentStorage(null));
-  }, [dispatch]);
+  useEffect(() => {
+    if (scriptDraft.scriptBlockDraftId) {
+      dispatch(getScriptBlockDraftAction(scriptDraft.scriptBlockDraftId));
+    }
+  }, [scriptDraft.scriptBlockDraftId]);
+
+  const currentStorage = useAppSelector(
+    (state) => state.dashboard.currentStorage,
+  );
 
   const handleSave = async () => {
-    await publishScriptBlockDraftRequest(scriptDraftId, name);
-    router.back();
+    try {
+      publishScriptBlockDraftRequest(scriptDraft.draftId, name);
+      router.back();
+    } catch (err) {
+      console.error("Error saving script:", err);
+    }
   };
 
   return (
     <div className="flex justify-between items-center w-full p-10">
       <div className="flex gap-10 items-center">
         <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "start",
-          }}
+          sx={{ display: "flex", flexDirection: "column", alignItems: "start" }}
         >
           <TypographyMontserrat500 sx={{ fontSize: "32px" }}>
             {name}
@@ -94,6 +66,7 @@ export const ScriptWizardSubHeader = ({
             Script Wizard
           </TypographyMontserrat500>
         </Box>
+
         <Box sx={{ display: "flex", alignItems: "center", gap: "14px" }}>
           <SimpleMUIButton isicon verysmall={false}>
             <TextLineIcon />
@@ -107,12 +80,13 @@ export const ScriptWizardSubHeader = ({
           </IconButtonWithoutBackground>
         </Box>
       </div>
+
       {currentStorage ? (
         <div className="flex gap-3">
           <Button onClick={() => router.back()} color="secondary">
             Back
           </Button>
-          <Button onClick={onDataSaveClick}>Save Data</Button>
+          <Button>Save Data</Button>
         </div>
       ) : (
         <div className="flex gap-3">

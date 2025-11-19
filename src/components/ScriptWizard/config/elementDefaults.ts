@@ -59,7 +59,7 @@ export const ELEMENT_DEFAULTS = {
         },
       ],
     },
-    value: { items: ["Click me"] },
+    value: { values: ["Click me"] },
     width: 6,
     height: 1,
   },
