@@ -218,11 +218,23 @@ const Grid: React.FC<ICanvasGridProps> = ({
           name: generateUniqueName(content.name, widgets),
           widgetTemplateId: content.widgetTemplateId,
           sourceId: content.draftId,
+          htmlRootUrl: content.htmlRootUrl,
           x,
           y,
           w: content.width,
           h: content.height,
         };
+
+        if (isOccupied(x, y, content.width, content.height, activeEl?.id)) {
+          store.dispatch(
+            openSnackBarAction(
+              SnackType.error,
+              "Unable to overlay widget.",
+              true,
+            ),
+          );
+          return;
+        }
 
         dispatch(dashboardActions.addWidget(widget));
         dispatch(dashboardActions.setDraggingWidgetTemplate(null));
