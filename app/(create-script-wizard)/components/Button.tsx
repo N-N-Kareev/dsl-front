@@ -1,6 +1,7 @@
 import React, { ReactNode } from 'react';
 import classNames from 'classnames';
 import { IconType, ImgType } from '../utils/WidgetEditor/IWidgetTemplate';
+import Image from 'next/image';
 
 export type ButtonProps = {
   icon?: IconType | ImgType;
@@ -71,12 +72,11 @@ export const Button: React.FC<ButtonProps> = ({
       )}
     >
       {url ? (
-        <img
-          className='text-white h-[32px] w-[32px]'
+        <Image
           src={url}
           alt='icon'
-          width={size === 'md' ? `32px` : `24px`}
-          height={size === 'md' ? `32px` : `24px`}
+          width={size === 'md' ? 32 : 24}
+          height={size === 'md' ? 32 : 24}
         />
       ) : null}
       {Icon ? (

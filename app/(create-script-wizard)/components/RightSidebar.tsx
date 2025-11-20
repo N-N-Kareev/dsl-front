@@ -48,7 +48,7 @@ export default function RightSidebar({
         MAIN_TXT_COLOR
       )}
       sx={{
-        overflowY: 'auto',
+        overflowY: 'none',
         scrollbarWidth: 'none',
         '&::-webkit-scrollbar': {
           display: 'none'
@@ -63,6 +63,7 @@ export default function RightSidebar({
         value={activeTab}
         onChange={(_, v) => onTabChange(v)}
         sx={{
+          position: 'sticky',
           padding: '16px',
           background: !activeTab ? 'rgba(16, 22, 28, 0.5)' : 'transparent',
           '& .MuiTabs-flexContainer': {
@@ -112,24 +113,60 @@ export default function RightSidebar({
         />
       </Tabs>
       <div
-        className={cx('overflow-y-auto flex-grow rounded')}
+        className={cx('flex-grow rounded')}
         style={{
           height: '100vh',
           fontFamily: 'Montserrat !important'
         }}
       >
         {activeTab === 0 && (
-          <Box>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              height: 'calc(100vh - 150px)',
+
+              overflow: 'hidden'
+            }}
+          >
             <CustomComponentHeader />
-            {/* <SelectorsProvider>
-              {(props) => <CustomSelectorManager {...props} />}
-            </SelectorsProvider> */}
-            <TraitsProvider>
-              {(props) => <CustomTraitManager {...props} />}
-            </TraitsProvider>
-            <StylesProvider>
-              {(props) => <CustomStyleManager {...props} />}
-            </StylesProvider>
+
+            {/* Контейнер для Traits и Styles с внутренним скроллом */}
+            <Box
+              sx={{
+                flex: 1,
+                overflowY: 'auto',
+                scrollbarWidth: 'thin',
+                '&::-webkit-scrollbar': {
+                  width: '6px'
+                },
+                '&::-webkit-scrollbar-thumb': {
+                  backgroundColor: 'rgba(255,255,255,0.3)',
+                  borderRadius: '3px'
+                }
+              }}
+            >
+              <Box
+                sx={{
+                  // Убираем все возможные отступы между компонентами
+                  '& > div:first-of-type': {
+                    marginBottom: 0,
+                    paddingBottom: 0
+                  },
+                  '& > div:last-of-type': {
+                    marginTop: 0,
+                    paddingTop: 0
+                  }
+                }}
+              >
+                <TraitsProvider>
+                  {(props) => <CustomTraitManager {...props} />}
+                </TraitsProvider>
+                <StylesProvider>
+                  {(props) => <CustomStyleManager {...props} />}
+                </StylesProvider>
+              </Box>
+            </Box>
           </Box>
         )}
         {activeTab === 1 && (

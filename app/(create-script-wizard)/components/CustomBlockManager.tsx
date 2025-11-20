@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { BlocksResultProps } from '@grapesjs/react';
 import { MAIN_BG_COLOR, MAIN_TXT_COLOR, cx } from './common';
+import { Box, Stack } from '@mui/system';
 
 export type CustomBlockManagerProps = Pick<
   BlocksResultProps,
@@ -13,22 +14,26 @@ export default function CustomBlockManager({
   dragStop
 }: CustomBlockManagerProps) {
   return (
-    <div
+    <Box
       className={cx(
         'gjs-custom-block-manager p-0 w-[auto]',
         MAIN_BG_COLOR,
         MAIN_TXT_COLOR
       )}
-      style={{ height: '100vh', overflowY: 'auto' }}
+      style={{ height: 'calc(100% - 150px)', overflowY: 'auto' }}
     >
       {Array.from(mapCategoryBlocks).map(([category, blocks]) => (
-        <div key={category}>
-          <div className={cx('py-2 px-4', MAIN_BG_COLOR, MAIN_TXT_COLOR)}>
+        <Box key={category}>
+          <Stack className={cx('py-2 px-4', MAIN_BG_COLOR, MAIN_TXT_COLOR)}>
             {category}
-          </div>
-          <div className='flex flex-col gap-[6px] p-2'>
+          </Stack>
+          <Stack
+            flexDirection={'row'}
+            className='flex flex-col gap-[6px] p-2'
+          >
             {blocks.map((block) => (
-              <div
+              <Stack
+                flexDirection={'row'}
                 key={block.getId()}
                 draggable
                 className={cx(
@@ -37,7 +42,7 @@ export default function CustomBlockManager({
                 onDragStart={(ev) => dragStart(block, ev.nativeEvent)}
                 onDragEnd={() => dragStop(false)}
               >
-                <div
+                <Stack
                   className='h-8 w-8 flex items-center justify-center flex-shrink-0 overflow-hidden rounded'
                   dangerouslySetInnerHTML={
                     block.getMedia()
@@ -48,16 +53,16 @@ export default function CustomBlockManager({
                         }
                   }
                 />
-                <div
+                <Stack
                   className={cx('text-sm ml-2 w-full truncate', MAIN_TXT_COLOR)}
                   title={block.getLabel()}
                 >
                   {block.getLabel()}
-                </div>
-              </div>
+                </Stack>
+              </Stack>
             ))}
-          </div>
-        </div>
+          </Stack>
+        </Box>
       ))}
       <style jsx>{`
         .gjs-custom-block-manager {
@@ -78,6 +83,6 @@ export default function CustomBlockManager({
           scrollbar-width: none;
         }
       `}</style>
-    </div>
+    </Box>
   );
 }
