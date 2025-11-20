@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import clsx from 'clsx';
 
 export interface OptionType {
-  value: string | number; // Изменено: теперь принимает и string и number
+  value: string;
   label: string;
   name?: string;
   onDoubleClick?: () => void;
@@ -14,14 +14,8 @@ export interface ExtendableType {
   onClick: () => void;
 }
 
-// Исправленный тип для responsive значений
-type ResponsiveValue =
-  | string
-  | number
-  | { xs?: string | number; sm?: string | number; md?: string | number };
-
 interface SelectProps {
-  maxWidth: ResponsiveValue;
+  maxWidth: string | { xs: string; sm: string; md: string };
   options: OptionType[];
   onChange?: (option: OptionType) => void;
   activeOption?: OptionType;
@@ -125,17 +119,10 @@ export const CustomSelect: React.FC<SelectProps> = ({
     }
   }, [open, onOpen, onClose]);
 
-  // Функция для преобразования responsive значений в строку
-  const getResponsiveValue = (value: ResponsiveValue): string | number => {
-    if (typeof value === 'string' || typeof value === 'number') {
-      return value;
-    }
-
-    // Для объекта с брейкпоинтами, возвращаем значение для md как fallback
-    return value.md || value.sm || value.xs || '100%';
+  const getMaxWidth = () => {
+    if (typeof maxWidth === 'string') return maxWidth;
+    return maxWidth.md; // По умолчанию используем md
   };
-
-  const getMaxWidth = () => getResponsiveValue(maxWidth);
 
   const truncatedLabel =
     activeOption?.label || activeOption?.name
@@ -231,7 +218,7 @@ export const CustomSelect: React.FC<SelectProps> = ({
                     'active-option flex px-4 sm:px-5 text-xs sm:text-sm text-white hover:bg-gray-800'
                   )}
                   type='button'
-                  key={`${option.value}-${option.label}`} // Исправлен ключ
+                  key={option.value + option.label}
                   onClick={() => onChangeSelectOption(option)}
                   onDoubleClick={option.onDoubleClick}
                 >

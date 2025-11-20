@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { BlocksResultProps } from '@grapesjs/react';
 import { MAIN_BG_COLOR, MAIN_TXT_COLOR, cx } from './common';
-import { Box, Stack } from '@mui/system';
+import { Box, Stack, useMediaQuery, useTheme } from '@mui/system';
 
 export type CustomBlockManagerProps = Pick<
   BlocksResultProps,
@@ -13,37 +13,52 @@ export default function CustomBlockManager({
   dragStart,
   dragStop
 }: CustomBlockManagerProps) {
+  const theme = useTheme();
+  const isSmallScreen = useMediaQuery(theme.breakpoints.down(1700));
+
   return (
     <Box
-      className={cx(
-        'gjs-custom-block-manager p-0 w-[auto]',
-        MAIN_BG_COLOR,
-        MAIN_TXT_COLOR
-      )}
-      style={{ height: 'calc(100% - 150px)', overflowY: 'auto' }}
+      className={cx('gjs-custom-block-manager p-0 w-[auto]', MAIN_TXT_COLOR)}
+      sx={{
+        height: '100%',
+        overflowY: 'auto',
+        padding: isSmallScreen ? '4px' : '0',
+        background: 'transparent',
+        scrollbarWidth: 'none',
+        '&::-webkit-scrollbar': {
+          display: 'none'
+        },
+        '-ms-overflow-style': 'none'
+      }}
     >
       {Array.from(mapCategoryBlocks).map(([category, blocks]) => (
         <Box key={category}>
-          <Stack className={cx('py-2 px-4', MAIN_BG_COLOR, MAIN_TXT_COLOR)}>
-            {category}
-          </Stack>
-          <Stack
-            flexDirection={'row'}
-            className='flex flex-col gap-[6px] p-2'
-          >
+          {!isSmallScreen && (
+            <Stack className={cx('py-2 px-4', MAIN_BG_COLOR, MAIN_TXT_COLOR)}>
+              {category}
+            </Stack>
+          )}
+          <Stack className={cx('flex-col gap-1 p-1')}>
             {blocks.map((block) => (
               <Stack
                 flexDirection={'row'}
                 key={block.getId()}
                 draggable
                 className={cx(
-                  'flex items-center rounded cursor-pointer px-5 transition-colors bg-[#10161C80] h-10 box-border'
+                  'flex items-center rounded cursor-pointer transition-colors bg-[#10161C80] box-border',
+                  isSmallScreen
+                    ? 'justify-center p-2 w-12 h-12 min-h-12'
+                    : 'px-5 h-10 w-full'
                 )}
                 onDragStart={(ev) => dragStart(block, ev.nativeEvent)}
                 onDragEnd={() => dragStop(false)}
+                title={isSmallScreen ? block.getLabel() : ''}
               >
                 <Stack
-                  className='h-8 w-8 flex items-center justify-center flex-shrink-0 overflow-hidden rounded'
+                  className={cx(
+                    'flex items-center justify-center flex-shrink-0 overflow-hidden rounded',
+                    isSmallScreen ? 'h-8 w-8' : 'h-8 w-8'
+                  )}
                   dangerouslySetInnerHTML={
                     block.getMedia()
                       ? { __html: block.getMedia()! }
@@ -53,12 +68,17 @@ export default function CustomBlockManager({
                         }
                   }
                 />
-                <Stack
-                  className={cx('text-sm ml-2 w-full truncate', MAIN_TXT_COLOR)}
-                  title={block.getLabel()}
-                >
-                  {block.getLabel()}
-                </Stack>
+                {!isSmallScreen && (
+                  <Stack
+                    className={cx(
+                      'text-sm ml-2 w-full truncate',
+                      MAIN_TXT_COLOR
+                    )}
+                    title={block.getLabel()}
+                  >
+                    {block.getLabel()}
+                  </Stack>
+                )}
               </Stack>
             ))}
           </Stack>
@@ -66,19 +86,17 @@ export default function CustomBlockManager({
       ))}
       <style jsx>{`
         .gjs-custom-block-manager {
-          max-height: calc(100vh - 180px); /* Adjust based on your layout */
+          max-height: calc(100vh - 180px);
           overflow-y: auto;
           margin-bottom: 100px;
           position: relative;
           contain: layout;
         }
 
-        /* Hide scrollbar for WebKit browsers */
         .gjs-custom-block-manager::-webkit-scrollbar {
           display: none;
         }
 
-        /* Hide scrollbar for Firefox */
         .gjs-custom-block-manager {
           scrollbar-width: none;
         }

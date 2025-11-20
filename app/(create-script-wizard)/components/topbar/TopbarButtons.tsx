@@ -104,7 +104,7 @@ export default function TopbarButtons({ className }: TopbarButtonsProps) {
               }
               ${Commands.isActive(id) ? stylesConfig.button.active : ''}
             `}
-            onClick={() => handleCommandClick(id, options)}
+            onClick={(e) => handleCommandClick(id, options)}
             disabled={disabled?.(UndoManager)}
             title={id}
           >
@@ -118,7 +118,7 @@ export default function TopbarButtons({ className }: TopbarButtonsProps) {
         activeOption={zoomConfig.options.find(
           (opt) => opt.value === currentZoom
         )}
-        onChange={(e) => handleZoomChange}
+        onChange={(e) => handleZoomChange(e)}
         size='md'
         color='secondary'
         mainStyles={{
