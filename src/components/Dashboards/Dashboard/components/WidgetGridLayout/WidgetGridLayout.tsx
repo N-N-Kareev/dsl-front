@@ -24,8 +24,6 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
     setLocalWidgets(widgets.map((w) => ({ ...w })));
   }, [widgets]);
 
-  console.log("localWidgets", localWidgets);
-
   const isColliding = (a: DashboardWidget, b: DashboardWidget) => {
     return !(
       a.x + a.w <= b.x ||
