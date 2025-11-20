@@ -136,6 +136,7 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
 
       const children = element.get('components');
       if (children && children.length > 0) {
+        //@ts-ignore
         for (const child of children) {
           await createComponentsRecursively(child, editor);
         }
@@ -171,7 +172,6 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
         componentUpdateType: null as any
       };
 
-      // Удаляем старые обработчики если они есть
       if (eventHandlers.componentAdd) {
         editor.off('component:add', eventHandlers.componentAdd);
       }
@@ -185,7 +185,6 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
         editor.off('component:update:type', eventHandlers.componentUpdateType);
       }
 
-      // Создаем новые обработчики
       eventHandlers.componentAdd = (component: Component) => {
         handleComponentCreation(component, editor);
       };
@@ -201,13 +200,10 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
         }
       };
 
-      eventHandlers.componentUpdateType = async (
-        component: Component,
-        previousType: string
-      ) => {
+      eventHandlers.componentUpdateType = async (component: Component) => {
         const newType = component.get('type');
-
-        if (newType && specialTypes.includes(newType)) {
+        //@ts-ignore
+        if (specialTypes.includes(newType)) {
           setTimeout(async () => {
             await createComponentsRecursively(component, editor);
           }, 100);

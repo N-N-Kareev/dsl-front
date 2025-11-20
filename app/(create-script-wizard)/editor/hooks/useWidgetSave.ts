@@ -111,23 +111,20 @@ export const useWidgetSave = (props: UseWidgetSaveProps) => {
 
       const successMessage = `Widget template успешно создан и опубликован!`;
 
-      // Безопасное использование window.editor
-      if (window.editor) {
-        window.editor.Modal.open({
-          title: 'Успех',
-          content: successMessage
-        });
-      }
+      const editor = (window as any).editor;
+
+      editor.Modal.open({
+        title: 'Успех',
+        content: successMessage
+      });
 
       router.push(sanitizePath(`/widgets?departmentId=${departmentId}`));
     } catch (error: any) {
-      // Безопасное использование window.editor
-      if (window.editor) {
-        window.editor.Modal.open({
-          title: 'Ошибка',
-          content: `Ошибка при создании widget template: ${error.message}`
-        });
-      }
+      const editor = (window as any).editor;
+      editor.Modal.open({
+        title: 'Ошибка',
+        content: `Ошибка при создании widget template: ${error.message}`
+      });
     } finally {
       setIsSaving(false);
     }
