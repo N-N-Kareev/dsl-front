@@ -25,49 +25,12 @@ import {
   MenuItem,
   Typography,
   Switch,
-  FormControl,
-  InputLabel
+  FormControl
 } from '@mui/material';
+import { ChartLayer, CustomTraitManagerProps, RoadMapMilestone } from './types';
+import { AccordionIcon } from './icons/AccordionIcon';
 
-interface CustomTraitManagerProps {
-  traits: Trait[];
-}
-
-type ChartLayer = {
-  id: string;
-  name: string;
-  color: string;
-  points: { label: string; value: number; color: string }[];
-};
-
-type RoadMapMilestone = {
-  id: string;
-  title: string;
-  date: string;
-  description: string;
-  status: string;
-};
-
-type RoadMapData = RoadMapMilestone[];
-
-const accordionIcon = (
-  <svg
-    width='12'
-    height='7'
-    viewBox='0 0 12 7'
-    fill='none'
-    xmlns='http://www.w3.org/2000/svg'
-    style={{ transition: 'transform 0.3s ease' }}
-  >
-    <path
-      d='M1 1L6 6L11 1'
-      stroke='#4170FF'
-      strokeWidth='2'
-      strokeLinecap='round'
-      strokeLinejoin='round'
-    />
-  </svg>
-);
+// type RoadMapData = RoadMapMilestone[];
 
 export default function CustomTraitManager({
   traits
@@ -705,7 +668,7 @@ export default function CustomTraitManager({
               }}
             >
               <AccordionSummary
-                expandIcon={accordionIcon}
+                expandIcon={AccordionIcon}
                 sx={{
                   color: 'rgba(65, 112, 255, 1)',
                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
@@ -1136,7 +1099,7 @@ export default function CustomTraitManager({
                             }}
                           >
                             <Accordion defaultExpanded>
-                              <AccordionSummary expandIcon={accordionIcon}>
+                              <AccordionSummary expandIcon={AccordionIcon}>
                                 <span
                                   className={cx(
                                     'text-sm font-semibold',
@@ -1397,7 +1360,7 @@ export default function CustomTraitManager({
 
                             {/* Data Accordion */}
                             <Accordion defaultExpanded>
-                              <AccordionSummary expandIcon={accordionIcon}>
+                              <AccordionSummary expandIcon={AccordionIcon}>
                                 <span
                                   className={cx(
                                     'text-sm font-semibold',
@@ -1858,7 +1821,7 @@ export default function CustomTraitManager({
                             </Accordion>
                             {/* Points Accordion (Placeholder) */}
                             <Accordion>
-                              <AccordionSummary expandIcon={accordionIcon}>
+                              <AccordionSummary expandIcon={AccordionIcon}>
                                 <span
                                   className={cx(
                                     'text-sm font-semibold',
@@ -3763,7 +3726,7 @@ export default function CustomTraitManager({
               }}
             >
               <AccordionSummary
-                expandIcon={accordionIcon}
+                expandIcon={AccordionIcon}
                 sx={{
                   color: 'rgba(65, 112, 255, 1)',
                   backgroundColor: 'rgba(16, 22, 28, 0.5)',
@@ -3918,7 +3881,7 @@ export default function CustomTraitManager({
               }}
             >
               <AccordionSummary
-                expandIcon={accordionIcon}
+                expandIcon={AccordionIcon}
                 sx={{
                   color: 'rgba(65, 112, 255, 1)',
                   backgroundColor: 'rgba(16, 22, 28, 0.5)',

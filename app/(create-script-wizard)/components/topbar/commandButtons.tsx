@@ -6,15 +6,7 @@ import { JsCodeIcon } from '../icons/JsCode';
 import { PreviewIcon } from '../icons/Preview';
 import { RedoIcon } from '../icons/Redo';
 import { UndoIcon } from '../icons/Undo';
-
-export interface CommandButtonConfig {
-  id: string;
-  iconPath?: string;
-  iconComponent?: React.ReactNode;
-  options?: Record<string, any>;
-  disabled?: (undoManager: any) => boolean;
-  customHandler?: boolean;
-}
+import { CommandButtonConfig } from '../types';
 
 export const COMMAND_BUTTONS: CommandButtonConfig[] = [
   {

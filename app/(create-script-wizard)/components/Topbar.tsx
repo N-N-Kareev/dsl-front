@@ -1,27 +1,15 @@
 import * as React from 'react';
 import { DevicesProvider, PagesProvider, WithEditor } from '@grapesjs/react';
-import { CustomSelect } from './Select';
 import Button from '@mui/material/Button';
-import { cx } from './common';
-import TopbarButtons from './topbar/TopbarButtons';
-import CustomPageManager from './CustomPageManager';
 import { Typography, Tooltip } from '@mui/material';
 import { Stack } from '@mui/system';
 
-interface TopbarProps extends React.HTMLAttributes<HTMLDivElement> {
-  onCreateWidgetTemplate?: () => void;
-  onOpenTitleModal?: () => void;
-  departmentId?: string;
-  isSaving?: boolean;
-  widgetName?: string;
-  widgetDescription?: string;
-}
-
-// Хелпер для обрезки текста
-const truncateText = (text: string, maxLength: number): string => {
-  if (!text) return '';
-  return text.length > maxLength ? `${text.slice(0, maxLength)}...` : text;
-};
+import { TopbarProps } from './types';
+import { truncateText } from './helpers';
+import { cx } from './common';
+import TopbarButtons from './topbar/TopbarButtons';
+import CustomPageManager from './CustomPageManager';
+import { CustomSelect } from './Select';
 
 export default function Topbar({
   children,
@@ -186,32 +174,6 @@ export default function Topbar({
           >
             {isSaving ? 'Saving...' : 'Save'}
           </Button>
-          {/* <Button
-            variant='contained'
-            sx={{
-              width: { xs: '36px', sm: '40px', md: '44px' },
-              height: { xs: '36px', sm: '40px', md: '44px' },
-              minWidth: { xs: '36px', sm: '40px', md: '44px' },
-              background: '#4441CC',
-              '&:hover': {
-                backgroundColor: 'rgba(65, 112, 255, 0.8)',
-                border: 'none'
-              }
-            }}
-          >
-            <svg
-              width='14'
-              height='4'
-              viewBox='0 0 14 4'
-              fill='none'
-              xmlns='http://www.w3.org/2000/svg'
-            >
-              <path
-                d='M3.45817 2.0013C3.45817 2.80672 2.80525 3.45963 1.99984 3.45963C1.19442 3.45963 0.541504 2.80672 0.541504 2.0013C0.541504 1.19589 1.19442 0.542969 1.99984 0.542969C2.80525 0.542969 3.45817 1.19589 3.45817 2.0013ZM8.45817 2.0013C8.45817 2.80672 7.80525 3.45963 6.99984 3.45963C6.19442 3.45963 5.5415 2.80672 5.5415 2.0013C5.5415 1.19589 6.19442 0.542969 6.99984 0.542969C7.80525 0.542969 8.45817 1.19589 8.45817 2.0013ZM11.9998 3.45963C12.8053 3.45963 13.4582 2.80672 13.4582 2.0013C13.4582 1.19589 12.8053 0.542969 11.9998 0.542969C11.1944 0.542969 10.5415 1.19589 10.5415 2.0013C10.5415 2.80672 11.1944 3.45963 11.9998 3.45963Z'
-                fill='white'
-              />
-            </svg>
-          </Button> */}
         </div>
       </div>
 

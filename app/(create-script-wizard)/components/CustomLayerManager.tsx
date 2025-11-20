@@ -2,22 +2,14 @@ import * as React from 'react';
 import { LayersResultProps, useEditor } from '@grapesjs/react';
 import type { Component, Editor } from 'grapesjs';
 import { useRef, useState, useEffect } from 'react';
-import { cx } from './common';
-import LayerItem from './LayerItem';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 import SearchIcon from '@mui/icons-material/Search';
 import Box from '@mui/material/Box';
 
-type DragRect = {
-  y: number;
-  h: number;
-  pointerInside: boolean;
-};
-
-// const wrapGridStyle = {
-//   touchAction: 'auto'
-// };
+import { DragRect } from './types';
+import { cx } from './common';
+import LayerItem from './LayerItem';
 
 const LAYER_PAD = 5;
 
@@ -92,12 +84,12 @@ export default function CustomLayerManager({
   const onDragStart = (ev: React.PointerEvent) => {
     ev.stopPropagation();
     const { cmp } = getDragTarget(ev);
-    if (!cmp || cmp === root) return; // Игнорируем клик на корневой слой
+    if (!cmp || cmp === root) return;
     setPointerDown(true);
   };
 
   const onDragMove = (ev: React.PointerEvent) => {
-    ev.stopPropagation(); // Останавливаем всплытие события
+    ev.stopPropagation();
     if (!pointerDown) return;
     const { cmp, el: elLayer } = getDragTarget(ev);
     if (!elLayer || !cmp) return;

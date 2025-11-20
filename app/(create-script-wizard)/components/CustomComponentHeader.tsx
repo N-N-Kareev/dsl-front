@@ -118,10 +118,7 @@ export default function CustomComponentHeader({
         zIndex: 10
       }}
     >
-      <Stack
-        // className='h-8 w-8 flex items-center justify-center flex-shrink-0 overflow-hidden rounded'
-        dangerouslySetInnerHTML={{ __html: blockMedia }}
-      />
+      <Stack dangerouslySetInnerHTML={{ __html: blockMedia }} />
       <span className='truncate'>
         <Tooltip
           title={blockLabel}

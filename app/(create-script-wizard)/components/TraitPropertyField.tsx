@@ -6,13 +6,10 @@ import FormControl from '@mui/material/FormControl';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import { Box } from '@mui/material';
-import type { Trait } from 'grapesjs';
+
 import { ROUND_BORDER_COLOR, cx } from './common';
 import { CustomSelect } from './Select';
-
-interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
-  trait: Trait;
-}
+import { StylePropertyFieldProps } from './types';
 
 export default function TraitPropertyField({
   trait,

@@ -4,11 +4,7 @@ import { Input } from '@mui/material';
 import { Box } from '@mui/system';
 import React from 'react';
 
-interface ColorElementProps {
-  mini?: boolean;
-  value: string;
-  onChange: (value: string) => void;
-}
+import { ColorElementProps } from './types';
 
 const ColorElement: React.FC<ColorElementProps> = ({
   value,

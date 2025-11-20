@@ -2,18 +2,10 @@ import * as React from 'react';
 import { useEditor } from '@grapesjs/react';
 import type { Component } from 'grapesjs';
 import { MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { cx } from './common';
 import TextField from '@mui/material/TextField';
 
-export declare interface LayerItemProps
-  extends React.HTMLProps<HTMLDivElement> {
-  component: Component;
-  level: number;
-  draggingCmp?: Component;
-  dragParent?: Component;
-}
-
-const itemStyle = { maxWidth: `100%` };
+import { cx } from './common';
+import { LayerItemProps } from './types';
 
 export default function LayerItem({
   component,
@@ -92,7 +84,7 @@ export default function LayerItem({
 
   const handleDoubleClick = (ev: MouseEvent) => {
     ev.stopPropagation();
-    if (draggingCmp) return; // Блокируем редактирование во время перетаскивания
+    if (draggingCmp) return;
     setIsEditing(true);
     setTimeout(() => inputRef.current?.focus(), 0);
   };
@@ -229,7 +221,7 @@ export default function LayerItem({
           </div>
           <div
             className='truncate flex-grow'
-            style={itemStyle}
+            style={{ maxWidth: '100%' }}
             onDoubleClick={handleDoubleClick}
           >
             {isEditing ? (

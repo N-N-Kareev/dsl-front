@@ -1,11 +1,10 @@
-import { useTopbarButtons } from './hooks/useTopbarButtons';
-import { CustomSelect } from './../Select';
 import { Button } from '@mui/material';
 import { Box } from '@mui/system';
 
-interface TopbarButtonsProps {
-  className?: string;
-}
+import { TopbarButtonsProps } from '../types';
+import { useTopbarButtons } from './hooks/useTopbarButtons';
+import { CustomSelect } from './../Select';
+import { topBarButtonsStyles } from '../componentsConfig';
 
 export default function TopbarButtons({ className }: TopbarButtonsProps) {
   const {
@@ -29,47 +28,7 @@ export default function TopbarButtons({ className }: TopbarButtonsProps) {
 
   return (
     <Box className={`flex gap-[4px] items-center ${className || ''}`}>
-      <style>
-        {`
-          .topbar-button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 44px;
-            height: 44px;
-            border-radius: 4px;
-            background-color: rgba(255, 255, 255, 0.1);
-            border: none;
-            transition: background-color 0.2s;
-            cursor: pointer;
-            color: white;
-          }
-          .topbar-button:hover {
-            background-color: rgba(255, 255, 255, 0.2);
-          }
-          .topbar-button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-          }
-          .topbar-button.active {
-            color: rgb(125, 211, 252);
-          }
-          .topbar-button.frame {
-            background-color: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
-          }
-          .topbar-button.frame-active {
-            background-color: rgba(42, 43, 107, 1);
-            border: 1px solid #4170FF !important;
-          }
-          .topbar-button.fullscreen-active {
-            background-color: rgba(42, 43, 107, 1);
-          }
-          .topbar-button.preview-active {
-            background-color: rgba(125, 211, 252, 0.2);
-          }
-        `}
-      </style>
+      <style>{topBarButtonsStyles}</style>
 
       <input
         type='number'

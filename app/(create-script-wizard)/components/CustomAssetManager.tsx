@@ -7,11 +7,7 @@ import { BTN_CLS } from './common';
 import { Box, Stack } from '@mui/system';
 import Image from 'next/image';
 import { Button } from '@mui/material';
-
-export type CustomAssetManagerProps = Pick<
-  AssetsResultProps,
-  'assets' | 'close' | 'select'
->;
+import { CustomAssetManagerProps } from './types';
 
 export default function CustomAssetManager({
   assets,

@@ -2,11 +2,7 @@ import * as React from 'react';
 import { BlocksResultProps } from '@grapesjs/react';
 import { MAIN_BG_COLOR, MAIN_TXT_COLOR, cx } from './common';
 import { Box, Stack, useMediaQuery, useTheme } from '@mui/system';
-
-export type CustomBlockManagerProps = Pick<
-  BlocksResultProps,
-  'mapCategoryBlocks' | 'dragStart' | 'dragStop'
->;
+import { CustomBlockManagerProps } from './types';
 
 export default function CustomBlockManager({
   mapCategoryBlocks,
