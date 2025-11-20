@@ -144,7 +144,7 @@ export const CreateFlowchartBlockView = ({
           mode="CENTER"
           type="CONFIGURATION"
           isOpen={showConfigSidebar}
-          targetSection="BLOCK"
+          targetSection="CONFIGURATION"
         />
         {showSettingSidebar && blockData && (
           <div

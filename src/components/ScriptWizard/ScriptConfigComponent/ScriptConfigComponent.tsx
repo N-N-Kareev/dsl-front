@@ -50,18 +50,24 @@ export const ConfigurationSectionsComponent: React.FC<
 
   useEffect(() => {
     if (!sections) return;
-    const initialUI: Record<string, SectionUIState> = {};
-    sections.forEach((section) => {
-      initialUI[section.draftId] = {
-        isExpanded: true,
-        activeTabIndex: 0,
-        editingHeader: false,
-        editingTabIndex: null,
-        editingTabValue: "",
-      };
-    });
 
-    setSectionUIStates(initialUI);
+    setSectionUIStates((prev) => {
+      const updated = { ...prev };
+
+      sections.forEach((section) => {
+        if (!updated[section.draftId]) {
+          updated[section.draftId] = {
+            isExpanded: true,
+            activeTabIndex: 0,
+            editingHeader: false,
+            editingTabIndex: null,
+            editingTabValue: "",
+          };
+        }
+      });
+
+      return updated;
+    });
   }, [sections]);
 
   const updateUI = (id: string, updates: Partial<SectionUIState>) => {
@@ -71,13 +77,41 @@ export const ConfigurationSectionsComponent: React.FC<
     }));
   };
 
+  const getNumeric = (val: any) =>
+    typeof val === "number" && !isNaN(val) ? val : 0;
+
+  const getNextIndexForSections = (sections?: BlockSection[] | null) => {
+    if (!sections || sections.length === 0) return 1;
+    const max = Math.max(
+      ...sections.map((s) =>
+        getNumeric((s as any).index ?? (s as any).order ?? (s as any).position),
+      ),
+    );
+    return max + 1;
+  };
+
+  const getNextIndexForTabs = (
+    sections: BlockSection[] | null | undefined,
+    sectionId: string,
+  ) => {
+    const section = sections?.find((s) => s.draftId === sectionId);
+    if (!section || !section.tabs || section.tabs.length === 0) return 1;
+    const max = Math.max(
+      ...section.tabs.map((t) =>
+        getNumeric((t as any).index ?? (t as any).order ?? (t as any).position),
+      ),
+    );
+    return max + 1;
+  };
+
   const addSection = () => {
     if (!scriptBlockDraftId) return;
+    const nextIndex = getNextIndexForSections(sections);
     store.dispatch(
       createSectionDraftAction(
         scriptBlockDraftId,
         targetSection,
-        sections?.length ? sections.length + 1 : 1,
+        nextIndex,
         "",
         2,
         2,
@@ -85,17 +119,44 @@ export const ConfigurationSectionsComponent: React.FC<
     );
   };
 
+  const addTab = (sectionId: string) => {
+    if (!scriptBlockDraftId) return;
+    const nextTabIndex = getNextIndexForTabs(sections, sectionId);
+    store.dispatch(
+      createTabDraftAction(
+        scriptBlockDraftId,
+        sectionId,
+        "New Tab",
+        nextTabIndex,
+      ),
+    );
+  };
+
+  // const addSection = () => {
+  //   if (!scriptBlockDraftId) return;
+  //   store.dispatch(
+  //     createSectionDraftAction(
+  //       scriptBlockDraftId,
+  //       targetSection,
+  //       sections?.length ? sections.length + 1 : 1,
+  //       "",
+  //       2,
+  //       2,
+  //     ),
+  //   );
+  // };
+
   const deleteSection = (sectionId: string) => {
     if (!scriptBlockDraftId) return;
     store.dispatch(deleteSectionDraftAction(scriptBlockDraftId, sectionId));
   };
 
-  const addTab = (sectionId: string) => {
-    if (!scriptBlockDraftId) return;
-    store.dispatch(
-      createTabDraftAction(scriptBlockDraftId, sectionId, "New Tab", 1),
-    );
-  };
+  // const addTab = (sectionId: string) => {
+  //   if (!scriptBlockDraftId) return;
+  //   store.dispatch(
+  //     createTabDraftAction(scriptBlockDraftId, sectionId, "New Tab", 1),
+  //   );
+  // };
 
   const deleteTab = (tabId: string) => {
     if (!scriptBlockDraftId) return;
@@ -109,10 +170,21 @@ export const ConfigurationSectionsComponent: React.FC<
     );
   };
 
-  const renameSection = (sectionId: string, newName: string) => {
+  const renameSection = (
+    sectionId: string,
+    newName: string,
+    index?: number,
+  ) => {
     if (!scriptBlockDraftId) return;
     store.dispatch(
-      updateSectionDraftAction(scriptBlockDraftId, sectionId, 2, newName, 2, 2),
+      updateSectionDraftAction(
+        scriptBlockDraftId,
+        sectionId,
+        index || 2,
+        newName,
+        2,
+        2,
+      ),
     );
   };
 
