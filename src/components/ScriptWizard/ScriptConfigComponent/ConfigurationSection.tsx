@@ -16,10 +16,10 @@ interface Props {
   ui: SectionUIState;
   scriptBlockDraftId: string;
   updateUI: (id: string, updates: Partial<SectionUIState>) => void;
-  renameSection: (sectionId: string, newName: string) => void;
+  renameSection: (sectionId: string, newName: string, index?: number) => void;
   renameTab: (tabId: string, tabIndex: number, newName: string) => void;
   deleteSection: (sectionId: string) => void;
-  deleteTab: (sectionId: string, tabId: string) => void;
+  deleteTab: (tabId: string) => void;
   addTab: (sectionId: string) => void;
   targetSection: "CONFIGURATION" | "BLOCK";
 }
@@ -66,12 +66,16 @@ export const ConfigurationSection: React.FC<Props> = ({
               })
             }
             onBlur={() => {
-              renameSection(section.draftId, ui.editingTabValue);
+              renameSection(section.draftId, ui.editingTabValue, section.index);
               updateUI(section.draftId, { editingHeader: false });
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
-                renameSection(section.draftId, ui.editingTabValue);
+                renameSection(
+                  section.draftId,
+                  ui.editingTabValue,
+                  section.index,
+                );
                 updateUI(section.draftId, { editingHeader: false });
               }
             }}
@@ -159,7 +163,8 @@ export const ConfigurationSection: React.FC<Props> = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      deleteTab(section.draftId, tab.draftId);
+                      console.log("Deleting tab 0 :", tab.draftId);
+                      deleteTab(tab.draftId);
                     }}
                   >
                     <CloseIcon fontSize="small" />
