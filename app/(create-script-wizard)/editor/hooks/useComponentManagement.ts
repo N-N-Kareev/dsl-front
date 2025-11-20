@@ -207,20 +207,18 @@ export const useComponentManagement = (props: UseComponentManagementProps) => {
       ) => {
         const newType = component.get('type');
 
-        if (specialTypes.includes(newType)) {
+        if (newType && specialTypes.includes(newType)) {
           setTimeout(async () => {
             await createComponentsRecursively(component, editor);
           }, 100);
         }
       };
 
-      // Подписываемся на события
       editor.on('component:add', eventHandlers.componentAdd);
       editor.on('component:clone', eventHandlers.componentClone);
       editor.on('block:drag:stop', eventHandlers.blockDragStop);
       editor.on('component:update:type', eventHandlers.componentUpdateType);
 
-      // Дополнительный обработчик для вложенных компонентов
       editor.on('component:add', (parentComponent: Component) => {
         setTimeout(async () => {
           await createComponentsRecursively(parentComponent, editor);

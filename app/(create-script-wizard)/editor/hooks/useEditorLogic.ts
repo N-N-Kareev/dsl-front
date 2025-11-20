@@ -58,8 +58,7 @@ export const useEditorLogic = (props: UseEditorLogicProps) => {
         sm.addSector(s.id, {
           name: s.name,
           open: s.open ?? false,
-          properties: s.properties,
-          custom: true
+          properties: s.properties
         });
       });
 

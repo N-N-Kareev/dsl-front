@@ -3,7 +3,7 @@ import { DevicesProvider, PagesProvider, WithEditor } from '@grapesjs/react';
 import { CustomSelect } from './Select';
 import Button from '@mui/material/Button';
 import { cx } from './common';
-import TopbarButtons from './TopbarButtons';
+import TopbarButtons from './topbar/TopbarButtons';
 import CustomPageManager from './CustomPageManager';
 import { Typography, Tooltip } from '@mui/material';
 import { Stack } from '@mui/system';
