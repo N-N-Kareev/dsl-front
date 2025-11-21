@@ -38,7 +38,7 @@ export default function LayerItem({
       if (Layers.getLayerData(cmp).selected) {
         return currentLevel;
       }
-      for (const child of cmp.get('components')) {
+      for (const child of cmp.get('component')) {
         const result = findSelected(child, currentLevel + 1);
         if (result !== null) {
           return result;

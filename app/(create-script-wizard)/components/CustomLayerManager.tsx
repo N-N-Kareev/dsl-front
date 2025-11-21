@@ -59,7 +59,7 @@ export default function CustomLayerManager({
       }
 
       const components = component.components?.() || [];
-      components.forEach((child) => {
+      components.forEach((child: Component) => {
         collectMatchingComponents(child, query, results);
       });
     } catch (error) {

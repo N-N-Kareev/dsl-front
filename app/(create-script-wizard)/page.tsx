@@ -25,7 +25,6 @@ export default function EditorLayout() {
   const [filter, setFilter] = useState<string>('ALL');
   const [departmentId, setDepartmentId] = useState<string>('');
   const [action, setAction] = useState<string>('ALL');
-  const [employee, setEmployee] = useState<string>('ALL');
   const [employeeId, setEmployeeId] = useState<string>('ALL');
   const [fromDate, setFromDate] = useState<string>('');
   const [toDate, setToDate] = useState<string>('');

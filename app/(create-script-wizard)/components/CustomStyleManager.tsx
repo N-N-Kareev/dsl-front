@@ -3,8 +3,9 @@ import { StylesResultProps } from '@grapesjs/react';
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
-import StylePropertyField from './StylePropertyField';
 import { Box } from '@mui/material';
+
+import StylePropertyField from './StylePropertyField';
 import { AccordionIcon } from './icons/AccordionIcon';
 
 export default function CustomStyleManager({
@@ -13,15 +14,12 @@ export default function CustomStyleManager({
   return (
     <Box
       className='gjs-custom-style-manager text-left'
-      style={{
+      sx={{
         height: 'auto',
         overflowY: 'auto',
         display: 'flex',
         flexDirection: 'column',
-        scrollbarWidth: 'none',
-        background: 'rgba(16, 22, 28, 0.5)'
-      }}
-      sx={{
+        background: 'rgba(16, 22, 28, 0.5)',
         scrollbarWidth: 'none',
         '&::-webkit-scrollbar': {
           display: 'none'

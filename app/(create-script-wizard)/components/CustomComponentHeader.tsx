@@ -61,17 +61,27 @@ export default function CustomComponentHeader({
       attributes: selectedComponent.getAttributes(),
       components: selectedComponent
         .components()
-        .map((c) => c.get('type') || c.get('tagName'))
+        .map(
+          (c: { get: (arg0: string) => any }) =>
+            c.get('type') || c.get('tagName')
+        )
     });
 
     console.log(
       'Available Blocks:',
-      blocks.map((b) => ({
-        id: b.getId(),
-        label: b.getLabel(),
-        media: b.getMedia(),
-        icon: b.get('icon')
-      }))
+      blocks.map(
+        (b: {
+          getId: () => any;
+          getLabel: () => any;
+          getMedia: () => any;
+          get: (arg0: string) => any;
+        }) => ({
+          id: b.getId(),
+          label: b.getLabel(),
+          media: b.getMedia(),
+          icon: b.get('icon')
+        })
+      )
     );
 
     const possibleBlockIds = [
@@ -85,14 +95,15 @@ export default function CustomComponentHeader({
 
     let matchedBlock = null;
     for (const id of possibleBlockIds) {
-      matchedBlock = blocks.find((block) => block.getId() === id);
+      matchedBlock = blocks.find(
+        (block: { getId: () => any }) => block.getId() === id
+      );
       if (matchedBlock) break;
     }
 
     if (matchedBlock) {
       blockLabel = matchedBlock.getLabel() || 'Unnamed Block';
-      blockMedia =
-        matchedBlock.getMedia() || matchedBlock.get('icon') || blockMedia;
+      blockMedia = matchedBlock.getMedia() || blockMedia;
       console.log('Matched Block:', {
         id: matchedBlock.getId(),
         label: blockLabel,
