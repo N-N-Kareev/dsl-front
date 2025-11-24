@@ -1,6 +1,7 @@
 import { updateScriptInstanceElementValueRequest } from "@/src/requests/Script/updateScriptInstanceElementValueRequest";
 import { AppDispatch } from "@/src/store/store";
 import { getScriptInstanceDraftAction } from "./getScriptInstanceDraftAction";
+import { getScriptInstanceBlockDraftAction } from "./getScriptInstanceBlockDraftAction";
 
 export const updateScriptInstanceElementValueAction =
   (scriptId: string, instanceDraftId: string, elementId: string, value: any) =>
@@ -14,5 +15,6 @@ export const updateScriptInstanceElementValueAction =
 
     if (updated) {
       dispatch(getScriptInstanceDraftAction(scriptId, instanceDraftId));
+      dispatch(getScriptInstanceBlockDraftAction(scriptId, instanceDraftId));
     }
   };

@@ -33,7 +33,12 @@ export const updateScriptInstanceElementValueRequest = async (
       return null;
     }
 
-    return data;
+    if (response.ok) {
+      store.dispatch(
+        openSnackBarAction(SnackType.success, "Successfully updated!", true),
+      );
+      return data;
+    }
   } catch (error: any) {
     store.dispatch(openSnackBarAction(SnackType.error, error.message, true));
     return null;

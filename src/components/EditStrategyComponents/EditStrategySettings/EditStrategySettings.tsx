@@ -33,8 +33,8 @@ const EditStrategySettings = ({
   const scriptBlockDraft = useSelector(
     (state: State) => state.scriptBlockDraft,
   );
-  const instanceBlock = useSelector(
-    (state: State) => state.scriptInstanceBlock,
+  const instanceBlockDraft = useSelector(
+    (state: State) => state.scriptInstanceBlockDraft,
   );
 
   const [activeButton, setActiveButton] = useState(() => {
@@ -56,6 +56,7 @@ const EditStrategySettings = ({
     const createInstanceDraft = async () => {
       if (!scriptBlockDraft) return;
       try {
+        console.log("1) create instance draft for scriptId:");
         store.dispatch(createScriptInstanceDraftAction(scriptId, null));
       } catch (err) {
         console.error("Failed to create instance draft:", err);
@@ -86,7 +87,7 @@ const EditStrategySettings = ({
       if (activeButton === "Script Wizard")
         return (
           <EditStrategyScriptWizard
-            configurationSections={instanceBlock?.configurationSections}
+            configurationSections={instanceBlockDraft?.configurationSections}
           />
         );
       if (activeButton === "Columns")
