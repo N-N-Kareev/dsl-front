@@ -12613,12 +12613,12 @@ model.on('change:selectImage', () => {
           attributes: {
             type: 'password',
             class: 'password-input',
+            id: 'password-input',
             placeholder: 'Enter password'
           },
           draggable: false
         },
         {
-          type: 'password-toggle-icon',
           tagName: 'button',
           attributes: {
             type: 'button',
@@ -12649,12 +12649,12 @@ model.on('change:selectImage', () => {
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M11.9983 10V14M10.2659 11L13.73 13M13.7297 11L10.2656 13" stroke="white" stroke-linecap="round"/>
-<path d="M6.73265 10V14M5.00023 11L8.46433 13M8.4641 11L5 13" stroke="white" stroke-linecap="round"/>
-<path d="M17.2679 10V14M15.5354 11L18.9995 13M18.9993 11L15.5352 13" stroke="white" stroke-linecap="round"/>
-<path d="M22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C21.4816 5.82475 21.7706 6.69989 21.8985 8" stroke="white" stroke-linecap="round"/>
-</svg>
-`,
+  <path d="M11.9983 10V14M10.2659 11L13.73 13M13.7297 11L10.2656 13" stroke="white" stroke-linecap="round"/>
+  <path d="M6.73265 10V14M5.00023 11L8.46433 13M8.4641 11L5 13" stroke="white" stroke-linecap="round"/>
+  <path d="M17.2679 10V14M15.5354 11L18.9995 13M18.9993 11L15.5352 13" stroke="white" stroke-linecap="round"/>
+  <path d="M22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C21.4816 5.82475 21.7706 6.69989 21.8985 8" stroke="white" stroke-linecap="round"/>
+  </svg>
+  `,
     traits: [
       {
         id: 'placeholder',
@@ -12679,7 +12679,7 @@ model.on('change:selectImage', () => {
         type: 'select-icon',
         changeProp: true,
         value:
-          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA5Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA5Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA9Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA9Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
       },
       {
         id: 'footerText',
@@ -12687,237 +12687,186 @@ model.on('change:selectImage', () => {
         label: 'Footer Text',
         type: 'text',
         changeProp: true,
-        value: 'Forget Password?'
+        value: 'Forget Password ?'
       }
     ],
     styles: `
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
 
-    .password-input-container {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 365px;
-      height: auto;
-      min-height: unset;
-      overflow: visible;
-      background: none !important;
-    }
-    .password-input {
-      width: 100%;
-      height: 48px;
-      padding: 0 44px 0 16px;
-      border: var(--border-width, 0px) solid var(--border-color, transparent);
-      border-radius: 6px;
-      font-size: var(--font-size, 16px);
-      color: var(--color, #FFFFFF);
-      background-color: var(--background-color, #FFFFFF1A);
-      font-family: 'Montserrat', sans-serif;
-      box-sizing: border-box;
-    }
-    .password-input:focus {
-      outline: none;
-      border-color: #3182ce;
-      box-shadow: 0 0 0 2px #FFFFFF1A;
-    }
-    .password-toggle {
-      position: absolute;
-      right: 10px;
-      top: 24px;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 0;
-    }
-    .password-toggle-icon {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
-    }
-    .password-toggle:hover {
-      opacity: 0.8;
-    }
-    .password-footer-link {
-      margin-top: 10px;
-      color: #4170FF;
-      font-size: 14px;
-      font-family: 'Montserrat', sans-serif;
-      text-decoration: none;
-    }
-    .password-footer-link:hover {
-      text-decoration: underline;
-    }
-  `,
+      .password-input-container {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 365px;
+        height: auto;
+        min-height: unset;
+        overflow: visible;
+        background: none !important;
+      }
+      .password-input {
+        width: 100%;
+        height: 48px;
+        padding: 0 44px 0 16px;
+        border: var(--border-width, 0px) solid var(--border-color, transparent);
+        border-radius: 6px;
+        font-size: var(--font-size, 16px);
+        color: var(--color, #FFFFFF);
+        background-color: var(--background-color, #FFFFFF1A);
+        font-family: 'Montserrat', sans-serif;
+        box-sizing: border-box;
+      }
+      .password-input:focus {
+        outline: none;
+        border-color: #3182ce;
+        box-shadow: 0 0 0 2px #FFFFFF1A;
+      }
+      .password-toggle {
+        position: absolute;
+        right: 10px;
+        top: 24px;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+      }
+      .password-toggle-icon {
+        width: 20px;
+        height: 20px;
+        object-fit: contain;
+      }
+      .password-toggle:hover {
+        opacity: 0.8;
+      }
+      .password-footer-link {
+        margin-top: 10px;
+        color: #4170FF;
+        font-size: 14px;
+        font-family: 'Montserrat', sans-serif;
+        text-decoration: none;
+      }
+      .password-footer-link:hover {
+        text-decoration: underline;
+      }
+    `,
     script: `
-    function updatePasswordField(model) {
-      console.log('updatePasswordField called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
-        return;
-      }
-
-      const container = model.getEl();
-      const traits = model.getTraits();
-
-      try {
-        // Update input field
-        const inputEl = container.querySelector('.password-input');
-        if (inputEl) {
-          const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter password';
-          inputEl.placeholder = placeholder;
-          console.log('Input updated: placeholder=', placeholder);
-        } else {
-          console.error('Input element (.password-input) not found');
+      function updatePasswordField(model) {
+        console.log('updatePasswordField called:', model.changed);
+        if (!model || !model.getEl()) {
+          console.error('No model or wrapper element');
+          return;
         }
 
-        // Update toggle button
-        const toggleEl = container.querySelector('.password-toggle');
-        if (toggleEl) {
-          const showToggle = traits.find(t => t.getName() === 'showToggle')?.getValue() !== false;
-          console.log('showToggle value:', showToggle);
-          
-          // Сохраняем состояние в data-атрибут для экспорта
-          container.setAttribute('data-show-toggle', showToggle.toString());
-          toggleEl.style.display = showToggle ? 'inline-block' : 'none';
-          console.log('Toggle display set to:', toggleEl.style.display);
+        const container = model.getEl();
+        const traits = model.getTraits();
 
-          // Update icon
-          const iconEl = toggleEl.querySelector('.password-toggle-icon');
-          const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
-          if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
-            const src = selectImageTrait.getValue();
-            if (typeof src === 'string' && src.startsWith('data:image')) {
-              iconEl.src = src;
-              // Сохраняем иконку в data-атрибут для экспорта
-              container.setAttribute('data-icon-src', src);
-              console.log('Icon updated with data URL:', src);
-            }
-          }
-
-          // Initialize toggle functionality - работает в редакторе и runtime
-          function togglePasswordVisibility() {
-            if (inputEl.type === 'password') {
-              inputEl.type = 'text';
-              console.log('Password field set to text');
-            } else {
-              inputEl.type = 'password';
-              console.log('Password field set to password');
-            }
-          }
-
-          // Remove existing listeners to prevent duplicates
-          toggleEl.removeEventListener('click', togglePasswordVisibility);
-          toggleEl.addEventListener('click', togglePasswordVisibility);
-        } else {
-          console.error('Toggle element (.password-toggle) not found');
-        }
-
-        // Update footer link text
-        const footerLinkEl = container.querySelector('.password-footer-link');
-        if (footerLinkEl) {
-          const footerText = traits.find(t => t.getName() === 'footerText')?.getValue() || 'Forget Password?';
-          footerLinkEl.textContent = footerText;
-          // Сохраняем текст в data-атрибут для экспорта
-          container.setAttribute('data-footer-text', footerText);
-          console.log('Footer text updated:', footerText);
-        } else {
-          console.error('Footer link element (.password-footer-link) not found');
-        }
-
-        // Update styles from model
-        const styles = model.getStyle() || {};
-        console.log('Styles from model:', styles);
-        const defaultStyles = {
-          'border-color': 'transparent',
-          'background-color': '#FFFFFF1A',
-          'border-width': '0px',
-          'font-size': '16px',
-          'color': '#FFFFFF'
-        };
-        Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-          const value = styles[prop] || fallback;
-          inputEl.style.setProperty(\`--\${prop}\`, value);
-          console.log(\`Style applied: --\${prop}=\${value}\`);
-        });
-
-      } catch (e) {
-        console.error('Error updating password field:', e);
-      }
-    }
-
-    // Runtime initialization for exported HTML
-    function initPasswordRuntime() {
-      console.log('Initializing password fields in runtime');
-      const containers = document.querySelectorAll('.password-input-container');
-      
-      containers.forEach(container => {
-        const inputEl = container.querySelector('.password-input');
-        const toggleEl = container.querySelector('.password-toggle');
-        
-        if (!inputEl || !toggleEl) return;
-
-        // Get settings from data attributes
-        const showToggle = container.getAttribute('data-show-toggle') !== 'false';
-        const iconSrc = container.getAttribute('data-icon-src');
-        const footerText = container.getAttribute('data-footer-text');
-
-        // Apply settings
-        toggleEl.style.display = showToggle ? 'inline-block' : 'none';
-        
-        const iconEl = toggleEl.querySelector('.password-toggle-icon');
-        if (iconEl && iconSrc) {
-          iconEl.src = iconSrc;
-        }
-
-        const footerLinkEl = container.querySelector('.password-footer-link');
-        if (footerLinkEl && footerText) {
-          footerLinkEl.textContent = footerText;
-        }
-
-        // Add toggle functionality
-        function togglePasswordVisibility() {
-          if (inputEl.type === 'password') {
-            inputEl.type = 'text';
+        try {
+          // Update input field
+          const inputEl = container.querySelector('.password-input');
+          if (inputEl) {
+            const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter password';
+            const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
+            inputEl.placeholder = placeholder;
+            inputEl.required = required;
+            console.log('Input updated: placeholder=', placeholder, 'required=', required);
           } else {
-            inputEl.type = 'password';
+            console.error('Input element (.password-input) not found');
           }
+
+          // Update toggle button
+          const toggleEl = container.querySelector('.password-toggle');
+          if (toggleEl) {
+            const showToggle = model.get('showToggle') !== undefined ? model.get('showToggle') : (traits.find(t => t.getName() === 'showToggle')?.getValue() || true);
+            console.log('showToggle value from model:', showToggle);
+            console.log('showToggle value from traits:', traits.find(t => t.getName() === 'showToggle')?.getValue());
+
+            toggleEl.style.display = showToggle ? 'inline-block' : 'none';
+            console.log('Toggle display set to:', toggleEl.style.display);
+
+            const iconEl = toggleEl.querySelector('.password-toggle-icon');
+            const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+            if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
+              const src = selectImageTrait.getValue();
+              if (typeof src === 'string' && src.startsWith('data:image')) {
+                iconEl.src = src;
+                console.log('Icon updated with data URL:', src);
+              } else {
+                console.error('Invalid image source:', src);
+              }
+            } else {
+              console.error('Icon element (.password-toggle-icon) or selectImage trait not found');
+            }
+
+            // Remove existing listeners to prevent duplicates
+            if (toggleEl._clickHandler) {
+              toggleEl.removeEventListener('click', toggleEl._clickHandler);
+            }
+            toggleEl._clickHandler = () => {
+              if (inputEl.type === 'password') {
+                inputEl.type = 'text';
+                console.log('Password field set to text');
+              } else {
+                inputEl.type = 'password';
+                console.log('Password field set to password');
+              }
+            };
+            toggleEl.addEventListener('click', toggleEl._clickHandler);
+          } else {
+            console.error('Toggle element (.password-toggle) not found');
+          }
+
+          // Update footer link text
+          const footerLinkEl = container.querySelector('.password-footer-link');
+          if (footerLinkEl) {
+            const footerText = traits.find(t => t.getName() === 'footerText')?.getValue() || 'Forget Password ?';
+            footerLinkEl.textContent = footerText;
+            console.log('Footer text updated:', footerText);
+          } else {
+            console.error('Footer link element (.password-footer-link) not found');
+          }
+
+          // Update styles from model
+          const styles = model.getStyle() || {};
+          console.log('Styles from model:', styles);
+          const defaultStyles = {
+            'border-color': 'transparent',
+            'background-color': '#FFFFFF1A',
+            'border-width': '0px',
+            'font-size': '16px',
+            'color': '#FFFFFF'
+          };
+          Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+            const value = styles[prop] || fallback;
+            inputEl.style.setProperty(\`--\${prop}\`, value);
+            console.log(\`Style applied: --\${prop}=\${value}\`);
+          });
+        } catch (e) {
+          console.error('Error updating password field:', e);
         }
-
-        toggleEl.addEventListener('click', togglePasswordVisibility);
-        
-        console.log('Password field initialized in runtime');
-      });
-    }
-
-    // Editor initialization
-    if (model && model.getEl()) {
-      console.log('Initializing password field in editor');
-      updatePasswordField(model);
-
-      // Set default icon if not set
-      const selectImageTrait = model.getTrait('selectImage');
-      if (selectImageTrait && !selectImageTrait.getValue()) {
-        selectImageTrait.setValue('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA5Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA5Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4=');
       }
 
-      // Listen for changes
-      model.on('change:traits change:attributes change:style', () => {
-        console.log('Password field changed, updating...');
+      if (model && model.getEl()) {
+        console.log('Initializing password field');
+        updatePasswordField(model);
+      } else {
+        console.error('Model or element not available');
+      }
+
+      model.on('change', () => {
+        console.log('Model changed:', model.changed);
+        console.log('Current showToggle value:', model.get('showToggle'));
         updatePasswordField(model);
       });
-    } else {
-      // Runtime mode - initialize when DOM is ready
-      if (typeof window !== 'undefined') {
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', initPasswordRuntime);
-        } else {
-          initPasswordRuntime();
-        }
-      }
-    }
-  `,
+      model.on('change:style', () => {
+        console.log('Style changed');
+        updatePasswordField(model);
+      });
+      model.on('load', () => {
+        console.log('Model loaded');
+        updatePasswordField(model);
+      });
+    `,
     styleConfig: {
       sectors: [
         {
@@ -13029,388 +12978,6 @@ model.on('change:selectImage', () => {
       ]
     }
   },
-
-  //   {
-  //     id: 'password',
-  //     type: 'password',
-  //     label: 'Password',
-  //     category: 'Main',
-  //     content: {
-  //       tagName: 'div',
-  //       attributes: {
-  //         class: 'password-input-container'
-  //       },
-  //       components: [
-  //         {
-  //           tagName: 'input',
-  //           attributes: {
-  //             type: 'password',
-  //             class: 'password-input',
-  //             id: 'password-input',
-  //             placeholder: 'Enter password'
-  //           },
-  //           draggable: false
-  //         },
-  //         {
-  //           tagName: 'button',
-  //           attributes: {
-  //             type: 'button',
-  //             class: 'password-toggle'
-  //           },
-  //           draggable: false,
-  //           components: [
-  //             {
-  //               tagName: 'img',
-  //               attributes: {
-  //                 class: 'password-toggle-icon',
-  //                 src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA5Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA5Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
-  //               },
-  //               draggable: false
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           tagName: 'a',
-  //           attributes: {
-  //             class: 'password-footer-link',
-  //             href: '#'
-  //           },
-  //           content: 'Forget Password?',
-  //           draggable: false
-  //         }
-  //       ]
-  //     },
-  //     block: true,
-  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  // <path d="M11.9983 10V14M10.2659 11L13.73 13M13.7297 11L10.2656 13" stroke="white" stroke-linecap="round"/>
-  // <path d="M6.73265 10V14M5.00023 11L8.46433 13M8.4641 11L5 13" stroke="white" stroke-linecap="round"/>
-  // <path d="M17.2679 10V14M15.5354 11L18.9995 13M18.9993 11L15.5352 13" stroke="white" stroke-linecap="round"/>
-  // <path d="M22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C21.4816 5.82475 21.7706 6.69989 21.8985 8" stroke="white" stroke-linecap="round"/>
-  // </svg>
-  // `,
-  //     traits: [
-  //       {
-  //         id: 'placeholder',
-  //         name: 'placeholder',
-  //         label: 'Placeholder',
-  //         type: 'text',
-  //         changeProp: true,
-  //         value: 'Enter password'
-  //       },
-  //       {
-  //         id: 'showToggle',
-  //         name: 'showToggle',
-  //         label: 'Show Toggle',
-  //         type: 'checkbox',
-  //         changeProp: true,
-  //         value: true
-  //       },
-  //       {
-  //         id: 'selectImage',
-  //         name: 'selectImage',
-  //         label: 'Select Icon',
-  //         type: 'select-icon',
-  //         changeProp: true,
-  //         value:
-  //           'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA9Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA9Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
-  //       },
-  //       {
-  //         id: 'footerText',
-  //         name: 'footerText',
-  //         label: 'Footer Text',
-  //         type: 'text',
-  //         changeProp: true,
-  //         value: 'Forget Password ?'
-  //       }
-  //     ],
-  //     styles: `
-  //     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-
-  //     .password-input-container {
-  //       position: relative;
-  //       display: flex;
-  //       flex-direction: column;
-  //       align-items: center;
-  //       width: 365px;
-  //       height: auto;
-  //       min-height: unset;
-  //       overflow: visible;
-  //       background: none !important;
-  //     }
-  //     .password-input {
-  //       width: 100%;
-  //       height: 48px;
-  //       padding: 0 44px 0 16px;
-  //       border: var(--border-width, 0px) solid var(--border-color, transparent);
-  //       border-radius: 6px;
-  //       font-size: var(--font-size, 16px);
-  //       color: var(--color, #FFFFFF);
-  //       background-color: var(--background-color, #FFFFFF1A);
-  //       font-family: 'Montserrat', sans-serif;
-  //       box-sizing: border-box;
-  //     }
-  //     .password-input:focus {
-  //       outline: none;
-  //       border-color: #3182ce;
-  //       box-shadow: 0 0 0 2px #FFFFFF1A;
-  //     }
-  //     .password-toggle {
-  //       position: absolute;
-  //       right: 10px;
-  //       top: 24px;
-  //       transform: translateY(-50%);
-  //       background: none;
-  //       border: none;
-  //       cursor: pointer;
-  //       padding: 0;
-  //     }
-  //     .password-toggle-icon {
-  //       width: 20px;
-  //       height: 20px;
-  //       object-fit: contain;
-  //     }
-  //     .password-toggle:hover {
-  //       opacity: 0.8;
-  //     }
-  //     .password-footer-link {
-  //       margin-top: 10px;
-  //       color: #4170FF;
-  //       font-size: 14px;
-  //       font-family: 'Montserrat', sans-serif;
-  //       text-decoration: none;
-  //     }
-  //     .password-footer-link:hover {
-  //       text-decoration: underline;
-  //     }
-  //   `,
-  //     script: `
-  //     function updatePasswordField(model) {
-  //       console.log('updatePasswordField called:', model.changed);
-  //       if (!model || !model.getEl()) {
-  //         console.error('No model or wrapper element');
-  //         return;
-  //       }
-
-  //       const container = model.getEl();
-  //       const traits = model.getTraits();
-
-  //       try {
-  //         // Update input field
-  //         const inputEl = container.querySelector('.password-input');
-  //         if (inputEl) {
-  //           const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter password';
-  //           const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-  //           inputEl.placeholder = placeholder;
-  //           inputEl.required = required;
-  //           console.log('Input updated: placeholder=', placeholder, 'required=', required);
-  //         } else {
-  //           console.error('Input element (.password-input) not found');
-  //         }
-
-  //         // Update toggle button
-  //         const toggleEl = container.querySelector('.password-toggle');
-  //         if (toggleEl) {
-  //           const showToggle = model.get('showToggle') !== undefined ? model.get('showToggle') : (traits.find(t => t.getName() === 'showToggle')?.getValue() || true);
-  //           console.log('showToggle value from model:', showToggle);
-  //           console.log('showToggle value from traits:', traits.find(t => t.getName() === 'showToggle')?.getValue());
-
-  //           toggleEl.style.display = showToggle ? 'inline-block' : 'none';
-  //           console.log('Toggle display set to:', toggleEl.style.display);
-
-  //           const iconEl = toggleEl.querySelector('.password-toggle-icon');
-  //           const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
-  //           if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
-  //             const src = selectImageTrait.getValue();
-  //             if (typeof src === 'string' && src.startsWith('data:image')) {
-  //               iconEl.src = src;
-  //               console.log('Icon updated with data URL:', src);
-  //             } else {
-  //               console.error('Invalid image source:', src);
-  //             }
-  //           } else {
-  //             console.error('Icon element (.password-toggle-icon) or selectImage trait not found');
-  //           }
-
-  //           // Remove existing listeners to prevent duplicates
-  //           if (toggleEl._clickHandler) {
-  //             toggleEl.removeEventListener('click', toggleEl._clickHandler);
-  //           }
-  //           toggleEl._clickHandler = () => {
-  //             if (inputEl.type === 'password') {
-  //               inputEl.type = 'text';
-  //               console.log('Password field set to text');
-  //             } else {
-  //               inputEl.type = 'password';
-  //               console.log('Password field set to password');
-  //             }
-  //           };
-  //           toggleEl.addEventListener('click', toggleEl._clickHandler);
-  //         } else {
-  //           console.error('Toggle element (.password-toggle) not found');
-  //         }
-
-  //         // Update footer link text
-  //         const footerLinkEl = container.querySelector('.password-footer-link');
-  //         if (footerLinkEl) {
-  //           const footerText = traits.find(t => t.getName() === 'footerText')?.getValue() || 'Forget Password ?';
-  //           footerLinkEl.textContent = footerText;
-  //           console.log('Footer text updated:', footerText);
-  //         } else {
-  //           console.error('Footer link element (.password-footer-link) not found');
-  //         }
-
-  //         // Update styles from model
-  //         const styles = model.getStyle() || {};
-  //         console.log('Styles from model:', styles);
-  //         const defaultStyles = {
-  //           'border-color': 'transparent',
-  //           'background-color': '#FFFFFF1A',
-  //           'border-width': '0px',
-  //           'font-size': '16px',
-  //           'color': '#FFFFFF'
-  //         };
-  //         Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-  //           const value = styles[prop] || fallback;
-  //           inputEl.style.setProperty(\`--\${prop}\`, value);
-  //           console.log(\`Style applied: --\${prop}=\${value}\`);
-  //         });
-  //       } catch (e) {
-  //         console.error('Error updating password field:', e);
-  //       }
-  //     }
-
-  //     if (model && model.getEl()) {
-  //       console.log('Initializing password field');
-  //       updatePasswordField(model);
-  //     } else {
-  //       console.error('Model or element not available');
-  //     }
-
-  //     model.on('change', () => {
-  //       console.log('Model changed:', model.changed);
-  //       console.log('Current showToggle value:', model.get('showToggle'));
-  //       updatePasswordField(model);
-  //     });
-  //     model.on('change:style', () => {
-  //       console.log('Style changed');
-  //       updatePasswordField(model);
-  //     });
-  //     model.on('load', () => {
-  //       console.log('Model loaded');
-  //       updatePasswordField(model);
-  //     });
-  //   `,
-  //     styleConfig: {
-  //       sectors: [
-  //         {
-  //           id: 'dimension',
-  //           name: 'Dimension',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'width',
-  //               name: 'Width',
-  //               property: 'width',
-  //               type: 'number',
-  //               default: 365,
-  //               units: ['px', '%', 'vw']
-  //             },
-  //             {
-  //               id: 'height',
-  //               name: 'Height',
-  //               property: 'height',
-  //               type: 'number',
-  //               default: 'auto',
-  //               units: ['px', '%', 'vh', 'auto']
-  //             },
-  //             {
-  //               id: 'min-width',
-  //               name: 'Min-Width',
-  //               property: 'min-width',
-  //               type: 'number',
-  //               default: 'fit-content',
-  //               units: ['px', '%', 'vw']
-  //             },
-  //             {
-  //               id: 'min-height',
-  //               name: 'Min-Height',
-  //               property: 'min-height',
-  //               type: 'number',
-  //               default: '34px',
-  //               units: ['px', '%', 'vh']
-  //             },
-  //             {
-  //               id: 'max-width',
-  //               name: 'Max-Width',
-  //               property: 'max-width',
-  //               type: 'number',
-  //               default: 365,
-  //               units: ['px', '%', 'vw']
-  //             },
-  //             {
-  //               id: 'max-height',
-  //               name: 'Max-Height',
-  //               property: 'max-height',
-  //               type: 'number',
-  //               default: 'auto',
-  //               units: ['px', '%', 'vh', 'auto']
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           id: 'style',
-  //           name: 'Style',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'border-color',
-  //               name: 'Border Color',
-  //               property: 'border-color',
-  //               type: 'color',
-  //               default: 'transparent'
-  //             },
-  //             {
-  //               id: 'background-color',
-  //               name: 'Background Color',
-  //               property: 'background-color',
-  //               type: 'color',
-  //               default: '#FFFFFF1A'
-  //             },
-  //             {
-  //               id: 'border-width',
-  //               name: 'Border Width',
-  //               property: 'border-width',
-  //               type: 'number',
-  //               default: 0,
-  //               units: ['px']
-  //             }
-  //           ]
-  //         },
-  //         {
-  //           id: 'text',
-  //           name: 'Text',
-  //           open: true,
-  //           properties: [
-  //             {
-  //               id: 'font-size',
-  //               name: 'Font Size',
-  //               property: 'font-size',
-  //               type: 'number',
-  //               default: 16,
-  //               units: ['px']
-  //             },
-  //             {
-  //               id: 'color',
-  //               name: 'Color',
-  //               property: 'color',
-  //               type: 'color',
-  //               default: '#FFFFFF'
-  //             }
-  //           ]
-  //         }
-  //       ]
-  //     }
-  //   },
 
   {
     id: 'email',
