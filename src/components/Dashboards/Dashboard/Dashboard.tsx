@@ -30,8 +30,16 @@ import { sanitizePath } from "@/src/helpers/basePrefix";
 export const Dashboard = ({
   create,
   setDashboardRect,
+  dashboardWidth,
+  dashboardHeight,
+  setDashboardWidth,
+  setDashboardHeight,
 }: {
   create?: boolean;
+  dashboardWidth: number;
+  dashboardHeight: number;
+  setDashboardWidth: React.Dispatch<React.SetStateAction<number>>;
+  setDashboardHeight: React.Dispatch<React.SetStateAction<number>>;
   setDashboardRect: React.Dispatch<React.SetStateAction<DOMRect | null>>;
 }) => {
   const dispatch = useAppDispatch();
@@ -394,6 +402,13 @@ export const Dashboard = ({
     };
   }, [dashboard?.sessionId, apiKey]);
 
+  useEffect(() => {
+    if (dashboard) {
+      setDashboardWidth(dashboard.modalWidth);
+      setDashboardHeight(dashboard.modalHeight);
+    }
+  }, [dashboard?.modalWidth, dashboard?.modalHeight]);
+
   return (
     <div className="relative h-full bg-opacity-50">
       <div
@@ -403,14 +418,9 @@ export const Dashboard = ({
         style={{
           maxWidth: "100%",
           maxHeight: "100%",
-          width:
-            dashboard?.modalWidth && !viewMode
-              ? `${dashboard?.modalWidth}px`
-              : "100%",
+          width: !!dashboardWidth && !viewMode ? `${dashboardWidth}px` : "100%",
           height:
-            dashboard?.modalHeight && !viewMode
-              ? `${dashboard?.modalHeight}px`
-              : "100%",
+            !!dashboardHeight && !viewMode ? `${dashboardHeight}px` : "100%",
           borderRadius: "16px",
         }}
       >
