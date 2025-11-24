@@ -2,11 +2,7 @@
 import ComponentRepo from "@/public/icons/ComponentRepo.icon";
 import CrossWithBorder from "@/public/icons/CrossWithBorder.icon";
 import { Select } from "@/src/components/UI/Select/Select";
-import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
-import { getWidgets } from "@/src/requests/Dashboard/getWidgets";
 import { getDashboards } from "@/src/store/actions/getDashboards";
-import { departmentsAPI } from "@/src/store/api/departmentsAPI";
-import { widgetsAPI } from "@/src/store/api/widgetsAPI";
 import { DashboardsData } from "@/src/store/counter/dashboardsSlice";
 import { State } from "@/src/store/initialState";
 import { appActions } from "@/src/store/slices/app.slice";
@@ -67,6 +63,9 @@ const TransitionToModal = ({
 
   const onCloseClick = () => {
     dispatch(appActions.openTransition(false));
+    dispatch(appActions.openTransitionToPage(false));
+    dispatch(appActions.openTransitionToModal(false));
+    dispatch(appActions.openTransitionParameters(false));
     dispatch(appActions.closeToolbarSettings());
   };
 
@@ -86,7 +85,7 @@ const TransitionToModal = ({
     <div
       className="p-4 bg-black bg-opacity-50 h-full"
       style={{
-        backgroundColor: "rgb(35, 40, 49)",
+        background: "transparent",
         display: "flex",
         flexDirection: "column",
         gap: "22px",
