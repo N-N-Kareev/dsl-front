@@ -8,6 +8,7 @@ import {
   hasChartComponents,
   type CanvasComponent
 } from '../utils/codeGenerators';
+import { defaultVariables } from '../editorConfig';
 
 export const useCodeGeneration = () => {
   const collectCSSVariables = useCallback(
@@ -46,24 +47,6 @@ export const useCodeGeneration = () => {
       if (variables.size === 0) return '';
 
       let cssVariables = ':root {\n';
-
-      const defaultVariables = {
-        '--primary-color': '#3D3AB8',
-        '--secondary-color': '#6c63ff',
-        '--background-color': '#3D3AB81A',
-        '--text-color': '#ffffff',
-        '--border-color': '#3D3AB899',
-        '--border-radius': '4px',
-        '--spacing-xs': '4px',
-        '--spacing-sm': '8px',
-        '--spacing-md': '16px',
-        '--spacing-lg': '24px',
-        '--spacing-xl': '32px',
-        '--font-size-sm': '12px',
-        '--font-size-md': '16px',
-        '--font-size-lg': '20px',
-        '--font-size-xl': '24px'
-      };
 
       variables.forEach((variable) => {
         const defaultValue =

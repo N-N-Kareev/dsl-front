@@ -282,8 +282,9 @@ if (document.readyState === 'loading') {
         body { 
           margin: 0; 
           padding: 20px; 
-          background: #f5f5f5;
+          background-color: #3D3AB81A;
           font-family: system-ui, -apple-system, sans-serif;
+          height:100%;
         }
         .preview-wrapper {
           max-width: 1200px;
@@ -519,9 +520,16 @@ window.addEventListener("DOMContentLoaded", function() {
       <title>Exported Page</title>
       <style>
         ${css}
+        body { 
+          margin: 0; 
+          padding: 20px; 
+          background-color: #3D3AB81A;
+          font-family: system-ui, -apple-system, sans-serif;
+          height:100%;
+        }
       </style>
     </head>
-    <body>
+    <body >
       ${html}
       <script>
         ${js}

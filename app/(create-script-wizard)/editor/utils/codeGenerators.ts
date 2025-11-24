@@ -845,142 +845,6 @@ ${
 })();`;
 }
 
-// export function normalizeHTMLWithCharts(
-//   html: string,
-//   name: string,
-//   hasAnyChartComponents: boolean
-// ): string {
-//   if (html.includes('<!DOCTYPE') && html.includes('<head>')) {
-//     return html;
-//   }
-
-//   let bodyContent = html;
-//   if (html.includes('<body>')) {
-//     const bodyMatch = html.match(/<body[^>]*>([\s\S]*)<\/body>/);
-//     if (bodyMatch) {
-//       bodyContent = bodyMatch[1];
-//     }
-//   }
-
-//   const chartScript = hasAnyChartComponents
-//     ? `<script>
-// (function() {
-//   document.addEventListener('DOMContentLoaded', function() {
-//     const chartContainers = document.querySelectorAll('[data-component-id="chart"], [data-component-id="bar-chart"], [data-component-id="pie-chart-json"]');
-
-//     chartContainers.forEach(container => {
-//       const canvas = container.querySelector('canvas');
-//       if (!canvas) return;
-
-//       const chartType = container.getAttribute('data-chart-type') || 'line';
-//       const title = container.getAttribute('data-title') || 'My Chart';
-//       const chartDataAttr = container.getAttribute('data-chart-data');
-
-//       if (!chartDataAttr) return;
-
-//       try {
-//         const decodedData = chartDataAttr.replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-//         const chartData = JSON.parse(decodedData);
-
-//         if (!chartData.length) return;
-
-//         const labels = chartData[0].points.map(p => p.label);
-
-//         if (container.getAttribute('data-component-id') === 'pie-chart-json') {
-//           const layer = chartData[0];
-//           new Chart(canvas.getContext('2d'), {
-//             type: chartType,
-//             data: {
-//               labels: labels,
-//               datasets: [{
-//                 data: layer.points.map(p => p.value),
-//                 backgroundColor: layer.points.map(p => p.color || layer.color),
-//                 borderColor: '#ffffff',
-//                 borderWidth: 2
-//               }]
-//             },
-//             options: {
-//               responsive: true,
-//               maintainAspectRatio: false,
-//               plugins: {
-//                 title: { display: true, text: title, color: '#ffffff' },
-//                 legend: { display: true, labels: { color: '#ffffff' } }
-//               }
-//             }
-//           });
-//         } else if (container.getAttribute('data-component-id') === 'bar-chart') {
-//           const datasets = chartData.map(layer => ({
-//             label: layer.name,
-//             data: layer.points.map(p => p.value),
-//             backgroundColor: layer.color + '80',
-//             borderColor: layer.color,
-//             borderWidth: 1
-//           }));
-
-//           new Chart(canvas.getContext('2d'), {
-//             type: 'bar',
-//             data: { labels, datasets },
-//             options: {
-//               responsive: true,
-//               maintainAspectRatio: false,
-//               indexAxis: chartType === 'horizontal' ? 'y' : 'x',
-//               plugins: {
-//                 title: { display: true, text: title, color: '#ffffff' },
-//                 legend: { display: true, labels: { color: '#ffffff' } }
-//               }
-//             }
-//           });
-//         } else {
-//           const datasets = chartData.map(layer => ({
-//             label: layer.name,
-//             data: layer.points.map(p => p.value),
-//             backgroundColor: layer.color + '40',
-//             borderColor: layer.color,
-//             borderWidth: 3,
-//             fill: true,
-//             tension: 0.4
-//           }));
-
-//           new Chart(canvas.getContext('2d'), {
-//             type: 'line',
-//             data: { labels, datasets },
-//             options: {
-//               responsive: true,
-//               maintainAspectRatio: false,
-//               plugins: {
-//                 title: { display: true, text: title, color: '#ffffff' },
-//                 legend: { display: true, labels: { color: '#ffffff' } }
-//               }
-//             }
-//           });
-//         }
-//       } catch (error) {
-//         console.error('Chart error:', error);
-//       }
-//     });
-//   });
-// })();
-// </script>`
-//     : '';
-
-//   return `<!DOCTYPE html>
-// <html lang="en">
-// <head>
-//   <meta charset="UTF-8">
-//   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-//   <title>${name}</title>
-//   <link rel="stylesheet" href="index.css">
-// </head>
-// <body>
-// ${bodyContent}
-// </body>
-// <script src="wz.js"></script>
-// <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-// ${chartScript}
-// <script src="index.js"></script>
-// </html>`;
-// }
-
 export function normalizeHTMLWithCharts(
   html: string,
   name: string,
@@ -1159,6 +1023,15 @@ if (document.readyState === 'loading') {
   <title>${name}</title>
   <link rel="stylesheet" href="index.css">
 </head>
+  <style>
+    body { 
+      margin: 0; 
+      padding: 20px; 
+      background-color: #3D3AB81A;
+      font-family: system-ui, -apple-system, sans-serif;
+      height:100%;
+    }
+  </style>
 <body>
 ${bodyContent}
 </body>
