@@ -3,6 +3,11 @@ import classNames from "classnames";
 import { WidgetsSection } from "@/src/components/Dashboards/Sidebar/components/Toolbar/Sections/WidgetsSection";
 import { DataSection } from "@/src/components/Dashboards/Sidebar/components/Toolbar/Sections/DataSection";
 import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { WidgetDraftComponent } from "@/src/store/slices/dashboard.slice";
+import TransitionToPageOrModal from "../Transition/TransitionToPageOrModal";
+import TransitionToPage from "../Transition/TransitionToPage";
+import TransitionToModal from "../Transition/TransitionToModal";
+import TransitionParameters from "../Transition/TransitionParameters";
 
 interface ToolbarProps {
   height: number;
@@ -16,20 +21,20 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   const { toolbar } = useAppSelector((state) => state.common);
   const { view } = useAppSelector((state) => state.dashboard);
 
-  const [isSidebarOpen, setSidebarOpen] = useState(false);
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const { transitionToPageOrModal } = useAppSelector((state) => state.common);
 
   const handleOpenSidebar = (id: string) => {
-    setSelectedItemId(id);
-    setSidebarOpen(true);
     onToggleSidebar();
   };
 
-  const handleCloseSidebar = () => {
-    setSidebarOpen(false);
-    setSelectedItemId(null);
-    onToggleSidebar();
-  };
+  const [activeComponent, setActiveComponent] =
+    useState<WidgetDraftComponent | null>(null);
+  const [activePageId, setActivePageId] = useState<string | null>(null);
+  const [activeModalId, setActiveModalId] = useState<string | null>(null);
+
+  const [isTransition, setIsTransition] = useState<
+    "OPEN_DASHBOARD" | "POPUP_DASHBOARD" | null
+  >(null);
 
   return (
     <div
@@ -54,8 +59,35 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         className="flex-1 overflow-y-auto p-1 flex flex-col gap-4 hide-scrollbar"
         style={{ scrollbarWidth: "none" }}
       >
-        <WidgetsSection />
-        <DataSection onOpenSidebar={handleOpenSidebar} />
+        {!transitionToPageOrModal.isOpen ? (
+          <>
+            <WidgetsSection />
+            <DataSection onOpenSidebar={handleOpenSidebar} />
+          </>
+        ) : (
+          <>
+            {transitionToPageOrModal.transitionToPageOrModal && (
+              <TransitionToPageOrModal
+                setIsTransition={setIsTransition}
+                setActiveComponent={setActiveComponent}
+              />
+            )}
+            {transitionToPageOrModal.transitionToPage && (
+              <TransitionToPage setActivePageId={setActivePageId} />
+            )}
+            {transitionToPageOrModal.transitionToModal && (
+              <TransitionToModal setActiveModalId={setActiveModalId} />
+            )}
+            {transitionToPageOrModal.transitionParameters && (
+              <TransitionParameters
+                activeComponent={activeComponent}
+                activePageId={activePageId}
+                activeModalId={activeModalId}
+                isTransition={isTransition}
+              />
+            )}
+          </>
+        )}
       </div>
     </div>
   );
