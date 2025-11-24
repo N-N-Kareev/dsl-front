@@ -4499,7 +4499,7 @@ model.on('change:attributes', () => {
           draggable: false
         },
         {
-          type: 'label-text',
+          // type: 'label-text',
           attributes: {
             class: 'button-label'
           },
@@ -4714,16 +4714,22 @@ function updateButton(model) {
 
   try {
     // === ТЕКСТ ===
-    const labelEl = buttonEl.querySelector('.button-label') || buttonEl.querySelector('[class*="label-text"]');
+    const labelEl = buttonEl.querySelector('.button-label');
     const textTrait = traits.find(t => t.getName() === 'text');
     if (labelEl && textTrait) {
       const text = textTrait.getValue() || 'Enter text';
+      // Обновляем DOM
       labelEl.textContent = text;
 
-      const labelComp = model.findType('label-text')?.[0];
+      // Обновляем дочерний компонент текста, чтобы текст сохранялся в модели/экспорте
+      const comps = model.components();
+      const labelComp = comps.find(c => {
+        const attrs = c.getAttributes?.() || {};
+        const cls = attrs.class || attrs.className || '';
+        return (cls + '').split(' ').includes('button-label');
+      });
       if (labelComp) {
         labelComp.set('content', text);
-        labelComp.getTrait('text')?.setValue(text);
       }
     }
 
@@ -4758,15 +4764,33 @@ function updateButton(model) {
     const gapX = styles['gap-x'] ?? '10px';
     const gapY = styles['gap-y'] ?? '10px';
 
-    // === ПОЗИЦИЯ ИКОНКИ ===
+    // === ПОЗИЦИЯ ИКОНКИ / ТЕКСТА (DOM-перестановка) ===
     const posTrait = traits.find(t => t.getName() === 'buttonPosition');
-    const iconLeft = (posTrait?.getValue() || 'left') === 'left';
+    const buttonPosition = (posTrait?.getValue() || 'left');
 
-    // === ПРИМЕНЕНИЕ СТИЛЕЙ ЧЕРЕЗ GRAPESJS (это главное исправление!) ===
+    model.addAttributes({ 'data-button-position': buttonPosition });
+
+    const comps = model.components();
+    const iconComp = comps.find(c => c.get('type') === 'image-icon');
+    const labelComp = comps.find(c => {
+      const attrs = c.getAttributes?.() || {};
+      const cls = attrs.class || attrs.className || '';
+      return (cls + '').split(' ').includes('button-label');
+    });
+
+    if (iconComp && labelComp) {
+      if (buttonPosition === 'left') {
+        comps.reset([iconComp, labelComp]);
+      } else {
+        comps.reset([labelComp, iconComp]);
+      }
+    }
+
+    // === СТИЛИ КНОПКИ ===
     model.addStyle({
       display: 'flex',
       'flex-direction': isColumn ? 'column' : 'row',
-      gap: isColumn ? \`\${gapY} \${gapX}\` : \`\${gapY} \${gapX}\`,
+      gap: isColumn ? gapY + ' ' + gapX : gapY + ' ' + gapX,
       'align-items': 'center',
       'justify-content': 'center',
       'text-align': 'center',
@@ -4783,18 +4807,12 @@ function updateButton(model) {
 
       padding: '8px 16px',
       'border-radius': '6px',
-      'border': '1px solid',
+      border: '1px solid',
       cursor: 'pointer',
       'box-sizing': 'border-box',
       'font-family': "'Montserrat', sans-serif",
       transition: 'background-color 0.2s'
     });
-
-    // Позиция иконки через order
-    if (iconEl) {
-      iconEl.style.order = iconLeft ? '0' : '1';
-      iconEl.style.flexShrink = '0';
-    }
 
   } catch (e) {
     console.error('Button update error:', e);
@@ -4805,17 +4823,17 @@ function updateButton(model) {
 (function init() {
   const iconTrait = model.getTrait('selectIcon');
   if (iconTrait && (!iconTrait.getValue() || iconTrait.getValue() === '')) {
-    const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjRDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjRDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDEzLjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K';
+    const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjRDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjRDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K';
     iconTrait.setValue(defaultIcon);
   }
 
   const textTrait = model.getTrait('text');
   if (textTrait) {
     const text = textTrait.getValue() || 'Enter text';
-    const labelComp = model.findType('label-text')?.[0];
-    if (labelComp) {
-      labelComp.set('content', text);
-      labelComp.getTrait('text')?.setValue(text);
+    const buttonEl = model.getEl();
+    const labelEl = buttonEl?.querySelector('.button-label');
+    if (labelEl) {
+      labelEl.textContent = text;
     }
   }
 
@@ -4824,7 +4842,6 @@ function updateButton(model) {
 
 // Слушатели
 model.on('change:style change:attributes', () => setTimeout(() => updateButton(model), 0));
-
 model.on('change:traits', () => setTimeout(() => updateButton(model), 0));
 
 // Синхронизация при изменении иконки изнутри кнопки
@@ -15227,16 +15244,8 @@ model.on('load', () => {
         changeProp: true,
         value: 'row',
         options: [
-          {
-            id: 'row',
-            name: 'Horizontal',
-            value: 'row'
-          },
-          {
-            id: 'column',
-            name: 'Vertical',
-            value: 'column'
-          }
+          { id: 'row', name: 'Horizontal', value: 'row' },
+          { id: 'column', name: 'Vertical', value: 'column' }
         ]
       },
       {
@@ -15255,205 +15264,232 @@ model.on('load', () => {
       }
     ],
     styles: `
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-    .checkbox-wrapper {
-      max-width: var(--max-width, 300px);
-      width: var(--width, auto);
-      height: var(--height, auto);
-      min-width: var(--min-width, 150px);
-      min-height: var(--min-height, 34px);
-      max-height: var(--max-height, none);
-      padding: 16px;
-      border-radius: 4px;
-      text-align: left;
-      box-sizing: border-box;
-      display: flex;
-      font-family: 'Montserrat', sans-serif;
-      align-items: center;
-      row-gap: var(--gap-y, 10px);
-      column-gap: var(--gap-x, 10px);
-      --label-color: #FFFFFF;
-      --checkbox-color: #4170FF;
-      --checkbox-width: 20px;
-      --checkbox-height: 20px;
-      --checkbox-min-width: 16px;
-      --checkbox-min-height: 16px;
-      --checkbox-max-width: 24px;
-      --checkbox-max-height: 24px;
-      --checkbox-border-radius: 4px;
-    }
-    .checkbox-label {
-      font-size: var(--font-size, 14px);
-      font-weight: bold;
-      color: var(--label-color, #FFFFFF);
-      cursor: default;
-    }
-    .checkbox-input {
-      margin: 0;
-      cursor: pointer;
-      transition: all 0.2s;
-      width: var(--checkbox-width, 20px);
-      height: var(--checkbox-height, 20px);
-      min-width: var(--checkbox-min-width, 16px);
-      min-height: var(--checkbox-min-height, 16px);
-      max-width: var(--checkbox-max-width, 24px);
-      max-height: var(--checkbox-max-height, 24px);
-      border-radius: var(--checkbox-border-radius, 4px);
-      accent-color: var(--checkbox-color);
-      z-index: 1;
-    }
-    .checkbox-input:focus {
-      outline: 2px solid var(--checkbox-color);
-    }
-    .checkbox-wrapper.label-position-left {
-      flex-direction: row-reverse;
-    }
-    .checkbox-wrapper.label-position-top {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    .checkbox-wrapper.label-position-bottom {
-      flex-direction: column-reverse;
-      align-items: flex-start;
-    }
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+  .checkbox-wrapper {
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    padding: 16px;
+    border-radius: 4px;
+    text-align: left;
+    box-sizing: border-box;
+    display: flex;
+    font-family: 'Montserrat', sans-serif;
+    align-items: center;
+    row-gap: var(--gap-y, 10px);
+    column-gap: var(--gap-x, 10px);
+    --label-color: #FFFFFF;
+    --checkbox-color: #4170FF;
+    --checkbox-width: 20px;
+    --checkbox-height: 20px;
+    --checkbox-min-width: 16px;
+    --checkbox-min-height: 16px;
+    --checkbox-max-width: 24px;
+    --checkbox-max-height: 24px;
+    --checkbox-border-radius: 4px;
+  }
+  .checkbox-label {
+    font-size: var(--font-size, 14px);
+    font-weight: bold;
+    color: var(--label-color, #FFFFFF);
+    cursor: default;
+  }
+  .checkbox-input {
+    margin: 0;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: var(--checkbox-width, 20px);
+    height: var(--checkbox-height, 20px);
+    min-width: var(--checkbox-min-width, 16px);
+    min-height: var(--checkbox-min-height, 16px);
+    max-width: var(--checkbox-max-width, 24px);
+    max-height: var(--checkbox-max-height, 24px);
+    border-radius: var(--checkbox-border-radius, 4px);
+    accent-color: var(--checkbox-color);
+    z-index: 1;
+  }
+  .checkbox-input:focus {
+    outline: 2px solid var(--checkbox-color);
+  }
+  .checkbox-wrapper.label-position-left {
+    flex-direction: row-reverse;
+  }
+  .checkbox-wrapper.label-position-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .checkbox-wrapper.label-position-bottom {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
   `,
     script: `
-    function formatGapValue(value, defaultUnit = 'px') {
-      if (value === 'auto') return 'auto';
-      if (typeof value === 'string' && (value.endsWith('px') || value.endsWith('%') || value.endsWith('vh'))) {
-        return value;
-      }
-      return \`\${value}\${defaultUnit}\`;
-    }
+function formatGapValue(value, defaultUnit = 'px') {
+  if (value === 'auto') return 'auto';
+  if (typeof value === 'string' && (value.endsWith('px') || value.endsWith('%') || value.endsWith('vh'))) {
+    return value;
+  }
+  return \`\${value}\${defaultUnit}\`;
+}
 
-    function updateCheckboxField(model) {
-      console.log('updateCheckboxField called:', model.changed);
-      if (!model || !model.getEl()) {
-        console.error('No model or wrapper element');
-        return;
-      }
-      const wrapper = model.getEl();
-      const traits = model.getTraits();
-      try {
-        // Обновление label
-        const labelEl = wrapper.querySelector('.checkbox-label');
-        if (labelEl) {
-          labelEl.setAttribute('contenteditable', 'true');
+function updateCheckboxField(model) {
+  if (!model || !model.getEl()) {
+    console.error('No model or wrapper element');
+    return;
+  }
 
-          // обновляем trait при ручном редактировании
-          labelEl.addEventListener('input', () => {
-            const newText = labelEl.textContent.trim();
-            const labelTrait = traits.find(t => t.getName() === 'label');
-            if (labelTrait) labelTrait.setValue(newText);
-          });
+  const wrapper = model.getEl();
+  const traits = model.getTraits();
 
-          // если изменился trait, обновляем текст
+  try {
+    // === LABEL (текст) ===
+    const labelEl = wrapper.querySelector('.checkbox-label');
+    if (labelEl) {
+      labelEl.setAttribute('contenteditable', 'true');
+
+      // навешиваем input‑обработчик только один раз
+      if (!labelEl._inputHandlerAttached) {
+        labelEl._inputHandlerAttached = true;
+        labelEl.addEventListener('input', () => {
+          const newText = (labelEl.textContent || '').trim();
           const labelTrait = traits.find(t => t.getName() === 'label');
-          if (labelTrait) {
-            const traitValue = labelTrait.getValue();
-            if (traitValue && labelEl.textContent.trim() !== traitValue) {
-              labelEl.textContent = traitValue;
-            }
+          if (labelTrait) labelTrait.setValue(newText);
+
+          const labelComp = model.components().find(c => {
+            const attrs = c.getAttributes?.() || {};
+            const cls = attrs.class || attrs.className || '';
+            return (cls + '').split(' ').includes('checkbox-label');
+          });
+          if (labelComp) {
+            labelComp.set('content', newText || 'Check-box');
+          }
+        });
+      }
+
+      const labelTrait = traits.find(t => t.getName() === 'label');
+      if (labelTrait) {
+        const traitValue = labelTrait.getValue();
+        if (traitValue && labelEl.textContent.trim() !== traitValue) {
+          labelEl.textContent = traitValue;
+
+          const labelComp = model.components().find(c => {
+            const attrs = c.getAttributes?.() || {};
+            const cls = attrs.class || attrs.className || '';
+            return (cls + '').split(' ').includes('checkbox-label');
+          });
+          if (labelComp) {
+            labelComp.set('content', traitValue);
           }
         }
-
-        // Обновление input
-        const inputEl = wrapper.querySelector('.checkbox-input');
-        if (inputEl) {
-          const gapX = formatGapValue(traits.find(t => t.getName() === 'gapX')?.getValue() || '10px');
-          const gapY = formatGapValue(traits.find(t => t.getName() === 'gapY')?.getValue() || '10px');
-          const checked = model.getAttributes().checked || false;
-          const checkboxColor = traits.find(t => t.getName() === 'color')?.getValue() || '#4170FF';
-          const labelPosition = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
-
-          // Синхронизация checked состояния
-          inputEl.checked = checked;
-          wrapper.style.setProperty('--checkbox-color', checkboxColor);
-          wrapper.style.setProperty('--gap-x', gapX);
-          wrapper.style.setProperty('--gap-y', gapY);
-          wrapper.classList.remove('label-position-left', 'label-position-right', 'label-position-top', 'label-position-bottom');
-          wrapper.classList.add(\`label-position-\${labelPosition}\`);
-
-          // Обновление стилей из styleConfig
-          const styles = model.getStyle() || {};
-          console.log('Styles from model:', styles);
-          const defaultStyles = {
-            'font-size': '14px',
-            'text-color': '#FFFFFF',
-            'width': 'auto',
-            'height': 'auto',
-            'min-width': '150px',
-            'min-height': '34px',
-            'max-width': '300px',
-            'max-height': 'none',
-            'checkbox-width': '20px',
-            'checkbox-height': '20px',
-            'checkbox-min-width': '16px',
-            'checkbox-min-height': '16px',
-            'checkbox-max-width': '24px',
-            'checkbox-max-height': '24px',
-            'checkbox-border-radius': '4px'
-          };
-          wrapper.style.setProperty('--width', formatGapValue(styles['width'] || defaultStyles['width']));
-          wrapper.style.setProperty('--height', formatGapValue(styles['height'] || defaultStyles['height']));
-          wrapper.style.setProperty('--min-width', formatGapValue(styles['min-width'] || defaultStyles['min-width']));
-          wrapper.style.setProperty('--min-height', formatGapValue(styles['min-height'] || defaultStyles['min-height']));
-          wrapper.style.setProperty('--max-width', formatGapValue(styles['max-width'] || defaultStyles['max-width']));
-          wrapper.style.setProperty('--max-height', formatGapValue(styles['max-height'] || defaultStyles['max-height']));
-          wrapper.style.setProperty('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
-          wrapper.style.setProperty('--label-color', styles['text-color'] || defaultStyles['text-color']);
-          wrapper.style.setProperty('--checkbox-width', formatGapValue(styles['checkbox-width'] || defaultStyles['checkbox-width']));
-          wrapper.style.setProperty('--checkbox-height', formatGapValue(styles['checkbox-height'] || defaultStyles['checkbox-height']));
-          wrapper.style.setProperty('--checkbox-min-width', formatGapValue(styles['checkbox-min-width'] || defaultStyles['checkbox-min-width']));
-          wrapper.style.setProperty('--checkbox-min-height', formatGapValue(styles['checkbox-min-height'] || defaultStyles['checkbox-min-height']));
-          wrapper.style.setProperty('--checkbox-max-width', formatGapValue(styles['checkbox-max-width'] || defaultStyles['checkbox-max-width']));
-          wrapper.style.setProperty('--checkbox-max-height', formatGapValue(styles['checkbox-max-height'] || defaultStyles['checkbox-max-height']));
-          wrapper.style.setProperty('--checkbox-border-radius', formatGapValue(styles['checkbox-border-radius'] || defaultStyles['checkbox-border-radius']));
-
-          // Удаление старых слушателей
-          if (inputEl._changeHandler) {
-            inputEl.removeEventListener('change', inputEl._changeHandler);
-          }
-          if (inputEl._clickHandler) {
-            inputEl.removeEventListener('click', inputEl._clickHandler);
-          }
-
-          // Добавление нового обработчика для checked
-          inputEl._changeHandler = () => {
-            console.log('Input change event triggered, new state:', inputEl.checked);
-            model.setAttributes({ ...model.getAttributes(), checked: inputEl.checked });
-          };
-
-          inputEl.addEventListener('change', inputEl._changeHandler);
-
-          // Добавление обработчика клика
-          inputEl._clickHandler = () => {
-            console.log('Input clicked, current state:', inputEl.checked);
-            inputEl.dispatchEvent(new Event('change'));
-          };
-          inputEl.addEventListener('click', inputEl._clickHandler);
-
-          console.log('Checkbox updated:', { checked, checkboxColor, labelPosition, gapX, gapY });
-        } else {
-          console.error('No .checkbox-input element found');
-        }
-      } catch (error) {
-        console.error('Error updating checkbox field:', error);
       }
     }
 
-    if (model && model.getEl()) {
-      console.log('Initializing checkbox');
-      updateCheckboxField(model);
-    } else {
-      console.error('Model or element not available');
-    }
+    // === INPUT + GAP + POSITION ===
+    const inputEl = wrapper.querySelector('.checkbox-input');
+    if (inputEl) {
+      const gapXTrait = traits.find(t => t.getName() === 'gapX');
+      const gapYTrait = traits.find(t => t.getName() === 'gapY');
+      const gapX = formatGapValue(gapXTrait?.getValue() || '10px');
+      const gapY = formatGapValue(gapYTrait?.getValue() || '10px');
 
-    model.on('change change:style change:traits load', () => {
-      console.log('Model changed:', model.changed);
-      updateCheckboxField(model);
-    });
-  `,
+      const checked = model.getAttributes().checked || false;
+      const checkboxColor = traits.find(t => t.getName() === 'color')?.getValue() || '#4170FF';
+
+      const posTrait = traits.find(t => t.getName() === 'label-position');
+      const labelPosition = posTrait?.getValue() || 'right';
+
+      // сохраняем позицию в атрибут для экспорта
+      model.addAttributes({ 'data-label-position': labelPosition });
+
+      inputEl.checked = checked;
+
+      wrapper.style.setProperty('--checkbox-color', checkboxColor);
+      wrapper.style.setProperty('--gap-x', gapX);
+      wrapper.style.setProperty('--gap-y', gapY);
+
+      wrapper.classList.remove(
+        'label-position-left',
+        'label-position-right',
+        'label-position-top',
+        'label-position-bottom'
+      );
+      wrapper.classList.add(\`label-position-\${labelPosition}\`);
+
+      // === СТИЛИ ИЗ styleConfig → CSS custom properties ===
+      const styles = model.getStyle() || {};
+      const defaultStyles = {
+        'font-size': '14px',
+        'text-color': '#FFFFFF',
+        'checkbox-width': '20px',
+        'checkbox-height': '20px',
+        'checkbox-min-width': '16px',
+        'checkbox-min-height': '16px',
+        'checkbox-max-width': '24px',
+        'checkbox-max-height': '24px',
+        'checkbox-border-radius': '4px'
+      };
+
+      const setVar = (name, value) => {
+        if (value == null || value === '') return;
+        wrapper.style.setProperty(name, value);
+      };
+
+      setVar('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
+      setVar('--label-color', styles['text-color'] || defaultStyles['text-color']);
+      setVar('--checkbox-width', formatGapValue(styles['checkbox-width'] || defaultStyles['checkbox-width']));
+      setVar('--checkbox-height', formatGapValue(styles['checkbox-height'] || defaultStyles['checkbox-height']));
+      setVar('--checkbox-min-width', formatGapValue(styles['checkbox-min-width'] || defaultStyles['checkbox-min-width']));
+      setVar('--checkbox-min-height', formatGapValue(styles['checkbox-min-height'] || defaultStyles['checkbox-min-height']));
+      setVar('--checkbox-max-width', formatGapValue(styles['checkbox-max-width'] || defaultStyles['checkbox-max-width']));
+      setVar('--checkbox-max-height', formatGapValue(styles['checkbox-max-height'] || defaultStyles['checkbox-max-height']));
+      setVar('--checkbox-border-radius', formatGapValue(styles['checkbox-border-radius'] || defaultStyles['checkbox-border-radius']));
+
+      // Обработчики checked (с защитой от дубликатов)
+      if (inputEl._changeHandler) {
+        inputEl.removeEventListener('change', inputEl._changeHandler);
+      }
+      if (inputEl._clickHandler) {
+        inputEl.removeEventListener('click', inputEl._clickHandler);
+      }
+
+      inputEl._changeHandler = () => {
+        model.setAttributes({ ...model.getAttributes(), checked: inputEl.checked });
+      };
+      inputEl.addEventListener('change', inputEl._changeHandler);
+
+      inputEl._clickHandler = () => {
+        inputEl.dispatchEvent(new Event('change'));
+      };
+      inputEl.addEventListener('click', inputEl._clickHandler);
+    } else {
+      console.error('No .checkbox-input element found');
+    }
+  } catch (error) {
+    console.error('Error updating checkbox field:', error);
+  }
+}
+
+if (model && model.getEl()) {
+  const traits = model.getTraits();
+  const attrs = model.getAttributes() || {};
+  const savedPos = attrs['data-label-position'];
+  const posTrait = traits.find(t => t.getName() === 'label-position');
+  if (posTrait && savedPos && posTrait.getValue() !== savedPos) {
+    posTrait.setValue(savedPos);
+  }
+  updateCheckboxField(model);
+} else {
+  console.error('Model or element not available');
+}
+
+// единый слушатель изменений
+model.on('change:style change:traits change:attributes load', () => {
+  updateCheckboxField(model);
+});
+`,
     styleConfig: {
       sectors: [
         {
@@ -21272,6 +21308,184 @@ model.on('style:property:change', () => {
     }
   },
 
+  //   {
+  //     id: 'label-text',
+  //     type: 'label-text',
+  //     label: 'Label Text',
+  //     category: 'Main',
+  //     content: {
+  //       tagName: 'span',
+  //       attributes: { class: 'label-text' },
+  //       content: 'Label',
+  //       resizable: {
+  //         cr: true,
+  //         bc: true,
+  //         minDim: 20,
+  //         maxDim: 2000,
+  //         updateTarget: (el: HTMLElement, rect: any, component: Component) => {
+  //           el.style.height = `${rect.h}px`;
+  //           el.style.width = `${rect.w}px`;
+  //         }
+  //       }
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M8.01899 7.55196L7.31199 6.84496M10.98 20.194L3.68199 12.896C3.31199 12.526 3.10199 12.026 3.09499 11.504L2.99999 4.01496C2.99825 3.88119 3.02331 3.74842 3.0737 3.62448C3.12409 3.50055 3.19879 3.38796 3.29339 3.29336C3.38799 3.19876 3.50058 3.12406 3.62451 3.07367C3.74845 3.02328 3.88122 2.99822 4.01499 2.99996L11.504 3.09496C12.0268 3.10166 12.5263 3.31229 12.896 3.68196L20.194 10.98C20.868 11.653 21.386 12.939 20.618 13.707L13.708 20.617C12.939 21.386 11.653 20.867 10.98 20.194Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  // </svg>`,
+  //     traits: [
+  //       {
+  //         id: 'text',
+  //         name: 'text',
+  //         label: 'Text',
+  //         type: 'text',
+  //         changeProp: true,
+  //         value: 'Label'
+  //       }
+  //     ],
+  //     styles: `
+  // .label-text {
+  //   display: flex;
+  //   align-items: center;      /* центр по вертикали */
+  //   justify-content: center;  /* центр по горизонтали */
+  //   width: var(--width, 58px);
+  //   height: var(--height, 34px);
+  //   min-height: var(--min-height, auto);
+  //   font-size: var(--font-size, 14px);
+  //   color: var(--color, #4a5568);
+  //   padding: 4px;
+  //   border: none;
+  //   border-radius: 4px;
+  //   background-color: var(--background-color, transparent);
+  //   box-sizing: border-box;
+  //   overflow: hidden;
+  //   text-overflow: ellipsis;
+  //   // white-space: nowrap;
+  // }
+
+  // /* Граница появляется, если задан --border-color */
+  // .label-text[style*="--border-color"] {
+  //   border: 1px solid var(--border-color);
+  //   border-radius: 4px;
+  // }
+  //   `,
+  //     script: `
+  //     function updateLabelText(model) {
+  //       console.log('updateLabelText called:', model.changed);
+  //       const label = model.getEl();
+  //       if (!label) return;
+  //       const text = model.getTrait('text')?.getValue() || 'Label';
+  //       const fontSize = model.getTrait('fontSize')?.getValue() || 14;
+  //       const color = model.getTrait('color')?.getValue() || '#4a5568';
+  //       label.textContent = text;
+  //       label.style.setProperty('--font-size', \`\${fontSize}px\`);
+  //       label.style.setProperty('--color', color);
+  //     }
+  //     if (model && model.getEl()) updateLabelText(model);
+  //     model.on('change:text change:fontSize change:color', () => updateLabelText(model));
+  //   `,
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'style',
+  //           name: 'Style',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'background-color',
+  //               name: 'Background Color',
+  //               property: 'background-color',
+  //               type: 'color',
+  //               default: 'transparent'
+  //             },
+  //             {
+  //               id: 'border-color',
+  //               name: 'Border Color',
+  //               property: 'border-color',
+  //               type: 'color',
+  //               default: 'none'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'dimension',
+  //           name: 'Dimension',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'number',
+  //               default: '58px',
+  //               units: ['px', '%', 'vw', 'rem', 'em', 'auto']
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'number',
+  //               default: '34px',
+  //               units: ['px', '%', 'vh', 'rem', 'em', 'auto']
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min Width',
+  //               property: 'min-width',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vw', 'rem', 'em']
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min Height',
+  //               property: 'min-height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vh', 'rem', 'em']
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max Width',
+  //               property: 'max-width',
+  //               type: 'number',
+  //               default: 156,
+  //               units: ['px', '%', 'vw', 'rem', 'em']
+  //             },
+  //             {
+  //               id: 'max-height',
+  //               name: 'Max Height',
+  //               property: 'max-height',
+  //               type: 'number',
+  //               default: 34,
+  //               units: ['px', '%', 'vh', 'rem', 'em']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'label-text',
+  //           name: 'Label Text',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'font-size',
+  //               name: 'Font Size',
+  //               property: 'font-size',
+  //               type: 'number',
+  //               default: 14,
+  //               units: ['px', 'rem', 'em']
+  //             },
+  //             {
+  //               id: 'color',
+  //               name: 'Color',
+  //               property: 'color',
+  //               type: 'color',
+  //               default: '#4a5568'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     }
+  //   },
   {
     id: 'label-text',
     type: 'label-text',
@@ -21308,22 +21522,23 @@ model.on('style:property:change', () => {
     ],
     styles: `
 .label-text {
-  display: flex;
+  display: inline-flex;
   align-items: center;      /* центр по вертикали */
   justify-content: center;  /* центр по горизонтали */
-  width: var(--width, 58px);
-  height: var(--height, 34px);
-  min-height: var(--min-height, auto);
-  font-size: var(--font-size, 14px);
-  color: var(--color, #4a5568);
-  padding: 4px;
+  width: auto;
+  height: auto;
+  min-height: auto;
+  font-size: 16px;
+  color: #FFFFFF;
+  padding: 8px 12px;
   border: none;
   border-radius: 4px;
-  background-color: var(--background-color, transparent);
+  background-color: transparent;
   box-sizing: border-box;
   overflow: hidden; 
   text-overflow: ellipsis; 
-  // white-space: nowrap;
+  white-space: nowrap;
+  line-height: 1;
 }
 
 /* Граница появляется, если задан --border-color */
@@ -21338,14 +21553,21 @@ model.on('style:property:change', () => {
       const label = model.getEl();
       if (!label) return;
       const text = model.getTrait('text')?.getValue() || 'Label';
-      const fontSize = model.getTrait('fontSize')?.getValue() || 14;
-      const color = model.getTrait('color')?.getValue() || '#4a5568';
       label.textContent = text;
-      label.style.setProperty('--font-size', \`\${fontSize}px\`);
-      label.style.setProperty('--color', color);
+      
+      // Устанавливаем дефолтные стили для адаптивности
+      label.style.display = 'inline-flex';
+      label.style.width = 'auto';
+      label.style.height = 'auto';
+      label.style.minWidth = 'auto';
+      label.style.minHeight = 'auto';
+      label.style.whiteSpace = 'nowrap';
+      label.style.fontSize = '16px';
+      label.style.color = '#FFFFFF';
     }
+
     if (model && model.getEl()) updateLabelText(model);
-    model.on('change:text change:fontSize change:color', () => updateLabelText(model));
+    model.on('change:text change:attributes change:style', () => updateLabelText(model));
   `,
     styleConfig: {
       sectors: [
@@ -21379,49 +21601,61 @@ model.on('style:property:change', () => {
               id: 'width',
               name: 'Width',
               property: 'width',
+              type: 'select',
+              default: 'auto',
+              options: [
+                { id: 'auto', name: 'Auto', value: 'auto' },
+                { id: 'custom', name: 'Custom', value: 'custom' }
+              ]
+            },
+            {
+              id: 'custom-width',
+              name: 'Custom Width',
+              property: 'width',
               type: 'number',
-              default: '58px',
-              units: ['px', '%', 'vw', 'rem', 'em', 'auto']
+              default: 100,
+              units: ['px', '%', 'vw'],
+              visible: function ({ width }) {
+                return width === 'custom';
+              }
             },
             {
               id: 'height',
               name: 'Height',
               property: 'height',
+              type: 'select',
+              default: 'auto',
+              options: [
+                { id: 'auto', name: 'Auto', value: 'auto' },
+                { id: 'custom', name: 'Custom', value: 'custom' }
+              ]
+            },
+            {
+              id: 'custom-height',
+              name: 'Custom Height',
+              property: 'height',
               type: 'number',
-              default: '34px',
-              units: ['px', '%', 'vh', 'rem', 'em', 'auto']
+              default: 34,
+              units: ['px', 'vh'],
+              visible: function ({ height }) {
+                return height === 'custom';
+              }
             },
             {
               id: 'min-width',
               name: 'Min Width',
               property: 'min-width',
               type: 'number',
-              default: 'auto',
-              units: ['px', '%', 'vw', 'rem', 'em']
+              default: 0,
+              units: ['px', '%']
             },
             {
               id: 'min-height',
               name: 'Min Height',
               property: 'min-height',
               type: 'number',
-              default: 'auto',
-              units: ['px', '%', 'vh', 'rem', 'em']
-            },
-            {
-              id: 'max-width',
-              name: 'Max Width',
-              property: 'max-width',
-              type: 'number',
-              default: 156,
-              units: ['px', '%', 'vw', 'rem', 'em']
-            },
-            {
-              id: 'max-height',
-              name: 'Max Height',
-              property: 'max-height',
-              type: 'number',
-              default: 34,
-              units: ['px', '%', 'vh', 'rem', 'em']
+              default: 0,
+              units: ['px', '%']
             }
           ]
         },
@@ -21435,7 +21669,7 @@ model.on('style:property:change', () => {
               name: 'Font Size',
               property: 'font-size',
               type: 'number',
-              default: 14,
+              default: 16,
               units: ['px', 'rem', 'em']
             },
             {
@@ -21443,7 +21677,7 @@ model.on('style:property:change', () => {
               name: 'Color',
               property: 'color',
               type: 'color',
-              default: '#4a5568'
+              default: '#FFFFFF'
             }
           ]
         }
