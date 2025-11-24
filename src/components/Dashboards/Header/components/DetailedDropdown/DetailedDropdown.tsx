@@ -17,9 +17,17 @@ import { DashboardParametersModal } from "@/src/components/Modal/DashboardsModal
 export const DetailedDropdown = ({
   create,
   dashboardRect,
+  dashboardWidth,
+  dashboardHeight,
+  setDashboardWidth,
+  setDashboardHeight,
 }: {
   create?: boolean;
   dashboardRect: DOMRect | null;
+  dashboardWidth: number;
+  dashboardHeight: number;
+  setDashboardWidth: React.Dispatch<React.SetStateAction<number>>;
+  setDashboardHeight: React.Dispatch<React.SetStateAction<number>>;
 }) => {
   const dispatch = useAppDispatch();
   const searchParams = useSearchParams();
@@ -235,6 +243,10 @@ export const DetailedDropdown = ({
               }),
             });
           }}
+          dashboardWidth={dashboardWidth}
+          dashboardHeight={dashboardHeight}
+          setDashboardWidth={setDashboardWidth}
+          setDashboardHeight={setDashboardHeight}
         />,
       ),
     );

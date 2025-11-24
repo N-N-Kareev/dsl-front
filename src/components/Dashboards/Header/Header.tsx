@@ -22,10 +22,18 @@ import { SnackType } from "@/src/store/counter/snackBarSlice";
 
 export const Header = ({
   create,
+  dashboardWidth,
+  dashboardHeight,
+  setDashboardWidth,
+  setDashboardHeight,
   dashboardRect,
 }: {
   create?: boolean;
   dashboardRect: DOMRect | null;
+  dashboardWidth: number;
+  dashboardHeight: number;
+  setDashboardWidth: React.Dispatch<React.SetStateAction<number>>;
+  setDashboardHeight: React.Dispatch<React.SetStateAction<number>>;
 }) => {
   const dispatch = useAppDispatch();
   const searchParams = useSearchParams();
@@ -348,7 +356,14 @@ export const Header = ({
       <div className="flex gap-10 items-center">
         <h1 className="font-medium text-3xl max-w-52">{headerTitle}</h1>
         <div>
-          <DetailedDropdown create={create} dashboardRect={dashboardRect} />
+          <DetailedDropdown
+            create={create}
+            dashboardRect={dashboardRect}
+            dashboardWidth={dashboardWidth}
+            dashboardHeight={dashboardHeight}
+            setDashboardWidth={setDashboardWidth}
+            setDashboardHeight={setDashboardHeight}
+          />
         </div>
       </div>
       {currentStorage ? (

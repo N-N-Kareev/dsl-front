@@ -19,11 +19,22 @@ interface FormValues {
 interface DashboardGridConfigurationModalProps {
   initialValues?: FormValues;
   onSubmit?: (values: FormValues) => void;
+  dashboardWidth: number;
+  dashboardHeight: number;
+  setDashboardWidth: React.Dispatch<React.SetStateAction<number>>;
+  setDashboardHeight: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export const DashboardGridConfigurationModal: React.FC<
   DashboardGridConfigurationModalProps
-> = ({ initialValues = {} as FormValues, onSubmit }) => {
+> = ({
+  initialValues = {} as FormValues,
+  onSubmit,
+  dashboardWidth,
+  dashboardHeight,
+  setDashboardWidth,
+  setDashboardHeight,
+}) => {
   const dispatch = useDispatch();
   const close = () => {
     console.log("close");
@@ -89,25 +100,30 @@ export const DashboardGridConfigurationModal: React.FC<
             </div>
             <div className="flex flex-col gap-6 mb-6">
               <Input
-                name="heigth"
-                label="Heigth"
+                name="height"
+                label="Height"
                 value={values.modalHeight}
-                onInput={(e) =>
-                  setFieldValue("modalHeight", e.currentTarget.value)
-                }
-                placeholder="Enter heigth"
-                type="number"
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setDashboardHeight(Number(val)); // <-- твой стейт
+                  setFieldValue("modalHeight", val); // <-- передаём в Formik чтобы оно ушло в submit
+                }}
+                placeholder="Enter height"
+                type="text"
                 error={errors.modalHeight}
               />
+
               <Input
                 name="width"
                 label="Width"
                 value={values.modalWidth}
-                onInput={(e) =>
-                  setFieldValue("modalWidth", e.currentTarget.value)
-                }
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setDashboardWidth(Number(val)); // <-- твой стейт
+                  setFieldValue("modalWidth", val); // <-- Formik принимает итог
+                }}
                 placeholder="Enter width"
-                type="number"
+                type="text"
                 error={errors.modalWidth}
               />
             </div>
