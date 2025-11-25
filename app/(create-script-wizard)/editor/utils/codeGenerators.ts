@@ -862,6 +862,104 @@ export function normalizeHTMLWithCharts(
     }
   }
 
+  const hasPasswordComponent = /password-input-container/.test(bodyContent);
+
+  const passwordScript = hasPasswordComponent
+    ? `<script>
+(function() {
+  function initPasswordToggles() {
+    const containers = document.querySelectorAll('.password-input-container');
+    if (!containers.length) return;
+
+    containers.forEach(container => {
+      const inputEl = container.querySelector('.password-input');
+      const toggleEl = container.querySelector('.password-toggle');
+      if (!inputEl || !toggleEl || toggleEl._passwordInit) return;
+
+      toggleEl._passwordInit = true;
+
+      // Data attributes
+      if (container.hasAttribute('data-placeholder')) {
+        inputEl.placeholder = container.getAttribute('data-placeholder') || '';
+      }
+      const footerEl = container.querySelector('.password-footer-link');
+      if (footerEl && container.hasAttribute('data-footer-text')) {
+        footerEl.textContent = container.getAttribute('data-footer-text') || '';
+      }
+      const iconEl = container.querySelector('.password-toggle-icon');
+      if (iconEl && container.hasAttribute('data-select-image')) {
+        iconEl.src = container.getAttribute('data-select-image') || iconEl.src;
+      }
+      if (container.hasAttribute('data-show-toggle')) {
+        toggleEl.style.display = 'inline-block';
+      } else {
+        toggleEl.style.display = 'none';
+      }
+
+      // Toggle functionality
+      toggleEl.addEventListener('click', () => {
+        inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPasswordToggles);
+  } else {
+    initPasswordToggles();
+  }
+})();
+</script>`
+    : '';
+
+  const tabsScript = `<script>
+// Tabs functionality
+function initTabsStandalone() {
+  const tabWrappers = document.querySelectorAll('.tabs-wrapper');
+  
+  tabWrappers.forEach(wrapper => {
+    const tabButtons = wrapper.querySelectorAll('.tab-button');
+    const tabPanes = wrapper.querySelectorAll('.tab-pane');
+    
+    function switchTab(tabId) {
+      if (!tabId) return;
+      
+      tabButtons.forEach(btn => btn.classList.remove('active'));
+      tabPanes.forEach(pane => pane.classList.remove('active'));
+      
+      const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
+      const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
+      
+      if (targetBtn) targetBtn.classList.add('active');
+      if (targetPane) targetPane.classList.add('active');
+    }
+    
+    wrapper.addEventListener('click', function(e) {
+      const tabBtn = e.target.closest('.tab-button');
+      if (!tabBtn) return;
+      
+      const tabId = tabBtn.getAttribute('data-tab');
+      switchTab(tabId);
+      
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    
+    const hasActive = wrapper.querySelector('.tab-button.active');
+    if (!hasActive && tabButtons.length > 0) {
+      const firstTabId = tabButtons[0].getAttribute('data-tab');
+      switchTab(firstTabId);
+    }
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initTabsStandalone);
+} else {
+  initTabsStandalone();
+}
+</script>`;
+
   const chartScript = hasAnyChartComponents
     ? `<script>
 (function() {
@@ -963,58 +1061,6 @@ export function normalizeHTMLWithCharts(
 </script>`
     : '';
 
-  // Добавляем скрипт для вкладок
-  const tabsScript = `
-<script>
-// Tabs functionality
-function initTabsStandalone() {
-  const tabWrappers = document.querySelectorAll('.tabs-wrapper');
-  
-  tabWrappers.forEach(wrapper => {
-    const tabButtons = wrapper.querySelectorAll('.tab-button');
-    const tabPanes = wrapper.querySelectorAll('.tab-pane');
-    
-    function switchTab(tabId) {
-      if (!tabId) return;
-      
-      tabButtons.forEach(btn => btn.classList.remove('active'));
-      tabPanes.forEach(pane => pane.classList.remove('active'));
-      
-      const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
-      const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
-      
-      if (targetBtn) targetBtn.classList.add('active');
-      if (targetPane) targetPane.classList.add('active');
-    }
-    
-    wrapper.addEventListener('click', function(e) {
-      const tabBtn = e.target.closest('.tab-button');
-      if (!tabBtn) return;
-      
-      const tabId = tabBtn.getAttribute('data-tab');
-      switchTab(tabId);
-      
-      e.preventDefault();
-      e.stopPropagation();
-    });
-    
-    // Активируем первую вкладку, если нет активных
-    const hasActive = wrapper.querySelector('.tab-button.active');
-    if (!hasActive && tabButtons.length > 0) {
-      const firstTabId = tabButtons[0].getAttribute('data-tab');
-      switchTab(firstTabId);
-    }
-  });
-}
-
-// Initialize tabs when DOM is loaded
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initTabsStandalone);
-} else {
-  initTabsStandalone();
-}
-</script>`;
-
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1023,15 +1069,15 @@ if (document.readyState === 'loading') {
   <title>${name}</title>
   <link rel="stylesheet" href="index.css">
 </head>
-  <style>
-    body { 
-      margin: 0; 
-      padding: 20px; 
-      background-color: #3D3AB81A;
-      font-family: system-ui, -apple-system, sans-serif;
-      height:100%;
-    }
-  </style>
+<style>
+  body { 
+    margin: 0; 
+    padding: 20px; 
+    background-color: #3D3AB81A;
+    font-family: system-ui, -apple-system, sans-serif;
+    height:100%;
+  }
+</style>
 <body>
 ${bodyContent}
 </body>
@@ -1039,6 +1085,7 @@ ${bodyContent}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 ${chartScript}
 ${tabsScript}
+${passwordScript}
 <script src="index.js"></script>
 </html>`;
 }
