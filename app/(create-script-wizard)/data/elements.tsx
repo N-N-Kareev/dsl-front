@@ -11896,29 +11896,37 @@ model.on('change:selectImage', () => {
     styles: `
       @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
 
-      .password-input-container {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        width: 365px;
-        height: auto;
-        min-height: unset;
-        overflow: visible;
-        background: none !important;
-      }
-      .password-input {
-        width: 100%;
-        height: 48px;
-        padding: 0 44px 0 16px;
-        border: var(--border-width, 0px) solid var(--border-color, transparent);
-        border-radius: 6px;
-        font-size: var(--font-size, 16px);
-        color: var(--color, #FFFFFF);
-        background-color: var(--background-color, #FFFFFF1A);
-        font-family: 'Montserrat', sans-serif;
-        box-sizing: border-box;
-      }
+.password-input-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 365px;
+  height: auto;
+  min-height: unset;
+  overflow: visible;
+  
+  /* ✅ CSS-переменные на КОНТЕЙНЕРЕ */
+  // --border-width: var(--border-width, 0px);
+  // --border-color: var(--border-color, transparent);
+  // --background-color: var(--background-color, #FFFFFF1A);
+  // --font-size: var(--font-size, 16px);
+  // --color: var(--color, #FFFFFF);
+}
+
+.password-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 44px 0 16px;
+  /* ✅ ЧИТАЕТ переменные с родителя */
+ --border-width: var(--border-width, 0px);
+  --border-color: var(--border-color, transparent);
+  --background-color: var(--background-color, #FFFFFF1A);
+  --font-size: var(--font-size, 16px);
+  --color: var(--color, #FFFFFF);
+  font-family: 'Montserrat', sans-serif;
+  box-sizing: border-box;
+}
       .password-input:focus {
         outline: none;
         border-color: #3182ce;
@@ -12020,19 +12028,24 @@ model.on('change:selectImage', () => {
         if (footerComp) footerComp.set('content', footerText);
       }
 
-      // === 4. STYLES ===
-      const styles = model.getStyle() || {};
-      const defaultStyles = {
-        'border-color': 'transparent',
-        'background-color': '#FFFFFF1A',
-        'border-width': '0px',
-        'font-size': '16px',
-        'color': '#FFFFFF'
-      };
-      Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-        const value = styles[prop] || fallback;
-        if (inputEl) inputEl.style.setProperty(\`--\${prop.replace(/-/g, '-')}\`, value);
-      });
+// === 4. STYLES - применяем к INPUT (НЕ контейнеру!) ===
+if (inputEl) {
+  const styles = model.getStyle() || {};
+  const cssVars = {
+    '--border-width': styles['border-width'] || '0px',
+    '--border-color': styles['border-color'] || 'transparent',
+    '--background-color': styles['background-color'] || '#FFFFFF1A',
+    '--font-size': styles['font-size'] || '16px',
+    '--color': styles['color'] || '#FFFFFF'
+  };
+  
+  // ✅ ПРЯМО К INPUT
+  Object.entries(cssVars).forEach(([key, value]) => {
+    inputEl.style.setProperty(key, value);
+  });
+}
+
+
 
     } catch (e) {
       console.error('Error updating password field:', e);
@@ -12044,13 +12057,13 @@ model.on('change:selectImage', () => {
     updatePasswordField(model);
   }
 
-  // Слушатели (ваш рабочий код)
+  // ✅ ПОЛНЫЙ НАБОР СЛУШАТЕЛЕЙ
   model.on('change', () => updatePasswordField(model));
-  model.on('change:style', () => updatePasswordField(model));
-  model.on('load', () => updatePasswordField(model));
-  
-  // *** НОВОЕ: СЛУШАТЕЛЬ TRAITS ДЛЯ СОХРАНЕНИЯ ***
   model.on('change:traits', () => setTimeout(() => updatePasswordField(model), 0));
+  model.on('change:style', () => updatePasswordField(model));
+  model.on('change:components', () => updatePasswordField(model));
+  model.on('load', () => updatePasswordField(model));
+  model.on('active', () => updatePasswordField(model));
 
   // *** STANDALONE РЕЖИМ (работает без model) ***
   if (typeof model === 'undefined') {
@@ -12082,6 +12095,154 @@ model.on('change:selectImage', () => {
     }
   }
 `,
+    //     script: `
+    //   function updatePasswordField(model) {
+    //     console.log('updatePasswordField called:', model.changed);
+    //     if (!model || !model.getEl()) {
+    //       console.error('No model or wrapper element');
+    //       return;
+    //     }
+
+    //     const container = model.getEl();
+    //     const traits = model.getTraits();
+
+    //     try {
+    //       // === 1. PLACEHOLDER (DOM + СОХРАНЕНИЕ В КОМПОНЕНТ) ===
+    //       const inputEl = container.querySelector('.password-input');
+    //       if (inputEl) {
+    //         const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter password';
+    //         inputEl.placeholder = placeholder;
+
+    //         // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ДЛЯ ЭКСПОРТА ***
+    //         const inputComp = model.find('input.password-input')[0];
+    //         if (inputComp) inputComp.addAttributes({ placeholder });
+
+    //         console.log('Input updated: placeholder=', placeholder);
+    //       }
+
+    //       // === 2. TOGGLE + ICON (DOM + СОХРАНЕНИЕ) ===
+    //       const toggleEl = container.querySelector('.password-toggle');
+    //       if (toggleEl) {
+    //         const showToggle = traits.find(t => t.getName() === 'showToggle')?.getValue() !== false;
+    //         toggleEl.style.display = showToggle ? 'inline-block' : 'none';
+
+    //         // *** СОХРАНЕНИЕ В DATA-АТРИБУТ ***
+    //         model.addAttributes({ 'data-show-toggle': showToggle });
+
+    //         // Icon
+    //         const iconEl = toggleEl.querySelector('.password-toggle-icon');
+    //         const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+    //         if (iconEl && selectImageTrait?.getValue()) {
+    //           const src = selectImageTrait.getValue();
+    //           if (src.startsWith('data:image')) {
+    //             iconEl.src = src;
+
+    //             // *** СОХРАНЕНИЕ В КОМПОНЕНТ ***
+    //             const iconComp = model.find('img.password-toggle-icon')[0];
+    //             if (iconComp) iconComp.addAttributes({ src });
+    //           }
+    //         }
+
+    //         // Toggle handler
+    //         if (toggleEl._clickHandler) toggleEl.removeEventListener('click', toggleEl._clickHandler);
+    //         toggleEl._clickHandler = () => {
+    //           if (inputEl) inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+    //         };
+    //         toggleEl.addEventListener('click', toggleEl._clickHandler);
+    //       }
+
+    //       // === 3. FOOTER TEXT (DOM + СОХРАНЕНИЕ) ===
+    //       const footerLinkEl = container.querySelector('.password-footer-link');
+    //       if (footerLinkEl) {
+    //         const footerText = traits.find(t => t.getName() === 'footerText')?.getValue() || 'Forget Password?';
+    //         footerLinkEl.textContent = footerText;
+
+    //         // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ***
+    //         const footerComp = model.find('a.password-footer-link')[0];
+    //         if (footerComp) footerComp.set('content', footerText);
+    //       }
+
+    //       // === 4. STYLES ===
+    //       // const styles = model.getStyle() || {};
+    //       // const defaultStyles = {
+    //       //   'border-color': 'transparent',
+    //       //   'background-color': '#FFFFFF1A',
+    //       //   'border-width': '0px',
+    //       //   'font-size': '16px',
+    //       //   'color': '#FFFFFF'
+    //       // };
+    //       // Object.entries(defaultStyles).forEach(([prop, fallback]) => {
+    //       //   const value = styles[prop] || fallback;
+    //       //   if (inputEl) inputEl.style.setProperty(\`--\${prop.replace(/-/g, '-')}\`, value);
+    //       // });
+
+    //           const inputEl = container.querySelector('.password-input');
+    //     if (inputEl) {
+    //       const styles = model.getStyle() || {};
+    //       const cssVars = {
+    //         '--border-width': styles['border-width'] || '0px',
+    //         '--border-color': styles['border-color'] || 'transparent',
+    //         '--background-color': styles['background-color'] || '#FFFFFF1A',
+    //         '--font-size': styles['font-size'] || '16px',
+    //         '--color': styles['color'] || '#FFFFFF'
+    //       };
+
+    //       // Применяем CSS-переменные к input
+    //       Object.entries(cssVars).forEach(([key, value]) => {
+    //         inputEl.style.setProperty(key, value);
+    //       });
+    //     }
+
+    //     } catch (e) {
+    //       console.error('Error updating password field:', e);
+    //     }
+    //   }
+
+    //   // GrapesJS Editor
+    //   if (model && model.getEl()) {
+    //     updatePasswordField(model);
+    //   }
+
+    //   // Слушатели (ваш рабочий код)
+    //   model.on('change', () => updatePasswordField(model));
+    //   model.on('change:components', () => updatePasswordField(model)); // ✅ НОВОЕ
+    //   model.on('change:style', () => updatePasswordField(model));
+    //   model.on('load', () => updatePasswordField(model));
+    //   model.on('active', () => updatePasswordField(model));         // ✅ НОВОЕ
+
+    //   // *** НОВОЕ: СЛУШАТЕЛЬ TRAITS ДЛЯ СОХРАНЕНИЯ ***
+    //   model.on('change:traits', () => setTimeout(() => updatePasswordField(model), 0));
+
+    //   // *** STANDALONE РЕЖИМ (работает без model) ***
+    //   if (typeof model === 'undefined') {
+    //     function initStandalone() {
+    //       const container = document.currentScript?.previousElementSibling;
+    //       if (container?.classList.contains('password-input-container')) {
+    //         const inputEl = container.querySelector('.password-input');
+    //         const toggleEl = container.querySelector('.password-toggle');
+    //         const iconEl = container.querySelector('.password-toggle-icon');
+    //         const footerEl = container.querySelector('.password-footer-link');
+
+    //         // Применяем data-*
+    //         inputEl.placeholder = container.getAttribute('data-placeholder') || 'Enter password';
+    //         footerEl.textContent = container.getAttribute('data-footer-text') || 'Forget Password?';
+
+    //         if (container.hasAttribute('data-select-image') && iconEl) {
+    //           iconEl.src = container.getAttribute('data-select-image');
+    //         }
+    //         if (container.hasAttribute('data-show-toggle') && toggleEl) {
+    //           toggleEl.style.display = 'inline-block';
+    //           toggleEl.onclick = () => inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+    //         }
+    //       }
+    //     }
+    //     if (document.readyState === 'loading') {
+    //       document.addEventListener('DOMContentLoaded', initStandalone);
+    //     } else {
+    //       initStandalone();
+    //     }
+    //   }
+    // `,
     styleConfig: {
       sectors: [
         {
@@ -12095,7 +12256,8 @@ model.on('change:selectImage', () => {
               property: 'width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw']
+              units: ['px', '%', 'vw'],
+              selector: '.password-input'
             },
             {
               id: 'height',
@@ -12103,7 +12265,8 @@ model.on('change:selectImage', () => {
               property: 'height',
               type: 'number',
               default: 'auto',
-              units: ['px', '%', 'vh', 'auto']
+              units: ['px', '%', 'vh', 'auto'],
+              selector: '.password-input'
             },
             {
               id: 'min-width',
@@ -12111,7 +12274,8 @@ model.on('change:selectImage', () => {
               property: 'min-width',
               type: 'number',
               default: 'fit-content',
-              units: ['px', '%', 'vw']
+              units: ['px', '%', 'vw'],
+              selector: '.password-input'
             },
             {
               id: 'min-height',
@@ -12119,7 +12283,8 @@ model.on('change:selectImage', () => {
               property: 'min-height',
               type: 'number',
               default: '34px',
-              units: ['px', '%', 'vh']
+              units: ['px', '%', 'vh'],
+              selector: '.password-input'
             },
             {
               id: 'max-width',
@@ -12127,7 +12292,8 @@ model.on('change:selectImage', () => {
               property: 'max-width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw']
+              units: ['px', '%', 'vw'],
+              selector: '.password-input'
             },
             {
               id: 'max-height',
@@ -12135,7 +12301,8 @@ model.on('change:selectImage', () => {
               property: 'max-height',
               type: 'number',
               default: 'auto',
-              units: ['px', '%', 'vh', 'auto']
+              units: ['px', '%', 'vh', 'auto'],
+              selector: '.password-input'
             }
           ]
         },
@@ -12149,14 +12316,16 @@ model.on('change:selectImage', () => {
               name: 'Border Color',
               property: 'border-color',
               type: 'color',
-              default: 'transparent'
+              default: 'transparent',
+              selector: '.password-input'
             },
             {
               id: 'background-color',
               name: 'Background Color',
               property: 'background-color',
               type: 'color',
-              default: '#FFFFFF1A'
+              default: '#FFFFFF1A',
+              selector: '.password-input'
             },
             {
               id: 'border-width',
@@ -12164,7 +12333,8 @@ model.on('change:selectImage', () => {
               property: 'border-width',
               type: 'number',
               default: 0,
-              units: ['px']
+              units: ['px'],
+              selector: '.password-input'
             }
           ]
         },
@@ -12179,14 +12349,16 @@ model.on('change:selectImage', () => {
               property: 'font-size',
               type: 'number',
               default: 16,
-              units: ['px']
+              units: ['px'],
+              selector: '.password-input'
             },
             {
               id: 'color',
               name: 'Color',
               property: 'color',
               type: 'color',
-              default: '#FFFFFF'
+              default: '#FFFFFF',
+              selector: '.password-input'
             }
           ]
         }
