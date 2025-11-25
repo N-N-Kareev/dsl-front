@@ -5,7 +5,7 @@ import { store } from "@/src/store/store";
 export const updateConfigurationValueWidgetDraftConfigurationRequest = async (
   widgetDraftId: string,
   elementId: string,
-  value: string,
+  value: any,
   widgetMappingDraftId?: string,
 ) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -24,9 +24,7 @@ export const updateConfigurationValueWidgetDraftConfigurationRequest = async (
         {
           method: "PUT",
           headers,
-          body: JSON.stringify({
-            value,
-          }),
+          body: JSON.stringify({ ...value }),
         },
       );
       const data = await response.json();

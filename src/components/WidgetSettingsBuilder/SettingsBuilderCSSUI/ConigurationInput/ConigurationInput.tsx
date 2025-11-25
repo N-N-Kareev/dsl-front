@@ -1,3 +1,6 @@
+import { RenderField } from "@/src/components/SideBarUPD/helpers/renderMetadataValueField";
+import { updateConfigurationValueWidgetTemplateConfigurationsAction } from "@/src/store/actions/WidgetTemplateConfigurations/updateConfigurationValueWidgetTemplateConfigurationsAction";
+import { store } from "@/src/store/store";
 import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { Box } from "@mui/system";
@@ -9,13 +12,40 @@ const ConigurationInput = ({
   method,
   value,
   index,
+  el,
+  widgetTemplateId,
+  widgetTemplateMappingId,
 }: {
   color: string;
   name: string;
   method: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  value: string | number | boolean;
+  value: {};
   index: number;
+  el: any | null;
+  widgetTemplateId: string;
+  widgetTemplateMappingId?: string;
 }) => {
+  const handleBlur = (key: string, value: any, el: any | null) => {
+    if (!el) return;
+    if (widgetTemplateMappingId) {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateConfigurationsAction(
+          widgetTemplateId,
+          el.id,
+          { ...el.value, [key]: value },
+          widgetTemplateMappingId,
+        ),
+      );
+    } else {
+      store.dispatch(
+        updateConfigurationValueWidgetTemplateConfigurationsAction(
+          widgetTemplateId,
+          el.id,
+          { ...el.value, [key]: value },
+        ),
+      );
+    }
+  };
   return (
     <Box
       sx={{
@@ -39,7 +69,7 @@ const ConigurationInput = ({
         <TypographyMontserrat500 sx={{ fontSize: "12px", color: "black" }}>
           {index + 1}
         </TypographyMontserrat500>
-      </Box>{" "}
+      </Box>
       <Box
         sx={{
           backgroundColor: "rgba(255, 255, 255, 0.15)",
@@ -51,15 +81,21 @@ const ConigurationInput = ({
           {name}
         </TypographyMontserrat500>
       </Box>
-      <TextFieldConfCustom
-        placeholder="Enter parameter key"
-        InputLabelProps={{ shrink: false, style: { height: "34px" } }}
-        variant="outlined"
-        inputProps={{ style: { height: "34px", padding: "0 14px" } }}
-        onChange={method}
-        value={value}
-        sx={{ width: "300px", height: "34px" }}
-      />
+      {Object.entries(value).map(([key, val]) => (
+        <div
+          key={key}
+          className="p-2 rounded hover:bg-gray-600 flex flex-col gap-2"
+        >
+          <RenderField
+            type={el.type}
+            keyProp={key}
+            value={val}
+            onChange={handleBlur}
+            elem={el}
+            inline={true}
+          />
+        </div>
+      ))}
     </Box>
   );
 };

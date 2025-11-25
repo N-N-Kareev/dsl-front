@@ -85,7 +85,6 @@ const SettingsBuilderCSSUI = ({
     });
   };
 
-  // Генерируем inputs один раз при инициализации
   const inputs = useMemo(() => {
     const usedColors = new Set<string>();
     return sections.flatMap((section) =>
@@ -97,6 +96,7 @@ const SettingsBuilderCSSUI = ({
             name: element.name,
             value: element.value,
             color,
+            id: element.id,
           };
         }),
       ),
@@ -196,7 +196,13 @@ const SettingsBuilderCSSUI = ({
         ))}
       </Box>
 
-      {isCSSUI && <Configuration inputs={inputs} />}
+      {isCSSUI && (
+        <Configuration
+          inputs={inputs}
+          widgetTemplateId={widgetTemplateId}
+          widgetTemplateMappingId={widgetTemplateMappingId}
+        />
+      )}
     </Box>
   );
 };

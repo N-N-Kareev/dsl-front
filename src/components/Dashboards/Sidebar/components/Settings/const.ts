@@ -20,12 +20,13 @@ export const sectionOptions: any[] = [
 export const nameToSectionMap: Record<
   string,
   React.FC<{
+    widgetDraftId: string;
     setIsScriptListOpen: (value: boolean) => void;
     setComponentId: React.Dispatch<React.SetStateAction<string | null>>;
   }>
 > = {
   components: (props) => ComponentsSection({ ...props }),
-  css: CssSection2,
+  css: (props) => CssSection2({ ...props }),
   filter: FilterSection,
 };
 

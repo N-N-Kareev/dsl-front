@@ -7,16 +7,16 @@ import CloseIcon from "@mui/icons-material/Close";
 
 import { store } from "@/src/store/store";
 import { WidgetConfigurationSection } from "./WidgetConfigurationSection";
-import { Section } from "@/src/store/counter/widgetConfigurationsSlice";
 import { createSectionWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/createSectionWidgetTemplateDraftConfigurationsAction";
 import { deleteSectionWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/deleteSectionWidgetTemplateDraftConfigurationsAction";
 import { createTabWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/createTabWidgetTemplateDraftConfigurationsAction";
 import { deleteTabWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/deleteTabWidgetTemplateDraftConfigurationsAction";
 import { updateTabWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/updateTabWidgetTemplateDraftConfigurationsAction";
 import { updateSectionWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/updateSectionWidgetTemplateDraftConfigurationsAction";
+import { SectionDraft } from "@/src/store/counter/widgetDraftConfigurationsSlice";
 
 interface ConfigurationSectionsSidebarProps {
-  sections: Section[] | null;
+  sections: SectionDraft[] | null;
   mode: "CENTER" | "RIGHT" | "SCRIPT_WIZARD";
   onClose?: () => void;
   type: "CONFIGURATION" | "BLOCK";

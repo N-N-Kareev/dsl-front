@@ -1,139 +1,313 @@
-import React from "react";
-import { ItalicFontIcon, UnderlineFontIcon } from "@/assets/icons";
+import React, { useEffect, useState } from "react";
 import {
-  backgroundFillTypeOptions,
-  fontOptions,
-} from "@/src/components/Dashboards/Sidebar/components/Settings/const";
-import { CssAccordion } from "@/src/components/Dashboards/Sidebar/components/Settings/components/CssAccordion";
-import { Select } from "@/src/components/UI/Select/Select";
-import { NumberInput } from "@/src/components/UI/NumberInput/NumberInput";
-import { ColorPicker } from "@/src/components/UI/ColorPicker/ColorPicker";
+  TextField,
+  Select as SelectMUI,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  Checkbox,
+  FormControlLabel,
+  Slider,
+  Typography,
+  Box,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+} from "@mui/material";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import clsx from "clsx";
+import { store } from "@/src/store/store";
+import { getWidgetDraftConfigurationsAction } from "@/src/store/actions/WidgetDraftConfigurations/getWidgetDraftConfigurationsAction";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
+import { updateConfigurationValueWidgetDraftConfigurationsAction } from "@/src/store/actions/WidgetDraftConfigurations/updateConfigurationValueWidgetDraftConfigurationsAction";
 
-export const CssSection2: React.FC = () => {
-  const [font, setFont] = React.useState<any>(fontOptions[0]);
-  const [frontColor, setFrontColor] = React.useState<string>("#000000");
-  const [frontSize, setFrontSize] = React.useState<number>(14);
-  const [backgroundFillType, setBackgroundFillType] = React.useState<any>(
-    backgroundFillTypeOptions[0],
+export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
+  const [sections, setSections] = useState<any[]>([]);
+  const [values, setValues] = useState<Record<string, any>>({});
+
+  // Load configuration
+  useEffect(() => {
+    store.dispatch(getWidgetDraftConfigurationsAction(widgetDraftId, "UI"));
+  }, [widgetDraftId]);
+
+  const widgetDraftConfigurations = useSelector(
+    (state: State) => state.widgetDraftConfigurations,
   );
-  const [backgroundFillTypeColor, setBackgroundFillTypeColor] =
-    React.useState<string>("#000000");
 
-  const widget = false;
+  // Prepare sections + initial values
+  useEffect(() => {
+    if (!widgetDraftConfigurations?.sections) {
+      setSections([]);
+      return;
+    }
 
-  const onFontChange = (option: any) => {
-    setFont(option);
+    const uiSections = widgetDraftConfigurations.sections.filter(
+      (s: any) => s.type === "UI",
+    );
+
+    setSections(uiSections);
+
+    const initialValues: Record<string, any> = {};
+
+    uiSections.forEach((section) => {
+      section?.tabs?.[0]?.elements?.forEach((el: any) => {
+        switch (el.type) {
+          case "SELECT_MENU":
+          case "SELECT":
+          case "BUTTON":
+            initialValues[el.id] = el.value?.values ?? [];
+            break;
+          case "CHECKBOX":
+          case "TOGGLE":
+            initialValues[el.id] = !!el.value?.value;
+            break;
+          case "NUMBER":
+          case "COUNTER":
+          case "RANGE":
+          case "PROGRESS":
+            initialValues[el.id] =
+              typeof el.value?.value === "number" ? el.value.value : 0;
+            break;
+          case "COLOR":
+            initialValues[el.id] = el.value?.value ?? "#000000";
+            break;
+          case "LINK":
+            initialValues[el.id] = {
+              name: el.value?.name ?? "",
+              value: el.value?.value ?? "",
+            };
+            break;
+          case "TEXT":
+          case "PHONE":
+          case "EMAIL":
+          case "PASSWORD":
+          case "REDACTOR":
+          case "LABEL":
+            initialValues[el.id] = el.value?.value ?? "";
+            break;
+          default:
+            initialValues[el.id] = el.value ?? null;
+        }
+      });
+    });
+
+    setValues(initialValues);
+  }, [widgetDraftConfigurations]);
+
+  // Update local value
+  const updateValue = (id: string, newVal: any) => {
+    setValues((prev) => ({ ...prev, [id]: newVal }));
   };
 
-  const onFrontColorChange = (value: string) => {
-    setFrontColor(value);
+  // Save to server
+  const triggerSave = (id: string) => {
+    store.dispatch(
+      updateConfigurationValueWidgetDraftConfigurationsAction(
+        widgetDraftId,
+        id,
+        values[id],
+      ),
+    );
   };
 
-  const onFrontSizeChange = (value: number) => {
-    setFrontSize(value);
-  };
-  const onFrontSizeIncrease = () => {
-    setFrontSize((prev) => prev + 1);
-  };
-  const onFrontSizeDecrease = () => {
-    setFrontSize((prev) => prev - 1);
+  const getOptions = (el: any): string[] => {
+    if (!el?.value) return [];
+    return Array.isArray(el.value.values) ? el.value.values : [];
   };
 
-  const onBackgroundFillTypeChange = (option: any) => {
-    setBackgroundFillType(option);
-  };
+  const renderElement = (el: any) => {
+    const key = el.id;
+    const v = values[key];
 
-  const onBackgroundFillTypeColorChange = (value: string) => {
-    setBackgroundFillTypeColor(value);
+    switch (el.type) {
+      case "SELECT_MENU":
+      case "SELECT": {
+        const options = getOptions(el);
+        const value = Array.isArray(v) ? (v[0] ?? "") : (v ?? "");
+
+        return (
+          <FormControl fullWidth size="small" sx={{ mb: 1 }} key={key}>
+            <InputLabel>{el.name}</InputLabel>
+            <SelectMUI
+              label={el.name}
+              value={value}
+              onChange={(e) => updateValue(key, e.target.value)}
+              onBlur={() => triggerSave(key)}
+            >
+              {options.map((opt: string) => (
+                <MenuItem key={opt} value={opt}>
+                  {opt}
+                </MenuItem>
+              ))}
+            </SelectMUI>
+          </FormControl>
+        );
+      }
+
+      case "CHECKBOX":
+      case "TOGGLE":
+        return (
+          <FormControlLabel
+            key={key}
+            control={
+              <Checkbox
+                checked={!!v}
+                onChange={(_, checked) => updateValue(key, checked)}
+                onBlur={() => triggerSave(key)}
+              />
+            }
+            label={el.name}
+          />
+        );
+
+      case "TEXT":
+      case "PHONE":
+      case "EMAIL":
+      case "PASSWORD":
+      case "REDACTOR":
+      case "LABEL":
+        return (
+          <TextField
+            key={key}
+            label={el.name}
+            fullWidth
+            size="small"
+            sx={{ mb: 1 }}
+            value={v ?? ""}
+            onChange={(e) => updateValue(key, e.target.value)}
+            onBlur={() => triggerSave(key)}
+          />
+        );
+
+      case "LINK": {
+        const linkVal = v ?? { name: "", value: "" };
+        return (
+          <Box key={key} sx={{ mb: 1 }}>
+            <TextField
+              label={`${el.name} — text`}
+              fullWidth
+              size="small"
+              sx={{ mb: 0.5 }}
+              value={linkVal.name}
+              onChange={(e) =>
+                updateValue(key, { ...linkVal, name: e.target.value })
+              }
+              onBlur={() => triggerSave(key)}
+            />
+            <TextField
+              label={`${el.name} — url`}
+              fullWidth
+              size="small"
+              value={linkVal.value}
+              onChange={(e) =>
+                updateValue(key, { ...linkVal, value: e.target.value })
+              }
+              onBlur={() => triggerSave(key)}
+            />
+          </Box>
+        );
+      }
+
+      case "NUMBER":
+      case "COUNTER":
+      case "PROGRESS":
+        return (
+          <TextField
+            key={key}
+            label={el.name}
+            type="number"
+            fullWidth
+            size="small"
+            sx={{ mb: 1 }}
+            value={v ?? 0}
+            onChange={(e) =>
+              updateValue(
+                key,
+                e.target.value === "" ? "" : Number(e.target.value),
+              )
+            }
+            onBlur={() => triggerSave(key)}
+          />
+        );
+
+      case "RANGE": {
+        const min = el.metadata?.min ?? 0;
+        const max = el.metadata?.max ?? 100;
+        const step = el.metadata?.step ?? 1;
+
+        return (
+          <Box key={key} sx={{ mb: 2 }}>
+            <Typography variant="body2" sx={{ mb: 0.5 }}>
+              {el.name}
+            </Typography>
+            <Slider
+              value={v ?? min}
+              min={min}
+              max={max}
+              step={step}
+              onChange={(_, nv) => updateValue(key, nv as number)}
+              onChangeCommitted={() => triggerSave(key)}
+            />
+          </Box>
+        );
+      }
+
+      case "COLOR":
+        return (
+          <TextField
+            key={key}
+            label={el.name}
+            type="color"
+            fullWidth
+            size="small"
+            sx={{ mb: 1, px: 0.5 }}
+            value={v ?? "#000000"}
+            onChange={(e) => updateValue(key, e.target.value)}
+            onBlur={() => triggerSave(key)}
+            InputLabelProps={{ shrink: true }}
+          />
+        );
+
+      case "FILE":
+      case "CIRCLE_IMAGE":
+        return (
+          <Box key={key} sx={{ mb: 1 }}>
+            <Typography variant="body2" sx={{ mb: 0.5 }}>
+              {el.name}
+            </Typography>
+            <input
+              type="file"
+              onChange={(e) => updateValue(key, e.target.files?.[0] ?? null)}
+              onBlur={() => triggerSave(key)}
+            />
+          </Box>
+        );
+
+      default:
+        return null;
+    }
   };
 
   return (
-    <div className={clsx("flex flex-col gap-6", widget && "pl-[13px]")}>
-      <CssAccordion label="Font" initialOpen>
-        <div className="flex flex-col gap-3.5">
-          <div
-            className={clsx(
-              "flex items-center",
-              widget ? "gap-x-[12px]" : "justify-between",
-            )}
-          >
-            <div className="text-sm font-medium">Font</div>
-            <div className="font-semibold text-dsl-purple-700 text-sm cursor-pointer">
-              SourceSansPro
-            </div>
-          </div>
-          <div className={clsx(widget && "flex items-center gap-x-[10px]")}>
-            <div
-              className={clsx("text-sm font-medium ", widget ? "" : "mb-1.5")}
-            >
-              Style
-            </div>
-            <div className="flex items-center gap-1">
-              <div className={clsx("flex-grow", widget && "min-w-[180px]")}>
-                <Select
-                  onChange={onFontChange}
-                  size="sm"
-                  options={fontOptions}
-                  activeOption={font}
-                  placeholder="Font"
-                ></Select>
-              </div>
-              <button
-                className="p-2 bg-white bg-opacity-15 rounded"
-                color="secondary"
-              >
-                <ItalicFontIcon width={20} height={20} color="white" />
-              </button>
-              <button className="p-2 bg-white bg-opacity-15 rounded">
-                <UnderlineFontIcon width={20} height={20} color="white" />
-              </button>
-            </div>
-          </div>
-          <div className="flex gap-3">
-            <div>
-              <div className="text-sm mb-1.5 font-medium">Front size:</div>
-              <NumberInput
-                onDecreaseClick={onFrontSizeDecrease}
-                onIncreaseClick={onFrontSizeIncrease}
-                value={frontSize}
-                onChange={(e) =>
-                  onFrontSizeChange(parseInt(e.currentTarget.value))
-                }
-                type="number"
-              />
-            </div>
-            <div className="flex flex-col items-start pr-6">
-              <div className="text-sm mb-1.5 font-medium">Front color:</div>
-              <ColorPicker
-                position="bottom-right"
-                value={frontColor}
-                onChange={onFrontColorChange}
-              />
-            </div>
-          </div>
-        </div>
-      </CssAccordion>
-      <CssAccordion label="Background" initialOpen>
-        <div className={clsx("flex flex-col gap-3.5")}>
-          <Select
-            label="Fill type"
-            className={clsx(widget && "!flex-row gap-x-[12px] items-center")}
-            onChange={onBackgroundFillTypeChange}
-            options={backgroundFillTypeOptions}
-            activeOption={backgroundFillType}
-            size="sm"
-          />
-          <div className={clsx(widget && "flex gap-x-[14px] items-center")}>
-            <div className="text-sm font-medium mb-1.5">Fill Type Color:</div>
-            <ColorPicker
-              position={widget ? "top" : "bottom-left"}
-              value={backgroundFillTypeColor}
-              onChange={onBackgroundFillTypeColorChange}
-            />
-          </div>
-        </div>
-      </CssAccordion>
-    </div>
+    <Box
+      className={clsx("flex flex-col gap-2 p-2")}
+      sx={{ width: 260, maxHeight: "100%", overflowY: "auto" }}
+    >
+      {sections.map((section) => (
+        <Accordion key={section.id} disableGutters>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography sx={{ fontWeight: 600 }}>
+              {section.name ?? `Section ${section.index}`}
+            </Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            {section?.tabs?.[0]?.elements?.map((el: any) => (
+              <Box key={el.id}>{renderElement(el)}</Box>
+            ))}
+          </AccordionDetails>
+        </Accordion>
+      ))}
+    </Box>
   );
 };

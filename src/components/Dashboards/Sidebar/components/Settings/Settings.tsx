@@ -157,6 +157,7 @@ export const Settings: React.FC = () => {
               />
             </div>
             <Section
+              widgetDraftId={settings.widgetId}
               setComponentId={setComponentId}
               setIsScriptListOpen={setElementOpen}
             />
