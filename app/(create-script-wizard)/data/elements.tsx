@@ -20313,7 +20313,6 @@ model.on('style:property:change', () => {
           draggable: false
         },
         {
-          type: 'image-icon',
           tagName: 'img',
           draggable: false,
           attributes: {
@@ -20359,21 +20358,23 @@ model.on('style:property:change', () => {
   .text-input-container {
     position: relative;
     display: flex;
-    width: 365px;
-    height: 50px;
+    width: fit-content;
+    height: auto;
     min-height: unset;
     overflow: visible;
   }
   .text-input, .text-input-multiline {
     width: 100%;
+    height: 48px;
     padding: 0 44px 0 16px;
-    border: none;
+    border: var(--border-width, 0px) solid var(--border-color, transparent); 
     border-radius: 6px;
-    font-size: 16px;
-    color: #FFFFFF;
-    background: #FFFFFF1A;
+    font-size: var(--font-size, 16px);
+    color: var(--color, #FFFFFF);
+    background-color: var(--background-color, #FFFFFF1A);
+    font-family: 'Montserrat', sans-serif;
     box-sizing: border-box;
-  }
+    }
   .text-input {
     height: 48px;
   }
@@ -20410,84 +20411,109 @@ model.on('style:property:change', () => {
   `,
     script: `
   function updateTextInput(model) {
-    console.log('updateTextInput called:', model.changed);
+    if (!model || !model.getEl()) return;
+
     const container = model.getEl();
-    if (!container) {
-      console.error('No container element');
-      return;
-    }
-    const selectImageTrait = model.getTrait('selectImage');
+    const traits = model.getTraits();
+
+    // 1. Находим элементы
     let inputEl = container.querySelector('.text-input') || container.querySelector('.text-input-multiline');
     const iconEl = container.querySelector('.text-input-icon');
-    const traits = model.getTraits();
-    const multiline = traits.find(t => t.getName() === 'multiline')?.getValue() || false;
+
+    // 2. Получаем значения
+    const multilineTrait = traits.find(t => t.getName() === 'multiline');
+    const multiline = multilineTrait ? multilineTrait.getValue() : false;
     const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
-    const required = traits.find(t => t.getName() === 'required')?.getValue() || false;
-    const value = traits.find(t => t.getName() === 'value')?.getValue() || '';
+    const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
 
-    if (iconEl && selectImageTrait && selectImageTrait.getValue()) {
-    const src = selectImageTrait.getValue();
-    if (typeof src === 'string' && src.startsWith('data:image')) {
-      iconEl.src = src;
-      console.log('Image updated with data URL:', src);
-    } else {
-      console.error('Invalid image source:', src);
-    }
-  }
-
-    // Replace input with textarea or vice versa if multiline state changed
-    if ((multiline && inputEl.tagName !== 'TEXTAREA') || (!multiline && inputEl.tagName !== 'INPUT')) {
-      const newEl = document.createElement(multiline ? 'textarea' : 'input');
-      newEl.setAttribute('class', multiline ? 'text-input-multiline' : 'text-input');
-      if (!multiline) newEl.setAttribute('type', 'text');
-      newEl.setAttribute('placeholder', placeholder);
-      newEl.setAttribute('id', 'text-input');
-      newEl.value = value;
-      newEl.required = required;
-      inputEl.replaceWith(newEl);
-      inputEl = newEl;
-      // Force container to adapt to new element height
-      container.style.height = '48px';
-      container.style.minHeight = multiline ? '121px' : '48px';
-    }
-
-    // Update attributes
-    inputEl.placeholder = placeholder;
-    inputEl.required = required;
-    inputEl.value = value;
-
-    // Remove existing listeners to prevent duplicates
-    if (iconEl._clickHandler) {
-      iconEl.removeEventListener('click', iconEl._clickHandler);
-    }
-    // Add click handler for icon
-    iconEl._clickHandler = () => {
-      console.log('Icon clicked, toggling multiline');
-      const multilineTrait = traits.find(t => t.getName() === 'multiline');
-      if (multilineTrait) {
-        multilineTrait.setValue(!multilineTrait.getValue());
+    try {
+      // === ЛОГИКА КЛИКА ПО ИКОНКЕ (ПЕРЕКЛЮЧЕНИЕ РЕЖИМА) ===
+      // Удаляем старый слушатель, чтобы не дублировать
+      if (iconEl) {
+         // Ключевой момент: клонируем элемент, чтобы сбросить старые слушатели (самый надежный способ в GrapesJS)
+         // или проверяем свойство. Для простоты используем проверку свойства.
+         if (!iconEl._clickAttached) {
+            iconEl.addEventListener('click', function() {
+               console.log('Icon clicked! Toggling multiline...');
+               if (multilineTrait) {
+                  // Это переключит трейт, что вызовет updateTextInput снова
+                  multilineTrait.setValue(!multilineTrait.getValue()); 
+               }
+            });
+            iconEl._clickAttached = true; // Помечаем, что слушатель добавлен
+            iconEl.style.cursor = 'pointer'; // Указываем, что это кнопка
+         }
+         
+         // Обновляем саму иконку
+         if (selectImageTrait) {
+            const src = selectImageTrait.getValue();
+            if (src && src !== iconEl.getAttribute('src')) {
+               iconEl.src = src;
+               const iconComp = model.find('img.text-input-icon')[0];
+               if (iconComp) iconComp.addAttributes({ src });
+            }
+         }
       }
-    };
-    iconEl.addEventListener('click', iconEl._clickHandler);
 
-    // Update styles from model
-    const styles = model.getStyle() || {};
-    const defaultStyles = {
-      'border-color': '#3182ce',
-      'background-color': 'rgba(255, 255, 255, 0.1)',
-      'border-width': '0px',
-      'font-size': '16px',
-      'color': '#4a5568'
-    };
-    Object.entries(defaultStyles).forEach(([prop, fallback]) => {
-      inputEl.style.setProperty(prop, styles[prop] || fallback);
-    });
+      // === СМЕНА ТЕГА (INPUT <-> TEXTAREA) ===
+      const inputComp = model.find('input.text-input, textarea.text-input-multiline')[0];
+      
+      if (inputComp) {
+        const currentTagName = inputComp.get('tagName').toLowerCase();
+        const targetTagName = multiline ? 'textarea' : 'input';
+
+        if (currentTagName !== targetTagName) {
+          console.log('Switching tag to:', targetTagName);
+          
+          // Заменяем компонент в модели
+          inputComp.replaceWith({
+            tagName: targetTagName,
+            attributes: {
+              id: inputComp.getId(), // Сохраняем ID для стилей
+              class: multiline ? 'text-input-multiline' : 'text-input',
+              type: multiline ? undefined : 'text',
+              placeholder: placeholder
+            },
+            style: inputComp.getStyle(),
+            // Если нужно перенести контент
+            content: inputComp.get('content') 
+          });
+          
+          // Сигнализируем редактору
+          model.trigger('component:update');
+          return; 
+        }
+        
+        // Обновляем placeholder если тег не менялся
+        if (inputComp.get('attributes').placeholder !== placeholder) {
+           inputComp.addAttributes({ placeholder });
+           if (inputEl) inputEl.placeholder = placeholder;
+        }
+      }
+
+    } catch (e) {
+      console.error('Text input update error:', e);
+    }
   }
-  if (model && model.getEl()) updateTextInput(model);
-  model.on('change:placeholder change:required change:value change:multiline', () => updateTextInput(model));
-  model.on('change:style', () => updateTextInput(model));
-  `,
+
+  // Инициализация
+  if (model && model.getEl()) {
+    updateTextInput(model);
+  }
+
+  model.on('change:traits', () => updateTextInput(model));
+  model.on('change:style', () => updateTextInput(model)); // Чтобы обновлять стили при смене
+  
+  // Standalone (для просмотра опубликованной страницы)
+  if (typeof model === 'undefined') {
+    // Здесь логика для чистого JS без редактора
+    // Например, найти все контейнеры и добавить логику клика, 
+    // но для смены тега в runtime (без React/Vue) нужно писать отдельный DOM-манипулятор.
+    // В GrapesJS обычно "view" код генерируется отдельно.
+  }
+`,
     styleConfig: {
+      target: '.text-input',
       sectors: [
         {
           id: 'dimension',
@@ -20500,7 +20526,8 @@ model.on('style:property:change', () => {
               property: 'width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw']
+              units: ['px', '%', 'vw'],
+              selector: '.text-input'
             },
             {
               id: 'height',
@@ -20508,7 +20535,8 @@ model.on('style:property:change', () => {
               property: 'height',
               type: 'number',
               default: 'auto',
-              units: ['px', '%', 'vh', 'auto']
+              units: ['px', '%', 'vh', 'auto'],
+              selector: '.text-input'
             },
             {
               id: 'min-width',
@@ -20516,7 +20544,8 @@ model.on('style:property:change', () => {
               property: 'min-width',
               type: 'number',
               default: 'fit-content',
-              units: ['px', '%', 'vw']
+              units: ['px', '%', 'vw'],
+              selector: '.text-input'
             },
             {
               id: 'min-height',
@@ -20524,7 +20553,8 @@ model.on('style:property:change', () => {
               property: 'min-height',
               type: 'number',
               default: '48px',
-              units: ['px', '%', 'vh']
+              units: ['px', '%', 'vh'],
+              selector: '.text-input'
             },
             {
               id: 'max-width',
@@ -20532,7 +20562,8 @@ model.on('style:property:change', () => {
               property: 'max-width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw']
+              units: ['px', '%', 'vw'],
+              selector: '.text-input'
             },
             {
               id: 'max-height',
@@ -20540,7 +20571,8 @@ model.on('style:property:change', () => {
               property: 'max-height',
               type: 'number',
               default: 'auto',
-              units: ['px', '%', 'vh', 'auto']
+              units: ['px', '%', 'vh', 'auto'],
+              selector: '.text-input'
             }
           ]
         },
@@ -20554,14 +20586,16 @@ model.on('style:property:change', () => {
               name: 'Border Color',
               property: 'border-color',
               type: 'color',
-              default: '#3182ce'
+              default: '#3182ce',
+              selector: '.text-input'
             },
             {
               id: 'background-color',
               name: 'Background Color',
               property: 'background-color',
               type: 'color',
-              default: '#FFFFFF1A'
+              default: '#FFFFFF1A',
+              selector: '.text-input'
             },
             {
               id: 'border-width',
@@ -20569,7 +20603,8 @@ model.on('style:property:change', () => {
               property: 'border-width',
               type: 'number',
               default: 0,
-              units: ['px']
+              units: ['px'],
+              selector: '.text-input'
             }
           ]
         },
@@ -20584,14 +20619,16 @@ model.on('style:property:change', () => {
               property: 'font-size',
               type: 'number',
               default: 16,
-              units: ['px']
+              units: ['px'],
+              selector: '.text-input'
             },
             {
               id: 'color',
               name: 'Color',
               property: 'color',
               type: 'color',
-              default: '#FFFFFF'
+              default: '#FFFFFF',
+              selector: '.text-input'
             }
           ]
         }
@@ -21675,22 +21712,40 @@ export function registerComponents(editor: Editor) {
   });
 
   // ГЛОБАЛЬНЫЙ ПЕРЕХВАТЧИК ВЫБОРА
-  editor.on('component:selected', (model) => {
-    // Проверяем, является ли выбранный компонент нашим контейнером password
-    if (model.get('type') === 'password') {
-      const inputComp = model.find('input.password-input')[0];
+  // editor.on('component:selected', (model) => {
+  //   // Проверяем, является ли выбранный компонент нашим контейнером password
+  //   if (model.get('type') === 'password') {
+  //     const inputComp = model.find('input.password-input')[0];
 
-      if (inputComp) {
-        // Небольшая задержка, чтобы дать редактору закончить свои дела
-        setTimeout(() => {
-          const sm = editor.StyleManager;
-          // Принудительно выбираем input как цель для стилей
+  //     if (inputComp) {
+  //       // Небольшая задержка, чтобы дать редактору закончить свои дела
+  //       setTimeout(() => {
+  //         const sm = editor.StyleManager;
+  //         // Принудительно выбираем input как цель для стилей
+  //         sm.select(inputComp);
+  //         // Важно: визуально оставляем выделение на контейнере, но SM работает с input
+  //       }, 100);
+  //     }
+  //   }
+  // });
+
+  // ГЛОБАЛЬНЫЙ ПЕРЕХВАТЧИК ВЫБОРА ДЛЯ ВСЕХ КОМПОНЕНТОВ-ИНПУТОВ
+  editor.on('component:selected', (model) => {
+    const inputComp = model.find('input, textarea')[0];
+
+    // 2. Если такой элемент найден, переключаем Style Manager на него
+    if (inputComp) {
+      setTimeout(() => {
+        const sm = editor.StyleManager;
+
+        // Проверяем, что пользователь всё ещё держит этот компонент выделенным
+        if (editor.getSelected() === model) {
           sm.select(inputComp);
-          // Важно: визуально оставляем выделение на контейнере, но SM работает с input
-        }, 100);
-      }
+        }
+      }, 50); // Небольшой задержки достаточно
     }
   });
+
   components.forEach((config) => {
     if (registeredTypes.has(config.type)) {
       console.warn(
@@ -21741,46 +21796,63 @@ export function registerComponents(editor: Editor) {
         },
         // Внутри editor.Components.addType('password', { model: { ... } })
         init() {
-          // 1. Применяем начальные стили. Это оставляем.
-          applyInitialStyles(this, config.styleConfig);
+          // 1. Применяем начальные стили (если нужно)
+          if (config.styleConfig) {
+            applyInitialStyles(this, config.styleConfig);
+          }
 
           const sm = this.em?.get('StyleManager');
 
-          // 2. ГЛАВНОЕ: При клике на компонент (контейнер)...
-          this.on('active', () => {
-            // ...находим дочерний input...
-            const inputComp = this.find('input.password-input')[0];
+          // === УНИВЕРСАЛЬНОЕ ПЕРЕКЛЮЧЕНИЕ СТИЛЕЙ ===
+          // Работает для Password, Text Input и любых других компонентов с вложенным input/textarea
+          const activateInputSelection = () => {
+            // Ищем любой input или textarea внутри этого компонента
+            const inputComp = this.find('input, textarea')[0];
 
-            // ...и ПРИКАЗЫВАЕМ Style Manager'у редактировать его, а не контейнер.
             if (inputComp && sm) {
               sm.select(inputComp);
             }
+          };
+
+          // 2. При клике на контейнер -> автоматически выделяем вложенный input/textarea
+          this.on('active', activateInputSelection);
+
+          // 3. Если внутри компонента что-то изменилось (например, input превратился в textarea при включении multiline)
+          // нужно заново переключить фокус Style Manager на новый элемент
+          this.on('component:update', () => {
+            if (this.em.getSelected() === this) {
+              setTimeout(activateInputSelection, 50);
+            }
           });
 
-          // 3. При снятии выделения с контейнера, возвращаем Style Manager на него.
-          // Это нужно, чтобы редактор вел себя предсказуемо.
+          // 4. При снятии выделения возвращаем фокус на контейнер
           this.on('inactive', () => {
             if (sm) {
               sm.select(this);
             }
           });
 
-          // 4. Оставьте вашу логику для трейтов и скриптов. Она не мешает.
-          executeScript(this, config.script, editor);
-
+          // 5. Логика для трейтов (changeProp)
           traits.forEach((trait) => {
             if (trait.changeProp) {
               this.on(`change:${trait.name}`, () => {
                 const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
                 const traitValue = this.getTrait(trait.name)?.getValue();
+
+                // Сохраняем в data-атрибут для использования в скрипте
                 this.addAttributes({ [attrName]: traitValue });
+
+                // Перезапускаем скрипт компонента
                 executeScript(this, config.script, editor);
+
+                // Перерисовываем view
                 this.view?.render();
               });
             }
           });
 
-          // ВАЖНО: Никаких 'change:style' или syncStylesToChild здесь быть не должно!
+          // 6. Первый запуск скрипта при создании компонента
+          executeScript(this, config.script, editor);
         }
       },
       view: {
