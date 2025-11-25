@@ -16,6 +16,7 @@ import {
 import { Stack } from "@mui/material";
 import { Box } from "@mui/system";
 import { getIconById } from "@/src/helpers/getIconsHelper";
+import { BlockEditorCanvas } from "../BlockEditorCanvas/BlockEditorCanvas";
 
 interface BlockProps {
   scriptBlockDraft: ScriptBlockDraft;
@@ -435,7 +436,7 @@ export const Block = ({
                 overflow: "hidden",
               }}
             >
-              {elements.map((el) => (
+              {/* {elements.map((el) => (
                 <div
                   key={el.draftId}
                   style={{
@@ -474,9 +475,20 @@ export const Block = ({
                     />
                   </div>
                 </div>
-              ))}
+              ))} */}
+              {scriptBlockDraft.blockSections?.length > 0 ? (
+                <BlockEditorCanvas
+                  sectionId={scriptBlockDraft.blockSections?.[0]?.draftId || ""}
+                  scriptBlockDraftId={scriptBlockDraft.draftId}
+                  tabId={
+                    scriptBlockDraft.blockSections?.[0]?.tabs?.[0]?.draftId ||
+                    ""
+                  }
+                  targetSection="BLOCK"
+                />
+              ) : null}
 
-              {contextMenu && (
+              {/* {contextMenu && (
                 <div
                   className="absolute border border-gray-300 rounded shadow z-50"
                   style={{
@@ -492,7 +504,7 @@ export const Block = ({
                     🗑 <TypographyMontserrat400>Delete</TypographyMontserrat400>
                   </button>
                 </div>
-              )}
+              )} */}
               <div
                 onMouseDown={(e) => handleResize(e)}
                 className="absolute cursor-nwse-resize z-50 resize-handle"
