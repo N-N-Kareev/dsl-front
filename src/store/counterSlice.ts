@@ -41,6 +41,7 @@ import { widgetConfigurationsSlice } from "./counter/widgetConfigurationsSlice";
 import { widgetDraftConfigurationsSlice } from "./counter/widgetDraftConfigurationsSlice";
 import { widgetTemplateConfigurationsSlice } from "./counter/widgetTemplateConfigurationsSlice";
 import { widgetTemplateDraftConfigurationsSlice } from "./counter/widgetTemplateDraftConfigurationSlice";
+import { scriptInstanceBlockDraftSlice } from "./counter/scriptInstanceBlockDraftSlice";
 
 export const rootReducer = combineReducers({
   company: companySlice.reducer,
@@ -77,6 +78,7 @@ export const rootReducer = combineReducers({
   scriptInstances: scriptInstancesSlice.reducer,
   scriptInstanceDraft: scriptInstanceDraftSlice.reducer,
   scriptInstanceBlock: scriptInstanceBlockSlice.reducer,
+  scriptInstanceBlockDraft: scriptInstanceBlockDraftSlice.reducer,
   ioScript: ioScriptSlice.reducer,
   valueInputScript: valueInputScriptSlice.reducer,
   grapeComponents: grapeComponentsSlice.reducer,

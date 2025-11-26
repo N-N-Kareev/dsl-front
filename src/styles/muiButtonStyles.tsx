@@ -192,4 +192,9 @@ export const LightBlueIconButton = styled(IconButton)(({}) => ({
   "&:active": {
     backgroundColor: "#6188FF",
   },
+  "&.Mui-disabled": {
+    backgroundColor: "#A8BFFF",
+    color: "#E3E9FF",
+    opacity: 1,
+  },
 }));

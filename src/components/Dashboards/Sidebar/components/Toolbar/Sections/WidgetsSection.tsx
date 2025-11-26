@@ -104,10 +104,7 @@ export const WidgetsSection: React.FC = () => {
           />
         </div>
       </div>
-      <div
-        className="flex flex-col gap-1"
-        style={{ marginRight: isOrderGrid ? "14px" : "" }}
-      >
+      <div className="flex flex-col gap-1" style={{ marginRight: 0 }}>
         {groups?.length
           ? groups.map((group, index) => {
               return (
@@ -158,13 +155,15 @@ export const WidgetsSection: React.FC = () => {
                               borderRadius: "10px",
                               marginLeft: isOrderList ? "2px" : "8px",
                             }}
+                            onDragStart={() => onDragStart(widget)}
+                            onDragEnd={onDragEnd}
                           >
                             <Button
                               key={widget.id}
                               draggable
                               active={widget.id === widgetActive?.id}
-                              onDragStart={() => onDragStart(widget)}
-                              onDragEnd={onDragEnd}
+                              // onDragStart={() => onDragStart(widget)}
+                              // onDragEnd={onDragEnd}
                               color="dark"
                               icon={!widget.logoUrl ? WidgetIcon : undefined}
                               url={widget.logoUrl}

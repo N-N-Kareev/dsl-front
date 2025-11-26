@@ -52,6 +52,9 @@ const TransitionToPageOrModal = ({
 
   const onCloseClick = () => {
     dispatch(appActions.openTransition(false));
+    dispatch(appActions.openTransitionToPage(false));
+    dispatch(appActions.openTransitionToModal(false));
+    dispatch(appActions.openTransitionParameters(false));
     dispatch(appActions.closeToolbarSettings());
   };
 
@@ -70,7 +73,7 @@ const TransitionToPageOrModal = ({
     <div
       className="p-4 bg-black bg-opacity-50 h-full"
       style={{
-        backgroundColor: "rgb(35, 40, 49)",
+        background: "transparent",
         display: "flex",
         flexDirection: "column",
         gap: "22px",

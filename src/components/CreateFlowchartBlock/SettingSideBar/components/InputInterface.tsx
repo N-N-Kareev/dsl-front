@@ -63,7 +63,6 @@ const InputInterface = ({
   handleShowConfig: (e: ChangeEvent<HTMLInputElement>) => void;
   handleShowScript: (e: ChangeEvent<HTMLInputElement>) => void;
 }) => {
-  console.log("ouputs", outputs);
   return (
     <Box
       sx={{

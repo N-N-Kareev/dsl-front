@@ -18,9 +18,10 @@ import { State } from "@/src/store/initialState";
 import { ScriptInstanseConfigurationSection } from "@/src/store/counter/scriptInstanceBlockSlice";
 import { ComponentType } from "../../ScriptWizard/config/componentTypes";
 import { RenderField } from "../../SideBarUPD/helpers/renderMetadataValueField";
+import { ScriptInstanceSection } from "@/src/store/counter/scriptInstanceBlockDraftSlice";
 
 interface EditStrategyScriptWizardProps {
-  configurationSections: ScriptInstanseConfigurationSection[] | null;
+  configurationSections: ScriptInstanceSection[] | null;
 }
 
 interface SectionUIState {
@@ -53,7 +54,7 @@ export const generateRandomColor = (): string => {
 
 // Хук для генерации уникальных цветов для элементов
 const useElementsWithColors = (
-  configurationSections: ScriptInstanseConfigurationSection[] | null,
+  configurationSections: ScriptInstanceSection[] | null,
 ) => {
   const [coloredElements, setColoredElements] = useState<
     Record<string, string>
@@ -122,7 +123,7 @@ const EditStrategyScriptWizard: React.FC<EditStrategyScriptWizardProps> = ({
           allElements.push({
             id: el.id,
             name: el.name,
-            value: el.value || "",
+            value: el.value,
             metadata: el.metadata,
             color: elementColors[el.id] || "#fff",
             type: el.type,

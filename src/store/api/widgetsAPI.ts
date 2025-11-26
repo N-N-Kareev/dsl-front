@@ -1,7 +1,7 @@
-import {baseAPI} from "@/src/store/api/baseAPI";
-import {DashboardWidget} from "@/src/store/slices/dashboard.slice";
-import {Component} from "@/src/store/counter/componentSlice";
-import {IStorage} from "@/src/models/IStorage";
+import { baseAPI } from "@/src/store/api/baseAPI";
+import { DashboardWidget } from "@/src/store/slices/dashboard.slice";
+import { Component } from "@/src/store/counter/componentSlice";
+import { IStorage } from "@/src/models/IStorage";
 
 interface GetAllStoragesArgs {
   departmentId: string;
@@ -37,81 +37,96 @@ interface GetAllComponentsResponseBody {
 }
 
 export interface HTMLWIdgetsTemplate {
-  htmlRootUrl: string
+  htmlRootUrl: string;
 }
 
 export const widgetsAPI = baseAPI.injectEndpoints({
   endpoints: (builder) => ({
-    getWidgetTemplates: builder.query<GetAllStoragesResponseBody, GetAllStoragesArgs>({
-      query: ({departmentId, page = 0, size = 20}) => ({
-        url: '/widget_templates',
-        method: 'GET',
-        params: {departmentId, page, size},
+    getWidgetTemplates: builder.query<
+      GetAllStoragesResponseBody,
+      GetAllStoragesArgs
+    >({
+      query: ({ departmentId, page = 0, size = 1000 }) => ({
+        url: "/widget_templates",
+        method: "GET",
+        params: { departmentId, page, size },
       }),
-      providesTags: ['Widgets'],
+      providesTags: ["Widgets"],
     }),
-    getWidgetTemplateHTML: builder.query<HTMLWIdgetsTemplate, GetOneTemplateArgs>({
-      query: ({widgetTemplateId, sessionId}) => {
-
+    getWidgetTemplateHTML: builder.query<
+      HTMLWIdgetsTemplate,
+      GetOneTemplateArgs
+    >({
+      query: ({ widgetTemplateId, sessionId }) => {
         return {
           url: `/widget_templates/${widgetTemplateId}`,
-          params: {sessionId},
-          method: 'GET',
-        }
+          params: { sessionId },
+          method: "GET",
+        };
       },
-      providesTags: ['Widgets'],
+      providesTags: ["Widgets"],
     }),
-    getWidgetTemplatesHTML: builder.query<GetAllStoragesResponseBody, GetOneArgs>({
-      query: ({departmentId, widgetId, dashboardId}) => {
-
-        const apiKey = sessionStorage.getItem('accessToken');
+    getWidgetTemplatesHTML: builder.query<
+      GetAllStoragesResponseBody,
+      GetOneArgs
+    >({
+      query: ({ departmentId, widgetId, dashboardId }) => {
+        const apiKey = sessionStorage.getItem("accessToken");
 
         return {
           url: `/widget_templates/${dashboardId}`,
-          method: 'GET',
-          params: {widgetId, apiKey},
-        }
+          method: "GET",
+          params: { widgetId, apiKey },
+        };
       },
-      providesTags: ['Widgets'],
+      providesTags: ["Widgets"],
     }),
-    getWidgetComponents: builder.mutation<GetAllComponentsResponseBody, {
-      widgetId: string;
-      variant: 'widget_templates' | 'widgets'
-    }>({
-      query: ({widgetId, variant}) => ({
+    getWidgetComponents: builder.mutation<
+      GetAllComponentsResponseBody,
+      {
+        widgetId: string;
+        variant: "widget_templates" | "widgets";
+      }
+    >({
+      query: ({ widgetId, variant }) => ({
         url: `/${variant}/${widgetId}/components`,
-        method: 'GET',
+        method: "GET",
       }),
-      invalidatesTags: ['WidgetComponents'],
+      invalidatesTags: ["WidgetComponents"],
     }),
-    addWidgetActions: builder.mutation<GetAllComponentsResponseBody, {
-      widgetId: string;
-      componentId: string,
-      targetId: string,
-      action: string
-    }>({
-      query: ({widgetId, action, targetId, componentId}) => ({
+    addWidgetActions: builder.mutation<
+      GetAllComponentsResponseBody,
+      {
+        widgetId: string;
+        componentId: string;
+        targetId: string;
+        action: string;
+      }
+    >({
+      query: ({ widgetId, action, targetId, componentId }) => ({
         url: `/widgets/${widgetId}/components/${componentId}`,
-        method: 'PATCH',
-        body: {action, targetId},
+        method: "PATCH",
+        body: { action, targetId },
       }),
-      invalidatesTags: ['Widgets'],
+      invalidatesTags: ["Widgets"],
     }),
-    saveWidgets: builder.mutation<GetAllStoragesResponseBody, CreateWidgetArgs>({
-      query: ({dashboardId, widgetTemplateId, widget}) => ({
-        url: '/widgets',
-        method: 'POST',
-        body: {
-          widgetTemplateId,
-          dashboardId,
-          name: "widget instance 1",
-          x: widget.x,
-          y: widget.y,
-          width: widget.preferredWidth,
-          height: widget.preferredHeight
-        },
-      }),
-      invalidatesTags: ['Widgets'],
-    }),
+    saveWidgets: builder.mutation<GetAllStoragesResponseBody, CreateWidgetArgs>(
+      {
+        query: ({ dashboardId, widgetTemplateId, widget }) => ({
+          url: "/widgets",
+          method: "POST",
+          body: {
+            widgetTemplateId,
+            dashboardId,
+            name: "widget instance 1",
+            x: widget.x,
+            y: widget.y,
+            width: widget.preferredWidth,
+            height: widget.preferredHeight,
+          },
+        }),
+        invalidatesTags: ["Widgets"],
+      },
+    ),
   }),
 });

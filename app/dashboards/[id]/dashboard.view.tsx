@@ -18,6 +18,8 @@ export const DashboardView = ({ create }: { create?: boolean }) => {
   const searchParams = useSearchParams();
   const viewMode = searchParams.get('viewMode') === 'true';
   const [dashboardRect, setDashboardRect] = useState<DOMRect | null>(null);
+  const [dashboardWidth, setDashboardWidth] = useState<number>(0);
+  const [dashboardHeight, setDashboardHeight] = useState<number>(0);
 
   useEffect(() => {
     if (create) {
@@ -31,6 +33,10 @@ export const DashboardView = ({ create }: { create?: boolean }) => {
         {!viewMode && (
           <Header
             create={create || false}
+            dashboardWidth={dashboardWidth}
+            dashboardHeight={dashboardHeight}
+            setDashboardWidth={setDashboardWidth}
+            setDashboardHeight={setDashboardHeight}
             dashboardRect={dashboardRect}
           />
         )}
@@ -39,6 +45,10 @@ export const DashboardView = ({ create }: { create?: boolean }) => {
           {view === 'DASHBOARD' ? (
             <Dashboard
               create={create}
+              dashboardWidth={dashboardWidth}
+              dashboardHeight={dashboardHeight}
+              setDashboardWidth={setDashboardWidth}
+              setDashboardHeight={setDashboardHeight}
               setDashboardRect={setDashboardRect}
             />
           ) : (

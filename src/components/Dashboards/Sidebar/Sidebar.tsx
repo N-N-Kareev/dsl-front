@@ -11,11 +11,6 @@ import {
 } from "@/src/components/Dashboards/Sidebar/helpers";
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
 import { appActions } from "@/src/store/slices/app.slice";
-import TransitionToPageOrModal from "./components/Transition/TransitionToPageOrModal";
-import TransitionToPage from "./components/Transition/TransitionToPage";
-import TransitionToModal from "./components/Transition/TransitionToModal";
-import TransitionParameters from "./components/Transition/TransitionParameters";
-import { WidgetDraftComponent } from "@/src/store/slices/dashboard.slice";
 
 export const Sidebar: React.FC = () => {
   const [toolbarHeight, setToolbarHeight] = React.useState<number>(0);
@@ -23,7 +18,6 @@ export const Sidebar: React.FC = () => {
   const toolbarRef = React.useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const { toolbar } = useAppSelector((state) => state.common);
-  const { transitionToPageOrModal } = useAppSelector((state) => state.common);
   const isOrderGrid = toolbar.order === "grid";
 
   const defaultToolbarStyles = getDefaultToolbarStyles(
@@ -34,9 +28,6 @@ export const Sidebar: React.FC = () => {
     isOrderGrid,
     toolbar.extended,
   );
-  const defaultSettingsStyle = getDefaultSettingsStyle();
-  const transitionSettingsStyles = getTransitionSettingsStyles();
-
   const onExtendedToolbar = React.useCallback(() => {
     dispatch(appActions.setToolbarExtended(!toolbar.extended));
   }, [dispatch, toolbar.extended]);
@@ -44,15 +35,6 @@ export const Sidebar: React.FC = () => {
   React.useEffect(() => {
     setToolbarHeight(toolbarRef.current?.clientHeight || 0);
   }, [toolbarRef]);
-
-  const [activeComponent, setActiveComponent] =
-    useState<WidgetDraftComponent | null>(null);
-  const [activePageId, setActivePageId] = useState<string | null>(null);
-  const [activeModalId, setActiveModalId] = useState<string | null>(null);
-
-  const [isTransition, setIsTransition] = useState<
-    "OPEN_DASHBOARD" | "POPUP_DASHBOARD" | null
-  >(null);
 
   return (
     <Transition
@@ -69,61 +51,7 @@ export const Sidebar: React.FC = () => {
           }}
           ref={toolbarRef}
         >
-          {/* {isOrderGrid ? (
-            <button
-              className="absolute -left-2.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center  rounded-full z-30 bg-black"
-              onClick={onExtendedToolbar}
-            >
-              {toolbar.extended ? (
-                <ShevronRightIcon width={18} height={18} />
-              ) : (
-                <ShevronLeftIcon width={18} height={18} />
-              )}
-            </button>
-          ) : null} */}
           <Toolbar height={toolbarHeight} onToggleSidebar={onExtendedToolbar} />
-          {
-            transitionToPageOrModal.isOpen ? (
-              <div
-                style={{
-                  ...defaultSettingsStyle,
-                  ...transitionSettingsStyles[state],
-                }}
-                ref={transitionRef}
-              >
-                {transitionToPageOrModal.transitionToPageOrModal && (
-                  <TransitionToPageOrModal
-                    setIsTransition={setIsTransition}
-                    setActiveComponent={setActiveComponent}
-                  />
-                )}
-                {transitionToPageOrModal.transitionToPage && (
-                  <TransitionToPage setActivePageId={setActivePageId} />
-                )}
-                {transitionToPageOrModal.transitionToModal && (
-                  <TransitionToModal setActiveModalId={setActiveModalId} />
-                )}
-                {transitionToPageOrModal.transitionParameters && (
-                  <TransitionParameters
-                    activeComponent={activeComponent}
-                    activePageId={activePageId}
-                    activeModalId={activeModalId}
-                    isTransition={isTransition}
-                  />
-                )}
-              </div>
-            ) : null
-            // <div
-            // ref={transitionRef}
-            // className="h-full transition-all"
-            // style={{
-            //   ...defaultSettingsStyle,
-            //   ...transitionSettingsStyles[state],
-            // }}
-            // >
-            // <Settings />
-            // </div>
-          }
         </div>
       )}
     </Transition>

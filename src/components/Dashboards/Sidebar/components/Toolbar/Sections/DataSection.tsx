@@ -125,7 +125,7 @@ export const DataSection: React.FC<DataSectionProps> = ({ onOpenSidebar }) => {
         //   maxHeight: isOrderGrid ? "52vh" : "46vh",
         //   overflowY: "auto",
         // }}
-        style={{ marginRight: isOrderGrid ? "14px" : "" }}
+        style={{ marginRight: 0 }}
       >
         {groupedStorages.map((groupStorage) => (
           <Group
@@ -137,7 +137,7 @@ export const DataSection: React.FC<DataSectionProps> = ({ onOpenSidebar }) => {
             <div
               className={classNames(
                 { "items-center": isOrderList },
-                "flex flex-col gap-1",
+                "justify-start overflow-y-auto",
               )}
               style={{
                 minHeight: "100px",

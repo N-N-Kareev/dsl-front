@@ -25,12 +25,21 @@ import { SnackType } from "@/src/store/counter/snackBarSlice";
 import { fetchApiKey } from "@/src/requests/getApiKey";
 import { PopupDashboard } from "./components/NewPopupDashboard/PopupDashboard";
 import { getDashboardParameters } from "@/src/requests/Dashboard/getDashboardParameters";
+import { sanitizePath } from "@/src/helpers/basePrefix";
 
 export const Dashboard = ({
   create,
   setDashboardRect,
+  dashboardWidth,
+  dashboardHeight,
+  setDashboardWidth,
+  setDashboardHeight,
 }: {
   create?: boolean;
+  dashboardWidth: number;
+  dashboardHeight: number;
+  setDashboardWidth: React.Dispatch<React.SetStateAction<number>>;
+  setDashboardHeight: React.Dispatch<React.SetStateAction<number>>;
   setDashboardRect: React.Dispatch<React.SetStateAction<DOMRect | null>>;
 }) => {
   const dispatch = useAppDispatch();
@@ -293,8 +302,8 @@ export const Dashboard = ({
           },
         );
         if (transformParameters) {
-          const fullUrl = `${window.location.origin}/dashboards/${data.data.dashboardId}?viewMode=true&departmentId=${departmentId}&${transformParameters}`;
-          router.push(fullUrl);
+          const fullUrl = `/dashboards/${data.data.dashboardId}?viewMode=true&departmentId=${departmentId}&${transformParameters}`;
+          router.push(sanitizePath(fullUrl));
         }
       }
     }
@@ -393,6 +402,13 @@ export const Dashboard = ({
     };
   }, [dashboard?.sessionId, apiKey]);
 
+  useEffect(() => {
+    if (dashboard) {
+      setDashboardWidth(dashboard.modalWidth);
+      setDashboardHeight(dashboard.modalHeight);
+    }
+  }, [dashboard?.modalWidth, dashboard?.modalHeight]);
+
   return (
     <div className="relative h-full bg-opacity-50">
       <div
@@ -402,14 +418,9 @@ export const Dashboard = ({
         style={{
           maxWidth: "100%",
           maxHeight: "100%",
-          width:
-            tempDashboard?.modalWidth && !viewMode
-              ? `${tempDashboard?.modalWidth}px`
-              : "100%",
+          width: !!dashboardWidth && !viewMode ? `${dashboardWidth}px` : "100%",
           height:
-            tempDashboard?.modalHeight && !viewMode
-              ? `${tempDashboard?.modalHeight}px`
-              : "100%",
+            !!dashboardHeight && !viewMode ? `${dashboardHeight}px` : "100%",
           borderRadius: "16px",
         }}
       >
