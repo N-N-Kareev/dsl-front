@@ -863,6 +863,7 @@ export function normalizeHTMLWithCharts(
   }
 
   const hasPasswordComponent = /password-input-container/.test(bodyContent);
+  const hasTextInputComponent = /text-input-container/.test(bodyContent);
 
   const passwordScript = hasPasswordComponent
     ? `<script>
@@ -907,6 +908,73 @@ export function normalizeHTMLWithCharts(
     document.addEventListener('DOMContentLoaded', initPasswordToggles);
   } else {
     initPasswordToggles();
+  }
+})();
+</script>`
+    : '';
+  const textInputScript = hasTextInputComponent
+    ? `<script>
+(function() {
+  function initTextInput() {
+    const containers = document.querySelectorAll('.text-input-container');
+    
+    containers.forEach(container => {
+      if (container._textInputInit) return;
+      container._textInputInit = true;
+
+      // Ищем кнопку
+      const toggleEl = container.querySelector('.text-input-toggle'); 
+      if (!toggleEl) return;
+
+      // Ищем инпут (любого типа)
+      let inputEl = container.querySelector('.text-input, .text-input-multiline');
+      if (!inputEl) return;
+
+      // Читаем настройки
+      const placeholder = container.getAttribute('data-placeholder') || inputEl.placeholder || 'Enter text';
+      const iconSrc = container.getAttribute('data-selectimage');
+      const iconEl = toggleEl.querySelector('.text-input-icon');
+
+      // Обновляем иконку
+      if (iconEl && iconSrc) iconEl.src = iconSrc;
+      
+      // Функция переключения
+      function toggleInputType(e) {
+        e.preventDefault(); // Важно! Чтобы кнопка не сабмитила формы
+        e.stopPropagation();
+
+        // Всегда ищем актуальный элемент перед действием
+        const currentEl = container.querySelector('.text-input, .text-input-multiline');
+        if (!currentEl) return;
+        
+        const isTextarea = currentEl.tagName === 'TEXTAREA';
+        const newTag = isTextarea ? 'input' : 'textarea';
+        const newClass = isTextarea ? 'text-input' : 'text-input-multiline';
+
+        const newEl = document.createElement(newTag);
+        newEl.className = newClass;
+        newEl.id = currentEl.id;
+        
+        if (!isTextarea) {
+          newEl.type = 'text';
+        }
+        
+        newEl.placeholder = placeholder;
+        newEl.value = currentEl.value;
+        // Копируем инлайн стили (если есть)
+        newEl.style.cssText = currentEl.style.cssText; 
+
+        currentEl.replaceWith(newEl);
+      }
+
+      toggleEl.addEventListener('click', toggleInputType);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTextInput);
+  } else {
+    initTextInput();
   }
 })();
 </script>`
@@ -1086,6 +1154,7 @@ ${bodyContent}
 ${chartScript}
 ${tabsScript}
 ${passwordScript}
+${textInputScript}
 <script src="index.js"></script>
 </html>`;
 }
