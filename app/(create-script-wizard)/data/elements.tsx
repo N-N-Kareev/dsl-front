@@ -8382,271 +8382,76 @@ if (typeof model !== 'undefined') {
       tagName: 'div',
       attributes: { class: 'table-wrapper' },
       components: [
+        // ЗАГОЛОВОК ТАБЛИЦЫ
         {
           tagName: 'h3',
           attributes: { class: 'table-header' },
           content: 'Table',
-          droppable: false,
-          draggable: false,
-          selectable: true
+          // Разрешаем выделять и редактировать текст
+          editable: true,
+          selectable: true,
+          droppable: false
         },
+        // КОНТЕНТ ТАБЛИЦЫ
         {
           tagName: 'div',
           attributes: { class: 'table-content' },
           components: [
             {
-              type: 'table',
               tagName: 'table',
-              attributes: {
-                class: 'table',
-                style: 'table-layout: fixed; width: 100%;'
-              },
+              attributes: { class: 'table' },
+              droppable: false, // Сама таблица не принимает дроп, только ячейки
               components: [
                 {
-                  type: 'thead',
                   tagName: 'thead',
                   components: [
                     {
-                      type: 'tr',
                       tagName: 'tr',
                       components: [
+                        // ВАЖНО: droppable: true позволяет кидать сюда компоненты
                         {
-                          type: 'th',
                           tagName: 'th',
                           content: 'Header 1',
                           droppable: true,
-                          draggable: false,
-                          selectable: true,
-                          resizable: {
-                            cr: true,
-                            bc: true,
-                            minDim: 20,
-                            maxDim: 1000,
-                            updateTarget: (el, rect) => {
-                              const width = rect.width || rect.w;
-                              const height = rect.height || rect.h;
-                              const size = Math.max(width, height);
-                              const clampedSize = Math.max(
-                                50,
-                                Math.min(1200, size)
-                              );
-
-                              el.style.width = clampedSize + 'px';
-                              el.style.height = clampedSize + 'px';
-                              el.style.minWidth = clampedSize + 'px';
-                              el.style.minHeight = clampedSize + 'px';
-                              el.style.aspectRatio = '1/1';
-
-                              const editor = window.editor;
-                              if (editor) {
-                                const component = editor.getSelected();
-                                if (component && component.getEl() === el) {
-                                  const styles = {
-                                    width: clampedSize + 'px',
-                                    height: clampedSize + 'px',
-                                    'min-width': clampedSize + 'px',
-                                    'min-height': clampedSize + 'px',
-                                    'aspect-ratio': '1/1'
-                                  };
-
-                                  component.setStyle(styles);
-                                  component.trigger('change:style');
-
-                                  component.addAttributes({
-                                    'data-custom-width': clampedSize + 'px',
-                                    'data-custom-height': clampedSize + 'px'
-                                  });
-                                }
-                              }
-                            }
-                          }
+                          selectable: true
                         },
                         {
-                          type: 'th',
                           tagName: 'th',
                           content: 'Header 2',
                           droppable: true,
-                          draggable: false,
-                          selectable: true,
-                          resizable: {
-                            cr: true,
-                            bc: true,
-                            minDim: 20,
-                            maxDim: 1000,
-                            updateTarget: (el, rect) => {
-                              const width = rect.width || rect.w;
-                              const height = rect.height || rect.h;
-                              const size = Math.max(width, height);
-                              const clampedSize = Math.max(
-                                50,
-                                Math.min(1200, size)
-                              );
-
-                              el.style.width = clampedSize + 'px';
-                              el.style.height = clampedSize + 'px';
-                              el.style.minWidth = clampedSize + 'px';
-                              el.style.minHeight = clampedSize + 'px';
-                              el.style.aspectRatio = '1/1';
-
-                              const editor = window.editor;
-                              if (editor) {
-                                const component = editor.getSelected();
-                                if (component && component.getEl() === el) {
-                                  const styles = {
-                                    width: clampedSize + 'px',
-                                    height: clampedSize + 'px',
-                                    'min-width': clampedSize + 'px',
-                                    'min-height': clampedSize + 'px',
-                                    'aspect-ratio': '1/1'
-                                  };
-
-                                  component.setStyle(styles);
-                                  component.trigger('change:style');
-
-                                  component.addAttributes({
-                                    'data-custom-width': clampedSize + 'px',
-                                    'data-custom-height': clampedSize + 'px'
-                                  });
-                                }
-                              }
-                            }
-                          }
+                          selectable: true
                         }
                       ]
                     }
                   ]
                 },
                 {
-                  type: 'tbody',
                   tagName: 'tbody',
                   components: [
                     {
-                      type: 'tr',
                       tagName: 'tr',
                       components: [
                         {
-                          type: 'td',
                           tagName: 'td',
-                          content: 'Row 1, Col 1',
+                          content: 'Cell 1',
                           droppable: true,
-                          draggable: false,
-                          selectable: true,
-                          resizable: {
-                            cr: true,
-                            bc: true,
-                            minDim: 20,
-                            maxDim: 1000,
-                            updateTarget: (el, rect) => {
-                              const width = rect.width || rect.w;
-                              const height = rect.height || rect.h;
-                              const size = Math.max(width, height);
-                              const clampedSize = Math.max(
-                                50,
-                                Math.min(1200, size)
-                              );
-
-                              el.style.width = clampedSize + 'px';
-                              el.style.height = clampedSize + 'px';
-                              el.style.minWidth = clampedSize + 'px';
-                              el.style.minHeight = clampedSize + 'px';
-                              el.style.aspectRatio = '1/1';
-
-                              const editor = window.editor;
-                              if (editor) {
-                                const component = editor.getSelected();
-                                if (component && component.getEl() === el) {
-                                  const styles = {
-                                    width: clampedSize + 'px',
-                                    height: clampedSize + 'px',
-                                    'min-width': clampedSize + 'px',
-                                    'min-height': clampedSize + 'px',
-                                    'aspect-ratio': '1/1'
-                                  };
-
-                                  component.setStyle(styles);
-                                  component.trigger('change:style');
-
-                                  component.addAttributes({
-                                    'data-custom-width': clampedSize + 'px',
-                                    'data-custom-height': clampedSize + 'px'
-                                  });
-                                }
-                              }
-                            }
-                          }
+                          selectable: true
                         },
                         {
-                          type: 'td',
                           tagName: 'td',
-                          content: 'Row 1, Col 2',
+                          content: 'Cell 2',
                           droppable: true,
-                          draggable: false,
-                          selectable: true,
-                          resizable: {
-                            cr: true,
-                            bc: true,
-                            minDim: 20,
-                            maxDim: 1000,
-                            updateTarget: (el, rect) => {
-                              const width = rect.width || rect.w;
-                              const height = rect.height || rect.h;
-                              const size = Math.max(width, height);
-                              const clampedSize = Math.max(
-                                50,
-                                Math.min(1200, size)
-                              );
-
-                              el.style.width = clampedSize + 'px';
-                              el.style.height = clampedSize + 'px';
-                              el.style.minWidth = clampedSize + 'px';
-                              el.style.minHeight = clampedSize + 'px';
-                              el.style.aspectRatio = '1/1';
-
-                              const editor = window.editor;
-                              if (editor) {
-                                const component = editor.getSelected();
-                                if (component && component.getEl() === el) {
-                                  const styles = {
-                                    width: clampedSize + 'px',
-                                    height: clampedSize + 'px',
-                                    'min-width': clampedSize + 'px',
-                                    'min-height': clampedSize + 'px',
-                                    'aspect-ratio': '1/1'
-                                  };
-
-                                  component.setStyle(styles);
-                                  component.trigger('change:style');
-
-                                  component.addAttributes({
-                                    'data-custom-width': clampedSize + 'px',
-                                    'data-custom-height': clampedSize + 'px'
-                                  });
-                                }
-                              }
-                            }
-                          }
+                          selectable: true
                         }
                       ]
                     }
-                  ],
-                  droppable: true,
-                  draggable: false,
-                  selectable: true
+                  ]
                 }
-              ],
-              droppable: true,
-              draggable: false,
-              selectable: true
+              ]
             }
-          ],
-          droppable: true,
-          draggable: false,
-          selectable: true
+          ]
         }
-      ],
-      droppable: true,
-      draggable: false,
-      selectable: true
+      ]
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -8665,42 +8470,12 @@ if (typeof model !== 'undefined') {
         ])
       },
       {
-        id: 'orientation',
-        name: 'orientation',
-        type: 'select',
-        label: 'Type',
-        options: [
-          {
-            id: 'horizontal',
-            value: 'horizontal',
-            label: 'Horizontal',
-            name: ''
-          },
-          {
-            id: 'vertical',
-            value: 'vertical',
-            label: 'Vertical',
-            name: ''
-          }
-        ],
-        value: 'horizontal',
-        changeProp: true
-      },
-      {
         id: 'header',
         name: 'header',
         type: 'text',
-        label: 'Header Text',
+        label: 'Table Title',
         changeProp: true,
         value: 'Table'
-      },
-      {
-        id: 'stickyHeader',
-        name: 'stickyHeader',
-        type: 'checkbox',
-        label: 'Sticky Header',
-        changeProp: true,
-        value: false
       },
       {
         id: 'showHeader',
@@ -8709,55 +8484,16 @@ if (typeof model !== 'undefined') {
         label: 'Show Header',
         changeProp: true,
         value: true
-      },
-      {
-        id: 'headerColor',
-        name: 'headerColor',
-        type: 'color',
-        label: 'Header Background Color',
-        changeProp: true,
-        value: '#10161C'
-      },
-      {
-        id: 'headerBorderColor',
-        name: 'headerBorderColor',
-        type: 'color',
-        label: 'Header Border Color',
-        changeProp: true,
-        value: '#3D3AB8'
-      },
-      {
-        id: 'headerBorderWidth',
-        name: 'headerBorderWidth',
-        type: 'number',
-        label: 'Header Border Width',
-        changeProp: true,
-        value: 1,
-        units: ['px']
-      },
-      {
-        id: 'headerFontSize',
-        name: 'headerFontSize',
-        type: 'number',
-        label: 'Header Font Size',
-        changeProp: true,
-        value: 20,
-        units: ['px']
-      },
-      {
-        id: 'headerFontColor',
-        name: 'headerFontColor',
-        type: 'color',
-        label: 'Header Font Color',
-        changeProp: true,
-        value: '#ffffff'
       }
+      // Убрал трейты стилей (headerColor и т.д.), так как лучше управлять ими через Style Manager,
+      // но если они вам нужны для логики скрипта, можете вернуть.
     ],
     styleConfig: {
+      target: '.table-wrapper',
       sectors: [
         {
-          id: 'Table Style',
-          name: 'Table Style',
+          id: 'dimensions',
+          name: 'Dimensions',
           open: true,
           properties: [
             {
@@ -8765,8 +8501,9 @@ if (typeof model !== 'undefined') {
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 'auto',
-              units: ['px', '%']
+              default: '100%',
+              units: ['px', '%'],
+              selector: '.table-wrapper'
             },
             {
               id: 'height',
@@ -8774,672 +8511,548 @@ if (typeof model !== 'undefined') {
               property: 'height',
               type: 'number',
               default: 'auto',
-              units: ['px', '%']
-            },
+              units: ['px', '%'],
+              selector: '.table-wrapper'
+            }
+          ]
+        },
+        {
+          id: 'decorations',
+          name: 'Wrapper Style',
+          open: true,
+          properties: [
             {
-              id: 'min-width',
-              name: 'Min Width',
-              property: 'min-width',
-              type: 'number',
-              default: '50%',
-              units: ['px', '%']
-            },
-            {
-              id: 'min-height',
-              name: 'Min Height',
-              property: 'min-height',
-              type: 'number',
-              default: 'auto',
-              units: ['px', '%']
-            },
-            {
-              id: 'max-width',
-              name: 'Max Width',
-              property: 'max-width',
-              type: 'number',
-              default: '752px',
-              units: ['px', '%']
-            },
-            {
-              id: 'max-height',
-              name: 'Max Height',
-              property: 'max-height',
-              type: 'number',
-              default: 'auto',
-              units: ['px', '%']
-            },
-            {
-              id: 'color',
-              name: 'Color',
-              property: 'color',
+              id: 'background-color',
+              name: 'Bg Color',
+              property: 'background-color',
               type: 'color',
-              default: '#FFFFFF26'
+              selector: '.table-wrapper'
             },
             {
               id: 'border-color',
               name: 'Border Color',
               property: 'border-color',
               type: 'color',
-              default: '#3D3AB8'
+              selector: '.table-wrapper'
             },
             {
               id: 'border-width',
               name: 'Border Width',
               property: 'border-width',
               type: 'number',
-              default: '2',
+              selector: '.table-wrapper',
+              default: 16,
               units: ['px']
             }
           ]
         },
+        // СЕКЦИЯ ДЛЯ СТИЛИЗАЦИИ КОЛОНОК (TH)
         {
-          id: 'Table Text',
-          name: 'Table Text',
+          id: 'header-style',
+          name: 'Table Columns (Headers)',
           open: true,
           properties: [
             {
-              id: 'font-size',
+              id: 'th-bg',
+              name: 'Col Bg Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#10161C',
+              selector: '.table th' // Селектор для TH
+            },
+            {
+              id: 'th-color',
+              name: 'Col Text Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF',
+              selector: '.table th'
+            },
+            {
+              id: 'th-font-size',
               name: 'Font Size',
               property: 'font-size',
               type: 'number',
-              default: '16',
-              units: ['px']
+              default: 16,
+              units: ['px'],
+              selector: '.table th'
+            }
+          ]
+        },
+        // СЕКЦИЯ ДЛЯ ЗАГОЛОВКА ТАБЛИЦЫ (H3)
+        {
+          id: 'title-style',
+          name: 'Table Title (Top)',
+          open: false,
+          properties: [
+            {
+              id: 'title-bg',
+              name: 'Title Bg',
+              property: 'background-color',
+              type: 'color',
+              selector: '.table-header' // Селектор для H3
+            },
+            {
+              id: 'title-color',
+              name: 'Title Color',
+              property: 'color',
+              type: 'color',
+              selector: '.table-header'
+            },
+            {
+              id: 'title-align',
+              name: 'Align',
+              property: 'text-align',
+              type: 'select',
+              options: [
+                {
+                  id: 'left',
+                  label: 'Left',
+                  name: 'left',
+                  value: 'left'
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  name: 'center',
+                  value: 'center'
+                },
+                {
+                  id: 'right',
+                  label: 'Right',
+                  name: 'right',
+                  value: 'right'
+                }
+              ],
+              selector: '.table-header'
             }
           ]
         }
       ]
     },
     styles: `
-    .table-wrapper {
-      width: var(--width, auto);
-      min-width: var(--min-width, 50%);
-      max-width: var(--max-width, 752px);
-      height: var(--height, auto);
-      min-height: var(--min-height, auto);
-      max-height: var(--max-height, auto);
-      padding: 0;
-      background-color: var(--bg-color, #10161C80);
-      border: var(--border-width, 2px) solid var(--border-color, #3D3AB8);
-      border-radius: 12px;
-      text-align: left;
-      display: flex;
-      flex-direction: var(--orientation, column);
-    }
-    .table-header {
-      background-color: var(--header-color, #10161C);
-      color: var(--header-font-color, #ffffff);
-      font-size: var(--header-font-size, 20px);
-      border: var(--header-border-width, 1px) solid var(--header-border-color, #3D3AB8);
-      margin: 0;
-      min-height: 44px;
-      display: var(--header-display, flex);
-      justify-content: center;
-      align-items: center;
-      position: var(--header-position, static);
-      top: var(--header-top, auto);
-      border-top-left-radius: 12px;
-      border-top-right-radius: 12px;
-    }
-    .table-content {
-      padding: 0;
-      flex: 1;
-      overflow-x: auto;
-    }
-    .table {
-      width: 100%;
-      table-layout: fixed;
-      border-collapse: separate;
-      border-spacing: 0;
-      color: var(--color, #FFFFFF26);
-      font-size: var(--font-size, 16px);
-    }
-    .table th {
-      background-color: #10161C;
-      color: #ffffff;
-      font-size: var(--font-size, 16px);
-      border: 1px solid #FFFFFF26;
-      padding: 8px 16px;
-      text-align: left;
-      overflow: hidden;
-      box-sizing: border-box;
-      position: relative;
-    }
-    .table td {
-      background-color: #10161C80;
-      border: 1px solid #FFFFFF26;
-      padding: 8px 16px;
-      text-align: left;
-      overflow: hidden;
-      box-sizing: border-box;
-      position: relative;
-    }
-
-    /* Стили для вложенных компонентов */
-    .table th,
-    .table td {
-      min-width: 100px;
-      min-height: 50px;
-      overflow: visible;
-      white-space: normal;
-      word-wrap: break-word;
-    }
-
-    /* Убедимся, что вложенные компоненты можно перетаскивать */
-    .table th .gjs-draggable,
-    .table td .gjs-draggable {
-      cursor: move;
-    }
-
-    /* Стили для выделения вложенных компонентов */
-    .table th .gjs-comp-selected,
-    .table td .gjs-comp-selected {
-      outline: 2px solid #3D3AB8;
-      outline-offset: 2px;
-    }
-
-    .table tbody tr:last-child td:first-child {
-      border-bottom-left-radius: 12px;
-    }
-    .table tbody tr:last-child td:last-child {
-      border-bottom-right-radius: 12px;
-    }
-
-    @media (max-width: 600px) {
       .table-wrapper {
+        display: flex;
         flex-direction: column;
-        min-width: 100%;
         width: 100%;
-        max-width: none;
+        min-width: 100px;
+        background-color: #10161C80;
+        border: 2px solid #3D3AB8;
+        border-radius: 12px;
+        overflow: hidden;
+        box-sizing: border-box;
       }
-      .table th,
-      .table td {
-        min-width: 80px;
-        font-size: var(--font-size, 14px);
+      
+      .table-header {
+        background-color: #10161C;
+        color: #ffffff;
+        padding: 10px;
+        margin: 0;
+        text-align: center;
+        border-bottom: 1px solid #3D3AB8;
+        display: block; /* По умолчанию */
       }
-    }
-  `,
+
+      .table-content {
+        width: 100%;
+        overflow-x: auto;
+        flex: 1;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+        color: #FFFFFF;
+        table-layout: auto;
+      }
+
+      .table th, .table td {
+        padding: 12px;
+        border: 1px solid #FFFFFF26;
+        text-align: left;
+        vertical-align: top;
+        min-width: 50px;
+        position: relative; /* Для позиционирования дропа */
+      }
+
+      /* Стили для колонок заголовка */
+      .table th {
+        background-color: #10161C;
+        font-weight: bold;
+      }
+
+      /* Подсветка для дропа */
+      .table td.gjs-hovered, .table th.gjs-hovered {
+        outline: 2px solid #3D3AB8 !important;
+        background-color: rgba(61, 58, 184, 0.1);
+      }
+    `,
     script: `
-  // Глобальная переменная для отслеживания обновлений
-  let isUpdatingTable = false;
+      let isUpdating = false;
 
-  function updateTable(model, editor) {
-    if (isUpdatingTable) return;
-    isUpdatingTable = true;
+      function updateTable(model, editor) {
+        if (isUpdating || !model || !model.getEl()) return;
+        isUpdating = true;
 
-    console.log('updateTable called');
-    if (!model || !model.getEl() || !editor) {
-      console.error('No model, editor, or wrapper element');
-      isUpdatingTable = false;
-      return;
-    }
-
-    const wrapper = model.getEl();
-    const traits = model.getTraits();
-    
-    try {
-      const tableModel = model.find('.table')[0];
-      const headerEl = wrapper.querySelector('.table-header');
-      
-      if (tableModel && headerEl) {
-        const tableTrait = traits.find(t => t.getName() === 'table-data');
-        const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table';
-        const stickyHeader = traits.find(t => t.getName() === 'stickyHeader')?.getValue() || false;
-        const showHeader = traits.find(t => t.getName() === 'showHeader')?.getValue() !== false;
-        const headerColor = traits.find(t => t.getName() === 'headerColor')?.getValue() || '#10161C';
-        const headerBorderColor = traits.find(t => t.getName() === 'headerBorderColor')?.getValue() || '#3D3AB8';
-        const headerBorderWidth = traits.find(t => t.getName() === 'headerBorderWidth')?.getValue() || '1';
-        const headerFontSize = traits.find(t => t.getName() === 'headerFontSize')?.getValue() || '20';
-        const headerFontColor = traits.find(t => t.getName() === 'headerFontColor')?.getValue() || '#ffffff';
-        const orientation = traits.find(t => t.getName() === 'orientation')?.getValue() || 'horizontal';
-
-        // Set orientation
-        wrapper.style.setProperty('--orientation', orientation === 'vertical' ? 'row' : 'column');
-
-        // Set styles from styleConfig
-        const styles = model.getStyle() || {};
-        wrapper.style.setProperty('--width', styles.width || 'auto');
-        wrapper.style.setProperty('--height', styles.height || 'auto');
-        wrapper.style.setProperty('--min-width', styles['min-width'] || '50%');
-        wrapper.style.setProperty('--min-height', styles['min-height'] || 'auto');
-        wrapper.style.setProperty('--max-width', styles['max-width'] || '752px');
-        wrapper.style.setProperty('--max-height', styles['max-height'] || 'auto');
-        wrapper.style.setProperty('--bg-color', '#10161C80');
-        wrapper.style.setProperty('--border-color', styles['border-color'] || '#3D3AB8');
-        wrapper.style.setProperty('--border-width', styles['border-width'] || '2px');
-        wrapper.style.setProperty('--color', styles.color || '#FFFFFF26');
-        wrapper.style.setProperty('--font-size', styles['font-size'] ? \`\${styles['font-size']}px\` : '16px');
-
-        // Set table header styles
-        wrapper.style.setProperty('--header-color', headerColor);
-        wrapper.style.setProperty('--header-border-color', headerBorderColor);
-        wrapper.style.setProperty('--header-border-width', \`\${headerBorderWidth}px\`);
-        wrapper.style.setProperty('--header-font-size', \`\${headerFontSize}px\`);
-        wrapper.style.setProperty('--header-font-color', headerFontColor);
-        wrapper.style.setProperty('--header-position', stickyHeader ? 'sticky' : 'static');
-        wrapper.style.setProperty('--header-top', stickyHeader ? '0' : 'auto');
-        wrapper.style.setProperty('--header-display', showHeader && headerText ? 'flex' : 'none');
-        headerEl.textContent = headerText;
-
-        // Parse table data
-        let tableData = [];
         try {
-          tableData = tableTrait?.getValue() ? JSON.parse(tableTrait.getValue()) : [
-            ['Header 1', 'Header 2'],
-            ['Row 1, Col 1', 'Row 1, Col 2']
-          ];
+          const traits = model.getTraits();
+          const wrapper = model.getEl();
+          
+          // 1. ЗАГОЛОВОК ТАБЛИЦЫ (H3)
+          const headerComp = model.find('.table-header')[0];
+          if (headerComp) {
+             const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table';
+             const showHeader = traits.find(t => t.getName() === 'showHeader')?.getValue();
+             
+             // Обновляем текст компонента (для экспорта)
+             if (headerComp.get('content') !== headerText) {
+                headerComp.components(headerText); 
+             }
+             
+             // Обновляем видимость (стиль)
+             const displayStyle = showHeader ? 'block' : 'none';
+             headerComp.addStyle({ display: displayStyle });
+          }
+
+          // 2. СТРУКТУРА ТАБЛИЦЫ (Data)
+          const tableTrait = traits.find(t => t.getName() === 'table-data');
+          let tableData = [];
+          try { 
+             tableData = JSON.parse(tableTrait?.getValue() || '[]'); 
+          } catch(e) {}
+
+          if (tableData.length > 0) {
+             const tableModel = model.find('table')[0];
+             if (tableModel) {
+                smartTableUpdate(tableModel, tableData, editor);
+             }
+          }
+
         } catch (e) {
-          console.error('Invalid JSON in table-data trait:', e);
-          tableData = [
-            ['Header 1', 'Header 2'],
-            ['Row 1, Col 1', 'Row 1, Col 2']
-          ];
+          console.error('Update error:', e);
         }
-
-        // Умное обновление таблицы без полного пересоздания
-        smartTableUpdate(tableModel, tableData, editor);
-
-        console.log('Table updated successfully');
-      } else {
-        console.error('Missing table elements');
-      }
-    } catch (e) {
-      console.error('Error updating table:', e);
-    }
-    
-    isUpdatingTable = false;
-  }
-
-  // Умное обновление таблицы без полного пересоздания
-  function smartTableUpdate(tableModel, tableData, editor) {
-    const theadModel = tableModel.find('thead')[0];
-    const tbodyModel = tableModel.find('tbody')[0];
-    
-    const currentHeaderCells = theadModel.find('th');
-    const currentBodyRows = tbodyModel.find('tr');
-    
-    const targetCols = tableData[0]?.length || 0;
-    const targetRows = tableData.length - 1;
-
-    // Обновляем заголовки
-    updateHeaderRow(theadModel, tableData[0] || [], currentHeaderCells, targetCols, editor);
-    
-    // Обновляем тело таблицы
-    updateTableBody(tbodyModel, tableData.slice(1), currentBodyRows, targetRows, targetCols, editor);
-
-    // Принудительно обновляем отображение
-    setTimeout(() => {
-      editor.trigger('component:update', tableModel);
-    }, 10);
-  }
-
-  function updateHeaderRow(theadModel, headerData, currentCells, targetCols, editor) {
-    let headerRow = theadModel.find('tr')[0];
-    if (!headerRow) {
-      headerRow = theadModel.append({ tagName: 'tr' })[0];
-    }
-
-    // Удаляем лишние колонки
-    while (currentCells.length > targetCols) {
-      currentCells[currentCells.length - 1].remove();
-      currentCells.pop();
-    }
-
-    // Обновляем существующие и добавляем новые
-    headerData.forEach((cellContent, colIndex) => {
-      let thModel = currentCells[colIndex];
-      
-      if (!thModel) {
-        // Создаем новую ячейку заголовка с поддержкой вложенных компонентов
-        thModel = headerRow.append({
-          type: 'th',
-          tagName: 'th',
-          content: cellContent,
-          droppable: true, // Разрешаем вложение компонентов
-          draggable: false,
-          selectable: true,
-          resizable: {
-            cr: true,
-            bc: true,
-            minDim: 20,
-            maxDim: 1000,
-            updateTarget: (el, rect) => {
-              const width = rect.width || rect.w;
-              const height = rect.height || rect.h;
-              const size = Math.max(width, height);
-              const clampedSize = Math.max(50, Math.min(1200, size));
-
-              el.style.width = clampedSize + 'px';
-              el.style.height = clampedSize + 'px';
-              el.style.minWidth = clampedSize + 'px';
-              el.style.minHeight = clampedSize + 'px';
-              el.style.aspectRatio = '1/1';
-
-              const editor = (window).editor;
-              if (editor) {
-                const component = editor.getSelected();
-                if (component && component.getEl() === el) {
-                  const styles = {
-                    width: clampedSize + 'px',
-                    height: clampedSize + 'px',
-                    'min-width': clampedSize + 'px',
-                    'min-height': clampedSize + 'px',
-                    'aspect-ratio': '1/1'
-                  };
-
-                  component.setStyle(styles);
-                  component.trigger('change:style');
-
-                  component.addAttributes({
-                    'data-custom-width': clampedSize + 'px',
-                    'data-custom-height': clampedSize + 'px'
-                  });
-                }
-              }
-            }
-          }
-        })[0];
-        currentCells.push(thModel);
-      } else {
-        // Обновляем только если контент изменился и нет вложенных компонентов
-        const currentContent = thModel.get('content');
-        if (currentContent !== cellContent && !hasNestedComponents(thModel)) {
-          thModel.set('content', cellContent);
-        }
-      }
-    });
-  }
-
-  function updateTableBody(tbodyModel, bodyData, currentRows, targetRows, targetCols, editor) {
-    // Удаляем лишние строки
-    while (currentRows.length > targetRows) {
-      currentRows[currentRows.length - 1].remove();
-      currentRows.pop();
-    }
-
-    // Обновляем существующие и добавляем новые строки
-    bodyData.forEach((rowData, rowIndex) => {
-      let trModel = currentRows[rowIndex];
-      
-      if (!trModel) {
-        // Создаем новую строку
-        trModel = tbodyModel.append({ tagName: 'tr' })[0];
-        currentRows.push(trModel);
+        isUpdating = false;
       }
 
-      const currentCells = trModel.find('td');
-      
-      // Удаляем лишние ячейки в строке
-      while (currentCells.length > targetCols) {
-        currentCells[currentCells.length - 1].remove();
-        currentCells.pop();
-      }
-
-      // Обновляем существующие и добавляем новые ячейки
-      rowData.forEach((cellContent, colIndex) => {
-        let tdModel = currentCells[colIndex];
+      function smartTableUpdate(tableModel, tableData, editor) {
+        const thead = tableModel.find('thead')[0];
+        const tbody = tableModel.find('tbody')[0];
         
-        if (!tdModel) {
-          // Создаем новую ячейку с поддержкой вложенных компонентов
-          tdModel = trModel.append({
-            type: 'td',
-            tagName: 'td',
-            content: cellContent,
-            droppable: true, // Разрешаем вложение компонентов
-            draggable: false,
-            selectable: true,
-            resizable: {
-              cr: true,
-              bc: true,
-              minDim: 20,
-              maxDim: 1000,
-              updateTarget: (el, rect) => {
-                const width = rect.width || rect.w;
-                const height = rect.height || rect.h;
-                const size = Math.max(width, height);
-                const clampedSize = Math.max(50, Math.min(1200, size));
+        if (!thead || !tbody) return;
 
-                el.style.width = clampedSize + 'px';
-                el.style.height = clampedSize + 'px';
-                el.style.minWidth = clampedSize + 'px';
-                el.style.minHeight = clampedSize + 'px';
-                el.style.aspectRatio = '1/1';
+        const headerRow = thead.find('tr')[0] || thead.append({ tagName: 'tr' })[0];
+        const currentHeaders = headerRow.find('th');
+        
+        const currentRows = tbody.find('tr');
+        
+        const targetCols = tableData[0]?.length || 0;
+        const targetRows = tableData.length - 1; // -1 т.к. первая строка - это хедер
 
-                const editor = (window).editor;
-                if (editor) {
-                  const component = editor.getSelected();
-                  if (component && component.getEl() === el) {
-                    const styles = {
-                      width: clampedSize + 'px',
-                      height: clampedSize + 'px',
-                      'min-width': clampedSize + 'px',
-                      'min-height': clampedSize + 'px',
-                      'aspect-ratio': '1/1'
-                    };
-
-                    component.setStyle(styles);
-                    component.trigger('change:style');
-
-                    component.addAttributes({
-                      'data-custom-width': clampedSize + 'px',
-                      'data-custom-height': clampedSize + 'px'
-                    });
-                  }
-                }
-              }
-            }
-          })[0];
-          currentCells.push(tdModel);
-        } else {
-          // Обновляем только если контент изменился и нет вложенных компонентов
-          const currentContent = tdModel.get('content');
-          if (currentContent !== cellContent && !hasNestedComponents(tdModel)) {
-            tdModel.set('content', cellContent);
-          }
+        // --- ОБНОВЛЕНИЕ ХЕДЕРА ---
+        // Удаляем лишние колонки
+        while(currentHeaders.length > targetCols) {
+           currentHeaders.pop().remove();
         }
+        
+        // Добавляем/Обновляем колонки
+        if (tableData[0]) {
+           tableData[0].forEach((text, index) => {
+              let th = currentHeaders[index];
+              if (!th) {
+                 // Создаем новую TH (droppable=true!)
+                 th = headerRow.append({ type: 'th', tagName: 'th', content: text, droppable: true, selectable: true })[0];
+              } else {
+                 // Обновляем текст только если ячейка пустая (без компонентов)
+                 if (th.components().length === 0) {
+                    th.components(text);
+                 }
+              }
+           });
+        }
+
+        // --- ОБНОВЛЕНИЕ ТЕЛА ---
+        // Удаляем лишние строки
+        while(currentRows.length > targetRows) {
+           currentRows.pop().remove();
+        }
+
+        // Добавляем/Обновляем строки
+        const bodyData = tableData.slice(1);
+        bodyData.forEach((rowData, rIndex) => {
+           let tr = currentRows[rIndex];
+           if (!tr) {
+              tr = tbody.append({ tagName: 'tr' })[0];
+           }
+           
+           const cells = tr.find('td');
+           
+           // Удаляем лишние ячейки в строке
+           while(cells.length > targetCols) {
+              cells.pop().remove();
+           }
+
+           rowData.forEach((text, cIndex) => {
+              let td = cells[cIndex];
+              if (!td) {
+                 // Создаем новую TD (droppable=true!)
+                 td = tr.append({ type: 'td', tagName: 'td', content: text, droppable: true, selectable: true })[0];
+              } else {
+                 if (td.components().length === 0) {
+                    td.components(text);
+                 }
+              }
+           });
+        });
+      }
+
+      // Инициализация
+      if (model && model.getEl()) {
+         updateTable(model, editor);
+      }
+
+      model.on('change:traits', () => {
+         if (!isUpdating) updateTable(model, editor);
       });
-    });
-  }
+    `
+    //     script: `
+    //   // Глобальная переменная для предотвращения рекурсии
+    //   let isUpdatingTable = false;
 
-  // Проверяет, есть ли вложенные компоненты
-  function hasNestedComponents(component) {
-    const components = component.components();
-    return components && components.length > 0;
-  }
+    //   function updateTable(model, editor) {
+    //     if (isUpdatingTable) return;
+    //     isUpdatingTable = true;
 
-  // Автоматическое сохранение данных таблицы при изменениях
-  function saveTableData(tableModel) {
-    const tableTrait = tableModel.getTrait('table-data');
-    const theadModel = tableModel.find('thead')[0];
-    const tbodyModel = tableModel.find('tbody')[0];
+    //     if (!model || !model.getEl() || !editor) {
+    //       isUpdatingTable = false;
+    //       return;
+    //     }
 
-    if (!theadModel || !tbodyModel) return;
+    //     const wrapper = model.getEl();
+    //     const traits = model.getTraits();
 
-    // Собираем данные заголовка
-    const headerRow = theadModel.find('th').map(th => {
-      const content = th.get('content') || '';
-      return content;
-    });
+    //     try {
+    //       // Ищем таблицу внутри
+    //       const tableModel = model.find('table')[0];
+    //       const headerEl = wrapper.querySelector('.table-header');
 
-    // Собираем данные тела таблицы
-    const bodyRows = [];
-    tbodyModel.find('tr').forEach(tr => {
-      const row = tr.find('td').map(td => {
-        const content = td.get('content') || '';
-        return content;
-      });
-      bodyRows.push(row);
-    });
+    //       if (tableModel && headerEl) {
+    //         // Читаем трейты
+    //         const tableTrait = traits.find(t => t.getName() === 'table-data');
+    //         const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table';
+    //         const stickyHeader = traits.find(t => t.getName() === 'stickyHeader')?.getValue() || false;
+    //         const showHeader = traits.find(t => t.getName() === 'showHeader')?.getValue() !== false;
 
-    const updatedData = [headerRow, ...bodyRows];
-    tableTrait.setValue(JSON.stringify(updatedData));
-    console.log('Table data saved:', updatedData);
-  }
+    //         // Применяем настройки заголовка напрямую к DOM (так быстрее и надежнее для простых вещей)
+    //         headerEl.textContent = headerText;
+    //         headerEl.style.display = showHeader ? 'flex' : 'none';
+    //         headerEl.style.position = stickyHeader ? 'sticky' : 'static';
+    //         headerEl.style.top = stickyHeader ? '0' : 'auto';
 
-  // Слушатель изменений компонентов с дебаунсингом
-  let saveTimeout;
-  editor.on('component:add component:remove component:update', (component) => {
-    const tableModel = component.closest('[type="table"]');
-    if (!tableModel) return;
+    //         // Работа с данными таблицы
+    //         let tableData = [];
+    //         try {
+    //           tableData = tableTrait?.getValue() ? JSON.parse(tableTrait.getValue()) : [];
+    //         } catch (e) {
+    //           console.error('Invalid JSON in table-data trait:', e);
+    //           // Фолбэк
+    //           tableData = [['Header 1', 'Header 2'], ['Row 1, Col 1', 'Row 1, Col 2']];
+    //         }
 
-    clearTimeout(saveTimeout);
-    saveTimeout = setTimeout(() => {
-      saveTableData(tableModel);
-    }, 300);
-  });
+    //         // Обновляем структуру, если есть данные
+    //         if (tableData.length > 0) {
+    //            smartTableUpdate(tableModel, tableData, editor);
+    //         }
+    //       }
+    //     } catch (e) {
+    //       console.error('Error updating table:', e);
+    //     }
 
-  // Обработчик изменений traits
-  editor.on('trait:change', (trait) => {
-    if (trait.getName() === 'table-data') {
-      let tableData = [];
-      try {
-        tableData = JSON.parse(trait.getValue() || '[]');
-      } catch (e) {
-        console.error('Error parsing table-data JSON:', e);
-      }
-      
-      // Валидация размеров
-      if (tableData.length > 20) {
-        tableData = tableData.slice(0, 20);
-        editor.Modal.open({ title: 'Warning', content: 'Maximum 20 rows allowed.' });
-      }
-      if (tableData.length > 0 && tableData[0].length > 10) {
-        tableData = tableData.map(row => row.slice(0, 10));
-        editor.Modal.open({ title: 'Warning', content: 'Maximum 10 columns allowed.' });
-      }
-      
-      trait.setValue(JSON.stringify(tableData));
-      updateTable(model, editor);
-    }
-  });
+    //     isUpdatingTable = false;
+    //   }
 
-  // Команды для управления таблицей
-  editor.Commands.add('add-row', {
-    run: (editor, sender, options = {}) => {
-      const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'table') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-        return;
-      }
-      
-      const tableTrait = component.getTrait('table-data');
-      let tableData = [];
-      try {
-        tableData = JSON.parse(tableTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Error parsing table-data JSON:', e);
-      }
-      
-      if (tableData.length >= 20) {
-        editor.Modal.open({ title: 'Error', content: 'Maximum 20 rows allowed.' });
-        return;
-      }
-      
-      const numCols = tableData[0]?.length || 2;
-      const newRow = Array(numCols).fill('New Cell');
-      tableData.push(newRow);
-      tableTrait.setValue(JSON.stringify(tableData));
-      
-      updateTable(component, editor);
-      editor.Modal.open({ title: 'Success', content: 'Row added successfully!' });
-    }
-  });
+    //   // Умное обновление: не ломаем ячейки с вложенными компонентами
+    //   function smartTableUpdate(tableModel, tableData, editor) {
+    //     const theadModel = tableModel.find('thead')[0];
+    //     const tbodyModel = tableModel.find('tbody')[0];
 
-  editor.Commands.add('remove-last-row', {
-    run: (editor, sender, options = {}) => {
-      const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'table') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-        return;
-      }
-      
-      const tableTrait = component.getTrait('table-data');
-      let tableData = [];
-      try {
-        tableData = JSON.parse(tableTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Error parsing table-data JSON:', e);
-      }
-      
-      if (tableData.length <= 1) {
-        editor.Modal.open({ title: 'Error', content: 'At least one row must remain.' });
-        return;
-      }
-      
-      tableData.pop();
-      tableTrait.setValue(JSON.stringify(tableData));
-      updateTable(component, editor);
-      editor.Modal.open({ title: 'Success', content: 'Last row removed successfully!' });
-    }
-  });
+    //     const currentHeaderCells = theadModel.find('th');
+    //     const currentBodyRows = tbodyModel.find('tr');
 
-  editor.Commands.add('add-column', {
-    run: (editor, sender, options = {}) => {
-      const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'table') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-        return;
-      }
-      
-      const tableTrait = component.getTrait('table-data');
-      let tableData = [];
-      try {
-        tableData = JSON.parse(tableTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Error parsing table-data JSON:', e);
-      }
-      
-      if (tableData[0]?.length >= 10) {
-        editor.Modal.open({ title: 'Error', content: 'Maximum 10 columns allowed.' });
-        return;
-      }
-      
-      tableData = tableData.map((row, i) => [...row, i === 0 ? 'New Header' : 'New Cell']);
-      tableTrait.setValue(JSON.stringify(tableData));
-      updateTable(component, editor);
-      editor.Modal.open({ title: 'Success', content: 'Column added successfully!' });
-    }
-  });
+    //     const targetCols = tableData[0]?.length || 0;
+    //     const targetRows = tableData.length - 1;
 
-  editor.Commands.add('remove-last-column', {
-    run: (editor, sender, options = {}) => {
-      const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'table') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Table component.' });
-        return;
-      }
-      
-      const tableTrait = component.getTrait('table-data');
-      let tableData = [];
-      try {
-        tableData = JSON.parse(tableTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Error parsing table-data JSON:', e);
-      }
-      
-      if (tableData[0]?.length <= 1) {
-        editor.Modal.open({ title: 'Error', content: 'At least one column must remain.' });
-        return;
-      }
-      
-      tableData = tableData.map(row => row.slice(0, -1));
-      tableTrait.setValue(JSON.stringify(tableData));
-      updateTable(component, editor);
-      editor.Modal.open({ title: 'Success', content: 'Last column removed successfully!' });
-    }
-  });
+    //     updateHeaderRow(theadModel, tableData[0] || [], currentHeaderCells, targetCols, editor);
+    //     updateTableBody(tbodyModel, tableData.slice(1), currentBodyRows, targetRows, targetCols, editor);
+    //   }
 
-  // Инициализация
-  if (model && model.getEl()) {
-    console.log('Initial updateTable call');
-    updateTable(model, editor);
-  }
-  
-  model.on('change', () => {
-    if (!isUpdatingTable) {
-      updateTable(model, editor);
-    }
-  });
-`
+    //   function updateHeaderRow(theadModel, headerData, currentCells, targetCols, editor) {
+    //     let headerRow = theadModel.find('tr')[0];
+    //     if (!headerRow) {
+    //       headerRow = theadModel.append({ tagName: 'tr' })[0];
+    //     }
+
+    //     // Удаляем лишние
+    //     while (currentCells.length > targetCols) {
+    //       currentCells[currentCells.length - 1].remove();
+    //       currentCells.pop();
+    //     }
+
+    //     // Обновляем / Добавляем
+    //     headerData.forEach((cellContent, colIndex) => {
+    //       let thModel = currentCells[colIndex];
+
+    //       if (!thModel) {
+    //         thModel = headerRow.append({
+    //           type: 'th',
+    //           tagName: 'th',
+    //           content: cellContent,
+    //           droppable: true,
+    //           selectable: true
+    //         })[0];
+    //         currentCells.push(thModel);
+    //       } else {
+    //         // Обновляем текст только если ячейка "чистая" (без вложенных компонентов)
+    //         if (thModel.components().length === 0 && thModel.get('content') !== cellContent) {
+    //           thModel.set('content', cellContent);
+    //         }
+    //       }
+    //     });
+    //   }
+
+    //   function updateTableBody(tbodyModel, bodyData, currentRows, targetRows, targetCols, editor) {
+    //     // Удаляем лишние строки
+    //     while (currentRows.length > targetRows) {
+    //       currentRows[currentRows.length - 1].remove();
+    //       currentRows.pop();
+    //     }
+
+    //     bodyData.forEach((rowData, rowIndex) => {
+    //       let trModel = currentRows[rowIndex];
+    //       if (!trModel) {
+    //         trModel = tbodyModel.append({ tagName: 'tr' })[0];
+    //         currentRows.push(trModel);
+    //       }
+
+    //       const currentCells = trModel.find('td');
+
+    //       // Удаляем лишние колонки в строке
+    //       while (currentCells.length > targetCols) {
+    //         currentCells[currentCells.length - 1].remove();
+    //         currentCells.pop();
+    //       }
+
+    //       rowData.forEach((cellContent, colIndex) => {
+    //         let tdModel = currentCells[colIndex];
+    //         if (!tdModel) {
+    //           tdModel = trModel.append({
+    //             type: 'td',
+    //             tagName: 'td',
+    //             content: cellContent,
+    //             droppable: true, // Разрешаем дроп
+    //             selectable: true
+    //           })[0];
+    //           currentCells.push(tdModel);
+    //         } else {
+    //           // Бережем контент, если там компоненты
+    //           if (tdModel.components().length === 0 && tdModel.get('content') !== cellContent) {
+    //              tdModel.set('content', cellContent);
+    //           }
+    //         }
+    //       });
+    //     });
+    //   }
+
+    //   // --- ЛОГИКА СОХРАНЕНИЯ (обратная связь) ---
+    //   function saveTableData(tableModel) {
+    //     const trait = tableModel.getTrait('table-data');
+    //     if(!trait) return;
+
+    //     const thead = tableModel.find('thead')[0];
+    //     const tbody = tableModel.find('tbody')[0];
+    //     if (!thead || !tbody) return;
+
+    //     // Собираем заголовки
+    //     const headerRow = thead.find('th').map(th => {
+    //        // Если есть компоненты, сохраняем '...' или пустую строку, чтобы не ломать JSON сложной структурой
+    //        return th.components().length > 0 ? '' : (th.get('content') || '');
+    //     });
+
+    //     // Собираем тело
+    //     const bodyRows = [];
+    //     tbodyModel.find('tr').forEach(tr => {
+    //       const row = tr.find('td').map(td => {
+    //          return td.components().length > 0 ? '' : (td.get('content') || '');
+    //       });
+    //       bodyRows.push(row);
+    //     });
+
+    //     const newData = [headerRow, ...bodyRows];
+
+    //     // Обновляем трейт без вызова события change, чтобы не зациклить
+    //     trait.setValue(JSON.stringify(newData), { silent: true });
+    //   }
+
+    //   // --- КОМАНДЫ ---
+
+    //   const commands = editor.Commands;
+
+    //   // Функция-хелпер для команд
+    //   const modifyTable = (editor, action) => {
+    //       const component = editor.getSelected();
+    //       if (!component || component.get('type') !== 'table') return;
+
+    //       const trait = component.getTrait('table-data');
+    //       let data = [];
+    //       try { data = JSON.parse(trait.getValue()); } catch(e) { data = []; }
+
+    //       if (data.length === 0) return;
+
+    //       const numCols = data[0].length;
+
+    //       if (action === 'add-row') {
+    //           if (data.length >= 20) return;
+    //           data.push(Array(numCols).fill('Cell'));
+    //       } else if (action === 'remove-row') {
+    //           if (data.length <= 2) return; // Оставляем хедер + 1 строку
+    //           data.pop();
+    //       } else if (action === 'add-col') {
+    //           if (numCols >= 10) return;
+    //           data.forEach((row, i) => row.push(i === 0 ? 'Header' : 'Cell'));
+    //       } else if (action === 'remove-col') {
+    //           if (numCols <= 1) return;
+    //           data.forEach(row => row.pop());
+    //       }
+
+    //       trait.setValue(JSON.stringify(data));
+    //       updateTable(component, editor);
+    //   };
+
+    //   if (!commands.get('add-row')) {
+    //       commands.add('add-row', { run: (ed) => modifyTable(ed, 'add-row') });
+    //       commands.add('remove-last-row', { run: (ed) => modifyTable(ed, 'remove-row') });
+    //       commands.add('add-column', { run: (ed) => modifyTable(ed, 'add-col') });
+    //       commands.add('remove-last-column', { run: (ed) => modifyTable(ed, 'remove-col') });
+    //   }
+
+    //   // --- ИНИЦИАЛИЗАЦИЯ ---
+    //   if (model && model.getEl()) {
+    //     updateTable(model, editor);
+    //   }
+
+    //   // Слушаем только важные изменения, чтобы не перерисовывать лишний раз
+    //   model.on('change:traits:table-data change:traits:header change:traits:stickyHeader change:traits:showHeader', () => {
+    //     if (!isUpdatingTable) updateTable(model, editor);
+    //   });
+
+    //   // Слушаем изменения внутри таблицы для сохранения структуры
+    //   editor.on('component:add component:remove', (model) => {
+    //      // Если изменилось что-то внутри нашей таблицы
+    //      const parentTable = model.closest('[type="table"]');
+    //      if (parentTable) {
+    //         // saveTableData(parentTable); // Раскомментируйте, если нужно авто-сохранение структуры в JSON
+    //      }
+    //   });
+    // `
   },
 
   {
