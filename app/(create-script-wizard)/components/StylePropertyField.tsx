@@ -21,7 +21,8 @@ import { MAIN_TXT_COLOR, ROUND_BORDER_COLOR, cx } from './common';
 import ColorElement from './ColorElement';
 import { useEffect, useState } from 'react';
 import { Box, Select } from '@mui/material';
-import { OptionType, CustomSelect } from './Select';
+import { OptionType } from './types';
+import { CustomSelect } from './Select';
 
 interface StylePropertyFieldProps extends React.HTMLProps<HTMLDivElement> {
   prop: Property;
@@ -156,7 +157,7 @@ export default function StylePropertyField({
     <TextField
       placeholder={defValue}
       value={valueString}
-      onChange={(e) => onChange(e)}
+      onChange={(e) => onChange(e.target.value)}
       size='small'
       fullWidth
       sx={{

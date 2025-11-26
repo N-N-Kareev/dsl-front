@@ -2,15 +2,10 @@ import * as React from 'react';
 import { PagesResultProps } from '@grapesjs/react';
 import type { Page } from 'grapesjs'; // Импорт типа Page для типизации
 import { cx } from './common';
-import { CustomSelect, OptionType } from './Select';
-
-interface ListSelectorProps {
-  selectedItem: number;
-  allItemsCount: number;
-  onLeftClick: () => void;
-  onRightClick: () => void;
-  size?: 'sm' | 'md';
-}
+import { CustomSelect } from './Select';
+import { ArrowLeftIcon } from './icons/ArrowLeftIcon';
+import { ArrowRightIcon } from './icons/ArrowRightIcon';
+import { ListSelectorProps, OptionType } from './types';
 
 const SquareButton: React.FC<{
   children: React.ReactNode;
@@ -39,48 +34,11 @@ const SquareButton: React.FC<{
   );
 };
 
-// ArrowRightIcon component
-const ArrowRightIcon: React.FC<{ isActive?: boolean }> = ({
-  isActive = true
-}) => (
-  <svg
-    width='24'
-    height='24'
-    viewBox='0 0 24 24'
-    fill='none'
-    xmlns='http://www.w3.org/2000/svg'
-  >
-    <path
-      d='M8.46967 4.21967C8.17678 4.51256 8.17678 4.98744 8.46967 5.28033L15.1893 12L8.46967 18.7197C8.17678 19.0126 8.17678 19.4874 8.46967 19.7803C8.76256 20.0732 9.23744 20.0732 9.53033 19.7803L16.7803 12.5303C17.0732 12.2374 17.0732 11.7626 16.7803 11.4697L9.53033 4.21967C9.23744 3.92678 8.76256 3.92678 8.46967 4.21967Z'
-      fill={isActive ? 'white' : '#727170'}
-    />
-  </svg>
-);
-
-// ArrowLeftIcon component
-const ArrowLeftIcon: React.FC<{ isActive?: boolean }> = ({
-  isActive = true
-}) => (
-  <svg
-    width='24'
-    height='24'
-    viewBox='0 0 24 24'
-    fill='none'
-    xmlns='http://www.w3.org/2000/svg'
-  >
-    <path
-      d='M15.5303 4.21967C15.8232 4.51256 15.8232 4.98744 15.5303 5.28033L8.81066 12L15.5303 18.7197C15.8232 19.0126 15.8232 19.4874 15.5303 19.7803C15.2374 20.0732 14.7626 20.0732 14.4697 19.7803L7.21967 12.5303C6.92678 12.2374 6.92678 11.7626 7.21967 11.4697L14.4697 4.21967C14.7626 3.92678 15.2374 3.92678 15.5303 4.21967Z'
-      fill={isActive ? 'white' : '#727170'}
-    />
-  </svg>
-);
-
 const ListSelector: React.FC<ListSelectorProps> = ({
   selectedItem,
   allItemsCount,
   onLeftClick,
-  onRightClick,
-  size = 'md'
+  onRightClick
 }) => {
   const isLeftNotActive = React.useMemo(
     () => selectedItem === 1,
@@ -129,7 +87,7 @@ export default function CustomPageManager({
   const duplicatePage = (page: Page) => {
     if (!page) return;
     const mainComponent = page.getMainComponent();
-    const content = mainComponent.toHTML(); // Копируем HTML содержимого страницы
+    const content = mainComponent.toHTML();
     add({
       name: `${page.getName() || 'Untitled'} copy`,
       component: content
@@ -154,7 +112,7 @@ export default function CustomPageManager({
   const options: OptionType[] = pages.map((page, index) => ({
     value: page.getId(),
     label: page.getName() || `Untitled page ${index + 1}`,
-    onDoubleClick: () => duplicatePage(page) // Добавляем обработчик двойного клика для дублирования
+    onDoubleClick: () => duplicatePage(page)
   }));
 
   const activeOption = selected

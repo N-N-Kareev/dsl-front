@@ -6,6 +6,7 @@ import Icon from '@mdi/react';
 import { cx } from './common';
 import { Typography, TextField } from '@mui/material';
 import { CustomSelect } from './Select';
+import { OptionsOpenIcon } from './icons/OptionsOpenIcon';
 
 const TypographyMontserrat500 = ({ children, ...props }) => (
   <Typography
@@ -18,24 +19,6 @@ const TypographyMontserrat500 = ({ children, ...props }) => (
   >
     {children}
   </Typography>
-);
-
-const OptionsOpenIcon = () => (
-  <svg
-    width='24'
-    height='24'
-    viewBox='0 0 24 24'
-    fill='none'
-    xmlns='http://www.w3.org/2000/svg'
-  >
-    <path
-      d='M7 10L12 15L17 10'
-      stroke='white'
-      strokeWidth='2'
-      strokeLinecap='round'
-      strokeLinejoin='round'
-    />
-  </svg>
 );
 
 export default function CustomSelectorManager({
@@ -207,7 +190,7 @@ export default function CustomSelectorManager({
                     textOverflow: 'ellipsis',
                     overflow: 'hidden',
                     whiteSpace: 'nowrap',
-                    maxWidth: '260px' // Уменьшено, чтобы оставить место для кнопки удаления
+                    maxWidth: '260px'
                   }}
                 >
                   {selector.getLabel()}

@@ -153,9 +153,7 @@ export default function EditorContent() {
             className='min-h-[48px]'
           />
           <div className={`flex flex-grow ${MAIN_BORDER_COLOR}`}>
-            <LeftSidebar
-              className={`gjs-column-r w-[300px] border-l ${MAIN_BORDER_COLOR}`}
-            />
+            <LeftSidebar />
             <div className='gjs-column-m flex flex-col flex-grow'>
               <Canvas className='flex-grow gjs-custom-editor-canvas' />
             </div>

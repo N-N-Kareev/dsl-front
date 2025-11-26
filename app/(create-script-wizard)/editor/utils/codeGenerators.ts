@@ -353,6 +353,10 @@ export function generateWidgetJS(
   hasBarChartComponents: boolean,
   hasPieChartComponents: boolean
 ): string {
+  const hasTabsComponents = canvasComponents.some(
+    (comp) => comp.type === 'tabs' || comp.classes.includes('tabs-wrapper')
+  );
+
   return `// Universal Widget JS - Dynamic Components from Canvas
 (function() {
   
@@ -365,6 +369,52 @@ export function generateWidgetJS(
   const canvasComponents = ${JSON.stringify(canvasComponents, null, 2)};
   
 ${hasAnyChartComponents ? generateChartJS(hasChartComponents, hasBarChartComponents, hasPieChartComponents) : ''}
+
+${
+  hasTabsComponents
+    ? `
+  // Tabs functionality
+  function initTabsStandalone() {
+    const tabWrappers = document.querySelectorAll('.tabs-wrapper');
+    
+    tabWrappers.forEach(wrapper => {
+      const tabButtons = wrapper.querySelectorAll('.tab-button');
+      const tabPanes = wrapper.querySelectorAll('.tab-pane');
+      
+      function switchTab(tabId) {
+        if (!tabId) return;
+        
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        tabPanes.forEach(pane => pane.classList.remove('active'));
+        
+        const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
+        const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
+        
+        if (targetBtn) targetBtn.classList.add('active');
+        if (targetPane) targetPane.classList.add('active');
+      }
+      
+      wrapper.addEventListener('click', function(e) {
+        const tabBtn = e.target.closest('.tab-button');
+        if (!tabBtn) return;
+        
+        const tabId = tabBtn.getAttribute('data-tab');
+        switchTab(tabId);
+        
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      
+      // Активируем первую вкладку, если нет активных
+      const hasActive = wrapper.querySelector('.tab-button.active');
+      if (!hasActive && tabButtons.length > 0) {
+        const firstTabId = tabButtons[0].getAttribute('data-tab');
+        switchTab(firstTabId);
+      }
+    });
+  }`
+    : ''
+}
 
   // Universal component rendering system
   const componentSystem = {
@@ -812,6 +862,172 @@ export function normalizeHTMLWithCharts(
     }
   }
 
+  const hasPasswordComponent = /password-input-container/.test(bodyContent);
+  const hasTextInputComponent = /text-input-container/.test(bodyContent);
+
+  const passwordScript = hasPasswordComponent
+    ? `<script>
+(function() {
+  function initPasswordToggles() {
+    const containers = document.querySelectorAll('.password-input-container');
+    if (!containers.length) return;
+
+    containers.forEach(container => {
+      const inputEl = container.querySelector('.password-input');
+      const toggleEl = container.querySelector('.password-toggle');
+      if (!inputEl || !toggleEl || toggleEl._passwordInit) return;
+
+      toggleEl._passwordInit = true;
+
+      // Data attributes
+      if (container.hasAttribute('data-placeholder')) {
+        inputEl.placeholder = container.getAttribute('data-placeholder') || '';
+      }
+      const footerEl = container.querySelector('.password-footer-link');
+      if (footerEl && container.hasAttribute('data-footer-text')) {
+        footerEl.textContent = container.getAttribute('data-footer-text') || '';
+      }
+      const iconEl = container.querySelector('.password-toggle-icon');
+      if (iconEl && container.hasAttribute('data-select-image')) {
+        iconEl.src = container.getAttribute('data-select-image') || iconEl.src;
+      }
+      if (container.hasAttribute('data-show-toggle')) {
+        toggleEl.style.display = 'inline-block';
+      } else {
+        toggleEl.style.display = 'none';
+      }
+
+      // Toggle functionality
+      toggleEl.addEventListener('click', () => {
+        inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPasswordToggles);
+  } else {
+    initPasswordToggles();
+  }
+})();
+</script>`
+    : '';
+  const textInputScript = hasTextInputComponent
+    ? `<script>
+(function() {
+  function initTextInput() {
+    const containers = document.querySelectorAll('.text-input-container');
+    
+    containers.forEach(container => {
+      if (container._textInputInit) return;
+      container._textInputInit = true;
+
+      // Ищем кнопку
+      const toggleEl = container.querySelector('.text-input-toggle'); 
+      if (!toggleEl) return;
+
+      // Ищем инпут (любого типа)
+      let inputEl = container.querySelector('.text-input, .text-input-multiline');
+      if (!inputEl) return;
+
+      // Читаем настройки
+      const placeholder = container.getAttribute('data-placeholder') || inputEl.placeholder || 'Enter text';
+      const iconSrc = container.getAttribute('data-selectimage');
+      const iconEl = toggleEl.querySelector('.text-input-icon');
+
+      // Обновляем иконку
+      if (iconEl && iconSrc) iconEl.src = iconSrc;
+      
+      // Функция переключения
+      function toggleInputType(e) {
+        e.preventDefault(); // Важно! Чтобы кнопка не сабмитила формы
+        e.stopPropagation();
+
+        // Всегда ищем актуальный элемент перед действием
+        const currentEl = container.querySelector('.text-input, .text-input-multiline');
+        if (!currentEl) return;
+        
+        const isTextarea = currentEl.tagName === 'TEXTAREA';
+        const newTag = isTextarea ? 'input' : 'textarea';
+        const newClass = isTextarea ? 'text-input' : 'text-input-multiline';
+
+        const newEl = document.createElement(newTag);
+        newEl.className = newClass;
+        newEl.id = currentEl.id;
+        
+        if (!isTextarea) {
+          newEl.type = 'text';
+        }
+        
+        newEl.placeholder = placeholder;
+        newEl.value = currentEl.value;
+        // Копируем инлайн стили (если есть)
+        newEl.style.cssText = currentEl.style.cssText; 
+
+        currentEl.replaceWith(newEl);
+      }
+
+      toggleEl.addEventListener('click', toggleInputType);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTextInput);
+  } else {
+    initTextInput();
+  }
+})();
+</script>`
+    : '';
+
+  const tabsScript = `<script>
+// Tabs functionality
+function initTabsStandalone() {
+  const tabWrappers = document.querySelectorAll('.tabs-wrapper');
+  
+  tabWrappers.forEach(wrapper => {
+    const tabButtons = wrapper.querySelectorAll('.tab-button');
+    const tabPanes = wrapper.querySelectorAll('.tab-pane');
+    
+    function switchTab(tabId) {
+      if (!tabId) return;
+      
+      tabButtons.forEach(btn => btn.classList.remove('active'));
+      tabPanes.forEach(pane => pane.classList.remove('active'));
+      
+      const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
+      const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
+      
+      if (targetBtn) targetBtn.classList.add('active');
+      if (targetPane) targetPane.classList.add('active');
+    }
+    
+    wrapper.addEventListener('click', function(e) {
+      const tabBtn = e.target.closest('.tab-button');
+      if (!tabBtn) return;
+      
+      const tabId = tabBtn.getAttribute('data-tab');
+      switchTab(tabId);
+      
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    
+    const hasActive = wrapper.querySelector('.tab-button.active');
+    if (!hasActive && tabButtons.length > 0) {
+      const firstTabId = tabButtons[0].getAttribute('data-tab');
+      switchTab(firstTabId);
+    }
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initTabsStandalone);
+} else {
+  initTabsStandalone();
+}
+</script>`;
+
   const chartScript = hasAnyChartComponents
     ? `<script>
 (function() {
@@ -921,12 +1137,24 @@ export function normalizeHTMLWithCharts(
   <title>${name}</title>
   <link rel="stylesheet" href="index.css">
 </head>
+<style>
+  body { 
+    margin: 0; 
+    padding: 20px; 
+    background-color: #3D3AB81A;
+    font-family: system-ui, -apple-system, sans-serif;
+    height:100%;
+  }
+</style>
 <body>
 ${bodyContent}
 </body>
 <script src="wz.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 ${chartScript}
+${tabsScript}
+${passwordScript}
+${textInputScript}
 <script src="index.js"></script>
 </html>`;
 }
