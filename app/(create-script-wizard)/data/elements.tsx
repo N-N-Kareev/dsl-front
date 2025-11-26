@@ -8511,92 +8511,62 @@ if (typeof model !== 'undefined') {
               property: 'height',
               type: 'number',
               default: 'auto',
-              units: ['px', '%'],
+              units: ['px', '%', 'vh'],
               selector: '.table-wrapper'
             }
           ]
         },
         {
-          id: 'decorations',
+          id: 'wrapper-style',
           name: 'Wrapper Style',
           open: true,
           properties: [
             {
-              id: 'background-color',
-              name: 'Bg Color',
+              id: 'bg',
+              name: 'Background',
               property: 'background-color',
               type: 'color',
+              default: '#10161C80',
               selector: '.table-wrapper'
             },
             {
-              id: 'border-color',
+              id: 'border-c', // Уникальный ID
               name: 'Border Color',
-              property: 'border-color',
+              property: 'border-color', // Убедитесь, что это строка 'border-color'
               type: 'color',
+              default: '#3D3AB8',
               selector: '.table-wrapper'
             },
             {
-              id: 'border-width',
+              id: 'border-w',
               name: 'Border Width',
               property: 'border-width',
               type: 'number',
-              selector: '.table-wrapper',
-              default: 16,
-              units: ['px']
-            }
-          ]
-        },
-        // СЕКЦИЯ ДЛЯ СТИЛИЗАЦИИ КОЛОНОК (TH)
-        {
-          id: 'header-style',
-          name: 'Table Columns (Headers)',
-          open: true,
-          properties: [
-            {
-              id: 'th-bg',
-              name: 'Col Bg Color',
-              property: 'background-color',
-              type: 'color',
-              default: '#10161C',
-              selector: '.table th' // Селектор для TH
-            },
-            {
-              id: 'th-color',
-              name: 'Col Text Color',
-              property: 'color',
-              type: 'color',
-              default: '#FFFFFF',
-              selector: '.table th'
-            },
-            {
-              id: 'th-font-size',
-              name: 'Font Size',
-              property: 'font-size',
-              type: 'number',
-              default: 16,
+              default: 2,
               units: ['px'],
-              selector: '.table th'
+              selector: '.table-wrapper'
             }
           ]
         },
-        // СЕКЦИЯ ДЛЯ ЗАГОЛОВКА ТАБЛИЦЫ (H3)
         {
           id: 'title-style',
-          name: 'Table Title (Top)',
-          open: false,
+          name: 'Title Style',
+          open: true,
           properties: [
             {
               id: 'title-bg',
               name: 'Title Bg',
               property: 'background-color',
               type: 'color',
-              selector: '.table-header' // Селектор для H3
+              default: '#10161C',
+              selector: '.table-header'
             },
             {
               id: 'title-color',
               name: 'Title Color',
               property: 'color',
               type: 'color',
+              default: '#FFFFFF',
               selector: '.table-header'
             },
             {
@@ -8604,27 +8574,59 @@ if (typeof model !== 'undefined') {
               name: 'Align',
               property: 'text-align',
               type: 'select',
+              default: 'center',
               options: [
-                {
-                  id: 'left',
-                  label: 'Left',
-                  name: 'left',
-                  value: 'left'
-                },
-                {
-                  id: 'center',
-                  label: 'Center',
-                  name: 'center',
-                  value: 'center'
-                },
-                {
-                  id: 'right',
-                  label: 'Right',
-                  name: 'right',
-                  value: 'right'
-                }
+                { id: 'left', label: 'Left', value: 'left' },
+                { id: 'center', label: 'Center', value: 'center' },
+                { id: 'right', label: 'Right', value: 'right' }
               ],
               selector: '.table-header'
+            }
+          ]
+        },
+        {
+          id: 'header-style', // Columns
+          name: 'Columns Style',
+          open: true,
+          properties: [
+            {
+              id: 'th-bg',
+              name: 'Col Bg',
+              property: 'background-color',
+              type: 'color',
+              default: '#10161C',
+              selector: '.table th'
+            },
+            {
+              id: 'th-color',
+              name: 'Col Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF',
+              selector: '.table th'
+            }
+          ]
+        },
+        {
+          id: 'cell-style',
+          name: 'Cells Style',
+          open: true,
+          properties: [
+            {
+              id: 'td-bg',
+              name: 'Cell Bg',
+              property: 'background-color',
+              type: 'color',
+              default: 'transparent', // Прозрачный по умолчанию для тела
+              selector: '.table td'
+            },
+            {
+              id: 'td-color',
+              name: 'Cell Color',
+              property: 'color',
+              type: 'color',
+              default: '#FFFFFF',
+              selector: '.table td'
             }
           ]
         }
@@ -8688,371 +8690,105 @@ if (typeof model !== 'undefined') {
       }
     `,
     script: `
-      let isUpdating = false;
+  // Инициализация функции обновления таблицы
+  var initTableComponent = function() {
+    var el = this; // В контексте GrapesJS 'this' - это DOM элемент
+    
+    // Проверка: мы в редакторе или на сайте?
+    // На сайте model не определен или не имеет методов getTrait
+    var isEditor = typeof model !== 'undefined' && model.getTrait;
 
-      function updateTable(model, editor) {
-        if (isUpdating || !model || !model.getEl()) return;
+    if (isEditor) {
+      // === ЛОГИКА РЕДАКТОРА ===
+      var isUpdating = false;
+
+      var update = function() {
+        if (isUpdating) return;
         isUpdating = true;
 
         try {
-          const traits = model.getTraits();
-          const wrapper = model.getEl();
+          var traits = model.getTraits();
           
-          // 1. ЗАГОЛОВОК ТАБЛИЦЫ (H3)
-          const headerComp = model.find('.table-header')[0];
+          // 1. Обновление заголовка
+          var headerComp = model.find('.table-header')[0];
           if (headerComp) {
-             const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table';
-             const showHeader = traits.find(t => t.getName() === 'showHeader')?.getValue();
+             var headerText = traits.find(t => t.getName() === 'header').getValue() || 'Table';
+             var showHeader = traits.find(t => t.getName() === 'showHeader').getValue();
              
-             // Обновляем текст компонента (для экспорта)
              if (headerComp.get('content') !== headerText) {
-                headerComp.components(headerText); 
+                headerComp.components(headerText);
              }
              
-             // Обновляем видимость (стиль)
-             const displayStyle = showHeader ? 'block' : 'none';
+             var displayStyle = showHeader ? 'block' : 'none';
+             // Применяем стиль через модель, чтобы он попал в CSS
              headerComp.addStyle({ display: displayStyle });
           }
 
-          // 2. СТРУКТУРА ТАБЛИЦЫ (Data)
-          const tableTrait = traits.find(t => t.getName() === 'table-data');
-          let tableData = [];
-          try { 
-             tableData = JSON.parse(tableTrait?.getValue() || '[]'); 
-          } catch(e) {}
+          // 2. Обновление структуры (ваша логика)
+          var tableTrait = traits.find(t => t.getName() === 'table-data');
+          var tableData = [];
+          try { tableData = JSON.parse(tableTrait.getValue()); } catch(e){}
 
-          if (tableData.length > 0) {
-             const tableModel = model.find('table')[0];
+          if (tableData && tableData.length > 0) {
+             var tableModel = model.find('table')[0];
              if (tableModel) {
-                smartTableUpdate(tableModel, tableData, editor);
+                smartUpdate(tableModel, tableData);
              }
           }
 
-        } catch (e) {
-          console.error('Update error:', e);
-        }
+        } catch(e) { console.error(e); }
         isUpdating = false;
-      }
+      };
 
-      function smartTableUpdate(tableModel, tableData, editor) {
-        const thead = tableModel.find('thead')[0];
-        const tbody = tableModel.find('tbody')[0];
-        
-        if (!thead || !tbody) return;
+      var smartUpdate = function(tableModel, data) {
+         var thead = tableModel.find('thead')[0];
+         var tbody = tableModel.find('tbody')[0];
+         if (!thead || !tbody) return;
 
-        const headerRow = thead.find('tr')[0] || thead.append({ tagName: 'tr' })[0];
-        const currentHeaders = headerRow.find('th');
-        
-        const currentRows = tbody.find('tr');
-        
-        const targetCols = tableData[0]?.length || 0;
-        const targetRows = tableData.length - 1; // -1 т.к. первая строка - это хедер
+         // Header
+         var headRow = thead.find('tr')[0] || thead.append({tagName:'tr'})[0];
+         syncRow(headRow, data[0], 'th');
 
-        // --- ОБНОВЛЕНИЕ ХЕДЕРА ---
-        // Удаляем лишние колонки
-        while(currentHeaders.length > targetCols) {
-           currentHeaders.pop().remove();
-        }
-        
-        // Добавляем/Обновляем колонки
-        if (tableData[0]) {
-           tableData[0].forEach((text, index) => {
-              let th = currentHeaders[index];
-              if (!th) {
-                 // Создаем новую TH (droppable=true!)
-                 th = headerRow.append({ type: 'th', tagName: 'th', content: text, droppable: true, selectable: true })[0];
-              } else {
-                 // Обновляем текст только если ячейка пустая (без компонентов)
-                 if (th.components().length === 0) {
-                    th.components(text);
-                 }
-              }
-           });
-        }
+         // Body
+         var bodyData = data.slice(1);
+         var rows = tbody.find('tr');
+         
+         while(rows.length > bodyData.length) rows.pop().remove();
 
-        // --- ОБНОВЛЕНИЕ ТЕЛА ---
-        // Удаляем лишние строки
-        while(currentRows.length > targetRows) {
-           currentRows.pop().remove();
-        }
+         bodyData.forEach(function(rowData, i) {
+            var row = rows[i];
+            if (!row) row = tbody.append({tagName:'tr'})[0];
+            syncRow(row, rowData, 'td');
+         });
+      };
 
-        // Добавляем/Обновляем строки
-        const bodyData = tableData.slice(1);
-        bodyData.forEach((rowData, rIndex) => {
-           let tr = currentRows[rIndex];
-           if (!tr) {
-              tr = tbody.append({ tagName: 'tr' })[0];
-           }
-           
-           const cells = tr.find('td');
-           
-           // Удаляем лишние ячейки в строке
-           while(cells.length > targetCols) {
-              cells.pop().remove();
-           }
+      var syncRow = function(row, rowData, type) {
+         var cells = row.find(type);
+         while(cells.length > rowData.length) cells.pop().remove();
+         
+         rowData.forEach(function(txt, i) {
+            var cell = cells[i];
+            if (!cell) {
+               // Важно: droppable: true
+               row.append({ type: type, tagName: type, content: txt, droppable: true, selectable: true });
+            } else {
+               // Обновляем текст, только если ячейка пуста
+               if (cell.components().length === 0) {
+                  // cell.components(txt); // Раскомментируйте, если нужно форсировать текст
+               }
+            }
+         });
+      };
 
-           rowData.forEach((text, cIndex) => {
-              let td = cells[cIndex];
-              if (!td) {
-                 // Создаем новую TD (droppable=true!)
-                 td = tr.append({ type: 'td', tagName: 'td', content: text, droppable: true, selectable: true })[0];
-              } else {
-                 if (td.components().length === 0) {
-                    td.components(text);
-                 }
-              }
-           });
-        });
-      }
+      model.on('change:traits', update);
+      // Запуск
+      update();
+    } 
+  };
 
-      // Инициализация
-      if (model && model.getEl()) {
-         updateTable(model, editor);
-      }
-
-      model.on('change:traits', () => {
-         if (!isUpdating) updateTable(model, editor);
-      });
-    `
-    //     script: `
-    //   // Глобальная переменная для предотвращения рекурсии
-    //   let isUpdatingTable = false;
-
-    //   function updateTable(model, editor) {
-    //     if (isUpdatingTable) return;
-    //     isUpdatingTable = true;
-
-    //     if (!model || !model.getEl() || !editor) {
-    //       isUpdatingTable = false;
-    //       return;
-    //     }
-
-    //     const wrapper = model.getEl();
-    //     const traits = model.getTraits();
-
-    //     try {
-    //       // Ищем таблицу внутри
-    //       const tableModel = model.find('table')[0];
-    //       const headerEl = wrapper.querySelector('.table-header');
-
-    //       if (tableModel && headerEl) {
-    //         // Читаем трейты
-    //         const tableTrait = traits.find(t => t.getName() === 'table-data');
-    //         const headerText = traits.find(t => t.getName() === 'header')?.getValue() || 'Table';
-    //         const stickyHeader = traits.find(t => t.getName() === 'stickyHeader')?.getValue() || false;
-    //         const showHeader = traits.find(t => t.getName() === 'showHeader')?.getValue() !== false;
-
-    //         // Применяем настройки заголовка напрямую к DOM (так быстрее и надежнее для простых вещей)
-    //         headerEl.textContent = headerText;
-    //         headerEl.style.display = showHeader ? 'flex' : 'none';
-    //         headerEl.style.position = stickyHeader ? 'sticky' : 'static';
-    //         headerEl.style.top = stickyHeader ? '0' : 'auto';
-
-    //         // Работа с данными таблицы
-    //         let tableData = [];
-    //         try {
-    //           tableData = tableTrait?.getValue() ? JSON.parse(tableTrait.getValue()) : [];
-    //         } catch (e) {
-    //           console.error('Invalid JSON in table-data trait:', e);
-    //           // Фолбэк
-    //           tableData = [['Header 1', 'Header 2'], ['Row 1, Col 1', 'Row 1, Col 2']];
-    //         }
-
-    //         // Обновляем структуру, если есть данные
-    //         if (tableData.length > 0) {
-    //            smartTableUpdate(tableModel, tableData, editor);
-    //         }
-    //       }
-    //     } catch (e) {
-    //       console.error('Error updating table:', e);
-    //     }
-
-    //     isUpdatingTable = false;
-    //   }
-
-    //   // Умное обновление: не ломаем ячейки с вложенными компонентами
-    //   function smartTableUpdate(tableModel, tableData, editor) {
-    //     const theadModel = tableModel.find('thead')[0];
-    //     const tbodyModel = tableModel.find('tbody')[0];
-
-    //     const currentHeaderCells = theadModel.find('th');
-    //     const currentBodyRows = tbodyModel.find('tr');
-
-    //     const targetCols = tableData[0]?.length || 0;
-    //     const targetRows = tableData.length - 1;
-
-    //     updateHeaderRow(theadModel, tableData[0] || [], currentHeaderCells, targetCols, editor);
-    //     updateTableBody(tbodyModel, tableData.slice(1), currentBodyRows, targetRows, targetCols, editor);
-    //   }
-
-    //   function updateHeaderRow(theadModel, headerData, currentCells, targetCols, editor) {
-    //     let headerRow = theadModel.find('tr')[0];
-    //     if (!headerRow) {
-    //       headerRow = theadModel.append({ tagName: 'tr' })[0];
-    //     }
-
-    //     // Удаляем лишние
-    //     while (currentCells.length > targetCols) {
-    //       currentCells[currentCells.length - 1].remove();
-    //       currentCells.pop();
-    //     }
-
-    //     // Обновляем / Добавляем
-    //     headerData.forEach((cellContent, colIndex) => {
-    //       let thModel = currentCells[colIndex];
-
-    //       if (!thModel) {
-    //         thModel = headerRow.append({
-    //           type: 'th',
-    //           tagName: 'th',
-    //           content: cellContent,
-    //           droppable: true,
-    //           selectable: true
-    //         })[0];
-    //         currentCells.push(thModel);
-    //       } else {
-    //         // Обновляем текст только если ячейка "чистая" (без вложенных компонентов)
-    //         if (thModel.components().length === 0 && thModel.get('content') !== cellContent) {
-    //           thModel.set('content', cellContent);
-    //         }
-    //       }
-    //     });
-    //   }
-
-    //   function updateTableBody(tbodyModel, bodyData, currentRows, targetRows, targetCols, editor) {
-    //     // Удаляем лишние строки
-    //     while (currentRows.length > targetRows) {
-    //       currentRows[currentRows.length - 1].remove();
-    //       currentRows.pop();
-    //     }
-
-    //     bodyData.forEach((rowData, rowIndex) => {
-    //       let trModel = currentRows[rowIndex];
-    //       if (!trModel) {
-    //         trModel = tbodyModel.append({ tagName: 'tr' })[0];
-    //         currentRows.push(trModel);
-    //       }
-
-    //       const currentCells = trModel.find('td');
-
-    //       // Удаляем лишние колонки в строке
-    //       while (currentCells.length > targetCols) {
-    //         currentCells[currentCells.length - 1].remove();
-    //         currentCells.pop();
-    //       }
-
-    //       rowData.forEach((cellContent, colIndex) => {
-    //         let tdModel = currentCells[colIndex];
-    //         if (!tdModel) {
-    //           tdModel = trModel.append({
-    //             type: 'td',
-    //             tagName: 'td',
-    //             content: cellContent,
-    //             droppable: true, // Разрешаем дроп
-    //             selectable: true
-    //           })[0];
-    //           currentCells.push(tdModel);
-    //         } else {
-    //           // Бережем контент, если там компоненты
-    //           if (tdModel.components().length === 0 && tdModel.get('content') !== cellContent) {
-    //              tdModel.set('content', cellContent);
-    //           }
-    //         }
-    //       });
-    //     });
-    //   }
-
-    //   // --- ЛОГИКА СОХРАНЕНИЯ (обратная связь) ---
-    //   function saveTableData(tableModel) {
-    //     const trait = tableModel.getTrait('table-data');
-    //     if(!trait) return;
-
-    //     const thead = tableModel.find('thead')[0];
-    //     const tbody = tableModel.find('tbody')[0];
-    //     if (!thead || !tbody) return;
-
-    //     // Собираем заголовки
-    //     const headerRow = thead.find('th').map(th => {
-    //        // Если есть компоненты, сохраняем '...' или пустую строку, чтобы не ломать JSON сложной структурой
-    //        return th.components().length > 0 ? '' : (th.get('content') || '');
-    //     });
-
-    //     // Собираем тело
-    //     const bodyRows = [];
-    //     tbodyModel.find('tr').forEach(tr => {
-    //       const row = tr.find('td').map(td => {
-    //          return td.components().length > 0 ? '' : (td.get('content') || '');
-    //       });
-    //       bodyRows.push(row);
-    //     });
-
-    //     const newData = [headerRow, ...bodyRows];
-
-    //     // Обновляем трейт без вызова события change, чтобы не зациклить
-    //     trait.setValue(JSON.stringify(newData), { silent: true });
-    //   }
-
-    //   // --- КОМАНДЫ ---
-
-    //   const commands = editor.Commands;
-
-    //   // Функция-хелпер для команд
-    //   const modifyTable = (editor, action) => {
-    //       const component = editor.getSelected();
-    //       if (!component || component.get('type') !== 'table') return;
-
-    //       const trait = component.getTrait('table-data');
-    //       let data = [];
-    //       try { data = JSON.parse(trait.getValue()); } catch(e) { data = []; }
-
-    //       if (data.length === 0) return;
-
-    //       const numCols = data[0].length;
-
-    //       if (action === 'add-row') {
-    //           if (data.length >= 20) return;
-    //           data.push(Array(numCols).fill('Cell'));
-    //       } else if (action === 'remove-row') {
-    //           if (data.length <= 2) return; // Оставляем хедер + 1 строку
-    //           data.pop();
-    //       } else if (action === 'add-col') {
-    //           if (numCols >= 10) return;
-    //           data.forEach((row, i) => row.push(i === 0 ? 'Header' : 'Cell'));
-    //       } else if (action === 'remove-col') {
-    //           if (numCols <= 1) return;
-    //           data.forEach(row => row.pop());
-    //       }
-
-    //       trait.setValue(JSON.stringify(data));
-    //       updateTable(component, editor);
-    //   };
-
-    //   if (!commands.get('add-row')) {
-    //       commands.add('add-row', { run: (ed) => modifyTable(ed, 'add-row') });
-    //       commands.add('remove-last-row', { run: (ed) => modifyTable(ed, 'remove-row') });
-    //       commands.add('add-column', { run: (ed) => modifyTable(ed, 'add-col') });
-    //       commands.add('remove-last-column', { run: (ed) => modifyTable(ed, 'remove-col') });
-    //   }
-
-    //   // --- ИНИЦИАЛИЗАЦИЯ ---
-    //   if (model && model.getEl()) {
-    //     updateTable(model, editor);
-    //   }
-
-    //   // Слушаем только важные изменения, чтобы не перерисовывать лишний раз
-    //   model.on('change:traits:table-data change:traits:header change:traits:stickyHeader change:traits:showHeader', () => {
-    //     if (!isUpdatingTable) updateTable(model, editor);
-    //   });
-
-    //   // Слушаем изменения внутри таблицы для сохранения структуры
-    //   editor.on('component:add component:remove', (model) => {
-    //      // Если изменилось что-то внутри нашей таблицы
-    //      const parentTable = model.closest('[type="table"]');
-    //      if (parentTable) {
-    //         // saveTableData(parentTable); // Раскомментируйте, если нужно авто-сохранение структуры в JSON
-    //      }
-    //   });
-    // `
+  // Запуск функции
+  initTableComponent.bind(this)();
+`
   },
 
   {
@@ -21509,609 +21245,3 @@ export function registerComponents(editor: Editor) {
     registeredTypes.add(config.type);
   });
 }
-
-// export function registerComponents(editor: Editor) {
-//   const registeredTypes = new Set();
-
-//   // Добавляем флаг для отслеживания применения стилей
-//   const appliedStyles = new Set();
-
-//   // Улучшенная функция applyInitialStyles
-//   const applyInitialStyles = (model, styleConfig) => {
-//     if (!styleConfig?.sectors) {
-//       console.warn(
-//         'No styleConfig sectors found for model:',
-//         model.get('type')
-//       );
-//       return;
-//     }
-
-//     const componentId = model.getId();
-
-//     // Проверяем, не применялись ли уже стили для этого компонента
-//     if (appliedStyles.has(componentId)) {
-//       console.log(
-//         `Styles already applied for component ${componentId}, skipping`
-//       );
-//       return;
-//     }
-
-//     const componentType = model.get('type');
-//     console.log(
-//       `Processing styles for ${componentType} component (ID: ${componentId})`
-//     );
-
-//     // УНИВЕРСАЛЬНАЯ ЛОГИКА ДЛЯ ВСЕХ КОМПОНЕНТОВ
-//     const rootStyles = {};
-
-//     // Собираем только корневые стили
-//     styleConfig.sectors.forEach((sector) => {
-//       sector.properties.forEach((prop) => {
-//         if (prop.default !== undefined && prop.property) {
-//           let value = prop.default;
-
-//           // Обрабатываем числовые значения с единицами измерения
-//           if (prop.type === 'number' && prop.units) {
-//             const match = String(prop.default).match(/^(-?\d*\.?\d*)(\D+)?$/);
-//             if (match && match[1] && !match[2]) {
-//               value = `${match[1]}${prop.units[0] || ''}`;
-//             }
-//           }
-
-//           // Нормализуем название свойства
-//           const normalizedProperty = prop.property.replace(
-//             /[A-Z]/g,
-//             (m) => `-${m.toLowerCase()}`
-//           );
-
-//           // Добавляем только если это не селекторный стиль
-//           if (!prop.selector || prop.selector === 'root') {
-//             rootStyles[normalizedProperty] = value;
-//           }
-//         }
-//       });
-//     });
-
-//     console.log('Root styles to apply:', rootStyles);
-
-//     // Применяем только если есть стили
-//     if (Object.keys(rootStyles).length > 0) {
-//       // Получаем текущие стили и объединяем с новыми
-//       const currentStyles = model.getStyle() || {};
-//       const mergedStyles = { ...currentStyles, ...rootStyles };
-
-//       model.setStyle(mergedStyles);
-//       appliedStyles.add(componentId);
-//       console.log('Applied root styles to component', componentId);
-//     }
-//   };
-//   editor.Components.addType('table-header-cell', {
-//     model: {
-//       defaults: {
-//         tagName: 'th',
-//         droppable: true,
-//         draggable: false,
-//         selectable: true,
-//         hoverable: true,
-//         resizable: {
-//           cr: true, // Resize right (width/column)
-//           bc: true, // Resize bottom (height/row)
-//           minDim: 20,
-//           maxDim: 1000,
-//           // Optional: Custom update if needed
-//           updateTarget: (el, rect, component) => {
-//             el.style.width = `${rect.w}px`;
-//             el.style.height = `${rect.h}px`;
-//             component.setAttributes({
-//               ...component.getAttributes(),
-//               style: `width: ${rect.w}px; height: ${rect.h}px;`
-//             });
-//           }
-//         }
-//       }
-//     }
-//   });
-
-//   // Define table-cell type
-//   editor.Components.addType('table-cell', {
-//     model: {
-//       defaults: {
-//         tagName: 'td',
-//         droppable: true,
-//         draggable: false,
-//         selectable: true,
-//         hoverable: true,
-//         resizable: {
-//           cr: true, // Resize right (width/column)
-//           bc: true, // Resize bottom (height/row)
-//           minDim: 20,
-//           maxDim: 1000,
-//           updateTarget: (el, rect) => {
-//             el.style.width = `${rect.w}px`;
-//             el.style.height = `${rect.h}px`;
-//           }
-//         }
-//       }
-//     }
-//   });
-
-//   editor.Components.addType('tabs', {
-//     model: {
-//       defaults: {
-//         type: 'tabs',
-//         tagName: 'div',
-//         attributes: { class: 'tabs-wrapper' },
-//         draggable: '.container-wrapper, div',
-//         droppable: true,
-//         editable: true,
-//         selectable: true,
-//         resizable: {
-//           cr: true,
-//           bc: true,
-//           minDim: 100,
-//           maxDim: 1200,
-//           updateTarget: (el, rect) => {
-//             el.style.width = `${rect.w}px`;
-//             el.style.height = `${rect.h}px`;
-//           }
-//         }
-//       },
-//       init() {
-//         this.on('change:attributes', this.updateTabs.bind(this));
-//         this.on('change:orientation', this.updateTabs.bind(this));
-//       }
-//     },
-//     view: {
-//       onRender() {
-//         executeScript(
-//           this.model,
-//           components.find((c) => c.type === 'tabs')?.script,
-//           editor
-//         );
-//       }
-//     }
-//   });
-
-//   // Команды для Tabs (добавьте в registerComponents)
-//   editor.Commands.add('add-tab', {
-//     run: (editor, sender, options = {}) => {
-//       const component = options.component || editor.getSelected();
-//       if (!component || component.get('type') !== 'tabs') {
-//         editor.Modal.open({
-//           title: 'Error',
-//           content: 'Please select a Tabs component.'
-//         });
-//         return;
-//       }
-//       const tabsTrait = component.getTrait('tabs');
-//       let tabs = [];
-//       try {
-//         tabs = JSON.parse(tabsTrait.getValue() || '[]');
-//       } catch (e) {
-//         console.error('Error parsing tabs JSON:', e);
-//       }
-//       if (tabs.length >= 10) {
-//         editor.Modal.open({
-//           title: 'Error',
-//           content: 'Maximum 10 tabs allowed.'
-//         });
-//         return;
-//       }
-//       const newTab = {
-//         value: `tab${tabs.length + 1}-${Date.now()}`,
-//         label: `Tab ${tabs.length + 1}`,
-//         components: []
-//       };
-//       tabs.push(newTab);
-//       tabsTrait.setValue(JSON.stringify(tabs));
-//       executeScript(
-//         component,
-//         components.find((c) => c.type === 'tabs')?.script,
-//         editor
-//       );
-//       editor.Modal.open({
-//         title: 'Success',
-//         content: 'Tab added successfully!'
-//       });
-//     }
-//   });
-
-//   editor.Commands.add('remove-last-tab', {
-//     run: (editor, sender, options = {}) => {
-//       const component = options.component || editor.getSelected();
-//       if (!component || component.get('type') !== 'tabs') {
-//         editor.Modal.open({
-//           title: 'Error',
-//           content: 'Please select a Tabs component.'
-//         });
-//         return;
-//       }
-//       const tabsTrait = component.getTrait('tabs');
-//       let tabs = [];
-//       try {
-//         tabs = JSON.parse(tabsTrait.getValue() || '[]');
-//       } catch (e) {
-//         console.error('Error parsing tabs JSON:', e);
-//       }
-//       if (tabs.length <= 1) {
-//         editor.Modal.open({
-//           title: 'Error',
-//           content: 'At least one tab must remain.'
-//         });
-//         return;
-//       }
-//       tabs.pop();
-//       tabsTrait.setValue(JSON.stringify(tabs));
-//       executeScript(
-//         component,
-//         components.find((c) => c.type === 'tabs')?.script,
-//         editor
-//       );
-//       editor.Modal.open({
-//         title: 'Success',
-//         content: 'Last tab removed successfully!'
-//       });
-//     }
-//   });
-
-//   editor.Components.addType('grid-cell', {
-//     model: {
-//       defaults: {
-//         type: 'grid-cell',
-//         tagName: 'div',
-//         attributes: {
-//           class: 'mui-grid-cell',
-//           'data-cell-id': '',
-//           'data-cell-width': '100px',
-//           'data-cell-height': '100px'
-//         },
-//         draggable: false,
-//         droppable: true,
-//         editable: true,
-//         selectable: true,
-//         resizable: {
-//           tl: true,
-//           tr: true,
-//           bl: true,
-//           br: true,
-//           minDim: 50,
-//           maxDim: 400,
-//           updateTarget: function (el, rect, component) {
-//             const size = Math.max(rect.w, rect.h);
-//             const clampedSize = Math.max(50, Math.min(400, size));
-//             console.log('Resizing Grid Cell to:', { size: clampedSize });
-
-//             // Обновляем стили ячейки
-//             el.style.width = `${clampedSize}px`;
-//             el.style.height = `${clampedSize}px`;
-//             el.style.minWidth = `${clampedSize}px`;
-//             el.style.minHeight = `${clampedSize}px`;
-//             el.style.aspectRatio = '1/1';
-//             el.style.setProperty('--cell-size', `${clampedSize}px`);
-
-//             // Обновляем атрибуты ячейки
-//             const currentAttributes =
-//               typeof component.getAttributes === 'function'
-//                 ? component.getAttributes()
-//                 : el.attributes
-//                   ? Object.fromEntries(
-//                       Array.from(el.attributes).map((attr) => [
-//                         attr.name,
-//                         attr.value
-//                       ])
-//                     )
-//                   : {};
-//             if (typeof component.set === 'function') {
-//               component.set('attributes', {
-//                 ...currentAttributes,
-//                 'data-cell-width': `${clampedSize}px`,
-//                 'data-cell-height': `${clampedSize}px`
-//               });
-//             } else {
-//               console.warn(
-//                 'component.set is not available, updating attributes directly on element'
-//               );
-//               el.setAttribute('data-cell-width', `${clampedSize}px`);
-//               el.setAttribute('data-cell-height', `${clampedSize}px`);
-//             }
-
-//             // Обновляем стили в styleConfig
-//             const currentStyles =
-//               typeof component.getStyle === 'function'
-//                 ? component.getStyle()
-//                 : {};
-//             if (typeof component.setStyle === 'function') {
-//               component.setStyle({
-//                 ...currentStyles,
-//                 width: `${clampedSize}px`,
-//                 height: `${clampedSize}px`,
-//                 'min-width': `${clampedSize}px`,
-//                 'min-height': `${clampedSize}px`,
-//                 'aspect-ratio': '1/1'
-//               });
-//             }
-
-//             // Обновляем родительский Grid
-//             const parent = component.closest('grid');
-//             if (parent && parent.getEl()) {
-//               parent
-//                 .getEl()
-//                 .style.setProperty('--cell-size', `${clampedSize}px`);
-//               executeScript(
-//                 parent,
-//                 components.find((c) => c.type === 'grid')?.script,
-//                 editor
-//               );
-//               // Обновляем minMax родителя, если размер > 135px
-//               if (clampedSize > 135 && parent.getTrait('minMax')) {
-//                 parent.getTrait('minMax').setValue('max');
-//               }
-//             }
-
-//             console.log('Resized grid-cell to:', clampedSize + 'px');
-//           }
-//         }
-//       }
-//     }
-//   });
-
-//   editor.Components.addType('column-subcolumn', {
-//     model: {
-//       defaults: {
-//         type: 'column-subcolumn',
-//         tagName: 'div',
-//         attributes: { class: 'mui-column-subcolumn', 'data-subcolumn-id': '' },
-//         draggable: false,
-//         droppable: true,
-//         editable: true,
-//         selectable: true,
-//         resizable: {
-//           cr: true,
-//           bc: true,
-//           minDim: 50,
-//           maxDim: 1200,
-//           updateTarget: (el, rect, component) => {
-//             const width = rect.width || rect.w;
-//             const height = rect.height || rect.h;
-//             const size = Math.max(width, height);
-//             const clampedSize = Math.max(50, Math.min(1200, size));
-
-//             // Применяем стили к DOM
-//             el.style.width = `${clampedSize}px`;
-//             el.style.height = `${clampedSize}px`;
-//             el.style.minWidth = `${clampedSize}px`;
-//             el.style.minHeight = `${clampedSize}px`;
-//             el.style.aspectRatio = '1/1';
-
-//             // Сохраняем стили в модель GrapesJS
-//             component.setStyle({
-//               width: `${clampedSize}px`,
-//               height: `${clampedSize}px`,
-//               'min-width': `${clampedSize}px`,
-//               'min-height': `${clampedSize}px`,
-//               'aspect-ratio': '1/1'
-//             });
-
-//             console.log('Resized subcolumn to:', clampedSize + 'px');
-//           }
-//         }
-//       },
-//       init() {
-//         // Слушатель для сохранения стилей при изменении
-//         this.on('change:style', () => {
-//           console.log('Subcolumn styles changed:', this.getStyle());
-//         });
-
-//         this.on('change:attributes', () => {
-//           console.log('Subcolumn attributes changed:', this.getAttributes());
-//         });
-//       }
-//     }
-//   });
-
-//   editor.Components.addType('row-column', {
-//     model: {
-//       defaults: {
-//         type: 'row-column',
-//         tagName: 'div',
-//         attributes: { class: 'mui-row-column', 'data-column-id': '' },
-//         draggable: true,
-//         droppable: true,
-//         editable: true,
-//         selectable: true,
-//         resizable: {
-//           cr: true,
-//           bc: true,
-//           minDim: 50,
-//           maxDim: 1200,
-//           updateTarget: (el, rect, component) => {
-//             const width = rect.width || rect.w;
-//             const height = rect.height || rect.h;
-//             const size = Math.max(width, height);
-//             const clampedSize = Math.max(50, Math.min(1200, size));
-
-//             // Применяем стили к DOM
-//             el.style.width = `${clampedSize}px`;
-//             el.style.height = `${clampedSize}px`;
-//             el.style.minWidth = `${clampedSize}px`;
-//             el.style.minHeight = `${clampedSize}px`;
-//             el.style.aspectRatio = '1/1';
-
-//             // Сохраняем стили в модель GrapesJS
-//             component.setStyle({
-//               width: `${clampedSize}px`,
-//               height: `${clampedSize}px`,
-//               'min-width': `${clampedSize}px`,
-//               'min-height': `${clampedSize}px`,
-//               'aspect-ratio': '1/1'
-//             });
-
-//             console.log('Resized subcolumn to:', clampedSize + 'px');
-//           }
-//         }
-//       }
-//     }
-//   });
-
-//   editor.Components.addType('counter-value', {
-//     isComponent: (el) =>
-//       el.tagName === 'SPAN' && el.classList.contains('counter-value'),
-//     model: {
-//       defaults: {
-//         type: 'counter-value',
-//         tagName: 'span',
-//         attributes: { class: 'counter-value' },
-//         draggable: false,
-//         droppable: false,
-//         selectable: true
-//       }
-//     }
-//   });
-
-//   editor.Components.addType('counter-increment', {
-//     isComponent: (el) =>
-//       el.tagName === 'BUTTON' && el.classList.contains('counter-increment'),
-//     model: {
-//       defaults: {
-//         type: 'counter-increment',
-//         tagName: 'button',
-//         attributes: { class: 'counter-increment', 'data-action': 'increment' },
-//         draggable: false,
-//         droppable: false,
-//         selectable: true
-//       }
-//     }
-//   });
-
-//   editor.Components.addType('counter-decrement', {
-//     isComponent: (el) =>
-//       el.tagName === 'BUTTON' && el.classList.contains('counter-decrement'),
-//     model: {
-//       defaults: {
-//         type: 'counter-decrement',
-//         tagName: 'button',
-//         attributes: { class: 'counter-decrement', 'data-action': 'decrement' },
-//         draggable: false,
-//         droppable: false,
-//         selectable: true
-//       }
-//     }
-//   });
-
-//   editor.Components.addType('counter-controls', {
-//     isComponent: (el) =>
-//       el.tagName === 'div' && el.classList.contains('counter-controls'),
-//     model: {
-//       defaults: {
-//         type: 'counter-controls',
-//         tagName: 'div',
-//         attributes: { class: 'counter-controls flex items-center space-x-2' },
-//         draggable: false,
-//         droppable: true,
-//         selectable: true
-//       }
-//     }
-//   });
-
-//   components.forEach((config) => {
-//     if (registeredTypes.has(config.type)) {
-//       console.warn(
-//         `Component type ${config.type} already registered, skipping.`
-//       );
-//       return;
-//     }
-
-//     let traits = config.traits || [];
-
-//     // Регистрация компонента
-//     editor.Components.addType(config.type, {
-//       isComponent: (el) => {
-//         const tagName = isComponentContent(config.content)
-//           ? config.content.tagName?.toUpperCase()
-//           : 'DIV';
-//         const className = isComponentContent(config.content)
-//           ? config.content.attributes?.class
-//           : config.type;
-
-//         return el.tagName === tagName && el.classList.contains(className);
-//       },
-//       model: {
-//         defaults: {
-//           type: config.type,
-//           tagName: isComponentContent(config.content)
-//             ? config.content.tagName
-//             : 'div',
-//           draggable: config.content.draggable || '.container-wrapper, div',
-//           droppable: config.content.droppable || false,
-//           attributes: isComponentContent(config.content)
-//             ? config.content.attributes || { class: config.type }
-//             : { class: config.type },
-//           components: isComponentContent(config.content)
-//             ? config.content.components
-//             : undefined,
-//           traits: traits,
-//           styles: config.styles,
-//           script: createUniversalScript(
-//             '${component.getId()}',
-//             config.script || '',
-//             traits
-//           ),
-//           'script-props': traits
-//             .map((trait) => trait.name || trait.id)
-//             .filter(Boolean),
-//           resizable: config.content.resizable
-//         },
-//         init() {
-//           // Применяем стили только один раз при инициализации
-//           applyInitialStyles(this, config.styleConfig);
-
-//           // Выполняем скрипт
-//           executeScript(this, config.script, editor);
-
-//           // Настраиваем обработчики для трейтов
-//           traits.forEach((trait) => {
-//             if (trait.changeProp) {
-//               this.on(`change:${trait.name}`, () => {
-//                 const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
-//                 const traitValue = this.getTrait(trait.name)?.getValue();
-//                 this.addAttributes({ [attrName]: traitValue });
-//                 executeScript(this, config.script, editor);
-//                 this.view?.render();
-//               });
-//             }
-//           });
-//         }
-//       },
-//       view: {
-//         onRender() {
-//           // В view только выполняем скрипт, стили уже применены в model.init
-//           executeScript(this.model, config.script, editor);
-//           this.renderChildren();
-//         },
-
-//         // Добавляем обработчик удаления компонента для очистки appliedStyles
-//         onRemove() {
-//           appliedStyles.delete(this.model.getId());
-//         }
-//       }
-//     });
-
-//     // Регистрация блока
-//     if (config.block !== false) {
-//       editor.BlockManager.add(config.id, {
-//         label: config.label,
-//         content: {
-//           type: config.type,
-//           attributes: isComponentContent(config.content)
-//             ? config.content.attributes
-//             : { class: config.type }
-//         },
-//         category: config.category,
-//         media: config.icon,
-//         select: true
-//       });
-//     }
-
-//     registeredTypes.add(config.type);
-//   });
-// }
