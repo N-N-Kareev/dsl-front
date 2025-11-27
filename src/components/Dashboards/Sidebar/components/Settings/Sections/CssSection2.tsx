@@ -4,15 +4,14 @@ import {
   Select as SelectMUI,
   MenuItem,
   FormControl,
-  InputLabel,
-  Checkbox,
-  FormControlLabel,
   Slider,
-  Typography,
   Box,
   Accordion,
   AccordionSummary,
   AccordionDetails,
+  IconButton,
+  Stack,
+  Typography,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import clsx from "clsx";
@@ -21,21 +20,86 @@ import { getWidgetDraftConfigurationsAction } from "@/src/store/actions/WidgetDr
 import { useSelector } from "react-redux";
 import { State } from "@/src/store/initialState";
 import { updateConfigurationValueWidgetDraftConfigurationsAction } from "@/src/store/actions/WidgetDraftConfigurations/updateConfigurationValueWidgetDraftConfigurationsAction";
+import { uploadFilesConfigurationsRequest } from "@/src/requests/WidgetConfigurations/uploadWidgetConfigurationsRequest";
+import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
+
+export default function MuiCheckboxButton({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <IconButton
+      onClick={() => {
+        onChange(!checked);
+        console.log("click", !checked);
+      }}
+      disableRipple
+      sx={{
+        width: 28,
+        height: 28,
+        borderRadius: "4px",
+        border: !checked ? "2px solid white" : "none",
+        backgroundColor: checked ? "rgba(65,112,255,1)" : "transparent",
+        padding: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        "&:hover": {
+          backgroundColor: checked
+            ? "rgba(65,112,255,0.9)"
+            : "rgba(255,255,255,0.1)",
+        },
+      }}
+    >
+      {checked && (
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="white"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      )}
+    </IconButton>
+  );
+}
+
+// Маппинг типов файлов на assetCategory/resourceType
+const getUploadConfig = (fieldType: string) => {
+  switch (fieldType) {
+    case "FILE":
+    case "VIEW_DOC":
+      return { resourceType: "WIDGET_CONF", assetCategory: "FILES" };
+    case "CIRCLE_IMAGE":
+    case "ICON":
+      return { resourceType: "WIDGET_CONF", assetCategory: "LOGOS" };
+    default:
+      return null;
+  }
+};
 
 export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
   const [sections, setSections] = useState<any[]>([]);
   const [values, setValues] = useState<Record<string, any>>({});
 
-  // Load configuration
-  useEffect(() => {
-    store.dispatch(getWidgetDraftConfigurationsAction(widgetDraftId, "UI"));
-  }, [widgetDraftId]);
-
   const widgetDraftConfigurations = useSelector(
     (state: State) => state.widgetDraftConfigurations,
   );
 
-  // Prepare sections + initial values
+  console.log("widgetDraftConfigurations", widgetDraftConfigurations);
+
+  useEffect(() => {
+    store.dispatch(getWidgetDraftConfigurationsAction(widgetDraftId, "UI"));
+  }, [widgetDraftId]);
+
   useEffect(() => {
     if (!widgetDraftConfigurations?.sections) {
       setSections([]);
@@ -45,7 +109,6 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
     const uiSections = widgetDraftConfigurations.sections.filter(
       (s: any) => s.type === "UI",
     );
-
     setSections(uiSections);
 
     const initialValues: Record<string, any> = {};
@@ -83,8 +146,19 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
           case "EMAIL":
           case "PASSWORD":
           case "REDACTOR":
+          case "LOGIN":
           case "LABEL":
+          case "LINES":
             initialValues[el.id] = el.value?.value ?? "";
+            break;
+          case "FILE":
+          case "CIRCLE_IMAGE":
+          case "ICON":
+          case "VIEW_DOC":
+            initialValues[el.id] = el.value ?? null;
+            break;
+          case "DATE":
+            initialValues[el.id] = el.value ?? {};
             break;
           default:
             initialValues[el.id] = el.value ?? null;
@@ -95,18 +169,93 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
     setValues(initialValues);
   }, [widgetDraftConfigurations]);
 
-  // Update local value
   const updateValue = (id: string, newVal: any) => {
     setValues((prev) => ({ ...prev, [id]: newVal }));
   };
 
-  // Save to server
-  const triggerSave = (id: string) => {
+  // ⬅⬅⬅ ОБНОВЛЕННО: добавлен rawValue
+  const triggerSave = async (
+    id: string,
+    fieldType?: string,
+    rawValue?: any,
+    sectionId?: string,
+  ) => {
+    const uploadConfig = getUploadConfig(fieldType || "");
+
+    let value = rawValue ?? values[id];
+
+    switch (fieldType) {
+      case "TEXT":
+      case "PHONE":
+      case "EMAIL":
+      case "PASSWORD":
+      case "REDACTOR":
+      case "LOGIN":
+        value = { value: value ?? "" };
+        break;
+
+      case "NUMBER":
+      case "RANGE":
+      case "COUNTER":
+      case "PROGRESS":
+        value = { value: Number(value ?? 0) };
+        break;
+
+      case "COLOR":
+        value = { value: value ?? "#000000" };
+        break;
+
+      case "CHECKBOX":
+      case "TOGGLE":
+        value = { value: !value };
+        break;
+
+      case "SELECT":
+      case "SELECT_MENU":
+      case "BUTTON":
+        value = { values: Array.isArray(value) ? value : [] };
+        break;
+
+      case "LINK":
+        value = { value: value?.value ?? "", name: value?.name ?? "" };
+        break;
+
+      case "FILE":
+      case "CIRCLE_IMAGE":
+      case "ICON":
+      case "VIEW_DOC":
+        console.log("upload file raw =", rawValue);
+        console.log("upload file final =", value);
+
+        if (value && uploadConfig && sectionId) {
+          console.log("uploadFilesConfigurationsRequest ->", value);
+
+          const uploaded = await uploadFilesConfigurationsRequest({
+            resourceType: uploadConfig.resourceType as
+              | "WIDGET_TEMPLATE_CONF_ELEMENT"
+              | "WIDGET_CONF",
+            assetCategory: uploadConfig.assetCategory as "LOGOS" | "FILES",
+            file: value,
+            resourceId: sectionId,
+            draftId: id,
+          });
+
+          if (uploaded) value = uploaded;
+        }
+
+        value = value ?? {};
+        break;
+
+      default:
+        value = value ?? {};
+        break;
+    }
+
     store.dispatch(
       updateConfigurationValueWidgetDraftConfigurationsAction(
         widgetDraftId,
         id,
-        values[id],
+        value,
       ),
     );
   };
@@ -116,7 +265,25 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
     return Array.isArray(el.value.values) ? el.value.values : [];
   };
 
-  const renderElement = (el: any) => {
+  const customInputStyle = {
+    mb: 1,
+    input: { color: "#FFFFFF" },
+    label: { color: "rgba(255, 255, 255, 0.7)" },
+    "& .MuiOutlinedInput-root": {
+      backgroundColor: "rgba(255, 255, 255, 0.1)",
+      "&:hover": {
+        backgroundColor: "rgba(255, 255, 255, 0.15)",
+        "& fieldset": { borderColor: "rgba(65, 112, 255, 1)" },
+      },
+      "&.Mui-focused": {
+        backgroundColor: "rgba(255, 255, 255, 0.15)",
+        "& fieldset": { borderColor: "rgba(65, 112, 255, 1)" },
+      },
+      "& fieldset": { borderColor: "rgba(255, 255, 255, 0.3)" },
+    },
+  };
+
+  const renderElement = (el: any, sectionId: string) => {
     const key = el.id;
     const v = values[key];
 
@@ -125,15 +292,27 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
       case "SELECT": {
         const options = getOptions(el);
         const value = Array.isArray(v) ? (v[0] ?? "") : (v ?? "");
-
         return (
-          <FormControl fullWidth size="small" sx={{ mb: 1 }} key={key}>
-            <InputLabel>{el.name}</InputLabel>
+          <FormControl fullWidth size="small" sx={{ gap: "6px" }} key={key}>
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              {el.name}
+            </TypographyMontserrat500>
             <SelectMUI
-              label={el.name}
               value={value}
-              onChange={(e) => updateValue(key, e.target.value)}
-              onBlur={() => triggerSave(key)}
+              onChange={(e) => updateValue(key, [e.target.value])}
+              onBlur={() => triggerSave(key, el.type)}
+              sx={{
+                background: "#D3D6E740",
+                width: "100%",
+                color: "#FFF",
+                fontFamily: "Montserrat",
+                fontSize: "14px",
+                fontWeight: "500",
+                lineHeight: "35px",
+                borderRadius: "6px",
+                pl: "12px",
+                height: "34px",
+              }}
             >
               {options.map((opt: string) => (
                 <MenuItem key={opt} value={opt}>
@@ -148,17 +327,18 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
       case "CHECKBOX":
       case "TOGGLE":
         return (
-          <FormControlLabel
-            key={key}
-            control={
-              <Checkbox
-                checked={!!v}
-                onChange={(_, checked) => updateValue(key, checked)}
-                onBlur={() => triggerSave(key)}
-              />
-            }
-            label={el.name}
-          />
+          <Stack direction="column" gap="6px" key={key}>
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              {el.name}
+            </TypographyMontserrat500>
+            <MuiCheckboxButton
+              checked={!!v}
+              onChange={(checked) => {
+                updateValue(key, checked);
+                triggerSave(key, el.type);
+              }}
+            />
+          </Stack>
         );
 
       case "TEXT":
@@ -166,122 +346,171 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
       case "EMAIL":
       case "PASSWORD":
       case "REDACTOR":
+      case "LOGIN":
       case "LABEL":
+      case "LINES":
         return (
-          <TextField
-            key={key}
-            label={el.name}
-            fullWidth
-            size="small"
-            sx={{ mb: 1 }}
-            value={v ?? ""}
-            onChange={(e) => updateValue(key, e.target.value)}
-            onBlur={() => triggerSave(key)}
-          />
-        );
-
-      case "LINK": {
-        const linkVal = v ?? { name: "", value: "" };
-        return (
-          <Box key={key} sx={{ mb: 1 }}>
+          <Stack key={key} direction="column" gap="6px">
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              {el.name}
+            </TypographyMontserrat500>
             <TextField
-              label={`${el.name} — text`}
               fullWidth
               size="small"
-              sx={{ mb: 0.5 }}
-              value={linkVal.name}
-              onChange={(e) =>
-                updateValue(key, { ...linkVal, name: e.target.value })
-              }
-              onBlur={() => triggerSave(key)}
+              value={v ?? ""}
+              onChange={(e) => updateValue(key, e.target.value)}
+              onBlur={() => triggerSave(key, el.type)}
+              onKeyDown={(e) => e.key === "Enter" && triggerSave(key, el.type)}
+              sx={customInputStyle}
             />
-            <TextField
-              label={`${el.name} — url`}
-              fullWidth
-              size="small"
-              value={linkVal.value}
-              onChange={(e) =>
-                updateValue(key, { ...linkVal, value: e.target.value })
-              }
-              onBlur={() => triggerSave(key)}
-            />
-          </Box>
+          </Stack>
         );
-      }
 
       case "NUMBER":
       case "COUNTER":
       case "PROGRESS":
         return (
-          <TextField
-            key={key}
-            label={el.name}
-            type="number"
-            fullWidth
-            size="small"
-            sx={{ mb: 1 }}
-            value={v ?? 0}
-            onChange={(e) =>
-              updateValue(
-                key,
-                e.target.value === "" ? "" : Number(e.target.value),
-              )
-            }
-            onBlur={() => triggerSave(key)}
-          />
+          <Stack key={key} direction="column" gap="6px">
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              {el.name}
+            </TypographyMontserrat500>
+            <TextField
+              type="number"
+              fullWidth
+              size="small"
+              value={v ?? ""}
+              onChange={(e) => updateValue(key, e.target.value)}
+              onBlur={() => triggerSave(key, el.type)}
+              onKeyDown={(e) => e.key === "Enter" && triggerSave(key, el.type)}
+              sx={customInputStyle}
+            />
+          </Stack>
         );
 
       case "RANGE": {
         const min = el.metadata?.min ?? 0;
         const max = el.metadata?.max ?? 100;
         const step = el.metadata?.step ?? 1;
-
         return (
-          <Box key={key} sx={{ mb: 2 }}>
-            <Typography variant="body2" sx={{ mb: 0.5 }}>
-              {el.name}
-            </Typography>
+          <Stack key={key} direction="column" gap="6px">
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              {el.name}: {v ?? min}
+            </TypographyMontserrat500>
             <Slider
               value={v ?? min}
               min={min}
               max={max}
               step={step}
               onChange={(_, nv) => updateValue(key, nv as number)}
-              onChangeCommitted={() => triggerSave(key)}
+              onChangeCommitted={() => triggerSave(key, el.type)}
             />
-          </Box>
+          </Stack>
         );
       }
 
       case "COLOR":
         return (
-          <TextField
-            key={key}
-            label={el.name}
-            type="color"
-            fullWidth
-            size="small"
-            sx={{ mb: 1, px: 0.5 }}
-            value={v ?? "#000000"}
-            onChange={(e) => updateValue(key, e.target.value)}
-            onBlur={() => triggerSave(key)}
-            InputLabelProps={{ shrink: true }}
-          />
+          <Stack key={key} direction="column" gap="6px">
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              {el.name}
+            </TypographyMontserrat500>
+            <TextField
+              type="color"
+              fullWidth
+              size="small"
+              value={v ?? "#000000"}
+              onChange={(e) => updateValue(key, e.target.value)}
+              onBlur={() => triggerSave(key, el.type)}
+              InputLabelProps={{ shrink: true }}
+            />
+          </Stack>
         );
+
+      case "LINK": {
+        const linkVal = v ?? { name: "", value: "" };
+        return (
+          <Stack key={key} direction="column" gap="6px">
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              Link
+            </TypographyMontserrat500>
+            <Stack direction="column" gap="6px" marginLeft="15px">
+              <TextField
+                fullWidth
+                size="small"
+                value={linkVal.name}
+                onChange={(e) =>
+                  updateValue(key, { ...linkVal, name: e.target.value })
+                }
+                onBlur={() => triggerSave(key, el.type)}
+                sx={customInputStyle}
+              />
+              <TextField
+                fullWidth
+                size="small"
+                value={linkVal.value}
+                onChange={(e) =>
+                  updateValue(key, { ...linkVal, value: e.target.value })
+                }
+                onBlur={() => triggerSave(key, el.type)}
+                sx={customInputStyle}
+              />
+            </Stack>
+          </Stack>
+        );
+      }
 
       case "FILE":
       case "CIRCLE_IMAGE":
+      case "ICON":
+      case "VIEW_DOC":
         return (
-          <Box key={key} sx={{ mb: 1 }}>
-            <Typography variant="body2" sx={{ mb: 0.5 }}>
+          <Stack key={key} direction="column" gap="6px">
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
               {el.name}
-            </Typography>
+            </TypographyMontserrat500>
+
+            <label
+              htmlFor={`file-input-${key}`}
+              style={{
+                display: "inline-block",
+                padding: "8px 12px",
+                borderRadius: "6px",
+                backgroundColor: "rgba(65,112,255,1)",
+                color: "#fff",
+                fontSize: "14px",
+                fontWeight: 500,
+                cursor: "pointer",
+                textAlign: "center",
+                width: "100%",
+              }}
+            >
+              {v?.name || "Выбрать файл"}
+            </label>
+
             <input
+              id={`file-input-${key}`}
               type="file"
-              onChange={(e) => updateValue(key, e.target.files?.[0] ?? null)}
-              onBlur={() => triggerSave(key)}
+              style={{ display: "none" }}
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                console.log("onChange FILE =", file);
+
+                updateValue(key, file);
+
+                // ⬅⬅⬅ здесь самое важное
+                await triggerSave(el.id, el.type, file, sectionId);
+              }}
             />
-          </Box>
+          </Stack>
+        );
+
+      case "DATE":
+        return (
+          <Stack key={key} direction="column" gap="6px">
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              {el.name}
+            </TypographyMontserrat500>
+          </Stack>
         );
 
       default:
@@ -292,19 +521,42 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
   return (
     <Box
       className={clsx("flex flex-col gap-2 p-2")}
-      sx={{ width: 260, maxHeight: "100%", overflowY: "auto" }}
+      sx={{
+        width: 260,
+        height: "100vh",
+        overflowY: "auto",
+        paddingBottom: "250px",
+        scrollbarWidth: "none",
+        msOverflowStyle: "none",
+        "&::-webkit-scrollbar": { display: "none" },
+      }}
     >
       {sections.map((section) => (
-        <Accordion key={section.id} disableGutters>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-            <Typography sx={{ fontWeight: 600 }}>
+        <Accordion
+          key={section.id}
+          disableGutters
+          sx={{
+            backgroundColor: "transparent",
+            boxShadow: "none",
+            "&:before": { display: "none" },
+          }}
+        >
+          <AccordionSummary
+            expandIcon={<ExpandMoreIcon sx={{ color: "white" }} />}
+            sx={{ backgroundColor: "transparent", px: 0, py: 0 }}
+          >
+            <TypographyMontserrat500 sx={{ color: "white", fontSize: "16px" }}>
               {section.name ?? `Section ${section.index}`}
-            </Typography>
+            </TypographyMontserrat500>
           </AccordionSummary>
-          <AccordionDetails>
-            {section?.tabs?.[0]?.elements?.map((el: any) => (
-              <Box key={el.id}>{renderElement(el)}</Box>
-            ))}
+          <AccordionDetails sx={{ backgroundColor: "transparent", p: 0 }}>
+            <Stack direction="column" gap="16px">
+              {section?.tabs?.[0]?.elements?.map((el: any) => (
+                <React.Fragment key={el.id}>
+                  {renderElement(el, section.id)}
+                </React.Fragment>
+              ))}
+            </Stack>
           </AccordionDetails>
         </Accordion>
       ))}

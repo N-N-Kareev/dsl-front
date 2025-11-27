@@ -71,6 +71,8 @@ const SettingsBuilderCSSUI = ({
     (state: State) => state.widgetTemplateConfigurations,
   );
 
+  console.log("widgetTemplateConfigurations", widgetTemplateConfigurations);
+
   const sections = widgetTemplateConfigurations.sections || [];
 
   const [openSections, setOpenSections] = useState<boolean[]>(() =>
@@ -97,6 +99,7 @@ const SettingsBuilderCSSUI = ({
             value: element.value,
             color,
             id: element.id,
+            type: element.type,
           };
         }),
       ),

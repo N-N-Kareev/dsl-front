@@ -1,10 +1,9 @@
-import { RenderField } from "@/src/components/SideBarUPD/helpers/renderMetadataValueField";
 import { updateConfigurationValueWidgetTemplateConfigurationsAction } from "@/src/store/actions/WidgetTemplateConfigurations/updateConfigurationValueWidgetTemplateConfigurationsAction";
 import { store } from "@/src/store/store";
-import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import { Box } from "@mui/system";
+import { Box, Stack } from "@mui/system";
 import React from "react";
+import { RenderField } from "./RenderField";
 
 const ConigurationInput = ({
   color,
@@ -19,7 +18,7 @@ const ConigurationInput = ({
   color: string;
   name: string;
   method: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  value: {};
+  value: any;
   index: number;
   el: any | null;
   widgetTemplateId: string;
@@ -46,24 +45,27 @@ const ConigurationInput = ({
       );
     }
   };
+
+  if (!el) return null;
+
   return (
-    <Box
-      sx={{
-        display: "flex",
-        justifyContent: "start",
-        alignItems: "center",
-        gap: "14px",
-      }}
+    <Stack
+      direction="row"
+      justifyContent="start"
+      alignItems="center"
+      gap="14px"
+      flexWrap="nowrap"
     >
       <Box
         sx={{
           backgroundColor: color,
           width: "24px",
           height: "24px",
-          borderRadius: "50%",
+          borderRadius: "12px",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          flexShrink: 0,
         }}
       >
         <TypographyMontserrat500 sx={{ fontSize: "12px", color: "black" }}>
@@ -75,28 +77,27 @@ const ConigurationInput = ({
           backgroundColor: "rgba(255, 255, 255, 0.15)",
           padding: "6px 43px 6px 18px",
           borderRadius: "4px",
+          flexShrink: 0,
         }}
       >
-        <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+        <TypographyMontserrat500
+          sx={{ fontSize: "14px", whiteSpace: "nowrap" }}
+        >
           {name}
         </TypographyMontserrat500>
       </Box>
-      {Object.entries(value).map(([key, val]) => (
-        <div
-          key={key}
-          className="p-2 rounded hover:bg-gray-600 flex flex-col gap-2"
-        >
-          <RenderField
-            type={el.type}
-            keyProp={key}
-            value={val}
-            onChange={handleBlur}
-            elem={el}
-            inline={true}
-          />
-        </div>
-      ))}
-    </Box>
+
+      {/* Рендерим один RenderField на el */}
+      <RenderField
+        key={el.id}
+        type={el.type}
+        keyProp={el.id}
+        value={value}
+        onChange={handleBlur}
+        elem={el}
+        inline={true}
+      />
+    </Stack>
   );
 };
 
