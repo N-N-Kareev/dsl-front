@@ -57,7 +57,7 @@ export const ScriptInstanceDetails: React.FC<ScriptInstanceDetailsProps> = ({
       ?.filter((io) => io.type === "INPUT")
       .map((io) => ({
         value: io.id,
-        label: `Input ${io.id?.slice(0, 10)}`,
+        label: io.label || `Input ${io.id?.slice(0, 10)}`,
       })) ?? [];
 
   const outputs: OptionType[] =
@@ -65,7 +65,7 @@ export const ScriptInstanceDetails: React.FC<ScriptInstanceDetailsProps> = ({
       ?.filter((io) => io.type === "OUTPUT")
       .map((io) => ({
         value: io.id,
-        label: `Output ${io.id?.slice(0, 10)}`,
+        label: io.label || `Output ${io.id?.slice(0, 10)}`,
       })) ?? [];
 
   return (
