@@ -32,7 +32,6 @@ export const ScriptList: React.FC<ScriptListProps> = ({
   const [expandedScript, setExpandedScript] = useState<string | null>(null);
   const [selectedScript, setSelectedScript] = useState<string | null>(null);
   const [departmentId, setDepartmentId] = useState<string>("");
-  console.log("departmentId", departmentId);
 
   const searchParams = useSearchParams();
 
@@ -104,6 +103,7 @@ export const ScriptList: React.FC<ScriptListProps> = ({
         <Stack mt={2} spacing={1}>
           {scripts.content.map((script, index) => {
             const isExpanded = expandedScript === script.id;
+            if (script.instances.length === 0) return null;
             return (
               <Stack key={index}>
                 <Stack
