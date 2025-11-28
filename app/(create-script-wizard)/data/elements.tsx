@@ -20987,28 +20987,15 @@ export function registerComponents(editor: Editor) {
     setTimeout(applyWithDelay, 100);
   };
 
-  // ✅ НОВАЯ ФУНКЦИЯ: Синхронизация стилей с дочерними компонентами
-  const syncStylesToChild = (model, childSelector, styleConfig) => {
-    const childComp = model.find(childSelector)[0];
-    if (!childComp) return;
+  editor.on('component:add', (model) => {
+    const attributes = model.getAttributes();
 
-    const containerStyles = model.getStyle() || {};
-    const childStyles: Record<string, any> = {};
-
-    styleConfig.sectors.forEach((sector) => {
-      sector.properties.forEach((prop) => {
-        const value = containerStyles[prop.property];
-        if (value != null) childStyles[prop.property] = value;
-      });
-    });
-
-    model.setStyle({}); // очищаем контейнер
-
-    if (Object.keys(childStyles).length) {
-      const currentChildStyles = childComp.getStyle() || {};
-      childComp.setStyle({ ...currentChildStyles, ...childStyles });
+    // Если у компонента в HTML еще нет атрибута id
+    if (!attributes.id) {
+      // Мы берем внутренний ID GrapesJS (например, 'i7fk') и прописываем его в атрибуты
+      model.addAttributes({ id: model.getId() });
     }
-  };
+  });
 
   // Регистрация стандартных компонентов счётчика
   editor.Components.addType('counter-value', {
