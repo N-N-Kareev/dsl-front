@@ -1,8 +1,8 @@
 import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";
 import { RooteState } from "../../store";
-import { WidgetConfiguration } from "../../counter/widgetConfigurationsSlice";
 import { deleteSectionWidgetTemplateDraftConfigurations } from "../../counter/widgetTemplateDraftConfigurationSlice";
 import { deleteSectionWidgetTemplateDraftConfigurationRequest } from "@/src/requests/WidgetConfigurations/WidgetTemplateDraftConfigurations/deleteSectionWidgetTemplateDraftConfigurationRequest";
+import { WidgetConfigurationDraft } from "../../counter/widgetDraftConfigurationsSlice";
 
 export const deleteSectionWidgetTemplateDraftConfigurationsAction =
   (
@@ -12,7 +12,7 @@ export const deleteSectionWidgetTemplateDraftConfigurationsAction =
     void,
     RooteState,
     unknown,
-    PayloadAction<WidgetConfiguration>
+    PayloadAction<WidgetConfigurationDraft>
   > =>
   async (dispatch): Promise<void | unknown> => {
     try {

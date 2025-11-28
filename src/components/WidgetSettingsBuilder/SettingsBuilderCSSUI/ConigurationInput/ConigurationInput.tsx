@@ -1,7 +1,9 @@
-import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
+import { updateConfigurationValueWidgetTemplateConfigurationsAction } from "@/src/store/actions/WidgetTemplateConfigurations/updateConfigurationValueWidgetTemplateConfigurationsAction";
+import { store } from "@/src/store/store";
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import { Box } from "@mui/system";
+import { Box, Stack } from "@mui/system";
 import React from "react";
+import { RenderField } from "./RenderField";
 
 const ConigurationInput = ({
   color,
@@ -9,58 +11,69 @@ const ConigurationInput = ({
   method,
   value,
   index,
+  el,
+  widgetTemplateId,
+  widgetTemplateMappingId,
 }: {
   color: string;
   name: string;
   method: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  value: string | number | boolean;
+  value: any;
   index: number;
+  el: any | null;
+  widgetTemplateId: string;
+  widgetTemplateMappingId?: string;
 }) => {
+  if (!el) return null;
+
   return (
-    <Box
-      sx={{
-        display: "flex",
-        justifyContent: "start",
-        alignItems: "center",
-        gap: "14px",
-      }}
+    <Stack
+      direction="row"
+      justifyContent="start"
+      alignItems="center"
+      gap="14px"
+      flexWrap="nowrap"
     >
       <Box
         sx={{
           backgroundColor: color,
           width: "24px",
           height: "24px",
-          borderRadius: "50%",
+          borderRadius: "12px",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          flexShrink: 0,
         }}
       >
         <TypographyMontserrat500 sx={{ fontSize: "12px", color: "black" }}>
           {index + 1}
         </TypographyMontserrat500>
-      </Box>{" "}
+      </Box>
       <Box
         sx={{
           backgroundColor: "rgba(255, 255, 255, 0.15)",
-          padding: "6px 43px 6px 18px",
+          padding: "10px 43px 10px 18px",
           borderRadius: "4px",
+          flexShrink: 0,
         }}
       >
-        <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+        <TypographyMontserrat500
+          sx={{ fontSize: "14px", whiteSpace: "nowrap" }}
+        >
           {name}
         </TypographyMontserrat500>
       </Box>
-      <TextFieldConfCustom
-        placeholder="Enter parameter key"
-        InputLabelProps={{ shrink: false, style: { height: "34px" } }}
-        variant="outlined"
-        inputProps={{ style: { height: "34px", padding: "0 14px" } }}
-        onChange={method}
+      <RenderField
+        key={el.id}
+        type={el.type}
+        keyProp={el.id}
         value={value}
-        sx={{ width: "300px", height: "34px" }}
+        elem={el}
+        widgetTemplateId={widgetTemplateId}
+        widgetTemplateMappingId={widgetTemplateMappingId}
       />
-    </Box>
+    </Stack>
   );
 };
 

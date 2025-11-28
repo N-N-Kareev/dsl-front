@@ -12,10 +12,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { RooteState } from "@/src/store/store";
 import { setGrapeComponents } from "@/src/store/slices/grapeComponents.clice";
 import { components } from "@/app/(create-script-wizard)/data/elements";
-import { typeMap } from "./config/componentTypes";
 import classNames from "classnames";
 import { GridIcon, ListIcon } from "@/assets/icons";
 import { Button } from "../UI/Button/Button";
+import { typeMap } from "../ScriptWizard/config/componentTypes";
 
 const getIconElement = (iconText?: string) => {
   if (!iconText) return null;

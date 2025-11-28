@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { ItalicFontIcon, UnderlineFontIcon } from "@/assets/icons";
 import {
   backgroundFillTypeOptions,

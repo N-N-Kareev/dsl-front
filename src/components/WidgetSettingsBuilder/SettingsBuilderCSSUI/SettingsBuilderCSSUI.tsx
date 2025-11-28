@@ -71,6 +71,8 @@ const SettingsBuilderCSSUI = ({
     (state: State) => state.widgetTemplateConfigurations,
   );
 
+  console.log("widgetTemplateConfigurations", widgetTemplateConfigurations);
+
   const sections = widgetTemplateConfigurations.sections || [];
 
   const [openSections, setOpenSections] = useState<boolean[]>(() =>
@@ -85,7 +87,6 @@ const SettingsBuilderCSSUI = ({
     });
   };
 
-  // Генерируем inputs один раз при инициализации
   const inputs = useMemo(() => {
     const usedColors = new Set<string>();
     return sections.flatMap((section) =>
@@ -97,6 +98,8 @@ const SettingsBuilderCSSUI = ({
             name: element.name,
             value: element.value,
             color,
+            id: element.id,
+            type: element.type,
           };
         }),
       ),
@@ -196,7 +199,13 @@ const SettingsBuilderCSSUI = ({
         ))}
       </Box>
 
-      {isCSSUI && <Configuration inputs={inputs} />}
+      {isCSSUI && (
+        <Configuration
+          inputs={inputs}
+          widgetTemplateId={widgetTemplateId}
+          widgetTemplateMappingId={widgetTemplateMappingId}
+        />
+      )}
     </Box>
   );
 };

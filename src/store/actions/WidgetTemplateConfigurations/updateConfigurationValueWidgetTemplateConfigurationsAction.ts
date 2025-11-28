@@ -8,7 +8,7 @@ export const updateConfigurationValueWidgetTemplateConfigurationsAction =
   (
     widgetTemplateId: string,
     elementId: string,
-    value: string,
+    value: any,
     widgetTemplateMappingId?: string,
   ): ThunkAction<
     void,
