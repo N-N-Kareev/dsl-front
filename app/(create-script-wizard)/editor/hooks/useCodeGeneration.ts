@@ -98,15 +98,8 @@ export const useCodeGeneration = () => {
         });
 
         // Генерируем JS код
-        const { hasAny, hasChart, hasBarChart, hasPieChart } =
-          hasChartComponents(canvasComponents);
-        const js = generateWidgetJS(
-          canvasComponents,
-          hasAny,
-          hasChart,
-          hasBarChart,
-          hasPieChart
-        );
+        const { hasAny } = hasChartComponents(canvasComponents);
+        const js = generateWidgetJS(canvasComponents);
 
         // Нормализуем HTML
         const finalHtml = normalizeHTMLWithCharts(html, name, hasAny);

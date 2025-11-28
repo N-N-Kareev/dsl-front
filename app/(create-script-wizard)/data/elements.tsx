@@ -4673,9 +4673,12 @@ model.on('change:attributes', () => {
     ],
     script: `
 function updateButton(model) {
-  if (!model?.getEl()) return;
-
+  // Защита от выполнения в неправильном контексте
+  if (!model || typeof model.getEl !== 'function') return;
+  
   const buttonEl = model.getEl();
+  if (!buttonEl) return;
+
   const traits = model.getTraits();
   const styles = model.getStyle() || {};
 
@@ -4685,18 +4688,23 @@ function updateButton(model) {
     const textTrait = traits.find(t => t.getName() === 'text');
     if (labelEl && textTrait) {
       const text = textTrait.getValue() || 'Enter text';
-      // Обновляем DOM
       labelEl.textContent = text;
-
-      // Обновляем дочерний компонент текста, чтобы текст сохранялся в модели/экспорте
-      const comps = model.components();
-      const labelComp = comps.find(c => {
-        const attrs = c.getAttributes?.() || {};
-        const cls = attrs.class || attrs.className || '';
-        return (cls + '').split(' ').includes('button-label');
-      });
+      
+      // Синхронизация с дочерним компонентом
+      const labelComp = model.find('.button-label')?.[0];
       if (labelComp) {
-        labelComp.set('content', text);
+        // Используем .components() для текста, так надежнее чем set('content') для некоторых типов
+        if (labelComp.get('type') === 'text') {
+             labelComp.set('content', text); 
+        } else {
+             // Если это просто бокс
+             const comps = labelComp.components();
+             if (comps.length === 1 && comps.at(0).is('textnode')) {
+                comps.at(0).set('content', text);
+             } else {
+                labelComp.components(text);
+             }
+        }
       }
     }
 
@@ -4706,57 +4714,54 @@ function updateButton(model) {
     if (iconEl && iconTrait) {
       let src = iconTrait.getValue();
 
-      const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjRDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjRDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxMi4xNjk0IDcuNzg0MTYgMTIuMTQwN0wxMy4zODc4IDYuNTAyNDhDMTMuNjA3MiA2LjI4MjgzIDEzLjYwNzIgNS45MjY3NiAxMy4zODc4IDUuNzA2ODRDMTMuMTY3OCA1LjQ4NzE5IDEyLjgxMTggNS40ODcxOSAxMi41OTE4IDUuNzA2ODRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K';
+      // Исправленная строка Base64 (в одну линию)
+      const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE5NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+';
 
       if (!src || src === '') {
         src = defaultIcon;
-        iconTrait.setValue(defaultIcon);
+        // Важно: setValue может триггерить события, аккуратно
+        if (iconTrait.getValue() !== defaultIcon) {
+             iconTrait.setValue(defaultIcon);
+        }
       }
 
-      if (src.startsWith('data:image')) {
+      if (src.startsWith('data:image') || src.startsWith('http')) {
         iconEl.src = src;
 
+        // Синхронизация с моделью иконки
         const iconComp = model.findType('image-icon')?.[0];
         if (iconComp) {
           iconComp.addAttributes({ src });
+          // Если у иконки есть свой трейт, обновляем и его
           const childTrait = iconComp.getTrait('selectImage');
-          if (childTrait?.getValue() !== src) childTrait.setValue(src);
+          if (childTrait && childTrait.getValue() !== src) {
+               childTrait.setValue(src);
+          }
         }
       }
     }
 
-    // === FLEX, GAP, ОСЬ ===
-    const axisTrait = traits.find(t => t.getName() === 'axis');
-    const isColumn = axisTrait?.getValue() === 'column';
+    // === FLEX, GAP, POS ===
+    const isColumn = traits.find(t => t.getName() === 'axis')?.getValue() === 'column';
     const gapX = styles['gap-x'] ?? '10px';
     const gapY = styles['gap-y'] ?? '10px';
+    const buttonPosition = traits.find(t => t.getName() === 'buttonPosition')?.getValue() || 'left';
 
-    // === ПОЗИЦИЯ ИКОНКИ / ТЕКСТА (DOM-перестановка) ===
-    const posTrait = traits.find(t => t.getName() === 'buttonPosition');
-    const buttonPosition = (posTrait?.getValue() || 'left');
-
-    model.addAttributes({ 'data-button-position': buttonPosition });
-
-    const comps = model.components();
-    const iconComp = comps.find(c => c.get('type') === 'image-icon');
-    const labelComp = comps.find(c => {
-      const attrs = c.getAttributes?.() || {};
-      const cls = attrs.class || attrs.className || '';
-      return (cls + '').split(' ').includes('button-label');
-    });
-
-    if (iconComp && labelComp) {
-      if (buttonPosition === 'left') {
-        comps.reset([iconComp, labelComp]);
-      } else {
-        comps.reset([labelComp, iconComp]);
-      }
+    // CSS манипуляции вместо перестановки DOM (безопаснее)
+    // Если axis=column и pos=left -> flex-direction: column
+    // Если axis=column и pos=right -> flex-direction: column-reverse
+    // Аналогично для row
+    
+    let dir = 'row';
+    if (isColumn) {
+        dir = buttonPosition === 'left' ? 'column' : 'column-reverse';
+    } else {
+        dir = buttonPosition === 'left' ? 'row' : 'row-reverse';
     }
 
-    // === СТИЛИ КНОПКИ ===
     model.addStyle({
       display: 'flex',
-      'flex-direction': isColumn ? 'column' : 'row',
+      'flex-direction': dir,
       gap: isColumn ? gapY + ' ' + gapX : gapY + ' ' + gapX,
       'align-items': 'center',
       'justify-content': 'center',
@@ -4786,41 +4791,46 @@ function updateButton(model) {
   }
 }
 
-// Инициализация при добавлении/загрузке
+// Инициализация
 (function init() {
+  if (typeof model === 'undefined' || !model) return;
+
+  // 1. Устанавливаем дефолтную иконку, если пусто
   const iconTrait = model.getTrait('selectIcon');
-  if (iconTrait && (!iconTrait.getValue() || iconTrait.getValue() === '')) {
-    const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjRDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjRDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K';
+  if (iconTrait && !iconTrait.getValue()) {
+    const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE9NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+';
     iconTrait.setValue(defaultIcon);
   }
 
-  const textTrait = model.getTrait('text');
-  if (textTrait) {
-    const text = textTrait.getValue() || 'Enter text';
-    const buttonEl = model.getEl();
-    const labelEl = buttonEl?.querySelector('.button-label');
-    if (labelEl) {
-      labelEl.textContent = text;
-    }
+  // 2. Правильная подписка на изменение дочерней иконки
+  // Ищем компонент иконки
+  const iconComp = model.findType('image-icon')?.[0];
+  if (iconComp) {
+      // Используем listenTo для безопасности (авто-отписка при удалении)
+      model.listenTo(iconComp, 'change:attributes', (child) => {
+          // Когда меняются атрибуты у ребенка (например src)
+          const src = child.getAttributes().src;
+          const myTrait = model.getTrait('selectIcon');
+          if (src && myTrait && myTrait.getValue() !== src) {
+              myTrait.setValue(src);
+          }
+      });
+      
+      // Также следим за изменением трейта ребенка, если нужно
+      model.listenTo(iconComp, 'change:traits', (child) => {
+           // Логика синхронизации если нужно
+      });
   }
 
-  setTimeout(() => updateButton(model), 50);
+  // Запускаем обновление вида
+  setTimeout(() => updateButton(model), 0);
 })();
 
-// Слушатели
-model.on('change:style change:attributes', () => setTimeout(() => updateButton(model), 0));
-model.on('change:traits', () => setTimeout(() => updateButton(model), 0));
-
-// Синхронизация при изменении иконки изнутри кнопки
-model.on('component:update', (comp) => {
-  if (comp.get('type') === 'image-icon') {
-    const src = comp.getEl()?.src;
-    const trait = model.getTrait('selectIcon');
-    if (src && trait?.getValue() !== src) {
-      trait.setValue(src);
-    }
-  }
-});
+// Основные слушатели самого компонента
+if (typeof model !== 'undefined') {
+  model.on('change:style change:attributes', () => setTimeout(() => updateButton(model), 0));
+  model.on('change:traits', () => setTimeout(() => updateButton(model), 0));
+}
 `,
     styles: `
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
@@ -5688,7 +5698,7 @@ model.on('component:update', (comp) => {
     id: 'number-input',
     type: 'Number',
     label: 'Number',
-    category: 'Form',
+    category: 'Main',
     content: {
       tagName: 'div',
       attributes: {
@@ -5699,9 +5709,11 @@ model.on('component:update', (comp) => {
           tagName: 'input',
           attributes: {
             type: 'number',
-            placeholder: 'Enter number',
+            placeholder: '0',
             class: 'mui-number-input',
-            'data-component-id': 'number-input'
+            'data-component-id': 'number-input',
+            // Отключаем автозаполнение, чтобы не мешало
+            autocomplete: 'off'
           },
           draggable: false,
           droppable: false,
@@ -5712,19 +5724,22 @@ model.on('component:update', (comp) => {
           tagName: 'button',
           attributes: {
             class: 'mui-number-arrow mui-number-arrow-up',
-            type: 'button'
+            type: 'button',
+            // Добавляем tabindex -1, чтобы кнопка не ловила фокус при табе
+            tabindex: '-1'
           },
           draggable: false,
-          content: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.5 7L6 4.5L3.5 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+          content: `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" style="pointer-events: none;"><path d="M8.5 7L6 4.5L3.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
         },
         {
           tagName: 'button',
           attributes: {
             class: 'mui-number-arrow mui-number-arrow-down',
-            type: 'button'
+            type: 'button',
+            tabindex: '-1'
           },
           draggable: false,
-          content: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 5L6 7.5L8.5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+          content: `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" style="pointer-events: none;"><path d="M3.5 5L6 7.5L8.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
         }
       ]
     },
@@ -5738,7 +5753,8 @@ model.on('component:update', (comp) => {
         name: 'value',
         type: 'number',
         label: 'Value',
-        changeProp: true
+        changeProp: true,
+        value: 0
       },
       {
         id: 'min',
@@ -5766,143 +5782,200 @@ model.on('component:update', (comp) => {
         id: 'placeholder',
         name: 'placeholder',
         type: 'text',
-        label: 'Text Mask',
+        label: 'Placeholder',
         changeProp: true,
-        value: 'Enter number'
+        value: '0'
       }
     ],
     styles: `
-.mui-number-input-wrapper {
-  position: relative;
-  display: inline-block;
-  width: var(--width, 140px);
-  height: var(--height, 34px);
-}
+    .mui-number-input-wrapper {
+      position: relative;
+      display: inline-block;
+      width: fit-content;
+    }
 
-.mui-number-input {
-  display: block;
-  padding: 8px 32px 8px 12px;
-  border: none;
-  border-radius: 4px; /* Всегда применяем border-radius */
-  background-color: var(--background-color, rgba(255, 255, 255, 0.1));
-  color: var(--color, #000000);
-  font-size: var(--font-size, 16px);
-  font-family: 'Roboto', sans-serif;
-  width: 100%;
-  height: 100%;
-  min-width: var(--min-width, 0px);
-  min-height: var(--min-height, 0px);
-  max-width: var(--max-width, none);
-  max-height: var(--max-height, none);
-  box-sizing: border-box;
-  outline: none;
-  transition: border-color 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
-  appearance: none;
-}
+    .mui-number-input {
+      display: block;
+      width: var(--width, 140px);
+      height: var(--height, 34px);
+      padding: 8px 32px 8px 12px; /* Справа место под стрелки */
+      
+      background-color: var(--background-color, rgba(255, 255, 255, 0.1));
+      color: var(--color, #ffffff);
+      border: 1px solid var(--border-color, transparent);
+      border-radius: 4px;
+      font-size: var(--font-size, 16px);
+      font-family: 'Roboto', sans-serif;
+      
+      /* Убираем стандартные стрелки */
+      -moz-appearance: textfield;
+      appearance: none;
+    }
+    
+    .mui-number-input::-webkit-inner-spin-button, 
+    .mui-number-input::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
 
-/* Граница появляется, если задан --border-color */
-.mui-number-input[style*="--border-color"] {
-  border: 1px solid var(--border-color);
-  border-radius: 4px; /* Уточняем для случая с границей */
-}
+    .mui-number-arrow {
+      position: absolute;
+      right: 2px;
+      width: 24px;
+      height: 40%; /* Относительная высота */
+      top: 50%;
+      transform: translateY(-50%);
+      
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--color, #ffffff);
+      opacity: 0.7;
+      z-index: 10; /* Чтобы быть выше инпута */
+    }
 
-.mui-number-input::-webkit-inner-spin-button,
-.mui-number-input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-.mui-number-input[type='number'] {
-  -moz-appearance: textfield;
-}
+    .mui-number-arrow:hover {
+      opacity: 1;
+      background-color: rgba(255,255,255,0.1);
+      border-radius: 2px;
+    }
 
-.mui-number-arrow {
-  position: absolute;
-  right: 4px;
-  width: 20px;
-  height: 14px;
-  background: transparent;
-  border: none;
-  border-radius: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-}
+    .mui-number-arrow-up {
+      margin-top: -9px; /* Сдвигаем вверх от центра */
+    }
 
-.mui-number-arrow-up {
-  top: 3px;
-}
-
-.mui-number-arrow-down {
-  bottom: 3px;
-}
-
-.mui-number-arrow:hover {
-  background: transparent;
-}
-
-.mui-number-input:focus {
-  border: 1px solid transparent;
-  border-radius: 4px; /* Уточняем для фокуса */
-  box-shadow: 0px 0px 0px 3px rgba(61, 58, 184, 0.2);
-}
-
-.mui-number-input:disabled {
-  background-color: rgba(245, 245, 245, 0.5);
-  border: none;
-  border-radius: 4px; /* Уточняем для disabled */
-  cursor: not-allowed;
-}
-.mui-number-input:disabled + .mui-number-arrow,
-.mui-number-arrow:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-@media (max-width: 600px) {
-  .mui-number-input {
-    padding: 6px 28px 6px 10px;
-    font-size: 14px;
-    border-radius: 4px; /* Уточняем для мобильных */
-  }
-}
+    .mui-number-arrow-down {
+      margin-top: 9px; /* Сдвигаем вниз от центра */
+    }
+    
+    /* Отключаем события на SVG, чтобы клик шел в кнопку */
+    .mui-number-arrow svg {
+      pointer-events: none;
+    }
   `,
+    script: `
+function updateNumberInput(model) {
+  if (!model || !model.getEl()) return;
+
+  const wrapper = model.getEl();
+  const input = wrapper.querySelector('.mui-number-input');
+  
+  if (!input) return;
+
+  const traits = model.getTraits();
+  
+  // Читаем значения трейтов
+  const value = traits.find(t => t.getName() === 'value')?.getValue();
+  const min = traits.find(t => t.getName() === 'min')?.getValue();
+  const max = traits.find(t => t.getName() === 'max')?.getValue();
+  const step = traits.find(t => t.getName() === 'step')?.getValue() || 1;
+  const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || '0';
+
+  // --- Обновление DOM ---
+  if (value !== undefined && value !== null && !isNaN(value)) {
+      input.value = value;
+  }
+  
+  // Атрибуты
+  const setOrRemove = (attr, val) => {
+      if (val !== undefined && val !== null && val !== '') input.setAttribute(attr, val);
+      else input.removeAttribute(attr);
+  };
+
+  setOrRemove('min', min);
+  setOrRemove('max', max);
+  setOrRemove('step', step);
+  setOrRemove('placeholder', placeholder);
+  
+  // --- Синхронизация с дочерним компонентом (для экспорта HTML) ---
+  // Ищем компонент инпута внутри модели
+  const inputComp = model.find('input.mui-number-input')[0];
+  if (inputComp) {
+      const newAttrs = { placeholder, step };
+      if (min !== undefined) newAttrs.min = min;
+      if (max !== undefined) newAttrs.max = max;
+      if (value !== undefined) newAttrs.value = value;
+      
+      inputComp.addAttributes(newAttrs);
+  }
+
+  // --- Обработчики событий (Стрелки) ---
+  const upArrow = wrapper.querySelector('.mui-number-arrow-up');
+  const downArrow = wrapper.querySelector('.mui-number-arrow-down');
+
+  // Функция изменения значения
+  const changeValue = (delta) => {
+      let current = parseFloat(input.value) || 0;
+      const s = parseFloat(step) || 1;
+      let newVal = current + (delta * s);
+      
+      // Проверка min/max
+      if (max !== undefined && max !== '' && newVal > parseFloat(max)) newVal = parseFloat(max);
+      if (min !== undefined && min !== '' && newVal < parseFloat(min)) newVal = parseFloat(min);
+      
+      // Округляем до разумной точности, чтобы избежать 0.30000000004
+      newVal = Math.round(newVal * 10000) / 10000;
+
+      input.value = newVal;
+      
+      // Обновляем трейт (это вызовет повторный запуск этого скрипта через change:value, но значения совпадут)
+      model.getTrait('value')?.setValue(newVal);
+  };
+
+  // Вешаем обработчики "чисто" (удаляя старые, если были, через свойство элемента)
+  if (upArrow) {
+      upArrow.onclick = (e) => {
+          e.preventDefault();
+          changeValue(1); // +1 step
+      };
+  }
+  if (downArrow) {
+      downArrow.onclick = (e) => {
+          e.preventDefault();
+          changeValue(-1); // -1 step
+      };
+  }
+  
+  // Обработчик ввода вручную
+  input.onchange = (e) => {
+      const val = parseFloat(e.target.value);
+      if (!isNaN(val)) {
+           model.getTrait('value')?.setValue(val);
+      }
+  };
+}
+
+// Инициализация
+if (model && model.getEl()) {
+  updateNumberInput(model);
+}
+
+// Слушатели изменений
+// В registerComponents уже есть встроенный слушатель change:trait, который перезапускает этот скрипт.
+// Поэтому здесь нам нужно слушать только специфические вещи, если они не покрыты.
+// Но для надежности оставим явный вызов при загрузке.
+model.on('load', () => updateNumberInput(model));
+`,
     styleConfig: {
+      // ВАЖНО: Указываем target, чтобы applyInitialStyles знал, куда применять стили
+      target: '.mui-number-input',
       sectors: [
-        {
-          id: 'style',
-          name: 'Style',
-          open: true,
-          properties: [
-            {
-              id: 'border-color',
-              name: 'Border Color',
-              property: 'border-color',
-              type: 'color',
-              default: '' // Пустое значение, чтобы граница не отображалась
-            },
-            {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: 'rgba(255, 255, 255, 0.1)'
-            }
-          ]
-        },
         {
           id: 'dimension',
           name: 'Dimension',
-          open: false,
+          open: true,
           properties: [
             {
               id: 'width',
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: 140,
-              units: ['px', '%']
+              default: 220,
+              units: ['px', '%'],
+              selector: '.mui-number-input'
             },
             {
               id: 'height',
@@ -5910,178 +5983,71 @@ model.on('component:update', (comp) => {
               property: 'height',
               type: 'number',
               default: 34,
-              units: ['px']
+              units: ['px'],
+              selector: '.mui-number-input'
             },
             {
               id: 'min-width',
               name: 'Min Width',
               property: 'min-width',
               type: 'number',
-              default: 0,
-              units: ['px']
-            },
-            {
-              id: 'min-height',
-              name: 'Min Height',
-              property: 'min-height',
-              type: 'number',
-              default: 0,
-              units: ['px']
+              default: 100,
+              units: ['px', '%'],
+              selector: '.mui-number-input'
             },
             {
               id: 'max-width',
               name: 'Max Width',
               property: 'max-width',
               type: 'number',
-              default: 0,
-              units: ['px', '%']
-            },
-            {
-              id: 'max-height',
-              name: 'Max Height',
-              property: 'max-height',
-              type: 'number',
-              default: 0,
-              units: ['px']
+              default: 220,
+              units: ['px', '%'],
+              selector: '.mui-number-input'
             }
           ]
         },
         {
-          id: 'number-text',
-          name: 'Number Text',
-          open: false,
+          id: 'style',
+          name: 'Style',
+          open: true,
           properties: [
             {
-              id: 'font-size',
-              name: 'Font Size',
-              property: 'font-size',
-              type: 'number',
-              default: 16,
-              units: ['px']
+              id: 'background-color',
+              name: 'Background',
+              property: 'background-color',
+              type: 'color',
+              default: 'rgba(255, 255, 255, 0.1)',
+              selector: '.mui-number-input'
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: 'transparent',
+              selector: '.mui-number-input'
             },
             {
               id: 'color',
               name: 'Text Color',
               property: 'color',
               type: 'color',
-              default: '#FFFFFF'
+              default: '#FFFFFF',
+              selector: '.mui-number-input'
+            },
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 16,
+              units: ['px'],
+              selector: '.mui-number-input'
             }
           ]
         }
       ]
-    },
-    script: `
-function updateNumberInput(model) {
-  console.log('updateNumberInput called:', model.changed);
-  const wrapper = model.getEl();
-  const input = wrapper.querySelector('.mui-number-input');
-  if (!input) {
-    console.error('Input element not found');
-    return;
-  }
-  const traits = model.getTraits();
-  const value = traits.find(t => t.getName() === 'value')?.getValue() || 0;
-  const min = traits.find(t => t.getName() === 'min')?.getValue() || 0;
-  const max = traits.find(t => t.getName() === 'max')?.getValue() || 100;
-  const step = traits.find(t => t.getName() === 'step')?.getValue() || 1;
-  const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter placeholder';
-  const disabled = traits.find(t => t.getName() === 'disabled')?.getValue() || false;
-  
-  if (value !== undefined && !isNaN(value)) input.value = value;
-  if (min !== undefined) input.setAttribute('min', min);
-  else input.removeAttribute('min');
-  if (max !== undefined) input.setAttribute('max', max);
-  else input.removeAttribute('max');
-  input.setAttribute('step', step);
-  input.setAttribute('placeholder', placeholder);
-  input.toggleAttribute('disabled', disabled);
-  
-  const arrows = wrapper.querySelectorAll('.mui-number-arrow');
-  arrows.forEach(arrow => arrow.toggleAttribute('disabled', disabled));
-  
-  const styles = model.getStyle();
-  if (styles['border-color']) input.style.setProperty('--border-color', styles['border-color']);
-  if (styles['background-color']) input.style.setProperty('--background-color', styles['background-color']);
-  if (styles['font-size']) input.style.setProperty('--font-size', styles['font-size']);
-  if (styles['color']) input.style.setProperty('--color', styles['color']);
-  if (styles['width']) wrapper.style.setProperty('--width', styles['width']);
-  if (styles['height']) wrapper.style.setProperty('--height', styles['height']);
-  if (styles['min-width']) wrapper.style.setProperty('--min-width', styles['min-width']);
-  if (styles['min-height']) wrapper.style.setProperty('--min-height', styles['min-height']);
-  if (styles['max-width']) wrapper.style.setProperty('--max-width', styles['max-width']);
-  if (styles['max-height']) wrapper.style.setProperty('--max-height', styles['max-height']);
-  
-  console.log('Updated number input:', { value, min, max, step, placeholder, disabled });
-}
-
-function handleInputChange(event, model, editor) {
-  const value = event.target.valueAsNumber;
-  console.log('Input changed:', value);
-  if (!isNaN(value)) {
-    model.getTrait('value')?.setValue(value);
-    // editor.Modal.open({ title: 'Input Updated', content: \`New value: \${value}\` });
-  }
-}
-
-function handleArrowClick(direction, model, input, event) {
-  event.preventDefault();
-  event.stopPropagation();
-  if (input.disabled) return;
-  const step = parseFloat(input.getAttribute('step') || '1');
-  const min = parseFloat(input.getAttribute('min'));
-  const max = parseFloat(input.getAttribute('max'));
-  let currentValue = parseFloat(input.value) || 0;
-  
-  if (direction === 'up') {
-    currentValue = currentValue + step;
-    if (max !== undefined && currentValue > max) currentValue = max;
-  } else if (direction === 'down') {
-    currentValue = currentValue - step;
-    if (min !== undefined && currentValue < min) currentValue = min;
-  }
-  
-  input.value = currentValue;
-  if (!isNaN(currentValue)) {
-    model.getTrait('value')?.setValue(currentValue);
-    input.dispatchEvent(new Event('input')); // Вызываем событие input для синхронизации
-  }
-  console.log('Arrow clicked:', { direction, newValue: currentValue });
-}
-
-if (model && model.getEl()) {
-  console.log('Initial updateNumberInput call');
-  updateNumberInput(model);
-  const wrapper = model.getEl();
-  const input = wrapper.querySelector('.mui-number-input');
-  
-  // Удаляем существующие слушатели, чтобы избежать дублирования
-  const newInput = input.cloneNode(true);
-  input.replaceWith(newInput);
-  
-  newInput.addEventListener('input', (event) => handleInputChange(event, model, editor));
-  
-  const upArrow = wrapper.querySelector('.mui-number-arrow-up');
-  const downArrow = wrapper.querySelector('.mui-number-arrow-down');
-  
-  // Удаляем старые слушатели
-  const newUpArrow = upArrow.cloneNode(true);
-  const newDownArrow = downArrow.cloneNode(true);
-  upArrow.replaceWith(newUpArrow);
-  downArrow.replaceWith(newDownArrow);
-  
-  newUpArrow.addEventListener('click', (event) => handleArrowClick('up', model, newInput, event));
-  newDownArrow.addEventListener('click', (event) => handleArrowClick('down', model, newInput, event));
-}
-
-model.on('change:value change:min change:max change:step change:placeholder change:disabled', () => {
-  console.log('Trait changed, updating number input');
-  updateNumberInput(model);
-});
-model.on('style:property:change', () => {
-  console.log('Style property changed');
-  updateNumberInput(model);
-});
-`
+    }
   },
 
   {
@@ -10963,25 +10929,31 @@ if (typeof model !== 'undefined') {
   `,
     script: `
 function updateIcon(model) {
-  if (!model?.getEl()) return;
-
+  // 1. Безопасность: проверяем наличие модели и элемента
+  if (!model || typeof model.getEl !== 'function') return;
   const imgEl = model.getEl();
-  const trait = model.getTrait('selectImage');
+  if (!imgEl) return;
 
-  // ВАЖНО: если эта иконка внутри custom-button — вообще ничего не делаем здесь!
-  // Всё управление иконкой берёт на себя кнопка.
-  if (model.closestType && model.closestType('custom-button').length > 0) {
+  // 2. Проверка родителя: если иконка внутри кнопки, выходим
+  // closestType возвращает компонент или undefined. Проверяем просто на наличие.
+  const parentBtn = model.closestType ? model.closestType('custom-button') : null;
+  if (parentBtn) {
     return;
   }
 
+  // 3. Логика для самостоятельной иконки
+  const trait = model.getTrait('selectImage');
   let src = trait?.getValue() || '';
 
-  // Дефолтная иконка только для standalone Icon (не внутри кнопки)
+  // Дефолтная иконка (Base64 в одну строку)
   const defaultSrc = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNDUuNDk3OSAyOC42ODk5SDQwLjIxODVDNDAuMjE4NSAzMS40IDM5LjE0MTkgMzMuOTk5MSAzNy4yMjU2IDM1LjkxNTQgQzM1LjMwOTIgMzcuODMxNyAzMi43MTAyIDM4LjkwODMgMzAgMzguOTA4MyBDMjcuMjkgMzguOTA4MyAyNC42OTEgMzcuODMxNyAyMi43NzQ3IDM1LjkxNTQgQzIwLjg1ODQgMzMuOTk5MSAxOS43ODE4IDMxLjQgMTkuNzgxOCAyOC42ODk5SDUuNTAyMzNDNC4zNzYwOSAyOC43MTY0IDMuMzA1MzEgMjkuMTg0NSAyLjUyMTA3IDI5Ljk5MzIgQzEuNzM2ODMgMzAuODAyIDEuMzAxOTYgMzEuODg2NiAxLjMxMDE3IDMzLjAxMzFWMzMuMDEzMUMxLjMwMTk2IDU0Ljc3MjggMS43MzY4MyA1NS44NTc0IDIuNTIxMDcgNTYuNjY2MSBDMy4zMDUzMSA1Ny40NzQ5IDQuMzc2MDkgNTcuOTQzIDUuNTAyMzMgNTcuOTY5NEg1NC40OTc5QzU1LjYyNDIgNTcuOTQzIDU2LjY5NDkgNTcuNDc0OSA1Ny40NzkxIDU2LjY2NjEgQzU4LjI2MzMgNTUuODU3NCA1OC42OTgzIDU0Ljc3MjggNTguNjkwMSA1My42NDYzVjMzLjAxMzFDNTguNjk4MyAzMS44ODY2IDU4LjI2MzMgMzAuODAyIDU3LjQ3OTEgMjkuOTkzMiBDNTYuNjk0OSAyOS4xODQ1IDU1LjYyNDIgMjguNzE2NCA1NC40OTc5IDI4LjY4OTlaIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTEuNTUwNCAyOC40Mjc5VjEzLjk1MTlDNTEuNTUwNCA2LjY4MTE2IDUyLjcyOTQgMi4yOTI1MyA0Ni41MDY3IDIuMDMwNTJIMTQuMTQ4NkM3LjY2MzkyIDIuMDMwNTIgOC4zODQ0MSA2LjM1MzY3IDguMzg0NDEgMTIuOTAzOVYyOC43NTU0IiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTguMjA5NiAxMi43NzI5SDE3Ljk0NzZDMTcuNzU3MSAxMi43NzEyIDE3LjU3NDcgMTIuNjk0NyAxNy40NDAgMTIuNTYwMEMxNy4zMDUyIDEyLjQyNTIgMTcuMjI4OCAxMi4yNDI5IDE3LjIyNzEgMTIuMDUyNFYxMS43OTA0QzE3LjIyODggMTEuNTk5OCAxNy4zMDUyIDExLjQxNzUgMTcuNDQwIDExLjI4MjhDMTcuNTc0NyAxMS4xNDggMTcuNzU3MSAxMS4wNzE1IDE3Ljk0NzYgMTEuMDY5OEgxOC4yMDk2QzE4LjQwMDEgMTEuMDcxNSAxOC41ODI1IDExLjE0OCAxOC43MTcyIDExLjI4MjhDMTguODUyIDExLjQxNzUgMTguOTI4NSAxMS41OTk4IDE4LjkzMDIgMTEuNzkwNFYxMi4wNTI0QzE4LjkyODUgMTIuMjQyOSAxOC44NTIgMTIuNDI1MiAxOC43MTcyIDEyLjU2MDBDMTguNTgyNSAxMi42OTQ3IDE4LjQwMDEgMTIuNzcxMiAxOC4yMDk2IDEyLjc3MjlaIiBmaWxsPSIjNDE3MEZGIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMS4zMTAwNCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIi8+PHBhdGggZD0iTTIyLjAwODkgMTkuMTI2NkgyMS43NDY5QzIxLjU1NjMgMTkuMTI0OSAyMS4zNzQxIDE5LjA0ODUgMjEuMjM5MyAxOC45MTM3QzIxLjEwNDUgMTguNzc5IDIxLjAyODEgMTguNTk2NyAyMS4wMjY0IDE4LjQwNjFWMTguMTQ0MUMyMS4wMjgxIDE3Ljk1MzUgMjEuMTA0NSAxNy43NzEzIDIxLjIzOTMgMTcuNjM2NUMyMS4zNzQxIDE3LjUwMTggMjEuNTU2MyAxNy40MjUzIDIxLjc0NjkgMTcuNDIzNkgxMi4wMDg5QzIyLjE5OTUgMTcuNDI1MyAyMi4zODE3IDE3LjUwMTggMjIuNTE2NSAxNy42MzY1QzIyLjY1MTIgMTcuNzcxMyAyMi43Mjc3IDE3Ljk1MzUgMjIuNzI5NCAxOC4xNDQxVjE4LjQwNjFDMjIuNzM5NyAxOC41MDMzIDIyLjcyODIgMTguNjAxNSAyMi42OTU3IDE4LjY5MzZDIDIyLjY2MzEgMTguNzg1NyAyMi42MTAzIDE4Ljg2OTQgMjIuNTQxMyAxOC45Mzg0QzIyLjQ3MjIgMTkuMDA3NSAyMi4zODg1IDE5LjA2MDMgMjIuMjk2NCAxOS4wOTI4QzIyLjIwNDIgMTkuMTI1NCAyMi4xMDYgMTkuMTM3IDIyLjAwODkgMTkuMTI2NloiIGZpbGw9IiM0MTcwRkYiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIxLjMxMDA0IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiLz48cGF0aCBkPSJNIDUxLjY4MTQgMTMuMDM0OUw1OC4wMzUxIDMwLjM5MyIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEuODk5NjYgMzAuNTg5NUw4LjE4Nzg3IDEzLjY4OTkiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIyLjYyMDA5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMy40NDk3IDExLjkyMTRIMzQuOTEyNiIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI2Ljk4NzEgMTguMjc1SDM4LjQ0OTkiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIyLjYyMDA5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==';
 
-  if (!src || src === '') {
+  if (!src) {
     src = defaultSrc;
-    trait?.setValue(src);
+    // Устанавливаем значение в трейт только если отличается, чтобы не вызывать цикл
+    if (trait && trait.getValue() !== src) {
+        trait.setValue(src);
+    }
   }
 
   if (src.startsWith('data:image') || src.startsWith('http')) {
@@ -10990,99 +10962,31 @@ function updateIcon(model) {
   }
 }
 
-// Запускаем только если иконка НЕ внутри кнопки
-if (!model.closestType || model.closestType('custom-button').length === 0) {
+// Инициализация
+(function init() {
+  if (typeof model === 'undefined' || !model) return;
+
+  // Проверяем родителя перед первым запуском
+  const parentBtn = model.closestType ? model.closestType('custom-button') : null;
+  
+  // Если родитель есть (объект), выходим, ничего не делаем
+  if (parentBtn) return;
+
+  // Иначе запускаем логику для свободной иконки
   updateIcon(model);
+})();
+
+// Слушатель изменений
+if (typeof model !== 'undefined') {
+    model.on('change:selectImage', () => {
+      // Повторная проверка родителя
+      const parentBtn = model.closestType ? model.closestType('custom-button') : null;
+      if (parentBtn) return;
+      
+      updateIcon(model);
+    });
 }
-
-// Слушаем только изменения трейта
-model.on('change:selectImage', () => {
-  // Если иконка внутри кнопки — не трогаем, кнопка сама всё сделает
-  if (model.closestType && model.closestType('custom-button').length > 0) return;
-  updateIcon(model);
-});
 `,
-    //     script: `
-    //     function updateImage(model) {
-    //   console.log('Icon updateImage called:', model.changed);
-    //   if (!model || !model.getEl()) {
-    //     console.error('No model or wrapper element');
-    //     return;
-    //   }
-
-    //   const img = model.getEl();
-    //   if (!img) {
-    //     console.error('Image element not found');
-    //     return;
-    //   }
-
-    //   const selectImageTrait = model.getTrait('selectImage');
-
-    //   // Если это иконка внутри Button, не устанавливаем дефолтную иконку Icon
-    //   const isInsideButton = model.closestType('custom-button').length > 0;
-
-    //   if (selectImageTrait) {
-    //     let src = selectImageTrait.getValue();
-
-    //     // Для standalone иконки используем дефолтную иконку Icon
-    //     const defaultIconIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNDUuNDk3OSAyOC42ODk5SDQwLjIxODVDNDAuMjE4NSAzMS40IDM5LjE0MTkgMzMuOTk5MSAzNy4yMjU2IDM1LjkxNTQgQzM1LjMwOTIgMzcuODMxNyAzMi43MTAyIDM4LjkwODMgMzAgMzguOTA4MyBDMjcuMjkgMzguOTA4MyAyNC42OTEgMzcuODMxNyAyMi43NzQ3IDM1LjkxNTQgQzIwLjg1ODQgMzMuOTk5MSAxOS43ODE4IDMxLjQgMTkuNzgxOCAyOC42ODk5SDUuNTAyMzNDNC4zNzYwOSAyOC43MTY0IDMuMzA1MzEgMjkuMTg0NSAyLjUyMTA3IDI5Ljk5MzIgQzEuNzM2ODMgMzAuODAyIDEuMzAxOTYgMzEuODg2NiAxLjMxMDE3IDMzLjAxMzFWMzMuMDEzMUMxLjMwMTk2IDU0Ljc3MjggMS43MzY4MyA1NS44NTc0IDIuNTIxMDcgNTYuNjY2MSBDMy4zMDUzMSA1Ny40NzQ5IDQuMzc2MDkgNTcuOTQzIDUuNTAyMzMgNTcuOTY5NEg1NC40OTc5QzU1LjYyNDIgNTcuOTQzIDU2LjY5NDkgNTcuNDc0OSA1Ny40NzkxIDU2LjY2NjEgQzU4LjI2MzMgNTUuODU3NCA1OC42OTgzIDU0Ljc3MjggNTguNjkwMSA1My42NDYzVjMzLjAxMzFDNTguNjk4MyAzMS44ODY2IDU4LjI2MzMgMzAuODAyIDU3LjQ3OTEgMjkuOTkzMiBDNTYuNjk0OSAyOS4xODQ1IDU1LjYyNDIgMjguNzE2NCA1NC40OTc5IDI4LjY4OTlaIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTEuNTUwNCAyOC40Mjc5VjEzLjk1MTlDNTEuNTUwNCA2LjY4MTE2IDUyLjcyOTQgMi4yOTI1MyA0Ni41MDY3IDIuMDMwNTJIMTQuMTQ4NkM3LjY2MzkyIDIuMDMwNTIgOC4zODQ0MSA2LjM1MzY3IDguMzg0NDEgMTIuOTAzOVYyOC43NTU0IiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTguMjA5NiAxMi43NzI5SDE3Ljk0NzZDMTcuNzU3MSAxMi43NzEyIDE3LjU3NDcgMTIuNjk0NyAxNy40NDAgMTIuNTYwMEMxNy4zMDUyIDEyLjQyNTIgMTcuMjI4OCAxMi4yNDI5IDE3LjIyNzEgMTIuMDUyNFYxMS43OTA0QzE3LjIyODggMTEuNTk5OCAxNy4zMDUyIDExLjQxNzUgMTcuNDQwIDExLjI4MjhDMTcuNTc0NyAxMS4xNDggMTcuNzU3MSAxMS4wNzE1IDE3Ljk0NzYgMTEuMDY5OEgxOC4yMDk2QzE4LjQwMDEgMTEuMDcxNSAxOC41ODI1IDExLjE0OCAxOC43MTcyIDExLjI4MjhDMTguODUyIDExLjQxNzUgMTguOTI4NSAxMS41OTk4IDE4LjkzMDIgMTEuNzkwNFYxMi4wNTI0QzE4LjkyODUgMTIuMjQyOSAxOC44NTIgMTIuNDI1MiAxOC43MTcyIDEyLjU2MDBDMTguNTgyNSAxMi42OTQ3IDE4LjQwMDEgMTIuNzcxMiAxOC4yMDk2IDEyLjc3MjlaIiBmaWxsPSIjNDE3MEZGIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMS4zMTAwNCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIi8+PHBhdGggZD0iTTIyLjAwODkgMTkuMTI2NkgyMS43NDY5QzIxLjU1NjMgMTkuMTI0OSAyMS4zNzQxIDE5LjA0ODUgMjEuMjM5MyAxOC45MTM3QzIxLjEwNDUgMTguNzc5IDIxLjAyODEgMTguNTk2NyAyMS4wMjY0IDE4LjQwNjFWMTguMTQ0MUMyMS4wMjgxIDE3Ljk1MzUgMjEuMTA0NSAxNy43NzEzIDIxLjIzOTMgMTcuNjM2NUMyMS4zNzQxIDE3LjUwMTggMjEuNTU2MyAxNy40MjUzIDIxLjc0NjkgMTcuNDIzNkgxMi4wMDg5QzIyLjE5OTUgMTcuNDI1MyAyMi4zODE3IDE3LjUwMTggMjIuNTE2NSAxNy42MzY1QzIyLjY1MTIgMTcuNzcxMyAyMi43Mjc3IDE3Ljk1MzUgMjIuNzI5NCAxOC4xNDQxVjE4LjQwNjFDMjIuNzM5NyAxOC41MDMzIDIyLjcyODIgMTguNjAxNSAyMi42OTU3IDE4LjY5MzZDIDIyLjY2MzEgMTguNzg1NyAyMi42MTAzIDE4Ljg2OTQgMjIuNTQxMyAxOC45Mzg0QzIyLjQ3MjIgMTkuMDA3NSAyMi4zODg1IDE5LjA2MDMgMjIuMjk2NCAxOS4wOTI4QzIyLjIwNDIgMTkuMTI1NCAyMi4xMDYgMTkuMTM3IDIyLjAwODkgMTkuMTI2NloiIGZpbGw9IiM0MTcwRkYiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIxLjMxMDA0IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiLz48cGF0aCBkPSJNIDUxLjY4MTQgMTMuMDM0OUw1OC4wMzUxIDMwLjM5MyIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEuODk5NjYgMzAuNTg5NUw4LjE4Nzg3IDEzLjY4OTkiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIyLjYyMDA5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMy40NDk3IDExLjkyMTRIMzQuOTEyNiIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI2Ljk4NzEgMTguMjc1SDM4LjQ0OTkiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIyLjYyMDA5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==';
-
-    //     // Для standalone иконки устанавливаем дефолт, для иконки внутри Button - только если трейт пустой
-    //     if (!src || src === '') {
-    //       if (!isInsideButton) {
-    //         src = defaultIconIcon;
-    //         selectImageTrait.setValue(defaultIconIcon);
-    //       } else {
-    //         // Для иконки внутри Button оставляем пустым - значение установит Button
-    //         return;
-    //       }
-    //     }
-
-    //     const finalSrc = src && typeof src === 'string' && src.startsWith('data:image')
-    //       ? src
-    //       : defaultIconIcon;
-
-    //     // Обновляем src в DOM
-    //     img.src = finalSrc;
-
-    //     // Сохраняем в атрибуты для выгрузки
-    //     model.addAttributes({
-    //       'data-icon-src': finalSrc,
-    //       'src': finalSrc
-    //     });
-
-    //     console.log('Icon updated with data URL:', finalSrc, 'isInsideButton:', isInsideButton);
-    //   }
-    // }
-
-    // // Инициализация при загрузке
-    // if (model && model.getEl()) {
-    //   const selectImageTrait = model.getTrait('selectImage');
-    //   const isInsideButton = model.closestType('custom-button').length > 0;
-
-    //   // Для standalone иконки устанавливаем дефолт, для иконки внутри Button - ждем синхронизации от Button
-    //   if (!isInsideButton) {
-    //     if (selectImageTrait && !selectImageTrait.getValue()) {
-    //       const defaultIconIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNDUuNDk3OSAyOC42ODk5SDQwLjIxODVDNDAuMjE4NSAzMS40IDM5LjE0MTkgMzMuOTk5MSAzNy4yMjU2IDM1LjkxNTQgQzM1LjMwOTIgMzcuODMxNyAzMi43MTAyIDM4LjkwODMgMzAgMzguOTA4MyBDMjcuMjkgMzguOTA4MyAyNC42OTEgMzcuODMxNyAyMi43NzQ3IDM1LjkxNTQgQzIwLjg1ODQgMzMuOTk5MSAxOS43ODE4IDMxLjQgMTkuNzgxOCAyOC42ODk5SDUuNTAyMzNDNC4zNzYwOSAyOC43MTY0IDMuMzA1MzEgMjkuMTg0NSAyLjUyMTA3IDI5Ljk5MzIgQzEuNzM2ODMgMzAuODAyIDEuMzAxOTYgMzEuODg2NiAxLjMxMDE3IDMzLjAxMzFWMzMuMDEzMUMxLjMwMTk2IDU0Ljc3MjggMS43MzY4MyA1NS44NTc0IDIuNTIxMDcgNTYuNjY2MSBDMy4zMDUzMSA1Ny40NzQ5IDQuMzc2MDkgNTcuOTQzIDUuNTAyMzMgNTcuOTY5NEg1NC40OTc5QzU1LjYyNDIgNTcuOTQzIDU2LjY5NDkgNTcuNDc0OSA1Ny40NzkxIDU2LjY2NjEgQzU4LjI2MzMgNTUuODU3NCA1OC42OTgzIDU0Ljc3MjggNTguNjkwMSA1My42NDYzVjMzLjAxMzFDNTguNjk4MyAzMS44ODY2IDU4LjI2MzMgMzAuODAyIDU3LjQ3OTEgMjkuOTkzMiBDNTYuNjk0OSAyOS4xODQ1IDU1LjYyNDIgMjguNzE2NCA1NC40OTc5IDI4LjY4OTlaIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNTEuNTUwNCAyOC40Mjc5VjEzLjk1MTlDNTEuNTUwNCA2LjY4MTE2IDUyLjcyOTQgMi4yOTI1MyA0Ni41MDY3IDIuMDMwNTJIMTQuMTQ4NkM3LjY2MzkyIDIuMDMwNTIgOC4zODQ0MSA2LjM1MzY3IDguMzg0NDEgMTIuOTAzOVYyOC43NTU0IiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMi42MjAwOSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTguMjA5NiAxMi43NzI5SDE3Ljk0NzZDMTcuNzU3MSAxMi43NzEyIDE3LjU3NDcgMTIuNjk0NyAxNy40NDAgMTIuNTYwMEMxNy4zMDUyIDEyLjQyNTIgMTcuMjI4OCAxMi4yNDI5IDE3LjIyNzEgMTIuMDUyNFYxMS43OTA0QzE3LjIyODggMTEuNTk5OCAxNy4zMDUyIDExLjQxNzUgMTcuNDQwIDExLjI4MjhDMTcuNTc0NyAxMS4xNDggMTcuNzU3MSAxMS4wNzE1IDE3Ljk0NzYgMTEuMDY5OEgxOC4yMDk2QzE4LjQwMDEgMTEuMDcxNSAxOC41ODI1IDExLjE0OCAxOC43MTcyIDExLjI4MjhDMTguODUyIDExLjQxNzUgMTguOTI4NSAxMS41OTk4IDE4LjkzMDIgMTEuNzkwNFYxMi4wNTI0QzE4LjkyODUgMTIuMjQyOSAxOC44NTIgMTIuNDI1MiAxOC43MTcyIDEyLjU2MDBDMTguNTgyNSAxMi42OTQ3IDE4LjQwMDEgMTIuNzcxMiAxOC4yMDk2IDEyLjc3MjlaIiBmaWxsPSIjNDE3MEZGIiBzdHJva2U9IiM0MTcwRkYiIHN0cm9rZS13aWR0aD0iMS4zMTAwNCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIi8+PHBhdGggZD0iTTIyLjAwODkgMTkuMTI2NkgyMS43NDY5QzIxLjU1NjMgMTkuMTI0OSAyMS4zNzQxIDE5LjA0ODUgMjEuMjM5MyAxOC45MTM3QzIxLjEwNDUgMTguNzc5IDIxLjAyODEgMTguNTk2NyAyMS4wMjY0IDE4LjQwNjFWMTguMTQ0MUMyMS4wMjgxIDE3Ljk1MzUgMjEuMTA0NSAxNy43NzEzIDIxLjIzOTMgMTcuNjM2NUMyMS4zNzQxIDE3LjUwMTggMjEuNTU2MyAxNy40MjUzIDIxLjc0NjkgMTcuNDIzNkgxMi4wMDg5QzIyLjE5OTUgMTcuNDI1MyAyMi4zODE3IDE3LjUwMTggMjIuNTE2NSAxNy42MzY1QzIyLjY1MTIgMTcuNzcxMyAyMi43Mjc3IDE3Ljk1MzUgMjIuNzI5NCAxOC4xNDQxVjE4LjQwNjFDMjIuNzM5NyAxOC41MDMzIDIyLjcyODIgMTguNjAxNSAyMi42OTU3IDE4LjY5MzZDIDIyLjY2MzEgMTguNzg1NyAyMi42MTAzIDE4Ljg2OTQgMjIuNTQxMyAxOC45Mzg0QzIyLjQ3MjIgMTkuMDA3NSAyMi4zODg1IDE5LjA2MDMgMjIuMjk2NCAxOS4wOTI4QzIyLjIwNDIgMTkuMTI1NCAyMi4xMDYgMTkuMTM3IDIyLjAwODkgMTkuMTI2NloiIGZpbGw9IiM0MTcwRkYiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIxLjMxMDA0IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiLz48cGF0aCBkPSJNIDUxLjY4MTQgMTMuMDM0OUw1OC4wMzUxIDMwLjM5MyIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEuODk5NjYgMzAuNTg5NUw4LjE4Nzg3IDEzLjY4OTkiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIyLjYyMDA5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMy40NDk3IDExLjkyMTRIMzQuOTEyNiIgc3Ryb2tlPSIjNDE3MEZGIiBzdHJva2Utd2lkdGg9IjIuNjIwMDkiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI2Ljk4NzEgMTguMjc1SDM4LjQ0OTkiIHN0cm9rZT0iIzQxNzBGRiIgc3Ryb2tlLXdpZHRoPSIyLjYyMDA5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==';
-    //       selectImageTrait.setValue(defaultIconIcon);
-    //     }
-    //     updateImage(model);
-    //   }
-    //   // Для иконки внутри Button - не обновляем сразу, ждем синхронизации от Button
-    // }
-
-    // // Слушатель изменения трейта
-    // model.on('change:selectImage', () => {
-    //   console.log('Icon trait selectImage changed:', model.changed);
-    //   updateImage(model);
-    // });
-
-    // // Слушатель для загрузки
-    // model.on('load', () => {
-    //   setTimeout(() => updateImage(model), 100);
-    // });
-    //     `,
-
     styleConfig: {
       sectors: [
         {
@@ -20838,58 +20742,83 @@ const executeScript = (model, script, context = model.view.el) => {
   }
 };
 
+// const createUniversalScript = (
+//   componentId: string,
+//   script: string,
+//   traits: any[] = []
+// ) => {
+//   return `
+// (function() {
+//   const componentId = '${componentId}';
+//   const element = document.getElementById(componentId);
+//   const traitsData = ${JSON.stringify(traits)};
+
+//   if (!element) {
+//     console.warn('Element not found:', componentId);
+//     return;
+//   }
+
+//   function getTraitValue(traitName) {
+//     if (typeof model !== 'undefined' && model && model.getTrait) {
+//       const trait = model.getTrait(traitName);
+//       return trait ? trait.getValue() : null;
+//     }
+//     return element.getAttribute('data-' + traitName);
+//   }
+
+//   function getStyle(property) {
+//     if (typeof model !== 'undefined' && model && model.getStyle) {
+//       return model.getStyle()[property];
+//     }
+//     return element.style[property] || getComputedStyle(element)[property];
+//   }
+
+//   function updateElement() {
+//     try {
+//       ${script}
+//     } catch (error) {
+//       console.error('Error in component script:', error);
+//     }
+//   }
+
+//   // Инициализация
+//   if (typeof model !== 'undefined') {
+//     // В редакторе
+//     if (model && model.on) {
+//       model.on('change change:traits change:attributes', updateElement);
+//       updateElement();
+//     }
+//   } else {
+//     // На финальной странице
+//     updateElement();
+//   }
+// })();
+//   `.trim();
+// };
+
 const createUniversalScript = (
-  componentId: string,
-  script: string,
-  traits: any[] = []
+  scriptBody: string // Передаем только тело функции updateButton
 ) => {
   return `
-(function() {
-  const componentId = '${componentId}';
-  const element = document.getElementById(componentId);
-  const traitsData = ${JSON.stringify(traits)};
-  
-  if (!element) {
-    console.warn('Element not found:', componentId);
-    return;
-  }
+    // Определяем основную функцию логики
+    const updateLogic = function() {
+       // В GrapesJS 'this' внутри скрипта указывает на HTMLElement
+       const el = this; 
+       // Попытка получить модель (доступна только в редакторе, если привязана)
+       // В GrapesJS скриптах 'model' не передается автоматически в глобальную область,
+       // но часто доступна через замыкание, если скрипт задан как function() { ... }
+       
+       ${scriptBody}
+    };
 
-  function getTraitValue(traitName) {
-    if (typeof model !== 'undefined' && model && model.getTrait) {
-      const trait = model.getTrait(traitName);
-      return trait ? trait.getValue() : null;
-    }
-    return element.getAttribute('data-' + traitName);
-  }
+    // Запускаем логику
+    updateLogic.call(this);
 
-  function getStyle(property) {
-    if (typeof model !== 'undefined' && model && model.getStyle) {
-      return model.getStyle()[property];
-    }
-    return element.style[property] || getComputedStyle(element)[property];
-  }
-
-  function updateElement() {
-    try {
-      ${script}
-    } catch (error) {
-      console.error('Error in component script:', error);
-    }
-  }
-
-  // Инициализация
-  if (typeof model !== 'undefined') {
-    // В редакторе
-    if (model && model.on) {
-      model.on('change change:traits change:attributes', updateElement);
-      updateElement();
-    }
-  } else {
-    // На финальной странице
-    updateElement();
-  }
-})();
-  `.trim();
+    // Если мы в редакторе, подписываемся на изменения (эмуляция)
+    // Примечание: Стандартный script property в GrapesJS выполняется один раз при рендере.
+    // Чтобы он реагировал на изменения, логика должна быть внутри компонента (init/updated),
+    // либо скрипт должен вешать слушатели событий DOM.
+  `;
 };
 
 export function registerComponents(editor: Editor) {
@@ -20987,28 +20916,15 @@ export function registerComponents(editor: Editor) {
     setTimeout(applyWithDelay, 100);
   };
 
-  // ✅ НОВАЯ ФУНКЦИЯ: Синхронизация стилей с дочерними компонентами
-  const syncStylesToChild = (model, childSelector, styleConfig) => {
-    const childComp = model.find(childSelector)[0];
-    if (!childComp) return;
+  editor.on('component:add', (model) => {
+    const attributes = model.getAttributes();
 
-    const containerStyles = model.getStyle() || {};
-    const childStyles: Record<string, any> = {};
-
-    styleConfig.sectors.forEach((sector) => {
-      sector.properties.forEach((prop) => {
-        const value = containerStyles[prop.property];
-        if (value != null) childStyles[prop.property] = value;
-      });
-    });
-
-    model.setStyle({}); // очищаем контейнер
-
-    if (Object.keys(childStyles).length) {
-      const currentChildStyles = childComp.getStyle() || {};
-      childComp.setStyle({ ...currentChildStyles, ...childStyles });
+    // Если у компонента в HTML еще нет атрибута id
+    if (!attributes.id) {
+      // Мы берем внутренний ID GrapesJS (например, 'i7fk') и прописываем его в атрибуты
+      model.addAttributes({ id: model.getId() });
     }
-  };
+  });
 
   // Регистрация стандартных компонентов счётчика
   editor.Components.addType('counter-value', {
@@ -21144,17 +21060,12 @@ export function registerComponents(editor: Editor) {
             : undefined,
           traits: traits,
           styles: config.styles,
-          script: createUniversalScript(
-            '${component.getId()}',
-            config.script || '',
-            traits
-          ),
+          script: config.script,
           'script-props': traits
             .map((trait) => trait.name || trait.id)
             .filter(Boolean),
           resizable: config.content.resizable
         },
-        // Внутри editor.Components.addType('password', { model: { ... } })
         init() {
           // 1. Применяем начальные стили (если нужно)
           if (config.styleConfig) {

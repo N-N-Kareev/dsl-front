@@ -35,6 +35,41 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getWidgetTemplateDraftMappingsAction } from '@/src/store/actions/getWidgetTemplateDraftMappingsAction';
 import { getWidgetTemplateConfigurationsAction } from '@/src/store/actions/WidgetTemplateConfigurations/getWidgetTemplateConfigurationsAction';
 
+// В начале компонента или в хуке
+const generatePreviewUrl = (html: string, css: string, js: string) => {
+  const source = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <style>
+        body { margin: 0; padding: 20px; font-family: sans-serif; }
+        ${css}
+      </style>
+    </head>
+    <body>
+      ${html}
+      <script>
+        try {
+           // Ждем полной загрузки DOM
+           if (document.readyState === 'loading') {
+             document.addEventListener('DOMContentLoaded', function() {
+               ${js}
+             });
+           } else {
+             // Если уже загружено - запускаем сразу
+             (function() { ${js} })();
+           }
+        } catch (e) { console.error(e); }
+      </script>
+    </body>
+    </html>
+  `;
+  const blob = new Blob([source], { type: 'text/html' });
+  return URL.createObjectURL(blob);
+};
+
 export default function EditWidget() {
   const dispatch = useDispatch();
   const [jsContent, setJsContent] = useState<string>('');
@@ -57,6 +92,7 @@ export default function EditWidget() {
   const [widgetTemplateId, setWidgetTemplateId] = useState<string>('');
   const [departmentId, setDepartmentId] = useState<string>('');
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
+  const [previewUrl, setPreviewUrl] = useState<string>('');
 
   const searchParams = useSearchParams();
 
@@ -120,6 +156,14 @@ export default function EditWidget() {
       );
     }
   }, [widgetTemplateDraft]);
+
+  useEffect(() => {
+    const url = generatePreviewUrl(htmlContent, cssContent, jsContent);
+    setPreviewUrl(url);
+
+    // Очистка памяти
+    return () => URL.revokeObjectURL(url);
+  }, [htmlContent, cssContent, jsContent]);
 
   const widgetTemplateFiles = useSelector(
     (state: State) => state.widgetTemplateFiles
@@ -510,7 +554,9 @@ export default function EditWidget() {
                       }}
                     >
                       <CodeMirrorComponent
-                        visualistation={widgetTemplateDraft.htmlRootUrl}
+                        visualistation={
+                          previewUrl || widgetTemplateDraft.htmlRootUrl
+                        }
                         language={editorMode}
                         editorType={editorType}
                         tiled={false}
