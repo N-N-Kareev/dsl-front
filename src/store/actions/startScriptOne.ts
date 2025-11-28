@@ -1,6 +1,5 @@
 import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";
 import { RooteState } from "../store";
-import { postScriptStartRequest } from "@/src/requests/postScriptStartRequest";
 import { ScriptAction, scriptOneStart } from "../counter/scriptOneSlice";
 import { postScriptWithInstanceStartRequest } from "@/src/requests/postScriptWithInstanceStartRequest";
 
@@ -16,13 +15,17 @@ export const startScriptOne =
           scriptId,
           instanceId,
         );
-      } else {
-        const data = await postScriptStartRequest(scriptId);
         if (data) {
-          dispatch(scriptOneStart(data));
+          dispatch(
+            scriptOneStart({
+              id: scriptId,
+              containerStatus: data.containerStatus,
+              instanceId: instanceId,
+            }),
+          );
         }
-      }
+      } else return;
     } catch (e) {
-      return console.log(e);
+      return console.error(e);
     }
   };

@@ -1,10 +1,13 @@
-import { openSnackBarAction } from '../store/actions/openSnackBar';
-import { SnackType } from '../store/counter/snackBarSlice';
-import { store } from '../store/store';
+import { openSnackBarAction } from "../store/actions/openSnackBar";
+import { SnackType } from "../store/counter/snackBarSlice";
+import { store } from "../store/store";
 
-export const postScriptPauseRequest = async (scriptId: string) => {
+export const postScriptPauseRequest = async (
+  scriptId: string,
+  instanceId: string,
+) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
-  const accessToken = sessionStorage.getItem('accessToken');
+  const accessToken = sessionStorage.getItem("accessToken");
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
 
   if (!accessToken) {
@@ -13,25 +16,25 @@ export const postScriptPauseRequest = async (scriptId: string) => {
   } else {
     const headers = {
       Authorization: `Bearer ${accessToken}`,
-      'Content-Type': 'application/json'
+      "Content-Type": "application/json",
     };
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/scripts/${scriptId}/pause`,
+        `${API_URL}/scripts/${scriptId}/instances/${instanceId}/pause`,
         {
-          method: 'POST',
-          headers
-        }
+          method: "POST",
+          headers,
+        },
       );
 
       if (response.status === 202) {
         const getScriptResponse: Response = await fetch(
           `${API_URL}/scripts/${scriptId}`,
           {
-            method: 'GET',
-            headers
-          }
+            method: "GET",
+            headers,
+          },
         );
 
         const data = await getScriptResponse.json();
@@ -40,16 +43,20 @@ export const postScriptPauseRequest = async (scriptId: string) => {
           store.dispatch(
             openSnackBarAction(
               SnackType.success,
-              'The script was successfully paused',
-              true
-            )
+              "The script was successfully paused",
+              true,
+            ),
           );
           return { id: data.id, containerStatus: data.containerStatus };
         }
       }
     } catch (e) {
       store.dispatch(
-        openSnackBarAction(SnackType.error, 'Oops, something went wrong!', true)
+        openSnackBarAction(
+          SnackType.error,
+          "Oops, something went wrong!",
+          true,
+        ),
       );
       return console.log(e);
     }
