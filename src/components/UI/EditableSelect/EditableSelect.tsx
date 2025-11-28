@@ -37,7 +37,7 @@ export const EditableSelect: React.FC<EditableSelectProps> = ({
   activeOption,
   onChange = () => {},
   onRemove = () => {},
-  onAddInstance,
+  onAddInstance = () => {},
   disabled,
   size = "md",
   className,

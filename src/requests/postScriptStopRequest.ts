@@ -2,7 +2,10 @@ import { openSnackBarAction } from "../store/actions/openSnackBar";
 import { SnackType } from "../store/counter/snackBarSlice";
 import { store } from "../store/store";
 
-export const postScriptStopRequest = async (scriptId: string) => {
+export const postScriptStopRequest = async (
+  scriptId: string,
+  instanceId: string,
+) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
   const accessToken = sessionStorage.getItem("accessToken");
   const redirectUrl = String(process.env.NEXT_PUBLIC_REDIRECT_URL);
@@ -18,7 +21,7 @@ export const postScriptStopRequest = async (scriptId: string) => {
 
     try {
       const response: Response = await fetch(
-        `${API_URL}/scripts/${scriptId}/stop`,
+        `${API_URL}/scripts/${scriptId}/instances/${instanceId}/stop`,
         {
           method: "POST",
           headers,
