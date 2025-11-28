@@ -58,8 +58,7 @@ export const useEditorLogic = (props: UseEditorLogicProps) => {
         sm.addSector(s.id, {
           name: s.name,
           open: s.open ?? false,
-          properties: s.properties,
-          custom: true
+          properties: s.properties
         });
       });
 
@@ -67,6 +66,66 @@ export const useEditorLogic = (props: UseEditorLogicProps) => {
     },
     []
   );
+
+  // const collectScriptsAndTraits = useCallback(
+  //   (
+  //     component: Component,
+  //     result: { scripts: string[]; traits: Record<string, any> }
+  //   ) => {
+  //     const componentType = component.get('type') || component.get('tagName');
+  //     const script = component.get('script');
+  //     if (script) {
+  //       result.scripts.push(`
+  //       // Script for component ${componentType} (ID: ${component.getId()})
+  //       (function() {
+  //         const props = ${
+  //           JSON.stringify(
+  //             component.get('script-props')?.reduce((acc: any, key: string) => {
+  //               const trait = component.getTrait(key);
+  //               acc[key] = trait?.get('value');
+  //               return acc;
+  //             }, {}),
+  //             null,
+  //             2
+  //           ) || '{}'
+  //         };
+  //         try {
+  //           (${typeof script === 'function' ? script.toString() : script})(props);
+  //         } catch (e) {
+  //           console.error('Error executing script for component ${componentType} (ID: ${component.getId()})', e);
+  //         }
+  //       })();
+  //     `);
+  //     } else {
+  //       console.log(
+  //         `No script found for component ${componentType} (ID: ${component.getId()})`
+  //       );
+  //     }
+
+  //     const traits = component.get('traits');
+  //     if (traits && traits.length) {
+  //       const traitData: Record<string, any> = {};
+  //       traits.forEach((trait: any) => {
+  //         const traitName = trait.get('name');
+  //         const traitValue = trait.get('value');
+  //         if (traitValue !== undefined) {
+  //           traitData[traitName] = traitValue;
+  //         }
+  //       });
+  //       if (Object.keys(traitData).length) {
+  //         result.traits[component.getId()] = {
+  //           type: componentType,
+  //           traits: traitData
+  //         };
+  //       }
+  //     }
+
+  //     component.get('components')?.forEach((child: Component) => {
+  //       collectScriptsAndTraits(child, result);
+  //     });
+  //   },
+  //   []
+  // );
 
   const collectScriptsAndTraits = useCallback(
     (
@@ -128,6 +187,58 @@ export const useEditorLogic = (props: UseEditorLogicProps) => {
     []
   );
 
+  // Добавьте эту функцию для инициализации вкладок
+  const getTabsScript = () => {
+    return `
+// Tabs functionality
+function initTabsStandalone() {
+  const tabWrappers = document.querySelectorAll('.tabs-wrapper');
+  
+  tabWrappers.forEach(wrapper => {
+    const tabButtons = wrapper.querySelectorAll('.tab-button');
+    const tabPanes = wrapper.querySelectorAll('.tab-pane');
+    
+    function switchTab(tabId) {
+      if (!tabId) return;
+      
+      tabButtons.forEach(btn => btn.classList.remove('active'));
+      tabPanes.forEach(pane => pane.classList.remove('active'));
+      
+      const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
+      const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
+      
+      if (targetBtn) targetBtn.classList.add('active');
+      if (targetPane) targetPane.classList.add('active');
+    }
+    
+    wrapper.addEventListener('click', function(e) {
+      const tabBtn = e.target.closest('.tab-button');
+      if (!tabBtn) return;
+      
+      const tabId = tabBtn.getAttribute('data-tab');
+      switchTab(tabId);
+      
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    
+    // Активируем первую вкладку, если нет активных
+    const hasActive = wrapper.querySelector('.tab-button.active');
+    if (!hasActive && tabButtons.length > 0) {
+      const firstTabId = tabButtons[0].getAttribute('data-tab');
+      switchTab(firstTabId);
+    }
+  });
+}
+
+// Initialize tabs when DOM is loaded
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initTabsStandalone);
+} else {
+  initTabsStandalone();
+}
+`;
+  };
   const collectStyles = useCallback(
     (component: Component, styles: string[]) => {
       const componentType = component.get('type') || component.get('tagName');
@@ -146,6 +257,8 @@ export const useEditorLogic = (props: UseEditorLogicProps) => {
     []
   );
 
+  const tabsScript = getTabsScript();
+
   const setupEditorCommands = useCallback(
     (editor: Editor) => {
       editor.Commands.add('core:preview', {
@@ -154,38 +267,45 @@ export const useEditorLogic = (props: UseEditorLogicProps) => {
             const html = editor.getHtml();
             const css = editor.getCss();
 
+            // Добавляем скрипт для вкладок в превью
+            const tabsScript = getTabsScript();
+
             const safeHtml = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Preview</title>
-        <style>
-          ${css}
-          body { 
-            margin: 0; 
-            padding: 20px; 
-            background: #f5f5f5;
-            font-family: system-ui, -apple-system, sans-serif;
-          }
-          .preview-wrapper {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-          }
-        </style>
-      </head>
-      <body>
-        <div class="preview-wrapper">
-          ${html}
-        </div>
-      </body>
-      </html>
-    `;
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Preview</title>
+      <style>
+        ${css}
+        body { 
+          margin: 0; 
+          padding: 20px; 
+          background-color: #3D3AB81A;
+          font-family: system-ui, -apple-system, sans-serif;
+          height:100%;
+        }
+        .preview-wrapper {
+          max-width: 1200px;
+          margin: 0 auto;
+          background: white;
+          padding: 20px;
+          border-radius: 8px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+      </style>
+    </head>
+    <body>
+      <div class="preview-wrapper">
+        ${html}
+      </div>
+      <script>
+        ${tabsScript}
+      </script>
+    </body>
+    </html>
+  `;
 
             const previewWindow = window.open('', '_blank');
             if (previewWindow) {
@@ -229,8 +349,55 @@ export const useEditorLogic = (props: UseEditorLogicProps) => {
             collectScriptsAndTraits(comp, result);
           });
 
+          // Добавляем скрипт для вкладок в основной JS
+          const tabsScript = getTabsScript();
+
           const js = `
+// Tabs functionality
+function initTabsStandalone() {
+  const tabWrappers = document.querySelectorAll('.tabs-wrapper');
+  
+  tabWrappers.forEach(wrapper => {
+    const tabButtons = wrapper.querySelectorAll('.tab-button');
+    const tabPanes = wrapper.querySelectorAll('.tab-pane');
+    
+    function switchTab(tabId) {
+      if (!tabId) return;
+      
+      tabButtons.forEach(btn => btn.classList.remove('active'));
+      tabPanes.forEach(pane => pane.classList.remove('active'));
+      
+      const targetBtn = wrapper.querySelector('.tab-button[data-tab="' + tabId + '"]');
+      const targetPane = wrapper.querySelector('.tab-pane[data-tab="' + tabId + '"]');
+      
+      if (targetBtn) targetBtn.classList.add('active');
+      if (targetPane) targetPane.classList.add('active');
+    }
+    
+    wrapper.addEventListener('click', function(e) {
+      const tabBtn = e.target.closest('.tab-button');
+      if (!tabBtn) return;
+      
+      const tabId = tabBtn.getAttribute('data-tab');
+      switchTab(tabId);
+      
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    
+    // Активируем первую вкладку, если нет активных
+    const hasActive = wrapper.querySelector('.tab-button.active');
+    if (!hasActive && tabButtons.length > 0) {
+      const firstTabId = tabButtons[0].getAttribute('data-tab');
+      switchTab(firstTabId);
+    }
+  });
+}
+
+// Widget functionality
 window.addEventListener("DOMContentLoaded", function() {
+  // Initialize tabs first
+  initTabsStandalone();
 
   const componentRenderers = {
     text: function(el, data) {
@@ -345,24 +512,31 @@ window.addEventListener("DOMContentLoaded", function() {
 `;
 
           const htmlFileContent = `
-    <!DOCTYPE html>
-    <html lang="en">
-      <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Exported Page</title>
-        <style>
-          ${css}
-        </style>
-      </head>
-      <body>
-        ${html}
-        <script>
-          ${js}
-        </script>
-      </body>
-    </html>
-  `;
+  <!DOCTYPE html>
+  <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Exported Page</title>
+      <style>
+        ${css}
+        body { 
+          margin: 0; 
+          padding: 20px; 
+          background-color: #3D3AB81A;
+          font-family: system-ui, -apple-system, sans-serif;
+          height:100%;
+        }
+      </style>
+    </head>
+    <body >
+      ${html}
+      <script>
+        ${js}
+      </script>
+    </body>
+  </html>
+`;
 
           const cssFileContent = css;
           const jsFileContent = js;

@@ -15,9 +15,7 @@ const defaultTabProps = {
   className: '!min-w-0'
 };
 
-export default function LeftSidebar({
-  className
-}: React.HTMLAttributes<HTMLDivElement>) {
+export default function LeftSidebar() {
   const [selectedTab, setSelectedTab] = useState(0);
 
   return (

@@ -1,19 +1,8 @@
-import React, { ReactNode } from 'react';
+import React from 'react';
 import classNames from 'classnames';
-import { IconType, ImgType } from '../utils/WidgetEditor/IWidgetTemplate';
+import Image from 'next/image';
 
-export type ButtonProps = {
-  icon?: IconType | ImgType;
-  children?: string | ReactNode;
-  url?: string;
-  color?: 'primary' | 'secondary' | 'dark';
-  disabled?: boolean;
-  active?: boolean;
-  size?: 'sm' | 'md';
-  align?: 'left' | 'center' | 'right';
-  fitContent?: boolean;
-  fontWeight?: 'normal' | 'semibold' | 'bold';
-} & React.ButtonHTMLAttributes<HTMLButtonElement>;
+import { ButtonProps } from './types';
 
 export const Button: React.FC<ButtonProps> = ({
   icon,
@@ -71,12 +60,11 @@ export const Button: React.FC<ButtonProps> = ({
       )}
     >
       {url ? (
-        <img
-          className='text-white h-[32px] w-[32px]'
+        <Image
           src={url}
           alt='icon'
-          width={size === 'md' ? `32px` : `24px`}
-          height={size === 'md' ? `32px` : `24px`}
+          width={size === 'md' ? 32 : 24}
+          height={size === 'md' ? 32 : 24}
         />
       ) : null}
       {Icon ? (

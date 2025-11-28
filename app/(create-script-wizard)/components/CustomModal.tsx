@@ -5,28 +5,8 @@ import Box from '@mui/material/Box';
 import Fade from '@mui/material/Fade';
 import Modal, { ModalProps } from '@mui/material/Modal';
 import { MAIN_BG_COLOR, MAIN_TXT_COLOR, cx } from './common';
-
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  width: 900,
-  border: '2px solid #000',
-  boxShadow: 24,
-  overflow: 'hidden',
-  display: 'flex',
-  flexDirection: 'column',
-  maxHeight: '90vh',
-  p: 2
-};
-
-interface CustomModalProps extends Omit<ModalProps, 'title'> {
-  open: boolean;
-  title: React.ReactNode;
-  children?: React.ReactNode;
-  close: () => void;
-}
+import { CustomModalProps } from './types';
+import { modalDefaultStyles } from './componentsConfig';
 
 export default function CustomModal({
   children,
@@ -41,7 +21,7 @@ export default function CustomModal({
     >
       <Fade in={props.open}>
         <Box
-          sx={style}
+          sx={modalDefaultStyles}
           className={cx(MAIN_BG_COLOR, MAIN_TXT_COLOR, 'rounded')}
         >
           <div className='flex pb-3'>

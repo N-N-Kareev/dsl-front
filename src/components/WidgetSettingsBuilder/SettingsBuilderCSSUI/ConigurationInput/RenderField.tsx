@@ -1,26 +1,62 @@
 "use client";
 import React, { useState } from "react";
-import { TextField, Box, Stack } from "@mui/material";
-import { ComponentType } from "@/src/components/WidgetConfigurationComponents/config/componentTypes";
+import { TextField, Stack } from "@mui/material";
 import MuiCheckboxButton from "@/src/components/Dashboards/Sidebar/components/Settings/Sections/CssSection2";
-
-function safelyParseJSON(value: string, fallback: any) {
-  try {
-    return JSON.parse(value);
-  } catch {
-    return fallback;
-  }
-}
+import { ComponentType } from "@/src/components/ScriptWizard/config/componentTypes";
+import { useDispatch } from "react-redux";
+import { updateConfigurationValueWidgetTemplateConfigurationsAction } from "@/src/store/actions/WidgetTemplateConfigurations/updateConfigurationValueWidgetTemplateConfigurationsAction";
+import { store } from "@/src/store/store";
 
 export const RenderField: React.FC<{
   type: ComponentType;
   keyProp: string;
   value: any;
-  onChange: (key: string, value: any, elem?: any | null) => void;
   elem?: any | null;
-  inline?: boolean;
-}> = ({ keyProp, value, onChange, elem }) => {
-  const [localValue, setLocalValue] = useState(value);
+  widgetTemplateId: string;
+  widgetTemplateMappingId?: string;
+}> = ({ keyProp, value, elem, widgetTemplateId, widgetTemplateMappingId }) => {
+  if (!elem) return null;
+
+  const elemType = elem.type;
+
+  const [localValue, setLocalValue] = useState(() => {
+    switch (elemType) {
+      case "TEXT":
+      case "EMAIL":
+      case "PASSWORD":
+      case "LOGIN":
+      case "PHONE":
+      case "REDACTOR":
+      case "LINES":
+        return value?.value ?? "";
+
+      case "NUMBER":
+      case "COUNTER":
+      case "PROGRESS":
+      case "RANGE":
+        return value?.value ?? 0;
+
+      case "COLOR":
+        return value?.value ?? "#000000";
+
+      case "CHECKBOX":
+      case "TOGGLE":
+        return !!value?.value;
+
+      case "LINK":
+        return value ?? { name: "", value: "" };
+
+      case "BUTTON":
+        // Если values массив → показываем строку "1,2,3"
+        if (Array.isArray(value?.values)) return value.values.join(",");
+        // fallback
+        if (typeof value?.value === "string") return value.value;
+        return "";
+
+      default:
+        return value ?? "";
+    }
+  });
 
   const customInputStyle = {
     input: { color: "#FFFFFF" },
@@ -39,83 +75,132 @@ export const RenderField: React.FC<{
     },
   };
 
-  if (!elem) return null;
+  // ----------------------- SAVE FUNCTIONS -----------------------
 
-  const commit = (val: any) => {
+  const saveText = (val: string) => {
+    const transformed = { value: val ?? "" };
     setLocalValue(val);
-    onChange(keyProp, val, elem);
-  };
-
-  const elemType = elem.type;
-
-  console.log("elemType", elemType);
-
-  const commonSx = {
-    width: "100%",
-    input: { color: "white" },
-    backgroundColor: "rgba(50,50,50,1)",
-  };
-
-  // ЗАМЕНА SELECT на TextField
-  if (elemType === "SELECT" || elemType === "SELECT_MENU") {
-    return (
-      <TextField
-        fullWidth
-        size="small"
-        value={localValue ?? ""}
-        onChange={(e) => setLocalValue(e.target.value)}
-        onBlur={() => commit(localValue ?? "")}
-        sx={customInputStyle}
-      />
+    store.dispatch(
+      updateConfigurationValueWidgetTemplateConfigurationsAction(
+        widgetTemplateId,
+        keyProp,
+        transformed,
+        widgetTemplateMappingId,
+      ),
     );
-  }
+  };
 
-  // CHECKBOX / TOGGLE
+  const saveNumber = (val: number) => {
+    const transformed = { value: val ?? 0 };
+    setLocalValue(val);
+    store.dispatch(
+      updateConfigurationValueWidgetTemplateConfigurationsAction(
+        widgetTemplateId,
+        keyProp,
+        transformed,
+        widgetTemplateMappingId,
+      ),
+    );
+  };
+
+  const saveColor = (val: string) => {
+    const transformed = { value: val ?? "#000000" };
+    setLocalValue(val);
+    store.dispatch(
+      updateConfigurationValueWidgetTemplateConfigurationsAction(
+        widgetTemplateId,
+        keyProp,
+        transformed,
+        widgetTemplateMappingId,
+      ),
+    );
+  };
+
+  const saveCheckbox = (val: boolean) => {
+    const transformed = { value: !!val };
+    setLocalValue(val);
+    store.dispatch(
+      updateConfigurationValueWidgetTemplateConfigurationsAction(
+        widgetTemplateId,
+        keyProp,
+        transformed,
+        widgetTemplateMappingId,
+      ),
+    );
+  };
+
+  const saveButton = (val: string) => {
+    // Превращаем "1,2,3" → ["1","2","3"]
+    const arr = val.includes(",")
+      ? val
+          .split(",")
+          .map((v) => v.trim())
+          .filter((v) => v !== "")
+      : [val.trim()];
+
+    const transformed = { values: arr };
+
+    setLocalValue(val);
+
+    store.dispatch(
+      updateConfigurationValueWidgetTemplateConfigurationsAction(
+        widgetTemplateId,
+        keyProp,
+        transformed,
+        widgetTemplateMappingId,
+      ),
+    );
+  };
+
+  const saveLink = (val: { name: string; value: string }) => {
+    const transformed = { name: val.name ?? "", value: val.value ?? "" };
+    setLocalValue(val);
+    store.dispatch(
+      updateConfigurationValueWidgetTemplateConfigurationsAction(
+        widgetTemplateId,
+        keyProp,
+        transformed,
+        widgetTemplateMappingId,
+      ),
+    );
+  };
+
+  // ----------------------- RENDER -----------------------
+
   if (elemType === "CHECKBOX" || elemType === "TOGGLE") {
-    return (
-      <MuiCheckboxButton
-        checked={!!localValue}
-        onChange={(checked) => commit(checked)}
-      />
-    );
+    return <MuiCheckboxButton checked={!!localValue} onChange={saveCheckbox} />;
   }
 
-  // TEXT-like
   if (
-    elemType === "TEXT" ||
-    elemType === "PHONE" ||
-    elemType === "EMAIL" ||
-    elemType === "PASSWORD" ||
-    elemType === "REDACTOR" ||
-    elemType === "LOGIN" ||
-    elemType === "LABEL" ||
-    elemType === "LINES"
+    [
+      "TEXT",
+      "EMAIL",
+      "PASSWORD",
+      "LOGIN",
+      "PHONE",
+      "REDACTOR",
+      "LINES",
+    ].includes(elemType)
   ) {
     const multiline = elemType === "LINES" || elemType === "REDACTOR";
     return (
       <TextField
         fullWidth
         size="small"
-        value={localValue ?? ""}
         multiline={multiline}
         minRows={multiline ? 3 : 1}
+        value={localValue ?? ""}
         onChange={(e) => setLocalValue(e.target.value)}
-        onBlur={() => commit(localValue ?? "")}
+        onBlur={() => saveText(localValue ?? "")}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && !multiline) commit(localValue ?? "");
+          if (e.key === "Enter" && !multiline) saveText(localValue ?? "");
         }}
         sx={customInputStyle}
       />
     );
   }
 
-  // NUMBER / COUNTER / PROGRESS / RANGE
-  if (
-    elemType === "NUMBER" ||
-    elemType === "COUNTER" ||
-    elemType === "PROGRESS" ||
-    elemType === "RANGE"
-  ) {
+  if (["NUMBER", "COUNTER", "PROGRESS", "RANGE"].includes(elemType)) {
     const min = elem.metadata?.min ?? 0;
     const max = elem.metadata?.max ?? 100;
     const step = elem.metadata?.step ?? 1;
@@ -124,16 +209,15 @@ export const RenderField: React.FC<{
         type="number"
         fullWidth
         size="small"
-        value={localValue ?? value ?? min}
+        value={localValue ?? 0}
         onChange={(e) => setLocalValue(Number(e.target.value))}
-        onBlur={() => commit(Number(localValue ?? value ?? min))}
+        onBlur={() => saveNumber(Number(localValue ?? 0))}
         InputProps={{ inputProps: { min, max, step } }}
         sx={customInputStyle}
       />
     );
   }
 
-  // COLOR
   if (elemType === "COLOR") {
     return (
       <TextField
@@ -142,16 +226,28 @@ export const RenderField: React.FC<{
         size="small"
         value={localValue ?? "#000000"}
         onChange={(e) => setLocalValue(e.target.value)}
-        onBlur={() => commit(localValue ?? "#000000")}
+        onBlur={() => saveColor(localValue ?? "#000000")}
         InputLabelProps={{ shrink: true }}
         sx={customInputStyle}
       />
     );
   }
 
-  // LINK
+  if (elemType === "BUTTON") {
+    return (
+      <TextField
+        fullWidth
+        size="small"
+        value={localValue ?? ""}
+        onChange={(e) => setLocalValue(e.target.value)}
+        onBlur={() => saveButton(localValue ?? "")}
+        sx={customInputStyle}
+      />
+    );
+  }
+
   if (elemType === "LINK") {
-    const linkVal = localValue ?? value ?? { name: "", value: "" };
+    const linkVal = localValue ?? { name: "", value: "" };
     return (
       <Stack direction="row" gap="6px" marginLeft="15px">
         <TextField
@@ -159,7 +255,7 @@ export const RenderField: React.FC<{
           size="small"
           value={linkVal.name}
           onChange={(e) => setLocalValue({ ...linkVal, name: e.target.value })}
-          onBlur={() => commit(localValue ?? linkVal)}
+          onBlur={() => saveLink(localValue)}
           sx={customInputStyle}
         />
         <TextField
@@ -167,49 +263,8 @@ export const RenderField: React.FC<{
           size="small"
           value={linkVal.value}
           onChange={(e) => setLocalValue({ ...linkVal, value: e.target.value })}
-          onBlur={() => commit(localValue ?? linkVal)}
+          onBlur={() => saveLink(localValue)}
           sx={customInputStyle}
-        />
-      </Stack>
-    );
-  }
-
-  // FILE / CIRCLE_IMAGE / ICON / VIEW_DOC
-  if (
-    elemType === "FILE" ||
-    elemType === "CIRCLE_IMAGE" ||
-    elemType === "ICON" ||
-    elemType === "VIEW_DOC"
-  ) {
-    return (
-      <Stack direction="column" gap="6px" width="100%">
-        <label
-          htmlFor={`file-input-${keyProp}`}
-          style={{
-            display: "inline-block",
-            padding: "8px 12px",
-            borderRadius: "6px",
-            backgroundColor: "rgba(65,112,255,1)",
-            color: "#fff",
-            fontSize: "14px",
-            fontWeight: 500,
-            cursor: "pointer",
-            textAlign: "center",
-            width: "100%",
-          }}
-        >
-          {localValue?.name || "Выбрать файл"}
-        </label>
-
-        <input
-          id={`file-input-${keyProp}`}
-          type="file"
-          style={{ display: "none" }}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-            const target = e.target as HTMLInputElement;
-            const file = target.files?.[0] ?? null;
-            commit(file);
-          }}
         />
       </Stack>
     );

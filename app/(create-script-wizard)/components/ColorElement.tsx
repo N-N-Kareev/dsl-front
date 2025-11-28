@@ -1,12 +1,10 @@
 'use client';
 
+import { Input } from '@mui/material';
+import { Box } from '@mui/system';
 import React from 'react';
 
-interface ColorElementProps {
-  mini?: boolean;
-  value: string;
-  onChange: (value: string) => void;
-}
+import { ColorElementProps } from './types';
 
 const ColorElement: React.FC<ColorElementProps> = ({
   value,
@@ -14,7 +12,7 @@ const ColorElement: React.FC<ColorElementProps> = ({
   mini = false
 }) => {
   return (
-    <div
+    <Box
       className='color-picker'
       style={{
         position: 'relative',
@@ -24,7 +22,7 @@ const ColorElement: React.FC<ColorElementProps> = ({
         padding: 0
       }}
     >
-      <input
+      <Input
         type='color'
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -37,7 +35,7 @@ const ColorElement: React.FC<ColorElementProps> = ({
           zIndex: 2
         }}
       />
-      <div
+      <Box
         style={{
           width: '100%',
           height: '100%',
@@ -74,8 +72,8 @@ const ColorElement: React.FC<ColorElementProps> = ({
             strokeLinejoin='round'
           />
         </svg>
-      </div>
-    </div>
+      </Box>
+    </Box>
   );
 };
 

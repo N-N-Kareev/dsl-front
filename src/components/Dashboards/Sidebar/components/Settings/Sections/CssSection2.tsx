@@ -213,7 +213,15 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
       case "SELECT":
       case "SELECT_MENU":
       case "BUTTON":
-        value = { values: Array.isArray(value) ? value : [] };
+        const arr = value.includes(",")
+          ? value
+              .split(",")
+              .map((v: any) => v.trim())
+              .filter((v: any) => v !== "")
+          : [value.trim()];
+        console.log("arr", arr);
+
+        value = { values: arr };
         break;
 
       case "LINK":
@@ -510,6 +518,24 @@ export const CssSection2 = ({ widgetDraftId }: { widgetDraftId: string }) => {
             <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
               {el.name}
             </TypographyMontserrat500>
+          </Stack>
+        );
+
+      case "BUTTON":
+        return (
+          <Stack key={key} direction="column" gap="6px">
+            <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
+              {el.name}
+            </TypographyMontserrat500>
+            <TextField
+              fullWidth
+              size="small"
+              value={v ?? ""}
+              onChange={(e) => updateValue(key, e.target.value)}
+              onBlur={() => triggerSave(key, el.type)}
+              onKeyDown={(e) => e.key === "Enter" && triggerSave(key, el.type)}
+              sx={customInputStyle}
+            />
           </Stack>
         );
 

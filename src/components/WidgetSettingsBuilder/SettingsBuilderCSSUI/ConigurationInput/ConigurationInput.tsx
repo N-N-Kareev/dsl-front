@@ -24,28 +24,6 @@ const ConigurationInput = ({
   widgetTemplateId: string;
   widgetTemplateMappingId?: string;
 }) => {
-  const handleBlur = (key: string, value: any, el: any | null) => {
-    if (!el) return;
-    if (widgetTemplateMappingId) {
-      store.dispatch(
-        updateConfigurationValueWidgetTemplateConfigurationsAction(
-          widgetTemplateId,
-          el.id,
-          { ...el.value, [key]: value },
-          widgetTemplateMappingId,
-        ),
-      );
-    } else {
-      store.dispatch(
-        updateConfigurationValueWidgetTemplateConfigurationsAction(
-          widgetTemplateId,
-          el.id,
-          { ...el.value, [key]: value },
-        ),
-      );
-    }
-  };
-
   if (!el) return null;
 
   return (
@@ -75,7 +53,7 @@ const ConigurationInput = ({
       <Box
         sx={{
           backgroundColor: "rgba(255, 255, 255, 0.15)",
-          padding: "6px 43px 6px 18px",
+          padding: "10px 43px 10px 18px",
           borderRadius: "4px",
           flexShrink: 0,
         }}
@@ -86,16 +64,14 @@ const ConigurationInput = ({
           {name}
         </TypographyMontserrat500>
       </Box>
-
-      {/* Рендерим один RenderField на el */}
       <RenderField
         key={el.id}
         type={el.type}
         keyProp={el.id}
         value={value}
-        onChange={handleBlur}
         elem={el}
-        inline={true}
+        widgetTemplateId={widgetTemplateId}
+        widgetTemplateMappingId={widgetTemplateMappingId}
       />
     </Stack>
   );

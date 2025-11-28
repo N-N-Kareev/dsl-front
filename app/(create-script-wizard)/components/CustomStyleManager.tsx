@@ -3,28 +3,10 @@ import { StylesResultProps } from '@grapesjs/react';
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
-import { MAIN_BG_COLOR } from './common';
-import StylePropertyField from './StylePropertyField';
 import { Box } from '@mui/material';
 
-const accordionIcon = (
-  <svg
-    width='12'
-    height='7'
-    viewBox='0 0 12 7'
-    fill='none'
-    xmlns='http://www.w3.org/2000/svg'
-    style={{ transition: 'transform 0.3s ease' }}
-  >
-    <path
-      d='M1 1L6 6L11 1'
-      stroke='#4170FF'
-      strokeWidth='2'
-      strokeLinecap='round'
-      strokeLinejoin='round'
-    />
-  </svg>
-);
+import StylePropertyField from './StylePropertyField';
+import { AccordionIcon } from './icons/AccordionIcon';
 
 export default function CustomStyleManager({
   sectors
@@ -32,15 +14,12 @@ export default function CustomStyleManager({
   return (
     <Box
       className='gjs-custom-style-manager text-left'
-      style={{
+      sx={{
         height: 'auto',
         overflowY: 'auto',
         display: 'flex',
         flexDirection: 'column',
-        scrollbarWidth: 'none',
-        background: 'rgba(16, 22, 28, 0.5)'
-      }}
-      sx={{
+        background: 'rgba(16, 22, 28, 0.5)',
         scrollbarWidth: 'none',
         '&::-webkit-scrollbar': {
           display: 'none'
@@ -66,7 +45,7 @@ export default function CustomStyleManager({
           }}
         >
           <AccordionSummary
-            expandIcon={accordionIcon}
+            expandIcon={AccordionIcon}
             sx={{
               backgroundColor: 'rgba(16, 22, 28, 0.5)',
               '&.MuiAccordionSummary-root': {

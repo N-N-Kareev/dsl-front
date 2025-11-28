@@ -1,4 +1,4 @@
-import { OptionType } from '../../components/UI/Select/Select';
+import { OptionType } from '../../components/types';
 
 export interface IDeviceFormat {
   name: string;
@@ -26,7 +26,7 @@ export const deviceFormats = [
 
 export const getFormatOptions = () => {
   const formatOptions: OptionType[] = [];
-  deviceFormats.forEach(format => {
+  deviceFormats.forEach((format) => {
     formatOptions.push({
       value: format.name,
       label: format.name
@@ -37,9 +37,9 @@ export const getFormatOptions = () => {
 
 export const getDeviceFormatByName = (name: string) => {
   return deviceFormats.find((device) => device.name === name);
-}
+};
 
-export const getOptionByName = (options:OptionType[], name: string) => {
-  const option = options.find(opt => opt.label === name);
+export const getOptionByName = (options: OptionType[], name: string) => {
+  const option = options.find((opt) => opt.label === name);
   return option ? option : { value: 'Unknown', label: 'Unknown' };
-}
+};
