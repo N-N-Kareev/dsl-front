@@ -1,10 +1,12 @@
 import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
-import { Box } from "@mui/system";
+import { Box, Stack } from "@mui/system";
 import React from "react";
 import ConigurationInput from "../ConigurationInput/ConigurationInput";
 
 const Configuration = ({
   inputs,
+  widgetTemplateId,
+  widgetTemplateMappingId,
 }: {
   inputs: {
     name: string;
@@ -12,7 +14,11 @@ const Configuration = ({
     method: (e: React.ChangeEvent<HTMLInputElement>) => void;
     value: string | number | boolean;
   }[];
+  widgetTemplateId: string;
+  widgetTemplateMappingId?: string;
 }) => {
+  console.log("inputs", inputs);
+
   return (
     <Box
       sx={{
@@ -27,16 +33,13 @@ const Configuration = ({
       <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
         Configuration
       </TypographyMontserrat500>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "start",
-          alignItems: "start",
-          rowGap: "14px",
-          columnGap: "14px",
-          flexWrap: "wrap",
-          width: "100%",
-        }}
+      <Stack
+        direction="row"
+        justifyContent="start"
+        alignItems="start"
+        gap="14px"
+        flexWrap="wrap"
+        width="100%"
       >
         {inputs.map((input, index) => (
           <ConigurationInput
@@ -45,10 +48,13 @@ const Configuration = ({
             color={input.color}
             value={input.value}
             method={input.method}
+            el={input}
             index={index}
+            widgetTemplateId={widgetTemplateId}
+            widgetTemplateMappingId={widgetTemplateMappingId}
           />
         ))}
-      </Box>
+      </Stack>
     </Box>
   );
 };

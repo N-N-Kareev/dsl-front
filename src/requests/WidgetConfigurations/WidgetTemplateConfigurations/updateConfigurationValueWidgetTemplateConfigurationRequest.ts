@@ -6,7 +6,7 @@ export const updateConfigurationValueWidgetTemplateConfigurationRequest =
   async (
     widgetTemplateId: string,
     elementId: string,
-    value: string,
+    value: any,
     widgetTemplateMappingId?: string,
   ) => {
     const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -25,9 +25,7 @@ export const updateConfigurationValueWidgetTemplateConfigurationRequest =
           {
             method: "PUT",
             headers,
-            body: JSON.stringify({
-              value,
-            }),
+            body: JSON.stringify({ ...value }),
           },
         );
         const data = await response.json();

@@ -59,6 +59,7 @@ const ScriptLogs = () => {
       }
     }
   }, [scripts.content, scriptId]);
+
   useEffect(() => {
     const department = searchParams.get('departmentId');
     const scriptId = searchParams.get('scriptId');

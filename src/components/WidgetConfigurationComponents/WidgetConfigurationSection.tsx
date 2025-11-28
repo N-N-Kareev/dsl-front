@@ -9,10 +9,10 @@ import CloseIcon from "@mui/icons-material/Close";
 import "grapesjs/dist/css/grapes.min.css";
 
 import { WidgetTabEditor } from "./WidgetTabEditor";
-import { Section } from "@/src/store/counter/widgetConfigurationsSlice";
+import { SectionDraft } from "@/src/store/counter/widgetDraftConfigurationsSlice";
 
 interface Props {
-  section: Section;
+  section: SectionDraft;
   ui: SectionUIState;
   updateUI: (id: string, updates: Partial<SectionUIState>) => void;
   renameSection: (sectionId: string, newName: string) => void;

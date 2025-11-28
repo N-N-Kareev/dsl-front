@@ -26,6 +26,8 @@ export const EditWidgetData: React.FC<any> = () => {
     }
   };
 
+  console.log("currentStorage", currentStorage);
+
   const handleBack = () => {
     dispatch(dashboardActions.setView("DASHBOARD"));
     dispatch(dashboardActions.setCurrentStorage(null));

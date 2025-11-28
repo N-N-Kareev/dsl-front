@@ -12,9 +12,10 @@ import { selectElement } from "@/src/store/slices/selectedElementSlice";
 import { updateElementOnTabWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/updateElementOnTabWidgetTemplateDraftConfigurationsAction";
 import { putElementOnTabWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/putElementOnTabWidgetTemplateDraftConfigurationsAction";
 import { deleteElementWidgetTemplateDraftConfigurationsAction } from "@/src/store/actions/WidgetTemplateDraftConfigurations/deleteElementWidgetTemplateDraftConfigurationsAction";
-import { buildDefaultElementDraft } from "./config/elementDefaults";
-import { typeMap } from "./config/componentTypes";
 import { Element } from "@/src/store/counter/widgetConfigurationsSlice";
+import { typeMap } from "../ScriptWizard/config/componentTypes";
+import { buildDefaultElementDraft } from "../ScriptWizard/config/elementDefaults";
+import { ElementDraft } from "@/src/store/counter/widgetDraftConfigurationsSlice";
 
 interface TabEditorProps {
   sectionId: string;
@@ -30,7 +31,7 @@ export const WidgetTabEditor: React.FC<TabEditorProps> = ({
   widgetTemplateDraftId,
 }) => {
   const editorRef = React.useRef<Editor | null>(null);
-  const elementsRef = React.useRef<Element[]>([]);
+  const elementsRef = React.useRef<ElementDraft[]>([]);
   const syncingRef = React.useRef(false);
   const overlayRef = React.useRef<HTMLElement | null>(null);
 
@@ -38,7 +39,7 @@ export const WidgetTabEditor: React.FC<TabEditorProps> = ({
     (state: State) => state.widgetTemplateDraftConfigurations,
   );
 
-  const elements: Element[] | [] =
+  const elements: ElementDraft[] | [] =
     widgetTemplateDraftConfigurations?.sections
       ?.find((section) => section.draftId === sectionId)
       ?.tabs.find((tab) => tab.draftId === tabId)?.elements || [];
@@ -52,7 +53,7 @@ export const WidgetTabEditor: React.FC<TabEditorProps> = ({
 
   const [{ isOver }, drop] = useDrop({
     accept: "ELEMENT",
-    drop: (item: Element | AnyGrapeComponent, monitor) => {
+    drop: (item: ElementDraft | AnyGrapeComponent, monitor) => {
       const offset = monitor.getClientOffset();
       if (!offset) return;
 

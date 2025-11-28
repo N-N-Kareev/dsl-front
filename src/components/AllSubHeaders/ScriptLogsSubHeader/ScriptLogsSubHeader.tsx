@@ -20,6 +20,7 @@ import {
 import { Box, Stack } from "@mui/material";
 import { useState } from "react";
 import { EditableSelect } from "../../UI/EditableSelect/EditableSelect";
+import { createScriptInstanceAction } from "@/src/store/actions/Script/createScriptInstanceAction";
 
 const ActionButton = ({
   scriptData,
@@ -28,6 +29,9 @@ const ActionButton = ({
   scriptData: ScriptOne;
   selectedItem: { value: string; label: string } | undefined;
 }) => {
+  if (!selectedItem) {
+    return null;
+  }
   return (
     <>
       {scriptData.containerStatus === "STOPPING" ||
@@ -67,7 +71,9 @@ const ActionButton = ({
           <GreenButton
             disableTouchRipple={true}
             onClick={() => {
-              store.dispatch(pauseScriptOne(scriptData.id));
+              store.dispatch(
+                pauseScriptOne(scriptData.id, selectedItem?.value || null),
+              );
             }}
           >
             <PauseIcon />
@@ -75,7 +81,9 @@ const ActionButton = ({
           <GreenButton
             disableTouchRipple={true}
             onClick={() => {
-              store.dispatch(stopScriptOne(scriptData.id));
+              store.dispatch(
+                stopScriptOne(scriptData.id, selectedItem?.value || null),
+              );
             }}
           >
             <StopIcon />
@@ -110,8 +118,9 @@ const ActionButton = ({
           <GreenButton
             disableTouchRipple={true}
             onClick={() => {
-              // store.dispatch(stopScriptOne(scriptData.id, selectedItem?.value));
-              store.dispatch(stopScriptOne(scriptData.id));
+              store.dispatch(
+                stopScriptOne(scriptData.id, selectedItem?.value || null),
+              );
             }}
           >
             <StopIcon />
@@ -159,6 +168,22 @@ const ScriptLogsSubHeader = ({
     if (!option) return;
     setSelectedInstance(option.value);
     setSelectedItem(option);
+  };
+
+  const handleInstanceDelete = (option: { value: string; label: string }) => {
+    if (!option) return;
+  };
+
+  const handleInstanceAdd = () => {
+    if (!scriptId) return;
+    const body = {
+      executionType: "ONCE",
+      schedulerEnabled: true,
+      fixedMinutes: 5,
+      cron: "* * * * *",
+    };
+
+    store.dispatch(createScriptInstanceAction(scriptId, body));
   };
 
   const created = `${formatedDate(scriptData.createdTimestamp)} ${formatedTime(
@@ -316,6 +341,8 @@ const ScriptLogsSubHeader = ({
               <EditableSelect
                 options={instanceOptions}
                 onChange={(option) => handleInstanceChange(option)}
+                onAddInstance={handleInstanceAdd}
+                onRemove={() => {}}
                 activeOption={selectedItem}
                 placeholder="Instance_name"
                 color="secondary"

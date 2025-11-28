@@ -1,8 +1,8 @@
 import { PayloadAction, ThunkAction } from "@reduxjs/toolkit";
 import { RooteState } from "../../store";
-import { WidgetConfiguration } from "../../counter/widgetConfigurationsSlice";
 import { updateElementOnTabWidgetTemplateDraftConfigurations } from "../../counter/widgetTemplateDraftConfigurationSlice";
 import { updateElementOnTabWidgetTemplateDraftConfigurationsRequest } from "@/src/requests/WidgetConfigurations/WidgetTemplateDraftConfigurations/updateElementOnTabWidgetTemplateDraftConfigurationsRequest";
+import { WidgetConfigurationDraft } from "../../counter/widgetDraftConfigurationsSlice";
 
 export const updateElementOnTabWidgetTemplateDraftConfigurationsAction =
   (
@@ -19,7 +19,7 @@ export const updateElementOnTabWidgetTemplateDraftConfigurationsAction =
     void,
     RooteState,
     unknown,
-    PayloadAction<WidgetConfiguration>
+    PayloadAction<WidgetConfigurationDraft>
   > =>
   async (dispatch): Promise<void | unknown> => {
     try {

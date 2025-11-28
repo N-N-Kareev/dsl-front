@@ -20,7 +20,16 @@ export const scriptInstancesSlice = createSlice({
     getScriptInstances: (_state, action: PayloadAction<ScriptInstances>) => {
       return action.payload;
     },
+    addInstance: (state, action: PayloadAction<Instance>) => {
+      state.content.push(action.payload);
+    },
+    removeInstance: (state, action: PayloadAction<string>) => {
+      state.content = state.content.filter(
+        (instance) => instance.id !== action.payload,
+      );
+    },
   },
 });
 
-export const { getScriptInstances } = scriptInstancesSlice.actions;
+export const { getScriptInstances, addInstance, removeInstance } =
+  scriptInstancesSlice.actions;

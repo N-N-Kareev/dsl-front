@@ -1,6 +1,7 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 import { initialState } from "../initialState";
 import { WidgetConfiguration } from "./widgetConfigurationsSlice";
+import { WidgetConfigurationDraft } from "./widgetDraftConfigurationsSlice";
 
 export const widgetTemplateDraftConfigurationsSlice = createSlice({
   name: "widgetTemplateDraftConfigurations",
@@ -8,71 +9,71 @@ export const widgetTemplateDraftConfigurationsSlice = createSlice({
   reducers: {
     createSectionWidgetTemplateDraftConfigurations: (
       state,
-      action: PayloadAction<WidgetConfiguration>,
-    ): WidgetConfiguration => {
+      action: PayloadAction<WidgetConfigurationDraft>,
+    ): WidgetConfigurationDraft => {
       const { payload } = action;
       return (state = payload);
     },
     createTabWidgetTemplateDraftConfigurations: (
       state,
-      action: PayloadAction<WidgetConfiguration>,
-    ): WidgetConfiguration => {
+      action: PayloadAction<WidgetConfigurationDraft>,
+    ): WidgetConfigurationDraft => {
       const { payload } = action;
       return (state = payload);
     },
     deleteElementWidgetTemplateDraftConfigurations: (
       state,
-      action: PayloadAction<WidgetConfiguration>,
-    ): WidgetConfiguration => {
+      action: PayloadAction<WidgetConfigurationDraft>,
+    ): WidgetConfigurationDraft => {
       const { payload } = action;
       return (state = payload);
     },
     deleteSectionWidgetTemplateDraftConfigurations: (
       state,
-      action: PayloadAction<WidgetConfiguration>,
-    ): WidgetConfiguration => {
+      action: PayloadAction<WidgetConfigurationDraft>,
+    ): WidgetConfigurationDraft => {
       const { payload } = action;
       return (state = payload);
     },
     deleteTabWidgetTemplateDraftConfigurations: (
       state,
-      action: PayloadAction<WidgetConfiguration>,
-    ): WidgetConfiguration => {
+      action: PayloadAction<WidgetConfigurationDraft>,
+    ): WidgetConfigurationDraft => {
       const { payload } = action;
       return (state = payload);
     },
     getWidgetTemplateDraftConfigurations: (
       state,
-      action: PayloadAction<WidgetConfiguration>,
-    ): WidgetConfiguration => {
+      action: PayloadAction<WidgetConfigurationDraft>,
+    ): WidgetConfigurationDraft => {
       const { payload } = action;
       return (state = payload);
     },
     putElementOnTabWidgetTemplateDraftConfigurations: (
       state,
-      action: PayloadAction<WidgetConfiguration>,
-    ): WidgetConfiguration => {
+      action: PayloadAction<WidgetConfigurationDraft>,
+    ): WidgetConfigurationDraft => {
       const { payload } = action;
       return (state = payload);
     },
     updateElementOnTabWidgetTemplateDraftConfigurations: (
       state,
-      action: PayloadAction<WidgetConfiguration>,
-    ): WidgetConfiguration => {
+      action: PayloadAction<WidgetConfigurationDraft>,
+    ): WidgetConfigurationDraft => {
       const { payload } = action;
       return (state = payload);
     },
     updateSectionWidgetTemplateDraftConfigurations: (
       state,
-      action: PayloadAction<WidgetConfiguration>,
-    ): WidgetConfiguration => {
+      action: PayloadAction<WidgetConfigurationDraft>,
+    ): WidgetConfigurationDraft => {
       const { payload } = action;
       return (state = payload);
     },
     updateTabWidgetTemplateDraftConfigurations: (
       state,
-      action: PayloadAction<WidgetConfiguration>,
-    ): WidgetConfiguration => {
+      action: PayloadAction<WidgetConfigurationDraft>,
+    ): WidgetConfigurationDraft => {
       const { payload } = action;
       return (state = payload);
     },

@@ -39,7 +39,6 @@ export const getScriptsRequest = async (
         if (setLoading) {
           setLoading(false);
         }
-
         return data;
       }
     } catch (e) {

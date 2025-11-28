@@ -30,6 +30,7 @@ import { ScriptInstanceDraft } from "./counter/scriptInstanceDraftSlice";
 import { ScriptInstanceBlock } from "./counter/scriptInstanceBlockSlice";
 import { WidgetConfiguration } from "./counter/widgetConfigurationsSlice";
 import { ScriptInstanceBlockDraft } from "./counter/scriptInstanceBlockDraftSlice";
+import { WidgetConfigurationDraft } from "./counter/widgetDraftConfigurationsSlice";
 
 export interface State {
   company: Company;
@@ -71,7 +72,7 @@ export interface State {
   widgetConfigurations: WidgetConfiguration;
   widgetDraftConfigurations: WidgetConfiguration;
   widgetTemplateConfigurations: WidgetConfiguration;
-  widgetTemplateDraftConfigurations: WidgetConfiguration;
+  widgetTemplateDraftConfigurations: WidgetConfigurationDraft;
 }
 
 export const initialState: State = {
@@ -114,5 +115,5 @@ export const initialState: State = {
   widgetConfigurations: {} as WidgetConfiguration,
   widgetDraftConfigurations: {} as WidgetConfiguration,
   widgetTemplateConfigurations: {} as WidgetConfiguration,
-  widgetTemplateDraftConfigurations: {} as WidgetConfiguration,
+  widgetTemplateDraftConfigurations: {} as WidgetConfigurationDraft,
 };

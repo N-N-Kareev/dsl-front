@@ -31,9 +31,14 @@ export interface ScriptsData {
   content: ScriptInterface[];
 }
 
+const initialScriptsState: ScriptsData = {
+  totalElements: 0,
+  content: [],
+};
+
 export const scriptsSlice = createSlice({
   name: "scripts",
-  initialState: initialState.scripts,
+  initialState: initialScriptsState,
   reducers: {
     scriptsGet: (state, action: PayloadAction<ScriptsData>) => {
       const { payload } = action;
@@ -80,10 +85,12 @@ export const scriptsSlice = createSlice({
       action: PayloadAction<{ scriptId: string; instance: Instance }>,
     ) => {
       const { scriptId, instance } = action.payload;
-      const script = state.content.find((script) => script.id === scriptId);
-      if (script) {
-        script.instances.push(instance);
-      }
+
+      const script = state.content.find((s) => s.id === scriptId);
+      if (!script) return;
+
+      script.instances = script.instances ?? [];
+      script.instances.push(instance);
     },
     updateInstanceInScript: (
       state,
