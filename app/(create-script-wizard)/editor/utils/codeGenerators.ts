@@ -460,7 +460,86 @@ export function normalizeHTMLWithCharts(
   const hasPasswordComponent = /password-input-container/.test(bodyContent);
   const hasTextInputComponent = /text-input-container/.test(bodyContent);
   const hasTabsComponents = /tabs-wrapper/.test(bodyContent);
+  const hasNumberComponent = /mui-number-input-wrapper/.test(bodyContent);
   // --- СКРИПТЫ ДЛЯ UI (Tabs, Password, Input) ---
+
+  const numberScript = hasNumberComponent
+    ? `<script>
+  (function() {
+    function initNumberInputs() {
+      const wrappers = document.querySelectorAll('.mui-number-input-wrapper');
+      if (!wrappers.length) return;
+
+      wrappers.forEach(wrapper => {
+        const inputEl = wrapper.querySelector('.mui-number-input');
+        const upArrow = wrapper.querySelector('.mui-number-arrow-up');
+        const downArrow = wrapper.querySelector('.mui-number-arrow-down');
+
+        // Проверка инициализации
+        if (!inputEl || (!upArrow && !downArrow) || wrapper._numberInit) return;
+        wrapper._numberInit = true;
+
+        const changeValue = (delta) => {
+          if (inputEl.disabled) return;
+
+          // 1. Считываем текущее значение
+          let currentVal = parseFloat(inputEl.value);
+          if (isNaN(currentVal)) currentVal = 0;
+
+          // 2. Считываем шаг (step)
+          const stepAttr = inputEl.getAttribute('step');
+          const step = (stepAttr && stepAttr !== '') ? parseFloat(stepAttr) : 1;
+
+          // 3. Считываем min/max с проверкой на пустую строку
+          const minAttr = inputEl.getAttribute('min');
+          const maxAttr = inputEl.getAttribute('max');
+
+          // Если атрибут пустой или отсутствует, используем бесконечность
+          const min = (minAttr !== null && minAttr !== '') ? parseFloat(minAttr) : -Infinity;
+          const max = (maxAttr !== null && maxAttr !== '') ? parseFloat(maxAttr) : Infinity;
+
+          // 4. Вычисляем новое значение
+          let newVal = currentVal + (delta * step);
+
+          // 5. Ограничиваем
+          if (newVal > max) newVal = max;
+          if (newVal < min) newVal = min;
+
+          // 6. Исправляем ошибки плавающей точки (0.1 + 0.2)
+          newVal = Math.round(newVal * 10000) / 10000;
+
+          // 7. Применяем и вызываем события
+          inputEl.value = newVal;
+          inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+          inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+
+        // Обработчик клика с остановкой всплытия (важно для редактора)
+        const handleArrowClick = (e, delta) => {
+          e.preventDefault();
+          e.stopPropagation(); // Останавливает выделение компонента в редакторе
+          changeValue(delta);
+        };
+
+        if (upArrow) {
+          upArrow.addEventListener('click', (e) => handleArrowClick(e, 1));
+        }
+
+        if (downArrow) {
+          downArrow.addEventListener('click', (e) => handleArrowClick(e, -1));
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initNumberInputs);
+    } else {
+      initNumberInputs();
+    }
+  })();
+</script>
+`
+    : '';
 
   const tabsScript = hasTabsComponents
     ? `<script>
@@ -892,6 +971,7 @@ ${chartScript}
 ${tabsScript}
 ${passwordScript}
 ${textInputScript}
+${numberScript}
 </html>`;
 }
 

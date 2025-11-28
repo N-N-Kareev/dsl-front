@@ -104,7 +104,7 @@ const CodeMirrorComponent = ({
           }
         />
       )}
-      {language === "Visualization" && (
+      {/* {language === "Visualization" && (
         <Stack
           flexDirection={"row"}
           sx={{
@@ -118,6 +118,25 @@ const CodeMirrorComponent = ({
             width={"100%"}
             src={visualistation}
             onLoad={() => console.log("wait")}
+            style={{ border: "none" }}
+          ></iframe>
+        </Stack>
+      )} */}
+      {language === "Visualization" && (
+        <Stack
+          flexDirection={"row"}
+          sx={{
+            width: "100%",
+            height: "100%",
+            overflow: "hidden",
+          }}
+        >
+          <iframe
+            height={"100%"}
+            width={"100%"}
+            src={visualistation}
+            sandbox="allow-scripts allow-same-origin allow-modals allow-forms allow-popups"
+            onLoad={() => console.log("Iframe loaded")}
             style={{ border: "none" }}
           ></iframe>
         </Stack>

@@ -5694,11 +5694,410 @@ if (typeof model !== 'undefined') {
     attributes: { class: 'custom-select', 'data-component-id': 'custom-select' }
   },
 
+  //   {
+  //     id: 'number-input',
+  //     type: 'Number',
+  //     label: 'Number',
+  //     category: 'Main',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: {
+  //         class: 'mui-number-input-wrapper'
+  //       },
+  //       components: [
+  //         {
+  //           tagName: 'input',
+  //           attributes: {
+  //             type: 'number',
+  //             placeholder: 'Enter number',
+  //             class: 'mui-number-input',
+  //             'data-component-id': 'number-input'
+  //           },
+  //           draggable: false,
+  //           droppable: false,
+  //           editable: true,
+  //           selectable: true
+  //         },
+  //         {
+  //           tagName: 'button',
+  //           attributes: {
+  //             class: 'mui-number-arrow mui-number-arrow-up',
+  //             type: 'button'
+  //           },
+  //           draggable: false,
+  //           content: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.5 7L6 4.5L3.5 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  //         },
+  //         {
+  //           tagName: 'button',
+  //           attributes: {
+  //             class: 'mui-number-arrow mui-number-arrow-down',
+  //             type: 'button'
+  //           },
+  //           draggable: false,
+  //           content: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 5L6 7.5L8.5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  //         }
+  //       ]
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  // <path d="M8 9L12 5L16 9M16 15L12 19L8 15" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  // </svg>`,
+  //     traits: [
+  //       {
+  //         id: 'value',
+  //         name: 'value',
+  //         type: 'number',
+  //         label: 'Value',
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'min',
+  //         name: 'min',
+  //         type: 'number',
+  //         label: 'Min Value',
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'max',
+  //         name: 'max',
+  //         type: 'number',
+  //         label: 'Max Value',
+  //         changeProp: true
+  //       },
+  //       {
+  //         id: 'step',
+  //         name: 'step',
+  //         type: 'number',
+  //         label: 'Step',
+  //         changeProp: true,
+  //         value: 1
+  //       },
+  //       {
+  //         id: 'placeholder',
+  //         name: 'placeholder',
+  //         type: 'text',
+  //         label: 'Text Mask',
+  //         changeProp: true,
+  //         value: 'Enter number'
+  //       }
+  //     ],
+  //     styles: `
+  // .mui-number-input-wrapper {
+  //   position: relative;
+  //   display: inline-block;
+  //   width: var(--width, 140px);
+  //   height: var(--height, 34px);
+  // }
+
+  // .mui-number-input {
+  //   display: block;
+  //   padding: 8px 32px 8px 12px;
+  //   border: none;
+  //   border-radius: 4px; /* Всегда применяем border-radius */
+  //   background-color: var(--background-color, rgba(255, 255, 255, 0.1));
+  //   color: var(--color, #000000);
+  //   font-size: var(--font-size, 16px);
+  //   font-family: 'Roboto', sans-serif;
+  //   width: 100%;
+  //   height: 100%;
+  //   min-width: var(--min-width, 0px);
+  //   min-height: var(--min-height, 0px);
+  //   max-width: var(--max-width, none);
+  //   max-height: var(--max-height, none);
+  //   box-sizing: border-box;
+  //   outline: none;
+  //   transition: border-color 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
+  //   appearance: none;
+  // }
+
+  // /* Граница появляется, если задан --border-color */
+  // .mui-number-input[style*="--border-color"] {
+  //   border: 1px solid var(--border-color);
+  //   border-radius: 4px; /* Уточняем для случая с границей */
+  // }
+
+  // .mui-number-input::-webkit-inner-spin-button,
+  // .mui-number-input::-webkit-outer-spin-button {
+  //   -webkit-appearance: none;
+  //   margin: 0;
+  // }
+  // .mui-number-input[type='number'] {
+  //   -moz-appearance: textfield;
+  // }
+
+  // .mui-number-arrow {
+  //   position: absolute;
+  //   right: 4px;
+  //   width: 20px;
+  //   height: 14px;
+  //   background: transparent;
+  //   border: none;
+  //   border-radius: 2px;
+  //   display: flex;
+  //   align-items: center;
+  //   justify-content: center;
+  //   cursor: pointer;
+  //   padding: 0;
+  // }
+
+  // .mui-number-arrow-up {
+  //   top: 3px;
+  // }
+
+  // .mui-number-arrow-down {
+  //   bottom: 3px;
+  // }
+
+  // .mui-number-arrow:hover {
+  //   background: transparent;
+  // }
+
+  // .mui-number-input:focus {
+  //   border: 1px solid transparent;
+  //   border-radius: 4px; /* Уточняем для фокуса */
+  //   box-shadow: 0px 0px 0px 3px rgba(61, 58, 184, 0.2);
+  // }
+
+  // .mui-number-input:disabled {
+  //   background-color: rgba(245, 245, 245, 0.5);
+  //   border: none;
+  //   border-radius: 4px; /* Уточняем для disabled */
+  //   cursor: not-allowed;
+  // }
+  // .mui-number-input:disabled + .mui-number-arrow,
+  // .mui-number-arrow:disabled {
+  //   opacity: 0.5;
+  //   cursor: not-allowed;
+  // }
+
+  // @media (max-width: 600px) {
+  //   .mui-number-input {
+  //     padding: 6px 28px 6px 10px;
+  //     font-size: 14px;
+  //     border-radius: 4px; /* Уточняем для мобильных */
+  //   }
+  // }
+  //   `,
+  //     styleConfig: {
+  //       sectors: [
+  //         {
+  //           id: 'style',
+  //           name: 'Style',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'border-color',
+  //               name: 'Border Color',
+  //               property: 'border-color',
+  //               type: 'color',
+  //               default: '' // Пустое значение, чтобы граница не отображалась
+  //             },
+  //             {
+  //               id: 'background-color',
+  //               name: 'Background Color',
+  //               property: 'background-color',
+  //               type: 'color',
+  //               default: 'rgba(255, 255, 255, 0.1)'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'dimension',
+  //           name: 'Dimension',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'number',
+  //               default: 140,
+  //               units: ['px', '%']
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'number',
+  //               default: 34,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min Width',
+  //               property: 'min-width',
+  //               type: 'number',
+  //               default: 0,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min Height',
+  //               property: 'min-height',
+  //               type: 'number',
+  //               default: 0,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max Width',
+  //               property: 'max-width',
+  //               type: 'number',
+  //               default: 0,
+  //               units: ['px', '%']
+  //             },
+  //             {
+  //               id: 'max-height',
+  //               name: 'Max Height',
+  //               property: 'max-height',
+  //               type: 'number',
+  //               default: 0,
+  //               units: ['px']
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'number-text',
+  //           name: 'Number Text',
+  //           open: false,
+  //           properties: [
+  //             {
+  //               id: 'font-size',
+  //               name: 'Font Size',
+  //               property: 'font-size',
+  //               type: 'number',
+  //               default: 16,
+  //               units: ['px']
+  //             },
+  //             {
+  //               id: 'color',
+  //               name: 'Text Color',
+  //               property: 'color',
+  //               type: 'color',
+  //               default: '#FFFFFF'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     },
+  //     script: `
+  // function updateNumberInput(model) {
+  //   console.log('updateNumberInput called:', model.changed);
+  //   const wrapper = model.getEl();
+  //   const input = wrapper.querySelector('.mui-number-input');
+  //   if (!input) {
+  //     console.error('Input element not found');
+  //     return;
+  //   }
+  //   const traits = model.getTraits();
+  //   const value = traits.find(t => t.getName() === 'value')?.getValue() || 0;
+  //   const min = traits.find(t => t.getName() === 'min')?.getValue() || 0;
+  //   const max = traits.find(t => t.getName() === 'max')?.getValue() || 100;
+  //   const step = traits.find(t => t.getName() === 'step')?.getValue() || 1;
+  //   const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter placeholder';
+  //   const disabled = traits.find(t => t.getName() === 'disabled')?.getValue() || false;
+
+  //   if (value !== undefined && !isNaN(value)) input.value = value;
+  //   if (min !== undefined) input.setAttribute('min', min);
+  //   else input.removeAttribute('min');
+  //   if (max !== undefined) input.setAttribute('max', max);
+  //   else input.removeAttribute('max');
+  //   input.setAttribute('step', step);
+  //   input.setAttribute('placeholder', placeholder);
+  //   input.toggleAttribute('disabled', disabled);
+
+  //   const arrows = wrapper.querySelectorAll('.mui-number-arrow');
+  //   arrows.forEach(arrow => arrow.toggleAttribute('disabled', disabled));
+
+  //   const styles = model.getStyle();
+  //   if (styles['border-color']) input.style.setProperty('--border-color', styles['border-color']);
+  //   if (styles['background-color']) input.style.setProperty('--background-color', styles['background-color']);
+  //   if (styles['font-size']) input.style.setProperty('--font-size', styles['font-size']);
+  //   if (styles['color']) input.style.setProperty('--color', styles['color']);
+  //   if (styles['width']) wrapper.style.setProperty('--width', styles['width']);
+  //   if (styles['height']) wrapper.style.setProperty('--height', styles['height']);
+  //   if (styles['min-width']) wrapper.style.setProperty('--min-width', styles['min-width']);
+  //   if (styles['min-height']) wrapper.style.setProperty('--min-height', styles['min-height']);
+  //   if (styles['max-width']) wrapper.style.setProperty('--max-width', styles['max-width']);
+  //   if (styles['max-height']) wrapper.style.setProperty('--max-height', styles['max-height']);
+
+  //   console.log('Updated number input:', { value, min, max, step, placeholder, disabled });
+  // }
+
+  // function handleInputChange(event, model, editor) {
+  //   const value = event.target.valueAsNumber;
+  //   console.log('Input changed:', value);
+  //   if (!isNaN(value)) {
+  //     model.getTrait('value')?.setValue(value);
+  //     // editor.Modal.open({ title: 'Input Updated', content: \`New value: \${value}\` });
+  //   }
+  // }
+
+  // function handleArrowClick(direction, model, input, event) {
+  //   event.preventDefault();
+  //   event.stopPropagation();
+  //   if (input.disabled) return;
+  //   const step = parseFloat(input.getAttribute('step') || '1');
+  //   const min = parseFloat(input.getAttribute('min'));
+  //   const max = parseFloat(input.getAttribute('max'));
+  //   let currentValue = parseFloat(input.value) || 0;
+
+  //   if (direction === 'up') {
+  //     currentValue = currentValue + step;
+  //     if (max !== undefined && currentValue > max) currentValue = max;
+  //   } else if (direction === 'down') {
+  //     currentValue = currentValue - step;
+  //     if (min !== undefined && currentValue < min) currentValue = min;
+  //   }
+
+  //   input.value = currentValue;
+  //   if (!isNaN(currentValue)) {
+  //     model.getTrait('value')?.setValue(currentValue);
+  //     input.dispatchEvent(new Event('input')); // Вызываем событие input для синхронизации
+  //   }
+  //   console.log('Arrow clicked:', { direction, newValue: currentValue });
+  // }
+
+  // if (model && model.getEl()) {
+  //   console.log('Initial updateNumberInput call');
+  //   updateNumberInput(model);
+  //   const wrapper = model.getEl();
+  //   const input = wrapper.querySelector('.mui-number-input');
+
+  //   // Удаляем существующие слушатели, чтобы избежать дублирования
+  //   const newInput = input.cloneNode(true);
+  //   input.replaceWith(newInput);
+
+  //   newInput.addEventListener('input', (event) => handleInputChange(event, model, editor));
+
+  //   const upArrow = wrapper.querySelector('.mui-number-arrow-up');
+  //   const downArrow = wrapper.querySelector('.mui-number-arrow-down');
+
+  //   // Удаляем старые слушатели
+  //   const newUpArrow = upArrow.cloneNode(true);
+  //   const newDownArrow = downArrow.cloneNode(true);
+  //   upArrow.replaceWith(newUpArrow);
+  //   downArrow.replaceWith(newDownArrow);
+
+  //   newUpArrow.addEventListener('click', (event) => handleArrowClick('up', model, newInput, event));
+  //   newDownArrow.addEventListener('click', (event) => handleArrowClick('down', model, newInput, event));
+  // }
+
+  // model.on('change:value change:min change:max change:step change:placeholder change:disabled', () => {
+  //   console.log('Trait changed, updating number input');
+  //   updateNumberInput(model);
+  // });
+  // model.on('style:property:change', () => {
+  //   console.log('Style property changed');
+  //   updateNumberInput(model);
+  // });
+  // `
+  //   },
   {
     id: 'number-input',
-    type: 'Number',
+    type: 'Number', // Важно: используйте строчный id для типа в addType, если registerComponents использует конфиг type
     label: 'Number',
-    category: 'Form',
+    category: 'Main',
     content: {
       tagName: 'div',
       attributes: {
@@ -5709,9 +6108,11 @@ if (typeof model !== 'undefined') {
           tagName: 'input',
           attributes: {
             type: 'number',
-            placeholder: 'Enter number',
+            placeholder: '0',
             class: 'mui-number-input',
-            'data-component-id': 'number-input'
+            'data-component-id': 'number-input',
+            // Отключаем автозаполнение, чтобы не мешало
+            autocomplete: 'off'
           },
           draggable: false,
           droppable: false,
@@ -5722,19 +6123,22 @@ if (typeof model !== 'undefined') {
           tagName: 'button',
           attributes: {
             class: 'mui-number-arrow mui-number-arrow-up',
-            type: 'button'
+            type: 'button',
+            // Добавляем tabindex -1, чтобы кнопка не ловила фокус при табе
+            tabindex: '-1'
           },
           draggable: false,
-          content: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.5 7L6 4.5L3.5 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+          content: `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" style="pointer-events: none;"><path d="M8.5 7L6 4.5L3.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
         },
         {
           tagName: 'button',
           attributes: {
             class: 'mui-number-arrow mui-number-arrow-down',
-            type: 'button'
+            type: 'button',
+            tabindex: '-1'
           },
           draggable: false,
-          content: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 5L6 7.5L8.5 5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+          content: `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" style="pointer-events: none;"><path d="M3.5 5L6 7.5L8.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
         }
       ]
     },
@@ -5748,7 +6152,8 @@ if (typeof model !== 'undefined') {
         name: 'value',
         type: 'number',
         label: 'Value',
-        changeProp: true
+        changeProp: true,
+        value: 0
       },
       {
         id: 'min',
@@ -5776,135 +6181,191 @@ if (typeof model !== 'undefined') {
         id: 'placeholder',
         name: 'placeholder',
         type: 'text',
-        label: 'Text Mask',
+        label: 'Placeholder',
         changeProp: true,
-        value: 'Enter number'
+        value: '0'
       }
     ],
     styles: `
-.mui-number-input-wrapper {
-  position: relative;
-  display: inline-block;
-  width: var(--width, 140px);
-  height: var(--height, 34px);
-}
+    .mui-number-input-wrapper {
+      position: relative;
+      display: inline-block;
+      width: fit-content;
+    }
 
-.mui-number-input {
-  display: block;
-  padding: 8px 32px 8px 12px;
-  border: none;
-  border-radius: 4px; /* Всегда применяем border-radius */
-  background-color: var(--background-color, rgba(255, 255, 255, 0.1));
-  color: var(--color, #000000);
-  font-size: var(--font-size, 16px);
-  font-family: 'Roboto', sans-serif;
-  width: 100%;
-  height: 100%;
-  min-width: var(--min-width, 0px);
-  min-height: var(--min-height, 0px);
-  max-width: var(--max-width, none);
-  max-height: var(--max-height, none);
-  box-sizing: border-box;
-  outline: none;
-  transition: border-color 0.1s ease-in-out, box-shadow 0.1s ease-in-out;
-  appearance: none;
-}
+    .mui-number-input {
+      display: block;
+      width: var(--width, 140px);
+      height: var(--height, 34px);
+      padding: 8px 32px 8px 12px; /* Справа место под стрелки */
+      
+      background-color: var(--background-color, rgba(255, 255, 255, 0.1));
+      color: var(--color, #ffffff);
+      border: 1px solid var(--border-color, transparent);
+      border-radius: 4px;
+      font-size: var(--font-size, 16px);
+      font-family: 'Roboto', sans-serif;
+      
+      /* Убираем стандартные стрелки */
+      -moz-appearance: textfield;
+      appearance: none;
+    }
+    
+    .mui-number-input::-webkit-inner-spin-button, 
+    .mui-number-input::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
 
-/* Граница появляется, если задан --border-color */
-.mui-number-input[style*="--border-color"] {
-  border: 1px solid var(--border-color);
-  border-radius: 4px; /* Уточняем для случая с границей */
-}
+    .mui-number-arrow {
+      position: absolute;
+      right: 2px;
+      width: 24px;
+      height: 40%; /* Относительная высота */
+      top: 50%;
+      transform: translateY(-50%);
+      
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--color, #ffffff);
+      opacity: 0.7;
+      z-index: 10; /* Чтобы быть выше инпута */
+    }
 
-.mui-number-input::-webkit-inner-spin-button,
-.mui-number-input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-.mui-number-input[type='number'] {
-  -moz-appearance: textfield;
-}
+    .mui-number-arrow:hover {
+      opacity: 1;
+      background-color: rgba(255,255,255,0.1);
+      border-radius: 2px;
+    }
 
-.mui-number-arrow {
-  position: absolute;
-  right: 4px;
-  width: 20px;
-  height: 14px;
-  background: transparent;
-  border: none;
-  border-radius: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-}
+    .mui-number-arrow-up {
+      margin-top: -9px; /* Сдвигаем вверх от центра */
+    }
 
-.mui-number-arrow-up {
-  top: 3px;
-}
-
-.mui-number-arrow-down {
-  bottom: 3px;
-}
-
-.mui-number-arrow:hover {
-  background: transparent;
-}
-
-.mui-number-input:focus {
-  border: 1px solid transparent;
-  border-radius: 4px; /* Уточняем для фокуса */
-  box-shadow: 0px 0px 0px 3px rgba(61, 58, 184, 0.2);
-}
-
-.mui-number-input:disabled {
-  background-color: rgba(245, 245, 245, 0.5);
-  border: none;
-  border-radius: 4px; /* Уточняем для disabled */
-  cursor: not-allowed;
-}
-.mui-number-input:disabled + .mui-number-arrow,
-.mui-number-arrow:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-@media (max-width: 600px) {
-  .mui-number-input {
-    padding: 6px 28px 6px 10px;
-    font-size: 14px;
-    border-radius: 4px; /* Уточняем для мобильных */
-  }
-}
+    .mui-number-arrow-down {
+      margin-top: 9px; /* Сдвигаем вниз от центра */
+    }
+    
+    /* Отключаем события на SVG, чтобы клик шел в кнопку */
+    .mui-number-arrow svg {
+      pointer-events: none;
+    }
   `,
+    script: `
+function updateNumberInput(model) {
+  if (!model || !model.getEl()) return;
+
+  const wrapper = model.getEl();
+  const input = wrapper.querySelector('.mui-number-input');
+  
+  if (!input) return;
+
+  const traits = model.getTraits();
+  
+  // Читаем значения трейтов
+  const value = traits.find(t => t.getName() === 'value')?.getValue();
+  const min = traits.find(t => t.getName() === 'min')?.getValue();
+  const max = traits.find(t => t.getName() === 'max')?.getValue();
+  const step = traits.find(t => t.getName() === 'step')?.getValue() || 1;
+  const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || '0';
+
+  // --- Обновление DOM ---
+  if (value !== undefined && value !== null && !isNaN(value)) {
+      input.value = value;
+  }
+  
+  // Атрибуты
+  const setOrRemove = (attr, val) => {
+      if (val !== undefined && val !== null && val !== '') input.setAttribute(attr, val);
+      else input.removeAttribute(attr);
+  };
+
+  setOrRemove('min', min);
+  setOrRemove('max', max);
+  setOrRemove('step', step);
+  setOrRemove('placeholder', placeholder);
+  
+  // --- Синхронизация с дочерним компонентом (для экспорта HTML) ---
+  // Ищем компонент инпута внутри модели
+  const inputComp = model.find('input.mui-number-input')[0];
+  if (inputComp) {
+      const newAttrs = { placeholder, step };
+      if (min !== undefined) newAttrs.min = min;
+      if (max !== undefined) newAttrs.max = max;
+      if (value !== undefined) newAttrs.value = value;
+      
+      inputComp.addAttributes(newAttrs);
+  }
+
+  // --- Обработчики событий (Стрелки) ---
+  const upArrow = wrapper.querySelector('.mui-number-arrow-up');
+  const downArrow = wrapper.querySelector('.mui-number-arrow-down');
+
+  // Функция изменения значения
+  const changeValue = (delta) => {
+      let current = parseFloat(input.value) || 0;
+      const s = parseFloat(step) || 1;
+      let newVal = current + (delta * s);
+      
+      // Проверка min/max
+      if (max !== undefined && max !== '' && newVal > parseFloat(max)) newVal = parseFloat(max);
+      if (min !== undefined && min !== '' && newVal < parseFloat(min)) newVal = parseFloat(min);
+      
+      // Округляем до разумной точности, чтобы избежать 0.30000000004
+      newVal = Math.round(newVal * 10000) / 10000;
+
+      input.value = newVal;
+      
+      // Обновляем трейт (это вызовет повторный запуск этого скрипта через change:value, но значения совпадут)
+      model.getTrait('value')?.setValue(newVal);
+  };
+
+  // Вешаем обработчики "чисто" (удаляя старые, если были, через свойство элемента)
+  if (upArrow) {
+      upArrow.onclick = (e) => {
+          e.preventDefault();
+          changeValue(1); // +1 step
+      };
+  }
+  if (downArrow) {
+      downArrow.onclick = (e) => {
+          e.preventDefault();
+          changeValue(-1); // -1 step
+      };
+  }
+  
+  // Обработчик ввода вручную
+  input.onchange = (e) => {
+      const val = parseFloat(e.target.value);
+      if (!isNaN(val)) {
+           model.getTrait('value')?.setValue(val);
+      }
+  };
+}
+
+// Инициализация
+if (model && model.getEl()) {
+  updateNumberInput(model);
+}
+
+// Слушатели изменений
+// В registerComponents уже есть встроенный слушатель change:trait, который перезапускает этот скрипт.
+// Поэтому здесь нам нужно слушать только специфические вещи, если они не покрыты.
+// Но для надежности оставим явный вызов при загрузке.
+model.on('load', () => updateNumberInput(model));
+`,
     styleConfig: {
+      // ВАЖНО: Указываем target, чтобы applyInitialStyles знал, куда применять стили
+      target: '.mui-number-input',
       sectors: [
-        {
-          id: 'style',
-          name: 'Style',
-          open: true,
-          properties: [
-            {
-              id: 'border-color',
-              name: 'Border Color',
-              property: 'border-color',
-              type: 'color',
-              default: '' // Пустое значение, чтобы граница не отображалась
-            },
-            {
-              id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
-              type: 'color',
-              default: 'rgba(255, 255, 255, 0.1)'
-            }
-          ]
-        },
         {
           id: 'dimension',
           name: 'Dimension',
-          open: false,
+          open: true,
           properties: [
             {
               id: 'width',
@@ -5912,7 +6373,8 @@ if (typeof model !== 'undefined') {
               property: 'width',
               type: 'number',
               default: 140,
-              units: ['px', '%']
+              units: ['px', '%'],
+              selector: '.mui-number-input'
             },
             {
               id: 'height',
@@ -5920,7 +6382,8 @@ if (typeof model !== 'undefined') {
               property: 'height',
               type: 'number',
               default: 34,
-              units: ['px']
+              units: ['px'],
+              selector: '.mui-number-input'
             },
             {
               id: 'min-width',
@@ -5928,15 +6391,8 @@ if (typeof model !== 'undefined') {
               property: 'min-width',
               type: 'number',
               default: 0,
-              units: ['px']
-            },
-            {
-              id: 'min-height',
-              name: 'Min Height',
-              property: 'min-height',
-              type: 'number',
-              default: 0,
-              units: ['px']
+              units: ['px'],
+              selector: '.mui-number-input'
             },
             {
               id: 'max-width',
@@ -5944,154 +6400,53 @@ if (typeof model !== 'undefined') {
               property: 'max-width',
               type: 'number',
               default: 0,
-              units: ['px', '%']
-            },
-            {
-              id: 'max-height',
-              name: 'Max Height',
-              property: 'max-height',
-              type: 'number',
-              default: 0,
-              units: ['px']
+              units: ['px', '%'],
+              selector: '.mui-number-input'
             }
           ]
         },
         {
-          id: 'number-text',
-          name: 'Number Text',
-          open: false,
+          id: 'style',
+          name: 'Style',
+          open: true,
           properties: [
             {
-              id: 'font-size',
-              name: 'Font Size',
-              property: 'font-size',
-              type: 'number',
-              default: 16,
-              units: ['px']
+              id: 'background-color',
+              name: 'Background',
+              property: 'background-color',
+              type: 'color',
+              default: 'rgba(255, 255, 255, 0.1)',
+              selector: '.mui-number-input'
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: 'border-color',
+              type: 'color',
+              default: 'transparent',
+              selector: '.mui-number-input'
             },
             {
               id: 'color',
               name: 'Text Color',
               property: 'color',
               type: 'color',
-              default: '#FFFFFF'
+              default: '#FFFFFF',
+              selector: '.mui-number-input'
+            },
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: 'font-size',
+              type: 'number',
+              default: 16,
+              units: ['px'],
+              selector: '.mui-number-input'
             }
           ]
         }
       ]
-    },
-    script: `
-function updateNumberInput(model) {
-  console.log('updateNumberInput called:', model.changed);
-  const wrapper = model.getEl();
-  const input = wrapper.querySelector('.mui-number-input');
-  if (!input) {
-    console.error('Input element not found');
-    return;
-  }
-  const traits = model.getTraits();
-  const value = traits.find(t => t.getName() === 'value')?.getValue() || 0;
-  const min = traits.find(t => t.getName() === 'min')?.getValue() || 0;
-  const max = traits.find(t => t.getName() === 'max')?.getValue() || 100;
-  const step = traits.find(t => t.getName() === 'step')?.getValue() || 1;
-  const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter placeholder';
-  const disabled = traits.find(t => t.getName() === 'disabled')?.getValue() || false;
-  
-  if (value !== undefined && !isNaN(value)) input.value = value;
-  if (min !== undefined) input.setAttribute('min', min);
-  else input.removeAttribute('min');
-  if (max !== undefined) input.setAttribute('max', max);
-  else input.removeAttribute('max');
-  input.setAttribute('step', step);
-  input.setAttribute('placeholder', placeholder);
-  input.toggleAttribute('disabled', disabled);
-  
-  const arrows = wrapper.querySelectorAll('.mui-number-arrow');
-  arrows.forEach(arrow => arrow.toggleAttribute('disabled', disabled));
-  
-  const styles = model.getStyle();
-  if (styles['border-color']) input.style.setProperty('--border-color', styles['border-color']);
-  if (styles['background-color']) input.style.setProperty('--background-color', styles['background-color']);
-  if (styles['font-size']) input.style.setProperty('--font-size', styles['font-size']);
-  if (styles['color']) input.style.setProperty('--color', styles['color']);
-  if (styles['width']) wrapper.style.setProperty('--width', styles['width']);
-  if (styles['height']) wrapper.style.setProperty('--height', styles['height']);
-  if (styles['min-width']) wrapper.style.setProperty('--min-width', styles['min-width']);
-  if (styles['min-height']) wrapper.style.setProperty('--min-height', styles['min-height']);
-  if (styles['max-width']) wrapper.style.setProperty('--max-width', styles['max-width']);
-  if (styles['max-height']) wrapper.style.setProperty('--max-height', styles['max-height']);
-  
-  console.log('Updated number input:', { value, min, max, step, placeholder, disabled });
-}
-
-function handleInputChange(event, model, editor) {
-  const value = event.target.valueAsNumber;
-  console.log('Input changed:', value);
-  if (!isNaN(value)) {
-    model.getTrait('value')?.setValue(value);
-    // editor.Modal.open({ title: 'Input Updated', content: \`New value: \${value}\` });
-  }
-}
-
-function handleArrowClick(direction, model, input, event) {
-  event.preventDefault();
-  event.stopPropagation();
-  if (input.disabled) return;
-  const step = parseFloat(input.getAttribute('step') || '1');
-  const min = parseFloat(input.getAttribute('min'));
-  const max = parseFloat(input.getAttribute('max'));
-  let currentValue = parseFloat(input.value) || 0;
-  
-  if (direction === 'up') {
-    currentValue = currentValue + step;
-    if (max !== undefined && currentValue > max) currentValue = max;
-  } else if (direction === 'down') {
-    currentValue = currentValue - step;
-    if (min !== undefined && currentValue < min) currentValue = min;
-  }
-  
-  input.value = currentValue;
-  if (!isNaN(currentValue)) {
-    model.getTrait('value')?.setValue(currentValue);
-    input.dispatchEvent(new Event('input')); // Вызываем событие input для синхронизации
-  }
-  console.log('Arrow clicked:', { direction, newValue: currentValue });
-}
-
-if (model && model.getEl()) {
-  console.log('Initial updateNumberInput call');
-  updateNumberInput(model);
-  const wrapper = model.getEl();
-  const input = wrapper.querySelector('.mui-number-input');
-  
-  // Удаляем существующие слушатели, чтобы избежать дублирования
-  const newInput = input.cloneNode(true);
-  input.replaceWith(newInput);
-  
-  newInput.addEventListener('input', (event) => handleInputChange(event, model, editor));
-  
-  const upArrow = wrapper.querySelector('.mui-number-arrow-up');
-  const downArrow = wrapper.querySelector('.mui-number-arrow-down');
-  
-  // Удаляем старые слушатели
-  const newUpArrow = upArrow.cloneNode(true);
-  const newDownArrow = downArrow.cloneNode(true);
-  upArrow.replaceWith(newUpArrow);
-  downArrow.replaceWith(newDownArrow);
-  
-  newUpArrow.addEventListener('click', (event) => handleArrowClick('up', model, newInput, event));
-  newDownArrow.addEventListener('click', (event) => handleArrowClick('down', model, newInput, event));
-}
-
-model.on('change:value change:min change:max change:step change:placeholder change:disabled', () => {
-  console.log('Trait changed, updating number input');
-  updateNumberInput(model);
-});
-model.on('style:property:change', () => {
-  console.log('Style property changed');
-  updateNumberInput(model);
-});
-`
+    }
   },
 
   {
@@ -21104,17 +21459,12 @@ export function registerComponents(editor: Editor) {
             : undefined,
           traits: traits,
           styles: config.styles,
-          script: createUniversalScript(
-            '${component.getId()}',
-            config.script || '',
-            traits
-          ),
+          script: config.script,
           'script-props': traits
             .map((trait) => trait.name || trait.id)
             .filter(Boolean),
           resizable: config.content.resizable
         },
-        // Внутри editor.Components.addType('password', { model: { ... } })
         init() {
           // 1. Применяем начальные стили (если нужно)
           if (config.styleConfig) {
