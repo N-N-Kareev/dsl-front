@@ -40,6 +40,14 @@ export default function CustomTraitManager({
   const [newLayerName, setNewLayerName] = useState('');
   const [newLayerColor, setNewLayerColor] = useState('#ffffff');
 
+  const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
+  const [tableData, setTableData] = useState<string[][]>([]);
+  const [cardsData, setCardsData] = useState<
+    { title: string; description: string; image: string }[]
+  >([]);
+  const [roadMapData, setRoadMapData] = useState<RoadMapMilestone[]>([]);
+  const [editor, setEditor] = useState<Editor>();
+
   const parseUnitValue = (value: string) => {
     if (!value || typeof value !== 'string')
       return { numericValue: '', unitValue: 'px' };
@@ -233,14 +241,6 @@ export default function CustomTraitManager({
       }, 100);
     }
   };
-
-  const [isIconPickerOpen, setIsIconPickerOpen] = useState(false);
-  const [tableData, setTableData] = useState<string[][]>([]);
-  const [cardsData, setCardsData] = useState<
-    { title: string; description: string; image: string }[]
-  >([]);
-  const [roadMapData, setRoadMapData] = useState<RoadMapMilestone[]>([]);
-  const [editor, setEditor] = useState<Editor>();
 
   const handleLayerColorChange = (
     trait: Trait,

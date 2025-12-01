@@ -5408,75 +5408,189 @@ if (typeof model !== 'undefined') {
         value: '0'
       }
     ],
+    // --- CSS (ОБНОВЛЕН: Переменные + Явные границы) ---
     styles: `
-    .mui-number-input-wrapper {
-      position: relative;
-      display: inline-block;
-      width: fit-content;
-    }
+      /* Обертка - хранитель переменных */
+      .mui-number-input-wrapper {
+        position: relative;
+        display: inline-block;
+        width: fit-content;
+        
+        /* Дефолтные значения переменных */
+        --input-width: 140px;
+        --input-height: 34px;
+        --bw: 1px;
+        --bc: transparent;
+        --bg: rgba(255, 255, 255, 0.1);
+        --color: #ffffff;
+        --fs: 16px;
+      }
 
-    .mui-number-input {
-      display: block;
-      width: var(--width, 140px);
-      height: var(--height, 34px);
-      padding: 8px 32px 8px 12px; /* Справа место под стрелки */
+      .mui-number-input {
+        display: block;
+        width: var(--input-width, 140px);
+        height: var(--input-height, 34px);
+        padding: 8px 32px 8px 12px; /* Справа место под стрелки */
+        
+        background-color: var(--bg, rgba(255, 255, 255, 0.1));
+        color: var(--color, #ffffff);
+        
+        /* === ХАК ДЛЯ ПАРСЕРА GRAPESJS === */
+        border-style: solid;
+        
+        border-top-width: var(--bw, 1px);
+        border-right-width: var(--bw, 1px);
+        border-bottom-width: var(--bw, 1px);
+        border-left-width: var(--bw, 1px);
+        
+        border-top-color: var(--bc, transparent);
+        border-right-color: var(--bc, transparent);
+        border-bottom-color: var(--bc, transparent);
+        border-left-color: var(--bc, transparent);
+        /* ============================== */
+        
+        border-radius: 4px;
+        font-size: var(--fs, 16px);
+        font-family: 'Roboto', sans-serif;
+        
+        /* Убираем стандартные стрелки */
+        -moz-appearance: textfield;
+        appearance: none;
+      }
       
-      background-color: var(--background-color, rgba(255, 255, 255, 0.1));
-      color: var(--color, #ffffff);
-      border: 1px solid var(--border-color, transparent);
-      border-radius: 4px;
-      font-size: var(--font-size, 16px);
-      font-family: 'Roboto', sans-serif;
+      .mui-number-input:focus {
+        outline: none;
+        
+        /* При фокусе дублируем границы явно */
+        border-top-width: var(--bw, 1px);
+        border-right-width: var(--bw, 1px);
+        border-bottom-width: var(--bw, 1px);
+        border-left-width: var(--bw, 1px);
+        
+        border-top-color: var(--bc, transparent); /* Или акцентный цвет */
+        border-right-color: var(--bc, transparent);
+        border-bottom-color: var(--bc, transparent);
+        border-left-color: var(--bc, transparent);
+        
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+      }
       
-      /* Убираем стандартные стрелки */
-      -moz-appearance: textfield;
-      appearance: none;
-    }
-    
-    .mui-number-input::-webkit-inner-spin-button, 
-    .mui-number-input::-webkit-outer-spin-button { 
-      -webkit-appearance: none; 
-      margin: 0; 
-    }
+      .mui-number-input::-webkit-inner-spin-button, 
+      .mui-number-input::-webkit-outer-spin-button { 
+        -webkit-appearance: none; 
+        margin: 0; 
+      }
 
-    .mui-number-arrow {
-      position: absolute;
-      right: 2px;
-      width: 24px;
-      height: 40%; /* Относительная высота */
-      top: 50%;
-      transform: translateY(-50%);
+      .mui-number-arrow {
+        position: absolute;
+        right: 2px;
+        width: 24px;
+        height: 40%;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--color, #ffffff); /* Стрелки наследуют цвет текста */
+        opacity: 0.7;
+        z-index: 10;
+      }
+
+      .mui-number-arrow:hover {
+        opacity: 1;
+        background-color: rgba(255,255,255,0.1);
+        border-radius: 2px;
+      }
+
+      .mui-number-arrow-up { margin-top: -9px; }
+      .mui-number-arrow-down { margin-top: 9px; }
       
-      background: transparent;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--color, #ffffff);
-      opacity: 0.7;
-      z-index: 10; /* Чтобы быть выше инпута */
-    }
+      .mui-number-arrow svg { pointer-events: none; }
+    `,
 
-    .mui-number-arrow:hover {
-      opacity: 1;
-      background-color: rgba(255,255,255,0.1);
-      border-radius: 2px;
-    }
-
-    .mui-number-arrow-up {
-      margin-top: -9px; /* Сдвигаем вверх от центра */
-    }
-
-    .mui-number-arrow-down {
-      margin-top: 9px; /* Сдвигаем вниз от центра */
-    }
-    
-    /* Отключаем события на SVG, чтобы клик шел в кнопку */
-    .mui-number-arrow svg {
-      pointer-events: none;
-    }
-  `,
+    // --- StyleConfig (ОБНОВЛЕН: Переменные на родителе) ---
+    styleConfig: {
+      target: '.mui-number-input-wrapper', // Цель - обертка
+      sectors: [
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: '--input-width',
+              type: 'number',
+              default: 140,
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: '--input-height',
+              type: 'number',
+              default: 34,
+              units: ['px']
+            }
+          ]
+        },
+        {
+          id: 'style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background',
+              property: '--bg',
+              type: 'color',
+              default: 'rgba(255, 255, 255, 0.1)'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: '--bw',
+              type: 'number',
+              default: 1,
+              units: ['px']
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: '--bc',
+              type: 'color',
+              default: 'transparent'
+            }
+          ]
+        },
+        {
+          id: 'text',
+          name: 'Text',
+          open: true,
+          properties: [
+            {
+              id: 'color',
+              name: 'Text Color',
+              property: '--color',
+              type: 'color',
+              default: '#FFFFFF'
+            },
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: '--fs',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            }
+          ]
+        }
+      ]
+    },
     script: `
 function updateNumberInput(model) {
   if (!model || !model.getEl()) return;
@@ -5579,96 +5693,7 @@ if (model && model.getEl()) {
 // Поэтому здесь нам нужно слушать только специфические вещи, если они не покрыты.
 // Но для надежности оставим явный вызов при загрузке.
 model.on('load', () => updateNumberInput(model));
-`,
-    styleConfig: {
-      // ВАЖНО: Указываем target, чтобы applyInitialStyles знал, куда применять стили
-      target: '.mui-number-input',
-      sectors: [
-        {
-          id: 'dimension',
-          name: 'Dimension',
-          open: true,
-          properties: [
-            {
-              id: 'width',
-              name: 'Width',
-              property: 'width',
-              type: 'number',
-              default: 220,
-              units: ['px', '%'],
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'height',
-              name: 'Height',
-              property: 'height',
-              type: 'number',
-              default: 34,
-              units: ['px'],
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'min-width',
-              name: 'Min Width',
-              property: 'min-width',
-              type: 'number',
-              default: 100,
-              units: ['px', '%'],
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'max-width',
-              name: 'Max Width',
-              property: 'max-width',
-              type: 'number',
-              default: 220,
-              units: ['px', '%'],
-              selector: '.mui-number-input'
-            }
-          ]
-        },
-        {
-          id: 'style',
-          name: 'Style',
-          open: true,
-          properties: [
-            {
-              id: 'background-color',
-              name: 'Background',
-              property: 'background-color',
-              type: 'color',
-              default: 'rgba(255, 255, 255, 0.1)',
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'border-color',
-              name: 'Border Color',
-              property: 'border-color',
-              type: 'color',
-              default: 'transparent',
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'color',
-              name: 'Text Color',
-              property: 'color',
-              type: 'color',
-              default: '#FFFFFF',
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'font-size',
-              name: 'Font Size',
-              property: 'font-size',
-              type: 'number',
-              default: 16,
-              units: ['px'],
-              selector: '.mui-number-input'
-            }
-          ]
-        }
-      ]
-    }
+`
   },
 
   {
@@ -10689,6 +10714,397 @@ if (typeof model !== 'undefined') {
       ]
     }
   },
+  //   {
+  //     id: 'password',
+  //     type: 'password',
+  //     label: 'Password',
+  //     category: 'Main',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: {
+  //         class: 'password-input-container'
+  //       },
+  //       components: [
+  //         {
+  //           tagName: 'input',
+  //           attributes: {
+  //             type: 'password',
+  //             class: 'password-input',
+  //             placeholder: 'Enter password'
+  //           },
+  //           draggable: false
+  //         },
+  //         {
+  //           tagName: 'button',
+  //           attributes: {
+  //             type: 'button',
+  //             class: 'password-toggle'
+  //           },
+  //           draggable: false,
+  //           components: [
+  //             {
+  //               tagName: 'img',
+  //               attributes: {
+  //                 class: 'password-toggle-icon',
+  // src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA5Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA5Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
+  //               },
+  //               draggable: false
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           tagName: 'a',
+  //           attributes: {
+  //             class: 'password-footer-link',
+  //             href: '#'
+  //           },
+  //           content: 'Forget Password?',
+  //           draggable: false
+  //         }
+  //       ]
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //   <path d="M11.9983 10V14M10.2659 11L13.73 13M13.7297 11L10.2656 13" stroke="white" stroke-linecap="round"/>
+  //   <path d="M6.73265 10V14M5.00023 11L8.46433 13M8.4641 11L5 13" stroke="white" stroke-linecap="round"/>
+  //   <path d="M17.2679 10V14M15.5354 11L18.9995 13M18.9993 11L15.5352 13" stroke="white" stroke-linecap="round"/>
+  //   <path d="M22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C21.4816 5.82475 21.7706 6.69989 21.8985 8" stroke="white" stroke-linecap="round"/>
+  //   </svg>
+  //   `,
+  //     traits: [
+  //       {
+  //         id: 'placeholder',
+  //         name: 'placeholder',
+  //         label: 'Placeholder',
+  //         type: 'text',
+  //         changeProp: true,
+  //         value: 'Enter password'
+  //       },
+  //       {
+  //         id: 'showToggle',
+  //         name: 'showToggle',
+  //         label: 'Show Toggle',
+  //         type: 'checkbox',
+  //         changeProp: true,
+  //         value: true
+  //       },
+  //       {
+  //         id: 'selectImage',
+  //         name: 'selectImage',
+  //         label: 'Select Icon',
+  //         type: 'select-icon',
+  //         changeProp: true,
+  //         value:
+  // 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA9Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA9Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
+  //       },
+  //       {
+  //         id: 'footerText',
+  //         name: 'footerText',
+  //         label: 'Footer Text',
+  //         type: 'text',
+  //         changeProp: true,
+  //         value: 'Forget Password ?'
+  //       }
+  //     ],
+  //     styles: `
+  // @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+  // .password-input-container {
+  //   position: relative;
+  //   display: flex;
+  //   flex-direction: column;
+  //   align-items: center;
+  //   width: fit-content;
+  //   height: auto;
+  //   min-height: unset;
+  //   overflow: visible;
+  // }
+
+  // .password-input {
+  //   width: 100%;
+  //   height: 48px;
+  //   padding: 0 44px 0 16px;
+  //  border: var(--border-width, 0px) solid var(--border-color, transparent);
+  //   border-radius: 6px;
+  //   font-size: var(--font-size, 16px);
+  //   color: var(--color, #FFFFFF);
+  //   background-color: var(--background-color, #FFFFFF1A);
+  //   font-family: 'Montserrat', sans-serif;
+  //   box-sizing: border-box;
+  // }
+
+  // .password-input:focus {
+  //   outline: none;
+  //   border-color: #3182ce;
+  //   box-shadow: 0 0 0 2px #FFFFFF1A;
+  // }
+  //       .password-toggle {
+  //         position: absolute;
+  //         right: 10px;
+  //         top: 24px;
+  //         transform: translateY(-50%);
+  //         background: none;
+  //         border: none;
+  //         cursor: pointer;
+  //         padding: 0;
+  //       }
+  //       .password-toggle-icon {
+  //         width: 20px;
+  //         height: 20px;
+  //         object-fit: contain;
+  //       }
+  //       .password-toggle:hover {
+  //         opacity: 0.8;
+  //       }
+  //       .password-footer-link {
+  //         margin-top: 10px;
+  //         color: #4170FF;
+  //         font-size: 14px;
+  //         font-family: 'Montserrat', sans-serif;
+  //         text-decoration: none;
+  //       }
+  //       .password-footer-link:hover {
+  //         text-decoration: underline;
+  //       }
+  //     `,
+  //     script: `
+  //   function updatePasswordField(model) {
+  //     console.log('updatePasswordField called:', model.changed);
+  //     if (!model || !model.getEl()) {
+  //       console.error('No model or wrapper element');
+  //       return;
+  //     }
+
+  //     const container = model.getEl();
+  //     const traits = model.getTraits();
+
+  //     try {
+  //       // === 1. PLACEHOLDER (DOM + СОХРАНЕНИЕ В КОМПОНЕНТ) ===
+  //       const inputEl = container.querySelector('.password-input');
+  //       if (inputEl) {
+  //         const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter password';
+  //         inputEl.placeholder = placeholder;
+
+  //         // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ДЛЯ ЭКСПОРТА ***
+  //         const inputComp = model.find('input.password-input')[0];
+  //         if (inputComp) inputComp.addAttributes({ placeholder });
+
+  //         console.log('Input updated: placeholder=', placeholder);
+  //       }
+
+  //       // === 2. TOGGLE + ICON (DOM + СОХРАНЕНИЕ) ===
+  //       const toggleEl = container.querySelector('.password-toggle');
+  //       if (toggleEl) {
+  //         const showToggle = traits.find(t => t.getName() === 'showToggle')?.getValue() !== false;
+  //         toggleEl.style.display = showToggle ? 'inline-block' : 'none';
+
+  //         // *** СОХРАНЕНИЕ В DATA-АТРИБУТ ***
+  //         model.addAttributes({ 'data-show-toggle': showToggle });
+
+  //         // Icon
+  //         const iconEl = toggleEl.querySelector('.password-toggle-icon');
+  //         const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+  //         if (iconEl && selectImageTrait?.getValue()) {
+  //           const src = selectImageTrait.getValue();
+  //           if (src.startsWith('data:image')) {
+  //             iconEl.src = src;
+
+  //             // *** СОХРАНЕНИЕ В КОМПОНЕНТ ***
+  //             const iconComp = model.find('img.password-toggle-icon')[0];
+  //             if (iconComp) iconComp.addAttributes({ src });
+  //           }
+  //         }
+
+  //         // Toggle handler
+  //         if (toggleEl._clickHandler) toggleEl.removeEventListener('click', toggleEl._clickHandler);
+  //         toggleEl._clickHandler = () => {
+  //           if (inputEl) inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+  //         };
+  //         toggleEl.addEventListener('click', toggleEl._clickHandler);
+  //       }
+
+  //       // === 3. FOOTER TEXT (DOM + СОХРАНЕНИЕ) ===
+  //       const footerLinkEl = container.querySelector('.password-footer-link');
+  //       if (footerLinkEl) {
+  //         const footerText = traits.find(t => t.getName() === 'footerText')?.getValue() || 'Forget Password?';
+  //         footerLinkEl.textContent = footerText;
+
+  //         // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ***
+  //         const footerComp = model.find('a.password-footer-link')[0];
+  //         if (footerComp) footerComp.set('content', footerText);
+  //       }
+
+  //     } catch (e) {
+  //       console.error('Error updating password field:', e);
+  //     }
+  //   }
+
+  //   // GrapesJS Editor
+  //   if (model && model.getEl()) {
+  //     updatePasswordField(model);
+  //   }
+
+  //   // ✅ ПОЛНЫЙ НАБОР СЛУШАТЕЛЕЙ
+  //   model.on('change', () => updatePasswordField(model));
+  //   model.on('change:traits', () => setTimeout(() => updatePasswordField(model), 0));
+  //   model.on('change:style', () => updatePasswordField(model));
+  //   model.on('change:components', () => updatePasswordField(model));
+  //   model.on('load', () => updatePasswordField(model));
+  //   model.on('active', () => updatePasswordField(model));
+
+  //   // *** STANDALONE РЕЖИМ (работает без model) ***
+  //   if (typeof model === 'undefined') {
+  //     function initStandalone() {
+  //       const container = document.currentScript?.previousElementSibling;
+  //       if (container?.classList.contains('password-input-container')) {
+  //         const inputEl = container.querySelector('.password-input');
+  //         const toggleEl = container.querySelector('.password-toggle');
+  //         const iconEl = container.querySelector('.password-toggle-icon');
+  //         const footerEl = container.querySelector('.password-footer-link');
+
+  //         // Применяем data-*
+  //         inputEl.placeholder = container.getAttribute('data-placeholder') || 'Enter password';
+  //         footerEl.textContent = container.getAttribute('data-footer-text') || 'Forget Password?';
+
+  //         if (container.hasAttribute('data-select-image') && iconEl) {
+  //           iconEl.src = container.getAttribute('data-select-image');
+  //         }
+  //         if (container.hasAttribute('data-show-toggle') && toggleEl) {
+  //           toggleEl.style.display = 'inline-block';
+  //           toggleEl.onclick = () => inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+  //         }
+  //       }
+  //     }
+  //     if (document.readyState === 'loading') {
+  //       document.addEventListener('DOMContentLoaded', initStandalone);
+  //     } else {
+  //       initStandalone();
+  //     }
+  //   }
+  // `,
+  //     styleConfig: {
+  //       target: '.password-input',
+  //       sectors: [
+  //         {
+  //           id: 'dimension',
+  //           name: 'Dimension',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'number',
+  //               default: 365,
+  //               units: ['px', '%', 'vw'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vh', 'auto'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min-Width',
+  //               property: 'min-width',
+  //               type: 'number',
+  //               default: 'fit-content',
+  //               units: ['px', '%', 'vw'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min-Height',
+  //               property: 'min-height',
+  //               type: 'number',
+  //               default: 44,
+  //               units: ['px', '%', 'vh'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max-Width',
+  //               property: 'max-width',
+  //               type: 'number',
+  //               default: 365,
+  //               units: ['px', '%', 'vw'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'max-height',
+  //               name: 'Max-Height',
+  //               property: 'max-height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vh', 'auto'],
+  //               selector: '.password-input'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'style',
+  //           name: 'Style',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'border-color',
+  //               name: 'Border Color',
+  //               property: 'border-color',
+  //               type: 'color',
+  //               default: 'transparent',
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'background-color',
+  //               name: 'Background Color',
+  //               property: 'background-color',
+  //               type: 'color',
+  //               default: '#FFFFFF1A',
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'border-width',
+  //               name: 'Border Width',
+  //               property: 'border-width',
+  //               type: 'number',
+  //               default: 0,
+  //               units: ['px'],
+  //               selector: '.password-input'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'text',
+  //           name: 'Text',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'font-size',
+  //               name: 'Font Size',
+  //               property: 'font-size',
+  //               type: 'number',
+  //               default: 16,
+  //               units: ['px'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'color',
+  //               name: 'Color',
+  //               property: 'color',
+  //               type: 'color',
+  //               default: '#FFFFFF',
+  //               selector: '.password-input'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     }
+  //   },
+
   {
     id: 'password',
     type: 'password',
@@ -10782,197 +11198,101 @@ if (typeof model !== 'undefined') {
       }
     ],
     styles: `
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-.password-input-container {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: fit-content;
-  height: auto;
-  min-height: unset;
-  overflow: visible;
-}
+      .password-input-container {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        width: fit-content;
+        height: auto;
+        
+        /* Инициализируем переменные дефолтами */
+        --bw: 1px;
+        --bc: #E2E8F0;
+        
+        min-width: var(--c-min-width, fit-content);
+        min-height: var(--c-min-height, 44px);
+        max-width: var(--c-max-width, 365px);
+        max-height: var(--c-max-height, auto);
+        overflow: visible;
+      }
 
+      .password-input {
+        width: var(--input-width, 365px);
+        height: var(--input-height, 48px);
+        padding: 0 44px 0 16px;
+        
+        /* === ХАК ДЛЯ GRAPESJS PARSER === */
+        /* Мы явно указываем стороны, чтобы парсер не удалил var() */
+        
+        border-style: solid; 
+        
+        /* Ширина */
+        border-top-width: var(--bw, 1px);
+        border-right-width: var(--bw, 1px);
+        border-bottom-width: var(--bw, 1px);
+        border-left-width: var(--bw, 1px);
+        
+        /* Цвет */
+        border-top-color: var(--bc, #E2E8F0);
+        border-right-color: var(--bc, #E2E8F0);
+        border-bottom-color: var(--bc, #E2E8F0);
+        border-left-color: var(--bc, #E2E8F0);
+        
+        /* ============================== */
+        
+        border-radius: 6px;
+        font-size: var(--pwd-font-size, 16px);
+        color: var(--pwd-color, #FFFFFF);
+        background-color: var(--pwd-bg, #FFFFFF1A);
+        font-family: 'Montserrat', sans-serif;
+        box-sizing: border-box;
+      }
 
-.password-input {
-  width: 100%;
-  height: 48px;
-  padding: 0 44px 0 16px;
- border: var(--border-width, 0px) solid var(--border-color, transparent); 
-  border-radius: 6px;
-  font-size: var(--font-size, 16px);
-  color: var(--color, #FFFFFF);
-  background-color: var(--background-color, #FFFFFF1A);
-  font-family: 'Montserrat', sans-serif;
-  box-sizing: border-box;
-}
-
-
-.password-input:focus {
-  outline: none;
-  border-color: #3182ce;
-  box-shadow: 0 0 0 2px #FFFFFF1A;
-}
+      .password-input:focus {
+        outline: none;
+        /* При фокусе тоже дублируем явно */
+        border-top-width: var(--bw, 1px);
+        border-right-width: var(--bw, 1px);
+        border-bottom-width: var(--bw, 1px);
+        border-left-width: var(--bw, 1px);
+        
+        border-top-color: var(--bc, #E2E8F0);
+        border-right-color: var(--bc, #E2E8F0);
+        border-bottom-color: var(--bc, #E2E8F0);
+        border-left-color: var(--bc, #E2E8F0);
+        
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+      }
+      
       .password-toggle {
         position: absolute;
         right: 10px;
-        top: 24px;
+        top: 50%;
         transform: translateY(-50%);
         background: none;
         border: none;
         cursor: pointer;
         padding: 0;
+        z-index: 2;
       }
-      .password-toggle-icon {
-        width: 20px;
-        height: 20px;
-        object-fit: contain;
-      }
-      .password-toggle:hover {
-        opacity: 0.8;
-      }
+      
+      .password-toggle-icon { width: 20px; height: 20px; object-fit: contain; }
+      .password-toggle:hover { opacity: 0.8; }
+      
       .password-footer-link {
         margin-top: 10px;
         color: #4170FF;
         font-size: 14px;
         font-family: 'Montserrat', sans-serif;
         text-decoration: none;
+        align-self: flex-end;
       }
-      .password-footer-link:hover {
-        text-decoration: underline;
-      }
+      .password-footer-link:hover { text-decoration: underline; }
     `,
-    script: `
-  function updatePasswordField(model) {
-    console.log('updatePasswordField called:', model.changed);
-    if (!model || !model.getEl()) {
-      console.error('No model or wrapper element');
-      return;
-    }
 
-
-    const container = model.getEl();
-    const traits = model.getTraits();
-
-
-    try {
-      // === 1. PLACEHOLDER (DOM + СОХРАНЕНИЕ В КОМПОНЕНТ) ===
-      const inputEl = container.querySelector('.password-input');
-      if (inputEl) {
-        const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter password';
-        inputEl.placeholder = placeholder;
-        
-        // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ДЛЯ ЭКСПОРТА ***
-        const inputComp = model.find('input.password-input')[0];
-        if (inputComp) inputComp.addAttributes({ placeholder });
-        
-        console.log('Input updated: placeholder=', placeholder);
-      }
-
-
-      // === 2. TOGGLE + ICON (DOM + СОХРАНЕНИЕ) ===
-      const toggleEl = container.querySelector('.password-toggle');
-      if (toggleEl) {
-        const showToggle = traits.find(t => t.getName() === 'showToggle')?.getValue() !== false;
-        toggleEl.style.display = showToggle ? 'inline-block' : 'none';
-
-
-        // *** СОХРАНЕНИЕ В DATA-АТРИБУТ ***
-        model.addAttributes({ 'data-show-toggle': showToggle });
-
-
-        // Icon
-        const iconEl = toggleEl.querySelector('.password-toggle-icon');
-        const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
-        if (iconEl && selectImageTrait?.getValue()) {
-          const src = selectImageTrait.getValue();
-          if (src.startsWith('data:image')) {
-            iconEl.src = src;
-            
-            // *** СОХРАНЕНИЕ В КОМПОНЕНТ ***
-            const iconComp = model.find('img.password-toggle-icon')[0];
-            if (iconComp) iconComp.addAttributes({ src });
-          }
-        }
-
-
-        // Toggle handler
-        if (toggleEl._clickHandler) toggleEl.removeEventListener('click', toggleEl._clickHandler);
-        toggleEl._clickHandler = () => {
-          if (inputEl) inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
-        };
-        toggleEl.addEventListener('click', toggleEl._clickHandler);
-      }
-
-
-      // === 3. FOOTER TEXT (DOM + СОХРАНЕНИЕ) ===
-      const footerLinkEl = container.querySelector('.password-footer-link');
-      if (footerLinkEl) {
-        const footerText = traits.find(t => t.getName() === 'footerText')?.getValue() || 'Forget Password?';
-        footerLinkEl.textContent = footerText;
-        
-        // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ***
-        const footerComp = model.find('a.password-footer-link')[0];
-        if (footerComp) footerComp.set('content', footerText);
-      }
-
-
-    } catch (e) {
-      console.error('Error updating password field:', e);
-    }
-  }
-
-
-  // GrapesJS Editor
-  if (model && model.getEl()) {
-    updatePasswordField(model);
-  }
-
-
-  // ✅ ПОЛНЫЙ НАБОР СЛУШАТЕЛЕЙ
-  model.on('change', () => updatePasswordField(model));
-  model.on('change:traits', () => setTimeout(() => updatePasswordField(model), 0));
-  model.on('change:style', () => updatePasswordField(model));
-  model.on('change:components', () => updatePasswordField(model));
-  model.on('load', () => updatePasswordField(model));
-  model.on('active', () => updatePasswordField(model));
-
-
-  // *** STANDALONE РЕЖИМ (работает без model) ***
-  if (typeof model === 'undefined') {
-    function initStandalone() {
-      const container = document.currentScript?.previousElementSibling;
-      if (container?.classList.contains('password-input-container')) {
-        const inputEl = container.querySelector('.password-input');
-        const toggleEl = container.querySelector('.password-toggle');
-        const iconEl = container.querySelector('.password-toggle-icon');
-        const footerEl = container.querySelector('.password-footer-link');
-
-
-        // Применяем data-*
-        inputEl.placeholder = container.getAttribute('data-placeholder') || 'Enter password';
-        footerEl.textContent = container.getAttribute('data-footer-text') || 'Forget Password?';
-
-
-        if (container.hasAttribute('data-select-image') && iconEl) {
-          iconEl.src = container.getAttribute('data-select-image');
-        }
-        if (container.hasAttribute('data-show-toggle') && toggleEl) {
-          toggleEl.style.display = 'inline-block';
-          toggleEl.onclick = () => inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
-        }
-      }
-    }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initStandalone);
-    } else {
-      initStandalone();
-    }
-  }
-`,
     styleConfig: {
-      target: '.password-input',
+      target: '.password-input-container',
       sectors: [
         {
           id: 'dimension',
@@ -10982,88 +11302,81 @@ if (typeof model !== 'undefined') {
             {
               id: 'width',
               name: 'Width',
-              property: 'width',
+              property: '--input-width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw'],
-              selector: '.password-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'height',
               name: 'Height',
-              property: 'height',
+              property: '--input-height',
               type: 'number',
-              default: 'auto',
-              units: ['px', '%', 'vh', 'auto'],
-              selector: '.password-input'
+              default: 48,
+              units: ['px', '%', 'vh', 'auto']
             },
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: 'min-width',
+              property: '--c-min-width',
               type: 'number',
               default: 'fit-content',
-              units: ['px', '%', 'vw'],
-              selector: '.password-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: 'min-height',
+              property: '--c-min-height',
               type: 'number',
               default: 44,
-              units: ['px', '%', 'vh'],
-              selector: '.password-input'
+              units: ['px', '%', 'vh']
             },
             {
               id: 'max-width',
               name: 'Max-Width',
-              property: 'max-width',
+              property: '--c-max-width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw'],
-              selector: '.password-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'max-height',
               name: 'Max-Height',
-              property: 'max-height',
+              property: '--c-max-height',
               type: 'number',
               default: 'auto',
-              units: ['px', '%', 'vh', 'auto'],
-              selector: '.password-input'
+              units: ['px', '%', 'vh', 'auto']
             }
           ]
         },
         {
           id: 'style',
-          name: 'Style',
+          name: 'Input Style',
           open: true,
           properties: [
             {
+              id: 'border-width',
+              name: 'Border Width',
+              property: '--bw',
+              type: 'number',
+              default: 1,
+              units: ['px']
+              // Selector здесь НЕ НУЖЕН, так как это переменная на родителе
+            },
+            {
               id: 'border-color',
               name: 'Border Color',
-              property: 'border-color',
+              property: '--bc',
               type: 'color',
-              default: 'transparent',
-              selector: '.password-input'
+              default: '#E2E8F0'
+              // Selector здесь НЕ НУЖЕН
             },
             {
               id: 'background-color',
               name: 'Background Color',
-              property: 'background-color',
+              property: '--pwd-bg',
               type: 'color',
-              default: '#FFFFFF1A',
-              selector: '.password-input'
-            },
-            {
-              id: 'border-width',
-              name: 'Border Width',
-              property: 'border-width',
-              type: 'number',
-              default: 0,
-              units: ['px'],
-              selector: '.password-input'
+              default: '#FFFFFF1A'
             }
           ]
         },
@@ -11075,24 +11388,116 @@ if (typeof model !== 'undefined') {
             {
               id: 'font-size',
               name: 'Font Size',
-              property: 'font-size',
+              property: '--pwd-font-size',
               type: 'number',
               default: 16,
-              units: ['px'],
-              selector: '.password-input'
+              units: ['px']
             },
             {
               id: 'color',
               name: 'Color',
-              property: 'color',
+              property: '--pwd-color',
               type: 'color',
-              default: '#FFFFFF',
-              selector: '.password-input'
+              default: '#FFFFFF'
             }
           ]
         }
       ]
+    },
+
+    // --- Script оставляем как был ---
+    script: `
+  function updatePasswordField(model) {
+    if (!model || !model.getEl()) return;
+
+    const container = model.getEl();
+    const traits = model.getTraits();
+
+    try {
+      // 1. PLACEHOLDER
+      const inputEl = container.querySelector('.password-input');
+      if (inputEl) {
+        const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter password';
+        inputEl.placeholder = placeholder;
+        const inputComp = model.find('input.password-input')[0];
+        if (inputComp) inputComp.addAttributes({ placeholder });
+      }
+
+      // 2. TOGGLE + ICON
+      const toggleEl = container.querySelector('.password-toggle');
+      if (toggleEl) {
+        const showToggle = traits.find(t => t.getName() === 'showToggle')?.getValue() !== false;
+        toggleEl.style.display = showToggle ? 'inline-block' : 'none';
+        model.addAttributes({ 'data-show-toggle': showToggle });
+
+        const iconEl = toggleEl.querySelector('.password-toggle-icon');
+        const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+        if (iconEl && selectImageTrait?.getValue()) {
+          const src = selectImageTrait.getValue();
+          if (src.startsWith('data:image')) {
+            iconEl.src = src;
+            const iconComp = model.find('img.password-toggle-icon')[0];
+            if (iconComp) iconComp.addAttributes({ src });
+          }
+        }
+
+        if (toggleEl._clickHandler) toggleEl.removeEventListener('click', toggleEl._clickHandler);
+        toggleEl._clickHandler = () => {
+          if (inputEl) inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+        };
+        toggleEl.addEventListener('click', toggleEl._clickHandler);
+      }
+
+      // 3. FOOTER TEXT
+      const footerLinkEl = container.querySelector('.password-footer-link');
+      if (footerLinkEl) {
+        const footerText = traits.find(t => t.getName() === 'footerText')?.getValue() || 'Forget Password?';
+        footerLinkEl.textContent = footerText;
+        const footerComp = model.find('a.password-footer-link')[0];
+        if (footerComp) footerComp.set('content', footerText);
+      }
+
+    } catch (e) {
+      console.error('Error updating password field:', e);
     }
+  }
+
+  if (model && model.getEl()) {
+    updatePasswordField(model);
+  }
+
+  model.on('change', () => updatePasswordField(model));
+  model.on('change:traits', () => setTimeout(() => updatePasswordField(model), 0));
+  model.on('change:style', () => updatePasswordField(model));
+  model.on('change:components', () => updatePasswordField(model));
+  model.on('load', () => updatePasswordField(model));
+  model.on('active', () => updatePasswordField(model));
+
+  if (typeof model === 'undefined') {
+    function initStandalone() {
+      const container = document.currentScript?.previousElementSibling;
+      if (container?.classList.contains('password-input-container')) {
+        const inputEl = container.querySelector('.password-input');
+        const toggleEl = container.querySelector('.password-toggle');
+        const iconEl = container.querySelector('.password-toggle-icon');
+        const footerEl = container.querySelector('.password-footer-link');
+
+        inputEl.placeholder = container.getAttribute('data-placeholder') || 'Enter password';
+        footerEl.textContent = container.getAttribute('data-footer-text') || 'Forget Password?';
+
+        if (container.hasAttribute('data-select-image') && iconEl) {
+          iconEl.src = container.getAttribute('data-select-image');
+        }
+        if (container.hasAttribute('data-show-toggle') && toggleEl) {
+          toggleEl.style.display = 'inline-block';
+          toggleEl.onclick = () => inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+        }
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStandalone);
+    else initStandalone();
+  }
+  `
   },
 
   {
@@ -12860,38 +13265,38 @@ model.on('load', () => {
     category: 'Main',
     content: {
       tagName: 'div',
-      attributes: { class: 'checkbox-wrapper label-position-right' },
+      attributes: {
+        class: 'checkbox-wrapper',
+        'data-gap-x': '10',
+        'data-gap-y': '10',
+        'data-position': 'right'
+      },
       components: [
         {
           tagName: 'input',
           attributes: {
             type: 'checkbox',
-            class: 'checkbox-input',
-            id: 'checkbox-input'
-          }
+            class: 'checkbox-input'
+          },
+          draggable: false,
+          selectable: false,
+          hoverable: false
         },
         {
           tagName: 'label',
-          attributes: { class: 'checkbox-label' },
+          attributes: {
+            class: 'checkbox-label',
+            for: 'checkbox-input'
+          },
           content: 'Check-box',
-          selectable: false,
-          resizable: {
-            cr: true,
-            bc: true,
-            minDim: 10,
-            maxDim: 2000,
-            updateTarget: (el: HTMLElement, rect: any) => {
-              el.style.height = `${rect.h}px`;
-              el.style.width = `${rect.w}px`;
-            }
-          }
+          draggable: false,
+          selectable: true, // Можно оставить true, чтобы менять текст кликом
+          hoverable: false
         }
       ]
     },
     block: true,
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M8 12L11 15L16 9M4 16.8002V7.2002C4 6.08009 4 5.51962 4.21799 5.0918C4.40973 4.71547 4.71547 4.40973 5.0918 4.21799C5.51962 4 6.08009 4 7.2002 4H16.8002C17.9203 4 18.4796 4 18.9074 4.21799C19.2837 4.40973 19.5905 4.71547 19.7822 5.0918C20 5.5192 20 6.07899 20 7.19691V16.8036C20 17.9215 20 18.4805 19.7822 18.9079C19.5905 19.2842 19.2837 19.5905 18.9074 19.7822C18.48 20 17.921 20 16.8031 20H7.19691C6.07899 20 5.5192 20 5.0918 19.7822C4.71547 19.5905 4.40973 19.2842 4.21799 18.9079C4 18.4801 4 17.9203 4 16.8002Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`,
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 12L11 15L16 9M4 16.8002V7.2002C4 6.08009 4 5.51962 4.21799 5.0918C4.40973 4.71547 4.71547 4.40973 5.0918 4.21799C5.51962 4 6.08009 4 7.2002 4H16.8002C17.9203 4 18.4796 4 18.9074 4.21799C19.2837 4.40973 19.5905 4.71547 19.7822 5.0918C20 5.5192 20 6.07899 20 7.19691V16.8036C20 17.9215 20 18.4805 19.7822 18.9079C19.5905 19.2842 19.2837 19.5905 18.9074 19.7822C18.48 20 17.921 20 16.8031 20H7.19691C6.07899 20 5.5192 20 5.0918 19.7822C4.71547 19.5905 4.40973 19.2842 4.21799 18.9079C4 18.4801 4 17.9203 4 16.8002Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     traits: [
       {
         id: 'label',
@@ -12902,13 +13307,20 @@ model.on('load', () => {
         value: 'Check-box'
       },
       {
+        id: 'checked',
+        name: 'checked',
+        label: 'Checked',
+        type: 'checkbox',
+        changeProp: true,
+        value: false
+      },
+      {
         id: 'gap-x',
         name: 'gapX',
         label: 'Gap X',
         type: 'number',
         changeProp: true,
-        value: 10,
-        units: ['px', '%', 'vh', 'auto']
+        value: 10
       },
       {
         id: 'gap-y',
@@ -12916,25 +13328,12 @@ model.on('load', () => {
         label: 'Gap Y',
         type: 'number',
         changeProp: true,
-        value: 10,
-        units: ['px', '%', 'vh', 'auto']
-      },
-      {
-        id: 'axis',
-        name: 'Axis',
-        type: 'select',
-        label: 'Axis',
-        changeProp: true,
-        value: 'row',
-        options: [
-          { id: 'row', name: 'Horizontal', value: 'row' },
-          { id: 'column', name: 'Vertical', value: 'column' }
-        ]
+        value: 10
       },
       {
         id: 'label-position',
         name: 'label-position',
-        label: 'Checkbox Position',
+        label: 'Position',
         type: 'select',
         changeProp: true,
         value: 'right',
@@ -12946,372 +13345,253 @@ model.on('load', () => {
         ]
       }
     ],
+    // --- ИСПРАВЛЕНО: CSS ---
+    // Убраны дефолтные значения переменных из :root или класса,
+    // чтобы GrapesJS мог их перезаписывать через styleConfig.
+    // Добавлены фолбеки (var(--name, default)).
     styles: `
-  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-  .checkbox-wrapper {
-    width: auto;
-    height: auto;
-    min-width: 0;
-    min-height: 0;
-    max-width: none;
-    max-height: none;
-    padding: 16px;
-    border-radius: 4px;
-    text-align: left;
-    box-sizing: border-box;
-    display: flex;
-    font-family: 'Montserrat', sans-serif;
-    align-items: center;
-    row-gap: var(--gap-y, 10px);
-    column-gap: var(--gap-x, 10px);
-    --label-color: #FFFFFF;
-    --checkbox-color: #4170FF;
-    --checkbox-width: 20px;
-    --checkbox-height: 20px;
-    --checkbox-min-width: 16px;
-    --checkbox-min-height: 16px;
-    --checkbox-max-width: 24px;
-    --checkbox-max-height: 24px;
-    --checkbox-border-radius: 4px;
-  }
-  .checkbox-label {
-    font-size: var(--font-size, 14px);
-    font-weight: bold;
-    color: var(--label-color, #FFFFFF);
-    cursor: default;
-  }
-  .checkbox-input {
-    margin: 0;
-    cursor: pointer;
-    transition: all 0.2s;
-    width: var(--checkbox-width, 20px);
-    height: var(--checkbox-height, 20px);
-    min-width: var(--checkbox-min-width, 16px);
-    min-height: var(--checkbox-min-height, 16px);
-    max-width: var(--checkbox-max-width, 24px);
-    max-height: var(--checkbox-max-height, 24px);
-    border-radius: var(--checkbox-border-radius, 4px);
-    accent-color: var(--checkbox-color);
-    z-index: 1;
-  }
-  .checkbox-input:focus {
-    outline: 2px solid var(--checkbox-color);
-  }
-  .checkbox-wrapper.label-position-left {
-    flex-direction: row-reverse;
-  }
-  .checkbox-wrapper.label-position-top {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .checkbox-wrapper.label-position-bottom {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-  }
-  `,
+      @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+      .checkbox-wrapper {
+        display: flex;
+        align-items: center;
+        width: fit-content;
+        padding: 10px;
+        box-sizing: border-box;
+        font-family: 'Montserrat', sans-serif;
+        
+        /* Используем переменные для отступов */
+        column-gap: var(--gap-x, 10px);
+        row-gap: var(--gap-y, 10px);
+        
+        /* Важно: позволяем контейнеру принимать стили */
+        background-color: transparent; 
+      }
+
+      .checkbox-wrapper[data-position="left"] { flex-direction: row-reverse; }
+      .checkbox-wrapper[data-position="right"] { flex-direction: row; }
+      .checkbox-wrapper[data-position="top"] { flex-direction: column-reverse; align-items: flex-start; }
+      .checkbox-wrapper[data-position="bottom"] { flex-direction: column; align-items: flex-start; }
+
+      .checkbox-input {
+        margin: 0;
+        cursor: pointer;
+        /* Привязка к переменным */
+        width: var(--cb-width, 20px);
+        height: var(--cb-height, 20px);
+        border-radius: var(--cb-radius, 4px);
+        accent-color: var(--cb-color, #4170FF);
+      }
+
+      .checkbox-label {
+        cursor: pointer;
+        user-select: none;
+        /* Привязка к переменным */
+        font-size: var(--label-size, 14px);
+        color: var(--label-color, #FFFFFF);
+      }
+    `,
     script: `
-function formatGapValue(value, defaultUnit = 'px') {
-  if (value === 'auto') return 'auto';
-  if (typeof value === 'string' && (value.endsWith('px') || value.endsWith('%') || value.endsWith('vh'))) {
-    return value;
-  }
-  return \`\${value}\${defaultUnit}\`;
-}
+    function updateCheckboxField(model) {
+      if (!model || !model.getEl()) return;
 
-function updateCheckboxField(model) {
-  if (!model || !model.getEl()) {
-    console.error('No model or wrapper element');
-    return;
-  }
+      const container = model.getEl();
+      const traits = model.getTraits();
 
-  const wrapper = model.getEl();
-  const traits = model.getTraits();
+      try {
+        // === 1. LABEL TEXT ===
+        const labelEl = container.querySelector('.checkbox-label');
+        if (labelEl) {
+          const labelText = traits.find(t => t.getName() === 'label')?.getValue() || 'Check-box';
+          labelEl.textContent = labelText;
+          // Синхронизация с компонентом
+          const labelComp = model.find('.checkbox-label')[0];
+          if (labelComp) labelComp.set('content', labelText);
+        }
 
-  try {
-    // === LABEL (текст) ===
-    const labelEl = wrapper.querySelector('.checkbox-label');
-    if (labelEl) {
-      labelEl.setAttribute('contenteditable', 'true');
+        // === 2. CHECKED STATE ===
+        const inputEl = container.querySelector('.checkbox-input');
+        if (inputEl) {
+          const checkedTrait = traits.find(t => t.getName() === 'checked');
+          const isChecked = checkedTrait?.getValue() === true;
+          inputEl.checked = isChecked;
 
-      // навешиваем input‑обработчик только один раз
-      if (!labelEl._inputHandlerAttached) {
-        labelEl._inputHandlerAttached = true;
-        labelEl.addEventListener('input', () => {
-          const newText = (labelEl.textContent || '').trim();
-          const labelTrait = traits.find(t => t.getName() === 'label');
-          if (labelTrait) labelTrait.setValue(newText);
-
-          const labelComp = model.components().find(c => {
-            const attrs = c.getAttributes?.() || {};
-            const cls = attrs.class || attrs.className || '';
-            return (cls + '').split(' ').includes('checkbox-label');
-          });
-          if (labelComp) {
-            labelComp.set('content', newText || 'Check-box');
+          // Синхронизация атрибута для экспорта
+          const inputComp = model.find('.checkbox-input')[0];
+          if (inputComp) {
+            if (isChecked) inputComp.addAttributes({ checked: 'checked' });
+            else {
+               const attrs = inputComp.getAttributes();
+               delete attrs.checked;
+               inputComp.setAttributes(attrs);
+            }
           }
+          
+          // Обработчик клика (UI -> Trait)
+          inputEl.onclick = (e) => { e.stopPropagation(); } 
+          inputEl.onchange = () => {
+             if(checkedTrait) checkedTrait.setValue(inputEl.checked);
+          };
+        }
+
+        // === 3. GAPS & POSITION ===
+        // Мы обновляем CSS переменные для gap, чтобы они были реактивными
+        const gapX = traits.find(t => t.getName() === 'gapX')?.getValue() || 10;
+        const gapY = traits.find(t => t.getName() === 'gapY')?.getValue() || 10;
+        const pos = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+
+        container.style.setProperty('--gap-x', gapX + 'px');
+        container.style.setProperty('--gap-y', gapY + 'px');
+        
+        container.classList.remove('pos-left', 'pos-right', 'pos-top', 'pos-bottom');
+        container.classList.add('pos-' + pos);
+
+        model.addAttributes({
+           'data-gap-x': gapX,
+           'data-gap-y': gapY,
+           'data-position': pos
+        });
+
+      } catch (e) { console.error(e); }
+    }
+
+    if (model && model.getEl()) {
+      updateCheckboxField(model);
+    }
+    model.on('change:traits', () => updateCheckboxField(model));
+    model.on('change:attributes', () => updateCheckboxField(model));
+
+    // === СКРИПТ ДЛЯ ЭКСПОРТА (Standalone) ===
+    if (typeof model === 'undefined') {
+      function initStandalone() {
+        const wrappers = document.querySelectorAll('.checkbox-wrapper');
+        wrappers.forEach(el => {
+           const gx = el.getAttribute('data-gap-x');
+           const gy = el.getAttribute('data-gap-y');
+           // Восстанавливаем переменные
+           if(gx) el.style.setProperty('--gap-x', gx + 'px');
+           if(gy) el.style.setProperty('--gap-y', gy + 'px');
+
+           const pos = el.getAttribute('data-position');
+           if(pos) el.classList.add('pos-' + pos);
+
+           const inp = el.querySelector('input');
+           if(inp) {
+             inp.addEventListener('change', () => {
+                if(inp.checked) inp.setAttribute('checked', 'checked');
+                else inp.removeAttribute('checked');
+             });
+           }
         });
       }
-
-      const labelTrait = traits.find(t => t.getName() === 'label');
-      if (labelTrait) {
-        const traitValue = labelTrait.getValue();
-        if (traitValue && labelEl.textContent.trim() !== traitValue) {
-          labelEl.textContent = traitValue;
-
-          const labelComp = model.components().find(c => {
-            const attrs = c.getAttributes?.() || {};
-            const cls = attrs.class || attrs.className || '';
-            return (cls + '').split(' ').includes('checkbox-label');
-          });
-          if (labelComp) {
-            labelComp.set('content', traitValue);
-          }
-        }
-      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStandalone);
+      else initStandalone();
     }
-
-    // === INPUT + GAP + POSITION ===
-    const inputEl = wrapper.querySelector('.checkbox-input');
-    if (inputEl) {
-      const gapXTrait = traits.find(t => t.getName() === 'gapX');
-      const gapYTrait = traits.find(t => t.getName() === 'gapY');
-      const gapX = formatGapValue(gapXTrait?.getValue() || '10px');
-      const gapY = formatGapValue(gapYTrait?.getValue() || '10px');
-
-      const checked = model.getAttributes().checked || false;
-      const checkboxColor = traits.find(t => t.getName() === 'color')?.getValue() || '#4170FF';
-
-      const posTrait = traits.find(t => t.getName() === 'label-position');
-      const labelPosition = posTrait?.getValue() || 'right';
-
-      // сохраняем позицию в атрибут для экспорта
-      model.addAttributes({ 'data-label-position': labelPosition });
-
-      inputEl.checked = checked;
-
-      wrapper.style.setProperty('--checkbox-color', checkboxColor);
-      wrapper.style.setProperty('--gap-x', gapX);
-      wrapper.style.setProperty('--gap-y', gapY);
-
-      wrapper.classList.remove(
-        'label-position-left',
-        'label-position-right',
-        'label-position-top',
-        'label-position-bottom'
-      );
-      wrapper.classList.add(\`label-position-\${labelPosition}\`);
-
-      // === СТИЛИ ИЗ styleConfig → CSS custom properties ===
-      const styles = model.getStyle() || {};
-      const defaultStyles = {
-        'font-size': '14px',
-        'text-color': '#FFFFFF',
-        'checkbox-width': '20px',
-        'checkbox-height': '20px',
-        'checkbox-min-width': '16px',
-        'checkbox-min-height': '16px',
-        'checkbox-max-width': '24px',
-        'checkbox-max-height': '24px',
-        'checkbox-border-radius': '4px'
-      };
-
-      const setVar = (name, value) => {
-        if (value == null || value === '') return;
-        wrapper.style.setProperty(name, value);
-      };
-
-      setVar('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
-      setVar('--label-color', styles['text-color'] || defaultStyles['text-color']);
-      setVar('--checkbox-width', formatGapValue(styles['checkbox-width'] || defaultStyles['checkbox-width']));
-      setVar('--checkbox-height', formatGapValue(styles['checkbox-height'] || defaultStyles['checkbox-height']));
-      setVar('--checkbox-min-width', formatGapValue(styles['checkbox-min-width'] || defaultStyles['checkbox-min-width']));
-      setVar('--checkbox-min-height', formatGapValue(styles['checkbox-min-height'] || defaultStyles['checkbox-min-height']));
-      setVar('--checkbox-max-width', formatGapValue(styles['checkbox-max-width'] || defaultStyles['checkbox-max-width']));
-      setVar('--checkbox-max-height', formatGapValue(styles['checkbox-max-height'] || defaultStyles['checkbox-max-height']));
-      setVar('--checkbox-border-radius', formatGapValue(styles['checkbox-border-radius'] || defaultStyles['checkbox-border-radius']));
-
-      // Обработчики checked (с защитой от дубликатов)
-      if (inputEl._changeHandler) {
-        inputEl.removeEventListener('change', inputEl._changeHandler);
-      }
-      if (inputEl._clickHandler) {
-        inputEl.removeEventListener('click', inputEl._clickHandler);
-      }
-
-      inputEl._changeHandler = () => {
-        model.setAttributes({ ...model.getAttributes(), checked: inputEl.checked });
-      };
-      inputEl.addEventListener('change', inputEl._changeHandler);
-
-      inputEl._clickHandler = () => {
-        inputEl.dispatchEvent(new Event('change'));
-      };
-      inputEl.addEventListener('click', inputEl._clickHandler);
-    } else {
-      console.error('No .checkbox-input element found');
-    }
-  } catch (error) {
-    console.error('Error updating checkbox field:', error);
-  }
-}
-
-if (model && model.getEl()) {
-  const traits = model.getTraits();
-  const attrs = model.getAttributes() || {};
-  const savedPos = attrs['data-label-position'];
-  const posTrait = traits.find(t => t.getName() === 'label-position');
-  if (posTrait && savedPos && posTrait.getValue() !== savedPos) {
-    posTrait.setValue(savedPos);
-  }
-  updateCheckboxField(model);
-} else {
-  console.error('Model or element not available');
-}
-
-// единый слушатель изменений
-model.on('change:style change:traits change:attributes load', () => {
-  updateCheckboxField(model);
-});
-`,
+  `,
+    // --- ИСПРАВЛЕНО: Style Config ---
+    // 1. Убраны 'selector', теперь мы меняем свойства на самом контейнере.
+    // 2. Свойства ссылаются на CSS Variables ('--name').
+    // 3. Уникальные ID для свойств, чтобы избежать конфликтов.
     styleConfig: {
+      target: '.checkbox-wrapper',
       sectors: [
         {
-          id: 'checkbox-dimension',
-          name: 'Checkbox Dimension',
+          id: 'container_dim',
+          name: 'Container',
           open: true,
           properties: [
             {
-              id: 'checkbox-width',
-              name: 'Box Width',
-              property: 'checkbox-width',
-              type: 'number',
-              default: 20,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-height',
-              name: 'Box Height',
-              property: 'checkbox-height',
-              type: 'number',
-              default: 20,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-min-width',
-              name: 'Min-Width',
-              property: 'checkbox-min-width',
-              type: 'number',
-              default: 16,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-min-height',
-              name: 'Min-Height',
-              property: 'checkbox-min-height',
-              type: 'number',
-              default: 16,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-max-width',
-              name: 'Max-Width',
-              property: 'checkbox-max-width',
-              type: 'number',
-              default: 24,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-max-height',
-              name: 'Max-Height',
-              property: 'checkbox-max-height',
-              type: 'number',
-              default: 24,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-border-radius',
-              name: 'Radius',
-              property: 'checkbox-border-radius',
-              type: 'number',
-              default: 4,
-              units: ['px']
-            }
-          ]
-        },
-        {
-          id: 'dimension',
-          name: 'Dimension',
-          open: true,
-          properties: [
-            {
-              id: 'width',
+              id: 'c_width', // Уникальный ID
               name: 'Width',
-              property: 'width',
+              property: 'width', // Это стандартное CSS свойство контейнера
               type: 'number',
-              default: '100',
-              units: ['px', '%', 'vw']
+              units: ['px', '%', 'auto']
             },
             {
-              id: 'height',
+              id: 'c_height', // Уникальный ID
               name: 'Height',
-              property: 'height',
+              property: 'height', // Это стандартное CSS свойство контейнера
               type: 'number',
-              default: '34px',
-              units: ['px', '%', 'vh']
+              units: ['px', '%', 'auto']
             },
             {
-              id: 'min-width',
-              name: 'Min-Width',
-              property: 'min-width',
+              id: 'c_padding',
+              name: 'Padding',
+              property: 'padding',
               type: 'number',
-              default: 150,
-              units: ['px', '%', 'vw']
+              units: ['px']
             },
             {
-              id: 'min-height',
-              name: 'Min-Height',
-              property: 'min-height',
-              type: 'number',
-              default: 50,
-              units: ['px', '%', 'vh']
-            },
-            {
-              id: 'max-width',
-              name: 'Max-Width',
-              property: 'max-width',
-              type: 'number',
-              default: 300,
-              units: ['px', '%']
-            },
-            {
-              id: 'max-height',
-              name: 'Max-Height',
-              property: 'max-height',
-              type: 'number',
-              default: 0,
-              units: ['px', '%', 'vh']
+              id: 'c_bg',
+              name: 'Background',
+              property: 'background-color',
+              type: 'color'
             }
           ]
         },
         {
-          id: 'checkbox-text',
-          name: 'Checkbox Text',
+          id: 'checkbox_style',
+          name: 'Checkbox Style',
           open: true,
           properties: [
             {
-              id: 'font-size',
-              name: 'Font Size',
-              property: 'font-size',
+              id: 'cb_width',
+              name: 'Size',
+              property: '--cb-width', // Меняем переменную на контейнере
               type: 'number',
-              default: '14px',
-              units: ['px']
+              units: ['px'],
+              default: 20
+              // selector: '.checkbox-input'
             },
             {
-              id: 'text-color',
-              name: 'Text Color',
-              property: 'text-color',
+              id: 'cb_height',
+              name: 'Height',
+              property: '--cb-height', // Меняем переменную на контейнере
+              type: 'number',
+              units: ['px'],
+              default: 20
+              // selector: '.checkbox-input'
+            },
+            {
+              id: 'cb_radius',
+              name: 'Radius',
+              property: '--cb-radius', // Меняем переменную на контейнере
+              type: 'number',
+              units: ['px'],
+              default: 4
+              // selector: '.checkbox-input'
+            },
+            {
+              id: 'cb_color',
+              name: 'Color',
+              property: '--cb-color', // Меняем переменную на контейнере
+              type: 'color',
+              default: '#4170FF'
+              // selector: '.checkbox-input'
+            }
+          ]
+        },
+        {
+          id: 'label_style',
+          name: 'Label Style',
+          open: true,
+          properties: [
+            {
+              id: 'l_font_size',
+              name: 'Font Size',
+              property: '--label-size', // Меняем переменную
+              type: 'number',
+              units: ['px'],
+              default: 14
+              // selector: '.checkbox-label'
+            },
+            {
+              id: 'l_color',
+              name: 'Color',
+              property: '--label-color', // Меняем переменную
               type: 'color',
               default: '#FFFFFF'
+              // selector: '.checkbox-label'
             }
           ]
         }
@@ -19250,86 +19530,114 @@ model.on('style:property:change', () => {
       }
     ],
     styles: `
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-
-  .text-input-container {
-    position: relative;
-    display: flex;
-    width: fit-content;
-    height: auto;
-    min-height: 48px;
-    overflow: visible;
-  }
-  
-  .text-input, .text-input-multiline {
-    width: 100%;
-    /* Отступ справа под кнопку */
-    padding: 0 48px 0 16px; 
-    border: var(--border-width, 0px) solid var(--border-color, transparent); 
-    border-radius: 6px;
-    font-size: var(--font-size, 16px);
-    color: var(--color, #FFFFFF);
-    background-color: var(--background-color, #FFFFFF1A);
-    font-family: 'Montserrat', sans-serif;
-    box-sizing: border-box;
-  padding-right: 48px; /* Место под кнопку */
-  position: relative;
-  z-index: 1; /* Ниже чем кнопка */
-  }
-  
-  .text-input {
-    height: 48px;
-  }
-  
-  .text-input-multiline {
-    height: 121px;
-    min-height: 121px !importent;
-    padding: 12px 1px 12px 16px;
-    resize: vertical;
-  }
-  
-  .text-input:focus, .text-input-multiline:focus {
-    outline: none;
-    border-color: #3182ce;
-    box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
-  }
-  
-  /* СТИЛИ ДЛЯ КНОПКИ (Аналог .password-toggle) */
-  .text-input-toggle {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 38px;
-    height:38px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* Кнопка выше инпута */
-    z-index: 20;
-    pointer-events: auto;
-  }
-  
-  /* Иконка внутри кнопки */
-  .text-input-icon {
-    width: 24px;
-    height: 24px;
-    object-fit: contain;
-    pointer-events: none; /* Чтобы клик проходил сквозь картинку на кнопку */
-  }
-  
-  .text-input-multiline + .text-input-toggle {
-    top: auto;
-    bottom: 0;
-  }
-  
-  .text-input-toggle:hover {
-    opacity: 0.8;
-  }
-  `,
+      .text-input-container {
+        position: relative;
+        display: flex;
+        width: fit-content;
+        height: auto;
+        min-height: 48px;
+        overflow: visible;
+        
+        /* Инициализация дефолтов для переменных */
+        --bw: 0px;
+        --bc: #3182ce;
+        --bg: #FFFFFF1A;
+        --color: #FFFFFF;
+        --fs: 16px;
+      }
+      
+      /* Применяем стили к обоим возможным классам инпута */
+      .text-input, .text-input-multiline {
+        width: var(--input-width, 365px); /* Если ширина не задана, берет 365 */
+        padding: 0 48px 0 16px;
+        
+        /* === ХАК ДЛЯ ПАРСЕРА GRAPESJS: Явно расписываем стороны === */
+        border-style: solid;
+        border-top-width: var(--bw, 0px);
+        border-right-width: var(--bw, 0px);
+        border-bottom-width: var(--bw, 0px);
+        border-left-width: var(--bw, 0px);
+        
+        border-top-color: var(--bc, transparent);
+        border-right-color: var(--bc, transparent);
+        border-bottom-color: var(--bc, transparent);
+        border-left-color: var(--bc, transparent);
+        /* ======================================================== */
+        
+        border-radius: 6px;
+        
+        font-size: var(--fs, 16px);
+        color: var(--color, #FFFFFF);
+        background-color: var(--bg, #FFFFFF1A);
+        
+        font-family: 'Montserrat', sans-serif;
+        box-sizing: border-box;
+        padding-right: 48px;
+        position: relative;
+        z-index: 1;
+      }
+      
+      .text-input {
+        height: var(--input-height, 48px);
+      }
+      
+      .text-input-multiline {
+        height: 121px;
+        min-height: 121px !important;
+        padding: 12px 1px 12px 16px;
+        resize: vertical;
+      }
+      
+      .text-input:focus, .text-input-multiline:focus {
+        outline: none;
+        
+        /* При фокусе тоже дублируем */
+        border-top-width: var(--bw, 0px);
+        border-right-width: var(--bw, 0px);
+        border-bottom-width: var(--bw, 0px);
+        border-left-width: var(--bw, 0px);
+        
+        border-top-color: var(--bc, #3182ce);
+        border-right-color: var(--bc, #3182ce);
+        border-bottom-color: var(--bc, #3182ce);
+        border-left-color: var(--bc, #3182ce);
+        
+        box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
+      }
+      
+      .text-input-toggle {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 38px;
+        height:38px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 20;
+        pointer-events: auto;
+      }
+      
+      .text-input-icon {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        pointer-events: none; 
+      }
+      
+      .text-input-multiline + .text-input-toggle {
+        top: auto;
+        bottom: 0;
+      }
+      
+      .text-input-toggle:hover {
+        opacity: 0.8;
+      }
+    `,
     script: `
   function updateTextInput(model) {
     if (!model || !model.getEl()) return;
@@ -19413,7 +19721,7 @@ model.on('style:property:change', () => {
   model.on('change:style', () => updateTextInput(model));
 `,
     styleConfig: {
-      target: '.text-input',
+      target: '.text-input-container',
       sectors: [
         {
           id: 'dimension',
@@ -19423,56 +19731,50 @@ model.on('style:property:change', () => {
             {
               id: 'width',
               name: 'Width',
-              property: 'width',
+              property: '--input-width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw'],
-              selector: '.text-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'height',
               name: 'Height',
-              property: 'height',
+              property: '--input-height',
               type: 'number',
-              default: 'auto',
-              units: ['px', '%', 'vh', 'auto'],
-              selector: '.text-input'
+              default: 48,
+              units: ['px', '%', 'vh', 'auto']
             },
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: 'min-width',
+              property: '--c-min-width',
               type: 'number',
               default: 'fit-content',
-              units: ['px', '%', 'vw'],
-              selector: '.text-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: 'min-height',
+              property: '--c-min-height',
               type: 'number',
-              default: '48px',
-              units: ['px', '%', 'vh'],
-              selector: '.text-input'
+              default: '48',
+              units: ['px', '%', 'vh']
             },
             {
               id: 'max-width',
               name: 'Max-Width',
-              property: 'max-width',
+              property: '--c-max-width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw'],
-              selector: '.text-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'max-height',
               name: 'Max-Height',
-              property: 'max-height',
+              property: '--c-max-height',
               type: 'number',
               default: 'auto',
-              units: ['px', '%', 'vh', 'auto'],
-              selector: '.text-input'
+              units: ['px', '%', 'vh', 'auto']
             }
           ]
         },
@@ -19482,29 +19784,26 @@ model.on('style:property:change', () => {
           open: true,
           properties: [
             {
+              id: 'border-width',
+              name: 'Border Width',
+              property: '--bw',
+              type: 'number',
+              default: 0,
+              units: ['px']
+            },
+            {
               id: 'border-color',
               name: 'Border Color',
-              property: 'border-color',
+              property: '--bc',
               type: 'color',
-              default: '#3182ce',
-              selector: '.text-input'
+              default: '#3182ce'
             },
             {
               id: 'background-color',
               name: 'Background Color',
-              property: 'background-color',
+              property: '--bg',
               type: 'color',
-              default: '#FFFFFF1A',
-              selector: '.text-input'
-            },
-            {
-              id: 'border-width',
-              name: 'Border Width',
-              property: 'border-width',
-              type: 'number',
-              default: 0,
-              units: ['px'],
-              selector: '.text-input'
+              default: '#FFFFFF1A'
             }
           ]
         },
@@ -19516,19 +19815,17 @@ model.on('style:property:change', () => {
             {
               id: 'font-size',
               name: 'Font Size',
-              property: 'font-size',
+              property: '--fs',
               type: 'number',
               default: 16,
-              units: ['px'],
-              selector: '.text-input'
+              units: ['px']
             },
             {
               id: 'color',
               name: 'Color',
-              property: 'color',
+              property: '--color',
               type: 'color',
-              default: '#FFFFFF',
-              selector: '.text-input'
+              default: '#FFFFFF'
             }
           ]
         }
@@ -20366,7 +20663,7 @@ if (typeof model !== 'undefined') {
   }
 ];
 
-const executeScript = (model: any, script: string, context = model.view.el) => {
+const executeScript = (model: any, script: any, context = model.view.el) => {
   if (!script) return;
   try {
     new Function('model', script).call(context, model);
@@ -20378,104 +20675,96 @@ const executeScript = (model: any, script: string, context = model.view.el) => {
 
 export function registerComponents(editor: Editor) {
   const registeredTypes = new Set();
-  const appliedStyles = new Set();
 
-  // Улучшенная функция applyInitialStyles
-  const applyInitialStyles = (model, styleConfig) => {
-    console.log(
-      '🚀 applyInitialStyles START:',
-      model.getId(),
-      styleConfig.target
-    );
+  const updateStyleTarget = (
+    componentId: string,
+    selector: string,
+    styleProp: string,
+    value: any,
+    defaultTarget?: string
+  ) => {
+    const cssComposer = editor.Css;
 
-    const componentId = model.getId();
-    if (appliedStyles.has(componentId)) {
-      console.log('⏭️ Already applied:', componentId);
+    // ЗАЩИТА ОТ ОШИБКИ [object Object]
+    if (typeof styleProp !== 'string') {
+      console.error(
+        '❌ updateStyleTarget error: styleProp is not a string!',
+        styleProp
+      );
       return;
     }
 
-    // ✅ CRITICAL: ЖДЕМ полной инициализации DOM
-    const applyWithDelay = () => {
-      // ✅ Проверяем, что компонент отрендерился
-      const el = model.getEl();
-      if (!el) {
-        console.log('⏳ DOM not ready, retrying...');
-        setTimeout(applyWithDelay, 50);
-        return;
-      }
+    // 1. Формируем селектор
+    const isRoot =
+      !selector ||
+      (defaultTarget && selector === defaultTarget) ||
+      selector === '';
 
-      console.log('✅ DOM READY! Components:', model.components().length);
+    const finalSelector = isRoot
+      ? `#${componentId}`
+      : `#${componentId} ${selector}`;
 
-      console.log(
-        '🔍 CHILDREN:',
-        model
-          .components()
-          .toArray()
-          .map((c) => ({
-            tag: c.get('tagName'),
-            classes: c.getClasses()?.join(',') || 'none',
-            id: c.getId()
-          }))
-      );
+    // 2. Получаем или создаем правило
+    let rule = cssComposer.getRule(finalSelector);
+    if (!rule) {
+      rule = cssComposer.setRule(finalSelector, {});
+    }
 
-      const targetStyles = {};
-      styleConfig.sectors.forEach((sector) => {
-        sector.properties.forEach((prop) => {
-          if (prop.selector === styleConfig.target) {
-            let value = prop.default;
-            if (
-              prop.type === 'number' &&
-              prop.units &&
-              typeof value === 'number'
-            ) {
-              value = `${value}${prop.units[0]}`;
-            }
-            const normalizedProp = prop.property.replace(
-              /[A-Z]/g,
-              (m) => `-${m.toLowerCase()}`
-            );
-            targetStyles[normalizedProp] = value;
-          }
-        });
-      });
+    // 3. Применяем стиль
+    rule.addStyle({ [styleProp]: value });
 
-      // ✅ Ищем input ЛЮБЫМ способом
-      let targetComp = null;
-      const children = model.components().toArray();
-
-      // Способ 1: первый input
-      targetComp = children.find((c) => c.get('tagName') === 'input');
-
-      // Способ 2: по классам
-      if (!targetComp) {
-        targetComp = children.find(
-          (c) => c.getClasses && c.getClasses().includes('password-input')
-        );
-      }
-
-      if (targetComp) {
-        console.log('✅ 🎉 TARGET FOUND:', targetComp.getId());
-        const currentStyles = targetComp.getStyle() || {};
-        targetComp.setStyle({ ...currentStyles, ...targetStyles });
-        appliedStyles.add(`${componentId}_target`);
-        console.log('✅ ✅ STYLES APPLIED!', targetStyles);
-      } else {
-        console.error('❌ NO INPUT IN CHILDREN:', children.length);
-      }
-
-      appliedStyles.add(componentId);
-    };
-    setTimeout(applyWithDelay, 100);
+    console.log(`🎨 Applied to ${finalSelector}: ${styleProp} = ${value}`);
+    editor.refresh();
   };
 
+  // --- Функция инициализации дефолтных значений ---
+  // --- Функция инициализации дефолтных значений ---
+  const applyDefaults = (model: any, config: any) => {
+    if (!config.styleConfig) return;
+    const id = model.getId();
+
+    config.styleConfig.sectors.forEach((sector: any) => {
+      sector.properties.forEach((prop: any) => {
+        // Пропускаем свойства без default
+        if (prop.default === undefined) return;
+
+        // 🔍 ОТЛАДКА: Ищем виновника [object Object]
+        if (!prop.property || typeof prop.property !== 'string') {
+          console.error('🚨 НАЙДЕНА ОШИБКА В КОНФИГЕ! Свойство сломано:', prop);
+          console.error('Сектор:', sector.name);
+          return; // Пропускаем этот цикл
+        }
+
+        let val = prop.default;
+        // Логика для number + units
+        if (prop.type === 'number' && prop.units && typeof val === 'number') {
+          val = val + prop.units[0];
+        }
+
+        // Если selector не задан явно, используем target
+        // Для переменных selector обычно пустой, поэтому fallback на target
+        const selector = prop.selector || config.styleConfig.target;
+
+        updateStyleTarget(
+          id,
+          selector,
+          prop.property,
+          val,
+          config.styleConfig.target
+        );
+      });
+    });
+  };
+
+  // --- Глобальные обработчики (если нужны) ---
   editor.on('component:add', (model) => {
     const attributes = model.getAttributes();
-
     if (!attributes.id) {
       model.addAttributes({ id: model.getId() });
     }
   });
 
+  // --- Регистрация счетчиков (как в вашем коде) ---
   editor.Components.addType('counter-value', {
     isComponent: (el) =>
       el.tagName === 'SPAN' && el.classList.contains('counter-value'),
@@ -20490,7 +20779,6 @@ export function registerComponents(editor: Editor) {
       }
     }
   });
-
   editor.Components.addType('counter-increment', {
     isComponent: (el) =>
       el.tagName === 'BUTTON' && el.classList.contains('counter-increment'),
@@ -20505,7 +20793,6 @@ export function registerComponents(editor: Editor) {
       }
     }
   });
-
   editor.Components.addType('counter-decrement', {
     isComponent: (el) =>
       el.tagName === 'BUTTON' && el.classList.contains('counter-decrement'),
@@ -20520,7 +20807,6 @@ export function registerComponents(editor: Editor) {
       }
     }
   });
-
   editor.Components.addType('counter-controls', {
     isComponent: (el) =>
       el.tagName === 'div' && el.classList.contains('counter-controls'),
@@ -20536,20 +20822,7 @@ export function registerComponents(editor: Editor) {
     }
   });
 
-  // ГЛОБАЛЬНЫЙ ПЕРЕХВАТЧИК ВЫБОРА ДЛЯ ВСЕХ КОМПОНЕНТОВ-ИНПУТОВ
-  editor.on('component:selected', (model) => {
-    const inputComp = model.find('input, textarea')[0];
-
-    if (inputComp) {
-      setTimeout(() => {
-        const sm = editor.StyleManager;
-        if (editor.getSelected() === model) {
-          sm.select(inputComp);
-        }
-      }, 50);
-    }
-  });
-
+  // --- Основной цикл регистрации компонентов ---
   components.forEach((config) => {
     if (registeredTypes.has(config.type)) {
       console.warn(
@@ -20585,6 +20858,12 @@ export function registerComponents(editor: Editor) {
           components: isComponentContent(config.content)
             ? config.content.components
             : undefined,
+          // Определяем, какие свойства можно стилизовать (для стандартного SM, если не переопределен)
+          stylable: config.styleConfig
+            ? config.styleConfig.sectors.flatMap((s) =>
+                s.properties.map((p) => p.property)
+              )
+            : true,
           traits: traits,
           styles: config.styles,
           script: config.script,
@@ -20593,35 +20872,124 @@ export function registerComponents(editor: Editor) {
             .filter(Boolean),
           resizable: config.content.resizable
         },
+
         init() {
+          const sm = editor.StyleManager;
+
+          // 1. Применяем дефолтные стили
           if (config.styleConfig) {
-            applyInitialStyles(this, config.styleConfig);
+            applyDefaults(this, config);
           }
 
-          const sm = this.em?.get('StyleManager');
+          // 2. Настройка StyleManager при выборе компонента
+          // this.on('active', () => {
+          //   if (!config.styleConfig || !sm) return;
 
-          const activateInputSelection = () => {
-            const inputComp = this.find('input, textarea')[0];
+          //   const currentId = this.getId();
 
-            if (inputComp && sm) {
-              sm.select(inputComp);
-            }
-          };
+          //   // Очищаем стандартные сектора GrapesJS, чтобы показать только наши настройки
+          //   sm.getSectors().reset();
 
-          this.on('active', activateInputSelection);
+          //   // Добавляем сектора из конфигурации
+          //   config.styleConfig.sectors.forEach((sector) => {
+          //     sm.addSector(
+          //       sector.id,
+          //       {
+          //         name: sector.name,
+          //         open: sector.open,
+          //         properties: sector.properties.map((prop) => ({
+          //           ...prop,
+          //           // Внутри sectors.forEach ... properties.map:
+          //           change: (props) => {
+          //             let val = props.value !== undefined ? props.value : props;
 
-          this.on('component:update', () => {
-            if (this.em.getSelected() === this) {
-              setTimeout(activateInputSelection, 50);
-            }
+          //             // Важно: проверяем, чтобы val был числом для юнитов
+          //             if (
+          //               prop.type === 'number' &&
+          //               prop.units &&
+          //               !isNaN(parseFloat(val))
+          //             ) {
+          //               val = parseFloat(val) + prop.units[0];
+          //             }
+
+          //             // ЛОГИРОВАНИЕ ДЛЯ ПРОВЕРКИ
+          //             console.log(
+          //               `Changing property: ${prop.property}, Value: ${val}`
+          //             );
+
+          //             // !!! ВОТ ЗДЕСЬ БЫЛА ОШИБКА !!!
+          //             // Вы скорее всего передавали 'prop' вместо 'prop.property'
+          //             updateStyleTarget(
+          //               currentId,
+          //               config.styleConfig.target, // Target всегда родитель для переменных
+          //               prop.property, // <--- ПРОВЕРЬТЕ ЭТОТ АРГУМЕНТ (должна быть строка)
+          //               val,
+          //               config.styleConfig.target
+          //             );
+          //           }
+          //         }))
+          //       },
+          //       { at: 0 }
+          //     ); // Добавляем в начало
+          //   });
+          // });
+          this.on('active', () => {
+            if (!config.styleConfig || !sm) return;
+
+            const currentId = this.getId();
+            sm.getSectors().reset();
+
+            config.styleConfig.sectors.forEach((sector) => {
+              sm.addSector(
+                sector.id,
+                {
+                  name: sector.name,
+                  open: sector.open,
+                  properties: sector.properties.map((prop) => ({
+                    ...prop,
+                    change: (props) => {
+                      // 1. Получаем значение
+                      let val = props.value !== undefined ? props.value : props;
+
+                      // 2. Добавляем юниты, если это число
+                      if (
+                        prop.type === 'number' &&
+                        prop.units &&
+                        !isNaN(parseFloat(val))
+                      ) {
+                        val = parseFloat(val) + prop.units[0];
+                      }
+
+                      // 3. Определяем селектор (для переменных всегда родитель)
+                      const isVariable = prop.property.startsWith('--');
+                      const selector = isVariable ? '' : prop.selector || '';
+
+                      // 4. ВАЖНО: Логирование для отладки
+                      console.log(
+                        `✅ Applying: ${prop.property} = ${val} to #${currentId}${selector ? ' ' + selector : ''}`
+                      );
+
+                      // 5. Применяем стиль
+                      if (typeof prop.property === 'string') {
+                        updateStyleTarget(
+                          currentId,
+                          selector,
+                          prop.property, // <-- Должна быть строка '--bw'
+                          val,
+                          config.styleConfig.target
+                        );
+                      } else {
+                        console.error('❌ BAD PROPERTY:', prop);
+                      }
+                    }
+                  }))
+                },
+                { at: 0 }
+              );
+            });
           });
 
-          this.on('inactive', () => {
-            if (sm) {
-              sm.select(this);
-            }
-          });
-
+          // 3. Обработка Traits (как было)
           traits.forEach((trait) => {
             if (trait.changeProp) {
               this.on(`change:${trait.name}`, () => {
@@ -20633,17 +21001,18 @@ export function registerComponents(editor: Editor) {
               });
             }
           });
+
           executeScript(this, config.script, editor);
         }
       },
+
       view: {
         onRender() {
           executeScript(this.model, config.script, editor);
           this.renderChildren();
         },
-
         onRemove() {
-          appliedStyles.delete(this.model.getId());
+          // Здесь можно добавить логику очистки CSS правил, если нужно
         }
       }
     });
