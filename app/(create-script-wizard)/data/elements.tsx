@@ -2135,8 +2135,8 @@ model.on('change:attributes', () => {
             name: ''
           },
           {
-            value: 'center',
-            label: 'Center',
+            value: 'flex-end',
+            label: 'End',
             icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
               </svg>`,
@@ -2144,8 +2144,8 @@ model.on('change:attributes', () => {
             name: ''
           },
           {
-            value: 'flex-end',
-            label: 'End',
+            value: 'center',
+            label: 'Center',
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
               </svg>`,
@@ -3297,7 +3297,7 @@ model.on('change:attributes', () => {
     id: 'grid',
     type: 'grid',
     label: 'Grid',
-    category: 'Main',
+    category: 'Container',
     content: {
       tagName: 'div',
       attributes: {
@@ -5387,8 +5387,15 @@ model.on('change:attributes', () => {
   
   /* === ХАК ДЛЯ ПАРСЕРА GRAPESJS === */
   border-style: solid;
-  border-width: var(--bw, 1px);
-  border-color: var(--bc, transparent);
+  border-top-width: var(--bw, 0px);
+  border-right-width: var(--bw, 0px);
+  border-bottom-width: var(--bw, 0px);
+  border-left-width: var(--bw, 0px);
+  
+  border-top-color: var(--bc, transparent);
+  border-right-color: var(--bc, transparent);
+  border-bottom-color: var(--bc, transparent);
+  border-left-color: var(--bc, transparent);
   /* ============================== */
   
   border-radius: 4px;
@@ -11283,8 +11290,15 @@ if (typeof model !== 'undefined') {
   padding: 0 44px 0 16px;
   
   border-style: solid; 
-  border-width: var(--bw, 1px);
-  border-color: var(--bc, #E2E8F0);
+  border-top-width: var(--bw, 0px);
+  border-right-width: var(--bw, 0px);
+  border-bottom-width: var(--bw, 0px);
+  border-left-width: var(--bw, 0px);
+  
+  border-top-color: var(--bc, transparent);
+  border-right-color: var(--bc, transparent);
+  border-bottom-color: var(--bc, transparent);
+  border-left-color: var(--bc, transparent);
   
   border-radius: 6px;
   font-size: var(--pwd-font-size, 16px);
@@ -11742,56 +11756,80 @@ if (typeof model !== 'undefined') {
     styles: `
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
 
-    .email-input-container {
-      position: relative;
-      
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 365px;
-      height: auto;
-      border: none;
-      border-radius: 6px;
-      height: var(--button-height, auto);
-      min-height: unset;
-      overflow: visible;
-    }
-    .email-input {
-      width: 100%;
-      flex: 1;
-      padding: 0 44px 0 16px;
-      border: none;
-      border-radius: 6px;
-      font-family: 'Montserrat', sans-serif;
-      background-color: var(--bg-color, #FFFFFF1A);
-      font-size: var(--font-size, 16px);
-      color: var(--color, #FFFFFF);
-      box-sizing: border-box;
-    }
-    .email-input:focus {
-      outline: none;
-      border-color: #3182ce;
-      box-shadow: 0 0 0 2px #FFFFFF1A;
-    }
-    .email-toggle {
-      position: absolute;
-      right: 10px;
-      top: 24px;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 0;
-      display: inline-block;
-    }
-    .email-toggle-icon {
-      width: 24px;
-      height: 18px;
-      object-fit: contain;
-    }
-    .email-toggle:hover {
-      opacity: 0.8;
-    }
+   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+.email-input-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  height: auto;
+  
+  /* Переменные контейнера */
+  --bw: 0px;
+  --bc: transparent;
+  
+  min-width: var(--c-min-width, fit-content);
+  min-height: var(--c-min-height, 48px);
+  max-width: var(--c-max-width, 365px);
+  max-height: var(--c-max-height, auto);
+  overflow: visible;
+}
+
+.email-input {
+  width: var(--input-width, 365px);
+  height: var(--input-height, 48px);
+  padding: 0 44px 0 16px;
+  
+  border-style: solid;
+  border-top-width: var(--bw, 0px);
+  border-right-width: var(--bw, 0px);
+  border-bottom-width: var(--bw, 0px);
+  border-left-width: var(--bw, 0px);
+  
+  border-top-color: var(--bc, transparent);
+  border-right-color: var(--bc, transparent);
+  border-bottom-color: var(--bc, transparent);
+  border-left-color: var(--bc, transparent);
+  
+  border-radius: 6px;
+  font-size: var(--email-font-size, 16px);
+  color: var(--email-color, #FFFFFF);
+  background-color: var(--email-bg, #FFFFFF1A);
+  font-family: 'Montserrat', sans-serif;
+  box-sizing: border-box;
+}
+
+.email-input:focus {
+  outline: none;
+  border-width: var(--bw, 0px);
+  border-color: var(--bc, transparent);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+.email-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  z-index: 2;
+}
+
+.email-toggle-icon { 
+  width: 24px; 
+  height: 18px; 
+  object-fit: contain; 
+}
+
+.email-toggle:hover { 
+  opacity: 0.8; 
+}
+
   `,
     script: `
   function updateEmailField(model) {
@@ -11885,6 +11923,7 @@ model.on('load', () => {
   updateEmailField(model);
 });`,
     styleConfig: {
+      target: '.email-input-container',
       sectors: [
         {
           id: 'dimension',
@@ -11894,7 +11933,7 @@ model.on('load', () => {
             {
               id: 'width',
               name: 'Width',
-              property: 'width',
+              property: '--input-width',
               type: 'number',
               default: 365,
               units: ['px', '%', 'vw']
@@ -11902,15 +11941,15 @@ model.on('load', () => {
             {
               id: 'height',
               name: 'Height',
-              property: 'height',
+              property: '--input-height',
               type: 'number',
-              default: 'auto',
+              default: 48,
               units: ['px', '%', 'vh', 'auto']
             },
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: 'min-width',
+              property: '--c-min-width',
               type: 'number',
               default: 'fit-content',
               units: ['px', '%', 'vw']
@@ -11918,15 +11957,15 @@ model.on('load', () => {
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: 'min-height',
+              property: '--c-min-height',
               type: 'number',
-              default: '48px',
+              default: 48,
               units: ['px', '%', 'vh']
             },
             {
               id: 'max-width',
               name: 'Max-Width',
-              property: 'max-width',
+              property: '--c-max-width',
               type: 'number',
               default: 365,
               units: ['px', '%', 'vw']
@@ -11934,7 +11973,7 @@ model.on('load', () => {
             {
               id: 'max-height',
               name: 'Max-Height',
-              property: 'max-height',
+              property: '--c-max-height',
               type: 'number',
               default: 'auto',
               units: ['px', '%', 'vh', 'auto']
@@ -11949,21 +11988,21 @@ model.on('load', () => {
             {
               id: 'border-color',
               name: 'Border Color',
-              property: 'border-color',
+              property: '--bc',
               type: 'color',
               default: 'transparent'
             },
             {
               id: 'background-color',
               name: 'Color',
-              property: 'background-color',
+              property: '--email-bg',
               type: 'color',
               default: '#FFFFFF1A'
             },
             {
               id: 'border-width',
               name: 'Border Width',
-              property: 'border-width',
+              property: '--bw',
               type: 'number',
               default: 0,
               units: ['px']
@@ -11972,21 +12011,21 @@ model.on('load', () => {
         },
         {
           id: 'text',
-          name: 'Text',
+          name: 'Input Text',
           open: true,
           properties: [
             {
               id: 'font-size',
               name: 'Font Size',
-              property: 'font-size',
+              property: '--email-font-size',
               type: 'number',
               default: 16,
-              units: ['px', 'rem', 'em']
+              units: ['px']
             },
             {
               id: 'color',
               name: 'Color',
-              property: 'color',
+              property: '--email-color',
               type: 'color',
               default: '#FFFFFF'
             }
@@ -12949,7 +12988,7 @@ model.on('load', () => {
     id: 'single-radio',
     type: 'single-radio',
     label: 'Radio',
-    category: 'Main',
+    category: 'Form',
     content: {
       tagName: 'div',
       attributes: { class: 'radio-wrapper label-position-right' },
@@ -20744,7 +20783,7 @@ model.on('style:property:change', () => {
         id: 'orientation',
         name: 'orientation',
         type: 'select',
-        label: 'Orientation',
+        label: 'Type',
         options: [
           { id: 'horizontal', value: 'horizontal', name: 'Horizontal' },
           { id: 'vertical', value: 'vertical', name: 'Vertical' }
@@ -20757,7 +20796,7 @@ model.on('style:property:change', () => {
       sectors: [
         {
           id: 'dimension',
-          name: 'Dimension',
+          name: 'Tab Dimension',
           open: true,
           properties: [
             {
@@ -20780,7 +20819,7 @@ model.on('style:property:change', () => {
         },
         {
           id: 'tab-style',
-          name: 'Tab Style',
+          name: 'Tab Text',
           open: false,
           properties: [
             {
