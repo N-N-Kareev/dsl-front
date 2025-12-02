@@ -23,6 +23,8 @@ export const getWidgetTemplateConfigurationsAction =
         widgetTemplateMappingId,
       );
 
+      console.log("getWidgetTemplateConfigurationsAction", data);
+
       if (data !== null) {
         dispatch(getWidgetTemplateConfigurations(data));
       }

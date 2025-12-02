@@ -1,5 +1,5 @@
-import { PayloadAction, createSlice } from '@reduxjs/toolkit';
-import { initialState } from '../initialState';
+import { PayloadAction, createSlice } from "@reduxjs/toolkit";
+import { initialState } from "../initialState";
 
 export interface ActivitieChildren {
   id: string;
@@ -33,14 +33,22 @@ export interface ActivitieData {
 }
 
 export const activitiesSlice = createSlice({
-  name: 'actions',
+  name: "actions",
   initialState: initialState.activities,
   reducers: {
     activitiesGet: (state, action: PayloadAction<ActivitieData>) => {
       const { payload } = action;
       return (state = { ...payload });
-    }
-  }
+    },
+    getActivitiesForDashboard: (
+      state,
+      action: PayloadAction<ActivitieData>,
+    ) => {
+      const { payload } = action;
+      return (state = { ...payload });
+    },
+  },
 });
 
-export const { activitiesGet } = activitiesSlice.actions;
+export const { activitiesGet, getActivitiesForDashboard } =
+  activitiesSlice.actions;

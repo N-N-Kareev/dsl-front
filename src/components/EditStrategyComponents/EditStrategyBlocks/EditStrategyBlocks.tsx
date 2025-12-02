@@ -3,7 +3,6 @@ import { State } from "@/src/store/initialState";
 import { store } from "@/src/store/store";
 import { TextFieldConfCustom } from "@/src/styles/muiEditorStyles";
 import {
-  TypographyMontserrat400,
   TypographyMontserrat500,
   TypographyMontserrat600,
 } from "@/src/styles/muiStyledGlobal";
@@ -11,8 +10,8 @@ import { Box, Stack } from "@mui/system";
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import PlayArrowOutlinedIcon from "@mui/icons-material/PlayArrowOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import { Tooltip } from "@mui/material";
 
 const EditStrategyBlocks = ({
   scriptBlockDraftId,
@@ -109,7 +108,19 @@ const EditStrategyBlocks = ({
                       height: 35,
                     }}
                   >
-                    📦
+                    {scriptBlockDraft?.content?.icon
+                      ? (() => {
+                          try {
+                            const IconComponent =
+                              require("@/src/helpers/getIconsHelper").getIconById(
+                                scriptBlockDraft?.content?.icon,
+                              );
+                            return IconComponent ? <IconComponent /> : "📦";
+                          } catch {
+                            return "📦";
+                          }
+                        })()
+                      : "📦"}
                   </div>
                   <div
                     style={{
@@ -134,60 +145,86 @@ const EditStrategyBlocks = ({
                 </div>
               </div>
             ) : (
-              <div className="rounded-2xl shadow-lg overflow-hidden">
+              <div
+                className="rounded-2xl shadow-lg overflow-hidden"
+                style={{ minWidth: "400px" }}
+              >
                 <div className="bg-[#3D3AB8] text-white flex items-center px-4 py-4 gap-2 rounded-t-lg relative">
-                  <div className="w-2 h-2 rounded-full bg-white" />
+                  {/* <div className="w-2 h-2 rounded-full bg-white" /> */}
                   <div
                     className="w-5 h-5 flex items-center justify-center text-[#3D3AB8] text-s font-bold"
                     style={{ marginLeft: 15 }}
                   >
-                    📦
+                    {scriptBlockDraft?.content?.icon
+                      ? (() => {
+                          try {
+                            const IconComponent =
+                              require("@/src/helpers/getIconsHelper").getIconById(
+                                scriptBlockDraft?.content?.icon,
+                              );
+                            return IconComponent ? <IconComponent /> : "📦";
+                          } catch {
+                            return "📦";
+                          }
+                        })()
+                      : "📦"}
                   </div>
                   <Stack direction="column" alignItems="start">
                     <TypographyMontserrat600
-                      sx={{ fontSize: "18px" }}
+                      sx={{ fontSize: "14px" }}
                       className="text-sm font-medium"
                     >
-                      {scriptBlockDraft && scriptBlockDraft.content
+                      {scriptBlockDraft?.content &&
+                      scriptBlockDraft?.content.title
                         ? scriptBlockDraft.content.title
                         : "Без названия"}
                     </TypographyMontserrat600>
                     <TypographyMontserrat600
-                      sx={{ fontSize: "18px" }}
+                      sx={{ fontSize: "12px" }}
                       className="text-sm font-medium"
                     >
-                      {scriptBlockDraft && scriptBlockDraft.content
+                      {scriptBlockDraft?.content &&
+                      scriptBlockDraft?.content.subTitle
                         ? scriptBlockDraft.content.subTitle
                         : "Без подзаголовка"}
                     </TypographyMontserrat600>
                   </Stack>
-                  <div
-                    className="relative"
-                    onMouseEnter={() => setShowTooltip(true)}
-                    onMouseLeave={() => setShowTooltip(false)}
-                  >
-                    <div className="w-5 h-5 flex items-center justify-center cursor-pointer ml-1">
-                      <InfoOutlinedIcon sx={{ fontSize: 18 }} />
-                    </div>
-                    {showTooltip && (
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-black text-xs rounded shadow whitespace-nowrap z-50">
-                        <TypographyMontserrat400>
-                          {scriptBlockDraft && scriptBlockDraft.content
-                            ? scriptBlockDraft.content.text
-                            : "Описание отсутствует"}
-                        </TypographyMontserrat400>
-                      </div>
-                    )}
-                  </div>
-
                   <div className="ml-auto flex gap-2 items-center">
-                    <div className="w-6 h-6 flex items-center justify-center cursor-pointer">
+                    {/* <div className="w-6 h-6 flex items-center justify-center cursor-pointer">
                       <PlayArrowOutlinedIcon sx={{ fontSize: 24 }} />
+                    </div> */}
+                    <div
+                      className="relative"
+                      onMouseEnter={() => setShowTooltip(true)}
+                      onMouseLeave={() => setShowTooltip(false)}
+                    >
+                      <Tooltip
+                        title={
+                          scriptBlockDraft?.content &&
+                          scriptBlockDraft?.content.text
+                            ? scriptBlockDraft.content.text
+                            : "Описание отсутствует"
+                        }
+                      >
+                        <div className="w-5 h-5 flex items-center justify-center cursor-pointer ml-1">
+                          <InfoOutlinedIcon
+                            sx={{
+                              fontSize: 24,
+                              color: "rgba(255, 255, 255, 0.15)",
+                            }}
+                          />
+                        </div>
+                      </Tooltip>
                     </div>
                     <div className="w-6 h-6 flex items-center justify-center cursor-pointer">
-                      <SettingsOutlinedIcon sx={{ fontSize: 24 }} />
+                      <SettingsOutlinedIcon
+                        sx={{
+                          fontSize: 24,
+                          color: "rgba(255, 255, 255, 0.15)",
+                        }}
+                      />
                     </div>
-                    <div className="w-2 h-2 rounded-full border border-white justify-center" />
+                    {/* <div className="w-2 h-2 rounded-full border border-white justify-center" /> */}
                   </div>
                 </div>
                 <div style={{ height: 3 }} />
@@ -211,7 +248,38 @@ const EditStrategyBlocks = ({
                           className="w-2.5 h-2.5 rounded-full"
                           style={{ backgroundColor: input.color }}
                         />
-                        <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                        <div
+                          style={{
+                            color: "white",
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            width: 20,
+                            height: 20,
+                          }}
+                        >
+                          {input.icon ? (
+                            (() => {
+                              try {
+                                const IconComponent =
+                                  require("@/src/helpers/getIconsHelper").getIconById(
+                                    input.icon,
+                                  );
+                                return IconComponent ? (
+                                  <IconComponent style={{ fontSize: 16 }} />
+                                ) : (
+                                  <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                                );
+                              } catch {
+                                return (
+                                  <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                                );
+                              }
+                            })()
+                          ) : (
+                            <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                          )}
+                        </div>{" "}
                         <span className="text-xs font-medium">
                           {input.label}
                         </span>
@@ -230,7 +298,38 @@ const EditStrategyBlocks = ({
                         <span className="text-xs font-medium">
                           {output.label}
                         </span>
-                        <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                        <div
+                          style={{
+                            color: "white",
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            width: 20,
+                            height: 20,
+                          }}
+                        >
+                          {output.icon ? (
+                            (() => {
+                              try {
+                                const IconComponent =
+                                  require("@/src/helpers/getIconsHelper").getIconById(
+                                    output.icon,
+                                  );
+                                return IconComponent ? (
+                                  <IconComponent style={{ fontSize: 16 }} />
+                                ) : (
+                                  <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                                );
+                              } catch {
+                                return (
+                                  <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                                );
+                              }
+                            })()
+                          ) : (
+                            <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                          )}
+                        </div>
                         <div
                           className="w-2.5 h-2.5 rounded"
                           style={{ backgroundColor: output.color }}
