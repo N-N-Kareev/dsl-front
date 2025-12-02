@@ -12,6 +12,8 @@ import { TypographyMontserrat500 } from "@/src/styles/muiStyledGlobal";
 import { Props } from "./interfaces";
 import { useRouter, useSearchParams } from "next/navigation";
 import { sanitizePath } from "@/src/helpers/basePrefix";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
 
 const WidgetEditorOptions = ({
   openMappingEditor,
@@ -60,6 +62,10 @@ const WidgetEditorOptions = ({
   const handleCloseInfoModal = () => {
     setOpenInfoModal(false);
   };
+
+  const widgetTemplateConfigurations = useSelector(
+    (state: State) => state.widgetTemplateConfigurations,
+  );
 
   return (
     <Box sx={{ marginRight: `${marginRight}` }}>
@@ -212,7 +218,10 @@ const WidgetEditorOptions = ({
           }}
         >
           <TypographyMontserrat500 sx={{ fontSize: "14px" }}>
-            Create Style UI
+            {widgetTemplateConfigurations.sections &&
+            widgetTemplateConfigurations.sections.length > 0
+              ? "Open Style UI"
+              : "Create Style UI"}
           </TypographyMontserrat500>
         </OptionsMenuItem>
         <OptionsMenuItem

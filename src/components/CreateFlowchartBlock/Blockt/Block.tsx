@@ -14,7 +14,7 @@ import {
   TabElement,
 } from "@/src/store/counter/scriptBlockDraftSlice";
 import { Stack } from "@mui/material";
-import { Box } from "@mui/system";
+import { Box, fontSize } from "@mui/system";
 import { getIconById } from "@/src/helpers/getIconsHelper";
 import { BlockEditorCanvas } from "../BlockEditorCanvas/BlockEditorCanvas";
 
@@ -417,7 +417,36 @@ export const Block = ({
                     className="w-2.5 h-2.5 rounded-full"
                     style={{ backgroundColor: input.color }}
                   />
-                  <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                  <div
+                    style={{
+                      color: "white",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      width: 20,
+                      height: 20,
+                    }}
+                  >
+                    {input.icon ? (
+                      (() => {
+                        try {
+                          const IconComponent =
+                            require("@/src/helpers/getIconsHelper").getIconById(
+                              input.icon,
+                            );
+                          return IconComponent ? (
+                            <IconComponent />
+                          ) : (
+                            <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                          );
+                        } catch {
+                          return <InfoOutlinedIcon sx={{ fontSize: 16 }} />;
+                        }
+                      })()
+                    ) : (
+                      <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                    )}
+                  </div>
                   <span className="text-xs font-medium">{input.label}</span>
                 </div>
               ))}
@@ -521,7 +550,36 @@ export const Block = ({
               {outputs.map((output) => (
                 <div key={output.draftId} className="flex items-center gap-4">
                   <span className="text-xs font-medium">{output.label}</span>
-                  <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                  <div
+                    style={{
+                      color: "white",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      width: 20,
+                      height: 20,
+                    }}
+                  >
+                    {output.icon ? (
+                      (() => {
+                        try {
+                          const IconComponent =
+                            require("@/src/helpers/getIconsHelper").getIconById(
+                              output.icon,
+                            );
+                          return IconComponent ? (
+                            <IconComponent style={{ fontSize: 16 }} />
+                          ) : (
+                            <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                          );
+                        } catch {
+                          return <InfoOutlinedIcon sx={{ fontSize: 16 }} />;
+                        }
+                      })()
+                    ) : (
+                      <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                    )}
+                  </div>
                   <div
                     className="w-2.5 h-2.5 rounded"
                     style={{ backgroundColor: output.color }}

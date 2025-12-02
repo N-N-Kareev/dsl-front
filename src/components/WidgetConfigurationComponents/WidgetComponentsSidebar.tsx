@@ -147,7 +147,7 @@ const DraggableItem = ({ item, compact }: { item: any; compact: boolean }) => {
     >
       <Box
         sx={{
-          width: 40, // квадратный контейнер
+          width: 40,
           height: 40,
           display: "flex",
           justifyContent: "center",
@@ -177,7 +177,7 @@ const DraggableItem = ({ item, compact }: { item: any; compact: boolean }) => {
               {item.type}
             </Typography>
           }
-          sx={{ ml: 1.5 }} // отступ 12px от квадрата
+          sx={{ ml: 1.5 }}
         />
       )}
     </ListItem>

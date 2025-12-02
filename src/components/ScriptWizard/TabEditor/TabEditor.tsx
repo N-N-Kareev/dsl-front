@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { useDrop } from "react-dnd";
+import { useDrop, useDragLayer } from "react-dnd";
 import grapesjs, { Editor } from "grapesjs";
 import { store } from "@/src/store/store";
 import { updateElementTabDraftAction } from "@/src/store/actions/ScriptBlockDraft/updateElementTabDraftAction";
@@ -32,6 +32,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
   const editorRef = React.useRef<Editor | null>(null);
   const elementsRef = React.useRef<TabElement[]>([]);
   const syncingRef = React.useRef(false);
+  const overlayRef = React.useRef<HTMLElement | null>(null);
 
   const scriptBlockDraft = useSelector(
     (state: State) => state.scriptBlockDraft,
@@ -47,6 +48,12 @@ export const TabEditor: React.FC<TabEditorProps> = ({
 
   elementsRef.current = elements;
 
+  // Track dragging state globally
+  const { isDragging } = useDragLayer((monitor) => ({
+    isDragging: monitor.isDragging(),
+  }));
+
+  // React-dnd drop handling
   const [{ isOver }, drop] = useDrop({
     accept: "ELEMENT",
     drop: (item: TabElement | AnyGrapeComponent, monitor) => {
@@ -101,18 +108,32 @@ export const TabEditor: React.FC<TabEditorProps> = ({
     const overlay = document.getElementById(`drop-overlay-${tabId}`);
     if (overlay) {
       drop(overlay);
+      overlayRef.current = overlay;
     }
   }, [drop, tabId]);
 
   React.useEffect(() => {
-    const overlay = document.getElementById(`drop-overlay-${tabId}`);
+    const overlay = overlayRef.current;
     if (overlay) {
       overlay.style.pointerEvents = isOver ? "auto" : "none";
       overlay.style.background = isOver ? "rgba(68,68,170,0.3)" : "transparent";
     }
-  }, [isOver, tabId]);
+  }, [isOver]);
 
-  // init GrapesJS
+  React.useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor) return;
+
+    const iframe = editor.Canvas.getFrameEl();
+    if (!iframe) return;
+
+    const iframeBody = iframe.contentDocument?.body;
+    const disable = isDragging || isOver;
+
+    iframe.style.pointerEvents = disable ? "none" : "auto";
+    if (iframeBody) iframeBody.style.pointerEvents = disable ? "none" : "auto";
+  }, [isDragging, isOver]);
+
   React.useEffect(() => {
     const containerId = `tab-${tabId}`;
     const container = document.getElementById(containerId);
@@ -129,29 +150,21 @@ export const TabEditor: React.FC<TabEditorProps> = ({
     });
 
     editor.on("load", () => {
-      const canvasDoc = editor.Canvas.getDocument();
       const canvasEl = editor.Canvas.getElement();
       const body = editor.Canvas.getBody();
       const wrapper = editor.getWrapper();
 
-      if (canvasEl && canvasEl.parentElement) {
-        let overlay = document.getElementById(`drop-overlay-${tabId}`);
-        if (!overlay) {
-          overlay = document.createElement("div");
-          overlay.id = `drop-overlay-${tabId}`;
-          overlay.style.position = "absolute";
-          overlay.style.inset = "0";
-          overlay.style.zIndex = "9999";
-          overlay.style.pointerEvents = "none";
-          canvasEl.parentElement.appendChild(overlay);
-        }
-      }
-
-      if (canvasDoc) {
-        const html = canvasDoc.documentElement;
-        html.style.margin = "0";
-        html.style.padding = "0";
-        html.style.height = "100%";
+      let overlay = document.getElementById(`drop-overlay-${tabId}`);
+      if (!overlay && canvasEl?.parentElement) {
+        overlay = document.createElement("div");
+        overlay.id = `drop-overlay-${tabId}`;
+        overlay.style.position = "absolute";
+        overlay.style.inset = "0";
+        overlay.style.zIndex = "9999";
+        overlay.style.pointerEvents = "none";
+        canvasEl.parentElement.appendChild(overlay);
+        drop(overlay);
+        overlayRef.current = overlay;
       }
 
       if (canvasEl) {
@@ -187,31 +200,41 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       .gjs-cv-canvas {
         overflow-x: hidden !important;
         max-width: 100% !important;
-        zIndex: none
+        z-index: none;
       }
     `);
 
     editorRef.current = editor;
 
     return () => {
+      const overlay = document.getElementById(`drop-overlay-${tabId}`);
+      if (overlay?.parentElement) overlay.parentElement.removeChild(overlay);
+
+      try {
+        const iframe = editor.Canvas.getFrameEl();
+        if (iframe) iframe.style.pointerEvents = "auto";
+        const iframeBody = iframe.contentDocument?.body;
+        if (iframeBody) iframeBody.style.pointerEvents = "auto";
+      } catch {}
+
       editor.destroy();
       editorRef.current = null;
+      overlayRef.current = null;
     };
-  }, [tabId]);
+  }, [tabId, drop]);
 
   React.useEffect(() => {
     const editor = editorRef.current;
     if (!editor) return;
 
     editor.on("component:drag:end", (component) => {
+      const view = component.target?.views?.[0];
+      const draftId = view?.attr?.["data-draft-id"];
+
       const targetElem = elementsRef.current.find(
-        (el) => el.draftId === component.target.views[0].attr["data-draft-id"],
+        (el) => el.draftId === draftId,
       );
-      if (!targetElem)
-        return console.log(
-          "No targetElem",
-          component.target.views[0].attr["data-draft-id"],
-        );
+      if (!targetElem) return;
 
       const x = component.event.clientX;
       const y = component.event.clientY;
@@ -219,7 +242,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
       store.dispatch(
         updateElementTabDraftAction(
           scriptBlockDraftId,
-          component.target.views[0].attr["data-draft-id"],
+          draftId,
           x,
           y,
           undefined,
@@ -243,9 +266,7 @@ export const TabEditor: React.FC<TabEditorProps> = ({
 
     editor.on("component:selected", (cmp) => {
       const draftId = cmp.getAttributes()["data-draft-id"];
-      if (draftId) {
-        store.dispatch(selectElement(draftId));
-      }
+      if (draftId) store.dispatch(selectElement(draftId));
     });
 
     editor.on("component:deselected", () => {
@@ -253,7 +274,6 @@ export const TabEditor: React.FC<TabEditorProps> = ({
     });
   }, []);
 
-  // render elements from redux
   React.useEffect(() => {
     const editor = editorRef.current;
     if (!editor) return;
@@ -308,12 +328,12 @@ export const TabEditor: React.FC<TabEditorProps> = ({
         minHeight: "200px",
         border: "10px solid #4e31f0ff",
         backgroundColor: isOver ? "#4444aa60" : "#3D3AB82B",
-        padding: "0",
-        zIndex: "1",
+        padding: 0,
+        zIndex: 1,
       }}
     >
-      {/* Прозрачный слой для DnD */}
       <div
+        id={`static-overlay-${tabId}`}
         className="absolute inset-0 z-10"
         style={{
           pointerEvents: isOver ? "auto" : "none",

@@ -1,66 +1,69 @@
-'use client';
+"use client";
 
-import { Stack } from '@mui/material';
-import { useEffect, useState } from 'react';
-import { TypographyMontserrat600 } from '@/src/styles/muiStyledGlobal';
-import { SimpleMUIButton } from '@/src/styles/muiButtonStyles';
-import { CrossIcon } from '@/public/icons/Cross.icon';
-import { store } from '@/src/store/store';
-import { useSelector } from 'react-redux';
-import { State } from '@/src/store/initialState';
-import { useSearchParams } from 'next/navigation';
-import {ActivitiesTableAll} from "@/src/components/Activities/common/ActivitiesTableAll";
-import {Pagination} from "@/src/components/Pagination/Pagination";
-import {NoData} from "@/src/components/NoData/NoData";
-import {Activitie, ActivitieData} from "@/src/store/counter/activitiesSlice";
-import {getUsers} from "@/src/store/actions/getUsers";
-import {getCompany} from "@/src/store/actions/getCompany";
-import {getUser} from "@/src/store/actions/getUser";
-import {getActivityMetadataAction} from "@/src/store/actions/getActivityMetadataAction";
-import {getActivities} from "@/src/store/actions/getActivities";
-import {ActivitiesHeader} from "@/src/components/Activities/ActivitiesHeader";
+import { Stack } from "@mui/material";
+import { useEffect, useState } from "react";
+import { TypographyMontserrat600 } from "@/src/styles/muiStyledGlobal";
+import { SimpleMUIButton } from "@/src/styles/muiButtonStyles";
+import { CrossIcon } from "@/public/icons/Cross.icon";
+import { store } from "@/src/store/store";
+import { useSelector } from "react-redux";
+import { State } from "@/src/store/initialState";
+import { useSearchParams } from "next/navigation";
+import { ActivitiesTableAll } from "@/src/components/Activities/common/ActivitiesTableAll";
+import { Pagination } from "@/src/components/Pagination/Pagination";
+import { NoData } from "@/src/components/NoData/NoData";
+import { Activitie, ActivitieData } from "@/src/store/counter/activitiesSlice";
+import { getUsers } from "@/src/store/actions/getUsers";
+import { getCompany } from "@/src/store/actions/getCompany";
+import { getUser } from "@/src/store/actions/getUser";
+import { getActivityMetadataAction } from "@/src/store/actions/getActivityMetadataAction";
+import { ActivitiesHeader } from "@/src/components/Activities/ActivitiesHeader";
+import { getActivitiesForDashboardAction } from "@/src/store/actions/Dashboard/getActivitiesForDashboardAction";
+import { useAppSelector } from "@/src/hooks/typedAsyncThunk";
 
 const componentList = [
-  'ALL',
-  'SCRIPT',
-  'DOCKER_IMAGE',
-  'DOCKER_CONTAINER',
-  'COMPANY',
-  'DEPARTMENT',
-  'USER',
-  'USER_INVITATION',
-  'ROLE',
-  'WIDGET_TEMPLATE',
-  'COMPONENT',
-  'WIDGET',
-  'WIDGET_COMPONENT',
-  'DASHBOARD',
-  'EVENT',
-  'STORAGE'
+  "ALL",
+  "SCRIPT",
+  "DOCKER_IMAGE",
+  "DOCKER_CONTAINER",
+  "COMPANY",
+  "DEPARTMENT",
+  "USER",
+  "USER_INVITATION",
+  "ROLE",
+  "WIDGET_TEMPLATE",
+  "COMPONENT",
+  "WIDGET",
+  "WIDGET_COMPONENT",
+  "DASHBOARD",
+  "EVENT",
+  "STORAGE",
 ];
 
 export const DashboardActivies = ({
-  handleCloseModal
+  handleCloseModal,
 }: {
   handleCloseModal: () => void;
 }) => {
   const [page, setPage] = useState<number>(1);
-  const [filter, setFilter] = useState<string>('ALL');
-  const [type, setType] = useState<string>('ALL');
+  const [filter, setFilter] = useState<string>("ALL");
+  const [type, setType] = useState<string>("ALL");
   const [dataPage, setDataPage] = useState<Activitie[]>([]);
   const [filteredData, setFilteredData] = useState<Activitie[]>([]);
-  const [departmentId, setDepartmentId] = useState<string>('');
-  const [action, setAction] = useState<string>('ALL');
-  const [employee, setEmployee] = useState<string>('ALL');
-  const [employeeId, setEmployeeId] = useState<string>('ALL');
-  const [fromDate, setFromDate] = useState<string>('');
-  const [toDate, setToDate] = useState<string>('');
+  const [departmentId, setDepartmentId] = useState<string>("");
+  const [action, setAction] = useState<string>("ALL");
+  const [employee, setEmployee] = useState<string>("ALL");
+  const [employeeId, setEmployeeId] = useState<string>("ALL");
+  const [fromDate, setFromDate] = useState<string>("");
+  const [toDate, setToDate] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(true);
   const role = useSelector((state: State) => state.userRole);
 
+  const { dashboard } = useAppSelector((state) => state.dashboard);
+
   const searchParams = useSearchParams();
   useEffect(() => {
-    const department = searchParams.get('departmentId');
+    const department = searchParams.get("departmentId");
     if (department) {
       setDepartmentId(department);
     }
@@ -79,29 +82,28 @@ export const DashboardActivies = ({
 
   useEffect(() => {
     if (role) {
-      store.dispatch(getActivityMetadataAction(role.name === 'Administrator'));
+      store.dispatch(getActivityMetadataAction(role.name === "Administrator"));
     }
   }, [role]);
   useEffect(() => {
-    if (role) {
+    if (departmentId && dashboard?.id) {
       store.dispatch(
-        getActivities(
+        getActivitiesForDashboardAction(
           1,
-          role.name === 'Administrator',
-          filter,
+          departmentId,
+          dashboard.id,
           action,
-          employeeId,
           fromDate,
           toDate,
           setPage,
-          setLoading
-        )
+          setLoading,
+        ),
       );
     }
-  }, [role]);
+  }, [departmentId, dashboard?.id, action, fromDate, toDate]);
 
   const activities: ActivitieData = useSelector(
-    (state: State) => state.activities
+    (state: State) => state.activities,
   );
 
   const user = useSelector((state: State) => state.user);
@@ -119,33 +121,35 @@ export const DashboardActivies = ({
     if (activities.totalElements / 10 < page) {
       setPage(1);
     }
-    store.dispatch(
-      getActivities(
-        value,
-        true,
-        type,
-        action,
-        employeeId,
-        fromDate,
-        toDate,
-        setPage
-      )
-    );
+    if (departmentId && dashboard?.id) {
+      store.dispatch(
+        getActivitiesForDashboardAction(
+          value,
+          departmentId,
+          dashboard.id,
+          action,
+          fromDate,
+          toDate,
+          setPage,
+          setLoading,
+        ),
+      );
+    }
   };
 
   return (
     <div className="flex flex-col">
       <Stack
-        flexDirection={'column'}
+        flexDirection={"column"}
         sx={{
-          width: '100%',
-          justifyContent: 'space-between',
-          marginBottom: '25px'
+          width: "100%",
+          justifyContent: "space-between",
+          marginBottom: "25px",
         }}
       >
         <Stack direction="row" justifyContent="space-between">
-          <TypographyMontserrat600 fontSize={'16px'}>
-            {'Number of Scripts Using Storage'}
+          <TypographyMontserrat600 fontSize={"16px"}>
+            {"Number of Scripts Using Storage"}
           </TypographyMontserrat600>
 
           <SimpleMUIButton
@@ -159,14 +163,14 @@ export const DashboardActivies = ({
           </SimpleMUIButton>
         </Stack>
         <div className="flex flex-col">
-          <Stack sx={{ p: '40px 0 0 0' }}>
+          <Stack sx={{ p: "40px 0 0 0" }}>
             <ActivitiesHeader
               showTitle={false}
               stackSX={{
                 pb: 4,
-                justifyContent: 'flex-end'
+                justifyContent: "flex-end",
               }}
-              isAllActivities={role.name === 'Administrator'}
+              isAllActivities={role.name === "Administrator"}
               name={`${user.firstName} ${user.lastName}'s`}
               filter={filter}
               setFilter={setFilter}
@@ -192,7 +196,7 @@ export const DashboardActivies = ({
               <>
                 <ActivitiesTableAll
                   sx={{
-                    p: 0
+                    p: 0,
                   }}
                   isAdmin={true}
                   dataPage={dataPage}
@@ -210,10 +214,9 @@ export const DashboardActivies = ({
         </div>
       </Stack>
       <Stack
-        flexDirection={'column'}
-        sx={{ width: 'calc(100vw - 340px)' }}
-      >
-      </Stack>
+        flexDirection={"column"}
+        sx={{ width: "calc(100vw - 340px)" }}
+      ></Stack>
     </div>
   );
 };
