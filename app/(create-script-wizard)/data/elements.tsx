@@ -5261,7 +5261,6 @@ model.on('change:attributes', () => {
 </svg>`,
     attributes: { class: 'custom-select', 'data-component-id': 'custom-select' }
   },
-
   {
     id: 'number-input',
     type: 'Number',
@@ -5280,7 +5279,6 @@ model.on('change:attributes', () => {
             placeholder: '0',
             class: 'mui-number-input',
             'data-component-id': 'number-input',
-            // Отключаем автозаполнение, чтобы не мешало
             autocomplete: 'off'
           },
           draggable: false,
@@ -5293,7 +5291,6 @@ model.on('change:attributes', () => {
           attributes: {
             class: 'mui-number-arrow mui-number-arrow-up',
             type: 'button',
-            // Добавляем tabindex -1, чтобы кнопка не ловила фокус при табе
             tabindex: '-1'
           },
           draggable: false,
@@ -5350,118 +5347,134 @@ model.on('change:attributes', () => {
         id: 'placeholder',
         name: 'placeholder',
         type: 'text',
-        label: 'Placeholder',
+        label: 'Text Mask',
         changeProp: true,
         value: '0'
       }
     ],
-    // --- CSS (ОБНОВЛЕН: Переменные + Явные границы) ---
     styles: `
-      /* Обертка - хранитель переменных */
-      .mui-number-input-wrapper {
-        position: relative;
-        display: inline-block;
-        width: fit-content;
-        
-        /* Дефолтные значения переменных */
-        --input-width: 140px;
-        --input-height: 34px;
-        --bw: 1px;
-        --bc: transparent;
-        --bg: rgba(255, 255, 255, 0.1);
-        --color: #ffffff;
-        --fs: 16px;
-      }
+    /* Обертка - хранитель переменных */
+.mui-number-input-wrapper {
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+  
+  /* Дефолтные значения переменных */
+  --input-width: 140px;
+  --input-height: 34px;
+  --bw: 1px;
+  --bc: transparent;
+  --bg: rgba(255, 255, 255, 0.1);
+  --color: #ffffff;
+  --fs: 16px;
+}
 
-      .mui-number-input {
-        display: block;
-        width: var(--input-width, 140px);
-        height: var(--input-height, 34px);
-        padding: 8px 32px 8px 12px; /* Справа место под стрелки */
-        
-        background-color: var(--bg, rgba(255, 255, 255, 0.1));
-        color: var(--color, #ffffff);
-        
-        /* === ХАК ДЛЯ ПАРСЕРА GRAPESJS === */
-        border-style: solid;
-        
-        border-top-width: var(--bw, 1px);
-        border-right-width: var(--bw, 1px);
-        border-bottom-width: var(--bw, 1px);
-        border-left-width: var(--bw, 1px);
-        
-        border-top-color: var(--bc, transparent);
-        border-right-color: var(--bc, transparent);
-        border-bottom-color: var(--bc, transparent);
-        border-left-color: var(--bc, transparent);
-        /* ============================== */
-        
-        border-radius: 4px;
-        font-size: var(--fs, 16px);
-        font-family: 'Roboto', sans-serif;
-        
-        /* Убираем стандартные стрелки */
-        -moz-appearance: textfield;
-        appearance: none;
-      }
-      
-      .mui-number-input:focus {
-        outline: none;
-        
-        /* При фокусе дублируем границы явно */
-        border-top-width: var(--bw, 1px);
-        border-right-width: var(--bw, 1px);
-        border-bottom-width: var(--bw, 1px);
-        border-left-width: var(--bw, 1px);
-        
-        border-top-color: var(--bc, transparent); /* Или акцентный цвет */
-        border-right-color: var(--bc, transparent);
-        border-bottom-color: var(--bc, transparent);
-        border-left-color: var(--bc, transparent);
-        
-        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
-      }
-      
-      .mui-number-input::-webkit-inner-spin-button, 
-      .mui-number-input::-webkit-outer-spin-button { 
-        -webkit-appearance: none; 
-        margin: 0; 
-      }
+.mui-number-input {
+  display: block;
+  width: var(--input-width, 140px);
+  height: var(--input-height, 34px);
+  
+  /* Добавляем поддержку min/max ограничений */
+  min-width: var(--min-w, auto);
+  max-width: var(--max-w, none);
+  min-height: var(--min-h, auto);
+  max-height: var(--max-h, none);
+  
+  padding: 8px 32px 8px 12px;
+  
+  background-color: var(--bg, rgba(255, 255, 255, 0.1));
+  color: var(--color, #ffffff);
+  
+  /* === ХАК ДЛЯ ПАРСЕРА GRAPESJS === */
+  border-style: solid;
+  border-width: var(--bw, 1px);
+  border-color: var(--bc, transparent);
+  /* ============================== */
+  
+  border-radius: 4px;
+  font-size: var(--fs, 16px);
+  font-family: 'Roboto', sans-serif;
+  
+  -moz-appearance: textfield;
+  appearance: none;
+}
 
-      .mui-number-arrow {
-        position: absolute;
-        right: 2px;
-        width: 24px;
-        height: 40%;
-        top: 50%;
-        transform: translateY(-50%);
-        background: transparent;
-        border: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        color: var(--color, #ffffff); /* Стрелки наследуют цвет текста */
-        opacity: 0.7;
-        z-index: 10;
-      }
+.mui-number-input:focus {
+  outline: none;
+  /* При фокусе дублируем границы явно для надежности */
+  border-width: var(--bw, 1px);
+  border-color: var(--bc, transparent);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
 
-      .mui-number-arrow:hover {
-        opacity: 1;
-        background-color: rgba(255,255,255,0.1);
-        border-radius: 2px;
-      }
+.mui-number-input::-webkit-inner-spin-button, 
+.mui-number-input::-webkit-outer-spin-button { 
+  -webkit-appearance: none; 
+  margin: 0; 
+}
 
-      .mui-number-arrow-up { margin-top: -9px; }
-      .mui-number-arrow-down { margin-top: 9px; }
-      
-      .mui-number-arrow svg { pointer-events: none; }
+.mui-number-arrow {
+  position: absolute;
+  right: 2px;
+  width: 24px;
+  height: 40%;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color, #ffffff);
+  opacity: 0.7;
+  z-index: 10;
+}
+
+.mui-number-arrow:hover {
+  opacity: 1;
+  background-color: rgba(255,255,255,0.1);
+  border-radius: 2px;
+}
+
+.mui-number-arrow-up { margin-top: -9px; }
+.mui-number-arrow-down { margin-top: 9px; }
+
+.mui-number-arrow svg { pointer-events: none; }
+
     `,
-
-    // --- StyleConfig (ОБНОВЛЕН: Переменные на родителе) ---
     styleConfig: {
-      target: '.mui-number-input-wrapper', // Цель - обертка
+      target: '.mui-number-input-wrapper',
       sectors: [
+        {
+          id: 'style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: '--bg',
+              type: 'color',
+              default: 'rgba(255, 255, 255, 0.1)'
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: '--bc',
+              type: 'color',
+              default: 'transparent'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: '--bw',
+              type: 'number',
+              default: 1,
+              units: ['px']
+            }
+          ]
+        },
         {
           id: 'dimension',
           name: 'Dimension',
@@ -5482,41 +5495,44 @@ model.on('change:attributes', () => {
               type: 'number',
               default: 34,
               units: ['px']
-            }
-          ]
-        },
-        {
-          id: 'style',
-          name: 'Style',
-          open: true,
-          properties: [
-            {
-              id: 'background-color',
-              name: 'Background',
-              property: '--bg',
-              type: 'color',
-              default: 'rgba(255, 255, 255, 0.1)'
             },
             {
-              id: 'border-width',
-              name: 'Border Width',
-              property: '--bw',
+              id: 'min-width',
+              name: 'Min-Width',
+              property: '--min-w',
               type: 'number',
-              default: 1,
-              units: ['px']
+              units: ['px', '%'],
+              default: 'auto'
             },
             {
-              id: 'border-color',
-              name: 'Border Color',
-              property: '--bc',
-              type: 'color',
-              default: 'transparent'
+              id: 'min-height',
+              name: 'Min-Height',
+              property: '--min-h',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: '--max-w',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'none'
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: '--max-h',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'none'
             }
           ]
         },
         {
           id: 'text',
-          name: 'Text',
+          name: 'Number Text',
           open: true,
           properties: [
             {
@@ -19442,8 +19458,7 @@ model.on('style:property:change', () => {
     content: {
       tagName: 'span',
       attributes: { class: 'label-text' },
-      content: 'Label', // Начальный контент
-      // Важно: разрешаем выбор и редактирование
+      content: 'Label',
       editable: true,
       droppable: false,
       selectable: true,
@@ -19474,7 +19489,7 @@ model.on('style:property:change', () => {
         padding: 8px 12px;
         /* Border управляется через styleConfig, но база нужна */
         border-style: solid;
-        border-width: 0px;
+        border-width: 1px;
         border-color: transparent;
         border-radius: 4px;
         background-color: transparent;
@@ -19514,7 +19529,6 @@ model.on('style:property:change', () => {
     `,
 
     styleConfig: {
-      // Указываем целевой класс для всех свойств
       target: '.label-text',
       sectors: [
         {
@@ -19537,16 +19551,16 @@ model.on('style:property:change', () => {
               type: 'color',
               default: 'transparent',
               selector: '.label-text' // ! Исправлено
-            },
-            {
-              id: 'border-width',
-              name: 'Border Width',
-              property: 'border-width',
-              type: 'number',
-              default: 0,
-              units: ['px'],
-              selector: '.label-text' // ! Исправлено
             }
+            // {
+            //   id: 'border-width',
+            //   name: 'Border Width',
+            //   property: 'border-width',
+            //   type: 'number',
+            //   default: 1,
+            //   units: ['px'],
+            //   selector: '.label-text' // ! Исправлено
+            // }
           ]
         },
         {
@@ -19561,7 +19575,7 @@ model.on('style:property:change', () => {
               type: 'number',
               default: 'auto',
               units: ['px', '%', 'vw', 'auto'],
-              selector: '.label-text' // ! Исправлено (было .text-input)
+              selector: '.label-text'
             },
             {
               id: 'height',
@@ -19589,12 +19603,30 @@ model.on('style:property:change', () => {
               default: 'auto',
               units: ['px', '%', 'vh'],
               selector: '.label-text'
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 'fit-content',
+              units: ['px', '%', 'vw'],
+              selector: '.label-text'
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh'],
+              selector: '.label-text'
             }
           ]
         },
         {
           id: 'text-props', // Уникальный ID секции
-          name: 'Text',
+          name: 'Label Text',
           open: true,
           properties: [
             {
