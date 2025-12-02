@@ -11127,17 +11127,9 @@ if (typeof model !== 'undefined') {
   `,
     traits: [
       {
-        id: 'placeholder',
-        name: 'placeholder',
-        label: 'Placeholder',
-        type: 'text',
-        changeProp: true,
-        value: 'Enter password'
-      },
-      {
         id: 'showToggle',
         name: 'showToggle',
-        label: 'Show Toggle',
+        label: 'Show Icon',
         type: 'checkbox',
         changeProp: true,
         value: true
@@ -11152,6 +11144,14 @@ if (typeof model !== 'undefined') {
           'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA9Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA9Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
       },
       {
+        id: 'placeholder',
+        name: 'placeholder',
+        label: 'Text Mask',
+        type: 'text',
+        changeProp: true,
+        value: 'Enter password'
+      },
+      {
         id: 'footerText',
         name: 'footerText',
         label: 'Footer Text',
@@ -11160,100 +11160,286 @@ if (typeof model !== 'undefined') {
         value: 'Forget Password ?'
       }
     ],
+    // styles: `
+    //   .password-input-container {
+    //     position: relative;
+    //     display: flex;
+    //     flex-direction: column;
+    //     align-items: flex-start;
+    //     width: fit-content;
+    //     height: auto;
+
+    //     /* Инициализируем переменные дефолтами */
+    //     --bw: 1px;
+    //     --bc: #E2E8F0;
+
+    //     min-width: var(--c-min-width, fit-content);
+    //     min-height: var(--c-min-height, 44px);
+    //     max-width: var(--c-max-width, 365px);
+    //     max-height: var(--c-max-height, auto);
+    //     overflow: visible;
+    //   }
+
+    //   .password-input {
+    //     width: var(--input-width, 365px);
+    //     height: var(--input-height, 48px);
+    //     padding: 0 44px 0 16px;
+
+    //     /* === ХАК ДЛЯ GRAPESJS PARSER === */
+    //     /* Мы явно указываем стороны, чтобы парсер не удалил var() */
+
+    //     border-style: solid;
+
+    //     /* Ширина */
+    //     border-top-width: var(--bw, 1px);
+    //     border-right-width: var(--bw, 1px);
+    //     border-bottom-width: var(--bw, 1px);
+    //     border-left-width: var(--bw, 1px);
+
+    //     /* Цвет */
+    //     border-top-color: var(--bc, #E2E8F0);
+    //     border-right-color: var(--bc, #E2E8F0);
+    //     border-bottom-color: var(--bc, #E2E8F0);
+    //     border-left-color: var(--bc, #E2E8F0);
+
+    //     /* ============================== */
+
+    //     border-radius: 6px;
+    //     font-size: var(--pwd-font-size, 16px);
+    //     color: var(--pwd-color, #FFFFFF);
+    //     background-color: var(--pwd-bg, #FFFFFF1A);
+    //     font-family: 'Montserrat', sans-serif;
+    //     box-sizing: border-box;
+    //   }
+
+    //   .password-input:focus {
+    //     outline: none;
+    //     /* При фокусе тоже дублируем явно */
+    //     border-top-width: var(--bw, 1px);
+    //     border-right-width: var(--bw, 1px);
+    //     border-bottom-width: var(--bw, 1px);
+    //     border-left-width: var(--bw, 1px);
+
+    //     border-top-color: var(--bc, #E2E8F0);
+    //     border-right-color: var(--bc, #E2E8F0);
+    //     border-bottom-color: var(--bc, #E2E8F0);
+    //     border-left-color: var(--bc, #E2E8F0);
+
+    //     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+    //   }
+
+    //   .password-toggle {
+    //     position: absolute;
+    //     right: 10px;
+    //     top: 50%;
+    //     transform: translateY(-50%);
+    //     background: none;
+    //     border: none;
+    //     cursor: pointer;
+    //     padding: 0;
+    //     z-index: 2;
+    //   }
+
+    //   .password-toggle-icon { width: 20px; height: 20px; object-fit: contain; }
+    //   .password-toggle:hover { opacity: 0.8; }
+
+    //   .password-footer-link {
+    //     margin-top: 10px;
+    //     color: #4170FF;
+    //     font-size: 14px;
+    //     font-family: 'Montserrat', sans-serif;
+    //     text-decoration: none;
+    //     align-self: flex-end;
+    //   }
+    //   .password-footer-link:hover { text-decoration: underline; }
+    // `,
     styles: `
-      .password-input-container {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        width: fit-content;
-        height: auto;
-        
-        /* Инициализируем переменные дефолтами */
-        --bw: 1px;
-        --bc: #E2E8F0;
-        
-        min-width: var(--c-min-width, fit-content);
-        min-height: var(--c-min-height, 44px);
-        max-width: var(--c-max-width, 365px);
-        max-height: var(--c-max-height, auto);
-        overflow: visible;
-      }
+    .password-input-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+  height: auto;
+  
+  /* Переменные контейнера */
+  --bw: 1px;
+  --bc: #E2E8F0;
+  
+  /* Переменные для Footer Link (по умолчанию) */
+  --footer-fs: 14px;
+  --footer-color: #4170FF;
+  
+  min-width: var(--c-min-width, fit-content);
+  min-height: var(--c-min-height, 44px);
+  max-width: var(--c-max-width, 365px);
+  max-height: var(--c-max-height, auto);
+  overflow: visible;
+}
 
-      .password-input {
-        width: var(--input-width, 365px);
-        height: var(--input-height, 48px);
-        padding: 0 44px 0 16px;
-        
-        /* === ХАК ДЛЯ GRAPESJS PARSER === */
-        /* Мы явно указываем стороны, чтобы парсер не удалил var() */
-        
-        border-style: solid; 
-        
-        /* Ширина */
-        border-top-width: var(--bw, 1px);
-        border-right-width: var(--bw, 1px);
-        border-bottom-width: var(--bw, 1px);
-        border-left-width: var(--bw, 1px);
-        
-        /* Цвет */
-        border-top-color: var(--bc, #E2E8F0);
-        border-right-color: var(--bc, #E2E8F0);
-        border-bottom-color: var(--bc, #E2E8F0);
-        border-left-color: var(--bc, #E2E8F0);
-        
-        /* ============================== */
-        
-        border-radius: 6px;
-        font-size: var(--pwd-font-size, 16px);
-        color: var(--pwd-color, #FFFFFF);
-        background-color: var(--pwd-bg, #FFFFFF1A);
-        font-family: 'Montserrat', sans-serif;
-        box-sizing: border-box;
-      }
+.password-input {
+  width: var(--input-width, 365px);
+  height: var(--input-height, 48px);
+  padding: 0 44px 0 16px;
+  
+  border-style: solid; 
+  border-width: var(--bw, 1px);
+  border-color: var(--bc, #E2E8F0);
+  
+  border-radius: 6px;
+  font-size: var(--pwd-font-size, 16px);
+  color: var(--pwd-color, #FFFFFF);
+  background-color: var(--pwd-bg, #FFFFFF1A);
+  font-family: 'Montserrat', sans-serif;
+  box-sizing: border-box;
+}
 
-      .password-input:focus {
-        outline: none;
-        /* При фокусе тоже дублируем явно */
-        border-top-width: var(--bw, 1px);
-        border-right-width: var(--bw, 1px);
-        border-bottom-width: var(--bw, 1px);
-        border-left-width: var(--bw, 1px);
-        
-        border-top-color: var(--bc, #E2E8F0);
-        border-right-color: var(--bc, #E2E8F0);
-        border-bottom-color: var(--bc, #E2E8F0);
-        border-left-color: var(--bc, #E2E8F0);
-        
-        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
-      }
-      
-      .password-toggle {
-        position: absolute;
-        right: 10px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: none;
-        border: none;
-        cursor: pointer;
-        padding: 0;
-        z-index: 2;
-      }
-      
-      .password-toggle-icon { width: 20px; height: 20px; object-fit: contain; }
-      .password-toggle:hover { opacity: 0.8; }
-      
-      .password-footer-link {
-        margin-top: 10px;
-        color: #4170FF;
-        font-size: 14px;
-        font-family: 'Montserrat', sans-serif;
-        text-decoration: none;
-        align-self: flex-end;
-      }
-      .password-footer-link:hover { text-decoration: underline; }
+.password-input:focus {
+  outline: none;
+  border-width: var(--bw, 1px);
+  border-color: var(--bc, #E2E8F0);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 35%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  z-index: 2;
+}
+
+.password-toggle-icon { width: 20px; height: 20px; object-fit: contain; }
+.password-toggle:hover { opacity: 0.8; }
+
+.password-footer-link {
+  margin-top: 10px;
+  font-family: 'Montserrat', sans-serif;
+  text-decoration: none;
+  align-self: center;
+  
+  /* Привязка к переменным, которые управляются с контейнера */
+  font-size: var(--footer-fs, 14px);
+  color: var(--footer-color, #4170FF);
+}
+.password-footer-link:hover { text-decoration: underline; }
+
     `,
-
+    // styleConfig: {
+    //   target: '.password-input-container',
+    //   sectors: [
+    //     {
+    //       id: 'dimension',
+    //       name: 'Dimension',
+    //       open: true,
+    //       properties: [
+    //         {
+    //           id: 'width',
+    //           name: 'Width',
+    //           property: '--input-width',
+    //           type: 'number',
+    //           default: 365,
+    //           units: ['px', '%', 'vw']
+    //         },
+    //         {
+    //           id: 'height',
+    //           name: 'Height',
+    //           property: '--input-height',
+    //           type: 'number',
+    //           default: 48,
+    //           units: ['px', '%', 'vh', 'auto']
+    //         },
+    //         {
+    //           id: 'min-width',
+    //           name: 'Min-Width',
+    //           property: '--c-min-width',
+    //           type: 'number',
+    //           default: 'fit-content',
+    //           units: ['px', '%', 'vw']
+    //         },
+    //         {
+    //           id: 'min-height',
+    //           name: 'Min-Height',
+    //           property: '--c-min-height',
+    //           type: 'number',
+    //           default: 44,
+    //           units: ['px', '%', 'vh']
+    //         },
+    //         {
+    //           id: 'max-width',
+    //           name: 'Max-Width',
+    //           property: '--c-max-width',
+    //           type: 'number',
+    //           default: 365,
+    //           units: ['px', '%', 'vw']
+    //         },
+    //         {
+    //           id: 'max-height',
+    //           name: 'Max-Height',
+    //           property: '--c-max-height',
+    //           type: 'number',
+    //           default: 'auto',
+    //           units: ['px', '%', 'vh', 'auto']
+    //         }
+    //       ]
+    //     },
+    //     {
+    //       id: 'style',
+    //       name: 'Style',
+    //       open: true,
+    //       properties: [
+    //         {
+    //           id: 'border-color',
+    //           name: 'Border Color',
+    //           property: '--bc',
+    //           type: 'color',
+    //           default: '#E2E8F0'
+    //         },
+    //         {
+    //           id: 'background-color',
+    //           name: 'Color',
+    //           property: '--pwd-bg',
+    //           type: 'color',
+    //           default: '#FFFFFF1A'
+    //         },
+    //         {
+    //           id: 'border-width',
+    //           name: 'Border Width',
+    //           property: '--bw',
+    //           type: 'number',
+    //           default: 1,
+    //           units: ['px']
+    //         }
+    //       ]
+    //     },
+    //     {
+    //       id: 'text',
+    //       name: 'Text',
+    //       open: true,
+    //       properties: [
+    //         {
+    //           id: 'font-size',
+    //           name: 'Font Size',
+    //           property: '--pwd-font-size',
+    //           type: 'number',
+    //           default: 16,
+    //           units: ['px']
+    //         },
+    //         {
+    //           id: 'color',
+    //           name: 'Color',
+    //           property: '--pwd-color',
+    //           type: 'color',
+    //           default: '#FFFFFF'
+    //         }
+    //       ]
+    //     }
+    //   ]
+    // },
     styleConfig: {
       target: '.password-input-container',
       sectors: [
@@ -11314,9 +11500,23 @@ if (typeof model !== 'undefined') {
         },
         {
           id: 'style',
-          name: 'Input Style',
+          name: 'Style',
           open: true,
           properties: [
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: '--bc',
+              type: 'color',
+              default: '#E2E8F0'
+            },
+            {
+              id: 'background-color',
+              name: 'Color',
+              property: '--pwd-bg',
+              type: 'color',
+              default: '#FFFFFF1A'
+            },
             {
               id: 'border-width',
               name: 'Border Width',
@@ -11324,28 +11524,12 @@ if (typeof model !== 'undefined') {
               type: 'number',
               default: 1,
               units: ['px']
-              // Selector здесь НЕ НУЖЕН, так как это переменная на родителе
-            },
-            {
-              id: 'border-color',
-              name: 'Border Color',
-              property: '--bc',
-              type: 'color',
-              default: '#E2E8F0'
-              // Selector здесь НЕ НУЖЕН
-            },
-            {
-              id: 'background-color',
-              name: 'Background Color',
-              property: '--pwd-bg',
-              type: 'color',
-              default: '#FFFFFF1A'
             }
           ]
         },
         {
           id: 'text',
-          name: 'Text',
+          name: 'Input Text', // Основной текст инпута
           open: true,
           properties: [
             {
@@ -11364,10 +11548,32 @@ if (typeof model !== 'undefined') {
               default: '#FFFFFF'
             }
           ]
+        },
+        // НОВЫЙ СЕКТОР: Footer Text
+        {
+          id: 'footer_text',
+          name: 'Footer Text',
+          open: true,
+          properties: [
+            {
+              id: 'footer-fs',
+              name: 'Font Size',
+              property: '--footer-fs', // Меняет переменную на контейнере
+              type: 'number',
+              default: 14,
+              units: ['px']
+            },
+            {
+              id: 'footer-color',
+              name: 'Color',
+              property: '--footer-color', // Меняет переменную на контейнере
+              type: 'color',
+              default: '#4170FF'
+            }
+          ]
         }
       ]
     },
-
     // --- Script оставляем как был ---
     script: `
   function updatePasswordField(model) {
@@ -11508,20 +11714,20 @@ if (typeof model !== 'undefined') {
 </svg>`,
     traits: [
       {
-        id: 'placeholder',
-        name: 'placeholder',
-        label: 'Placeholder',
-        type: 'text',
-        changeProp: true,
-        value: 'Enter email'
-      },
-      {
         id: 'showIcon',
         name: 'showIcon',
         label: 'Show Icon',
         type: 'checkbox',
         changeProp: true,
         value: true
+      },
+      {
+        id: 'placeholder',
+        name: 'placeholder',
+        label: 'Placeholder',
+        type: 'text',
+        changeProp: true,
+        value: 'Enter email'
       },
       {
         id: 'selectImage',
@@ -11749,7 +11955,7 @@ model.on('load', () => {
             },
             {
               id: 'background-color',
-              name: 'Background Color',
+              name: 'Color',
               property: 'background-color',
               type: 'color',
               default: '#FFFFFF1A'
@@ -19980,14 +20186,6 @@ model.on('style:property:change', () => {
           open: true,
           properties: [
             {
-              id: 'border-width',
-              name: 'Border Width',
-              property: '--bw',
-              type: 'number',
-              default: 0,
-              units: ['px']
-            },
-            {
               id: 'border-color',
               name: 'Border Color',
               property: '--bc',
@@ -19996,10 +20194,18 @@ model.on('style:property:change', () => {
             },
             {
               id: 'background-color',
-              name: 'Background Color',
+              name: 'Color',
               property: '--bg',
               type: 'color',
               default: '#FFFFFF1A'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: '--bw',
+              type: 'number',
+              default: 0,
+              units: ['px']
             }
           ]
         },
