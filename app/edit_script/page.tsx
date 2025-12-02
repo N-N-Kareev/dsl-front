@@ -20,6 +20,7 @@ import { useSelector } from 'react-redux';
 import { TabScriptItem } from '../create_script/interfaces';
 import EditStrategySettings from '@/src/components/EditStrategyComponents/EditStrategySettings/EditStrategySettings';
 import { getScriptBlockDraftAction } from '@/src/store/actions/ScriptBlockDraft/getScriptBlockDraftAction';
+import { deleteScriptBlockDraft } from '@/src/store/counter/scriptBlockDraftSlice';
 
 export default function EditScript() {
   const [jsContent, setJsContent] = useState<string>('');
@@ -46,15 +47,17 @@ export default function EditScript() {
     }
   }, [searchParams]);
   useEffect(() => {
-    if (scriptId) {
+    if (scriptId && !scriptData.id) {
       store.dispatch(getScriptOne(scriptId));
     }
   }, [scriptId]);
 
   useEffect(() => {
-    if (scriptId && !scriptData) {
-      store.dispatch(getScriptOne(scriptId));
-    }
+    // if (!scriptId) {
+    (async () => {
+      console.log('ЧИСТИМ БЛОКИ!!!!!!');
+      await store.dispatch(scriptOneReset());
+    })();
   }, []);
 
   const getScript = async () => {
@@ -167,12 +170,6 @@ export default function EditScript() {
   };
 
   useEffect(() => {
-    return () => {
-      store.dispatch(scriptOneReset());
-    };
-  }, []);
-
-  useEffect(() => {
     if (scriptDraft.scriptBlockDraftId) {
       store.dispatch(getScriptBlockDraftAction(scriptDraft.scriptBlockDraftId));
     }
@@ -193,8 +190,8 @@ export default function EditScript() {
       }}
     >
       <ScriptEditorSubHeader
-        scriptName={scriptData.name}
-        pageName={`Edit script "${scriptData.name}"`}
+        scriptName={scriptDraft.name}
+        pageName={`Edit script "${scriptDraft.name}"`}
         groupDraftId={groupId}
         content={jsContent}
         openInfoModal={openInfoModal}

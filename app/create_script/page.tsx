@@ -19,6 +19,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { TabScriptItem } from './interfaces';
+import { deleteScriptBlockDraft } from '@/src/store/counter/scriptBlockDraftSlice';
 
 const ScriptEditor = () => {
   const [jsContent, setJsContent] = useState('');
@@ -32,6 +33,10 @@ const ScriptEditor = () => {
   const [openScripts, setOpenScript] = useState<TabScriptItem[]>([]);
   const [openInfoModal, setOpenInfoModal] = useState<boolean>(false);
   const router = useRouter();
+
+  useEffect(() => {
+    store.dispatch(deleteScriptBlockDraft());
+  }, []);
 
   useLayoutEffect(() => {
     if (currentId || scriptInfo) {
