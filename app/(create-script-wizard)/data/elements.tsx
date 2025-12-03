@@ -1170,8 +1170,8 @@ export const components: ComponentConfig[] = [
               name: 'Height',
               property: 'height',
               type: 'number',
-              units: ['vh', '%', 'px', 'rem', 'auto'], // Добавлен vh
-              default: '100vh' // Изменено на 100vh
+              units: ['vh', '%', 'px', 'rem', 'auto'],
+              default: '100vh'
             },
             {
               id: 'min-width',
@@ -2025,9 +2025,6 @@ model.on('change:attributes', () => {
               const size = Math.max(width, height);
               const clampedSize = Math.max(50, Math.min(1200, size));
 
-              console.log('Resizing subcolumn to:', clampedSize + 'px');
-
-              // Применяем стили к DOM
               el.style.width = clampedSize + 'px';
               el.style.height = clampedSize + 'px';
               el.style.minWidth = clampedSize + 'px';
@@ -2138,8 +2135,8 @@ model.on('change:attributes', () => {
             name: ''
           },
           {
-            value: 'center',
-            label: 'Center',
+            value: 'flex-end',
+            label: 'End',
             icon: `<svg width="14" height="20" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 20V0H14V20H12ZM6 15V5H9V15H6ZM0 15V5H3V15H0Z" fill="white"/>
               </svg>`,
@@ -2147,8 +2144,8 @@ model.on('change:attributes', () => {
             name: ''
           },
           {
-            value: 'flex-end',
-            label: 'End',
+            value: 'center',
+            label: 'Center',
             icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M18 20V15H15V5H18V0H20V20H18ZM0 20V0H2V5H5V15H2V20H0Z" fill="white"/>
               </svg>`,
@@ -2232,7 +2229,6 @@ model.on('change:attributes', () => {
         changeProp: true
       }
     ],
-    // === STYLES для Row ===
     styles: `
 .mui-row-wrapper {
   display: flex;
@@ -2303,7 +2299,6 @@ model.on('change:attributes', () => {
 }
 `,
 
-    // === SCRIPT для Row ===
     script: `
 let subcolumnCounter = 4;
 let isResizing = false;
@@ -2452,369 +2447,6 @@ if (model?.getEl()) updateRow(model);
 model.on('component:resize:start', () => isResizing = true);
 model.on('component:resize:end', () => { isResizing = false; updateRow(model); });
 `,
-    //     styles: `
-    //     .mui-row-wrapper {
-    //   display: flex;
-    //   flex-direction: row;
-    //   flex-wrap: nowrap;
-    //   padding: 16px;
-    //   background-color: #3D3AB84D;
-    //   border: 2px solid #3D3AB8;
-    //   border-radius: 8px;
-    //   min-height: 120px;
-    //   box-sizing: border-box;
-    //   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-    //   font-family: 'Roboto', sans-serif;
-    //   overflow-y: visible !important;
-    //   position: relative;
-    //   -webkit-overflow-scrolling: touch;
-    // }
-
-    // /* Стили для скролла */
-    // .scrollable-row {
-    //   overflow-x: auto !important;
-    //   flex-wrap: nowrap !important;
-    //   width: 100% !important;
-    //   max-width: 100% !important;
-    // }
-
-    // .non-scrollable-row {
-    //   overflow-x: hidden !important;
-    //   flex-wrap: wrap !important;
-    //   width: fit-content !important;
-    //   max-width: none !important;
-    // }
-
-    // /* Полностью скрываем скроллбар */
-    // .scrollable-row::-webkit-scrollbar {
-    //   display: none !important;
-    // }
-
-    // .scrollable-row {
-    //   -ms-overflow-style: none !important;  /* IE and Edge */
-    //   scrollbar-width: none !important;     /* Firefox */
-    // }
-
-    // .mui-column-subcolumn {
-    //   background-color: #3D3AB84D;
-    //   border: 2px solid #3D3AB8;
-    //   color: #ffffff;
-    //   padding: 16px;
-    //   border-radius: 4px;
-    //   box-sizing: border-box;
-    //   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    //   transition: transform 0.2s, box-shadow 0.2s;
-    //   flex: 0 0 auto;
-    //   width: 135px;
-    //   height: 135px;
-    //   min-width: 135px;
-    //   min-height: 135px;
-    //   aspect-ratio: 1/1;
-    //   display: flex;
-    //   align-items: center;
-    //   justify-content: center;
-    //   z-index: 1;
-    // }
-
-    // .mui-column-subcolumn:hover {
-    //   transform: translateY(-2px);
-    //   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-    // }
-
-    // .gjs-resizer {
-    //   background-color: red !important;
-    //   border: 2px solid yellow !important;
-    //   z-index: 10000 !important;
-    //   width: 12px !important;
-    //   height: 12px !important;
-    //   cursor: ns-resize !important;
-    // }
-
-    // @media (max-width: 600px) {
-    //   .mui-row-wrapper {
-    //     flex-direction: column;
-    //     width: auto !important;
-    //   }
-    //   .mui-column-subcolumn {
-    //     width: 135px;
-    //     height: 135px;
-    //     min-width: 135px;
-    //     min-height: 135px;
-    //   }
-    // }
-    //     `,
-
-    //     script: `
-    //     let subcolumnCounter = 4;
-    // let isResizing = false;
-
-    // function updateRow(model) {
-    //   if (isResizing) return;
-
-    //   const wrapper = model.getEl();
-    //   if (!wrapper) return;
-
-    //   // Получаем значения трейтов
-    //   const subcolumns = parseInt(model.getTrait('subcolumns')?.getValue() || '4', 10);
-    //   const spacing = parseInt(model.getTrait('spacing')?.getValue() || '16', 10);
-    //   const scrollable = model.getTrait('scrollable')?.getValue() || false;
-    //   const mainAxisAlignment = model.getTrait('main-axis-alignment')?.getValue() || 'flex-start';
-    //   const crossAxisAlignment = model.getTrait('cross-axis-alignment')?.getValue() || 'stretch';
-    //   const minMax = model.getTrait('minMax')?.getValue() || 'min';
-    //   const cellSize = minMax === 'min' ? 135 : 270;
-
-    //   // Управление overflow и шириной
-    //   let overflowX = 'visible';
-    //   let overflowY = 'visible';
-    //   let widthStyle = 'fit-content';
-
-    //   if (scrollable) {
-    //     overflowX = 'auto';
-    //     widthStyle = '100%';
-    //     wrapper.classList.add('scrollable-row');
-    //     wrapper.classList.remove('non-scrollable-row');
-    //   } else {
-    //     overflowX = 'hidden';
-    //     widthStyle = 'fit-content';
-    //     wrapper.classList.add('non-scrollable-row');
-    //     wrapper.classList.remove('scrollable-row');
-    //   }
-
-    //   // Сохраняем стили wrapper в модель
-    //   const wrapperStyles = {
-    //     'gap': spacing + 'px',
-    //     'overflow-x': overflowX,
-    //     'overflow-y': overflowY,
-    //     'justify-content': mainAxisAlignment,
-    //     'align-items': crossAxisAlignment,
-    //     'height': 'auto',
-    //     'width': widthStyle,
-    //     'min-width': scrollable ? 'auto' : 'fit-content',
-    //     'max-width': scrollable ? '100%' : 'none',
-    //     'min-height': (cellSize + 32) + 'px',
-    //     'flex-wrap': scrollable ? 'nowrap' : 'wrap'
-    //   };
-
-    //   // Применяем и сохраняем стили
-    //   Object.entries(wrapperStyles).forEach(([prop, value]) => {
-    //     wrapper.style[prop] = value;
-    //   });
-    //   model.setStyle(wrapperStyles);
-
-    //   // Обновляем subcolumns
-    //   updateSubcolumns(model, subcolumns, cellSize);
-    // }
-
-    // function updateSubcolumns(model, targetCount, cellSize) {
-    //   const currentSubcolumns = model.find('.mui-column-subcolumn');
-    //   const currentCount = currentSubcolumns.length;
-
-    //   if (targetCount > currentCount) {
-    //     addSubcolumns(model, targetCount - currentCount, cellSize);
-    //   } else if (targetCount < currentCount) {
-    //     removeSubcolumns(model, currentCount - targetCount);
-    //   }
-
-    //   // Обновляем размеры существующих subcolumns, но СОХРАНЯЕМ кастомные размеры
-    //   currentSubcolumns.forEach(subcol => {
-    //     const customWidth = subcol.getAttributes()['data-custom-width'];
-    //     const customHeight = subcol.getAttributes()['data-custom-height'];
-
-    //     if (customWidth && customHeight) {
-    //       updateSubcolumnSize(subcol, parseInt(customWidth), false);
-    //     } else {
-    //       updateSubcolumnSize(subcol, cellSize, false);
-    //     }
-    //   });
-    // }
-
-    // function addSubcolumns(model, count, cellSize) {
-    //   for (let i = 0; i < count; i++) {
-    //     subcolumnCounter++;
-    //     const newSubcolumn = model.append({
-    //       type: 'column-subcolumn',
-    //       tagName: 'div',
-    //       attributes: {
-    //         class: 'mui-column-subcolumn',
-    //         'data-subcolumn-id': 'subcolumn-' + subcolumnCounter
-    //       },
-    //       draggable: false,
-    //       droppable: true,
-    //       editable: true,
-    //       selectable: true,
-    //       resizable: {
-    //         cr: true,
-    //         bc: true,
-    //         minDim: 50,
-    //         maxDim: 1200,
-    //         updateTarget: (el, rect) => {
-    //           const width = rect.width || rect.w;
-    //           const height = rect.height || rect.h;
-    //           const size = Math.max(width, height);
-    //           const clampedSize = Math.max(50, Math.min(1200, size));
-
-    //           console.log('Resizing new subcolumn to:', clampedSize + 'px');
-
-    //           // Применяем стили к DOM
-    //           el.style.width = clampedSize + 'px';
-    //           el.style.height = clampedSize + 'px';
-    //           el.style.minWidth = clampedSize + 'px';
-    //           el.style.minHeight = clampedSize + 'px';
-    //           el.style.aspectRatio = '1/1';
-
-    //           // Получаем компонент через редактор
-    //           const editor = (window).editor;
-    //           if (editor) {
-    //             const component = editor.getSelected();
-    //             if (component && component.getEl() === el) {
-    //               // Сохраняем стили в модель GrapesJS
-    //               const styles = {
-    //                 width: clampedSize + 'px',
-    //                 height: clampedSize + 'px',
-    //                 'min-width': clampedSize + 'px',
-    //                 'min-height': clampedSize + 'px',
-    //                 'aspect-ratio': '1/1'
-    //               };
-
-    //               component.setStyle(styles);
-    //               component.trigger('change:style');
-
-    //               // Сохраняем размер в пользовательских атрибутах
-    //               component.addAttributes({
-    //                 'data-custom-width': clampedSize + 'px',
-    //                 'data-custom-height': clampedSize + 'px'
-    //               });
-
-    //               console.log('Styles saved to model:', styles);
-    //             }
-    //           }
-    //         }
-    //       }
-    //     });
-
-    //     setTimeout(() => {
-    //       updateSubcolumnSize(newSubcolumn, cellSize, false);
-    //     }, 50);
-    //   }
-    // }
-
-    // function removeSubcolumns(model, count) {
-    //   const subcolumns = model.find('.mui-column-subcolumn');
-    //   const toRemove = subcolumns.slice(-count);
-    //   toRemove.forEach(subcol => subcol.remove());
-    // }
-
-    // function updateSubcolumnSize(subcol, cellSize, forceSave = true) {
-    //   const el = subcol.getEl();
-    //   if (!el) return;
-
-    //   const styles = {
-    //     'width': cellSize + 'px',
-    //     'height': cellSize + 'px',
-    //     'min-width': cellSize + 'px',
-    //     'min-height': cellSize + 'px',
-    //     'aspect-ratio': '1/1'
-    //   };
-
-    //   // Применяем к DOM
-    //   Object.entries(styles).forEach(([prop, value]) => {
-    //     el.style[prop] = value;
-    //   });
-
-    //   // Сохраняем в модель только если forceSave = true
-    //   if (forceSave) {
-    //     subcol.setStyle(styles);
-    //   }
-    // }
-
-    // // Функция для принудительного сохранения размеров при ресайзе
-    // function forceSaveSubcolumnSize(subcol) {
-    //   const el = subcol.getEl();
-    //   if (!el) return;
-
-    //   const computedStyle = window.getComputedStyle(el);
-    //   const width = computedStyle.width;
-    //   const height = computedStyle.height;
-
-    //   if (width && height) {
-    //     const styles = {
-    //       'width': width,
-    //       'height': height,
-    //       'min-width': width,
-    //       'min-height': height,
-    //       'aspect-ratio': '1/1'
-    //     };
-
-    //     // Сохраняем в модель
-    //     subcol.setStyle(styles);
-
-    //     // Сохраняем в атрибуты для надежности
-    //     subcol.addAttributes({
-    //       'data-custom-width': width,
-    //       'data-custom-height': height
-    //     });
-
-    //     console.log('Force saved subcolumn size:', width, height);
-    //   }
-    // }
-
-    // // Инициализация
-    // if (model && model.getEl()) {
-    //   updateRow(model);
-    // }
-
-    // // Слушатели изменений трейтов
-    // const traitsToWatch = [
-    //   'subcolumns', 'spacing', 'scrollable',
-    //   'main-axis-alignment', 'cross-axis-alignment', 'minMax'
-    // ];
-
-    // traitsToWatch.forEach(traitName => {
-    //   const trait = model.getTrait(traitName);
-    //   if (trait) {
-    //     trait.on('change', () => {
-    //       console.log('Trait changed:', traitName, trait.getValue());
-    //       setTimeout(() => updateRow(model), 10);
-    //     });
-    //   }
-    // });
-
-    // // Слушатель для начала ресайза
-    // model.on('component:resize:start', (resizedComponent) => {
-    //   isResizing = true;
-    //   console.log('Resize started');
-    // });
-
-    // // Слушатель для завершения ресайза
-    // model.on('component:resize:end', (resizedComponent) => {
-    //   isResizing = false;
-
-    //   if (resizedComponent && resizedComponent.getEl && resizedComponent.getEl().classList.contains('mui-column-subcolumn')) {
-    //     console.log('Resize ended, forcing save...');
-    //     setTimeout(() => {
-    //       forceSaveSubcolumnSize(resizedComponent);
-    //     }, 100);
-    //   }
-    // });
-
-    // // Слушатель для любых изменений subcolumns
-    // model.on('component:update', (updatedComponent) => {
-    //   if (isResizing) return;
-
-    //   if (updatedComponent && updatedComponent.getEl && updatedComponent.getEl().classList.contains('mui-column-subcolumn')) {
-    //     console.log('Subcolumn updated, checking styles...');
-    //     setTimeout(() => {
-    //       forceSaveSubcolumnSize(updatedComponent);
-    //     }, 50);
-    //   }
-    // });
-
-    // // Слушатель изменения самого компонента row
-    // model.on('change:attributes', () => {
-    //   if (isResizing) return;
-    //   setTimeout(() => updateRow(model), 10);
-    // });
-    //     `,
     styleConfig: {
       sectors: []
     }
@@ -2856,21 +2488,16 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
               const size = Math.max(width, height);
               const clampedSize = Math.max(50, Math.min(1200, size));
 
-              console.log('Resizing row-column to:', clampedSize + 'px');
-
-              // Применяем стили к DOM
               el.style.width = clampedSize + 'px';
               el.style.height = clampedSize + 'px';
               el.style.minWidth = clampedSize + 'px';
               el.style.minHeight = clampedSize + 'px';
               el.style.aspectRatio = '1/1';
 
-              // Получаем компонент через редактор
               const editor = (window as any).editor;
               if (editor) {
                 const component = editor.getSelected();
                 if (component && component.getEl() === el) {
-                  // Сохраняем стили в модель GrapesJS
                   const styles = {
                     width: clampedSize + 'px',
                     height: clampedSize + 'px',
@@ -2882,7 +2509,6 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
                   component.setStyle(styles);
                   component.trigger('change:style');
 
-                  // Сохраняем размер в пользовательских атрибутах
                   component.addAttributes({
                     'data-custom-width': clampedSize + 'px',
                     'data-custom-height': clampedSize + 'px'
@@ -2978,19 +2604,15 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
 
               console.log('Resizing row-column to:', clampedSize + 'px');
 
-              // Применяем стили к DOM
               el.style.width = clampedSize + 'px';
               el.style.height = clampedSize + 'px';
               el.style.minWidth = clampedSize + 'px';
               el.style.minHeight = clampedSize + 'px';
               el.style.aspectRatio = '1/1';
-
-              // Получаем компонент через редактор
               const editor = (window as any).editor;
               if (editor) {
                 const component = editor.getSelected();
                 if (component && component.getEl() === el) {
-                  // Сохраняем стили в модель GrapesJS
                   const styles = {
                     width: clampedSize + 'px',
                     height: clampedSize + 'px',
@@ -3002,7 +2624,6 @@ model.on('component:resize:end', () => { isResizing = false; updateRow(model); }
                   component.setStyle(styles);
                   component.trigger('change:style');
 
-                  // Сохраняем размер в пользовательских атрибутах
                   component.addAttributes({
                     'data-custom-width': clampedSize + 'px',
                     'data-custom-height': clampedSize + 'px'
@@ -3676,7 +3297,7 @@ model.on('change:attributes', () => {
     id: 'grid',
     type: 'grid',
     label: 'Grid',
-    category: 'Main',
+    category: 'Container',
     content: {
       tagName: 'div',
       attributes: {
@@ -4485,24 +4106,20 @@ model.on('change:attributes', () => {
           tagName: 'img',
           attributes: {
             class: 'button-icon',
-            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K',
-            style:
-              'display: inline-block; width: 20px; height: 20px; object-fit: contain;'
+            src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTkgMEM0LjAyOTQ3IDAgMCA0LjAyOTQ3IDAgOUMwIDEzLjk3MDggNC4wMjk0NyAxOCA5IDE4QzEzLjk3MDggMTggMTggMTMuOTcwOCAxOCA5QzE4IDQuMDI5NDcgMTMuOTcwOCAwIDkgMFpNOSAxNi44OTI3QzQuNjU3NzggMTYuODkyNyAxLjEyNSAxMy4zNDIyIDEuMTI1IDguOTk5OTZDMS4xMjUgNC42NTc3NSA0LjY1Nzc4IDEuMTI0OTYgOSAxLjEyNDk2QzEzLjM0MjIgMS4xMjQ5NiAxNi44NzUgNC42NTc3NiAxNi44NzUgOC45OTk5NkMxNi44NzUgMTMuMzQyMiAxMy4zNDIyIDE2Ljg5MjcgOSAxNi44OTI3Wk0xMi41OTE4IDUuNzA2ODRMNy4zMTEzNiAxMS4wMjA1TDQuOTMzMzkgOC42NDI1M0M0LjcxMzczIDguNDIyODggNC4zNTc2NyA4LjQyMjg4IDQuMTM3NzMgOC42NDI1M0MzLjkxODA4IDguODYyMTkgMy45MTgwOCA5LjIxODI1IDQuMTM3NzMgOS40Mzc5MUw2LjkyMTgzIDEyLjIyMjNDNy4xNDE0OCAxMi40NDE3IDcuNDk3NTQgMTIuNDQxNyA3LjcxNzQ4IDEyLjIyMjNDNy43NDI3OSAxMi4xOTcgNy43NjQ0NyAxIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K'
           },
           droppable: false,
           editable: true,
-          selectable: true,
+          selectable: false,
           draggable: false
         },
         {
-          // type: 'label-text',
-          attributes: {
-            class: 'button-label'
-          },
+          tagName: 'span',
+          attributes: { class: 'button-label' },
           content: 'Enter text',
           droppable: false,
           editable: false,
-          selectable: true,
+          selectable: false,
           draggable: false
         }
       ],
@@ -4510,7 +4127,155 @@ model.on('change:attributes', () => {
       editable: true,
       selectable: true
     },
+    script: `
+      function updateButton(model) {
+        if (!model || typeof model.getEl !== 'function') return;
+
+        const buttonEl = model.getEl();
+        if (!buttonEl) return;
+
+        const traits = model.getTraits();
+
+        try {
+          // 1. ТЕКСТ
+          const labelEl = buttonEl.querySelector('.button-label');
+          const textTrait = traits.find(t => t.getName() === 'text');
+          if (labelEl && textTrait) {
+            const text = textTrait.getValue() || 'Enter text';
+            labelEl.textContent = text;
+            // Синхронизация для экспорта
+            const labelComp = model.find('.button-label')?.[0];
+            if (labelComp) {
+                 if (labelComp.get('type') === 'text') labelComp.set('content', text);
+                 else labelComp.components(text);
+            }
+          }
+
+          // 2. ИКОНКА
+          const iconEl = buttonEl.querySelector('.button-icon');
+          const iconTrait = traits.find(t => t.getName() === 'selectIcon');
+          if (iconEl && iconTrait) {
+            let src = iconTrait.getValue();
+            const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE9NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+';
+            if (!src) src = defaultIcon;
+
+            if (src.startsWith('data:image') || src.startsWith('http')) {
+              iconEl.src = src;
+              const iconComp = model.findType('image-icon')?.[0];
+              if (iconComp) iconComp.addAttributes({ src });
+            }
+          }
+
+          // 3. FLEX DIRECTION (Ориентация)
+          const isColumn = traits.find(t => t.getName() === 'axis')?.getValue() === 'column';
+          const buttonPosition = traits.find(t => t.getName() === 'buttonPosition')?.getValue() || 'left';
+
+          let dir = 'row';
+          if (isColumn) {
+              dir = buttonPosition === 'left' ? 'column' : 'column-reverse';
+          } else {
+              dir = buttonPosition === 'left' ? 'row' : 'row-reverse';
+          }
+
+         const styles = model.getStyle();
+        const gapX = styles['--gap-x'] || '10px';
+        const gapY = styles['--gap-y'] || '10px';
+
+        model.addStyle({
+          'display': 'flex',
+          'flex-direction': dir,
+          '--gap-x': gapX,
+          '--gap-y': gapY
+        });
+
+        } catch (e) {
+          console.error('Button update error:', e);
+        }
+      }
+
+      (function init() {
+        if (typeof model === 'undefined' || !model) return;
+        setTimeout(() => updateButton(model), 0);
+      })();
+
+      if (typeof model !== 'undefined') {
+        model.on('change:traits', () => setTimeout(() => updateButton(model), 0));
+      }
+    `,
+    styles: `
+      @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+      .component-button {
+        /* Дефолтные значения переменных */
+        --bg: #4170FF;
+        --bc: #2563eb;
+        --bw: 1px;
+        --color: #FFFFFF;
+        --fs: 16px;
+        --gap-x: 10px;
+        --gap-y: 10px;
+
+        --width: auto;
+        --height: 44px;
+        --min-width: 131px;
+        --min-height: 40px;
+
+        /* Применение размеров */
+        width: var(--width);
+        height: var(--height);
+        min-width: var(--min-width);
+        min-height: var(--min-height);
+
+        padding: 8px 16px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        column-gap: var(--gap-x, 10px);
+        row-gap: var(--gap-y, 10px);
+
+        background-color: var(--bg);
+        color: var(--color);
+        font-size: var(--fs);
+
+        border-style: solid;
+        border-top-width: var(--bw);
+        border-right-width: var(--bw);
+        border-bottom-width: var(--bw);
+        border-left-width: var(--bw);
+
+        border-top-color: var(--bc);
+        border-right-color: var(--bc);
+        border-bottom-color: var(--bc);
+        border-left-color: var(--bc);
+
+        border-radius: 6px;
+        cursor: pointer;
+        box-sizing: border-box;
+        font-family: 'Montserrat', sans-serif;
+        transition: background-color 0.2s;
+      }
+
+      .component-button:hover {
+        filter: brightness(0.9);
+      }
+
+      .button-icon {
+        object-fit: contain;
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+      }
+
+      .button-label {
+        margin: 0;
+        padding: 0;
+        pointer-events: none;
+      }
+    `,
     styleConfig: {
+      target: '.component-button',
       sectors: [
         {
           id: 'style',
@@ -4518,34 +4283,43 @@ model.on('change:attributes', () => {
           open: true,
           properties: [
             {
-              id: 'active-border-color',
-              name: 'Border Color',
-              property: 'border-color',
-              type: 'color',
-              default: '#2563eb'
-            },
-            {
               id: 'background-color',
               name: 'Color',
-              property: 'background-color',
+              property: '--bg',
               type: 'color',
               default: '#4170FF'
             },
             {
+              id: 'border-color',
+              name: 'Border Color',
+              property: '--bc',
+              type: 'color',
+              default: '#2563eb'
+            },
+            // ПЕРЕМЕННЫЕ ДЛЯ GAP
+            {
               id: 'gap-x',
               name: 'Gap X',
-              property: 'gap-x',
+              property: '--gap-x',
               type: 'number',
               default: 10,
-              units: ['px', '%', 'auto', 'vw']
+              units: ['px', '%', 'vw']
             },
             {
               id: 'gap-y',
               name: 'Gap Y',
-              property: 'gap-y',
+              property: '--gap-y',
               type: 'number',
               default: 10,
-              units: ['px', '%', 'auto', 'vh']
+              units: ['px', '%', 'vh']
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: '--bw',
+              type: 'number',
+              default: 1,
+              units: ['px']
             }
           ]
         },
@@ -4557,7 +4331,7 @@ model.on('change:attributes', () => {
             {
               id: 'width',
               name: 'Width',
-              property: 'width',
+              property: '--width',
               type: 'number',
               default: 'auto',
               units: ['px', '%', 'auto', 'vw']
@@ -4565,7 +4339,7 @@ model.on('change:attributes', () => {
             {
               id: 'height',
               name: 'Height',
-              property: 'height',
+              property: '--height',
               type: 'number',
               default: 44,
               units: ['px', '%', 'auto', 'vh']
@@ -4573,7 +4347,7 @@ model.on('change:attributes', () => {
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: 'min-width',
+              property: '--min-width',
               type: 'number',
               default: 131,
               units: ['px', '%', 'vw']
@@ -4581,7 +4355,7 @@ model.on('change:attributes', () => {
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: 'min-height',
+              property: '--min-height',
               type: 'number',
               default: 40,
               units: ['px', '%', 'vh']
@@ -4590,21 +4364,21 @@ model.on('change:attributes', () => {
         },
         {
           id: 'header-text',
-          name: 'Header Text',
+          name: 'Text',
           open: true,
           properties: [
             {
               id: 'font-size',
               name: 'Font Size',
-              property: 'font-size',
+              property: '--fs',
               type: 'number',
               default: 16,
-              units: ['px', '%', 'auto', 'vw']
+              units: ['px']
             },
             {
               id: 'color',
               name: 'Color',
-              property: 'color',
+              property: '--color',
               type: 'color',
               default: '#FFFFFF'
             }
@@ -4612,6 +4386,10 @@ model.on('change:attributes', () => {
         }
       ]
     },
+    block: true,
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
+    </svg>`,
     traits: [
       {
         id: 'text',
@@ -4629,16 +4407,8 @@ model.on('change:attributes', () => {
         changeProp: true,
         value: 'row',
         options: [
-          {
-            id: 'row',
-            name: 'Horizontal',
-            value: 'row'
-          },
-          {
-            id: 'column',
-            name: 'Vertical',
-            value: 'column'
-          }
+          { id: 'row', name: 'Horizontal', value: 'row' },
+          { id: 'column', name: 'Vertical', value: 'column' }
         ]
       },
       {
@@ -4649,16 +4419,8 @@ model.on('change:attributes', () => {
         changeProp: true,
         value: 'left',
         options: [
-          {
-            id: 'left',
-            name: 'Left',
-            value: 'left'
-          },
-          {
-            id: 'right',
-            name: 'Right',
-            value: 'right'
-          }
+          { id: 'left', name: 'Left', value: 'left' },
+          { id: 'right', name: 'Right', value: 'right' }
         ]
       },
       {
@@ -4668,203 +4430,9 @@ model.on('change:attributes', () => {
         type: 'select-icon',
         changeProp: true,
         value:
-          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0wIDUuMzMzMzRDMCAyLjM4NzgxIDIuMzg3ODEgMCA1LjMzMzM0IDBDOC4yNzg4NSAwIDEwLjY2NjcgMi4zODc4MSAxMC42NjY3IDUuMzMzMzRDMTAuNjY2NyA4LjI3ODg1IDguMjc4ODUgMTAuNjY2NyA1LjMzMzM0IDEwLjY2NjdDMi4zODc4MSAxMC42NjY3IDAgOC4yNzg4NSAwIDUuMzMzMzRaTTUuMzMzMzQgOS4zMzMzNEMzLjEyNDIgOS4zMzMzNCAxLjMzMzM0IDcuNTQyNDggMS4zMzMzNCA1LjMzMzM0QzEuMzMzMzQgMy4xMjQyIDMuMTI0MiAxLjMzMzM0IDUuMzMzMzQgMS4zMzMzNEM3LjU0MjQ4IDEuMzMzMzQgOS4zMzMzNCAzLjEyNDIgOS4zMzMzNCA1LjMzMzM0QzkuMzMzMzQgNy41NDI0OCA3LjU0MjQ4IDkuMzMzMzQgNS4zMzMzNCA5LjMzMzM0Wk0wIDI0VjEzLjMzMzRIMTAuNjY2N1YyNEgwWk0xLjMzMzM0IDIyLjY2NjZWMTE0LjY2NjZIOS4zMzMzNFYyMi42NjY2SDEuMzMzMzRaTTE0IDEwLjY2NjdMMTE4IDAgMTIgMTAuNjY2N0gyNFoyMS43MjAzIDkuMzMzMzRMMTE4IDIuNzE5NjRMMTE0LjI3OTcgOS4zMzMzNEgyMS43MjAzWk0xNy4zMzM0IDI0VjE5LjMzMzRIMTIuNjY2NlYxOEgxNy4zMzM0VjEzLjMzMzRIMTE4LjY2NjZWMThIMjMuMzMzNFYxOS4zMzM0SDE4LjY2NjZWMjRIMTI3LjMzMzRaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4='
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE9NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+'
       }
-    ],
-    script: `
-function updateButton(model) {
-  // Защита от выполнения в неправильном контексте
-  if (!model || typeof model.getEl !== 'function') return;
-  
-  const buttonEl = model.getEl();
-  if (!buttonEl) return;
-
-  const traits = model.getTraits();
-  const styles = model.getStyle() || {};
-
-  try {
-    // === ТЕКСТ ===
-    const labelEl = buttonEl.querySelector('.button-label');
-    const textTrait = traits.find(t => t.getName() === 'text');
-    if (labelEl && textTrait) {
-      const text = textTrait.getValue() || 'Enter text';
-      labelEl.textContent = text;
-      
-      // Синхронизация с дочерним компонентом
-      const labelComp = model.find('.button-label')?.[0];
-      if (labelComp) {
-        // Используем .components() для текста, так надежнее чем set('content') для некоторых типов
-        if (labelComp.get('type') === 'text') {
-             labelComp.set('content', text); 
-        } else {
-             // Если это просто бокс
-             const comps = labelComp.components();
-             if (comps.length === 1 && comps.at(0).is('textnode')) {
-                comps.at(0).set('content', text);
-             } else {
-                labelComp.components(text);
-             }
-        }
-      }
-    }
-
-    // === ИКОНКА ===
-    const iconEl = buttonEl.querySelector('.button-icon');
-    const iconTrait = traits.find(t => t.getName() === 'selectIcon');
-    if (iconEl && iconTrait) {
-      let src = iconTrait.getValue();
-
-      // Исправленная строка Base64 (в одну линию)
-      const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE5NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+';
-
-      if (!src || src === '') {
-        src = defaultIcon;
-        // Важно: setValue может триггерить события, аккуратно
-        if (iconTrait.getValue() !== defaultIcon) {
-             iconTrait.setValue(defaultIcon);
-        }
-      }
-
-      if (src.startsWith('data:image') || src.startsWith('http')) {
-        iconEl.src = src;
-
-        // Синхронизация с моделью иконки
-        const iconComp = model.findType('image-icon')?.[0];
-        if (iconComp) {
-          iconComp.addAttributes({ src });
-          // Если у иконки есть свой трейт, обновляем и его
-          const childTrait = iconComp.getTrait('selectImage');
-          if (childTrait && childTrait.getValue() !== src) {
-               childTrait.setValue(src);
-          }
-        }
-      }
-    }
-
-    // === FLEX, GAP, POS ===
-    const isColumn = traits.find(t => t.getName() === 'axis')?.getValue() === 'column';
-    const gapX = styles['gap-x'] ?? '10px';
-    const gapY = styles['gap-y'] ?? '10px';
-    const buttonPosition = traits.find(t => t.getName() === 'buttonPosition')?.getValue() || 'left';
-
-    // CSS манипуляции вместо перестановки DOM (безопаснее)
-    // Если axis=column и pos=left -> flex-direction: column
-    // Если axis=column и pos=right -> flex-direction: column-reverse
-    // Аналогично для row
-    
-    let dir = 'row';
-    if (isColumn) {
-        dir = buttonPosition === 'left' ? 'column' : 'column-reverse';
-    } else {
-        dir = buttonPosition === 'left' ? 'row' : 'row-reverse';
-    }
-
-    model.addStyle({
-      display: 'flex',
-      'flex-direction': dir,
-      gap: isColumn ? gapY + ' ' + gapX : gapY + ' ' + gapX,
-      'align-items': 'center',
-      'justify-content': 'center',
-      'text-align': 'center',
-
-      width: styles.width || 'auto',
-      height: styles.height || '44px',
-      'min-width': styles['min-width'] || '131px',
-      'min-height': styles['min-height'] || '40px',
-
-      'background-color': styles['background-color'] || '#4170FF',
-      'border-color': styles['border-color'] || '#2563eb',
-      color: styles.color || '#FFFFFF',
-      'font-size': styles['font-size'] || '16px',
-
-      padding: '8px 16px',
-      'border-radius': '6px',
-      border: '1px solid',
-      cursor: 'pointer',
-      'box-sizing': 'border-box',
-      'font-family': "'Montserrat', sans-serif",
-      transition: 'background-color 0.2s'
-    });
-
-  } catch (e) {
-    console.error('Button update error:', e);
-  }
-}
-
-// Инициализация
-(function init() {
-  if (typeof model === 'undefined' || !model) return;
-
-  // 1. Устанавливаем дефолтную иконку, если пусто
-  const iconTrait = model.getTrait('selectIcon');
-  if (iconTrait && !iconTrait.getValue()) {
-    const defaultIcon = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOSAwQzQuMDI5NDcgMCAwIDQuMDI5NDcgMCA5QzAgMTMuOTcwOCA0LjAyOTQ3IDE4IDkgMThDMTMuOTcwOCAxOCAxOCAxMy45NzA4IDE4IDlDMTggNC4wMjk0NyAxMy45NzA4IDAgOSAwWk05IDE2Ljg5MjdDNC42NTc3OCAxNi44OTI3IDEuMTI1IDEzLjM0MjIgMS4xMjUgOC45OTk5NkMxLjEyNSA0LjY1Nzc1IDQuNjU3NzggMS4xMjQ5NiA5IDEuMTI0OTZDMTMuMzQyMiAxLjEyNDk2IDE2Ljg3NSA0LjY1Nzc2IDE2Ljg3NSA4Ljk5OTk2QzE2Ljg3NSAxMy4zNDIyIDEzLjM0MjIgMTYuODkyNyA5IDE2Ljg5MjdaTTEyLjU5MTggNS43MDY4NEw3LjMxMTM2IDExLjAyMDVMNC45MzMzOSA4LjY0MjUzQzQuNzEzNzMgOC40MjI4OCA0LjM1NzY3IDguNDIyODggNC4xMzc3MyA4LjY0MjUzQzMuOTE4MDggOC44NjIxOSAzLjkxODA4IDkuMjE4MjUgNC4xMzc3MyA5LjQzNzkxTDYuOTIxODMgMTIuMjIyM0M3LjE0MTQ4IDEyLjQ0MTcgNy40OTc1NCAxMi40NDE3IDcuNzE3NDggMTIuMjIyM0M3Ljc0Mjc5IDEyLjE9NyA3Ljc2NDQ3IDEyLjE2OTQgNy43ODQxNiAxMi4xNjk0TDEzLjM4NzggNi41MDI0OEMxMy42MDcyIDYuMjgyODMgMTMuNjA3MiA1LjkyNjc2IDEzLjM4NzggNS43MDY4NEMxMy4xNjc4IDUuNDg3MTkgMTIuODExOCA1LjQ4NzE5IDEyLjU5MTggNS43MDY4NFoiIGZpbGw9IndoaXRlIi8+PC9zdmc+';
-    iconTrait.setValue(defaultIcon);
-  }
-
-  // 2. Правильная подписка на изменение дочерней иконки
-  // Ищем компонент иконки
-  const iconComp = model.findType('image-icon')?.[0];
-  if (iconComp) {
-      // Используем listenTo для безопасности (авто-отписка при удалении)
-      model.listenTo(iconComp, 'change:attributes', (child) => {
-          // Когда меняются атрибуты у ребенка (например src)
-          const src = child.getAttributes().src;
-          const myTrait = model.getTrait('selectIcon');
-          if (src && myTrait && myTrait.getValue() !== src) {
-              myTrait.setValue(src);
-          }
-      });
-      
-      // Также следим за изменением трейта ребенка, если нужно
-      model.listenTo(iconComp, 'change:traits', (child) => {
-           // Логика синхронизации если нужно
-      });
-  }
-
-  // Запускаем обновление вида
-  setTimeout(() => updateButton(model), 0);
-})();
-
-// Основные слушатели самого компонента
-if (typeof model !== 'undefined') {
-  model.on('change:style change:attributes', () => setTimeout(() => updateButton(model), 0));
-  model.on('change:traits', () => setTimeout(() => updateButton(model), 0));
-}
-`,
-    styles: `
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-.component-button {
-  padding: 8px 16px;
-  border: 1px solid #4170FF;
-  display: flex;
-  text-align: center;
-  justify-content: center;
-  align-items: center;
-  border-radius: 6px;
-  background-color: #4170FF;
-  color: #ffffff;
-  cursor: pointer;
-  transition: background-color 0.2s;
-  font-family: 'Montserrat', sans-serif;
-}
-.component-button:hover {
-  background-color: #1d4ed8;
-}
-.button-icon {
-  object-fit: contain;
-  display: inline-block;
-}
-.button-label {
-  margin: 0;
-  padding: 0;
-  pointer-events: none;
-}
-`,
-    block: true,
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M0 5.33334C0 2.38781 2.38781 0 5.33334 0C8.27885 0 10.6667 2.38781 10.6667 5.33334C10.6667 8.27885 8.27885 10.6667 5.33334 10.6667C2.38781 10.6667 0 8.27885 0 5.33334ZM5.33334 9.33334C3.1242 9.33334 1.33334 7.54248 1.33334 5.33334C1.33334 3.1242 3.1242 1.33334 5.33334 1.33334C7.54248 1.33334 9.33334 3.1242 9.33334 5.33334C9.33334 7.54248 7.54248 9.33334 5.33334 9.33334ZM0 24V13.3334H10.6667V24H0ZM1.33334 22.6666V14.6666H9.33334V22.6666H1.33334ZM24 10.6667L18 0L12 10.6667H24ZM21.7203 9.33334L18 2.71964L14.2797 9.33334H21.7203ZM17.3334 24V19.3334H12.6666V18H17.3334V13.3334H18.6666V18H23.3334V19.3334H18.6666V24H17.3334Z" fill="white"/>
-</svg>`
+    ]
   },
 
   {
@@ -5693,7 +5261,6 @@ if (typeof model !== 'undefined') {
 </svg>`,
     attributes: { class: 'custom-select', 'data-component-id': 'custom-select' }
   },
-
   {
     id: 'number-input',
     type: 'Number',
@@ -5712,7 +5279,6 @@ if (typeof model !== 'undefined') {
             placeholder: '0',
             class: 'mui-number-input',
             'data-component-id': 'number-input',
-            // Отключаем автозаполнение, чтобы не мешало
             autocomplete: 'off'
           },
           draggable: false,
@@ -5725,7 +5291,6 @@ if (typeof model !== 'undefined') {
           attributes: {
             class: 'mui-number-arrow mui-number-arrow-up',
             type: 'button',
-            // Добавляем tabindex -1, чтобы кнопка не ловила фокус при табе
             tabindex: '-1'
           },
           draggable: false,
@@ -5782,80 +5347,220 @@ if (typeof model !== 'undefined') {
         id: 'placeholder',
         name: 'placeholder',
         type: 'text',
-        label: 'Placeholder',
+        label: 'Text Mask',
         changeProp: true,
         value: '0'
       }
     ],
     styles: `
-    .mui-number-input-wrapper {
-      position: relative;
-      display: inline-block;
-      width: fit-content;
-    }
+    /* Обертка - хранитель переменных */
+.mui-number-input-wrapper {
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+  
+  /* Дефолтные значения переменных */
+  --input-width: 140px;
+  --input-height: 34px;
+  --bw: 1px;
+  --bc: transparent;
+  --bg: rgba(255, 255, 255, 0.1);
+  --color: #ffffff;
+  --fs: 16px;
+}
 
-    .mui-number-input {
-      display: block;
-      width: var(--width, 140px);
-      height: var(--height, 34px);
-      padding: 8px 32px 8px 12px; /* Справа место под стрелки */
-      
-      background-color: var(--background-color, rgba(255, 255, 255, 0.1));
-      color: var(--color, #ffffff);
-      border: 1px solid var(--border-color, transparent);
-      border-radius: 4px;
-      font-size: var(--font-size, 16px);
-      font-family: 'Roboto', sans-serif;
-      
-      /* Убираем стандартные стрелки */
-      -moz-appearance: textfield;
-      appearance: none;
-    }
-    
-    .mui-number-input::-webkit-inner-spin-button, 
-    .mui-number-input::-webkit-outer-spin-button { 
-      -webkit-appearance: none; 
-      margin: 0; 
-    }
+.mui-number-input {
+  display: block;
+  width: var(--input-width, 140px);
+  height: var(--input-height, 34px);
+  
+  /* Добавляем поддержку min/max ограничений */
+  min-width: var(--min-w, auto);
+  max-width: var(--max-w, none);
+  min-height: var(--min-h, auto);
+  max-height: var(--max-h, none);
+  
+  padding: 8px 32px 8px 12px;
+  
+  background-color: var(--bg, rgba(255, 255, 255, 0.1));
+  color: var(--color, #ffffff);
+  
+  /* === ХАК ДЛЯ ПАРСЕРА GRAPESJS === */
+  border-style: solid;
+  border-top-width: var(--bw, 0px);
+  border-right-width: var(--bw, 0px);
+  border-bottom-width: var(--bw, 0px);
+  border-left-width: var(--bw, 0px);
+  
+  border-top-color: var(--bc, transparent);
+  border-right-color: var(--bc, transparent);
+  border-bottom-color: var(--bc, transparent);
+  border-left-color: var(--bc, transparent);
+  /* ============================== */
+  
+  border-radius: 4px;
+  font-size: var(--fs, 16px);
+  font-family: 'Roboto', sans-serif;
+  
+  -moz-appearance: textfield;
+  appearance: none;
+}
 
-    .mui-number-arrow {
-      position: absolute;
-      right: 2px;
-      width: 24px;
-      height: 40%; /* Относительная высота */
-      top: 50%;
-      transform: translateY(-50%);
-      
-      background: transparent;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--color, #ffffff);
-      opacity: 0.7;
-      z-index: 10; /* Чтобы быть выше инпута */
-    }
+.mui-number-input:focus {
+  outline: none;
+  /* При фокусе дублируем границы явно для надежности */
+  border-width: var(--bw, 1px);
+  border-color: var(--bc, transparent);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
 
-    .mui-number-arrow:hover {
-      opacity: 1;
-      background-color: rgba(255,255,255,0.1);
-      border-radius: 2px;
-    }
+.mui-number-input::-webkit-inner-spin-button, 
+.mui-number-input::-webkit-outer-spin-button { 
+  -webkit-appearance: none; 
+  margin: 0; 
+}
 
-    .mui-number-arrow-up {
-      margin-top: -9px; /* Сдвигаем вверх от центра */
-    }
+.mui-number-arrow {
+  position: absolute;
+  right: 2px;
+  width: 24px;
+  height: 40%;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color, #ffffff);
+  opacity: 0.7;
+  z-index: 10;
+}
 
-    .mui-number-arrow-down {
-      margin-top: 9px; /* Сдвигаем вниз от центра */
-    }
-    
-    /* Отключаем события на SVG, чтобы клик шел в кнопку */
-    .mui-number-arrow svg {
-      pointer-events: none;
-    }
-  `,
+.mui-number-arrow:hover {
+  opacity: 1;
+  background-color: rgba(255,255,255,0.1);
+  border-radius: 2px;
+}
+
+.mui-number-arrow-up { margin-top: -9px; }
+.mui-number-arrow-down { margin-top: 9px; }
+
+.mui-number-arrow svg { pointer-events: none; }
+
+    `,
+    styleConfig: {
+      target: '.mui-number-input-wrapper',
+      sectors: [
+        {
+          id: 'style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: '--bg',
+              type: 'color',
+              default: 'rgba(255, 255, 255, 0.1)'
+            },
+            {
+              id: 'border-color',
+              name: 'Border Color',
+              property: '--bc',
+              type: 'color',
+              default: 'transparent'
+            },
+            {
+              id: 'border-width',
+              name: 'Border Width',
+              property: '--bw',
+              type: 'number',
+              default: 1,
+              units: ['px']
+            }
+          ]
+        },
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: '--input-width',
+              type: 'number',
+              default: 140,
+              units: ['px', '%']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: '--input-height',
+              type: 'number',
+              default: 34,
+              units: ['px']
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: '--min-w',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: '--min-h',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'auto'
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: '--max-w',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'none'
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: '--max-h',
+              type: 'number',
+              units: ['px', '%'],
+              default: 'none'
+            }
+          ]
+        },
+        {
+          id: 'text',
+          name: 'Number Text',
+          open: true,
+          properties: [
+            {
+              id: 'color',
+              name: 'Text Color',
+              property: '--color',
+              type: 'color',
+              default: '#FFFFFF'
+            },
+            {
+              id: 'font-size',
+              name: 'Font Size',
+              property: '--fs',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            }
+          ]
+        }
+      ]
+    },
     script: `
 function updateNumberInput(model) {
   if (!model || !model.getEl()) return;
@@ -5958,96 +5663,7 @@ if (model && model.getEl()) {
 // Поэтому здесь нам нужно слушать только специфические вещи, если они не покрыты.
 // Но для надежности оставим явный вызов при загрузке.
 model.on('load', () => updateNumberInput(model));
-`,
-    styleConfig: {
-      // ВАЖНО: Указываем target, чтобы applyInitialStyles знал, куда применять стили
-      target: '.mui-number-input',
-      sectors: [
-        {
-          id: 'dimension',
-          name: 'Dimension',
-          open: true,
-          properties: [
-            {
-              id: 'width',
-              name: 'Width',
-              property: 'width',
-              type: 'number',
-              default: 220,
-              units: ['px', '%'],
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'height',
-              name: 'Height',
-              property: 'height',
-              type: 'number',
-              default: 34,
-              units: ['px'],
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'min-width',
-              name: 'Min Width',
-              property: 'min-width',
-              type: 'number',
-              default: 100,
-              units: ['px', '%'],
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'max-width',
-              name: 'Max Width',
-              property: 'max-width',
-              type: 'number',
-              default: 220,
-              units: ['px', '%'],
-              selector: '.mui-number-input'
-            }
-          ]
-        },
-        {
-          id: 'style',
-          name: 'Style',
-          open: true,
-          properties: [
-            {
-              id: 'background-color',
-              name: 'Background',
-              property: 'background-color',
-              type: 'color',
-              default: 'rgba(255, 255, 255, 0.1)',
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'border-color',
-              name: 'Border Color',
-              property: 'border-color',
-              type: 'color',
-              default: 'transparent',
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'color',
-              name: 'Text Color',
-              property: 'color',
-              type: 'color',
-              default: '#FFFFFF',
-              selector: '.mui-number-input'
-            },
-            {
-              id: 'font-size',
-              name: 'Font Size',
-              property: 'font-size',
-              type: 'number',
-              default: 16,
-              units: ['px'],
-              selector: '.mui-number-input'
-            }
-          ]
-        }
-      ]
-    }
+`
   },
 
   {
@@ -7677,7 +7293,6 @@ initializeViewDocument(model);
       ]
     }
   },
-
   {
     id: 'chart',
     type: 'chart',
@@ -7688,16 +7303,14 @@ initializeViewDocument(model);
       attributes: {
         class: 'chart-container w-full h-auto',
         'data-component-id': 'chart',
-        'data-chart-type': 'line', // ← ДОБАВЬТЕ ЭТО
-        'data-title': 'My Chart' // ← ДОБАВЬТЕ ЭТО
+        'data-chart-type': 'line',
+        'data-title': 'My Chart',
+        'data-sub-title': 'Y Axis Label'
       },
       components: [
         {
           tagName: 'canvas',
-          attributes: {
-            class: 'chart-canvas',
-            'data-chart-element': 'true'
-          }
+          attributes: { class: 'chart-canvas', 'data-chart-element': 'true' }
         }
       ],
       droppable: false,
@@ -7708,11 +7321,11 @@ initializeViewDocument(model);
         bc: true,
         minDim: 200,
         maxDim: 1200,
-        updateTarget: (el, rect, component) => {
-          const canvas = el.querySelector('canvas');
-          if (canvas) {
-            canvas.style.maxWidth = `${rect.w}px`;
-            canvas.style.maxHeight = `${rect.h}px`;
+        updateTarget: (el, rect) => {
+          const c = el.querySelector('canvas');
+          if (c) {
+            c.style.maxWidth = `${rect.w}px`;
+            c.style.maxHeight = `${rect.h}px`;
           }
         }
       }
@@ -7744,13 +7357,40 @@ initializeViewDocument(model);
         value: 'My Chart'
       },
       {
+        id: 'sub-title',
+        name: 'sub-title',
+        label: 'Sub Header',
+        type: 'text',
+        changeProp: true,
+        value: 'Values'
+      },
+      {
         id: 'chart-data',
         name: 'chart-data',
         label: 'Chart Data',
         type: 'json',
         changeProp: true,
-        value:
-          '[{"id":"layer-1","name":"Layer 1","color":"#4170FF","points":[{"label":"Jan","value":40,"color":"#4170FF"},{"label":"Feb","value":30,"color":"#4170FF"},{"label":"Mar","value":50,"color":"#4170FF"}]},{"id":"layer-2","name":"Layer 2","color":"#FF6B6B","points":[{"label":"Jan","value":20,"color":"#FF6B6B"},{"label":"Feb","value":25,"color":"#FF6B6B"},{"label":"Mar","value":15,"color":"#FF6B6B"}]}]'
+        value: JSON.stringify([
+          {
+            id: 'layer-1',
+            name: 'Layer 1',
+            color: '#4170FF',
+            points: [
+              { label: 'Jan', value: 5, color: '#4170FF' },
+              { label: 'Feb', value: 7, color: '#4170FF' },
+              { label: 'Mar', value: 9, color: '#4170FF' },
+              { label: 'Apr', value: 12, color: '#4170FF' },
+              { label: 'May', value: 20, color: '#4170FF' },
+              { label: 'Jun', value: 26, color: '#4170FF' },
+              { label: 'Jul', value: 25.5, color: '#4170FF' },
+              { label: 'Aug', value: 23, color: '#4170FF' },
+              { label: 'Sep', value: 15, color: '#4170FF' },
+              { label: 'Oct', value: 8, color: '#4170FF' },
+              { label: 'Nov', value: 5, color: '#4170FF' },
+              { label: 'Dec', value: 3, color: '#4170FF' }
+            ]
+          }
+        ])
       },
       {
         id: 'add-layer',
@@ -7779,12 +7419,20 @@ initializeViewDocument(model);
         label: 'Remove Point',
         type: 'button',
         command: 'chart:remove-point'
+      },
+      {
+        id: 'points-manager',
+        name: 'points-manager',
+        label: 'Points',
+        type: 'custom-points',
+        changeProp: false
       }
     ],
+
     styles: `
   .chart-container {
     background-color: #10161C;
-    border: 1px solid #4a5568;
+    border: 1px solid #FFFFFF26;
     border-radius: 8px;
     padding: 20px;
     box-sizing: border-box;
@@ -7793,199 +7441,112 @@ initializeViewDocument(model);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     font-family: 'Inter', sans-serif;
     overflow: hidden;
+    
+    /* CSS Variables */
+    --chart-header-color: #ffffff;
+    --chart-header-size: 16px;
+    
+    --chart-subheader-color: #a0aec0; /* Default subheader color */
+    --chart-subheader-size: 14px;    /* Default subheader size */
+    
+    --chart-grid-color: #ffffff;
+    --chart-grid-size: 12px;
   }
-  .chart-canvas {
-    width: 100% !important;
-    height: 300px !important;
-    max-width: 100%;
-  }
-  .gjs-resizer {
-    background-color: #FF2D55 !important;
-    border: 2px solid #FFD700 !important;
-    z-index: 1000 !important;
-    width: 16px !important;
-    height: 16px !important;
-    cursor: move !important;
-    opacity: 1 !important;
-    display: block !important;
-  }
-  @media (max-width: 600px) {
-    .chart-container {
-      padding: 12px;
-    }
-    .chart-canvas {
-      height: 250px !important;
-    }
-  }
+  .chart-canvas { width: 100% !important; height: 300px !important; max-width: 100%; }
+  .gjs-resizer { background-color: #FF2D55 !important; border: 2px solid #FFD700 !important; z-index: 1000 !important; width: 16px !important; height: 16px !important; cursor: move !important; opacity: 1 !important; display: block !important; }
+  @media (max-width: 600px) { .chart-container { padding: 12px; } .chart-canvas { height: 250px !important; } }
 `,
-
     script: `
-// Load Chart.js with fallback
-const loadScripts = [
-  {
-    src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js',
-    global: 'Chart',
-    fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js'
-  }
-];
-
+const loadScripts = [{ src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js', global: 'Chart', fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js' }];
 let scriptsLoaded = false;
 let chartInstance = null;
 
-function loadScript(script) {
-  return new Promise((resolve, reject) => {
-    if (window[script.global]) {
-      resolve();
-      return;
-    }
-    const el = document.createElement('script');
-    el.src = script.src;
-    el.async = true;
-    el.onload = () => resolve();
-    el.onerror = () => {
-      if (script.fallback) {
-        console.warn('Primary CDN failed for Chart, trying fallback...');
-        el.src = script.fallback;
-        el.onload = () => resolve();
-        el.onerror = () => reject(new Error('Both CDNs failed for Chart'));
-        document.head.appendChild(el);
-      } else {
-        reject(new Error('Failed to load ' + script.src));
-      }
-    };
-    document.head.appendChild(el);
-  });
+// Функция получения дефолтных данных (чтобы использовать везде)
+function getDefaultChartData() {
+  return [{
+    id: 'layer-default',
+    name: 'Layer 1',
+    color: '#4170FF',
+    points: [
+      { label: 'Jan', value: 5, color: '#4170FF' },
+      { label: 'Feb', value: 7, color: '#4170FF' },
+      { label: 'Mar', value: 9, color: '#4170FF' },
+      { label: 'Apr', value: 12, color: '#4170FF' },
+      { label: 'May', value: 20, color: '#4170FF' },
+      { label: 'Jun', value: 26, color: '#4170FF' },
+      { label: 'Jul', value: 25.5, color: '#4170FF' },
+      { label: 'Aug', value: 23, color: '#4170FF' },
+      { label: 'Sep', value: 15, color: '#4170FF' },
+      { label: 'Oct', value: 8, color: '#4170FF' },
+      { label: 'Nov', value: 5, color: '#4170FF' },
+      { label: 'Dec', value: 3, color: '#4170FF' }
+    ]
+  }];
 }
 
-function loadLibraries() {
-  if (scriptsLoaded) return Promise.resolve();
-  return Promise.all(loadScripts.map(loadScript))
-    .then(() => {
-      scriptsLoaded = true;
-      console.log('Chart.js loaded successfully');
-    })
-    .catch(err => {
-      console.error('Chart.js loading error:', err.message);
-      if (typeof editor !== 'undefined') {
-        editor.Modal.open({
-          title: 'Error',
-          content: 'Failed to load Chart.js. Check your internet connection.'
-        });
-      }
-      throw err;
-    });
-}
+function loadScript(s){return new Promise((res,rej)=>{if(window[s.global]){res();return}const e=document.createElement('script');e.src=s.src;e.async=true;e.onload=()=>res();e.onerror=()=>{if(s.fallback){e.src=s.fallback;e.onload=()=>res();e.onerror=()=>rej(new Error('Failed'));document.head.appendChild(e)}else{rej(new Error('Failed'))}};document.head.appendChild(e)})}
+function loadLibraries(){if(scriptsLoaded)return Promise.resolve();return Promise.all(loadScripts.map(loadScript)).then(()=>{scriptsLoaded=true})}
 
-// Initialize chart in editor
 function initChartEditor(model) {
   const container = model.getEl();
-  if (!container) {
-    console.warn('Chart container not found');
-    return;
-  }
-
+  if (!container) return;
   const canvas = container.querySelector('canvas');
-  if (!canvas) {
-    console.warn('Chart canvas not found');
-    return;
-  }
+  if (!canvas) return;
 
-  // Get traits data
   const traits = model.getTraits();
   const chartType = traits.find(t => t.getName() === 'chart-type')?.getValue() || 'line';
   const title = traits.find(t => t.getName() === 'title')?.getValue() || 'My Chart';
+  const subTitle = traits.find(t => t.getName() === 'sub-title')?.getValue() || 'Values';
 
   let chartData = [];
   try {
-    const chartDataValue = traits.find(t => t.getName() === 'chart-data')?.getValue() || '[]';
-    chartData = JSON.parse(chartDataValue);
-    console.log('Chart data loaded:', chartData);
+    const traitVal = traits.find(t => t.getName() === 'chart-data')?.getValue();
+    chartData = JSON.parse(traitVal || '[]');
+    if (!chartData.length) chartData = getDefaultChartData();
   } catch (e) {
-    console.error('Invalid JSON in chart-data:', e);
-    // Default fallback data
-    chartData = [{
-      id: 'layer-1',
-      name: 'Layer 1',
-      color: '#4170FF',
-      points: [
-        { label: 'Jan', value: 40, color: '#4170FF' },
-        { label: 'Feb', value: 30, color: '#4170FF' },
-        { label: 'Mar', value: 50, color: '#4170FF' }
-      ]
-    }];
-    // Update trait with valid data
-    const chartDataTrait = traits.find(t => t.getName() === 'chart-data');
-    if (chartDataTrait) {
-      chartDataTrait.setValue(JSON.stringify(chartData));
-    }
+    chartData = getDefaultChartData();
   }
 
-  // CRITICAL: Force save ALL attributes for export
   container.setAttribute('data-chart-type', chartType);
   container.setAttribute('data-title', title);
+  container.setAttribute('data-sub-title', subTitle);
   container.setAttribute('data-chart-data', JSON.stringify(chartData));
   
-  // Also save to canvas for redundancy
-  canvas.setAttribute('data-chart-type', chartType);
-  canvas.setAttribute('data-title', title);
-  canvas.setAttribute('data-chart-data', JSON.stringify(chartData));
-
-  console.log('Chart attributes FORCE SAVED:', {
-    type: chartType,
-    title: title,
-    dataLength: chartData.length
-  });
-
-  // Load and render chart
   loadLibraries().then(() => {
-    renderChart(canvas, chartData, chartType, title);
-  }).catch(err => {
-    console.error('Failed to initialize chart:', err);
-  });
+    renderChart(canvas, chartData, chartType, title, subTitle, container);
+  }).catch(err => console.error(err));
 }
   
-// Render chart function
-function renderChart(canvas, chartData, chartType, title) {
+function renderChart(canvas, chartData, chartType, title, subTitle, container) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    console.error('Canvas context not available');
-    return;
-  }
+  if (!ctx) return;
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
 
-  // Destroy existing chart
-  if (chartInstance) {
-    chartInstance.destroy();
-    chartInstance = null;
-  }
+  const validLayers = chartData.filter(l => l.points && l.points.length > 0);
+  if (validLayers.length === 0) return;
+  
+  const style = getComputedStyle(container);
+  const headerColor = style.getPropertyValue('--chart-header-color').trim() || '#ffffff';
+  const headerSize = parseInt(style.getPropertyValue('--chart-header-size').trim() || '16', 10);
+  const subHeaderColor = style.getPropertyValue('--chart-subheader-color').trim() || '#a0aec0';
+  const subHeaderSize = parseInt(style.getPropertyValue('--chart-subheader-size').trim() || '14', 10);
+  const gridColor = style.getPropertyValue('--chart-grid-color').trim() || '#ffffff';
+  const gridSize = parseInt(style.getPropertyValue('--chart-grid-size').trim() || '12', 10);
 
-  const validLayers = chartData.filter(layer =>
-    layer.points && Array.isArray(layer.points) && layer.points.length > 0
-  );
-
-  if (validLayers.length === 0) {
-    console.warn('No valid data for chart');
-    // Draw placeholder
-    ctx.fillStyle = '#4a5568';
-    ctx.font = '16px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('No chart data available', canvas.width / 2, canvas.height / 2);
-    return;
-  }
-
-  const labels = validLayers[0].points.map(p => p.label);
+  const labels = validLayers[0].points.map(p => p.label); // Метки берем из первого слоя
+  
   const datasets = validLayers.map(layer => ({
     label: layer.name,
     data: layer.points.map(p => p.value),
-    backgroundColor: layer.points.map(p =>
-      chartType === 'bar-bg' ? p.color + '80' :
-      (chartType === 'bar' ? layer.color + '80' : layer.color + '40')
-    ),
-    borderColor: layer.color,
+    // Для фона (bar) или заливки (line) берем либо цвет точки, либо цвет слоя
+    backgroundColor: layer.points.map(p => chartType === 'bar-bg' ? p.color+'80' : (chartType === 'bar' ? layer.color+'80' : layer.color+'40')),
+    borderColor: layer.color, 
     borderWidth: chartType === 'line' ? 3 : 2,
     fill: chartType === 'line' || chartType === 'bar-bg',
     tension: chartType === 'line' ? 0.4 : 0,
-    pointBackgroundColor: layer.color,
-    pointBorderColor: '#ffffff',
+    // ИСПРАВЛЕНИЕ: Явное задание цвета каждой точки
+    pointBackgroundColor: layer.points.map(p => p.color), 
+    pointBorderColor: '#ffffff', 
     pointBorderWidth: 2
   }));
 
@@ -7993,350 +7554,255 @@ function renderChart(canvas, chartData, chartType, title) {
     type: chartType === 'line' ? 'line' : 'bar',
     data: { labels, datasets },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
+      responsive: true, maintainAspectRatio: false,
       plugins: {
-        title: {
-          display: true,
-          text: title,
-          color: '#ffffff',
-          font: { size: 16, weight: 'bold' }
-        },
+        title: { display: true, text: title, color: headerColor, font: { size: headerSize, weight: 'bold' } },
         legend: {
           display: chartType !== 'table' && chartType !== 'main-text',
-          position: 'top',
-          labels: {
-            color: '#ffffff',
-            pointStyle: 'circle',
-            usePointStyle: true,
-            padding: 20,
-            font: { size: 12 }
-          }
+          position: 'bottom', align: 'start',
+          labels: { color: gridColor, usePointStyle: true, padding: 20, font: { size: gridSize } }
         }
       },
       scales: {
         x: {
           display: true,
-          ticks: { color: '#ffffff' },
-          grid: { color: '#4a5568' }
+          ticks: { color: gridColor, font: { size: gridSize } },
+          grid: { display: false, color: '#FFFFFF26' }
         },
         y: {
           display: true,
-          ticks: { color: '#ffffff' },
-          grid: { color: '#4a5568' }
-        }
-      },
-      elements: {
-        line: {
-          tension: chartType === 'line' ? 0.4 : 0
+          ticks: { color: gridColor, font: { size: gridSize } },
+          grid: { color: '#FFFFFF26', drawBorder: false },
+          title: {
+            display: !!subTitle,
+            text: subTitle,
+            color: subHeaderColor,
+            font: { size: subHeaderSize, weight: 'normal' },
+            padding: { bottom: 10 }
+          }
         }
       }
     }
   };
-
-  try {
-    chartInstance = new window.Chart(ctx, config);
-    console.log('Chart rendered successfully, type:', chartType, 'tension:', config.options.elements.line.tension);
-  } catch (error) {
-    console.error('Error creating chart:', error);
-  }
+  try { chartInstance = new window.Chart(ctx, config); } catch (e) { console.error(e); }
 }
 
-// Runtime initialization (for exported HTML)
 function initChartRuntime(container) {
   const canvas = container.querySelector('canvas');
-  if (!canvas) {
-    console.warn('Chart canvas not found in runtime');
-    return;
-  }
-
-  // Check attributes from container first, then canvas
-  const chartType = container.getAttribute('data-chart-type') || canvas.getAttribute('data-chart-type') || 'line';
-  const title = container.getAttribute('data-title') || canvas.getAttribute('data-title') || 'My Chart';
-  const chartDataAttr = container.getAttribute('data-chart-data') || canvas.getAttribute('data-chart-data');
-
-  if (!chartDataAttr) {
-    console.warn('No chart data found in runtime');
-    return;
-  }
-
+  if (!canvas) return;
+  const chartType = container.getAttribute('data-chart-type') || 'line';
+  const title = container.getAttribute('data-title') || 'My Chart';
+  const subTitle = container.getAttribute('data-sub-title') || ''; 
+  const chartDataAttr = container.getAttribute('data-chart-data');
+  
   let chartData = [];
-  try {
-    // Decode HTML entities
-    const decodedData = chartDataAttr
-      .replace(/&quot;/g, '"')
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>');
-    chartData = JSON.parse(decodedData);
-    console.log('Runtime chart data loaded, type:', chartType, 'data:', chartData);
-  } catch (e) {
-    console.error('Invalid chart data in runtime:', e);
-    return;
-  }
-
-  loadLibraries().then(() => {
-    renderChart(canvas, chartData, chartType, title);
-  }).catch(err => {
-    console.error('Failed to load chart in runtime:', err);
-  });
-}
-
-// Helper function to generate sequential point labels
-function generatePointLabel(existingPoints) {
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const quarters = ['Q1', 'Q2', 'Q3', 'Q4'];
-  const numeric = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
-  
-  // Try to detect pattern from existing points
-  if (existingPoints.length > 0) {
-    const firstLabel = existingPoints[0].label;
-    
-    // Check if using months
-    if (months.includes(firstLabel)) {
-      const usedMonths = existingPoints.map(p => p.label);
-      const availableMonth = months.find(m => !usedMonths.includes(m));
-      return availableMonth || 'New';
-    }
-    
-    // Check if using quarters
-    if (quarters.includes(firstLabel)) {
-      const usedQuarters = existingPoints.map(p => p.label);
-      const availableQuarter = quarters.find(q => !usedQuarters.includes(q));
-      return availableQuarter || 'QNew';
-    }
-    
-    // Check if using numeric
-    if (numeric.includes(firstLabel)) {
-      const usedNumbers = existingPoints.map(p => p.label);
-      const availableNumber = numeric.find(n => !usedNumbers.includes(n));
-      return availableNumber || (existingPoints.length + 1).toString();
-    }
+  if (!chartDataAttr) {
+      chartData = getDefaultChartData();
+  } else {
+      try { 
+          chartData = JSON.parse(chartDataAttr.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')); 
+          if (!chartData.length) chartData = getDefaultChartData();
+      } catch (e) { 
+          chartData = getDefaultChartData(); 
+      }
   }
   
-  // Default to sequential numbers
-  return (existingPoints.length + 1).toString();
+  loadLibraries().then(() => { renderChart(canvas, chartData, chartType, title, subTitle, container); }).catch(err => {});
 }
 
-// Commands (only in editor)
 if (typeof editor !== 'undefined') {
-  // Add layer command
-  editor.Commands.add('chart:add-layer', {
-    run: (editor, sender, options = {}) => {
-      const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'chart') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-        return;
-      }
+    // КОМАНДЫ ИСПРАВЛЕНЫ, но лучше их логику дублировать в React-компоненте, так как вы используете кастомный UI.
+    // Эти команды нужны, только если вы вызываете их кнопками типа 'button' в traits, а не из React UI.
+    
+    editor.Commands.add('chart:add-layer', { run: (editor, sender, options = {}) => { 
+        const component = options.component || editor.getSelected(); 
+        if (!component) return; 
+        const chartDataTrait = component.getTrait('chart-data'); 
+        let chartData = JSON.parse(chartDataTrait.getValue() || '[]'); 
+        if (!chartData.length) chartData = getDefaultChartData(); // Защита от пустых данных
+        
+        const basePoints = chartData[0].points; // Берем структуру точек из первого слоя
+        // Берем цвет из опций или дефолтный
+        const newLayerColor = options.color || '#FF6B6B'; 
+        const newLayerName = options.name || ('Layer ' + (chartData.length + 1));
+        
+        // Создаем новые точки, копируя структуру, но используя новый цвет слоя
+        const newPoints = basePoints.map(point => ({ 
+            label: point.label, 
+            value: 10, // Дефолтное значение для нового слоя
+            color: newLayerColor // ИСПРАВЛЕНО: Точки наследуют цвет слоя по умолчанию
+        })); 
+        
+        chartData.push({ 
+            id: crypto.randomUUID(), // Лучше использовать UUID
+            name: newLayerName, 
+            color: newLayerColor, 
+            points: newPoints 
+        }); 
+        
+        chartDataTrait.setValue(JSON.stringify(chartData)); 
+        initChartEditor(component); 
+    }});
 
-      const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
-      }
-
-      if (chartData.length >= 5) {
-        editor.Modal.open({ title: 'Error', content: 'Maximum 5 layers allowed.' });
-        return;
-      }
-
-      // Get existing points structure from first layer to maintain consistency
-      const basePoints = chartData.length > 0 ? chartData[0].points : [
-        { label: 'Jan', value: 30, color: '#4170FF' },
-        { label: 'Feb', value: 45, color: '#4170FF' },
-        { label: 'Mar', value: 25, color: '#4170FF' }
-      ];
-
-      const newLayerId = 'layer-' + (chartData.length + 1);
-      const newLayerColor = getSequentialColor(chartData.length);
-      
-      const newPoints = basePoints.map(point => ({
-        label: point.label,
-        value: 30, // Fixed default value
-        color: newLayerColor
-      }));
-
-      chartData.push({
-        id: newLayerId,
-        name: 'Layer ' + (chartData.length + 1),
-        color: newLayerColor,
-        points: newPoints
-      });
-
-      chartDataTrait.setValue(JSON.stringify(chartData));
-      initChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Layer added successfully!' });
-    }
-  });
-
-  // Remove layer command
-  editor.Commands.add('chart:remove-layer', {
-    run: (editor, sender, options = {}) => {
-      const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'chart') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-        return;
-      }
-
-      const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
-      }
-
-      if (chartData.length <= 1) {
-        editor.Modal.open({ title: 'Error', content: 'At least one layer must remain.' });
-        return;
-      }
-
-      chartData.pop();
-      chartDataTrait.setValue(JSON.stringify(chartData));
-      initChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Layer removed successfully!' });
-    }
-  });
-
-  // Add point command - FIXED: no random values
-  editor.Commands.add('chart:add-point', {
-    run: (editor, sender, options = {}) => {
-      const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'chart') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-        return;
-      }
-
-      const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
-      }
-
-      if (chartData.length === 0) {
-        editor.Modal.open({ title: 'Error', content: 'No layers available. Add a layer first.' });
-        return;
-      }
-
-      // Check if we can add more points
-      if (chartData[0].points.length >= 12) {
-        editor.Modal.open({ title: 'Error', content: 'Maximum 12 points per layer allowed.' });
-        return;
-      }
-
-      // Generate consistent label for all layers
-      const newLabel = generatePointLabel(chartData[0].points);
-
-      // Add point to all layers with FIXED DEFAULT value (30)
-      chartData.forEach(layer => {
-        layer.points.push({
-          label: newLabel,
-          value: 30, // Fixed value instead of random
-          color: layer.color
-        });
-      });
-
-      chartDataTrait.setValue(JSON.stringify(chartData));
-      initChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Point added to all layers!' });
-    }
-  });
-
-  // Remove point command
-  editor.Commands.add('chart:remove-point', {
-    run: (editor, sender, options = {}) => {
-      const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'chart') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Chart component.' });
-        return;
-      }
-
-      const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
-      }
-
-      if (chartData.length === 0) {
-        editor.Modal.open({ title: 'Error', content: 'No layers available.' });
-        return;
-      }
-
-      // Check if we can remove points
-      let canRemove = true;
-      chartData.forEach(layer => {
-        if (layer.points.length <= 1) {
-          canRemove = false;
-        }
-      });
-
-      if (!canRemove) {
-        editor.Modal.open({ title: 'Error', content: 'At least one point must remain in each layer.' });
-        return;
-      }
-
-      // Remove last point from all layers
-      chartData.forEach(layer => {
-        layer.points.pop();
-      });
-
-      chartDataTrait.setValue(JSON.stringify(chartData));
-      initChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Point removed from all layers!' });
-    }
-  });
-
-  // Helper function for sequential colors
-  function getSequentialColor(index) {
-    const colors = [
-      '#4170FF', '#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0',
-      '#118AB2', '#EF476F', '#073B4C', '#7209B7', '#F72585'
-    ];
-    return colors[index % colors.length];
-  }
+    // Остальные команды (remove-layer, add-point...) здесь можно опустить, 
+    // так как основной функционал у вас в React-компоненте (Trait Manager). 
+    // Скриптовые команды нужны только для стандартных кнопок GrapesJS.
 }
 
-// Initialize based on context
 if (typeof model !== 'undefined') {
-  // In editor
   if (model.getEl()) {
-    // Initial render
     setTimeout(() => initChartEditor(model), 100);
-
-    // Listen for trait changes
-    model.on('change:traits', () => {
-      setTimeout(() => initChartEditor(model), 100);
-    });
-
-    // Also listen for attribute changes
-    model.on('change:attributes', () => {
-      setTimeout(() => initChartEditor(model), 100);
-    });
+    model.on('change:traits', () => setTimeout(() => initChartEditor(model), 50));
+    model.on('change:attributes', () => setTimeout(() => initChartEditor(model), 50));
+    model.on('change:style', () => setTimeout(() => initChartEditor(model), 10));
   }
 } else {
-  // In runtime (exported HTML)
   const container = this;
   if (container && container.getAttribute('data-component-id') === 'chart') {
     setTimeout(() => initChartRuntime(container), 100);
   }
 }
 `,
+
     styleConfig: {
-      sectors: []
+      target: '.chart-container',
+      sectors: [
+        {
+          id: 'style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#10161C'
+            }
+          ]
+        },
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: '100',
+              units: ['%', 'px', 'vw']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vw', 'auto']
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vw', 'auto']
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            }
+          ]
+        },
+        {
+          id: 'header_text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'header-fs',
+              name: 'Font Size',
+              property: '--chart-header-size',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'header-color',
+              name: 'Color',
+              property: '--chart-header-color',
+              type: 'color',
+              default: '#ffffff'
+            }
+          ]
+        },
+        {
+          id: 'subheader_text',
+          name: 'Sub Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'subheader-fs',
+              name: 'Font Size',
+              property: '--chart-subheader-size',
+              type: 'number',
+              default: 14,
+              units: ['px']
+            },
+            {
+              id: 'subheader-color',
+              name: 'Color',
+              property: '--chart-subheader-color',
+              type: 'color',
+              default: '#a0aec0'
+            }
+          ]
+        },
+        {
+          id: 'grid_text',
+          name: 'Grid Text',
+          open: true,
+          properties: [
+            {
+              id: 'grid-fs',
+              name: 'Font Size',
+              property: '--chart-grid-size',
+              type: 'number',
+              default: 12,
+              units: ['px']
+            },
+            {
+              id: 'grid-color',
+              name: 'Color',
+              property: '--chart-grid-color',
+              type: 'color',
+              default: '#ffffff'
+            }
+          ]
+        }
+      ]
     }
   },
   {
@@ -8348,17 +7814,14 @@ if (typeof model !== 'undefined') {
       tagName: 'div',
       attributes: { class: 'table-wrapper' },
       components: [
-        // ЗАГОЛОВОК ТАБЛИЦЫ
         {
           tagName: 'h3',
           attributes: { class: 'table-header' },
           content: 'Table',
-          // Разрешаем выделять и редактировать текст
           editable: true,
           selectable: true,
           droppable: false
         },
-        // КОНТЕНТ ТАБЛИЦЫ
         {
           tagName: 'div',
           attributes: { class: 'table-content' },
@@ -8542,9 +8005,24 @@ if (typeof model !== 'undefined') {
               type: 'select',
               default: 'center',
               options: [
-                { id: 'left', label: 'Left', value: 'left' },
-                { id: 'center', label: 'Center', value: 'center' },
-                { id: 'right', label: 'Right', value: 'right' }
+                {
+                  id: 'left',
+                  label: 'Left',
+                  value: 'left',
+                  name: ''
+                },
+                {
+                  id: 'center',
+                  label: 'Center',
+                  value: 'center',
+                  name: ''
+                },
+                {
+                  id: 'right',
+                  label: 'Right',
+                  value: 'right',
+                  name: ''
+                }
               ],
               selector: '.table-header'
             }
@@ -11053,6 +10531,397 @@ if (typeof model !== 'undefined') {
       ]
     }
   },
+  //   {
+  //     id: 'password',
+  //     type: 'password',
+  //     label: 'Password',
+  //     category: 'Main',
+  //     content: {
+  //       tagName: 'div',
+  //       attributes: {
+  //         class: 'password-input-container'
+  //       },
+  //       components: [
+  //         {
+  //           tagName: 'input',
+  //           attributes: {
+  //             type: 'password',
+  //             class: 'password-input',
+  //             placeholder: 'Enter password'
+  //           },
+  //           draggable: false
+  //         },
+  //         {
+  //           tagName: 'button',
+  //           attributes: {
+  //             type: 'button',
+  //             class: 'password-toggle'
+  //           },
+  //           draggable: false,
+  //           components: [
+  //             {
+  //               tagName: 'img',
+  //               attributes: {
+  //                 class: 'password-toggle-icon',
+  // src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA5Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA5Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
+  //               },
+  //               draggable: false
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           tagName: 'a',
+  //           attributes: {
+  //             class: 'password-footer-link',
+  //             href: '#'
+  //           },
+  //           content: 'Forget Password?',
+  //           draggable: false
+  //         }
+  //       ]
+  //     },
+  //     block: true,
+  //     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //   <path d="M11.9983 10V14M10.2659 11L13.73 13M13.7297 11L10.2656 13" stroke="white" stroke-linecap="round"/>
+  //   <path d="M6.73265 10V14M5.00023 11L8.46433 13M8.4641 11L5 13" stroke="white" stroke-linecap="round"/>
+  //   <path d="M17.2679 10V14M15.5354 11L18.9995 13M18.9993 11L15.5352 13" stroke="white" stroke-linecap="round"/>
+  //   <path d="M22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C21.4816 5.82475 21.7706 6.69989 21.8985 8" stroke="white" stroke-linecap="round"/>
+  //   </svg>
+  //   `,
+  //     traits: [
+  //       {
+  //         id: 'placeholder',
+  //         name: 'placeholder',
+  //         label: 'Placeholder',
+  //         type: 'text',
+  //         changeProp: true,
+  //         value: 'Enter password'
+  //       },
+  //       {
+  //         id: 'showToggle',
+  //         name: 'showToggle',
+  //         label: 'Show Toggle',
+  //         type: 'checkbox',
+  //         changeProp: true,
+  //         value: true
+  //       },
+  //       {
+  //         id: 'selectImage',
+  //         name: 'selectImage',
+  //         label: 'Select Icon',
+  //         type: 'select-icon',
+  //         changeProp: true,
+  //         value:
+  // 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA9Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA9Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
+  //       },
+  //       {
+  //         id: 'footerText',
+  //         name: 'footerText',
+  //         label: 'Footer Text',
+  //         type: 'text',
+  //         changeProp: true,
+  //         value: 'Forget Password ?'
+  //       }
+  //     ],
+  //     styles: `
+  // @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+  // .password-input-container {
+  //   position: relative;
+  //   display: flex;
+  //   flex-direction: column;
+  //   align-items: center;
+  //   width: fit-content;
+  //   height: auto;
+  //   min-height: unset;
+  //   overflow: visible;
+  // }
+
+  // .password-input {
+  //   width: 100%;
+  //   height: 48px;
+  //   padding: 0 44px 0 16px;
+  //  border: var(--border-width, 0px) solid var(--border-color, transparent);
+  //   border-radius: 6px;
+  //   font-size: var(--font-size, 16px);
+  //   color: var(--color, #FFFFFF);
+  //   background-color: var(--background-color, #FFFFFF1A);
+  //   font-family: 'Montserrat', sans-serif;
+  //   box-sizing: border-box;
+  // }
+
+  // .password-input:focus {
+  //   outline: none;
+  //   border-color: #3182ce;
+  //   box-shadow: 0 0 0 2px #FFFFFF1A;
+  // }
+  //       .password-toggle {
+  //         position: absolute;
+  //         right: 10px;
+  //         top: 24px;
+  //         transform: translateY(-50%);
+  //         background: none;
+  //         border: none;
+  //         cursor: pointer;
+  //         padding: 0;
+  //       }
+  //       .password-toggle-icon {
+  //         width: 20px;
+  //         height: 20px;
+  //         object-fit: contain;
+  //       }
+  //       .password-toggle:hover {
+  //         opacity: 0.8;
+  //       }
+  //       .password-footer-link {
+  //         margin-top: 10px;
+  //         color: #4170FF;
+  //         font-size: 14px;
+  //         font-family: 'Montserrat', sans-serif;
+  //         text-decoration: none;
+  //       }
+  //       .password-footer-link:hover {
+  //         text-decoration: underline;
+  //       }
+  //     `,
+  //     script: `
+  //   function updatePasswordField(model) {
+  //     console.log('updatePasswordField called:', model.changed);
+  //     if (!model || !model.getEl()) {
+  //       console.error('No model or wrapper element');
+  //       return;
+  //     }
+
+  //     const container = model.getEl();
+  //     const traits = model.getTraits();
+
+  //     try {
+  //       // === 1. PLACEHOLDER (DOM + СОХРАНЕНИЕ В КОМПОНЕНТ) ===
+  //       const inputEl = container.querySelector('.password-input');
+  //       if (inputEl) {
+  //         const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter password';
+  //         inputEl.placeholder = placeholder;
+
+  //         // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ДЛЯ ЭКСПОРТА ***
+  //         const inputComp = model.find('input.password-input')[0];
+  //         if (inputComp) inputComp.addAttributes({ placeholder });
+
+  //         console.log('Input updated: placeholder=', placeholder);
+  //       }
+
+  //       // === 2. TOGGLE + ICON (DOM + СОХРАНЕНИЕ) ===
+  //       const toggleEl = container.querySelector('.password-toggle');
+  //       if (toggleEl) {
+  //         const showToggle = traits.find(t => t.getName() === 'showToggle')?.getValue() !== false;
+  //         toggleEl.style.display = showToggle ? 'inline-block' : 'none';
+
+  //         // *** СОХРАНЕНИЕ В DATA-АТРИБУТ ***
+  //         model.addAttributes({ 'data-show-toggle': showToggle });
+
+  //         // Icon
+  //         const iconEl = toggleEl.querySelector('.password-toggle-icon');
+  //         const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+  //         if (iconEl && selectImageTrait?.getValue()) {
+  //           const src = selectImageTrait.getValue();
+  //           if (src.startsWith('data:image')) {
+  //             iconEl.src = src;
+
+  //             // *** СОХРАНЕНИЕ В КОМПОНЕНТ ***
+  //             const iconComp = model.find('img.password-toggle-icon')[0];
+  //             if (iconComp) iconComp.addAttributes({ src });
+  //           }
+  //         }
+
+  //         // Toggle handler
+  //         if (toggleEl._clickHandler) toggleEl.removeEventListener('click', toggleEl._clickHandler);
+  //         toggleEl._clickHandler = () => {
+  //           if (inputEl) inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+  //         };
+  //         toggleEl.addEventListener('click', toggleEl._clickHandler);
+  //       }
+
+  //       // === 3. FOOTER TEXT (DOM + СОХРАНЕНИЕ) ===
+  //       const footerLinkEl = container.querySelector('.password-footer-link');
+  //       if (footerLinkEl) {
+  //         const footerText = traits.find(t => t.getName() === 'footerText')?.getValue() || 'Forget Password?';
+  //         footerLinkEl.textContent = footerText;
+
+  //         // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ***
+  //         const footerComp = model.find('a.password-footer-link')[0];
+  //         if (footerComp) footerComp.set('content', footerText);
+  //       }
+
+  //     } catch (e) {
+  //       console.error('Error updating password field:', e);
+  //     }
+  //   }
+
+  //   // GrapesJS Editor
+  //   if (model && model.getEl()) {
+  //     updatePasswordField(model);
+  //   }
+
+  //   // ✅ ПОЛНЫЙ НАБОР СЛУШАТЕЛЕЙ
+  //   model.on('change', () => updatePasswordField(model));
+  //   model.on('change:traits', () => setTimeout(() => updatePasswordField(model), 0));
+  //   model.on('change:style', () => updatePasswordField(model));
+  //   model.on('change:components', () => updatePasswordField(model));
+  //   model.on('load', () => updatePasswordField(model));
+  //   model.on('active', () => updatePasswordField(model));
+
+  //   // *** STANDALONE РЕЖИМ (работает без model) ***
+  //   if (typeof model === 'undefined') {
+  //     function initStandalone() {
+  //       const container = document.currentScript?.previousElementSibling;
+  //       if (container?.classList.contains('password-input-container')) {
+  //         const inputEl = container.querySelector('.password-input');
+  //         const toggleEl = container.querySelector('.password-toggle');
+  //         const iconEl = container.querySelector('.password-toggle-icon');
+  //         const footerEl = container.querySelector('.password-footer-link');
+
+  //         // Применяем data-*
+  //         inputEl.placeholder = container.getAttribute('data-placeholder') || 'Enter password';
+  //         footerEl.textContent = container.getAttribute('data-footer-text') || 'Forget Password?';
+
+  //         if (container.hasAttribute('data-select-image') && iconEl) {
+  //           iconEl.src = container.getAttribute('data-select-image');
+  //         }
+  //         if (container.hasAttribute('data-show-toggle') && toggleEl) {
+  //           toggleEl.style.display = 'inline-block';
+  //           toggleEl.onclick = () => inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+  //         }
+  //       }
+  //     }
+  //     if (document.readyState === 'loading') {
+  //       document.addEventListener('DOMContentLoaded', initStandalone);
+  //     } else {
+  //       initStandalone();
+  //     }
+  //   }
+  // `,
+  //     styleConfig: {
+  //       target: '.password-input',
+  //       sectors: [
+  //         {
+  //           id: 'dimension',
+  //           name: 'Dimension',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'width',
+  //               name: 'Width',
+  //               property: 'width',
+  //               type: 'number',
+  //               default: 365,
+  //               units: ['px', '%', 'vw'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'height',
+  //               name: 'Height',
+  //               property: 'height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vh', 'auto'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'min-width',
+  //               name: 'Min-Width',
+  //               property: 'min-width',
+  //               type: 'number',
+  //               default: 'fit-content',
+  //               units: ['px', '%', 'vw'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'min-height',
+  //               name: 'Min-Height',
+  //               property: 'min-height',
+  //               type: 'number',
+  //               default: 44,
+  //               units: ['px', '%', 'vh'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'max-width',
+  //               name: 'Max-Width',
+  //               property: 'max-width',
+  //               type: 'number',
+  //               default: 365,
+  //               units: ['px', '%', 'vw'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'max-height',
+  //               name: 'Max-Height',
+  //               property: 'max-height',
+  //               type: 'number',
+  //               default: 'auto',
+  //               units: ['px', '%', 'vh', 'auto'],
+  //               selector: '.password-input'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'style',
+  //           name: 'Style',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'border-color',
+  //               name: 'Border Color',
+  //               property: 'border-color',
+  //               type: 'color',
+  //               default: 'transparent',
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'background-color',
+  //               name: 'Background Color',
+  //               property: 'background-color',
+  //               type: 'color',
+  //               default: '#FFFFFF1A',
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'border-width',
+  //               name: 'Border Width',
+  //               property: 'border-width',
+  //               type: 'number',
+  //               default: 0,
+  //               units: ['px'],
+  //               selector: '.password-input'
+  //             }
+  //           ]
+  //         },
+  //         {
+  //           id: 'text',
+  //           name: 'Text',
+  //           open: true,
+  //           properties: [
+  //             {
+  //               id: 'font-size',
+  //               name: 'Font Size',
+  //               property: 'font-size',
+  //               type: 'number',
+  //               default: 16,
+  //               units: ['px'],
+  //               selector: '.password-input'
+  //             },
+  //             {
+  //               id: 'color',
+  //               name: 'Color',
+  //               property: 'color',
+  //               type: 'color',
+  //               default: '#FFFFFF',
+  //               selector: '.password-input'
+  //             }
+  //           ]
+  //         }
+  //       ]
+  //     }
+  //   },
+
   {
     id: 'password',
     type: 'password',
@@ -11065,32 +10934,41 @@ if (typeof model !== 'undefined') {
       },
       components: [
         {
-          tagName: 'input',
+          tagName: 'div',
           attributes: {
-            type: 'password',
-            class: 'password-input',
-            placeholder: 'Enter password'
+            class: 'password-input-wrapper'
           },
-          draggable: false
-        },
-        {
-          tagName: 'button',
-          attributes: {
-            type: 'button',
-            class: 'password-toggle'
-          },
-          draggable: false,
           components: [
             {
-              tagName: 'img',
+              tagName: 'input',
               attributes: {
-                class: 'password-toggle-icon',
-                src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA5Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA5Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
+                type: 'password',
+                class: 'password-input',
+                placeholder: 'Enter password'
               },
               draggable: false
+            },
+            {
+              tagName: 'button',
+              attributes: {
+                type: 'button',
+                class: 'password-toggle'
+              },
+              draggable: false,
+              components: [
+                {
+                  tagName: 'img',
+                  attributes: {
+                    class: 'password-toggle-icon',
+                    src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA5Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA5Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
+                  },
+                  draggable: false
+                }
+              ]
             }
           ]
         },
+        // Footer Link остается на том же уровне
         {
           tagName: 'a',
           attributes: {
@@ -11112,17 +10990,9 @@ if (typeof model !== 'undefined') {
   `,
     traits: [
       {
-        id: 'placeholder',
-        name: 'placeholder',
-        label: 'Placeholder',
-        type: 'text',
-        changeProp: true,
-        value: 'Enter password'
-      },
-      {
         id: 'showToggle',
         name: 'showToggle',
-        label: 'Show Toggle',
+        label: 'Show Icon',
         type: 'checkbox',
         changeProp: true,
         value: true
@@ -11137,6 +11007,14 @@ if (typeof model !== 'undefined') {
           'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyLjUgMTBDMTIuNSAxMS4zODA3IDExLjM4MDcgMTIuNSA9Ljk5OTk4IDEyLjVDOC42MTkzMSAxMi41IDcuNSAxMS4zODA3IDcuNSAxMEM3LjUgOC42MTkyNSA4LjYxOTMxIDcuNSA9Ljk5OTk4IDcuNUMxMS4zODA3IDcuNSAxMi41IDguNjE5MjUgMTIuNSAxMFoiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTAuMDAyNiA0LjE2NjYzQzYuMjcxMjUgNC4xNjY2MyAzLjExMjY4IDYuNjE5MDMgMi4wNTA3OCA5Ljk5OTk2QzMuMTEyNjYgMTMuMzgwOSA2LjI3MTI1IDE1LjgzMzMgMTAuMDAyNiAxNS44MzMzQzEzLjczNCAxNS44MzMzIDE2Ljg5MjUgMTMuMzgwOSAxNy45NTQ1IDkuOTk5OTZDMTYuODkyNSA2LjYxOTA1IDEzLjczNCA0LjE2NjYzIDEwLjAwMjYgNC4xNjY2M1oiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4='
       },
       {
+        id: 'placeholder',
+        name: 'placeholder',
+        label: 'Text Mask',
+        type: 'text',
+        changeProp: true,
+        value: 'Enter password'
+      },
+      {
         id: 'footerText',
         name: 'footerText',
         label: 'Footer Text',
@@ -11146,197 +11024,96 @@ if (typeof model !== 'undefined') {
       }
     ],
     styles: `
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-.password-input-container {
+   .password-input-container {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   width: fit-content;
   height: auto;
-  min-height: unset;
+  
+  /* Переменные контейнера */
+  --bw: 1px;
+  --bc: #E2E8F0;
+  
+  /* Переменные для Footer Link (по умолчанию) */
+  --footer-fs: 14px;
+  --footer-color: #4170FF;
+  
+  min-width: var(--c-min-width, fit-content);
+  min-height: var(--c-min-height, 44px);
+  max-width: var(--c-max-width, 365px);
+  max-height: var(--c-max-height, auto);
   overflow: visible;
 }
 
+/* НОВЫЙ ВРАППЕР для инпута и кнопки */
+.password-input-wrapper {
+  position: relative; /* Это ключевой момент! */
+  width: var(--input-width, 365px);
+  height: var(--input-height, 48px);
+}
 
 .password-input {
   width: 100%;
-  height: 48px;
+  height: 100%;
   padding: 0 44px 0 16px;
- border: var(--border-width, 0px) solid var(--border-color, transparent); 
+  
+  border-style: solid; 
+  border-top-width: var(--bw, 0px);
+  border-right-width: var(--bw, 0px);
+  border-bottom-width: var(--bw, 0px);
+  border-left-width: var(--bw, 0px);
+  
+  border-top-color: var(--bc, transparent);
+  border-right-color: var(--bc, transparent);
+  border-bottom-color: var(--bc, transparent);
+  border-left-color: var(--bc, transparent);
+  
   border-radius: 6px;
-  font-size: var(--font-size, 16px);
-  color: var(--color, #FFFFFF);
-  background-color: var(--background-color, #FFFFFF1A);
+  font-size: var(--pwd-font-size, 16px);
+  color: var(--pwd-color, #FFFFFF);
+  background-color: var(--pwd-bg, #FFFFFF1A);
   font-family: 'Montserrat', sans-serif;
   box-sizing: border-box;
 }
 
-
 .password-input:focus {
   outline: none;
-  border-color: #3182ce;
-  box-shadow: 0 0 0 2px #FFFFFF1A;
+  border-width: var(--bw, 1px);
+  border-color: var(--bc, #E2E8F0);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
 }
-      .password-toggle {
-        position: absolute;
-        right: 10px;
-        top: 24px;
-        transform: translateY(-50%);
-        background: none;
-        border: none;
-        cursor: pointer;
-        padding: 0;
-      }
-      .password-toggle-icon {
-        width: 20px;
-        height: 20px;
-        object-fit: contain;
-      }
-      .password-toggle:hover {
-        opacity: 0.8;
-      }
-      .password-footer-link {
-        margin-top: 10px;
-        color: #4170FF;
-        font-size: 14px;
-        font-family: 'Montserrat', sans-serif;
-        text-decoration: none;
-      }
-      .password-footer-link:hover {
-        text-decoration: underline;
-      }
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%; /* Теперь относительно .password-input-wrapper */
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  z-index: 2;
+}
+
+.password-toggle-icon { width: 20px; height: 20px; object-fit: contain; }
+.password-toggle:hover { opacity: 0.8; }
+
+.password-footer-link {
+  margin-top: 10px;
+  font-family: 'Montserrat', sans-serif;
+  text-decoration: none;
+  align-self: center;
+  
+  /* Привязка к переменным, которые управляются с контейнера */
+  font-size: var(--footer-fs, 14px);
+  color: var(--footer-color, #4170FF);
+}
+.password-footer-link:hover { text-decoration: underline; }
     `,
-    script: `
-  function updatePasswordField(model) {
-    console.log('updatePasswordField called:', model.changed);
-    if (!model || !model.getEl()) {
-      console.error('No model or wrapper element');
-      return;
-    }
-
-
-    const container = model.getEl();
-    const traits = model.getTraits();
-
-
-    try {
-      // === 1. PLACEHOLDER (DOM + СОХРАНЕНИЕ В КОМПОНЕНТ) ===
-      const inputEl = container.querySelector('.password-input');
-      if (inputEl) {
-        const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter password';
-        inputEl.placeholder = placeholder;
-        
-        // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ДЛЯ ЭКСПОРТА ***
-        const inputComp = model.find('input.password-input')[0];
-        if (inputComp) inputComp.addAttributes({ placeholder });
-        
-        console.log('Input updated: placeholder=', placeholder);
-      }
-
-
-      // === 2. TOGGLE + ICON (DOM + СОХРАНЕНИЕ) ===
-      const toggleEl = container.querySelector('.password-toggle');
-      if (toggleEl) {
-        const showToggle = traits.find(t => t.getName() === 'showToggle')?.getValue() !== false;
-        toggleEl.style.display = showToggle ? 'inline-block' : 'none';
-
-
-        // *** СОХРАНЕНИЕ В DATA-АТРИБУТ ***
-        model.addAttributes({ 'data-show-toggle': showToggle });
-
-
-        // Icon
-        const iconEl = toggleEl.querySelector('.password-toggle-icon');
-        const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
-        if (iconEl && selectImageTrait?.getValue()) {
-          const src = selectImageTrait.getValue();
-          if (src.startsWith('data:image')) {
-            iconEl.src = src;
-            
-            // *** СОХРАНЕНИЕ В КОМПОНЕНТ ***
-            const iconComp = model.find('img.password-toggle-icon')[0];
-            if (iconComp) iconComp.addAttributes({ src });
-          }
-        }
-
-
-        // Toggle handler
-        if (toggleEl._clickHandler) toggleEl.removeEventListener('click', toggleEl._clickHandler);
-        toggleEl._clickHandler = () => {
-          if (inputEl) inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
-        };
-        toggleEl.addEventListener('click', toggleEl._clickHandler);
-      }
-
-
-      // === 3. FOOTER TEXT (DOM + СОХРАНЕНИЕ) ===
-      const footerLinkEl = container.querySelector('.password-footer-link');
-      if (footerLinkEl) {
-        const footerText = traits.find(t => t.getName() === 'footerText')?.getValue() || 'Forget Password?';
-        footerLinkEl.textContent = footerText;
-        
-        // *** КЛЮЧЕВОЕ: СОХРАНЯЕМ В КОМПОНЕНТ ***
-        const footerComp = model.find('a.password-footer-link')[0];
-        if (footerComp) footerComp.set('content', footerText);
-      }
-
-
-    } catch (e) {
-      console.error('Error updating password field:', e);
-    }
-  }
-
-
-  // GrapesJS Editor
-  if (model && model.getEl()) {
-    updatePasswordField(model);
-  }
-
-
-  // ✅ ПОЛНЫЙ НАБОР СЛУШАТЕЛЕЙ
-  model.on('change', () => updatePasswordField(model));
-  model.on('change:traits', () => setTimeout(() => updatePasswordField(model), 0));
-  model.on('change:style', () => updatePasswordField(model));
-  model.on('change:components', () => updatePasswordField(model));
-  model.on('load', () => updatePasswordField(model));
-  model.on('active', () => updatePasswordField(model));
-
-
-  // *** STANDALONE РЕЖИМ (работает без model) ***
-  if (typeof model === 'undefined') {
-    function initStandalone() {
-      const container = document.currentScript?.previousElementSibling;
-      if (container?.classList.contains('password-input-container')) {
-        const inputEl = container.querySelector('.password-input');
-        const toggleEl = container.querySelector('.password-toggle');
-        const iconEl = container.querySelector('.password-toggle-icon');
-        const footerEl = container.querySelector('.password-footer-link');
-
-
-        // Применяем data-*
-        inputEl.placeholder = container.getAttribute('data-placeholder') || 'Enter password';
-        footerEl.textContent = container.getAttribute('data-footer-text') || 'Forget Password?';
-
-
-        if (container.hasAttribute('data-select-image') && iconEl) {
-          iconEl.src = container.getAttribute('data-select-image');
-        }
-        if (container.hasAttribute('data-show-toggle') && toggleEl) {
-          toggleEl.style.display = 'inline-block';
-          toggleEl.onclick = () => inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
-        }
-      }
-    }
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initStandalone);
-    } else {
-      initStandalone();
-    }
-  }
-`,
     styleConfig: {
-      target: '.password-input',
+      target: '.password-input-container',
       sectors: [
         {
           id: 'dimension',
@@ -11346,56 +11123,50 @@ if (typeof model !== 'undefined') {
             {
               id: 'width',
               name: 'Width',
-              property: 'width',
+              property: '--input-width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw'],
-              selector: '.password-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'height',
               name: 'Height',
-              property: 'height',
+              property: '--input-height',
               type: 'number',
-              default: 'auto',
-              units: ['px', '%', 'vh', 'auto'],
-              selector: '.password-input'
+              default: 48,
+              units: ['px', '%', 'vh', 'auto']
             },
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: 'min-width',
+              property: '--c-min-width',
               type: 'number',
               default: 'fit-content',
-              units: ['px', '%', 'vw'],
-              selector: '.password-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: 'min-height',
+              property: '--c-min-height',
               type: 'number',
               default: 44,
-              units: ['px', '%', 'vh'],
-              selector: '.password-input'
+              units: ['px', '%', 'vh']
             },
             {
               id: 'max-width',
               name: 'Max-Width',
-              property: 'max-width',
+              property: '--c-max-width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw'],
-              selector: '.password-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'max-height',
               name: 'Max-Height',
-              property: 'max-height',
+              property: '--c-max-height',
               type: 'number',
               default: 'auto',
-              units: ['px', '%', 'vh', 'auto'],
-              selector: '.password-input'
+              units: ['px', '%', 'vh', 'auto']
             }
           ]
         },
@@ -11407,56 +11178,167 @@ if (typeof model !== 'undefined') {
             {
               id: 'border-color',
               name: 'Border Color',
-              property: 'border-color',
+              property: '--bc',
               type: 'color',
-              default: 'transparent',
-              selector: '.password-input'
+              default: '#E2E8F0'
             },
             {
               id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
+              name: 'Color',
+              property: '--pwd-bg',
               type: 'color',
-              default: '#FFFFFF1A',
-              selector: '.password-input'
+              default: '#FFFFFF1A'
             },
             {
               id: 'border-width',
               name: 'Border Width',
-              property: 'border-width',
+              property: '--bw',
               type: 'number',
-              default: 0,
-              units: ['px'],
-              selector: '.password-input'
+              default: 1,
+              units: ['px']
             }
           ]
         },
         {
           id: 'text',
-          name: 'Text',
+          name: 'Input Text', // Основной текст инпута
           open: true,
           properties: [
             {
               id: 'font-size',
               name: 'Font Size',
-              property: 'font-size',
+              property: '--pwd-font-size',
               type: 'number',
               default: 16,
-              units: ['px'],
-              selector: '.password-input'
+              units: ['px']
             },
             {
               id: 'color',
               name: 'Color',
-              property: 'color',
+              property: '--pwd-color',
               type: 'color',
-              default: '#FFFFFF',
-              selector: '.password-input'
+              default: '#FFFFFF'
+            }
+          ]
+        },
+        // НОВЫЙ СЕКТОР: Footer Text
+        {
+          id: 'footer_text',
+          name: 'Footer Text',
+          open: true,
+          properties: [
+            {
+              id: 'footer-fs',
+              name: 'Font Size',
+              property: '--footer-fs', // Меняет переменную на контейнере
+              type: 'number',
+              default: 14,
+              units: ['px']
+            },
+            {
+              id: 'footer-color',
+              name: 'Color',
+              property: '--footer-color', // Меняет переменную на контейнере
+              type: 'color',
+              default: '#4170FF'
             }
           ]
         }
       ]
+    },
+    // --- Script оставляем как был ---
+    script: `
+  function updatePasswordField(model) {
+    if (!model || !model.getEl()) return;
+
+    const container = model.getEl();
+    const traits = model.getTraits();
+
+    try {
+      // 1. PLACEHOLDER
+      const inputEl = container.querySelector('.password-input');
+      if (inputEl) {
+        const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter password';
+        inputEl.placeholder = placeholder;
+        const inputComp = model.find('input.password-input')[0];
+        if (inputComp) inputComp.addAttributes({ placeholder });
+      }
+
+      // 2. TOGGLE + ICON
+      const toggleEl = container.querySelector('.password-toggle');
+      if (toggleEl) {
+        const showToggle = traits.find(t => t.getName() === 'showToggle')?.getValue() !== false;
+        toggleEl.style.display = showToggle ? 'inline-block' : 'none';
+        model.addAttributes({ 'data-show-toggle': showToggle });
+
+        const iconEl = toggleEl.querySelector('.password-toggle-icon');
+        const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+        if (iconEl && selectImageTrait?.getValue()) {
+          const src = selectImageTrait.getValue();
+          if (src.startsWith('data:image')) {
+            iconEl.src = src;
+            const iconComp = model.find('img.password-toggle-icon')[0];
+            if (iconComp) iconComp.addAttributes({ src });
+          }
+        }
+
+        if (toggleEl._clickHandler) toggleEl.removeEventListener('click', toggleEl._clickHandler);
+        toggleEl._clickHandler = () => {
+          if (inputEl) inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+        };
+        toggleEl.addEventListener('click', toggleEl._clickHandler);
+      }
+
+      // 3. FOOTER TEXT
+      const footerLinkEl = container.querySelector('.password-footer-link');
+      if (footerLinkEl) {
+        const footerText = traits.find(t => t.getName() === 'footerText')?.getValue() || 'Forget Password?';
+        footerLinkEl.textContent = footerText;
+        const footerComp = model.find('a.password-footer-link')[0];
+        if (footerComp) footerComp.set('content', footerText);
+      }
+
+    } catch (e) {
+      console.error('Error updating password field:', e);
     }
+  }
+
+  if (model && model.getEl()) {
+    updatePasswordField(model);
+  }
+
+  model.on('change', () => updatePasswordField(model));
+  model.on('change:traits', () => setTimeout(() => updatePasswordField(model), 0));
+  model.on('change:style', () => updatePasswordField(model));
+  model.on('change:components', () => updatePasswordField(model));
+  model.on('load', () => updatePasswordField(model));
+  model.on('active', () => updatePasswordField(model));
+
+  if (typeof model === 'undefined') {
+    function initStandalone() {
+      const container = document.currentScript?.previousElementSibling;
+      if (container?.classList.contains('password-input-container')) {
+        const inputEl = container.querySelector('.password-input');
+        const toggleEl = container.querySelector('.password-toggle');
+        const iconEl = container.querySelector('.password-toggle-icon');
+        const footerEl = container.querySelector('.password-footer-link');
+
+        inputEl.placeholder = container.getAttribute('data-placeholder') || 'Enter password';
+        footerEl.textContent = container.getAttribute('data-footer-text') || 'Forget Password?';
+
+        if (container.hasAttribute('data-select-image') && iconEl) {
+          iconEl.src = container.getAttribute('data-select-image');
+        }
+        if (container.hasAttribute('data-show-toggle') && toggleEl) {
+          toggleEl.style.display = 'inline-block';
+          toggleEl.onclick = () => inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+        }
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStandalone);
+    else initStandalone();
+  }
+  `
   },
 
   {
@@ -11504,20 +11386,20 @@ if (typeof model !== 'undefined') {
 </svg>`,
     traits: [
       {
-        id: 'placeholder',
-        name: 'placeholder',
-        label: 'Placeholder',
-        type: 'text',
-        changeProp: true,
-        value: 'Enter email'
-      },
-      {
         id: 'showIcon',
         name: 'showIcon',
         label: 'Show Icon',
         type: 'checkbox',
         changeProp: true,
         value: true
+      },
+      {
+        id: 'placeholder',
+        name: 'placeholder',
+        label: 'Placeholder',
+        type: 'text',
+        changeProp: true,
+        value: 'Enter email'
       },
       {
         id: 'selectImage',
@@ -11532,56 +11414,80 @@ if (typeof model !== 'undefined') {
     styles: `
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
 
-    .email-input-container {
-      position: relative;
-      
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 365px;
-      height: auto;
-      border: none;
-      border-radius: 6px;
-      height: var(--button-height, auto);
-      min-height: unset;
-      overflow: visible;
-    }
-    .email-input {
-      width: 100%;
-      flex: 1;
-      padding: 0 44px 0 16px;
-      border: none;
-      border-radius: 6px;
-      font-family: 'Montserrat', sans-serif;
-      background-color: var(--bg-color, #FFFFFF1A);
-      font-size: var(--font-size, 16px);
-      color: var(--color, #FFFFFF);
-      box-sizing: border-box;
-    }
-    .email-input:focus {
-      outline: none;
-      border-color: #3182ce;
-      box-shadow: 0 0 0 2px #FFFFFF1A;
-    }
-    .email-toggle {
-      position: absolute;
-      right: 10px;
-      top: 24px;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 0;
-      display: inline-block;
-    }
-    .email-toggle-icon {
-      width: 24px;
-      height: 18px;
-      object-fit: contain;
-    }
-    .email-toggle:hover {
-      opacity: 0.8;
-    }
+   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+.email-input-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+  height: auto;
+  
+  /* Переменные контейнера */
+  --bw: 0px;
+  --bc: transparent;
+  
+  min-width: var(--c-min-width, fit-content);
+  min-height: var(--c-min-height, 48px);
+  max-width: var(--c-max-width, 365px);
+  max-height: var(--c-max-height, auto);
+  overflow: visible;
+}
+
+.email-input {
+  width: var(--input-width, 365px);
+  height: var(--input-height, 48px);
+  padding: 0 44px 0 16px;
+  
+  border-style: solid;
+  border-top-width: var(--bw, 0px);
+  border-right-width: var(--bw, 0px);
+  border-bottom-width: var(--bw, 0px);
+  border-left-width: var(--bw, 0px);
+  
+  border-top-color: var(--bc, transparent);
+  border-right-color: var(--bc, transparent);
+  border-bottom-color: var(--bc, transparent);
+  border-left-color: var(--bc, transparent);
+  
+  border-radius: 6px;
+  font-size: var(--email-font-size, 16px);
+  color: var(--email-color, #FFFFFF);
+  background-color: var(--email-bg, #FFFFFF1A);
+  font-family: 'Montserrat', sans-serif;
+  box-sizing: border-box;
+}
+
+.email-input:focus {
+  outline: none;
+  border-width: var(--bw, 0px);
+  border-color: var(--bc, transparent);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+.email-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  z-index: 2;
+}
+
+.email-toggle-icon { 
+  width: 24px; 
+  height: 18px; 
+  object-fit: contain; 
+}
+
+.email-toggle:hover { 
+  opacity: 0.8; 
+}
+
   `,
     script: `
   function updateEmailField(model) {
@@ -11675,6 +11581,7 @@ model.on('load', () => {
   updateEmailField(model);
 });`,
     styleConfig: {
+      target: '.email-input-container',
       sectors: [
         {
           id: 'dimension',
@@ -11684,7 +11591,7 @@ model.on('load', () => {
             {
               id: 'width',
               name: 'Width',
-              property: 'width',
+              property: '--input-width',
               type: 'number',
               default: 365,
               units: ['px', '%', 'vw']
@@ -11692,15 +11599,15 @@ model.on('load', () => {
             {
               id: 'height',
               name: 'Height',
-              property: 'height',
+              property: '--input-height',
               type: 'number',
-              default: 'auto',
+              default: 48,
               units: ['px', '%', 'vh', 'auto']
             },
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: 'min-width',
+              property: '--c-min-width',
               type: 'number',
               default: 'fit-content',
               units: ['px', '%', 'vw']
@@ -11708,15 +11615,15 @@ model.on('load', () => {
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: 'min-height',
+              property: '--c-min-height',
               type: 'number',
-              default: '48px',
+              default: 48,
               units: ['px', '%', 'vh']
             },
             {
               id: 'max-width',
               name: 'Max-Width',
-              property: 'max-width',
+              property: '--c-max-width',
               type: 'number',
               default: 365,
               units: ['px', '%', 'vw']
@@ -11724,7 +11631,7 @@ model.on('load', () => {
             {
               id: 'max-height',
               name: 'Max-Height',
-              property: 'max-height',
+              property: '--c-max-height',
               type: 'number',
               default: 'auto',
               units: ['px', '%', 'vh', 'auto']
@@ -11739,21 +11646,21 @@ model.on('load', () => {
             {
               id: 'border-color',
               name: 'Border Color',
-              property: 'border-color',
+              property: '--bc',
               type: 'color',
               default: 'transparent'
             },
             {
               id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
+              name: 'Color',
+              property: '--email-bg',
               type: 'color',
               default: '#FFFFFF1A'
             },
             {
               id: 'border-width',
               name: 'Border Width',
-              property: 'border-width',
+              property: '--bw',
               type: 'number',
               default: 0,
               units: ['px']
@@ -11762,21 +11669,21 @@ model.on('load', () => {
         },
         {
           id: 'text',
-          name: 'Text',
+          name: 'Input Text',
           open: true,
           properties: [
             {
               id: 'font-size',
               name: 'Font Size',
-              property: 'font-size',
+              property: '--email-font-size',
               type: 'number',
               default: 16,
-              units: ['px', 'rem', 'em']
+              units: ['px']
             },
             {
               id: 'color',
               name: 'Color',
-              property: 'color',
+              property: '--email-color',
               type: 'color',
               default: '#FFFFFF'
             }
@@ -12739,7 +12646,7 @@ model.on('load', () => {
     id: 'single-radio',
     type: 'single-radio',
     label: 'Radio',
-    category: 'Main',
+    category: 'Form',
     content: {
       tagName: 'div',
       attributes: { class: 'radio-wrapper label-position-right' },
@@ -13224,38 +13131,38 @@ model.on('load', () => {
     category: 'Main',
     content: {
       tagName: 'div',
-      attributes: { class: 'checkbox-wrapper label-position-right' },
+      attributes: {
+        class: 'checkbox-wrapper',
+        'data-gap-x': '10',
+        'data-gap-y': '10',
+        'data-position': 'right'
+      },
       components: [
         {
           tagName: 'input',
           attributes: {
             type: 'checkbox',
-            class: 'checkbox-input',
-            id: 'checkbox-input'
-          }
+            class: 'checkbox-input'
+          },
+          draggable: false,
+          selectable: false,
+          hoverable: false
         },
         {
           tagName: 'label',
-          attributes: { class: 'checkbox-label' },
+          attributes: {
+            class: 'checkbox-label',
+            for: 'checkbox-input'
+          },
           content: 'Check-box',
-          selectable: false,
-          resizable: {
-            cr: true,
-            bc: true,
-            minDim: 10,
-            maxDim: 2000,
-            updateTarget: (el: HTMLElement, rect: any) => {
-              el.style.height = `${rect.h}px`;
-              el.style.width = `${rect.w}px`;
-            }
-          }
+          draggable: false,
+          selectable: true,
+          hoverable: false
         }
       ]
     },
     block: true,
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M8 12L11 15L16 9M4 16.8002V7.2002C4 6.08009 4 5.51962 4.21799 5.0918C4.40973 4.71547 4.71547 4.40973 5.0918 4.21799C5.51962 4 6.08009 4 7.2002 4H16.8002C17.9203 4 18.4796 4 18.9074 4.21799C19.2837 4.40973 19.5905 4.71547 19.7822 5.0918C20 5.5192 20 6.07899 20 7.19691V16.8036C20 17.9215 20 18.4805 19.7822 18.9079C19.5905 19.2842 19.2837 19.5905 18.9074 19.7822C18.48 20 17.921 20 16.8031 20H7.19691C6.07899 20 5.5192 20 5.0918 19.7822C4.71547 19.5905 4.40973 19.2842 4.21799 18.9079C4 18.4801 4 17.9203 4 16.8002Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`,
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 12L11 15L16 9M4 16.8002V7.2002C4 6.08009 4 5.51962 4.21799 5.0918C4.40973 4.71547 4.71547 4.40973 5.0918 4.21799C5.51962 4 6.08009 4 7.2002 4H16.8002C17.9203 4 18.4796 4 18.9074 4.21799C19.2837 4.40973 19.5905 4.71547 19.7822 5.0918C20 5.5192 20 6.07899 20 7.19691V16.8036C20 17.9215 20 18.4805 19.7822 18.9079C19.5905 19.2842 19.2837 19.5905 18.9074 19.7822C18.48 20 17.921 20 16.8031 20H7.19691C6.07899 20 5.5192 20 5.0918 19.7822C4.71547 19.5905 4.40973 19.2842 4.21799 18.9079C4 18.4801 4 17.9203 4 16.8002Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     traits: [
       {
         id: 'label',
@@ -13265,36 +13172,30 @@ model.on('load', () => {
         changeProp: true,
         value: 'Check-box'
       },
-      {
-        id: 'gap-x',
-        name: 'gapX',
-        label: 'Gap X',
-        type: 'number',
-        changeProp: true,
-        value: 10,
-        units: ['px', '%', 'vh', 'auto']
-      },
-      {
-        id: 'gap-y',
-        name: 'gapY',
-        label: 'Gap Y',
-        type: 'number',
-        changeProp: true,
-        value: 10,
-        units: ['px', '%', 'vh', 'auto']
-      },
-      {
-        id: 'axis',
-        name: 'Axis',
-        type: 'select',
-        label: 'Axis',
-        changeProp: true,
-        value: 'row',
-        options: [
-          { id: 'row', name: 'Horizontal', value: 'row' },
-          { id: 'column', name: 'Vertical', value: 'column' }
-        ]
-      },
+      // {
+      //   id: 'checked',
+      //   name: 'checked',
+      //   label: 'Checked',
+      //   type: 'checkbox',
+      //   changeProp: true,
+      //   value: false
+      // },
+      // {
+      //   id: 'gap-x',
+      //   name: 'gapX',
+      //   label: 'Gap X',
+      //   type: 'number',
+      //   changeProp: true,
+      //   value: 10
+      // },
+      // {
+      //   id: 'gap-y',
+      //   name: 'gapY',
+      //   label: 'Gap Y',
+      //   type: 'number',
+      //   changeProp: true,
+      //   value: 10
+      // },
       {
         id: 'label-position',
         name: 'label-position',
@@ -13310,370 +13211,468 @@ model.on('load', () => {
         ]
       }
     ],
+    // styles: `
+    //   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+    //   .checkbox-wrapper {
+    //     display: flex;
+    //     align-items: center;
+    //     width: fit-content;
+    //     padding: 10px;
+    //     box-sizing: border-box;
+    //     font-family: 'Montserrat', sans-serif;
+
+    //     /* Используем переменные для отступов */
+    //     column-gap: var(--gap-x, 10px);
+    //     row-gap: var(--gap-y, 10px);
+
+    //     /* Важно: позволяем контейнеру принимать стили */
+    //     background-color: transparent;
+    //   }
+
+    //   .checkbox-wrapper[data-position="left"] { flex-direction: row-reverse; }
+    //   .checkbox-wrapper[data-position="right"] { flex-direction: row; }
+    //   .checkbox-wrapper[data-position="top"] { flex-direction: column-reverse; align-items: flex-start; }
+    //   .checkbox-wrapper[data-position="bottom"] { flex-direction: column; align-items: flex-start; }
+
+    //   .checkbox-input {
+    //     margin: 0;
+    //     cursor: pointer;
+    //     /* Привязка к переменным */
+    //     width: var(--cb-width, 20px);
+    //     height: var(--cb-height, 20px);
+    //     border-radius: var(--cb-radius, 4px);
+    //     accent-color: var(--cb-color, #4170FF);
+    //   }
+
+    //   .checkbox-label {
+    //     cursor: pointer;
+    //     user-select: none;
+    //     /* Привязка к переменным */
+    //     font-size: var(--label-size, 14px);
+    //     color: var(--label-color, #FFFFFF);
+    //   }
+    // `,
     styles: `
-  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-  .checkbox-wrapper {
-    width: auto;
-    height: auto;
-    min-width: 0;
-    min-height: 0;
-    max-width: none;
-    max-height: none;
-    padding: 16px;
-    border-radius: 4px;
-    text-align: left;
-    box-sizing: border-box;
-    display: flex;
-    font-family: 'Montserrat', sans-serif;
-    align-items: center;
-    row-gap: var(--gap-y, 10px);
-    column-gap: var(--gap-x, 10px);
-    --label-color: #FFFFFF;
-    --checkbox-color: #4170FF;
-    --checkbox-width: 20px;
-    --checkbox-height: 20px;
-    --checkbox-min-width: 16px;
-    --checkbox-min-height: 16px;
-    --checkbox-max-width: 24px;
-    --checkbox-max-height: 24px;
-    --checkbox-border-radius: 4px;
-  }
-  .checkbox-label {
-    font-size: var(--font-size, 14px);
-    font-weight: bold;
-    color: var(--label-color, #FFFFFF);
-    cursor: default;
-  }
-  .checkbox-input {
-    margin: 0;
-    cursor: pointer;
-    transition: all 0.2s;
-    width: var(--checkbox-width, 20px);
-    height: var(--checkbox-height, 20px);
-    min-width: var(--checkbox-min-width, 16px);
-    min-height: var(--checkbox-min-height, 16px);
-    max-width: var(--checkbox-max-width, 24px);
-    max-height: var(--checkbox-max-height, 24px);
-    border-radius: var(--checkbox-border-radius, 4px);
-    accent-color: var(--checkbox-color);
-    z-index: 1;
-  }
-  .checkbox-input:focus {
-    outline: 2px solid var(--checkbox-color);
-  }
-  .checkbox-wrapper.label-position-left {
-    flex-direction: row-reverse;
-  }
-  .checkbox-wrapper.label-position-top {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .checkbox-wrapper.label-position-bottom {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-  }
-  `,
-    script: `
-function formatGapValue(value, defaultUnit = 'px') {
-  if (value === 'auto') return 'auto';
-  if (typeof value === 'string' && (value.endsWith('px') || value.endsWith('%') || value.endsWith('vh'))) {
-    return value;
-  }
-  return \`\${value}\${defaultUnit}\`;
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
+
+.checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  padding: 10px;
+  box-sizing: border-box;
+  font-family: 'Montserrat', sans-serif;
+  
+  /* Переменные для gap (значения прилетают из styleConfig) */
+  column-gap: var(--gap-x, 10px);
+  row-gap: var(--gap-y, 10px);
+  
+  background-color: transparent; 
 }
 
-function updateCheckboxField(model) {
-  if (!model || !model.getEl()) {
-    console.error('No model or wrapper element');
-    return;
-  }
+.checkbox-wrapper[data-position="left"] { flex-direction: row-reverse; }
+.checkbox-wrapper[data-position="right"] { flex-direction: row; }
+.checkbox-wrapper[data-position="top"] { flex-direction: column-reverse; align-items: flex-start; }
+.checkbox-wrapper[data-position="bottom"] { flex-direction: column; align-items: flex-start; }
 
-  const wrapper = model.getEl();
-  const traits = model.getTraits();
+.checkbox-input {
+  margin: 0;
+  cursor: pointer;
+  /* Привязка размеров чекбокса к переменным */
+  width: var(--cb-width, 20px);
+  height: var(--cb-height, 20px);
+  
+  /* Дополнительные ограничения размеров, если их зададут в styleConfig */
+  min-width: var(--cb-min-w, auto);
+  min-height: var(--cb-min-h, auto);
+  max-width: var(--cb-max-w, none);
+  max-height: var(--cb-max-h, none);
 
-  try {
-    // === LABEL (текст) ===
-    const labelEl = wrapper.querySelector('.checkbox-label');
-    if (labelEl) {
-      labelEl.setAttribute('contenteditable', 'true');
+  border-radius: var(--cb-radius, 4px);
+  accent-color: var(--label-color, #4170FF);
+}
 
-      // навешиваем input‑обработчик только один раз
-      if (!labelEl._inputHandlerAttached) {
-        labelEl._inputHandlerAttached = true;
-        labelEl.addEventListener('input', () => {
-          const newText = (labelEl.textContent || '').trim();
-          const labelTrait = traits.find(t => t.getName() === 'label');
-          if (labelTrait) labelTrait.setValue(newText);
+.checkbox-label {
+  cursor: pointer;
+  user-select: none;
+  font-size: var(--label-size, 14px);
+  color: var(--label-color, #FFFFFF);
+}
 
-          const labelComp = model.components().find(c => {
-            const attrs = c.getAttributes?.() || {};
-            const cls = attrs.class || attrs.className || '';
-            return (cls + '').split(' ').includes('checkbox-label');
-          });
-          if (labelComp) {
-            labelComp.set('content', newText || 'Check-box');
+    `,
+    script: `
+    function updateCheckboxField(model) {
+      if (!model || !model.getEl()) return;
+
+      const container = model.getEl();
+      const traits = model.getTraits();
+
+      try {
+        // === 1. LABEL TEXT ===
+        const labelEl = container.querySelector('.checkbox-label');
+        if (labelEl) {
+          const labelText = traits.find(t => t.getName() === 'label')?.getValue() || 'Check-box';
+          labelEl.textContent = labelText;
+          // Синхронизация с компонентом
+          const labelComp = model.find('.checkbox-label')[0];
+          if (labelComp) labelComp.set('content', labelText);
+        }
+
+        // === 2. CHECKED STATE ===
+        const inputEl = container.querySelector('.checkbox-input');
+        if (inputEl) {
+          const checkedTrait = traits.find(t => t.getName() === 'checked');
+          const isChecked = checkedTrait?.getValue() === true;
+          inputEl.checked = isChecked;
+
+          // Синхронизация атрибута для экспорта
+          const inputComp = model.find('.checkbox-input')[0];
+          if (inputComp) {
+            if (isChecked) inputComp.addAttributes({ checked: 'checked' });
+            else {
+               const attrs = inputComp.getAttributes();
+               delete attrs.checked;
+               inputComp.setAttributes(attrs);
+            }
           }
+          
+          // Обработчик клика (UI -> Trait)
+          inputEl.onclick = (e) => { e.stopPropagation(); } 
+          inputEl.onchange = () => {
+             if(checkedTrait) checkedTrait.setValue(inputEl.checked);
+          };
+        }
+
+        // === 3. GAPS & POSITION ===
+        // Мы обновляем CSS переменные для gap, чтобы они были реактивными
+        const gapX = traits.find(t => t.getName() === 'gapX')?.getValue() || 10;
+        const gapY = traits.find(t => t.getName() === 'gapY')?.getValue() || 10;
+        const pos = traits.find(t => t.getName() === 'label-position')?.getValue() || 'right';
+
+        container.style.setProperty('--gap-x', gapX + 'px');
+        container.style.setProperty('--gap-y', gapY + 'px');
+        
+        container.classList.remove('pos-left', 'pos-right', 'pos-top', 'pos-bottom');
+        container.classList.add('pos-' + pos);
+
+        model.addAttributes({
+           'data-gap-x': gapX,
+           'data-gap-y': gapY,
+           'data-position': pos
+        });
+
+      } catch (e) { console.error(e); }
+    }
+
+    if (model && model.getEl()) {
+      updateCheckboxField(model);
+    }
+    model.on('change:traits', () => updateCheckboxField(model));
+    model.on('change:attributes', () => updateCheckboxField(model));
+
+    // === СКРИПТ ДЛЯ ЭКСПОРТА (Standalone) ===
+    if (typeof model === 'undefined') {
+      function initStandalone() {
+        const wrappers = document.querySelectorAll('.checkbox-wrapper');
+        wrappers.forEach(el => {
+           const gx = el.getAttribute('data-gap-x');
+           const gy = el.getAttribute('data-gap-y');
+           // Восстанавливаем переменные
+           if(gx) el.style.setProperty('--gap-x', gx + 'px');
+           if(gy) el.style.setProperty('--gap-y', gy + 'px');
+
+           const pos = el.getAttribute('data-position');
+           if(pos) el.classList.add('pos-' + pos);
+
+           const inp = el.querySelector('input');
+           if(inp) {
+             inp.addEventListener('change', () => {
+                if(inp.checked) inp.setAttribute('checked', 'checked');
+                else inp.removeAttribute('checked');
+             });
+           }
         });
       }
-
-      const labelTrait = traits.find(t => t.getName() === 'label');
-      if (labelTrait) {
-        const traitValue = labelTrait.getValue();
-        if (traitValue && labelEl.textContent.trim() !== traitValue) {
-          labelEl.textContent = traitValue;
-
-          const labelComp = model.components().find(c => {
-            const attrs = c.getAttributes?.() || {};
-            const cls = attrs.class || attrs.className || '';
-            return (cls + '').split(' ').includes('checkbox-label');
-          });
-          if (labelComp) {
-            labelComp.set('content', traitValue);
-          }
-        }
-      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStandalone);
+      else initStandalone();
     }
-
-    // === INPUT + GAP + POSITION ===
-    const inputEl = wrapper.querySelector('.checkbox-input');
-    if (inputEl) {
-      const gapXTrait = traits.find(t => t.getName() === 'gapX');
-      const gapYTrait = traits.find(t => t.getName() === 'gapY');
-      const gapX = formatGapValue(gapXTrait?.getValue() || '10px');
-      const gapY = formatGapValue(gapYTrait?.getValue() || '10px');
-
-      const checked = model.getAttributes().checked || false;
-      const checkboxColor = traits.find(t => t.getName() === 'color')?.getValue() || '#4170FF';
-
-      const posTrait = traits.find(t => t.getName() === 'label-position');
-      const labelPosition = posTrait?.getValue() || 'right';
-
-      // сохраняем позицию в атрибут для экспорта
-      model.addAttributes({ 'data-label-position': labelPosition });
-
-      inputEl.checked = checked;
-
-      wrapper.style.setProperty('--checkbox-color', checkboxColor);
-      wrapper.style.setProperty('--gap-x', gapX);
-      wrapper.style.setProperty('--gap-y', gapY);
-
-      wrapper.classList.remove(
-        'label-position-left',
-        'label-position-right',
-        'label-position-top',
-        'label-position-bottom'
-      );
-      wrapper.classList.add(\`label-position-\${labelPosition}\`);
-
-      // === СТИЛИ ИЗ styleConfig → CSS custom properties ===
-      const styles = model.getStyle() || {};
-      const defaultStyles = {
-        'font-size': '14px',
-        'text-color': '#FFFFFF',
-        'checkbox-width': '20px',
-        'checkbox-height': '20px',
-        'checkbox-min-width': '16px',
-        'checkbox-min-height': '16px',
-        'checkbox-max-width': '24px',
-        'checkbox-max-height': '24px',
-        'checkbox-border-radius': '4px'
-      };
-
-      const setVar = (name, value) => {
-        if (value == null || value === '') return;
-        wrapper.style.setProperty(name, value);
-      };
-
-      setVar('--font-size', formatGapValue(styles['font-size'] || defaultStyles['font-size']));
-      setVar('--label-color', styles['text-color'] || defaultStyles['text-color']);
-      setVar('--checkbox-width', formatGapValue(styles['checkbox-width'] || defaultStyles['checkbox-width']));
-      setVar('--checkbox-height', formatGapValue(styles['checkbox-height'] || defaultStyles['checkbox-height']));
-      setVar('--checkbox-min-width', formatGapValue(styles['checkbox-min-width'] || defaultStyles['checkbox-min-width']));
-      setVar('--checkbox-min-height', formatGapValue(styles['checkbox-min-height'] || defaultStyles['checkbox-min-height']));
-      setVar('--checkbox-max-width', formatGapValue(styles['checkbox-max-width'] || defaultStyles['checkbox-max-width']));
-      setVar('--checkbox-max-height', formatGapValue(styles['checkbox-max-height'] || defaultStyles['checkbox-max-height']));
-      setVar('--checkbox-border-radius', formatGapValue(styles['checkbox-border-radius'] || defaultStyles['checkbox-border-radius']));
-
-      // Обработчики checked (с защитой от дубликатов)
-      if (inputEl._changeHandler) {
-        inputEl.removeEventListener('change', inputEl._changeHandler);
-      }
-      if (inputEl._clickHandler) {
-        inputEl.removeEventListener('click', inputEl._clickHandler);
-      }
-
-      inputEl._changeHandler = () => {
-        model.setAttributes({ ...model.getAttributes(), checked: inputEl.checked });
-      };
-      inputEl.addEventListener('change', inputEl._changeHandler);
-
-      inputEl._clickHandler = () => {
-        inputEl.dispatchEvent(new Event('change'));
-      };
-      inputEl.addEventListener('click', inputEl._clickHandler);
-    } else {
-      console.error('No .checkbox-input element found');
-    }
-  } catch (error) {
-    console.error('Error updating checkbox field:', error);
-  }
-}
-
-if (model && model.getEl()) {
-  const traits = model.getTraits();
-  const attrs = model.getAttributes() || {};
-  const savedPos = attrs['data-label-position'];
-  const posTrait = traits.find(t => t.getName() === 'label-position');
-  if (posTrait && savedPos && posTrait.getValue() !== savedPos) {
-    posTrait.setValue(savedPos);
-  }
-  updateCheckboxField(model);
-} else {
-  console.error('Model or element not available');
-}
-
-// единый слушатель изменений
-model.on('change:style change:traits change:attributes load', () => {
-  updateCheckboxField(model);
-});
-`,
+  `,
+    // styleConfig: {
+    //   target: '.checkbox-wrapper',
+    //   sectors: [
+    //     {
+    //       id: 'container_dim',
+    //       name: 'Container',
+    //       open: true,
+    //       properties: [
+    //         {
+    //           id: 'c_width', // Уникальный ID
+    //           name: 'Width',
+    //           property: 'width', // Это стандартное CSS свойство контейнера
+    //           type: 'number',
+    //           units: ['px', '%', 'auto']
+    //         },
+    //         {
+    //           id: 'c_height', // Уникальный ID
+    //           name: 'Height',
+    //           property: 'height', // Это стандартное CSS свойство контейнера
+    //           type: 'number',
+    //           units: ['px', '%', 'auto']
+    //         },
+    //         {
+    //           id: 'c_padding',
+    //           name: 'Padding',
+    //           property: 'padding',
+    //           type: 'number',
+    //           units: ['px']
+    //         },
+    //         {
+    //           id: 'c_bg',
+    //           name: 'Background',
+    //           property: 'background-color',
+    //           type: 'color'
+    //         }
+    //       ]
+    //     },
+    //     {
+    //       id: 'checkbox_style',
+    //       name: 'Checkbox Style',
+    //       open: true,
+    //       properties: [
+    //         {
+    //           id: 'cb_width',
+    //           name: 'Size',
+    //           property: '--cb-width', // Меняем переменную на контейнере
+    //           type: 'number',
+    //           units: ['px'],
+    //           default: 20
+    //           // selector: '.checkbox-input'
+    //         },
+    //         {
+    //           id: 'cb_height',
+    //           name: 'Height',
+    //           property: '--cb-height', // Меняем переменную на контейнере
+    //           type: 'number',
+    //           units: ['px'],
+    //           default: 20
+    //           // selector: '.checkbox-input'
+    //         },
+    //         {
+    //           id: 'cb_radius',
+    //           name: 'Radius',
+    //           property: '--cb-radius', // Меняем переменную на контейнере
+    //           type: 'number',
+    //           units: ['px'],
+    //           default: 4
+    //           // selector: '.checkbox-input'
+    //         },
+    //         {
+    //           id: 'cb_color',
+    //           name: 'Color',
+    //           property: '--cb-color', // Меняем переменную на контейнере
+    //           type: 'color',
+    //           default: '#4170FF'
+    //           // selector: '.checkbox-input'
+    //         }
+    //       ]
+    //     },
+    //     {
+    //       id: 'label_style',
+    //       name: 'Label Style',
+    //       open: true,
+    //       properties: [
+    //         {
+    //           id: 'l_font_size',
+    //           name: 'Font Size',
+    //           property: '--label-size',
+    //           type: 'number',
+    //           units: ['px'],
+    //           default: 14
+    //         },
+    //         {
+    //           id: 'l_color',
+    //           name: 'Color',
+    //           property: '--label-color',
+    //           type: 'color',
+    //           default: '#FFFFFF'
+    //         }
+    //       ]
+    //     }
+    //   ]
+    // }
     styleConfig: {
+      target: '.checkbox-wrapper',
       sectors: [
+        // 1. Новый сектор Style (Gap)
         {
-          id: 'checkbox-dimension',
-          name: 'Checkbox Dimension',
+          id: 'style_sec',
+          name: 'Style',
           open: true,
           properties: [
             {
-              id: 'checkbox-width',
-              name: 'Box Width',
-              property: 'checkbox-width',
+              id: 'gap-x',
+              name: 'Gap X',
+              property: '--gap-x',
               type: 'number',
-              default: 20,
-              units: ['px']
+              units: ['px'],
+              default: 10
             },
             {
-              id: 'checkbox-height',
-              name: 'Box Height',
-              property: 'checkbox-height',
+              id: 'gap-y',
+              name: 'Gap Y',
+              property: '--gap-y',
               type: 'number',
-              default: 20,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-min-width',
-              name: 'Min-Width',
-              property: 'checkbox-min-width',
-              type: 'number',
-              default: 16,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-min-height',
-              name: 'Min-Height',
-              property: 'checkbox-min-height',
-              type: 'number',
-              default: 16,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-max-width',
-              name: 'Max-Width',
-              property: 'checkbox-max-width',
-              type: 'number',
-              default: 24,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-max-height',
-              name: 'Max-Height',
-              property: 'checkbox-max-height',
-              type: 'number',
-              default: 24,
-              units: ['px']
-            },
-            {
-              id: 'checkbox-border-radius',
-              name: 'Radius',
-              property: 'checkbox-border-radius',
-              type: 'number',
-              default: 4,
-              units: ['px']
+              units: ['px'],
+              default: 10
             }
           ]
         },
         {
-          id: 'dimension',
+          id: 'checkbox_dim_sec',
+          name: 'Check-box Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'cb_width',
+              name: 'Box - Width',
+              property: '--cb-width',
+              type: 'number',
+              units: ['px'],
+              default: 20
+            },
+            {
+              id: 'cb_height',
+              name: 'Box - Height',
+              property: '--cb-height',
+              type: 'number',
+              units: ['px'],
+              default: 20
+            },
+            {
+              id: 'cb_min_w',
+              name: 'Min-Width',
+              property: '--cb-min-w',
+              type: 'number',
+              units: ['px']
+            },
+            {
+              id: 'cb_min_h',
+              name: 'Min-Height',
+              property: '--cb-min-h',
+              type: 'number',
+              units: ['px']
+            },
+            {
+              id: 'cb_max_w',
+              name: 'Max-Width',
+              property: '--cb-max-w',
+              type: 'number',
+              units: ['px']
+            },
+            {
+              id: 'cb_max_h',
+              name: 'Max-Height',
+              property: '--cb-max-h',
+              type: 'number',
+              units: ['px']
+            },
+            {
+              id: 'cb_radius',
+              name: 'Radius',
+              property: '--cb-radius',
+              type: 'number',
+              units: ['px'],
+              default: 4
+            }
+            // {
+            //   id: 'cb_color',
+            //   name: 'Color',
+            //   property: '--cb-color',
+            //   type: 'color',
+            //   default: '#4170FF'
+            // }
+          ]
+        },
+        {
+          id: 'dimension_sec',
           name: 'Dimension',
           open: true,
           properties: [
             {
-              id: 'width',
+              id: 'c_width',
               name: 'Width',
               property: 'width',
               type: 'number',
-              default: '100',
-              units: ['px', '%', 'vw']
+              units: ['px', '%', 'auto']
             },
             {
-              id: 'height',
+              id: 'c_height',
               name: 'Height',
               property: 'height',
               type: 'number',
-              default: '34px',
-              units: ['px', '%', 'vh']
+              units: ['px', '%', 'auto']
             },
             {
-              id: 'min-width',
+              id: 'c_min_w',
               name: 'Min-Width',
               property: 'min-width',
               type: 'number',
-              default: 150,
-              units: ['px', '%', 'vw']
-            },
-            {
-              id: 'min-height',
-              name: 'Min-Height',
-              property: 'min-height',
-              type: 'number',
-              default: 50,
-              units: ['px', '%', 'vh']
-            },
-            {
-              id: 'max-width',
-              name: 'Max-Width',
-              property: 'max-width',
-              type: 'number',
-              default: 300,
               units: ['px', '%']
             },
             {
-              id: 'max-height',
+              id: 'c_min_h',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              units: ['px', '%']
+            },
+            {
+              id: 'c_max_w',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              units: ['px', '%']
+            },
+            {
+              id: 'c_max_h',
               name: 'Max-Height',
               property: 'max-height',
               type: 'number',
-              default: 0,
-              units: ['px', '%', 'vh']
+              units: ['px', '%']
             }
+            // {
+            //   id: 'c_padding',
+            //   name: 'Padding',
+            //   property: 'padding',
+            //   type: 'number',
+            //   units: ['px']
+            // },
+            // {
+            //   id: 'c_bg',
+            //   name: 'Background',
+            //   property: 'background-color',
+            //   type: 'color'
+            // }
           ]
         },
         {
-          id: 'checkbox-text',
+          id: 'label_style_sec',
           name: 'Checkbox Text',
           open: true,
           properties: [
             {
-              id: 'font-size',
+              id: 'l_font_size',
               name: 'Font Size',
-              property: 'font-size',
+              property: '--label-size',
               type: 'number',
-              default: '14px',
-              units: ['px']
+              units: ['px'],
+              default: 14
             },
             {
-              id: 'text-color',
-              name: 'Text Color',
-              property: 'text-color',
+              id: 'l_color',
+              name: 'Color',
+              property: '--label-color',
               type: 'color',
               default: '#FFFFFF'
             }
@@ -19362,8 +19361,7 @@ model.on('style:property:change', () => {
     content: {
       tagName: 'span',
       attributes: { class: 'label-text' },
-      content: 'Label', // Начальный контент
-      // Важно: разрешаем выбор и редактирование
+      content: 'Label',
       editable: true,
       droppable: false,
       selectable: true,
@@ -19394,7 +19392,7 @@ model.on('style:property:change', () => {
         padding: 8px 12px;
         /* Border управляется через styleConfig, но база нужна */
         border-style: solid;
-        border-width: 0px;
+        border-width: 1px;
         border-color: transparent;
         border-radius: 4px;
         background-color: transparent;
@@ -19434,7 +19432,6 @@ model.on('style:property:change', () => {
     `,
 
     styleConfig: {
-      // Указываем целевой класс для всех свойств
       target: '.label-text',
       sectors: [
         {
@@ -19457,16 +19454,16 @@ model.on('style:property:change', () => {
               type: 'color',
               default: 'transparent',
               selector: '.label-text' // ! Исправлено
-            },
-            {
-              id: 'border-width',
-              name: 'Border Width',
-              property: 'border-width',
-              type: 'number',
-              default: 0,
-              units: ['px'],
-              selector: '.label-text' // ! Исправлено
             }
+            // {
+            //   id: 'border-width',
+            //   name: 'Border Width',
+            //   property: 'border-width',
+            //   type: 'number',
+            //   default: 1,
+            //   units: ['px'],
+            //   selector: '.label-text' // ! Исправлено
+            // }
           ]
         },
         {
@@ -19481,7 +19478,7 @@ model.on('style:property:change', () => {
               type: 'number',
               default: 'auto',
               units: ['px', '%', 'vw', 'auto'],
-              selector: '.label-text' // ! Исправлено (было .text-input)
+              selector: '.label-text'
             },
             {
               id: 'height',
@@ -19509,12 +19506,30 @@ model.on('style:property:change', () => {
               default: 'auto',
               units: ['px', '%', 'vh'],
               selector: '.label-text'
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 'fit-content',
+              units: ['px', '%', 'vw'],
+              selector: '.label-text'
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh'],
+              selector: '.label-text'
             }
           ]
         },
         {
           id: 'text-props', // Уникальный ID секции
-          name: 'Text',
+          name: 'Label Text',
           open: true,
           properties: [
             {
@@ -19539,6 +19554,7 @@ model.on('style:property:change', () => {
       ]
     }
   },
+
   {
     id: 'text-input',
     type: 'text-input',
@@ -19565,13 +19581,11 @@ model.on('style:property:change', () => {
           },
           draggable: false,
           selectable: false,
-
           components: [
             {
               tagName: 'img',
               draggable: false,
               selectable: false,
-
               attributes: {
                 class: 'text-input-icon',
                 src: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik04IDNDOCAyLjQ0NzcyIDguNDQ3NzIgMiA5IDIgSDE1QzE1LjU1MjMgMiAxNiAyLjQ0NzcyIDE2IDNDMTYgMy41NTIyOSAxNS41NTIzIDQgMTUgNEgxM1YyMEgxNUMxNS41NTIzIDIwIDE2IDIwLjQ0NzcgMTYgMjFDMTYgMjEuNTUyMyAxNS41NTIzIDIyIDE1IDIySDlDOC40NDc3MiAyMiA4IDIxLjU1MjMgOCAyMUM4IDIwLjQ0NzcgOC40NDc3MiAyMCA5IDIwSDExVjRIOC40NDc3MiA0IDggMy41NTIyOCA4IDNaTTcuNzg4IDZIOC4wNTUyOSAxMCA5IDcuNDQ3NzIgOSAxN0M5IDcuNTUyMjggOC41NTIyOSA4IDggOEg3LjgzQzYuOTU4OTggOC4wMDExIDYuMzY2ODYgOC4wMDEyIDUuOTA5NDUgOC4wMzg3OUM1LjQ2NDAxIDguMDc1NzggNS4yMzY2MyA4LjE0MjggNS4wNzgwNSA4LjIyNTE3QzQuNzEyNzcgOC40MTQ5MiA0LjQxNDkzIDguNzEyNzYgNC4yMjUxNyA5LjA3ODA1QzQuMTQyOCAxMC4yMzY2MyA0LjA3NTc4IDkuNDY0MDEgNC4wMzg3OSA5LjkwOTQ1QzQuMDAxMiAxMC4zNjY5IDQgMTAuOTU5IDQgMTEuODNWMTIuMTdDNC4wMDExIDEzLjA0MSAxMC4wMDExIDEzLjYzMzEgNC4wMzg3OSAxNC4wOTA1QzQuMDc1NzggMTQuNTM2IDQuMTQyOCAxNC43NjM0IDQuMjI1MTcgMTQuOTIxOUM0LjQxNDkzIDE1LjI4NzIgNC43MTI3NyAxNS41ODUxIDUuMDc4MDUgMTUuNzc0OEM1LjIzNjYzIDE1Ljg1NzIgNS40NjQwMiAxNS45MjQyIDUuOTA5NDUgMTUuOTYxMkM2LjM2Njg2IDE1Ljk5OTIgNi45NTg5OCAxNiA3LjgzIDE2SDhDOC41NTIyOSAxNiA5IDE2LjQ0NzcgOSAxN0M5IDE3LjU1MjMgOC41NTIyOSAxOCA4IDE4SDcuNzg3OThDNi45Njk0NiAxOCA2LjI5MzkzIDE4IDUuNzQzOTMgMTcuOTU0M0M1LjE3MjU4IDE3LjkwNjkgNC42NDc3NCAxNy44MDUgNC4xNTYxIDE3LjU0OTdDMi41NTUzIDE3LjE3MDIgMi44Mjk4NSAxNi41NzQ1IDIuNDUwMzUgMTUuODQzOUMyLjE5NDk2IDE1LjM1MjMgMi4wOTMxIDE0LjgyNzQgMi4wNDU2NSAxNC4yNTYxQzEuOTk5OTggMTMuNzA2MSAxLjk5OTk5IDEzLjAzMDUgMiAxMi4yMTJWMTUuNzg4QzEuOTk5OTkgMTAuOTY5NSAxLjk5OTk4IDEwLjI5MzkgMi4wNDU2NSA5Ljc0MzkzQzIuMDkzMSA5LjE3MjU4IDIuMTk0OTYgOC42NDc3NCAyLjQ1MDM1IDguMTU2MUMyLjgyOTg1IDcuNDI1NTMgMy40MjU1MyA2LjgyOTg1IDQuMTU2MSA2LjQ1MDM1QzQuNjQ3NzQgNi4xOTQ5NiA1LjE3MjU4IDYuMDkzMSA1Ljc0MzkzIDYuMDQ1NjVDNi4yOTM5MyA1Ljk5OTk4IDYuOTY5NDcgNS45OTk5OSA3Ljc4OCA2Wk0xOC4wOTA1IDguMDM4NzlDMTcuNjMzMSA4LjAwMTIgMTcuMDQxIDggMTYuMTcgOEgxNkMxNS40NDc3IDggMTUgNy41NTIyOCAxNSA3QzE1IDYuNDQ3NzIgMTUuNDQ3NyA2IDE2IDZIMTYuMjEyQzE3LjAzMDUgNS45OTk5OSAxNy43MDYxIDUuOTk5OTggMTguMjU2MSA2LjA0NTY1QzE4LjgyNzQgNi4wOTMxIDE5LjM1MjMgNi4xOTQ5NiAxOS44NDM5IDYuNDUwMzVDMjAuNTc0NSA2LjgyOTg1IDIxLjE3MDIgNy40MjU1MyAyMS41NDk3IDguMTU2MUMyMS44MDUgOC42NDc3NCAyMS45MDY5IDkuMTcyNTggMjEuOTU0MyA5Ljc0MzkzQzIyIDEwLjI5MzkgMjIgMTAuOTY5NSAyMiAxMS43ODhWMTIuMjEyQzIyIDEzLjAzMDUgMjIgMTMuNzA2MSAyMS45NTQzIDE0LjI1NjFDMjEuOTA2OSAxNC44Mjc0IDIxLjgwNSAxNS4zNTIzIDIxLjU0OTcgMTUuODQzOUMyMS4xNzAyIDE2LjU3NDUgMjAuNTc0NSAxNy4xNzAyIDE5Ljg0MzkgMTcuNTQ5N0MxOS4zNTIzIDE3LjgwNSAxOC44Mjc0IDE3LjkwNjkgMTguMjU2MSAxNy45NTQzQzE3LjcwNjEgMTggMTcuMDMwNSAxOCAxNi4yMTIgMThIMTZDMTUuNDQ3NyAxOCAxNSAxNy41NTIzIDE1IDE3QzE1IDE2LjQ0NzcgMTUuNDQ3NyAxNiAxNiAxNkgxNi4xN0MxNy4wNDEgMTYgMTcuNjMzMSAxNS45OTkyIDE4LjA5MDUgMTUuOTYxMkMxOC41MzYgMTUuOTI0MiAxOC43NjM0IDE1Ljg1NzIgMTguOTIxOSAxNS43NzQ4QzE5LjI4NzIgMTUuNTg1MSAxOS41ODUxIDE1LjI4NzIgMTkuNzc0OCAxNC45MjE5QzE5Ljg1NzIgMTQuNzYzNCAxOS45MjQyIDE0LjUzNiAxOS45NjEyIDE0LjA5MDVDMTkuOTk5MiAxMy42MzMxIDIwIDEzLjA0MSAyMCAxMi4xN1YxMS44M0MyMCAxMC45NTkgMTkuOTk5MiAxMC4zNjY5IDE5Ljk2MTIgOS45MDk0NUMxOS45MjQyIDkuNDY0MDEgMTkuODU3MiA5LjIzNjYzIDE5Ljc3NDggOS4wNzgwNUMxOS41ODUxIDguNzEyNzcgMTkuMjg3MiA4LjQxNDkyIDE4LjkyMTkgOC4yMjUxN0MxOC43NjM0IDguMTQyOCAxOC41MzYgOC4wNzU3OCAxOC4wOTA1IDguMDM4Nzl6IiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4='
@@ -19583,10 +19597,30 @@ model.on('style:property:change', () => {
     },
     block: true,
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path fill-rule="evenodd" clip-rule="evenodd" d="M8 3C8 2.44772 8.44772 2 9 2H15C15.5523 2 16 2.44772 16 3C16 3.55229 15.5523 4 15 4H13V20H15C15.5523 20 16 20.4477 16 21C16 21.5523 15.5523 22 15 22H9C8.44772 22 8 21.5523 8 21C8 20.4477 8.44772 20 9 20H11V4H9C8.44772 4 8 3.55228 8 3ZM7.788 6H8C8.55229 6 9 6.44772 9 7C9 7.55228 8.55229 8 8 8H7.83C6.95898 8 6.36686 8.0008 5.90945 8.03879C5.46401 8.07578 5.23663 8.1428 5.07805 8.22517C4.71277 8.41492 4.41493 8.71276 4.22517 9.07805C4.1428 9.23663 4.07578 9.46401 4.03879 9.90945C4.0008 10.3669 4 10.959 4 11.83V12.17C4 13.041 4.0008 13.6331 4.03879 14.0905C4.07578 14.536 4.1428 14.7634 4.22517 14.9219C4.41493 15.2872 4.71277 15.5851 5.07805 15.7748C5.23663 15.8572 5.46402 15.9242 5.90945 15.9612C6.36686 15.9992 6.95898 16 7.83 16H8C8.55229 16 9 16.4477 9 17C9 17.5523 8.55229 18 8 18H7.78798C6.96946 18 6.29393 18 5.74393 17.9543C5.17258 17.9069 4.64774 17.805 4.1561 17.5497C3.42553 17.1702 2.82985 16.5745 2.45035 15.8439C2.19496 15.3523 2.0931 14.8274 2.04565 14.2561C1.99998 13.7061 1.99999 13.0305 2 12.212V11.788C1.99999 10.9695 1.99998 10.2939 2.04565 9.74393C2.0931 9.17258 2.19496 8.64774 2.45035 8.1561C2.82985 7.42553 3.42553 6.82985 4.1561 6.45035C4.64774 6.19496 5.17258 6.0931 5.74393 6.04565C6.29393 5.99998 6.96947 5.99999 7.788 6ZM18.0905 8.03879C17.6331 8.0008 17.041 8 16.17 8H16C15.4477 8 15 7.55228 15 7C15 6.44772 15.4477 6 16 6H16.212C17.0305 5.99999 17.7061 5.99998 18.2561 6.04565C18.8274 6.0931 19.3523 6.19496 19.8439 6.45035C20.5745 6.82985 21.1702 7.42553 21.5497 8.1561C21.805 8.64774 21.9069 9.17258 21.9543 9.74393C22 10.2939 22 10.9695 22 11.788V12.212C22 13.0305 22 13.7061 21.9543 14.2561C21.9069 14.8274 21.805 15.3523 21.5497 15.8439C21.1702 16.5745 20.5745 17.1702 19.8439 17.5497C19.3523 17.805 18.8274 17.9069 18.2561 17.9543C17.7061 18 17.0305 18 16.212 18H16C15.4477 18 15 17.5523 15 17C15 16.4477 15.4477 16 16 16H16.17C17.041 16 17.6331 15.9992 18.0905 15.9612C18.536 15.9242 18.7634 15.8572 18.9219 15.7748C19.2872 15.5851 19.5851 15.2872 19.7748 14.9219C19.8572 14.7634 19.9242 14.536 19.9612 14.0905C19.9992 13.6331 20 13.041 20 12.17V11.83C20 10.959 19.9992 10.3669 19.9612 9.90945C19.9242 9.46401 19.8572 9.23663 19.7748 9.07805C19.5851 8.71277 19.2872 8.41492 18.9219 8.22517C18.7634 8.1428 18.536 8.07578 18.0905 8.03879Z" fill="white"/>
-  </svg>
-  `,
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M8 3C8 2.44772 8.44772 2 9 2H15C15.5523 2 16 2.44772 16 3C16 3.55229 15.5523 4 15 4H13V20H15C15.5523 20 16 20.4477 16 21C16 21.5523 15.5523 22 15 22H9C8.44772 22 8 21.5523 8 21C8 20.4477 8.44772 20 9 20H11V4H9C8.44772 4 8 3.55228 8 3ZM7.788 6H8C8.55229 6 9 6.44772 9 7C9 7.55228 8.55229 8 8 8H7.83C6.95898 8 6.36686 8.0008 5.90945 8.03879C5.46401 8.07578 5.23663 8.1428 5.07805 8.22517C4.71277 8.41492 4.41493 8.71276 4.22517 9.07805C4.1428 9.23663 4.07578 9.46401 4.03879 9.90945C4.0008 10.3669 4 10.959 4 11.83V12.17C4 13.041 4.0008 13.6331 4.03879 14.0905C4.07578 14.536 4.1428 14.7634 4.22517 14.9219C4.41493 15.2872 4.71277 15.5851 5.07805 15.7748C5.23663 15.8572 5.46402 15.9242 5.90945 15.9612C6.36686 15.9992 6.95898 16 7.83 16H8C8.55229 16 9 16.4477 9 17C9 17.5523 8.55229 18 8 18H7.78798C6.96946 18 6.29393 18 5.74393 17.9543C5.17258 17.9069 4.64774 17.805 4.1561 17.5497C3.42553 17.1702 2.82985 16.5745 2.45035 15.8439C2.19496 15.3523 2.0931 14.8274 2.04565 14.2561C1.99998 13.7061 1.99999 13.0305 2 12.212V11.788C1.99999 10.9695 1.99998 10.2939 2.04565 9.74393C2.0931 9.17258 2.19496 8.64774 2.45035 8.1561C2.82985 7.42553 3.42553 6.82985 4.1561 6.45035C4.64774 6.19496 5.17258 6.0931 5.74393 6.04565C6.29393 5.99998 6.96947 5.99999 7.788 6ZM18.0905 8.03879C17.6331 8.0008 17.041 8 16.17 8H16C15.4477 8 15 7.55228 15 7C15 6.44772 15.4477 6 16 6H16.212C17.0305 5.99999 17.7061 5.99998 18.2561 6.04565C18.8274 6.0931 19.3523 6.19496 19.8439 6.45035C20.5745 6.82985 21.1702 7.42553 21.5497 8.1561C21.805 8.64774 21.9069 9.17258 21.9543 9.74393C22 10.2939 22 10.9695 22 11.788V12.212C22 13.0305 22 13.7061 21.9543 14.2561C21.9069 14.8274 21.805 15.3523 21.5497 15.8439C21.1702 16.5745 20.5745 17.1702 19.8439 17.5497C19.3523 17.805 18.8274 17.9069 18.2561 17.9543C17.7061 18 17.0305 18 16.212 18H16C15.4477 18 15 17.5523 15 17C15 16.4477 15.4477 16 16 16H16.17C17.041 16 17.6331 15.9992 18.0905 15.9612C18.536 15.9242 18.7634 15.8572 18.9219 15.7748C19.2872 15.5851 19.5851 15.2872 19.7748 14.9219C19.8572 14.7634 19.9242 14.536 19.9612 14.0905C19.9992 13.6331 20 13.041 20 12.17V11.83C20 10.959 19.9992 10.3669 19.9612 9.90945C19.9242 9.46401 19.8572 9.23663 19.7748 9.07805C19.5851 8.71277 19.2872 8.41492 18.9219 8.22517C18.7634 8.1428 18.536 8.07578 18.0905 8.03879Z" fill="white"/>
+      </svg>
+      `,
     traits: [
+      // {
+      //   id: 'showIcon',
+      //   name: 'showIcon',
+      //   label: 'Show Icon',
+      //   type: 'checkbox',
+      //   changeProp: true,
+      //   value: true
+      // },
+      {
+        id: 'type',
+        name: 'inputType', // Имя свойства модели, которое хранит тип
+        label: 'Type',
+        type: 'select',
+        changeProp: true,
+        options: [
+          { id: 'text', name: 'Text', value: 'text' },
+          { id: 'textarea', name: 'Textarea', value: 'textarea' }
+        ],
+        value: 'text'
+      },
       {
         id: 'selectImage',
         name: 'selectImage',
@@ -19594,7 +19628,7 @@ model.on('style:property:change', () => {
         type: 'select-icon',
         changeProp: true,
         value:
-          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZGQiIGQ9Ik04IDNDOCAyLjQ0NzcyIDguNDQ3NzIgMiA5IDIgMS4zQ2M0LjU1MjMgNCB4MTMyV0MzNTJ0IDE2IDIuNDQ3NzIgMTYgMy4xQzYgMy41NTIyOSAxNS41NTIzIDQgMTUgNC4xMTMyV0M0MzJ0IDE1MjIy0HDE1LjU1MjMyIDIwIDE2IDIwLjQ0NzcgMTYgMjEuMDE2IDIxLjU1MjMyIDIyIDE1IDIySDlDODQ0NzcyIDIyIDggMjEuNTUyMyA4IDIxQzg4LjIwMTQzNDgMS4NDQ4MzJ0gOC40NDc3MiAyMC45IDkgMjAuMDE4NDgIMTFWNEg5Q4zQ0NzcyIDQgOCAzNzgyMjMgOCAzWk03Ljc4OCA2SDg4LjQ0MTQyNTQ0M0MyIDguNTIzMjkyIDYgOSAxIDcg3QzOSA3LjU1MjI4LjU1MjI5NDM0IDggOCAxOEg3LjgzQzYuOTg5ODQzLjA0MTUwMTgIMAGMuM2x2Y2ODYgOC40MzY2ODY4LjMzQzMzNDQzMzMzMzgOC40LjQzMzMzMzg3OSgQzQzQzQuNDQ0MDEgOC43NzMzMzgIMQzMjMzM0MzI0LjM2NjQyNjI2gE0LjQxNDkzMzMgOC43YzMzNjMzMzg4IMAGgMS40NDMzIDg4MzMzMzEzMzczMDQzNCg0LjQyODg0M0MzMzMzMyg0NzU3OCA0NDMzNDEgIDQuMDQzNzA0LjQzNDE0MzQzAgM0MC4zMzMzMygMS4zMzMzMygMzMzMxNDMzMzIMAGMzMzEzMzMTMzMzMzg4M0MzMzIMAGg0LjQzN0MzAxNzA0MzQzMzMzQzMzMzMzAxM0MzQzgzMzMzMyID0zLjg4MDE0MTQzMzIMNDMzQzgzNzg4NDMzMzQzQzMzQzMzMzMzQzQzMzMzQzQzMzQzMzMygMDEzMzIMAGMzMS4zQzQzMzQzMzMzMzEzMzQzNiY3NzMyMzIMg0EzMzMzMzMzMzMzMzMzMzMzMzQzMzMzMzMzIMgzg4MzMzMzMzEz,=='
+          'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik04IDNDOCAyLjQ0NzcyIDguNDQ3NzIgMiA5IDIgSDE1QzE1LjU1MjMgMiAxNiAyLjQ0NzcyIDE2IDNDMTYgMy41NTIyOSAxNS41NTIzIDQgMTUgNEgxM1YyMEgxNUMxNS41NTIzIDIwIDE2IDIwLjQ0NzcgMTYgMjFDMTYgMjEuNTUyMyAxNS41NTIzIDIyIDE1IDIySDlDOC40NDc3MiAyMiA4IDIxLjU1MjMgOCAyMUM4IDIwLjQ0NzcgOC40NDc3MiAyMCA5IDIwSDExVjRIOC40NDc3MiA0IDggMy41NTIyOCA4IDNaTTcuNzg4IDZIOC4wNTUyOSAxMCA5IDcuNDQ3NzIgOSAxN0M5IDcuNTUyMjggOC41NTIyOSA4IDggOEg3LjgzQzYuOTU4OTggOC4wMDExIDYuMzY2ODYgOC4wMDEyIDUuOTA5NDUgOC4wMzg3OUM1LjQ2NDAxIDguMDc1NzggNS4yMzY2MyA4LjE0MjggNS4wNzgwNSA4LjIyNTE3QzQuNzEyNzcgOC40MTQ5MiA0LjQxNDkzIDguNzEyNzYgNC4yMjUxNyA5LjA3ODA1QzQuMTQyOCAxMC4yMzY2MyA0LjA3NTc4IDkuNDY0MDEgNC4wMzg3OSA5LjkwOTQ1QzQuMDAxMiAxMC4zNjY5IDQgMTAuOTU5IDQgMTEuODNWMTIuMTdDNC4wMDExIDEzLjA0MSAxMC4wMDExIDEzLjYzMzEgNC4wMzg3OSAxNC4wOTA1QzQuMDc1NzggMTQuNTM2IDQuMTQyOCAxNC43NjM0IDQuMjI1MTcgMTQuOTIxOUM0LjQxNDkzIDE1LjI4NzIgNC43MTI3NyAxNS41ODUxIDUuMDc4MDUgMTUuNzc0OEM1LjIzNjYzIDE1Ljg1NzIgNS40NjQwMiAxNS45MjQyIDUuOTA5NDUgMTUuOTYxMkM2LjM2Njg2IDE1Ljk5OTIgNi45NTg5OCAxNiA3LjgzIDE2SDhDOC41NTIyOSAxNiA5IDE2LjQ0NzcgOSAxN0M5IDE3LjU1MjMgOC41NTIyOSAxOCA4IDE4SDcuNzg3OThDNi45Njk0NiAxOCA2LjI5MzkzIDE4IDUuNzQzOTMgMTcuOTU0M0M1LjE3MjU4IDE3LjkwNjkgNC42NDc3NCAxNy44MDUgNC4xNTYxIDE3LjU0OTdDMi41NTUzIDE3LjE3MDIgMi44Mjk4NSAxNi41NzQ1IDIuNDUwMzUgMTUuODQzOUMyLjE5NDk2IDE1LjM1MjMgMi4wOTMxIDE0LjgyNzQgMi4wNDU2NSAxNC4yNTYxQzEuOTk5OTggMTMuNzA2MSAxLjk5OTk5IDEzLjAzMDUgMiAxMi4yMTJWMTUuNzg4QzEuOTk5OTkgMTAuOTY5NSAxLjk5OTk4IDEwLjI5MzkgMi4wNDU2NSA5Ljc0MzkzQzIuMDkzMSA5LjE3MjU4IDIuMTk0OTYgOC42NDc3NCAyLjQ1MDM1IDguMTU2MUMyLjgyOTg1IDcuNDI1NTMgMy40MjU1MyA2LjgyOTg1IDQuMTU2MSA2LjQ1MDM1QzQuNjQ3NzQgNi4xOTQ5NiA1LjE3MjU4IDYuMDkzMSA1Ljc0MzkzIDYuMDQ1NjVDNi4yOTM5MyA1Ljk5OTk4IDYuOTY5NDcgNS45OTk5OSA3Ljc4OCA2Wk0xOC4wOTA1IDguMDM4NzlDMTcuNjMzMSA4LjAwMTIgMTcuMDQxIDggMTYuMTcgOEgxNkMxNS40NDc3IDggMTUgNy41NTIyOCAxNSA3QzE1IDYuNDQ3NzIgMTUuNDQ3NyA2IDE2IDZIMTYuMjEyQzE3LjAzMDUgNS45OTk5OSAxNy43MDYxIDUuOTk5OTggMTguMjU2MSA2LjA0NTY1QzE4LjgyNzQgNi4wOTMxIDE5LjM1MjMgNi4xOTQ5NiAxOS44NDM5IDYuNDUwMzVDMjAuNTc0NSA2LjgyOTg1IDIxLjE3MDIgNy40MjU1MyAyMS41NDk3IDguMTU2MUMyMS44MDUgOC42NDc3NCAyMS45MDY5IDkuMTcyNTggMjEuOTU0MyA5Ljc0MzkzQzIyIDEwLjI5MzkgMjIgMTAuOTY5NSAyMiAxMS43ODhWMTIuMjEyQzIyIDEzLjAzMDUgMjIgMTMuNzA2MSAyMS45NTQzIDE0LjI1NjFDMjEuOTA2OSAxNC44Mjc0IDIxLjgwNSAxNS4zNTIzIDIxLjU0OTcgMTUuODQzOUMyMS4xNzAyIDE2LjU3NDUgMjAuNTc0NSAxNy4xNzAyIDE5Ljg0MzkgMTcuNTQ5N0MxOS4zNTIzIDE3LjgwNSAxOC44Mjc0IDE3LjkwNjkgMTguMjU2MSAxNy45NTQzQzE3LjcwNjEgMTggMTcuMDMwNSAxOCAxNi4yMTIgMThIMTZDMTUuNDQ3NyAxOCAxNSAxNy41NTIzIDE1IDE3QzE1IDE2LjQ0NzcgMTUuNDQ3NyAxNiAxNiAxNkgxNi4xN0MxNy4wNDEgMTYgMTcuNjMzMSAxNS45OTkyIDE4LjA5MDUgMTUuOTYxMkMxOC41MzYgMTUuOTI0MiAxOC43NjM0IDE1Ljg1NzIgMTguOTIxOSAxNS43NzQ4QzE5LjI4NzIgMTUuNTg1MSAxOS41ODUxIDE1LjI4NzIgMTkuNzc0OCAxNC45MjE5QzE5Ljg1NzIgMTQuNzYzNCAxOS45MjQyIDE0LjUzNiAxOS45NjEyIDE0LjA5MDVDMTkuOTk5MiAxMy42MzMxIDIwIDEzLjA0MSAyMCAxMi4xN1YxMS44M0MyMCAxMC45NTkgMTkuOTk5MiAxMC4zNjY5IDE5Ljk2MTIgOS45MDk0NUMxOS45MjQyIDkuNDY0MDEgMTkuODU3MiA5LjIzNjYzIDE5Ljc3NDggOS4wNzgwNUMxOS41ODUxIDguNzEyNzcgMTkuMjg3MiA4LjQxNDkyIDE4LjkyMTkgOC4yMjUxN0MxOC43NjM0IDguMTQyOCAxOC41MzYgOC4wNzU3OCAxOC4wOTA1IDguMDM4Nzl6IiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4='
       },
       {
         id: 'placeholder',
@@ -19603,181 +19637,183 @@ model.on('style:property:change', () => {
         type: 'text',
         changeProp: true,
         value: 'Enter text'
-      },
-      {
-        id: 'multiline',
-        name: 'multiline',
-        label: 'Multiline',
-        type: 'checkbox',
-        changeProp: true,
-        value: false
       }
     ],
     styles: `
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap');
-
-  .text-input-container {
-    position: relative;
-    display: flex;
-    width: fit-content;
-    height: auto;
-    min-height: 48px;
-    overflow: visible;
-  }
-  
-  .text-input, .text-input-multiline {
-    width: 100%;
-    /* Отступ справа под кнопку */
-    padding: 0 48px 0 16px; 
-    border: var(--border-width, 0px) solid var(--border-color, transparent); 
-    border-radius: 6px;
-    font-size: var(--font-size, 16px);
-    color: var(--color, #FFFFFF);
-    background-color: var(--background-color, #FFFFFF1A);
-    font-family: 'Montserrat', sans-serif;
-    box-sizing: border-box;
-  padding-right: 48px; /* Место под кнопку */
-  position: relative;
-  z-index: 1; /* Ниже чем кнопка */
-  }
-  
-  .text-input {
-    height: 48px;
-  }
-  
-  .text-input-multiline {
-    height: 121px;
-    min-height: 121px !importent;
-    padding: 12px 1px 12px 16px;
-    resize: vertical;
-  }
-  
-  .text-input:focus, .text-input-multiline:focus {
-    outline: none;
-    border-color: #3182ce;
-    box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
-  }
-  
-  /* СТИЛИ ДЛЯ КНОПКИ (Аналог .password-toggle) */
-  .text-input-toggle {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 38px;
-    height:38px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* Кнопка выше инпута */
-    z-index: 20;
-    pointer-events: auto;
-  }
-  
-  /* Иконка внутри кнопки */
-  .text-input-icon {
-    width: 24px;
-    height: 24px;
-    object-fit: contain;
-    pointer-events: none; /* Чтобы клик проходил сквозь картинку на кнопку */
-  }
-  
-  .text-input-multiline + .text-input-toggle {
-    top: auto;
-    bottom: 0;
-  }
-  
-  .text-input-toggle:hover {
-    opacity: 0.8;
-  }
-  `,
+        /* ... (Ваши стили, как были) ... */
+        .text-input-container {
+          position: relative;
+          display: flex;
+          width: fit-content;
+          height: auto;
+          min-height: 48px;
+          overflow: visible;
+          --bw: 0px;
+          --bc: #3182ce;
+          --bg: #FFFFFF1A;
+          --color: #FFFFFF;
+          --fs: 16px;
+        }
+        .text-input, .text-input-multiline {
+          width: var(--input-width, 365px);
+          padding: 0 48px 0 16px;
+          border-style: solid;
+          border-width: var(--bw, 0px);
+          border-color: var(--bc, transparent);
+          border-radius: 6px;
+          font-size: var(--fs, 16px);
+          color: var(--color, #FFFFFF);
+          background-color: var(--bg, #FFFFFF1A);
+          font-family: 'Montserrat', sans-serif;
+          box-sizing: border-box;
+          position: relative;
+          z-index: 1;
+        }
+        .text-input { height: var(--input-height, 48px); }
+        .text-input-multiline {
+          height: 121px;
+          min-height: 121px !important;
+          padding: 12px 1px 12px 16px;
+          resize: vertical;
+        }
+        .text-input:focus, .text-input-multiline:focus {
+          outline: none;
+          border-width: var(--bw, 0px);
+          border-color: var(--bc, #3182ce);
+          box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.2);
+        }
+        .text-input-toggle {
+          position: absolute;
+          right: 0;
+          top: 0;
+          width: 38px;
+          height:38px;
+          background: none;
+          border: none;
+          cursor: pointer;
+          padding: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 20;
+        }
+        .text-input-icon { width: 24px; height: 24px; object-fit: contain; pointer-events: none; }
+        .text-input-multiline + .text-input-toggle { top: auto; bottom: 0; }
+        .text-input-toggle:hover { opacity: 0.8; }
+      `,
     script: `
-  function updateTextInput(model) {
-    if (!model || !model.getEl()) return;
+      function updateTextInput(model) {
+        if (!model || !model.getEl()) return;
 
-    const container = model.getEl();
-    const traits = model.getTraits();
+        const container = model.getEl();
+        const traits = model.getTraits();
 
-    const multilineTrait = traits.find(t => t.getName() === 'multiline');
-    const multiline = multilineTrait ? multilineTrait.getValue() : false;
-    const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
-    const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+        try {
+          // --- 1. ЧИТАЕМ ТРЕЙТЫ (Как в Password) ---
+          const placeholder = traits.find(t => t.getName() === 'placeholder')?.getValue() || 'Enter text';
+          
+          // Логика для чекбокса:
+          // Получаем сам объект трейта
+          const showIconTrait = traits.find(t => t.getName() === 'showIcon');
+          // Получаем значение.
+          const showIconValue = showIconTrait ? showIconTrait.getValue() : true;
+          
+          // Жесткая проверка: скрываем ТОЛЬКО если явно false или 'false'
+          // Во всех остальных случаях (undefined, null, true) - показываем.
+          const showIcon = (showIconValue === false || showIconValue === 'false') ? false : true;
 
-    // Находим кнопку и иконку внутри нее
-    const toggleEl = container.querySelector('.text-input-toggle');
-    const iconEl = container.querySelector('.text-input-icon');
-    
-    try {
-      // 1. Клик по кнопке (toggleEl)
-      if (toggleEl) {
-         if (!toggleEl._clickAttached) {
-            toggleEl.addEventListener('click', function() {
-               console.log('Toggle clicked! Toggling multiline...');
-               if (multilineTrait) {
-                  multilineTrait.setValue(!multilineTrait.getValue()); 
-               }
-            });
-            toggleEl._clickAttached = true;
-         }
-         
-         // Обновляем иконку
-         if (iconEl && selectImageTrait) {
-            const src = selectImageTrait.getValue();
-            if (src && src !== iconEl.getAttribute('src')) {
-               iconEl.src = src;
-               // Сохраняем в компонент
-               const iconComp = model.find('img.text-input-icon')[0];
-               if (iconComp) iconComp.addAttributes({ src });
+          // --- 2. ПРИМЕНЯЕМ К DOM ---
+          
+          // Placeholder
+          const inputEl = container.querySelector('.text-input, .text-input-multiline');
+          if (inputEl) {
+            inputEl.placeholder = placeholder;
+          }
+
+          // Toggle Button
+          const toggleEl = container.querySelector('.text-input-toggle');
+          if (toggleEl) {
+            // ПРЯМОЕ УПРАВЛЕНИЕ СТИЛЕМ
+            toggleEl.style.display = showIcon ? 'flex' : 'none';
+            
+            // Если скрыто - выходим из блока toggle, но не из функции!
+            if (showIcon) {
+                 const selectImageTrait = traits.find(t => t.getName() === 'selectImage');
+                 const src = selectImageTrait?.getValue();
+                 const iconEl = toggleEl.querySelector('.text-input-icon');
+                 
+                 if (iconEl && src && (src.startsWith('data:image') || src.startsWith('http'))) {
+                     if (iconEl.getAttribute('src') !== src) {
+                        iconEl.src = src;
+                     }
+                 }
             }
-         }
+
+            // Обработчик клика
+            // (Важно обновлять его, чтобы он брал свежий inputType)
+            if (toggleEl._clickHandler) {
+                toggleEl.removeEventListener('click', toggleEl._clickHandler);
+            }
+            toggleEl._clickHandler = function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const typeTrait = model.getTraits().find(t => t.getName() === 'inputType');
+                if (typeTrait) {
+                    const currentVal = typeTrait.getValue() || 'text';
+                    const nextVal = currentVal === 'text' ? 'textarea' : 'text';
+                    typeTrait.setValue(nextVal);
+                }
+            };
+            toggleEl.addEventListener('click', toggleEl._clickHandler);
+          }
+
+          // --- 3. СМЕНА ТЕГА (Input <-> Textarea) ---
+          // Это делаем в конце, чтобы стили выше успели примениться к контейнеру
+          const typeTrait = traits.find(t => t.getName() === 'inputType');
+          const inputType = typeTrait?.getValue() || 'text';
+          
+          const inputComp = model.find('input.text-input, textarea.text-input-multiline')[0];
+          if (inputComp) {
+             const currentTagName = inputComp.get('tagName').toLowerCase();
+             const targetTagName = inputType === 'textarea' ? 'textarea' : 'input';
+             
+             if (currentTagName !== targetTagName) {
+                 inputComp.replaceWith({
+                    tagName: targetTagName,
+                    attributes: {
+                      id: inputComp.getId(),
+                      class: inputType === 'textarea' ? 'text-input-multiline' : 'text-input',
+                      type: inputType === 'textarea' ? undefined : 'text',
+                      placeholder: placeholder
+                    },
+                    style: inputComp.getStyle()
+                 });
+             } else {
+                 const targetClass = inputType === 'textarea' ? 'text-input-multiline' : 'text-input';
+                 if (inputComp.getAttributes().class !== targetClass) {
+                     inputComp.setClass(targetClass);
+                 }
+             }
+          }
+
+        } catch (e) {
+          console.error('Script Error:', e);
+        }
       }
 
-      // 2. Смена тега
-      const inputComp = model.find('input.text-input, textarea.text-input-multiline')[0];
-      
-      if (inputComp) {
-        const currentTagName = inputComp.get('tagName').toLowerCase();
-        const targetTagName = multiline ? 'textarea' : 'input';
-
-        if (currentTagName !== targetTagName) {
-          inputComp.replaceWith({
-            tagName: targetTagName,
-            attributes: {
-              id: inputComp.getId(),
-              class: multiline ? 'text-input-multiline' : 'text-input',
-              type: multiline ? undefined : 'text',
-              placeholder: placeholder
-            },
-            style: inputComp.getStyle()
-          });
-          model.trigger('component:update');
-          return; 
-        }
-        
-        if (inputComp.get('attributes').placeholder !== placeholder) {
-           inputComp.addAttributes({ placeholder });
-           const inputEl = container.querySelector('.text-input, .text-input-multiline');
-           if (inputEl) inputEl.placeholder = placeholder;
-        }
+      if (model && model.getEl()) {
+        updateTextInput(model);
       }
 
-    } catch (e) {
-      console.error('Text input update error:', e);
-    }
-  }
+      // ВАЖНО: setTimeout нужен, чтобы traits успели обновиться
+      model.on('change:traits', function() { setTimeout(function() { updateTextInput(model); }, 0); });
+      model.on('change:style', function() { updateTextInput(model); });
+      model.on('change:components', function() { updateTextInput(model); });
+    `,
 
-  if (model && model.getEl()) {
-    updateTextInput(model);
-  }
-
-  model.on('change:traits', () => updateTextInput(model));
-  model.on('change:style', () => updateTextInput(model));
-`,
     styleConfig: {
-      target: '.text-input',
+      target: '.text-input-container',
       sectors: [
         {
           id: 'dimension',
@@ -19787,56 +19823,50 @@ model.on('style:property:change', () => {
             {
               id: 'width',
               name: 'Width',
-              property: 'width',
+              property: '--input-width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw'],
-              selector: '.text-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'height',
               name: 'Height',
-              property: 'height',
+              property: '--input-height',
               type: 'number',
-              default: 'auto',
-              units: ['px', '%', 'vh', 'auto'],
-              selector: '.text-input'
+              default: 48,
+              units: ['px', '%', 'vh', 'auto']
             },
             {
               id: 'min-width',
               name: 'Min-Width',
-              property: 'min-width',
+              property: '--c-min-width',
               type: 'number',
               default: 'fit-content',
-              units: ['px', '%', 'vw'],
-              selector: '.text-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'min-height',
               name: 'Min-Height',
-              property: 'min-height',
+              property: '--c-min-height',
               type: 'number',
-              default: '48px',
-              units: ['px', '%', 'vh'],
-              selector: '.text-input'
+              default: '48',
+              units: ['px', '%', 'vh']
             },
             {
               id: 'max-width',
               name: 'Max-Width',
-              property: 'max-width',
+              property: '--c-max-width',
               type: 'number',
               default: 365,
-              units: ['px', '%', 'vw'],
-              selector: '.text-input'
+              units: ['px', '%', 'vw']
             },
             {
               id: 'max-height',
               name: 'Max-Height',
-              property: 'max-height',
+              property: '--c-max-height',
               type: 'number',
               default: 'auto',
-              units: ['px', '%', 'vh', 'auto'],
-              selector: '.text-input'
+              units: ['px', '%', 'vh', 'auto']
             }
           ]
         },
@@ -19848,27 +19878,24 @@ model.on('style:property:change', () => {
             {
               id: 'border-color',
               name: 'Border Color',
-              property: 'border-color',
+              property: '--bc',
               type: 'color',
-              default: '#3182ce',
-              selector: '.text-input'
+              default: '#3182ce'
             },
             {
               id: 'background-color',
-              name: 'Background Color',
-              property: 'background-color',
+              name: 'Color',
+              property: '--bg',
               type: 'color',
-              default: '#FFFFFF1A',
-              selector: '.text-input'
+              default: '#FFFFFF1A'
             },
             {
               id: 'border-width',
               name: 'Border Width',
-              property: 'border-width',
+              property: '--bw',
               type: 'number',
               default: 0,
-              units: ['px'],
-              selector: '.text-input'
+              units: ['px']
             }
           ]
         },
@@ -19880,19 +19907,17 @@ model.on('style:property:change', () => {
             {
               id: 'font-size',
               name: 'Font Size',
-              property: 'font-size',
+              property: '--fs',
               type: 'number',
               default: 16,
-              units: ['px'],
-              selector: '.text-input'
+              units: ['px']
             },
             {
               id: 'color',
               name: 'Color',
-              property: 'color',
+              property: '--color',
               type: 'color',
-              default: '#FFFFFF',
-              selector: '.text-input'
+              default: '#FFFFFF'
             }
           ]
         }
@@ -20409,7 +20434,7 @@ model.on('style:property:change', () => {
         id: 'orientation',
         name: 'orientation',
         type: 'select',
-        label: 'Orientation',
+        label: 'Type',
         options: [
           { id: 'horizontal', value: 'horizontal', name: 'Horizontal' },
           { id: 'vertical', value: 'vertical', name: 'Vertical' }
@@ -20422,7 +20447,7 @@ model.on('style:property:change', () => {
       sectors: [
         {
           id: 'dimension',
-          name: 'Dimension',
+          name: 'Tab Dimension',
           open: true,
           properties: [
             {
@@ -20445,7 +20470,7 @@ model.on('style:property:change', () => {
         },
         {
           id: 'tab-style',
-          name: 'Tab Style',
+          name: 'Tab Text',
           open: false,
           properties: [
             {
@@ -20730,9 +20755,7 @@ if (typeof model !== 'undefined') {
   }
 ];
 
-const registeredTypes = new Set<string>();
-
-const executeScript = (model, script, context = model.view.el) => {
+const executeScript = (model: any, script: any, context = model.view.el) => {
   if (!script) return;
   try {
     new Function('model', script).call(context, model);
@@ -20742,191 +20765,98 @@ const executeScript = (model, script, context = model.view.el) => {
   }
 };
 
-// const createUniversalScript = (
-//   componentId: string,
-//   script: string,
-//   traits: any[] = []
-// ) => {
-//   return `
-// (function() {
-//   const componentId = '${componentId}';
-//   const element = document.getElementById(componentId);
-//   const traitsData = ${JSON.stringify(traits)};
-
-//   if (!element) {
-//     console.warn('Element not found:', componentId);
-//     return;
-//   }
-
-//   function getTraitValue(traitName) {
-//     if (typeof model !== 'undefined' && model && model.getTrait) {
-//       const trait = model.getTrait(traitName);
-//       return trait ? trait.getValue() : null;
-//     }
-//     return element.getAttribute('data-' + traitName);
-//   }
-
-//   function getStyle(property) {
-//     if (typeof model !== 'undefined' && model && model.getStyle) {
-//       return model.getStyle()[property];
-//     }
-//     return element.style[property] || getComputedStyle(element)[property];
-//   }
-
-//   function updateElement() {
-//     try {
-//       ${script}
-//     } catch (error) {
-//       console.error('Error in component script:', error);
-//     }
-//   }
-
-//   // Инициализация
-//   if (typeof model !== 'undefined') {
-//     // В редакторе
-//     if (model && model.on) {
-//       model.on('change change:traits change:attributes', updateElement);
-//       updateElement();
-//     }
-//   } else {
-//     // На финальной странице
-//     updateElement();
-//   }
-// })();
-//   `.trim();
-// };
-
-const createUniversalScript = (
-  scriptBody: string // Передаем только тело функции updateButton
-) => {
-  return `
-    // Определяем основную функцию логики
-    const updateLogic = function() {
-       // В GrapesJS 'this' внутри скрипта указывает на HTMLElement
-       const el = this; 
-       // Попытка получить модель (доступна только в редакторе, если привязана)
-       // В GrapesJS скриптах 'model' не передается автоматически в глобальную область,
-       // но часто доступна через замыкание, если скрипт задан как function() { ... }
-       
-       ${scriptBody}
-    };
-
-    // Запускаем логику
-    updateLogic.call(this);
-
-    // Если мы в редакторе, подписываемся на изменения (эмуляция)
-    // Примечание: Стандартный script property в GrapesJS выполняется один раз при рендере.
-    // Чтобы он реагировал на изменения, логика должна быть внутри компонента (init/updated),
-    // либо скрипт должен вешать слушатели событий DOM.
-  `;
-};
-
 export function registerComponents(editor: Editor) {
   const registeredTypes = new Set();
-  const appliedStyles = new Set();
 
-  // Улучшенная функция applyInitialStyles
-  const applyInitialStyles = (model, styleConfig) => {
-    console.log(
-      '🚀 applyInitialStyles START:',
-      model.getId(),
-      styleConfig.target
-    );
+  const updateStyleTarget = (
+    componentId: string,
+    selector: string,
+    styleProp: string,
+    value: any,
+    defaultTarget?: string
+  ) => {
+    const cssComposer = editor.Css;
 
-    const componentId = model.getId();
-    if (appliedStyles.has(componentId)) {
-      console.log('⏭️ Already applied:', componentId);
+    // ЗАЩИТА ОТ ОШИБКИ [object Object]
+    if (typeof styleProp !== 'string') {
+      console.error(
+        '❌ updateStyleTarget error: styleProp is not a string!',
+        styleProp
+      );
       return;
     }
 
-    // ✅ CRITICAL: ЖДЕМ полной инициализации DOM
-    const applyWithDelay = () => {
-      // ✅ Проверяем, что компонент отрендерился
-      const el = model.getEl();
-      if (!el) {
-        console.log('⏳ DOM not ready, retrying...');
-        setTimeout(applyWithDelay, 50);
-        return;
-      }
+    // 1. Формируем селектор
+    const isRoot =
+      !selector ||
+      (defaultTarget && selector === defaultTarget) ||
+      selector === '';
 
-      console.log('✅ DOM READY! Components:', model.components().length);
+    const finalSelector = isRoot
+      ? `#${componentId}`
+      : `#${componentId} ${selector}`;
 
-      // ✅ DEBUG: Показываем ВСЕ дочерние компоненты
-      console.log(
-        '🔍 CHILDREN:',
-        model
-          .components()
-          .toArray()
-          .map((c) => ({
-            tag: c.get('tagName'),
-            classes: c.getClasses()?.join(',') || 'none',
-            id: c.getId()
-          }))
-      );
+    // 2. Получаем или создаем правило
+    let rule = cssComposer.getRule(finalSelector);
+    if (!rule) {
+      rule = cssComposer.setRule(finalSelector, {});
+    }
 
-      const targetStyles = {};
-      styleConfig.sectors.forEach((sector) => {
-        sector.properties.forEach((prop) => {
-          if (prop.selector === styleConfig.target) {
-            let value = prop.default;
-            if (
-              prop.type === 'number' &&
-              prop.units &&
-              typeof value === 'number'
-            ) {
-              value = `${value}${prop.units[0]}`;
-            }
-            const normalizedProp = prop.property.replace(
-              /[A-Z]/g,
-              (m) => `-${m.toLowerCase()}`
-            );
-            targetStyles[normalizedProp] = value;
-          }
-        });
-      });
+    // 3. Применяем стиль
+    rule.addStyle({ [styleProp]: value });
 
-      // ✅ Ищем input ЛЮБЫМ способом
-      let targetComp = null;
-      const children = model.components().toArray();
-
-      // Способ 1: первый input
-      targetComp = children.find((c) => c.get('tagName') === 'input');
-
-      // Способ 2: по классам
-      if (!targetComp) {
-        targetComp = children.find(
-          (c) => c.getClasses && c.getClasses().includes('password-input')
-        );
-      }
-
-      if (targetComp) {
-        console.log('✅ 🎉 TARGET FOUND:', targetComp.getId());
-        const currentStyles = targetComp.getStyle() || {};
-        targetComp.setStyle({ ...currentStyles, ...targetStyles });
-        appliedStyles.add(`${componentId}_target`);
-        console.log('✅ ✅ STYLES APPLIED!', targetStyles);
-      } else {
-        console.error('❌ NO INPUT IN CHILDREN:', children.length);
-      }
-
-      appliedStyles.add(componentId);
-    };
-
-    // ✅ СРАЗУ запускаем с задержкой
-    setTimeout(applyWithDelay, 100);
+    console.log(`🎨 Applied to ${finalSelector}: ${styleProp} = ${value}`);
+    editor.refresh();
   };
 
+  // --- Функция инициализации дефолтных значений ---
+  // --- Функция инициализации дефолтных значений ---
+  const applyDefaults = (model: any, config: any) => {
+    if (!config.styleConfig) return;
+    const id = model.getId();
+
+    config.styleConfig.sectors.forEach((sector: any) => {
+      sector.properties.forEach((prop: any) => {
+        // Пропускаем свойства без default
+        if (prop.default === undefined) return;
+
+        // 🔍 ОТЛАДКА: Ищем виновника [object Object]
+        if (!prop.property || typeof prop.property !== 'string') {
+          console.error('🚨 НАЙДЕНА ОШИБКА В КОНФИГЕ! Свойство сломано:', prop);
+          console.error('Сектор:', sector.name);
+          return; // Пропускаем этот цикл
+        }
+
+        let val = prop.default;
+        // Логика для number + units
+        if (prop.type === 'number' && prop.units && typeof val === 'number') {
+          val = val + prop.units[0];
+        }
+
+        // Если selector не задан явно, используем target
+        // Для переменных selector обычно пустой, поэтому fallback на target
+        const selector = prop.selector || config.styleConfig.target;
+
+        updateStyleTarget(
+          id,
+          selector,
+          prop.property,
+          val,
+          config.styleConfig.target
+        );
+      });
+    });
+  };
+
+  // --- Глобальные обработчики (если нужны) ---
   editor.on('component:add', (model) => {
     const attributes = model.getAttributes();
-
-    // Если у компонента в HTML еще нет атрибута id
     if (!attributes.id) {
-      // Мы берем внутренний ID GrapesJS (например, 'i7fk') и прописываем его в атрибуты
       model.addAttributes({ id: model.getId() });
     }
   });
 
-  // Регистрация стандартных компонентов счётчика
+  // --- Регистрация счетчиков (как в вашем коде) ---
   editor.Components.addType('counter-value', {
     isComponent: (el) =>
       el.tagName === 'SPAN' && el.classList.contains('counter-value'),
@@ -20941,7 +20871,6 @@ export function registerComponents(editor: Editor) {
       }
     }
   });
-
   editor.Components.addType('counter-increment', {
     isComponent: (el) =>
       el.tagName === 'BUTTON' && el.classList.contains('counter-increment'),
@@ -20956,7 +20885,6 @@ export function registerComponents(editor: Editor) {
       }
     }
   });
-
   editor.Components.addType('counter-decrement', {
     isComponent: (el) =>
       el.tagName === 'BUTTON' && el.classList.contains('counter-decrement'),
@@ -20971,7 +20899,6 @@ export function registerComponents(editor: Editor) {
       }
     }
   });
-
   editor.Components.addType('counter-controls', {
     isComponent: (el) =>
       el.tagName === 'div' && el.classList.contains('counter-controls'),
@@ -20987,41 +20914,7 @@ export function registerComponents(editor: Editor) {
     }
   });
 
-  // ГЛОБАЛЬНЫЙ ПЕРЕХВАТЧИК ВЫБОРА
-  // editor.on('component:selected', (model) => {
-  //   // Проверяем, является ли выбранный компонент нашим контейнером password
-  //   if (model.get('type') === 'password') {
-  //     const inputComp = model.find('input.password-input')[0];
-
-  //     if (inputComp) {
-  //       // Небольшая задержка, чтобы дать редактору закончить свои дела
-  //       setTimeout(() => {
-  //         const sm = editor.StyleManager;
-  //         // Принудительно выбираем input как цель для стилей
-  //         sm.select(inputComp);
-  //         // Важно: визуально оставляем выделение на контейнере, но SM работает с input
-  //       }, 100);
-  //     }
-  //   }
-  // });
-
-  // ГЛОБАЛЬНЫЙ ПЕРЕХВАТЧИК ВЫБОРА ДЛЯ ВСЕХ КОМПОНЕНТОВ-ИНПУТОВ
-  editor.on('component:selected', (model) => {
-    const inputComp = model.find('input, textarea')[0];
-
-    // 2. Если такой элемент найден, переключаем Style Manager на него
-    if (inputComp) {
-      setTimeout(() => {
-        const sm = editor.StyleManager;
-
-        // Проверяем, что пользователь всё ещё держит этот компонент выделенным
-        if (editor.getSelected() === model) {
-          sm.select(inputComp);
-        }
-      }, 50); // Небольшой задержки достаточно
-    }
-  });
-
+  // --- Основной цикл регистрации компонентов ---
   components.forEach((config) => {
     if (registeredTypes.has(config.type)) {
       console.warn(
@@ -21032,7 +20925,6 @@ export function registerComponents(editor: Editor) {
 
     let traits = config.traits || [];
 
-    // Регистрация компонента
     editor.Components.addType(config.type, {
       isComponent: (el) => {
         const tagName = isComponentContent(config.content)
@@ -21058,6 +20950,12 @@ export function registerComponents(editor: Editor) {
           components: isComponentContent(config.content)
             ? config.content.components
             : undefined,
+          // Определяем, какие свойства можно стилизовать (для стандартного SM, если не переопределен)
+          stylable: config.styleConfig
+            ? config.styleConfig.sectors.flatMap((s) =>
+                s.properties.map((p) => p.property)
+              )
+            : true,
           traits: traits,
           styles: config.styles,
           script: config.script,
@@ -21066,74 +20964,147 @@ export function registerComponents(editor: Editor) {
             .filter(Boolean),
           resizable: config.content.resizable
         },
+
         init() {
-          // 1. Применяем начальные стили (если нужно)
+          const sm = editor.StyleManager;
+
+          // 1. Применяем дефолтные стили
           if (config.styleConfig) {
-            applyInitialStyles(this, config.styleConfig);
+            applyDefaults(this, config);
           }
 
-          const sm = this.em?.get('StyleManager');
+          // 2. Настройка StyleManager при выборе компонента
+          // this.on('active', () => {
+          //   if (!config.styleConfig || !sm) return;
 
-          // === УНИВЕРСАЛЬНОЕ ПЕРЕКЛЮЧЕНИЕ СТИЛЕЙ ===
-          // Работает для Password, Text Input и любых других компонентов с вложенным input/textarea
-          const activateInputSelection = () => {
-            // Ищем любой input или textarea внутри этого компонента
-            const inputComp = this.find('input, textarea')[0];
+          //   const currentId = this.getId();
 
-            if (inputComp && sm) {
-              sm.select(inputComp);
-            }
-          };
+          //   // Очищаем стандартные сектора GrapesJS, чтобы показать только наши настройки
+          //   sm.getSectors().reset();
 
-          // 2. При клике на контейнер -> автоматически выделяем вложенный input/textarea
-          this.on('active', activateInputSelection);
+          //   // Добавляем сектора из конфигурации
+          //   config.styleConfig.sectors.forEach((sector) => {
+          //     sm.addSector(
+          //       sector.id,
+          //       {
+          //         name: sector.name,
+          //         open: sector.open,
+          //         properties: sector.properties.map((prop) => ({
+          //           ...prop,
+          //           // Внутри sectors.forEach ... properties.map:
+          //           change: (props) => {
+          //             let val = props.value !== undefined ? props.value : props;
 
-          // 3. Если внутри компонента что-то изменилось (например, input превратился в textarea при включении multiline)
-          // нужно заново переключить фокус Style Manager на новый элемент
-          this.on('component:update', () => {
-            if (this.em.getSelected() === this) {
-              setTimeout(activateInputSelection, 50);
-            }
+          //             // Важно: проверяем, чтобы val был числом для юнитов
+          //             if (
+          //               prop.type === 'number' &&
+          //               prop.units &&
+          //               !isNaN(parseFloat(val))
+          //             ) {
+          //               val = parseFloat(val) + prop.units[0];
+          //             }
+
+          //             // ЛОГИРОВАНИЕ ДЛЯ ПРОВЕРКИ
+          //             console.log(
+          //               `Changing property: ${prop.property}, Value: ${val}`
+          //             );
+
+          //             // !!! ВОТ ЗДЕСЬ БЫЛА ОШИБКА !!!
+          //             // Вы скорее всего передавали 'prop' вместо 'prop.property'
+          //             updateStyleTarget(
+          //               currentId,
+          //               config.styleConfig.target, // Target всегда родитель для переменных
+          //               prop.property, // <--- ПРОВЕРЬТЕ ЭТОТ АРГУМЕНТ (должна быть строка)
+          //               val,
+          //               config.styleConfig.target
+          //             );
+          //           }
+          //         }))
+          //       },
+          //       { at: 0 }
+          //     ); // Добавляем в начало
+          //   });
+          // });
+          this.on('active', () => {
+            if (!config.styleConfig || !sm) return;
+
+            const currentId = this.getId();
+            sm.getSectors().reset();
+
+            config.styleConfig.sectors.forEach((sector) => {
+              sm.addSector(
+                sector.id,
+                {
+                  name: sector.name,
+                  open: sector.open,
+                  properties: sector.properties.map((prop) => ({
+                    ...prop,
+                    change: (props) => {
+                      // 1. Получаем значение
+                      let val = props.value !== undefined ? props.value : props;
+
+                      // 2. Добавляем юниты, если это число
+                      if (
+                        prop.type === 'number' &&
+                        prop.units &&
+                        !isNaN(parseFloat(val))
+                      ) {
+                        val = parseFloat(val) + prop.units[0];
+                      }
+
+                      // 3. Определяем селектор (для переменных всегда родитель)
+                      const isVariable = prop.property.startsWith('--');
+                      const selector = isVariable ? '' : prop.selector || '';
+
+                      // 4. ВАЖНО: Логирование для отладки
+                      console.log(
+                        `✅ Applying: ${prop.property} = ${val} to #${currentId}${selector ? ' ' + selector : ''}`
+                      );
+
+                      // 5. Применяем стиль
+                      if (typeof prop.property === 'string') {
+                        updateStyleTarget(
+                          currentId,
+                          selector,
+                          prop.property, // <-- Должна быть строка '--bw'
+                          val,
+                          config.styleConfig.target
+                        );
+                      } else {
+                        console.error('❌ BAD PROPERTY:', prop);
+                      }
+                    }
+                  }))
+                },
+                { at: 0 }
+              );
+            });
           });
 
-          // 4. При снятии выделения возвращаем фокус на контейнер
-          this.on('inactive', () => {
-            if (sm) {
-              sm.select(this);
-            }
-          });
-
-          // 5. Логика для трейтов (changeProp)
+          // 3. Обработка Traits (как было)
           traits.forEach((trait) => {
             if (trait.changeProp) {
               this.on(`change:${trait.name}`, () => {
                 const attrName = `data-${trait.name.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
                 const traitValue = this.getTrait(trait.name)?.getValue();
-
-                // Сохраняем в data-атрибут для использования в скрипте
                 this.addAttributes({ [attrName]: traitValue });
-
-                // Перезапускаем скрипт компонента
                 executeScript(this, config.script, editor);
-
-                // Перерисовываем view
                 this.view?.render();
               });
             }
           });
 
-          // 6. Первый запуск скрипта при создании компонента
           executeScript(this, config.script, editor);
         }
       },
+
       view: {
         onRender() {
           executeScript(this.model, config.script, editor);
           this.renderChildren();
         },
-
         onRemove() {
-          appliedStyles.delete(this.model.getId());
+          // Здесь можно добавить логику очистки CSS правил, если нужно
         }
       }
     });

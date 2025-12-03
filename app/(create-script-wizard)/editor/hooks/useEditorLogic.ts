@@ -67,66 +67,6 @@ export const useEditorLogic = (props: UseEditorLogicProps) => {
     []
   );
 
-  // const collectScriptsAndTraits = useCallback(
-  //   (
-  //     component: Component,
-  //     result: { scripts: string[]; traits: Record<string, any> }
-  //   ) => {
-  //     const componentType = component.get('type') || component.get('tagName');
-  //     const script = component.get('script');
-  //     if (script) {
-  //       result.scripts.push(`
-  //       // Script for component ${componentType} (ID: ${component.getId()})
-  //       (function() {
-  //         const props = ${
-  //           JSON.stringify(
-  //             component.get('script-props')?.reduce((acc: any, key: string) => {
-  //               const trait = component.getTrait(key);
-  //               acc[key] = trait?.get('value');
-  //               return acc;
-  //             }, {}),
-  //             null,
-  //             2
-  //           ) || '{}'
-  //         };
-  //         try {
-  //           (${typeof script === 'function' ? script.toString() : script})(props);
-  //         } catch (e) {
-  //           console.error('Error executing script for component ${componentType} (ID: ${component.getId()})', e);
-  //         }
-  //       })();
-  //     `);
-  //     } else {
-  //       console.log(
-  //         `No script found for component ${componentType} (ID: ${component.getId()})`
-  //       );
-  //     }
-
-  //     const traits = component.get('traits');
-  //     if (traits && traits.length) {
-  //       const traitData: Record<string, any> = {};
-  //       traits.forEach((trait: any) => {
-  //         const traitName = trait.get('name');
-  //         const traitValue = trait.get('value');
-  //         if (traitValue !== undefined) {
-  //           traitData[traitName] = traitValue;
-  //         }
-  //       });
-  //       if (Object.keys(traitData).length) {
-  //         result.traits[component.getId()] = {
-  //           type: componentType,
-  //           traits: traitData
-  //         };
-  //       }
-  //     }
-
-  //     component.get('components')?.forEach((child: Component) => {
-  //       collectScriptsAndTraits(child, result);
-  //     });
-  //   },
-  //   []
-  // );
-
   const collectScriptsAndTraits = useCallback(
     (
       component: Component,
@@ -187,7 +127,6 @@ export const useEditorLogic = (props: UseEditorLogicProps) => {
     []
   );
 
-  // Добавьте эту функцию для инициализации вкладок
   const getTabsScript = () => {
     return `
 // Tabs functionality
