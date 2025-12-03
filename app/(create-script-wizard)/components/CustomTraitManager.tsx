@@ -25,7 +25,8 @@ import {
   MenuItem,
   Typography,
   Switch,
-  FormControl
+  FormControl,
+  Button
 } from '@mui/material';
 import { ChartLayer, CustomTraitManagerProps, RoadMapMilestone } from './types';
 import { AccordionIcon } from './icons/AccordionIcon';
@@ -48,6 +49,27 @@ export default function CustomTraitManager({
   const [roadMapData, setRoadMapData] = useState<RoadMapMilestone[]>([]);
   const [editor, setEditor] = useState<Editor>();
 
+  const mainTraits = traits.filter((t) =>
+    ['chart-type', 'title', 'sub-title'].includes(t.getName())
+  );
+
+  const chartDataTrait = traits.find((t) => t.getName() === 'chart-data');
+  const addLayerTrait = traits.find((t) => t.getName() === 'add-layer');
+  const removeLayerTrait = traits.find((t) => t.getName() === 'remove-layer');
+  // const addPointTrait = traits.find(t => t.getName() === 'add-point');
+  // const removePointTrait = traits.find(t => t.getName() === 'remove-point');
+
+  // Остальные трейты (не входящие в наши секции)
+  const otherTraits = traits.filter(
+    (t) =>
+      ![
+        'chart-type',
+        'title',
+        'sub-title',
+        'chart-data',
+        'points-manager'
+      ].includes(t.getName())
+  );
   const parseUnitValue = (value: string) => {
     if (!value || typeof value !== 'string')
       return { numericValue: '', unitValue: 'px' };
@@ -598,7 +620,9 @@ export default function CustomTraitManager({
       trait.getName() !== 'addItem' &&
       trait.getName() !== 'removeLastItem' &&
       trait.getName() !== 'add-milestone' &&
-      trait.getName() !== 'remove-milestone'
+      trait.getName() !== 'remove-milestone' &&
+      trait.getName() !== 'chart-data' &&
+      trait.getName() !== 'points-manager'
   );
   const pointTraits = traits.filter((trait) =>
     trait.getName().startsWith('point')
@@ -1069,793 +1093,6 @@ export default function CustomTraitManager({
                                 </Box>
                               ))}
                             </div>
-                          </Box>
-                        );
-                      } else if (name === 'chart-data') {
-                        const addLayerTrait = generalTraits.find(
-                          (t) => t.getName() === 'add-layer'
-                        );
-                        const removeLayerTrait = generalTraits.find(
-                          (t) => t.getName() === 'remove-layer'
-                        );
-                        const addPointTrait = generalTraits.find(
-                          (t) => t.getName() === 'add-point'
-                        );
-                        const removePointTrait = generalTraits.find(
-                          (t) => t.getName() === 'remove-point'
-                        );
-
-                        return (
-                          <Box
-                            sx={{
-                              color: 'rgba(255, 255, 255, 1)',
-                              borderRadius: '6px',
-                              height: '100%',
-                              overflowY: 'auto',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              gap: '16px',
-                              background: 'transition'
-                            }}
-                          >
-                            <Accordion defaultExpanded>
-                              <AccordionSummary expandIcon={AccordionIcon}>
-                                <span
-                                  className={cx(
-                                    'text-sm font-semibold',
-                                    MAIN_TXT_COLOR
-                                  )}
-                                  style={{
-                                    fontSize: '16px',
-                                    fontFamily: 'Montserrat',
-                                    fontWeight: 500,
-                                    color: '#4170FF'
-                                  }}
-                                >
-                                  Layers
-                                </span>
-                              </AccordionSummary>
-                              <AccordionDetails>
-                                <Box
-                                  sx={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: '16px'
-                                  }}
-                                >
-                                  {/* New Layer Creation Field */}
-                                  <Box
-                                    sx={{
-                                      position: 'relative',
-                                      display: 'flex',
-                                      flexDirection: 'row',
-                                      alignItems: 'center',
-                                      gap: '8px',
-                                      borderRadius: '6px',
-                                      transition: 'all 0.3s ease',
-                                      width: 'auto'
-                                    }}
-                                  >
-                                    <div
-                                      style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        gap: '4px'
-                                      }}
-                                    >
-                                      <TextField
-                                        value={newLayerName || ''}
-                                        placeholder='New Layer'
-                                        onChange={(e) =>
-                                          setNewLayerName(e.target.value)
-                                        }
-                                        sx={{
-                                          width: 'auto',
-                                          '& .MuiInputBase-root': {
-                                            height: '34px',
-                                            color: '#fff',
-                                            backgroundColor:
-                                              'rgba(255, 255, 255, 0.1)',
-                                            borderRadius: '6px',
-                                            border: 'none'
-                                          },
-                                          '& .MuiInputBase-input': {
-                                            height: '34px',
-                                            padding: '0 14px',
-                                            boxSizing: 'border-box',
-                                            border: 'none'
-                                          },
-                                          '& .MuiOutlinedInput-notchedOutline':
-                                            { border: 'none' },
-                                          '&:hover .MuiOutlinedInput-notchedOutline':
-                                            { border: 'none' },
-                                          '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                            { border: 'none' }
-                                        }}
-                                      />
-                                    </div>
-                                    <div
-                                      style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        gap: '4px'
-                                      }}
-                                    >
-                                      <ColorElement
-                                        value={newLayerColor || '#ffffff'}
-                                        onChange={(color) =>
-                                          setNewLayerColor(color)
-                                        }
-                                        mini
-                                      />
-                                    </div>
-                                    {addLayerTrait && (
-                                      <IconButton
-                                        onClick={() =>
-                                          handleButtonClick(addLayerTrait, {
-                                            name: newLayerName,
-                                            color: newLayerColor
-                                          })
-                                        }
-                                        title='Add Layer'
-                                        disabled={!isEditorReady}
-                                        sx={{
-                                          backgroundColor: '#4170ff',
-                                          width: '36px',
-                                          height: '36px',
-                                          borderRadius: '6px',
-                                          '&:hover': {
-                                            backgroundColor: '#365fd9'
-                                          },
-                                          '&:disabled': {
-                                            backgroundColor:
-                                              'rgba(65, 112, 255, 0.5)'
-                                          }
-                                        }}
-                                      >
-                                        <svg
-                                          width='14'
-                                          height='14'
-                                          viewBox='0 0 14 14'
-                                          fill='none'
-                                          xmlns='http://www.w3.org/2000/svg'
-                                        >
-                                          <path
-                                            d='M7 0.75V13.25M13.25 7H0.75'
-                                            stroke='white'
-                                            strokeWidth='1.5'
-                                            strokeLinecap='round'
-                                            strokeLinejoin='round'
-                                          />
-                                        </svg>
-                                      </IconButton>
-                                    )}
-                                  </Box>
-                                  {/* Existing Layers */}
-                                  {chartData.map((layer, layerIndex) => (
-                                    <Box
-                                      key={`layer-${layer.id}`}
-                                      sx={{
-                                        position: 'relative',
-                                        display: 'flex',
-                                        flexDirection: 'row',
-                                        alignItems: 'center',
-                                        gap: '8px',
-                                        borderRadius: '6px',
-                                        transition: 'all 0.3s ease',
-                                        width: 'auto'
-                                      }}
-                                    >
-                                      <div
-                                        style={{
-                                          display: 'flex',
-                                          flexDirection: 'column',
-                                          gap: '4px'
-                                        }}
-                                      >
-                                        <TextField
-                                          value={
-                                            layer.name ||
-                                            `Layer ${layerIndex + 1}`
-                                          }
-                                          placeholder={`Layer ${layerIndex + 1}`}
-                                          onChange={(e) =>
-                                            handleLayerNameChange(
-                                              trait,
-                                              layerIndex,
-                                              e.target.value
-                                            )
-                                          }
-                                          sx={{
-                                            width: 'auto',
-                                            '& .MuiInputBase-root': {
-                                              height: '34px',
-                                              color: '#fff',
-                                              backgroundColor:
-                                                'rgba(255, 255, 255, 0.1)',
-                                              borderRadius: '6px',
-                                              border: 'none'
-                                            },
-                                            '& .MuiInputBase-input': {
-                                              height: '34px',
-                                              padding: '0 14px',
-                                              boxSizing: 'border-box',
-                                              border: 'none'
-                                            },
-                                            '& .MuiOutlinedInput-notchedOutline':
-                                              { border: 'none' },
-                                            '&:hover .MuiOutlinedInput-notchedOutline':
-                                              { border: 'none' },
-                                            '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                              { border: 'none' }
-                                          }}
-                                        />
-                                      </div>
-                                      <div
-                                        style={{
-                                          display: 'flex',
-                                          flexDirection: 'column',
-                                          gap: '4px'
-                                        }}
-                                      >
-                                        <ColorElement
-                                          value={layer.color || '#ffffff'}
-                                          onChange={(color) =>
-                                            handleLayerColorChange(
-                                              trait,
-                                              layerIndex,
-                                              color
-                                            )
-                                          }
-                                          mini
-                                        />
-                                      </div>
-                                      {removeLayerTrait && (
-                                        <IconButton
-                                          onClick={() =>
-                                            handleButtonClick(
-                                              removeLayerTrait,
-                                              { layerIndex }
-                                            )
-                                          }
-                                          title='Remove Layer'
-                                          disabled={
-                                            !isEditorReady ||
-                                            chartData.length <= 1
-                                          }
-                                          sx={{
-                                            backgroundColor: '#3D3AB8',
-                                            width: '36px',
-                                            height: '36px',
-                                            borderRadius: '6px',
-                                            '&:hover': {
-                                              backgroundColor: '#3D3AB8'
-                                            },
-                                            '&:disabled': {
-                                              backgroundColor: '#3D3AB8'
-                                            }
-                                          }}
-                                        >
-                                          <svg
-                                            width='12'
-                                            height='12'
-                                            viewBox='0 0 12 12'
-                                            fill='none'
-                                            xmlns='http://www.w3.org/2000/svg'
-                                          >
-                                            <path
-                                              fillRule='evenodd'
-                                              clipRule='evenodd'
-                                              d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
-                                              fill='white'
-                                            />
-                                          </svg>
-                                        </IconButton>
-                                      )}
-                                    </Box>
-                                  ))}
-                                </Box>
-                              </AccordionDetails>
-                            </Accordion>
-
-                            {/* Data Accordion */}
-                            <Accordion defaultExpanded>
-                              <AccordionSummary expandIcon={AccordionIcon}>
-                                <span
-                                  className={cx(
-                                    'text-sm font-semibold',
-                                    MAIN_TXT_COLOR
-                                  )}
-                                  style={{
-                                    fontSize: '16px',
-                                    fontFamily: 'Montserrat',
-                                    fontWeight: 500,
-                                    color: '#4170FF'
-                                  }}
-                                >
-                                  Data
-                                </span>
-                              </AccordionSummary>
-                              <AccordionDetails>
-                                <Box
-                                  sx={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: '16px',
-                                    position: 'relative'
-                                  }}
-                                >
-                                  <Box
-                                    sx={{
-                                      display: 'flex',
-                                      justifyContent: 'flex-end',
-                                      gap: '8px'
-                                    }}
-                                  >
-                                    {addLayerTrait && (
-                                      <IconButton
-                                        onClick={() =>
-                                          handleButtonClick(addLayerTrait)
-                                        }
-                                        title='Add Layer'
-                                        disabled={!isEditorReady}
-                                        sx={{
-                                          backgroundColor: '#4170ff',
-                                          width: '36px',
-                                          height: '36px',
-                                          borderRadius: '6px',
-                                          '&:hover': {
-                                            backgroundColor: '#365fd9'
-                                          },
-                                          '&:disabled': {
-                                            backgroundColor:
-                                              'rgba(65, 112, 255, 0.5)'
-                                          }
-                                        }}
-                                      >
-                                        <svg
-                                          width='14'
-                                          height='14'
-                                          viewBox='0 0 14 14'
-                                          fill='none'
-                                          xmlns='http://www.w3.org/2000/svg'
-                                        >
-                                          <path
-                                            d='M7 0.75V13.25M13.25 7H0.75'
-                                            stroke='white'
-                                            strokeWidth='1.5'
-                                            strokeLinecap='round'
-                                            strokeLinejoin='round'
-                                          />
-                                        </svg>
-                                      </IconButton>
-                                    )}
-                                    {removeLayerTrait && (
-                                      <IconButton
-                                        onClick={() =>
-                                          handleButtonClick(removeLayerTrait, {
-                                            layerIndex: selectedLayerIndex
-                                          })
-                                        }
-                                        title='Remove Layer'
-                                        disabled={
-                                          !isEditorReady ||
-                                          chartData.length <= 1
-                                        }
-                                        sx={{
-                                          backgroundColor: '#3D3AB8',
-                                          width: '36px',
-                                          height: '36px',
-                                          borderRadius: '6px',
-                                          '&:hover': {
-                                            backgroundColor: '#3D3AB8'
-                                          },
-                                          '&:disabled': {
-                                            backgroundColor: '#3D3AB8'
-                                          }
-                                        }}
-                                      >
-                                        <svg
-                                          width='12'
-                                          height='12'
-                                          viewBox='0 0 12 12'
-                                          fill='none'
-                                          xmlns='http://www.w3.org/2000/svg'
-                                        >
-                                          <path
-                                            fillRule='evenodd'
-                                            clipRule='evenodd'
-                                            d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
-                                            fill='white'
-                                          />
-                                        </svg>
-                                      </IconButton>
-                                    )}
-                                  </Box>
-                                  <FormControl
-                                    sx={{ width: '100%', maxWidth: 'auto' }}
-                                  >
-                                    <Typography fontSize={14}>
-                                      Choice Layer
-                                    </Typography>
-                                    <Select
-                                      value={selectedLayerIndex}
-                                      onChange={(e) =>
-                                        setSelectedLayerIndex(e.target.value)
-                                      }
-                                      sx={{
-                                        height: '34px',
-                                        color: '#fff',
-                                        backgroundColor:
-                                          'rgba(255, 255, 255, 0.1)',
-                                        borderRadius: '6px',
-                                        '& .MuiSelect-icon': { color: '#fff' },
-                                        '& .MuiOutlinedInput-notchedOutline': {
-                                          border: 'none'
-                                        },
-                                        '&:hover .MuiOutlinedInput-notchedOutline':
-                                          { border: 'none' },
-                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                          { border: 'none' }
-                                      }}
-                                    >
-                                      {chartData.map((layer, index) => (
-                                        <MenuItem
-                                          key={`layer-select-${layer.id}`}
-                                          value={index}
-                                          sx={{
-                                            fontFamily: 'Montserrat',
-                                            fontSize: '14px',
-                                            color: '#fff'
-                                          }}
-                                        >
-                                          {layer.name || `Layer ${index + 1}`}
-                                        </MenuItem>
-                                      ))}
-                                    </Select>
-                                  </FormControl>
-
-                                  {/* Объединенная секция слоя с поинтами */}
-                                  <Box
-                                    sx={{
-                                      backgroundColor: '#2E3033',
-                                      borderRadius: '6px',
-                                      padding: '16px',
-                                      display: 'flex',
-                                      flexDirection: 'column',
-                                      gap: '16px'
-                                    }}
-                                  >
-                                    {/* Заголовки X и Y только для первого поинта */}
-                                    {chartData[selectedLayerIndex]?.points
-                                      .length > 0 && (
-                                      <Box
-                                        sx={{
-                                          display: 'flex',
-                                          flexDirection: 'row',
-                                          gap: '8px',
-                                          alignItems: 'flex-end',
-                                          marginBottom: '8px'
-                                        }}
-                                      >
-                                        <Box sx={{ width: '122px' }}>
-                                          <span
-                                            className={cx(
-                                              'text-xs',
-                                              MAIN_TXT_COLOR
-                                            )}
-                                            style={{
-                                              fontSize: '14px',
-                                              fontFamily: 'Montserrat'
-                                            }}
-                                          >
-                                            X
-                                          </span>
-                                        </Box>
-                                        <Box sx={{ width: '122px' }}>
-                                          <span
-                                            className={cx(
-                                              'text-xs',
-                                              MAIN_TXT_COLOR
-                                            )}
-                                            style={{
-                                              fontSize: '14px',
-                                              fontFamily: 'Montserrat'
-                                            }}
-                                          >
-                                            Y
-                                          </span>
-                                        </Box>
-                                        <Box sx={{ width: '36px' }}></Box>{' '}
-                                        {/* Пустое место для выравнивания */}
-                                      </Box>
-                                    )}
-
-                                    {/* Список существующих поинтов */}
-                                    {chartData[selectedLayerIndex]?.points.map(
-                                      (point, index) => (
-                                        <Box
-                                          key={`point-${index}`}
-                                          sx={{
-                                            display: 'flex',
-                                            flexDirection: 'row',
-                                            alignItems: 'center',
-                                            gap: '8px'
-                                          }}
-                                        >
-                                          <TextField
-                                            value={point.label || ''}
-                                            placeholder='Label'
-                                            onChange={(e) =>
-                                              handleChartPointChange(
-                                                trait,
-                                                selectedLayerIndex,
-                                                index,
-                                                'label',
-                                                e.target.value
-                                              )
-                                            }
-                                            sx={{
-                                              width: '122px',
-                                              '& .MuiInputBase-root': {
-                                                height: '34px',
-                                                color: '#fff',
-                                                backgroundColor:
-                                                  'rgba(255, 255, 255, 0.1)',
-                                                borderRadius: '6px',
-                                                border: 'none'
-                                              },
-                                              '& .MuiInputBase-input': {
-                                                height: '34px',
-                                                padding: '0 14px',
-                                                boxSizing: 'border-box',
-                                                border: 'none'
-                                              },
-                                              '& .MuiOutlinedInput-notchedOutline':
-                                                { border: 'none' },
-                                              '&:hover .MuiOutlinedInput-notchedOutline':
-                                                { border: 'none' },
-                                              '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                                { border: 'none' }
-                                            }}
-                                          />
-                                          <TextField
-                                            type='number'
-                                            value={point.value || 0}
-                                            placeholder='Value'
-                                            onChange={(e) =>
-                                              handleChartPointChange(
-                                                trait,
-                                                selectedLayerIndex,
-                                                index,
-                                                'value',
-                                                parseFloat(e.target.value) || 0
-                                              )
-                                            }
-                                            sx={{
-                                              width: '122px',
-                                              '& .MuiInputBase-root': {
-                                                height: '34px',
-                                                color: '#fff',
-                                                backgroundColor:
-                                                  'rgba(255, 255, 255, 0.1)',
-                                                borderRadius: '6px',
-                                                border: 'none'
-                                              },
-                                              '& .MuiInputBase-input': {
-                                                height: '34px',
-                                                padding: '0 14px',
-                                                boxSizing: 'border-box',
-                                                border: 'none'
-                                              },
-                                              '& .MuiOutlinedInput-notchedOutline':
-                                                { border: 'none' },
-                                              '&:hover .MuiOutlinedInput-notchedOutline':
-                                                { border: 'none' },
-                                              '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                                { border: 'none' }
-                                            }}
-                                          />
-                                          {/* Кнопка удаления поинта */}
-                                          {removePointTrait && (
-                                            <IconButton
-                                              onClick={() =>
-                                                handleButtonClick(
-                                                  removePointTrait,
-                                                  {
-                                                    layerIndex:
-                                                      selectedLayerIndex,
-                                                    index
-                                                  }
-                                                )
-                                              }
-                                              title='Remove Point'
-                                              disabled={
-                                                !isEditorReady ||
-                                                chartData[selectedLayerIndex]
-                                                  .points.length <= 1
-                                              }
-                                              sx={{
-                                                backgroundColor: '#d32f2f',
-                                                width: '36px',
-                                                height: '36px',
-                                                borderRadius: '6px',
-                                                '&:hover': {
-                                                  backgroundColor: '#b71c1c'
-                                                },
-                                                '&:disabled': {
-                                                  backgroundColor:
-                                                    'rgba(244, 67, 54, 0.5)'
-                                                }
-                                              }}
-                                            >
-                                              <svg
-                                                width='12'
-                                                height='12'
-                                                viewBox='0 0 12 12'
-                                                fill='none'
-                                                xmlns='http://www.w3.org/2000/svg'
-                                              >
-                                                <path
-                                                  fillRule='evenodd'
-                                                  clipRule='evenodd'
-                                                  d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
-                                                  fill='white'
-                                                />
-                                              </svg>
-                                            </IconButton>
-                                          )}
-                                        </Box>
-                                      )
-                                    )}
-
-                                    {/* Форма для создания нового поинта */}
-                                    <Box
-                                      sx={{
-                                        display: 'flex',
-                                        flexDirection: 'row',
-                                        alignItems: 'center',
-                                        gap: '8px',
-                                        paddingTop: '8px',
-                                        borderTop:
-                                          '1px solid rgba(255, 255, 255, 0.1)'
-                                      }}
-                                    >
-                                      <TextField
-                                        placeholder='New X Label'
-                                        sx={{
-                                          width: '122px',
-                                          '& .MuiInputBase-root': {
-                                            height: '34px',
-                                            color: '#fff',
-                                            backgroundColor:
-                                              'rgba(255, 255, 255, 0.1)',
-                                            borderRadius: '6px',
-                                            border: 'none'
-                                          },
-                                          '& .MuiInputBase-input': {
-                                            height: '34px',
-                                            padding: '0 14px',
-                                            boxSizing: 'border-box',
-                                            border: 'none'
-                                          },
-                                          '& .MuiOutlinedInput-notchedOutline':
-                                            { border: 'none' },
-                                          '&:hover .MuiOutlinedInput-notchedOutline':
-                                            { border: 'none' },
-                                          '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                            { border: 'none' }
-                                        }}
-                                      />
-                                      <TextField
-                                        type='number'
-                                        placeholder='New Y Value'
-                                        sx={{
-                                          width: '122px',
-                                          '& .MuiInputBase-root': {
-                                            height: '34px',
-                                            color: '#fff',
-                                            backgroundColor:
-                                              'rgba(255, 255, 255, 0.1)',
-                                            borderRadius: '6px',
-                                            border: 'none'
-                                          },
-                                          '& .MuiInputBase-input': {
-                                            height: '34px',
-                                            padding: '0 14px',
-                                            boxSizing: 'border-box',
-                                            border: 'none'
-                                          },
-                                          '& .MuiOutlinedInput-notchedOutline':
-                                            { border: 'none' },
-                                          '&:hover .MuiOutlinedInput-notchedOutline':
-                                            { border: 'none' },
-                                          '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                            { border: 'none' }
-                                        }}
-                                      />
-                                      {addPointTrait && (
-                                        <IconButton
-                                          onClick={() =>
-                                            handleButtonClick(addPointTrait, {
-                                              layerIndex: selectedLayerIndex
-                                            })
-                                          }
-                                          title={addPointTrait.getLabel()}
-                                          disabled={!isEditorReady}
-                                          sx={{
-                                            backgroundColor: '#4170ff',
-                                            width: '36px',
-                                            height: '36px',
-                                            borderRadius: '6px',
-                                            '&:hover': {
-                                              backgroundColor: '#365fd9'
-                                            },
-                                            '&:disabled': {
-                                              backgroundColor:
-                                                'rgba(65, 112, 255, 0.5)'
-                                            }
-                                          }}
-                                        >
-                                          <svg
-                                            width='14'
-                                            height='14'
-                                            viewBox='0 0 14 14'
-                                            fill='none'
-                                            xmlns='http://www.w3.org/2000/svg'
-                                          >
-                                            <path
-                                              d='M7 0.75V13.25M13.25 7H0.75'
-                                              stroke='white'
-                                              strokeWidth='1.5'
-                                              strokeLinecap='round'
-                                              strokeLinejoin='round'
-                                            />
-                                          </svg>
-                                        </IconButton>
-                                      )}
-                                    </Box>
-                                  </Box>
-                                </Box>
-                              </AccordionDetails>
-                            </Accordion>
-                            {/* Points Accordion (Placeholder) */}
-                            <Accordion>
-                              <AccordionSummary expandIcon={AccordionIcon}>
-                                <span
-                                  className={cx(
-                                    'text-sm font-semibold',
-                                    MAIN_TXT_COLOR
-                                  )}
-                                  style={{
-                                    fontSize: '14px',
-                                    fontFamily: 'Montserrat'
-                                  }}
-                                >
-                                  Points
-                                </span>
-                              </AccordionSummary>
-                              <AccordionDetails>
-                                <Box
-                                  sx={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: '16px'
-                                  }}
-                                >
-                                  <span
-                                    className={cx('text-sm', MAIN_TXT_COLOR)}
-                                    style={{
-                                      fontSize: '14px',
-                                      fontFamily: 'Montserrat'
-                                    }}
-                                  >
-                                    Placeholder for Points section
-                                  </span>
-                                  {/* Здесь можно добавить содержимое для раздела Points, когда вы предоставите описание */}
-                                </Box>
-                              </AccordionDetails>
-                            </Accordion>
                           </Box>
                         );
                       } else if (name === 'cards') {
@@ -3706,7 +2943,959 @@ export default function CustomTraitManager({
               </AccordionDetails>
             </Accordion>
           )}
+          {/* === 2. LAYERS SECTION (ВАШ КОД) === */}
+          {/* --- LAYERS SECTION (С ВАШИМИ СТИЛЯМИ) --- */}
+          {chartDataTrait && (
+            <Accordion
+              disableGutters
+              defaultExpanded
+              sx={{
+                color: 'rgba(65, 112, 255, 1)',
+                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                '&.MuiAccordion-root': {
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  color: 'rgba(65, 112, 255, 1)',
+                  '&:before': {
+                    display: 'none'
+                  },
+                  '&.Mui-expanded': {
+                    backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                  }
+                }
+              }}
+            >
+              <AccordionSummary
+                expandIcon={AccordionIcon}
+                sx={{
+                  color: 'rgba(65, 112, 255, 1)',
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  '&.MuiAccordionSummary-root': {
+                    color: 'rgba(65, 112, 255, 1)',
+                    backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                    '&.Mui-expanded': {
+                      backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                    }
+                  },
+                  '& .MuiAccordionSummary-expandIconWrapper': {
+                    transition: 'transform 0.3s ease',
+                    '&.Mui-expanded': {
+                      transform: 'rotate(180deg)'
+                    }
+                  }
+                }}
+              >
+                <span
+                  style={{
+                    color: 'rgba(65, 112, 255, 1)',
+                    fontSize: '16px',
+                    fontWeight: 500
+                  }}
+                >
+                  Layers
+                </span>
+              </AccordionSummary>
+              <AccordionDetails
+                sx={{
+                  color: 'rgba(65, 112, 255, 1)',
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '1rem'
+                }}
+              >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '16px'
+                  }}
+                >
+                  {/* New Layer Creation Field */}
+                  <Box
+                    sx={{
+                      position: 'relative',
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: '8px',
+                      borderRadius: '6px',
+                      transition: 'all 0.3s ease',
+                      width: 'auto'
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '4px'
+                      }}
+                    >
+                      <TextField
+                        value={newLayerName || ''}
+                        placeholder='New Layer'
+                        onChange={(e) => setNewLayerName(e.target.value)}
+                        sx={{
+                          width: 'auto',
+                          '& .MuiInputBase-root': {
+                            height: '34px',
+                            color: '#fff',
+                            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                            borderRadius: '6px',
+                            border: 'none'
+                          },
+                          '& .MuiInputBase-input': {
+                            height: '34px',
+                            padding: '0 14px',
+                            boxSizing: 'border-box',
+                            border: 'none'
+                          },
+                          '& .MuiOutlinedInput-notchedOutline': {
+                            border: 'none'
+                          },
+                          '&:hover .MuiOutlinedInput-notchedOutline': {
+                            border: 'none'
+                          },
+                          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                            border: 'none'
+                          }
+                        }}
+                      />
+                    </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '4px'
+                      }}
+                    >
+                      <ColorElement
+                        value={newLayerColor || '#ffffff'}
+                        onChange={(color) => setNewLayerColor(color)}
+                        mini
+                      />
+                    </div>
+                    {addLayerTrait && (
+                      <IconButton
+                        onClick={() =>
+                          handleButtonClick(addLayerTrait, {
+                            name: newLayerName,
+                            color: newLayerColor
+                          })
+                        }
+                        title='Add Layer'
+                        disabled={!isEditorReady}
+                        sx={{
+                          backgroundColor: '#4170ff',
+                          width: '36px',
+                          height: '36px',
+                          borderRadius: '6px',
+                          '&:hover': {
+                            backgroundColor: '#365fd9'
+                          },
+                          '&:disabled': {
+                            backgroundColor: 'rgba(65, 112, 255, 0.5)'
+                          }
+                        }}
+                      >
+                        <svg
+                          width='14'
+                          height='14'
+                          viewBox='0 0 14 14'
+                          fill='none'
+                          xmlns='http://www.w3.org/2000/svg'
+                        >
+                          <path
+                            d='M7 0.75V13.25M13.25 7H0.75'
+                            stroke='white'
+                            strokeWidth='1.5'
+                            strokeLinecap='round'
+                            strokeLinejoin='round'
+                          />
+                        </svg>
+                      </IconButton>
+                    )}
+                  </Box>
+                  {/* Existing Layers */}
+                  {chartData.map((layer, layerIndex) => (
+                    <Box
+                      key={`layer-${layer.id}`}
+                      sx={{
+                        position: 'relative',
+                        display: 'flex',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: '8px',
+                        borderRadius: '6px',
+                        transition: 'all 0.3s ease',
+                        width: 'auto'
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '4px'
+                        }}
+                      >
+                        <TextField
+                          value={layer.name || `Layer ${layerIndex + 1}`}
+                          placeholder={`Layer ${layerIndex + 1}`}
+                          onChange={(e) =>
+                            handleLayerNameChange(
+                              trait,
+                              layerIndex,
+                              e.target.value
+                            )
+                          }
+                          sx={{
+                            width: 'auto',
+                            '& .MuiInputBase-root': {
+                              height: '34px',
+                              color: '#fff',
+                              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                              borderRadius: '6px',
+                              border: 'none'
+                            },
+                            '& .MuiInputBase-input': {
+                              height: '34px',
+                              padding: '0 14px',
+                              boxSizing: 'border-box',
+                              border: 'none'
+                            },
+                            '& .MuiOutlinedInput-notchedOutline': {
+                              border: 'none'
+                            },
+                            '&:hover .MuiOutlinedInput-notchedOutline': {
+                              border: 'none'
+                            },
+                            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                              border: 'none'
+                            }
+                          }}
+                        />
+                      </div>
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '4px'
+                        }}
+                      >
+                        <ColorElement
+                          value={layer.color || '#ffffff'}
+                          onChange={(color) =>
+                            handleLayerColorChange(trait, layerIndex, color)
+                          }
+                          mini
+                        />
+                      </div>
+                      {removeLayerTrait && (
+                        <IconButton
+                          onClick={() =>
+                            handleButtonClick(removeLayerTrait, { layerIndex })
+                          }
+                          title='Remove Layer'
+                          disabled={!isEditorReady || chartData.length <= 1}
+                          sx={{
+                            backgroundColor: '#3D3AB8',
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '6px',
+                            '&:hover': {
+                              backgroundColor: '#3D3AB8'
+                            },
+                            '&:disabled': {
+                              backgroundColor: '#3D3AB8'
+                            }
+                          }}
+                        >
+                          <svg
+                            width='12'
+                            height='12'
+                            viewBox='0 0 12 12'
+                            fill='none'
+                            xmlns='http://www.w3.org/2000/svg'
+                          >
+                            <path
+                              fillRule='evenodd'
+                              clipRule='evenodd'
+                              d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
+                              fill='white'
+                            />
+                          </svg>
+                        </IconButton>
+                      )}
+                    </Box>
+                  ))}
+                </Box>
+              </AccordionDetails>
+            </Accordion>
+          )}
 
+          {/* --- DATA SECTION (С ВАШИМИ СТИЛЯМИ) --- */}
+          {chartDataTrait && (
+            <Accordion
+              disableGutters
+              defaultExpanded
+              sx={{
+                color: 'rgba(65, 112, 255, 1)',
+                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                '&.MuiAccordion-root': {
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  color: 'rgba(65, 112, 255, 1)',
+                  '&:before': {
+                    display: 'none'
+                  },
+                  '&.Mui-expanded': {
+                    backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                  }
+                }
+              }}
+            >
+              <AccordionSummary
+                expandIcon={AccordionIcon}
+                sx={{
+                  color: 'rgba(65, 112, 255, 1)',
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  '&.MuiAccordionSummary-root': {
+                    color: 'rgba(65, 112, 255, 1)',
+                    backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                    '&.Mui-expanded': {
+                      backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                    }
+                  },
+                  '& .MuiAccordionSummary-expandIconWrapper': {
+                    transition: 'transform 0.3s ease',
+                    '&.Mui-expanded': {
+                      transform: 'rotate(180deg)'
+                    }
+                  }
+                }}
+              >
+                <span
+                  style={{
+                    color: 'rgba(65, 112, 255, 1)',
+                    fontSize: '16px',
+                    fontWeight: 500
+                  }}
+                >
+                  Data
+                </span>
+              </AccordionSummary>
+              <AccordionDetails
+                sx={{
+                  color: 'rgba(65, 112, 255, 1)',
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '1rem'
+                }}
+              >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '16px',
+                    position: 'relative',
+                    backgroundColor: '#2E3033',
+                    borderRadius: '6px',
+                    padding: '12px',
+                    maxWidth: '322px',
+                    boxSizing: 'border-box'
+                  }}
+                >
+                  {/* Верхняя панель с кнопками слоев */}
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'flex-end',
+                      gap: '8px',
+                      width: '100%'
+                    }}
+                  >
+                    {addLayerTrait && (
+                      <IconButton
+                        onClick={() => handleButtonClick(addLayerTrait)}
+                        title='Add Layer'
+                        disabled={!isEditorReady}
+                        sx={{
+                          backgroundColor: '#4170ff',
+                          width: '36px',
+                          height: '36px',
+                          borderRadius: '6px',
+                          '&:hover': { backgroundColor: '#365fd9' },
+                          '&:disabled': {
+                            backgroundColor: 'rgba(65, 112, 255, 0.5)'
+                          }
+                        }}
+                      >
+                        <svg
+                          width='14'
+                          height='14'
+                          viewBox='0 0 14 14'
+                          fill='none'
+                          xmlns='http://www.w3.org/2000/svg'
+                        >
+                          <path
+                            d='M7 0.75V13.25M13.25 7H0.75'
+                            stroke='white'
+                            strokeWidth='1.5'
+                            strokeLinecap='round'
+                            strokeLinejoin='round'
+                          />
+                        </svg>
+                      </IconButton>
+                    )}
+                    {removeLayerTrait && (
+                      <IconButton
+                        onClick={() =>
+                          handleButtonClick(removeLayerTrait, {
+                            layerIndex: selectedLayerIndex
+                          })
+                        }
+                        title='Remove Layer'
+                        disabled={!isEditorReady || chartData.length <= 1}
+                        sx={{
+                          backgroundColor: '#3D3AB8',
+                          width: '36px',
+                          height: '36px',
+                          borderRadius: '6px',
+                          '&:hover': { backgroundColor: '#3D3AB8' },
+                          '&:disabled': { backgroundColor: '#3D3AB8' }
+                        }}
+                      >
+                        <svg
+                          width='12'
+                          height='12'
+                          viewBox='0 0 12 12'
+                          fill='none'
+                          xmlns='http://www.w3.org/2000/svg'
+                        >
+                          <path
+                            fillRule='evenodd'
+                            clipRule='evenodd'
+                            d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
+                            fill='white'
+                          />
+                        </svg>
+                      </IconButton>
+                    )}
+                  </Box>
+
+                  {/* Выбор слоя */}
+                  <FormControl sx={{ width: '100%' }}>
+                    <Typography
+                      sx={{
+                        mb: '11px', // <-- ОТСТУП 11px
+                        color: '#fff',
+                        fontFamily: 'Montserrat',
+                        fontSize: '14px'
+                      }}
+                    >
+                      Choice Layer
+                    </Typography>
+                    <Select
+                      value={selectedLayerIndex}
+                      onChange={(e) => setSelectedLayerIndex(e.target.value)}
+                      sx={{
+                        height: '34px',
+                        color: '#fff',
+                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                        borderRadius: '6px',
+                        '& .MuiSelect-icon': { color: '#fff' },
+                        '& .MuiOutlinedInput-notchedOutline': {
+                          border: 'none'
+                        },
+                        '&:hover .MuiOutlinedInput-notchedOutline': {
+                          border: 'none'
+                        },
+                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                          border: 'none'
+                        }
+                      }}
+                    >
+                      {chartData.map((layer, index) => (
+                        <MenuItem
+                          key={`layer-select-${layer.id}`}
+                          value={index}
+                          sx={{ fontFamily: 'Montserrat', fontSize: '14px' }}
+                        >
+                          {layer.name || `Layer ${index + 1}`}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+
+                  {/* Секция поинтов */}
+                  <Box
+                    sx={{
+                      backgroundColor: '#2E3033',
+                      borderRadius: '6px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                      width: '100%'
+                    }}
+                  >
+                    {/* Заголовки X и Y */}
+                    {chartData[selectedLayerIndex]?.points.length > 0 && (
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          gap: '8px',
+                          width: '100%',
+                          paddingRight: '44px',
+                          mb: '1px',
+                          ml: '3px'
+                        }}
+                      >
+                        <Box sx={{ flex: 1 }}>
+                          <span
+                            className={cx('text-xs', MAIN_TXT_COLOR)}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
+                          >
+                            X
+                          </span>
+                        </Box>
+                        <Box sx={{ flex: 1 }}>
+                          <span
+                            className={cx('text-xs', MAIN_TXT_COLOR)}
+                            style={{
+                              fontSize: '14px',
+                              fontFamily: 'Montserrat'
+                            }}
+                          >
+                            Y
+                          </span>
+                        </Box>
+                      </Box>
+                    )}
+
+                    {/* Список поинтов */}
+                    {chartData[selectedLayerIndex]?.points.map(
+                      (point, index) => (
+                        <Box
+                          key={`point-${index}`}
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            width: '100%'
+                          }}
+                        >
+                          <TextField
+                            value={point.label || ''}
+                            placeholder='Label'
+                            onChange={(e) =>
+                              handleChartPointChange(
+                                trait,
+                                selectedLayerIndex,
+                                index,
+                                'label',
+                                e.target.value
+                              )
+                            }
+                            sx={{
+                              flex: 1,
+                              '& .MuiInputBase-root': {
+                                height: '34px',
+                                color: '#fff',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                borderRadius: '6px',
+                                border: 'none'
+                              },
+                              '& .MuiInputBase-input': {
+                                height: '34px',
+                                padding: '0 14px'
+                              },
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              }
+                            }}
+                          />
+                          <TextField
+                            type='number'
+                            value={point.value || 0}
+                            placeholder='Value'
+                            onChange={(e) =>
+                              handleChartPointChange(
+                                trait,
+                                selectedLayerIndex,
+                                index,
+                                'value',
+                                parseFloat(e.target.value) || 0
+                              )
+                            }
+                            sx={{
+                              flex: 1,
+                              '& .MuiInputBase-root': {
+                                height: '34px',
+                                color: '#fff',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                borderRadius: '6px',
+                                border: 'none'
+                              },
+                              '& .MuiInputBase-input': {
+                                height: '34px',
+                                padding: '0 14px'
+                              },
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              }
+                            }}
+                          />
+                          {/* Кнопка удаления */}
+                          {removePointTrait && (
+                            <IconButton
+                              onClick={() =>
+                                handleButtonClick(removePointTrait, {
+                                  layerIndex: selectedLayerIndex,
+                                  index
+                                })
+                              }
+                              disabled={
+                                !isEditorReady ||
+                                chartData[selectedLayerIndex].points.length <= 1
+                              }
+                              sx={{
+                                backgroundColor: '#3D3AB8',
+                                width: '36px',
+                                height: '36px',
+                                borderRadius: '6px',
+                                flexShrink: 0,
+                                '&:hover': { backgroundColor: '#3D3AB8' },
+                                '&:disabled': { backgroundColor: '#3D3AB8' }
+                              }}
+                            >
+                              <svg
+                                width='12'
+                                height='12'
+                                viewBox='0 0 12 12'
+                                fill='none'
+                                xmlns='http://www.w3.org/2000/svg'
+                              >
+                                <path
+                                  fillRule='evenodd'
+                                  clipRule='evenodd'
+                                  d='M11.7099 1.37603C11.7811 1.30485 11.8377 1.22034 11.8763 1.12731C11.9149 1.03428 11.9348 0.934556 11.9348 0.833836C11.9349 0.733115 11.9151 0.633369 11.8766 0.540291C11.8381 0.447214 11.7817 0.362628 11.7105 0.291364C11.6393 0.2201 11.5548 0.163554 11.4618 0.124952C11.3688 0.086351 11.269 0.0664513 11.1683 0.0663894C11.0676 0.0663275 10.9679 0.0861046 10.8748 0.124591C10.7817 0.163078 10.6971 0.219521 10.6259 0.290698L6.00052 4.91603L1.37652 0.290698C1.2326 0.146774 1.03739 0.065918 0.833853 0.065918C0.630313 0.065918 0.43511 0.146774 0.291186 0.290698C0.147262 0.434622 0.0664063 0.629825 0.0664062 0.833364C0.0664062 1.0369 0.147262 1.23211 0.291186 1.37603L4.91652 6.00003L0.291186 10.624C0.219922 10.6953 0.163392 10.7799 0.124825 10.873C0.0862567 10.9661 0.0664062 11.0659 0.0664062 11.1667C0.0664062 11.2675 0.0862567 11.3673 0.124825 11.4604C0.163392 11.5535 0.219922 11.6381 0.291186 11.7094C0.43511 11.8533 0.630313 11.9341 0.833853 11.9341C0.934635 11.9341 1.03443 11.9143 1.12754 11.8757C1.22065 11.8372 1.30526 11.7806 1.37652 11.7094L6.00052 7.08403L10.6259 11.7094C10.7698 11.8531 10.9649 11.9338 11.1683 11.9337C11.3717 11.9335 11.5668 11.8526 11.7105 11.7087C11.8543 11.5648 11.935 11.3696 11.9348 11.1662C11.9347 10.9628 11.8538 10.7678 11.7099 10.624L7.08452 6.00003L11.7099 1.37603Z'
+                                  fill='white'
+                                />
+                              </svg>
+                            </IconButton>
+                          )}
+                        </Box>
+                      )
+                    )}
+
+                    {/* Новый поинт */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        paddingTop: '8px',
+                        // borderTop: '1px solid rgba(255, 255, 255, 0.1)',
+                        width: '100%'
+                      }}
+                    >
+                      <TextField
+                        placeholder='X'
+                        sx={{
+                          flex: 1,
+                          '& .MuiInputBase-root': {
+                            height: '34px',
+                            color: '#fff',
+                            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                            borderRadius: '6px',
+                            border: 'none'
+                          },
+                          '& .MuiInputBase-input': {
+                            height: '34px',
+                            padding: '0 14px'
+                          },
+                          '& .MuiOutlinedInput-notchedOutline': {
+                            border: 'none'
+                          }
+                        }}
+                      />
+                      <TextField
+                        type='number'
+                        placeholder='Y'
+                        sx={{
+                          flex: 1,
+                          '& .MuiInputBase-root': {
+                            height: '34px',
+                            color: '#fff',
+                            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                            borderRadius: '6px',
+                            border: 'none'
+                          },
+                          '& .MuiInputBase-input': {
+                            height: '34px',
+                            padding: '0 14px'
+                          },
+                          '& .MuiOutlinedInput-notchedOutline': {
+                            border: 'none'
+                          }
+                        }}
+                      />
+                      {addPointTrait && (
+                        <IconButton
+                          onClick={() =>
+                            handleButtonClick(addPointTrait, {
+                              layerIndex: selectedLayerIndex
+                            })
+                          }
+                          disabled={!isEditorReady}
+                          sx={{
+                            backgroundColor: '#4170ff',
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '6px',
+                            flexShrink: 0,
+                            '&:hover': { backgroundColor: '#365fd9' },
+                            '&:disabled': {
+                              backgroundColor: 'rgba(65, 112, 255, 0.5)'
+                            }
+                          }}
+                        >
+                          <svg
+                            width='14'
+                            height='14'
+                            viewBox='0 0 14 14'
+                            fill='none'
+                            xmlns='http://www.w3.org/2000/svg'
+                          >
+                            <path
+                              d='M7 0.75V13.25M13.25 7H0.75'
+                              stroke='white'
+                              strokeWidth='1.5'
+                              strokeLinecap='round'
+                              strokeLinejoin='round'
+                            />
+                          </svg>
+                        </IconButton>
+                      )}
+                    </Box>
+                  </Box>
+                </Box>
+              </AccordionDetails>
+            </Accordion>
+          )}
+
+          {/* --- POINTS SECTION (НОВЫЙ, НО С ТЕМИ ЖЕ СТИЛЯМИ) --- */}
+          {chartDataTrait && (
+            <Accordion
+              disableGutters
+              elevation={0}
+              sx={{ '&:before': { display: 'none' } }}
+            >
+              <AccordionSummary expandIcon={AccordionIcon}>
+                <Typography>Points</Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                    maxHeight: '400px',
+                    overflowY: 'auto'
+                  }}
+                >
+                  {chartData
+                    .flatMap((layer, lIdx) =>
+                      layer.points.map((point, pIdx) => ({
+                        ...point,
+                        layerId: layer.id,
+                        lIdx,
+                        pIdx
+                      }))
+                    )
+                    .map((point, i) => (
+                      <div
+                        key={`${point.layerId}-${point.pIdx}`}
+                        style={{
+                          backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                          borderRadius: '6px',
+                          padding: '10px'
+                        }}
+                      >
+                        {/* Row 1: Choice Layer & Color */}
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '8px',
+                            marginBottom: '8px',
+                            alignItems: 'center'
+                          }}
+                        >
+                          <Select
+                            value={point.layerId}
+                            onChange={(e) => {
+                              const targetId = e.target.value;
+                              if (targetId === point.layerId) return;
+                              const newData = [...chartData];
+                              const [moved] = newData[point.lIdx].points.splice(
+                                point.pIdx,
+                                1
+                              );
+                              const target = newData.find(
+                                (l) => l.id === targetId
+                              );
+                              if (target) {
+                                target.points.push(moved);
+                                setChartData(newData);
+                                handleTraitChange(
+                                  chartDataTrait,
+                                  JSON.stringify(newData)
+                                );
+                              }
+                            }}
+                            fullWidth
+                            size='small'
+                            sx={{
+                              height: '34px',
+                              color: '#fff',
+                              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                              borderRadius: '6px',
+                              '.MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              },
+                              '.MuiSelect-select': { padding: '8px 14px' }
+                            }}
+                          >
+                            {chartData.map((l) => (
+                              <MenuItem
+                                key={l.id}
+                                value={l.id}
+                              >
+                                {l.name}
+                              </MenuItem>
+                            ))}
+                          </Select>
+
+                          <ColorElement
+                            value={point.color || chartData[point.lIdx].color}
+                            onChange={(c) => {
+                              const newData = [...chartData];
+                              newData[point.lIdx].points[point.pIdx].color = c;
+                              setChartData(newData);
+                              handleTraitChange(
+                                chartDataTrait,
+                                JSON.stringify(newData)
+                              );
+                            }}
+                            mini
+                          />
+                        </div>
+
+                        {/* Row 2: X (Label) & Y (Value) */}
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <TextField
+                            label='X'
+                            value={point.label}
+                            onChange={(e) => {
+                              const newData = [...chartData];
+                              newData[point.lIdx].points[point.pIdx].label =
+                                e.target.value;
+                              setChartData(newData);
+                              handleTraitChange(
+                                chartDataTrait,
+                                JSON.stringify(newData)
+                              );
+                            }}
+                            fullWidth
+                            size='small'
+                            InputLabelProps={{
+                              shrink: true,
+                              style: { color: '#aaa' }
+                            }}
+                            sx={{
+                              '& .MuiInputBase-root': {
+                                height: '34px',
+                                color: '#fff',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                borderRadius: '6px',
+                                border: 'none'
+                              },
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              }
+                            }}
+                          />
+                          <TextField
+                            label='Y'
+                            type='number'
+                            value={point.value}
+                            onChange={(e) => {
+                              const newData = [...chartData];
+                              newData[point.lIdx].points[point.pIdx].value =
+                                Number(e.target.value);
+                              setChartData(newData);
+                              handleTraitChange(
+                                chartDataTrait,
+                                JSON.stringify(newData)
+                              );
+                            }}
+                            fullWidth
+                            size='small'
+                            InputLabelProps={{
+                              shrink: true,
+                              style: { color: '#aaa' }
+                            }}
+                            sx={{
+                              '& .MuiInputBase-root': {
+                                height: '34px',
+                                color: '#fff',
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                borderRadius: '6px',
+                                border: 'none'
+                              },
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none'
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  {/* ADD POINT BUTTON */}
+                  <Button
+                    variant='contained'
+                    startIcon={<AddIcon />}
+                    onClick={() => {
+                      if (chartData.length === 0) return;
+                      const newData = [...chartData];
+                      newData[0].points.push({
+                        label: 'New',
+                        value: 10,
+                        color: newData[0].color
+                      });
+                      setChartData(newData);
+                      handleTraitChange(
+                        chartDataTrait,
+                        JSON.stringify(newData)
+                      );
+                    }}
+                    fullWidth
+                    sx={{
+                      backgroundColor: '#3D3AB8',
+                      color: 'white',
+                      textTransform: 'none',
+                      mt: 1,
+                      '&:hover': { backgroundColor: '#2E2B99' }
+                    }}
+                  >
+                    Add Point
+                  </Button>
+                </div>
+              </AccordionDetails>
+            </Accordion>
+          )}
           {rowTraits.length > 0 && (
             <Accordion
               disableGutters

@@ -7400,6 +7400,13 @@ initializeViewDocument(model);
         label: 'Remove Point',
         type: 'button',
         command: 'chart:remove-point'
+      },
+      {
+        id: 'points-manager',
+        name: 'points-manager',
+        label: 'Points',
+        type: 'custom-points', // Это укажет React-компоненту, что тут нужно рисовать UI для точек
+        changeProp: false // Он не хранит данные сам, он управляет chart-data
       }
     ],
     styles: `
