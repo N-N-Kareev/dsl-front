@@ -195,7 +195,7 @@ export default function EditWidget() {
     store.dispatch(
       getWidgetTemplateConfigurationsAction(widgetTemplateId, 'UI')
     );
-  }, [widgetTemplateId]);
+  }, [widgetTemplateId, widgetTemplateDraft]);
 
   const widgetTemplateConfigurations = useSelector(
     (state: State) => state.widgetTemplateConfigurations

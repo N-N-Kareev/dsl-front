@@ -33,6 +33,8 @@ const EditStrategySettings = ({
   const scriptBlockDraft = useSelector(
     (state: State) => state.scriptBlockDraft,
   );
+
+  console.log("scriptBlockDraft in EditStrategySettings:", scriptBlockDraft);
   const instanceBlockDraft = useSelector(
     (state: State) => state.scriptInstanceBlockDraft,
   );
