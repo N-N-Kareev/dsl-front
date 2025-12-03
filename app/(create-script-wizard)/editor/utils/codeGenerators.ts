@@ -862,7 +862,7 @@ if (document.readyState === 'loading') {
         borderWidth: chartType === 'line' ? 3 : 2,
         fill: chartType === 'line' || chartType === 'bar-bg',
         tension: chartType === 'line' ? 0.4 : 0,
-        pointBackgroundColor: layer.color,
+        pointBackgroundColor:  layer.points.map(p => p.color || layer.color),
         pointBorderColor: '#ffffff',
         pointBorderWidth: 2
       }));

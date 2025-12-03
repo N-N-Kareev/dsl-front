@@ -25,13 +25,10 @@ import {
   MenuItem,
   Typography,
   Switch,
-  FormControl,
-  Button
+  FormControl
 } from '@mui/material';
 import { ChartLayer, CustomTraitManagerProps, RoadMapMilestone } from './types';
 import { AccordionIcon } from './icons/AccordionIcon';
-
-// type RoadMapData = RoadMapMilestone[];
 
 export default function CustomTraitManager({
   traits
@@ -46,30 +43,16 @@ export default function CustomTraitManager({
   const [cardsData, setCardsData] = useState<
     { title: string; description: string; image: string }[]
   >([]);
+  const [newPointLabel, setNewPointLabel] = useState('');
+  const [newPointValue, setNewPointValue] = useState('');
+  const [newPointColor, setNewPointColor] = useState('#ffffff');
   const [roadMapData, setRoadMapData] = useState<RoadMapMilestone[]>([]);
   const [editor, setEditor] = useState<Editor>();
-
-  const mainTraits = traits.filter((t) =>
-    ['chart-type', 'title', 'sub-title'].includes(t.getName())
-  );
 
   const chartDataTrait = traits.find((t) => t.getName() === 'chart-data');
   const addLayerTrait = traits.find((t) => t.getName() === 'add-layer');
   const removeLayerTrait = traits.find((t) => t.getName() === 'remove-layer');
-  // const addPointTrait = traits.find(t => t.getName() === 'add-point');
-  // const removePointTrait = traits.find(t => t.getName() === 'remove-point');
 
-  // Остальные трейты (не входящие в наши секции)
-  const otherTraits = traits.filter(
-    (t) =>
-      ![
-        'chart-type',
-        'title',
-        'sub-title',
-        'chart-data',
-        'points-manager'
-      ].includes(t.getName())
-  );
   const parseUnitValue = (value: string) => {
     if (!value || typeof value !== 'string')
       return { numericValue: '', unitValue: 'px' };
@@ -410,6 +393,39 @@ export default function CustomTraitManager({
       handleCardFieldChange(trait, cardIndex, 'image', fileUrl);
     }
   };
+  // Функция генерации дефолтных данных (12 месяцев, конкретные значения)
+  const getDefaultChartData = () => {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
+    ];
+    const values = [5, 7, 9, 12, 20, 26, 25.5, 23, 15, 8, 5, 3];
+    const lineColor = '#4170FF';
+    // const fillColor = '#4170FF1A'; // Если ваша логика рендера использует это поле
+
+    return [
+      {
+        id: crypto.randomUUID(),
+        name: 'Layer 1',
+        color: lineColor, // Цвет линии (Strip)
+        points: months.map((month, index) => ({
+          label: month,
+          value: values[index],
+          color: lineColor // Цвет точки такой же как у линии
+        }))
+      }
+    ];
+  };
 
   useEffect(() => {
     traits.forEach((trait) => {
@@ -437,36 +453,11 @@ export default function CustomTraitManager({
       ) {
         try {
           const parsedData = JSON.parse(trait.getValue() || '[]');
-          setChartData(
-            parsedData.length
-              ? parsedData
-              : [
-                  {
-                    id: crypto.randomUUID(),
-                    name: 'Layer 1',
-                    color: '#4170FF1A',
-                    points: [
-                      { label: 'Jan', value: 40, color: '#4170FF1A' },
-                      { label: 'Feb', value: 30, color: '#4170FF1A' },
-                      { label: 'Mar', value: 50, color: '#4170FF1A' }
-                    ]
-                  }
-                ]
-          );
+          // Если данные есть - используем их, иначе генерируем дефолтные 12 точек
+          setChartData(parsedData.length ? parsedData : getDefaultChartData());
         } catch (e) {
           console.error('Invalid JSON in chart-data trait:', e);
-          setChartData([
-            {
-              id: crypto.randomUUID(),
-              name: 'Layer 1',
-              color: '#4170FF1A',
-              points: [
-                { label: 'Jan', value: 40, color: '#4170FF1A' },
-                { label: 'Feb', value: 30, color: '#4170FF1A' },
-                { label: 'Mar', value: 50, color: '#4170FF1A' }
-              ]
-            }
-          ]);
+          setChartData(getDefaultChartData());
         }
       } else if (trait.getType() === 'json' && trait.getName() === 'cards') {
         try {
@@ -535,36 +526,10 @@ export default function CustomTraitManager({
         try {
           const newValue = changedTrait.getValue();
           const parsedData = JSON.parse(newValue || '[]');
-          setChartData(
-            parsedData.length
-              ? parsedData
-              : [
-                  {
-                    id: crypto.randomUUID(),
-                    name: 'Layer 1',
-                    color: '#4170FF1A',
-                    points: [
-                      { label: 'Jan', value: 40, color: '#4170FF1A' },
-                      { label: 'Feb', value: 30, color: '#4170FF1A' },
-                      { label: 'Mar', value: 50, color: '#4170FF1A' }
-                    ]
-                  }
-                ]
-          );
+          setChartData(parsedData.length ? parsedData : getDefaultChartData());
         } catch (e) {
           console.error('Invalid JSON in chart-data trait:', e);
-          setChartData([
-            {
-              id: crypto.randomUUID(),
-              name: 'Layer 1',
-              color: '#4170FF1A',
-              points: [
-                { label: 'Jan', value: 40, color: '#4170FF1A' },
-                { label: 'Feb', value: 30, color: '#4170FF1A' },
-                { label: 'Mar', value: 50, color: '#4170FF1A' }
-              ]
-            }
-          ]);
+          setChartData(getDefaultChartData());
         }
       } else if (changedTrait.getName() === 'cards') {
         try {
@@ -2943,8 +2908,6 @@ export default function CustomTraitManager({
               </AccordionDetails>
             </Accordion>
           )}
-          {/* === 2. LAYERS SECTION (ВАШ КОД) === */}
-          {/* --- LAYERS SECTION (С ВАШИМИ СТИЛЯМИ) --- */}
           {chartDataTrait && (
             <Accordion
               disableGutters
@@ -3007,27 +2970,30 @@ export default function CustomTraitManager({
                   sx={{
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '16px'
+                    gap: '16px',
+                    flex: 1,
+                    minWidth: 0
                   }}
                 >
-                  {/* New Layer Creation Field */}
                   <Box
                     sx={{
                       position: 'relative',
                       display: 'flex',
                       flexDirection: 'row',
                       alignItems: 'center',
+                      width: '100%',
                       gap: '8px',
                       borderRadius: '6px',
-                      transition: 'all 0.3s ease',
-                      width: 'auto'
+                      transition: 'all 0.3s ease'
                     }}
                   >
                     <div
                       style={{
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '4px'
+                        gap: '4px',
+                        flex: 1,
+                        minWidth: 0
                       }}
                     >
                       <TextField
@@ -3035,7 +3001,7 @@ export default function CustomTraitManager({
                         placeholder='New Layer'
                         onChange={(e) => setNewLayerName(e.target.value)}
                         sx={{
-                          width: 'auto',
+                          width: '100%',
                           '& .MuiInputBase-root': {
                             height: '34px',
                             color: '#fff',
@@ -3115,7 +3081,6 @@ export default function CustomTraitManager({
                       </IconButton>
                     )}
                   </Box>
-                  {/* Existing Layers */}
                   {chartData.map((layer, layerIndex) => (
                     <Box
                       key={`layer-${layer.id}`}
@@ -3127,14 +3092,18 @@ export default function CustomTraitManager({
                         gap: '8px',
                         borderRadius: '6px',
                         transition: 'all 0.3s ease',
-                        width: 'auto'
+                        width: 'auto',
+                        flex: 1,
+                        minWidth: 0
                       }}
                     >
                       <div
                         style={{
                           display: 'flex',
                           flexDirection: 'column',
-                          gap: '4px'
+                          gap: '4px',
+                          flex: 1,
+                          minWidth: 0
                         }}
                       >
                         <TextField
@@ -3142,7 +3111,7 @@ export default function CustomTraitManager({
                           placeholder={`Layer ${layerIndex + 1}`}
                           onChange={(e) =>
                             handleLayerNameChange(
-                              trait,
+                              chartDataTrait,
                               layerIndex,
                               e.target.value
                             )
@@ -3184,7 +3153,11 @@ export default function CustomTraitManager({
                         <ColorElement
                           value={layer.color || '#ffffff'}
                           onChange={(color) =>
-                            handleLayerColorChange(trait, layerIndex, color)
+                            handleLayerColorChange(
+                              chartDataTrait,
+                              layerIndex,
+                              color
+                            )
                           }
                           mini
                         />
@@ -3491,7 +3464,7 @@ export default function CustomTraitManager({
                             placeholder='Label'
                             onChange={(e) =>
                               handleChartPointChange(
-                                trait,
+                                chartDataTrait,
                                 selectedLayerIndex,
                                 index,
                                 'label',
@@ -3522,7 +3495,7 @@ export default function CustomTraitManager({
                             placeholder='Value'
                             onChange={(e) =>
                               handleChartPointChange(
-                                trait,
+                                chartDataTrait,
                                 selectedLayerIndex,
                                 index,
                                 'value',
@@ -3590,14 +3563,12 @@ export default function CustomTraitManager({
                       )
                     )}
 
-                    {/* Новый поинт */}
                     <Box
                       sx={{
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px',
                         paddingTop: '8px',
-                        // borderTop: '1px solid rgba(255, 255, 255, 0.1)',
                         width: '100%'
                       }}
                     >
@@ -3644,12 +3615,33 @@ export default function CustomTraitManager({
                       />
                       {addPointTrait && (
                         <IconButton
-                          onClick={() =>
-                            handleButtonClick(addPointTrait, {
-                              layerIndex: selectedLayerIndex
-                            })
+                          onClick={() => {
+                            if (chartData.length === 0) return;
+                            const newData = [...chartData];
+                            const targetLayer = newData[selectedLayerIndex];
+                            if (targetLayer) {
+                              targetLayer.points.push({
+                                // Теперь мы уверены, что данные есть, fallbacks ('New', 0) можно убрать
+                                label: newPointLabel,
+                                value: parseFloat(newPointValue),
+                                color: newPointColor || targetLayer.color
+                              });
+                              setChartData(newData);
+                              handleTraitChange(
+                                chartDataTrait,
+                                JSON.stringify(newData)
+                              );
+                              // Очищаем поля
+                              setNewPointLabel('');
+                              setNewPointValue('');
+                            }
+                          }}
+                          // ВАЖНО: Обновленное условие disabled
+                          disabled={
+                            !isEditorReady ||
+                            !newPointLabel?.trim() || // Блокируем, если нет Label
+                            newPointValue === '' // Блокируем, если нет Value (проверка именно на пустую строку, т.к. 0 допустим)
                           }
-                          disabled={!isEditorReady}
                           sx={{
                             backgroundColor: '#4170ff',
                             width: '36px',
@@ -3690,212 +3682,327 @@ export default function CustomTraitManager({
           {chartDataTrait && (
             <Accordion
               disableGutters
-              elevation={0}
-              sx={{ '&:before': { display: 'none' } }}
+              defaultExpanded
+              sx={{
+                color: 'rgba(65, 112, 255, 1)',
+                backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                '&.MuiAccordion-root': {
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  color: 'rgba(65, 112, 255, 1)',
+                  '&:before': { display: 'none' },
+                  '&.Mui-expanded': { backgroundColor: 'rgba(16, 22, 28, 0.5)' }
+                }
+              }}
             >
-              <AccordionSummary expandIcon={AccordionIcon}>
-                <Typography>Points</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <div
+              <AccordionSummary
+                expandIcon={AccordionIcon}
+                sx={{
+                  color: 'rgba(65, 112, 255, 1)',
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  '&.MuiAccordionSummary-root': {
+                    color: 'rgba(65, 112, 255, 1)',
+                    backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                    '&.Mui-expanded': {
+                      backgroundColor: 'rgba(16, 22, 28, 0.5)'
+                    }
+                  },
+                  '& .MuiAccordionSummary-expandIconWrapper': {
+                    transition: 'transform 0.3s ease',
+                    '&.Mui-expanded': { transform: 'rotate(180deg)' }
+                  }
+                }}
+              >
+                <span
                   style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '10px',
-                    maxHeight: '400px',
-                    overflowY: 'auto'
+                    color: 'rgba(65, 112, 255, 1)',
+                    fontSize: '16px',
+                    fontWeight: 500
                   }}
                 >
-                  {chartData
-                    .flatMap((layer, lIdx) =>
-                      layer.points.map((point, pIdx) => ({
-                        ...point,
-                        layerId: layer.id,
-                        lIdx,
-                        pIdx
-                      }))
-                    )
-                    .map((point, i) => (
-                      <div
-                        key={`${point.layerId}-${point.pIdx}`}
-                        style={{
-                          backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                          borderRadius: '6px',
-                          padding: '10px'
-                        }}
-                      >
-                        {/* Row 1: Choice Layer & Color */}
-                        <div
-                          style={{
-                            display: 'flex',
-                            gap: '8px',
-                            marginBottom: '8px',
-                            alignItems: 'center'
-                          }}
-                        >
-                          <Select
-                            value={point.layerId}
-                            onChange={(e) => {
-                              const targetId = e.target.value;
-                              if (targetId === point.layerId) return;
-                              const newData = [...chartData];
-                              const [moved] = newData[point.lIdx].points.splice(
-                                point.pIdx,
-                                1
-                              );
-                              const target = newData.find(
-                                (l) => l.id === targetId
-                              );
-                              if (target) {
-                                target.points.push(moved);
-                                setChartData(newData);
-                                handleTraitChange(
-                                  chartDataTrait,
-                                  JSON.stringify(newData)
-                                );
-                              }
-                            }}
-                            fullWidth
-                            size='small'
-                            sx={{
-                              height: '34px',
-                              color: '#fff',
-                              backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                              borderRadius: '6px',
-                              '.MuiOutlinedInput-notchedOutline': {
-                                border: 'none'
-                              },
-                              '.MuiSelect-select': { padding: '8px 14px' }
-                            }}
-                          >
-                            {chartData.map((l) => (
-                              <MenuItem
-                                key={l.id}
-                                value={l.id}
-                              >
-                                {l.name}
-                              </MenuItem>
-                            ))}
-                          </Select>
-
-                          <ColorElement
-                            value={point.color || chartData[point.lIdx].color}
-                            onChange={(c) => {
-                              const newData = [...chartData];
-                              newData[point.lIdx].points[point.pIdx].color = c;
-                              setChartData(newData);
-                              handleTraitChange(
-                                chartDataTrait,
-                                JSON.stringify(newData)
-                              );
-                            }}
-                            mini
-                          />
-                        </div>
-
-                        {/* Row 2: X (Label) & Y (Value) */}
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <TextField
-                            label='X'
-                            value={point.label}
-                            onChange={(e) => {
-                              const newData = [...chartData];
-                              newData[point.lIdx].points[point.pIdx].label =
-                                e.target.value;
-                              setChartData(newData);
-                              handleTraitChange(
-                                chartDataTrait,
-                                JSON.stringify(newData)
-                              );
-                            }}
-                            fullWidth
-                            size='small'
-                            InputLabelProps={{
-                              shrink: true,
-                              style: { color: '#aaa' }
-                            }}
-                            sx={{
-                              '& .MuiInputBase-root': {
-                                height: '34px',
-                                color: '#fff',
-                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '6px',
-                                border: 'none'
-                              },
-                              '& .MuiOutlinedInput-notchedOutline': {
-                                border: 'none'
-                              }
-                            }}
-                          />
-                          <TextField
-                            label='Y'
-                            type='number'
-                            value={point.value}
-                            onChange={(e) => {
-                              const newData = [...chartData];
-                              newData[point.lIdx].points[point.pIdx].value =
-                                Number(e.target.value);
-                              setChartData(newData);
-                              handleTraitChange(
-                                chartDataTrait,
-                                JSON.stringify(newData)
-                              );
-                            }}
-                            fullWidth
-                            size='small'
-                            InputLabelProps={{
-                              shrink: true,
-                              style: { color: '#aaa' }
-                            }}
-                            sx={{
-                              '& .MuiInputBase-root': {
-                                height: '34px',
-                                color: '#fff',
-                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                borderRadius: '6px',
-                                border: 'none'
-                              },
-                              '& .MuiOutlinedInput-notchedOutline': {
-                                border: 'none'
-                              }
-                            }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  {/* ADD POINT BUTTON */}
-                  <Button
-                    variant='contained'
-                    startIcon={<AddIcon />}
-                    onClick={() => {
-                      if (chartData.length === 0) return;
-                      const newData = [...chartData];
-                      newData[0].points.push({
-                        label: 'New',
-                        value: 10,
-                        color: newData[0].color
-                      });
-                      setChartData(newData);
-                      handleTraitChange(
-                        chartDataTrait,
-                        JSON.stringify(newData)
-                      );
-                    }}
-                    fullWidth
+                  Points
+                </span>
+              </AccordionSummary>
+              <AccordionDetails
+                sx={{
+                  color: 'rgba(65, 112, 255, 1)',
+                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
+                  padding: '16px', // Общий паддинг
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px'
+                }}
+              >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    position: 'relative',
+                    backgroundColor: '#2E3033',
+                    borderRadius: '6px',
+                    padding: '12px',
+                    maxWidth: '322px',
+                    maxHeight: '214px',
+                    boxSizing: 'border-box'
+                  }}
+                >
+                  <Box
                     sx={{
-                      backgroundColor: '#3D3AB8',
-                      color: 'white',
-                      textTransform: 'none',
-                      mt: 1,
-                      '&:hover': { backgroundColor: '#2E2B99' }
+                      display: 'flex',
+                      justifyContent: 'flex-end',
+                      width: '100%',
+                      mb: '12px'
                     }}
                   >
-                    Add Point
-                  </Button>
-                </div>
+                    {addPointTrait && (
+                      <IconButton
+                        onClick={() => {
+                          if (chartData.length === 0) return;
+                          const newData = [...chartData];
+                          const targetLayer = newData[selectedLayerIndex];
+                          if (targetLayer) {
+                            targetLayer.points.push({
+                              label: newPointLabel,
+                              value: parseFloat(newPointValue),
+                              color: newPointColor || targetLayer.color
+                            });
+                            setChartData(newData);
+                            handleTraitChange(
+                              chartDataTrait,
+                              JSON.stringify(newData)
+                            );
+                            // Очищаем поля
+                            setNewPointLabel('');
+                            setNewPointValue('');
+                          }
+                        }}
+                        // ВАЖНО: Обновленное условие disabled
+                        disabled={
+                          !isEditorReady ||
+                          !newPointLabel?.trim() || // Блокируем, если нет Label
+                          newPointValue === '' // Блокируем, если нет Value (проверка именно на пустую строку, т.к. 0 допустим)
+                        }
+                        sx={{
+                          backgroundColor: '#4170ff',
+                          width: '36px',
+                          height: '36px',
+                          borderRadius: '6px',
+                          flexShrink: 0,
+                          '&:hover': { backgroundColor: '#365fd9' },
+                          '&:disabled': {
+                            backgroundColor: 'rgba(65, 112, 255, 0.5)'
+                          }
+                        }}
+                      >
+                        <svg
+                          width='14'
+                          height='14'
+                          viewBox='0 0 14 14'
+                          fill='none'
+                          xmlns='http://www.w3.org/2000/svg'
+                        >
+                          <path
+                            d='M7 0.75V13.25M13.25 7H0.75'
+                            stroke='white'
+                            strokeWidth='1.5'
+                            strokeLinecap='round'
+                            strokeLinejoin='round'
+                          />
+                        </svg>
+                      </IconButton>
+                    )}
+                  </Box>
+                  {/* Контейнер для полей X и Y (Заголовок + Инпут вместе) */}
+                  <Box sx={{ display: 'flex', gap: '8px', width: '100%' }}>
+                    {/* Блок X */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '11px',
+                        flex: 1
+                      }}
+                    >
+                      <span
+                        className={cx('text-xs', MAIN_TXT_COLOR)}
+                        style={{
+                          fontSize: '14px',
+                          fontFamily: 'Montserrat'
+                        }}
+                      >
+                        X
+                      </span>
+                      <TextField
+                        value={newPointLabel || ''}
+                        onChange={(e) => setNewPointLabel(e.target.value)}
+                        placeholder='X'
+                        sx={{
+                          width: '100%',
+                          '& .MuiInputBase-root': {
+                            height: '34px',
+                            color: '#fff',
+                            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                            borderRadius: '6px',
+                            border: 'none'
+                          },
+                          '& .MuiInputBase-input': {
+                            height: '34px',
+                            padding: '0 14px'
+                          },
+                          '& .MuiOutlinedInput-notchedOutline': {
+                            border: 'none'
+                          }
+                        }}
+                      />
+                    </Box>
+
+                    {/* Блок Y */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '7px',
+                        flex: 1
+                      }}
+                    >
+                      <span
+                        className={cx('text-xs', MAIN_TXT_COLOR)}
+                        style={{
+                          fontSize: '14px',
+                          fontFamily: 'Montserrat',
+                          marginLeft: '3px'
+                        }}
+                      >
+                        Y
+                      </span>
+                      <TextField
+                        type='number'
+                        value={newPointValue || ''}
+                        onChange={(e) => setNewPointValue(e.target.value)}
+                        placeholder='Y'
+                        sx={{
+                          width: '100%',
+                          '& .MuiInputBase-root': {
+                            height: '34px',
+                            color: '#fff',
+                            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                            borderRadius: '6px',
+                            border: 'none'
+                          },
+                          '& .MuiInputBase-input': {
+                            height: '34px',
+                            padding: '0 14px'
+                          },
+                          '& .MuiOutlinedInput-notchedOutline': {
+                            border: 'none'
+                          }
+                        }}
+                      />
+                    </Box>
+                  </Box>
+
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'flex-end',
+                      gap: '30px',
+                      width: '100%',
+                      mt: '11px'
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '14px',
+                        flexShrink: 0
+                      }}
+                    >
+                      <span
+                        className={cx('text-xs', MAIN_TXT_COLOR)}
+                        style={{
+                          fontSize: '14px',
+                          fontFamily: 'Montserrat'
+                        }}
+                      >
+                        Color
+                      </span>
+                      <ColorElement
+                        value={newPointColor || '#ffffff'}
+                        onChange={(c) => setNewPointColor(c)}
+                        mini
+                      />
+                    </Box>
+
+                    {/* Блок Выбора Слоя */}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '11px',
+                        flex: 1
+                      }}
+                    >
+                      <span
+                        className={cx('text-xs', MAIN_TXT_COLOR)}
+                        style={{
+                          fontSize: '14px',
+                          fontFamily: 'Montserrat'
+                        }}
+                      >
+                        Choice Layer
+                      </span>
+                      <Select
+                        value={selectedLayerIndex}
+                        onChange={(e) =>
+                          setSelectedLayerIndex(Number(e.target.value))
+                        }
+                        displayEmpty
+                        sx={{
+                          width: '100%',
+                          height: '34px',
+                          color: '#fff',
+                          backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                          borderRadius: '6px',
+                          '& .MuiSelect-icon': { color: '#fff' },
+                          '& .MuiOutlinedInput-notchedOutline': {
+                            border: 'none'
+                          },
+                          '&:hover .MuiOutlinedInput-notchedOutline': {
+                            border: 'none'
+                          },
+                          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                            border: 'none'
+                          }
+                        }}
+                        renderValue={(selected) => {
+                          if (selected === '' && selected !== 0)
+                            return (
+                              <span style={{ color: '#aaa' }}>
+                                Choice Layer
+                              </span>
+                            );
+                          return (
+                            chartData[selected]?.name || `Layer ${selected + 1}`
+                          );
+                        }}
+                      >
+                        {chartData.map((l, idx) => (
+                          <MenuItem
+                            key={l.id}
+                            value={idx}
+                            sx={{ fontFamily: 'Montserrat', fontSize: '14px' }}
+                          >
+                            {l.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </Box>
+                  </Box>
+                </Box>
               </AccordionDetails>
             </Accordion>
           )}
+
           {rowTraits.length > 0 && (
             <Accordion
               disableGutters
@@ -4045,211 +4152,6 @@ export default function CustomTraitManager({
                     >
                       <AddIcon />
                     </IconButton>
-                  </div>
-                )}
-              </AccordionDetails>
-            </Accordion>
-          )}
-
-          {Object.keys(pointGroups).length > 0 && (
-            <Accordion
-              disableGutters
-              defaultExpanded
-              sx={{
-                color: 'rgba(65, 112, 255, 1)',
-                backgroundColor: 'rgba(16, 22, 28, 0.5)',
-                '&.MuiAccordion-root': {
-                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
-                  '&:before': {
-                    display: 'none'
-                  },
-                  '&.Mui-expanded': {
-                    backgroundColor: 'rgba(16, 22, 28, 0.5)'
-                  }
-                }
-              }}
-            >
-              <AccordionSummary
-                expandIcon={AccordionIcon}
-                sx={{
-                  color: 'rgba(65, 112, 255, 1)',
-                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
-                  '&.MuiAccordionSummary-root': {
-                    color: 'rgba(65, 112, 255, 1)',
-                    backgroundColor: 'rgba(16, 22, 28, 0.5)',
-                    '&.Mui-expanded': {
-                      backgroundColor: 'rgba(16, 22, 28, 0.5)'
-                    }
-                  },
-                  '& .MuiAccordionSummary-expandIconWrapper': {
-                    transition: 'transform 0.3s ease',
-                    '&.Mui-expanded': {
-                      transform: 'rotate(180deg)'
-                    }
-                  }
-                }}
-              >
-                <span
-                  className={cx(MAIN_TXT_COLOR)}
-                  style={{ fontSize: '14px', fontWeight: 500 }}
-                >
-                  Points
-                </span>
-              </AccordionSummary>
-              <AccordionDetails
-                sx={{
-                  color: 'rgba(255, 255, 255, 1)',
-                  backgroundColor: 'rgba(16, 22, 28, 0.5)',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '1rem'
-                }}
-              >
-                {Object.entries(pointGroups).map(([pointNum, traits]) => (
-                  <div
-                    key={`point-${pointNum}`}
-                    className={cx('w-full pb-2 mb-2')}
-                  >
-                    <h4
-                      className={cx(
-                        'text-sm font-semibold mb-2',
-                        MAIN_TXT_COLOR
-                      )}
-                      style={{
-                        fontFamily: 'Montserrat'
-                      }}
-                    >
-                      Point {pointNum}
-                    </h4>
-                    <div className='flex flex-col gap-2'>
-                      {traits.map((trait) => {
-                        const type = trait.getType();
-                        const name = trait.getName();
-                        const label = trait.getLabel();
-                        const value = trait.getValue();
-
-                        switch (type) {
-                          case 'number':
-                            return (
-                              <div
-                                key={name}
-                                className='w-full'
-                              >
-                                <label
-                                  className={cx(
-                                    'block capitalize mb-[11px] text-xs',
-                                    MAIN_TXT_COLOR
-                                  )}
-                                  style={{
-                                    fontSize: '14px',
-                                    fontFamily: 'Montserrat'
-                                  }}
-                                >
-                                  {label}
-                                </label>
-                                <TextField
-                                  size='small'
-                                  placeholder='Enter Value'
-                                  fullWidth
-                                  type='number'
-                                  value={value || 0}
-                                  onChange={(e) =>
-                                    handleTraitChange(trait, e.target.value)
-                                  }
-                                  sx={{
-                                    height: '34px',
-                                    '& .MuiInputBase-root': {
-                                      height: '34px',
-                                      color: '#fff',
-                                      background: 'rgba(255, 255, 255, 0.1)',
-                                      borderRadius: '0.375rem',
-                                      border: 'none'
-                                    },
-                                    '& .MuiInputBase-input': {
-                                      height: '34px',
-                                      padding: '0 14px',
-                                      boxSizing: 'border-box',
-                                      border: 'none'
-                                    },
-                                    '& .MuiOutlinedInput-notchedOutline': {
-                                      border: 'none'
-                                    },
-                                    '&:hover .MuiOutlinedInput-notchedOutline':
-                                      {
-                                        border: 'none'
-                                      },
-                                    '&.Mui-focused .MuiOutlinedInput-notchedOutline':
-                                      {
-                                        border: 'none'
-                                      }
-                                  }}
-                                />
-                              </div>
-                            );
-                          case 'color':
-                            return (
-                              <div
-                                key={name}
-                                className='w-full'
-                              >
-                                <label
-                                  className={cx(
-                                    'block capitalize mb-[11px] text-xs',
-                                    MAIN_TXT_COLOR
-                                  )}
-                                  style={{ fontSize: '14px' }}
-                                >
-                                  {label}
-                                </label>
-                                <ColorElement
-                                  value={value || '#000000'}
-                                  onChange={(color) =>
-                                    handleTraitChange(trait, color)
-                                  }
-                                />
-                              </div>
-                            );
-                          default:
-                            return null;
-                        }
-                      })}
-                    </div>
-                  </div>
-                ))}
-                {(addPointTrait || removePointTrait) && (
-                  <div className='w-full mt-2 flex gap-2'>
-                    {addPointTrait && (
-                      <IconButton
-                        color='primary'
-                        onClick={() => handleButtonClick(addPointTrait)}
-                        title={addPointTrait.getLabel()}
-                        disabled={!isEditorReady}
-                        sx={{
-                          color: '#4170ff',
-                          '&:hover': {
-                            backgroundColor: 'rgba(65, 112, 255, 0.1)'
-                          }
-                        }}
-                      >
-                        <AddIcon />
-                      </IconButton>
-                    )}
-                    {removePointTrait && (
-                      <IconButton
-                        color='error'
-                        onClick={() => handleButtonClick(removePointTrait)}
-                        title={removePointTrait.getLabel()}
-                        disabled={!isEditorReady}
-                        sx={{
-                          color: '#f44336',
-                          '&:hover': {
-                            backgroundColor: 'rgba(244, 67, 54, 0.1)'
-                          }
-                        }}
-                      >
-                        <RemoveIcon />
-                      </IconButton>
-                    )}
                   </div>
                 )}
               </AccordionDetails>
