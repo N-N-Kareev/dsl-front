@@ -1,18 +1,19 @@
 import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { appActions } from "@/src/store/slices/app.slice";
 import {
   dashboardActions,
   DashboardWidget,
 } from "@/src/store/slices/dashboard.slice";
-import React, { useEffect, useState } from "react";
-import { SyncLoader } from "react-spinners";
-import { appActions } from "@/src/store/slices/app.slice";
 import { useSearchParams } from "next/navigation";
+import React, { useState } from "react";
+import { SyncLoader } from "react-spinners";
 
 interface WidgetItemProps {
   widget: DashboardWidget;
+  onWidgetLoad: (widgetId: string) => void;
 }
 
-const WidgetItem: React.FC<WidgetItemProps> = ({ widget }) => {
+const WidgetItem: React.FC<WidgetItemProps> = ({ widget, onWidgetLoad }) => {
   const searchParams = useSearchParams();
   const viewMode = searchParams.get("viewMode") === "true";
   const dispatch = useAppDispatch();
@@ -87,7 +88,10 @@ const WidgetItem: React.FC<WidgetItemProps> = ({ widget }) => {
         )}
         <iframe
           src={htmlUrl}
-          onLoad={() => setIsLoading(false)}
+          onLoad={() => {
+            setIsLoading(false);
+            onWidgetLoad(widget.id);
+          }}
           width="100%"
           style={{
             opacity: isLoading ? 0 : 1,

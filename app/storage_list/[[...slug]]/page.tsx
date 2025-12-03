@@ -96,8 +96,6 @@ export default function StorageList(): JSX.Element {
     }
 
     if (e.data?.back_path) {
-      console.log('back_path');
-
       window.history.back();
       // setTimeout(() => {
       //   window.history.replaceState(e.data.state, '');
@@ -105,12 +103,19 @@ export default function StorageList(): JSX.Element {
     }
 
     if (e.data?.forward_path) {
-      console.log('forward_path');
       window.history.forward();
     }
 
     if (e.data?.go) {
       window.history.go(e.data.go);
+
+      iframeRef.current?.contentWindow?.postMessage(
+        {
+          get_path_result: pathname,
+          state: history.state
+        },
+        { targetOrigin: '*' }
+      );
     }
 
     if (e.data?.push_path) {
@@ -119,6 +124,17 @@ export default function StorageList(): JSX.Element {
         getState(pushPath),
         '',
         `${pushPath}?${searchParamsRef.current}`
+      );
+    }
+    if (e.data?.push_state) {
+      const path =
+        window.location.pathname +
+        window.location.search +
+        window.location.hash;
+      window.history.pushState(
+        getState(path.replace('/storage_list', '')),
+        '',
+        `${path}`
       );
     }
 
@@ -132,7 +148,6 @@ export default function StorageList(): JSX.Element {
     }
 
     if (e.data?.replace_state) {
-      console.log(e.data.state);
       window.history.replaceState(
         clearStateFromNextTrash({
           ...history.state,
@@ -175,6 +190,15 @@ export default function StorageList(): JSX.Element {
   }, [departmentId]);
 
   useListener('message', setVariablesFromMessage);
+  useListener('popstate', () => {
+    iframeRef.current?.contentWindow?.postMessage(
+      {
+        get_path_result: pathname,
+        state: history.state
+      },
+      { targetOrigin: '*' }
+    );
+  });
 
   const notifyPathChanged = () => {
     iframeRef.current?.contentWindow?.postMessage(

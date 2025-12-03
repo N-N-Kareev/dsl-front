@@ -7,6 +7,7 @@ import { IWidgetTemplate } from "@/src/models/IWidgetTemplate";
 import { createWidgetDraftRequest } from "@/src/requests/Mapping/createWidgetDraftRequest";
 import { getMappingsWidget } from "@/src/requests/Mapping/getMappingsWidget";
 import { openSnackBarAction } from "@/src/store/actions/openSnackBar";
+import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
 import { storagesAPI } from "@/src/store/api/storagesAPI";
 import { SnackType } from "@/src/store/counter/snackBarSlice";
 import { appActions } from "@/src/store/slices/app.slice";
@@ -24,7 +25,6 @@ import { useCounter } from "usehooks-ts";
 import ManualBlockCanvas from "../ManualBlockCanvas/ManualBlockCanvas";
 // import WidgetTemplateGrid from "../WidgetTemplateGrid/WidgetTemplateGrid";
 import { WidgetGridLayout } from "../WidgetGridLayout/WidgetGridLayout";
-import { dashboardsAPI } from "@/src/store/api/dashboardsAPI";
 
 function generateUniqueName(
   baseName: string,
@@ -57,6 +57,7 @@ interface ICanvasGridProps {
   setSwitchDashboard: React.Dispatch<React.SetStateAction<any>>;
   setShowPopup: React.Dispatch<React.SetStateAction<any>>;
   setDashboardRect: React.Dispatch<React.SetStateAction<DOMRect | null>>;
+  onAllWidgetsLoaded?: () => void;
 
   onStorage(): void;
 
@@ -93,6 +94,7 @@ const Grid: React.FC<ICanvasGridProps> = ({
   setShowPopup,
   setSwitchDashboard,
   setDashboardRect,
+  onAllWidgetsLoaded,
 }) => {
   const dispatch = useAppDispatch();
   const {
@@ -560,7 +562,10 @@ const Grid: React.FC<ICanvasGridProps> = ({
             backgroundSize: `${cellSize}px ${cellSize}px`,
           }}
         >
-          <WidgetGridLayout widgets={widgets} />
+          <WidgetGridLayout
+            widgets={widgets}
+            onAllWidgetsLoaded={onAllWidgetsLoaded}
+          />
           {contextMenuCoords && (
             <Menu
               onClose={() => {

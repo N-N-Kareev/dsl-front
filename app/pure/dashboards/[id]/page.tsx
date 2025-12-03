@@ -73,6 +73,16 @@ export default function PureDashboardPage() {
 
   const voidCallback = useCallback(() => {}, []);
 
+  const onAllWidgetsLoaded = useCallback(() => {
+    const isIframe = window.parent !== window;
+    if (isIframe) {
+      window.top?.postMessage(
+        { dashboardWidgetsDownloaded: true },
+        { targetOrigin: '*' }
+      );
+    }
+  }, []);
+
   return (
     <PageTransitionEffect dashboard={undefined}>
       {!isLoading ? (
@@ -92,6 +102,7 @@ export default function PureDashboardPage() {
               seeSwitchDashboard={undefined}
               height={height}
               setDashboardRect={voidCallback}
+              onAllWidgetsLoaded={onAllWidgetsLoaded}
             />
           </div>
         </div>
