@@ -7426,6 +7426,14 @@ initializeViewDocument(model);
         label: 'Points',
         type: 'custom-points',
         changeProp: false
+      },
+      {
+        id: 'info-text',
+        name: 'info-text',
+        label: 'Info Text',
+        type: 'text',
+        changeProp: true,
+        value: 'Info' // Дефолтное значение
       }
     ],
 
@@ -7456,12 +7464,314 @@ initializeViewDocument(model);
   .gjs-resizer { background-color: #FF2D55 !important; border: 2px solid #FFD700 !important; z-index: 1000 !important; width: 16px !important; height: 16px !important; cursor: move !important; opacity: 1 !important; display: block !important; }
   @media (max-width: 600px) { .chart-container { padding: 12px; } .chart-canvas { height: 250px !important; } }
 `,
+    //  script: `
+    // const loadScripts = [{ src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js', global: 'Chart', fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js' }];
+    // let scriptsLoaded = false;
+    // let chartInstance = null;
+
+    // function getDefaultChartData() {
+    //   return [{
+    //     id: 'layer-default',
+    //     name: 'Layer 1',
+    //     color: '#4170FF',
+    //     points: [
+    //       { label: 'Jan', value: 5, color: '#4170FF' },
+    //       { label: 'Feb', value: 7, color: '#4170FF' },
+    //       { label: 'Mar', value: 9, color: '#4170FF' },
+    //       { label: 'Apr', value: 12, color: '#4170FF' },
+    //       { label: 'May', value: 20, color: '#4170FF' },
+    //       { label: 'Jun', value: 26, color: '#4170FF' },
+    //       { label: 'Jul', value: 25.5, color: '#4170FF' },
+    //       { label: 'Aug', value: 23, color: '#4170FF' },
+    //       { label: 'Sep', value: 15, color: '#4170FF' },
+    //       { label: 'Oct', value: 8, color: '#4170FF' },
+    //       { label: 'Nov', value: 5, color: '#4170FF' },
+    //       { label: 'Dec', value: 3, color: '#4170FF' }
+    //     ]
+    //   }];
+    // }
+
+    // function loadScript(s){return new Promise((res,rej)=>{if(window[s.global]){res();return}const e=document.createElement('script');e.src=s.src;e.async=true;e.onload=()=>res();e.onerror=()=>{if(s.fallback){e.src=s.fallback;e.onload=()=>res();e.onerror=()=>rej(new Error('Failed'));document.head.appendChild(e)}else{rej(new Error('Failed'))}};document.head.appendChild(e)})}
+    // function loadLibraries(){if(scriptsLoaded)return Promise.resolve();return Promise.all(loadScripts.map(loadScript)).then(()=>{scriptsLoaded=true})}
+
+    // function initChartEditor(model) {
+    //   const container = model.getEl();
+    //   if (!container) return;
+    //   const canvas = container.querySelector('canvas');
+    //   if (!canvas) return;
+
+    //   const traits = model.getTraits();
+    //   const chartType = traits.find(t => t.getName() === 'chart-type')?.getValue() || 'line';
+    //   const title = traits.find(t => t.getName() === 'title')?.getValue() || 'My Chart';
+    //   const subTitle = traits.find(t => t.getName() === 'sub-title')?.getValue() || 'Values';
+
+    //   let chartData = [];
+    //   try {
+    //     const traitVal = traits.find(t => t.getName() === 'chart-data')?.getValue();
+    //     chartData = JSON.parse(traitVal || '[]');
+    //     if (!chartData.length) chartData = getDefaultChartData();
+    //   } catch (e) {
+    //     chartData = getDefaultChartData();
+    //   }
+
+    //   container.setAttribute('data-chart-type', chartType);
+    //   container.setAttribute('data-title', title);
+    //   container.setAttribute('data-sub-title', subTitle);
+    //   container.setAttribute('data-chart-data', JSON.stringify(chartData));
+
+    //   loadLibraries().then(() => {
+    //     renderChart(canvas, chartData, chartType, title, subTitle, container);
+    //   }).catch(err => console.error(err));
+    // }
+
+    // function renderChart(canvas, chartData, chartType, title, subTitle, container) {
+    //   const ctx = canvas.getContext('2d');
+    //   if (!ctx) return;
+    //   if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+
+    //   const validLayers = chartData.filter(l => l.points && l.points.length > 0);
+    //   if (validLayers.length === 0) return;
+
+    //   const style = getComputedStyle(container);
+    //   const headerColor = style.getPropertyValue('--chart-header-color').trim() || '#ffffff';
+    //   const headerSize = parseInt(style.getPropertyValue('--chart-header-size').trim() || '16', 10);
+    //   const subHeaderColor = style.getPropertyValue('--chart-subheader-color').trim() || '#a0aec0';
+    //   const subHeaderSize = parseInt(style.getPropertyValue('--chart-subheader-size').trim() || '14', 10);
+    //   const gridColor = style.getPropertyValue('--chart-grid-color').trim() || '#ffffff';
+    //   const gridSize = parseInt(style.getPropertyValue('--chart-grid-size').trim() || '12', 10);
+
+    //   const labels = validLayers[0].points.map(p => p.label);
+
+    //   let jsChartType = 'line';
+    //   if (chartType === 'main-text') jsChartType = 'bar';
+
+    //   const datasets = validLayers.map(layer => {
+    //     // ИСПРАВЛЕНИЕ: Синхронизация цвета заливки с цветом слоя (layer.color)
+    //     // Используем layer.color + прозрачность, игнорируем цвет поинтов для заливки
+    //     let backgroundColor = layer.color + '40';
+
+    //     let borderColor = layer.color;
+    //     let borderWidth = 3;
+    //     let pointRadius = 3;
+    //     let fill = true;
+    //     let tension = 0.4;
+
+    //     if (chartType === 'line') {
+    //         fill = false;
+    //         backgroundColor = 'transparent';
+    //         tension = 0.4;
+    //     }
+    //     else if (chartType === 'bar') {
+    //         // Chart with Values: Area
+    //         fill = true;
+    //         borderWidth = 0;
+    //         pointRadius = 0;
+    //         backgroundColor = layer.color + '80'; // Используем layer.color
+    //         tension = 0.1;
+    //     }
+    //     else if (chartType === 'bar-bg') {
+    //         // Background Chart
+    //         fill = true;
+    //         borderWidth = 0;
+    //         pointRadius = 0;
+    //         backgroundColor = layer.color + '40'; // Используем layer.color
+    //         tension = 0.4;
+    //     }
+    //     else if (chartType === 'table') {
+    //         fill = true;
+    //         borderWidth = 3;
+    //         pointRadius = 3;
+    //         tension = 0.4;
+    //     }
+
+    //     return {
+    //         label: layer.name,
+    //         data: layer.points.map(p => p.value),
+    //         backgroundColor: backgroundColor,
+    //         borderColor: borderColor,
+    //         borderWidth: borderWidth,
+    //         fill: fill,
+    //         tension: tension,
+    //         pointRadius: pointRadius,
+    //         // Цвет точек берем из настроек точек (чтобы можно было менять отдельные точки),
+    //         // но если у точки цвета нет - берем цвет слоя.
+    //         pointBackgroundColor: layer.points.map(p => p.color || layer.color),
+    //         pointBorderColor: '#ffffff',
+    //         pointBorderWidth: pointRadius > 0 ? 2 : 0,
+    //         pointHoverRadius: pointRadius > 0 ? 6 : 0,
+    //         originalBorderColor: borderColor,
+    //         originalBackgroundColor: backgroundColor
+    //     };
+    //   });
+
+    //   const showScales = chartType !== 'bar-bg';
+    //   const showLegend = chartType !== 'table' && chartType !== 'main-text' && chartType !== 'bar-bg';
+
+    //   const config = {
+    //     type: jsChartType,
+    //     data: { labels, datasets },
+    //     options: {
+    //       responsive: true, maintainAspectRatio: false,
+    //       interaction: {
+    //          mode: 'nearest',
+    //          axis: 'xy',
+    //          intersect: true
+    //       },
+    //       onHover: (event, activeElements, chart) => {
+    //          if (chartType !== 'line') return;
+
+    //          if (activeElements && activeElements.length > 0) {
+    //             const activeDatasetIndex = activeElements[0].datasetIndex;
+
+    //             chart.data.datasets.forEach((dataset, i) => {
+    //                if (i === activeDatasetIndex) {
+    //                   dataset.borderColor = dataset.originalBorderColor;
+    //                   dataset.borderWidth = 4;
+    //                } else {
+    //                   dataset.borderColor = dataset.originalBorderColor + '20';
+    //                   dataset.borderWidth = 3;
+    //                }
+    //             });
+    //          } else {
+    //             chart.data.datasets.forEach(dataset => {
+    //                dataset.borderColor = dataset.originalBorderColor;
+    //                dataset.borderWidth = 3;
+    //             });
+    //          }
+    //          chart.update('none');
+    //       },
+    //       plugins: {
+    //         title: { display: true, text: title, color: headerColor, font: { size: headerSize, weight: 'bold' } },
+    //         legend: {
+    //           display: showLegend,
+    //           position: 'bottom', align: 'start',
+    //           labels: {
+    //               color: gridColor,
+    //               usePointStyle: true,
+    //               padding: 20,
+    //               font: { size: gridSize },
+    //               generateLabels: function(chart) {
+    //                   const originalLabels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+    //                   return originalLabels.map(label => {
+    //                       const dataset = chart.data.datasets[label.datasetIndex];
+    //                       label.fillStyle = dataset.originalBorderColor;
+    //                       label.strokeStyle = 'transparent';
+    //                       return label;
+    //                   });
+    //               }
+    //           }
+    //         }
+    //       },
+    //       scales: {
+    //         x: {
+    //           display: showScales,
+    //           ticks: { color: gridColor, font: { size: gridSize } },
+    //           grid: { display: false, color: '#FFFFFF26' }
+    //         },
+    //         y: {
+    //           display: showScales,
+    //           ticks: {
+    //               color: gridColor,
+    //               font: { size: gridSize },
+    //               stepSize: 10
+    //           },
+    //           grid: { color: '#FFFFFF26', drawBorder: false },
+    //           title: {
+    //             display: showScales && !!subTitle,
+    //             text: subTitle,
+    //             color: subHeaderColor,
+    //             font: { size: subHeaderSize, weight: 'normal' },
+    //             padding: { bottom: 10 }
+    //           }
+    //         }
+    //       }
+    //     }
+    //   };
+    //   try { chartInstance = new window.Chart(ctx, config); } catch (e) { console.error(e); }
+    // }
+
+    // function initChartRuntime(container) {
+    //   const canvas = container.querySelector('canvas');
+    //   if (!canvas) return;
+    //   const chartType = container.getAttribute('data-chart-type') || 'line';
+    //   const title = container.getAttribute('data-title') || 'My Chart';
+    //   const subTitle = container.getAttribute('data-sub-title') || '';
+    //   const chartDataAttr = container.getAttribute('data-chart-data');
+
+    //   let chartData = [];
+    //   if (!chartDataAttr) {
+    //       chartData = getDefaultChartData();
+    //   } else {
+    //       try {
+    //           chartData = JSON.parse(chartDataAttr.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'));
+    //           if (!chartData.length) chartData = getDefaultChartData();
+    //       } catch (e) {
+    //           chartData = getDefaultChartData();
+    //       }
+    //   }
+
+    //   loadLibraries().then(() => { renderChart(canvas, chartData, chartType, title, subTitle, container); }).catch(err => {});
+    // }
+
+    // if (typeof editor !== 'undefined') {
+    //     editor.Commands.add('chart:add-layer', { run: (editor, sender, options = {}) => {
+    //         const component = options.component || editor.getSelected();
+    //         if (!component) return;
+    //         const chartDataTrait = component.getTrait('chart-data');
+    //         let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+    //         if (!chartData.length) chartData = getDefaultChartData();
+
+    //         const basePoints = chartData[0].points;
+    //         const newLayerColor = options.color || '#FF6B6B';
+    //         const newLayerName = options.name || ('Layer ' + (chartData.length + 1));
+
+    //         // ИСПРАВЛЕНИЕ: Генерация рандомных значений в пределах существующих
+    //         // Находим мин и макс значения в первом слое
+    //         const values = basePoints.map(p => p.value);
+    //         const minVal = Math.min(...values);
+    //         const maxVal = Math.max(...values);
+
+    //         const newPoints = basePoints.map(point => {
+    //             // Генерируем рандомное целое число между minVal и maxVal
+    //             const randomVal = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+    //             return {
+    //                 label: point.label,
+    //                 value: randomVal,
+    //                 color: newLayerColor
+    //             };
+    //         });
+
+    //         chartData.push({
+    //             id: crypto.randomUUID(),
+    //             name: newLayerName,
+    //             color: newLayerColor,
+    //             points: newPoints
+    //         });
+
+    //         chartDataTrait.setValue(JSON.stringify(chartData));
+    //         initChartEditor(component);
+    //     }});
+    // }
+
+    // if (typeof model !== 'undefined') {
+    //   if (model.getEl()) {
+    //     setTimeout(() => initChartEditor(model), 100);
+    //     model.on('change:traits', () => setTimeout(() => initChartEditor(model), 50));
+    //     model.on('change:attributes', () => setTimeout(() => initChartEditor(model), 50));
+    //     model.on('change:style', () => setTimeout(() => initChartEditor(model), 10));
+    //   }
+    // } else {
+    //   const container = this;
+    //   if (container && container.getAttribute('data-component-id') === 'chart') {
+    //     setTimeout(() => initChartRuntime(container), 100);
+    //   }
+    // }
+    // `,
     script: `
 const loadScripts = [{ src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js', global: 'Chart', fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js' }];
 let scriptsLoaded = false;
 let chartInstance = null;
 
-// Функция получения дефолтных данных (чтобы использовать везде)
 function getDefaultChartData() {
   return [{
     id: 'layer-default',
@@ -7497,6 +7807,8 @@ function initChartEditor(model) {
   const chartType = traits.find(t => t.getName() === 'chart-type')?.getValue() || 'line';
   const title = traits.find(t => t.getName() === 'title')?.getValue() || 'My Chart';
   const subTitle = traits.find(t => t.getName() === 'sub-title')?.getValue() || 'Values';
+  // Читаем Info Text
+  const infoText = traits.find(t => t.getName() === 'info-text')?.getValue() || 'Total Balance';
 
   let chartData = [];
   try {
@@ -7510,14 +7822,15 @@ function initChartEditor(model) {
   container.setAttribute('data-chart-type', chartType);
   container.setAttribute('data-title', title);
   container.setAttribute('data-sub-title', subTitle);
+  container.setAttribute('data-info-text', infoText); // Сохраняем атрибут
   container.setAttribute('data-chart-data', JSON.stringify(chartData));
   
   loadLibraries().then(() => {
-    renderChart(canvas, chartData, chartType, title, subTitle, container);
+    renderChart(canvas, chartData, chartType, title, subTitle, infoText, container);
   }).catch(err => console.error(err));
 }
   
-function renderChart(canvas, chartData, chartType, title, subTitle, container) {
+function renderChart(canvas, chartData, chartType, title, subTitle, infoText, container) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
@@ -7525,6 +7838,7 @@ function renderChart(canvas, chartData, chartType, title, subTitle, container) {
   const validLayers = chartData.filter(l => l.points && l.points.length > 0);
   if (validLayers.length === 0) return;
   
+  // Считываем стили
   const style = getComputedStyle(container);
   const headerColor = style.getPropertyValue('--chart-header-color').trim() || '#ffffff';
   const headerSize = parseInt(style.getPropertyValue('--chart-header-size').trim() || '16', 10);
@@ -7532,49 +7846,188 @@ function renderChart(canvas, chartData, chartType, title, subTitle, container) {
   const subHeaderSize = parseInt(style.getPropertyValue('--chart-subheader-size').trim() || '14', 10);
   const gridColor = style.getPropertyValue('--chart-grid-color').trim() || '#ffffff';
   const gridSize = parseInt(style.getPropertyValue('--chart-grid-size').trim() || '12', 10);
-
-  const labels = validLayers[0].points.map(p => p.label); // Метки берем из первого слоя
   
-  const datasets = validLayers.map(layer => ({
-    label: layer.name,
-    data: layer.points.map(p => p.value),
-    // Для фона (bar) или заливки (line) берем либо цвет точки, либо цвет слоя
-    backgroundColor: layer.points.map(p => chartType === 'bar-bg' ? p.color+'80' : (chartType === 'bar' ? layer.color+'80' : layer.color+'40')),
-    borderColor: layer.color, 
-    borderWidth: chartType === 'line' ? 3 : 2,
-    fill: chartType === 'line' || chartType === 'bar-bg',
-    tension: chartType === 'line' ? 0.4 : 0,
-    // ИСПРАВЛЕНИЕ: Явное задание цвета каждой точки
-    pointBackgroundColor: layer.points.map(p => p.color), 
-    pointBorderColor: '#ffffff', 
-    pointBorderWidth: 2
-  }));
+  // Стили для Info Text
+  const infoColor = style.getPropertyValue('--chart-info-color').trim() || '#ffffff';
+  const infoSize = parseInt(style.getPropertyValue('--chart-info-size').trim() || '24', 10);
+  const infoWeight = style.getPropertyValue('--chart-info-weight').trim() || '700';
+
+  const labels = validLayers[0].points.map(p => p.label);
+
+  let jsChartType = 'line'; 
+  if (chartType === 'main-text') jsChartType = 'bar';
+
+  // Подсчет общей суммы для Chart with Values
+  let totalSum = 0;
+  if (chartType === 'bar') {
+      validLayers.forEach(layer => {
+          layer.points.forEach(p => {
+              totalSum += (Number(p.value) || 0);
+          });
+      });
+      // Форматируем число (можно добавить запятые)
+      totalSum = totalSum.toLocaleString(); 
+  }
+
+  const datasets = validLayers.map(layer => {
+    // Синхронизация цвета заливки
+    let backgroundColor = layer.color + '40'; 
+    let borderColor = layer.color;
+    let borderWidth = 3;
+    let pointRadius = 3;
+    let fill = true;
+    let tension = 0.4;
+
+    if (chartType === 'line') {
+        fill = false;
+        backgroundColor = 'transparent'; 
+        tension = 0.4;
+    } 
+    else if (chartType === 'bar') {
+        fill = true;
+        borderWidth = 0; 
+        pointRadius = 0; 
+        backgroundColor = layer.color + '80'; 
+        tension = 0.1; 
+    }
+    else if (chartType === 'bar-bg') {
+        fill = true;
+        borderWidth = 0;
+        pointRadius = 0;
+        backgroundColor = layer.color + '40'; 
+        tension = 0.4;
+    }
+    else if (chartType === 'table') {
+        fill = true;
+        borderWidth = 3;
+        pointRadius = 3;
+        tension = 0.4;
+    }
+
+    return {
+        label: layer.name,
+        data: layer.points.map(p => p.value),
+        backgroundColor: backgroundColor,
+        borderColor: borderColor,
+        borderWidth: borderWidth,
+        fill: fill,
+        tension: tension,
+        pointRadius: pointRadius,
+        pointBackgroundColor: layer.points.map(p => p.color || layer.color),
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: pointRadius > 0 ? 2 : 0,
+        pointHoverRadius: pointRadius > 0 ? 6 : 0,
+        originalBorderColor: borderColor,
+        originalBackgroundColor: backgroundColor
+    };
+  });
+
+  const showScales = chartType !== 'bar-bg';
+  const showLegend = chartType !== 'table' && chartType !== 'main-text' && chartType !== 'bar-bg';
+
+  // === ПЛАГИН ДЛЯ ОТРИСОВКИ СУММЫ ===
+  const totalLabelPlugin = {
+    id: 'totalLabel',
+    beforeDraw: (chart) => {
+       if (chartType !== 'bar') return; // Рисуем только для Chart with Values
+
+       const { ctx, chartArea: { top, left, width, height } } = chart;
+       
+       ctx.save();
+       
+       // 1. Рисуем Info Text (например "Total Balance")
+       ctx.fillStyle = subHeaderColor; // Используем цвет сабхидера или infoColor
+       ctx.font = \`normal 14px Inter, sans-serif\`; // Можно тоже вынести в переменные
+       ctx.textAlign = 'left';
+       ctx.textBaseline = 'top';
+       
+       // Позиционирование: левый верхний угол, под заголовком (примерно)
+       // Можно настроить отступы точнее
+       const xPos = left + 10; 
+       const yPos = top + 10; 
+
+       ctx.fillText(infoText, xPos, yPos);
+
+       // 2. Рисуем Саму Сумму
+       ctx.fillStyle = infoColor;
+       ctx.font = \`\${infoWeight} \${infoSize}px Inter, sans-serif\`;
+       ctx.fillText(totalSum, xPos, yPos + 20); // Чуть ниже заголовка
+
+       ctx.restore();
+    }
+  };
 
   const config = {
-    type: chartType === 'line' ? 'line' : 'bar',
+    type: jsChartType,
     data: { labels, datasets },
+    plugins: [totalLabelPlugin], // Подключаем плагин
     options: {
       responsive: true, maintainAspectRatio: false,
+      interaction: {
+         mode: 'nearest',
+         axis: 'xy',
+         intersect: true
+      },
+      onHover: (event, activeElements, chart) => {
+         if (chartType !== 'line') return; 
+
+         if (activeElements && activeElements.length > 0) {
+            const activeDatasetIndex = activeElements[0].datasetIndex;
+            chart.data.datasets.forEach((dataset, i) => {
+               if (i === activeDatasetIndex) {
+                  dataset.borderColor = dataset.originalBorderColor;
+                  dataset.borderWidth = 4; 
+               } else {
+                  dataset.borderColor = dataset.originalBorderColor + '20'; 
+                  dataset.borderWidth = 3;
+               }
+            });
+         } else {
+            chart.data.datasets.forEach(dataset => {
+               dataset.borderColor = dataset.originalBorderColor;
+               dataset.borderWidth = 3;
+            });
+         }
+         chart.update('none');
+      },
       plugins: {
         title: { display: true, text: title, color: headerColor, font: { size: headerSize, weight: 'bold' } },
         legend: {
-          display: chartType !== 'table' && chartType !== 'main-text',
+          display: showLegend,
           position: 'bottom', align: 'start',
-          labels: { color: gridColor, usePointStyle: true, padding: 20, font: { size: gridSize } }
+          labels: { 
+              color: gridColor, 
+              usePointStyle: true, 
+              padding: 20, 
+              font: { size: gridSize },
+              generateLabels: function(chart) {
+                  const originalLabels = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+                  return originalLabels.map(label => {
+                      const dataset = chart.data.datasets[label.datasetIndex];
+                      label.fillStyle = dataset.originalBorderColor; 
+                      label.strokeStyle = 'transparent'; 
+                      return label;
+                  });
+              }
+          } 
         }
       },
       scales: {
         x: {
-          display: true,
+          display: showScales,
           ticks: { color: gridColor, font: { size: gridSize } },
           grid: { display: false, color: '#FFFFFF26' }
         },
         y: {
-          display: true,
-          ticks: { color: gridColor, font: { size: gridSize } },
+          display: showScales,
+          ticks: { 
+              color: gridColor, 
+              font: { size: gridSize },
+              stepSize: 10
+          },
           grid: { color: '#FFFFFF26', drawBorder: false },
           title: {
-            display: !!subTitle,
+            display: showScales && !!subTitle,
             text: subTitle,
             color: subHeaderColor,
             font: { size: subHeaderSize, weight: 'normal' },
@@ -7593,6 +8046,7 @@ function initChartRuntime(container) {
   const chartType = container.getAttribute('data-chart-type') || 'line';
   const title = container.getAttribute('data-title') || 'My Chart';
   const subTitle = container.getAttribute('data-sub-title') || ''; 
+  const infoText = container.getAttribute('data-info-text') || 'Total'; // Runtime info text
   const chartDataAttr = container.getAttribute('data-chart-data');
   
   let chartData = [];
@@ -7607,34 +8061,36 @@ function initChartRuntime(container) {
       }
   }
   
-  loadLibraries().then(() => { renderChart(canvas, chartData, chartType, title, subTitle, container); }).catch(err => {});
+  loadLibraries().then(() => { renderChart(canvas, chartData, chartType, title, subTitle, infoText, container); }).catch(err => {});
 }
 
 if (typeof editor !== 'undefined') {
-    // КОМАНДЫ ИСПРАВЛЕНЫ, но лучше их логику дублировать в React-компоненте, так как вы используете кастомный UI.
-    // Эти команды нужны, только если вы вызываете их кнопками типа 'button' в traits, а не из React UI.
-    
     editor.Commands.add('chart:add-layer', { run: (editor, sender, options = {}) => { 
         const component = options.component || editor.getSelected(); 
         if (!component) return; 
         const chartDataTrait = component.getTrait('chart-data'); 
         let chartData = JSON.parse(chartDataTrait.getValue() || '[]'); 
-        if (!chartData.length) chartData = getDefaultChartData(); // Защита от пустых данных
+        if (!chartData.length) chartData = getDefaultChartData();
         
-        const basePoints = chartData[0].points; // Берем структуру точек из первого слоя
-        // Берем цвет из опций или дефолтный
+        const basePoints = chartData[0].points; 
         const newLayerColor = options.color || '#FF6B6B'; 
         const newLayerName = options.name || ('Layer ' + (chartData.length + 1));
         
-        // Создаем новые точки, копируя структуру, но используя новый цвет слоя
-        const newPoints = basePoints.map(point => ({ 
-            label: point.label, 
-            value: 10, // Дефолтное значение для нового слоя
-            color: newLayerColor // ИСПРАВЛЕНО: Точки наследуют цвет слоя по умолчанию
-        })); 
+        const values = basePoints.map(p => p.value);
+        const minVal = Math.min(...values);
+        const maxVal = Math.max(...values);
+
+        const newPoints = basePoints.map(point => {
+            const randomVal = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+            return { 
+                label: point.label, 
+                value: randomVal, 
+                color: newLayerColor 
+            };
+        }); 
         
         chartData.push({ 
-            id: crypto.randomUUID(), // Лучше использовать UUID
+            id: crypto.randomUUID(),
             name: newLayerName, 
             color: newLayerColor, 
             points: newPoints 
@@ -7643,10 +8099,6 @@ if (typeof editor !== 'undefined') {
         chartDataTrait.setValue(JSON.stringify(chartData)); 
         initChartEditor(component); 
     }});
-
-    // Остальные команды (remove-layer, add-point...) здесь можно опустить, 
-    // так как основной функционал у вас в React-компоненте (Trait Manager). 
-    // Скриптовые команды нужны только для стандартных кнопок GrapesJS.
 }
 
 if (typeof model !== 'undefined') {
@@ -7733,6 +8185,28 @@ if (typeof model !== 'undefined') {
               type: 'number',
               default: 'auto',
               units: ['px', '%', 'vh', 'auto']
+            }
+          ]
+        },
+        {
+          id: 'info_text',
+          name: 'Info',
+          open: false,
+          properties: [
+            {
+              id: 'info-fs',
+              name: 'Font Size',
+              property: '--chart-info-size',
+              type: 'number',
+              default: 24,
+              units: ['px']
+            },
+            {
+              id: 'info-color',
+              name: 'Color',
+              property: '--chart-info-color',
+              type: 'color',
+              default: '#ffffff'
             }
           ]
         },
