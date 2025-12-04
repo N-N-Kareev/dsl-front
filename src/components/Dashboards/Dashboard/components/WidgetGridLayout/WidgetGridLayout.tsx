@@ -1,28 +1,56 @@
-import { useAppDispatch, useAppSelector } from "@/src/hooks/typedAsyncThunk";
+import { useAppDispatch } from "@/src/hooks/typedAsyncThunk";
 import {
   dashboardActions,
   DashboardWidget,
 } from "@/src/store/slices/dashboard.slice";
 import debounce from "lodash/debounce";
+import { useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Rnd } from "react-rnd";
 import WidgetItem from "../WidgetItem/WidgetItem";
-import { useSearchParams } from "next/navigation";
 
 type Props = {
   widgets: DashboardWidget[];
+  onAllWidgetsLoaded?: () => void;
 };
 
-export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
+export const WidgetGridLayout: React.FC<Props> = ({
+  widgets,
+  onAllWidgetsLoaded,
+}) => {
   const dispatch = useAppDispatch();
   const [localWidgets, setLocalWidgets] = useState<DashboardWidget[]>([]);
   const lastMovedSet = useRef<Set<string>>(new Set());
   const searchParams = useSearchParams();
   const viewMode = searchParams.get("viewMode") === "true";
+  const [loadingState, setLoadingState] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setLocalWidgets(widgets.map((w) => ({ ...w })));
+    const initialLoadingState: Record<string, boolean> = {};
+    widgets.forEach((w) => {
+      initialLoadingState[w.id] = false;
+    });
   }, [widgets]);
+  const handleWidgetLoad = useCallback((widgetId: string) => {
+    setLoadingState((prev) => {
+      if (prev[widgetId] === true) return prev; // Пропускаем, если уже загружено
+      return {
+        ...prev,
+        [widgetId]: true,
+      };
+    });
+  }, []);
+
+  useEffect(() => {
+    if (localWidgets.length === 0) return;
+
+    const allLoaded = localWidgets.every((widget) => loadingState[widget.id]);
+
+    if (allLoaded) {
+      onAllWidgetsLoaded?.();
+    }
+  }, [localWidgets, loadingState]);
 
   const isColliding = (a: DashboardWidget, b: DashboardWidget) => {
     return !(
@@ -209,7 +237,7 @@ export const WidgetGridLayout: React.FC<Props> = ({ widgets }) => {
                 }
           }
         >
-          <WidgetItem widget={widget} />
+          <WidgetItem widget={widget} onWidgetLoad={handleWidgetLoad} />
         </Rnd>
       ))}
     </div>
