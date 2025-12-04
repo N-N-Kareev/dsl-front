@@ -9138,6 +9138,14 @@ if (typeof model !== 'undefined') {
         value: 'My Bar Chart'
       },
       {
+        id: 'sub-title',
+        name: 'sub-title',
+        label: 'Sub Header',
+        type: 'text',
+        changeProp: true,
+        value: 'Values'
+      },
+      {
         id: 'chart-data',
         name: 'chart-data',
         label: 'Chart Data',
@@ -9193,6 +9201,13 @@ if (typeof model !== 'undefined') {
         label: 'Remove Point',
         type: 'button',
         command: 'bar-chart:remove-point'
+      },
+      {
+        id: 'points-manager',
+        name: 'points-manager',
+        label: 'Points',
+        type: 'custom-points',
+        changeProp: false
       }
     ],
     styles: `
@@ -9207,6 +9222,20 @@ if (typeof model !== 'undefined') {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     font-family: 'Inter', sans-serif;
     overflow: hidden;
+
+    /* CSS Variables (как в Chart) */
+    --chart-header-color: #ffffff;
+    --chart-header-size: 16px;
+
+    --chart-subheader-color: #a0aec0;
+    --chart-subheader-size: 14px;
+
+    --chart-grid-color: #ffffff;
+    --chart-grid-size: 12px;
+
+    /* На будущее, если захочешь центр‑текст */
+    --chart-info-color: #ffffff;
+    --chart-info-size: 24px;
   }
   .bar-chart-canvas {
     width: 100% !important;
@@ -9232,92 +9261,14 @@ if (typeof model !== 'undefined') {
     }
   }
 `,
-
     script: `
-// Load Chart.js with fallback (same as chart component)
-const loadScripts = [
-  {
-    src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js',
-    global: 'Chart',
-    fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js'
-  }
-];
-
+const loadScripts = [{ src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js', global: 'Chart', fallback: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js' }];
 let scriptsLoaded = false;
 let chartInstance = null;
 
-function loadScript(script) {
-  return new Promise((resolve, reject) => {
-    if (window[script.global]) {
-      resolve();
-      return;
-    }
-    const el = document.createElement('script');
-    el.src = script.src;
-    el.async = true;
-    el.onload = () => resolve();
-    el.onerror = () => {
-      if (script.fallback) {
-        console.warn('Primary CDN failed for Chart, trying fallback...');
-        el.src = script.fallback;
-        el.onload = () => resolve();
-        el.onerror = () => reject(new Error('Both CDNs failed for Chart'));
-        document.head.appendChild(el);
-      } else {
-        reject(new Error('Failed to load ' + script.src));
-      }
-    };
-    document.head.appendChild(el);
-  });
-}
-
-function loadLibraries() {
-  if (scriptsLoaded) return Promise.resolve();
-  return Promise.all(loadScripts.map(loadScript))
-    .then(() => {
-      scriptsLoaded = true;
-      console.log('Chart.js loaded successfully for Bar Chart');
-    })
-    .catch(err => {
-      console.error('Chart.js loading error for Bar Chart:', err.message);
-      if (typeof editor !== 'undefined') {
-        editor.Modal.open({
-          title: 'Error',
-          content: 'Failed to load Chart.js. Check your internet connection.'
-        });
-      }
-      throw err;
-    });
-}
-
-// Initialize chart in editor
-function initBarChartEditor(model) {
-  const container = model.getEl();
-  if (!container) {
-    console.warn('Bar Chart container not found');
-    return;
-  }
-
-  const canvas = container.querySelector('canvas');
-  if (!canvas) {
-    console.warn('Bar Chart canvas not found');
-    return;
-  }
-
-  // Get traits data
-  const traits = model.getTraits();
-  const chartType = traits.find(t => t.getName() === 'chart-type')?.getValue() || 'bar';
-  const title = traits.find(t => t.getName() === 'title')?.getValue() || 'My Bar Chart';
-
-  let chartData = [];
-  try {
-    const chartDataValue = traits.find(t => t.getName() === 'chart-data')?.getValue() || '[]';
-    chartData = JSON.parse(chartDataValue);
-    console.log('Bar Chart data loaded:', chartData);
-  } catch (e) {
-    console.error('Invalid JSON in bar-chart-data:', e);
-    // Default fallback data
-    chartData = [{
+function getDefaultBarChartData() {
+  return [
+    {
       id: 'layer-1',
       name: 'Layer 1',
       color: '#4170FF',
@@ -9326,73 +9277,110 @@ function initBarChartEditor(model) {
         { label: 'Feb', value: 30, color: '#4170FF' },
         { label: 'Mar', value: 50, color: '#4170FF' }
       ]
-    }];
-    // Update trait with valid data
-    const chartDataTrait = traits.find(t => t.getName() === 'chart-data');
-    if (chartDataTrait) {
-      chartDataTrait.setValue(JSON.stringify(chartData));
+    },
+    {
+      id: 'layer-2',
+      name: 'Layer 2',
+      color: '#FF6B6B',
+      points: [
+        { label: 'Jan', value: 20, color: '#FF6B6B' },
+        { label: 'Feb', value: 25, color: '#FF6B6B' },
+        { label: 'Mar', value: 15, color: '#FF6B6B' }
+      ]
     }
+  ];
+}
+
+function loadScript(s) {
+  return new Promise((res, rej) => {
+    if (window[s.global]) { res(); return; }
+    const e = document.createElement('script');
+    e.src = s.src;
+    e.async = true;
+    e.onload = () => res();
+    e.onerror = () => {
+      if (s.fallback) {
+        e.src = s.fallback;
+        e.onload = () => res();
+        e.onerror = () => rej(new Error('Failed'));
+        document.head.appendChild(e);
+      } else {
+        rej(new Error('Failed'));
+      }
+    };
+    document.head.appendChild(e);
+  });
+}
+
+function loadLibraries() {
+  if (scriptsLoaded) return Promise.resolve();
+  return Promise.all(loadScripts.map(loadScript)).then(() => { scriptsLoaded = true; });
+}
+
+function initBarChartEditor(model) {
+  const container = model.getEl();
+  if (!container) return;
+  const canvas = container.querySelector('canvas');
+  if (!canvas) return;
+
+  const traits = model.getTraits();
+  const chartType = traits.find(t => t.getName() === 'chart-type')?.getValue() || 'bar';
+  const title = traits.find(t => t.getName() === 'title')?.getValue() || 'My Bar Chart';
+  const subTitle = traits.find(t => t.getName() === 'sub-title')?.getValue() || 'Values';
+
+  let chartData = [];
+  try {
+    const chartDataTrait = traits.find(t => t.getName() === 'chart-data');
+    const chartDataValue = chartDataTrait?.getValue();
+    chartData = JSON.parse(chartDataValue || '[]');
+    if (!chartData.length) {
+        chartData = getDefaultBarChartData();
+        if (chartDataTrait) chartDataTrait.setValue(JSON.stringify(chartData));
+    }
+  } catch (e) {
+    chartData = getDefaultBarChartData();
   }
 
-  // CRITICAL: Force save ALL attributes for export (same as chart component)
   container.setAttribute('data-chart-type', chartType);
   container.setAttribute('data-title', title);
+  container.setAttribute('data-sub-title', subTitle);
   container.setAttribute('data-chart-data', JSON.stringify(chartData));
   
-  // Also save to canvas for redundancy
   canvas.setAttribute('data-chart-type', chartType);
   canvas.setAttribute('data-title', title);
   canvas.setAttribute('data-chart-data', JSON.stringify(chartData));
 
-  console.log('Bar Chart attributes FORCE SAVED:', {
-    type: chartType,
-    title: title,
-    dataLength: chartData.length
-  });
-
-  // Load and render chart
   loadLibraries().then(() => {
-    renderBarChart(canvas, chartData, chartType, title);
-  }).catch(err => {
-    console.error('Failed to initialize bar chart:', err);
-  });
+    renderBarChart(canvas, chartData, chartType, title, subTitle, container);
+  }).catch(err => console.error(err));
 }
   
-// Render bar chart function
-function renderBarChart(canvas, chartData, chartType, title) {
+function renderBarChart(canvas, chartData, chartType, title, subTitle, container) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    console.error('Canvas context not available');
-    return;
-  }
+  if (!ctx) return;
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
 
-  // Destroy existing chart
-  if (chartInstance) {
-    chartInstance.destroy();
-    chartInstance = null;
-  }
+  const validLayers = chartData.filter(l => l.points && l.points.length > 0);
+  if (validLayers.length === 0) return;
 
-  const validLayers = chartData.filter(layer =>
-    layer.points && Array.isArray(layer.points) && layer.points.length > 0
-  );
-
-  if (validLayers.length === 0) {
-    console.warn('No valid data for bar chart');
-    // Draw placeholder
-    ctx.fillStyle = '#4a5568';
-    ctx.font = '16px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('No chart data available', canvas.width / 2, canvas.height / 2);
-    return;
-  }
+  // === STYLES FROM CSS VARIABLES ===
+  const style = getComputedStyle(container);
+  const headerColor = style.getPropertyValue('--chart-header-color').trim() || '#ffffff';
+  const headerSize = parseInt(style.getPropertyValue('--chart-header-size').trim() || '16', 10);
+  
+  const subHeaderColor = style.getPropertyValue('--chart-subheader-color').trim() || '#a0aec0';
+  const subHeaderSize = parseInt(style.getPropertyValue('--chart-subheader-size').trim() || '14', 10);
+  
+  const gridColor = style.getPropertyValue('--chart-grid-color').trim() || '#ffffff';
+  const gridSize = parseInt(style.getPropertyValue('--chart-grid-size').trim() || '12', 10);
 
   const labels = validLayers[0].points.map(p => p.label);
   const datasets = validLayers.map(layer => ({
     label: layer.name,
     data: layer.points.map(p => p.value),
-    backgroundColor: layer.points.map(p => layer.color + '80'), // 80 = 50% opacity
+    backgroundColor: layer.points.map(p => (p.color || layer.color) + '80'),
     borderColor: layer.color,
-    borderWidth: 2,
+    borderWidth: 0,
     borderRadius: 4,
     borderSkipped: false,
   }));
@@ -9408,337 +9396,194 @@ function renderBarChart(canvas, chartData, chartType, title) {
         title: {
           display: true,
           text: title,
-          color: '#ffffff',
-          font: { size: 16, weight: 'bold' }
+          color: headerColor, 
+          font: { size: headerSize, weight: 'bold' }
         },
         legend: {
           display: true,
-          position: 'top',
+          position: 'bottom',
+          align: 'start',
           labels: {
-            color: '#ffffff',
-            pointStyle: 'circle',
+            color: gridColor, 
             usePointStyle: true,
             padding: 20,
-            font: { size: 12 }
+            font: { size: gridSize }
           }
         }
       },
       scales: {
         x: {
-          display: chartType !== 'horizontal',
-          ticks: { color: '#ffffff' },
-          grid: { color: '#4a5568' }
+          ticks: { 
+            color: gridColor, 
+            font: { size: gridSize }
+          },
+          grid: { display: false }
         },
         y: {
-          display: chartType === 'horizontal',
-          ticks: { color: '#ffffff' },
-          grid: { color: '#4a5568' },
-          beginAtZero: true
+          ticks: { 
+            color: gridColor, 
+            font: { size: gridSize },
+            stepSize: 10 
+          },
+          grid: { 
+            color: '#4a5568',
+            drawBorder: false
+          },
+          beginAtZero: true,
+          title: {
+            display: !!subTitle,
+            text: subTitle,
+            color: subHeaderColor,
+            font: { size: subHeaderSize, weight: 'normal' },
+            padding: { bottom: 10 }
+          }
         }
       },
-      elements: {
-        bar: {
-          borderRadius: 4
-        }
-      }
+      elements: { bar: { borderRadius: 4 } }
     }
   };
+  
+  if (chartType === 'horizontal') {
+      config.options.scales.x.display = true;
+      config.options.scales.y.display = true;
+      config.options.scales.y.grid.display = false;
+      config.options.scales.x.grid = { color: '#4a5568', drawBorder: false };
+      config.options.scales.x.title = config.options.scales.y.title;
+      config.options.scales.y.title = { display: false };
+      config.options.scales.x.ticks = { 
+          color: gridColor, 
+          font: { size: gridSize },
+          stepSize: 10 
+      };
+  } else {
+      config.options.scales.x.display = true;
+      config.options.scales.y.display = true;
+  }
 
   try {
     chartInstance = new window.Chart(ctx, config);
-    console.log('Bar Chart rendered successfully, type:', chartType);
   } catch (error) {
     console.error('Error creating bar chart:', error);
   }
 }
 
-// Runtime initialization (for exported HTML)
 function initBarChartRuntime(container) {
   const canvas = container.querySelector('canvas');
-  if (!canvas) {
-    console.warn('Bar Chart canvas not found in runtime');
-    return;
-  }
+  if (!canvas) return;
 
-  // Check attributes from container first, then canvas
-  const chartType = container.getAttribute('data-chart-type') || canvas.getAttribute('data-chart-type') || 'bar';
-  const title = container.getAttribute('data-title') || canvas.getAttribute('data-title') || 'My Bar Chart';
-  const chartDataAttr = container.getAttribute('data-chart-data') || canvas.getAttribute('data-chart-data');
-
-  if (!chartDataAttr) {
-    console.warn('No bar chart data found in runtime');
-    return;
-  }
+  const chartType = container.getAttribute('data-chart-type') || 'bar';
+  const title = container.getAttribute('data-title') || 'My Bar Chart';
+  const subTitle = container.getAttribute('data-sub-title') || ''; 
+  const chartDataAttr = container.getAttribute('data-chart-data');
 
   let chartData = [];
-  try {
-    // Decode HTML entities
-    const decodedData = chartDataAttr
-      .replace(/&quot;/g, '"')
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>');
-    chartData = JSON.parse(decodedData);
-    console.log('Runtime bar chart data loaded, type:', chartType, 'data:', chartData);
-  } catch (e) {
-    console.error('Invalid bar chart data in runtime:', e);
-    return;
+  if (!chartDataAttr) {
+      chartData = getDefaultBarChartData();
+  } else {
+      try {
+        const decodedData = chartDataAttr
+          .replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+          .replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+        chartData = JSON.parse(decodedData);
+        if(!chartData.length) chartData = getDefaultBarChartData();
+      } catch (e) {
+        chartData = getDefaultBarChartData();
+      }
   }
 
   loadLibraries().then(() => {
-    renderBarChart(canvas, chartData, chartType, title);
-  }).catch(err => {
-    console.error('Failed to load bar chart in runtime:', err);
-  });
+    renderBarChart(canvas, chartData, chartType, title, subTitle, container); 
+  }).catch(err => {});
 }
 
-// Helper function to generate sequential point labels (same as chart component)
 function generatePointLabel(existingPoints) {
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const quarters = ['Q1', 'Q2', 'Q3', 'Q4'];
-  const numeric = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
-  
-  // Try to detect pattern from existing points
   if (existingPoints.length > 0) {
-    const firstLabel = existingPoints[0].label;
-    
-    // Check if using months
-    if (months.includes(firstLabel)) {
-      const usedMonths = existingPoints.map(p => p.label);
-      const availableMonth = months.find(m => !usedMonths.includes(m));
-      return availableMonth || 'New';
-    }
-    
-    // Check if using quarters
-    if (quarters.includes(firstLabel)) {
-      const usedQuarters = existingPoints.map(p => p.label);
-      const availableQuarter = quarters.find(q => !usedQuarters.includes(q));
-      return availableQuarter || 'QNew';
-    }
-    
-    // Check if using numeric
-    if (numeric.includes(firstLabel)) {
-      const usedNumbers = existingPoints.map(p => p.label);
-      const availableNumber = numeric.find(n => !usedNumbers.includes(n));
-      return availableNumber || (existingPoints.length + 1).toString();
-    }
+    const usedMonths = existingPoints.map(p => p.label);
+    const availableMonth = months.find(m => !usedMonths.includes(m));
+    return availableMonth || 'New';
   }
-  
-  // Default to sequential numbers
-  return (existingPoints.length + 1).toString();
+  return 'Jan';
 }
 
-// Commands (only in editor)
 if (typeof editor !== 'undefined') {
-  // Add layer command
   editor.Commands.add('bar-chart:add-layer', {
     run: (editor, sender, options = {}) => {
       const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'bar-chart') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Bar Chart component.' });
-        return;
-      }
-
+      if (!component || component.get('type') !== 'bar-chart') return;
       const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
-      }
-
-      if (chartData.length >= 5) {
-        editor.Modal.open({ title: 'Error', content: 'Maximum 5 layers allowed.' });
-        return;
-      }
-
-      // Get existing points structure from first layer to maintain consistency
-      const basePoints = chartData.length > 0 ? chartData[0].points : [
-        { label: 'Jan', value: 30, color: '#4170FF' },
-        { label: 'Feb', value: 45, color: '#4170FF' },
-        { label: 'Mar', value: 25, color: '#4170FF' }
-      ];
-
-      const newLayerId = 'layer-' + (chartData.length + 1);
-      const newLayerColor = getSequentialColor(chartData.length);
+      let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+      if (!chartData.length) chartData = getDefaultBarChartData();
+      if (chartData.length >= 5) return;
       
-      const newPoints = basePoints.map(point => ({
-        label: point.label,
-        value: 30, // Fixed default value
-        color: newLayerColor
-      }));
-
-      chartData.push({
-        id: newLayerId,
-        name: 'Layer ' + (chartData.length + 1),
-        color: newLayerColor,
-        points: newPoints
-      });
-
+      const basePoints = chartData[0].points;
+      const newLayerColor = options.color || getSequentialColor(chartData.length);
+      
+      const newPoints = basePoints.map(point => ({ label: point.label, value: 30, color: newLayerColor }));
+      chartData.push({ id: 'layer-' + (chartData.length + 1), name: 'Layer ' + (chartData.length + 1), color: newLayerColor, points: newPoints });
       chartDataTrait.setValue(JSON.stringify(chartData));
       initBarChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Layer added successfully!' });
     }
   });
 
-  // Remove layer command
   editor.Commands.add('bar-chart:remove-layer', {
     run: (editor, sender, options = {}) => {
       const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'bar-chart') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Bar Chart component.' });
-        return;
-      }
-
+      if (!component || component.get('type') !== 'bar-chart') return;
       const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
-      }
-
-      if (chartData.length <= 1) {
-        editor.Modal.open({ title: 'Error', content: 'At least one layer must remain.' });
-        return;
-      }
-
+      let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+      if (chartData.length <= 1) return;
       chartData.pop();
       chartDataTrait.setValue(JSON.stringify(chartData));
       initBarChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Layer removed successfully!' });
     }
   });
 
-  // Add point command - FIXED: no random values
   editor.Commands.add('bar-chart:add-point', {
     run: (editor, sender, options = {}) => {
       const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'bar-chart') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Bar Chart component.' });
-        return;
-      }
-
+      if (!component || component.get('type') !== 'bar-chart') return;
       const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
-      }
-
-      if (chartData.length === 0) {
-        editor.Modal.open({ title: 'Error', content: 'No layers available. Add a layer first.' });
-        return;
-      }
-
-      // Check if we can add more points
-      if (chartData[0].points.length >= 12) {
-        editor.Modal.open({ title: 'Error', content: 'Maximum 12 points per layer allowed.' });
-        return;
-      }
-
-      // Generate consistent label for all layers
+      let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+      if (!chartData.length) return;
+      if (chartData[0].points.length >= 12) return;
       const newLabel = generatePointLabel(chartData[0].points);
-
-      // Add point to all layers with FIXED DEFAULT value (30)
       chartData.forEach(layer => {
-        layer.points.push({
-          label: newLabel,
-          value: 30, // Fixed value instead of random
-          color: layer.color
-        });
+        layer.points.push({ label: newLabel, value: 30, color: layer.color });
       });
-
       chartDataTrait.setValue(JSON.stringify(chartData));
       initBarChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Point added to all layers!' });
     }
   });
 
-  // Remove point command
   editor.Commands.add('bar-chart:remove-point', {
     run: (editor, sender, options = {}) => {
       const component = options.component || editor.getSelected();
-      if (!component || component.get('type') !== 'bar-chart') {
-        editor.Modal.open({ title: 'Error', content: 'Please select a Bar Chart component.' });
-        return;
-      }
-
+      if (!component || component.get('type') !== 'bar-chart') return;
       const chartDataTrait = component.getTrait('chart-data');
-      let chartData = [];
-      try {
-        chartData = JSON.parse(chartDataTrait.getValue() || '[]');
-      } catch (e) {
-        console.error('Invalid JSON in chart-data:', e);
-        editor.Modal.open({ title: 'Error', content: 'Invalid chart data format.' });
-        return;
-      }
-
-      if (chartData.length === 0) {
-        editor.Modal.open({ title: 'Error', content: 'No layers available.' });
-        return;
-      }
-
-      // Check if we can remove points
-      let canRemove = true;
-      chartData.forEach(layer => {
-        if (layer.points.length <= 1) {
-          canRemove = false;
-        }
-      });
-
-      if (!canRemove) {
-        editor.Modal.open({ title: 'Error', content: 'At least one point must remain in each layer.' });
-        return;
-      }
-
-      // Remove last point from all layers
-      chartData.forEach(layer => {
-        layer.points.pop();
-      });
-
+      let chartData = JSON.parse(chartDataTrait.getValue() || '[]');
+      let canRemove = chartData.every(l => l.points.length > 1);
+      if (!canRemove) return;
+      chartData.forEach(layer => { layer.points.pop(); });
       chartDataTrait.setValue(JSON.stringify(chartData));
       initBarChartEditor(component);
-      editor.Modal.open({ title: 'Success', content: 'Point removed from all layers!' });
     }
   });
 
-  // Helper function for sequential colors
   function getSequentialColor(index) {
-    const colors = [
-      '#4170FF', '#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0',
-      '#118AB2', '#EF476F', '#073B4C', '#7209B7', '#F72585'
-    ];
+    const colors = ['#4170FF', '#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0'];
     return colors[index % colors.length];
   }
 }
 
-// Initialize based on context
 if (typeof model !== 'undefined') {
-  // In editor
   if (model.getEl()) {
-    // Initial render
     setTimeout(() => initBarChartEditor(model), 100);
-
-    // Listen for trait changes
-    model.on('change:traits', () => {
-      setTimeout(() => initBarChartEditor(model), 100);
-    });
-
-    // Also listen for attribute changes
-    model.on('change:attributes', () => {
-      setTimeout(() => initBarChartEditor(model), 100);
-    });
+    model.on('change:traits', () => setTimeout(() => initBarChartEditor(model), 50));
+    model.on('change:attributes', () => setTimeout(() => initBarChartEditor(model), 50));
+    model.on('change:style', () => setTimeout(() => initBarChartEditor(model), 10));
   }
 } else {
-  // In runtime (exported HTML)
   const container = this;
   if (container && container.getAttribute('data-component-id') === 'bar-chart') {
     setTimeout(() => initBarChartRuntime(container), 100);
@@ -9746,7 +9591,166 @@ if (typeof model !== 'undefined') {
 }
 `,
     styleConfig: {
-      sectors: []
+      target: '.bar-chart-container',
+      sectors: [
+        {
+          id: 'style',
+          name: 'Style',
+          open: true,
+          properties: [
+            {
+              id: 'background-color',
+              name: 'Background Color',
+              property: 'background-color',
+              type: 'color',
+              default: '#10161C'
+            }
+          ]
+        },
+        {
+          id: 'dimension',
+          name: 'Dimension',
+          open: true,
+          properties: [
+            {
+              id: 'width',
+              name: 'Width',
+              property: 'width',
+              type: 'number',
+              default: '100',
+              units: ['%', 'px', 'vw']
+            },
+            {
+              id: 'height',
+              name: 'Height',
+              property: 'height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            },
+            {
+              id: 'min-width',
+              name: 'Min-Width',
+              property: 'min-width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vw', 'auto']
+            },
+            {
+              id: 'min-height',
+              name: 'Min-Height',
+              property: 'min-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            },
+            {
+              id: 'max-width',
+              name: 'Max-Width',
+              property: 'max-width',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vw', 'auto']
+            },
+            {
+              id: 'max-height',
+              name: 'Max-Height',
+              property: 'max-height',
+              type: 'number',
+              default: 'auto',
+              units: ['px', '%', 'vh', 'auto']
+            }
+          ]
+        },
+        {
+          id: 'info_text',
+          name: 'Info',
+          open: false,
+          properties: [
+            {
+              id: 'info-fs',
+              name: 'Font Size',
+              property: '--chart-info-size',
+              type: 'number',
+              default: 24,
+              units: ['px']
+            },
+            {
+              id: 'info-color',
+              name: 'Color',
+              property: '--chart-info-color',
+              type: 'color',
+              default: '#ffffff'
+            }
+          ]
+        },
+        {
+          id: 'header_text',
+          name: 'Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'header-fs',
+              name: 'Font Size',
+              property: '--chart-header-size',
+              type: 'number',
+              default: 16,
+              units: ['px']
+            },
+            {
+              id: 'header-color',
+              name: 'Color',
+              property: '--chart-header-color',
+              type: 'color',
+              default: '#ffffff'
+            }
+          ]
+        },
+        {
+          id: 'subheader_text',
+          name: 'Sub Header Text',
+          open: true,
+          properties: [
+            {
+              id: 'subheader-fs',
+              name: 'Font Size',
+              property: '--chart-subheader-size',
+              type: 'number',
+              default: 14,
+              units: ['px']
+            },
+            {
+              id: 'subheader-color',
+              name: 'Color',
+              property: '--chart-subheader-color',
+              type: 'color',
+              default: '#a0aec0'
+            }
+          ]
+        },
+        {
+          id: 'grid_text',
+          name: 'Grid Text',
+          open: true,
+          properties: [
+            {
+              id: 'grid-fs',
+              name: 'Font Size',
+              property: '--chart-grid-size',
+              type: 'number',
+              default: 12,
+              units: ['px']
+            },
+            {
+              id: 'grid-color',
+              name: 'Color',
+              property: '--chart-grid-color',
+              type: 'color',
+              default: '#ffffff'
+            }
+          ]
+        }
+      ]
     }
   },
   {

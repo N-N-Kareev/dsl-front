@@ -346,13 +346,7 @@ initializeCharts();
 }`;
 }
 
-export function generateWidgetJS(
-  canvasComponents: any[]
-  // hasAnyChartComponents: boolean, // Флаги оставлены для совместимости сигнатуры, но здесь не используются
-  // hasChartComponents: boolean,
-  // hasBarChartComponents: boolean,
-  // hasPieChartComponents: boolean
-): string {
+export function generateWidgetJS(): string {
   return `
 /**
  * WIDGET CONTROLLER (index.js)
